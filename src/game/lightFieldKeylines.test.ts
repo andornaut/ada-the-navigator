@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type JetTriangle, KEYLINE_ALPHA, keylineOffsets, LIGHT_FIELD } from "../art/index.ts";
 import { drawCraftJets, drawKeylines, fillJetKeyline, keylineSprite } from "./sceneHud.ts";
+import { LANDMARK_DEPTH } from "./sceneShared.ts";
+import { drawLandmarkLayer } from "./sceneWorld.ts";
 
 vi.mock("phaser", () => ({
   GameObjects: { Image: class {} },
@@ -155,6 +157,74 @@ describe("light-field craft jets", () => {
 });
 
 describe("light-field keyline kinds", () => {
+  it("draws the comet head's ink above its field-painted tail and below the head", () => {
+    const image = () => ({
+      alpha: 1,
+      clearTint: vi.fn().mockReturnThis(),
+      depth: 0,
+      frame: {},
+      setAlpha: vi.fn().mockReturnThis(),
+      setDepth(depth: number) {
+        this.depth = depth;
+        return this;
+      },
+      setDisplaySize: vi.fn().mockReturnThis(),
+      setOrigin: vi.fn().mockReturnThis(),
+      setPosition: vi.fn().mockReturnThis(),
+      setTexture: vi.fn().mockReturnThis(),
+      setVisible: vi.fn().mockReturnThis(),
+      visible: true,
+    });
+    const scene = {
+      ...jetsScene(true),
+      add: { image },
+      children: { list: [] },
+      keyed: [],
+      keylines: new Map<string, ReturnType<typeof image>[]>(),
+      landmarkSprites: new Map<string, ReturnType<typeof image>>(),
+      landmarksDrawn: new Set<string>(),
+      rasters: { scale: 1 },
+      silhouettes: { bindTextureStore: vi.fn(), sweep: vi.fn(), use: () => "head-ink" },
+      textures: { exists: () => true, remove: vi.fn() },
+    };
+    const frame = { displayHeight: 105, displayWidth: 199.5, pivot: { x: 0.5, y: 0.5 } };
+    drawLandmarkLayer(
+      scene as never,
+      "tail",
+      { ...frame, id: "landmark-ice-comet-tail" },
+      POINT,
+      0,
+      {},
+    );
+    drawLandmarkLayer(
+      scene as never,
+      "head",
+      { ...frame, id: "landmark-ice-comet-head" },
+      POINT,
+      1,
+      {
+        keyline: "iceComet",
+      },
+    );
+    drawKeylines(scene as never);
+    const tail = scene.landmarkSprites.get("tail")!;
+    const head = scene.landmarkSprites.get("head")!;
+    expect(tail.depth).toBe(LANDMARK_DEPTH);
+    expect(scene.keylines.has("tail")).toBe(false);
+    const ink = scene.keylines.get("head")!;
+    expect(ink).toHaveLength(keylineOffsets(LIGHT_FIELD.keyline).length);
+    for (const copy of ink) {
+      expect(copy.depth).toBeGreaterThan(tail.depth);
+      expect(copy.depth).toBeLessThan(head.depth);
+    }
+    expect(head.depth).toBeLessThan(0);
+    for (const sprite of [tail, head]) {
+      expect(sprite.setDisplaySize).toHaveBeenCalledWith(199.5, 105);
+      expect(sprite.setOrigin).toHaveBeenCalledWith(0.5, 0.5);
+      expect(sprite.setPosition).toHaveBeenCalledWith(POINT.x, POINT.y);
+    }
+  });
+
   const record = (kind: string, dark = false) => {
     const scene = { keyed: [] as unknown[], light: !dark };
     keylineSprite(scene as never, kind, "key", {} as never);

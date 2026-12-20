@@ -693,7 +693,8 @@ export function drawLandmarkLayer(
     .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
     .setOrigin(frame.pivot.x, frame.pivot.y)
     .setPosition(point.x, point.y)
-    .setDepth((style.depth ?? LANDMARK_DEPTH) + layer * 1e-7)
+    // Leave room for each layer's 2e-6 keyline depth offset above the preceding layer.
+    .setDepth((style.depth ?? LANDMARK_DEPTH) + layer * 3e-6)
     .setVisible(true);
   if (style.tint === undefined) {
     sprite.clearTint();
