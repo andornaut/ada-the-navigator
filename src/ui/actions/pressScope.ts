@@ -62,6 +62,7 @@ function createState(root: HTMLElement) {
   return { dismissals, gate, guard, listeners, views };
 }
 const roots = new WeakMap<HTMLElement, ReturnType<typeof createState>>();
+const scopeOwners = new WeakMap<HTMLElement, HTMLElement>();
 function state(root: HTMLElement) {
   let value = roots.get(root);
   if (!value) {
@@ -72,6 +73,10 @@ function state(root: HTMLElement) {
 }
 function owner(root: HTMLElement): HTMLElement {
   for (let parent: HTMLElement | null = root; parent; parent = parent.parentElement) {
+    const shared = scopeOwners.get(parent);
+    if (shared) {
+      return shared;
+    }
     if (roots.has(parent)) {
       return parent;
     }
@@ -94,8 +99,14 @@ export function subscribePressScope(listener: () => void, root: HTMLElement): ()
   return () => shared.listeners.delete(listener);
 }
 
-/** Register the parent UI root first so child roots share its modal scope and revisions. */
-export function rootPressGuard(root: HTMLElement): PressGuard {
+/** Register the parent UI root first; a detached child declares its intended parent. */
+export function rootPressGuard(root: HTMLElement, scopeParent?: HTMLElement): PressGuard {
+  if (scopeParent) {
+    const shared = owner(scopeParent);
+    if (roots.has(shared)) {
+      scopeOwners.set(root, shared);
+    }
+  }
   const owned = owner(root);
   const shared = state(owned).guard;
   if (owned === root) {
@@ -205,9 +216,11 @@ export function guardTouchRelease(root: HTMLElement): () => void {
   const document = root.ownerDocument;
   const view = document.defaultView!;
   let press: { pointerId: number; accepted: () => boolean } | undefined;
+  let touch: { identifier: number; accepted: () => boolean } | undefined;
   let release: { accepted: () => boolean; pointerId: number; x: number; y: number } | undefined;
   const clear = () => {
     press = undefined;
+    touch = undefined;
     release = undefined;
   };
   const down = (event: PointerEvent) => {
@@ -230,6 +243,31 @@ export function guardTouchRelease(root: HTMLElement): () => void {
         y: Math.round(event.clientY),
       };
       press = undefined;
+    }
+  };
+  const touchStart = (event: TouchEvent) => {
+    if (
+      event.touches?.length === 1 &&
+      event.target instanceof view.Node &&
+      root.contains(event.target)
+    ) {
+      touch = {
+        accepted: press?.accepted ?? scope.gate.capture(),
+        identifier: event.touches[0]!.identifier,
+      };
+    }
+  };
+  const touchEnd = (event: TouchEvent) => {
+    if (
+      touch &&
+      Array.from(event.changedTouches).some(({ identifier }) => identifier === touch?.identifier)
+    ) {
+      if (!touch.accepted()) {
+        // The release already answered the old modal. Prevent compatibility mouse events from
+        // being synthesized on the newly exposed view, before they can move focus or activate it.
+        event.preventDefault();
+      }
+      touch = undefined;
     }
   };
   const compatibility = (
@@ -261,6 +299,9 @@ export function guardTouchRelease(root: HTMLElement): () => void {
   document.addEventListener("pointerdown", down, true);
   document.addEventListener("pointerup", up, true);
   document.addEventListener("pointercancel", clear, true);
+  document.addEventListener("touchstart", touchStart, true);
+  document.addEventListener("touchend", touchEnd, { capture: true, passive: false });
+  document.addEventListener("touchcancel", clear, true);
   document.addEventListener("visibilitychange", clear);
   document.addEventListener("mousedown", compatibility, true);
   document.addEventListener("click", compatibility, true);
@@ -269,6 +310,9 @@ export function guardTouchRelease(root: HTMLElement): () => void {
     document.removeEventListener("pointerdown", down, true);
     document.removeEventListener("pointerup", up, true);
     document.removeEventListener("pointercancel", clear, true);
+    document.removeEventListener("touchstart", touchStart, true);
+    document.removeEventListener("touchend", touchEnd, true);
+    document.removeEventListener("touchcancel", clear, true);
     document.removeEventListener("visibilitychange", clear);
     document.removeEventListener("mousedown", compatibility, true);
     document.removeEventListener("click", compatibility, true);

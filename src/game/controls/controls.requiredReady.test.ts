@@ -276,6 +276,7 @@ it("attaches one UI-scoped root with the canonical readiness ports independently
     created,
     document: {},
     options: { requiredReady: () => ready, subscribeRequired: subscribe },
+    parent: {},
     root,
     state: { accepts: () => false },
   });
@@ -293,12 +294,14 @@ it("attaches one UI-scoped root with the canonical readiness ports independently
       allowNonPrimaryTouch: boolean;
       pointerRelease: { pointerTarget: unknown };
       required: { ready: () => boolean; subscribe: typeof subscribe };
+      scopeParent: unknown;
     },
     unknown,
   ];
   expect(element).toBe(root);
   expect(policy.allowNonPrimaryTouch).toBe(true);
   expect(policy.pointerRelease.pointerTarget).toBe(sandbox.document);
+  expect(policy.scopeParent).toBe(sandbox.parent);
   expect(policy.required.subscribe).toBe(subscribe);
   expect(policy.required.ready()).toBe(false);
   ready = true;
