@@ -57,7 +57,7 @@ const WHIRLPOOL = {
   ice: mat("#f2f8f6", "#c9dedb", "#9dbcbc"),
   // The tail's bands from the core out, lightening toward the field, and the coma's two discs.
   tailBands: ["#3f8c8c", "#5ea9a5", "#84c3bc", "#a6d6ce"] as const,
-  coma: ["#d6efea", "#eef8f6"] as const,
+  coma: ["#d6efea", "#568986"] as const,
   dust: mat("#5f8e88", "#4b7570", "#385a58"),
   eye: mat("#2a6676", "#1c4a57", "#123842"),
 };
@@ -308,7 +308,7 @@ function sunstone(): Mesh {
 
 // ------------------------------------------------------------------ Whirlpool
 
-// Ice comet: a compact ice nucleus in a short pale coma, and a long tail streaming away up and to
+// Ice comet: a compact ice nucleus in a short two-tone coma, and a long tail streaming away up and to
 // screen right in a layer of its own (field paint, no keyline): nested flat bands that widen and
 // lighten toward the field from a teal core, with three separated streaks beside them.
 function iceComet(): { tail: Mesh; head: Mesh } {
@@ -356,7 +356,7 @@ function iceComet(): { tail: Mesh; head: Mesh } {
   band(44, 188, wedge(2.6), 1, 31, 0, WHIRLPOOL.tailBands[2]);
   band(60, 214, wedge(2.2), 1, 40, 0, WHIRLPOOL.tailBands[3]);
   band(52, 178, wedge(2.4), 1, -30, 0, WHIRLPOOL.tailBands[3]);
-  // The coma: two pale discs round the nucleus, drawn out a little toward the tail.
+  // The coma: two discs round the nucleus, drawn out a little toward the tail.
   const disc = (radius: number, stretch: number, depth: number, colour: string) =>
     meshExtrude(
       head,

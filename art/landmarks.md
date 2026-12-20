@@ -81,7 +81,7 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 - Ice comet: the head layer is a compact faceted ice nucleus `#f2f8f6`
   (`#c9dedb`, `#9dbcbc`) in a short coma of two flat discs, `#d6efea` and
-  `#eef8f6`, drawn out a little toward the tail, with two lavender ice chips.
+  `#568986`, drawn out a little toward the tail, with two lavender ice chips.
   The tail layer streams 14 degrees above screen right: four nested flat
   bands, each longer and wider than the one inside it, from the teal core
   `#3f8c8c` through `#5ea9a5` and `#84c3bc` to `#a6d6ce`, so the tail widens
