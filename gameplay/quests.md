@@ -610,12 +610,27 @@ They are provisional until the pacing simulation runs.
 | ---------------------: |
 |                  20–30 |
 
-Ada sells unsold charts by docking at any station in their galaxy. Unsold
-charts do not add a row to Pause → Quests. Selling the last chart clears any
-active chart-sale guidance.
+On each Scan that creates an unsold chart, show “Chart acquired · Sell at any
+station” using the existing scan receipt presentation. Scans that complete a
+survey job keep the job completion receipt.
+
+While the current galaxy has unsold charts, show a Survey icon with the exact
+count in the flight status pill, such as ×3. Its accessible label names the
+unsold charts and their count. Activating it opens the existing chart-sale
+details with the total Stardust payout, “Any station here will buy them.” and
+Track or Untrack. Close returns to flight. Include one chart-sale row in the
+current galaxy's Quests / Jobs list, with its count and the same details.
+The row consumes no job slot. Selling the last chart clears its HUD segment,
+list row and tracking, as does withdrawing the last chart from sale.
 
 The first chart of a save adds Astra's chart hint after its "New place mapped."
 conversation ([In-flight conversations](player-copy.md#in-flight-conversations)).
+While unsold charts remain in Ada's current galaxy, periodically remind her:
+“Let's dock at a station to sell our charts.” Use the existing 60-second
+ordinary narration interval in active flight time and the ordinary dialogue
+priority and safety rules. Recheck unsold charts and relevance before display.
+Stop and clear queued reminders when no charts remain in the current galaxy.
+Returning to a galaxy with unsold charts restores the reminder eligibility.
 
 | Key           | Text                             |
 | ------------- | -------------------------------- |

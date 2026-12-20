@@ -1621,9 +1621,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | about 2 logical pixels | Thickness of the recharge delay strip                               | Shield bar                            |
 
 - The status pill at the top left, beside the pause button, shows the Stardust
-  count. While Ada carries ore, a divider and an ore icon with its count follow;
-  while she carries a job or story item or tows a craft, a divider and its icon
-  follow last. Each segment leaves when empty. Stardust and ore gains show "+N"
+  count. While Ada carries ore, a divider and an ore icon with its count follow.
+  Unsold charts in the current galaxy add a Survey icon and ×{count}, before
+  the carried job or story item or tow segment. Each segment leaves when empty.
+  The chart segment opens [chart-sale details](quests.md#chart-sales). Stardust and ore gains show "+N"
   ticks just below their counts, with the gain in the same at most five
   character format as the count ("+44.4k"). Gain ticks last 1.2 seconds,
   including the hold and fade. Ore spent on shield recharge shows
