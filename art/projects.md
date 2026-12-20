@@ -61,18 +61,17 @@ Selected effect lines from Gameplay:
 ## Donation confirm
 
 Selecting a project opens its detail over the dimmed Projects page.
-Cancel, the close X, outside tap, back and Escape dismiss one layer and
+Back, the close X, outside tap and Escape dismiss one layer and
 return focus to the project row or an available board control.
 
 Use the [shared Station detail layout](shop.md#buy-confirm). The project
-glyph sits to the left of the title. An eligible donation uses
-`donateTitle` ("Donate to {name}?"). A guarded detail uses the project name.
+glyph sits to the left of the project name in both eligible and guarded details.
 
 Below the header, show the `projectAbout<Project>` description and the
 Donation amount with the Stardust icon and equivalent spoken text. Omit
 the projected balance and the amount that would remain unfunded.
 
-Cancel is on the left and Donate is on the right. An eligible Donate action
+Back is on the left and Donate is on the right. An eligible Donate action
 shows the quoted amount. An unavailable donation keeps its reason and the
 [refusal cue](controls.md#refusal-cue).
 

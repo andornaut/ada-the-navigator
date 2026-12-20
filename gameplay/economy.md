@@ -484,8 +484,8 @@ Ownership, shop categories, prices and the one-time story
 holodisk follow their existing rules. Restocking never buys gear for Ada.
 Names, prices and unlocks follow the canonical catalogue.
 
-A purchasable Shop row opens a Buy or Cancel confirmation with the item,
-icon and price. Most confirmations use a Small card. Ammo uses a Medium card
+A purchasable Shop row opens item details with the item title, icon, price,
+Back and Buy. Most details use a Small card. Ammo uses a Medium card
 with the pack quantity in the heading, such as “Multi-Laser ammo [×90]”.
 The ammo card omits the description row. On return, focus goes to the same
 offer or the nearest available one. Unaffordable, locked and full-ammo rows
@@ -796,7 +796,6 @@ The shield shop row reuses the existing `shield` label.
 | `shopShip`                   | Ship                                                                      |
 | `owned`                      | Owned                                                                     |
 | `level`                      | Level {level} of {max}                                                    |
-| `confirmTitle`               | Buy {name}?                                                               |
 | `confirmLeft`                | {amount} left after                                                       |
 | `confirmBuy`                 | Buy                                                                       |
 | `confirmCancel`              | Cancel                                                                    |
@@ -815,7 +814,6 @@ The shield shop row reuses the existing `shield` label.
 | `outOfAmmo`                  | {weapon} empty. Laser equipped.                                           |
 | `weaponAmmoLabel`            | {weapon}, {count} left                                                    |
 | `projectProgress`            | {paid} of {price}                                                         |
-| `donateTitle`                | Donate to {name}?                                                         |
 | `undock`                     | Undock                                                                    |
 | `stationWelcome`             | Welcome aboard. Trade your Stardust, or take a job.                       |
 | `inUse`                      | In use                                                                    |

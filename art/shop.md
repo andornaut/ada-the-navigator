@@ -198,12 +198,12 @@ status pattern: a small icon, `SHOP_ROW.markGap` (6), then the word in
 - Station jobs and posted leads carry no mark.
 
 Job and activity offers use the [shared Station detail layout](#buy-confirm)
-with Cancel and Accept. The job glyph and name share the header. Reward
+with Back and Accept. The job glyph and name share the header. Reward
 shows the amount and Stardust icon with equivalent spoken text. A busy offer
 shows the refusal reason and keeps Accept unavailable. A held task uses
-the same layout with the Drop question in the header, then the task name
-and the same category-prefixed description and brief. Its actions are
-Cancel and Drop. The non-Dock `activityDrop` model confirmation uses the
+the same layout with the task name in the header and the same
+category-prefixed description and brief. A held job offers Back, Track or
+Untrack, and Drop. A held activity offers Back and Drop. The non-Dock `activityDrop` model confirmation uses the
 [interaction material-choice path](layout.md#conversation-card).
 
 Funded project rows cannot activate. See [Donation confirm](projects.md#donation-confirm)
@@ -228,7 +228,7 @@ confirmation or success summary.
 ## Buy confirm
 
 Opens over the shop, which dims and stays inactive behind it. The top-right
-X invokes Cancel. An outside tap, back and Escape use the same one-layer
+X dismisses the detail. An outside tap, Back and Escape use the same one-layer
 path where dismissal is allowed. Keep the shop open and restore focus to
 the invoking item, the nearest available offer after a stock change or
 the Shop footer action.
@@ -238,15 +238,15 @@ share the same detail card.
 
 1. The existing item or task glyph is to the left of the title. Centre both
    as a group, clear of the top-right X. Wrapped title text is start aligned.
-   Shop titles show the item name and applicable level or pack quantity.
-2. A distinct subject, such as the held job name in a Drop confirmation.
-3. The centred description with any category prefix on the same line,
+   Titles show the subject name and applicable level or pack quantity. The
+   tracked badge sits beside the job title when applicable.
+2. The centred description with any category prefix on the same line,
    followed by the keeper's brief when supplied.
    Equipment and weapon upgrade details show "Level {level} of {max}"
    before the effect or status text. The level matches the stock row and title.
-4. The applicable amount and refusal text. A Shop quote is centred in cream
+3. The applicable amount and refusal text. A Shop quote is centred in cream
    with `icon-stardust-20`, including when Buy is unavailable. Omit the
    projected remaining Stardust balance. An unavailable reason draws in body
    cream with the no-entry glyph inline before its first word
    ([Refusal notice](controls.md#refusal-notice)); no reason draws red text.
-5. Cancel on the left and the guarded primary action on the right. Shop uses Buy.
+4. Back on the left and the guarded primary action on the right. Shop uses Buy.

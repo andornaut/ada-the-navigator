@@ -45,12 +45,12 @@ return one layer to the Station welcome. Projects follow
   An offer that does not fit stays on the board and shows when a row frees up.
   Projects use their own pane and take no Jobs rows.
 - The job row opens details with the job icon, title, objective, Reward with
-  its Stardust amount, Cancel and Accept. A short galaxy-specific brief
+  its Stardust amount, Back and Accept. A short galaxy-specific brief
   can add context for the actual job type. Preserve objective facts.
 - Ada holds at most one station job per galaxy. An unavailable Accept
   preserves the refusal text “Finish or drop your current job first.”
 - The held job is marked Active, with Drop, on every board in its galaxy.
-  The held-job modal asks "Drop this job?" and shows Cancel, Track and Drop
+  The held-job detail shows the job name as its title and Back, Track and Drop
   in that order. If Ada already tracks this job, show Untrack
   in the same position. Tracking toggles Ada's single selection and keeps the
   modal open. Dropping loses the job's progress and returns it to the board
@@ -329,7 +329,6 @@ linked details and checklist visible in their existing views.
 | `jobAccept`           | Accept                                        |
 | `jobActive`           | Active                                        |
 | `jobDrop`             | Drop                                          |
-| `jobDropTitle`        | Drop this job?                                |
 | `jobDropCancel`       | Cancel                                        |
 | `jobBusy`             | Finish or drop your current job first.        |
 | `jobReward`           | {amount} Stardust                             |
