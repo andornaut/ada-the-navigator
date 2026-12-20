@@ -11,7 +11,6 @@ import type { PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress
 import { SCROLL } from "../../data/layout.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import {
-  guardTouchRelease,
   inCurrentView,
   invalidatePressScope,
   rootPressGuard,
@@ -49,8 +48,6 @@ if (ADA_DISCRETE_CONTROLS === DISCRETE_CONTROLS) {
 
 export interface AdaActionRootOptions {
   readonly allowNonPrimaryTouch?: boolean;
-  /** Intended DOM parent when this root is built before publication. */
-  readonly scopeParent?: HTMLElement;
   /** Opt in only when the caller has no parallel pointer-release activation. */
   readonly pointerRelease?: ActionRootPointerRelease;
   /** CSS px per base px at a control, for its hold slop; the view unit unless given. */
@@ -68,7 +65,7 @@ export interface AdaActionRootOptions {
  */
 export function createAdaActionRoot(options: AdaActionRootOptions, root: HTMLElement): ActionRoot {
   const document = root.ownerDocument;
-  const scope = rootPressGuard(root, options.scopeParent);
+  const scope = rootPressGuard(root);
   const eligible = () =>
     root.isConnected && !document.hidden && (options.required?.ready() ?? true);
   const guard: PressGuard = {
@@ -95,7 +92,6 @@ export function createAdaActionRoot(options: AdaActionRootOptions, root: HTMLEle
       subscribe: (cancel) => {
         const invalidate = () => invalidatePressScope(root);
         const stops = [
-          guardTouchRelease(root),
           subscribePressScope(cancel, root),
           watchVisibilitySignals(
             { pageHideTarget: document.defaultView, visibilityTarget: document },

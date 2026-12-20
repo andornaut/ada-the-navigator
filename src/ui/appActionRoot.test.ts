@@ -33,6 +33,11 @@ class Element extends EventTarget {
 }
 class FixtureDocument extends EventTarget {
   hidden = false;
+  hitTarget: Element | null = null;
+  activeElement: Element | null = null;
+  elementFromPoint() {
+    return this.hitTarget;
+  }
   defaultView = Object.assign(new EventTarget(), {
     Element,
     HTMLButtonElement: class {},
@@ -210,7 +215,10 @@ it("consumes a native touch that opens a modal before compatibility activation",
   dialog.parentElement = app;
   control.parentElement = dialog;
   const html = (element: Element) => element as unknown as HTMLElement;
-  const actions = createAdaActionRoot({ unit: () => 1 }, html(app));
+  const actions = createAdaActionRoot(
+    { pointerRelease: { pointerTarget: document as unknown as Document }, unit: () => 1 },
+    html(app),
+  );
   let leave: (() => void) | undefined;
   const unbind = actions.bind(
     { activate: () => (leave = enterPressView(html(app), html(dialog))), available: () => true },
@@ -218,11 +226,17 @@ it("consumes a native touch that opens a modal before compatibility activation",
   );
   const dispatch = (type: string, target: Element) => {
     const event = new Event(type, { cancelable: true });
+    const path: EventTarget[] = [];
+    for (let node: Element | null = target; node; node = node.parentElement) {
+      path.push(node);
+    }
+    path.push(document, document.defaultView);
     Object.defineProperties(event, {
       button: { value: 0 },
       changedTouches: { value: [{ identifier: 3 }] },
       clientX: { value: 41 },
       clientY: { value: 82 },
+      composedPath: { value: () => path },
       detail: { value: type === "click" ? 1 : 0 },
       isPrimary: { value: true },
       isTrusted: { value: true },
@@ -231,6 +245,7 @@ it("consumes a native touch that opens a modal before compatibility activation",
       target: { value: target },
       touches: { value: [{ identifier: 3 }] },
     });
+    document.hitTarget = target;
     document.dispatchEvent(event);
     return event;
   };
@@ -238,7 +253,7 @@ it("consumes a native touch that opens a modal before compatibility activation",
     dispatch("pointerdown", opener);
     dispatch("touchstart", opener);
     dispatch("pointerup", opener);
-    actions.resolveHold(html(opener))!.activate();
+    expect(leave).toBeDefined();
     expect(dispatch("touchend", opener).defaultPrevented).toBe(true);
     expect(dispatch("click", control).defaultPrevented).toBe(true);
     // A fresh touch in the opened modal is admitted.
@@ -256,7 +271,10 @@ it("consumes a native touch that opens a modal before compatibility activation",
       dispatch("pointerup", control);
       expect(dispatch("touchend", control).defaultPrevented).toBe(false);
       expect(dispatch("click", opener).defaultPrevented).toBe(false);
-      actions.resolveHold(html(opener))!.activate();
+      dispatch("pointerdown", opener);
+      dispatch("touchstart", opener);
+      dispatch("pointerup", opener);
+      dispatch("touchend", opener);
     }
   } finally {
     leave?.();

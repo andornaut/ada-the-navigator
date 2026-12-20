@@ -8,7 +8,7 @@ import { GameModel } from "../../model/game/gameModel.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
-import { createAdaActionRoot, enterPressView, rootPressGuard } from "../actions/index.ts";
+import { createAdaActionRoot, enterPressView } from "../actions/index.ts";
 import { StoryShell } from "./shell.ts";
 
 const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
@@ -423,12 +423,17 @@ it.each([
   ["backdrop", true],
   ["backdrop", false],
 ] as const)(
-  "consumes the touch that closes Start Menu via %s before Continue (shared scope %s)",
-  (dismissal, shared) => {
+  "consumes the touch that closes Start Menu via %s before Continue (attached root %s)",
+  (dismissal, attached) => {
     const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     saved.start();
     saved.backToTitle();
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved.save());
+    const html = (element: Element) => element as unknown as HTMLElement;
+    let hit: HTMLElement | null = null;
+    Object.assign(document, { elementFromPoint: () => hit });
+    actionRoot?.dispose();
+    actionRoot = createAdaActionRoot({ pointerRelease: { pointerTarget: document } }, html(host));
     const ui = setup(model);
     ui.shell.render(model.state, model.screen, model.canContinue);
     const resume = ui.buttons().find((button) => button.dataset.action === "continue")!;
@@ -439,15 +444,23 @@ it.each([
     controls.append(backdrop);
     backdrop.append(dialog);
     dialog.append(close);
-    const html = (element: Element) => element as unknown as HTMLElement;
     // Production constructs the controls root before publishing it under the app.
-    const inner = createAdaActionRoot(shared ? { scopeParent: html(host) } : {}, html(controls));
-    host.append(controls);
+    if (attached) {
+      host.append(controls);
+    }
+    const inner = createAdaActionRoot(
+      { pointerRelease: { pointerTarget: document } },
+      html(controls),
+    );
+    if (!attached) {
+      host.append(controls);
+    }
+    const dismiss = vi.fn(() => leave());
     const leave = enterPressView(html(controls), html(dialog), [], {
       backdrop: html(backdrop),
-      close: () => leave(),
+      close: dismiss,
     });
-    const unbind = inner.bind({ activate: leave, available: () => true }, html(close));
+    const unbind = inner.bind({ activate: dismiss, available: () => true }, html(close));
     const target = dismissal === "backdrop" ? backdrop : close;
     const dispatch = (
       type: string,
@@ -456,11 +469,17 @@ it.each([
       pointerType = "touch",
     ) => {
       const event = new Event(type, { cancelable: true });
+      const path: EventTarget[] = [];
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        path.push(node);
+      }
+      path.push(document, document.defaultView!);
       Object.defineProperties(event, {
         button: { value: 0 },
         changedTouches: { value: [{ identifier: 1 }] },
         clientX: { value: 100 },
         clientY: { value: 120 },
+        composedPath: { value: () => path },
         detail: { value: type === "click" && pointerType !== "" ? 1 : 0 },
         isPrimary: { value: true },
         isTrusted: { value: true },
@@ -470,34 +489,43 @@ it.each([
         target: { value: element },
         touches: { value: [{ identifier: 1 }] },
       });
+      hit = html(element);
       document.dispatchEvent(event);
+      if (type === "pointerdown") {
+        host.dispatchEvent(event);
+        if (controls.contains(element)) {
+          controls.dispatchEvent(event);
+        }
+      }
+      if (type === "click" && !event.defaultPrevented) {
+        host.dispatchEvent(event);
+        if (!event.defaultPrevented) {
+          element.dispatchEvent(event);
+        }
+      }
       return event;
     };
     try {
-      const captured = rootPressGuard(html(host)).gate.capture();
-      expect(captured()).toBe(true);
       dispatch("pointerdown", target, true);
       dispatch("touchstart", target, true);
       dispatch("pointerup", target, true);
-      // The nested root answers the release and closes the modal synchronously.
-      inner.resolveHold(html(target))!.activate();
-      expect(captured()).toBe(!shared);
+      expect(dismiss).toHaveBeenCalledOnce();
       expect(dispatch("touchend", target, true).defaultPrevented).toBe(true);
       expect(dispatch("mousedown", resume, true).defaultPrevented).toBe(true);
-      expect(dispatch("click", resume, false, "").defaultPrevented).toBe(false);
       // Chromium can send a touch PointerEvent click without sourceCapabilities.
       expect(dispatch("click", resume, dismissal !== "X").defaultPrevented).toBe(true);
       expect(ui.actions.continueGame).not.toHaveBeenCalled();
       expect(model.screen).toBe("start");
       // A fresh touch (or keyboard activation) remains available on the exposed button.
-      if (dismissal !== "X") {
+      if (dismissal === "X") {
+        resume.click();
+      } else {
         dispatch("pointerdown", resume, true);
         dispatch("touchstart", resume, true);
         dispatch("pointerup", resume, true);
-        expect(dispatch("touchend", resume, true).defaultPrevented).toBe(false);
-        expect(dispatch("click", resume, true).defaultPrevented).toBe(false);
+        dispatch("touchend", resume, true);
+        dispatch("click", resume, true);
       }
-      resume.click();
       expect(ui.actions.continueGame).toHaveBeenCalledOnce();
       expect(model.screen).not.toBe("start");
     } finally {

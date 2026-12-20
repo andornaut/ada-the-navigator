@@ -341,7 +341,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
             ready: requiredReady,
             subscribe: options.subscribeRequired ?? (() => () => {}),
           },
-          scopeParent: parent,
         },
         root,
       )),
