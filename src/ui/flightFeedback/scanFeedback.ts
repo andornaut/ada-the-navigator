@@ -1,5 +1,6 @@
 import { isPositive } from "@andornaut/game-kit/runtime/json";
 
+import { CONTENT } from "../../data/content.ts";
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import type { ScanOutcome, ScanQuestIdentity } from "../../model/index.ts";
 import { chipGlyph } from "../map/index.ts";
@@ -22,7 +23,7 @@ export function scanFeedbackContents(outcome: ScanOutcome): readonly ScanFeedbac
         glyph: chipGlyph({ identified: true, symbol: outcome.target.symbol }),
         kind: "scan",
         outcome,
-        text: outcome.target.name,
+        text: outcome.chartAcquired ? CONTENT.labels.chartAcquired! : outcome.target.name,
       },
     ];
   }

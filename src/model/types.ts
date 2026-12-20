@@ -396,6 +396,7 @@ export interface GalaxyProgress {
    * with none. A charted landmark not listed has sold or paid its survey.
    */
   unsoldCharts?: string[];
+  chartSaleReminder?: { remaining: number; played?: true };
   /** Funded projects whose world change has played its reveal, in reveal order. */
   revealed: string[];
   /**

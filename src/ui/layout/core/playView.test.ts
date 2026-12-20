@@ -334,6 +334,15 @@ describe("HUD anchors", () => {
     },
   );
 
+  it("adds the exact chart count slot before the cargo segment", () => {
+    const counts = { ore: "18", stardust: "42" };
+    expect(
+      statusPillWidth({ ...counts, charts: "×3" }, "carrying") -
+        statusPillWidth(counts, "carrying"),
+    ).toBeCloseTo(49 + countSlot("×3"), 1);
+    expect(countWidth("×3")).toBeCloseTo(18.24, 2);
+  });
+
   it("move only the right edge as a count grows: the left stays and the ore slot shifts", () => {
     const small = statusTickCentres({ ore: "3", stardust: "7" });
     const large = statusTickCentres({ ore: "3", stardust: "9999m" });

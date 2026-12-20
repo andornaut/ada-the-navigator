@@ -36,7 +36,7 @@ import { isPlatformWeapon, type PlatformWeapon } from "../data/enemySignatures.t
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
-import { JOB_TYPES } from "../data/jobs.ts";
+import { CHART_SALE_REMINDER_SECONDS, JOB_TYPES } from "../data/jobs.ts";
 import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { CARTWHEEL_PREVIOUS_PROJECT_COSTS, galaxyProjects } from "../data/projects.ts";
@@ -1661,6 +1661,14 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
         !chartedIds(id as GalaxyNumber, p.charted) ||
         !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
+        (p.chartSaleReminder !== undefined &&
+          (!Array.isArray(p.unsoldCharts) ||
+            !p.unsoldCharts.length ||
+            !isRecord(p.chartSaleReminder) ||
+            !isNonnegative(p.chartSaleReminder.remaining) ||
+            p.chartSaleReminder.remaining > CHART_SALE_REMINDER_SECONDS ||
+            (p.chartSaleReminder.played !== undefined &&
+              (p.chartSaleReminder.played !== true || p.chartSaleReminder.remaining !== 0)))) ||
         !revealedProjects(
           id,
           {

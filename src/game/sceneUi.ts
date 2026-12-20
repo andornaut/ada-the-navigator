@@ -72,6 +72,7 @@ import type { FlightAudio } from "../model/flight/index.ts";
 import { type CompletionCue, GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
   canFundProject,
+  chartsQuestId,
   fill,
   type FlightEvent,
   type FlightState,
@@ -2111,7 +2112,17 @@ export function renderStatus(scene: UiContext): void {
     shieldOreFlights.set(scene, flight);
   }
   const aboard = scene.model.aboard;
+  const chartCount = flight ? (state.progress[flight.galaxy]?.unsoldCharts?.length ?? 0) : 0;
   scene.controls.setStatus({
+    ...(flight && chartCount
+      ? {
+          charts: {
+            count: chartCount,
+            label: fill(CONTENT.labels.chartsCount ?? "", { count: chartCount }),
+            questId: chartsQuestId(flight.galaxy),
+          },
+        }
+      : {}),
     aboard: aboard && { kind: aboard.kind, label: aboardLabel(CONTENT.labels, aboard) },
     capacity: scene.model.shieldMax,
     level: state.flight?.levels.shield ?? state.economy.levels.shield,

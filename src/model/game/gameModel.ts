@@ -53,7 +53,7 @@ import {
 } from "../../data/galaxies.ts";
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
-import { JOB_TUNING } from "../../data/jobs.ts";
+import { CHART_SALE_REMINDER_SECONDS, JOB_TUNING } from "../../data/jobs.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
@@ -3527,6 +3527,7 @@ export class GameModel {
     site = landmarkById(flight.galaxy, targetId),
     leadStation?: string,
     wreckRecovered?: true,
+    chartAcquired?: true,
   ): void {
     if (!site) {
       return;
@@ -3544,6 +3545,7 @@ export class GameModel {
     }
     const outcome = immutableScanOutcome({
       ...(actionLead ? { actionLead } : {}),
+      ...(chartAcquired ? { chartAcquired } : {}),
       completions,
       galaxy: flight.galaxy,
       ...(leadStation === undefined ? {} : { leadStation }),
@@ -4059,6 +4061,7 @@ export class GameModel {
     const progress = this.state.progress[galaxy];
     const charts = progress.unsoldCharts ?? [];
     delete progress.unsoldCharts;
+    delete progress.chartSaleReminder;
     if (!charts.length) {
       return undefined;
     }
@@ -4075,6 +4078,7 @@ export class GameModel {
       progress.unsoldCharts = charts;
     } else {
       delete progress.unsoldCharts;
+      delete progress.chartSaleReminder;
       this.endChartTrack(galaxy);
     }
   }
@@ -5490,6 +5494,7 @@ export class GameModel {
     const ship = shipTuning(ECONOMY, this.content, f.levels);
     this.offerShieldOreGuidance(ship, events, f);
     this.offerTaskGuidance(f);
+    this.offerChartSaleReminder(f, f.time - flightTimeBeforeStep);
     const view = {
       height: input.viewportHeight ?? SCREEN.height,
       width: input.viewportWidth ?? SCREEN.width,
@@ -6261,7 +6266,10 @@ export class GameModel {
       const charts = (this.current.unsoldCharts ??= []);
       charts.push(scan.id);
       this.chartedForSale = true;
-      this.emitScanOutcome(flight, scan.id, "scan", []);
+      if (!this.current.chartSaleReminder || this.current.chartSaleReminder.played) {
+        this.current.chartSaleReminder = { remaining: CHART_SALE_REMINDER_SECONDS };
+      }
+      this.emitScanOutcome(flight, scan.id, "scan", [], scan, undefined, undefined, true);
     }
     this.stepJob(flight);
     if (flight.galaxy === 5 && this.current.stage >= 6) {
@@ -7299,6 +7307,32 @@ export class GameModel {
 
   private taskGuidanceId({ key, task }: TaskGuidance): string {
     return `task:guidance:${task}:${key}`;
+  }
+
+  private offerChartSaleReminder(flight: FlightState, elapsed: number): void {
+    const progress = this.state.progress[flight.galaxy];
+    const reminder = progress.chartSaleReminder;
+    if (!reminder || reminder.played || !progress.unsoldCharts?.length) {
+      return;
+    }
+    reminder.remaining = Math.max(0, reminder.remaining - elapsed);
+    if (reminder.remaining > 0) {
+      return;
+    }
+    this.talk.flightGuidance(
+      {
+        id: `guidance:chart-sale:${flight.galaxy}`,
+        onFirstShowing: () => {
+          reminder.played = true;
+        },
+        relevant: () =>
+          this.state.flight === flight &&
+          !this.state.docked &&
+          progress.chartSaleReminder === reminder &&
+          Boolean(progress.unsoldCharts?.length),
+      },
+      { speaker: "astra", text: this.label("chartReminder") },
+    );
   }
 
   private offerTaskGuidance(flight: FlightState): void {

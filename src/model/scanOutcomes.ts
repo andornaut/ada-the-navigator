@@ -28,6 +28,7 @@ export interface ScanOutcome {
   readonly leadStation?: string;
   readonly actionLead?: ScanActionLead;
   readonly wreckRecovered?: true;
+  readonly chartAcquired?: true;
 }
 
 /** Outcome facts are detached from mutable quest state before the once-only presentation drain. */

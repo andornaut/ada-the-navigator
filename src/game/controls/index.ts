@@ -579,6 +579,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       if (!state.accepts()) {
         return;
       }
+      if (kind === "charts") {
+        if (statusView?.charts) {
+          pause.openQuest(statusView.charts.questId, "flight");
+        }
+        return;
+      }
       // The resource button holds its own icon.
       const iconSource = origin.querySelector<HTMLElement>(
         kind === "aboard"
@@ -809,7 +815,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     const aboard = statusView?.aboard?.kind ?? null;
     // The pill's width as it draws now, from the counts it shows.
     const width = statusPillWidth(
-      { ore: pillCount(ore), stardust: pillCount(statusView?.stardust ?? 0) },
+      {
+        ...(statusView?.charts ? { charts: `×${statusView.charts.count}` } : {}),
+        ore: pillCount(ore),
+        stardust: pillCount(statusView?.stardust ?? 0),
+      },
       aboard,
     );
     const count = weaponIds.length;

@@ -125,6 +125,7 @@ export function countSlot(text: string): number {
 
 /** The counts the pill shows: the Stardust count, and the ore count while Ada carries ore. */
 export interface StatusCounts {
+  readonly charts?: string;
   readonly ore: string | null;
   readonly stardust: string;
 }
@@ -144,6 +145,7 @@ export function statusPillWidth(counts: StatusCounts, aboard: StatusAboardKind |
     countSlot(counts.stardust) +
     statusEndPadding(aboard) +
     (counts.ore === null ? 0 : ORE_LEAD + countSlot(counts.ore)) +
+    (counts.charts ? ORE_LEAD + countSlot(counts.charts) : 0) +
     (aboard ? DIVIDED : 0)
   );
 }

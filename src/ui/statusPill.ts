@@ -479,6 +479,10 @@ ${SHIELD_PILL.bars
   margin-right:${units(STATUS_PILL.iconGap)};
   ${cargoIcon(CARGO_ICONS.ore)}
 }
+.ada-controls .ada-status-charts{
+  margin-right:${units(STATUS_PILL.iconGap)};
+  ${cargoIcon(uiIconUrl("icon-job-survey"))}
+}
 .ada-controls .ada-status-cargo[data-kind=carrying]{
   ${cargoIcon(CARGO_ICONS.carrying)}
 }
@@ -542,6 +546,7 @@ ${SHIELD_ACTION}[data-ui-pressed] .ada-status-shield{
 `;
 
 export interface StatusView {
+  readonly charts?: { readonly count: number; readonly questId: string; readonly label: string };
   /** What Ada carries or tows and its spoken label, such as "Carrying: a crate", or null. */
   readonly aboard: { readonly kind: StatusAboardKind; readonly label: string } | null;
   readonly capacity: number;
@@ -702,7 +707,10 @@ function bump(element: HTMLElement): void {
 export function createStatusPill(
   parent: HTMLElement,
   options: {
-    readonly onResource?: (kind: "ore" | "stardust" | "aboard", origin: HTMLElement) => void;
+    readonly onResource?: (
+      kind: "ore" | "stardust" | "aboard" | "charts",
+      origin: HTMLElement,
+    ) => void;
     readonly onShield?: (origin: HTMLElement) => void;
     readonly reducedMotion: () => boolean;
     readonly shieldLabel: string;
@@ -797,12 +805,23 @@ export function createStatusPill(
   oreIcon.setAttribute("role", "img");
   const ore = createCounter("ore", options.reducedMotion);
   ore.slot.hidden = true;
+  const chartsDivider = part("ada-status-divider");
+  const chartsIcon = part("ada-status-cargo ada-status-charts");
+  const chartsSlot = part("ada-status-slot ada-status-charts-slot");
+  const chartsCount = part("ada-status-count");
+  chartsCount.hidden = false;
+  const chartsText = document.createTextNode("");
+  chartsCount.append(chartsText);
+  chartsSlot.append(chartsCount);
   const aboardDivider = part("ada-status-divider");
   const aboardIcon = part("ada-status-cargo ada-status-aboard");
   aboardIcon.removeAttribute("aria-hidden");
   aboardIcon.setAttribute("role", "img");
   // A resource opens its details: a Kit button holding its icon and count, its face the pill's.
-  const resourceButton = (kind: "ore" | "stardust" | "aboard", parts: readonly HTMLElement[]) => {
+  const resourceButton = (
+    kind: "ore" | "stardust" | "aboard" | "charts",
+    parts: readonly HTMLElement[],
+  ) => {
     const kit = adaActions(parent).button({
       appearance: { contentClassName: "ada-resource-content", layout: "caller" },
       content: { children: [...parts], kind: "compound" },
@@ -833,14 +852,34 @@ export function createStatusPill(
   const resources = options.onResource
     ? {
         aboard: resourceButton("aboard", [aboardIcon]),
+        charts: resourceButton("charts", [chartsIcon, chartsSlot]),
         ore: resourceButton("ore", [oreIcon, ore.slot]),
         stardust: resourceButton("stardust", [sparkle, stardust.slot]),
       }
     : undefined;
   root.append(
     ...(resources
-      ? [resources.stardust, oreDivider, resources.ore, aboardDivider, resources.aboard]
-      : [sparkle, stardust.slot, oreDivider, oreIcon, ore.slot, aboardDivider, aboardIcon]),
+      ? [
+          resources.stardust,
+          oreDivider,
+          resources.ore,
+          chartsDivider,
+          resources.charts,
+          aboardDivider,
+          resources.aboard,
+        ]
+      : [
+          sparkle,
+          stardust.slot,
+          oreDivider,
+          oreIcon,
+          ore.slot,
+          chartsDivider,
+          chartsIcon,
+          chartsSlot,
+          aboardDivider,
+          aboardIcon,
+        ]),
   );
 
   const disposeInputs = () => {
@@ -991,6 +1030,23 @@ export function createStatusPill(
       }
       if (oreIcon.getAttribute("aria-label") !== view.oreLabel) {
         oreIcon.setAttribute("aria-label", view.oreLabel);
+      }
+      const charts = view.charts;
+      chartsDivider.hidden = !charts;
+      chartsIcon.hidden = !charts;
+      chartsSlot.hidden = !charts;
+      if (resources) {
+        resources.charts.hidden = !charts;
+        if (charts) {
+          resources.charts.setAttribute("aria-label", charts.label);
+        }
+      }
+      if (charts) {
+        const text = `×${charts.count}`;
+        if (chartsText.data !== text) {
+          chartsText.data = text;
+          chartsSlot.style.width = units(countSlot(text));
+        }
       }
       const aboard = view.aboard;
       aboardDivider.hidden = !aboard;

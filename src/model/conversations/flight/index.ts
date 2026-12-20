@@ -792,7 +792,12 @@ export class ConversationDirector {
    * Penny and lore.
    */
   flightGuidance(
-    cue: { readonly id: string; readonly relevant: () => boolean; readonly once?: boolean },
+    cue: {
+      readonly id: string;
+      readonly relevant: () => boolean;
+      readonly once?: boolean;
+      readonly onFirstShowing?: () => void;
+    },
     ...lines: readonly ConversationLine[]
   ): void {
     const galaxy = this.galaxy;
@@ -811,6 +816,7 @@ export class ConversationDirector {
       holds: always,
       instance: cue.id,
       optional: "guidance",
+      ...(cue.onFirstShowing ? { onFirstShowing: cue.onFirstShowing } : {}),
       relevant: cue.relevant,
     });
   }

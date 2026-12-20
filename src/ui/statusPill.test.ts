@@ -277,7 +277,7 @@ describe("status pill count", () => {
   });
   const pill = (
     animated = false,
-    onResource?: (kind: "ore" | "stardust" | "aboard", origin: HTMLElement) => void,
+    onResource?: (kind: "ore" | "stardust" | "aboard" | "charts", origin: HTMLElement) => void,
     onShield?: (origin: HTMLElement) => void,
     ownership: "rooted" | "unrooted" | "failing" = "rooted",
   ) => {
@@ -841,6 +841,36 @@ describe("status pill count", () => {
       expect(actions.resolveHold(target as unknown as HTMLElement)).toBeNull();
     }
     expect(onResource).toHaveBeenCalledTimes(aliases.length * 2);
+  });
+
+  it("shows and activates the exact chart count only while charts remain", () => {
+    const onResource = vi.fn();
+    const { count, resource, status } = pill(false, onResource);
+    status.setShown(true);
+    const view = {
+      ...full,
+      aboard: null,
+      lightField: false,
+      ore: 1,
+      oreLabel: "Ore",
+      stardust: 0,
+      stardustLabel: "Stardust",
+    };
+    status.setStatus(view, 0);
+    const button = resource("charts");
+    expect(button.hidden).toBe(true);
+    status.setStatus(
+      { ...view, charts: { count: 3, label: "Unsold charts: 3", questId: "charts:1" } },
+      1,
+    );
+    expect(button.hidden).toBe(false);
+    expect(button.getAttribute("aria-label")).toBe("Unsold charts: 3");
+    expect(count("charts").children[0]!.data).toBe("×3");
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    button.dispatchEvent(new Event("click", { bubbles: true }));
+    expect(onResource).toHaveBeenCalledExactlyOnceWith("charts", button);
+    status.setStatus(view, 2);
+    expect(button.hidden).toBe(true);
   });
 
   it("activates each resource once from its HUD pointer target", () => {

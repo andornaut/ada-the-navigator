@@ -14,6 +14,7 @@ import type { GalaxyNumber } from "../../data/types.ts";
 import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   activityQuestId,
+  chartsQuestId,
   type MapPlace,
   type QuestEntry,
   type QuestObjective,
@@ -427,6 +428,7 @@ export function createQuestsScreen(
               entry.galaxy === galaxy &&
               (entry.line.kind === "story" ||
                 entry.id.startsWith("job:") ||
+                entry.id === chartsQuestId(galaxy) ||
                 activityQuestId(entry.id)),
           )
         : entries);

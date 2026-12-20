@@ -529,7 +529,7 @@ it("lists current galaxy active objectives in Pause and retains other quest rout
 
   screen.setState(all, [], 1);
   screen.open(null, "list", undefined, "pause");
-  expect(rows()).toEqual([entry.id, job.id]);
+  expect(rows()).toEqual([entry.id, charts.id, job.id]);
   screen.setState(all, [], 2);
   expect(rows()).toEqual([otherStory.id, activity.id]);
   screen.setState(all, [], 3);
@@ -537,7 +537,7 @@ it("lists current galaxy active objectives in Pause and retains other quest rout
   expect(root.textContent).toContain(CONTENT.labels.questsEmpty);
   expect(root.querySelectorAll("h3")).toEqual([]);
   screen.setState(all, [], 1);
-  expect(rows()).toEqual([entry.id, job.id]);
+  expect(rows()).toEqual([entry.id, charts.id, job.id]);
 
   screen.openContext({ quests: [lead, charts], targetId: "growers" });
   expect(rows()).toEqual([lead.id, charts.id]);

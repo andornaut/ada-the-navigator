@@ -277,7 +277,7 @@ describe("chart sales", () => {
       galaxy: 1,
       jobType: "survey",
       line: {
-        description: "Any station there will buy them.",
+        description: "Any station here will buy them.",
         kind: "job",
         reward: `${chartPrice(1, first!.id)} Stardust`,
         target: null,
@@ -561,6 +561,7 @@ describe("chart sales", () => {
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.state.economy.stardust).toBeGreaterThan(before);
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
+    expect(model.state.progress[1].chartSaleReminder).toBeUndefined();
   });
 
   it("replaces a survey offer for a landmark whose chart has sold, so it never pays twice", () => {
@@ -670,6 +671,43 @@ describe("chart sales", () => {
       const galaxy = { ...saved.progress[1], unsoldCharts };
       expect(restoreSave({ ...saved, progress: { ...saved.progress, 1: galaxy } })).toBeNull();
     }
+  });
+
+  it("coalesces chart acquisitions into one delayed reminder and persists its playback", () => {
+    const model = flying();
+    const [first, second, third] = landmarkSites(1);
+    scan(model, first!.id);
+    expect(model.drainScanOutcomes()).toMatchObject([{ chartAcquired: true, targetId: first!.id }]);
+    const progress = model.state.progress[1];
+    expect(progress.chartSaleReminder?.remaining).toBe(60);
+    listen(model, 10, "unused");
+    const pending = progress.chartSaleReminder!;
+    expect(pending.remaining).toBeLessThan(60);
+    scan(model, second!.id);
+    expect(progress.chartSaleReminder).toBe(pending);
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.progress[1].chartSaleReminder).toEqual(pending);
+    expect(listen(resumed, 180, "guidance:chart-sale:1")).toContain("guidance:chart-sale:1");
+    expect(resumed.state.progress[1].chartSaleReminder).toEqual({ played: true, remaining: 0 });
+    expect(listen(resumed, 90, "unused")).not.toContain("guidance:chart-sale:1");
+    scan(resumed, third!.id);
+    expect(resumed.state.progress[1].chartSaleReminder).toEqual({ remaining: 60 });
+    dock(resumed);
+    expect(resumed.state.progress[1].chartSaleReminder).toBeUndefined();
+  });
+
+  it("suspends the pending reminder during flight in another galaxy", () => {
+    const model = flying();
+    scan(model, landmarkSites(1)[0]!.id);
+    listen(model, 10, "unused");
+    const pending = { ...model.state.progress[1].chartSaleReminder! };
+    model.returnHome();
+    model.startGalaxy(3);
+    playOpening(model);
+    expect(model.state.flight?.galaxy).toBe(3);
+    expect(listen(model, 75, "unused")).not.toContain("guidance:chart-sale:1");
+    expect(model.state.progress[1].chartSaleReminder).toEqual(pending);
+    expect(restoreSave(model.save())?.progress[1].chartSaleReminder).toEqual(pending);
   });
 
   it("plays Astra's chart hint once a save, after the first chart's mapped line", () => {

@@ -635,12 +635,12 @@ relevance before display. Selling or withdrawing all unsold charts cancels the
 pending reminder. Preserve pending and played state through save and Continue,
 and suspend the delay while Ada is in another galaxy.
 
-| Key           | Text                             |
-| ------------- | -------------------------------- |
-| `chartsTitle` | Sell {count} charts in {galaxy}  |
-| `chartTitle`  | Sell 1 chart in {galaxy}         |
-| `chartsAbout` | Any station there will buy them. |
-| `chartsSold`  | Charts sold: +{amount} Stardust  |
+| Key           | Text                            |
+| ------------- | ------------------------------- |
+| `chartsTitle` | Sell {count} charts in {galaxy} |
+| `chartTitle`  | Sell 1 chart in {galaxy}        |
+| `chartsAbout` | Any station here will buy them. |
+| `chartsSold`  | Charts sold: +{amount} Stardust |
 
 The original landmarks retain their four names per kind exactly. New
 landmarks use stable ids `landmark:{galaxy}:{index}`, with the permanent indices

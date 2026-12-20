@@ -38,6 +38,7 @@ function rewindProgress(saved: GalaxyProgress): GalaxyProgress {
       : {}),
     ...(saved.requiredSites ? { requiredSites: saved.requiredSites } : {}),
     stations: saved.stations,
+    ...(saved.chartSaleReminder ? { chartSaleReminder: { ...saved.chartSaleReminder } } : {}),
     ...(saved.unsoldCharts ? { unsoldCharts: saved.unsoldCharts } : {}),
   };
 }

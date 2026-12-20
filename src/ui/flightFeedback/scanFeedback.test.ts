@@ -27,6 +27,11 @@ describe("authoritative scan presentation receipts", () => {
       { checkbox: false, glyph: "map-wreck", kind: "scan", text: "Actual scanned target" },
     ]);
   });
+  it("shows the sale instruction for an actual new chart receipt", () => {
+    expect(scanFeedbackContents({ ...receipt(), chartAcquired: true })).toMatchObject([
+      { kind: "scan", text: "Chart acquired · Sell at any station" },
+    ]);
+  });
   it("shows a full Survey quest's icon and name without a task or checkbox", () => {
     const outcome = receipt([{ kind: "quest", quest }]);
     expect(scanFeedbackContents(outcome)).toEqual([
