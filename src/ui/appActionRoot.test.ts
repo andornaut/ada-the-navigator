@@ -34,6 +34,7 @@ class Element extends EventTarget {
 class FixtureDocument extends EventTarget {
   hidden = false;
   defaultView = Object.assign(new EventTarget(), {
+    Element,
     HTMLButtonElement: class {},
     HTMLElement: Element,
     Node: Element,
@@ -197,4 +198,58 @@ it("fences direct activation on an ancestor's required resources, hidden or iner
   expect(run).toHaveBeenCalledOnce();
   stop();
   outer.dispose();
+});
+
+it("consumes a native touch that opens a modal before compatibility activation", () => {
+  const document = new FixtureDocument();
+  const app = new Element(document);
+  const opener = new Element(document);
+  const dialog = new Element(document);
+  const control = new Element(document);
+  opener.parentElement = app;
+  dialog.parentElement = app;
+  control.parentElement = dialog;
+  const html = (element: Element) => element as unknown as HTMLElement;
+  const actions = createAdaActionRoot({ unit: () => 1 }, html(app));
+  let leave: (() => void) | undefined;
+  const unbind = actions.bind(
+    { activate: () => (leave = enterPressView(html(app), html(dialog))), available: () => true },
+    html(opener),
+  );
+  const dispatch = (type: string, target: Element) => {
+    const event = new Event(type, { cancelable: true });
+    Object.defineProperties(event, {
+      button: { value: 0 },
+      changedTouches: { value: [{ identifier: 3 }] },
+      clientX: { value: 41 },
+      clientY: { value: 82 },
+      detail: { value: type === "click" ? 1 : 0 },
+      isPrimary: { value: true },
+      isTrusted: { value: true },
+      pointerId: { value: 7 },
+      pointerType: { value: "touch" },
+      target: { value: target },
+      touches: { value: [{ identifier: 3 }] },
+    });
+    document.dispatchEvent(event);
+    return event;
+  };
+  try {
+    dispatch("pointerdown", opener);
+    dispatch("touchstart", opener);
+    dispatch("pointerup", opener);
+    actions.resolveHold(html(opener))!.activate();
+    expect(dispatch("touchend", opener).defaultPrevented).toBe(true);
+    expect(dispatch("click", control).defaultPrevented).toBe(true);
+    // A fresh touch in the opened modal is admitted.
+    dispatch("pointerdown", control);
+    dispatch("touchstart", control);
+    dispatch("pointerup", control);
+    expect(dispatch("touchend", control).defaultPrevented).toBe(false);
+    expect(dispatch("click", control).defaultPrevented).toBe(false);
+  } finally {
+    leave?.();
+    unbind();
+    actions.dispose();
+  }
 });

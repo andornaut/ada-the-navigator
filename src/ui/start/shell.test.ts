@@ -417,9 +417,14 @@ describe("held story title consumer", () => {
   });
 });
 
-it.each(["Back", "X", "backdrop"])(
-  "consumes the touch that closes Start Menu via %s before Continue",
-  (dismissal) => {
+it.each([
+  ["Back", true],
+  ["X", true],
+  ["backdrop", true],
+  ["backdrop", false],
+] as const)(
+  "consumes the touch that closes Start Menu via %s before Continue (shared scope %s)",
+  (dismissal, shared) => {
     const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     saved.start();
     saved.backToTitle();
@@ -436,7 +441,7 @@ it.each(["Back", "X", "backdrop"])(
     dialog.append(close);
     const html = (element: Element) => element as unknown as HTMLElement;
     // Production constructs the controls root before publishing it under the app.
-    const inner = createAdaActionRoot({ scopeParent: html(host) }, html(controls));
+    const inner = createAdaActionRoot(shared ? { scopeParent: html(host) } : {}, html(controls));
     host.append(controls);
     const leave = enterPressView(html(controls), html(dialog), [], {
       backdrop: html(backdrop),
@@ -476,7 +481,7 @@ it.each(["Back", "X", "backdrop"])(
       dispatch("pointerup", target, true);
       // The nested root answers the release and closes the modal synchronously.
       inner.resolveHold(html(target))!.activate();
-      expect(captured()).toBe(false);
+      expect(captured()).toBe(!shared);
       expect(dispatch("touchend", target, true).defaultPrevented).toBe(true);
       expect(dispatch("mousedown", resume, true).defaultPrevented).toBe(true);
       expect(dispatch("click", resume, false, "").defaultPrevented).toBe(false);

@@ -283,10 +283,9 @@ export function guardTouchRelease(root: HTMLElement): () => void {
           event.pointerId === release.pointerId)) &&
       event.button === 0 &&
       Math.round(event.clientX) === release.x &&
-      Math.round(event.clientY) === release.y &&
-      event.target instanceof view.Node &&
-      root.contains(event.target)
+      Math.round(event.clientY) === release.y
     ) {
+      // A compatibility event can be retargeted outside the originating action root.
       if (!release.accepted()) {
         event.preventDefault();
         event.stopImmediatePropagation();
