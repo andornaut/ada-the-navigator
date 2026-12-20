@@ -1302,6 +1302,7 @@ rules.
 | Captain’s Challenge | Defeat an optional named captain in combat.                   |
 | Clear Skies         | Defeat all four optional named captains in combat.            |
 | Stronghold Breaker  | Defeat 10 distinct hostile stations.                          |
+| Chart Collector     | Collect 50 saleable charts across all galaxies.               |
 | Cartographer        | Chart every landmark in one galaxy.                           |
 | Astra's Atlas       | Chart every landmark in all six galaxies.                     |
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
@@ -1382,6 +1383,12 @@ identify which activities were completed.
 Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
 project unlock IDs stay earned in save history and are omitted from the card.
+
+Chart Collector counts distinct landmarks whose Scan creates a saleable chart.
+Keep the credited galaxy and landmark IDs for Ada's lifetime, including after
+sale, survey withdrawal or campaign rewind. Backfill from existing unsold
+charts and any authoritative record of earlier saleable chart acquisition.
+A survey completion alone does not count.
 
 Full Circle and Six Full Circles use the local Map’s “% mapped” measure.
 It counts the explored area within the 25,000-world-unit charting circle
@@ -1465,6 +1472,7 @@ Preserve urgent dialogue priority.
 | Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.                |
 | Clear Skies         | Four captains down. Penny, you can come out from under the seat now.       |
 | Stronghold Breaker  | Ten hostile stations offline. Penny, you can stop barking at the map.      |
+| Chart Collector     | Fifty charts collected. That's a lot of exploring.                         |
 | Cartographer        | You charted every landmark in this galaxy.                                 |
 | Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
@@ -1510,6 +1518,7 @@ counts once however often Restart lets Ada repeat it.
 
 | Name               | Counts                                                   |
 | ------------------ | -------------------------------------------------------- |
+| Chart Collector    | Distinct saleable charts ever acquired, of 50            |
 | Cartographer       | Landmarks ever charted in the galaxy with the most       |
 | Astra's Atlas      | Landmarks ever charted across all six galaxies           |
 | Full Circle        | Highest percentage mapped in any galaxy, of 100          |
