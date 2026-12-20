@@ -1690,8 +1690,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   cache, weapon, ammo pack, a holodisk floating in space and a Search job's lost item)
   follows one rule: it collects within the pickup distance in the combat table of Ada's drawn
   ship, about half the ship's length, measured to its own drawn outline, and
-  zips into the ship over the table's zip time as it collects. The tractor beam pulls every pickup the
-  same way (see [Economy](economy.md#earning-stardust)).
+  zips into the ship over the table's zip time as it collects. Show the existing
+  expanding pickup diamond once for each successful pickup, including upgrades
+  and contact-collected quest items. Trigger it on collection, regardless of
+  the reward or equipped weapon. Purchases, equipment changes, quest hand-ins,
+  refused collection and other non-pickup events use their own feedback.
+  The tractor beam pulls every pickup the same way (see
+  [Economy](economy.md#earning-stardust)).
 - Ada's ship bounces off asteroids and other ordinary scenery with a little recoil
   and keeps moving; it never sticks. Every bump against scenery (asteroids,
   debris and traveling debris) deals the scenery bump damage in the combat table, at most once per the
