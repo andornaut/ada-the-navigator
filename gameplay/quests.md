@@ -1081,8 +1081,9 @@ accepted activity keeps the amount it was offered at.
 - While an activity is active, the galaxy's boards show their jobs, and Accept
   refuses with "Finish your activity first." The activity shows at the top of
   every board in its galaxy, marked Active, with Drop. At the hub it keeps its
-  offer position. Talk at its offering place also offers Drop. Drop asks
-  "Drop this activity?" and loses its progress.
+  offer position. Its board details use the activity title, Back and Drop.
+  Talk at its offering place also offers Drop. A separate Drop confirmation
+  asks "Drop this activity?" with Cancel and Drop. Dropping loses its progress.
 - While a job holds the slot, Talk plays the activity line, and Accept refuses
   with "Finish or drop your current job first."
 - The Quests list shows an active activity under "Station jobs".
