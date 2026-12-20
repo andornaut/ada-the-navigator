@@ -11,6 +11,7 @@ import type { PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress
 import { SCROLL } from "../../data/layout.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import {
+  guardTouchRelease,
   inCurrentView,
   invalidatePressScope,
   rootPressGuard,
@@ -92,6 +93,7 @@ export function createAdaActionRoot(options: AdaActionRootOptions, root: HTMLEle
       subscribe: (cancel) => {
         const invalidate = () => invalidatePressScope(root);
         const stops = [
+          guardTouchRelease(root),
           subscribePressScope(cancel, root),
           watchVisibilitySignals(
             { pageHideTarget: document.defaultView, visibilityTarget: document },

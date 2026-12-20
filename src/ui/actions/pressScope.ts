@@ -195,3 +195,83 @@ export function invalidatePressScope(root: HTMLElement): void {
   interruption.close();
   notify(shared);
 }
+
+/** Consume touch compatibility events when the gesture crossed a shared modal scope. */
+export function guardTouchRelease(root: HTMLElement): () => void {
+  if (owner(root) !== root) {
+    return () => {};
+  }
+  const scope = rootPressGuard(root);
+  const document = root.ownerDocument;
+  const view = document.defaultView!;
+  let press: { pointerId: number; accepted: () => boolean } | undefined;
+  let release: { accepted: () => boolean; pointerId: number; x: number; y: number } | undefined;
+  const clear = () => {
+    press = undefined;
+    release = undefined;
+  };
+  const down = (event: PointerEvent) => {
+    clear();
+    if (
+      event.pointerType === "touch" &&
+      event.isPrimary &&
+      event.target instanceof view.Node &&
+      root.contains(event.target)
+    ) {
+      press = { accepted: scope.gate.capture(), pointerId: event.pointerId };
+    }
+  };
+  const up = (event: PointerEvent) => {
+    if (press?.pointerId === event.pointerId) {
+      release = {
+        accepted: press.accepted,
+        pointerId: event.pointerId,
+        x: Math.round(event.clientX),
+        y: Math.round(event.clientY),
+      };
+      press = undefined;
+    }
+  };
+  const compatibility = (
+    event: MouseEvent & { readonly sourceCapabilities?: { readonly firesTouchEvents: boolean } },
+  ) => {
+    if (
+      release &&
+      event.isTrusted &&
+      (event.sourceCapabilities?.firesTouchEvents === true ||
+        ("pointerType" in event &&
+          event.pointerType === "touch" &&
+          "pointerId" in event &&
+          event.pointerId === release.pointerId)) &&
+      event.button === 0 &&
+      Math.round(event.clientX) === release.x &&
+      Math.round(event.clientY) === release.y &&
+      event.target instanceof view.Node &&
+      root.contains(event.target)
+    ) {
+      if (!release.accepted()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      if (event.type === "click") {
+        release = undefined;
+      }
+    }
+  };
+  document.addEventListener("pointerdown", down, true);
+  document.addEventListener("pointerup", up, true);
+  document.addEventListener("pointercancel", clear, true);
+  document.addEventListener("visibilitychange", clear);
+  document.addEventListener("mousedown", compatibility, true);
+  document.addEventListener("click", compatibility, true);
+  view.addEventListener("blur", clear);
+  return () => {
+    document.removeEventListener("pointerdown", down, true);
+    document.removeEventListener("pointerup", up, true);
+    document.removeEventListener("pointercancel", clear, true);
+    document.removeEventListener("visibilitychange", clear);
+    document.removeEventListener("mousedown", compatibility, true);
+    document.removeEventListener("click", compatibility, true);
+    view.removeEventListener("blur", clear);
+  };
+}

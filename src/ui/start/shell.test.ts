@@ -8,7 +8,7 @@ import { GameModel } from "../../model/game/gameModel.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
-import { createAdaActionRoot } from "../actions/index.ts";
+import { createAdaActionRoot, enterPressView } from "../actions/index.ts";
 import { StoryShell } from "./shell.ts";
 
 const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
@@ -416,6 +416,82 @@ describe("held story title consumer", () => {
     expect(active.storyView?.page.id).toBe("morning");
   });
 });
+
+it.each(["Back", "X", "backdrop"])(
+  "consumes the touch that closes Start Menu via %s before Continue",
+  (dismissal) => {
+    const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    saved.start();
+    saved.backToTitle();
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved.save());
+    const ui = setup(model);
+    ui.shell.render(model.state, model.screen, model.canContinue);
+    const resume = ui.buttons().find((button) => button.dataset.action === "continue")!;
+    const controls = new Element();
+    const backdrop = new Element();
+    const dialog = new Element();
+    const close = new Element();
+    host.append(controls);
+    controls.append(backdrop);
+    backdrop.append(dialog);
+    dialog.append(close);
+    const html = (element: Element) => element as unknown as HTMLElement;
+    const inner = createAdaActionRoot({}, html(controls));
+    const leave = enterPressView(html(controls), html(dialog), [], {
+      backdrop: html(backdrop),
+      close: () => leave(),
+    });
+    const unbind = inner.bind({ activate: leave, available: () => true }, html(close));
+    const target = dismissal === "backdrop" ? backdrop : close;
+    const dispatch = (
+      type: string,
+      element: Element,
+      capabilities: boolean,
+      pointerType = "touch",
+    ) => {
+      const event = new Event(type, { cancelable: true });
+      Object.defineProperties(event, {
+        button: { value: 0 },
+        clientX: { value: 100 },
+        clientY: { value: 120 },
+        detail: { value: type === "click" && pointerType !== "" ? 1 : 0 },
+        isPrimary: { value: true },
+        isTrusted: { value: true },
+        pointerId: { value: 7 },
+        pointerType: { value: pointerType },
+        sourceCapabilities: { value: capabilities ? { firesTouchEvents: true } : undefined },
+        target: { value: element },
+      });
+      document.dispatchEvent(event);
+      return event;
+    };
+    try {
+      dispatch("pointerdown", target, true);
+      dispatch("pointerup", target, true);
+      // The nested root answers the release and closes the modal synchronously.
+      inner.resolveHold(html(target))!.activate();
+      expect(dispatch("mousedown", resume, true).defaultPrevented).toBe(true);
+      expect(dispatch("click", resume, false, "").defaultPrevented).toBe(false);
+      // Chromium can send a touch PointerEvent click without sourceCapabilities.
+      expect(dispatch("click", resume, dismissal !== "X").defaultPrevented).toBe(true);
+      expect(ui.actions.continueGame).not.toHaveBeenCalled();
+      expect(model.screen).toBe("start");
+      // A fresh touch (or keyboard activation) remains available on the exposed button.
+      if (dismissal !== "X") {
+        dispatch("pointerdown", resume, true);
+        dispatch("pointerup", resume, true);
+        expect(dispatch("click", resume, true).defaultPrevented).toBe(false);
+      }
+      resume.click();
+      expect(ui.actions.continueGame).toHaveBeenCalledOnce();
+      expect(model.screen).not.toBe("start");
+    } finally {
+      leave();
+      unbind();
+      inner.dispose();
+    }
+  },
+);
 
 function holdFixture() {
   vi.useFakeTimers();
