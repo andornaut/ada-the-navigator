@@ -805,7 +805,12 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         : room * unit - metadataHeight - (graphics ? 0 : SPACING.rowGap * unit);
     const stackGap = textMeasure
       ? placeFormRows(
-          { measure: textMeasure, room: rowRoom, stacked: arrangementColumns === 1, unit },
+          {
+            arrangement: arrangementColumns === 1 ? "stacked" : "paired",
+            measure: textMeasure,
+            room: rowRoom,
+            unit,
+          },
           formLists.map(({ list, rows }) => ({
             layout,
             list,

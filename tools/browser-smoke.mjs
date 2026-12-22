@@ -131,6 +131,9 @@ async function assertSettingsDiagnostics(context, page) {
         body: scrollBox(card.querySelector(".ui-modal-body")),
         rows: scrollBox(card.querySelector(".ada-settings-rows")),
         switches: [...card.querySelectorAll('[role="switch"]')].map(box),
+        switchTops: [...card.querySelectorAll("[data-settings-column]")].map((column) =>
+          [...column.querySelectorAll(".ui-switch")].map((face) => box(face).y),
+        ),
         install: action("install"),
         back: action("settings-close"),
         close: action("close-settings"),
@@ -148,9 +151,11 @@ async function assertSettingsDiagnostics(context, page) {
     });
     assert.match(await metadata.innerText(), /Graphics:\s*(?:Hardware|Software|Unknown)/u);
     const before = await readLayout();
-    assert.equal(before.switches.length, 5);
+    assert.equal(before.switches.length, 6);
+    assert.equal(before.switchTops[0].length, 3);
+    assert.deepEqual(before.switchTops[0], before.switchTops[1], "Settings switches line up");
     assert.equal(before.body.scroll, before.body.client, "The 720×360 Settings body fits");
-    assert.equal(before.rows.scroll, before.rows.client, "All five Settings options fit");
+    assert.equal(before.rows.scroll, before.rows.client, "All six Settings options fit");
     assert.equal(before.install.height, 48);
     assert.equal(before.back.height, 48);
     assert.equal(before.back.y, before.install.y);

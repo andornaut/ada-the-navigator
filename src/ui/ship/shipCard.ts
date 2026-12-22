@@ -345,9 +345,9 @@ export function fitShipRows(root: HTMLElement, room: number | undefined): void {
   const listTop = Math.max(...lists.map(({ element }) => frameBoxIn(axes, host, element).y));
   placeFormRows(
     {
+      arrangement: "separate",
       measure,
       room: room === undefined ? Infinity : room * unit - listTop,
-      stacked: false,
       unit,
     },
     lists.map((list) => {

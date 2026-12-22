@@ -3,6 +3,7 @@ import {
   FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
   type FormRowLayout,
+  type FormRowPaintedBounds,
 } from "@andornaut/game-kit/runtime/ui/formRow";
 import { frameGridOrigin } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
@@ -83,22 +84,72 @@ function naturalHeight(unit: number, layout: FormRowLayout, { kit }: PlacedFormR
 }
 
 /**
+ * How lists share a form: as one `stacked` list, as `separate` columns, or as `paired` columns,
+ * whose rows share positions where every column has the same number of rows.
+ */
+export type FormArrangement = "paired" | "separate" | "stacked";
+
+/** Whether the lists' rows pair off across columns. */
+const pairsRows = (arrangement: FormArrangement, lists: readonly (readonly unknown[])[]): boolean =>
+  arrangement === "paired" && lists.every(({ length }) => length === lists[0]!.length);
+
+/**
+ * Gives every row of a pair the tallest row's and value stack's heights, so their centred switches
+ * align whatever each state word measures.
+ */
+export function pairRowHeights<
+  Row extends { readonly height: number; readonly valueHeight: number },
+>(arrangement: FormArrangement, lists: readonly (readonly Row[])[]): readonly (readonly Row[])[] {
+  return pairsRows(arrangement, lists)
+    ? lists.map((rows) =>
+        rows.map((row, index) => ({
+          ...row,
+          height: Math.max(...lists.map((list) => list[index]!.height)),
+          valueHeight: Math.max(...lists.map((list) => list[index]!.valueHeight)),
+        })),
+      )
+    : lists;
+}
+
+/** Gives every row of a pair their joint painted bounds, so the gap clears both columns' paint. */
+export function pairRowPaint<Row extends { readonly painted: FormRowPaintedBounds }>(
+  arrangement: FormArrangement,
+  lists: readonly (readonly Row[])[],
+): readonly (readonly Row[])[] {
+  return pairsRows(arrangement, lists)
+    ? lists.map((rows) =>
+        rows.map((row, index) => {
+          const pair = lists.map((list) => list[index]!.painted);
+          return {
+            ...row,
+            painted: {
+              bottom: Math.max(...pair.map(({ bottom }) => bottom)),
+              top: Math.min(...pair.map(({ top }) => top)),
+            },
+          };
+        }),
+      )
+    : lists;
+}
+
+/**
  * Places each Kit list at its width with one uniform visible gap between painted rows
  * (fitFormRowGap): the preferred gap, or the largest whole gap that fits every stack in room CSS
  * px, never below the gap that keeps adjacent rows' hit boxes disjoint. A stacked form is one
- * stack of every list; otherwise each list is its own stack. Returns the CSS px between the first
- * two lists' boxes when stacked.
+ * stack of every list; otherwise each list is its own stack, paired or not. Returns the CSS px
+ * between the first two lists' boxes when stacked.
  */
 export function placeFormRows(
   context: {
+    readonly arrangement: FormArrangement;
     readonly measure: CanvasRenderingContext2D;
     readonly room: number;
-    readonly stacked: boolean;
     readonly unit: number;
   },
   lists: readonly PlacedFormList[],
 ): number | undefined {
-  const { measure, room, stacked, unit } = context;
+  const { arrangement, measure, room, unit } = context;
+  const stacked = arrangement === "stacked";
   const paintContext: FormRowInkContext = { fontFace: UI_FONT_FACE, measure, unit };
   const project = {
     x: (edge: number) => Math.round(edge * unit),
@@ -125,19 +176,25 @@ export function placeFormRows(
       measurePaint(paintContext, row);
     }
   });
-  const sized = lists.map(({ layout, rows }) =>
-    rows.map((row) => ({
-      element: row.kit.element,
-      height: naturalHeight(unit, layout, row),
-      valueHeight: layoutBorderBoxSize(row.kit.value).height / unit,
-    })),
+  const sized = pairRowHeights(
+    arrangement,
+    lists.map(({ layout, rows }) =>
+      rows.map((row) => ({
+        element: row.kit.element,
+        height: naturalHeight(unit, layout, row),
+        valueHeight: layoutBorderBoxSize(row.kit.value).height / unit,
+      })),
+    ),
   );
   lists.forEach(({ list }, index) => list.place(contexts[index]!, sized[index]!));
-  const placed = lists.map(({ rows }, column) =>
-    rows.map((row, index) => {
-      const { painted } = measurePaint(paintContext, row);
-      return { ...sized[column]![index]!, painted };
-    }),
+  const placed = pairRowPaint(
+    arrangement,
+    lists.map(({ rows }, column) =>
+      rows.map((row, index) => {
+        const { painted } = measurePaint(paintContext, row);
+        return { ...sized[column]![index]!, painted };
+      }),
+    ),
   );
   const gap = fitFormRowGap(
     { room: Number.isFinite(room) ? Math.max(0, room + 0.01) / unit : Number.MAX_SAFE_INTEGER },

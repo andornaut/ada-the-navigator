@@ -1,3 +1,8 @@
+import {
+  fitFormRowGap,
+  FORM_ROW_SPACING,
+  formRowsGeometry,
+} from "@andornaut/game-kit/runtime/ui/formRow";
 import { INSTALL_STEPS_TEXT } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { failingLocalStorage } from "@andornaut/game-kit/test/dom/failingLocalStorage";
@@ -7,6 +12,12 @@ import { fixtureActionRoot, fixtureAdaActions } from "../actions/actionRoot.fixt
 import { adaActions } from "../actions/index.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
+import {
+  type FormArrangement,
+  pairRowHeights,
+  pairRowPaint,
+  placeFormRows,
+} from "../formRowPlacement.ts";
 import { FOCUS_RING, units } from "../layout/core/index.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
 import { SETTING_ICONS } from "./settingsIcons.ts";
@@ -16,6 +27,11 @@ vi.mock("../kitCard.ts", async (original) => {
   const kit = await original<typeof import("../kitCard.ts")>();
   return { ...kit, createKitCard: vi.fn(kit.createKitCard) };
 });
+
+vi.mock("../formRowPlacement.ts", async (original) => ({
+  ...(await original<typeof import("../formRowPlacement.ts")>()),
+  placeFormRows: vi.fn(),
+}));
 
 class Element {
   readonly attributes = new Map<string, string>();
@@ -32,7 +48,9 @@ class Element {
     this.attributes.set("id", value);
   }
   tabIndex = 0;
-  clientWidth = 720;
+  get clientWidth() {
+    return 720;
+  }
   focus() {
     (document as unknown as { activeElement: Element | null }).activeElement = this;
   }
@@ -364,6 +382,64 @@ it("paints only the Settings switch that owns the press and clears it on close",
     ".ada-row[role=switch]:not(:disabled,[aria-disabled=true])[data-ui-pressed]{",
   );
   settings.dispose();
+});
+
+describe("Settings row positions", () => {
+  const LAYOUT = {
+    columnGap: 8,
+    height: 0,
+    switch: { height: 16, width: 32 },
+    value: { track: 40 },
+  };
+  const row = (height: number, top: number, bottom: number, valueHeight = 40) => ({
+    height,
+    painted: { bottom, top },
+    switch: true,
+    valueHeight,
+  });
+  const LEFT = [row(49, 6, 41), row(50, 6, 41), row(49, 6, 41)];
+  const RIGHT = [row(49, 5, 44, 39.4), row(49, 7, 44), row(52, 6, 44)];
+  function place(arrangement: FormArrangement, columns: readonly (typeof LEFT)[]) {
+    const placed = pairRowPaint(arrangement, pairRowHeights(arrangement, columns));
+    const rowGap = fitFormRowGap({ room: 400 }, placed);
+    return placed.map((rows) =>
+      formRowsGeometry(
+        { rows, width: 200 },
+        { ...LAYOUT, spacing: { ...FORM_ROW_SPACING, rowGap } },
+      ).rows.map((entry) => ({ row: entry.row.y, switch: entry.switch!.y })),
+    );
+  }
+
+  it("aligns each pair's switches, the gap clearing both columns' paint", () => {
+    const [left, right] = place("paired", [LEFT, RIGHT]);
+    expect(left).toEqual(right);
+    // Each gap runs from the pair's lower painted bottom, 44, to the next pair's higher top, 6.
+    expect(left!.map((entry) => entry.row)).toEqual([0, 63, 126]);
+  });
+
+  it.each([
+    ["separate columns", "separate", [LEFT, RIGHT]],
+    ["columns of unequal length", "paired", [LEFT, RIGHT.slice(1)]],
+  ] as const)("spaces %s by their own paint", (_, arrangement, columns) => {
+    const placed = place(arrangement, columns);
+    expect(placed).toEqual(columns.map((column) => place("separate", [column])[0]));
+    expect(placed[0]!.map((entry) => entry.row)).toEqual([0, 60, 120]);
+  });
+
+  it.each([
+    [720, "paired"],
+    [100, "stacked"],
+  ])("places a card %i wide as %s lists", (width, arrangement) => {
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(width);
+    const createElement = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation((tag: string) =>
+      Object.assign(createElement(tag), tag === "canvas" ? { getContext: () => ({}) } : {}),
+    );
+    const { settings } = setup();
+    settings.open();
+    expect(vi.mocked(placeFormRows).mock.lastCall?.[0]).toMatchObject({ arrangement });
+    settings.dispose();
+  });
 });
 
 describe("Settings current-state labels", () => {
