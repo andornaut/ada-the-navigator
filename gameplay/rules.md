@@ -1313,8 +1313,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     joysticks appear only when the primary pointer is coarse (a touch screen).
   - Each row has its icon and a switch, as in Archie and Chibi. The Move controls
     and Aim controls icons are the move and aim stick control icons.
-  - Sound, as in Archie: a switch, on when sound is enabled, with the note "Controls
-    gameplay sound effects."
+  - Sound, as in Archie: a switch, on when sound is enabled, with the note "Plays
+    gameplay sounds."
   - Music: a switch, on by default and independent of Sound, with the note "Plays
     background music."
   - Reduced motion, as in Archie: a switch, on when motion is reduced, with the

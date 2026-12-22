@@ -1795,7 +1795,7 @@ or replay rewards.
 - Settings rows, each with its note:
   - Move controls: "Touch still works when hidden"
   - Aim controls: "Touch still works when hidden"
-  - Sound: "Controls gameplay sound effects."
+  - Sound: "Plays gameplay sounds."
   - Music: "Plays background music."
   - Reduced motion: "Reduces motion and flashes."
   - Footer buttons: Install when eligible, and Back.
