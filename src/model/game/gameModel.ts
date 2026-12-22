@@ -4540,8 +4540,12 @@ export class GameModel {
     flight.topology = CURRENT_FLIGHT_TOPOLOGY;
     if (flight.galaxy === 1 && !this.current.questComplete) {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));
-      if (populateRequiredFlight(this.content, this.current, sites, flight).status === "blocked") {
-        return;
+      const planned = populateRequiredFlight(this.content, this.current, sites, flight);
+      if (planned.status === "blocked") {
+        // Uncaught, this reaches the crash screen, which stops saving: the last save resumes.
+        throw new RangeError(
+          `No clear guard formation for required Sunflower site ${planned.siteId}`,
+        );
       }
     } else if (flight.galaxy === 1) {
       populateRequiredChapterFlight(this.content, this.current, flight, () => {
