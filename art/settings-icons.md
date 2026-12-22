@@ -12,6 +12,7 @@ decorative down-arrow and tray before its label. See the
 | Move controls  | `icon-move-controls`  |
 | Aim controls   | `icon-aim-controls`   |
 | Sound effects  | `icon-sound`          |
+| Music          | `icon-music`          |
 | FPS counter    | `icon-fps-counter`    |
 | Reduced motion | `icon-reduced-motion` |
 | Install        | `icon-install`        |
@@ -30,9 +31,9 @@ its instructions. Apple browsers use `icon-ios-share`. Other browsers use
   `#3b3850` card (7.76:1). The offset comes from `SETTING_ICON_INK_TOP` and
   the measured title ink top in `src/ui/settingsIcons.ts` and `src/ui/settings.ts`.
 - Move uses a ring and paired chevrons. Aim uses a ring and centre dot. Use
-  uses two concentric rings. Sound uses a speaker with two waves, Reduced
-  motion a wave over a straight line, and FPS counter a display with three
-  bars.
+  uses two concentric rings. Sound uses a speaker with two waves, Music two
+  beamed notes, Reduced motion a wave over a straight line, and FPS counter
+  a display with three bars.
 
 ## Inline controls
 

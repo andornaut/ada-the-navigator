@@ -1023,7 +1023,7 @@ and secondary **Install** when offered.
 | Column | Rows in order                              |
 | ------ | ------------------------------------------ |
 | Left   | Move controls, Aim controls, Sound effects |
-| Right  | FPS counter, Reduced motion                |
+| Right  | Music, FPS counter, Reduced motion         |
 
 Each column is a Game Kit placed form list. Rows sit
 `FORM_ROW_SPACING.rowGap` (25) apart between neighbouring rows' painted

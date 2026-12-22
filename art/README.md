@@ -20,6 +20,8 @@ Gameplay supplies semantic requirements.
   navigation icons, [Settings row icons](settings-icons.md),
   [shop icons](shop-icons.md) and [weapon icons](weapon-icons.md).
   [Touch joystick sheets](touch-joystick.md) cover the on-screen sticks.
+- [Sound cues](flight-sound.md) and [music](music.md) define the synthesized
+  effects and ambient beds.
 
 ## Environments
 

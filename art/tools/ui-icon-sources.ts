@@ -18,6 +18,7 @@ export const staticIcons = [
   "icon-install",
   "icon-ios-share",
   "icon-move-controls",
+  "icon-music",
   "icon-ore-20",
   "icon-reduced-motion",
   "icon-repeat-12",
