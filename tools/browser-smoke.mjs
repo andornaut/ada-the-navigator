@@ -1140,6 +1140,7 @@ try {
     { playOpening, relaunch, supportEntropy },
     { SAVE_RESTORE, SAVE_VERSION, restoreSave: restoreCalm },
     { ACHIEVEMENTS },
+    { ACHIEVEMENTS_PER_PAGE },
   ] = await Promise.all([
     import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
     import(new URL("../src/data/content.ts", import.meta.url)),
@@ -1148,6 +1149,7 @@ try {
     import(new URL("../src/testing/launch.ts", import.meta.url)),
     import(new URL("../src/saving/index.ts", import.meta.url)),
     import(new URL("../src/data/achievements.ts", import.meta.url)),
+    import(new URL("../src/ui/achievements/achievementsCard.ts", import.meta.url)),
   ]);
   // The storybook panel is .ada-story-panel:not(.ada-dialogue-panel): the conversation and station
   // cards share its class inside their own modals, which stay hidden rather than the panel.
@@ -1381,16 +1383,16 @@ try {
   assert.equal(await startCheats.evaluate((node) => node === document.activeElement), true);
   await menuCard().locator('[data-action="pause-achievements"]').click();
   const firstAchievements = await achievementsPage();
-  const pagesOfAchievements = Math.ceil(ACHIEVEMENTS.length / 4);
+  const pagesOfAchievements = Math.ceil(ACHIEVEMENTS.length / ACHIEVEMENTS_PER_PAGE);
   assert.equal(
     firstAchievements.count,
     `1/${pagesOfAchievements}`,
-    "The catalog pages four at a time",
+    `The catalog pages ${ACHIEVEMENTS_PER_PAGE} at a time`,
   );
   assert.equal(firstAchievements.summary, "0% unlocked");
   assert.deepEqual(
     firstAchievements.entries.map(([name]) => name),
-    ACHIEVEMENTS.slice(0, 4).map(({ name }) => name),
+    ACHIEVEMENTS.slice(0, ACHIEVEMENTS_PER_PAGE).map(({ name }) => name),
     "Achievements list in Gameplay's order",
   );
   assert.ok(
@@ -1712,8 +1714,16 @@ try {
       y: Number(element.dataset.y),
     }));
   const readSave = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
-  async function waitForRest(previous, remaining = 20) {
-    await page.waitForTimeout(250);
+  // Polls for Ada's coast from top speed to rest, with a quarter more for a slow renderer.
+  const { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } = await import(
+    new URL("../src/data/shipPhysics.ts", import.meta.url)
+  );
+  const REST_POLL_MS = 250;
+  const coastSeconds =
+    SHIP_PHYSICS.ada.brakingSeconds * Math.log(1 / SHARED_SHIP_PHYSICS.restSpeedFraction);
+  const REST_POLLS = Math.ceil((1.25 * 1000 * coastSeconds) / REST_POLL_MS);
+  async function waitForRest(previous, remaining = REST_POLLS) {
+    await page.waitForTimeout(REST_POLL_MS);
     const current = await position();
     if (current.x === previous.x && current.y === previous.y) {
       return current;
@@ -3287,7 +3297,7 @@ try {
       "no inapplicable or duplicate contextual control shows",
   );
   events.checks.push(
-    "Achievements open from the start screen's Menu in Gameplay's order, paging four at a time, " +
+    `Achievements open from the start screen's Menu in Gameplay's order, ${ACHIEVEMENTS_PER_PAGE} to a page, ` +
       "and close back to the Menu; the start actions hold no Achievements and the Paused card does",
   );
   // A held job's long Job line wraps inside the place panel, which stays clear of the tool
@@ -4314,7 +4324,7 @@ try {
 
   const equipment = relaunch(CONTENT, safeSerialized);
   equipment.state.flight.ownedWeapons = ["rapidMissile", "multiLaser"];
-  // Each with a new weapon's three packs.
+  // Enough of each to fire through the checks.
   Object.assign(equipment.state.flight.ammo, { multiLaser: 600, rapidMissile: 600 });
   equipment.state.flight.weapon = "laser";
   const equipmentSave = equipment.save();
@@ -5934,7 +5944,7 @@ try {
       state: JSON.parse(serialized),
     });
     await seedOnce(serialized, `ada-browser.combat-fixture-${view.archetype}.v1`, {
-      resume: false,
+      hold: true,
     });
     await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
     // Hold the flight still from its first frame, as proveBlast does: the scene steps the flight
@@ -7605,6 +7615,9 @@ try {
       try {
         await target.waitForFunction(
           ({ draws, resize, since }) => {
+            // The paused flight's game loop sleeps when idle, and this event asks it for a frame
+            // (src/game/frameDemand.ts).
+            window.dispatchEvent(new Event("change"));
             const canvas = document.querySelector("#game-canvas > canvas");
             const activity = window.adaResizeActivity;
             const scale = Math.min(devicePixelRatio, 2);
