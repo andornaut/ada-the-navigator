@@ -1,23 +1,23 @@
 {
-  "contract": "9c419e8ebb3e7aab5f55741b690fdf859c42dbe94e1db6a3a57a597acb107e02",
+  "contract": "82c76c79ffa2620df4634f297eec2c7188dd9e699a3635f83d96b8ef544b6f19",
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierignore": "348d10f6b781d68b94e0cda6cc5336dfe7a125b2aaf125c9233497e394cc7be0",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
-    "art/check-asteroids.ts": "822393575b347a8e723bf1b9f48050b7b6da167c5c9e6186ef02d80bcb24e16d",
+    "art/check-asteroids.ts": "2f4c14e8c35f135a4b87bc5a7b96d23c7e4947319c87beb7c3e75b11b041b258",
     "art/sources/asteroid-packing.json": "49aa886bae61421a1cf1261b3a2d9addc67dbc3526092f4335d99d9072d8a341",
-    "art/tools/asteroids.ts": "1b8852291a91c87ddb0eda55dfa439f2167f924b1cd96f0258ec342334dea75b",
+    "art/tools/asteroids.ts": "8661eccb3d107a1032ee73eb0805312cb02c33db44d5fb828f0eaaf6e6a80992",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/ore-field.ts": "626be5f54dbeb5117dad7f53511b64fc0023c18b841771888bdda27fb2587d0b",
     "art/tools/ore.ts": "a19eca14db6c976059ab4a6a471624dfd36b200a7eaa10f8afd5f2e556929942",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
-    "art/tools/svg-text.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "package-lock.json": "7f05c65252f1d58768deec54ae4f67051c4a622afbc04f125db0fcdbe64d54e8",
     "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
+    "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
@@ -51,6 +51,6 @@
   },
   "schema": 1,
   "sets": {
-    "asteroids": "6a77fa237b4a821151e9063002a5eabc43de91daf5fe5477e54aab3010b43205"
+    "asteroids": "affd8dbda8e73daa5b8f626ed20165f1de0d7f40795f97f8bbb56c012f73526d"
   }
 }

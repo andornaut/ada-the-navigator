@@ -1,5 +1,5 @@
 {
-  "contract": "8ac614d2055318fa5f1b310fb327af8e3c2364e00256847357356e043a4c847e",
+  "contract": "070f0698cda568bd3e726f1618622d8d50d475bbc66833bf509c5745775261f7",
   "derivedInputs": {
     "weapons": "d8b81da377bea6de904bfd4996ea7c1cc83c646a4061ef966327a3b507680195"
   },
@@ -9,13 +9,13 @@
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
     "art/tools/capital-tops.ts": "bf872d0acdfc9026eb09e6d52b8f98f44e70070cd1ecd62c8caa1ac46b2a178d",
     "art/tools/crafts.ts": "1f6e6e87491547470931a9b537873054e73dd27fa6fd724765a723316592aefb",
-    "art/tools/debris.ts": "db6752a5b26ef2d8beb268d0eed7f79be9fcc59373848b704b9cd5eee7326aab",
-    "art/tools/destruction.ts": "d9f019ecc412582d2b0433519f72abdbd4ce244a98edcf01acb9d4209e10dae9",
+    "art/tools/debris.ts": "e00ae86aaa5f89a63e575a610865007352337bd8fff57380050b00e449f23c4a",
+    "art/tools/destruction.ts": "88902632eb6121c1bf736264ffa8fd2c7a70e4a909067bb248aece8017e27fcd",
     "art/tools/enemy-outline.ts": "49b45050fee53b6a615324cb8793c4e65cacb93c73027a482c1a33479cfa622b",
     "art/tools/enemy-size.ts": "79d504ac5269ae5f9213a7512bff62ce6aad0e3a357acb02140ae60c73b33cf7",
     "art/tools/enemy-weapons.ts": "20a4eeb4039f17419c4e1f18a7c6a2b27c636b636e4def941fbe50b13da91ac9",
     "art/tools/fleet-models.ts": "ec6f31321d8dfe3b049fee2ad421feb193d8bc32caf965b0c368b5439d0514fc",
-    "art/tools/fleet.ts": "16b6563f84f41845fabc27b0790d2e733aecc0270d8f2a1b24e4f7615da923d3",
+    "art/tools/fleet.ts": "7deb7e0aba23b59156a003e0c483dac91b7e0068dd930fdefa6c5e7bd64bf0a9",
     "art/tools/hull-roots.ts": "6da326b67e3c8a16fea5b31b8bf39e8fb7c93b85b8ce144d1e96704a68a873aa",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
@@ -34,10 +34,9 @@
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "art/tools/solid.ts": "afd12e40e7ecc8cc4ef16ef3ab179d34b02463bf4016400fa482f6573a7bd8dd",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
-    "art/tools/svg-text.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
-    "art/tools/weapon-solids.ts": "c462cbc86132d0fe3fc287977311c8cf22fa0f4393195d7eb144f99e540a0c23",
-    "art/weapons-check.ts": "f72a0364ad35629d261b093fe3c4053a592864ff7da84c6cb3a8724adb00f3cd",
+    "art/tools/weapon-solids.ts": "b9690f7b63240938e5d88ec53f2366219d51aaac97d6d92dbfb11cc7d45f190d",
+    "art/weapons-check.ts": "b62c2c63b974d9877448f023d0a9c33a4f490164bf44022f67a1e1b993f95f72",
     "package-lock.json": "7f05c65252f1d58768deec54ae4f67051c4a622afbc04f125db0fcdbe64d54e8",
     "package.json": "a23dfcf9d0bf9c650d0351488558035711e886ebeaac6a22f1dfca252348b78d",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
@@ -56,6 +55,7 @@
     "src/data/enemyRandom.ts": "c67d0d117d24df5bc1def3a6c05aa8622282fb21e03e85a9683373fffa5332b5",
     "src/data/enemySignatures.ts": "788010fbd553d5f770a097b593d6c57adeca263a1556c0673f90aa72676bd0ee",
     "src/data/galaxies.ts": "3ada92e30b25dc9c72e2861c4a0a6d3427c8049dc8bf1bb8ed92df8a2f9cd1c6",
+    "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
@@ -74,6 +74,6 @@
   },
   "schema": 1,
   "sets": {
-    "weapons": "b3b007783abaee5dbf188e20c3321cb2b0b85f34ee8a10d4e203aef10f441db1"
+    "weapons": "285d54c19accdb5d361509f94ec36105da82b00143c4b2b8ecd5449771e1f260"
   }
 }

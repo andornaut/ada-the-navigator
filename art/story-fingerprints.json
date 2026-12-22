@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
-    "art/build.ts": "c797ec12e156f950a2240721e08773cb21f2fb34823ccdc31717c315c264d74d",
+    "art/build.ts": "b20a28041266f54bfa9ebf501f40a544ff12ff80cf98e8324230c124bc6d7970",
     "art/sources/walker-ada-idle.png": "f2a94d0b0c7bb6872755c9b04787fc6bf06f4637216e579a46551239347d822d",
     "art/story-check.ts": "f7c6c8ffa173fcfc2c6bb802fbb10e651820af5802aa8427f8775b44edf489e0",
     "art/tools/ada-sprites.ts": "dcb9accc16d6b8fd871c2f3c8d34d83a722759c6a53d54350f9b2ed1217fb2b3",

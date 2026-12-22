@@ -1,27 +1,27 @@
 {
-  "contract": "7aa55d6c02424935cb215079cf3c0847b3e6d153752e96b6308b0bfd82f8c5c5",
+  "contract": "b37a16e696e2e2193a6cff728dd1d6358a85d36c4b6fd4b825f5380a1888ac64",
   "derivedInputs": {
     "backdrop": "5b2e851a32c72fdcfd643925d3dcca6a5a7ee89a34a1f047951fa3e42948d403"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/backdrop-check.ts": "1f305a3af9a206e61410400658d653b865d00871007da412e5dc26ca925e0904",
+    "art/backdrop-check.ts": "b8cc7be9bd794006676377da5aec8367f87600407be2a23ef5faca63ccbc251b",
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
-    "art/build.ts": "c797ec12e156f950a2240721e08773cb21f2fb34823ccdc31717c315c264d74d",
+    "art/build.ts": "b20a28041266f54bfa9ebf501f40a544ff12ff80cf98e8324230c124bc6d7970",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
-    "art/tools/backdrop-decorations.ts": "f6222d92964f3eb1e61a298179c1076f68b3917e0fa9e07ad151a797cc8c6612",
+    "art/tools/backdrop-decorations.ts": "6430f4ac61e43144ab20513e4ce7f9c3deec72868e4fd350bf9f9bb81e2326bf",
     "art/tools/backdrop-field.ts": "0387771c2bb0e8c38458348e5df3107a2de9b9a6a417f3d3c3b5424f1dfce27e",
     "art/tools/backdrop.ts": "a666010a1a15975445a8cb3d262f70e2992110052963205cfb837176212349f1",
     "art/tools/capital-tops.ts": "bf872d0acdfc9026eb09e6d52b8f98f44e70070cd1ecd62c8caa1ac46b2a178d",
     "art/tools/crafts.ts": "1f6e6e87491547470931a9b537873054e73dd27fa6fd724765a723316592aefb",
-    "art/tools/debris.ts": "db6752a5b26ef2d8beb268d0eed7f79be9fcc59373848b704b9cd5eee7326aab",
+    "art/tools/debris.ts": "e00ae86aaa5f89a63e575a610865007352337bd8fff57380050b00e449f23c4a",
     "art/tools/decoration-models.ts": "07e2e0ad513b2c9367333d4a37e4d4a93870a942b0472bd2ff66196f9168c9de",
     "art/tools/enemy-outline.ts": "49b45050fee53b6a615324cb8793c4e65cacb93c73027a482c1a33479cfa622b",
     "art/tools/enemy-size.ts": "79d504ac5269ae5f9213a7512bff62ce6aad0e3a357acb02140ae60c73b33cf7",
     "art/tools/fleet-models.ts": "ec6f31321d8dfe3b049fee2ad421feb193d8bc32caf965b0c368b5439d0514fc",
-    "art/tools/fleet.ts": "16b6563f84f41845fabc27b0790d2e733aecc0270d8f2a1b24e4f7615da923d3",
+    "art/tools/fleet.ts": "7deb7e0aba23b59156a003e0c483dac91b7e0068dd930fdefa6c5e7bd64bf0a9",
     "art/tools/haze.ts": "59c284b1ceb56f1f2e353a8e73653fddea7f21d672b149dd0790f0055ff33078",
-    "art/tools/heavies.ts": "de6a8173e9d7f38cc98345d2193b4fc6973648b67a25e0585003a46eebb9cd11",
+    "art/tools/heavies.ts": "706af7c3198da7b7f1aa05102f5306f3f3f1bd5fcf415e3989bf6e1b6f9e3c5c",
     "art/tools/heavy-restraint.ts": "0e59e98c6c377b6183d99cc48bf522ebabbd39797ddda4ef67f2c211a0c68f98",
     "art/tools/hull-roots.ts": "6da326b67e3c8a16fea5b31b8bf39e8fb7c93b85b8ce144d1e96704a68a873aa",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
@@ -37,7 +37,6 @@
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "art/tools/solid.ts": "afd12e40e7ecc8cc4ef16ef3ab179d34b02463bf4016400fa482f6573a7bd8dd",
-    "art/tools/svg-text.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "package-lock.json": "7f05c65252f1d58768deec54ae4f67051c4a622afbc04f125db0fcdbe64d54e8",
     "package.json": "a23dfcf9d0bf9c650d0351488558035711e886ebeaac6a22f1dfca252348b78d",
@@ -73,7 +72,7 @@
     "src/data/authoredDialogue.ts": "ebe451f408e0570deef53b1d1bdf88bf133d28749c9bb023bd322f269812fc0a",
     "src/data/capitalBosses.ts": "a78ee84cd9bc76dc6fd64225676918541985350278632fcadd46d5210f227e3c",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
-    "src/data/content.ts": "888a94a8e7815d2fd7fc166589f842cb9a2bc603caebdb8ae228ef77da7511d2",
+    "src/data/content.ts": "d2be0f0e66e729f2786f9f27e6995eb9d77a7a8a6cde04f40cda7151e8af2c17",
     "src/data/controlWords.ts": "929a3d5fd6fdbd8082c7f219309177f3be9825983d8f8b5d9ca54953d7cdce07",
     "src/data/conversations.ts": "824b04665b2be6167268059a1bd84c4240b64f911c90a35406bb15fc1dd76f5d",
     "src/data/dialogueText.ts": "bdb036841857fada55514827fdb68ddd96a448f66fcb58e37309574f87b1d375",
@@ -105,6 +104,7 @@
     "src/data/types.ts": "0dc9d3a72a9c21805384c601b660c0924bc9861942f081a26a7a34a3584dd483",
     "src/data/weaponCatalog.ts": "648d6b551d88eedfe22a4fcee8aafc69591e478d4725de3e41346f273f84a88b",
     "src/data/world.ts": "bc9ba28adb36f4f2ff5a1dbf2936907b0c46cd6606a995ec2f7c54c1babe502a",
+    "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
@@ -132,6 +132,6 @@
   },
   "schema": 1,
   "sets": {
-    "backdrop": "9feeb353888f401db2195e3e224aad844c14527164e50c3ab43a1fcb219f37f8"
+    "backdrop": "71929a20c86f1e17dd650e7ff4509907dbea17210fe5a0f2e17484fe80419150"
   }
 }
