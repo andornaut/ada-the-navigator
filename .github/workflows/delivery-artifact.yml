@@ -13,7 +13,7 @@ jobs:
       contents: read
       actions: read
       checks: read
-    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@f28ff039185351fc28efd26f253f90831fdfe153
+    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@840368b4aa3cf67f01c5795f031e7f6979631aa7
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     with:
