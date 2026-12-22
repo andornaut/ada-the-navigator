@@ -111,7 +111,9 @@ class FakeElement {
     }
   }
   parentElement: FakeElement | null = null;
-  readonly clientWidth = 720;
+  get clientWidth(): number {
+    return 720;
+  }
   readonly clientHeight = 360;
   tabIndex = 0;
   tagName = "DIV";
@@ -1282,6 +1284,29 @@ describe("Paused card", () => {
       "Resume",
       "Close",
     ]);
+    pause.dispose();
+  });
+
+  it("gives each column half the body's width less BUTTON_GAP where the unit is fractional", () => {
+    // 1280x720: 16/9 CSS px per unit. The 368 unit body is 654.2 CSS px, which clientWidth rounds.
+    const unit = 16 / 9;
+    const computed = PAGE.defaultView.getComputedStyle;
+    PAGE.defaultView.getComputedStyle = (element) => {
+      const style = computed(element);
+      return {
+        ...style,
+        getPropertyValue: (name: string) =>
+          name === "--ui-unit" ? String(unit) : noFrameInset(name),
+        width: style.width === "654px" ? "654.203px" : style.width,
+      };
+    };
+    vi.spyOn(FakeElement.prototype, "clientWidth", "get").mockReturnValue(654);
+    const { body, pause } = cards();
+    pause.setState(state());
+    pause.open();
+    for (const group of body.children[0]!.children) {
+      expect(group.style.setProperty).toHaveBeenCalledWith("--ui-action-group-width", "176");
+    }
     pause.dispose();
   });
 

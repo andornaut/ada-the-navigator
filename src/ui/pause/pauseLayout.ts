@@ -25,6 +25,8 @@ export interface PauseLayout {
 }
 
 const STANDARD = ACTION_GAPS.standard;
+// Base px a computed width may fall short of its whole width, since layout rounds down to 1/64 px.
+const EDGE_SLACK = 0.05;
 // A hidden action measures nothing and takes no space, but Kit still checks its size.
 const HIDDEN_SIZE = { height: 1, width: 1 };
 type PauseLayoutSchema = { column: { props: { readonly column: number }; slots: never } };
@@ -115,8 +117,12 @@ export function createPauseLayout(
         return;
       }
       // Each column takes its share of the body's width less the gaps, in whole units; a face
-      // wider than that widens its column rather than clip.
-      const room = Math.floor(columnsNode.clientWidth / readViewUnit(columnsNode));
+      // wider than that widens its column rather than clip. clientWidth rounds to whole CSS px,
+      // which can drop a unit at a fractional scale.
+      const bodyWidth = parseFloat(
+        columnsNode.ownerDocument.defaultView!.getComputedStyle(columnsNode).width,
+      );
+      const room = Math.floor(bodyWidth / readViewUnit(columnsNode) + EDGE_SLACK);
       const share = Math.max(
         0,
         Math.floor((room - BUTTON_GAP * (parts.length - 1)) / parts.length),
