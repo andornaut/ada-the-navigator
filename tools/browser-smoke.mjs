@@ -1731,6 +1731,30 @@ try {
     assert.ok(remaining > 0, "Released movement must settle");
     return waitForRest(current, remaining - 1);
   }
+  // The launched world comes from a random seed, so an encounter can open fire and a coast can meet
+  // rocks, whose bumps cost shield (gameplay/rules.md "Scenery bumps"). The save's flight without
+  // them, at full shield.
+  function calmWorld(saved) {
+    const calm = structuredClone(saved);
+    calm.flight.objects = calm.flight.objects.filter(
+      (object) => !["enemy", "debris", "hazard", "rock"].includes(object.kind),
+    );
+    calm.flight.shots = [];
+    for (const [id, object] of Object.entries(calm.flight.world.notables)) {
+      if (object?.kind === "enemy") {
+        delete calm.flight.world.notables[id];
+      }
+    }
+    if (calm.flight.combat) {
+      calm.flight.combat.initialPackSizes = {};
+      delete calm.flight.combat.unloadedPackMembers;
+    }
+    calm.flight.shield = CONTENT.tuning.shieldMax;
+    calm.flight.dangerFor = 0;
+    assert.ok(restoreCalm(calm), "The calm launched world must remain a canonical save");
+    return calm;
+  }
+  await seedOnce(JSON.stringify(calmWorld(await readSave())), "ada-browser.first-flight.v1");
   const before = await position();
   assert.ok(Number.isFinite(before.x) && Number.isFinite(before.y));
   await page.keyboard.down("w");
@@ -1972,6 +1996,7 @@ try {
   async function openFixture({ deviceScaleFactor = 1, stored, url, viewport }, value, marker) {
     const opened = await browser.newContext({ deviceScaleFactor, viewport, hasTouch: true });
     await opened.addInitScript(reportViolations);
+    await opened.addInitScript(fakeWakeLock);
     await opened.route("**/*", previewOnly);
     // One-shot per tab, so a later reload in the fixture resumes the game's own save.
     await opened.addInitScript(
@@ -1992,27 +2017,9 @@ try {
     observe(fresh);
     return { context: opened, page: fresh, url };
   }
-  // The launched world comes from a random seed, so an encounter can open fire during a reload.
-  // Persistence checks use that same world with its hostiles removed: shield then changes only
+  // Persistence checks use the launched world without its hostiles: shield then changes only
   // through recharge, which a full shield never shows.
-  const launched = await readSave();
-  const calm = structuredClone(launched);
-  calm.flight.objects = calm.flight.objects.filter(
-    (object) => !["enemy", "debris", "hazard"].includes(object.kind),
-  );
-  calm.flight.shots = [];
-  for (const [id, object] of Object.entries(calm.flight.world.notables)) {
-    if (object?.kind === "enemy") {
-      delete calm.flight.world.notables[id];
-    }
-  }
-  if (calm.flight.combat) {
-    calm.flight.combat.initialPackSizes = {};
-    delete calm.flight.combat.unloadedPackMembers;
-  }
-  calm.flight.shield = CONTENT.tuning.shieldMax;
-  calm.flight.dangerFor = 0;
-  assert.ok(restoreCalm(calm), "The calm launched world must remain a canonical save");
+  const calm = calmWorld(await readSave());
   // A launch from a mid-flight save opens on the start screen, the flight held as saved; Continue
   // resumes it where the save left off. On this touch page no key has been pressed, so nothing is
   // focused by default (Game Kit focusDefault); the fine pointer's app window below focuses the
@@ -2736,7 +2743,7 @@ try {
   const pauseOrder = [
     ["pause-cheats", CHEAT_COPY.title, null],
     ["pause-map", CONTENT.labels.map, null],
-    ["pause-quests", CONTENT.labels.quests, null],
+    ["pause-quests", CONTENT.labels.questsJobs, null],
     ["pause-ship", CONTENT.labels.ship, null],
     ["pause-achievements", CONTENT.labels.achievements, null],
     ["pause-settings", CONTENT.labels.settings, null],
@@ -3078,7 +3085,11 @@ try {
       ].map((line) => {
         const text = document.createRange();
         text.selectNodeContents(line);
-        return text.getBoundingClientRect().width / unit;
+        // The reason's no-entry glyph is a ::before box, outside the text range.
+        const glyph = getComputedStyle(line, "::before");
+        const glyphWidth =
+          glyph.content === "none" ? 0 : parseFloat(glyph.width) + parseFloat(glyph.marginRight);
+        return (text.getBoundingClientRect().width + glyphWidth) / unit;
       }),
     );
     return {
@@ -3120,7 +3131,7 @@ try {
   );
   assert.ok(
     Math.abs(reasonWidth - innerWidth - 2 * mapLayout.MAP_PANEL.padding) <= 0.5,
-    `The reason-only panel hugs its visible text: ${JSON.stringify(reasonOnly)}`,
+    `The reason-only panel hugs its glyph and visible text: ${JSON.stringify(reasonOnly)}`,
   );
   await capturePage(page, { path: `${output}/map-earth-danger.png` });
   // Map proofs: the local map in danger with nothing mapped, its header, tools, empty panel and
