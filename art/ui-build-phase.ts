@@ -47,6 +47,7 @@ const uiInputs = [
   "art/ui/icons/icon-install.svg",
   "art/ui/icons/icon-ios-share.svg",
   "art/ui/icons/icon-move-controls.svg",
+  "art/ui/icons/icon-music.svg",
   "art/ui/icons/icon-reduced-motion.svg",
   "art/ui/icons/icon-shop-check.svg",
   "art/ui/icons/icon-shop-upgrade-badge-disabled.svg",

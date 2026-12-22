@@ -1,5 +1,5 @@
 {
-  "contract": "f7607f1dd9ca80542d16adb4faecfa0f80526f2a7f87e3ddcce62debad528844",
+  "contract": "6e4768da01ea8c81bc203e956fec421e384ffe44b54b6f25b5994d1c29af91f0",
   "derivedInputs": {
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
@@ -36,7 +36,7 @@
     "art/tools/ui-icon-sheets.ts": "518c06cda9b7db31f5af1f131e3f7478e357a216f0547ac80050e26dcefcbb03",
     "art/tools/ui-icon-sources.ts": "39753fb529bc015553d5b128e4c428d60c57426d48a4a6c34b68094d15f01498",
     "art/tools/weapon-icons.ts": "1d7d70ce5c30cae26e30e0fb3a9e18e61cd4a0ac4798d49418b21b0efc4e9099",
-    "art/ui-build-phase.ts": "ecd9d119d377a1a3c4527ff04af442a16c8021b2002f687d6c34b3f9e0d0b436",
+    "art/ui-build-phase.ts": "7ed3bc3c19c790df81bedfc8226d66567f6739f3f6d380871c45895a115f8ba5",
     "art/ui/icon-output.txt": "ab75ea27521871d0fba2a74783e83e6b9faad0a3b891087722cb3474da493b22",
     "art/ui/icons/icon-aim-controls.svg": "c35b99ee02da0f2e2fc5f3523b7160c612c9afa6ce0a87d71c0f4b6ddfce8c94",
     "art/ui/icons/icon-browser-menu.svg": "e27910d0b3b8afb6a74e001ab40145191352ace81212405eda9d2c96db871a2e",
@@ -44,6 +44,7 @@
     "art/ui/icons/icon-install.svg": "96a0ae044938b3aad2de2972ca7458e18a2b7ccacb6bbe4bb7c266146c94b061",
     "art/ui/icons/icon-ios-share.svg": "d3d28e8ae814d061f4e2857a129f1e9af7802bf0fdd3f367c053b5e222c7b55f",
     "art/ui/icons/icon-move-controls.svg": "40ebb2a7c61b90dfb3653904970035497d4b6af09da6c6b23b2beed601e89582",
+    "art/ui/icons/icon-music.svg": "cad3a63aaefba8a1a2539724c4f26181659f7f5a194393f4850a96fe127778a5",
     "art/ui/icons/icon-reduced-motion.svg": "20070c5dc4246ac9595d204147cbcd5be75c833847ec1ffd74fb82c0180f3c13",
     "art/ui/icons/icon-shop-check.svg": "6a1d145bc3e41ddc1339bbfad59ce7118b7b40120cb542d6a001033e1ccd8202",
     "art/ui/icons/icon-shop-upgrade-badge-disabled.svg": "18dac4c43516fb18501ac5fc89b5cfdaf6f8463154f9b3da66dc85364afe11be",
@@ -199,6 +200,6 @@
   },
   "schema": 1,
   "sets": {
-    "ui": "4cf31bc5635889fb99c3236f3cb180140d2adb37157b621f57239cf5db1a912c"
+    "ui": "c41b7cbadd97d086b7438a12707de4a297f06f3ff441a64080d2edb462618974"
   }
 }
