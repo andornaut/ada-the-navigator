@@ -7,6 +7,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function soundFixture() {
   let now = 0;
+  let state = "running";
   const tones: { at: number; pitch: number }[] = [];
   const bursts: { at: number; duration: number; filter: string; pitch: number }[] = [];
   const disconnect = vi.fn();
@@ -25,7 +26,9 @@ function soundFixture() {
     class {
       readonly destination = {};
       readonly sampleRate = 8000;
-      readonly state = "running";
+      get state() {
+        return state;
+      }
       get currentTime() {
         return now;
       }
@@ -77,6 +80,9 @@ function soundFixture() {
     bursts,
     disconnect,
     gains,
+    setState: (next: string) => {
+      state = next;
+    },
     sound,
     tones,
     unlock: () => gesture.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0])),
@@ -177,4 +183,78 @@ it("keeps the enemy answer quieter than player fire and the shield tone at its o
   expect(peak(-3)).toBe(0.025);
   expect(peak(-2)).toBeCloseTo(0.0113 * 0.55, 8);
   expect(peak(-1)).toBeCloseTo(0.0063 * 0.55, 8);
+});
+
+const peakOf = (gain: { gain: { linearRampToValueAtTime: { mock: { calls: unknown[][] } } } }) =>
+  gain.gain.linearRampToValueAtTime.mock.calls[0]?.[0] as number | undefined;
+
+it("limits each rock break, blast and mine pop to 120 ms and lowers them during combat", () => {
+  const { advance, bursts, gains, sound, unlock } = soundFixture();
+  const rock = [1250, 820, 520];
+  unlock();
+  sound.playFlight([], { rockBreaks: ["one", "two"] });
+  expect(bursts.map(({ pitch }) => pitch)).toEqual(rock);
+  expect(bursts.map(({ at }) => at)).toEqual([0, 0.045, 0.105]);
+  expect(gains.slice(1).map(peakOf)).toEqual([0.034, 0.03, 0.027]);
+
+  advance(0.119);
+  sound.playFlight([], { blast: true, minePop: true, rockBreaks: ["three"] });
+  expect(bursts.map(({ pitch }) => pitch)).toEqual([...rock, 1900, 420, 950]);
+  advance(0.12);
+  const before = gains.length;
+  sound.playFlight([], { collision: true, rockBreaks: ["four"] });
+  expect(bursts.slice(6).map(({ pitch }) => pitch)).toEqual([530, ...rock]);
+  expect(gains.slice(before).map(peakOf).slice(-3)).toEqual([
+    0.034 * 0.55,
+    0.03 * 0.55,
+    0.027 * 0.55,
+  ]);
+});
+
+it("sounds critical shield beside damage and cancels it, not later cues, on emergency return", () => {
+  const { advance, gains, setState, sound, tones, unlock } = soundFixture();
+  unlock();
+  sound.playFlight(["damage"], { criticalShield: true, ordinaryDamage: true });
+  expect(tones.map(({ pitch }) => pitch)).toEqual([110, 392, 392, 392]);
+  const flightOutput = gains[1]!;
+  advance(0.1);
+  sound.playCue("emergencyReturn");
+  expect(flightOutput.disconnect).toHaveBeenCalledOnce();
+  expect(tones.slice(4)).toEqual([
+    { at: 0.25, pitch: 587 },
+    { at: expect.closeTo(0.43) as number, pitch: 440 },
+    { at: 0.61, pitch: 294 },
+  ]);
+  const cueOutput = gains.find(
+    (gain) => gain !== flightOutput && gain.connect.mock.calls.length && peakOf(gain) === undefined,
+  )!;
+  expect(cueOutput.disconnect).not.toHaveBeenCalled();
+
+  sound.enabled = false;
+  expect(cueOutput.disconnect).toHaveBeenCalledOnce();
+  sound.playCue("achievement");
+  sound.enabled = true;
+  setState("suspended");
+  sound.playCue("achievement");
+  sound.playFlight([], { blast: true, criticalShield: true });
+  expect(tones).toHaveLength(7);
+});
+
+it("plays step cues beside the tone lane and gives a transaction the lane", () => {
+  const { advance, bursts, sound, tones, unlock } = soundFixture();
+  sound.playCue("jumpDeparture");
+  expect(tones).toEqual([]);
+  unlock();
+  sound.play(["upgrade", "damage", "outOfAmmo"]);
+  expect(tones.map(({ pitch }) => pitch)).toEqual([520, 780, 294, 110]);
+  expect(bursts).toHaveLength(2);
+  advance(0.05);
+  sound.play(["dock"]);
+  sound.playCue("achievement");
+  expect(tones.slice(4).map(({ pitch }) => pitch)).toEqual([355, 120, 523, 659, 784, 1047]);
+
+  advance(1);
+  sound.playCue("transaction");
+  sound.play(["deposit"]);
+  expect(tones.slice(10).map(({ pitch }) => pitch)).toEqual([660, 990]);
 });

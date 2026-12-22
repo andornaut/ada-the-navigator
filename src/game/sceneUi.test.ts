@@ -540,6 +540,39 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   expect(model.state.economy.stardust).toBe(0);
 });
 
+it("cues only the purchases, donations and deposits that succeed", () => {
+  const playCue = vi.fn();
+  const model = {
+    buy: vi.fn(() => ({ kind: "refused" })),
+    depositAtStation: vi.fn(),
+    donate: vi.fn(() => ({ kind: "refused" })),
+    state: { flight: { cargo: 4 } },
+  };
+  const context = createContext({
+    apply: (action: () => void) => action(),
+    item: (key: string) => key,
+    projectId: (key: string) => (key.startsWith("project:") ? key.slice(8) : null),
+    scene: { feedbackSound: { playCue }, model },
+  });
+  context.transact = runInContext(callback("transact"), context);
+  const buy = runInContext(callback("buy"), context) as (key: string) => void;
+  const deposit = runInContext(callback("deposit"), context) as { run: () => void };
+  buy("laser");
+  buy("project:ring");
+  deposit.run();
+  expect(playCue).not.toHaveBeenCalled();
+  model.buy.mockReturnValue({ kind: "bought" });
+  buy("laser");
+  model.donate.mockReturnValue({ kind: "paid" });
+  buy("project:ring");
+  model.depositAtStation.mockImplementation(() => {
+    model.state.flight.cargo = 0;
+  });
+  deposit.run();
+  expect(model.donate).toHaveBeenLastCalledWith("ring");
+  expect(playCue.mock.calls).toEqual([["transaction"], ["transaction"], ["transaction"]]);
+});
+
 it("opens Galaxies directly from Local Map and keeps the flight in place", () => {
   const model = flight();
   const navigationCovered = vi.fn(() => false);
@@ -875,6 +908,7 @@ describe("in-flight weapon selection", () => {
       controls: { reset },
       emergencyReturn: { active: false },
       entryCurrent: () => true,
+      feedbackSound: { playCue: vi.fn() },
       model,
       settingsOpen: false,
     };
@@ -924,6 +958,8 @@ describe("in-flight weapon selection", () => {
       ["rapidMissile", "Rapid Missile"],
       ["multiLaser", "Multi-Laser"],
     ]);
+    // The refused, covered and unchanged selections stay silent.
+    expect(scene.feedbackSound.playCue.mock.calls).toEqual([["weaponChange"], ["weaponChange"]]);
   });
 
   it("uses the real flight step to report Laser on the last shot and ignores unchanged or restored weapons", () => {
@@ -935,6 +971,7 @@ describe("in-flight weapon selection", () => {
     expect(model.selectWeapon("rapidMissile")).toBe(true);
     const scene = {
       canStepFlight: () => true,
+      feedbackSound: { playCue: vi.fn() },
       flightClock: 0,
       model,
       settingsOpen: false,
@@ -1003,6 +1040,8 @@ describe("in-flight weapon selection", () => {
     expect(current.ammo.rapidMissile).toBe(0);
     expect(current.weapon).toBe("laser");
     expect(state.notice).toBe("Rapid Missile empty. Laser equipped.");
+    expect(model.flightEvents).toContainEqual({ type: "outOfAmmo", weapon: "rapidMissile" });
+    expect(scene.feedbackSound.playCue).not.toHaveBeenCalled();
     dispatch.call(scene, current, input);
     expect(equip.mock.calls).toEqual([["laser", "Laser"]]);
 

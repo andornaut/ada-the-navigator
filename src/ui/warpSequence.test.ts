@@ -685,11 +685,19 @@ it.each([true, false])(
       }
 
       // A same-pivot local transfer still brings the hull back at the second flash.
-      overlay.play({ ...play, cinematic: true });
+      const onTransit = vi.fn();
+      overlay.play({ ...play, cinematic: true, onTransit });
       render(COVER_MS);
+      expect(onTransit).not.toHaveBeenCalled();
       render(readyAt);
+      expect(onTransit.mock.calls).toEqual([["departure"]]);
       resetPaint();
       render(readyAt + 130);
+      render(readyAt + 199);
+      expect(onTransit).toHaveBeenCalledOnce();
+      render(readyAt + 210);
+      expect(onTransit.mock.calls).toEqual([["departure"], ["arrival"]]);
+      resetPaint();
       expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
       render(readyAt + 330);
       expectHullAtFlightCentre();
@@ -701,6 +709,37 @@ it.each([true, false])(
         180,
         TELEPORT_FLASH_RADIUS,
       );
+      expect(onTransit).toHaveBeenCalledTimes(2);
+
+      // Without a departure flash the cue starts with the transition; a shipless end has none.
+      const shipless = { ...source, heading: null };
+      onTransit.mockClear();
+      overlay.play({
+        ...play,
+        cinematic: true,
+        destination: () => shipless,
+        onTransit,
+        source: shipless,
+      });
+      render(0);
+      expect(onTransit.mock.calls).toEqual([["departure"]]);
+      render(COVER_MS);
+      render(readyAt);
+      render(readyAt + 400);
+      expect(onTransit).toHaveBeenCalledOnce();
+
+      onTransit.mockClear();
+      overlay.play({ ...play, onTransit, reducedMotion: true });
+      render(0);
+      expect(onTransit.mock.calls).toEqual([["departure"]]);
+      render(400);
+      render(416);
+      render(549);
+      expect(onTransit).toHaveBeenCalledOnce();
+      render(560);
+      render(600);
+      expect(onTransit.mock.calls).toEqual([["departure"], ["arrival"]]);
+      overlay.dispose();
     } finally {
       vi.unstubAllGlobals();
     }

@@ -4,6 +4,7 @@ import { nosePoint } from "../nose.ts";
 import type { FlightState } from "../types.ts";
 import type { ImpactFamily, WeaponImpact } from "../weaponImpacts.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { blastCue } from "./flightAudio.ts";
 
 /**
  * A hitscan beam's visible flash, view-only and never saved: `from` and `to` are the fire-time
@@ -157,6 +158,7 @@ export function recordBlastFlash(flight: FlightState, flash: BlastFlash): void {
   const blasts = blastFlashes.get(flight) ?? [];
   blasts.push(flash);
   blastFlashes.set(flight, blasts);
+  blastCue(flight, flash);
 }
 
 export function recordBeamFlash(flight: FlightState, flash: BeamFlash): void {

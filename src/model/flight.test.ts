@@ -30,7 +30,7 @@ import { bumpAda } from "./flight/shipContact.ts";
 import { fanHeading } from "./playerProjectiles.ts";
 import { shipCircleContact } from "./shipBody.ts";
 import { type ShipMotion, stepShipMotion } from "./shipPhysics.ts";
-import type { FlightInput, FlightState, GalaxyProgress } from "./types.ts";
+import type { FlightInput, FlightState, GalaxyProgress, Shot } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";
 
 const progress: GalaxyProgress = {
@@ -100,6 +100,84 @@ describe("flight boundaries", () => {
     expect(takeFlightAudio(flight)).toBeUndefined();
     enemyRelease(view, flight, { x: flight.player.x + 100, y: flight.player.y });
     expect(takeFlightAudio(flight)).toEqual({ enemyRelease: true });
+  });
+
+  it("receipts rock breaks, blasts and mine pops in view, with a blast in place of its pops", () => {
+    const step = (range: number, shot: Partial<Shot> | null, mines: number, rock: boolean) => {
+      const flight = empty();
+      const at = { x: flight.player.x + range, y: flight.player.y };
+      flight.mines = Array.from({ length: mines }, (_, index) => ({
+        ...at,
+        age: 1,
+        damage: 1,
+        id: `mine:${index}`,
+        ownerId: "layer",
+      }));
+      if (rock) {
+        flight.objects = [
+          { ...at, asteroid: "asteroid-m1", hp: 1, id: "rock", kind: "rock", radius: 20 },
+        ];
+      }
+      if (shot) {
+        flight.shots = [
+          {
+            ...at,
+            damage: 9,
+            enemy: false,
+            hitIds: [],
+            id: "shot",
+            life: 1,
+            piercing: false,
+            velocity: { x: 0, y: 0 },
+            ...shot,
+          },
+        ];
+      }
+      const events = stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
+      const popped = flight.mines.filter(({ end }) => end?.kind === "pop").length;
+      return { audio: takeFlightAudio(flight), events, popped };
+    };
+    const missile = { blast: 60, projectile: "missile" } as const;
+    expect(step(100, {}, 0, true).audio).toEqual({ rockBreaks: ["rock"] });
+    const far = step(900, {}, 0, true);
+    expect(far.events).toContainEqual(expect.objectContaining({ type: "asteroidDestroyed" }));
+    expect(far.audio).toBeUndefined();
+
+    expect(step(100, {}, 1, false)).toMatchObject({ audio: { minePop: true }, popped: 1 });
+    const blasted = step(100, missile, 2, false);
+    expect(blasted.popped).toBe(2);
+    expect(blasted.audio).toEqual({ blast: true });
+    expect(step(900, missile, 2, false)).toMatchObject({ audio: undefined, popped: 2 });
+    const contact = step(0, null, 1, false);
+    expect(contact.popped).toBe(1);
+    expect(contact.audio).toMatchObject({ minePop: true });
+  });
+
+  it("receipts critical shield once per fall, rearmed above 10% and silent on resume", () => {
+    const flight = empty();
+    const tenth = shipTuning(ECONOMY, CONTENT, flight.levels).shieldMax * 0.1;
+    const hazard = CONTENT.tuning.hazardDamage;
+    const hitAt = (shield: number, state = flight) => {
+      state.time = 20;
+      state.shield = shield;
+      state.objects = [
+        { ...state.player, cooldown: 0, hp: 1, id: "hazard", kind: "hazard", radius: 20 },
+      ];
+      stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, state);
+      return takeFlightAudio(state)?.criticalShield;
+    };
+    expect(hitAt(tenth + hazard + 0.5)).toBeUndefined();
+    expect(hitAt(tenth + hazard)).toBe(true);
+    expect(flight.shield).toBe(tenth);
+    // A resumed flight has no receipt, and a further hit while still low adds none.
+    const resumed = structuredClone(flight);
+    resumed.objects = [];
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, resumed);
+    expect(takeFlightAudio(resumed)?.criticalShield).toBeUndefined();
+    expect(hitAt(tenth, resumed)).toBeUndefined();
+    expect(hitAt(hazard)).toBeUndefined();
+    expect(flight.shield).toBe(0);
+    expect(hitAt(tenth + hazard)).toBe(true);
   });
 
   it("resumes deterministic simulation including projectiles and cooldowns after JSON roundtrip", () => {

@@ -159,7 +159,7 @@ import {
   publishCoreShards,
   readEnemyArt,
 } from "./sceneAssets.ts";
-import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
+import { coverShip, endJump, jumpCue, jumpScene, setJumpView } from "./sceneJump.ts";
 import { finishRescueReceipt, rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import {
   ABOARD_KEY,
@@ -173,6 +173,8 @@ import { poiArtTops } from "./sceneTargetMarkers.ts";
 const scanViews = new WeakMap<
   object,
   {
+    /** The achievement lines whose cue has sounded, by line key. */
+    achievementsHeard?: Set<string>;
     equipFlight?: FlightState;
     questFlight?: FlightState;
     completionPending?: CompletionCue[];
@@ -677,6 +679,7 @@ export function buildScene(scene: UiContext): void {
           }
         });
       },
+      onTransit: (phase) => jumpCue(scene, phase),
       reducedMotion: scene.reducedMotion,
       source: jumpScene(scene, cinematic),
       ...(title ? { title } : {}),
@@ -919,6 +922,9 @@ export function buildScene(scene: UiContext): void {
             refused = !scene.model.selectWeapon(weapon);
             if (!refused && flight && previous !== undefined) {
               observeWeaponEquip(scene, flight, previous);
+              if (flight.weapon !== previous) {
+                scene.feedbackSound.playCue("weaponChange");
+              }
             }
           },
           { preserveInput: true },
@@ -1142,6 +1148,12 @@ export function buildScene(scene: UiContext): void {
     renderConversation(scene);
   });
   partial.push(() => scene.conversationBox.dispose());
+  const transact = (succeeds: () => boolean): void =>
+    apply(() => {
+      if (succeeds()) {
+        scene.feedbackSound.playCue("transaction");
+      }
+    });
   scene.station = createStationView(scene.controls.overlay, {
     acceptJob: (id) => {
       let accepted = false;
@@ -1156,16 +1168,21 @@ export function buildScene(scene: UiContext): void {
     }),
     busyLine: () => scene.model.jobBusyLine,
     buy: (key) =>
-      apply(() => {
-        if (projectId(key)) {
-          scene.model.donate(projectId(key)!);
-        } else {
-          scene.model.buy(item(key));
-        }
+      transact(() => {
+        const project = projectId(key);
+        return project
+          ? scene.model.donate(project).kind === "paid"
+          : scene.model.buy(item(key)).kind === "bought";
       }),
     deposit: {
       available: () => scene.model.canDepositAtStation,
-      run: () => apply(() => scene.model.depositAtStation()),
+      run: () =>
+        transact(() => {
+          const flight = scene.model.state.flight;
+          const ore = flight?.cargo ?? 0;
+          scene.model.depositAtStation();
+          return (flight?.cargo ?? 0) < ore;
+        }),
     },
     dropJob: () => apply(() => scene.model.dropJob()),
     exchange: {
@@ -1694,6 +1711,7 @@ export function confirmStationExchange(
   }
   const result = scene.model.exchangeImmediately(order);
   if (result.kind === "exchanged") {
+    scene.feedbackSound.playCue("transaction");
     scene.controls.reset();
     scene.feedback.baseline(scene.model.state);
     const flight = scene.model.state.flight;
@@ -1870,6 +1888,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     if (scan.state !== state) {
       scan.view.reset();
       scan.state = state;
+      delete scan.achievementsHeard;
       delete scan.equipFlight;
     }
     if (
@@ -1884,6 +1903,10 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     const scanCovered = flightFeedbackCovered;
     if (!scanCovered && outcomes.some(({ source }) => source === "scan")) {
       scene.feedbackSound.playAction("scan");
+    }
+    if (line?.achievement && !scan.achievementsHeard?.has(line.key)) {
+      (scan.achievementsHeard ??= new Set()).add(line.key);
+      scene.feedbackSound.playCue("achievement");
     }
     const now = scene.time.now;
     const elapsed = scanCovered || scan.time === undefined ? 0 : Math.max(0, now - scan.time);
@@ -2032,7 +2055,10 @@ export function observeFeedback(
   audio?: FlightAudio,
   stepEvents?: readonly FlightEvent[],
 ): void {
-  const kinds = scene.feedback.observe(TELEPORT_DISTANCE, scene.model.state, stepEvents);
+  // The jump cues replace the teleport tone for a warp's own relocation.
+  const kinds = scene.feedback
+    .observe(TELEPORT_DISTANCE, scene.model.state, stepEvents, audio?.rockBreaks)
+    .filter((kind) => !(scene.jumping && kind === "teleport"));
   // A depletion return has already cleared the flight when the observer reads the model.
   if (shieldLost && !kinds.includes("damage")) {
     kinds.unshift("damage");

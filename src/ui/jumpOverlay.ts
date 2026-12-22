@@ -100,6 +100,11 @@ export interface JumpPlay {
   readonly onOpeningFrame?: (elapsedMs: number, opacity: number, zoom: number) => void;
   /** Called once, when the source is fully covered, to switch the game to the destination. */
   readonly onSwitch: () => void;
+  /**
+   * Called once as the departure flash starts, or with the transition itself where it has none,
+   * and once as the arrival flash starts or the arriving ship's scene first shows.
+   */
+  readonly onTransit?: (phase: "arrival" | "departure") => void;
   /** Compose the cinematic warp's view scale and distortion. */
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
@@ -328,6 +333,7 @@ export function createJumpOverlay(
         ignitionCovered?: true;
         readonly start: number;
         switched: boolean;
+        readonly transits: Set<"arrival" | "departure">;
       })
     | null = null;
   let sequence = 0;
@@ -750,6 +756,13 @@ export function createJumpOverlay(
     return drewShip;
   };
 
+  const transit = (play: NonNullable<typeof running>, phase: "arrival" | "departure"): void => {
+    if (!play.transits.has(phase)) {
+      play.transits.add(phase);
+      play.onTransit?.(phase);
+    }
+  };
+
   const render = (now: number): void => {
     if (!running) {
       return;
@@ -793,6 +806,12 @@ export function createJumpOverlay(
         play.arrivalStartedAt = ms - frame.destinationPeak;
         frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
         play.burstShown = true;
+      }
+      if (!hulls.source || play.arrivalStartedAt !== undefined) {
+        transit(play, "departure");
+      }
+      if (frame.pulse > 0 || frame.arrival) {
+        transit(play, "arrival");
       }
       if (frame.reveal === 1) {
         stop();
@@ -899,6 +918,7 @@ export function createJumpOverlay(
       request = requestAnimationFrame(render);
       return;
     }
+    transit(play, "departure");
     const title = !play.emergency && play.title !== undefined;
     const titleIris = title && !play.reducedMotion;
     const sequence =
@@ -976,6 +996,9 @@ export function createJumpOverlay(
       return;
     }
     const scene = play.switched ? play.destination() : play.source;
+    if (play.switched && !holding && visualMs >= reopenAt && scene.heading !== null) {
+      transit(play, "arrival");
+    }
     if (tunnelLayer) {
       tunnelLayer.cover.hidden = true;
     }
@@ -1107,6 +1130,7 @@ export function createJumpOverlay(
           : {}),
         start,
         switched: false,
+        transits: new Set(),
       };
       canvas.style.backgroundColor = "";
       host.append(canvas);

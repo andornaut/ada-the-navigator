@@ -7,7 +7,8 @@ import type { FeedbackKind } from "../art/index.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
 
-const tones: Record<FeedbackKind, [number, number]> = {
+type ToneKind = Exclude<FeedbackKind, EventCue>;
+const tones: Record<ToneKind, [number, number]> = {
   credit: [520, 780],
   damage: [110, 70],
   deposit: [440, 660],
@@ -16,6 +17,81 @@ const tones: Record<FeedbackKind, [number, number]> = {
   pickup: [520, 780],
   teleport: [160, 640],
 };
+
+// art/flight-sound.md "Event cue voices", in Hz and ms:
+// noise: start, filter frequency, gain, duration; sweep: start, from, to, gain, glide, fade.
+type Voice =
+  | readonly ["noise", number, number, number, number]
+  | readonly ["sine" | "triangle", number, number, number, number, number, number];
+const cueVoices = {
+  achievement: [
+    ["triangle", 0, 523, 523, 0.012, 50, 100],
+    ["triangle", 90, 659, 659, 0.012, 50, 100],
+    ["triangle", 180, 784, 784, 0.012, 50, 100],
+    ["triangle", 270, 1047, 1047, 0.012, 50, 280],
+  ],
+  blast: [
+    ["noise", 0, 1900, 0.03, 45],
+    ["noise", 30, 420, 0.034, 220],
+    ["triangle", 20, 260, 70, 0.014, 150, 180],
+  ],
+  criticalShield: [
+    ["sine", 0, 392, 392, 0.02, 50, 90],
+    ["sine", 140, 392, 392, 0.02, 50, 90],
+    ["sine", 280, 392, 392, 0.02, 50, 90],
+  ],
+  dock: [
+    ["triangle", 0, 355, 180, 0.0226, 90, 120],
+    ["sine", 90, 120, 90, 0.014, 60, 90],
+  ],
+  emergencyReturn: [
+    ["triangle", 150, 587, 554, 0.017, 120, 160],
+    ["triangle", 330, 440, 415, 0.017, 120, 160],
+    ["triangle", 510, 294, 220, 0.019, 240, 300],
+  ],
+  jumpArrival: [
+    ["triangle", 0, 880, 220, 0.013, 240, 300],
+    ["noise", 0, 900, 0.01, 200],
+  ],
+  jumpDeparture: [
+    ["triangle", 0, 220, 880, 0.017, 300, 360],
+    ["noise", 60, 1400, 0.01, 280],
+  ],
+  minePop: [
+    ["noise", 0, 950, 0.017, 50],
+    ["triangle", 0, 340, 120, 0.012, 60, 75],
+  ],
+  outOfAmmo: [
+    ["noise", 0, 2400, 0.02, 18],
+    ["noise", 70, 2400, 0.02, 18],
+    ["triangle", 140, 294, 277, 0.017, 60, 90],
+  ],
+  rockBreak: [
+    ["noise", 0, 1250, 0.034, 40],
+    ["noise", 45, 820, 0.03, 50],
+    ["noise", 105, 520, 0.027, 70],
+  ],
+  transaction: [
+    ["sine", 0, 660, 660, 0.013, 40, 70],
+    ["sine", 70, 990, 990, 0.013, 40, 130],
+  ],
+  upgrade: [
+    ["sine", 0, 520, 780, 0.018, 80, 100],
+    ["sine", 90, 780, 1170, 0.018, 120, 160],
+  ],
+  weaponChange: [
+    ["triangle", 0, 470, 470, 0.012, 20, 35],
+    ["triangle", 45, 705, 705, 0.012, 20, 45],
+  ],
+} as const satisfies Record<string, readonly Voice[]>;
+type Cue = keyof typeof cueVoices;
+/** The cues that take the flight mix's repeat limit and combat level. */
+const combatCues = ["blast", "minePop", "rockBreak"] as const;
+type CombatCue = (typeof combatCues)[number];
+type EventCue = Exclude<Cue, CombatCue | "criticalShield">;
+
+const isEventCue = (kind: FeedbackKind): kind is Extract<FeedbackKind, EventCue> =>
+  Object.hasOwn(cueVoices, kind);
 
 const actionTones = {
   scan: [910, 1250, "sine"],
@@ -65,10 +141,16 @@ export class FeedbackSound {
   private disposed = false;
   private flightBus: GainNode | undefined;
   private defeatBus: GainNode | undefined;
+  private cueBus: GainNode | undefined;
   private noiseBuffer: AudioBuffer | undefined;
   private defeatingUntil = -Infinity;
   private lastPlayerRelease = -Infinity;
   private lastEnemyRelease = -Infinity;
+  private readonly lastCombatCue: Record<CombatCue, number> = {
+    blast: -Infinity,
+    minePop: -Infinity,
+    rockBreak: -Infinity,
+  };
 
   get enabled(): boolean {
     return this.soundEnabled;
@@ -77,7 +159,7 @@ export class FeedbackSound {
   set enabled(value: boolean) {
     this.soundEnabled = value;
     if (!value) {
-      this.stopFlightSounds();
+      this.stopSounds();
     }
   }
 
@@ -94,11 +176,13 @@ export class FeedbackSound {
   }
 
   play(kinds: readonly FeedbackKind[]): void {
+    kinds.filter(isEventCue).forEach((cue) => this.playCue(cue));
     const context = this.runningContext();
     if (!context || context.currentTime - this.lastSound < soundInterval) {
       return;
     }
-    const kind = kinds.find((kind) => kind === "damage") ?? kinds[0];
+    const lane = kinds.filter((kind): kind is ToneKind => !isEventCue(kind));
+    const kind = lane.find((kind) => kind === "damage") ?? lane[0];
     if (!kind) {
       return;
     }
@@ -135,6 +219,23 @@ export class FeedbackSound {
     this.sweep(context, start, end, wave, cue === "undock" ? 0.0226 : 0.019);
   }
 
+  /** An event cue sounds beside every other cue. */
+  playCue(cue: EventCue): void {
+    if (cue === "emergencyReturn") {
+      this.stopFlightSounds();
+    }
+    const context = this.runningContext();
+    if (!context) {
+      return;
+    }
+    if (cue === "transaction") {
+      // A deposit's own tone yields to the transaction that made it.
+      this.lastSound = context.currentTime;
+    }
+    this.cueBus ??= this.bus(context);
+    this.playVoices(context, this.cueBus, cue, context.currentTime);
+  }
+
   /** Keeps the existing feedback lane separate from the bounded flight voices. */
   playFlight(kinds: readonly FeedbackKind[], audio: FlightAudio): void {
     const bumpedShield = audio.collisionDamage && !audio.ordinaryDamage;
@@ -148,18 +249,23 @@ export class FeedbackSound {
           )
         : kinds,
     );
+    const due = combatCues.filter((cue) => audio[cue === "rockBreak" ? "rockBreaks" : cue]);
     const context = this.runningContext();
     if (
       !context ||
-      !(audio.collision || audio.defeats || audio.playerRelease || audio.enemyRelease)
+      !(
+        audio.collision ||
+        audio.criticalShield ||
+        audio.defeats ||
+        audio.playerRelease ||
+        audio.enemyRelease ||
+        due.length
+      )
     ) {
       return;
     }
     const at = context.currentTime;
-    if (!this.flightBus) {
-      this.flightBus = context.createGain();
-      this.flightBus.connect(context.destination);
-    }
+    this.flightBus ??= this.bus(context);
     const output = this.flightBus;
     if (audio.defeats && at >= this.defeatingUntil) {
       this.playDefeat(context, output, audio.defeats, at);
@@ -169,6 +275,15 @@ export class FeedbackSound {
     if (audio.collision) {
       this.noise(context, output, at, "bandpass", 530, 0.018, 0.085);
       this.sweep(context, 84, 48, "sine", 0.015, { at, fade: 0.09, glide: 0.07, output });
+    }
+    for (const cue of due) {
+      if (at - this.lastCombatCue[cue] >= soundInterval) {
+        this.lastCombatCue[cue] = at;
+        this.playVoices(context, output, cue, at, level);
+      }
+    }
+    if (audio.criticalShield) {
+      this.playVoices(context, output, "criticalShield", at);
     }
     if (audio.playerRelease && at - this.lastPlayerRelease >= 0.065) {
       this.lastPlayerRelease = at;
@@ -194,6 +309,36 @@ export class FeedbackSound {
         glide: 0.03,
         output,
       });
+    }
+  }
+
+  private bus(context: AudioContext): GainNode {
+    const bus = context.createGain();
+    bus.connect(context.destination);
+    return bus;
+  }
+
+  private playVoices(
+    context: AudioContext,
+    output: GainNode,
+    cue: Cue,
+    at: number,
+    level = 1,
+  ): void {
+    for (const voice of cueVoices[cue] as readonly Voice[]) {
+      const start = at + voice[1] / 1000;
+      if (voice[0] === "noise") {
+        const [, , frequency, gain, duration] = voice;
+        this.noise(context, output, start, "bandpass", frequency, gain * level, duration / 1000);
+      } else {
+        const [wave, , from, to, gain, glide, fade] = voice;
+        this.sweep(context, from, to, wave, gain * level, {
+          at: start,
+          fade: fade / 1000,
+          glide: glide / 1000,
+          output,
+        });
+      }
     }
   }
 
@@ -237,6 +382,12 @@ export class FeedbackSound {
     this.stopDefeat();
     this.flightBus?.disconnect();
     this.flightBus = undefined;
+  }
+
+  private stopSounds(): void {
+    this.stopFlightSounds();
+    this.cueBus?.disconnect();
+    this.cueBus = undefined;
   }
 
   private noise(
@@ -317,7 +468,7 @@ export class FeedbackSound {
 
   dispose(): void {
     this.disposed = true;
-    this.stopFlightSounds();
+    this.stopSounds();
     this.keeper?.dispose();
   }
 }

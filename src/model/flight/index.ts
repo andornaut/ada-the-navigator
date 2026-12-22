@@ -59,7 +59,7 @@ import { crossbowFrame } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
-import { enemyRelease, takeFlightAudio } from "./flightAudio.ts";
+import { enemyRelease, flightAudio, setAudibleView, takeFlightAudio } from "./flightAudio.ts";
 import { engineThrust, movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
 import { hit } from "./hitResolution.ts";
 import {
@@ -842,12 +842,21 @@ export function stepFlight(
       : input.admitEnemy;
   clearLocalGuardSummons(admitEnemy, flight);
   const ship = shipTuning(ECONOMY, content, flight.levels);
+  const criticalShield = ship.shieldMax * 0.1;
   const currentScale = currentSpeedScale(ship.physics.maxSpeed);
+  const viewportWidth = input.viewportWidth ?? SCREEN.width;
+  const viewport = {
+    ...(input.safeArea ? { safeArea: input.safeArea } : {}),
+    viewportHeight: input.viewportHeight ?? SCREEN.height,
+    viewportWidth,
+  };
+  setAudibleView(viewExtent(viewport, input.safeArea), flight);
   const oreBefore = flight.shieldOreSpent ?? 0;
   let remaining = dt;
   while (remaining > 1e-9 && flight.shield > 0) {
     const slice = Math.min(remaining, SIMULATION_STEP_SECONDS);
     remaining -= slice;
+    const shieldAtStart = flight.shield;
     flight.time += slice;
     flight.sinceDamage += slice;
     generate(content, flight.player, input.cartwheelHubKnown === true, flight, input);
@@ -901,12 +910,6 @@ export function stepFlight(
       );
     }
     const shotDelays = new Map<string, number>();
-    const viewportWidth = input.viewportWidth ?? SCREEN.width;
-    const viewport = {
-      ...(input.safeArea ? { safeArea: input.safeArea } : {}),
-      viewportHeight: input.viewportHeight ?? SCREEN.height,
-      viewportWidth,
-    };
     const withheld = enemies(
       viewport,
       content,
@@ -1008,11 +1011,14 @@ export function stepFlight(
     if (
       flight.sinceDamage === 0 &&
       shieldBeforeRecharge > 0 &&
-      shieldBeforeRecharge <= ship.shieldMax * 0.1
+      shieldBeforeRecharge <= criticalShield
     ) {
       flight.secondWindPending = true;
     }
     rechargeShield(ship, slice, flight);
+    if (shieldAtStart > criticalShield && flight.shield > 0 && flight.shield <= criticalShield) {
+      flightAudio(flight).criticalShield = true;
+    }
     if (flight.shield <= 0) {
       delete flight.secondWindPending;
       events.push({ type: "depleted" });

@@ -113,7 +113,9 @@ describe("model feedback", () => {
     expect(model.flightEvents).toContainEqual(
       expect.objectContaining({ id: pickup.id, type: "collected" }),
     );
-    expect(feedback.observe(100, state, model.flightEvents)).toContain("pickup");
+    const kinds = feedback.observe(100, state, model.flightEvents);
+    expect(kinds).toContain(_name === "upgrade" ? "upgrade" : "pickup");
+    expect(kinds.includes("pickup")).toBe(_name !== "upgrade");
     expect(feedback.pulses.filter(({ kind }) => kind === "pickup")).toEqual([
       { age: 0, kind: "pickup", ...flight.player },
     ]);
@@ -243,6 +245,47 @@ describe("model feedback", () => {
     expect(feedback.observe(100, state)).toEqual([]);
     expect(feedback.pulses).toEqual([]);
     expect(state.progress[1].destroyedEnemies).toBe(0);
+  });
+
+  it("leaves an audible rock break out of the hit tone without losing its marker or other hits", () => {
+    const { feedback, flight, state } = launched();
+    const rock = (id: string) => ({ hp: 1, id, kind: "rock" as const, radius: 10, x: 20, y: 30 });
+    const strike = (hitIds: string[]) => {
+      flight.shots = [
+        {
+          damage: 1,
+          enemy: false,
+          hitIds,
+          id: `shot:${hitIds.join()}`,
+          life: 1,
+          piercing: true,
+          velocity: { x: 1, y: 0 },
+          x: 20,
+          y: 30,
+        },
+      ];
+      flight.objects = [];
+    };
+    flight.objects = [rock("broken")];
+    feedback.observe(100, state);
+    strike(["broken"]);
+    expect(feedback.observe(100, state, [], ["broken"])).toEqual([]);
+    expect(feedback.pulses).toEqual([{ age: 0, kind: "hit", x: 20, y: 30 }]);
+    flight.objects = [rock("seen"), rock("other")];
+    feedback.observe(100, state);
+    strike(["seen", "other"]);
+    expect(feedback.observe(100, state, [], ["seen"])).toEqual(["hit"]);
+  });
+
+  it("reports a docking once, with its chart sale, and none for a restored berth", () => {
+    const { feedback, model, state } = launched();
+    state.docked = "station";
+    state.economy.stardust += 5;
+    expect(feedback.observe(100, state)).toEqual(["dock"]);
+    expect(feedback.observe(100, state)).toEqual([]);
+    const loaded = relaunch(CONTENT, model.save());
+    expect(loaded.state.docked).toBe("station");
+    expect(feedback.observe(100, loaded.state)).toEqual([]);
   });
 
   it("distinguishes deposits and discontinuous travel from ordinary motion", () => {

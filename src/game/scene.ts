@@ -233,7 +233,14 @@ import {
   keylineEdges,
   keylineSprite,
 } from "./sceneHud.ts";
-import { coverShip, endJump, jumpScene, setJumpView, spaceJumpScene } from "./sceneJump.ts";
+import {
+  coverShip,
+  endJump,
+  jumpCue,
+  jumpScene,
+  setJumpView,
+  spaceJumpScene,
+} from "./sceneJump.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
 import type { RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
@@ -972,6 +979,7 @@ export class GameScene extends Scene {
       onSwitch: () => {
         this.holdSource = false;
       },
+      onTransit: (phase) => jumpCue(this, phase),
       ...(reducedMotion
         ? {}
         : { onView: (zoom, distortion) => setJumpView(this, zoom, distortion) }),
@@ -1116,6 +1124,7 @@ export class GameScene extends Scene {
     ) {
       const source = { ...spaceJumpScene(this), heading: returnHeading };
       if (this.emergencyReturn.begin(true, source)) {
+        this.feedbackSound.playCue("emergencyReturn");
         this.jumping = true;
         this.holdSource = true;
         this.enabled = false;

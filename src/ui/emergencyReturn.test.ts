@@ -20,8 +20,9 @@ import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { cameraWorldView, playViewport, sceneFit } from "../game/camera/index.ts";
+import { jumpCue } from "../game/sceneJump.ts";
 import { requiredReady } from "../loading/required.ts";
-import { beginArrivalGrace, takeFlightAudio } from "../model/flight/index.ts";
+import { beginArrivalGrace, type FlightAudio, takeFlightAudio } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
 import { direction } from "../model/shipPhysics.ts";
@@ -134,7 +135,10 @@ function setup(bare = false) {
     feedback,
     feedbackSound: {
       play,
-      playFlight: (kinds: ReturnType<ModelFeedback["observe"]>) => play(kinds),
+      playCue: vi.fn(),
+      playFlight: vi.fn<(kinds: ReturnType<ModelFeedback["observe"]>, audio: FlightAudio) => void>(
+        (kinds) => play(kinds),
+      ),
       stopDefeat: vi.fn(),
     },
     flightClock: 0,
@@ -200,6 +204,7 @@ function setup(bare = false) {
     hitFlashAlpha,
     hitFlashBands,
     holdStepClock,
+    jumpCue,
     jumpScene: () => ({ ...jumpSource, heading: null }),
     observeWeaponEquip: vi.fn(),
     playViewport,
@@ -248,6 +253,7 @@ function setup(bare = false) {
       frame.call(scene, time, ms);
     },
     model,
+    observe: context.observeFeedback as (view: typeof scene) => void,
     refreshScene,
     renderConversation,
     scene,
@@ -354,6 +360,14 @@ describe("emergency return presentation", () => {
         }),
       );
       const play = scene.quantum!.play.mock.calls[0]![0];
+      expect(scene.feedbackSound.playCue).toHaveBeenCalledExactlyOnceWith("emergencyReturn");
+      play.onTransit!("departure");
+      play.onTransit!("arrival");
+      // Home has no flight, so the return has no arrival cue.
+      expect(scene.feedbackSound.playCue.mock.calls).toEqual([
+        ["emergencyReturn"],
+        ["jumpDeparture"],
+      ]);
       if (reducedMotion) {
         expect(play.onView).toBeUndefined();
       } else {
@@ -496,6 +510,34 @@ describe("emergency return presentation", () => {
     presentation.cancel();
     expect(presentation.active).toBe(false);
   });
+});
+
+it("carries a rock break from the frame loop to the player in place of the rock's hit tone", () => {
+  const { flight, frame, model, scene } = setup();
+  flight.shield = model.shieldMax;
+  const at = { x: flight.player.x + 100, y: flight.player.y };
+  flight.objects = [
+    { ...at, asteroid: "asteroid-m1", hp: 1, id: "rock", kind: "rock", radius: 20 },
+  ];
+  flight.shots = [{ ...flight.shots[0]!, ...at, damage: 9, enemy: false, id: "break" }];
+  scene.feedback.baseline(model.state);
+  frame(20);
+  expect(scene.feedbackSound.playFlight).toHaveBeenCalledExactlyOnceWith([], {
+    rockBreaks: ["rock"],
+  });
+  expect(scene.feedback.pulses.map(({ kind }) => kind)).toEqual(["hit"]);
+});
+
+it("drops the teleport tone only for a relocation inside a warp", () => {
+  const { model, observe, scene } = setup();
+  const player = model.state.flight!.player;
+  player.x += 200;
+  observe(scene);
+  expect(scene.feedbackSound.play).toHaveBeenLastCalledWith(["teleport"]);
+  scene.jumping = true;
+  player.x += 200;
+  observe(scene);
+  expect(scene.feedbackSound.play).toHaveBeenLastCalledWith([]);
 });
 
 describe("shield loss in a live frame", () => {

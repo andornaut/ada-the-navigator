@@ -39,6 +39,7 @@ function bridge() {
     controls: { reset: vi.fn() },
     emergencyReturn: { active: false },
     feedback,
+    feedbackSound: { playCue: vi.fn() },
     model,
   };
   const flush = vi.fn();
@@ -66,6 +67,7 @@ describe("station Exchange caller", () => {
     expect(confirm().kind).toBe("exchanged");
     expect(flush).toHaveBeenCalledExactlyOnceWith(scene);
     expect(refresh).toHaveBeenCalledExactlyOnceWith(scene);
+    expect(scene.feedbackSound.playCue).toHaveBeenCalledExactlyOnceWith("transaction");
     expect(scene.controls.reset).toHaveBeenCalledTimes(1);
     expect(feedback.pulses).toEqual([]);
     expect(feedback.observe(20, model.state)).toEqual([]);
@@ -101,4 +103,5 @@ it("refuses against changed live balances without synchronization or mutation", 
   expect(flush).not.toHaveBeenCalled();
   expect(refresh).not.toHaveBeenCalled();
   expect(scene.controls.reset).not.toHaveBeenCalled();
+  expect(scene.feedbackSound.playCue).not.toHaveBeenCalled();
 });

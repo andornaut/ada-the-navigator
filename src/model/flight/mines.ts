@@ -9,6 +9,7 @@ import { impactSurface } from "../projectileImpact.ts";
 import { shipBody } from "../shipBody.ts";
 import type { FlightEvent, FlightState, Mine, Shot } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { minePopCue } from "./flightAudio.ts";
 
 interface MineStrike {
   readonly blast: (
@@ -84,6 +85,7 @@ export function stepMines(
     ) {
       damage(mine.damage, flight);
       mine.end = { age: 0, kind: "pop" };
+      minePopCue(flight, mine);
     }
   }
   flight.mines = flight.mines.filter(
@@ -125,6 +127,8 @@ export function strikeMines(
           ? impactSurface({ contact, projected: false, radius: shotRadius(shot) }, shot)
           : shot;
         blast(content, shot.damage, shot.blast, at, null, flight, events);
+      } else {
+        minePopCue(flight, mine);
       }
       if (!shot.piercing) {
         shot.life = 0;

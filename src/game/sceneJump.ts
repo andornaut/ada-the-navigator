@@ -85,6 +85,19 @@ export function coverShip(scene: JumpContext): void {
   scene.galaxies.coverShip();
 }
 
+/** A jump that ends without a flight has no arrival cue. */
+export function jumpCue(
+  scene: Pick<GameScene, "feedbackSound" | "model">,
+  phase: "arrival" | "departure",
+): void {
+  const { flight, mode } = scene.model.state;
+  if (phase === "departure") {
+    scene.feedbackSound.playCue("jumpDeparture");
+  } else if (mode === "space" && flight) {
+    scene.feedbackSound.playCue("jumpArrival");
+  }
+}
+
 export function endJump(scene: JumpContext): void {
   scene.jumping = false;
   scene.warpCover = false;

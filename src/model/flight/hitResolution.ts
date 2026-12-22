@@ -12,6 +12,7 @@ import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
+import { rockBreakCue } from "./flightAudio.ts";
 import {
   recordBlastFlash,
   recordProjectileImpact,
@@ -163,6 +164,7 @@ export function hit(
       x: object.x,
       y: object.y,
     });
+    rockBreakCue(flight, object);
   }
   if (object.river && flight.galaxy === 3) {
     flight.world.notables[object.id] = null;

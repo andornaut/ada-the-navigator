@@ -10,7 +10,7 @@ import type { FlightEvent, FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldPoint } from "../../world/index.ts";
 import { isExplorationWreck } from "../destruction.ts";
 import { liveParts, partReach } from "../enemyHitGeometry.ts";
-import { flightAudio } from "../flightAudio.ts";
+import { flightAudio, minePopCue } from "../flightAudio.ts";
 import { recordBeamFlash } from "../impactFeedback.ts";
 import { armed } from "../mines.ts";
 import { projectileContact } from "../projectileContact.ts";
@@ -117,6 +117,7 @@ export function fireBeam(
     const strike = armed(mine) && outlineStrike(mine, MINE_PARTS);
     if (strike) {
       mine.end = { age: 0, kind: "pop" };
+      minePopCue(flight, mine);
       impacts.push({ ...strike.point, targetId: mine.id });
     }
   }

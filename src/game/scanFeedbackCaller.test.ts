@@ -37,7 +37,7 @@ it("retains production scan receipts under cover without screen or target measur
     conversationBox: { render: vi.fn() },
     emergencyReturn: {},
     enabled: true,
-    feedbackSound: { playAction: vi.fn() },
+    feedbackSound: { playAction: vi.fn(), playCue: vi.fn() },
     model: {
       achievementNotice: undefined as undefined | { name: string },
       conversation: null as null | { achievement?: true; key: string },
@@ -123,10 +123,15 @@ it("retains production scan receipts under cover without screen or target measur
   const key = "achievement:cartographer";
   const line = { achievement: true, key } as const;
   scene.model.conversation = line;
+  scene.settingsOpen = true;
+  render(scene);
+  expect(scene.feedbackSound.playCue).not.toHaveBeenCalled();
+  scene.settingsOpen = false;
   scene.model.achievementNotice = { name: "Cartographer" };
   render(scene);
   expect(scene.conversationBox.render).toHaveBeenLastCalledWith(line, true, false);
   expect(view.renderAchievement).toHaveBeenLastCalledWith("Cartographer", key);
+  expect(scene.feedbackSound.playCue).toHaveBeenCalledExactlyOnceWith("achievement");
   scene.settingsOpen = true;
   render(scene);
   expect(scene.conversationBox.render).toHaveBeenLastCalledWith(null, true, false);
@@ -135,4 +140,5 @@ it("retains production scan receipts under cover without screen or target measur
   scene.time.now = 3640;
   render(scene);
   expect(view.renderCompletion).toHaveBeenLastCalledWith("Quest complete", key);
+  expect(scene.feedbackSound.playCue).toHaveBeenCalledTimes(1);
 });

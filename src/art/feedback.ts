@@ -16,11 +16,20 @@ import {
 export const TELEPORT_DISTANCE = 20;
 
 export type FeedbackKind =
-  "hit" | "disabled" | "damage" | "pickup" | "credit" | "deposit" | "teleport";
+  | "hit"
+  | "disabled"
+  | "damage"
+  | "pickup"
+  | "credit"
+  | "deposit"
+  | "teleport"
+  | "dock"
+  | "outOfAmmo"
+  | "upgrade";
 export interface FeedbackPulse extends Vec {
   /** A static presentation cue after the model has committed an emergency return. */
   compromised?: true;
-  kind: Exclude<FeedbackKind, "credit">;
+  kind: Exclude<FeedbackKind, "credit" | "dock" | "outOfAmmo" | "upgrade">;
   age: number;
 }
 interface Snapshot {
@@ -31,6 +40,7 @@ interface Snapshot {
   shield: number;
   stardust: number;
   deposited: number;
+  docked: boolean;
   destroyedEnemies: number;
   impacts: Set<string>;
   objects: Map<string, { enemy: boolean; hp: number; parts: Map<string, number>; point: Vec }>;
@@ -40,7 +50,7 @@ interface Snapshot {
 export class ModelFeedback {
   readonly pulses: FeedbackPulse[] = [];
   private previous: Snapshot | undefined;
-  private readonly collectedSteps = new WeakSet<readonly FlightEvent[]>();
+  private readonly observedSteps = new WeakSet<readonly FlightEvent[]>();
 
   advance(seconds: number): void {
     for (const pulse of this.pulses) {
@@ -63,6 +73,7 @@ export class ModelFeedback {
     teleportDistance: number,
     state: GameState,
     stepEvents?: readonly FlightEvent[],
+    rockBreaks: readonly string[] = [],
   ): FeedbackKind[] {
     const flight = state.flight;
     const previous = this.previous;
@@ -73,16 +84,22 @@ export class ModelFeedback {
     }
     // The scene supplies events only after a completed simulation step. Repeated observations
     // of the same step cannot replay contact feedback while a card or frame holds.
-    const collected =
-      stepEvents !== undefined &&
-      !this.collectedSteps.has(stepEvents) &&
-      stepEvents.some((event) => event.type === "collected");
+    const fresh = stepEvents && !this.observedSteps.has(stepEvents) ? stepEvents : [];
+    if (stepEvents) {
+      this.observedSteps.add(stepEvents);
+    }
+    const collected = fresh.some((event) => event.type === "collected");
+    const events = new Set<FeedbackKind>();
+    if (fresh.some((event) => event.type === "outOfAmmo")) {
+      events.add("outOfAmmo");
+    }
     if (collected) {
-      this.collectedSteps.add(stepEvents);
+      events.add(fresh.some((event) => event.type === "upgradeCollected") ? "upgrade" : "pickup");
     }
     const next: Snapshot = {
       deposited: state.progress[flight.galaxy].deposited,
       destroyedEnemies: state.progress[flight.galaxy].destroyedEnemies,
+      docked: Boolean(state.docked),
       flight,
       galaxy: flight.galaxy,
       impacts: new Set([
@@ -115,18 +132,18 @@ export class ModelFeedback {
       this.pulses.length = 0;
       if (collected) {
         this.pulses.push({ ...next.player, age: 0, kind: "pickup" });
-        return ["pickup"];
       }
-      return [];
+      return [...events];
     }
     const contactFor = (id: string) =>
       activeProjectileImpacts(flight).findLast(
         (impact) => impact.targetId === id && !previous.impacts.has(impact.id),
       );
-    const events = new Set<FeedbackKind>();
+    const pulse = (kind: FeedbackPulse["kind"], point: Vec) =>
+      this.pulses.push({ ...point, age: 0, kind });
     const emit = (kind: FeedbackPulse["kind"], point: Vec) => {
       events.add(kind);
-      this.pulses.push({ ...point, age: 0, kind });
+      pulse(kind, point);
     };
     // A destroyed enemy's destruction art replaces its markers: the cue sounds, no bracket.
     const destroyed = (id: string, kind: "hit" | "disabled", point: Vec) => {
@@ -140,9 +157,14 @@ export class ModelFeedback {
     if (next.shield < previous.shield) {
       emit("damage", next.player);
     }
+    const docked = next.docked && !previous.docked;
+    if (docked) {
+      events.add("dock");
+    }
     if (collected) {
-      emit("pickup", next.player);
-    } else if (next.stardust > previous.stardust) {
+      pulse("pickup", next.player);
+    } else if (!docked && next.stardust > previous.stardust) {
+      // Chart sales on docking share the dock cue.
       // Job rewards and other balance credits keep their existing tone without a contact pulse.
       events.add("credit");
     }
@@ -190,7 +212,8 @@ export class ModelFeedback {
           (shot) => shot.hitIds.includes(id) && !previous.impacts.has(`${shot.id}:${id}`),
         )
       ) {
-        emit("hit", contactFor(id) ?? before.point);
+        // The rock break cue replaces the hit tone, not its marker.
+        (rockBreaks.includes(id) ? pulse : emit)("hit", contactFor(id) ?? before.point);
       }
     }
     // Bound effects even when many objects take damage in one frame.
