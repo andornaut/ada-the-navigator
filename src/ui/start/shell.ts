@@ -7,7 +7,7 @@ import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import type { Screen } from "../../model/game/index.ts";
 import type { GameState } from "../../model/index.ts";
-import { adaActions } from "../actions/index.ts";
+import { adaActions, ownDismissTouch } from "../actions/index.ts";
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { createStartScreen } from "./startScreen.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
@@ -26,6 +26,7 @@ export class StoryShell {
   private noticeInline: Exclude<DialogueText, string> | undefined;
   private disposed = false;
   private readonly noticeAction: (() => void) | undefined;
+  private readonly releaseNoticeTouch: () => void;
   // A newer save's forced update, while it runs: Start stays closed.
   private requiredUpdate: RequiredUpdateState | undefined;
   // The network-play notice while it shows, which takes the save status slot, and saving.
@@ -59,6 +60,7 @@ export class StoryShell {
           this.status,
         )
       : undefined;
+    this.releaseNoticeTouch = ownDismissTouch(this.status);
   }
 
   render(
@@ -266,6 +268,7 @@ export class StoryShell {
   dispose(): void {
     this.disposed = true;
     this.noticeAction?.();
+    this.releaseNoticeTouch();
     this.startScreen?.dispose();
     this.savingStatus.remove();
     this.status.remove();

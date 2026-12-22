@@ -29,7 +29,7 @@ import {
   InteractionConversation,
   interactionCopy,
 } from "../../model/index.ts";
-import { adaActions, invalidatePressScope } from "../actions/index.ts";
+import { adaActions, invalidatePressScope, ownDismissTouch } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { showDialogueChoiceStatus, showStoryRoute } from "../dialogueChoice.ts";
 import {
@@ -457,9 +457,11 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
   // flight input.
   const stopClick = (event: Event) => event.stopPropagation();
   root.addEventListener("click", stopClick);
+  const releaseTouch = ownDismissTouch(root);
   const release = () => {
     kit.dispose();
     root.removeEventListener("click", stopClick);
+    releaseTouch();
   };
   try {
     host.append(root);

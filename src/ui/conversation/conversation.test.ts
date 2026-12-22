@@ -473,6 +473,31 @@ describe("conversation dismiss publication", () => {
     }
   });
 
+  it("keeps the tap that dismisses it from becoming a click on whatever lies under it", () => {
+    const host = new ConversationElement("div");
+    conversationDocument(host);
+    const attached = createAdaActionRoot({ pointerRelease: {} }, asHTMLElement(host));
+    const lift = (button: ConversationElement) => {
+      const event = new Event("touchend", { cancelable: true });
+      button.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    try {
+      const box = createConversationBox(vi.fn());
+      const button = host.children[0]!;
+      box.render(publicationLine, false, true);
+      expect(lift(button)).toBe(true);
+      // Its release hides the box before the touch ends.
+      box.render(null, false, true);
+      expect(lift(button)).toBe(true);
+      box.dispose();
+      expect(lift(button)).toBe(false);
+    } finally {
+      attached.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("releases the first binding if host publication throws", () => {
     const host = new ConversationElement("div");
     conversationDocument(host);

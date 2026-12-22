@@ -600,6 +600,24 @@ it("unregisters disposed notice actions without replaying stale captures", () =>
   expect(dismiss).toHaveBeenCalledOnce();
 });
 
+it("keeps the tap that dismisses a notice from becoming a click on whatever lies under it", () => {
+  const { model, shell } = setup();
+  const status = host.children.find((node) => node.id === "game-status")!;
+  const lift = () => {
+    const event = new Event("touchend", { cancelable: true });
+    status.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  model.state.notice = "Current notice";
+  shell.render(model.state, "space");
+  expect(lift()).toBe(true);
+  model.state.notice = "";
+  shell.render(model.state, "space");
+  expect(lift()).toBe(true);
+  shell.dispose();
+  expect(lift()).toBe(false);
+});
+
 it("hides a notice waiting under a card or story moment until it shows again", () => {
   const { model, shell } = setup();
   const status = host.children.find((node) => node.id === "game-status")!;

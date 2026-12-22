@@ -7,6 +7,7 @@ export {
   adaSlopPx,
   createAdaActionRoot,
 } from "./actionRoot.ts";
+export { ownDismissTouch } from "./dismissTouch.ts";
 export {
   currentView,
   enterPressView,

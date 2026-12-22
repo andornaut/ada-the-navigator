@@ -2036,6 +2036,9 @@ values with its own sprites and fonts, and the same vertical rule: the box top
 sits 5 below the lowest drawn art of the top-right HUD row (Ada's count pills)
 and the name tab overhangs it by 10.
 
+The tap that dismisses the box, or the game notice in its slot, does nothing
+else: it never reaches a control or the field under the box.
+
 | Token          | Value                                                                                      | Rule                                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Width          | `min(availableWidth, CONVERSATION_BOX.maxWidth)`, max 480                                  | Centred on the available rect; 480 at both views (the page rect is 688 or 671.64 wide)                                            |
