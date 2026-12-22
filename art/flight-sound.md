@@ -1,4 +1,4 @@
-# Flight sound cues
+# Sound cues
 
 The flight cues share the Sound effects setting, gesture unlock and Web Audio
 output with damage, pickups, Scan, Undock and Use refusal. Weapon cues use
@@ -53,3 +53,89 @@ capped voice group per wreck.
   defeat group, choosing the largest wreck when several start together.
   It drops unfinished beats when flight is held. A restored wreck has
   no new defeat cue.
+
+## Event cues
+
+These cues use the same setting, gesture unlock and output. `sweep` and
+`noise` are the voices in `src/platform/index.ts`. Frequencies are in Hz,
+gains are peaks, and times are in milliseconds from the cue's start. The
+sweep glide is where the pitch reaches its end; the fade is where the
+voice ends. A noise voice lists its filter frequency and duration.
+
+| Cue              | Trigger                                                                                           | Shape                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Rock break       | `asteroidDestroyed` within the device-safe flight view                                            | Three falling dry crumbles                           |
+| Blast            | A missile blast flash is recorded within that view                                                | Sharp crack, then a low falling burst                |
+| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                        | One short dull snap                                  |
+| Weapon change    | The equipped weapon changes by the player's choice                                                | Two rising ticks                                     |
+| Out of ammo      | `outOfAmmo`                                                                                       | Two dry clicks and a low note                        |
+| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                   | Three even pulses                                    |
+| Emergency return | The emergency warning begins                                                                      | Three falling notes                                  |
+| Jump departure   | The departure flash starts, or the still transition starts in reduced motion or without a flash   | Long rising sweep with air                           |
+| Jump arrival     | The arrival flash starts, or the destination first shows in reduced motion. None without a flight | Long falling sweep with air                          |
+| Dock             | Ada docks at a station                                                                            | Undock's sweep reversed, with a soft low settle      |
+| Transaction      | A purchase, donation, trade or station deposit succeeds                                           | Two rising notes, a fifth apart                      |
+| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                   | The pickup sweep, then the same sweep a fifth higher |
+| Achievement      | An achievement's celebration line first shows                                                     | Four rising notes, the last held                     |
+
+### Event cue voices
+
+| Cue              | Voice           | Start | Pitch       | Gain   | Glide | Fade or duration |
+| ---------------- | --------------- | ----- | ----------- | ------ | ----- | ---------------- |
+| Rock break       | Noise, bandpass | 0     | 1250        | 0.034  |       | 40               |
+| Rock break       | Noise, bandpass | 45    | 820         | 0.030  |       | 50               |
+| Rock break       | Noise, bandpass | 105   | 520         | 0.027  |       | 70               |
+| Blast            | Noise, bandpass | 0     | 1900        | 0.030  |       | 45               |
+| Blast            | Noise, bandpass | 30    | 420         | 0.034  |       | 220              |
+| Blast            | Sweep, triangle | 20    | 260 to 70   | 0.014  | 150   | 180              |
+| Mine pop         | Noise, bandpass | 0     | 950         | 0.017  |       | 50               |
+| Mine pop         | Sweep, triangle | 0     | 340 to 120  | 0.012  | 60    | 75               |
+| Weapon change    | Sweep, triangle | 0     | 470         | 0.012  | 20    | 35               |
+| Weapon change    | Sweep, triangle | 45    | 705         | 0.012  | 20    | 45               |
+| Out of ammo      | Noise, bandpass | 0     | 2400        | 0.020  |       | 18               |
+| Out of ammo      | Noise, bandpass | 70    | 2400        | 0.020  |       | 18               |
+| Out of ammo      | Sweep, triangle | 140   | 294 to 277  | 0.017  | 60    | 90               |
+| Critical shield  | Sweep, sine     | 0     | 392         | 0.020  | 50    | 90               |
+| Critical shield  | Sweep, sine     | 140   | 392         | 0.020  | 50    | 90               |
+| Critical shield  | Sweep, sine     | 280   | 392         | 0.020  | 50    | 90               |
+| Emergency return | Sweep, triangle | 150   | 587 to 554  | 0.017  | 120   | 160              |
+| Emergency return | Sweep, triangle | 330   | 440 to 415  | 0.017  | 120   | 160              |
+| Emergency return | Sweep, triangle | 510   | 294 to 220  | 0.019  | 240   | 300              |
+| Jump departure   | Sweep, triangle | 0     | 220 to 880  | 0.017  | 300   | 360              |
+| Jump departure   | Noise, bandpass | 60    | 1400        | 0.010  |       | 280              |
+| Jump arrival     | Sweep, triangle | 0     | 880 to 220  | 0.013  | 240   | 300              |
+| Jump arrival     | Noise, bandpass | 0     | 900         | 0.010  |       | 200              |
+| Dock             | Sweep, triangle | 0     | 355 to 180  | 0.0226 | 90    | 120              |
+| Dock             | Sweep, sine     | 90    | 120 to 90   | 0.014  | 60    | 90               |
+| Transaction      | Sweep, sine     | 0     | 660         | 0.013  | 40    | 70               |
+| Transaction      | Sweep, sine     | 70    | 990         | 0.013  | 40    | 130              |
+| Upgrade pickup   | Sweep, sine     | 0     | 520 to 780  | 0.018  | 80    | 100              |
+| Upgrade pickup   | Sweep, sine     | 90    | 780 to 1170 | 0.018  | 120   | 160              |
+| Achievement      | Sweep, triangle | 0     | 523         | 0.012  | 50    | 100              |
+| Achievement      | Sweep, triangle | 90    | 659         | 0.012  | 50    | 100              |
+| Achievement      | Sweep, triangle | 180   | 784         | 0.012  | 50    | 100              |
+| Achievement      | Sweep, triangle | 270   | 1047        | 0.012  | 50    | 280              |
+
+### Event cue mix
+
+- Rock break, blast and mine pop join the bounded flight voices. Each has
+  a 120 ms repeat limit and takes the 0.55 level that weapon fire takes
+  during damage, collision or defeat. A step with several rock breaks
+  plays one cue.
+- A blast that pops a mine plays the blast alone. A mine that hits Ada
+  plays its pop with the damage tone.
+- A rock break replaces the hit tone for that rock. Other hits in the
+  same step still sound.
+- Out of ammo replaces the weapon change for the switch to Laser.
+- Critical shield sounds beside damage, once per fall. It rearms when the
+  shield rises above 10%. A flight that starts or resumes at or below 10%
+  is silent.
+- Emergency return cancels critical shield and unfinished flight voices.
+  The warp that follows plays its departure cue.
+- Jump cues replace the teleport tone for the same relocation. Teleport
+  still sounds for a displacement without a warp.
+- Dock, purchase and trade refusals are silent. Chart sales on docking
+  share the dock cue.
+- An achievement waits for its line and sounds once, including when
+  another cue is playing.
+- Loading or restoring a save plays only the jump cues of its warp.
