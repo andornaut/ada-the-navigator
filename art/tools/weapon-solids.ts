@@ -19,7 +19,7 @@ import {
   meshTube,
   type Tones,
 } from "./solid.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { type V2, visibleFragments } from "./visible.ts";
 
 const WHITE: Tones = ["#ffffff", "#cfd3e0", "#9da2b8"];

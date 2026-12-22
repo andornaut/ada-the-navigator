@@ -1,4 +1,4 @@
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";
 
 const equipment = {

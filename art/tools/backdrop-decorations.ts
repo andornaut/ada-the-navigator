@@ -10,7 +10,7 @@ import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 import { decorationMesh, ringedPlanetMesh } from "./decoration-models.ts";
 import { type ManifestFile, replaceEntries } from "./manifest.ts";
 import { SHEET_EDGE } from "./sheet-grid.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { pathData } from "./debris.ts";
 import { tonePaths } from "./fleet.ts";
 import { loopArea, type V2, visibleFragments } from "./visible.ts";

@@ -20,7 +20,7 @@ import {
 import type { UseAction } from "../../src/model/types.ts";
 import { exitDisc } from "./exit-disc.ts";
 import { json } from "./projection.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { readUiIcon } from "./ui-icon-sources.ts";
 
 const ui = fileURLToPath(new URL("../../public/art/ui/", import.meta.url));

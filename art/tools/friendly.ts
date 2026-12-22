@@ -68,7 +68,7 @@ import { type Fill, TOLERANCES } from "./silhouette.ts";
 import type { Mesh } from "./solid.ts";
 import { shelves } from "./sheet-grid.ts";
 import { writeSprites } from "./sprite-sheet.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { type Fragment, type V2, visibleFragments } from "./visible.ts";
 
 const identity = (point: Point) => point;

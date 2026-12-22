@@ -314,9 +314,9 @@ const titleInputs = [
   "art/tools/ship-model.ts",
   "art/tools/ship-paths.ts",
   "art/tools/ship-surface.ts",
-  "art/tools/svg-text.ts",
   "art/tools/title-screen.ts",
   "public/art/space-palette.json",
+  "src/lib/svgText.ts",
   "src/model/shipHeadingContract.ts",
 ];
 const coreManifest = "public/art/manifest.json";

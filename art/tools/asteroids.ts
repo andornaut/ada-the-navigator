@@ -15,7 +15,7 @@ import { format, resolveConfig } from "prettier";
 
 import packing from "../sources/asteroid-packing.json" with { type: "json" };
 import { linkData } from "./manifest.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { ORE_RAMP } from "./ore.ts";
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
 import { depth, facesViewer, json, type Point, polygonNormal, projectAt } from "./projection.ts";

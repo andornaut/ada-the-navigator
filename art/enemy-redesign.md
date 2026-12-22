@@ -465,7 +465,7 @@ it still fires and takes hits. Jet length follows frame size.
 ## Reused and new
 
 Reused: `projection.ts` (heading rotation, projection, jet anchors, JSON
-layout), `svg-text.ts`, `manifest.ts` (`writeOnce`, `mergeEntries`,
+layout), `src/lib/svgText.ts`, `manifest.ts` (`writeOnce`, `mergeEntries`,
 `mergeSidecars`), `enemy-size.ts` (Ada's span and the contract ratios),
 `enemy-outline.ts` and `silhouette.ts` (collision tracing and checks),
 `crafts.ts` (`jetsFile`, display scale), `hull-roots.ts` (`packHullRoots`),

@@ -46,7 +46,6 @@ const inputs = [
   "art/tools/ship-surface.ts",
   "art/tools/silhouette.ts",
   "art/tools/solid.ts",
-  "art/tools/svg-text.ts",
   "art/tools/visible.ts",
   "package.json",
   "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json",
@@ -106,6 +105,7 @@ const inputs = [
   "src/data/types.ts",
   "src/data/weaponCatalog.ts",
   "src/data/world.ts",
+  "src/lib/svgText.ts",
   "src/model/shipHeadingContract.ts",
 ];
 

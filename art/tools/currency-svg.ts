@@ -1,7 +1,7 @@
 import { ORE_PALETTE } from "./ore.ts";
 import { INK } from "./palette.ts";
 import { STARDUST_PALETTE } from "./resource-glyphs.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";
 
 const size = 20;

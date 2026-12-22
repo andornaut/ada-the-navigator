@@ -23,7 +23,7 @@ import {
   wheels,
   whirl,
 } from "./station-models.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { tonePaths } from "./fleet.ts";
 import { type Fragment, loopArea, type V2, visibleFragments } from "./visible.ts";
 

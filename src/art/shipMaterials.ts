@@ -1,7 +1,7 @@
 import { asRecord } from "@andornaut/game-kit/runtime/json";
 
-import { SVG_DECIMALS, svgText } from "../../art/tools/svg-text.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { SVG_DECIMALS, svgText } from "../lib/index.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 
 /** Art's material slots in `ship-materials.json` order; each paint scheme colours every slot. */

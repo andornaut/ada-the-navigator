@@ -1,6 +1,6 @@
 import { CLOSE_GLYPH } from "./close-glyph.ts";
 import { HOSTILE_STATION_GLYPH } from "./hostile-station-icon.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { JOB_GLYPHS } from "./job-glyphs.ts";
 import { REPEAT_ARROW, repeatArrowReach } from "./repeat-arrow.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";

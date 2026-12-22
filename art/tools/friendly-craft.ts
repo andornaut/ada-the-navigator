@@ -15,7 +15,7 @@ import { noseDistance } from "./nose.ts";
 import { ENEMY_HEADINGS, type Point, projectAt, round } from "./projection.ts";
 import { type Fill, TOLERANCES } from "./silhouette.ts";
 import { BLINK_MS, LIGHT, type Mesh, meshPlace } from "./solid.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { type Fragment, type V2, visibleFragments } from "./visible.ts";
 
 // The jet triangle's base as a share of the drive port's diameter.

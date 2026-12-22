@@ -4,7 +4,7 @@
 // ui-switch-{on,off}[-disabled].svg are full-colour 32 x 16 frames.
 // Usage: node art/tools/control-glyphs-svg.ts
 import { INK } from "./palette.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";
 
 const svg = (width: number, height: number, body: string) =>

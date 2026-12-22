@@ -200,7 +200,7 @@ outputs unchanged.
 
 ### SVG output
 
-Every generated SVG passes through `svgText` in `art/tools/svg-text.ts` before
+Every generated SVG passes through `svgText` in `src/lib/svgText.ts` before
 it is written or compared. It rounds the numbers of coordinate and length
 attributes (`d`, `points`, `x`, `y`, `x1` to `y2`, `cx`, `cy`, `r`, `rx`,
 `ry`, `width`, `height`, `stroke-width`, `stdDeviation`) to one decimal,

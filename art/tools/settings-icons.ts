@@ -5,7 +5,7 @@ import type { Frame } from "@andornaut/art-kit/build/grid";
 import { EXIT_PATH, exitDisc } from "./exit-disc.ts";
 import seed from "../sources/ui-manifest-seed.json" with { type: "json" };
 import { prettify, writeSprites } from "./sprite-sheet.ts";
-import { SVG_DECIMALS, svgText } from "./svg-text.ts";
+import { SVG_DECIMALS, svgText } from "../../src/lib/svgText.ts";
 import { readUiIcon, writeUiIcon } from "./ui-icon-sources.ts";
 
 // Cream ink for the live achievements and HUD settings sheets and the 20 by 20 nav glyphs.

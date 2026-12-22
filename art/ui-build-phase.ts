@@ -35,7 +35,6 @@ const uiInputs = [
   "art/tools/shop-equipment-svg.ts",
   "art/tools/shop-icons.ts",
   "art/tools/sprite-sheet.ts",
-  "art/tools/svg-text.ts",
   "art/tools/ui-icon-sheets.ts",
   "art/tools/ui-icon-sources.ts",
   "art/tools/weapon-icons.ts",
@@ -73,6 +72,7 @@ const uiInputs = [
   "src/data/ranges.ts",
   "src/data/screen.ts",
   "src/data/targetMarkers.ts",
+  "src/lib/svgText.ts",
   "src/model/shipHeadingContract.ts",
   "src/ui/touchChrome.ts",
 ];

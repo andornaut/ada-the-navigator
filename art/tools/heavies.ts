@@ -53,7 +53,7 @@ import {
 } from "./crafts.ts";
 import { traceEnemyFills } from "./enemy-outline.ts";
 import { restrainHeavyHull } from "./heavy-restraint.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { ADA_MODEL_SPAN, enemySizeRatio, normalizeHeavy, sizeReceipts } from "./enemy-size.ts";
 import {
   editManifest,

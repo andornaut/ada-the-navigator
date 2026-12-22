@@ -15,7 +15,7 @@ import {
 import { ENEMY_HEADINGS, type Point, projectAt, round } from "./projection.ts";
 import { SHEET_EDGE } from "./sheet-grid.ts";
 import { LIGHT, meshPlace } from "./solid.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { type V2, visibleFragments } from "./visible.ts";
 
 // Mesh space to view space at heading `yaw`: forward +x turns to the heading's world angle.

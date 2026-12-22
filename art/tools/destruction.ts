@@ -7,7 +7,7 @@ import { coral, coralRear, exportCrafts as crafts } from "./crafts.ts";
 import { sizeReceipts } from "./enemy-size.ts";
 import { fleetCrafts } from "./fleet.ts";
 import { FLEET_FAMILIES, FLEET_PAINT } from "./fleet-models.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { json, round } from "./projection.ts";
 
 const output = fileURLToPath(new URL("../../public/art/enemies/", import.meta.url));

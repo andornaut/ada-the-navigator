@@ -47,7 +47,6 @@ const inputs = [
   "art/tools/silhouette.ts",
   "art/tools/solid.ts",
   "art/tools/sprite-sheet.ts",
-  "art/tools/svg-text.ts",
   "art/tools/visible.ts",
   "art/tools/weapon-solids.ts",
   "art/weapons-check.ts",
@@ -62,6 +61,7 @@ const inputs = [
   "src/data/enemyRandom.ts",
   "src/data/enemySignatures.ts",
   "src/data/galaxies.ts",
+  "src/lib/svgText.ts",
   "src/model/shipHeadingContract.ts",
 ];
 

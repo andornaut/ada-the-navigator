@@ -6,7 +6,7 @@ import { format, resolveConfig } from "prettier";
 
 import { galaxyLandmarks } from "./galaxy-landmarks.ts";
 import { editManifest, replaceEntries } from "./manifest.ts";
-import { SVG_DECIMALS, svgText } from "./svg-text.ts";
+import { SVG_DECIMALS, svgText } from "../../src/lib/svgText.ts";
 import { json } from "./projection.ts";
 
 // Job art in space (art/jobs.md): the nebula landmark's layers, with per-galaxy tints keyed by

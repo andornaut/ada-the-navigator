@@ -31,10 +31,10 @@ const inputs = [
   "art/tools/ore.ts",
   "art/tools/projection.ts",
   "art/tools/silhouette.ts",
-  "art/tools/svg-text.ts",
   "package-lock.json",
   "public/art/galaxies.json",
   "public/art/space-palette.json",
+  "src/lib/svgText.ts",
   "src/model/shipHeadingContract.ts",
 ];
 const outputs = paths.asteroids;

@@ -5,7 +5,7 @@ import type { Frame } from "@andornaut/art-kit/build/grid";
 
 import { json } from "./projection.ts";
 import { hasUiIcon, writeUiIcon } from "./ui-icon-sources.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { prettify, writeSprites } from "./sprite-sheet.ts";
 
 // Weapon and ammunition glyphs in the 20 px box. Each weapon is a bold vector mask of filled

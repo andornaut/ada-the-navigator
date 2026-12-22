@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { aboardTitleShip } from "./aboard-title-ship.ts";
 import { rgba, type RgbaImage, writePng } from "./paint.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { INK, SPACE_BG } from "./palette.ts";
 import { linkData, readManifest, replaceEntries } from "./manifest.ts";
 import { json, SHIP_HEADINGS, SHIP_HEADING_CONTRACT } from "./projection.ts";

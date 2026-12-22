@@ -83,7 +83,6 @@ const sources = [
   "art/tools/sprite-sheet.ts",
   "art/tools/station-models.ts",
   "art/tools/stations.ts",
-  "art/tools/svg-text.ts",
   "art/tools/visible.ts",
   "art/tools/whirlpool.ts",
   "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json",
@@ -123,6 +122,7 @@ const sources = [
   "src/art/shipJets.ts",
   "src/data",
   "src/lib",
+  "src/lib/svgText.ts",
   "src/model",
 ];
 const inputs = ["art/build-paths.json", "art/world-check.ts", band, ...sources];

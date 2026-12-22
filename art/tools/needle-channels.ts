@@ -14,7 +14,7 @@ import {
   tumbleFrames,
 } from "./debris.ts";
 import { writeDebrisFrames } from "./debris-sheets.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { linkData, replaceEntries } from "./manifest.ts";
 import { floorEdge, lift, OUT, type Polygon, PUBLIC } from "./needle-common.ts";
 import { json, round } from "./projection.ts";

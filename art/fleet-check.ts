@@ -44,7 +44,7 @@ const inputs = [
   "art/tools/silhouette.ts",
   "art/tools/solid.ts",
   "art/tools/station-models.ts",
-  "art/tools/svg-text.ts",
+  "src/lib/svgText.ts",
   "art/tools/visible.ts",
   "package.json",
   "src/data/capitalBosses.ts",

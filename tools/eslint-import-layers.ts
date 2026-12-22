@@ -122,7 +122,6 @@ const LAYERS: readonly Layer[] = [
     holds: (path) =>
       path.startsWith("public/") ||
       path === "package.json" ||
-      path === "art/tools/svg-text.ts" ||
       (path.startsWith("src/") && path.endsWith(".css")),
     name: "assets",
   },

@@ -1,17 +1,21 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expect, it } from "vitest";
 
-import { svgNumber, svgText } from "./svg-text.ts";
+import { svgNumber, svgText } from "./svgText.ts";
 
-test("numbers keep at most the given decimals, without trailing or leading zeros", () => {
-  assert.deepEqual(
-    [12.34, 3.0, 0.25, -0.04, -0.46, 7.96, 100].map((value) => svgNumber(1, value)),
-    ["12.3", "3", ".3", "0", "-.5", "8", "100"],
-  );
-  assert.equal(svgNumber(3, 3.625), "3.625");
+it("numbers keep at most the given decimals, without trailing or leading zeros", () => {
+  expect([12.34, 3.0, 0.25, -0.04, -0.46, 7.96, 100].map((value) => svgNumber(1, value))).toEqual([
+    "12.3",
+    "3",
+    ".3",
+    "0",
+    "-.5",
+    "8",
+    "100",
+  ]);
+  expect(svgNumber(3, 3.625)).toBe("3.625");
 });
 
-test("geometry is rounded and the markup minified, other attributes unchanged", () => {
+it("geometry is rounded and the markup minified, other attributes unchanged", () => {
   const svg = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="79" height="55" viewBox="0 0 180.571 125.714">',
     "  <title>Whale 0</title>",
@@ -26,8 +30,7 @@ test("geometry is rounded and the markup minified, other attributes unchanged", 
     "</svg>",
     "",
   ].join("\n");
-  assert.equal(
-    svgText(svg),
+  expect(svgText(svg)).toBe(
     '<svg xmlns="http://www.w3.org/2000/svg" width="79" height="55" viewBox="0 0 180.571 125.714">' +
       "<title>Whale 0</title>" +
       '<g stroke-width="1.3" fill-opacity="0.35">' +

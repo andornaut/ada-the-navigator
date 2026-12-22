@@ -57,7 +57,7 @@ import { isSheetFile, SHEET_EDGE, splitSheetFile } from "./sheet-grid.ts";
 import { shardPalettePack } from "./shard-palette-pack.ts";
 import { check, type Fill, rasterize } from "./silhouette.ts";
 import { LIGHT, type Mesh, meshClip, meshExtrude, meshScale } from "./solid.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { type Fragment, loopArea, outlines, tidy, type V2, visibleFragments } from "./visible.ts";
 
 // Douglas-Peucker tolerance for the hull silhouettes, in frame px, as for the shipped craft.

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { EDGE_MARKER_GLYPHS } from "../../src/data/edgeMarkers.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";
 
 // The refusal glyph (art/controls.md "Refusal notice"): the guard's no-entry sign from the edge

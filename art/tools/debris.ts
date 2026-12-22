@@ -5,7 +5,7 @@
 import { writeFileSync } from "node:fs";
 
 import { DISPLAY_SCALE } from "./crafts.ts";
-import { svgText } from "./svg-text.ts";
+import { svgText } from "../../src/lib/svgText.ts";
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
 import type { Point } from "./projection.ts";
 import { TOLERANCES, traceFills } from "./silhouette.ts";
