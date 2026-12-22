@@ -1315,6 +1315,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     and Aim controls icons are the move and aim stick control icons.
   - Sound, as in Archie: a switch, on when sound is enabled, with the note "Controls
     gameplay sound effects."
+  - Music: a switch, on by default and independent of Sound, with the note "Plays
+    background music."
   - Reduced motion, as in Archie: a switch, on when motion is reduced, with the
     note "Reduces animation and disables screen shake and flashes." A player's first setting on a device follows the
     device's reduced-motion preference.
@@ -2164,7 +2166,8 @@ weapons-and-ammunition or jobs specialties, at the density in
 [Economy](economy.md#stations).
 
 Visual effects distinguish hits, shield damage, destroyed ships, pickups and
-deposits. Sound effects remain restrained. Reduced motion skips screen shakes and the hit flash.
+deposits. Sound effects remain restrained. Music is ambient and gains a tension
+layer while Ada is in danger; it changes no rule or save. Reduced motion skips screen shakes and the hit flash.
 
 Every shield hit, including scenery contact, flashes the game area's
 perimeter red. The border moves independently of the sideways camera kick

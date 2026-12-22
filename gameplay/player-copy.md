@@ -1796,6 +1796,7 @@ or replay rewards.
   - Move controls: "Touch still works when hidden"
   - Aim controls: "Touch still works when hidden"
   - Sound: "Controls gameplay sound effects."
+  - Music: "Plays background music."
   - Reduced motion: "Reduces animation and disables screen shake and flashes."
   - Footer buttons: Install when eligible, and Back.
 - Storybook pages use the shared dialogue buttons. Ada's room page, before boarding:
