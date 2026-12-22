@@ -5,6 +5,7 @@ import { ASTEROID_LOOT } from "../data/asteroidLoot.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
+import { SCREEN } from "../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GameContent, Vec } from "../data/types.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
@@ -103,7 +104,13 @@ describe("flight boundaries", () => {
   });
 
   it("receipts rock breaks, blasts and mine pops in view, with a blast in place of its pops", () => {
-    const step = (range: number, shot: Partial<Shot> | null, mines: number, rock: boolean) => {
+    const step = (
+      range: number,
+      shot: Partial<Shot> | null,
+      mines: number,
+      rock: boolean,
+      input = idle,
+    ) => {
       const flight = empty();
       const at = { x: flight.player.x + range, y: flight.player.y };
       flight.mines = Array.from({ length: mines }, (_, index) => ({
@@ -133,7 +140,7 @@ describe("flight boundaries", () => {
           },
         ];
       }
-      const events = stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
+      const events = stepFlight(CONTENT, SIMULATION_STEP_SECONDS, input, flight);
       const popped = flight.mines.filter(({ end }) => end?.kind === "pop").length;
       return { audio: takeFlightAudio(flight), events, popped };
     };
@@ -142,6 +149,8 @@ describe("flight boundaries", () => {
     const far = step(900, {}, 0, true);
     expect(far.events).toContainEqual(expect.objectContaining({ type: "asteroidDestroyed" }));
     expect(far.audio).toBeUndefined();
+    const safeArea = { height: 60, width: 60, x: SCREEN.width / 2 - 30, y: SCREEN.height / 2 - 30 };
+    expect(step(100, {}, 0, true, { ...idle, safeArea }).audio).toBeUndefined();
 
     expect(step(100, {}, 1, false)).toMatchObject({ audio: { minePop: true }, popped: 1 });
     const blasted = step(100, missile, 2, false);
@@ -151,6 +160,24 @@ describe("flight boundaries", () => {
     const contact = step(0, null, 1, false);
     expect(contact.popped).toBe(1);
     expect(contact.audio).toMatchObject({ minePop: true });
+
+    const beam = empty();
+    beam.weapon = "phaser";
+    beam.ammo.phaser = 3;
+    beam.fireCooldown = 0;
+    beam.mines = [
+      {
+        age: 1,
+        damage: 1,
+        id: "beam-mine",
+        ownerId: "layer",
+        x: beam.player.x + 100 * beam.facing.x,
+        y: beam.player.y + 100 * beam.facing.y,
+      },
+    ];
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, { ...idle, fire: true }, beam);
+    expect(beam.mines[0]!.end?.kind).toBe("pop");
+    expect(takeFlightAudio(beam)?.minePop).toBe(true);
   });
 
   it("receipts critical shield once per fall, rearmed above 10% and silent on resume", () => {

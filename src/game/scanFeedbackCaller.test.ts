@@ -141,4 +141,9 @@ it("retains production scan receipts under cover without screen or target measur
   render(scene);
   expect(view.renderCompletion).toHaveBeenLastCalledWith("Quest complete", key);
   expect(scene.feedbackSound.playCue).toHaveBeenCalledTimes(1);
+  // Loaded state can earn the same achievement again.
+  scene.model.state = { ...state };
+  render(scene);
+  render(scene);
+  expect(scene.feedbackSound.playCue).toHaveBeenCalledTimes(2);
 });

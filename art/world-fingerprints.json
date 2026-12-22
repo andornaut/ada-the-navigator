@@ -376,7 +376,7 @@
     "src/model/exploredFrameCost.test.ts": "ce515549d92a39aafcf2d53eecd6f963d503f0f1ca78ca44e270e731cb95f53f",
     "src/model/exploredMap.test.ts": "16d2bb48bceac9851f9c47b0a85b027c1c16d40d14a9eece57606fc9740a62e4",
     "src/model/exploredStations.ts": "84245aad36902855c8e0dab94368e1bd31ec69ebb9fdd31ca9cd07a071f55843",
-    "src/model/flight.test.ts": "8a8283e91f78bc88405a9f7dac8b55ec4b64656400a6d7da74213455bc4a771e",
+    "src/model/flight.test.ts": "8dfbf5d404399791a9afafde613605b223ae7a166a296612e7f6488cc3bd626b",
     "src/model/flight/adaContactQueries.ts": "2c0680732b32ed45d8d7a902f089989414f498d3bc675190847470f6ac25e9ef",
     "src/model/flight/beams/beamContact.ts": "4c31be16b424247bf4cda99f100c115cbb48f7ac26be7c9fb6267bede9ef1660",
     "src/model/flight/beams/enemyBeams.ts": "66f5773d974f467109bf24e0c4e57ff9ea6cc513e3b226ae41eb22c240ce9821",

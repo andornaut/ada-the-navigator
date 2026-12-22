@@ -9,6 +9,7 @@ import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
+import { ModelFeedback } from "../art/index.ts";
 import { CHEAT_COPY, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { lineDuration } from "../data/conversations.ts";
@@ -48,7 +49,7 @@ import type { PauseState } from "../ui/pause/index.ts";
 import { markerName } from "../ui/pennyMarkers.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
-import { jumpScene } from "./sceneJump.ts";
+import { jumpCue, jumpScene } from "./sceneJump.ts";
 import {
   finishRescueReceipt,
   type RescueHandoffDisplay,
@@ -723,6 +724,7 @@ it.each([false, true])(
       afterFlightDraw,
       emergencyReturn: { active: false },
       entryCurrent: () => true,
+      feedbackSound: { playCue: vi.fn() },
       model,
       quantum: { play },
       reducedMotion,
@@ -738,6 +740,7 @@ it.each([false, true])(
       disposeArrival: undefined,
       endJump: vi.fn(),
       jumpAvailable: () => true,
+      jumpCue,
       jumpScene: () => source,
       newer: false,
       preloadTravelArt,
@@ -768,6 +771,9 @@ it.each([false, true])(
     expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(play.mock.invocationCallOrder[0]!);
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
+    options.onTransit!("departure");
+    options.onTransit!("arrival");
+    expect(scene.feedbackSound.playCue.mock.calls).toEqual([["jumpDeparture"], ["jumpArrival"]]);
     expect(options.reducedMotion).toBe(reducedMotion);
     if (reducedMotion) {
       expect(options.onView).toBeUndefined();
@@ -1040,7 +1046,7 @@ describe("in-flight weapon selection", () => {
     expect(current.ammo.rapidMissile).toBe(0);
     expect(current.weapon).toBe("laser");
     expect(state.notice).toBe("Rapid Missile empty. Laser equipped.");
-    expect(model.flightEvents).toContainEqual({ type: "outOfAmmo", weapon: "rapidMissile" });
+    expect(new ModelFeedback().observe(20, state, model.flightEvents)).toEqual(["outOfAmmo"]);
     expect(scene.feedbackSound.playCue).not.toHaveBeenCalled();
     dispatch.call(scene, current, input);
     expect(equip.mock.calls).toEqual([["laser", "Laser"]]);

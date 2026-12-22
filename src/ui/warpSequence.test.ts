@@ -697,8 +697,8 @@ it.each([true, false])(
       expect(onTransit).toHaveBeenCalledOnce();
       render(readyAt + 210);
       expect(onTransit.mock.calls).toEqual([["departure"], ["arrival"]]);
-      resetPaint();
       expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+      resetPaint();
       render(readyAt + 330);
       expectHullAtFlightCentre();
       expect(context.createRadialGradient).toHaveBeenLastCalledWith(

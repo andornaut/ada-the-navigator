@@ -62,21 +62,21 @@ gains are peaks, and times are in milliseconds from the cue's start. The
 sweep glide is where the pitch reaches its end; the fade is where the
 voice ends. A noise voice lists its filter frequency and duration.
 
-| Cue              | Trigger                                                                                           | Shape                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Rock break       | `asteroidDestroyed` within the device-safe flight view                                            | Three falling dry crumbles                           |
-| Blast            | A missile blast flash is recorded within that view                                                | Sharp crack, then a low falling burst                |
-| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                        | One short dull snap                                  |
-| Weapon change    | The equipped weapon changes by the player's choice                                                | Two rising ticks                                     |
-| Out of ammo      | `outOfAmmo`                                                                                       | Two dry clicks and a low note                        |
-| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                   | Three even pulses                                    |
-| Emergency return | The emergency warning begins                                                                      | Three falling notes                                  |
-| Jump departure   | The departure flash starts, or the still transition starts in reduced motion or without a flash   | Long rising sweep with air                           |
-| Jump arrival     | The arrival flash starts, or the destination first shows in reduced motion. None without a flight | Long falling sweep with air                          |
-| Dock             | Ada docks at a station                                                                            | Undock's sweep reversed, with a soft low settle      |
-| Transaction      | A purchase, donation, trade or station deposit succeeds                                           | Two rising notes, a fifth apart                      |
-| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                   | The pickup sweep, then the same sweep a fifth higher |
-| Achievement      | An achievement's celebration line first shows                                                     | Four rising notes, the last held                     |
+| Cue              | Trigger                                                                                                              | Shape                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Rock break       | `asteroidDestroyed` within the device-safe flight view                                                               | Three falling dry crumbles                           |
+| Blast            | A missile blast flash is recorded within that view                                                                   | Sharp crack, then a low falling burst                |
+| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                                           | One short dull snap                                  |
+| Weapon change    | The equipped weapon changes by the player's choice                                                                   | Two rising ticks                                     |
+| Out of ammo      | `outOfAmmo`                                                                                                          | Two dry clicks and a low note                        |
+| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                                      | Three even pulses                                    |
+| Emergency return | The emergency warning begins                                                                                         | Three falling notes                                  |
+| Jump departure   | The departure flash starts, or the still transition starts in reduced motion or without a flash                      | Long rising sweep with air                           |
+| Jump arrival     | The arrival flash starts, or the destination first shows in reduced motion. None without a flight                    | Long falling sweep with air                          |
+| Dock             | Ada docks at a station                                                                                               | Undock's sweep reversed, with a soft low settle      |
+| Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone | Two rising notes, a fifth apart                      |
+| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                                      | The pickup sweep, then the same sweep a fifth higher |
+| Achievement      | An achievement's celebration line first shows                                                                        | Four rising notes, the last held                     |
 
 ### Event cue voices
 
@@ -134,8 +134,8 @@ voice ends. A noise voice lists its filter frequency and duration.
   The warp that follows plays its departure cue.
 - Jump cues replace the teleport tone for the same relocation. Teleport
   still sounds for a displacement without a warp.
-- Dock, purchase and trade refusals are silent. Chart sales on docking
-  share the dock cue.
+- Purchase and trade refusals are silent. A refused Dock press keeps the
+  Use refusal cue. Chart sales on docking share the dock cue.
 - An achievement waits for its line and sounds once, including when
   another cue is playing.
 - Loading or restoring a save plays only the jump cues of its warp.

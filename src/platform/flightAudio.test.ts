@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { afterEach, expect, it, vi } from "vitest";
 
+import type { FlightAudio } from "../model/flight/index.ts";
 import { FeedbackSound } from "./index.ts";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -10,6 +13,8 @@ function soundFixture() {
   let state = "running";
   const tones: { at: number; pitch: number }[] = [];
   const bursts: { at: number; duration: number; filter: string; pitch: number }[] = [];
+  // Each voice as a row of the "Event cue voices" table, without its cue.
+  const rows: string[][] = [];
   const disconnect = vi.fn();
   const node = () => ({
     connect: vi.fn((next: object) => next),
@@ -20,6 +25,13 @@ function soundFixture() {
     linearRampToValueAtTime: vi.fn(),
     setValueAtTime: vi.fn(),
   });
+  const ms = (seconds: number) => String(Number((seconds * 1000).toFixed(6)));
+  const ramp = (
+    method: "exponentialRampToValueAtTime" | "linearRampToValueAtTime",
+    from: ReturnType<typeof param>,
+  ) => from[method].mock.calls[0] as [number, number];
+  // A voice creates its gain last, so the newest gain belongs to the source that starts.
+  const voiceGain = () => String(ramp("linearRampToValueAtTime", gains.at(-1)!.gain)[0]);
   const gains: (ReturnType<typeof node> & { gain: ReturnType<typeof param> })[] = [];
   vi.stubGlobal(
     "AudioContext",
@@ -55,6 +67,14 @@ function soundFixture() {
               filter: filter.type,
               pitch: filter.frequency.setValueAtTime.mock.calls[0]?.[0] as number,
             });
+            rows.push([
+              `Noise, ${filter.type}`,
+              ms(at),
+              String(bursts.at(-1)!.pitch),
+              voiceGain(),
+              "",
+              ms(duration),
+            ]);
           },
         };
       }
@@ -63,9 +83,22 @@ function soundFixture() {
         return {
           ...node(),
           frequency,
-          start: (at: number) =>
-            tones.push({ at, pitch: frequency.setValueAtTime.mock.calls[0]?.[0] as number }),
+          start(at: number) {
+            const pitch = frequency.setValueAtTime.mock.calls[0]?.[0] as number;
+            tones.push({ at, pitch });
+            const [end, glide] = ramp("exponentialRampToValueAtTime", frequency);
+            const [, fade] = ramp("exponentialRampToValueAtTime", gains.at(-1)!.gain);
+            rows.push([
+              `Sweep, ${this.type}`,
+              ms(at),
+              end === pitch ? String(pitch) : `${pitch} to ${end}`,
+              voiceGain(),
+              ms(glide - at),
+              ms(fade - at),
+            ]);
+          },
           stop: vi.fn(),
+          type: "",
         };
       }
     },
@@ -80,6 +113,7 @@ function soundFixture() {
     bursts,
     disconnect,
     gains,
+    rows,
     setState: (next: string) => {
       state = next;
     },
@@ -209,6 +243,11 @@ it("limits each rock break, blast and mine pop to 120 ms and lowers them during 
     0.03 * 0.55,
     0.027 * 0.55,
   ]);
+  advance(0.25);
+  sound.playFlight(["damage"], { blast: true, minePop: true, ordinaryDamage: true });
+  expect(gains.slice(-5).map(peakOf)).toEqual(
+    [0.03, 0.034, 0.014, 0.017, 0.012].map((peak) => peak * 0.55),
+  );
 });
 
 it("sounds critical shield beside damage and cancels it, not later cues, on emergency return", () => {
@@ -257,4 +296,50 @@ it("plays step cues beside the tone lane and gives a transaction the lane", () =
   sound.playCue("transaction");
   sound.play(["deposit"]);
   expect(tones.slice(10).map(({ pitch }) => pitch)).toEqual([660, 990]);
+});
+
+it("plays every voice in the event cue table at its documented values", () => {
+  const spec = readFileSync(new URL("../../art/flight-sound.md", import.meta.url), "utf8");
+  const [, section] = spec.split("### Event cue voices");
+  const table = section!
+    .split("### ")[0]!
+    .split("\n")
+    .filter((line) => line.startsWith("| ") && !/^\| (?:Cue|-)/u.test(line))
+    .map((line) => {
+      const [cue, voice, start, pitch, gain, ...times] = line
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim());
+      return [cue, voice, start, pitch, String(Number(gain)), ...times];
+    });
+  const flight = {
+    Blast: { blast: true },
+    "Critical shield": { criticalShield: true },
+    "Mine pop": { minePop: true },
+    "Rock break": { rockBreaks: ["rock"] },
+  } satisfies Record<string, FlightAudio>;
+  const others = {
+    Achievement: "achievement",
+    Dock: "dock",
+    "Emergency return": "emergencyReturn",
+    "Jump arrival": "jumpArrival",
+    "Jump departure": "jumpDeparture",
+    "Out of ammo": "outOfAmmo",
+    Transaction: "transaction",
+    "Upgrade pickup": "upgrade",
+    "Weapon change": "weaponChange",
+  } as const;
+  const { rows, sound, unlock } = soundFixture();
+  unlock();
+  const played = [
+    ...Object.entries(flight).map(
+      ([cue, audio]) => [cue, () => sound.playFlight([], audio)] as const,
+    ),
+    ...Object.entries(others).map(([cue, key]) => [cue, () => sound.playCue(key)] as const),
+  ].flatMap(([cue, play]) => {
+    rows.length = 0;
+    play();
+    return rows.map((row) => [cue, ...row]);
+  });
+  expect(played.sort()).toEqual(table.sort());
 });
