@@ -1890,6 +1890,27 @@ display “1K km”. Display larger distances in K, including distances at or
 above one million kilometers. Keep the map distance calculation and
 kilometer scale unchanged.
 
+### Labels and accessible names
+
+| Key                      | Exact copy                                | Where it appears                                                                             |
+| ------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `questComplete`          | Quest complete                            | In-flight completion cue for a quest; a job's cue uses `jobComplete`                         |
+| `actionUnavailable`      | Action unavailable.                       | Refusal reason for a cheat, Pause action or exit confirmation that has no more specific line |
+| `quest`                  | Quest                                     | Quest button in marker details, on the local map and on the galaxy map                       |
+| `job`                    | Job                                       | Job button on the local map and on the galaxy map                                            |
+| `questNamed`             | Quest: {label}                            | Accessible name of the local map's Quest button when it links to a quest                     |
+| `jobNamed`               | Job: {label}                              | Accessible name of the local map's Job button when it links to a job                         |
+| `track`                  | Track                                     | Tracking button when the target is not tracked                                               |
+| `untrack`                | Untrack                                   | Tracking button when the target is tracked                                                   |
+| `objectives`             | Objectives                                | Accessible name of the objective list in Quest details                                       |
+| `flightLog`              | Flight log                                | Quests button, page title and accessible name of the scrolling log                           |
+| `exchangeAmountOre`      | Spend {cost} Stardust to get {amount} ore | Accessible name and tooltip of a Buy ore amount                                              |
+| `exchangeAmountStardust` | Spend {cost} ore to get {amount} Stardust | Accessible name and tooltip of a Buy Stardust amount                                         |
+
+`{label}` is the linked quest's or job's name. `{cost}` is the total price of
+`{amount}` units at the Trade prices above. `job` and `jobComplete` are the
+[job strings](quests.md#player-strings).
+
 ### Carried item names
 
 The status pill's carried segment, the Ship card and item notices name a
