@@ -765,7 +765,7 @@ export const CONTENT: GameContent = {
     shopWeapons: "Weapons",
     skip: "Skip",
     sound: "Sound effects",
-    soundNote: "Controls gameplay sound effects.",
+    soundNote: "Plays gameplay sounds.",
     stardust: "Stardust",
     stardustAmount: "{amount} Stardust",
     start: "Start",

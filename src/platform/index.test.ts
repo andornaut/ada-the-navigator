@@ -48,8 +48,13 @@ it("gesture probe: opens audio while sound or music is on, resumes it and leaves
   press(AUDIO_UNLOCK_EVENTS[0]);
   expect(opened).not.toHaveBeenCalled();
 
-  // Every Kit gesture event reaches its owner intact and resumes the stopped context.
+  // Turning sound on opens audio at once.
   sound.enabled = true;
+  expect(opened).toHaveBeenCalledOnce();
+  expect(resume).toHaveBeenCalledOnce();
+  resume.mockClear();
+
+  // Every Kit gesture event reaches its owner intact and resumes the stopped context.
   expect(AUDIO_UNLOCK_EVENTS.map(press)).toEqual(
     AUDIO_UNLOCK_EVENTS.map(() => ({ prevented: false, stopped: 0 })),
   );

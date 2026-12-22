@@ -139,10 +139,9 @@ export class FeedbackSound {
   readonly music = new Music(
     () => this.openContext(),
     (context) => this.noiseSamples(context),
-    () => this.open(),
+    () => this.keeper?.open(),
   );
   private soundEnabled = true;
-  private audio: AudioContext | undefined;
   private keeper: AudioKeeper<AudioContext> | undefined;
   private lastSound = -Infinity;
   private readonly lastActionSound: Record<ActionCue, number> = {
@@ -172,7 +171,7 @@ export class FeedbackSound {
     const turnedOn = value && !this.soundEnabled;
     this.soundEnabled = value;
     if (turnedOn) {
-      this.open();
+      this.keeper?.open();
     }
     if (!value) {
       this.stopSounds();
@@ -181,7 +180,8 @@ export class FeedbackSound {
 
   // Each Game Kit gesture on gestureTarget opens the context while sound or music is on, retrying
   // where the browser cannot open audio (visual feedback remains), and resumes it whenever it
-  // stops. Showing the page resumes it too.
+  // stops. Showing the page resumes it too. A press that turns either on opens it in that press,
+  // since the gesture comes before the setting changes.
   keepRunning(gestureTarget: EventTarget, visibility?: VisibilitySource): void {
     if (this.disposed || this.keeper) {
       return;
@@ -190,37 +190,17 @@ export class FeedbackSound {
       {
         allowed: () => this.enabled || this.music.enabled,
         source: {
-          create: () => this.createAudio(),
+          create: () => {
+            const context = new AudioContext();
+            context.onstatechange = this.music.sync;
+            return context;
+          },
           kind: "lazy",
         },
         ...(visibility && { visibility }),
       },
       gestureTarget,
     );
-  }
-
-  /**
-   * Opens or resumes audio as a press turns a setting on. The keeper hears a gesture before its
-   * click changes the setting, so it takes the context this opens at its next gesture.
-   */
-  private open(): void {
-    if (!this.keeper || this.disposed) {
-      return;
-    }
-    try {
-      this.createAudio();
-    } catch {
-      return;
-    }
-    this.keeper.resume();
-  }
-
-  private createAudio(): AudioContext {
-    if (!this.audio) {
-      this.audio = new AudioContext();
-      this.audio.onstatechange = this.music.sync;
-    }
-    return this.audio;
   }
 
   play(kinds: readonly FeedbackKind[]): void {
@@ -489,7 +469,8 @@ export class FeedbackSound {
   }
 
   private openContext(): AudioContext | undefined {
-    return !this.disposed && this.audio?.state === "running" ? this.audio : undefined;
+    const context = this.keeper?.context();
+    return context?.state === "running" ? context : undefined;
   }
 
   private sweep(
@@ -527,8 +508,6 @@ export class FeedbackSound {
     this.disposed = true;
     this.stopSounds();
     this.music.dispose();
-    const unkept = this.keeper?.context() ? undefined : this.audio;
     this.keeper?.dispose();
-    unkept?.close().catch(() => undefined);
   }
 }

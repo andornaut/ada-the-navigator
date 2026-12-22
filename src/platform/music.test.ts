@@ -602,7 +602,7 @@ describe("music beside sound effects", () => {
   it.each(["music", "sound"] as const)(
     "opens or resumes audio on the press that turns %s on",
     (setting) => {
-      const { contexts, gesture, launch, sound } = sharedFixture();
+      const { contexts, gesture, launch, show, sound } = sharedFixture();
       const turn = (on: boolean) => {
         (setting === "music" ? sound.music : sound).enabled = on;
       };
@@ -614,12 +614,16 @@ describe("music beside sound effects", () => {
       turn(true);
       expect(contexts).toHaveLength(1);
       const audio = contexts[0]!;
-      // A browser starts a context opened during a press by itself.
-      audio.setState("running");
+      expect(audio.state).toBe("running");
       sound.playCue("achievement");
       expect(audio.sources).toHaveLength(setting === "music" ? 8 : 4);
 
-      gesture();
+      // No gesture follows the press before the page leaves and returns.
+      show(false);
+      audio.setState("interrupted");
+      show(true);
+      expect(audio.state).toBe("running");
+
       turn(false);
       audio.setState("interrupted");
       gesture();
@@ -629,16 +633,6 @@ describe("music beside sound effects", () => {
       expect(contexts).toHaveLength(1);
     },
   );
-
-  it("closes a context the keeper has not taken yet", () => {
-    const { contexts, launch, sound } = sharedFixture();
-    sound.music.enabled = sound.enabled = false;
-    launch();
-    sound.music.enabled = true;
-    const close = vi.spyOn(contexts[0]!, "close");
-    sound.dispose();
-    expect(close).toHaveBeenCalledOnce();
-  });
 
   it("resumes an interrupted context as the page shows", () => {
     const { contexts, gesture, launch, show, sound } = sharedFixture();
