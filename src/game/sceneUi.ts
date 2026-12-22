@@ -160,6 +160,7 @@ import {
   readEnemyArt,
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpCue, jumpScene, setJumpView } from "./sceneJump.ts";
+import { observeMusic } from "./sceneMusic.ts";
 import { finishRescueReceipt, rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import {
   ABOARD_KEY,
@@ -884,6 +885,8 @@ export function buildScene(scene: UiContext): void {
       install: CONTENT.labels.install ?? "",
       motionNote: CONTENT.labels.motionNote ?? "",
       moveControls: CONTENT.labels.moveControls ?? "",
+      music: CONTENT.labels.music ?? "",
+      musicNote: CONTENT.labels.musicNote ?? "",
       reducedMotion: CONTENT.labels.reducedMotion ?? "",
       settings: CONTENT.labels.settings ?? "",
       sound: CONTENT.labels.sound ?? "",
@@ -893,6 +896,7 @@ export function buildScene(scene: UiContext): void {
     now: clock,
     onFeedbackChange: (settings) => {
       scene.feedbackSound.enabled = settings.sound;
+      scene.feedbackSound.music.enabled = settings.music;
       scene.screenShake = screenShakes(settings);
       if (scene.reducedMotion !== settings.reducedMotion) {
         scene.reducedMotion = settings.reducedMotion;
@@ -1632,6 +1636,7 @@ export function buildScene(scene: UiContext): void {
   const hide = (): void => {
     pausedMapFrames.delete(scene);
     scene.feedbackSound.stopFlightSounds();
+    observeMusic(scene, true);
     const scan = scanViews.get(scene);
     if (scan) {
       scan.time = undefined;
@@ -1658,7 +1663,7 @@ export function buildScene(scene: UiContext): void {
   for (const type of ["keydown", "pointerdown", "click"]) {
     window.addEventListener(type, blockReturnInput, true);
   }
-  scene.feedbackSound.keepRunning(window);
+  scene.feedbackSound.keepRunning(window, document);
   const stopVisibility = watchVisibilitySignals(
     { pageHideTarget: window, visibilityTarget: document },
     hide,

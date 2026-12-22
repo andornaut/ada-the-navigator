@@ -23,16 +23,18 @@ describe("device settings", () => {
       aim: true,
       fpsCounter: false,
       move: true,
+      music: true,
       reducedMotion: true,
       sound: true,
     });
   });
 
-  it("shows both joysticks, plays sound and hides FPS by default", () => {
+  it("shows both joysticks, plays sound and music and hides FPS by default", () => {
     expect(readDeviceSettings(memory(), false)).toEqual({
       aim: true,
       fpsCounter: false,
       move: true,
+      music: true,
       reducedMotion: false,
       sound: true,
     });
@@ -62,7 +64,14 @@ describe("device settings", () => {
   });
 
   it("uses the defaults and keeps playing where storage is unavailable", () => {
-    const defaults = { aim: true, fpsCounter: false, move: true, reducedMotion: true, sound: true };
+    const defaults = {
+      aim: true,
+      fpsCounter: false,
+      move: true,
+      music: true,
+      reducedMotion: true,
+      sound: true,
+    };
     expect(readDeviceSettings(blocked, true)).toEqual(defaults);
     expect(() => writeSetting(blocked, "sound", false)).not.toThrow();
     expect(() => writeSetting(blocked, "fpsCounter", true)).not.toThrow();

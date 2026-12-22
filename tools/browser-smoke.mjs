@@ -6749,6 +6749,11 @@ try {
     ["sound", CONTENT.labels.soundNote],
     "Sound keeps its note in the same element",
   );
+  assert.deepEqual(
+    notes.find(([key]) => key === "music"),
+    ["music", CONTENT.labels.musicNote],
+    "Music shows its note in the same element",
+  );
   // The Move and Aim controls rows show Art's smooth control icons, each its view in the static
   // UI sheet.
   const stickIcons = await page.locator(".ada-row[data-setting]").evaluateAll(
@@ -6816,6 +6821,7 @@ try {
   await toggleSetting("moveControls");
   await toggleSetting("aimControls");
   await toggleSetting("sound");
+  await toggleSetting("music");
   await toggleSetting("reducedMotion");
   await capturePage(page, { path: `${output}/combat-settings.png` });
   await closeSettings();
@@ -6829,6 +6835,7 @@ try {
   await restoreSetting(toggles[1]);
   await restoreSetting(toggles[2]);
   await restoreSetting(toggles[3]);
+  await restoreSetting(toggles[4]);
   await closeSettings();
   save("combat-settings-proof.json", {
     scope:
@@ -6836,7 +6843,7 @@ try {
     toggles,
   });
   events.checks.push(
-    "Canonical joystick, sound and reduced-motion controls toggle and retain dialog state",
+    "Canonical joystick, sound, music and reduced-motion controls toggle and retain dialog state",
   );
   // One renderer at a time keeps the run inside the container's memory ceiling.
   await context.close();

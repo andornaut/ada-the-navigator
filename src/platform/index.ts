@@ -2,10 +2,12 @@ import {
   type AudioKeeper,
   keepAudioRunning,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
+import type { VisibilitySource } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 
 import type { FeedbackKind } from "../art/index.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
+import { Music } from "./music.ts";
 
 type ToneKind = Exclude<FeedbackKind, EventCue>;
 const tones: Record<ToneKind, [number, number]> = {
@@ -90,6 +92,9 @@ const combatCues = ["blast", "minePop", "rockBreak"] as const;
 type CombatCue = (typeof combatCues)[number];
 type EventCue = Exclude<Cue, CombatCue | "criticalShield">;
 
+const criticalShieldSeconds =
+  Math.max(...cueVoices.criticalShield.map(([, start, , , , , fade]) => start + fade)) / 1000;
+
 const isEventCue = (kind: FeedbackKind): kind is Extract<FeedbackKind, EventCue> =>
   Object.hasOwn(cueVoices, kind);
 
@@ -130,6 +135,11 @@ function wreckSize(archetype: EnemyArchetype): keyof typeof defeatBeats {
 
 /** The audio context is created only from a browser user gesture. */
 export class FeedbackSound {
+  /** Music shares the cues' context and gesture unlock, on its own setting and output. */
+  readonly music = new Music(
+    () => this.openContext(),
+    (context) => this.noiseSamples(context),
+  );
   private soundEnabled = true;
   private keeper: AudioKeeper<AudioContext> | undefined;
   private lastSound = -Infinity;
@@ -163,14 +173,26 @@ export class FeedbackSound {
     }
   }
 
-  // Each Game Kit gesture on gestureTarget opens the context while sound is on, retrying where
-  // the browser cannot open audio (visual feedback remains), and resumes it whenever it stops.
-  keepRunning(gestureTarget: EventTarget): void {
+  // Each Game Kit gesture on gestureTarget opens the context while sound or music is on, retrying
+  // where the browser cannot open audio (visual feedback remains), and resumes it whenever it
+  // stops. Showing the page resumes it too.
+  keepRunning(gestureTarget: EventTarget, visibility?: VisibilitySource): void {
     if (this.disposed || this.keeper) {
       return;
     }
     this.keeper = keepAudioRunning(
-      { allowed: () => this.enabled, source: { create: () => new AudioContext(), kind: "lazy" } },
+      {
+        allowed: () => this.enabled || this.music.enabled,
+        source: {
+          create: () => {
+            const context = new AudioContext();
+            context.onstatechange = this.music.sync;
+            return context;
+          },
+          kind: "lazy",
+        },
+        ...(visibility && { visibility }),
+      },
       gestureTarget,
     );
   }
@@ -284,6 +306,7 @@ export class FeedbackSound {
     }
     if (audio.criticalShield) {
       this.playVoices(context, output, "criticalShield", at);
+      this.music.duck(criticalShieldSeconds);
     }
     if (audio.playerRelease && at - this.lastPlayerRelease >= 0.065) {
       this.lastPlayerRelease = at;
@@ -399,21 +422,8 @@ export class FeedbackSound {
     peak: number,
     duration: number,
   ): void {
-    if (!this.noiseBuffer) {
-      this.noiseBuffer = context.createBuffer(
-        1,
-        Math.ceil(context.sampleRate * 0.3),
-        context.sampleRate,
-      );
-      const samples = this.noiseBuffer.getChannelData(0);
-      let seed = 1;
-      for (let index = 0; index < samples.length; index++) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        samples[index] = seed / 2147483648 - 1;
-      }
-    }
     const source = context.createBufferSource();
-    source.buffer = this.noiseBuffer;
+    source.buffer = this.noiseSamples(context);
     const filter = context.createBiquadFilter();
     filter.type = type;
     filter.frequency.setValueAtTime(frequency, at);
@@ -430,9 +440,31 @@ export class FeedbackSound {
     source.start(at, 0, duration);
   }
 
+  /** One noise buffer, 300 ms long, serves every cue and the music's percussion. */
+  private noiseSamples(context: AudioContext): AudioBuffer {
+    if (!this.noiseBuffer) {
+      this.noiseBuffer = context.createBuffer(
+        1,
+        Math.ceil(context.sampleRate * 0.3),
+        context.sampleRate,
+      );
+      const samples = this.noiseBuffer.getChannelData(0);
+      let seed = 1;
+      for (let index = 0; index < samples.length; index++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        samples[index] = seed / 2147483648 - 1;
+      }
+    }
+    return this.noiseBuffer;
+  }
+
   private runningContext(): AudioContext | undefined {
+    return this.enabled ? this.openContext() : undefined;
+  }
+
+  private openContext(): AudioContext | undefined {
     const context = this.keeper?.context();
-    return this.enabled && context?.state === "running" ? context : undefined;
+    return context?.state === "running" ? context : undefined;
   }
 
   private sweep(
@@ -469,6 +501,7 @@ export class FeedbackSound {
   dispose(): void {
     this.disposed = true;
     this.stopSounds();
+    this.music.dispose();
     this.keeper?.dispose();
   }
 }

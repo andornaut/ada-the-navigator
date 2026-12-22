@@ -604,6 +604,8 @@ export const CONTENT: GameContent = {
       "Astra recharges overnight. By morning, the rock is warm again. Gadget and Kiwi are curled at Ada's feet.",
     motionNote: "Reduces animation and disables screen shake and flashes.",
     moveControls: "Move controls",
+    music: "Music",
+    musicNote: "Plays background music.",
     needleEye: "The Eye",
     needleGoal: "Clear the 10 rings of the long course",
     needlePractice: "Practice channel",

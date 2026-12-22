@@ -7,7 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("gesture probe: keepRunning opens audio while sound is on, resumes it and leaves each gesture to its owner", () => {
+it("gesture probe: opens audio while sound or music is on, resumes it and leaves each gesture to its owner", () => {
   const resume = vi.fn(() => Promise.resolve());
   const close = vi.fn(() => Promise.resolve());
   const opened = vi.fn();
@@ -29,6 +29,7 @@ it("gesture probe: keepRunning opens audio while sound is on, resumes it and lea
   const page = new EventTarget();
   const owner = vi.fn();
   sound.enabled = false;
+  sound.music.enabled = false;
   sound.keepRunning(page);
   for (const type of AUDIO_UNLOCK_EVENTS) {
     page.addEventListener(type, owner);

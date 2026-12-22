@@ -21,11 +21,13 @@ import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { cameraWorldView, playViewport, sceneFit } from "../game/camera/index.ts";
 import { jumpCue } from "../game/sceneJump.ts";
+import { observeMusic } from "../game/sceneMusic.ts";
 import { requiredReady } from "../loading/required.ts";
 import { beginArrivalGrace, type FlightAudio, takeFlightAudio } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
 import { direction } from "../model/shipPhysics.ts";
+import type { MusicView } from "../platform/music.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -123,6 +125,7 @@ function setup(bare = false) {
         view: { height: 360, width: 720 },
       }),
       localMapOpen: vi.fn(() => false),
+      navigationCovered: vi.fn(() => false),
       overlay: { inert: false },
       reset: vi.fn(),
       sample,
@@ -134,6 +137,7 @@ function setup(bare = false) {
     entryCurrent: () => true,
     feedback,
     feedbackSound: {
+      music: { update: vi.fn<(view: MusicView) => void>() },
       play,
       playCue: vi.fn(),
       playFlight: vi.fn<(kinds: ReturnType<ModelFeedback["observe"]>, audio: FlightAudio) => void>(
@@ -206,6 +210,7 @@ function setup(bare = false) {
     holdStepClock,
     jumpCue,
     jumpScene: () => ({ ...jumpSource, heading: null }),
+    observeMusic,
     observeWeaponEquip: vi.fn(),
     playViewport,
     rasterDrawn: vi.fn(),
@@ -262,6 +267,57 @@ function setup(bare = false) {
     snapshotSource,
   };
 }
+it("feeds Music each frame's place, danger, boss, cover and page visibility", () => {
+  const { document, flight, frame, model, scene } = setup();
+  const heard = () => {
+    frame();
+    return scene.feedbackSound.music.update.mock.lastCall![0];
+  };
+  flight.shots = [];
+  flight.shield = model.shieldMax;
+  const calm = { boss: false, covered: false, danger: false, hidden: false, place: "sunflower" };
+  expect(heard()).toEqual(calm);
+
+  const boss = vi.spyOn(model, "bossHud");
+  boss.mockReturnValue({} as ReturnType<GameModel["bossHud"]>);
+  flight.shots = [
+    {
+      damage: 0,
+      enemy: true,
+      hitIds: [],
+      id: "near",
+      life: 60,
+      piercing: false,
+      velocity: { x: 0, y: 0 },
+      x: flight.player.x + 200,
+      y: flight.player.y,
+    },
+  ];
+  frame();
+  expect(heard()).toEqual({ ...calm, boss: true, danger: true });
+  boss.mockReturnValue(null);
+  expect(heard()).toEqual({ ...calm, danger: true });
+  flight.shots = [];
+  expect(heard()).toEqual(calm);
+
+  scene.settingsOpen = true;
+  expect(heard()).toEqual({ ...calm, covered: true });
+  scene.settingsOpen = false;
+  model.state.dialogue = {} as NonNullable<GameModel["state"]["dialogue"]>;
+  expect(heard()).toEqual({ ...calm, covered: true });
+  model.state.dialogue = null;
+  document.hidden = true;
+  expect(heard()).toEqual({ ...calm, hidden: true });
+  document.hidden = false;
+
+  flight.galaxy = 2;
+  expect(heard()).toEqual({ ...calm, place: undefined });
+  scene.model = relaunch(CONTENT, null);
+  expect(scene.model.screen).toBe("start");
+  scene.settingsOpen = true;
+  expect(heard()).toEqual({ ...calm, place: "startup" });
+});
+
 describe("emergency return presentation", () => {
   it("steps whole steps, drops time past a frame's limit and ignores a hidden interval", () => {
     const { document, flight, frame, scene, setRendering } = setup();

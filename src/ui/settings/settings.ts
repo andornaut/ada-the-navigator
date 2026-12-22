@@ -82,6 +82,8 @@ export interface SettingsLabels {
   readonly install: string;
   readonly motionNote: string;
   readonly moveControls: string;
+  readonly music: string;
+  readonly musicNote: string;
   readonly reducedMotion: string;
   readonly settings: string;
   readonly sound: string;
@@ -93,6 +95,7 @@ export interface SettingsLabels {
 }
 
 export interface FeedbackSettings {
+  readonly music: boolean;
   readonly reducedMotion: boolean;
   readonly sound: boolean;
 }
@@ -446,11 +449,15 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const { body: card, card: cardDialog, frame: cardFrame } = settingsCard;
   cardDialog.dataset.dialog = "settings";
   // Rows in Chibi's and Archie's order: Move controls and Aim controls show or hide each
-  // joystick's drawing; Sound and Reduced motion are switches with a note under the label.
+  // joystick's drawing; Sound, Music and Reduced motion are switches with a note under the label.
   const { storage } = options;
   const settings = { ...readDeviceSettings(storage, prefersReducedMotion(window)) };
   const visibility = () => ({ aim: settings.aim, move: settings.move });
-  const feedback = () => ({ reducedMotion: settings.reducedMotion, sound: settings.sound });
+  const feedback = () => ({
+    music: settings.music,
+    reducedMotion: settings.reducedMotion,
+    sound: settings.sound,
+  });
   const switchImages = new Map<string, HTMLImageElement>();
   const switchRow = (setting: DeviceSetting, label: string, note?: string) => {
     const icon = settingsIcon(SETTING_ICONS[setting]);
@@ -586,6 +593,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     aim: switchRow("aim", options.labels.aimControls, options.labels.controlsNote),
     fpsCounter: switchRow("fpsCounter", FPS_COUNTER_TEXT.label, FPS_COUNTER_TEXT.note),
     move: switchRow("move", options.labels.moveControls, options.labels.controlsNote),
+    music: switchRow("music", options.labels.music, options.labels.musicNote),
     reducedMotion: switchRow(
       "reducedMotion",
       options.labels.reducedMotion,
@@ -690,7 +698,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const left = createFormRows(document, settingsFormLayout(CONTROL_ROW.switch.width));
   const right = createFormRows(document, settingsFormLayout(CONTROL_ROW.switch.width));
   const leading = [switches.move, switches.aim, switches.sound];
-  const trailing = [switches.fpsCounter, switches.reducedMotion];
+  const trailing = [switches.music, switches.fpsCounter, switches.reducedMotion];
   const formRows = [...leading, ...trailing];
   const formLists = [
     { list: left, rows: leading },

@@ -28,6 +28,7 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   "icon-job-survey": "icons-20x20.svg",
   "icon-job-survey-disabled": "icons-20x20.svg",
   "icon-move-controls": "icons-16x16.svg",
+  "icon-music": "icons-16x16.svg",
   "icon-ore-20": "icons-20x20.svg",
   "icon-project-channel-lights": "icons-20x20.svg",
   "icon-project-channel-lights-disabled": "icons-20x20.svg",

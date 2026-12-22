@@ -15,6 +15,7 @@ export const SETTING_ICONS: Readonly<Record<SettingsSwitch | "install", string>>
   fpsCounter: "icon-fps-counter",
   install: "icon-install",
   move: "icon-move-controls",
+  music: "icon-music",
   reducedMotion: "icon-reduced-motion",
   sound: "icon-sound",
 };
@@ -25,6 +26,7 @@ export const SETTING_ICON_INK_TOP: ReadonlyMap<string, number> = new Map([
   [SETTING_ICONS.aim, 0.84],
   [SETTING_ICONS.install, 0.84],
   [SETTING_ICONS.move, 0.84],
+  [SETTING_ICONS.music, 1.8],
   [SETTING_ICONS.reducedMotion, 2.44],
   [SETTING_ICONS.sound, 2.04],
   [SETTING_ICONS.fpsCounter, 1.64],

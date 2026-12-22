@@ -242,6 +242,8 @@ const labels: SettingsLabels = {
   install: "Install",
   motionNote: "Motion help",
   moveControls: "Move controls",
+  music: "Music",
+  musicNote: "Music help",
   reducedMotion: "Reduced motion",
   settings: "Settings",
   sound: "Sound effects",
@@ -338,7 +340,7 @@ const state = (row: Element) => toggleStack(row).children[1]!;
 
 it("paints only the Settings switch that owns the press and clears it on close", () => {
   const { rows, settings } = setup();
-  const motion = rows[4]!;
+  const motion = rows[5]!;
   const sound = rows[2]!;
   const pressed = () => rows.filter((row) => row.hasAttribute("data-ui-pressed"));
   const setPressed = (row: Element) => settings.setPressed(row as unknown as HTMLElement);
@@ -371,6 +373,7 @@ describe("Settings current-state labels", () => {
       "Shown",
       "Shown",
       "On",
+      "On",
       "Hidden",
       "Off",
     ]);
@@ -378,6 +381,7 @@ describe("Settings current-state labels", () => {
       "Move controls",
       "Aim controls",
       "Sound effects",
+      "Music",
       "FPS counter",
       "Reduced motion",
     ]);
@@ -388,7 +392,7 @@ describe("Settings current-state labels", () => {
       );
       expect(state(row).attributes.get("aria-hidden")).toBe("true");
     }
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(6);
     settings.dispose();
   });
 
@@ -441,12 +445,13 @@ describe("Settings current-state labels", () => {
     disabled.settings.dispose();
   });
 
-  it("recreates Settings from all five choices without changing their storage", () => {
+  it("recreates Settings from all six choices without changing their storage", () => {
     const { rows, settings } = setup();
     const choices = Object.entries({
       aim: "off",
       fpsCounter: "on",
       move: "off",
+      music: "off",
       reducedMotion: "on",
       sound: "off",
     });
@@ -470,6 +475,7 @@ describe("Settings current-state labels", () => {
       move: false,
     });
     expect(restored.onFeedbackChange).toHaveBeenCalledExactlyOnceWith({
+      music: false,
       reducedMotion: true,
       sound: false,
     });
@@ -532,7 +538,10 @@ describe("Settings current-state labels", () => {
     expect(onVisibilityChange).toHaveBeenLastCalledWith({ aim: true, move: false });
     expect(onFeedbackChange).not.toHaveBeenCalled();
     rows[2]!.click();
-    expect(onFeedbackChange).toHaveBeenLastCalledWith({ reducedMotion: false, sound: false });
+    const off = { music: true, reducedMotion: false, sound: false };
+    expect(onFeedbackChange).toHaveBeenLastCalledWith(off);
+    rows[3]!.click();
+    expect(onFeedbackChange).toHaveBeenLastCalledWith({ ...off, music: false });
     expect(onVisibilityChange).toHaveBeenCalledTimes(1);
     settings.dispose();
   });

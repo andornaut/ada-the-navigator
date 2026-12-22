@@ -11084,11 +11084,14 @@ export function batchCaptures(ctx) {
     await home.locator(settings).waitFor({ state: "visible" });
     await home.waitForTimeout(400);
     await shot(home, "settings", settings);
-    await inTurn(["move", "aim", "sound", "fpsCounter", "reducedMotion"], async (setting) => {
-      await home.locator(`${settings} [data-setting="${setting}"]`).click();
-      await home.waitForTimeout(300);
-      await shot(home, `settings-${setting}`, settings);
-    });
+    await inTurn(
+      ["move", "aim", "sound", "music", "fpsCounter", "reducedMotion"],
+      async (setting) => {
+        await home.locator(`${settings} [data-setting="${setting}"]`).click();
+        await home.waitForTimeout(300);
+        await shot(home, `settings-${setting}`, settings);
+      },
+    );
     const install = home.locator(`${settings} [data-action="install"]`);
     if (await install.isVisible().catch(() => false)) {
       await install.click();

@@ -241,6 +241,7 @@ import {
   setJumpView,
   spaceJumpScene,
 } from "./sceneJump.ts";
+import { observeMusic } from "./sceneMusic.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
 import type { RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
@@ -1206,6 +1207,7 @@ export class GameScene extends Scene {
       renderConversation(this);
     }
     this.storyCovered = covered;
+    observeMusic(this, document.hidden);
     const durable = JSON.stringify([
       state.mode,
       state.selectedGalaxy,
