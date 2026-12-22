@@ -187,10 +187,6 @@ describe("Talk panel style", () => {
     )![1]!;
     expect(task).toContain(".ada-dialogue-panel:not(.ada-station-talk)[data-quest]");
     expect(task).toContain(".ada-conversation:where([data-quest])");
-    // Previous and Next in the choice column add no press overflow that would make it scroll.
-    expect(STATION_STYLE).toMatch(
-      /\.ada-station-talk \.ada-dialogue-controls > \.ui-action::before\{\s*content:none\s*\}/u,
-    );
   });
 });
 

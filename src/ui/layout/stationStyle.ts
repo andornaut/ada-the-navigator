@@ -116,11 +116,6 @@ ${TALK_PANEL} .ada-story-choices[data-ada-paging]{
 ${TALK_PANEL} .ada-story-choices[data-ada-paging] > .ui-dialogue-choice-stack{
   margin-block-end:${units(SPACING.gap)}
 }
-/* Previous and Next are standard actions whose faces are their press areas, so their Kit press
-   outsets add no overflow to the choice column that holds them. */
-${TALK_PANEL} .ada-dialogue-controls > .ui-action::before{
-  content:none
-}
 ${TALK_PANEL} .ada-story-choices .ui-control-label{
   overflow-wrap:anywhere;
   white-space:normal

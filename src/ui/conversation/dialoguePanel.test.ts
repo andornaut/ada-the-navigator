@@ -415,6 +415,110 @@ describe("shared Earth and space dialogue presentation", () => {
     }
   });
 
+  describe("page controls in a laid-out panel", () => {
+    // Every shown face 100 by 48 in a 656 panel at one CSS px a unit.
+    const FACE = { height: 48, width: 100 };
+    const PANEL_WIDTH = 656;
+    class LaidOutElement extends Element {
+      readonly properties = new Map<string, string>();
+      override readonly style = Object.assign({} as Record<string, string>, {
+        getPropertyPriority: () => "",
+        getPropertyValue: (name: string) => this.properties.get(name) ?? "",
+        removeProperty: vi.fn((name: string) => this.properties.delete(name)),
+        setProperty: vi.fn((name: string, value: string) => this.properties.set(name, value)),
+      });
+      get childNodes() {
+        return this.children;
+      }
+      override getClientRects() {
+        return [{}] as never[];
+      }
+      /** The face's press outset toward side, in units. */
+      outset(side: string) {
+        return Number(this.properties.get(`--ui-action-outset-${side}`));
+      }
+    }
+    const SIDES = ["bottom", "left", "right", "top"];
+    // A panel with these choices and page controls, its choice column's content taller than the
+    // column by overflow and by whatever the last page control's press area adds.
+    function laidOut(options: {
+      choices: number;
+      next?: boolean;
+      overflow?: number;
+      previous?: boolean;
+      width?: number;
+    }) {
+      const { choices: count, next = false, overflow = 0, previous = false } = options;
+      setup();
+      const width = options.width ?? FACE.width;
+      vi.stubGlobal(
+        "document",
+        Object.assign(document, { createElement: (tag: string) => new LaidOutElement(tag) }),
+      );
+      Object.assign(document.defaultView!, {
+        getComputedStyle: (element: Element) => ({
+          boxSizing: "border-box",
+          getPropertyValue: () => "1",
+          height: `${FACE.height}px`,
+          width: element.className.includes("ui-dialogue-panel")
+            ? `${PANEL_WIDTH}px`
+            : `${width}px`,
+        }),
+      });
+      const buttons = paging();
+      buttons.next.hidden = !next;
+      buttons.previous.hidden = !previous;
+      const panel = createDialoguePanel({ paging: buttons, title: "Dialogue" });
+      document.body.append(panel.frame);
+      const column = panel.choices as unknown as LaidOutElement;
+      const [start, end] = [buttons.previous, buttons.next].map(
+        (button) => button.parentElement as unknown as LaidOutElement,
+      ) as [LaidOutElement, LaidOutElement];
+      const shown = [start, end].filter((face) => !(face.children[0] as Element).hidden);
+      Object.defineProperties(column, {
+        clientHeight: { value: 160 },
+        scrollHeight: {
+          get: () =>
+            160 + overflow + Math.max(0, ...shown.map((face) => face.outset("bottom") || 0)),
+        },
+      });
+      panel.setChoices(Array.from({ length: count }, () => document.createElement("button")));
+      panel.fit();
+      return { column, controls: panel.controls, panel, shown };
+    }
+    const scrolls = (column: Element) => column.hasAttribute("data-ui-scrolls");
+
+    it.each([
+      { name: "Previous under choices", options: { choices: 2, previous: true } },
+      { name: "Next under choices", options: { choices: 2, next: true } },
+      { name: "both in a row", options: { choices: 2, next: true, previous: true } },
+      { name: "both stacked", options: { choices: 2, next: true, previous: true, width: 250 } },
+      { name: "both on a linear page", options: { choices: 0, next: true, previous: true } },
+    ])("keeps each press area on its face: $name", ({ name, options }) => {
+      const { column, controls, panel, shown } = laidOut(options);
+      try {
+        expect(controls.getAttribute("data-ui-action-axis")).toBe(
+          name === "both stacked" ? "stack" : "row",
+        );
+        for (const face of shown) {
+          expect(SIDES.map((side) => face.outset(side))).toEqual([0, 0, 0, 0]);
+        }
+        expect(scrolls(column)).toBe(false);
+      } finally {
+        panel.dispose();
+      }
+    });
+
+    it("still scrolls a choice column whose content is taller than it", () => {
+      const { column, panel } = laidOut({ choices: 2, overflow: 40, previous: true });
+      try {
+        expect(scrolls(column)).toBe(true);
+      } finally {
+        panel.dispose();
+      }
+    });
+  });
+
   it("uses Trista and Bini profiles for Mom and Dad without changing spoken family addresses", () => {
     setup();
     const panel = createDialoguePanel({

@@ -361,7 +361,20 @@ export function createDialoguePanel(options: {
     }
     // The panel lays out again once its body resizes, so one not yet at its size waits.
     if (width >= 1 && (linear || column >= 1)) {
-      view.layout({ gap, lead, paging: linear ? width : column, width });
+      const paging = linear ? width : column;
+      const placed = view.layout({ gap, lead, paging, width });
+      // The buttons alone own Previous's and Next's press areas (createFooterFace), so their faces
+      // take no press margin: the Kit's default one would scroll a choice column that fits.
+      view.paging.arrange(
+        { axis: placed.axis, press: { margin: 0 }, variant: "footer", width: paging },
+        placed.actions.map((action) => ({
+          edge: action.key === previous ? "start" : "end",
+          element: action.key,
+          role: action.role,
+          ...(action.hidden ? {} : { size: action.face }),
+        })),
+      );
+      markScroller({}, choices);
     }
     body.style.setProperty(
       "--ada-dialogue-rule",
