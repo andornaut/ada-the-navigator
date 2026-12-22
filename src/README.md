@@ -158,6 +158,16 @@ Flight snapshots are stored locally in this browser. If browser storage is
 unavailable, play continues with a nonblocking save warning. The warning clears
 after a successful write; failed writes preserve the last persisted snapshot.
 
+With the game open in two tabs, a tab does not replace a save another tab wrote
+after it loaded: its writes fail with the same save warning until it reloads,
+which loads the other tab's progress. Browsers without the Web Locks API keep
+last-writer-wins.
+
+A saved shield, shield recharge credit, chart reminder time or overnight sleep
+time above its current limit is lowered to the limit on load, as ammunition is,
+so a tuning change keeps the save. Negative, non-finite and wrongly typed values
+reject the save.
+
 The Saving codec validates the flight snapshot. The store uses `localStorage`
 with a primary save key and a separate repair backup key. Device settings (move
 stick, aim stick, sound, FPS counter and reduced motion) are stored under their

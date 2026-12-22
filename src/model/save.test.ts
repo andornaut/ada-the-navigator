@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
+import { CHART_SALE_REMINDER_SECONDS } from "../data/jobs.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -14,6 +15,7 @@ import { ambientPackId, packMemberId } from "./geography.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, PickupRelease, SpaceObject } from "./types.ts";
+import { shipTuning } from "./upgrades.ts";
 
 describe("save boundary", () => {
   it("roundtrips real initial and launched states without sharing mutable references", () => {
@@ -1019,9 +1021,30 @@ describe("optional saved fields", () => {
       "project pricing crediting an unknown project",
       progress(2, { cartwheelProjectPricing: { grandfathered: ["?"], version: 1 } }),
     ],
+    ["a negative shield", flight({ shield: -1 })],
+    ["an unbounded shield", flight({ shield: Infinity })],
+    ["a shield that is not a number", flight({ shield: "1" })],
+    ["a negative shield recharge credit", flight({ shieldRechargeCredit: -1 })],
+    ["a shield recharge credit that is not a number", flight({ shieldRechargeCredit: NaN })],
+    [
+      "a chart reminder with unbounded time",
+      progress(1, { ...charts, chartSaleReminder: { remaining: Infinity } }),
+    ],
   ])("rejects %s", (_name, edit) => {
     const save = launched();
     edit(save);
     expect(restoreSave(save)).toBeNull();
+  });
+
+  it("lowers a value above its tuning limit to the limit", () => {
+    const save = launched();
+    const shield = shipTuning(ECONOMY, CONTENT, save.flight!.levels).shieldMax;
+    const credit = ECONOMY.shieldRecharge.capacityPerOre;
+    flight({ shield: shield + 1, shieldRechargeCredit: credit + 1 })(save);
+    const remaining = CHART_SALE_REMINDER_SECONDS;
+    progress(1, { ...charts, chartSaleReminder: { remaining: remaining + 1 } })(save);
+    const restored = restoreSave(save)!;
+    expect(restored.flight).toMatchObject({ shield, shieldRechargeCredit: credit });
+    expect(restored.progress[1].chartSaleReminder).toEqual({ remaining });
   });
 });

@@ -71,6 +71,12 @@ function storedRecord(raw: string | null): { adaSaveStamp?: unknown; version?: u
   }
 }
 
+/** The revision of a stored record, or null without a readable one. */
+function storedRevision(stored: { adaSaveStamp?: unknown } | null): string | null {
+  const stamp = stored?.adaSaveStamp;
+  return isRecord(stamp) && typeof stamp.revision === "string" ? stamp.revision : null;
+}
+
 function stampSave(raw: string, stamp: SaveStamp | null): string {
   const save = JSON.parse(raw) as { adaSaveStamp?: SaveStamp };
   if (stamp) {
@@ -107,6 +113,13 @@ export function createAdaSaves(
   // CLEANUP (added 2026-11-15): Remove pre-v1 repair when application releases reach version 1.
   let blocked: string | null = null;
   let modelGeneration: string | null = null;
+  // A write replaces only a stored revision this store knows: the one its model was loaded from
+  // or adopted, or the last one it began to write, which covers a write that stored its value
+  // and then failed. Any other stored revision is another tab's write.
+  let modelRevision: string | null = null;
+  let writtenRevision: string | null = null;
+  // The stored revision at the last read, which a load binds to the model.
+  let readRevision: string | null = null;
   const decodedStamps = new WeakMap<GameSave, SaveStamp>();
   const participating = () => campaign !== undefined && campaign.available?.() !== false;
   const access = <T>(operation: () => Promise<T>) =>
@@ -157,6 +170,7 @@ export function createAdaSaves(
               return raw;
             }
             const stored = storedRecord(raw);
+            readRevision = storedRevision(stored);
             if (!repairs) {
               // Let the Kit keep its newer-save policy before interpreting Ada metadata.
               if (stored?.version === SAVE_VERSION) {
@@ -188,10 +202,9 @@ export function createAdaSaves(
                 stored.version < SAVE_VERSION
                   ? crypto.randomUUID()
                   : (stamp?.generation ?? null);
-              const repaired = stampSave(
-                encoded.value,
-                participating() ? newerStamp(generation) : stamp,
-              );
+              const repairedStamp = participating() ? newerStamp(generation) : stamp;
+              const repaired = stampSave(encoded.value, repairedStamp);
+              readRevision = writtenRevision = repairedStamp?.revision ?? null;
               checkWriteFence();
               await storage.write(SAVE_KEYS.save, repaired);
               return repaired;
@@ -212,10 +225,14 @@ export function createAdaSaves(
           if (key !== SAVE_KEYS.save || !participating()) {
             return storage.write(key, value);
           }
-          const stored = storedRecord(await storage.read(key));
+          const raw = await storage.read(key);
+          const stored = storedRecord(raw);
           const stamp = saveStamp(stored?.adaSaveStamp);
           checkWriteFence();
-          if ((stamp?.generation ?? null) !== admittedGeneration) {
+          // With nothing stored, such as after the site data was cleared, no other tab's save
+          // exists to protect, so neither fence applies.
+          const present = raw !== null;
+          if (present && (stamp?.generation ?? null) !== admittedGeneration) {
             throw new Error("The campaign was rewound in another tab. Reload to resume saving.");
           }
           if (stored) {
@@ -224,7 +241,17 @@ export function createAdaSaves(
               return undefined; // Preserve the bytes and revision for an identical save.
             }
           }
-          return storage.write(key, stampSave(value, newerStamp(admittedGeneration)));
+          const revision = stamp?.revision ?? null;
+          if (present && revision !== modelRevision && revision !== writtenRevision) {
+            throw new Error("The save changed in another tab. Reload to resume saving.");
+          }
+          const next = newerStamp(admittedGeneration);
+          // Both stay known, so this store's own writes may overlap under a lock that admits two.
+          if (present) {
+            modelRevision = revision;
+          }
+          writtenRevision = next.revision;
+          return storage.write(key, stampSave(value, next));
         });
       },
     },
@@ -268,11 +295,12 @@ export function createAdaSaves(
             return null;
           }
           // The exact comparison includes the write revision, even for identical game data.
-          const generation = crypto.randomUUID();
-          await storage.write(SAVE_KEYS.save, stampSave(encoded.value, newerStamp(generation)));
+          const next = newerStamp(crypto.randomUUID());
+          await storage.write(SAVE_KEYS.save, stampSave(encoded.value, next));
           // Only the scene installing this model may adopt its new generation.
           return () => {
-            modelGeneration = generation;
+            modelGeneration = next.generation;
+            modelRevision = next.revision;
           };
         });
       } catch {
@@ -285,6 +313,7 @@ export function createAdaSaves(
         blocked ??= loaded.reason;
       } else if (!detached) {
         modelGeneration = decodedStamps.get(loaded.save)?.generation ?? null;
+        modelRevision = readRevision;
       }
       return loaded;
     },

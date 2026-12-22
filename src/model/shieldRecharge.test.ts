@@ -232,14 +232,13 @@ describe("ore-funded shield recharge", () => {
     expect(restored.shieldRechargeCredit).toBeCloseTo(credit - 0.0015, 12);
   });
 
-  it("accepts saves without optional accounting and rejects invalid credit, paid totals and fractional ore", () => {
+  it("accepts saves without optional accounting, lowers excess credit and rejects invalid accounting", () => {
     const model = launched();
     const saved = JSON.parse(model.save());
     expect(restoreSave(saved)).not.toBeNull();
     for (const scope of ["flight", "economy"]) {
       for (const [key, value] of [
         ["shieldRechargeCredit", -0.001],
-        ["shieldRechargeCredit", 0.021],
         ["shieldRechargeCredit", "0.001"],
         ["shieldOreSpent", -1],
         ["shieldOreSpent", 0.5],
@@ -250,6 +249,11 @@ describe("ore-funded shield recharge", () => {
         broken[scope][key as string] = value;
         expect(restoreSave(broken), `${scope}.${key}=${value}`).toBeNull();
       }
+      const above = structuredClone(saved);
+      above[scope].shieldRechargeCredit = ECONOMY.shieldRecharge.capacityPerOre + 0.001;
+      expect(restoreSave(above)?.[scope as "flight" | "economy"]?.shieldRechargeCredit).toBe(
+        ECONOMY.shieldRecharge.capacityPerOre,
+      );
     }
   });
 });

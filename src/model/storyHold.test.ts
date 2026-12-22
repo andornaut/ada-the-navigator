@@ -6,6 +6,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GameModel } from "./game/gameModel.ts";
+import type { GameSave } from "./types.ts";
 
 function opening(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -99,6 +100,26 @@ describe("Story Back to title and Continue", () => {
     expect(loaded.storyView?.page.sleep).toBe(true);
     loaded.storyTick(OVERNIGHT_SLEEP.seconds, OVERNIGHT_SLEEP.seconds / 2);
     expect(loaded.storyView?.page.id).toBe("morning");
+  });
+
+  it("lowers a sleep clock above the night's length and rejects a negative or unbounded one", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    const flight = model.state.flight!;
+    flight.shield = CONTENT.tuning.hazardDamage;
+    endArrivalGrace(flight);
+    flight.objects = [{ ...flight.player, hp: 1, id: "depletion", kind: "hazard", radius: 1000 }];
+    model.step(0.1, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    model.storyNext();
+    const saved = model.saveDocument();
+    const slept = (seconds: number) => ({
+      ...saved,
+      pendingStory: { ...saved.pendingStory!, slept: seconds },
+    });
+    const restored: GameSave | null = restoreSave(slept(OVERNIGHT_SLEEP.seconds + 1));
+    expect(restored?.pendingStory?.slept).toBe(OVERNIGHT_SLEEP.seconds);
+    expect(restoreSave(slept(-1))).toBeNull();
+    expect(restoreSave(slept(Infinity))).toBeNull();
   });
 
   it("rejects a cursor for an unknown scene or an inconsistent sleep clock", () => {

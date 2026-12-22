@@ -1,5 +1,5 @@
 import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { GameModel, newGameState } from "../model/game/gameModel.ts";
@@ -313,7 +313,7 @@ it("refuses a changed revision when participating saves return to the exact auth
 
   const changed = { ...original, economy: { ...original.economy, stardust: 219 } };
   expect(await other.save(changed)).toEqual({ status: "saved" });
-  expect(await confirming.save(original)).toEqual({ status: "saved" });
+  expect(await other.save(original)).toEqual({ status: "saved" });
   const latest = f.values.get(SAVE_KEYS.save)!;
   const { adaSaveStamp, ...save } = JSON.parse(latest);
   expect(save).toEqual(JSON.parse(authorization.raw));
@@ -359,6 +359,146 @@ it("fences only pre-rewind models and binds the new generation on real handoff o
   const final = JSON.parse(f.values.get(SAVE_KEYS.save)!);
   expect(final.adaSaveStamp.generation).toBe(JSON.parse(committed).adaSaveStamp.generation);
   expect(final.adaSaveStamp.revision).not.toBe(JSON.parse(committed).adaSaveStamp.revision);
+});
+
+const serial = () => {
+  let last: Promise<unknown> = Promise.resolve();
+  return {
+    lock<T>(operation: () => T | Promise<T>): Promise<T> {
+      const next = last.then(operation);
+      last = next.catch(() => undefined);
+      return next;
+    },
+  };
+};
+const withStardust = (stardust: number) => {
+  const save = { ...newGameState(), started: true };
+  return { ...save, economy: { ...save.economy, stardust } };
+};
+/** The stored game data, without the store's stamp. */
+const storedGame = (values: Map<string, string>) => {
+  const save = JSON.parse(values.get(SAVE_KEYS.save)!);
+  delete save.adaSaveStamp;
+  return save;
+};
+const anotherTab = { reason: expect.stringContaining("another tab"), status: "unavailable" };
+
+it("refuses to replace a save another tab wrote until this tab loads it", async () => {
+  const f = fixture(JSON.stringify(withStardust(1)));
+  const active = createAdaSaves(f.port, undefined, serial());
+  const stale = createAdaSaves(f.port, undefined, serial());
+  await active.load();
+  await stale.load();
+  expect(await active.save(withStardust(2))).toEqual({ status: "saved" });
+  const written = f.values.get(SAVE_KEYS.save);
+
+  expect(await stale.save(withStardust(3))).toEqual(anotherTab);
+  expect(await stale.save(withStardust(3))).toEqual(anotherTab);
+  expect(f.values.get(SAVE_KEYS.save)).toBe(written);
+  expect(await active.save(withStardust(4))).toEqual({ status: "saved" });
+
+  expect((await stale.load()).save).toEqual(withStardust(4));
+  expect(await stale.save(withStardust(5))).toEqual({ status: "saved" });
+  expect(storedGame(f.values)).toEqual(withStardust(5));
+});
+
+it("lets tabs without the shared lock replace each other's saves", async () => {
+  const f = fixture(JSON.stringify(withStardust(1)));
+  const unlocked = { available: () => false, ...serial() };
+  const first = createAdaSaves(f.port, undefined, unlocked);
+  const second = createAdaSaves(f.port, undefined, unlocked);
+  await first.load();
+  await second.load();
+  expect(await first.save(withStardust(2))).toEqual({ status: "saved" });
+  expect(await second.save(withStardust(3))).toEqual({ status: "saved" });
+  expect(f.values.get(SAVE_KEYS.save)).toBe(JSON.stringify(withStardust(3)));
+});
+
+describe("a lone tab keeps saving", () => {
+  const saved = { status: "saved" };
+  const lone = (raw: string | null) => {
+    const f = fixture(raw);
+    return { ...f, store: createAdaSaves(f.port, undefined, serial()) };
+  };
+
+  it.each([
+    ["nothing stored", null],
+    ["an unreadable save it repaired", "{broken"],
+    ["an unstamped save", JSON.stringify(withStardust(1))],
+  ])("after loading %s, through a restart and an unchanged save", async (_name, raw) => {
+    const f = lone(raw);
+    await f.store.load();
+    const save = async (next: ReturnType<typeof newGameState>) => {
+      expect(await f.store.save(next)).toEqual(saved);
+      expect(storedGame(f.values)).toEqual(next);
+    };
+    await save(withStardust(2));
+    await save(withStardust(2));
+    await save(newGameState());
+    await save(withStardust(3));
+  });
+
+  it("after a detached load repaired the save", async () => {
+    const f = lone("{broken");
+    await f.store.load({ detached: true });
+    expect(await f.store.save(withStardust(2))).toEqual(saved);
+    expect(storedGame(f.values)).toEqual(withStardust(2));
+  });
+
+  it("when two of its saves wait for the lock together", async () => {
+    const f = lone(JSON.stringify(withStardust(1)));
+    await f.store.load();
+    expect(
+      await Promise.all([f.store.save(withStardust(2)), f.store.save(withStardust(3))]),
+    ).toEqual([saved, saved]);
+    expect(storedGame(f.values)).toEqual(withStardust(3));
+  });
+
+  it("after a write that stored its value and then failed", async () => {
+    const f = lone(JSON.stringify(withStardust(1)));
+    await f.store.load();
+    f.port.write.mockImplementationOnce(async (key, value) => {
+      f.values.set(key, value);
+      throw new Error("interrupted");
+    });
+    expect((await f.store.save(withStardust(2))).status).toBe("unavailable");
+    expect(await f.store.save(withStardust(3))).toEqual(saved);
+    expect(storedGame(f.values)).toEqual(withStardust(3));
+  });
+
+  it("after its stored save was removed", async () => {
+    const f = lone(JSON.stringify(withStardust(1)));
+    await f.store.load();
+    expect(await f.store.save(withStardust(2))).toEqual(saved);
+    expect(await f.store.save(withStardust(6))).toEqual(saved);
+    f.values.delete(SAVE_KEYS.save);
+    expect(await f.store.save(withStardust(3))).toEqual(saved);
+    expect(storedGame(f.values)).toEqual(withStardust(3));
+    // A record without a revision is still another writer's save.
+    f.values.set(SAVE_KEYS.save, JSON.stringify(withStardust(4)));
+    expect(await f.store.save(withStardust(5))).toEqual(anotherTab);
+  });
+
+  it("after a rewind when its stored save was removed", async () => {
+    const f = lone(JSON.stringify(withStardust(1)));
+    await f.store.load();
+    const source = (await f.store.readCampaign())!;
+    (await f.store.commitCampaign(source, withStardust(2), () => true))!();
+    f.values.delete(SAVE_KEYS.save);
+    expect(await f.store.save(withStardust(3))).toEqual(saved);
+    expect(storedGame(f.values)).toEqual(withStardust(3));
+    expect(await f.store.save(withStardust(4))).toEqual(saved);
+  });
+
+  it("after it adopts a campaign rewind", async () => {
+    const f = lone(JSON.stringify(withStardust(1)));
+    await f.store.load();
+    const source = (await f.store.readCampaign())!;
+    const adopt = await f.store.commitCampaign(source, withStardust(2), () => true);
+    adopt!();
+    expect(await f.store.save(withStardust(3))).toEqual(saved);
+    expect(storedGame(f.values)).toEqual(withStardust(3));
+  });
 });
 
 it.each(["0.0.1", "1.0.0"])(

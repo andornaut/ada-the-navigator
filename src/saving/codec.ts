@@ -69,6 +69,7 @@ import {
   encounterOf,
   type FlightState,
   type GalaxyProgress,
+  type GameSave,
   type GameState,
   holodisksHeld,
   isCartwheelDockingTalkPage,
@@ -1083,9 +1084,7 @@ function validTaskGuidance(value: unknown): boolean {
 
 function rechargeState(value: Record<string, unknown>): boolean {
   return (
-    (value.shieldRechargeCredit === undefined ||
-      (isNonnegative(value.shieldRechargeCredit) &&
-        (value.shieldRechargeCredit as number) <= ECONOMY.shieldRecharge.capacityPerOre)) &&
+    (value.shieldRechargeCredit === undefined || isNonnegative(value.shieldRechargeCredit)) &&
     (value.shieldOreSpent === undefined || isNonnegativeSafeInteger(value.shieldOreSpent))
   );
 }
@@ -1502,10 +1501,706 @@ function normalizeSearchJobs(value: Record<string, unknown>): void {
   }
 }
 
+/** The saved root once its shape, version and progress record are known. */
+type SavedRoot = Record<string, unknown> & { progress: Record<string, unknown> };
+
+/** One galaxy's progress: converts its superseded forms in place, then validates it. */
+function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyNumber): boolean {
+  const p = value.progress[id];
+  if (id === 2 && isRecord(p) && p.cartwheelProjectPricing === undefined && isRecord(p.donated)) {
+    const donated = p.donated;
+    const grandfathered = Object.entries(CARTWHEEL_PREVIOUS_PROJECT_COSTS)
+      .filter(([project, price]) => donated[project] === price)
+      .map(([project]) => project);
+    if (grandfathered.length > 0) {
+      p.cartwheelProjectPricing = { grandfathered, version: 1 };
+    }
+  }
+  if (
+    id === 4 &&
+    isRecord(p) &&
+    isRecord(p.needle) &&
+    p.needle.practiceLit === 3 &&
+    Number.isInteger(p.needle.eyeLit) &&
+    Number(p.needle.eyeLit) >= 0 &&
+    Number(p.needle.eyeLit) <= 8 &&
+    (p.needle.practiceThanked === true || Number(p.needle.eyeLit) > 0)
+  ) {
+    // Keep completed stages from the shorter courses in existing same-version saves.
+    p.needle.practiceLit = NEEDLE.practiceGates;
+    if (p.needle.eyeLit === 8) {
+      p.needle.eyeLit = NEEDLE.eyeGates;
+    }
+  }
+  if (
+    isRecord(p) &&
+    isRecord(p.explorationSites) &&
+    validGalaxyGeography(p.geography) &&
+    typeof p.geography.seed === "number" &&
+    p.geography.seed <= 0xffffffff
+  ) {
+    dropRetiredExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites);
+  }
+  if (
+    !isRecord(p) ||
+    (p.sunflowerViaGrowers !== undefined &&
+      (id !== 1 ||
+        p.sunflowerViaGrowers !== true ||
+        p.questComplete !== false ||
+        p.stage !== 3 ||
+        p.questItem !== "parts" ||
+        !Array.isArray(p.known) ||
+        !p.known.includes("growers"))) ||
+    !validBossProgress(id, p) ||
+    !validRedactProgress(id, p) ||
+    !validClaimProgress(id, p) ||
+    !validSounderProgress(id, p) ||
+    (p.geography !== undefined && !validGalaxyGeography(p.geography)) ||
+    (p.explorationSites !== undefined &&
+      (!isRecord(p.geography) ||
+        typeof p.geography.seed !== "number" ||
+        !validExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites))) ||
+    (p.requiredSites !== undefined &&
+      !(
+        isRecord(p.requiredSites) &&
+        Object.entries(p.requiredSites).every(
+          ([siteId, point]) => destinationIds[id]?.includes(siteId) && vector(point),
+        )
+      )) ||
+    !validHostileStationSites(id, p.hostileSites) ||
+    (isRecord(p.hostileSites) &&
+      Object.keys(p.hostileSites).length > 0 &&
+      (!isRecord(p.geography) || p.geography.seed === null || p.geography.seed === undefined)) ||
+    !validEarthChoices(content, id, p.earthChoices) ||
+    (p.markerKnowledge !== undefined && !validTargetKnowledge(p.markerKnowledge)) ||
+    (p.andromeda !== undefined && (id !== 5 || !validAndromedaProgress(p.andromeda))) ||
+    (p.needle !== undefined && (id !== 4 || !readNeedleChapterProgress(p.needle))) ||
+    (p.needleMemoryRead !== undefined &&
+      (id !== 4 || p.holodisk !== true || typeof p.needleMemoryRead !== "boolean")) ||
+    (p.phantom !== undefined &&
+      (id !== 6 ||
+        !validPhantomProgress(p.phantom) ||
+        (p.phantom.aftermathComplete === true && (!p.questComplete || !p.holodisk)))) ||
+    !Number.isInteger(p.stage) ||
+    !isNonnegative(p.stage) ||
+    Number(p.stage) > (id === 1 ? 4 : id === 5 ? 6 : 5) ||
+    !strings(p.known) ||
+    ![null, "food", "toolkit", "parts", ...(id === 5 ? ["beaconParts"] : [])].includes(
+      p.questItem as string | null,
+    ) ||
+    (Array.isArray(p.known) &&
+      p.known.some(
+        (v) =>
+          !destinationIds[id]?.includes(v) &&
+          !(
+            id === 5 &&
+            typeof v === "string" &&
+            (v === ANDROMEDA_REDACT.relayId || settlementById(ECONOMY, v))
+          ),
+      )) ||
+    (p.resolved === true && p.questComplete !== true) ||
+    // Sunflower's and Andromeda's completing conversations hand over the holodisk.
+    ((id === 1 || id === 5) && p.questComplete === true && p.holodisk !== true)
+  ) {
+    return false;
+  }
+  if (
+    !["introduced", "questComplete", "resolved"].every((k) => typeof p[k] === "boolean") ||
+    !["deposited", "destroyedEnemies", "discoveries"].every((k) => isNonnegative(p[k])) ||
+    !["holodisk", "opened"].every((k) => typeof p[k] === "boolean") ||
+    !stationIds(id as GalaxyNumber, p.stations) ||
+    !donations(id as GalaxyNumber, p.donated) ||
+    !validCartwheelProjectPricing(id, p.donated, p.cartwheelProjectPricing) ||
+    !greetingCounts(id as GalaxyNumber, p.greetings) ||
+    (p.lastCompletedStationJob !== undefined &&
+      !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
+    !chartedIds(id as GalaxyNumber, p.charted) ||
+    !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
+    (p.chartSaleReminder !== undefined &&
+      (!Array.isArray(p.unsoldCharts) ||
+        !p.unsoldCharts.length ||
+        !isRecord(p.chartSaleReminder) ||
+        !isNonnegative(p.chartSaleReminder.remaining) ||
+        (p.chartSaleReminder.played !== undefined &&
+          (p.chartSaleReminder.played !== true || p.chartSaleReminder.remaining !== 0)))) ||
+    !revealedProjects(
+      id,
+      {
+        donated: p.donated,
+        ...(p.cartwheelProjectPricing
+          ? { cartwheelProjectPricing: p.cartwheelProjectPricing }
+          : {}),
+      },
+      p.revealed,
+    ) ||
+    !validExploredRecord(p.explored) ||
+    (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
+    (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||
+    (p.replayScene !== undefined &&
+      !(
+        typeof p.replayScene === "string" &&
+        Object.hasOwn(CARTWHEEL_STORY_SHIPS.scenes, p.replayScene)
+      ))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** An active boss needs its flight, and a saved flight is valid and agrees with progress. */
+function checkFlight(content: GameContent, value: SavedRoot): boolean {
+  const progress = value.progress as unknown as GameState["progress"];
+  const sunflowerBoss = progress[1].capitalBoss;
+  const needleBoss = progress[4].capitalBoss;
+  const redact = progress[5].redact;
+  const claim = progress[2].claim;
+  if (
+    (sunflowerBoss?.phase === "active" && (value.selectedGalaxy !== 1 || value.flight === null)) ||
+    (needleBoss?.phase === "active" && (value.selectedGalaxy !== 4 || value.flight === null)) ||
+    (redact?.phase === "active" && (value.selectedGalaxy !== 5 || value.flight === null)) ||
+    (claim?.phase === "active" && (value.selectedGalaxy !== 2 || value.flight === null))
+  ) {
+    return false;
+  }
+  const whirlpool = progress[3];
+  if (
+    whirlpool.sounder?.phase === "active" &&
+    (value.selectedGalaxy !== 3 || value.flight === null)
+  ) {
+    return false;
+  }
+  if (value.flight !== null) {
+    const f = value.flight;
+    if (
+      !isRecord(f) ||
+      !validFlightTopology(f.topology) ||
+      (f.taskGuidance !== undefined && !validTaskGuidance(f.taskGuidance)) ||
+      (f.exploration !== undefined &&
+        !validExplorationState(
+          {
+            chunkSize: content.tuning.chunkSize,
+            validRoleId: () => false,
+            worldSide: f.topology.side,
+          },
+          f.exploration,
+        )) ||
+      (f.cartwheelMiningPatrol !== undefined &&
+        (f.galaxy !== 2 || !validCartwheelPatrol(f.cartwheelMiningPatrol, f.time))) ||
+      (f.needle !== undefined && (f.galaxy !== 4 || !validNeedleFlight(f.needle))) ||
+      (f.phantom !== undefined && (f.galaxy !== 6 || !validPhantomFlight(f.phantom))) ||
+      f.galaxy !== value.selectedGalaxy ||
+      !["player", "velocity", "facing"].every((k) => vector(f[k])) ||
+      (f.thrust !== undefined && !vector(f.thrust)) ||
+      ![
+        "seed",
+        "time",
+        "shield",
+        "sinceDamage",
+        "dangerFor",
+        "cargo",
+        "fireCooldown",
+        "freshDistance",
+        "nextId",
+        "weaponSwitchFor",
+      ].every((k) => isNonnegative(f[k])) ||
+      !rechargeState(f) ||
+      (f.secondWindPending !== undefined &&
+        (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
+      (f.track !== undefined && !validTrack(f.track)) ||
+      (f.stationWelcome !== undefined &&
+        !(
+          isRecord(f.stationWelcome) &&
+          typeof f.stationWelcome.station === "string" &&
+          namesSavedStation(ECONOMY, f.galaxy as GalaxyNumber, f.stationWelcome.station) &&
+          Array.isArray(f.stationWelcome.lines) &&
+          f.stationWelcome.lines.length >= 1 &&
+          f.stationWelcome.lines.length <= 3 &&
+          f.stationWelcome.lines.every((line) => isNonEmptyString(line) && line.length <= 256)
+        )) ||
+      !Number.isSafeInteger(f.cargo) ||
+      !ammoCounts(f.ammo) ||
+      (f.lastBump !== undefined && !Number.isFinite(f.lastBump)) ||
+      (f.lastShipImpact !== undefined && !Number.isFinite(f.lastShipImpact)) ||
+      (f.tow !== undefined && !vector(f.tow)) ||
+      (f.calf !== undefined &&
+        !(
+          isRecord(f.calf) &&
+          vector(f.calf) &&
+          vector(f.calf.velocity) &&
+          typeof f.calf.following === "boolean"
+        )) ||
+      !upgradeLevels(f.levels)
+    ) {
+      return false;
+    }
+    const geography = (value.progress as unknown as GameState["progress"])[f.galaxy as GalaxyNumber]
+      .geography;
+    if (geography !== undefined && geography.seed !== f.seed) {
+      return false;
+    }
+    const markerContext = f as unknown as FlightState;
+    if (f.markerActors !== undefined && !validMarkerActors(markerContext, f.markerActors)) {
+      return false;
+    }
+    const routes = destinationIds[value.selectedGalaxy as number] ?? [];
+    if (f.combat !== undefined && !combatState(markerContext, content, routes, f.combat)) {
+      return false;
+    }
+    if (
+      !Number.isSafeInteger(f.seed) ||
+      (f.encounterSeed !== undefined &&
+        (!Number.isInteger(f.encounterSeed) ||
+          (f.encounterSeed as number) < 0 ||
+          (f.encounterSeed as number) > 0xffffffff)) ||
+      !Number.isSafeInteger(f.nextId) ||
+      !(
+        f.freshChunk === null ||
+        (typeof f.freshChunk === "string" && chunkCoordinates(f.freshChunk) !== null)
+      )
+    ) {
+      return false;
+    }
+    if (
+      !Object.hasOwn(WEAPON_CATALOG, String(f.weapon)) ||
+      !strings(f.chunks) ||
+      !Array.isArray(f.chunks) ||
+      f.chunks.length > (ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2 ||
+      new Set(f.chunks).size !== f.chunks.length ||
+      !f.chunks.every((key) => typeof key === "string" && chunkCoordinates(key) !== null) ||
+      !validVisitedPages(f.visited) ||
+      f.dormant !== undefined ||
+      f.exploredChunks !== undefined
+    ) {
+      return false;
+    }
+    if (f.ownedWeapons !== undefined && !weaponOwnership(f.ownedWeapons, f.weapon)) {
+      return false;
+    }
+    if (
+      f.storyScene !== undefined &&
+      !(
+        isRecord(f.storyScene) &&
+        isNonnegative(f.storyScene.at) &&
+        typeof f.storyScene.lineDue === "boolean" &&
+        typeof f.storyScene.id === "string" &&
+        Object.hasOwn(CARTWHEEL_STORY_SHIPS.scenes, f.storyScene.id) &&
+        (f.storyScene.approach === undefined ||
+          (f.galaxy === 2 &&
+            f.storyScene.id === "docking" &&
+            validCartwheelApproach(f.storyScene.approach) &&
+            (f.storyScene.lineDue || f.storyScene.approach.phase === "arrived"))) &&
+        (f.storyScene.talkPage === undefined ||
+          (f.galaxy === 2 &&
+            f.storyScene.id === "docking" &&
+            f.storyScene.lineDue &&
+            isCartwheelDockingTalkPage(f.storyScene.talkPage) &&
+            typeof f.time === "number" &&
+            Number.isFinite(f.time) &&
+            (isRecord(f.storyScene.approach)
+              ? f.storyScene.approach.phase === "arrived"
+              : f.time >= Number(f.storyScene.at) + CARTWHEEL_STORY_SHIPS.scenes.docking.duration)))
+      )
+    ) {
+      return false;
+    }
+    // Travel arrivals are bounded by the destinations and stations Ada can reach.
+    if (
+      f.arrivals !== undefined &&
+      !(Array.isArray(f.arrivals) && f.arrivals.length <= 256 && f.arrivals.every(vector))
+    ) {
+      return false;
+    }
+    if (
+      (f.guardCues !== undefined && !strings(f.guardCues)) ||
+      (f.summonedGuards !== undefined && !strings(f.summonedGuards)) ||
+      (f.guardSummons !== undefined &&
+        !(
+          isRecord(f.guardSummons) &&
+          Object.entries(f.guardSummons).every(
+            ([id, at]) =>
+              Array.isArray(f.guardCues) &&
+              f.guardCues.includes(id) &&
+              (at === null || isNonnegative(at)),
+          )
+        )) ||
+      (f.encounterCells !== undefined &&
+        !(
+          isRecord(f.encounterCells) &&
+          Object.entries(f.encounterCells).every(
+            ([cell, pack]) =>
+              /^-?\d+,-?\d+$/.test(cell) && (pack === null || typeof pack === "string"),
+          )
+        ))
+    ) {
+      return false;
+    }
+    if (
+      !Array.isArray(f.objects) ||
+      !Array.from(f.objects).every((object) =>
+        spaceObject(value.selectedGalaxy as GalaxyNumber, routes, object),
+      )
+    ) {
+      return false;
+    }
+    if (
+      !persistentWorld(
+        value.selectedGalaxy as GalaxyNumber,
+        routes,
+        markerContext,
+        f.objects,
+        f.world,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !bossFlightConsistent(1, sunflowerBoss, f as unknown as FlightState) ||
+      !bossFlightConsistent(4, needleBoss, f as unknown as FlightState) ||
+      !redactFlightConsistent(redact, f as unknown as FlightState) ||
+      !claimFlightConsistent(claim, f as unknown as FlightState) ||
+      !sounderFlightConsistent(whirlpool, f as unknown as FlightState)
+    ) {
+      return false;
+    }
+    if (
+      !validHostileStationEncounters(
+        (value.progress as unknown as GameState["progress"])[value.selectedGalaxy as GalaxyNumber],
+        f as unknown as FlightState,
+      )
+    ) {
+      return false;
+    }
+    if (f.requiredPlans !== undefined) {
+      if (!isRecord(f.requiredPlans)) {
+        return false;
+      }
+      const progress = value.progress[value.selectedGalaxy as GalaxyNumber];
+      const sites =
+        isRecord(progress) && isRecord(progress.requiredSites) ? progress.requiredSites : {};
+      const owned = new Set([
+        ...f.objects.map((object) => object.id),
+        ...Object.keys((f.world as PersistentWorldState).notables),
+      ]);
+      for (const [id, rawPlan] of Object.entries(f.requiredPlans)) {
+        if (
+          !routes.includes(id) ||
+          !isRecord(rawPlan) ||
+          Object.keys(rawPlan).length !== 3 ||
+          !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.site)
+        ) {
+          return false;
+        }
+        let plan: AnyRequiredEncounterPlan;
+        if (Object.hasOwn(rawPlan, "role")) {
+          if (
+            !Array.isArray(rawPlan.actors) ||
+            !rawPlan.actors.every((actor) =>
+              spaceObject(value.selectedGalaxy as GalaxyNumber, routes, actor),
+            )
+          ) {
+            return false;
+          }
+          const rolePlan = rawPlan as unknown as RequiredRoleEncounterPlan;
+          if (!requiredRolePlanConsistent(value.selectedGalaxy as number, rolePlan)) {
+            return false;
+          }
+          plan = rolePlan;
+        } else {
+          if (
+            !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.leader) ||
+            !Array.isArray(rawPlan.support) ||
+            !rawPlan.support.every((actor) =>
+              spaceObject(value.selectedGalaxy as GalaxyNumber, routes, actor),
+            )
+          ) {
+            return false;
+          }
+          const legacyPlan = rawPlan as unknown as RequiredEncounterPlan;
+          if (
+            !requiredPlanConsistent(
+              flightWorldContext(f as unknown as FlightState),
+              value.selectedGalaxy as GalaxyNumber,
+              legacyPlan,
+            )
+          ) {
+            return false;
+          }
+          plan = legacyPlan;
+        }
+        const point = sites[id];
+        if (
+          plan.site.id !== id ||
+          (isRecord(f.combat) &&
+            Array.isArray(f.combat.routeEncounters) &&
+            f.combat.routeEncounters.includes(id)) ||
+          !isRecord(point) ||
+          plan.site.x !== point.x ||
+          plan.site.y !== point.y
+        ) {
+          return false;
+        }
+        for (const actor of requiredPlanObjects(plan)) {
+          if (owned.has(actor.id)) {
+            return false;
+          }
+          owned.add(actor.id);
+          if (
+            isRecord(f.markerActors) &&
+            isRecord(f.markerActors.knowledge) &&
+            Object.hasOwn(f.markerActors.knowledge, actor.id)
+          ) {
+            return false;
+          }
+        }
+      }
+    }
+    const pending = (f as unknown as FlightState).phantom?.pendingEncounter;
+    if (pending !== undefined) {
+      const flight = f as unknown as FlightState;
+      if (
+        !pending.actors.every((actor) => spaceObject(6, routes, actor)) ||
+        !pendingPhantomEncounterUnshared(flight, pending)
+      ) {
+        return false;
+      }
+      if (pending.kind === "blockades") {
+        const broken =
+          (value.progress[value.selectedGalaxy as GalaxyNumber] as unknown as GalaxyProgress)
+            .phantom?.broken ?? [];
+        const expected = PHANTOM_DESTINATIONS.filter((id) => !broken.includes(id));
+        if (
+          Object.keys(pending.blockades).length !== expected.length ||
+          expected.some((id) => !Object.hasOwn(pending.blockades, id))
+        ) {
+          return false;
+        }
+      }
+    }
+    if (f.combat !== undefined && !unloadedPackState(f.objects, f.world, f.combat)) {
+      return false;
+    }
+    if (
+      !Array.isArray(f.mines) ||
+      !Array.from(f.mines).every(
+        (mine) =>
+          isRecord(mine) &&
+          vector(mine) &&
+          typeof mine.id === "string" &&
+          typeof mine.ownerId === "string" &&
+          isFiniteNumber(mine.age) &&
+          isFiniteNumber(mine.damage) &&
+          mine.damage > 0 &&
+          (mine.end === undefined ||
+            (isRecord(mine.end) &&
+              isNonnegative(mine.end.age) &&
+              ["fizzle", "pop"].includes(String(mine.end.kind)))),
+      )
+    ) {
+      return false;
+    }
+    if (
+      f.enemyBeams !== undefined &&
+      !(Array.isArray(f.enemyBeams) && Array.from(f.enemyBeams).every(pendingEnemyBeam))
+    ) {
+      return false;
+    }
+    const pendingPellets = f.pendingPellets;
+    if (
+      pendingPellets !== undefined &&
+      (!Array.isArray(pendingPellets) ||
+        !Array.from(pendingPellets).every(
+          (entry) =>
+            isRecord(entry) &&
+            isFiniteNumber(entry.delay) &&
+            entry.delay > 0 &&
+            isRecord(entry.shot) &&
+            entry.shot.projectile === "dot" &&
+            isFiniteNumber(entry.shot.life) &&
+            entry.shot.life > 0 &&
+            entry.shot.fade !== undefined,
+        ))
+    ) {
+      return false;
+    }
+    if (
+      !Array.isArray(f.shots) ||
+      ![...f.shots, ...(pendingPellets ?? []).map(({ shot }) => shot)].every(
+        (s) =>
+          isRecord(s) &&
+          vector(s) &&
+          vector(s.velocity) &&
+          typeof s.id === "string" &&
+          typeof s.enemy === "boolean" &&
+          typeof s.piercing === "boolean" &&
+          (s.projectile === undefined ||
+            ["bolt", "missile", "dot"].includes(String(s.projectile))) &&
+          isFiniteNumber(s.damage) &&
+          s.damage > 0 &&
+          (s.blast === undefined ||
+            (s.projectile === "missile" && isFiniteNumber(s.blast) && s.blast > 0)) &&
+          (s.enemyWeapon === undefined ||
+            (s.enemy && s.enemyWeapon === "ringBurst" && s.projectile === "bolt")) &&
+          (s.fan === undefined ||
+            (s.projectile === "bolt" &&
+              isRecord(s.fan) &&
+              Number.isInteger(s.fan.count) &&
+              Number(s.fan.count) > 1 &&
+              vector(s.fan.origin))) &&
+          (s.fade === undefined ||
+            (s.projectile === "dot" &&
+              isRecord(s.fade) &&
+              isFiniteNumber(s.fade.initialLife) &&
+              s.fade.initialLife > 0 &&
+              isFiniteNumber(s.fade.projectedRange) &&
+              s.fade.projectedRange > 0 &&
+              isFiniteNumber(s.fade.fadeStartFraction) &&
+              s.fade.fadeStartFraction >= 0 &&
+              s.fade.fadeStartFraction < 1 &&
+              isFiniteNumber(s.life) &&
+              s.life <= s.fade.initialLife)) &&
+          isFiniteNumber(s.life) &&
+          strings(s.hitIds),
+      )
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** A held story names a page the saved progress can reach, with a consistent sleep clock. */
+function checkPendingStory(content: GameContent, value: SavedRoot): boolean {
+  const pending = value.pendingStory;
+  if (
+    !isRecord(pending) ||
+    !Object.hasOwn(pending, "cursor") ||
+    !Object.hasOwn(pending, "slept") ||
+    !Reflect.ownKeys(pending).every((key) => {
+      if (key !== "cursor" && key !== "slept" && key !== "changedReplayFrom") {
+        return false;
+      }
+      const descriptor = Object.getOwnPropertyDescriptor(pending, key);
+      return descriptor && "value" in descriptor && descriptor.enumerable;
+    }) ||
+    !isFiniteNumber(pending.slept) ||
+    pending.slept < 0
+  ) {
+    return false;
+  }
+  const state = value as unknown as GameState;
+  const position = readStoryCursor(
+    {
+      resolve: (reference) =>
+        resolveStoryScene(
+          {
+            canReplay: (galaxy) => canReplayEarthChapter(content, state, galaxy),
+            content,
+            holodisks: holodisksHeld(state.progress),
+            labels: {
+              next: content.labels.next ?? "next",
+              pickUpRock: content.labels.pickUpRock ?? "pickUpRock",
+            },
+          },
+          reference,
+        ),
+    },
+    pending.cursor,
+  );
+  if (!position || (!currentPage(position).sleep && pending.slept !== 0)) {
+    return false;
+  }
+  if (Object.hasOwn(pending, "changedReplayFrom")) {
+    const previous = pending.changedReplayFrom;
+    const choice = position.trail.at(-1);
+    const galaxy = position.scene.replayGalaxy;
+    if (
+      typeof previous !== "string" ||
+      previous === position.page ||
+      galaxy === undefined ||
+      choice?.scene !== position.scene ||
+      (choice.page !== "opening" && choice.page !== "resolution") ||
+      state.progress[galaxy].earthChoices?.[choice.page] !== position.page
+    ) {
+      return false;
+    }
+    const choices = choice.scene.pages.find(({ id }) => id === choice.page)?.choices;
+    if (
+      !choices?.some(({ next }) => next === previous) ||
+      !choices.some(({ next }) => next === position.page)
+    ) {
+      return false;
+    }
+  }
+  const firstReplay = position.trail.findIndex(({ scene }) => scene.lead === "replay");
+  if (position.scene.lead === "replay") {
+    const start = firstReplay === -1 ? position.trail.length : firstReplay;
+    const room = position.trail[start - 1];
+    if (
+      state.mode !== "home" ||
+      state.flight !== null ||
+      room?.page !== "room" ||
+      position.trail.slice(start).some(({ scene }) => scene !== position.scene)
+    ) {
+      return false;
+    }
+  } else if (firstReplay !== -1) {
+    return false;
+  }
+  return true;
+}
+
+/** Lowers values above tuning limits and converts superseded flight values, after validation. */
+function normalizeRestored(content: GameContent, restored: GameSave): void {
+  // A value above a limit that tuning sets is lowered to it, so a tuning change keeps the save.
+  restored.economy.ammo = clampAmmo(ECONOMY, restored.economy.ammo);
+  const creditLimit = ECONOMY.shieldRecharge.capacityPerOre;
+  if (restored.economy.shieldRechargeCredit !== undefined) {
+    restored.economy.shieldRechargeCredit = Math.min(
+      restored.economy.shieldRechargeCredit,
+      creditLimit,
+    );
+  }
+  for (const id of GALAXY_NUMBERS) {
+    const reminder = restored.progress[id].chartSaleReminder;
+    if (reminder && reminder.remaining > CHART_SALE_REMINDER_SECONDS) {
+      reminder.remaining = CHART_SALE_REMINDER_SECONDS;
+    }
+  }
+  if (restored.pendingStory) {
+    restored.pendingStory.slept = Math.min(restored.pendingStory.slept, OVERNIGHT_SLEEP.seconds);
+  }
+  if (restored.flight) {
+    const { flight } = restored;
+    flight.ammo = clampAmmo(ECONOMY, flight.ammo);
+    flight.shield = Math.min(flight.shield, shipTuning(ECONOMY, content, flight.levels).shieldMax);
+    if (flight.shieldRechargeCredit !== undefined) {
+      flight.shieldRechargeCredit = Math.min(flight.shieldRechargeCredit, creditLimit);
+    }
+    // Earlier generated caches saved a payout of four. Collected sites are null tombstones.
+    for (const object of [
+      ...restored.flight.objects,
+      ...Object.values(restored.flight.world.notables),
+    ]) {
+      if (object && object.hp > 0 && object.amount === 4 && isDiscoveryCache(object)) {
+        object.amount = ECONOMY.discoveryStardust;
+      }
+    }
+    const { track } = restored.flight;
+    if (
+      track?.kind === "quest" &&
+      (/^lead:[1-6]:.+$/u.test(track.id) ||
+        GALAXY_NUMBERS.some((galaxy) => galaxyProjects(galaxy).some(({ id }) => id === track.id)))
+    ) {
+      delete restored.flight.track;
+    }
+  }
+}
+
 /**
  * Restores the current format only; before version 1 an older save is not migrated. Other
  * versions and missing or malformed fields are rejected whole, so the store resets them: a partial
- * restore can invalidate quest state. The result shares no references with `saved`.
+ * restore can invalidate quest state. A value above a limit that tuning sets is lowered to it.
+ * The result shares no references with `saved`.
  */
 export function restoreSave(saved: unknown): GameState | null {
   return restoreGameSave(CONTENT, saved);
@@ -1543,151 +2238,9 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     ) {
       return null;
     }
+    const root = value as SavedRoot;
     for (const id of GALAXY_NUMBERS) {
-      const p = value.progress[id];
-      if (
-        id === 2 &&
-        isRecord(p) &&
-        p.cartwheelProjectPricing === undefined &&
-        isRecord(p.donated)
-      ) {
-        const donated = p.donated;
-        const grandfathered = Object.entries(CARTWHEEL_PREVIOUS_PROJECT_COSTS)
-          .filter(([project, price]) => donated[project] === price)
-          .map(([project]) => project);
-        if (grandfathered.length > 0) {
-          p.cartwheelProjectPricing = { grandfathered, version: 1 };
-        }
-      }
-      if (
-        id === 4 &&
-        isRecord(p) &&
-        isRecord(p.needle) &&
-        p.needle.practiceLit === 3 &&
-        Number.isInteger(p.needle.eyeLit) &&
-        Number(p.needle.eyeLit) >= 0 &&
-        Number(p.needle.eyeLit) <= 8 &&
-        (p.needle.practiceThanked === true || Number(p.needle.eyeLit) > 0)
-      ) {
-        // Keep completed stages from the shorter courses in existing same-version saves.
-        p.needle.practiceLit = NEEDLE.practiceGates;
-        if (p.needle.eyeLit === 8) {
-          p.needle.eyeLit = NEEDLE.eyeGates;
-        }
-      }
-      if (
-        isRecord(p) &&
-        isRecord(p.explorationSites) &&
-        validGalaxyGeography(p.geography) &&
-        typeof p.geography.seed === "number" &&
-        p.geography.seed <= 0xffffffff
-      ) {
-        dropRetiredExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites);
-      }
-      if (
-        !isRecord(p) ||
-        (p.sunflowerViaGrowers !== undefined &&
-          (id !== 1 ||
-            p.sunflowerViaGrowers !== true ||
-            p.questComplete !== false ||
-            p.stage !== 3 ||
-            p.questItem !== "parts" ||
-            !Array.isArray(p.known) ||
-            !p.known.includes("growers"))) ||
-        !validBossProgress(id, p) ||
-        !validRedactProgress(id, p) ||
-        !validClaimProgress(id, p) ||
-        !validSounderProgress(id, p) ||
-        (p.geography !== undefined && !validGalaxyGeography(p.geography)) ||
-        (p.explorationSites !== undefined &&
-          (!isRecord(p.geography) ||
-            typeof p.geography.seed !== "number" ||
-            !validExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites))) ||
-        (p.requiredSites !== undefined &&
-          !(
-            isRecord(p.requiredSites) &&
-            Object.entries(p.requiredSites).every(
-              ([siteId, point]) => destinationIds[id]?.includes(siteId) && vector(point),
-            )
-          )) ||
-        !validHostileStationSites(id, p.hostileSites) ||
-        (isRecord(p.hostileSites) &&
-          Object.keys(p.hostileSites).length > 0 &&
-          (!isRecord(p.geography) ||
-            p.geography.seed === null ||
-            p.geography.seed === undefined)) ||
-        !validEarthChoices(content, id, p.earthChoices) ||
-        (p.markerKnowledge !== undefined && !validTargetKnowledge(p.markerKnowledge)) ||
-        (p.andromeda !== undefined && (id !== 5 || !validAndromedaProgress(p.andromeda))) ||
-        (p.needle !== undefined && (id !== 4 || !readNeedleChapterProgress(p.needle))) ||
-        (p.needleMemoryRead !== undefined &&
-          (id !== 4 || p.holodisk !== true || typeof p.needleMemoryRead !== "boolean")) ||
-        (p.phantom !== undefined &&
-          (id !== 6 ||
-            !validPhantomProgress(p.phantom) ||
-            (p.phantom.aftermathComplete === true && (!p.questComplete || !p.holodisk)))) ||
-        !Number.isInteger(p.stage) ||
-        !isNonnegative(p.stage) ||
-        Number(p.stage) > (id === 1 ? 4 : id === 5 ? 6 : 5) ||
-        !strings(p.known) ||
-        ![null, "food", "toolkit", "parts", ...(id === 5 ? ["beaconParts"] : [])].includes(
-          p.questItem as string | null,
-        ) ||
-        (Array.isArray(p.known) &&
-          p.known.some(
-            (v) =>
-              !destinationIds[id]?.includes(v) &&
-              !(
-                id === 5 &&
-                typeof v === "string" &&
-                (v === ANDROMEDA_REDACT.relayId || settlementById(ECONOMY, v))
-              ),
-          )) ||
-        (p.resolved === true && p.questComplete !== true) ||
-        // Sunflower's and Andromeda's completing conversations hand over the holodisk.
-        ((id === 1 || id === 5) && p.questComplete === true && p.holodisk !== true)
-      ) {
-        return null;
-      }
-      if (
-        !["introduced", "questComplete", "resolved"].every((k) => typeof p[k] === "boolean") ||
-        !["deposited", "destroyedEnemies", "discoveries"].every((k) => isNonnegative(p[k])) ||
-        !["holodisk", "opened"].every((k) => typeof p[k] === "boolean") ||
-        !stationIds(id as GalaxyNumber, p.stations) ||
-        !donations(id as GalaxyNumber, p.donated) ||
-        !validCartwheelProjectPricing(id, p.donated, p.cartwheelProjectPricing) ||
-        !greetingCounts(id as GalaxyNumber, p.greetings) ||
-        (p.lastCompletedStationJob !== undefined &&
-          !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
-        !chartedIds(id as GalaxyNumber, p.charted) ||
-        !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
-        (p.chartSaleReminder !== undefined &&
-          (!Array.isArray(p.unsoldCharts) ||
-            !p.unsoldCharts.length ||
-            !isRecord(p.chartSaleReminder) ||
-            !isNonnegative(p.chartSaleReminder.remaining) ||
-            p.chartSaleReminder.remaining > CHART_SALE_REMINDER_SECONDS ||
-            (p.chartSaleReminder.played !== undefined &&
-              (p.chartSaleReminder.played !== true || p.chartSaleReminder.remaining !== 0)))) ||
-        !revealedProjects(
-          id,
-          {
-            donated: p.donated,
-            ...(p.cartwheelProjectPricing
-              ? { cartwheelProjectPricing: p.cartwheelProjectPricing }
-              : {}),
-          },
-          p.revealed,
-        ) ||
-        !validExploredRecord(p.explored) ||
-        (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
-        (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||
-        (p.replayScene !== undefined &&
-          !(
-            typeof p.replayScene === "string" &&
-            Object.hasOwn(CARTWHEEL_STORY_SHIPS.scenes, p.replayScene)
-          ))
-      ) {
+      if (!checkGalaxyProgress(content, root, id)) {
         return null;
       }
     }
@@ -1716,532 +2269,17 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     if (!validStationRestock(progress, value.economy, value.stationRestock)) {
       return null;
     }
-    const sunflowerBoss = progress[1].capitalBoss;
-    const needleBoss = progress[4].capitalBoss;
-    const redact = progress[5].redact;
-    const claim = progress[2].claim;
-    if (
-      (sunflowerBoss?.phase === "active" &&
-        (value.selectedGalaxy !== 1 || value.flight === null)) ||
-      (needleBoss?.phase === "active" && (value.selectedGalaxy !== 4 || value.flight === null)) ||
-      (redact?.phase === "active" && (value.selectedGalaxy !== 5 || value.flight === null)) ||
-      (claim?.phase === "active" && (value.selectedGalaxy !== 2 || value.flight === null))
-    ) {
+    if (!checkFlight(content, root)) {
       return null;
-    }
-    const whirlpool = progress[3];
-    if (
-      whirlpool.sounder?.phase === "active" &&
-      (value.selectedGalaxy !== 3 || value.flight === null)
-    ) {
-      return null;
-    }
-    if (value.flight !== null) {
-      const f = value.flight;
-      if (
-        !isRecord(f) ||
-        !validFlightTopology(f.topology) ||
-        (f.taskGuidance !== undefined && !validTaskGuidance(f.taskGuidance)) ||
-        (f.exploration !== undefined &&
-          !validExplorationState(
-            {
-              chunkSize: content.tuning.chunkSize,
-              validRoleId: () => false,
-              worldSide: f.topology.side,
-            },
-            f.exploration,
-          )) ||
-        (f.cartwheelMiningPatrol !== undefined &&
-          (f.galaxy !== 2 || !validCartwheelPatrol(f.cartwheelMiningPatrol, f.time))) ||
-        (f.needle !== undefined && (f.galaxy !== 4 || !validNeedleFlight(f.needle))) ||
-        (f.phantom !== undefined && (f.galaxy !== 6 || !validPhantomFlight(f.phantom))) ||
-        f.galaxy !== value.selectedGalaxy ||
-        !["player", "velocity", "facing"].every((k) => vector(f[k])) ||
-        (f.thrust !== undefined && !vector(f.thrust)) ||
-        ![
-          "seed",
-          "time",
-          "shield",
-          "sinceDamage",
-          "dangerFor",
-          "cargo",
-          "fireCooldown",
-          "freshDistance",
-          "nextId",
-          "weaponSwitchFor",
-        ].every((k) => isNonnegative(f[k])) ||
-        !rechargeState(f) ||
-        (f.secondWindPending !== undefined &&
-          (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
-        (f.track !== undefined && !validTrack(f.track)) ||
-        (f.stationWelcome !== undefined &&
-          !(
-            isRecord(f.stationWelcome) &&
-            typeof f.stationWelcome.station === "string" &&
-            namesSavedStation(ECONOMY, f.galaxy as GalaxyNumber, f.stationWelcome.station) &&
-            Array.isArray(f.stationWelcome.lines) &&
-            f.stationWelcome.lines.length >= 1 &&
-            f.stationWelcome.lines.length <= 3 &&
-            f.stationWelcome.lines.every((line) => isNonEmptyString(line) && line.length <= 256)
-          )) ||
-        !Number.isSafeInteger(f.cargo) ||
-        !ammoCounts(f.ammo) ||
-        (f.lastBump !== undefined && !Number.isFinite(f.lastBump)) ||
-        (f.lastShipImpact !== undefined && !Number.isFinite(f.lastShipImpact)) ||
-        (f.tow !== undefined && !vector(f.tow)) ||
-        (f.calf !== undefined &&
-          !(
-            isRecord(f.calf) &&
-            vector(f.calf) &&
-            vector(f.calf.velocity) &&
-            typeof f.calf.following === "boolean"
-          )) ||
-        !upgradeLevels(f.levels) ||
-        // The shield never holds more than its level's capacity.
-        (f.shield as number) > shipTuning(ECONOMY, CONTENT, f.levels).shieldMax
-      ) {
-        return null;
-      }
-      const geography = (value.progress as unknown as GameState["progress"])[
-        f.galaxy as GalaxyNumber
-      ].geography;
-      if (geography !== undefined && geography.seed !== f.seed) {
-        return null;
-      }
-      const markerContext = f as unknown as FlightState;
-      if (f.markerActors !== undefined && !validMarkerActors(markerContext, f.markerActors)) {
-        return null;
-      }
-      const routes = destinationIds[value.selectedGalaxy as number] ?? [];
-      if (f.combat !== undefined && !combatState(markerContext, content, routes, f.combat)) {
-        return null;
-      }
-      if (
-        !Number.isSafeInteger(f.seed) ||
-        (f.encounterSeed !== undefined &&
-          (!Number.isInteger(f.encounterSeed) ||
-            (f.encounterSeed as number) < 0 ||
-            (f.encounterSeed as number) > 0xffffffff)) ||
-        !Number.isSafeInteger(f.nextId) ||
-        !(
-          f.freshChunk === null ||
-          (typeof f.freshChunk === "string" && chunkCoordinates(f.freshChunk) !== null)
-        )
-      ) {
-        return null;
-      }
-      if (
-        !Object.hasOwn(WEAPON_CATALOG, String(f.weapon)) ||
-        !strings(f.chunks) ||
-        !Array.isArray(f.chunks) ||
-        f.chunks.length > (ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2 ||
-        new Set(f.chunks).size !== f.chunks.length ||
-        !f.chunks.every((key) => typeof key === "string" && chunkCoordinates(key) !== null) ||
-        !validVisitedPages(f.visited) ||
-        f.dormant !== undefined ||
-        f.exploredChunks !== undefined
-      ) {
-        return null;
-      }
-      if (f.ownedWeapons !== undefined && !weaponOwnership(f.ownedWeapons, f.weapon)) {
-        return null;
-      }
-      if (
-        f.storyScene !== undefined &&
-        !(
-          isRecord(f.storyScene) &&
-          isNonnegative(f.storyScene.at) &&
-          typeof f.storyScene.lineDue === "boolean" &&
-          typeof f.storyScene.id === "string" &&
-          Object.hasOwn(CARTWHEEL_STORY_SHIPS.scenes, f.storyScene.id) &&
-          (f.storyScene.approach === undefined ||
-            (f.galaxy === 2 &&
-              f.storyScene.id === "docking" &&
-              validCartwheelApproach(f.storyScene.approach) &&
-              (f.storyScene.lineDue || f.storyScene.approach.phase === "arrived"))) &&
-          (f.storyScene.talkPage === undefined ||
-            (f.galaxy === 2 &&
-              f.storyScene.id === "docking" &&
-              f.storyScene.lineDue &&
-              isCartwheelDockingTalkPage(f.storyScene.talkPage) &&
-              typeof f.time === "number" &&
-              Number.isFinite(f.time) &&
-              (isRecord(f.storyScene.approach)
-                ? f.storyScene.approach.phase === "arrived"
-                : f.time >=
-                  Number(f.storyScene.at) + CARTWHEEL_STORY_SHIPS.scenes.docking.duration)))
-        )
-      ) {
-        return null;
-      }
-      // Travel arrivals are bounded by the destinations and stations Ada can reach.
-      if (
-        f.arrivals !== undefined &&
-        !(Array.isArray(f.arrivals) && f.arrivals.length <= 256 && f.arrivals.every(vector))
-      ) {
-        return null;
-      }
-      if (
-        (f.guardCues !== undefined && !strings(f.guardCues)) ||
-        (f.summonedGuards !== undefined && !strings(f.summonedGuards)) ||
-        (f.guardSummons !== undefined &&
-          !(
-            isRecord(f.guardSummons) &&
-            Object.entries(f.guardSummons).every(
-              ([id, at]) =>
-                Array.isArray(f.guardCues) &&
-                f.guardCues.includes(id) &&
-                (at === null || isNonnegative(at)),
-            )
-          )) ||
-        (f.encounterCells !== undefined &&
-          !(
-            isRecord(f.encounterCells) &&
-            Object.entries(f.encounterCells).every(
-              ([cell, pack]) =>
-                /^-?\d+,-?\d+$/.test(cell) && (pack === null || typeof pack === "string"),
-            )
-          ))
-      ) {
-        return null;
-      }
-      if (
-        !Array.isArray(f.objects) ||
-        !Array.from(f.objects).every((object) =>
-          spaceObject(value.selectedGalaxy as GalaxyNumber, routes, object),
-        )
-      ) {
-        return null;
-      }
-      if (
-        !persistentWorld(
-          value.selectedGalaxy as GalaxyNumber,
-          routes,
-          markerContext,
-          f.objects,
-          f.world,
-        )
-      ) {
-        return null;
-      }
-      if (
-        !bossFlightConsistent(1, sunflowerBoss, f as unknown as FlightState) ||
-        !bossFlightConsistent(4, needleBoss, f as unknown as FlightState) ||
-        !redactFlightConsistent(redact, f as unknown as FlightState) ||
-        !claimFlightConsistent(claim, f as unknown as FlightState) ||
-        !sounderFlightConsistent(whirlpool, f as unknown as FlightState)
-      ) {
-        return null;
-      }
-      if (
-        !validHostileStationEncounters(
-          (value.progress as unknown as GameState["progress"])[
-            value.selectedGalaxy as GalaxyNumber
-          ],
-          f as unknown as FlightState,
-        )
-      ) {
-        return null;
-      }
-      if (f.requiredPlans !== undefined) {
-        if (!isRecord(f.requiredPlans)) {
-          return null;
-        }
-        const progress = value.progress[value.selectedGalaxy as GalaxyNumber];
-        const sites =
-          isRecord(progress) && isRecord(progress.requiredSites) ? progress.requiredSites : {};
-        const owned = new Set([
-          ...f.objects.map((object) => object.id),
-          ...Object.keys((f.world as PersistentWorldState).notables),
-        ]);
-        for (const [id, rawPlan] of Object.entries(f.requiredPlans)) {
-          if (
-            !routes.includes(id) ||
-            !isRecord(rawPlan) ||
-            Object.keys(rawPlan).length !== 3 ||
-            !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.site)
-          ) {
-            return null;
-          }
-          let plan: AnyRequiredEncounterPlan;
-          if (Object.hasOwn(rawPlan, "role")) {
-            if (
-              !Array.isArray(rawPlan.actors) ||
-              !rawPlan.actors.every((actor) =>
-                spaceObject(value.selectedGalaxy as GalaxyNumber, routes, actor),
-              )
-            ) {
-              return null;
-            }
-            const rolePlan = rawPlan as unknown as RequiredRoleEncounterPlan;
-            if (!requiredRolePlanConsistent(value.selectedGalaxy as number, rolePlan)) {
-              return null;
-            }
-            plan = rolePlan;
-          } else {
-            if (
-              !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.leader) ||
-              !Array.isArray(rawPlan.support) ||
-              !rawPlan.support.every((actor) =>
-                spaceObject(value.selectedGalaxy as GalaxyNumber, routes, actor),
-              )
-            ) {
-              return null;
-            }
-            const legacyPlan = rawPlan as unknown as RequiredEncounterPlan;
-            if (
-              !requiredPlanConsistent(
-                flightWorldContext(f as unknown as FlightState),
-                value.selectedGalaxy as GalaxyNumber,
-                legacyPlan,
-              )
-            ) {
-              return null;
-            }
-            plan = legacyPlan;
-          }
-          const point = sites[id];
-          if (
-            plan.site.id !== id ||
-            (isRecord(f.combat) &&
-              Array.isArray(f.combat.routeEncounters) &&
-              f.combat.routeEncounters.includes(id)) ||
-            !isRecord(point) ||
-            plan.site.x !== point.x ||
-            plan.site.y !== point.y
-          ) {
-            return null;
-          }
-          for (const actor of requiredPlanObjects(plan)) {
-            if (owned.has(actor.id)) {
-              return null;
-            }
-            owned.add(actor.id);
-            if (
-              isRecord(f.markerActors) &&
-              isRecord(f.markerActors.knowledge) &&
-              Object.hasOwn(f.markerActors.knowledge, actor.id)
-            ) {
-              return null;
-            }
-          }
-        }
-      }
-      const pending = (f as unknown as FlightState).phantom?.pendingEncounter;
-      if (pending !== undefined) {
-        const flight = f as unknown as FlightState;
-        if (
-          !pending.actors.every((actor) => spaceObject(6, routes, actor)) ||
-          !pendingPhantomEncounterUnshared(flight, pending)
-        ) {
-          return null;
-        }
-        if (pending.kind === "blockades") {
-          const broken =
-            (value.progress[value.selectedGalaxy as GalaxyNumber] as unknown as GalaxyProgress)
-              .phantom?.broken ?? [];
-          const expected = PHANTOM_DESTINATIONS.filter((id) => !broken.includes(id));
-          if (
-            Object.keys(pending.blockades).length !== expected.length ||
-            expected.some((id) => !Object.hasOwn(pending.blockades, id))
-          ) {
-            return null;
-          }
-        }
-      }
-      if (f.combat !== undefined && !unloadedPackState(f.objects, f.world, f.combat)) {
-        return null;
-      }
-      if (
-        !Array.isArray(f.mines) ||
-        !Array.from(f.mines).every(
-          (mine) =>
-            isRecord(mine) &&
-            vector(mine) &&
-            typeof mine.id === "string" &&
-            typeof mine.ownerId === "string" &&
-            isFiniteNumber(mine.age) &&
-            isFiniteNumber(mine.damage) &&
-            mine.damage > 0 &&
-            (mine.end === undefined ||
-              (isRecord(mine.end) &&
-                isNonnegative(mine.end.age) &&
-                ["fizzle", "pop"].includes(String(mine.end.kind)))),
-        )
-      ) {
-        return null;
-      }
-      if (
-        f.enemyBeams !== undefined &&
-        !(Array.isArray(f.enemyBeams) && Array.from(f.enemyBeams).every(pendingEnemyBeam))
-      ) {
-        return null;
-      }
-      const pendingPellets = f.pendingPellets;
-      if (
-        pendingPellets !== undefined &&
-        (!Array.isArray(pendingPellets) ||
-          !Array.from(pendingPellets).every(
-            (entry) =>
-              isRecord(entry) &&
-              isFiniteNumber(entry.delay) &&
-              entry.delay > 0 &&
-              isRecord(entry.shot) &&
-              entry.shot.projectile === "dot" &&
-              isFiniteNumber(entry.shot.life) &&
-              entry.shot.life > 0 &&
-              entry.shot.fade !== undefined,
-          ))
-      ) {
-        return null;
-      }
-      if (
-        !Array.isArray(f.shots) ||
-        ![...f.shots, ...(pendingPellets ?? []).map(({ shot }) => shot)].every(
-          (s) =>
-            isRecord(s) &&
-            vector(s) &&
-            vector(s.velocity) &&
-            typeof s.id === "string" &&
-            typeof s.enemy === "boolean" &&
-            typeof s.piercing === "boolean" &&
-            (s.projectile === undefined ||
-              ["bolt", "missile", "dot"].includes(String(s.projectile))) &&
-            isFiniteNumber(s.damage) &&
-            s.damage > 0 &&
-            (s.blast === undefined ||
-              (s.projectile === "missile" && isFiniteNumber(s.blast) && s.blast > 0)) &&
-            (s.enemyWeapon === undefined ||
-              (s.enemy && s.enemyWeapon === "ringBurst" && s.projectile === "bolt")) &&
-            (s.fan === undefined ||
-              (s.projectile === "bolt" &&
-                isRecord(s.fan) &&
-                Number.isInteger(s.fan.count) &&
-                Number(s.fan.count) > 1 &&
-                vector(s.fan.origin))) &&
-            (s.fade === undefined ||
-              (s.projectile === "dot" &&
-                isRecord(s.fade) &&
-                isFiniteNumber(s.fade.initialLife) &&
-                s.fade.initialLife > 0 &&
-                isFiniteNumber(s.fade.projectedRange) &&
-                s.fade.projectedRange > 0 &&
-                isFiniteNumber(s.fade.fadeStartFraction) &&
-                s.fade.fadeStartFraction >= 0 &&
-                s.fade.fadeStartFraction < 1 &&
-                isFiniteNumber(s.life) &&
-                s.life <= s.fade.initialLife)) &&
-            isFiniteNumber(s.life) &&
-            strings(s.hitIds),
-        )
-      ) {
-        return null;
-      }
     }
     if (value.mode === "space" && value.flight === null) {
       return null;
     }
-    if (value.pendingStory !== undefined) {
-      const pending = value.pendingStory;
-      if (
-        !isRecord(pending) ||
-        !Object.hasOwn(pending, "cursor") ||
-        !Object.hasOwn(pending, "slept") ||
-        !Reflect.ownKeys(pending).every((key) => {
-          if (key !== "cursor" && key !== "slept" && key !== "changedReplayFrom") {
-            return false;
-          }
-          const descriptor = Object.getOwnPropertyDescriptor(pending, key);
-          return descriptor && "value" in descriptor && descriptor.enumerable;
-        }) ||
-        !isFiniteNumber(pending.slept) ||
-        pending.slept < 0 ||
-        pending.slept > OVERNIGHT_SLEEP.seconds
-      ) {
-        return null;
-      }
-      const state = value as unknown as GameState;
-      const position = readStoryCursor(
-        {
-          resolve: (reference) =>
-            resolveStoryScene(
-              {
-                canReplay: (galaxy) => canReplayEarthChapter(content, state, galaxy),
-                content,
-                holodisks: holodisksHeld(state.progress),
-                labels: {
-                  next: content.labels.next ?? "next",
-                  pickUpRock: content.labels.pickUpRock ?? "pickUpRock",
-                },
-              },
-              reference,
-            ),
-        },
-        pending.cursor,
-      );
-      if (!position || (!currentPage(position).sleep && pending.slept !== 0)) {
-        return null;
-      }
-      if (Object.hasOwn(pending, "changedReplayFrom")) {
-        const previous = pending.changedReplayFrom;
-        const choice = position.trail.at(-1);
-        const galaxy = position.scene.replayGalaxy;
-        if (
-          typeof previous !== "string" ||
-          previous === position.page ||
-          galaxy === undefined ||
-          choice?.scene !== position.scene ||
-          (choice.page !== "opening" && choice.page !== "resolution") ||
-          state.progress[galaxy].earthChoices?.[choice.page] !== position.page
-        ) {
-          return null;
-        }
-        const choices = choice.scene.pages.find(({ id }) => id === choice.page)?.choices;
-        if (
-          !choices?.some(({ next }) => next === previous) ||
-          !choices.some(({ next }) => next === position.page)
-        ) {
-          return null;
-        }
-      }
-      const firstReplay = position.trail.findIndex(({ scene }) => scene.lead === "replay");
-      if (position.scene.lead === "replay") {
-        const start = firstReplay === -1 ? position.trail.length : firstReplay;
-        const room = position.trail[start - 1];
-        if (
-          state.mode !== "home" ||
-          state.flight !== null ||
-          room?.page !== "room" ||
-          position.trail.slice(start).some(({ scene }) => scene !== position.scene)
-        ) {
-          return null;
-        }
-      } else if (firstReplay !== -1) {
-        return null;
-      }
+    if (value.pendingStory !== undefined && !checkPendingStory(content, root)) {
+      return null;
     }
     const restored = value as unknown as GameState;
-    restored.economy.ammo = clampAmmo(ECONOMY, restored.economy.ammo);
-    if (restored.flight) {
-      restored.flight.ammo = clampAmmo(ECONOMY, restored.flight.ammo);
-      // Earlier generated caches saved a payout of four. Collected sites are null tombstones.
-      for (const object of [
-        ...restored.flight.objects,
-        ...Object.values(restored.flight.world.notables),
-      ]) {
-        if (object && object.hp > 0 && object.amount === 4 && isDiscoveryCache(object)) {
-          object.amount = ECONOMY.discoveryStardust;
-        }
-      }
-      const { track } = restored.flight;
-      if (
-        track?.kind === "quest" &&
-        (/^lead:[1-6]:.+$/u.test(track.id) ||
-          GALAXY_NUMBERS.some((galaxy) => galaxyProjects(galaxy).some(({ id }) => id === track.id)))
-      ) {
-        delete restored.flight.track;
-      }
-    }
+    normalizeRestored(content, restored);
     return restored;
   } catch {
     return null;
