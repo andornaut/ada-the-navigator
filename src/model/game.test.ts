@@ -37,6 +37,7 @@ import {
   routeGuardPlanResult,
   syncFlightRegion,
 } from "./flight/index.ts";
+import { projectBossFight } from "./game/bossHud.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
@@ -399,6 +400,7 @@ describe("Captain Tally in Sunflower", () => {
       maxHull: definition.hp,
       ship: "Hammer",
     });
+    expect(model.bossFight).toBe("engaged");
     expect(model.conversation?.speaker).toBe("astra");
     model.dismissConversation();
     model.step(0.01, idle);
@@ -414,6 +416,14 @@ describe("Captain Tally in Sunflower", () => {
     flyTo(model, home.x, home.y);
     expect(flightOf(model).objects.some((object) => object.id === id)).toBe(false);
     expect(model.bossHud()).toBeNull();
+    // Paged out, the boss is still alive.
+    expect(model.bossFight).toBe("alive");
+    expect(
+      projectBossFight({
+        flight: { ...flightOf(model), galaxy: 4 },
+        progress: model.state.progress[1],
+      }),
+    ).toBeNull();
     model = relaunch(CONTENT, model.save());
     expect(model.state.progress[1].capitalBoss?.phase).toBe("active");
     expect(actorOf(model).enemy?.hardpoints.find(({ id }) => id === mount.id)?.hp).toBe(mount.hp);
@@ -485,6 +495,7 @@ describe("Captain Tally in Sunflower", () => {
     model.step(1 / 60, idle);
     expect(model.flightEvents).toContainEqual({ id, type: "enemyDestroyed" });
     expect(model.bossHud()).toBeNull();
+    expect(model.bossFight).toBeNull();
     expect(model.state.progress[1].capitalBoss).toMatchObject({
       cacheClaimed: false,
       outcome: "defeated",

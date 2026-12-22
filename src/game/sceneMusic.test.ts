@@ -38,14 +38,15 @@ function callback(name: string, context: object): (...values: unknown[]) => void
 
 it("stops Music as the page hides, when no further frame runs", () => {
   const update = vi.fn<(view: MusicView) => void>();
+  const flight = { galaxy: 1 };
   const scene = {
-    controls: { navigationCovered: () => false, reset: vi.fn() },
+    controls: { reset: vi.fn() },
     feedbackSound: { music: { update }, stopFlightSounds: vi.fn() },
     model: {
-      galaxyMapShownInFlight: false,
+      bossFight: null,
       inDanger: false,
       screen: "space",
-      state: { dialogue: null, docked: null, flight: { galaxy: 1 }, mode: "space" },
+      state: { dialogue: null, docked: null, flight, mode: "space" },
     },
     settingsOpen: false,
   };
@@ -58,9 +59,10 @@ it("stops Music as the page hides, when no further frame runs", () => {
     scene,
   })();
   expect(update).toHaveBeenCalledExactlyOnceWith({
-    boss: false,
+    boss: null,
     covered: false,
     danger: false,
+    flight,
     hidden: true,
     place: "sunflower",
   });
@@ -85,4 +87,21 @@ it("applies the Music and Sound effects settings independently", () => {
     change({ music, reducedMotion: false, sound });
     expect([feedbackSound.music.enabled, feedbackSound.enabled]).toEqual([music, sound]);
   }
+});
+
+it("opens audio from the window's gestures and the page's visibility", () => {
+  const calls: ts.CallExpression[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.getText(source) === "scene.feedbackSound.keepRunning"
+    ) {
+      calls.push(node);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  expect(calls.map((call) => call.arguments.map((entry) => entry.getText(source)))).toEqual([
+    ["window", "document"],
+  ]);
 });

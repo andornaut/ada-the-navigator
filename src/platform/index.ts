@@ -139,8 +139,10 @@ export class FeedbackSound {
   readonly music = new Music(
     () => this.openContext(),
     (context) => this.noiseSamples(context),
+    () => this.open(),
   );
   private soundEnabled = true;
+  private audio: AudioContext | undefined;
   private keeper: AudioKeeper<AudioContext> | undefined;
   private lastSound = -Infinity;
   private readonly lastActionSound: Record<ActionCue, number> = {
@@ -167,7 +169,11 @@ export class FeedbackSound {
   }
 
   set enabled(value: boolean) {
+    const turnedOn = value && !this.soundEnabled;
     this.soundEnabled = value;
+    if (turnedOn) {
+      this.open();
+    }
     if (!value) {
       this.stopSounds();
     }
@@ -184,17 +190,37 @@ export class FeedbackSound {
       {
         allowed: () => this.enabled || this.music.enabled,
         source: {
-          create: () => {
-            const context = new AudioContext();
-            context.onstatechange = this.music.sync;
-            return context;
-          },
+          create: () => this.createAudio(),
           kind: "lazy",
         },
         ...(visibility && { visibility }),
       },
       gestureTarget,
     );
+  }
+
+  /**
+   * Opens or resumes audio as a press turns a setting on. The keeper hears a gesture before its
+   * click changes the setting, so it takes the context this opens at its next gesture.
+   */
+  private open(): void {
+    if (!this.keeper || this.disposed) {
+      return;
+    }
+    try {
+      this.createAudio();
+    } catch {
+      return;
+    }
+    this.keeper.resume();
+  }
+
+  private createAudio(): AudioContext {
+    if (!this.audio) {
+      this.audio = new AudioContext();
+      this.audio.onstatechange = this.music.sync;
+    }
+    return this.audio;
   }
 
   play(kinds: readonly FeedbackKind[]): void {
@@ -463,8 +489,7 @@ export class FeedbackSound {
   }
 
   private openContext(): AudioContext | undefined {
-    const context = this.keeper?.context();
-    return context?.state === "running" ? context : undefined;
+    return !this.disposed && this.audio?.state === "running" ? this.audio : undefined;
   }
 
   private sweep(
@@ -502,6 +527,8 @@ export class FeedbackSound {
     this.disposed = true;
     this.stopSounds();
     this.music.dispose();
+    const unkept = this.keeper?.context() ? undefined : this.audio;
     this.keeper?.dispose();
+    unkept?.close().catch(() => undefined);
   }
 }

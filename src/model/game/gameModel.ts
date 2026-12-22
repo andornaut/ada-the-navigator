@@ -412,7 +412,7 @@ import {
 } from "../world/index.ts";
 import { AchievementCelebrations } from "./achievementCelebrations.ts";
 import { type BossCueGalaxy, projectBossCue } from "./bossCues.ts";
-import { projectCapitalBossHud } from "./bossHud.ts";
+import { type BossFight, projectBossFight, projectCapitalBossHud } from "./bossHud.ts";
 import {
   type CapitalBossPlacement,
   capitalOutcomes,
@@ -2939,6 +2939,11 @@ export class GameModel {
       (!place || worldDistance(context, f.player, site) < worldDistance(context, f.player, place))
       ? site
       : undefined;
+  }
+
+  get bossFight(): BossFight | null {
+    const flight = this.state.flight;
+    return flight && projectBossFight({ flight, progress: this.current });
   }
 
   bossHud(): CapitalBossHud | null {

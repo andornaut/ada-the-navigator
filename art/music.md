@@ -65,24 +65,24 @@ one Sunflower melody step. Gains below already include the layer's level.
 | Ostinato   | E3, E3, G3, E3, A3, E3, G3, D3, twice | 0.0098, octave 0.0072 | Same                |
 | Drum       | 1, 5, 9, 13                           | 0.0128                | Adds steps 7 and 15 |
 | Drum click | With each drum                        | 0.0165                | Same                |
-| Shaker     | Every second step                     | 0.0063                | Every step          |
+| Shaker     | 2, 4, 6, 8, 10, 12, 14, 16            | 0.0063                | Every step          |
 | Stab       | 1, 4, 7, 11                           | None                  | 0.0063 a note       |
 
 Ostinato notes outside steps 1, 5, 9 and 13 play at 0.73 of the gain.
 
 ## Switching
 
-| Change                              | Behaviour                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------------- |
-| Danger begins (`inDanger`)          | The layer starts on step 1 and fades in over 1 s. The bed eases to 0.8             |
-| Danger ends                         | Hold 3 s, then fade the layer out over 6 s while the bed returns to full           |
-| Danger returns while fading         | Fade up from the current level without restarting the pattern                      |
-| A galaxy boss fight is active       | Use the boss parts for the whole fight, changing at step 1                         |
-| Place changes                       | Cross-fade the beds over 2 s. The layer fades out over 1 s                         |
-| Card, dialogue or map covers flight | Ease all music to 0.6 over 300 ms and return over 600 ms                           |
-| Critical shield cue                 | Ease all music to 0.5 for the cue, then return over 600 ms                         |
-| Page hidden                         | Stop music. Resume the same bed with a 1 s fade when shown                         |
-| Music turned off                    | Fade out over 200 ms and schedule nothing. Turning it on fades the bed in over 1 s |
+| Change                              | Behaviour                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Danger begins (`inDanger`)          | The layer starts on step 1 and fades in over 1 s. The bed eases to 0.8                                       |
+| Danger ends                         | Hold 3 s, then fade the layer out over 6 s while the bed returns to full                                     |
+| Danger returns while fading         | Fade up from the current level without restarting the pattern                                                |
+| A galaxy boss fight is active       | Use the boss parts until the boss is defeated, changing at step 1. Remaining danger uses the encounter parts |
+| Place changes                       | Cross-fade the beds over 2 s. The layer fades out over 1 s                                                   |
+| Card, dialogue or map covers flight | Ease all music to 0.6 over 300 ms and return over 600 ms                                                     |
+| Critical shield cue                 | Ease all music to 0.5 for the cue, then return over 600 ms                                                   |
+| Page hidden                         | Stop music. Resume the same bed with a 1 s fade when shown                                                   |
+| Music turned off                    | Fade out over 200 ms and schedule nothing. Turning it on fades the bed in over 1 s                           |
 
 - Music opens with the first gesture that unlocks audio, so the title can
   start silent.

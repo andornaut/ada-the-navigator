@@ -4,7 +4,6 @@ import type { Music } from "../platform/music.ts";
 /** Music follows the place on show, Ada's danger and what covers her flight. */
 export function observeMusic(
   scene: {
-    readonly controls: { navigationCovered(): boolean };
     readonly feedbackSound: { readonly music: Pick<Music, "update"> };
     readonly model: GameModel;
     readonly settingsOpen: boolean;
@@ -15,16 +14,12 @@ export function observeMusic(
   const { dialogue, docked, flight, mode } = model.state;
   const flying = mode === "space" && flight !== null;
   scene.feedbackSound.music.update({
-    boss: model.inDanger && model.bossHud() !== null,
-    covered:
-      flying &&
-      (scene.settingsOpen ||
-        Boolean(dialogue) ||
-        Boolean(docked) ||
-        model.screen === "story" ||
-        model.galaxyMapShownInFlight ||
-        scene.controls.navigationCovered()),
+    boss: model.bossFight,
+    // settingsOpen holds for every card that pauses play and for both maps in flight, and story
+    // pages over flight hold a dialogue.
+    covered: flying && (scene.settingsOpen || Boolean(dialogue) || Boolean(docked)),
     danger: model.inDanger,
+    flight,
     hidden,
     place: flying
       ? flight.galaxy === 1

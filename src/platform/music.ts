@@ -15,11 +15,13 @@ import {
 
 /** What the scene shows, as far as Music hears it. */
 export interface MusicView {
-  /** A galaxy boss is fighting Ada. */
-  readonly boss: boolean;
+  /** The galaxy boss while it lives: fighting Ada, or out of the fight. */
+  readonly boss: "alive" | "engaged" | null;
   /** A card, dialogue or map covers flight. */
   readonly covered: boolean;
   readonly danger: boolean;
+  /** The flight itself, so a restarted or loaded flight begins a new fight. */
+  readonly flight: object | null;
   readonly hidden: boolean;
   /** Undefined where no bed is specified. */
   readonly place: MusicPlace | undefined;
@@ -184,7 +186,7 @@ class Bed {
   private nextChord = 0;
   private nextNote = 0;
   private dropped: ReadonlySet<MelodyNote | string> = new Set();
-  private readonly context: AudioContext;
+  readonly context: AudioContext;
   private readonly random: () => number;
   readonly place: MusicPlace;
   /** The audio time the first loop starts. */
@@ -409,7 +411,7 @@ export class Music {
   private layer: Layer | undefined;
   /** Beds and layers fading out, with the time each falls silent. */
   private readonly fading = new Map<Bed | Layer, number>();
-  /** The current fight has shown its boss, so its parts last until the layer ends. */
+  /** The boss has joined this fight, which lasts until it falls, Ada is calm or the flight ends. */
   private boss = false;
   private covered = false;
   private cueUntil = -Infinity;
@@ -419,15 +421,18 @@ export class Music {
   private timer: ReturnType<typeof setInterval> | undefined;
   private readonly runningContext: () => AudioContext | undefined;
   private readonly noise: (context: AudioContext) => AudioBuffer;
+  private readonly open: () => void;
   private readonly random: () => number;
 
   constructor(
     runningContext: () => AudioContext | undefined,
     noise: (context: AudioContext) => AudioBuffer,
+    open: () => void,
     random: () => number = Math.random,
   ) {
     this.runningContext = runningContext;
     this.noise = noise;
+    this.open = open;
     this.random = random;
   }
 
@@ -438,6 +443,9 @@ export class Music {
   set enabled(value: boolean) {
     if (value !== this.on) {
       this.on = value;
+      if (value) {
+        this.open();
+      }
       this.sync();
     }
   }
@@ -447,6 +455,8 @@ export class Music {
     if (this.resume && this.resume.place !== view.place) {
       this.resume = undefined;
     }
+    const over = !view.boss || view.flight !== this.view?.flight || (!view.danger && !this.layer);
+    this.boss = (this.boss && !over) || (view.danger && view.boss === "engaged");
     this.view = view;
     this.sync();
   }
@@ -473,7 +483,7 @@ export class Music {
     const context = this.runningContext();
     const { view } = this;
     if (!context || !view) {
-      this.setTimer(false);
+      this.halt();
       return;
     }
     const now = context.currentTime;
@@ -490,7 +500,7 @@ export class Music {
       this.bed = undefined;
       if (this.layer) {
         this.fadeOut(this.layer, now, Math.min(out, layerPlaceOut));
-        this.dropLayer();
+        this.layer = undefined;
       }
     }
     for (const [part, silentAt] of this.fading) {
@@ -517,6 +527,22 @@ export class Music {
     this.setTimer(this.bed !== undefined);
   };
 
+  /** Audio stopped under the music: end it at once, so its return always fades in. */
+  private halt(): void {
+    this.setTimer(false);
+    if (this.bed) {
+      const position = this.bed.context.currentTime - this.bed.origin;
+      this.resume = { place: this.bed.place, position };
+    }
+    for (const part of [this.bed, this.layer, ...this.fading.keys()]) {
+      part?.fader.node.disconnect();
+      part?.close(0);
+    }
+    this.fading.clear();
+    this.bed = this.layer = undefined;
+    this.heard = null;
+  }
+
   dispose(): void {
     this.setTimer(false);
     this.output?.node.disconnect();
@@ -538,11 +564,6 @@ export class Music {
     this.fading.set(part, now + seconds);
   }
 
-  private dropLayer(): void {
-    this.layer = undefined;
-    this.boss = false;
-  }
-
   private cover(now: number, covered: boolean): void {
     if (covered === this.covered) {
       return;
@@ -561,10 +582,9 @@ export class Music {
     const { dangerBedLevel, dangerHold, dangerIn, dangerOut } = SWITCHING;
     if (this.layer?.endsAt !== undefined && now >= this.layer.endsAt) {
       this.layer.close(now);
-      this.dropLayer();
+      this.layer = undefined;
     }
     if (view.danger && BEDS[bed.place].encounter) {
-      this.boss ||= view.boss;
       if (!this.layer) {
         // The layer's steps share the melody's grid: four fill one of its steps.
         const steps = Math.ceil((now - bed.origin) / LAYER.step);
@@ -578,8 +598,8 @@ export class Music {
       bed.ease.fade(now, [dangerIn, dangerBedLevel]);
     } else if (this.layer && this.layer.endsAt === undefined) {
       this.layer.endsAt = now + dangerHold + dangerOut;
-      this.layer.fader.fade(now, [dangerHold, 1], [dangerOut, 0]);
-      bed.ease.fade(now, [dangerHold, dangerBedLevel], [dangerOut, 1]);
+      this.layer.fader.fade(now, [dangerHold, this.layer.fader.levelAt(now)], [dangerOut, 0]);
+      bed.ease.fade(now, [dangerHold, bed.ease.levelAt(now)], [dangerOut, 1]);
     }
   }
 }

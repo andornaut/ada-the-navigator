@@ -125,7 +125,6 @@ function setup(bare = false) {
         view: { height: 360, width: 720 },
       }),
       localMapOpen: vi.fn(() => false),
-      navigationCovered: vi.fn(() => false),
       overlay: { inert: false },
       reset: vi.fn(),
       sample,
@@ -275,11 +274,17 @@ it("feeds Music each frame's place, danger, boss, cover and page visibility", ()
   };
   flight.shots = [];
   flight.shield = model.shieldMax;
-  const calm = { boss: false, covered: false, danger: false, hidden: false, place: "sunflower" };
+  const calm = {
+    boss: null,
+    covered: false,
+    danger: false,
+    flight,
+    hidden: false,
+    place: "sunflower",
+  };
   expect(heard()).toEqual(calm);
 
-  const boss = vi.spyOn(model, "bossHud");
-  boss.mockReturnValue({} as ReturnType<GameModel["bossHud"]>);
+  const boss = vi.spyOn(model, "bossFight", "get").mockReturnValue("engaged");
   flight.shots = [
     {
       damage: 0,
@@ -294,7 +299,7 @@ it("feeds Music each frame's place, danger, boss, cover and page visibility", ()
     },
   ];
   frame();
-  expect(heard()).toEqual({ ...calm, boss: true, danger: true });
+  expect(heard()).toEqual({ ...calm, boss: "engaged", danger: true });
   boss.mockReturnValue(null);
   expect(heard()).toEqual({ ...calm, danger: true });
   flight.shots = [];
@@ -306,6 +311,9 @@ it("feeds Music each frame's place, danger, boss, cover and page visibility", ()
   model.state.dialogue = {} as NonNullable<GameModel["state"]["dialogue"]>;
   expect(heard()).toEqual({ ...calm, covered: true });
   model.state.dialogue = null;
+  model.state.docked = {} as NonNullable<GameModel["state"]["docked"]>;
+  expect(heard()).toEqual({ ...calm, covered: true });
+  model.state.docked = null;
   document.hidden = true;
   expect(heard()).toEqual({ ...calm, hidden: true });
   document.hidden = false;
@@ -315,7 +323,7 @@ it("feeds Music each frame's place, danger, boss, cover and page visibility", ()
   scene.model = relaunch(CONTENT, null);
   expect(scene.model.screen).toBe("start");
   scene.settingsOpen = true;
-  expect(heard()).toEqual({ ...calm, place: "startup" });
+  expect(heard()).toEqual({ ...calm, flight: null, place: "startup" });
 });
 
 describe("emergency return presentation", () => {

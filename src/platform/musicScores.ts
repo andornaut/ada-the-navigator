@@ -125,7 +125,7 @@ export const LAYER_PARTS = {
     shaker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
     stab: [1, 4, 7, 11],
   },
-  encounter: { drum: [1, 5, 9, 13], shaker: [1, 3, 5, 7, 9, 11, 13, 15], stab: [] },
+  encounter: { drum: [1, 5, 9, 13], shaker: [2, 4, 6, 8, 10, 12, 14, 16], stab: [] },
 } as const satisfies Record<string, Record<"drum" | "shaker" | "stab", readonly number[]>>;
 
 /** Levels and fade times from art/music.md "Switching". */

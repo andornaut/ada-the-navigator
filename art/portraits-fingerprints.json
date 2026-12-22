@@ -60,7 +60,7 @@
     "src/data/chunkCatalog.ts": "7e74ddce82ff2cc181cdc6fe039576716da522ddd3191ca7b87bf58536bfdedf",
     "src/data/collisionDamage.test.ts": "bea9bf42ececfc6228e497ec10519e5719d17f7ba3ad459c426e19c680f6fa9c",
     "src/data/collisionDamage.ts": "a03187d09ec2fcee3de9fd8b9c3e330ee221a167a7e5164d10c61e828d82cbfc",
-    "src/data/content.ts": "ee72e9ccbbdf191f05c8df04c7bdb943db5122ef3806e23253f2119d157bb4e5",
+    "src/data/content.ts": "3919ec0ecbff57ea80132e6a8d9ed9588b55989279643a39fd974f021a046242",
     "src/data/contextualFlightQuips.ts": "94fe07a53fdb92feba12bc3e75b769fbae946faa380ce9006694c9f91f88feb5",
     "src/data/controlWords.ts": "ae01575a05215344e60496b211488d6384cf907ca4987c3a33d66b318ab799a6",
     "src/data/conversations.test.ts": "5cdb5a22e3d7361e5258758e173e3c901670060f51f425182951a01d91410905",

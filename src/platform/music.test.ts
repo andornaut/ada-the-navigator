@@ -7,7 +7,7 @@ import { FakeAudio, type FakeNode } from "../testing/fakeAudio.ts";
 import { markdownSection, markdownTable, tableRecords } from "../testing/markdownTable.ts";
 import { FeedbackSound } from "./index.ts";
 import { LOOKAHEAD, Music, type MusicView } from "./music.ts";
-import { BEDS, LAYER, LAYER_PARTS, pitch } from "./musicScores.ts";
+import { BEDS, pitch } from "./musicScores.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -19,20 +19,24 @@ afterEach(() => {
 
 const SPEC = readFileSync(new URL("../../art/music.md", import.meta.url), "utf8");
 const FLIGHT: MusicView = {
-  boss: false,
+  boss: null,
   covered: false,
   danger: false,
+  flight: {},
   hidden: false,
   place: "sunflower",
 };
 const START: MusicView = { ...FLIGHT, place: "startup" };
 const SILENT: MusicView = { ...FLIGHT, place: undefined };
 
+const NOISE = {} as AudioBuffer;
+
 function fixture(random = () => 1) {
   const audio = new FakeAudio();
   const music = new Music(
     () => (audio.state === "running" ? (audio as unknown as AudioContext) : undefined),
-    () => ({}) as AudioBuffer,
+    () => NOISE,
+    () => {},
     random,
   );
   /** Moves the clock in timer-sized steps, as an idle game loop leaves it. */
@@ -102,29 +106,6 @@ describe("music scores", () => {
     expect(pitch("A4")).toBe(440);
     expect(pitch("C4")).toBeCloseTo(261.626, 3);
   });
-
-  it("match Art's encounter and boss parts", () => {
-    const rows = Object.fromEntries(
-      table("## Encounter layer", "Part").map((row) => [row.Part, row]),
-    );
-    const list = (values: readonly (number | string)[]) => values.join(", ");
-    const { boss, encounter } = LAYER_PARTS;
-    expect(rows.Ostinato!["Steps in each 16"]).toBe(`${list(LAYER.ostinato.notes)}, twice`);
-    expect(rows.Ostinato!.Encounter).toBe(
-      `${LAYER.ostinato.gain}, octave ${LAYER.ostinato.octaveGain}`,
-    );
-    expect(rows.Drum!["Steps in each 16"]).toBe(list(encounter.drum));
-    expect(rows.Drum!.Encounter).toBe(String(LAYER.drum.gain));
-    expect(rows.Drum!.Boss).toBe(
-      `Adds steps ${boss.drum.filter((step) => !(encounter.drum as readonly number[]).includes(step)).join(" and ")}`,
-    );
-    expect(rows["Drum click"]!.Encounter).toBe(String(LAYER.click.gain));
-    expect(rows.Shaker!.Encounter).toBe(String(LAYER.shaker.gain));
-    expect([encounter.shaker.length, boss.shaker.length]).toEqual([8, 16]);
-    expect(rows.Stab!["Steps in each 16"]).toBe(list(boss.stab));
-    expect(rows.Stab!.Boss).toBe(`${LAYER.stab.gain} a note`);
-    expect(LAYER.step).toBe(60 / 96 / 2);
-  });
 });
 
 describe("music scheduling", () => {
@@ -148,9 +129,172 @@ describe("music scheduling", () => {
     expect(note.stopAt).toBeCloseTo(3.92, 8);
   });
 
+  it("echoes each melody note as Art specifies", () => {
+    const [, delay, list] = /echo at\s+(\d+) ms with four repeats at ([\d.,\sand]+) of/u.exec(
+      SPEC,
+    )!;
+    const { audio, melody, music, run } = fixture();
+    music.update(FLIGHT);
+    run(0.25);
+    const [bus] = melody()[0]!.outputs[0]!.outputs;
+    const repeats: number[][] = [];
+    let time = 0;
+    const next = (node: FakeNode) => node.outputs.find(({ kind }) => kind === "delay");
+    for (let tap = next(bus!); tap; tap = next(tap)) {
+      time += tap.delayTime.value;
+      const level = tap.outputs.find(({ kind }) => kind === "gain")!;
+      // Each repeat joins the dry melody's own output.
+      expect(level.outputs).toEqual(bus!.outputs.filter(({ kind }) => kind === "gain"));
+      repeats.push([Math.round(time * 1000), level.gain.at(audio.currentTime)]);
+    }
+    const levels = list!.match(/[\d.]*\d/gu)!.map(Number);
+    expect(levels).toHaveLength(4);
+    expect(repeats).toEqual(levels.map((level, index) => [Number(delay) * (index + 1), level]));
+  });
+
+  it.each(["Encounter", "Boss"] as const)(
+    "plays every %s part at the documented steps, pitches, gains and shapes",
+    (column) => {
+      const voices = Object.fromEntries(
+        tableRecords(markdownTable(markdownSection(SPEC, "## Voices"), "Voice")).map((row) => [
+          row.Voice!,
+          row,
+        ]),
+      );
+      const parts = Object.fromEntries(
+        tableRecords(markdownTable(markdownSection(SPEC, "## Encounter layer"), "Part")).map(
+          (row) => [row.Part!, row],
+        ),
+      );
+      const numbers = (cell: string) => (cell.match(/\d+(?:\.\d+)?/gu) ?? []).map(Number);
+      const milliseconds = (cell: string) => Number(/(\d+) ms/u.exec(cell)![1]);
+      const listed = (part: string) => numbers(parts[part]!["Steps in each 16"]!);
+      const boss = column === "Boss";
+      const drums = boss ? [...listed("Drum"), ...numbers(parts.Drum!.Boss!)] : listed("Drum");
+      const all = Array.from({ length: 16 }, (_, index) => index + 1);
+      const shakes = boss ? all : listed("Shaker");
+      expect(parts.Shaker!.Boss).toBe("Every step");
+      const accented = numbers(/outside steps ([^p]+) play/u.exec(SPEC)![1]!);
+      const unaccented = Number(/play at ([\d.]+) of the gain/u.exec(SPEC)![1]);
+      expect(accented).toHaveLength(4);
+
+      // A row is step, wave, pitch, peak, attack, decay, floor and filter.
+      const shape = (voice: string) => {
+        const { Attack, Decay, Wave } = voices[voice]!;
+        const lowpass = numbers(voices[voice]!["Low-pass"]!)[0];
+        const band = /bandpass (\d+) Hz/u.exec(Wave!)?.[1];
+        return [
+          milliseconds(Attack!),
+          milliseconds(Decay!),
+          0.001,
+          lowpass ? `lowpass ${lowpass}` : band ? `bandpass ${band}` : "",
+        ];
+      };
+      const [from, to, glide] = numbers(voices.Drum!.Wave!);
+      const [gain, octaveGain] = numbers(parts.Ostinato!.Encounter!);
+      const notes = parts.Ostinato!["Steps in each 16"]!.split(", ").slice(0, 8);
+      const stab = /Triangle pair, (\w\d) and (\w\d)/u.exec(voices.Stab!.Wave!)!.slice(1);
+      const expected = [
+        ...all.flatMap((step) => {
+          const accent = accented.includes(step) ? 1 : unaccented;
+          const note = pitch(notes[(step - 1) % 8]!);
+          return [
+            [step, "triangle", note, gain! * accent, ...shape("Ostinato")],
+            [step, "triangle", note * 2, octaveGain! * accent, ...shape("Ostinato")],
+          ];
+        }),
+        ...drums.flatMap((step) => [
+          [
+            step,
+            "sine",
+            `${from} to ${to} in ${glide}`,
+            Number(parts.Drum!.Encounter),
+            ...shape("Drum"),
+          ],
+          [step, "noise", "", Number(parts["Drum click"]!.Encounter), ...shape("Drum click")],
+        ]),
+        ...shakes.map((step) => [
+          step,
+          "noise",
+          "",
+          Number(parts.Shaker!.Encounter),
+          ...shape("Shaker"),
+        ]),
+        ...(boss
+          ? listed("Stab").flatMap((step) =>
+              stab.map((note) => [
+                step,
+                "triangle",
+                pitch(note),
+                numbers(parts.Stab!.Boss!)[0],
+                ...shape("Stab"),
+              ]),
+            )
+          : []),
+      ];
+
+      const { audio, layer, music, output, run } = fixture();
+      const round = (value: number) => Number(value.toFixed(6));
+      const played: unknown[][] = [];
+      let seen = 0;
+      const collect = () => {
+        const drumsAndLayer = audio.sources
+          .slice(seen)
+          .filter((node) => layer().includes(node) || node.frequency.events.length > 0);
+        seen = audio.sources.length;
+        for (const node of drumsAndLayer) {
+          const step = node.startAt / 0.3125 + 1;
+          const [envelope] = node.outputs;
+          const [start, peak, floor] = envelope!.gain.events;
+          expect(start).toEqual(["set", 0, node.startAt]);
+          expect([peak![0], floor![0]]).toEqual(["linear", "exponential"]);
+          expect(node.stopAt).toBe(floor![2]);
+          const [next] = envelope!.outputs;
+          const filtered = next!.kind === "filter";
+          const fader = filtered ? next!.outputs[0]! : next!;
+          expect(fader.outputs).toEqual([output()]);
+          if (node.kind === "buffer") {
+            expect(node.buffer).toBe(NOISE);
+          }
+          const [first, swept] = node.frequency.events;
+          if (step <= 16) {
+            played.push([
+              step,
+              node.kind === "buffer" ? "noise" : node.type,
+              node.kind === "buffer"
+                ? ""
+                : swept
+                  ? `${first![1]} to ${swept[1]} in ${round((swept[2] - node.startAt) * 1000)}`
+                  : node.frequency.value,
+              round(peak![1]),
+              round((peak![2] - node.startAt) * 1000),
+              round((floor![2] - peak![2]) * 1000),
+              round(floor![1] / peak![1]),
+              filtered ? `${next!.type} ${next!.frequency.value}` : "",
+            ]);
+          }
+        }
+      };
+      music.update({ ...FLIGHT, boss: boss ? "engaged" : null, danger: true });
+      collect();
+      for (let tick = 0; tick < 20; tick++) {
+        run(0.25);
+        collect();
+      }
+      const sorted = (rows: unknown[][]) => rows.map((row) => row.join(" | ")).sort();
+      expect(sorted(played)).toEqual(
+        sorted(
+          expected.map((row) =>
+            row.map((cell, index) => (index === 3 ? round(Number(cell)) : cell)),
+          ),
+        ),
+      );
+    },
+  );
+
   it("starts nothing more than a second ahead and releases every node that ends", () => {
     const { audio, music, run } = fixture();
-    music.update({ ...FLIGHT, boss: true, danger: true });
+    music.update({ ...FLIGHT, boss: "engaged", danger: true });
     let seen = 0;
     let most = 0;
     for (let tick = 0; tick < 960; tick++) {
@@ -245,21 +389,66 @@ describe("music switching", () => {
     expect(faders()).toHaveLength(2);
   });
 
-  it("changes to the boss parts at step 1 and keeps them for the whole fight", () => {
-    const { audio, music, run } = fixture();
+  it("holds the levels reached when danger ends during the fade-in", () => {
+    const { audio, faders, level, music, run } = fixture();
+    music.update({ ...FLIGHT, danger: true });
+    run(0.5);
+    music.update(FLIGHT);
+    const [bed, tension] = faders();
+    const ease = audio.nodes.find(({ outputs }) => outputs[0] === bed)!;
+    for (const seconds of [1.5, 1.5]) {
+      run(seconds);
+      expect(level(tension!)).toBeCloseTo(0.5);
+      expect(level(ease)).toBeCloseTo(0.9);
+    }
+    run(3);
+    expect(level(tension!)).toBeCloseTo(0.25);
+    expect(level(ease)).toBeCloseTo(0.95);
+  });
+
+  describe("boss parts", () => {
     const danger = { ...FLIGHT, danger: true };
-    music.update(danger);
-    run(2);
-    music.update({ ...danger, boss: true });
-    run(1);
-    music.update(danger);
-    run(12);
-    const stabs = audio.sources.filter(
-      (node) => node.frequency.value === pitch("B3") && !node.detune.value,
-    );
-    const steps = stabs.map(({ startAt }) => startAt / 0.3125 + 1);
-    expect(steps.slice(0, 4)).toEqual([17, 20, 23, 27]);
-    expect(steps[4]).toBe(33);
+    /** The steps, counted from the layer's first, that sound the boss's stab. */
+    const stabs = (audio: FakeAudio) =>
+      audio.sources
+        .filter((node) => node.frequency.value === pitch("B3") && !node.detune.value)
+        .map(({ startAt }) => startAt / 0.3125 + 1);
+
+    it("start at step 1 and stay while the live boss breaks off", () => {
+      const { audio, music, run } = fixture();
+      music.update(danger);
+      run(2);
+      music.update({ ...danger, boss: "engaged" });
+      run(1);
+      music.update({ ...danger, boss: "alive" });
+      run(12);
+      expect(stabs(audio).slice(0, 5)).toEqual([17, 20, 23, 27, 33]);
+    });
+
+    it.each([
+      ["the boss falls", { ...danger, boss: null }],
+      ["another flight starts", { ...danger, boss: "alive", flight: {} }],
+    ] as const)("give way to the encounter parts at step 1 once %s", (_, view) => {
+      const { audio, music, run } = fixture();
+      music.update({ ...danger, boss: "engaged" });
+      run(6);
+      music.update(view);
+      run(14);
+      expect(stabs(audio)).toEqual([1, 4, 7, 11, 17, 20, 23, 27]);
+    });
+
+    it("do not return for a later fight without the boss", () => {
+      const { audio, music, run } = fixture();
+      music.update({ ...danger, boss: "engaged" });
+      run(1);
+      music.update({ ...FLIGHT, boss: "alive" });
+      run(9.25);
+      music.update({ ...FLIGHT, boss: "alive" });
+      const before = stabs(audio).length;
+      music.update({ ...danger, boss: "alive" });
+      run(6);
+      expect(stabs(audio)).toHaveLength(before);
+    });
   });
 
   it("cross-fades places over 2 s, dropping the layer over 1 s", () => {
@@ -336,6 +525,40 @@ describe("music switching", () => {
     expect(level(faders()[0]!)).toBe(1);
   });
 
+  it.each([false, true])(
+    "returns from an interruption over 1 s, hidden meanwhile: %s",
+    (hidden) => {
+      const { audio, faders, level, music, pads, run } = fixture();
+      audio.onstatechange = music.sync;
+      music.update({ ...FLIGHT, danger: true });
+      run(14);
+      audio.setState("interrupted");
+      expect(faders()).toEqual([]);
+      expect(vi.getTimerCount()).toBe(0);
+      if (hidden) {
+        music.update({ ...FLIGHT, hidden: true });
+        music.update(FLIGHT);
+      }
+      audio.setState("running");
+      expect(faders()[0]!.gain.at(14)).toBe(0);
+      expect(pads().at(-8)!.frequency.value).toBe(pitch("E2"));
+      run(0.5);
+      expect(level(faders()[0]!)).toBeCloseTo(0.5);
+      run(0.5);
+      expect(level(faders()[0]!)).toBe(1);
+    },
+  );
+
+  it("leaves nothing fading when audio stops just after the page hides", () => {
+    const { audio, faders, music, run } = fixture();
+    audio.onstatechange = music.sync;
+    music.update(FLIGHT);
+    run(2);
+    music.update({ ...FLIGHT, hidden: true });
+    audio.setState("interrupted");
+    expect(faders()).toEqual([]);
+  });
+
   it("cuts a cross-fade short when turned off", () => {
     const { faders, music, run } = fixture();
     music.update(FLIGHT);
@@ -363,16 +586,78 @@ describe("music beside sound effects", () => {
     );
     const sound = new FeedbackSound();
     const page = new EventTarget();
-    sound.keepRunning(page);
+    const visibility = Object.assign(new EventTarget(), { visibilityState: "visible" });
     return {
       contexts,
       gesture: () => page.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0])),
+      launch: () => sound.keepRunning(page, visibility as unknown as Document),
+      show(visible: boolean) {
+        visibility.visibilityState = visible ? "visible" : "hidden";
+        visibility.dispatchEvent(new Event("visibilitychange"));
+      },
       sound,
     };
   }
 
+  it.each(["music", "sound"] as const)(
+    "opens or resumes audio on the press that turns %s on",
+    (setting) => {
+      const { contexts, gesture, launch, sound } = sharedFixture();
+      const turn = (on: boolean) => {
+        (setting === "music" ? sound.music : sound).enabled = on;
+      };
+      sound.enabled = sound.music.enabled = false;
+      sound.music.update(START);
+      launch();
+      gesture();
+      expect(contexts).toEqual([]);
+      turn(true);
+      expect(contexts).toHaveLength(1);
+      const audio = contexts[0]!;
+      // A browser starts a context opened during a press by itself.
+      audio.setState("running");
+      sound.playCue("achievement");
+      expect(audio.sources).toHaveLength(setting === "music" ? 8 : 4);
+
+      gesture();
+      turn(false);
+      audio.setState("interrupted");
+      gesture();
+      expect(audio.state).toBe("interrupted");
+      turn(true);
+      expect(audio.state).toBe("running");
+      expect(contexts).toHaveLength(1);
+    },
+  );
+
+  it("closes a context the keeper has not taken yet", () => {
+    const { contexts, launch, sound } = sharedFixture();
+    sound.music.enabled = sound.enabled = false;
+    launch();
+    sound.music.enabled = true;
+    const close = vi.spyOn(contexts[0]!, "close");
+    sound.dispose();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("resumes an interrupted context as the page shows", () => {
+    const { contexts, gesture, launch, show, sound } = sharedFixture();
+    launch();
+    sound.music.update(FLIGHT);
+    gesture();
+    const audio = contexts[0]!;
+    const before = audio.sources.length;
+    show(false);
+    audio.setState("interrupted");
+    expect(audio.state).toBe("interrupted");
+    show(true);
+    expect(audio.state).toBe("running");
+    expect(audio.sources.length).toBeGreaterThan(before);
+  });
+
   it("opens with the first gesture on one shared context, with Sound effects off", () => {
-    const { contexts, gesture, sound } = sharedFixture();
+    const { contexts, gesture, launch, sound } = sharedFixture();
+    launch();
     sound.enabled = false;
     sound.music.update(START);
     expect(contexts).toEqual([]);
@@ -394,7 +679,8 @@ describe("music beside sound effects", () => {
   });
 
   it("leaves the cues playing with Music off, and ducks only under a cue that sounds", () => {
-    const { contexts, gesture, sound } = sharedFixture();
+    const { contexts, gesture, launch, sound } = sharedFixture();
+    launch();
     sound.music.enabled = false;
     sound.music.update(FLIGHT);
     gesture();
