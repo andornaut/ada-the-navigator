@@ -15,9 +15,10 @@ if (
   extra.length ||
   (action === "begin" ? status !== undefined : !/^\d+$/.test(status ?? ""))
 ) {
-  throw new Error(
+  console.error(
     "Usage: node tools/ci-evidence.mjs begin <lint|test|test-build> | finish <lint|test|test-build> <status>",
   );
+  process.exit(2);
 }
 const directory = join(root, ".check-results", `ci-${mode === "test-build" ? "test" : mode}`);
 mkdirSync(directory, { recursive: true });

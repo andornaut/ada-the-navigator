@@ -276,7 +276,7 @@ process.exitCode=code;
 `;
 
 function start(mode, ci) {
-  if (!["all", "lint", "test"].includes(mode)) {
+  if (!["all", "lint"].includes(mode)) {
     throw new Error("Unknown check mode");
   }
   guard(ci);
@@ -493,7 +493,7 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
     } else if (command === "collect" && rest.length === 1) {
       collect(rest[0]);
     } else {
-      throw new Error("Usage: node tools/checks.mjs start [all|lint|test] [--ci] | collect <name>");
+      throw new Error("Usage: node tools/checks.mjs start [all|lint] [--ci] | collect <name>");
     }
   } catch (error) {
     console.error(error.message);

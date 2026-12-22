@@ -1,5 +1,7 @@
 # Playing Ada the Navigator
 
+Play at [navigator.adabekele.com](https://navigator.adabekele.com/): follow Play to `/play/`.
+
 ## Campaign
 
 Ada explores six story galaxies in this order. See the [version one rules](../../gameplay/rules.md)

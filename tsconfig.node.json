@@ -3,5 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["art/tools"]
+  "include": ["art/build.ts", "art/tools", "tools"],
+  "exclude": ["tools/layout-dump.ts"]
 }

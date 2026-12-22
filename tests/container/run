@@ -77,16 +77,23 @@ cidfile=${scratch}/container.id
 run_id=${scratch##*/}
 marker_owned=false
 exec_attempted=false
+run_pid=
 node_modules_created=false
 cleanup() {
     result=$?
     trap - EXIT INT TERM HUP
     absent=true
+    # An interrupted docker run that has not recorded its container yet is stopped first, so it
+    # cannot create one after the checks below.
+    if [[ -n ${run_pid} && ! -s ${cidfile} ]]; then
+        kill "${run_pid}" 2>/dev/null || true
+        wait "${run_pid}" 2>/dev/null || true
+    fi
     if [[ -s ${cidfile} ]]; then
         container_id=$(cat "${cidfile}")
         if [[ ! ${container_id} =~ ^[a-f0-9]{64}$ ]] || ! timeout --signal=TERM --kill-after=2 10 \
             docker rm --force "${container_id}" >/dev/null 2>&1; then absent=false; fi
-    elif [[ ${exec_attempted} == true ]]; then
+    elif [[ ${exec_attempted} == true || -n ${run_pid} ]]; then
         absent=false
     fi
     if [[ ${absent} == false ]]; then
@@ -358,6 +365,9 @@ run_category() {
         exec_attempted=true
     fi
     set +e
+    # The run is a background job the launcher waits on: bash runs a signal trap during `wait`
+    # but defers it while a foreground command runs, and `timeout` leaves the terminal's process
+    # group, so a foreground run would outlive Ctrl-C and TERM until its deadline.
     # The quoted shell program is evaluated only inside the container.
     # shellcheck disable=SC2016
     "${deadline[@]}" docker run \
@@ -403,8 +413,11 @@ run_category() {
             else
                 exec /opt/check/run "$@"
             fi
-        ' sh "${category}" "$@"
+        ' sh "${category}" "$@" &
+    run_pid=$!
+    wait "${run_pid}"
     status=$?
+    run_pid=
     set -e
     return "${status}"
 }

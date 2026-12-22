@@ -11,7 +11,8 @@ const gzipBytes = promisify(gzip);
 const brotliBytes = promisify(brotliCompress);
 const [directory, output] = process.argv.slice(2);
 if (!directory || !output) {
-  throw new Error("Usage: node tools/download-size.mjs DIST OUTPUT.json");
+  console.error("Usage: node tools/download-size.mjs DIST OUTPUT.json");
+  process.exit(2);
 }
 const root = resolve(directory);
 const entries = await readdir(root, { recursive: true, withFileTypes: true });

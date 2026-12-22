@@ -185,7 +185,8 @@ function start(argument, mode = "browser", sets = []) {
       `${name}-preview`,
       "--network-alias",
       "ada-preview",
-      "node:24.24.0@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624",
+      // The gate's check image: the Node the checks ran on, already present locally.
+      receipt.dependencyImage,
       "/source/tools/browser-check.mjs",
       "serve",
     ]);

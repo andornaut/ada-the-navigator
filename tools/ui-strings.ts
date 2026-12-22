@@ -9,7 +9,8 @@ import { collectUiStrings, uiStringsExport } from "./ui-strings-collect.ts";
 
 const target = process.argv[2];
 if (process.argv.length !== 3 || !target) {
-  throw new Error("Usage: node tools/ui-strings.ts <output.json>");
+  console.error("Usage: node tools/ui-strings.ts <output.json>");
+  process.exit(2);
 }
 const root = fileURLToPath(new URL("..", import.meta.url));
 const output = resolve(target);

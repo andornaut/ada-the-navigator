@@ -17,7 +17,8 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 if (args.length && (args.length !== 2 || args[0] !== "--output")) {
-  throw new Error("Usage: node tools/hooks-smoke.mjs [--output <proof.json>]");
+  console.error("Usage: node tools/hooks-smoke.mjs [--output <proof.json>]");
+  process.exit(2);
 }
 const scratch = mkdtempSync(join(tmpdir(), "ada-hooks-"));
 const output = args.length ? resolve(args[1]) : join(scratch, "hooks.json");

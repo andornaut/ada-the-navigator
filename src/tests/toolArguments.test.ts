@@ -16,6 +16,7 @@ const pacing = (...args: string[]) => ["tools/pacing-sim.ts", "--weapons", ...ar
 it.each([
   ["a second start operand", ["tools/checks.mjs", "start", "all", "extra"], 1, CHECKS_USAGE],
   ["--ci before the mode", ["tools/checks.mjs", "start", "--ci", "all"], 1, CHECKS_USAGE],
+  ["the retired test mode", ["tools/checks.mjs", "start", "test"], 1, "Unknown check mode"],
   ["collect without a name", ["tools/checks.mjs", "collect"], 1, CHECKS_USAGE],
   ["collect with two names", ["tools/checks.mjs", "collect", "a", "b"], 1, CHECKS_USAGE],
   ["start without evidence", ["tools/browser-check.mjs", "start"], 1, BROWSER_USAGE],
@@ -33,6 +34,30 @@ it.each([
     BROWSER_USAGE,
   ],
   ["serve with an argument", ["tools/browser-check.mjs", "serve", "extra"], 1, BROWSER_USAGE],
+  [
+    "an unknown hook proof flag",
+    ["tools/hooks-smoke.mjs", "--bogus"],
+    2,
+    "Usage: node tools/hooks-smoke.mjs",
+  ],
+  [
+    "an unknown evidence mode",
+    ["tools/ci-evidence.mjs", "begin", "nope"],
+    2,
+    "Usage: node tools/ci-evidence.mjs",
+  ],
+  [
+    "a download size report without paths",
+    ["tools/download-size.mjs"],
+    2,
+    "Usage: node tools/download-size.mjs",
+  ],
+  [
+    "a UI string export without a path",
+    ["tools/ui-strings.ts"],
+    2,
+    "Usage: node tools/ui-strings.ts",
+  ],
   ["an unknown galaxy", pacing("--galaxy", "7"), 2, "--galaxy must be one of 1, 2, 3, 4, 5, 6: 7"],
   [
     "a seed count that is not a number",
@@ -56,6 +81,7 @@ it.each([
   });
   expect(result.error).toBeUndefined();
   expect(result.stderr).toContain(cause);
+  expect(result.stderr).not.toContain("\n    at ");
   expect(result.status, result.stderr).toBe(status);
   expect(result.stdout).toBe("");
   expect(existsSync(reached)).toBe(false);

@@ -24,6 +24,11 @@ four CPUs, four test workers and 4 GiB of memory.
 | `make typecheck`                       | `typecheck` in the check container, the first delivery gate step        |
 | `make boot-smoke`                      | `test:boot`: the three boot smoke suites, the second delivery gate step |
 
+`typecheck` covers `tsconfig.json` (the game, `cloudflare.config.ts` and
+`vite.config.ts`) and `tsconfig.node.json` (`art/build.ts`, `art/tools/` and
+`tools/`). `tools/layout-dump.ts` is excluded: it does not type-check against
+the current layout modules.
+
 Hook verification creates its own scratch Git repository and preserves the
 caller's working files and index. `--output <proof.json>` selects explicit hook
 evidence; the default output remains in owned scratch. Normal staged-file
@@ -84,6 +89,9 @@ the run and its scratch directory. Run
 `docker ps --all --filter label=project.check.run=<run>`: while it lists a
 container, keep the marker; once it lists none, remove the marker directory
 and that scratch directory.
+
+Ctrl-C, `TERM` or `HUP` stops a launcher run: it removes its container and
+exits 130, 143 or 129.
 
 Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
@@ -188,7 +196,7 @@ the same build limits and per-checkout `local-check` tag as the launcher, so Doc
 reuses Make's layers. The image supplies ShellCheck and the locked dependencies;
 the container runs without a network and copies source into writable `/tmp/work`
 scratch. `startup.json` records the image ID. The `lint` mode dispatches inner `lint`;
-`test` and `all` dispatch inner `lint`, `test` and `build`. This includes hook
+`all` dispatches inner `lint`, `test` and `build`. This includes hook
 acceptance/rejection, types, the full tests and the build.
 All categories invoke `tests/container/check` directly, without Make or Docker
 inside the container. Its recipes are the only category command source.
@@ -216,6 +224,20 @@ Do not change source between start and collect. Fingerprints include allowed
 source content and Git's dirty-file inventory before and after the run.
 Unsupported source paths cause a refusal and must be reviewed before being added
 to the allowlist.
+
+## Removing old evidence and images
+
+Remove only what this checkout made, and nothing while one of its runs is live.
+
+| Remove                      | First confirm                                                                                                                                                                | Then                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| A collected run's evidence  | `docker ps --all --filter name=ada-check- --filter name=ada-browser- --filter name=ada-captures-` does not list `<name>`, and no uncollected browser run was started from it | `rm -r .check-results/<name>` |
+| This checkout's check image | `docker ps --all --filter ancestor=<tag>` lists no container                                                                                                                 | `docker image rm <tag>`       |
+
+`<tag>` is `local-check:` followed by
+`printf '%s' "$(pwd)" | sha256sum | cut -c1-16`, run at the checkout root.
+`docker image rm` without `--force` refuses an image a container still uses. The
+next launcher run rebuilds the image.
 
 ## Cloudflare build and deployment checks
 
@@ -259,7 +281,7 @@ part of this procedure.
 
 ## Browser smoke checks
 
-After collecting a successful `all` or `test` gate, use its evidence directory
+After collecting a successful `all` gate, use its evidence directory
 containing the Build Output copy `build-output/`, whose
 `workers/default/assets/` the preview serves:
 
@@ -287,7 +309,8 @@ Both the source fingerprint and built-artifact hash must remain unchanged.
 
 The harness uses a local static preview and Playwright in isolated containers,
 with UID/GID 19001, the checkout supplemental group, `HOME=/tmp`, at most four
-CPUs per container and read-only source/artifact mounts. Fetch
+CPUs per container and read-only source/artifact mounts. The preview runs on the
+gate's check image, recorded in its `startup.json`. Fetch
 `mcr.microsoft.com/playwright/mcp:v0.0.83` before starting. Browser starts obey the
 same local load restriction as the source gates.
 

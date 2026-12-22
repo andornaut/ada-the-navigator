@@ -7,6 +7,7 @@ through six galaxies and brings what she learns back to Earth.
 
 ## Playing
 
+- [Play at navigator.adabekele.com](https://navigator.adabekele.com/)
 - [Campaign, controls and saves](docs/guides/playing.md)
 - [Gameplay rules and player copy](gameplay/README.md)
 

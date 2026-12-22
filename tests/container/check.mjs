@@ -15,7 +15,8 @@ import {
 // - lint: typecheck, the hook proof (a scratch repository's pre-commit hook accepts and refuses
 //   as it should) and lint-only.
 // - typecheck: TypeScript alone, with no project code run, so it also runs in a plain Node
-//   container: the game (tsconfig.json), then the art tools with Node types (tsconfig.node.json).
+//   container: the game (tsconfig.json), then art/build.ts, the art tools and tools/ with Node
+//   types (tsconfig.node.json). tools/layout-dump.ts is excluded: it does not type-check.
 // - lint-only: ShellCheck, Prettier, ESLint and markdownlint.
 // - test: For unfiltered runs, check the art inventory first. Then run Vitest with at
 //   most four workers, once in the default launch-seed world, followed by the art
