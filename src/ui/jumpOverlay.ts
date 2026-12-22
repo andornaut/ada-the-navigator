@@ -778,7 +778,13 @@ export function createJumpOverlay(
           return;
         }
       }
-      if (play.switched && play.arrivalStartedAt === undefined && play.arrivalReady?.() !== false) {
+      // The cover holds for a destination that is not ready, for at most MAX_ARRIVAL_HOLD_MS.
+      const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
+      if (
+        play.switched &&
+        play.arrivalStartedAt === undefined &&
+        (coveredFor >= MAX_ARRIVAL_HOLD_MS || play.arrivalReady?.() !== false)
+      ) {
         play.arrivalStartedAt = ms;
         play.cinematicDestination = play.destination();
       }

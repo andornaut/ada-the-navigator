@@ -413,11 +413,7 @@ paired pixel comparison of two revisions.
 `pressed-crash-<view>` holds the crash screen's Reload the same way, by pointer
 and by a held Space key, after the page dispatches its own error event (so the
 run records no page error), and saves `pressed-crash-<view>.json`. Name one
-view per run. `ada-0659-policy`, `ada-0659-policy-flight` and
-`ada-0659-policy-story` take each view on the notched phone, at its device pixel
-ratio 3, and at 720x360: the start screen's Menu, Settings with the FPS counter off and on and the
-website's Menus table; the Paused card and the galaxy map after D, L, H and A with
-Jump focused; and a first storybook page's Menu. `ada-0388-polish` takes the Menu disc, the Settings close X and the Pause disc
+view per run. `ada-0388-polish` takes the Menu disc, the Settings close X and the Pause disc
 enabled and disabled, the Ship card's disabled empty Carrying and Towing rows, and
 the warp iris's rim and ink ring at each iris step of the jump to Whirlpool. `markers`
 takes the edge markers of an identified enemy, heavy, route guard and hostile
@@ -557,16 +553,7 @@ anything scrolls.
 at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
 with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the
 reverse, each after a fresh open at the size it reaches, and requires the
-resized text column to match the fresh one's width. The action footer sets `ada-0390-cheats`, `ada-0390-settings`
-and `ada-0390-ship-paint` open their card at 1280x720 and 720x360 and take it
-idle and with its footer action pressed. `ada-0390-pagers` opens each paged card
-at both sizes on its first page, with Next pressed, then on its last page.
-`ada-0390-modal-frame` takes each card family moved to the Kit modal frame at
-both sizes, idle and with its primary footer action pressed.
-`ada-0390-hud-discs` crops each Game Kit HUD disc at both sizes: idle, its
-pressed strip held mid-strip and at its held frame, disabled, and in forced
-colours; Exit only where it shows. Use shows in Talk range of Sunflower's
-nearest station, with its refused face and the whole view.
+resized text column to match the fresh one's width.
 `ada-0390-achievements-insets` opens Achievements at 1280x720, 720x360 and on
 the notched phone, saves the content rect after the Kit's inward rounding, the
 card, the body and its rows in a fixture file, and fails if the list scrolls or
@@ -575,9 +562,6 @@ the rows differ from two.
 9999 ore at 1280x720, 720x360 and on the notched phone, saves
 the header's figures in a fixture file, and fails if the title breaks inside
 a word, meets the balances or leaves the card's centre.
-`ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome,
-Talk's topic list, idle and with Undock held, then the first topic's answer,
-Shop, Jobs, Trade and a purchase confirmation.
 `ada-0642-station-pages-720x360` and `-874x402-notch` (the notched phone) dock at Cartwheel's hub with its introduction due in Talk, before
 and after its galaxy's projects unlock, and take each page the footer offers.
 Each saves, in logical px, each page's card, footer faces and the gaps between
@@ -585,25 +569,6 @@ them, body, board panes (heading gap, row heights and gaps, text columns and
 cut lines) and every box that scrolls in a fixture file. They report against
 art/layout.md "Station pages" and "Job board row" without failing on a
 difference.
-`ada-0390-screens-station`, `ada-0390-screens-map`, `ada-0390-screens-galaxy`,
-`ada-0390-screens-story` and `ada-0390-screens-cheats` take each screen whose
-action rows or body moved to the shared action footer or the Kit layout nodes,
-on the notched phone, idle and with keyboard focus on a button:
-Cartwheel hub's welcome greeting and Talk's first two pages; Sunflower's Local
-Map; the galaxy map's Jump, then a locked galaxy and Earth; a first launch's
-storybook at its first page, its second and the opening's choice page (its
-first choice taken), then the prologue's first named action, the boarding
-topic list and its closing named action; and the Cheats card from the Paused
-card. Each saves every shown action row's buttons, and the Cheats columns'
-buttons, in focus order, with their faces, in a fixture file for a paired
-comparison before and after a migration.
-`ada-0659-art-policy-story`, `ada-0659-art-policy-dialogue` and
-`ada-0659-art-policy-weapons` take the same storybook pages, the supply run's
-Talk offer, and the weapon HUD on Sunflower and
-Phantom with Rapid Missile selected (at rest, the selected and an idle disc
-focused, every disc disabled, in normal and forced colours) on the notched
-phone and at 720x360, idle and with a button focused. The story and
-dialogue sets save their action rows and choice stacks in a fixture file.
 `ada-0493-station-shops` (the notched phone) and its `-720`, `-1280` and
 `-1920` variants dock at Sunflower's four nearest stations and
 Cartwheel's hub for the first welcome, take the welcome, the Shop and Jobs where
@@ -716,24 +681,6 @@ pressed, and with the close X disabled beside disabled Sound and Reduced
 motion rows, each with crops of the close X and the switch column.
 `ada-0659-svg-glyphs-2x` and `ada-0659-svg-glyphs-4x` take the crops alone at
 2 and 4 device px per CSS px (3 and 4 on the notched phone).
-`ada-0659-gk0124-platform` (the notched phone) and
-`ada-0659-gk0124-platform-720` (720x360) take Settings from the start screen's
-Menu and its install steps card where the browser offers one, the landing page and
-its install steps dialog, the flight as it opens and settled with 1,234,567
-Stardust and 12,345 ore, the Ship card, the Local Map and Galaxies.
-`ada-0659-gk0124-form` (the notched phone), `ada-0659-gk0124-form-720`
-(720x360) and `ada-0659-gk0124-form-turned` (320x640, a portrait touch page that
-turns the frame) take Settings from the start screen's Menu, then after each switch
-in turn, its install steps card where the browser offers one, and the Cheats card
-from a flight's Paused card. Each set saves every shot's row and part boxes, the
-Settings scroll extent and the page turn in a JSON file named after the set.
-`ada-0659-gk0124-cards-home`, `-flight` and `-station` (the notched phone) and
-their `-720` variants (720x360) take every card at rest. Home: the
-start screen's Menu, Settings, Achievements and the restart card. Flight, with
-two delivery jobs: Pause, the Ship card, Quests and a job's detail, the Local
-Map and Galaxies. Station, docked at Cartwheel's hub: the welcome, Talk, Shop,
-Jobs and Trade. The Menu, Pause, Station, Local Map and Galaxies
-close X are also taken focused by Tab and held down.
 
 `gk0124-shells` takes each view on the notched phone and at 720x360:
 the Local Map idle, panned, with a place selected and with its close X focused by

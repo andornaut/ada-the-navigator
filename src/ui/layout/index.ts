@@ -119,7 +119,7 @@ export { shieldRasterGeometry } from "./shieldGeometry.ts";
 export { SHIP_CARD, SHIP_FORM_ROWS, shipFormLayout } from "./shipCard.ts";
 export { CONFIRM_ITEM } from "./shopCard.ts";
 export { START_SCREEN, type StartAction } from "./startScreen.ts";
-export { fitStationFooterGap, KEEPER_BLOCK, STATION_FOOTER } from "./stationCard.ts";
+export { fitStationFooterGap, STATION_FOOTER } from "./stationCard.ts";
 export {
   dialogueChoiceWidth,
   STORY_BACKGROUND,

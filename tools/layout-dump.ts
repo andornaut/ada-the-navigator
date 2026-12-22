@@ -331,10 +331,6 @@ function stateCases(call: ReturnType<typeof recorder>): void {
       call("shopCard.ts", "shopListWidth", shopCard.shopListWidth, columns, row);
     }
   }
-  call("stationCard.ts", "stationCardHeight", stationCard.stationCardHeight);
-  for (const lines of [0, 1, 2, 3]) {
-    call("stationCard.ts", "keeperPips", stationCard.keeperPips, lines);
-  }
 }
 
 function cssCases(call: ReturnType<typeof recorder>): void {

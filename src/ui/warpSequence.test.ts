@@ -739,6 +739,31 @@ it.each([true, false])(
       render(560);
       render(600);
       expect(onTransit.mock.calls).toEqual([["departure"], ["arrival"]]);
+
+      // A cinematic arrival that never reports ready lands once its cover has held 2,500 ms.
+      onDone.mockClear();
+      onSwitch.mockClear();
+      arrivalReady.mockClear();
+      arrivalReady.mockReturnValue(false);
+      const unready = vi.fn(play.destination);
+      overlay.play({ ...play, arrivalReady, cinematic: true, destination: unready });
+      render(0);
+      render(COVER_MS);
+      render(readyAt);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      render(COVER_MS + 2499);
+      expect(unready).not.toHaveBeenCalled();
+      const landedAt = readyAt + 2500;
+      render(landedAt);
+      expect(unready).toHaveBeenCalledOnce();
+      render(landedAt + 130);
+      render(landedAt + 330);
+      render(landedAt + 460);
+      expect(onDone).not.toHaveBeenCalled();
+      render(landedAt + 460 + COVER_MS);
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(arrivalReady).toHaveReturnedWith(false);
+      expect(arrivalReady).not.toHaveReturnedWith(true);
       overlay.dispose();
     } finally {
       vi.unstubAllGlobals();

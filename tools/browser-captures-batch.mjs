@@ -2073,7 +2073,6 @@ export function batchCaptures(ctx) {
     },
     { deviceScaleFactor: 1, insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
   ];
-  const NAVIGATION_CARD = '[data-dialog="pause"]:visible';
   /** Opens `view` on the open page, with the notched phone's insets where the view has them. */
   async function policyView(page, view) {
     await page.setViewportSize(view.viewport);
@@ -2083,99 +2082,6 @@ export function batchCaptures(ctx) {
       await ctx.phoneInsets();
       await page.clock.resume();
     }
-  }
-  /** Opens the Pause or Menu card from its entry control and saves it as `file`. */
-  async function navigationCard(page, entry, file) {
-    await page.locator(`[data-ui-navigation="${entry}"]`).click();
-    await page.locator(NAVIGATION_CARD).waitFor();
-    await page.waitForTimeout(400);
-    await ctx.pageShot(file);
-  }
-
-  // The start screen's Menu, Settings from it with the FPS counter off and on, and the website's
-  // Menus controls table, in each policy view.
-  async function policyHome() {
-    const serialized = canonical(flightModel(1), "ada-0659-policy-home");
-    await inTurn(POLICY_VIEWS, async (view) => {
-      const page = await ctx.openHome(serialized, {
-        deviceScaleFactor: view.deviceScaleFactor,
-        viewport: view.viewport,
-      });
-      await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
-      await policyView(page, view);
-      await navigationCard(page, "menu", `ada-0659-policy-menu-start-${view.name}.png`);
-      await page.locator(`${NAVIGATION_CARD} [data-action$="-settings"]`).click();
-      await page.locator('[data-dialog="settings"]').waitFor({ state: "visible" });
-      await page.waitForTimeout(400);
-      await ctx.pageShot(`ada-0659-policy-settings-${view.name}.png`);
-      await page.locator('[data-setting="fpsCounter"]').click();
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`ada-0659-policy-settings-fps-${view.name}.png`);
-      await page.locator('[data-setting="fpsCounter"]').click();
-      await page.setViewportSize(view.viewport);
-      await page.goto(new URL("/", page.url()).href);
-      const menus = page.locator("table", {
-        has: page.locator("caption", { hasText: "Menus" }),
-      });
-      await menus.scrollIntoViewIfNeeded();
-      await ctx.pageShot(
-        `ada-0659-policy-site-menus-${view.name}.png`,
-        undefined,
-        await menus.screenshot(),
-      );
-    });
-  }
-
-  // In flight, in each policy view: the Paused card, then the galaxy map from its Map with the
-  // Jump action focused, after each of D, L, H and A.
-  async function policyFlight() {
-    const model = flightModel(1);
-    model.state.prologueSeen = true;
-    model.state.progress[1].opened = true;
-    model.state.flight.objects = [];
-    const serialized = canonical(model, "ada-0659-policy-flight");
-    await inTurn(POLICY_VIEWS, async (view) => {
-      await ctx.openFixture(serialized, {
-        deviceScaleFactor: view.deviceScaleFactor,
-        live: true,
-        viewport: view.viewport,
-      });
-      const page = ctx.page();
-      await page.clock.resume();
-      await page.locator('[data-ui-navigation="pause"]').waitFor({ state: "visible" });
-      await policyView(page, view);
-      await navigationCard(page, "pause", `ada-0659-policy-pause-${view.name}.png`);
-      await page.locator('[data-action="pause-map"]').click();
-      await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-      const jump = '[data-dialog="galaxies"] [data-action="galaxy-jump"]';
-      await page.locator(jump).waitFor({ state: "visible" });
-      await page.locator(jump).focus();
-      await page.waitForTimeout(400);
-      await ctx.pageShot(`ada-0659-policy-galaxies-${view.name}.png`);
-      await inTurn(["d", "l", "h", "a"], async (key) => {
-        await page.keyboard.press(key);
-        await page.waitForTimeout(400);
-        await ctx.pageShot(`ada-0659-policy-galaxies-${key}-${view.name}.png`);
-      });
-    });
-  }
-
-  // A first launch's storybook page, a nonplay view whose entry control is Menu: its card in each
-  // policy view.
-  async function policyStory() {
-    await inTurn(POLICY_VIEWS, async (view) => {
-      const page = await ctx.openHome(null, {
-        deviceScaleFactor: view.deviceScaleFactor,
-        viewport: view.viewport,
-      });
-      await page.locator('.ada-start [data-action="start"]').click();
-      await page
-        .locator('.ada-story-panel:not([hidden]) [data-action="story-next"]')
-        .waitFor({ state: "visible" });
-      await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
-      await policyView(page, view);
-      await navigationCard(page, "menu", `ada-0659-policy-menu-story-${view.name}.png`);
-    });
   }
 
   // The Local Map and Galaxies shells (gk-0124) in each policy view: the map idle, panned, with a
@@ -5205,8 +5111,7 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // Ada-0390 action footers: a migrated card at the wide 1280x720 and the 720x360 play view,
-  // idle, then with its footer action held down to show the pressed face over the same box.
+  // The wide 1280x720 view and the 720x360 play view.
   const FOOTER_VIEWPORTS = [
     { height: 720, width: 1280 },
     { height: 360, width: 720 },
@@ -5222,71 +5127,12 @@ export function batchCaptures(ctx) {
     await page.clock.resume();
     return page;
   }
-  async function footerCard(name, { flight = false, model, open, press }) {
-    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
-      const shot = `${name}-${viewport.width}x${viewport.height}`;
-      const page = await openView(shot, viewport, flight, model?.());
-      await open(page);
-      // Another card can hold a hidden copy of the same action.
-      const action = page.locator(`[data-action="${press}"] >> visible=true`);
-      await action.waitFor({ state: "visible" });
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`${shot}.png`);
-      const box = await action.boundingBox();
-      assert.ok(box, `${press} has a box`);
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.waitForTimeout(100);
-      await ctx.pageShot(`${shot}-pressed.png`);
-      await page.mouse.move(0, 0);
-      await page.mouse.up();
-    });
-  }
   const openFromMenu = (entry) => async (page) => {
     await page.locator('[data-ui-navigation="menu"]').click();
     await page
       .locator(`[data-dialog="pause"][data-navigation="menu"] [data-action="${entry}"]`)
       .click();
   };
-  // Paint opens from its row on the Ship card, which opens from Pause in flight.
-  async function openShipPaint(page) {
-    await page.locator('[data-ui-navigation="pause"]').click();
-    await page.locator('[data-action="pause-ship"]').click();
-    await page.locator('[data-dialog="ship"] [data-item="equipment:paint"]').click();
-  }
-  // Ada-0390 pagers: each paged card at both views on its first page (Previous disabled in
-  // place), with Next held down, then on its last page (Next disabled in place).
-  async function pagerCard(name, { flight = false, model, next, open, previous }) {
-    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
-      const shot = `${name}-${viewport.width}x${viewport.height}`;
-      const page = await openView(shot, viewport, flight, model?.());
-      await open(page);
-      const nextStep = page.locator(next);
-      await nextStep.waitFor({ state: "visible" });
-      await page.waitForTimeout(300);
-      assert.equal(await page.locator(previous).isDisabled(), true, `${name} starts at page one`);
-      await ctx.pageShot(`${shot}-first.png`);
-      const box = await nextStep.boundingBox();
-      assert.ok(box, `${name} Next has a box`);
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.waitForTimeout(100);
-      await ctx.pageShot(`${shot}-next-pressed.png`);
-      await page.mouse.move(0, 0);
-      await page.mouse.up();
-      const toLast = async () => {
-        if (!(await nextStep.isDisabled())) {
-          await nextStep.click();
-          await toLast();
-        }
-      };
-      await toLast();
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`${shot}-last.png`);
-    });
-  }
-  // Ada-0390 Kit modal frames: each migrated card family with the Kit header, its centred title
-  // and its pinned footer, idle and with its primary footer action pressed.
   // Two delivery jobs from Sunflower's nearest station beside the story quest.
   function questJobs(slots) {
     const model = flightModel(1);
@@ -5344,79 +5190,6 @@ export function batchCaptures(ctx) {
     await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-quests"]').click();
     await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
-  }
-  async function modalFrame() {
-    // The start screen of a saved game offers Restart beside Continue.
-    await footerCard("ada-0390-modal-frame-restart", {
-      open: (page) => page.locator('.ada-start [data-action="restart"]').click(),
-      press: "restart-confirm",
-    });
-    await footerCard("ada-0390-modal-frame-drop", {
-      flight: true,
-      model: dropJob,
-      open: openDrop,
-      press: "drop-confirm",
-    });
-    // The Stardust and first weapon detail cards, from their rows on the Ship card.
-    const fromShip = (item) => async (page) => {
-      await page.locator('[data-ui-navigation="pause"]').click();
-      await page.locator('[data-action="pause-ship"]').click();
-      await page.locator(`[data-dialog="ship"] [data-item${item}]`).first().click();
-    };
-    await footerCard("ada-0390-modal-frame-resource", {
-      flight: true,
-      open: fromShip('="resource:stardust"'),
-      press: "dismiss-resource",
-    });
-    await footerCard("ada-0390-modal-frame-weapon-detail", {
-      flight: true,
-      open: fromShip('^="weapon:"'),
-      press: "dismiss-weapon-detail",
-    });
-    // The Menu on the start screen: its action stack fills the body, with no footer.
-    await footerCard("ada-0390-modal-frame-menu", {
-      open: (page) => page.locator('[data-ui-navigation="menu"]').click(),
-      press: "pause-close",
-    });
-    // The Paused card has no footer; the Ship card pins Back alone.
-    await footerCard("ada-0390-modal-frame-pause", {
-      flight: true,
-      open: (page) => page.locator('[data-ui-navigation="pause"]').click(),
-      press: "pause-resume",
-    });
-    await footerCard("ada-0390-modal-frame-ship", {
-      flight: true,
-      open: async (page) => {
-        await page.locator('[data-ui-navigation="pause"]').click();
-        await page.locator('[data-action="pause-ship"]').click();
-      },
-      press: "back-ship",
-    });
-    await footerCard("ada-0390-modal-frame-ship-paint", {
-      flight: true,
-      open: fromShip('="equipment:paint"'),
-      press: "dismiss-ship-paint",
-    });
-    await footerCard("ada-0390-modal-frame-cheats", {
-      open: openFromMenu("pause-cheats"),
-      press: "dismiss-cheats",
-    });
-    await footerCard("ada-0390-modal-frame-quests", {
-      flight: true,
-      model: twoJobs,
-      open: openQuestDetail,
-      press: "quest-back",
-    });
-    // Close pinned right with the pager in the footer's middle; ada-0390-pagers pages it.
-    await footerCard("ada-0390-modal-frame-achievements", {
-      open: openFromMenu("pause-achievements"),
-      press: "achievements-close-footer",
-    });
-    // Settings sizes its Kit card to the columns its rows fit.
-    await footerCard("ada-0390-modal-frame-settings", {
-      open: openFromMenu("pause-settings"),
-      press: "settings-close",
-    });
   }
   // Ada-0390 Achievements at 1280x720, 720x360 and on the notched phone: the card with its rows
   // fitted to the body the Kit card leaves, and the figures behind them in logical px: the
@@ -5494,77 +5267,9 @@ export function batchCaptures(ctx) {
       },
     );
   }
-
-  async function pagers() {
-    await pagerCard("ada-0390-pagers-achievements", {
-      next: '[data-action="achievements-next"]',
-      open: openFromMenu("pause-achievements"),
-      previous: '[data-action="achievements-previous"]',
-    });
-    // Four delivery jobs beside the story quest always need the pager.
-    await pagerCard("ada-0390-pagers-quests", {
-      flight: true,
-      model: pagedQuests,
-      next: '[data-action="quest-next"]',
-      open: async (page) => {
-        await page.locator('[data-ui-navigation="pause"]').click();
-        await page.locator('[data-action="pause-quests"]').click();
-      },
-      previous: '[data-action="quest-previous"]',
-    });
-  }
-  /**
-   * One Kit HUD disc, cropped around it: idle, its pressed strip paused mid-strip and at the held
-   * frame it keeps until release, disabled, and in forced colours.
-   */
-  async function discStates(page, prefix, selector, refusal = false) {
-    const disc = page.locator(selector);
-    await disc.waitFor({ state: "visible" });
-    const box = await disc.boundingBox();
-    assert.ok(box, `${selector} has a box`);
-    const clip = {
-      height: box.height + 24,
-      width: box.width + 24,
-      x: Math.max(0, box.x - 12),
-      y: Math.max(0, box.y - 12),
-    };
-    const shot = (state) => ctx.pageShot(`${prefix}-${state}.png`, clip);
-    await shot("idle");
-    // The Kit plays the strip while data-ui-pressed is set; each shot holds it at a set time.
-    const pressedAt = (ms) =>
-      disc.evaluate((button, at) => {
-        button.setAttribute("data-ui-pressed", "");
-        for (const animation of button.querySelector(".ui-hud-disc-face").getAnimations()) {
-          animation.pause();
-          animation.currentTime = at;
-        }
-      }, ms);
-    await pressedAt(30);
-    await shot("pressed-mid-strip");
-    await pressedAt(180);
-    await shot("held");
-    if (refusal) {
-      // The refusal cue's tinted beats show the refused face over the pressed strip.
-      await disc.evaluate((button) => button.setAttribute("data-use-refused", ""));
-      await shot("refused");
-      await disc.evaluate((button) => button.removeAttribute("data-use-refused"));
-    }
-    await disc.evaluate((button) => {
-      button.removeAttribute("data-ui-pressed");
-      button.disabled = true;
-    });
-    await shot("disabled");
-    await disc.evaluate((button) => {
-      button.disabled = false;
-    });
-    await page.emulateMedia({ forcedColors: "active" });
-    await shot("forced");
-    await page.emulateMedia({ forcedColors: "none" });
-  }
-  // Ada-0390 screen migrations: each screen whose action rows move onto the shared action footer,
-  // on the notched phone, idle and with keyboard focus on a button. Each step saves every shown
-  // action row's buttons in focus order, with their faces in logical px from the view's corner,
-  // for a paired comparison before and after a migration.
+  // Screen action rows on the notched phone, idle and with keyboard focus on a button. Each step
+  // saves every shown action row's buttons in focus order, with their faces in logical px from
+  // the view's corner.
   const SCREEN_VIEWS = [NOTCH_INSET_VIEW];
   const SCREEN_ROWS = [
     ".ada-dialogue-controls",
@@ -5689,7 +5394,6 @@ export function batchCaptures(ctx) {
       ],
     };
   };
-  const screensStation = () => screenViews("ada-0390-screens-station", stationSteps);
   // Station Talk's columns and rows (art/layout.md "Talk content", "Talk columns" and "Talk
   // rows"): Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up
   // exchanges at an Andromeda settlers' station, each docked with the exchange due, at 720x360
@@ -5934,69 +5638,6 @@ export function batchCaptures(ctx) {
       };
     });
   }
-  // In a Sunflower flight: the Local Map with its navigation footer.
-  const screensMap = () =>
-    screenViews("ada-0390-screens-map", () => ({
-      model: flightModel(1),
-      steps: [
-        {
-          focus: '[data-action="map-close"]',
-          name: "map",
-          open: async (page) => {
-            await page.locator('[data-ui-navigation="pause"]').click();
-            await page.locator('[data-action="pause-map"]').click();
-            await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
-          },
-        },
-      ],
-    }));
-  // In a Sunflower flight with Whirlpool unlocked, the galaxy map's Galaxies view: Jump to
-  // Sunflower's sole action, then a locked galaxy's longer refusal and Earth's Jump to Earth.
-  const screensGalaxy = () =>
-    screenViews("ada-0390-screens-galaxy", () => {
-      const model = flightModel(1, { unlocked: [1, 3] });
-      model.state.prologueSeen = true;
-      model.state.progress[1].opened = true;
-      model.state.progress[3].opened = true;
-      model.state.flight.objects = [];
-      const dialog = '[data-dialog="galaxies"]';
-      const jump = `${dialog} [data-action="galaxy-jump"]`;
-      const select = (marker) => (page) => page.locator(`${dialog} ${marker}`).click();
-      return {
-        model,
-        steps: [
-          {
-            focus: jump,
-            name: "galaxies",
-            open: async (page) => {
-              await page.locator('[data-ui-navigation="pause"]').click();
-              await page.locator('[data-action="pause-map"]').click();
-              await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-              await page.locator(dialog).waitFor();
-              await page.waitForTimeout(800);
-            },
-          },
-          { focus: jump, name: "locked", open: select('.ada-route-marker[data-position="2"]') },
-          { focus: jump, name: "earth", open: select(".ada-route-marker[data-earth]") },
-        ],
-      };
-    });
-  // In a Sunflower flight, the Cheats card from the Paused card: its two columns of rows.
-  const screensCheats = () =>
-    screenViews("ada-0390-screens-cheats", () => ({
-      model: flightModel(1),
-      steps: [
-        {
-          focus: '[data-cheat="unlockAllEquipment"]',
-          name: "cheats",
-          open: async (page) => {
-            await page.locator('[data-ui-navigation="pause"]').click();
-            await page.locator('[data-action="pause-cheats"]').click();
-            await page.locator(".ada-cheats-card").waitFor({ state: "visible" });
-          },
-        },
-      ],
-    }));
   // A first launch's storybook: the first page's lone Next, the next page's Previous and Next,
   // the opening's choice page with its lone Previous, then in the prologue the first named
   // action, the boarding questions' topic list with its named exit, and the closing named action.
@@ -6072,18 +5713,12 @@ export function batchCaptures(ctx) {
       ],
     };
   };
-  const screensStory = () => screenViews("ada-0390-screens-story", storySteps);
-  // Ada-0659 Art policy: story and dialogue actions, the weapon discs' states and the dialogue
-  // heading, on the notched phone and at 720x360.
+  // The Art policy views (ada-0659): the notched phone and 720x360.
   const ART_POLICY_VIEWS = [
     NOTCH_INSET_VIEW,
     { insets: false, viewport: { height: 360, width: 720 } },
   ];
   const ART_POLICY_ROWS = [...SCREEN_ROWS, ".ada-story-choices"];
-  // A first launch's storybook: its first page, the page after it, the opening's choice page,
-  // the prologue's named actions and the boarding topic list, idle and with a button focused.
-  const artPolicyStory = () =>
-    screenViews("ada-0659-art-policy-story", storySteps, ART_POLICY_VIEWS, ART_POLICY_ROWS);
   // A pressed story action: the first page's Next and the opening's first choice, held down on
   // the notched phone.
   const storyPress = () => {
@@ -6156,39 +5791,6 @@ export function batchCaptures(ctx) {
       await ctx.pageShot(`${shot}-return.png`);
     });
   }
-  // The supply run's Talk offer, headed by its name, with its two choices, idle and with a choice
-  // focused.
-  async function artPolicyDialogue() {
-    const figures = {};
-    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
-      const size = sizeName(insets, viewport);
-      const { model: offer } = supplyModel({ x: -40, y: -10 });
-      offer.interact();
-      assert.ok(offer.state.dialogue, "Talk at the growers offers the supply run");
-      const shot = `ada-0659-art-policy-dialogue-offer-${size}`;
-      await open(canonical(offer, shot), { live: true, viewport });
-      const page = ctx.page();
-      if (insets) {
-        await ctx.phoneInsets();
-      }
-      await page.clock.resume();
-      const card = page.locator('[data-dialog="conversation"]');
-      await card.waitFor({ state: "visible" });
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(500);
-      await ctx.pageShot(`${shot}.png`);
-      figures[shot] = await screenRows(page, ART_POLICY_ROWS);
-      await page.keyboard.press("Shift");
-      await card.locator(".ada-story-choices button >> visible=true").first().focus();
-      await page.waitForTimeout(200);
-      await ctx.pageShot(`${shot}-focus.png`);
-    });
-    ctx.fixtureFile(
-      "ada-0659-art-policy-dialogue",
-      "Shown action rows' buttons in focus order, in logical px from the view's corner",
-      JSON.stringify(figures),
-    );
-  }
   // A held supply run's Talk at Sunflower's workshop: Rivet's objective with Drop and Keep
   // activity, on the notched phone and at 720x360 (`activity-keep-<view>.png`).
   async function activityKeep() {
@@ -6217,112 +5819,6 @@ export function batchCaptures(ctx) {
       await page.mouse.move(0, 0);
       await page.waitForTimeout(500);
       await ctx.pageShot(`${shot}.png`);
-    });
-  }
-  // The weapon HUD on Sunflower and Phantom with Rapid Missile selected, at 2 device px per CSS
-  // px: idle and selected at rest, the selected and an idle disc focused, then every disc
-  // disabled, each in normal and forced colours.
-  async function artPolicyWeapons() {
-    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
-      await inTurn([1, 6], async (galaxy) => {
-        const size = sizeName(insets, viewport);
-        const name = `ada-0659-art-policy-weapons-${size}-${GALAXY_ID[galaxy]}`;
-        await open(canonical(fullRack(galaxy, "rapidMissile"), name), {
-          deviceScaleFactor: 2,
-          viewport,
-        });
-        const page = ctx.page();
-        if (insets) {
-          await ctx.phoneInsets();
-        }
-        await ctx.release();
-        const selected = weaponButton(page, "rapidMissile");
-        assert.equal(await selected.getAttribute("data-state"), "selected");
-        await weaponHud(`${name}-rest`);
-        await inTurn(
-          [
-            ["selected-focused", "rapidMissile"],
-            ["idle-focused", "multiLaser"],
-          ],
-          async ([state, weapon]) => {
-            await page.keyboard.press("Shift");
-            await weaponButton(page, weapon).focus();
-            await page
-              .locator(
-                `.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]:focus-visible`,
-              )
-              .waitFor();
-            await weaponHud(`${name}-${state}`);
-          },
-        );
-        await page.evaluate(() => document.activeElement?.blur?.());
-        await page.evaluate(() => {
-          for (const button of document.querySelectorAll(".ada-weapon-group > .ada-weapon")) {
-            button.disabled = true;
-          }
-        });
-        await weaponHud(`${name}-disabled`);
-      });
-    });
-  }
-  // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
-  // views. The welcome, Talk's topic list, with Undock held down, then the first topic's answer,
-  // Shop, Jobs and Trade, each with the pinned footer, and a purchase confirmation's Cancel and
-  // Buy.
-  async function stationFooter() {
-    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
-      const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
-      hub.state.progress[2].opened = true;
-      hub.startGalaxy(2);
-      visitCartwheelHubFixture(CONTENT, hub);
-      hub.state.economy.stardust = 2000;
-      hub.state.flight.dangerFor = 0;
-      hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
-      assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
-      const shot = `ada-0390-station-footer-${viewport.width}x${viewport.height}`;
-      const page = await openView(shot, viewport, true, hub);
-      const footer = "[data-station] .ada-station-footer >> visible=true";
-      const undock = page.locator('[data-station] [data-action="undock"] >> visible=true');
-      await undock.waitFor({ state: "visible" });
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`${shot}-welcome.png`);
-      const box = await undock.boundingBox();
-      assert.ok(box, "Undock has a box");
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.waitForTimeout(100);
-      await ctx.pageShot(`${shot}-welcome-undock-pressed.png`);
-      await page.mouse.move(0, 0);
-      await page.mouse.up();
-      await page
-        .locator("[data-station] .ada-story-choices button >> visible=true")
-        .first()
-        .click();
-      await page.locator("[data-station] .ada-dialogue-controls >> visible=true").waitFor();
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`${shot}-talk.png`);
-      await inTurn(
-        [
-          ["shop", "open-shop"],
-          ["jobs", "open-jobs"],
-          ["exchange", "open-exchange"],
-        ],
-        async ([name, action]) => {
-          await page.locator(`[data-station] [data-action="${action}"] >> visible=true`).click();
-          await page.locator(footer).waitFor({ state: "visible" });
-          await page.waitForTimeout(300);
-          await ctx.pageShot(`${shot}-${name}.png`);
-        },
-      );
-      await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
-      await page
-        .locator(".ada-shop-row:has(.ada-price):not(:disabled) >> visible=true")
-        .first()
-        .click();
-      await page.locator('[data-station-confirm] [data-action="confirm-buy"]').waitFor();
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`${shot}-confirm.png`);
     });
   }
 
@@ -8156,43 +7652,6 @@ export function batchCaptures(ctx) {
     );
     await assertShopPipColours(page, false);
     await ctx.pageShot("shop-weapon-tiers.png");
-  }
-
-  async function hudDiscs() {
-    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
-      const size = `${viewport.width}x${viewport.height}`;
-      const flight = await openView(`ada-0390-hud-discs-pause-${size}`, viewport, true);
-      await discStates(flight, `ada-0390-hud-discs-pause-${size}`, '[data-ui-navigation="pause"]');
-      const start = await openView(`ada-0390-hud-discs-menu-${size}`, viewport, false);
-      await discStates(start, `ada-0390-hud-discs-menu-${size}`, '[data-ui-navigation="menu"]');
-      // Exit shows only in the installed app.
-      if (await start.locator('[data-ui-navigation="exit"]').isVisible()) {
-        await discStates(start, `ada-0390-hud-discs-exit-${size}`, '[data-ui-navigation="exit"]');
-      }
-      // Use, inside Talk range of Sunflower's nearest station, where it offers Dock: the disc and
-      // then the whole view, its place beside the aim stick.
-      const model = flightModel(1);
-      const near = model.state.flight;
-      const [site] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-      );
-      const station = ensureStation(CONTENT, site.id, near);
-      withoutEnemies(near);
-      const left = toWorld({ x: -1, y: 0 });
-      const unit = Math.hypot(left.x, left.y);
-      near.player = {
-        x: station.x + (left.x / unit) * 150,
-        y: station.y + (left.y / unit) * 150,
-      };
-      const use = await openView(`ada-0390-hud-discs-use-${size}`, viewport, true, model);
-      await use.locator(".ada-use").waitFor({ state: "visible" });
-      await use.waitForTimeout(400);
-      await ctx.pageShot(`ada-0390-hud-discs-use-${size}-view.png`);
-      // The draw loop writes Use's pressed and refused faces each frame; hold it so each state
-      // shows as set.
-      await pauseClock(use);
-      await discStates(use, `ada-0390-hud-discs-use-${size}`, ".ada-use", true);
-    });
   }
 
   // Sunflower's three known outposts on the local map (ada-0487) at 1280x720, after Ada flies
@@ -10907,325 +10366,6 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("repeatable-labels-3-quests.png");
   }
 
-  // The Game Kit adoption's visible surfaces (ada-0659), each at rest and keyboard focused: the
-  // status pill's resources, the Ship card's rows, the Local Map's tools and a place's actions,
-  // and the Galaxies chart with Earth selected.
-  // One view per set keeps each run inside the capture limit.
-  async function uiRound2(insets, viewport) {
-    const size = sizeName(insets, viewport);
-    const model = flightModel(1);
-    model.state.economy.stardust = 1234;
-    model.state.flight.cargo = 56;
-    const page = await openView(`ada-0659-ui-round2-${size}`, viewport, true, model);
-    if (insets) {
-      await pauseClock(page);
-      await ctx.phoneInsets();
-      await page.clock.resume();
-    }
-    const shot = async (name, focus) => {
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(400);
-      await ctx.pageShot(`ada-0659-ui-round2-${name}-${size}.png`);
-      if (focus) {
-        await page.keyboard.press("Shift");
-        await page.locator(`${focus} >> visible=true`).first().focus();
-        await page.waitForTimeout(200);
-        await ctx.pageShot(`ada-0659-ui-round2-${name}-${size}-focus.png`);
-      }
-    };
-    await shot("hud", '[data-action="resource-stardust"]');
-    await page.locator('[data-ui-navigation="pause"]').click();
-    await page.locator('[data-action="pause-ship"]').waitFor({ state: "visible" });
-    await page.locator('[data-action="pause-ship"]').click();
-    await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
-    await shot("ship", ".ada-ship-row:not(:disabled)");
-    await page.locator('[data-action="close-ship"]').click();
-    await page.locator('[data-action="pause-map"]').click();
-    const map = '[data-dialog="map"]';
-    await page.locator(map).waitFor({ state: "visible" });
-    await shot("map", '[data-action="map-zoomIn"]');
-    // The map's own press handling covers its places, so select one from the keyboard.
-    await page.keyboard.press("Shift");
-    await page.locator(`${map} button[data-place] >> visible=true`).first().focus();
-    await page.keyboard.press("Enter");
-    await shot("map-place", ".ada-map-place-actions button:not([hidden])");
-    await page.locator(`${map} [data-action="map-galaxies"]`).click();
-    const galaxies = '[data-dialog="galaxies"]';
-    await page.locator(galaxies).waitFor();
-    await page.waitForTimeout(800);
-    await page.locator(`${galaxies} .ada-route-marker[data-earth]`).click();
-    await shot("galaxies-earth", `${galaxies} .ada-route-marker[data-earth]`);
-  }
-
-  // The Game Kit 0.124.0 platform adoption's visible surfaces (ada-0659): the landing page and
-  // its install steps dialog, Settings with its build line and install steps card, the flight as
-  // it opens (the galaxy's loading bar) and settled, the status pill's and Ship card's counts, and
-  // the Local Map and Galaxies shells. One view per set keeps each run inside the capture limit.
-  async function platform0124(insets, viewport) {
-    const size = sizeName(insets, viewport);
-    const name = (part) => `ada-0659-gk0124-platform-${part}-${size}.png`;
-    const visible = (locator) => locator.isVisible().catch(() => false);
-    const withInsets = async (page) => {
-      if (insets) {
-        await pauseClock(page);
-        await ctx.phoneInsets();
-        await page.clock.resume();
-      }
-    };
-    const home = await openView(`ada-0659-gk0124-platform-home-${size}`, viewport, false);
-    await home.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
-    await withInsets(home);
-    await home.locator('[data-ui-navigation="menu"]').click();
-    await home
-      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
-      .click();
-    await home.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
-    await home.waitForTimeout(400);
-    await ctx.pageShot(name("settings"));
-    const install = home.locator('[data-dialog="settings"] [data-action="install"]');
-    if (await visible(install)) {
-      await install.click();
-      await home.locator('[data-dialog="install-steps"]').waitFor({ state: "visible" });
-      await home.waitForTimeout(300);
-      await ctx.pageShot(name("settings-install-steps"));
-    }
-    await home.goto(new URL("/", home.url()).href);
-    await home.locator("#install").waitFor({ state: "attached" });
-    await home.waitForTimeout(400);
-    await ctx.pageShot(name("landing"));
-    if (await visible(home.locator("#install"))) {
-      await home.locator("#install").click();
-      await home.locator("#install-steps[open]").waitFor({ state: "visible" });
-      await home.waitForTimeout(300);
-      await ctx.pageShot(name("landing-install-steps"));
-    }
-    const model = flightModel(1);
-    model.state.economy.stardust = 1_234_567;
-    model.state.flight.cargo = 12_345;
-    const page = await openView(`ada-0659-gk0124-platform-flight-${size}`, viewport, true, model);
-    await ctx.pageShot(name("flight-open"));
-    await withInsets(page);
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(1500);
-    await ctx.pageShot(name("hud"));
-    await page.locator('[data-ui-navigation="pause"]').click();
-    await page.locator('[data-action="pause-ship"]').waitFor({ state: "visible" });
-    await page.locator('[data-action="pause-ship"]').click();
-    await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
-    await page.waitForTimeout(400);
-    await ctx.pageShot(name("ship"));
-    await page.locator('[data-action="close-ship"]').click();
-    await page.locator('[data-action="pause-map"]').click();
-    const map = '[data-dialog="map"]';
-    await page.locator(map).waitFor({ state: "visible" });
-    await page.waitForTimeout(600);
-    await ctx.pageShot(name("map"));
-    await page.locator(`${map} [data-action="map-galaxies"]`).click();
-    await page.locator('[data-dialog="galaxies"]').waitFor({ state: "visible" });
-    await page.waitForTimeout(800);
-    await ctx.pageShot(name("galaxies"));
-  }
-
-  // The Game Kit 0.124.0 form adoption's views (ada-0659): Settings from the start screen's Menu,
-  // then after each switch in turn, its install steps card where the browser offers one, and the
-  // Cheats card from a flight's Paused card. `form.json` keeps each shot's row and part boxes and
-  // the page turn. One view per set keeps each run inside the capture limit.
-  async function form0124(name, insets, viewport) {
-    const size = sizeName(insets, viewport);
-    const file = (part) => `ada-0659-gk0124-form-${part}-${size}`;
-    const records = {};
-    const withInsets = async (page) => {
-      if (insets) {
-        await pauseClock(page);
-        await ctx.phoneInsets();
-        await page.clock.resume();
-      }
-    };
-    const shot = async (page, part, scope) => {
-      records[part] = await page.evaluate((selector) => {
-        const box = (element) => {
-          if (!element || element.hidden) {
-            return undefined;
-          }
-          const { height, width, x, y } = element.getBoundingClientRect();
-          return { height, width, x, y };
-        };
-        const card = document.querySelector(selector);
-        const rows = [...(card?.querySelectorAll(".ui-form-row, [data-cheat]") ?? [])];
-        const scroller = card?.querySelector(".ada-settings-rows");
-        return {
-          rows: rows.map((row) => ({
-            id: row.dataset.setting ?? row.dataset.cheat,
-            icon: box(row.querySelector(".ui-form-row-icon > *")),
-            label: box(row.querySelector(".ui-form-row-label")),
-            note: box(row.querySelector(".ui-form-row-note")),
-            row: box(row),
-            state: box(row.querySelector(".ui-form-row-state")),
-            switch: box(row.querySelector(".ui-switch")),
-          })),
-          scroll: scroller && {
-            clientHeight: scroller.clientHeight,
-            scrollHeight: scroller.scrollHeight,
-            stackGap: scroller.style.getPropertyValue("--settings-column-stack-gap"),
-          },
-          turn: getComputedStyle(document.body).transform,
-        };
-      }, scope);
-      await ctx.pageShot(`${file(part)}.png`);
-    };
-    const settings = '[data-dialog="settings"]';
-    const home = await openView(file("home"), viewport, false);
-    await home.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
-    await withInsets(home);
-    await home.locator('[data-ui-navigation="menu"]').click();
-    await home
-      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
-      .click();
-    await home.locator(settings).waitFor({ state: "visible" });
-    await home.waitForTimeout(400);
-    await shot(home, "settings", settings);
-    await inTurn(
-      ["move", "aim", "sound", "music", "fpsCounter", "reducedMotion"],
-      async (setting) => {
-        await home.locator(`${settings} [data-setting="${setting}"]`).click();
-        await home.waitForTimeout(300);
-        await shot(home, `settings-${setting}`, settings);
-      },
-    );
-    const install = home.locator(`${settings} [data-action="install"]`);
-    if (await install.isVisible().catch(() => false)) {
-      await install.click();
-      await home.locator('[data-dialog="install-steps"]').waitFor({ state: "visible" });
-      await home.waitForTimeout(300);
-      await shot(home, "settings-install-steps", '[data-dialog="install-steps"]');
-    }
-    const page = await openView(file("flight"), viewport, true);
-    await withInsets(page);
-    await page.locator('[data-ui-navigation="pause"]').click();
-    await page.locator('[data-action="pause-cheats"]').click();
-    await page.locator(".ada-cheats-card").waitFor({ state: "visible" });
-    await page.waitForTimeout(400);
-    await shot(page, "cheats", ".ada-cheats-card");
-    save(`${name}.json`, records);
-  }
-
-  // The Game Kit 0.124.0 card adoption's visible surfaces (ada-0659): each card, the station
-  // pages, the maps' close X, and one close X focused and pressed. The story and dialogue panels
-  // are the ada-0659-art-policy-story and -dialogue sets. One context per set keeps each run
-  // inside the capture limit.
-  async function cards0124(part, insets, viewport) {
-    const size = sizeName(insets, viewport);
-    const name = (shot) => `ada-0659-gk0124-cards-${shot}-${size}.png`;
-    const settle = async (page) => {
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(400);
-    };
-    const shot = async (page, card) => {
-      await settle(page);
-      await ctx.pageShot(name(card));
-    };
-    const close = (page, action) => page.locator(`[data-action="${action}"] >> visible=true`);
-    // The close X focused from the keyboard, then held down.
-    const closeStates = async (page, card, action) => {
-      const button = close(page, action);
-      await page.keyboard.press("Shift");
-      await button.focus();
-      await page.waitForTimeout(200);
-      await ctx.pageShot(name(`${card}-close-focus`));
-      await page.locator(":focus").evaluate((element) => element.blur());
-      const box = await button.boundingBox();
-      assert.ok(box, `${card}: the close X has a box`);
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.waitForTimeout(120);
-      await ctx.pageShot(name(`${card}-close-pressed`));
-      await page.mouse.move(0, 0);
-      await page.mouse.up();
-    };
-    // Opens the view and waits for ready, the control that shows once it has settled, before the
-    // insets pause its clock.
-    const open = async (shotName, flight, model, ready) => {
-      const page = await openView(
-        `ada-0659-gk0124-cards-${shotName}-${size}`,
-        viewport,
-        flight,
-        model,
-      );
-      if (ready) {
-        await page.locator(ready).waitFor({ state: "visible" });
-      }
-      if (insets) {
-        await pauseClock(page);
-        await ctx.phoneInsets();
-        await page.clock.resume();
-      }
-      return page;
-    };
-    if (part === "home") {
-      const page = await open("home", false, undefined, '[data-ui-navigation="menu"]');
-      await page.locator('[data-ui-navigation="menu"]').click();
-      await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
-      await shot(page, "menu");
-      await closeStates(page, "menu", "close-pause");
-      await page.locator('[data-dialog="pause"] [data-action="pause-settings"]').click();
-      await page.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
-      await shot(page, "settings");
-      await close(page, "close-settings").click();
-      await page.locator('[data-dialog="pause"] [data-action="pause-achievements"]').click();
-      await page.locator('[data-dialog="achievements"]').waitFor({ state: "visible" });
-      await shot(page, "achievements");
-      await close(page, "close-achievements").click();
-      await close(page, "close-pause").click();
-      await page.locator('.ada-start [data-action="restart"]').click();
-      await page.locator('[data-dialog="restart"]').waitFor({ state: "visible" });
-      await shot(page, "restart");
-      return;
-    }
-    if (part === "flight") {
-      const page = await open("flight", true, twoJobs(), '[data-ui-navigation="pause"]');
-      await page.locator('[data-ui-navigation="pause"]').click();
-      await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
-      await shot(page, "pause");
-      await closeStates(page, "pause", "close-pause");
-      await page.locator('[data-action="pause-ship"]').click();
-      await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
-      await shot(page, "ship");
-      await close(page, "close-ship").click();
-      await page.locator('[data-action="pause-quests"]').click();
-      await page.locator('[data-dialog="quests"]').waitFor({ state: "visible" });
-      await shot(page, "quests");
-      await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
-      // The card's frame, not its copy: the job copy sets check the fixture job's wording.
-      await settle(page);
-      await ctx.pageShot(name("quest-detail"), undefined, await page.screenshot());
-      await page.keyboard.press("Escape");
-      await page.keyboard.press("Escape");
-      await page.locator('[data-dialog="quests"]').waitFor({ state: "hidden" });
-      await page.locator('[data-action="pause-map"]').click();
-      await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
-      await shot(page, "map");
-      await closeStates(page, "map", "map-close-x");
-      await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-      await page.locator('[data-dialog="galaxies"]').waitFor({ state: "visible" });
-      await page.waitForTimeout(400);
-      await shot(page, "galaxies");
-      await closeStates(page, "galaxies", "galaxy-close-x");
-      return;
-    }
-    const { model } = stationSteps();
-    const page = await open("station", true, model);
-    await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
-    await shot(page, "station-welcome");
-    await closeStates(page, "station", "station-back");
-    await inTurn(["talk", "shop", "jobs", "exchange"], async (pane) => {
-      const button = page.locator(`[data-station] [data-action="open-${pane}"] >> visible=true`);
-      if (await button.count()) {
-        await button.click();
-        await shot(page, `station-${pane}`);
-      }
-    });
-  }
-
   // The gc-0063 views (art/layout.md): 720x360 and the notched phone with its insets.
   const GC0063_VIEWS = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
   /** Opens `model`'s flight or docked page at `view`, with the phone's insets where it has them. */
@@ -11488,24 +10628,7 @@ export function batchCaptures(ctx) {
   }
 
   return {
-    "ada-0659-gk0124-cards-home": () => cards0124("home", true, NOTCH_VIEW.viewport),
-    "ada-0659-gk0124-cards-home-720": () => cards0124("home", false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-cards-flight": () => cards0124("flight", true, NOTCH_VIEW.viewport),
-    "ada-0659-gk0124-cards-flight-720": () =>
-      cards0124("flight", false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-cards-station": () => cards0124("station", true, NOTCH_VIEW.viewport),
-    "ada-0659-gk0124-cards-station-720": () =>
-      cards0124("station", false, { height: 360, width: 720 }),
     "ada-0602-galaxy-warp": () => galaxyWarp(),
-    "ada-0659-gk0124-form": () => form0124("ada-0659-gk0124-form", true, NOTCH_VIEW.viewport),
-    "ada-0659-gk0124-form-720": () =>
-      form0124("ada-0659-gk0124-form-720", false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-form-turned": () =>
-      form0124("ada-0659-gk0124-form-turned", false, { height: 640, width: 320 }),
-    "ada-0659-ui-round2": () => uiRound2(true, NOTCH_VIEW.viewport),
-    "ada-0659-ui-round2-720": () => uiRound2(false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-platform": () => platform0124(true, NOTCH_VIEW.viewport),
-    "ada-0659-gk0124-platform-720": () => platform0124(false, { height: 360, width: 720 }),
     "ada-0603-warp-landmarks": () => galaxyWarp(true),
     "ada-0388-polish": polish0388,
     "focus-order": focusOrderHome,
@@ -11520,25 +10643,15 @@ export function batchCaptures(ctx) {
     "ada-0659-svg-glyphs-2x": () => svgGlyphs(2),
     "ada-0659-svg-glyphs-4x": () => svgGlyphs(4),
     "ada-0390-achievements-insets": achievementsInsets,
-    "ada-0390-hud-discs": hudDiscs,
-    "ada-0390-screens-cheats": screensCheats,
-    "ada-0390-screens-galaxy": screensGalaxy,
-    "ada-0390-screens-map": screensMap,
-    "ada-0390-screens-station": screensStation,
     ...Object.fromEntries(
       STATION_TALK_VIEWS.map((view) => [
         `station-talk-${sizeName(view.insets, view.viewport)}`,
         () => stationTalk(view),
       ]),
     ),
-    "ada-0390-screens-story": screensStory,
-    "ada-0659-art-policy-dialogue": artPolicyDialogue,
     "activity-keep": activityKeep,
     "growers-greeting": growersGreeting,
-    "ada-0659-art-policy-story": artPolicyStory,
     "ada-0659-story-press": artPolicyStoryPress,
-    "ada-0659-art-policy-weapons": artPolicyWeapons,
-    "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
     ...Object.fromEntries(
       STATION_PAGE_VIEWS.map((view) => [
@@ -11554,27 +10667,6 @@ export function batchCaptures(ctx) {
       stationShops("1920x1080", { height: 1080, width: 1920 }, false),
     "ada-0494-projects-intro": projectsIntro,
     "jobs-active-padding": jobsActivePadding,
-    "ada-0390-cheats": () =>
-      footerCard("ada-0390-cheats", {
-        open: openFromMenu("pause-cheats"),
-        press: "dismiss-cheats",
-      }),
-    "ada-0390-modal-frame": modalFrame,
-    "ada-0390-pagers": pagers,
-    "ada-0390-settings": () =>
-      footerCard("ada-0390-settings", {
-        open: openFromMenu("pause-settings"),
-        press: "settings-close",
-      }),
-    "ada-0390-ship-paint": () =>
-      footerCard("ada-0390-ship-paint", {
-        flight: true,
-        open: openShipPaint,
-        press: "dismiss-ship-paint",
-      }),
-    "ada-0659-policy": policyHome,
-    "ada-0659-policy-flight": policyFlight,
-    "ada-0659-policy-story": policyStory,
     "gc0063-flight": gc0063Flight,
     "gc0063-station": gc0063Station,
     "gk0124-shells": shells,
