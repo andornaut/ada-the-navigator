@@ -9,7 +9,7 @@ export type SettingsLayoutSchema = {
   settings: { props: Record<string, never>; slots: "body" | "footer" };
   native: { props: SettingsNative; slots: never };
 };
-export interface SettingsLayoutData {
+interface SettingsLayoutData {
   readonly columns: 1 | 2;
 }
 

@@ -16,7 +16,7 @@ export interface ExplorationRenewal {
   distance: number;
 }
 
-export interface ExplorationRenewalContext extends WorldCellContext {
+interface ExplorationRenewalContext extends WorldCellContext {
   readonly chunkSize: number;
   readonly galaxy: GalaxyNumber;
 }

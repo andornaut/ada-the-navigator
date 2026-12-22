@@ -28,7 +28,7 @@ interface Stick {
   readonly position: Vector;
 }
 
-export interface StickGeometry {
+interface StickGeometry {
   readonly deadZone: number;
   readonly reach: number;
 }
@@ -69,7 +69,7 @@ const CONTROL_KEYS: ReadonlySet<string> = new Set([
   "Space",
 ]);
 
-export interface ControlKeyOptions {
+interface ControlKeyOptions {
   /** Admits a key down while the gate accepts, such as once required loading is ready. */
   readonly accepts?: () => boolean;
   /** Whether Space's first press requests Use now. Default: always. */

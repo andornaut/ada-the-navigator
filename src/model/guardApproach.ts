@@ -2,7 +2,7 @@ import type { Vec } from "../data/types.ts";
 import type { SpaceObject } from "./types.ts";
 import { type WorldContext, worldDelta, worldPoint } from "./world/index.ts";
 
-export interface GuardObstacle extends Vec {
+interface GuardObstacle extends Vec {
   readonly radius: number;
 }
 

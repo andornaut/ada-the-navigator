@@ -9,7 +9,7 @@ export type TextureFilter = "linear" | "nearest";
 // The filter of each kind of texture file the scene loads, by Phaser loader file type. SVGs are
 // vector art rasterised at their on-screen device size (rasterScale), so they sample linear;
 // sheets are authored pixel art, so they sample nearest at their fractional scale.
-export const FILE_FILTERS = { spritesheet: "nearest", svg: "linear" } as const satisfies Record<
+const FILE_FILTERS = { spritesheet: "nearest", svg: "linear" } as const satisfies Record<
   string,
   TextureFilter
 >;

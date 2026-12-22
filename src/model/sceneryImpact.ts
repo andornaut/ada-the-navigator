@@ -2,7 +2,7 @@ import { SCENERY_IMPACT_SECONDS, sceneryImpactDamage } from "../data/collisionDa
 import type { GameContent } from "../data/types.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
-export interface SceneryImpact {
+interface SceneryImpact {
   readonly amount: number;
   readonly damageObstacle: boolean;
 }

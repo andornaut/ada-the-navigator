@@ -9170,7 +9170,7 @@ export function batchCaptures(ctx) {
     { name: "1280x720", viewport: { height: 720, width: 1280 } },
     { name: "720x360", viewport: { height: 360, width: 720 } },
   ];
-  // The Map's order (art/map.md "Keyboard"): tools, places in reading order, the Place panel,
+  // The Map's order (art/map.md "Interaction"): tools, places in reading order, the Place panel,
   // Travel here, the footer, then the close X.
   const MAP_GROUPS = [
     { selector: ".ada-map-tools button" },
@@ -10073,7 +10073,7 @@ export function batchCaptures(ctx) {
     assert.deepEqual(misses, [], `Held key misses: ${JSON.stringify(misses, null, 1)}`);
   }
 
-  // Disabled switch rows (art/controls.md "Disabled", art/polish-handoff.md): no Settings switch
+  // Disabled switch rows (art/controls.md "Disabled states", art/polish-handoff.md): no Settings switch
   // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as a disabled row
   // shows (aria-disabled and tab index -1). At
   // 1280x720 and 720x360 it saves Settings at rest and with Aim, an enabled neighbour, focused by

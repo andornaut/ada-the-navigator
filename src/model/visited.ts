@@ -2,7 +2,7 @@ import { isRecord } from "@andornaut/game-kit/runtime/json";
 
 import type { Vec } from "../data/types.ts";
 
-export const VISITED_PAGE_SIDE = 16;
+const VISITED_PAGE_SIDE = 16;
 const PAGE_BYTES = (VISITED_PAGE_SIDE * VISITED_PAGE_SIDE) / 8;
 
 export function chunkCoordinates(key: string): Vec | null {

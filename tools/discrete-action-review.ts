@@ -28,7 +28,7 @@ export const DISCRETE_ACTION_VERDICTS = [
   "keyboard-navigation",
   "refusal",
 ] as const;
-export type DiscreteActionVerdict = (typeof DISCRETE_ACTION_VERDICTS)[number];
+type DiscreteActionVerdict = (typeof DISCRETE_ACTION_VERDICTS)[number];
 
 /**
  * A census finding reviewed against the click-to-hold rule. The digest pins the finding's text,
@@ -49,7 +49,7 @@ export interface DiscreteActionReview {
   readonly probe: { readonly file: string; readonly title: string };
 }
 
-export interface DigestedFinding extends ActionBindingFinding {
+interface DigestedFinding extends ActionBindingFinding {
   readonly digest: string;
   /** The listener callback is declared outside this file, so a review must pin it. */
   readonly external: boolean;
@@ -57,7 +57,7 @@ export interface DigestedFinding extends ActionBindingFinding {
   readonly pinned?: readonly { readonly digest: string; readonly pins: readonly string[] }[];
 }
 
-export interface DiscreteActionReviewResult {
+interface DiscreteActionReviewResult {
   readonly reviewed: readonly (DigestedFinding & { readonly review: DiscreteActionReview })[];
   readonly unreviewed: readonly DigestedFinding[];
   /** Reviews that match no current finding: the listener changed or is gone. */

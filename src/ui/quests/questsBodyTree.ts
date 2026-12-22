@@ -5,7 +5,7 @@ import type { TaskCategory } from "../../data/taskCategories.ts";
 import type { QuestEntry, QuestObjective } from "../../model/index.ts";
 import type { questRoute } from "./questsScreen.ts";
 
-export interface QuestEndpointBody {
+interface QuestEndpointBody {
   readonly endpoint: ReturnType<typeof questRoute>[number];
   readonly entry: QuestEntry;
 }
@@ -15,8 +15,8 @@ export interface QuestFlightLogEntry {
   readonly text: string;
 }
 
-/** A Quests list group, which also tints its heading (gameplay/player-copy.md "Quests list"). */
-export type QuestGroupCategory = Exclude<TaskCategory, "generic">;
+/** A Quests list group, which also tints its heading. */
+type QuestGroupCategory = Exclude<TaskCategory, "generic">;
 
 export type QuestsBodyData =
   | {

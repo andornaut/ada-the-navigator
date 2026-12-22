@@ -31,7 +31,7 @@ export const COMPACT_PORTRAITS = {
 } as const;
 
 /** The tab fill of a story speaker with no tab of their own, unnamed Archie's. */
-export const AWAITING_TAB = COLOURS.supporting;
+const AWAITING_TAB = COLOURS.supporting;
 
 /** Each speaking frame's time. */
 export const SPEAKING_FRAME_MS = 120;
@@ -144,12 +144,12 @@ export const TAB_COLOURS = {
 } as Readonly<Record<string, string>>;
 
 /** Semantic family addresses keep their dialogue text while profiles supply the name tabs. */
-export const FAMILY_PORTRAITS = {
+const FAMILY_PORTRAITS = {
   dad: { address: "Dad", frames: 2, name: "Bini", neutral: 1, url: "/art/portraits/mr-b.png" },
   mom: { address: "Mom", frames: 2, name: "Trista", neutral: 1, url: "/art/portraits/trista.png" },
 } as const;
 
-export function familyPortrait(name: string | undefined): keyof typeof FAMILY_PORTRAITS | null {
+function familyPortrait(name: string | undefined): keyof typeof FAMILY_PORTRAITS | null {
   return (
     keysOf(FAMILY_PORTRAITS).find(
       (key) =>
@@ -166,8 +166,7 @@ export function storySpeakerName(name: string): string {
 }
 
 // The speakers with a portrait sheet: the conversation box's own and the cast's.
-export type StoryPortraitId =
-  keyof typeof COMPACT_PORTRAITS | keyof typeof FAMILY_PORTRAITS | CastKey;
+type StoryPortraitId = keyof typeof COMPACT_PORTRAITS | keyof typeof FAMILY_PORTRAITS | CastKey;
 
 // The cast keys whose story pages speak (data/cast.ts STORY_CAST).
 const STORY_CAST_KEYS = keysOf(CAST);
@@ -184,7 +183,7 @@ export const STORY_PORTRAITS: Readonly<Partial<Record<StoryPortraitId, CastPortr
 };
 
 /** A story page speaker with a portrait, on its side, with whether Archie is named. */
-export interface StoryPortrait {
+interface StoryPortrait {
   readonly named: boolean;
   readonly side: "left" | "right";
   readonly speaker: StoryPortraitId;
@@ -213,7 +212,7 @@ export function storyPortrait(name: string | undefined): StoryPortrait | null {
 }
 
 // The tab fills of speakers who appear only on story pages (art/controls.md).
-export const STORY_TAB_COLOURS: Readonly<Record<string, string>> = {
+const STORY_TAB_COLOURS: Readonly<Record<string, string>> = {
   Dad: COLOURS.dadTab,
   Mom: COLOURS.momTab,
 };

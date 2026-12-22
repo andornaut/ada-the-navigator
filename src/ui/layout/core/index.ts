@@ -45,7 +45,6 @@ export {
   fromHudEdge,
   hudCentreX,
   kitUnits,
-  NARROW_VIEWPORT,
   pixels,
   safeEdge,
   slice,

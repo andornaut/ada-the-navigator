@@ -9,7 +9,7 @@ import { type WorldContext, worldDelta, worldDistance, worldPoint } from "../../
 import { inNeedleChannel, type needleCourses } from "../geometry.ts";
 
 /** Authored spawn descriptors are neither active actors nor discovery/quest associations. */
-export interface NeedleExitSpawn {
+interface NeedleExitSpawn {
   readonly archetype: EnemyArchetype;
   readonly home: Vec;
   readonly id: string;

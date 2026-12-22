@@ -77,7 +77,7 @@ export interface CacheArt<T extends LoopAsset = LoopAsset> {
 type BlinkAsset = LoopAsset & { readonly frameMs?: number };
 
 /** Both rows of a blink, or undefined to keep the placeholder. */
-export function readBlinkRows<T extends BlinkAsset>(
+function readBlinkRows<T extends BlinkAsset>(
   assets: readonly T[],
   idA: string,
   idB: string,

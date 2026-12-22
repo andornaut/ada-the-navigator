@@ -13,7 +13,7 @@ export interface ShipMotion {
   velocity: Vector;
 }
 /** A zero direction requests a stop; speed is the target speed for a non-zero direction. */
-export interface MotionRequest {
+interface MotionRequest {
   direction: Vector;
   speed: number;
 }
@@ -54,7 +54,7 @@ export function turnToward(dt: number, response: number, target: Vector, current
  * `restHeading`, a heading starting from rest turns from it instead of starting on the
  * request; enemies pass their hull facing so they turn into motion.
  */
-export interface ShipLimits {
+interface ShipLimits {
   maxSpeed: number;
   restHeading?: Vector;
 }

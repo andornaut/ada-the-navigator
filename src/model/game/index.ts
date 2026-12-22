@@ -7,5 +7,4 @@ export {
   type RescueHandoff,
   type RouteFlight,
   type Screen,
-  type UseView,
 } from "./gameModel.ts";

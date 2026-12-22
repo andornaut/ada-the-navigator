@@ -523,6 +523,28 @@ it("rechecks a button that became busy since the last refresh before running its
   f.cheats.dispose();
 });
 
+it("reads availability only while the card shows, and again as it opens", () => {
+  let busy = false;
+  const available = vi.fn(() => !busy);
+  const id = "selectiveReset";
+  const f = setup([{ available, id, label: CHEAT_COPY.selectiveReset, run: vi.fn() }]);
+  const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
+  available.mockClear();
+  f.cheats.refresh();
+  expect(available).not.toHaveBeenCalled();
+  busy = true;
+  f.cheats.open();
+  expect(button.disabled).toBe(true);
+  f.cheats.close();
+  busy = false;
+  available.mockClear();
+  f.cheats.refresh();
+  expect(available).not.toHaveBeenCalled();
+  f.cheats.open();
+  expect(button.disabled).toBe(false);
+  f.cheats.dispose();
+});
+
 it.each([false, true])(
   "refuses an exhausted grant without running it, reduced motion=%s",
   (reducedMotion) => {

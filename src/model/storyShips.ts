@@ -12,7 +12,7 @@ import { fundedProjects, type ProjectProgress } from "./projects.ts";
 import type { GalaxyProgress } from "./types.ts";
 
 /** A story ship's world position, unit heading and whether its thrust jets fire. */
-export interface StoryShip extends Vec {
+interface StoryShip extends Vec {
   heading: Vec;
   id: StoryShipId;
   thrust: boolean;
@@ -82,7 +82,7 @@ function along(path: StoryPath, t: number): { heading: Vec; point: Vec; thrust: 
 export type StoryNoses = Readonly<Partial<Record<StoryShipId, readonly number[]>>>;
 
 /** Where the docked story ships stand: the bay (hubBay) and each craft's nose by heading. */
-export interface StoryDocking {
+interface StoryDocking {
   readonly bay: boolean;
   readonly noses: StoryNoses;
 }

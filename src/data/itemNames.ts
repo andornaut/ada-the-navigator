@@ -11,7 +11,7 @@ export const STORY_ITEM_NAMES: Readonly<Record<string, string>> = {
 };
 
 /** Supply-run, delivery, search and towed-craft items by the name the jobs and activities use. */
-export const CARRIED_ITEM_NAMES: Readonly<Record<string, string>> = {
+const CARRIED_ITEM_NAMES: Readonly<Record<string, string>> = {
   "a current skimmer": "Current skimmer",
   "a drifting lamp buoy": "Drifting lamp buoy",
   "a lost courier": "Lost courier",

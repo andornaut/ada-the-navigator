@@ -14,7 +14,7 @@ import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDistance } from "../../world/index.ts";
 import { hostileStationPack, stationPopulationObjects } from "../population.ts";
 
-export interface PlannedActor {
+interface PlannedActor {
   readonly id: string;
   readonly point: Vec;
 }

@@ -83,7 +83,7 @@ export function phantomWhaleReach(kind: "adult" | "whale"): number {
 
 /**
  * Whale allies side by side across Ada's heading, centred on her track: neighbouring drawn
- * whales stay `neighborGap` world units apart (gameplay/ships.md "Whale").
+ * whales stay `neighborGap` world units apart (gameplay/ships.md "Finale allies").
  */
 export function phantomWhaleOffsets(whales: readonly Pick<PhantomAllySpec, "id">[]): number[] {
   const reaches = whales.map((whale) => phantomWhaleReach(phantomWhaleKind(whale)));

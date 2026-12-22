@@ -87,7 +87,7 @@ export const STATUS_TIMING = {
   pulseMs: 1000,
 } as const;
 
-export interface ShieldInput {
+interface ShieldInput {
   readonly capacity: number;
   /** Shield level, 1 through 4, which sets the bar's length. */
   readonly level: number;
@@ -100,7 +100,7 @@ export interface ShieldInput {
   readonly sinceDamage: number;
 }
 
-export type ShieldTone = "empty" | "low" | "normal";
+type ShieldTone = "empty" | "low" | "normal";
 
 // The bar as drawn: each part's start and end in the level's fill area, the tone and the pulse
 // (0 at the low colour, 1 at the peak).
@@ -276,7 +276,7 @@ const cargoIcon = (url: string) => `background:url('${url}') 0 0 / 100% 100% no-
   image-rendering:pixelated`;
 
 /** The pill's segments after the Stardust count, in order: ore, then what Ada carries or tows. */
-export function statusSegments(view: Pick<StatusView, "aboard" | "ore">): ("aboard" | "ore")[] {
+function statusSegments(view: Pick<StatusView, "aboard" | "ore">): ("aboard" | "ore")[] {
   return ["ore", ...(view.aboard ? (["aboard"] as const) : [])];
 }
 

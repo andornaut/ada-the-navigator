@@ -30,9 +30,9 @@ export interface FocusTarget {
  * `centres` by box centre top to bottom, then left to right (the Map's places); or `across` by
  * box centre left to right (the galaxy map's route markers).
  */
-export type FocusGroupOrder = "across" | "centres" | "rows";
+type FocusGroupOrder = "across" | "centres" | "rows";
 
-export interface FocusGroup {
+interface FocusGroup {
   readonly order?: FocusGroupOrder;
   readonly selector: string;
 }
@@ -102,7 +102,7 @@ export function visualFocusOrder(
  * enabled, not inert or hidden, tabIndex at least 0), with its box, group and whether it is a
  * close X (`.ada-close`). Serializable for page.evaluate.
  */
-export function collectFocusTargets({
+function collectFocusTargets({
   groups,
   scope,
 }: {
@@ -156,13 +156,13 @@ export function collectFocusTargets({
 }
 
 /** The Playwright page calls checkFocusOrder makes. */
-export interface FocusPage {
+interface FocusPage {
   evaluate<R, A>(fn: (arg: A) => R, arg: A): Promise<R>;
   keyboard: { press(key: string): Promise<void> };
 }
 
 /** One surface's check: the order it should take and the focus each key press reached. */
-export interface FocusOrderResult {
+interface FocusOrderResult {
   readonly actual: readonly string[];
   readonly expected: readonly string[];
   readonly key: string;

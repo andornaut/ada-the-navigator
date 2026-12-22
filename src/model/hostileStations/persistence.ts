@@ -228,7 +228,7 @@ export function registerHostileStationEncounter(
   return encounter;
 }
 
-export type HostileStationEncounterResolution =
+type HostileStationEncounterResolution =
   | { readonly state: "present"; readonly body: SpaceObject }
   | { readonly state: "removed" | "unresolved" };
 

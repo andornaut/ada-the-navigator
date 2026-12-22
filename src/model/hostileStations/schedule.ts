@@ -12,7 +12,7 @@ import {
   type HostileStationSitesContext,
 } from "./sites.ts";
 
-export interface HostileStationIdentities {
+interface HostileStationIdentities {
   readonly bodyId: string;
   readonly defenderIds: readonly string[];
 }

@@ -9,7 +9,7 @@ import { mountKitHudDiscFaces } from "./hudDiscFaces.ts";
 const USE_SIZES = { use: { face: USE_DISC.frame, icon: USE_DISC.frame } };
 
 /** The disc whose faces Art draws for a Use symbol. */
-export const useDiscId = (glyph: UseAction): string => `use-${glyph}`;
+const useDiscId = (glyph: UseAction): string => `use-${glyph}`;
 
 /**
  * Mounts the Use disc in host, inside the action root that owns root: a Game Kit HUD disc with

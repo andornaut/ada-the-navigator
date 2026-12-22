@@ -10,7 +10,7 @@ export interface PresentedTargetMarker extends TargetMarker {
   readonly trackedLabel?: string;
 }
 
-export interface TargetMarkerPlacement<T extends TargetMarker = TargetMarker> {
+interface TargetMarkerPlacement<T extends TargetMarker = TargetMarker> {
   readonly at: Vec;
   readonly crowded: boolean;
   readonly edge?: "top" | "bottom" | "left" | "right";
@@ -21,7 +21,7 @@ export interface TargetMarkerExtent {
   readonly width: number;
   readonly offset?: Vec;
 }
-export interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
+interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
   readonly area: Rect;
   /** Top of the target's visible world artwork in logical game coordinates, by target id. */
   readonly artTops?: ReadonlyMap<string, number> | undefined;

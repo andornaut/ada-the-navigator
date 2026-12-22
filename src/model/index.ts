@@ -15,9 +15,7 @@ export {
 export { closestOnSegment, type Parts, partsReach, worldParts } from "./convex.ts";
 export {
   type Current,
-  currentsNear,
   flowFraction,
-  nearestOnCurrent,
   pointOnCurrent,
   streakFrame,
   worldCurrentsNear,
@@ -94,21 +92,14 @@ export {
   type MapPlace,
   type MapPlaceType,
   type MapTrackFace,
-  type MapTracking,
   mapTravelTooClose,
   placeType,
-  UNKNOWN_SIGNAL_LABEL,
 } from "./map.ts";
 export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./markerKnowledge.ts";
 export { nosePoint, SHIP_NOSE, shipHeading, shipSilhouette } from "./nose.ts";
 export { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 export { type PennyMarker } from "./pennyMarkers.ts";
-export {
-  discoveryCacheReach,
-  orePickupFrameSize,
-  stardustPickupFrameSize,
-  stardustPickupReach,
-} from "./pickupBody.ts";
+export { discoveryCacheReach, orePickupFrameSize, stardustPickupFrameSize } from "./pickupBody.ts";
 export { projectileOpacity } from "./playerProjectiles.ts";
 export { holodisksHeld } from "./progress.ts";
 export { canFundProject, projectFunded } from "./projects.ts";
@@ -136,7 +127,6 @@ export {
   packCount,
   type ShopItem,
   type ShopRow,
-  shopRow,
   shopRowState,
   stationShopRows,
   stationStock,

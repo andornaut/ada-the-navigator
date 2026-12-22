@@ -156,7 +156,7 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
 }
 
 /** The producer's normalized opaque polygons in the same logical coordinates as the quad. */
-export function decorationBodyPolygons(view: DecorationView): DecorationBody[] {
+function decorationBodyPolygons(view: DecorationView): DecorationBody[] {
   const angle = (view.rotation * Math.PI) / 180;
   const cosine = Math.cos(angle),
     sine = Math.sin(angle);

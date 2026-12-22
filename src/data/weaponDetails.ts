@@ -2,7 +2,7 @@ import type { Weapon } from "./types.ts";
 import { weaponAt } from "./weaponCatalog.ts";
 
 /** Approved weapon card lines, with counts from the current weapon definition. */
-export const WEAPON_DETAIL_LINES = {
+const WEAPON_DETAIL_LINES = {
   heavyMissile: [
     "Fires slowly but hits hard.",
     "Explodes on impact or after a short distance, with a large blast.",

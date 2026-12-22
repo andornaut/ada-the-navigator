@@ -242,7 +242,7 @@ export function mapHeaderWidthForView(
 
 /**
  * Filled survey pips: one per whole tenth of the charting circle's landmarks charted
- * (gameplay/rules.md "Pause"), from that charted share.
+ * (art/map.md "Header"), from that charted share.
  */
 export function filledPips(surveyed: number): number {
   return clamp(0, MAP_SCREEN.header.pips, Math.floor(surveyed * 10 + 1e-9));

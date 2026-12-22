@@ -23,7 +23,7 @@ import {
 import { conversationSpeakerLayout, conversationTextTop } from "./conversationBox.ts";
 import { cardHeaderLayout } from "./core/index.ts";
 
-// The station card (art/layout.md "Station card"), in logical px: header, the balance, the
+// The station card (art/layout.md "Station pages"), in logical px: header, the balance, the
 // keeper's block and the action row. The block is the conversation box's panel inside the card:
 // its width, height, ink, portrait frame on the right and name tab, overhanging its top. On a
 // first docking three pips follow the text column, which narrows to make room for them.

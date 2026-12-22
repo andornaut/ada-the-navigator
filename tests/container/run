@@ -29,8 +29,16 @@ case "${action}" in
 esac
 git_metadata=(git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null)
 marker_path=$("${git_metadata[@]}" -C "${checkout}" rev-parse --path-format=absolute --git-path container-exec-active)
+# Reports a marker that blocks this run, and when it is safe to remove.
+marker_blocked() {
+    printf '%s: %s\n' "$1" "${marker_path}" >&2
+    printf '%s\n' \
+        "Read run= and scratch= in ${marker_path}/state, then run: docker ps --all --filter label=project.check.run=<run>" \
+        'While that lists a container, keep the marker: the container is still using the checkout.' \
+        'Once it lists none, remove the marker directory and the scratch directory it names.' >&2
+}
 if [[ -e ${marker_path} || -L ${marker_path} ]]; then
-    printf 'Writable container execution is active or unconfirmed: %s\n' "${marker_path}" >&2
+    marker_blocked 'Writable container execution is active or unconfirmed'
     exit 125
 fi
 limit=${CHECK_TIMEOUT_SECONDS:-900}
@@ -103,6 +111,9 @@ cleanup() {
     fi
     if [[ ${absent} == false || ${preserve} == true ]]; then
         printf 'Container cleanup is unconfirmed; preserve marker %s and scratch %s.\n' "${marker_path}" "${scratch}" >&2
+        printf '%s\n' \
+            "Confirm with: docker ps --all --filter label=project.check.run=${run_id}" \
+            'While that lists a container, keep both. Once it lists none, remove the scratch directory and, if present, the marker directory.' >&2
         result=125
     else
         find "${scratch}" -depth -delete
@@ -341,7 +352,7 @@ run_category() {
     if [[ ${category} == exec ]]; then
         printf 'CLEANUP (added %s): Remove only after the owned container is absent.\nrun=%s\nscratch=%s\ncidfile=%s\n' \
             "$(date -u +%F)" "${run_id}" "${scratch}" "${cidfile}" > "${scratch}/marker.state"
-        if ! mkdir "${marker_path}"; then printf 'Writable exec marker already exists: %s\n' "${marker_path}" >&2; return 125; fi
+        if ! mkdir "${marker_path}"; then marker_blocked 'Writable exec marker already exists'; return 125; fi
         marker_owned=true
         if ! (set -o noclobber; cat "${scratch}/marker.state" > "${marker_path}/state"); then return 125; fi
         exec_attempted=true
@@ -416,7 +427,7 @@ else
     fi
 fi
 if [[ ${action} != exec ]]; then
-    if [[ -e ${marker_path} || -L ${marker_path} ]]; then printf 'Source has active writable execution: %s\n' "${marker_path}" >&2; exit 125; fi
+    if [[ -e ${marker_path} || -L ${marker_path} ]]; then marker_blocked 'Source has active writable execution'; exit 125; fi
     snapshot "${scratch}/after.tar" after
     after=$("${git_metadata[@]}" -C "${checkout}" status --porcelain=v1 --untracked-files=all; "${git_metadata[@]}" -C "${checkout}" rev-parse HEAD; sha256sum "${scratch}/after.tar" | cut -d ' ' -f1)
     if [[ ${before} != "${after}" ]]; then printf '%s\n' 'Discarding check result: source changed during verification.' >&2; exit 125; fi
@@ -459,7 +470,7 @@ publish_outputs() (
     validate_destination() {
         local stage=$1 output=$2 destination=${checkout} component tracked indexed candidate
         if [[ -e ${marker_path} || -L ${marker_path} ]]; then
-            printf 'Source has active writable execution: %s\n' "${marker_path}" >&2
+            marker_blocked 'Source has active writable execution'
             return 125
         fi
         IFS=/ read -r -a components <<< "${output}"

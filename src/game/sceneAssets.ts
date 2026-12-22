@@ -312,7 +312,7 @@ export function materialWarpPoses(
 }
 
 /** The scene state and methods this module's functions use. */
-export type AssetsContext = Pick<
+type AssetsContext = Pick<
   GameScene,
   | "asteroidArt"
   | "backdropRules"
@@ -819,7 +819,7 @@ export function queueBackdrop(
  * A galaxy's backdrop haze: its haze.json, then the texture it names, which draws with linear
  * filtering since its half-resolution texels must never show.
  */
-export function queueHaze(
+function queueHaze(
   scene: AssetsContext,
   galaxy: GalaxyNumber,
   manifest: GalaxyManifest<Asset>,
@@ -852,7 +852,7 @@ export function queueHaze(
  * Needle's edge-on band: its band.json, painted once into a canvas texture over the haze's area
  * at the maximum render scale, so its strip edges and point stars stay sharp.
  */
-export function queueBand(
+function queueBand(
   scene: AssetsContext,
   galaxy: GalaxyNumber,
   manifest: GalaxyManifest<Asset>,
@@ -1493,7 +1493,7 @@ export function paintInUse(scene: AssetsContext): string | null {
 }
 
 /** Loads ship frames after preload; each joins the selectable frames once its texture exists. */
-export function loadShipFrames(scene: AssetsContext, frames: readonly Asset[]): void {
+function loadShipFrames(scene: AssetsContext, frames: readonly Asset[]): void {
   if (!frames.length) {
     return;
   }

@@ -6,8 +6,6 @@ import { hull, outlineContact, type Parts } from "./convex.ts";
 import type { FlightState, PassageSite, SpaceObject } from "./types.ts";
 import { flightWorldContext, type WorldContext, worldDistance, worldPoint } from "./world/index.ts";
 
-export type { PassageSite } from "./types.ts";
-
 /** A point of interest's drawn outline about its point, in screen px. */
 interface PointOfInterest {
   readonly at: Vec;

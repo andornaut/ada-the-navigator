@@ -4,7 +4,7 @@ import { WEAPON_REACH, type WeaponDefinition } from "../data/weaponCatalog.ts";
 import type { FireIntent } from "./ai/index.ts";
 import { projectileReach } from "./playerProjectiles.ts";
 
-export interface EnemyProjectileContext {
+interface EnemyProjectileContext {
   readonly baseLifetime: number;
   /** The shared weapon's definition at its level, or null for a Ring burst bolt. */
   readonly definition: WeaponDefinition | null;

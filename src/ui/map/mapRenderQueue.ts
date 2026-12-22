@@ -1,4 +1,4 @@
-export interface MapFrameClock {
+interface MapFrameClock {
   cancelAnimationFrame(id: number): void;
   requestAnimationFrame(callback: () => void): number;
 }

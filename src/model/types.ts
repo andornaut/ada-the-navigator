@@ -73,7 +73,7 @@ export interface PassageSite extends Vec {
 export type ObjectKind =
   "rock" | "enemy" | "hazard" | "pickup" | "destination" | "debris" | "station" | "wreck";
 /** A destroyed enemy breaking apart before it releases its drops. */
-export interface WreckState {
+interface WreckState {
   archetype: EnemyArchetype;
   age: number;
   facing: Vec;
@@ -131,7 +131,7 @@ export interface SpaceObject extends Vec {
   wreck?: WreckState;
   release?: PickupRelease;
 }
-export interface PendingPellet {
+interface PendingPellet {
   /** Flight seconds remaining before launch. */
   delay: number;
   shot: Shot;
@@ -179,13 +179,13 @@ export interface RequiredEncounterPlan {
   support: SpaceObject[];
 }
 /** G3 authored encounters retain their source ordering and complete individual actor states. */
-export interface WhirlpoolRequiredRoleEncounterPlan {
+interface WhirlpoolRequiredRoleEncounterPlan {
   role: "whirlpool-capital" | "whirlpool-holodisk" | "whirlpool-sounder";
   site: SpaceObject;
   actors: readonly SpaceObject[];
 }
 /** The hub is Cartwheel's only authored guarded destination. */
-export interface CartwheelRequiredRoleEncounterPlan {
+interface CartwheelRequiredRoleEncounterPlan {
   role: "cartwheel-capital";
   site: SpaceObject;
   actors: readonly [SpaceObject];
@@ -202,7 +202,7 @@ export interface HostileStationEncounterState {
   defenderIds: string[];
   rewarded: boolean;
 }
-export interface TaskGuidanceReceipt {
+interface TaskGuidanceReceipt {
   readonly key: string;
   readonly task: string;
   confirmation?: "pending";
@@ -501,7 +501,7 @@ export interface GuidedCalf extends Vec {
 }
 /** A galaxy's one optional task: a held station job or an accepted repeatable activity. */
 export type OptionalTask = HeldActivity | HeldJob;
-export interface JobsState {
+interface JobsState {
   /** Each station's offers in slot order, by galaxy and station id. */
   boards: Partial<Record<GalaxyNumber, Record<string, JobOffer[]>>>;
   /** Jobs made so far, which seeds the next. */

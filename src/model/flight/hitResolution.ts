@@ -258,9 +258,9 @@ export function createHitResolution(
 
   /**
    * A missile's blast is a circle on screen of radius `radius` about the impact (gameplay/rules.md
-   * "Missiles"): it deals full damage to every other live enemy or rock whose drawn shape
-   * overlaps it, except a rock whose point of interest's footprint holds the impact. Armed mines
-   * whose centre it covers pop. The blast shows one flash, which stands in for
+   * "Flight and combat"): it deals full damage to every other live enemy or rock whose drawn
+   * shape overlaps it, except a rock whose point of interest's footprint holds the impact. Armed
+   * mines whose centre it covers pop. The blast shows one flash, which stands in for
    * the destruction flash of every enemy the impact destroys, the struck one included. `struck`,
    * damaged directly by its hit, is null for a missile that exploded at the end of its reach.
    */

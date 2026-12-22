@@ -28,14 +28,9 @@ export interface Point {
 }
 
 export type TouchChromePose = TouchStickPose;
-export const TOUCH_CHROME_POSES: readonly TouchChromePose[] = [
-  "rest",
-  "held",
-  "held-left",
-  "held-right",
-];
+const TOUCH_CHROME_POSES: readonly TouchChromePose[] = ["rest", "held", "held-left", "held-right"];
 
-export interface TouchChromeColours {
+interface TouchChromeColours {
   readonly cream: number;
   readonly ink: number;
   /** The refusal cue's tint on the Use disc's band and symbol. */
@@ -57,7 +52,7 @@ export function isTouchChromePose(tag: string): tag is TouchChromePose {
   return (TOUCH_CHROME_POSES as readonly string[]).includes(tag);
 }
 
-export const TOUCH_CHROME_CENTRE = { x: TOUCH_RING_FRAME / 2, y: TOUCH_RING_FRAME / 2 };
+const TOUCH_CHROME_CENTRE = { x: TOUCH_RING_FRAME / 2, y: TOUCH_RING_FRAME / 2 };
 const CENTRE = TOUCH_CHROME_CENTRE;
 
 // The ring's outer ink edge is the move knob's full-strength centre.
@@ -270,7 +265,7 @@ export function useDiscLayers(
 }
 
 /** The Use callout's navy face (art/destinations.md "Use callout"). */
-export const USE_CALLOUT_FACE = 0x262b44;
+const USE_CALLOUT_FACE = 0x262b44;
 
 const CALLOUT_RADIUS = PENNY_MARKER.size / 2;
 const CALLOUT_TAIL = PENNY_MARKER.pointer.apex;
@@ -417,7 +412,7 @@ export function layerBounds(layers: readonly ChromePixelLayer[]): {
 // The speed line from a stick's origin toward the thumb: a cream stroke SPEED_LINE_WIDTH wide
 // with an ink fringe 1 pixel wide on each side and round ends. It is drawn from a capsule frame
 // whose ends are SPEED_LINE_CAP round and whose middle stretches to the line's length.
-export const SPEED_LINE_WIDTH = 2;
+const SPEED_LINE_WIDTH = 2;
 export const SPEED_LINE_CAP = SPEED_LINE_WIDTH / 2 + 1;
 export const SPEED_LINE_CAPSULE = {
   height: 2 * SPEED_LINE_CAP,

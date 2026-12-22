@@ -23,7 +23,7 @@ export interface LegacyGuardHomePorts {
   ) => Vec | null;
 }
 
-export interface LegacyGuardHomeUpdate {
+interface LegacyGuardHomeUpdate {
   readonly guardId: string;
   readonly home: Vec;
 }

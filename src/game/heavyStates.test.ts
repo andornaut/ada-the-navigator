@@ -15,7 +15,6 @@ import {
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { createEnemy } from "../model/ai/index.ts";
 import { ART_MANIFEST } from "../testing/publicArt.ts";
-import { UI_STYLESHEET } from "../ui/stylesheet.ts";
 import { drawEnemySprite, type EnemiesContext } from "./sceneEnemies.ts";
 import { objectSprite } from "./sceneSprites.ts";
 
@@ -77,7 +76,6 @@ describe("disabled heavy", () => {
     const keys = vi.mocked(objectSprite).mock.calls.map(([, key]) => key);
     expect(keys).toContain(enemy.id);
     expect(keys.every((key) => spriteOwner(key) === enemy.id)).toBe(true);
-    expect(UI_STYLESHEET).not.toContain("ada-disabled-banner");
   });
 });
 

@@ -66,7 +66,7 @@ export interface SheetArt {
   readonly url: string;
   readonly width: number;
 }
-export interface JumpArt {
+interface JumpArt {
   readonly current?: SheetArt | undefined;
   /** The reduced-motion stills. */
   readonly field: SheetArt;

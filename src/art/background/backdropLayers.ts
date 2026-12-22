@@ -455,11 +455,6 @@ function rgb(color: string): Rgb {
   return [r / 255, g / 255, b / 255];
 }
 
-/** The sky's colour at view point (x, y) in logical px, 0 to 1 channels. */
-export function skyColor(sky: GalaxyBackdrop["sky"], x: number, y: number): Rgb {
-  return interpolateSky(sky, rgb(sky.from), rgb(sky.to), x, y);
-}
-
 function interpolateSky(sky: GalaxyBackdrop["sky"], from: Rgb, to: Rgb, x: number, y: number): Rgb {
   const fx = sky.flip ? 1 - x / VIEW[0] : x / VIEW[0];
   const t = easeProgress(

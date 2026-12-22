@@ -1,8 +1,6 @@
 import type { CanvasBox, StoryOverlay, StoryScenePreview } from "../../art/index.ts";
 import { storyOverlayCrop } from "./storyCompositions.ts";
 
-export type { StoryScenePreview } from "../../art/index.ts";
-
 /** The existing story overlay node, shared by the scene and its thumbnail. */
 export function createStoryOverlay(
   overlay: StoryOverlay,

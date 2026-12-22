@@ -156,7 +156,7 @@ export function releasedCourierPairs(state: CourierAmbushState): 0 | 1 | 2 {
 }
 
 export const COURIER_AMBUSH_ID = "andromeda:courier-ambush";
-export const COURIER_PARTS_STAGE = 5;
+const COURIER_PARTS_STAGE = 5;
 
 export function courierAttemptStage(attempt: CourierAmbushAttempt | undefined): number {
   return attempt && !attempt.leg ? 4 : COURIER_PARTS_STAGE;
@@ -220,7 +220,7 @@ interface CourierAmbushAdmission extends StationPlacementContext {
   readonly ignoreAmbient?: boolean;
 }
 
-export type CourierAmbushAllocation =
+type CourierAmbushAllocation =
   | {
       readonly attempt: LegIdentity & { readonly state: { readonly phase: "skipped" } };
       readonly actors: readonly [];

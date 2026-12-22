@@ -58,7 +58,7 @@ export const PLATFORM_GUARDS = {
 } as const;
 
 /**
- * Whirlpool's hunting packs (gameplay/ships.md "Galaxy three roster"): a pack of hunters waits
+ * Whirlpool's hunting packs (gameplay/ships.md "Whirlpool roster"): a pack of hunters waits
  * near each whale destination, placed once per flight as Ada comes within `placeRange`.
  * Values are provisional tuning in world units.
  */

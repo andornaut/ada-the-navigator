@@ -103,12 +103,7 @@ export function ensureRequiredApproaches(
 }
 
 /** Places destination `id` ahead of Ada, moving its guards and debris with it. */
-export function placePending(
-  content: GameContent,
-  state: GameState,
-  f: FlightState,
-  id: string,
-): void {
+function placePending(content: GameContent, state: GameState, f: FlightState, id: string): void {
   const progress = state.progress[state.selectedGalaxy];
   if ((f.galaxy === 1 || f.galaxy === 2 || f.galaxy === 3) && progress.requiredSites?.[id]) {
     ensureDestination(content, id, f);

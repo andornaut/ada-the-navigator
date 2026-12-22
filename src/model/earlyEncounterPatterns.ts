@@ -4,7 +4,7 @@ import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
 import { type WorldContext, worldDelta } from "./world/index.ts";
 
-export type HammerTutorialPhase = "ready" | "telling" | "complete";
+type HammerTutorialPhase = "ready" | "telling" | "complete";
 
 /** Saved only while an authored tell is pending. Owner and mount come from the encounter. */
 export interface PendingAuthoredLance {
@@ -20,7 +20,7 @@ export type HammerTutorialState =
   | { readonly phase: "ready" | "complete" }
   | { readonly phase: "telling"; readonly tell: PendingAuthoredLance };
 
-export type HammerTutorialEvent =
+type HammerTutorialEvent =
   | { readonly kind: "started"; readonly tell: PendingAuthoredLance }
   | { readonly kind: "updated"; readonly tell: PendingAuthoredLance }
   | { readonly kind: "cancelled" | "fired" | "unavailable" };
@@ -89,7 +89,7 @@ export function mantaEscortPhase(elapsed: number): MantaEscortPhase {
 }
 
 /** World offsets from the capital in a fixed approach frame. The admission caller checks the path. */
-export interface MantaEscortCourse {
+interface MantaEscortCourse {
   readonly entry: Readonly<Vec>;
   readonly exit: Readonly<Vec>;
   readonly station: Readonly<Vec>;
@@ -138,7 +138,7 @@ const CROSSBOW_SIDE_SECONDS = CROSSBOW_FIRE_END + 1;
 const CROSSBOW_LANE_HALF_ANGLE = (20 * Math.PI) / 180;
 const CROSSBOW_OUTER_ANGLE = (110 * Math.PI) / 180;
 
-export interface CrossbowPattern {
+interface CrossbowPattern {
   /** World-space bearing from Crossbow's home toward the Eye exit. */
   readonly bearing: number;
   readonly laneHalfAngle: number;
@@ -197,7 +197,7 @@ export function crossbowSector(
   };
 }
 
-export interface CrossbowAttackPath {
+interface CrossbowAttackPath {
   readonly from: Readonly<Vec>;
   /** Actual world displacement to the end of the attack, without wrapping its length. */
   readonly travel: Readonly<Vec>;
@@ -246,7 +246,7 @@ export function crossbowAllowsAttack(
   );
 }
 
-export interface AuthoredLanceStatus {
+interface AuthoredLanceStatus {
   readonly age: number;
   /** Null covers an absent or paged-out owner; hp is the live hull, before this shot fires. */
   readonly owner: {

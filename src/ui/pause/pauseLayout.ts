@@ -12,7 +12,7 @@ export interface PauseLayoutAction {
   readonly role: ButtonRole;
 }
 
-export interface PauseLayout {
+interface PauseLayout {
   /**
    * Places the actions in one column or two, each listed top to bottom; DOM and keyboard order
    * run down the first column, then down the second. Actions in no column follow the last

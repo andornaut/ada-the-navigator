@@ -118,7 +118,7 @@ export function stardustPickupReach(singleReach: number, amount?: number): numbe
   return amount === 5 ? Math.max(singleReach, LARGE_STARDUST_REACH ?? singleReach) : singleReach;
 }
 /** An ammo pack's crate. */
-export const AMMO_PACK = vectorOutline(["ammo-pack"]);
+const AMMO_PACK = vectorOutline(["ammo-pack"]);
 const SQUARES = new Map<number, Parts>();
 
 /**

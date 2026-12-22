@@ -26,13 +26,11 @@ import { STATUS_COLOURS } from "../statusPill.ts";
 // Non-currency item gains name the actual item at the HUD's top centre, then fade in place.
 // Ammunition refills use the corresponding weapon's feedback instead of this queue.
 
-export { NOTICE_TIMING } from "../../data/noticeTiming.ts";
-
-export type NoticeKind = "cargo" | "holodisk" | "shield" | "tow" | "upgrade" | "weapon";
+type NoticeKind = "cargo" | "holodisk" | "shield" | "tow" | "upgrade" | "weapon";
 
 /**
  * The fixed rim and "+" accents (art/controls.md "Item notice"); a level takes its upgrade tier's
- * colour and a paint scheme its own top colour (noticeAccent).
+ * colour and a paint scheme its own top colour (gainNotice).
  */
 export const NOTICE_ACCENTS = {
   cargo: COLOURS.jobOrange,
@@ -46,7 +44,7 @@ export const NOTICE_ACCENTS = {
 const levelAccent = (level: number) => tierColour(level) ?? NOTICE_ACCENTS.weapon;
 
 /** Where a notice lands: the pill's cargo segment, a weapon's disc, the shield bar, or nowhere. */
-export type NoticeTarget =
+type NoticeTarget =
   | { readonly kind: "cargo" }
   | { readonly kind: "none" }
   | { readonly kind: "shield" }
@@ -158,7 +156,7 @@ export function gainNotice(
 }
 
 /** Horizontal spacing follows the displayed frame and its contrast against the chip. */
-export function noticeIconBearings(icon: Notice["icon"]) {
+function noticeIconBearings(icon: Notice["icon"]) {
   if ("sprite" in icon) {
     switch (icon.sprite) {
       case "icon-cargo-20":
@@ -176,13 +174,13 @@ export function noticeIconBearings(icon: Notice["icon"]) {
 }
 
 /** A notice's label with its merged count: " ×{n}" after repeats. */
-export function countedLabel(labels: Labels, label: string, count: number): string {
+function countedLabel(labels: Labels, label: string, count: number): string {
   return count > 1 ? fill(labels.itemMerged ?? "", { count, label }) : label;
 }
 
-export type NoticePhase = "appear" | "fade" | "hold";
+type NoticePhase = "appear" | "fade" | "hold";
 
-export interface NoticeFrame {
+interface NoticeFrame {
   readonly count: number;
   readonly notice: Notice;
   readonly phase: NoticePhase;
@@ -346,8 +344,7 @@ function bezier(x1: number, y1: number, x2: number, y2: number): (x: number) => 
     return at(y1, y2, (low + high) / 2);
   };
 }
-export const EASE_OUT = bezier(0.33, 1, 0.68, 1);
-export const EASE_IN_OUT = bezier(0.65, 0, 0.35, 1);
+const EASE_OUT = bezier(0.33, 1, 0.68, 1);
 
 export const ITEM_NOTICE_STYLE = `
 .ada-controls .ada-item-notice{
@@ -443,7 +440,7 @@ export function noticeLanding(places: NoticePlaces, target: NoticeTarget): numbe
 }
 
 /** Centres the notice across the HUD independently of its cargo and weapon destinations. */
-export function centredNoticeLeft(hudWidth: number, noticeWidth: number): number {
+function centredNoticeLeft(hudWidth: number, noticeWidth: number): number {
   return Math.max(0, (hudWidth - noticeWidth) / 2);
 }
 

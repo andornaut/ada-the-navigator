@@ -430,7 +430,7 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
 }
 
 /** Destroys the buoy sprites not drawn this frame. */
-export function pruneBuoys(scene: WorldContext, drawn: ReadonlySet<string>): void {
+function pruneBuoys(scene: WorldContext, drawn: ReadonlySet<string>): void {
   for (const [key, sprite] of scene.buoySprites) {
     if (!drawn.has(key)) {
       sprite.destroy();
@@ -797,7 +797,7 @@ export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDispla
  * Art's layered stroke with round joins and caps, over an ink stroke on a light field, and the
  * clamp block at the craft end with its lit face, taking the ink keyline on a light field.
  */
-export function drawTowLine(
+function drawTowLine(
   scene: WorldContext,
   line: TowLine,
   flight: NonNullable<typeof scene.model.state.flight>,

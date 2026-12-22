@@ -13,7 +13,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import type { AsteroidShape } from "./asteroids.ts";
 import { periodicWorldGrid, worldCell, worldCellOrigin, type WorldGrid } from "./world/index.ts";
 
-export interface ChunkCacheOptions {
+interface ChunkCacheOptions {
   /** The galaxy's asteroid field and the asteroid variants its feature quadrant reads. */
   readonly field: AsteroidField;
   readonly galaxy: GalaxyNumber;

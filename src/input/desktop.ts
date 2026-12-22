@@ -6,14 +6,14 @@ import type {
 
 import type { Vector } from "./state.ts";
 
-export const DESKTOP_SHIFT_THROTTLE = 0.2;
+const DESKTOP_SHIFT_THROTTLE = 0.2;
 
 /** Desktop directions are measured in logical screen coordinates, before world projection. */
 export interface DesktopFrame {
   readonly ship: Vector;
 }
 
-export interface DesktopSample {
+interface DesktopSample {
   readonly aim: Vector;
   readonly fire: boolean;
   readonly move: Vector;

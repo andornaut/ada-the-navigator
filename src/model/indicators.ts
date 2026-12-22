@@ -15,7 +15,7 @@ import { nearestImage } from "./world/index.ts";
 // source below, so a kind gains its rule without touching the others.
 
 /** Earlier kinds win when two mark the same place. */
-export const INDICATOR_KINDS = ["holodisk", "objective", "questItem", "job", "station"] as const;
+const INDICATOR_KINDS = ["holodisk", "objective", "questItem", "job", "station"] as const;
 export type IndicatorKind = (typeof INDICATOR_KINDS)[number];
 
 export interface IndicatorTarget {

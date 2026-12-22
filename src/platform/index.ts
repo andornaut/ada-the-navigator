@@ -9,6 +9,8 @@ import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
 import { Music } from "./music.ts";
 
+export type { Music } from "./music.ts";
+
 type ToneKind = Exclude<FeedbackKind, EventCue>;
 const tones: Record<ToneKind, [number, number]> = {
   credit: [520, 780],

@@ -164,7 +164,7 @@ const STORY_PORTRAIT_RULES = Object.entries(STORY_PORTRAITS)
   )
   .join("");
 
-export interface StoryOptions {
+interface StoryOptions {
   readonly labels: StoryLabels;
   readonly onChoose: (index: number) => void;
   readonly onNext: () => void;

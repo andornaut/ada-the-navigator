@@ -147,7 +147,7 @@ export interface DarkField {
 }
 
 /** Validates galaxies.json's `darkField`; undefined if it is missing or malformed. */
-export function readDarkField(value: unknown): DarkField | undefined {
+function readDarkField(value: unknown): DarkField | undefined {
   const markerOutline = colour(asRecord(asRecord(value)?.darkField)?.markerOutline);
   return markerOutline === undefined ? undefined : { markerOutline };
 }

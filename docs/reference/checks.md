@@ -5,7 +5,9 @@
 Most npm scripts call the check recipes in `tests/container/check` directly.
 `npm run test:game-kit` launches the isolated profile through
 `tests/container/run`. Only `typecheck` and `bundle` can run outside the check
-container. Local admission (`tests/container/admit`) requires one-minute load below twice
+container: `npm run check`, `npm run lint` and `npm test` exit 2 on the host and
+name the Make command to run instead. `npm run build` and `npm run typecheck`
+need `npm ci` first and exit 2 without it. Local admission (`tests/container/admit`) requires one-minute load below twice
 the CPU count and otherwise exits 75. The container limits are
 four CPUs, four test workers and 4 GiB of memory.
 
@@ -32,8 +34,13 @@ The recipes hold the direct commands the container and the npm scripts use.
 The test category runs the suite once, with every test case on a pinned
 launch-seed sequence (`src/testSetup.ts`), and runs no routine alternate-world
 pass. Contract and property tests and the fixed acceptance batch pin
-seed-dependent behaviour. Use `ADA_LAUNCH_SEED=<n> npm test` to replay a
-specific world on demand.
+seed-dependent behaviour. The check recipes do not forward `ADA_LAUNCH_SEED`,
+so replay a specific world on demand through the writable launcher:
+
+```bash
+tests/container/run exec env ADA_LAUNCH_SEED=<n> \
+  node node_modules/vitest/vitest.mjs run --configLoader runner <test files>
+```
 
 Default Vitest runs the pacing tool's bounded contracts. Run the full generation
 parity sweep and scripted pacing assertions on demand in the isolated container:
@@ -50,7 +57,9 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 
 The launcher `tests/container/run` builds the repository's custom
 dependency-cache image from the explicit `tests/container/context` inputs.
-The source Dockerfile uses Node.js 24.24.0 for local and CI checks.
+`tests/container/Dockerfile` pins the Node.js image the checks run on, locally
+and in CI; the host tools use the version in `.nvmrc`. The launcher requires a
+`docker build` that offers `--resource` and `--ulimit` and exits 2 without them.
 Read-only Make categories extract into `/work/source` on the existing `/work`
 tmpfs.
 
@@ -68,6 +77,13 @@ point and removes it after the container exits. The command runs as the host
 user with bridge networking, after load admission, without the check recipes.
 Git metadata is masked. A `container-exec-active` marker in the Git directory
 blocks other launcher runs until the container is confirmed absent.
+
+A launcher run that finds the marker, or cannot confirm its own container is
+gone, exits 125 and prints the marker path. The marker's `state` file names
+the run and its scratch directory. Run
+`docker ps --all --filter label=project.check.run=<run>`: while it lists a
+container, keep the marker; once it lists none, remove the marker directory
+and that scratch directory.
 
 Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
@@ -131,7 +147,7 @@ runs `typecheck`; `make boot-smoke` runs `test:boot`, Vitest on
 `src/loading/startup.test.ts`. The gate omits the build: the hosted delivery
 workflow builds and deploys the Build Output.
 
-The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
+The source Dockerfile's `toolchain` stage pins its Node.js image and ShellCheck
 0.12.0 by digest. The default `check` stage adds the locked dependencies
 (`npm ci --ignore-scripts`) and the inner dispatcher; Make and
 `tools/checks.mjs` build it on demand. Native and Make lint both use
@@ -139,7 +155,8 @@ The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
 
 ## Detached receipt compatibility
 
-Use Node.js 24.24.0 (or supported Node.js 26.12.0+) and Docker. The orchestrator
+Use the Node.js version in `.nvmrc` (or another that `package.json` `engines`
+allows) and Docker. The orchestrator
 runs on the host; hook verification, lint, type checks, tests and builds run
 inside Docker.
 
@@ -147,14 +164,15 @@ inside Docker.
 node tools/checks.mjs start all
 ```
 
-This starts a detached container and prints its name. Collect it after completion:
+This starts a detached container and prints its name. The mode defaults to
+`all`, also with `--ci` alone. Collect it after completion:
 
 ```bash
 node tools/checks.mjs collect ada-check-UUID
 ```
 
-Replace `ada-check-UUID` with the printed name. Exit 75 means it is still running;
-collect again at the next review boundary. Other nonzero exits mean failure.
+Replace `ada-check-UUID` with the printed name. Exit 75, with one line on
+stderr, means it is still running; collect again at the next review boundary. Other nonzero exits mean failure.
 Evidence is copied into `.check-results/<name>/` before the completed container
 is removed. Logs, exit status and source fingerprints remain there for review.
 A changed fingerprint invalidates the result.
@@ -257,7 +275,7 @@ source. It prints an `ada-browser-UUID` name; collect that run with:
 node tools/browser-check.mjs collect ada-browser-UUID
 ```
 
-Exit 75 means the browser is still running. A run fails after 900 seconds
+Exit 75, with one line on stderr, means the browser is still running. A run fails after 900 seconds
 (`tools/smoke-limit.mjs`), and its preview server stops 30 seconds later.
 Collection saves browser and preview
 logs, browser evidence and `verification.json` in `.check-results/<browser-name>/`

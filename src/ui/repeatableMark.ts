@@ -6,7 +6,7 @@ import { font, SPACING, TYPE, units } from "./layout/index.ts";
 // (`--ada-repeat-icon`, else the word's); a state that recolours the surface's text recolours both.
 
 /** The mark's icon size. */
-export const REPEATABLE_ICON = 12;
+const REPEATABLE_ICON = 12;
 
 export const REPEATABLE_MARK_STYLE = `
 .ada-repeatable{

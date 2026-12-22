@@ -34,7 +34,7 @@ import { filterTexture } from "./sceneAssets.ts";
 import { poiArtTops, recordTargetArtLayer } from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
-export type HudContext = Partial<Pick<GameScene, "fieldLight">> &
+type HudContext = Partial<Pick<GameScene, "fieldLight">> &
   Scene &
   Pick<
     GameScene,
@@ -304,7 +304,7 @@ export function keylineReach(scene: Pick<HudContext, "light">, kind: string): nu
 }
 
 /** The scene state a craft's jets draw with. */
-export type CraftJetsContext = Pick<
+type CraftJetsContext = Pick<
   GameScene,
   "add" | "craftJets" | "craftJetsDrawn" | "enemyJets" | "light"
 >;

@@ -4,7 +4,7 @@ import type { Vec } from "../data/types.ts";
 import type { ContextQuestDetails } from "./questObjectLinks.ts";
 import type { TargetSymbol } from "./targetMarkers.ts";
 
-export type PennyCategory = "station" | "objective" | "discovery";
+type PennyCategory = "station" | "objective" | "discovery";
 
 export interface PennyPoint extends Vec {
   readonly category: PennyCategory;
@@ -24,10 +24,7 @@ export interface PennyMarker extends PennyPoint {
   readonly trackedLabel?: string;
 }
 
-export interface MarkerPointDetails extends Pick<
-  PennyMarker,
-  "category" | "identified" | "symbol"
-> {
+interface MarkerPointDetails extends Pick<PennyMarker, "category" | "identified" | "symbol"> {
   readonly distance: number;
   readonly label?: string;
 }

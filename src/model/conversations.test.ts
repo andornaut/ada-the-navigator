@@ -1885,6 +1885,22 @@ describe("Use conversation paging", () => {
     expect(apply).toHaveBeenCalledOnce();
   });
 
+  it("reports the live panel, for which a repeated show keeps its page", () => {
+    const run = new InteractionConversation();
+    const linear = { ...panel, choices: [{ id: "continue", label: "Continue" }] };
+    const twoPages = { ...copy, topics: [] };
+    expect(run.shows(linear)).toBe(false);
+    run.show(twoPages, linear);
+    run.advance();
+    const line = run.line;
+    expect(run.shows(linear)).toBe(true);
+    expect(run.shows({ ...linear })).toBe(false);
+    run.show({ ...twoPages, lines: [] }, linear, true);
+    expect(run.line).toBe(line);
+    run.hide();
+    expect(run.shows(linear)).toBe(false);
+  });
+
   it("uses Next for another page, Done at a generic end, and preserves a named outcome", () => {
     const run = new InteractionConversation();
     const linear = { ...panel, choices: [{ id: "continue", label: "Continue" }] };

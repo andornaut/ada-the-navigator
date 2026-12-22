@@ -10,7 +10,7 @@ import {
 // staged build with no download; a dismissal continues play on the active build, and the next
 // launch applies the update silently. A failed switch closes the card and play continues. A newer
 // staged version replaces the shown one, even while Update now switches.
-export const UPDATE_OFFER_OPTIONS: UpdateOfferOptions = {
+const UPDATE_OFFER_OPTIONS: UpdateOfferOptions = {
   failure: "hide",
   offerWhileAccepting: "replace",
   success: "hide",

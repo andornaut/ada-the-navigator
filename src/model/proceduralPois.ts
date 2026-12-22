@@ -18,7 +18,7 @@ import {
   wrapPoint,
 } from "./world/index.ts";
 
-export interface ProceduralPoiContext {
+interface ProceduralPoiContext {
   /** Absent for legacy flights. Callers extract this only from explicit torus metadata. */
   readonly worldSide?: number;
   /** Existing story/station clearance policy, evaluated on a canonical candidate point. */
@@ -34,7 +34,7 @@ export interface ProceduralPoiOpportunityEligibility {
   /** Existing templates with an eligible offer, supplied by the canonical job owner. */
   readonly jobTemplates?: readonly JobType[];
 }
-export type ProceduralPoiOpportunity =
+type ProceduralPoiOpportunity =
   | { readonly kind: "none" }
   | { readonly kind: "salvage"; readonly profile: "disabledFrigate" }
   | {

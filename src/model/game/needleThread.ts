@@ -12,7 +12,7 @@ import { shipTuning } from "../upgrades.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 
 /** What one step of a Thread the Needle run did. */
-export interface NeedleThreadStep {
+interface NeedleThreadStep {
   /** Whether the run is still clean. */
   readonly cleanRun: boolean;
   /** Whether the step lit the course's last ring. */

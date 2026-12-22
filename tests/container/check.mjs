@@ -46,8 +46,20 @@ if (
     !existsSync("/.dockerenv") ||
     !["/work", "/work/source", "/tmp/work"].includes(process.cwd()))
 ) {
+  // The host command that starts the container for each category Make or the launcher offers.
+  const hostCommand = {
+    build: "make build",
+    check: "make check",
+    lint: "make lint",
+    "lint-only": "make lint",
+    test: "make test",
+    "test:art": "tests/container/run test:art",
+    "test:boot": "make boot-smoke",
+    "test:game-kit": "tests/container/run test:game-kit",
+  }[category];
   console.error(
-    "Checks require UID 19001 inside the isolated container at /work, /work/source or /tmp/work.",
+    "Checks require UID 19001 inside the isolated container at /work, /work/source or /tmp/work." +
+      (hostCommand ? ` On the host, run: ${hostCommand}` : ""),
   );
   process.exit(2);
 }
@@ -147,6 +159,10 @@ if (contained) {
   mkdirSync(evidence, { recursive: true });
 }
 if (!existsSync("node_modules")) {
+  if (!existsSync("/opt/check/node_modules")) {
+    console.error("Dependencies are not installed: run `npm ci` first.");
+    process.exit(2);
+  }
   // Vite writes .vite and .vite-temp beside packages, so the dependency root stays writable.
   mkdirSync("node_modules");
   for (const entry of readdirSync("/opt/check/node_modules")) {

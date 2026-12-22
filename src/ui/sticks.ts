@@ -26,7 +26,7 @@ interface StickLayout extends Size {
 
 // Where one joystick's ring and knob are drawn: each part's top-left, in whole game pixels,
 // and the tag it shows.
-export interface StickView {
+interface StickView {
   readonly knob: Point;
   readonly knobPose: TouchChromePose;
   // The move stick's line runs from its origin toward the pointer while it is off the origin,
@@ -42,7 +42,7 @@ export const STICK_DEPTHS = { knob: 10002, line: 10001, ring: 10000 } as const;
 
 // The move ring lights its left or right marker only while the move direction is within 67.5
 // degrees of that side: the unit direction's x is at least sin(22.5 degrees) that way.
-export const MARKER_THRESHOLD = Math.sin(Math.PI / 8);
+const MARKER_THRESHOLD = Math.sin(Math.PI / 8);
 
 // The ring and knob frames, odd-sized, each drawn with its centre pixel on its centre.
 const RING_SIZE = { height: TOUCH_CHROME_FRAME, width: TOUCH_CHROME_FRAME };

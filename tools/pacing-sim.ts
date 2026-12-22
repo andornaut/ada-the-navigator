@@ -12,8 +12,8 @@
  * With --jobs the player also takes and completes station jobs (gameplay/quests.md) back to
  * back, through the game's own job boards, landmarks and rewards.
  *
- * Usage: node tools/pacing-sim.ts [--galaxy 1|2|3] [--seeds 50] [--minutes 90]
- *   [--scenario name] [--set key=value ...] [--json] [--real] [--weapons] [--jobs]
+ * Usage: node tools/pacing-sim.ts [--galaxy 1-6] [--seeds 50] [--minutes 90]
+ *   [--scenario name] [--set key=json ...] [--json] [--real] [--weapons] [--jobs]
  * --weapons prints each weapon's single-target output and kill times per level.
  * Values given to --set are JSON; dotted keys reach nested parameters or overrides,
  * for example --set behaviour.hitRate=0.4 or --set economy.discoveryStardust=5.
@@ -37,7 +37,12 @@ import {
   enemyDefinition,
   HEAVIES,
 } from "../src/data/enemyCatalog.ts";
-import { byPosition, ROUTE_POSITION, type RoutePosition } from "../src/data/galaxies.ts";
+import {
+  byPosition,
+  GALAXY_NUMBERS,
+  ROUTE_POSITION,
+  type RoutePosition,
+} from "../src/data/galaxies.ts";
 import { HOLODISKS } from "../src/data/holodisks.ts";
 import { JOB_TUNING, JOB_TYPES, type JobType } from "../src/data/jobs.ts";
 import { galaxyProjects } from "../src/data/projects.ts";
@@ -93,7 +98,7 @@ import {
 } from "../src/model/spawn/targets/index.ts";
 import { stationById, type StationSite, stationsNear } from "../src/model/stations/index.ts";
 
-export interface Behaviour {
+interface Behaviour {
   /** Cruise speed while exploring, as a fraction of Ada's base maximum speed (SHIP_PHYSICS.ada). */
   speedFraction: number;
   /** Seconds between exploration heading changes, inclusive range. */
@@ -170,7 +175,7 @@ export interface Behaviour {
   travelSeconds: number;
 }
 
-export interface Prices {
+interface Prices {
   /** The cheapest shop weapon: the first weapon a player can buy. */
   firstWeapon: number;
   /** Cartwheel's hub holodisk price; only Cartwheel's summary reports the time to save it. */
@@ -182,7 +187,7 @@ export interface Prices {
   projects: number[];
 }
 
-export interface EconomyOverrides {
+interface EconomyOverrides {
   discoveryStardust?: number;
   ammoPackPrice?: number;
   upgradeDropChance?: Partial<EconomyCatalog["upgradeDropChance"]>;
@@ -191,7 +196,7 @@ export interface EconomyOverrides {
   >;
 }
 
-export interface Scenario {
+interface Scenario {
   name: string;
   description: string;
   economy: EconomyOverrides;
@@ -303,7 +308,7 @@ interface Target {
   y: number;
 }
 
-export interface RunResult {
+interface RunResult {
   galaxy: GalaxyNumber;
   seed: number;
   minutes: number;
@@ -358,7 +363,7 @@ export function scenarioEconomy(overrides: EconomyOverrides): EconomyCatalog {
   };
 }
 
-export interface WorldOptions {
+interface WorldOptions {
   catalog: EconomyCatalog;
   galaxy: GalaxyNumber;
   seed: number;
@@ -541,7 +546,7 @@ function volleySeconds(behaviour: Behaviour, weapon: Weapon, hp: number, level =
   return (Math.ceil(hp / perVolley - 1e-9) * definition.intervalSeconds) / behaviour.hitRate;
 }
 
-export interface WeaponStanding {
+interface WeaponStanding {
   weapon: Weapon;
   level: number;
   /** Damage per second on one small target when every volley hits. */
@@ -554,7 +559,7 @@ export interface WeaponStanding {
  * Every weapon at every level against one target in a galaxy (Sunflower by default): the check
  * that no level 3 dominates.
  */
-export function weaponStandings(behaviour: Behaviour, galaxy: GalaxyNumber = 1): WeaponStanding[] {
+function weaponStandings(behaviour: Behaviour, galaxy: GalaxyNumber = 1): WeaponStanding[] {
   const archetypes = [...SMALL, "frigate", "capital"] as const;
   return keysOf(ON_TARGET).flatMap((weapon) =>
     [1, 2, 3].map((level) => {
@@ -624,7 +629,7 @@ function fleeAfter(galaxy: GalaxyNumber, archetype: EnemyArchetype): number | nu
   return null;
 }
 
-export interface SimulationInput {
+interface SimulationInput {
   behaviour: Behaviour;
   catalog: EconomyCatalog;
   minutes: number;
@@ -639,7 +644,7 @@ export interface SimulationInput {
 const noSizes = () =>
   Object.fromEntries(ASTEROID_SIZES.map((size) => [size, 0])) as Record<AsteroidSize, number>;
 
-export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunResult {
+function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunResult {
   const { behaviour, catalog, galaxy, prices } = input;
   const rng = randomStream(input.seed, `pacing-player:${galaxy}`);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
@@ -1289,13 +1294,13 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
   return result;
 }
 
-export interface Distribution {
+interface Distribution {
   p10: number;
   median: number;
   p90: number;
   mean: number;
 }
-export function distribution(values: readonly number[]): Distribution {
+function distribution(values: readonly number[]): Distribution {
   const sorted = [...values].sort((a, b) => a - b);
   const at = (q: number) => {
     if (!sorted.length) {
@@ -1310,7 +1315,7 @@ export function distribution(values: readonly number[]): Distribution {
   return { mean, median: at(0.5), p10: at(0.1), p90: at(0.9) };
 }
 
-export interface Summary {
+interface Summary {
   scenario: string;
   /** Station jobs completed per hour, by type. */
   jobsPerHour: Record<JobType, number>;
@@ -1572,7 +1577,7 @@ export function createScenarioRunner(): (options: RunOptions) => ReturnType<type
   return (options) => runScenario(options, plansForWorld);
 }
 
-export interface RealLoopResult {
+interface RealLoopResult {
   galaxy: GalaxyNumber;
   seed: number;
   minutes: number;
@@ -1593,7 +1598,7 @@ export interface RealLoopResult {
  * first-order lead and fires; it makes no detours and never aims at asteroids. Pickups come
  * only from the tractor beam along the way. Shield depletion starts a new flight.
  */
-export function realLoop(
+function realLoop(
   behaviour: Behaviour,
   minutes: number,
   galaxy: GalaxyNumber,
@@ -1734,7 +1739,7 @@ const formatShare = (share: Record<AsteroidSize, number>) =>
 function formatDistribution(value: Distribution, digits = 1): string {
   return `${round(value.median, digits)} (p10 ${round(value.p10, digits)}, p90 ${round(value.p90, digits)})`;
 }
-export function formatSummary(summary: Summary): string {
+function formatSummary(summary: Summary): string {
   const income = typicalIncome(summary.galaxy);
   // A price's target minutes at the galaxy's typical income.
   const target = (price: number) => (income ? `; target ${round(price / income)}` : "");
@@ -1808,6 +1813,17 @@ function formatRecord(record: Partial<Record<EnemyArchetype, number>>, digits: n
   );
 }
 
+const USAGE =
+  `Usage: node tools/pacing-sim.ts [--galaxy ${GALAXY_NUMBERS[0]}-${GALAXY_NUMBERS.at(-1)}] ` +
+  "[--seeds N] [--minutes N] [--scenario name] [--set key=json ...] [--json] [--real] " +
+  "[--weapons] [--jobs]";
+
+/** Reports a command line the tool cannot run, then exits with the usage status. */
+function refuse(message: string): never {
+  console.error(`${message}\n${USAGE}`);
+  process.exit(2);
+}
+
 function main(argv: readonly string[]): void {
   const options = {
     json: false,
@@ -1832,21 +1848,40 @@ function main(argv: readonly string[]): void {
     } else if (flag === "--jobs") {
       behaviour.jobs = true;
     } else if (flag === "--galaxy" && value) {
-      options.galaxy = Number(value) as GalaxyNumber;
+      const galaxy = GALAXY_NUMBERS.find((number) => String(number) === value);
+      if (galaxy === undefined) {
+        refuse(`--galaxy must be one of ${GALAXY_NUMBERS.join(", ")}: ${value}`);
+      }
+      options.galaxy = galaxy;
       index++;
     } else if (flag === "--seeds" && value) {
+      if (!/^[1-9][0-9]*$/.test(value)) {
+        refuse(`--seeds must be a positive integer: ${value}`);
+      }
       options.seeds = Number(value);
       index++;
     } else if (flag === "--minutes" && value) {
-      options.minutes = Number(value);
+      const minutes = Number(value);
+      if (!/^[0-9]+(?:\.[0-9]+)?$/.test(value) || minutes <= 0) {
+        refuse(`--minutes must be a positive number: ${value}`);
+      }
+      options.minutes = minutes;
       index++;
     } else if (flag === "--scenario" && value) {
       options.scenario = value;
       index++;
     } else if (flag === "--set" && value) {
       const split = value.indexOf("=");
+      if (split <= 0) {
+        refuse(`--set takes key=json: ${value}`);
+      }
       const key = value.slice(0, split);
-      const parsed: unknown = JSON.parse(value.slice(split + 1));
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(value.slice(split + 1));
+      } catch {
+        refuse(`--set ${key} takes a JSON value: ${value.slice(split + 1)}`);
+      }
       if (key.startsWith("behaviour.")) {
         assign(behaviour, key.slice("behaviour.".length), parsed);
       } else {
@@ -1854,11 +1889,7 @@ function main(argv: readonly string[]): void {
       }
       index++;
     } else {
-      console.error(
-        "Usage: node tools/pacing-sim.ts [--galaxy 1|2] [--seeds N] [--minutes N] " +
-          "[--scenario name] [--set key=json ...] [--json] [--real] [--weapons] [--jobs]",
-      );
-      process.exit(2);
+      refuse(`Unknown or incomplete argument: ${flag}`);
     }
   }
   if (options.weapons) {

@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 const containerId = "c".repeat(64);
 const imageId = "d".repeat(64);
 const fakeDocker = `#!${process.execPath}
-const { appendFileSync, readFileSync, writeFileSync } = require('node:fs');
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const command = args[0];
 const scenario = process.env.CHECK_STARTUP_CASE;

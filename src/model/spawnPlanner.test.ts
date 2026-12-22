@@ -724,16 +724,6 @@ describe("planRegion", () => {
     expect(shortfall).toBeGreaterThan(0);
   });
 
-  it("refuses an order that omits or repeats a pass or moves rocks before placing them", () => {
-    for (const order of [
-      ["enemies", "rocks"],
-      ["enemies", "rocks", "rocks"],
-      ["moving", "rocks", "enemies"],
-    ] as const) {
-      expect(() => planRegion({ ...rules, order }, seeds(1), region)).toThrow(RangeError);
-    }
-  });
-
   describe("blends target densities across band boundaries", () => {
     const lower: SpawnBand = {
       enemies: [],
@@ -1606,5 +1596,178 @@ describe("clumps", () => {
         disc.radius + rock.radius,
       );
     }
+  });
+});
+
+describe("planRegion input validation", () => {
+  const shapes = [
+    { id: "s", radius: 15, size: "small", weight: 0.4 },
+    { id: "m", radius: 32, size: "medium", weight: 0.35 },
+    { id: "l", radius: 60, size: "large", weight: 0.2 },
+    { id: "h", radius: 100, size: "huge", weight: 0.05 },
+  ] as const;
+  const clump = {
+    chance: 0.4,
+    counts: [3, 5, 8],
+    gap: 30,
+    kind: "clump",
+    radius: 350,
+    scattered: 0.65,
+    sizes: { huge: 0.02, large: 0.1, medium: 0.33, small: 0.55 },
+    spill: "spill",
+    spillNeighbours: 8,
+  } as const;
+  const slot = { clump, density: 6, kind: "slot", shapes, tries: TRIES };
+  const valid: SpawnRules = {
+    ...rules,
+    bands: [{ ...band, rocks: [...band.rocks, slot] }],
+    lattice: { cell: 1024, occupancy: 0.5, spacing: 512 },
+  };
+  type Input = { readonly region?: SpawnRegion; readonly rules?: SpawnRules };
+  const withBand = (change: Partial<SpawnBand>): Input => ({
+    rules: { ...valid, bands: [{ ...valid.bands[0]!, ...change }] },
+  });
+  const withSlot = (change: Partial<typeof slot>): Input =>
+    withBand({ rocks: [...band.rocks, { ...slot, ...change }] });
+  const withClump = (change: Partial<Record<keyof typeof clump, unknown>>): Input =>
+    withSlot({ clump: { ...clump, ...change } as typeof clump });
+  const withRules = (change: Partial<SpawnRules>): Input => ({ rules: { ...valid, ...change } });
+  const withRegion = (change: Partial<SpawnRegion>): Input => ({
+    region: { ...region, ...change },
+  });
+
+  it("accepts the rules and region every refusal below departs from", () => {
+    expect(() => planRegion(valid, seeds(1), region)).not.toThrow();
+  });
+
+  it.each<[input: string, subject: string, Input]>([
+    [
+      "two clump targets in one band",
+      "more than one clump in a band",
+      withBand({ rocks: [slot, slot] }),
+    ],
+    ["a clump chance above 1", "clump.chance", withClump({ chance: 1.5 })],
+    ["a negative scattered share", "clump.scattered", withClump({ scattered: -0.1 })],
+    ["no clump counts", "clump.counts", withClump({ counts: [] })],
+    ["a fractional clump count", "clump.counts", withClump({ counts: [4.5] })],
+    ["a clump count below 3", "clump.counts", withClump({ counts: [2] })],
+    ["a clump count above 8", "clump.counts", withClump({ counts: [9] })],
+    ["a negative clump gap", "clump.gap", withClump({ gap: -1 })],
+    ["a clump radius that is not a number", "clump.radius", withClump({ radius: Number.NaN })],
+    [
+      "a fractional spill neighbour count",
+      "clump.spillNeighbours",
+      withClump({ spillNeighbours: 1.5 }),
+    ],
+    ["more than 8 spill neighbours", "clump.spillNeighbours", withClump({ spillNeighbours: 9 })],
+    [
+      "a size weight above 1",
+      "clump.sizes weights",
+      withClump({ sizes: { huge: 0, large: -0.5, medium: 0, small: 1.5 } }),
+    ],
+    [
+      "size weights that do not sum to 1",
+      "clump.sizes weights",
+      withClump({ sizes: { huge: 0.02, large: 0.1, medium: 0.33, small: 0.45 } }),
+    ],
+    [
+      "no small or medium weight",
+      "clump.sizes weights",
+      withClump({ sizes: { huge: 0, large: 1, medium: 0, small: 0 } }),
+    ],
+    [
+      "a huge weight that fills the largest clump with no large rock",
+      "clump.sizes against clump.counts",
+      withClump({ counts: [4], sizes: { huge: 0.25, large: 0, medium: 0.25, small: 0.5 } }),
+    ],
+    [
+      "a large weight above two per remaining rock of the largest clump",
+      "clump.sizes against clump.counts",
+      withClump({ sizes: { huge: 0, large: 0.5, medium: 0.25, small: 0.25 } }),
+    ],
+    [
+      "a weighted size with no shape",
+      "clump.sizes without a shape",
+      withSlot({ shapes: shapes.slice(0, 3) as unknown as typeof shapes }),
+    ],
+    [
+      "a moving speed range that runs backwards",
+      "moving speed",
+      withBand({ moving: [{ ...band.moving[0]!, speed: { large: [80, 10], small: [10, 80] } }] }),
+    ],
+    [
+      "a negative least moving speed",
+      "moving speed",
+      withBand({ moving: [{ ...band.moving[0]!, speed: { large: [-1, 80], small: [10, 80] } }] }),
+    ],
+    ["a fractional column count", "region columns, rows and cell", withRegion({ columns: 1.5 })],
+    [
+      "a fractional region cell",
+      "region columns, rows and cell",
+      withRegion({ cell: { x: 0.5, y: 0 } }),
+    ],
+    ["a target with no tries", "tries", withSlot({ tries: 0 })],
+    ["a negative column count", "region columns and rows", withRegion({ columns: -1 })],
+    ["a negative row count", "region columns and rows", withRegion({ rows: -1 })],
+    ["a negative gap", "gap, search, corridor and blend", withRules({ gap: -1 })],
+    ["a negative search", "gap, search, corridor and blend", withRules({ search: -1 })],
+    ["a negative corridor", "gap, search, corridor and blend", withRules({ corridor: -1 })],
+    ["a negative blend", "gap, search, corridor and blend", withRules({ blend: -1 })],
+    [
+      "a lattice cell of 0",
+      "lattice",
+      withRules({ lattice: { cell: 0, occupancy: 0.5, spacing: 0 } }),
+    ],
+    [
+      "a negative lattice spacing",
+      "lattice",
+      withRules({ lattice: { cell: 1024, occupancy: 0.5, spacing: -1 } }),
+    ],
+    [
+      "a lattice spacing wider than its cell",
+      "lattice",
+      withRules({ lattice: { cell: 1024, occupancy: 0.5, spacing: 2048 } }),
+    ],
+    [
+      "a negative lattice occupancy",
+      "lattice",
+      withRules({ lattice: { cell: 1024, occupancy: -0.1, spacing: 512 } }),
+    ],
+    [
+      "a lattice occupancy above 1",
+      "lattice",
+      withRules({ lattice: { cell: 1024, occupancy: 1.5, spacing: 512 } }),
+    ],
+    ["no bands", "bands", withRules({ bands: [] })],
+    ["a first band that starts past 0", "bands", withBand({ from: 100 })],
+    [
+      "bands that do not start farther out in turn",
+      "bands",
+      withRules({ bands: [valid.bands[0]!, { ...valid.bands[0]!, from: 0 }] }),
+    ],
+    [
+      "an order with a fourth pass",
+      "order",
+      withRules({ order: ["enemies", "rocks", "moving", "moving"] as never }),
+    ],
+    [
+      "an order that leaves the enemy pass out",
+      "order",
+      withRules({ order: ["rocks", "moving", "moving"] }),
+    ],
+    [
+      "an order that moves rocks before placing them",
+      "order",
+      withRules({ order: ["moving", "rocks", "enemies"] }),
+    ],
+  ])("refuses %s, naming %s", (_input, subject, input) => {
+    let refusal: unknown;
+    try {
+      planRegion(input.rules ?? valid, seeds(1), input.region ?? region);
+    } catch (error) {
+      refusal = error;
+    }
+    expect(refusal).toBeInstanceOf(RangeError);
+    expect((refusal as RangeError).message).toBe(`Invalid spawn rules or region: ${subject}`);
   });
 });

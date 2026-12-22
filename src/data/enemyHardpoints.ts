@@ -16,7 +16,7 @@ export interface ExportedHardpoint {
 }
 
 /** Archetypes whose sprites carry hardpoints or mounts. */
-export const HARDPOINT_ARCHETYPES = [
+const HARDPOINT_ARCHETYPES = [
   "frigate",
   "capital",
   "retaliator",

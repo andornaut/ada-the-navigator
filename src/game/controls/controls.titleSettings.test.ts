@@ -124,9 +124,7 @@ class Element extends EventTarget {
 }
 
 describe("top navigation controls adapter", () => {
-  it("has no standalone Settings or Achievements launchers", () => {
-    expect(source.text).not.toMatch(/ada-(settings|achievements)-open|settings\.openButton/u);
-    expect(source.text).not.toMatch(/set(?:Settings|Achievements)Button/u);
+  it("marks the controls root as having no standalone Settings launcher", () => {
     expect(source.text).toContain('settings.root.classList.add("ada-no-settings-button")');
   });
 

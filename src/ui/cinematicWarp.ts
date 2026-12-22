@@ -8,7 +8,7 @@ const IGNITION_MS = 300;
 export const TELEPORT_FLASH_RADIUS = 105;
 const TELEPORT_PULSE_MS = 260;
 export const TELEPORT_SOURCE_PEAK_MS = TELEPORT_PULSE_MS / 2;
-export const TELEPORT_DESTINATION_PEAK_MS = TELEPORT_SOURCE_PEAK_MS + 200;
+const TELEPORT_DESTINATION_PEAK_MS = TELEPORT_SOURCE_PEAK_MS + 200;
 
 function teleportPulse(elapsed: number): number {
   return elapsed > 0 && elapsed < TELEPORT_PULSE_MS

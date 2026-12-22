@@ -31,7 +31,7 @@ export interface DiscreteActionSource {
   readonly text: string;
 }
 
-export interface FactoryAssociation {
+interface FactoryAssociation {
   readonly exportName: string;
   readonly line: number;
   readonly members: readonly string[];

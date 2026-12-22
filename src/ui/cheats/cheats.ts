@@ -75,7 +75,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
             const run = () => {
               if (open && !button.disabled) {
                 runCheatAction(action);
-                refresh();
+                refreshActions();
               }
             };
             const textAction = adaActions(parent).button({
@@ -188,7 +188,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
     }
     if (value) {
       audit();
-      refresh();
+      refreshActions();
     }
     open = value;
     modal.hidden = !value;
@@ -207,7 +207,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
       leaveLayer = layer.open({ close: dismissAction, focus: close, live: [close] }, card);
     }
   };
-  function refresh(): void {
+  function refreshActions(): void {
     for (const action of actions) {
       action.refresh();
     }
@@ -233,7 +233,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
       focusTarget(close);
     }
   });
-  refresh();
+  refreshActions();
   return {
     close: dismissAction,
     dispose(): void {
@@ -252,6 +252,11 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
     },
     isOpen: () => open,
     open: () => setOpen(true),
-    refresh,
+    /** Reads each action's availability again while the card shows; opening reads it first. */
+    refresh(): void {
+      if (open) {
+        refreshActions();
+      }
+    },
   };
 }

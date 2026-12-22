@@ -14,10 +14,7 @@ export function galaxyPair(position: RoutePosition): GalaxyPair {
 }
 
 /** The shared weapons' level in each galaxy pair (gameplay/ships.md "Enemy weapons"). */
-export const ENEMY_WEAPON_LEVEL = { 1: 1, 2: 2, 3: 3 } as const satisfies Record<
-  GalaxyPair,
-  WeaponLevel
->;
+const ENEMY_WEAPON_LEVEL = { 1: 1, 2: 2, 3: 3 } as const satisfies Record<GalaxyPair, WeaponLevel>;
 
 /** Every enemy's shared weapons fire at its galaxy pair's level, with no roll. */
 export function enemyWeaponLevel(galaxy: GalaxyNumber): WeaponLevel {

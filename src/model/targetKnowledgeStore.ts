@@ -59,7 +59,7 @@ export function recordTargetKnowledge(record: TargetKnowledgeRecord): TargetKnow
     },
   };
 }
-export interface TargetKnowledgeScopes {
+interface TargetKnowledgeScopes {
   /** Already selected by the owner's shared epoch helper; this adapter does not validate epochs. */
   readonly actors: TargetKnowledgeStore;
   readonly geographic: (id: string) => boolean;

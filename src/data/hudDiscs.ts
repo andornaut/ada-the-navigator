@@ -93,7 +93,7 @@ export function readHudDiscs(value: unknown): Readonly<Record<string, HudDiscFac
   );
 }
 
-export const HUD_DISCS = readHudDiscs(index);
+const HUD_DISCS = readHudDiscs(index);
 
 /** The named disc's faces. Throws a RangeError for a disc the index does not hold. */
 export function hudDiscFaces(id: string): HudDiscFaces {

@@ -468,7 +468,7 @@ ${UI_SCOPE} .ada-icon{
   image-rendering:pixelated
 }
 /* A disabled switch row draws its title, note and state in the disabled label colour and masks
-   its icon in it (art/controls.md "Disabled", art/polish-handoff.md). */
+   its icon in it (art/controls.md "Disabled states", art/polish-handoff.md). */
 ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true]{
   color:${TEXT_TOKENS.disabledLabel}
 }

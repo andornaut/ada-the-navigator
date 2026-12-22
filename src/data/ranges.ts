@@ -37,27 +37,6 @@ export const ENEMY_MARKER_RANGE = 2560;
  */
 export const TARGET_MARKER_RANGE = 3000;
 
-/** Each range by its row in gameplay/rules.md "Ranges", for the table check. */
-export const RANGE_TABLE: Readonly<Record<string, number>> = {
-  // Rocks keep the destination exclusion radius clear of each launch and arrival point.
-  "Arrival clearance": DESTINATION_EXCLUSION_RADIUS,
-  "Calm radius": CALM_RADIUS,
-  "Destination exclusion zone": DESTINATION_EXCLUSION_RADIUS,
-  "Discovery cache light": APPROACH_RADIUS,
-  "Enemy edge marker": ENEMY_MARKER_RANGE,
-  "Guard and boss edge marker": TARGET_MARKER_RANGE,
-  "Home radius": ENEMY_HOME_RADIUS,
-  "Pack alert": PACK_ALERT_RADIUS,
-  Perception: ENEMY_PERCEPTION,
-  "Point of interest sensing": TARGET_MARKER_RANGE,
-  Respawn: RESPAWN_RADIUS,
-  "Simulation radius": SIMULATION_RADIUS,
-  "Station discovery": STATION_DISCOVERY_RADIUS,
-  "Station exclusion zone": STATION_EXCLUSION_RADIUS,
-  "Summons release": SUMMONS_RELEASE_DISTANCE,
-  "Talk range": TALK_RANGE,
-};
-
 /** A mobile enemy's preferred range from Ada, centre to centre: it closes to `max` and backs off inside `min`. */
 export interface PreferredRange {
   max: number;

@@ -26,7 +26,7 @@ export interface BoltFan {
   readonly count: number;
   readonly origin: Vec;
 }
-export interface PlayerProjectile extends Vec {
+interface PlayerProjectile extends Vec {
   readonly blast?: number;
   readonly damage: number;
   readonly delay?: number;

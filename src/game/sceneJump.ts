@@ -15,7 +15,7 @@ import type { GameScene } from "./scene.ts";
 import { setWarpBend } from "./warpBend.ts";
 
 /** The scene state and methods this module's functions use. */
-export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
+type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
   Pick<
     GameScene,
     "galaxies" | "jumping" | "model" | "scale" | "ship" | "specks" | "storybook" | "warpCover"

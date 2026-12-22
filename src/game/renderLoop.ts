@@ -3,7 +3,7 @@
 // headless step updates them alone, so an unchanged canvas is not drawn or presented again.
 
 /** The parts of a Phaser game the loop switch touches. */
-export interface RenderLoopGame {
+interface RenderLoopGame {
   readonly loop: { callback: (time: number, delta: number) => void };
   step(time: number, delta: number): void;
   headlessStep(time: number, delta: number): void;

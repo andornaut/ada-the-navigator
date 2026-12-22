@@ -51,7 +51,7 @@
     "public/art/whirlpool/manifest.json": "a4479dabe5ac869476944644b542a58524fb51075528b30a52f3d66110599607",
     "src/data/capitalBosses.ts": "a78ee84cd9bc76dc6fd64225676918541985350278632fcadd46d5210f227e3c",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
-    "src/data/enemyDimensions.ts": "95267e5c39c9ee0d424082d24d4eb831badfd91f17c85403457e7c09fc17f41f",
+    "src/data/enemyDimensions.ts": "79cf5ed7fdaaeec493b3727b6f683b55fca0d881cd20466543555622cdcb0c16",
     "src/data/enemyIdentity.ts": "ffb3ceeba6462bcbee08bcdceb749eb9ff5608c750cbe18187180a05a11f1062",
     "src/data/enemyRandom.ts": "c67d0d117d24df5bc1def3a6c05aa8622282fb21e03e85a9683373fffa5332b5",
     "src/data/enemySignatures.ts": "788010fbd553d5f770a097b593d6c57adeca263a1556c0673f90aa72676bd0ee",

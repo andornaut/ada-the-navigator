@@ -393,7 +393,7 @@ function offerValid(
 }
 
 /**
- * A new flight re-rolls the galaxy's untaken offers (quests.md "Job boards"): every board keeps
+ * A new flight re-rolls the galaxy's untaken offers (quests.md "Job board"): every board keeps
  * the held job and posted leads, and refills when it next shows.
  */
 export function rerollBoards(galaxy: GalaxyNumber, book: JobBook): void {

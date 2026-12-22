@@ -125,7 +125,7 @@ import {
 import { bindDesktopInput } from "./desktopDom.ts";
 import { pauseWhenShown } from "./pauseViews.ts";
 
-export interface ControlsOptions {
+interface ControlsOptions {
   readonly frameTurn: () => FrameTurn;
   /** The clock press, notice and feedback timing read, in milliseconds. */
   readonly now: () => number;
@@ -186,13 +186,11 @@ export interface ControlsOptions {
 }
 
 /** What Use does here, the symbol the Use disc draws and its accessible name. */
-export interface UseContext {
+interface UseContext {
   readonly action: UseAction;
   readonly glyph: UseAction;
   readonly label: string;
 }
-
-export type { MarkerDetailUse } from "../../ui/index.ts";
 
 export interface Controls {
   closeSettings(): void;

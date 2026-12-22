@@ -138,10 +138,6 @@ export function fillCount(template: string, have: number, need: number): string 
   return template.replace("{have}", String(have)).replace("{need}", String(need));
 }
 
-export function fillPage(template: string, page: number, pages: number): string {
-  return template.replace("{page}", String(page)).replace("{pages}", String(pages));
-}
-
 /** The columns' width in the full Large card, until the card measures its modal rect. */
 const LARGE_COLUMN_WIDTH = achievementColumnWidth(CARD_WIDTH_CAPS.large);
 

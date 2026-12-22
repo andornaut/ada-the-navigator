@@ -7,7 +7,7 @@ import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { headingIndex, toScreen } from "../lib/index.ts";
 import type { WeaponImpact } from "../model/index.ts";
 
-// Art's weapon effects in their flat look (art/weapons.md "Flat look") as screen-space shapes in
+// Art's weapon effects in their flat look (art/weapons.md "Conventions") as screen-space shapes in
 // logical px, for the scene to fill and stroke: solid shapes in opaque flat tones, tapers made by
 // geometry and fades in held steps. Each shape is a plain record, so the geometry and timing are
 // testable. The missiles and the mine draw as Art's frames (`readWeaponSolids`).
@@ -231,7 +231,7 @@ export interface FanBand {
 }
 
 /** Ada's fan band: amber back 6.6 px, widened 0.935 px, over a cream band 1.5 and 2.4 px in. */
-export const ADA_FAN: FanBand = {
+const ADA_FAN: FanBand = {
   depth: 6.6,
   inner: { inset: 1.5, offset: 2.4 },
   minRadius: 4,
@@ -398,7 +398,7 @@ export function missileKind(blast: number): "heavy" | "rapid" {
 }
 
 /** Missile flicker: two frames looping, Rapid 50 ms and Heavy 90 ms each; reduced motion holds 0. */
-export const MISSILE_FRAME_MS = { heavy: 90, rapid: 50 } as const;
+const MISSILE_FRAME_MS = { heavy: 90, rapid: 50 } as const;
 
 export function missileFrame(
   kind: "heavy" | "rapid",
@@ -572,7 +572,7 @@ export function mineSolid(solids: WeaponSolids, step: number, blink: boolean): s
  * `r = R (1 - (1 - g)^3)` for `g = min(1, t / growMs)`, ending at `totalMs`; each alpha holds
  * its value until the step's end. Reduced motion holds the ring at `R` with the same steps.
  */
-export const BLAST = {
+const BLAST = {
   debris: {
     count: 8,
     from: 3.5,
@@ -750,7 +750,7 @@ export interface HeldFade {
 }
 
 /** The held fade of Ada's effects: alpha 1 over 0.6, 0.6 over 0.3, then 0.3. */
-export const HELD_FADE: HeldFade = {
+const HELD_FADE: HeldFade = {
   last: 0.3,
   steps: [
     [0.6, 1],
@@ -768,7 +768,7 @@ export function heldFade(x: number, fade: HeldFade = HELD_FADE): number {
  * `widths[0]` at the nose to `widths[1]` at the end, with butt ends; a miss tapers it to a
  * point over its last `taper` px.
  */
-export function beamBand(
+function beamBand(
   from: Vec,
   angle: number,
   length: number,

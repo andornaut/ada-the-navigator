@@ -2,7 +2,7 @@ import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import { BUTTON_GAP, type StartAction } from "../layout/index.ts";
 
-export interface StartActionData {
+interface StartActionData {
   readonly action: StartAction;
   readonly label: string;
   readonly role: "primary" | "secondary";

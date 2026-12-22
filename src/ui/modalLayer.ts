@@ -9,13 +9,13 @@ import { enterPressView } from "./actions/index.ts";
 import { adaForegroundInput } from "./foregroundInput.ts";
 
 /** A card's Kit modal options, and whether it opens beside live play. */
-export interface CardOptions extends ModalOptions {
+interface CardOptions extends ModalOptions {
   /** The card shares the stack beside live play, such as a Station or conversation card; omitted, it pauses play. */
   readonly besidePlay?: boolean;
 }
 
 /** A card layer on the shared Kit modal stack, opening Ada's cards. */
-export interface CardLayer extends ModalLayer {
+interface CardLayer extends ModalLayer {
   open(options: CardOptions, dialog: HTMLElement): () => void;
 }
 

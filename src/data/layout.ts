@@ -42,7 +42,7 @@ export const SPACING = {
 // Type roles: size and line box, and weight.
 export const TYPE = {
   body: { lineHeight: 20, size: 16, weight: 400 },
-  // The HUD weapon counts only, the one role below 16 (art/layout.md "Type").
+  // The HUD weapon counts only, the one role below 16 (art/layout.md "Type roles").
   count: { lineHeight: 14, size: 12, weight: 700 },
   heading: { lineHeight: 28, size: 24, weight: 700 },
   label: { lineHeight: 20, size: 16, weight: 700 },
@@ -704,7 +704,7 @@ export const MAP_SCREEN_LAYOUT = {
   /** Inward steps from the playable world extent filling the field. */
   minZoomStepsAboveWorldFit: 1,
   /**
-   * The shared Quests list's line buttons (art/map.md "Quests modal"): a chip slot
+   * The shared Quests list's line buttons (art/map.md "Shared Quests"): a chip slot
    * (MAP_SYMBOL.chip) from the face's inset, markGap, then the label on textColumn.
    */
   quests: {

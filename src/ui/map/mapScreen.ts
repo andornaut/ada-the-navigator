@@ -184,7 +184,7 @@ export interface MapScreenLabels {
   readonly zoomOut: string;
 }
 
-/** The map's labels from the player strings (gameplay/player-copy.md "Map"). */
+/** The map's labels from the player strings. */
 export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapScreenLabels {
   const label = (key: string) => strings[key] ?? "";
   const questLabels = Object.fromEntries(
@@ -288,7 +288,7 @@ export interface MapScreenState {
   readonly carrying: boolean;
 }
 
-export interface MapScreenOptions {
+interface MapScreenOptions {
   readonly shipFrame?: (heading: number) => string | undefined;
   /** Caller-owned dismissal label; standalone maps retain Close. */
   readonly closeLabel?: string;
@@ -363,7 +363,7 @@ export function placeLines(
 }
 
 /** The panel's height holding the empty note, and the reason below it while one shows: 52 or 80. */
-export function emptyPanelHeight(reason: boolean): number {
+function emptyPanelHeight(reason: boolean): number {
   const { padding, reasonGap } = MAP_PANEL;
   const line = TYPE.body.lineHeight;
   return 2 * padding + line + (reason ? reasonGap + line : 0);
@@ -867,7 +867,7 @@ ${noEntryGlyphStyle(TYPE.body.lineHeight, ".ada-controls .ada-map-reason > span"
 `;
 
 /** The tracked indicator's fill for each track (art/map.md "Symbols"). */
-export const MAP_TRACK_FACES: Readonly<Record<MapTrackFace, string>> = {
+const MAP_TRACK_FACES: Readonly<Record<MapTrackFace, string>> = {
   job: TASK_COLORS.job,
   manual: MAP_COLORS.ink,
   story: TASK_COLORS.story,
@@ -2187,9 +2187,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     },
     { passive: false },
   );
-  // Keyboard order follows screen order, the close X last (art/map.md "Keyboard"): the tools left
-  // to right, the places in reading order, the Place panel while it scrolls, its actions, the
-  // footer left to right, then the X. Tab and the arrow keys both step through it.
+  // Keyboard order follows screen order, the close X last (art/map.md "Interaction"): the tools
+  // left to right, the places in reading order, the Place panel while it scrolls, its actions,
+  // the footer left to right, then the X. Tab and the arrow keys both step through it.
   const focusOrder = () => [
     ...tools.querySelectorAll<HTMLButtonElement>("button"),
     ...placesLayer.querySelectorAll<HTMLButtonElement>("button"),

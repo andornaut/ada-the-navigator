@@ -67,6 +67,8 @@ describes their implementation.
   CSS and stylesheet-only code out of the layout entries.
 - **Page:** [`src/loading/`](loading/) drives the kit's DOM progress bar,
   and [`src/pwa/`](pwa/) holds cache policy and install and update flows.
+- **Audio:** [`src/platform/index.ts`](platform/index.ts) exposes `FeedbackSound`,
+  the feedback tones and the owner of the music player (`Music`).
 - **Build:** [`src/build/`](build/) holds the Node-only code the Vite build runs:
   the landing page and web manifest, the Phaser build, the stylesheet module, the
   icons, the precache and the security headers. No runtime module imports it.
@@ -78,12 +80,16 @@ describes their implementation.
 - **Layers:** [ESLint](../eslint.config.mjs) places every
   module of `src/` and `tools/` in a layer of the shared source-structure bands,
   lowest first: lib (`src/lib/` and the build label) and data, model, saving, art (`src/art/`), layout and input state,
-  platform (loading and PWA),
+  platform (loading, PWA and audio),
   ui, scene, entries, then support (build, tests, tools). Outside tests, imports point down only,
   including type-only imports, and reach another area only through its `index.ts`; authored
   data files are imported directly. The repository lint reports runtime cycles, and
   erased type-only edges may close a cycle within a layer. The layer table and rules are in
-  [`tools/eslint-import-layers.ts`](../tools/eslint-import-layers.ts).
+  [`tools/eslint-import-layers.ts`](../tools/eslint-import-layers.ts). The rules follow
+  string-literal specifiers only, so the browser tools' `import(new URL(...))` loads of
+  `src/` modules are outside them. `src/ui/layoutDom/` is not an encapsulated area: the
+  crash screen's action root imports `viewScaleBridge.ts` directly, because the area's
+  `index.ts` also re-exports the full layout.
 - **Test helpers:** [`src/testing/`](testing/) is importable only from tests and
   `src/testSetup.ts`: `launch.ts` pins launch seeds and drives a model through the
   opening and story pages, and `public-art.ts` reads Art's manifests from
@@ -227,10 +233,14 @@ opens the browser's prompt or that browser's menu steps.
 - **Cheats:** the browser-tab cheats are defined in [gameplay/cheats.md](../gameplay/cheats.md)
   and implemented in [`src/ui/cheats/cheats.ts`](ui/cheats/cheats.ts) and
   [`src/model/cheats.ts`](model/cheats.ts).
-- **Launch worlds:** `ADA_LAUNCH_SEED=<n> npm test` replays the suite in another
-  launch-seed world on demand; the test category runs only the default world.
+- **Launch worlds:** `ADA_LAUNCH_SEED=<n>` replays tests in another launch-seed world
+  on demand, through the launcher's `exec` form in
+  [isolated checks](../docs/reference/checks.md#native-commands-and-make); the test
+  category runs only the default world.
 - **Pacing:** [`tools/pacing-sim.ts`](../tools/pacing-sim.ts) simulates Stardust
-  pacing headlessly for Gameplay review.
+  pacing headlessly for Gameplay review. `--galaxy` takes 1 to 6. Only Sunflower,
+  Cartwheel and Whirlpool have route guard fights, and Andromeda and Phantom have no
+  measured typical income, so no pacing target.
 - **Layout:** [`tools/layout-dump.ts`](../tools/layout-dump.ts) dumps every computed
   UI layout result as canonical JSON.
 - **Browser smoke:** [`tools/browser-check.mjs`](../tools/browser-check.mjs) runs

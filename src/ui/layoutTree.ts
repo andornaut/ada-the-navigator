@@ -53,7 +53,7 @@ export interface AdaButtonPresentation<A extends string> {
   dispose(): void;
 }
 
-export interface AdaLayoutContext<A extends string> {
+interface AdaLayoutContext<A extends string> {
   readonly actionRoot: HTMLElement;
   readonly actions: ReadonlyMap<A, () => void>;
   readonly availability: (action: A) => ControlAvailability | { readonly kind: "disabled" };

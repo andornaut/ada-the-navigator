@@ -32,7 +32,7 @@ import {
 } from "./layout-dump.fixture.ts";
 
 /** The layout modules sampled by this diagnostic, keyed by file name. */
-export const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   "cardFrame.ts": cardFrame,
   "contentCard.ts": contentCard,
   "controls.ts": controls,
@@ -52,7 +52,7 @@ export const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unk
 };
 
 /** CSS display sizes: desktop, the base view, wide and narrow phones, portrait, fractional. */
-export const VIEWPORTS: readonly playView.Size[] = [
+const VIEWPORTS: readonly playView.Size[] = [
   { height: 720, width: 1280 },
   { height: 360, width: 720 },
   { height: 400, width: 900 },
@@ -68,7 +68,7 @@ export const VIEWPORTS: readonly playView.Size[] = [
 ];
 
 /** The frame insets each viewport is sampled with, in CSS px. */
-export const VIEWPORT_INSETS = { none: kitPlayView.NO_INSETS };
+const VIEWPORT_INSETS = { none: kitPlayView.NO_INSETS };
 
 const SIDES: readonly (keyof EdgeBox)[] = ["top", "right", "bottom", "left"];
 const COUNTS = [0, 1, 2, 3, 4, 5] as const;
@@ -571,7 +571,7 @@ function routeCases(call: ReturnType<typeof recorder>): void {
 }
 
 /** The dump: each module's constants, and every function case's arguments and result. */
-export function layoutDump(): unknown {
+function layoutDump(): unknown {
   const cases: Cases = {};
   const call = recorder(cases);
   viewportCases(call);
@@ -592,7 +592,7 @@ export function layoutDump(): unknown {
 }
 
 /** The dump as stable text: sorted keys, two-space indentation, a final newline. */
-export function formatLayoutDump(): string {
+function formatLayoutDump(): string {
   return `${JSON.stringify(layoutDump(), null, 2)}\n`;
 }
 

@@ -473,8 +473,8 @@ function validProfiledPacks(
     ) {
       return false;
     }
-    // A rolled pack's id names its encounter cell and roll (flight.ts placeAmbientGroup); a
-    // chunk-keyed pack id stays valid.
+    // A rolled pack's id names its encounter cell and roll (placeAmbientGroup in
+    // src/model/flight/worldGeneration.ts); a chunk-keyed pack id stays valid.
     if (/^pack:-?\d+,-?\d+#\d+$/.test(id)) {
       return true;
     }
@@ -1108,7 +1108,6 @@ function economyState(value: unknown): value is EconomyState {
     (value.cargo === undefined || isNonnegativeSafeInteger(value.cargo))
   );
 }
-/** Each paid amount is a whole number of Stardust toward one of the galaxy's projects, at most its cost. */
 /** Each greeted place is one of the galaxy's stations, greeted a whole number of times. */
 function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
   return (
@@ -1121,6 +1120,7 @@ function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
     )
   );
 }
+/** Each paid amount is a whole number of Stardust toward one of the galaxy's projects, at most its cost. */
 function donations(galaxy: GalaxyNumber, value: unknown): value is Record<string, number> {
   return (
     isRecord(value) &&

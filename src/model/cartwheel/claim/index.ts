@@ -12,7 +12,7 @@ import { cartwheelRequiredSites } from "../sites/index.ts";
 // Search one ore-grid cell beyond the ordinary cue range when the nearby fields cannot fit.
 export const CARTWHEEL_CLAIM_SEARCH_RADIUS = TARGET_MARKER_RANGE + ORE_FIELDS.cellSize;
 
-export interface CartwheelClaimFieldContext extends StationPlacementContext {
+interface CartwheelClaimFieldContext extends StationPlacementContext {
   readonly arrivals: readonly Vec[];
   /** Maximum reach from the field centre of the proposed encounter, including pursuit. */
   readonly combatClearance: number;

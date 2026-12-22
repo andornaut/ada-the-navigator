@@ -40,7 +40,7 @@ export interface RicochetContext {
  * Whether an object is an asteroid that ricochets: a static rock, placed or in an ore field, or a
  * planned moving rock. River debris, legacy orbiting rocks and quest debris do not.
  */
-export function ricochetRock(object: SpaceObject): boolean {
+function ricochetRock(object: SpaceObject): boolean {
   return (
     object.hp > 0 &&
     !object.river &&

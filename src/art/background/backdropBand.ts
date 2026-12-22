@@ -10,7 +10,7 @@ import {
 
 import { SCREEN } from "../../data/screen.ts";
 
-// Needle's edge-on band (art/needle.md "Flat band"): one thin line across the sky at a fixed
+// Needle's edge-on band (art/needle.md "Space look"): one thin line across the sky at a fixed
 // angle through a fixed point of the play view, drawn from data rather than a texture: two flat
 // strips along the line and point stars on an even pitch, offset across it by a fixed cycle.
 // Like a backdrop haze it is fixed to the screen, over the field fill and under the dust specks,
@@ -122,7 +122,7 @@ export function readBackdropBand(value: unknown): BackdropBand | undefined {
 }
 
 /** The line's alpha `d` logical px across it: the alphas of the strips that reach `d`, summed. */
-export function bandAlpha(band: Pick<BackdropBand, "profile">, d: number): number {
+function bandAlpha(band: Pick<BackdropBand, "profile">, d: number): number {
   return band.profile.reduce(
     (sum, { alpha, halfWidth }) => (Math.abs(d) <= halfWidth ? sum + alpha : sum),
     0,

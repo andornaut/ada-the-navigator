@@ -50,7 +50,6 @@ import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 export {
-  AWAITING_TAB,
   COMPACT_PORTRAITS,
   portraitFrame,
   SPEAKING_FRAME_MS,
@@ -892,8 +891,9 @@ export function createInteractionCard(
       }
       context = nextContext;
       presentation = panel.presentation;
-      const copy = interactionCopy(context, panel);
-      state.show(copy, panel, continues);
+      if (!state.shows(panel)) {
+        state.show(interactionCopy(context, panel), panel, continues);
+      }
       const next = JSON.stringify(panel);
       if (signature !== next) {
         signature = next;

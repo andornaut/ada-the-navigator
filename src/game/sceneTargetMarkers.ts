@@ -152,7 +152,7 @@ export function acknowledgeTargetDraws(context: TargetDrawContext): void {
   }
 }
 
-export type PrimitiveTargetShape =
+type PrimitiveTargetShape =
   | {
       readonly center: Vec;
       readonly filled: boolean;

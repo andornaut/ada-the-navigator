@@ -6,7 +6,7 @@ import type { PlatformWeapon } from "../data/enemySignatures.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import type { GalaxyNumber, WeaponLevel } from "../data/types.ts";
 
-export interface EquippedEnemyIdentity {
+interface EquippedEnemyIdentity {
   readonly archetype: EnemyActorKind;
   readonly id: string;
   readonly hullProfile?: HeavyHullProfile;

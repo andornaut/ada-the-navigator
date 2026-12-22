@@ -27,7 +27,7 @@ import { filterTexture, rockFrameTexture } from "./sceneAssets.ts";
 import { keylineReach, keylineSprite } from "./sceneHud.ts";
 
 /** The scene state and methods this module's functions use. */
-export type EffectsContext = Scene &
+type EffectsContext = Scene &
   Pick<
     GameScene,
     | "add"

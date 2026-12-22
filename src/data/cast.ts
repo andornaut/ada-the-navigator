@@ -80,7 +80,7 @@ const COMMUNITY_CAST = {
 } as const;
 
 /** Published chapter portraits, with their own sheet dimensions and neutral indices. */
-export const CHAPTER_CAST = {
+const CHAPTER_CAST = {
   "blurb-settler": { home: "phantom", name: "Blurbs", tab: "#b0c4ff" },
   dollop: { home: "phantom", name: "Dollop", tab: "#f2a6e6" },
   loom: { frames: 2, home: "needle", name: "Elder Loom", neutral: 1, tab: "#e9e3da" },
@@ -119,7 +119,7 @@ export const STORY_CAST: Readonly<Record<string, CastKey>> = {
 };
 
 /** Every cast sheet's one frame, which the manifests name `neutral`. */
-export const CAST_FRAMES = { frames: 1, neutral: 0 } as const;
+const CAST_FRAMES = { frames: 1, neutral: 0 } as const;
 
 /** A cast sheet's declared geometry; existing single-frame portraits keep their shared default. */
 export function castFrames(key: CastKey): { frames: number; neutral: number } {

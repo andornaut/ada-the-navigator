@@ -51,7 +51,7 @@ export interface NeedleChapterProgress extends NeedleProgress {
   briefed: boolean;
   practiceThanked: boolean;
 }
-export interface NeedleCue {
+interface NeedleCue {
   speaker: "loom" | "ada" | "astra";
   text: string;
 }

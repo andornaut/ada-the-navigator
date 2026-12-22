@@ -689,6 +689,6 @@ try {
   save("result.json", { passed: false, error: error.stack ?? String(error) });
   process.exitCode = 1;
 } finally {
-  clearTimeout(watchdog);
   await browser?.close();
+  clearTimeout(watchdog);
 }

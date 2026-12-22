@@ -32,7 +32,7 @@ export const ADA_UI_COLOURS = {
 } as const satisfies UiColours;
 
 /** The Kit text roles from Ada's type scale; supporting text is body type. */
-export const ADA_TEXT_ROLES = {
+const ADA_TEXT_ROLES = {
   body: TYPE.body,
   heading: TYPE.heading,
   label: TYPE.label,
@@ -40,7 +40,7 @@ export const ADA_TEXT_ROLES = {
 } as const satisfies TextRoles;
 
 /** Ada's own text roles beside the Kit's. */
-export const ADA_GAME_TEXT_ROLES = {
+const ADA_GAME_TEXT_ROLES = {
   count: TYPE.count,
   story: TYPE.story,
 } as const satisfies GameTextRoles;

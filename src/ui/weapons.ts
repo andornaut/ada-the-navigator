@@ -72,7 +72,7 @@ interface WeaponSelectorOptions {
   readonly reducedMotion: () => boolean;
 }
 
-export type WeaponButtonState = "empty" | "idle" | "selected";
+type WeaponButtonState = "empty" | "idle" | "selected";
 
 /**
  * Art's HUD button states: the selected weapon, an unselected weapon with no ammunition left,

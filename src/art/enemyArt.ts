@@ -188,7 +188,7 @@ export const HAMMER_ART_KEY = "capitalHammer";
  * The key a craft's frames are drawn under: in a family, its frigate and capital frames are its
  * galaxy's design under the class key; the Hammer is the coral capital's own frames.
  */
-export function familyFrameKey(key: string): string {
+function familyFrameKey(key: string): string {
   if (key === HAMMER_ART_KEY) {
     return "capital";
   }
@@ -614,7 +614,7 @@ export function mountedTop(
 }
 
 /** A top's aim index: its turret's world aim, or `(k + 8) mod 16` for an aft top at heading k. */
-export function topAim(aft: boolean, heading: number, aim: Vec): number {
+function topAim(aft: boolean, heading: number, aim: Vec): number {
   return aft ? (heading + ENEMY_HEADINGS / 2) % ENEMY_HEADINGS : aimIndex(aim);
 }
 
@@ -641,7 +641,7 @@ function partSet<T extends EnemyFrame>(
  * hardpoint, `enemy-{a}-{h}-capped-{k}` for each cappable mount and `enemy-{a}-{t}-top-{i}` for
  * each top design, all sixteen of each, or undefined when any is missing.
  */
-export function readPartArt<T extends EnemyFrame>(
+function readPartArt<T extends EnemyFrame>(
   archetype: string,
   layout: HardpointLayout,
   assets: readonly T[],

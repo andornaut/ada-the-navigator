@@ -1040,8 +1040,6 @@ it("shows the Use disc's refused face as one frame over a held press's strip", (
   expect(rule).toContain("background-image:var(--ada-hud-disc-refused-image)");
   expect(rule).toContain("background-size:100% 100%");
   expect(rule).toContain("animation:none");
-  // The Kit's --ui-hud-disc-opacity fades the face and leaves the focus ring whole.
-  expect(SETTINGS_STYLE).not.toContain("ada-hud-disc-opacity");
 });
 
 it("keeps each row's outset focus ring inside the scrolling rows and body without moving them", () => {

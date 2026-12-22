@@ -29,7 +29,7 @@ import {
 } from "../../world/index.ts";
 import { type EnemyTarget, formationReach, groupFormation } from "./enemyFormation.ts";
 
-export type { EnemyTarget, EscortTarget, GatherTarget } from "./enemyFormation.ts";
+export type { EnemyTarget } from "./enemyFormation.ts";
 
 /**
  * What an exclusion zone keeps out: static rocks, the starting footprints of rocks chosen to
@@ -623,68 +623,123 @@ interface Chunk {
   readonly origin: Vec;
 }
 
+/** A named input with the test that rejects it, run only when every earlier one passed. */
+type Check = readonly [subject: string, rejected: () => boolean];
+
+const firstRejected = (checks: readonly Check[]): string | undefined =>
+  checks.find(([, rejected]) => rejected())?.[0];
+
+/** The first rejected clump setting among one band's clump targets, or undefined. */
+function rejectedClump(targets: readonly RockTarget[]): string | undefined {
+  if (targets.length > 1) {
+    return "more than one clump in a band";
+  }
+  for (const { clump, shapes } of targets) {
+    const { chance, counts, gap, radius, scattered, sizes, spillNeighbours } = clump!;
+    const weights = Object.values(sizes);
+    const max = Math.max(...counts);
+    const rejected = firstRejected([
+      ["clump.chance", () => !isFraction(chance)],
+      ["clump.scattered", () => !isFraction(scattered)],
+      [
+        "clump.counts",
+        () =>
+          !counts.length ||
+          counts.some((count) => !Number.isSafeInteger(count) || count < 3 || count > 8),
+      ],
+      ["clump.gap", () => !isNonnegative(gap)],
+      ["clump.radius", () => !isNonnegative(radius)],
+      [
+        "clump.spillNeighbours",
+        () => !isNonnegativeSafeInteger(spillNeighbours) || spillNeighbours > 8,
+      ],
+      [
+        "clump.sizes weights",
+        () =>
+          !weights.every(isFraction) ||
+          Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) > EPSILON ||
+          sizes.small + sizes.medium <= 0,
+      ],
+      [
+        "clump.sizes against clump.counts",
+        () => max * sizes.huge >= 1 || max * sizes.large > 2 * (1 - max * sizes.huge),
+      ],
+      [
+        "clump.sizes without a shape",
+        () =>
+          Object.entries(sizes).some(
+            ([size, weight]) => weight > 0 && !shapes.some((shape) => shape.size === size),
+          ),
+      ],
+    ]);
+    if (rejected) {
+      return rejected;
+    }
+  }
+  return undefined;
+}
+
 function validate(rules: SpawnRules, region: SpawnRegion): void {
   const counts = [region.columns, region.rows, region.cell.x, region.cell.y];
   const tries = rules.bands.flatMap((band) =>
     [...band.enemies, ...band.rocks].map((target) => target.tries),
   );
   const clumps = rules.bands.map((band) => band.rocks.filter((target) => target.clump));
-  if (
-    clumps.some(
-      (targets) =>
-        targets.length > 1 ||
-        targets.some(({ clump, shapes }) => {
-          const { chance, counts, gap, radius, scattered, sizes, spillNeighbours } = clump!;
-          const weights = Object.values(sizes);
-          const max = Math.max(...counts);
-          return (
-            !isFraction(chance) ||
-            !isFraction(scattered) ||
-            !counts.length ||
-            counts.some((count) => !Number.isSafeInteger(count) || count < 3 || count > 8) ||
-            !isNonnegative(gap) ||
-            !isNonnegative(radius) ||
-            !isNonnegativeSafeInteger(spillNeighbours) ||
-            spillNeighbours > 8 ||
-            !weights.every(isFraction) ||
-            Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) > EPSILON ||
-            sizes.small + sizes.medium <= 0 ||
-            max * sizes.huge >= 1 ||
-            max * sizes.large > 2 * (1 - max * sizes.huge) ||
-            Object.entries(sizes).some(
-              ([size, weight]) => weight > 0 && !shapes.some((shape) => shape.size === size),
-            )
-          );
-        }),
-    ) ||
-    rules.bands.some((band) =>
-      band.moving.some((target) =>
-        Object.values(target.speed).some(
-          ([least, most]) => !(Number.isFinite(most) && least >= 0 && least <= most),
+  let rejected: string | undefined;
+  for (const targets of clumps) {
+    rejected = rejectedClump(targets);
+    if (rejected) {
+      break;
+    }
+  }
+  rejected ??= firstRejected([
+    [
+      "moving speed",
+      () =>
+        rules.bands.some((band) =>
+          band.moving.some((target) =>
+            Object.values(target.speed).some(
+              ([least, most]) => !(Number.isFinite(most) && least >= 0 && least <= most),
+            ),
+          ),
         ),
-      ),
-    ) ||
-    !counts.every(Number.isSafeInteger) ||
-    !tries.every((count) => Number.isSafeInteger(count) && count >= 1) ||
-    region.columns < 0 ||
-    region.rows < 0 ||
-    ![rules.gap, rules.search, rules.corridor ?? 0, rules.blend ?? 0].every(isNonnegative) ||
-    (rules.lattice !== undefined &&
-      !(
-        rules.lattice.cell > 0 &&
-        rules.lattice.spacing >= 0 &&
-        rules.lattice.spacing <= rules.lattice.cell &&
-        rules.lattice.occupancy >= 0 &&
-        rules.lattice.occupancy <= 1
-      )) ||
-    !rules.bands.length ||
-    rules.bands[0]!.from !== 0 ||
-    rules.bands.some((band, index) => index > 0 && band.from <= rules.bands[index - 1]!.from) ||
-    rules.order.length !== 3 ||
-    !(["enemies", "moving", "rocks"] as const).every((pass) => rules.order.includes(pass)) ||
-    rules.order.indexOf("moving") < rules.order.indexOf("rocks")
-  ) {
-    throw new RangeError("Invalid spawn rules or region");
+    ],
+    ["region columns, rows and cell", () => !counts.every(Number.isSafeInteger)],
+    ["tries", () => !tries.every((count) => Number.isSafeInteger(count) && count >= 1)],
+    ["region columns and rows", () => region.columns < 0 || region.rows < 0],
+    [
+      "gap, search, corridor and blend",
+      () => ![rules.gap, rules.search, rules.corridor ?? 0, rules.blend ?? 0].every(isNonnegative),
+    ],
+    [
+      "lattice",
+      () =>
+        rules.lattice !== undefined &&
+        !(
+          rules.lattice.cell > 0 &&
+          rules.lattice.spacing >= 0 &&
+          rules.lattice.spacing <= rules.lattice.cell &&
+          rules.lattice.occupancy >= 0 &&
+          rules.lattice.occupancy <= 1
+        ),
+    ],
+    [
+      "bands",
+      () =>
+        !rules.bands.length ||
+        rules.bands[0]!.from !== 0 ||
+        rules.bands.some((band, index) => index > 0 && band.from <= rules.bands[index - 1]!.from),
+    ],
+    [
+      "order",
+      () =>
+        rules.order.length !== 3 ||
+        !(["enemies", "moving", "rocks"] as const).every((pass) => rules.order.includes(pass)) ||
+        rules.order.indexOf("moving") < rules.order.indexOf("rocks"),
+    ],
+  ]);
+  if (rejected) {
+    throw new RangeError(`Invalid spawn rules or region: ${rejected}`);
   }
 }
 
@@ -996,7 +1051,7 @@ function largestRock(rules: SpawnRules): number {
 }
 
 /** The farthest a clump rock's footprint reaches beyond its own chunk. */
-export function clumpOverhang(rules: SpawnRules): number {
+function clumpOverhang(rules: SpawnRules): number {
   return Math.max(
     0,
     ...rules.bands.flatMap((band) =>
@@ -1014,7 +1069,7 @@ export function clumpOverhang(rules: SpawnRules): number {
  * and whose clump centres share its space: two clump rocks' footprints, each within the clump
  * overhang of its own chunk, with the gap between them.
  */
-export function clumpRing(rules: SpawnRules): number {
+function clumpRing(rules: SpawnRules): number {
   const overhang = clumpOverhang(rules);
   return overhang > 0 ? Math.ceil((2 * overhang + rules.gap) / rules.chunkSize) : 0;
 }
@@ -1653,11 +1708,12 @@ export function planRegion(
   };
   // Spilled clump rocks. A chunk first places its own clump's rocks without room in its own
   // lanes, around its base: its scattered and feature rocks and every clump that can reach it.
-  // A rock still without room tries the chunk's 8 neighbours in its own seeded order and goes to
-  // the first whose base, with that neighbour's own spills, has room for it there. Each chunk
-  // then places the rocks that chose it, largest first, at the position found, or at a fresh
-  // one when an earlier arrival took that space. Every step is a function of nearby chunks
-  // alone, so a chunk receives the same spills whichever chunk generated first.
+  // A rock still without room tries up to `spillNeighbours` of the chunk's 8 neighbours in its
+  // own seeded order and goes to the first whose base, with that neighbour's own spills, has
+  // room for it there. Each chunk then places the rocks that chose it, largest first, at the
+  // position found, or at a fresh one when an earlier arrival took that space. Every step is a
+  // function of nearby chunks alone, so a chunk receives the same spills whichever chunk
+  // generated first.
   const NEIGHBOURS = [-1, 0, 1]
     .flatMap((dx) => [-1, 0, 1].map((dy) => ({ x: dx, y: dy })))
     .filter(({ x, y }) => x || y);

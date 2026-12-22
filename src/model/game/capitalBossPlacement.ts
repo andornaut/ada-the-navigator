@@ -280,7 +280,7 @@ export function prepareSunflowerBoss(
 }
 
 /** A capital encounter one flight step resolves. */
-export type CapitalOutcome =
+type CapitalOutcome =
   | { readonly kind: "claim" | "needle" | "phantomSurrendered" | "redact" | "sunflower" }
   | { readonly kind: "sounder"; readonly outcome: "defeated" | "disabled" }
   | { readonly kind: "sunflowerCacheClaimed" };

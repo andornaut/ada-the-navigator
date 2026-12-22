@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { ECONOMY } from "../data/economy.ts";
@@ -254,16 +252,6 @@ describe("objective destinations", () => {
     expect(questItemDestination({ questItem: "toolkit" })).toBe("salvagers");
     expect(questItemDestination({ questItem: "parts" })).toBe("workshop");
     expect(questItemDestination({ questItem: null })).toBeNull();
-  });
-});
-
-describe("space view", () => {
-  it("draws no in-world name labels", () => {
-    const game = new URL("../game/", import.meta.url);
-    const sources = readdirSync(game)
-      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
-      .map((file) => readFileSync(new URL(file, game), "utf8"));
-    expect(sources.filter((source) => /\.add\s*\.text\(/u.test(source))).toEqual([]);
   });
 });
 

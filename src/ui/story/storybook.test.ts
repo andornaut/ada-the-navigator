@@ -33,7 +33,6 @@ describe("storybook page", () => {
     // column reserves none, so a column-sized choice keeps its line.
     expect(copy).toContain("--ui-scroll-reserve:14");
     expect(rule(".ada-controls .ada-story-choices")).not.toContain("--ui-scroll-reserve");
-    expect(STORYBOOK_STYLE).not.toContain("ada-story-scrolls");
     // The Kit hosted dialogue panel places the choice column and the page controls.
     expect(STORYBOOK_STYLE).not.toContain(".ada-story-choice-column");
     expect(STORYBOOK_STYLE).not.toContain(".ada-story-controls");

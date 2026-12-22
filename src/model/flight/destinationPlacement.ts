@@ -113,10 +113,7 @@ export function ensureDestination(
 }
 
 /** A flight's placed story places, reserved sites included, by id. */
-export function placedStoryPlaces(
-  flight: FlightState,
-  ids: readonly string[],
-): ReadonlyMap<string, Vec> {
+function placedStoryPlaces(flight: FlightState, ids: readonly string[]): ReadonlyMap<string, Vec> {
   const placed = new Map<string, Vec>();
   for (const id of ids) {
     const site =

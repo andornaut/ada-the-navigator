@@ -21,7 +21,7 @@ import {
 export type KeeperKey = CastKey | "archie";
 
 /** The model supplies completion only after the approved Phantom aftermath is complete. */
-export interface StationKeeperContext extends StationPlacementContext {
+interface StationKeeperContext extends StationPlacementContext {
   readonly phantomComplete?: boolean;
 }
 
@@ -38,7 +38,7 @@ export interface StationGreeting {
   readonly line: string;
 }
 
-export interface StationKeeper {
+interface StationKeeper {
   readonly greetings: KeeperGreetings;
   readonly key: KeeperKey;
 }

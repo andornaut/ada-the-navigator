@@ -10,7 +10,7 @@ export interface BackLayer {
   isOpen(): boolean;
 }
 
-export interface BackStack {
+interface BackStack {
   // Whether any layer is open.
   anyOpen(): boolean;
   // Closes the innermost open layer, if any, and says whether one was.
@@ -39,7 +39,7 @@ export function createBackStack(): BackStack {
   };
 }
 
-export type BackOutcome = "closed" | "none" | "paused";
+type BackOutcome = "closed" | "none" | "paused";
 
 // One back press: the innermost open layer closes, or the Paused card opens where it can (in
 // flight and on Ada's room page), or nothing happens.

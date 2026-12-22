@@ -77,7 +77,7 @@ type FitCamera = Pick<
 
 // The scroll that keeps the play view's centre where the game area puts it on a camera over the
 // whole canvas, its world scaled by zoom about that centre: at zoom 1, the game area's shift.
-export function fieldScroll(shift: Point, zoom: number): Point {
+function fieldScroll(shift: Point, zoom: number): Point {
   const centre = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
   return { x: centre.x - (shift.x + centre.x) / zoom, y: centre.y - (shift.y + centre.y) / zoom };
 }

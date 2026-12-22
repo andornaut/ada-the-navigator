@@ -63,6 +63,11 @@ function launch(seed?: number): GameModel {
     seed === undefined ? supportEntropy : () => seed,
     SAVE_RESTORE,
   );
+  board(model);
+  return model;
+}
+/** Starts Needle's flight in the model's campaign with every galaxy open and lesson heard. */
+function board(model: GameModel): void {
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   for (const progress of Object.values(model.state.progress)) {
     progress.opened = true;
@@ -71,7 +76,6 @@ function launch(seed?: number): GameModel {
     ...CONVERSATIONS.filter(({ trigger }) => trigger.kind === "lesson").map(({ id }) => id),
   );
   model.startGalaxy(4);
-  return model;
 }
 function visit(model: GameModel, id: string): void {
   const flight = model.state.flight!;
@@ -997,6 +1001,15 @@ describe("mounted Needle interactions", () => {
     model.choose("confirmDrop");
     expect(model.state.tasks[4]).toBeUndefined();
     expect(model.state.progress[4].needle).toEqual(progress);
+  });
+
+  it("meets Elder Loom in a campaign restarted in the same session", () => {
+    const model = launch();
+    model.backToTitle();
+    model.restart();
+    board(model);
+    learn(model);
+    expect(model.state.seenConversations).toContain("meeting:4:avi");
   });
 
   it("rejects invented Needle namespaces and preserves ordinary station Dock", () => {

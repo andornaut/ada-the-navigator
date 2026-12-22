@@ -19,7 +19,7 @@ export const MAP_CLOSE_REACH = "--ada-map-close-reach";
 // Logical px a computed length may read past a whole value.
 const EDGE_SLACK = 0.05;
 
-export interface MapFrameOptions {
+interface MapFrameOptions {
   /** The card's data-dialog name. */
   readonly dialog: string;
   /** The frame root's class, for its stacking order over the HUD. */
@@ -29,7 +29,7 @@ export interface MapFrameOptions {
   readonly label: string;
 }
 
-export interface MapFrame {
+interface MapFrame {
   /** The full-area frame root: append it to the controls overlay, and hide it while closed. */
   readonly element: HTMLElement;
   /** The role="dialog" card, holding the field and the close X. */

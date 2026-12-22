@@ -253,6 +253,7 @@ function collect(name) {
   const before = json(resolve(directory, "source.json"));
   const state = JSON.parse(docker(["inspect", "--format", "{{json .State}}", name]));
   if (state.Running) {
+    console.error(`${name} is still running; collect it again later.`);
     process.exitCode = 75;
     return;
   }
@@ -402,17 +403,16 @@ async function serve() {
 try {
   const [command, ...rest] = process.argv.slice(2);
   const captures = rest[0] === "--captures";
-  const argument = captures ? rest[1] : rest[0];
   // Art review capture sets to run, by name (tools/browser-captures.mjs); none runs the default.
-  const sets = captures ? rest.slice(2) : [];
-  if (sets.some((set) => !/^[a-z][a-z0-9-]*$/.test(set))) {
-    throw new Error("Capture set names are lowercase words joined by hyphens");
-  }
-  if (command === "start") {
+  const [argument, ...sets] = captures ? rest.slice(1) : rest;
+  if (command === "start" && argument !== undefined && (captures || sets.length === 0)) {
+    if (sets.some((set) => !/^[a-z][a-z0-9-]*$/.test(set))) {
+      throw new Error("Capture set names are lowercase words joined by hyphens");
+    }
     start(argument, captures ? "captures" : "browser", sets);
-  } else if (command === "collect") {
+  } else if (command === "collect" && rest.length === 1) {
     collect(argument);
-  } else if (command === "serve") {
+  } else if (command === "serve" && rest.length === 0) {
     await serve();
   } else {
     throw new Error(

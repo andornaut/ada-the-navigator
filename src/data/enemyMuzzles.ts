@@ -145,7 +145,7 @@ export function readMuzzleArt(file: HardpointsFile): MuzzleArt {
  * A hull design's fixed front guns from Art's hardpoints file: each `facing` hardpoint's id and
  * its offset as a fraction of the hull width. Empty for a file without front guns.
  */
-export function readFrontGunMounts(file: HardpointsFile): FrontGunMount[] {
+function readFrontGunMounts(file: HardpointsFile): FrontGunMount[] {
   const width = file.hull?.width;
   return file.hardpoints.flatMap(({ aim, id, offset }) => {
     if (aim !== "facing") {

@@ -6,7 +6,7 @@ import type { AdaLayoutSchema } from "../layoutTree.ts";
 export type ResourceAction =
   "close-resource" | "resource-quests" | "resource-track" | "resource-use" | "dismiss-resource";
 
-export interface ResourceFooterData {
+interface ResourceFooterData {
   readonly closeLabel: string;
   readonly questsLabel?: string;
 }

@@ -140,7 +140,7 @@ export interface ConversationEligibilityFacts {
   readonly resolved: boolean;
 }
 
-export interface ShowingConversation {
+interface ShowingConversation {
   readonly achievement?: true;
   readonly taskCategory?: DialogueCategory;
   readonly discoveryFadeEnd?: number;
@@ -290,7 +290,7 @@ export function liveFrigate(object: SpaceObject): boolean {
 }
 
 /** A heavy battle is in sight when the ship is visible or it or an escort engages Ada. */
-export function heaviesInSight(
+function heaviesInSight(
   view: { readonly height: number; readonly width: number },
   flight: Pick<FlightState, "objects" | "player">,
   archetype: "capital" | "frigate",
@@ -411,7 +411,7 @@ export class ConversationDirector {
   private quietFor = 0;
   private random: Random;
   private galaxy: GalaxyNumber | null = null;
-  private readonly seen: string[];
+  private seen: string[];
   private shieldWarned = false;
   private scanLessonAfterPenny = false;
   private scanLessonValid: () => boolean = () => true;
@@ -586,6 +586,14 @@ export class ConversationDirector {
   endFlight(): void {
     this.reset();
     this.galaxy = null;
+  }
+
+  /** Restart: the new campaign's saved list, with nothing kept from the campaign before. */
+  restart(seen: string[]): void {
+    this.endFlight();
+    this.seen = seen;
+    this.decks.clear();
+    this.sensedPoints = [];
   }
 
   /** Completion can also mark a lesson seen, but only displayed instruction counts as heard. */

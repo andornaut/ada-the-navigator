@@ -121,7 +121,7 @@ export type AchievementEvent =
   | { readonly kind: "hostileStationDefeated"; readonly id: string };
 
 /** The story progress the story achievements read when they are reached. */
-export type AchievementGame = Pick<GameState, "progress" | "prologueSeen">;
+type AchievementGame = Pick<GameState, "progress" | "prologueSeen">;
 
 export function newAchievements(): AchievementState {
   return {

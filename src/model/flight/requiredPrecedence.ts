@@ -28,7 +28,7 @@ import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts
 import { arrivalPoints, questGuardPlacementContext, SCENERY } from "./flightShared.ts";
 import { clearLayoutObjects } from "./placement.ts";
 
-export interface RequiredFormation {
+interface RequiredFormation {
   /** The reserved guard and support, leader first; activation moves them off their spot if needed. */
   readonly actors: readonly SpaceObject[];
   /** The population the formation's budget counts, its own actors excluded. */

@@ -11,6 +11,7 @@ import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { ambientPackId, packMemberId } from "./geography.ts";
+import { landmarkSites } from "./landmarks.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, PickupRelease, SpaceObject } from "./types.ts";
 
@@ -951,5 +952,76 @@ describe("bounded retreat save state", () => {
       },
     });
     expect(restoreSave(JSON.stringify(snapshot))).toBeNull();
+  });
+});
+
+describe("optional saved fields", () => {
+  const launched = (): GameState => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    playOpening(model);
+    return model.saveDocument();
+  };
+  const flight = (fields: object) => (save: GameState) => Object.assign(save.flight!, fields);
+  const progress = (galaxy: 1 | 2, fields: object) => (save: GameState) =>
+    Object.assign(save.progress[galaxy], fields);
+  const station = stationsNear(ECONOMY, 1, 40_000, { x: 0, y: 0 })[0]!.id;
+  const landmark = landmarkSites(1)[0]!.id;
+  const charts = { charted: [landmark], unsoldCharts: [landmark] };
+
+  // Wrongly rejecting a valid field resets the campaign, so each keeps a round trip.
+  it.each([
+    ["a guard summons awaiting its cue", flight({ guardCues: ["a"], guardSummons: { a: null } })],
+    ["a timed guard summons", flight({ guardCues: ["a"], guardSummons: { a: 3 } })],
+    ["a station welcome", flight({ stationWelcome: { lines: ["Hello."], station } })],
+    ["a pending chart reminder", progress(1, { ...charts, chartSaleReminder: { remaining: 5 } })],
+    [
+      "a played chart reminder",
+      progress(1, { ...charts, chartSaleReminder: { played: true, remaining: 0 } }),
+    ],
+    ["Cartwheel project pricing", progress(2, { cartwheelProjectPricing: { version: 1 } })],
+  ])("restores %s unchanged", (_name, edit) => {
+    const save = launched();
+    edit(save);
+    expect(restoreSave(save)).toEqual(save);
+  });
+
+  it.each([
+    ["a guard summons without its cue", flight({ guardCues: [], guardSummons: { a: null } })],
+    ["a guard summons at a negative time", flight({ guardCues: ["a"], guardSummons: { a: -1 } })],
+    ["a guard summons list", flight({ guardCues: ["a"], guardSummons: ["a"] })],
+    ["an encounter cell key that is not a cell", flight({ encounterCells: { "0;0": null } })],
+    ["an encounter cell holding a number", flight({ encounterCells: { "0,0": 1 } })],
+    [
+      "a welcome from an unknown station",
+      flight({ stationWelcome: { lines: ["Hello."], station: "?" } }),
+    ],
+    ["a welcome without lines", flight({ stationWelcome: { lines: [], station } })],
+    ["a welcome with an empty line", flight({ stationWelcome: { lines: [""], station } })],
+    [
+      "a chart reminder without unsold charts",
+      progress(1, { chartSaleReminder: { remaining: 5 } }),
+    ],
+    [
+      "a chart reminder with negative time",
+      progress(1, { ...charts, chartSaleReminder: { remaining: -1 } }),
+    ],
+    [
+      "a played chart reminder with time left",
+      progress(1, { ...charts, chartSaleReminder: { played: true, remaining: 5 } }),
+    ],
+    ["project pricing outside Cartwheel", progress(1, { cartwheelProjectPricing: { version: 1 } })],
+    [
+      "an unknown project pricing version",
+      progress(2, { cartwheelProjectPricing: { version: 2 } }),
+    ],
+    [
+      "project pricing crediting an unknown project",
+      progress(2, { cartwheelProjectPricing: { grandfathered: ["?"], version: 1 } }),
+    ],
+  ])("rejects %s", (_name, edit) => {
+    const save = launched();
+    edit(save);
+    expect(restoreSave(save)).toBeNull();
   });
 });

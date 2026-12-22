@@ -134,8 +134,9 @@ export interface EnemyState {
    */
   circleFlip?: { at: number; side: -1 | 1 };
   /**
-   * A heavy with every weapon hardpoint destroyed: it stops attacking and steering, coasts to
-   * rest and no longer counts for battle (gameplay/ships.md "Heavy hull and disabling").
+   * A powered-down heavy, such as a placed wreck, a hulk or the surrendered flagship: it stops
+   * attacking and steering, coasts to rest and no longer counts for battle (gameplay/ships.md
+   * "Heavy hull and defeat").
    */
   disabled: boolean;
   engaged: boolean;
@@ -160,7 +161,7 @@ export interface EnemyState {
   heading: Point | null;
   home: Point;
   readonly hullProfile?: HeavyHullProfile;
-  /** Hull hp; a heavy's is its hull HP (gameplay/ships.md "Heavy hull and disabling"). */
+  /** Hull hp; a heavy's is its hull HP (gameplay/ships.md "Heavy hull and defeat"). */
   hp: number;
   id: string;
   /** Where the ship last saw Ada; an engaged ship steers here while she is unseen. */

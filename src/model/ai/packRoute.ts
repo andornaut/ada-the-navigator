@@ -18,7 +18,7 @@ export interface PackMember {
 }
 
 /** A member's moving place on its pack's shared route. */
-export interface PackSlot {
+interface PackSlot {
   /** Where the member should be now. */
   readonly point: Point;
   /** The route's unit direction of travel at that point. */

@@ -740,6 +740,13 @@ interface MarkedPoiVisit {
   heard: boolean;
 }
 
+/** What one step's flight events mapped and discovered, for the step's cues. */
+interface FlightEventOutcomes {
+  readonly mapped: string[];
+  readonly poiConfirmations: PoiConfirmation[];
+  readonly stationsDiscovered: string[];
+}
+
 /** A source of uniform unsigned 32-bit draws, read for each new flight's geography and seed. */
 export type Entropy = () => number;
 
@@ -861,8 +868,8 @@ export class GameModel {
   private jobMoments: "jobComplete"[] = [];
   /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
   private chartedForSale = false;
-  /** Whether Ada has docked this flight, which marks the dock lesson done. */
-  private dockedThisFlight = false;
+  /** Ada has docked in this campaign, which skips the dock lesson. */
+  private hasDocked = false;
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
   private greeting: StationGreetingVisit | null = null;
   private readonly achievementCelebrations = new AchievementCelebrations(() => this.state);
@@ -2485,6 +2492,10 @@ export class GameModel {
     this.scannedLandmarks = [];
     this.chartedForSale = false;
     this.scanOutcomes = [];
+    // A load reads earlier dockings from the greeted stations, as the achievements do.
+    this.hasDocked ||= Object.values(this.state.progress).some(({ greetings }) =>
+      Object.values(greetings).some((visits) => visits > 0),
+    );
     // The line pools shuffle from the flight's own seed, so they never draw on launch seeds.
     this.talk.beginFlight(
       this.state.selectedGalaxy,
@@ -3598,9 +3609,6 @@ export class GameModel {
       name: this.jobTextIn(flight.galaxy, held).title,
     };
     this.finishJob(flight);
-    if (this.held?.id === held.id) {
-      return false;
-    }
     // A surveyed landmark pays only its job and is never sold.
     this.withdrawChart(flight.galaxy, held.target.id);
     this.emitScanOutcome(flight, held.target.id, source, [{ kind: "quest", quest }]);
@@ -4158,7 +4166,7 @@ export class GameModel {
         );
       }
     }
-    this.dockedThisFlight = true;
+    this.hasDocked = true;
     // The keeper's chart line shows first; the sale's notice follows it.
     const sale = this.sellCharts(f.galaxy);
     this.greet(f.galaxy, id, sale?.line);
@@ -5146,157 +5154,11 @@ export class GameModel {
     const finishedMap = this.explore(f, flownFrom);
     this.flightEvents = events;
     this.pullLoadout();
-    const mapped: string[] = this.scannedLandmarks.splice(0);
-    const stationsDiscovered: string[] = [];
-    const poiConfirmations: PoiConfirmation[] = mapped.map((id) => ({
-      cue: { id, kind: "storyPlace" },
-    }));
-    // Apply durable outcomes from the entire physics step before a depletion can end the flight.
-    let defeated: Set<string> | undefined;
-    let oreCollected = 0;
-    for (const event of events) {
-      if (event.type === "enemyDestroyed") {
-        (defeated ??= new Set()).add(event.id);
-      } else if (event.type === "collected") {
-        oreCollected += event.ore ?? 0;
-      }
+    const outcomes = this.applyFlightEvents(f, events, context, sounderFighting, finishedMap);
+    if (!outcomes) {
+      return shieldLost;
     }
-    if (oreCollected > 0) {
-      this.recordAchievement({ amount: oreCollected, kind: "oreCollected" });
-    }
-    if (defeated) {
-      recordCombatDefeats(this.state.achievements, defeated.size);
-    }
-    for (const outcome of capitalOutcomes(this.current, f, events, sounderFighting)) {
-      switch (outcome.kind) {
-        case "phantomSurrendered":
-          if (context) {
-            this.resolvePhantomSurrender(context);
-          }
-          break;
-        case "sounder":
-          this.resolveSounder(f, outcome.outcome);
-          break;
-        case "sunflower":
-          this.resolveSunflowerBoss(f, "defeated");
-          break;
-        case "sunflowerCacheClaimed": {
-          const boss = this.current.capitalBoss;
-          if (boss?.phase === "resolved") {
-            boss.cacheClaimed = true;
-            if (this.pointTracked(f, SUNFLOWER_CAPITAL_BOSS.routeId)) {
-              delete f.track;
-            }
-          }
-          break;
-        }
-        case "needle":
-          this.resolveNeedleBoss("defeated");
-          break;
-        case "redact":
-          this.resolveRedact(f, "defeated");
-          break;
-        case "claim":
-          this.resolveCartwheelClaim(f, "defeated");
-          break;
-      }
-    }
-    for (const event of events) {
-      if (event.type === "earlyEncounterCue") {
-        this.talk.encounterCue(
-          `chapter:encounter:${event.encounter}`,
-          EARLY_ENCOUNTER_CUES[event.encounter],
-          () => {
-            const boss = capitalBossActor(f, event.id);
-            return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
-          },
-        );
-      }
-      if (event.type === "cartwheelPatrolWarning") {
-        this.talk.chapterCue({
-          speaker: "astra",
-          text: "Patrol ahead. Use the rocks for cover or take the marked route around.",
-        });
-      }
-      if (event.type === "guardCue") {
-        senseRouteGuards(this.markerStore(f), f, event.id);
-      }
-      if (
-        event.type === "enemyDestroyed" ||
-        event.type === "collected" ||
-        event.type === "debrisCleared" ||
-        event.type === "asteroidDestroyed"
-      ) {
-        this.markerRegistry.forget({ store: this.markerStore(f) }, event.id);
-      }
-      if (event.type === "hostileStationDefeated") {
-        this.recordAchievement({ id: event.id, kind: "hostileStationDefeated" });
-      }
-      if (event.type === "shieldRecoveredFromCritical") {
-        this.recordAchievement({ kind: "shieldRecoveredFromCritical" });
-      }
-      if (event.type === "depleted") {
-        if (finishedMap || defeated) {
-          this.achievementCelebrations.sync();
-        }
-        this.jumpHome();
-        return shieldLost;
-      }
-      if (event.type === "stardust") {
-        this.state.economy.stardust += event.amount;
-      }
-      if (event.type === "outOfAmmo") {
-        this.notify(
-          fill(this.label("outOfAmmo"), { weapon: weaponName(this.content.labels, event.weapon) }),
-        );
-      }
-      if (event.type === "stationDiscovered" && !this.current.stations.includes(event.id)) {
-        this.current.stations.push(event.id);
-        stationsDiscovered.push(event.id);
-        const station = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, event.id);
-        if (station) {
-          poiConfirmations.push({
-            cue: { id: event.id, kind: "station" },
-            relevant: this.poiNearby(f, station),
-          });
-        }
-      }
-      if (event.type === "enemyDestroyed") {
-        this.current.destroyedEnemies++;
-      }
-      if (event.type === "upgradeCollected") {
-        this.collectUpgrade(event.id, f);
-      }
-      if (event.type === "ammoCollected") {
-        this.collectAmmoPack(event.id, f);
-      }
-      // Touching the guarded holodisk recovers it, like a pickup; it never becomes a travel
-      // destination.
-      if (event.type === "discovered" && event.id === "holodisk" && f.galaxy === 3) {
-        if (this.holodiskWaypoint && this.holodiskTouched(f)) {
-          this.pickUpWhirlpoolDisk(f);
-        }
-        continue;
-      }
-      if (event.type === "discovered" && !this.current.known.includes(event.id)) {
-        this.current.known.push(event.id);
-        this.current.discoveries++;
-        const confirmed = discoveryConfirmation(this.current, f, event.id);
-        if (confirmed) {
-          const { place, role } = confirmed;
-          mapped.push(event.id);
-          poiConfirmations.push({
-            cue: { id: event.id, kind: "storyPlace", ...(role ? { role } : {}) },
-            ...(place ? { relevant: this.poiNearby(f, place) } : {}),
-          });
-        }
-      }
-      if (event.type === "debrisCleared" && whaleDebrisCleared(this.current, f)) {
-        this.withTaskGuidance(f, {}, () => {
-          this.current.stage = 2;
-        });
-      }
-    }
+    const { mapped, poiConfirmations, stationsDiscovered } = outcomes;
     // However the hub became known, it is one of Cartwheel's discovered stations.
     if (recordHubStation(this.current, f)) {
       stationsDiscovered.push(HUB_STATION);
@@ -5304,85 +5166,7 @@ export class GameModel {
     this.stepJob(f);
     this.stepCalf(dt, f);
     this.advanceCourier(f, f.time - flightTimeBeforeStep);
-    if (context && previousChapterPosition) {
-      const eyeLit = this.current.needle?.eyeLit ?? 0;
-      const arrival = runtime?.afterStep?.(context, dt, previousChapterPosition, events);
-      const eyeComplete =
-        f.galaxy === 4 &&
-        eyeLit < NEEDLE.eyeGates &&
-        this.current.needle?.eyeLit === NEEDLE.eyeGates;
-      if (arrival) {
-        this.talk.poiArrival(arrival.place, arrival.line, {
-          chapterArrival: true,
-          onFirstShowing: () => this.coverPoiArrival(f, arrival.place),
-          onceId: arrival.id,
-          relevant: () =>
-            this.state.flight === f &&
-            this.screen === "space" &&
-            !this.state.dialogue &&
-            !this.state.docked &&
-            !this.suspendedInteraction &&
-            arrival.relevant(),
-        });
-      }
-      if (f.galaxy === 5) {
-        const warning = takeAndromedaCourierWarning(f);
-        if (warning) {
-          const stage = this.current.stage;
-          this.talk.encounterCue(
-            "chapter:encounter:andromedaCourier",
-            warning,
-            () => this.state.flight === f && this.current.stage === stage,
-          );
-        }
-      }
-      if (f.galaxy === 4) {
-        prepareNeedleBoss(this.bossPlacement, context);
-        this.cueCapitalBoss(4);
-      } else if (f.galaxy === 5) {
-        prepareRedact(this.bossPlacement, context);
-        this.cueCapitalBoss(5);
-      }
-      const course = stepNeedleThread(this.content, this.state, previousChapterPosition, f);
-      if (course) {
-        if (course.missed) {
-          this.talk.chapterCue({ speaker: "elderLoom", text: NEEDLE_LEARNING.tooFast });
-        }
-        if (course.finished) {
-          this.finishActivity(
-            f.galaxy,
-            course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
-            course.cleanRun ? "needleCleanCourse" : undefined,
-          );
-          setNeedleActivity(f, false);
-          retireNeedleActivityPatrols(this.content, f);
-        } else {
-          ensureNeedleActivityPatrols(this.content, f);
-        }
-      }
-      for (const cue of f.needle?.chatter.splice(0) ?? []) {
-        this.talk.chapterCue({
-          speaker: cue.speaker === "loom" ? "elderLoom" : cue.speaker,
-          text: cue.text,
-        });
-      }
-      if (eyeComplete) {
-        this.cueFlightReaction(f, "needleEye");
-      }
-      if (f.phantom) {
-        if (this.current.phantom?.surrenderAftermathDue) {
-          for (const key of PHANTOM_FINALE_CHATTER) {
-            if (
-              !f.phantom.chatter.includes(key) &&
-              !this.state.seenConversations.includes(`chapter:phantom:${key}`)
-            ) {
-              f.phantom.chatter.push(key);
-            }
-          }
-        }
-        this.talk.queuePhantomChatter(f.phantom.chatter);
-      }
-    }
+    this.stepChapter(f, runtime, context, dt, previousChapterPosition, events);
     materializeGeneratedHostileStations(this.content, this.current, f);
     // A completed hop must be observed before clearing its location as untargetable.
     this.followQuestSteps();
@@ -5416,47 +5200,7 @@ export class GameModel {
         sensing.loaded.add(id);
       }
     }
-    const { approach, unknownPoi } = this.inProjection(f, () => {
-      // Only the landmarks and sites in the cells around Ada can lie within Penny's range.
-      const index = this.siteIndexOf(f);
-      const near = siteIndexesNear(index, CONVERSATION_TUNING.pennyRange, f.player);
-      const worldSide = flightWorldContext(f).worldSide;
-      const sensed = pennyPoints(
-        { flight: f, holodiskWaypoint: this.holodiskWaypoint, progress: this.current, worldSide },
-        near.map((at) => index.list[at]!).filter(({ id }) => !this.scannedSite(id)),
-      );
-      // Stations load as objects only within the respawn radius, so the undiscovered ones beyond
-      // it come from the flight's station layout: each one within Penny's range gains its marker
-      // and map entry now, and her line waits until it loads.
-      const loaded = new Set(f.objects.map(({ id }) => id));
-      const stations = pennyPoints(
-        {
-          flight: { objects: [], player: f.player },
-          holodiskWaypoint: false,
-          progress: this.current,
-          worldSide,
-        },
-        worldStationsNear(
-          this.stationContext(f),
-          ECONOMY,
-          f.galaxy,
-          CONVERSATION_TUNING.pennyRange,
-          f.player,
-        ).filter(({ id }) => !loaded.has(id) && !this.current.stations.includes(id)),
-      );
-      // Sensing is the range alone: each place within it gains its `?` marker and map entry,
-      // whether or not Penny's line has played for it.
-      const sensingStore = this.markerStore(f);
-      for (const id of [...sensed, ...stations]) {
-        if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
-          sensingStore.set(id, "sensed");
-        }
-      }
-      const landmarks = near.flatMap((at) =>
-        at < index.landmarks.length ? [index.list[at]!] : [],
-      );
-      return { approach: this.poiApproach(f, sensed, landmarks), unknownPoi: sensed };
-    });
+    const { approach, unknownPoi } = this.sensePoints(f);
     this.cueGrowersApproach(f);
     this.cueMarkedPoiArrivals(f);
     this.cueContextualFlight(f, flownFrom, events, f.time - flightTimeBeforeStep);
@@ -5514,7 +5258,7 @@ export class GameModel {
       chartedForSale,
       collectedStardust: events.some((event) => event.type === "stardust"),
       desktopDialogue,
-      docked: this.dockedThisFlight,
+      docked: this.hasDocked,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
       frigatesInSight: f.objects.filter(frigateInSight).map(({ id }) => ({
@@ -5653,6 +5397,303 @@ export class GameModel {
       this.interact(openQuestDetails);
     }
     return shieldLost;
+  }
+  /**
+   * Applies one step's flight events to the campaign and returns what they mapped and discovered.
+   * Null when the shield depleted, which has ended the flight.
+   */
+  private applyFlightEvents(
+    f: FlightState,
+    events: FlightEvent[],
+    context: PhantomContext | undefined,
+    sounderFighting: boolean,
+    finishedMap: boolean,
+  ): FlightEventOutcomes | null {
+    const mapped: string[] = this.scannedLandmarks.splice(0);
+    const stationsDiscovered: string[] = [];
+    const poiConfirmations: PoiConfirmation[] = mapped.map((id) => ({
+      cue: { id, kind: "storyPlace" },
+    }));
+    // Apply durable outcomes from the entire physics step before a depletion can end the flight.
+    let defeated: Set<string> | undefined;
+    let oreCollected = 0;
+    for (const event of events) {
+      if (event.type === "enemyDestroyed") {
+        (defeated ??= new Set()).add(event.id);
+      } else if (event.type === "collected") {
+        oreCollected += event.ore ?? 0;
+      }
+    }
+    if (oreCollected > 0) {
+      this.recordAchievement({ amount: oreCollected, kind: "oreCollected" });
+    }
+    if (defeated) {
+      recordCombatDefeats(this.state.achievements, defeated.size);
+    }
+    for (const outcome of capitalOutcomes(this.current, f, events, sounderFighting)) {
+      switch (outcome.kind) {
+        case "phantomSurrendered":
+          if (context) {
+            this.resolvePhantomSurrender(context);
+          }
+          break;
+        case "sounder":
+          this.resolveSounder(f, outcome.outcome);
+          break;
+        case "sunflower":
+          this.resolveSunflowerBoss(f, "defeated");
+          break;
+        case "sunflowerCacheClaimed": {
+          const boss = this.current.capitalBoss;
+          if (boss?.phase === "resolved") {
+            boss.cacheClaimed = true;
+            if (this.pointTracked(f, SUNFLOWER_CAPITAL_BOSS.routeId)) {
+              delete f.track;
+            }
+          }
+          break;
+        }
+        case "needle":
+          this.resolveNeedleBoss("defeated");
+          break;
+        case "redact":
+          this.resolveRedact(f, "defeated");
+          break;
+        case "claim":
+          this.resolveCartwheelClaim(f, "defeated");
+          break;
+      }
+    }
+    for (const event of events) {
+      if (event.type === "earlyEncounterCue") {
+        this.talk.encounterCue(
+          `chapter:encounter:${event.encounter}`,
+          EARLY_ENCOUNTER_CUES[event.encounter],
+          () => {
+            const boss = capitalBossActor(f, event.id);
+            return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
+          },
+        );
+      }
+      if (event.type === "cartwheelPatrolWarning") {
+        this.talk.chapterCue({
+          speaker: "astra",
+          text: "Patrol ahead. Use the rocks for cover or take the marked route around.",
+        });
+      }
+      if (event.type === "guardCue") {
+        senseRouteGuards(this.markerStore(f), f, event.id);
+      }
+      if (
+        event.type === "enemyDestroyed" ||
+        event.type === "collected" ||
+        event.type === "debrisCleared" ||
+        event.type === "asteroidDestroyed"
+      ) {
+        this.markerRegistry.forget({ store: this.markerStore(f) }, event.id);
+      }
+      if (event.type === "hostileStationDefeated") {
+        this.recordAchievement({ id: event.id, kind: "hostileStationDefeated" });
+      }
+      if (event.type === "shieldRecoveredFromCritical") {
+        this.recordAchievement({ kind: "shieldRecoveredFromCritical" });
+      }
+      if (event.type === "depleted") {
+        if (finishedMap || defeated) {
+          this.achievementCelebrations.sync();
+        }
+        this.jumpHome();
+        return null;
+      }
+      if (event.type === "stardust") {
+        this.state.economy.stardust += event.amount;
+      }
+      if (event.type === "outOfAmmo") {
+        this.notify(
+          fill(this.label("outOfAmmo"), { weapon: weaponName(this.content.labels, event.weapon) }),
+        );
+      }
+      if (event.type === "stationDiscovered" && !this.current.stations.includes(event.id)) {
+        this.current.stations.push(event.id);
+        stationsDiscovered.push(event.id);
+        const station = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, event.id);
+        if (station) {
+          poiConfirmations.push({
+            cue: { id: event.id, kind: "station" },
+            relevant: this.poiNearby(f, station),
+          });
+        }
+      }
+      if (event.type === "enemyDestroyed") {
+        this.current.destroyedEnemies++;
+      }
+      if (event.type === "upgradeCollected") {
+        this.collectUpgrade(event.id, f);
+      }
+      if (event.type === "ammoCollected") {
+        this.collectAmmoPack(event.id, f);
+      }
+      // Touching the guarded holodisk recovers it, like a pickup; it never becomes a travel
+      // destination.
+      if (event.type === "discovered" && event.id === "holodisk" && f.galaxy === 3) {
+        if (this.holodiskWaypoint && this.holodiskTouched(f)) {
+          this.pickUpWhirlpoolDisk(f);
+        }
+        continue;
+      }
+      if (event.type === "discovered" && !this.current.known.includes(event.id)) {
+        this.current.known.push(event.id);
+        this.current.discoveries++;
+        const confirmed = discoveryConfirmation(this.current, f, event.id);
+        if (confirmed) {
+          const { place, role } = confirmed;
+          mapped.push(event.id);
+          poiConfirmations.push({
+            cue: { id: event.id, kind: "storyPlace", ...(role ? { role } : {}) },
+            ...(place ? { relevant: this.poiNearby(f, place) } : {}),
+          });
+        }
+      }
+      if (event.type === "debrisCleared" && whaleDebrisCleared(this.current, f)) {
+        this.withTaskGuidance(f, {}, () => {
+          this.current.stage = 2;
+        });
+      }
+    }
+    return { mapped, poiConfirmations, stationsDiscovered };
+  }
+  /** One flight step of the galaxy's chapter runtime after the simulation, with its cues. */
+  private stepChapter(
+    f: FlightState,
+    runtime: ReturnType<typeof chapterRuntime>,
+    context: PhantomContext | undefined,
+    dt: number,
+    previousChapterPosition: Vec | undefined,
+    events: FlightEvent[],
+  ): void {
+    if (context && previousChapterPosition) {
+      const eyeLit = this.current.needle?.eyeLit ?? 0;
+      const arrival = runtime?.afterStep?.(context, dt, previousChapterPosition, events);
+      const eyeComplete =
+        f.galaxy === 4 &&
+        eyeLit < NEEDLE.eyeGates &&
+        this.current.needle?.eyeLit === NEEDLE.eyeGates;
+      if (arrival) {
+        this.talk.poiArrival(arrival.place, arrival.line, {
+          chapterArrival: true,
+          onFirstShowing: () => this.coverPoiArrival(f, arrival.place),
+          onceId: arrival.id,
+          relevant: () =>
+            this.state.flight === f &&
+            this.screen === "space" &&
+            !this.state.dialogue &&
+            !this.state.docked &&
+            !this.suspendedInteraction &&
+            arrival.relevant(),
+        });
+      }
+      if (f.galaxy === 5) {
+        const warning = takeAndromedaCourierWarning(f);
+        if (warning) {
+          const stage = this.current.stage;
+          this.talk.encounterCue(
+            "chapter:encounter:andromedaCourier",
+            warning,
+            () => this.state.flight === f && this.current.stage === stage,
+          );
+        }
+      }
+      if (f.galaxy === 4) {
+        prepareNeedleBoss(this.bossPlacement, context);
+        this.cueCapitalBoss(4);
+      } else if (f.galaxy === 5) {
+        prepareRedact(this.bossPlacement, context);
+        this.cueCapitalBoss(5);
+      }
+      const course = stepNeedleThread(this.content, this.state, previousChapterPosition, f);
+      if (course) {
+        if (course.missed) {
+          this.talk.chapterCue({ speaker: "elderLoom", text: NEEDLE_LEARNING.tooFast });
+        }
+        if (course.finished) {
+          this.finishActivity(
+            f.galaxy,
+            course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
+            course.cleanRun ? "needleCleanCourse" : undefined,
+          );
+          setNeedleActivity(f, false);
+          retireNeedleActivityPatrols(this.content, f);
+        } else {
+          ensureNeedleActivityPatrols(this.content, f);
+        }
+      }
+      for (const cue of f.needle?.chatter.splice(0) ?? []) {
+        this.talk.chapterCue({
+          speaker: cue.speaker === "loom" ? "elderLoom" : cue.speaker,
+          text: cue.text,
+        });
+      }
+      if (eyeComplete) {
+        this.cueFlightReaction(f, "needleEye");
+      }
+      if (f.phantom) {
+        if (this.current.phantom?.surrenderAftermathDue) {
+          for (const key of PHANTOM_FINALE_CHATTER) {
+            if (
+              !f.phantom.chatter.includes(key) &&
+              !this.state.seenConversations.includes(`chapter:phantom:${key}`)
+            ) {
+              f.phantom.chatter.push(key);
+            }
+          }
+        }
+        this.talk.queuePhantomChatter(f.phantom.chatter);
+      }
+    }
+  }
+  /** Marks each place within Penny's range as sensed and returns her approach and the points. */
+  private sensePoints(f: FlightState) {
+    return this.inProjection(f, () => {
+      // Only the landmarks and sites in the cells around Ada can lie within Penny's range.
+      const index = this.siteIndexOf(f);
+      const near = siteIndexesNear(index, CONVERSATION_TUNING.pennyRange, f.player);
+      const worldSide = flightWorldContext(f).worldSide;
+      const sensed = pennyPoints(
+        { flight: f, holodiskWaypoint: this.holodiskWaypoint, progress: this.current, worldSide },
+        near.map((at) => index.list[at]!).filter(({ id }) => !this.scannedSite(id)),
+      );
+      // Stations load as objects only within the respawn radius, so the undiscovered ones beyond
+      // it come from the flight's station layout: each one within Penny's range gains its marker
+      // and map entry now, and her line waits until it loads.
+      const loaded = new Set(f.objects.map(({ id }) => id));
+      const stations = pennyPoints(
+        {
+          flight: { objects: [], player: f.player },
+          holodiskWaypoint: false,
+          progress: this.current,
+          worldSide,
+        },
+        worldStationsNear(
+          this.stationContext(f),
+          ECONOMY,
+          f.galaxy,
+          CONVERSATION_TUNING.pennyRange,
+          f.player,
+        ).filter(({ id }) => !loaded.has(id) && !this.current.stations.includes(id)),
+      );
+      // Sensing is the range alone: each place within it gains its `?` marker and map entry,
+      // whether or not Penny's line has played for it.
+      const sensingStore = this.markerStore(f);
+      for (const id of [...sensed, ...stations]) {
+        if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
+          sensingStore.set(id, "sensed");
+        }
+      }
+      const landmarks = near.flatMap((at) =>
+        at < index.landmarks.length ? [index.list[at]!] : [],
+      );
+      return { approach: this.poiApproach(f, sensed, landmarks), unknownPoi: sensed };
+    });
   }
   /** The places the direction indicators mark (indicators.ts). */
   get indicatorTargets(): IndicatorTarget[] {
@@ -7016,7 +7057,7 @@ export class GameModel {
           contact,
           craft,
           galaxy: flight.galaxy,
-          ...(!isPostedLead(held) && this.held?.id !== held.id
+          ...(!isPostedLead(held)
             ? { onReceiptFinished: () => this.cueFlightReaction(flight, "rescue") }
             : {}),
           quest,
@@ -7442,21 +7483,16 @@ export class GameModel {
       return undefined;
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
-    const completed = this.held?.id !== held.id;
-    if (completed) {
-      this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
-      this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
-      this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
-    }
+    this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
+    this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
+    this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     delete flight.tow;
     this.state.economy.stardust += reward;
-    if (completed && held.type !== "rescue") {
+    if (held.type !== "rescue") {
       this.notifyJobCompletion(flight.galaxy, held.station, reward, undefined, true);
       this.jobMoments.push("jobComplete");
     }
-    if (completed) {
-      this.recordAchievement({ kind: "jobCompleted" });
-    }
+    this.recordAchievement({ kind: "jobCompleted" });
     return reward;
   }
   /** Astra's approach instruction, followed by Penny and Ada near the marked search area. */
@@ -7956,7 +7992,15 @@ export class GameModel {
     achievements.found = [];
     achievements.sensed = [];
     this.state = { ...newGameState(), achievements };
+    // The director follows the new campaign's list; the old list stays with its saved documents.
+    this.talk.restart(this.state.seenConversations);
     this.achievementCelebrations.restore();
+    this.hasDocked = false;
+    this.jobMoments = [];
+    this.completionCues = [];
+    this.greeting = null;
+    this.stationTalkVisit = null;
+    this.droppedStationJob = null;
     this.rescueHandoffs = [];
     this.suspendedInteraction = null;
     this.pickupFeedback = [];
@@ -8180,11 +8224,6 @@ export class GameModel {
       this.unlockFlight = null;
     }
   }
-  /**
-   * Jump: the selected galaxy's flight; a locked galaxy refuses. In flight, Stay here on the
-   * galaxy Ada is flying in closes the galaxy map and resumes the same flight; another galaxy
-   * ends the flight, story progress saved, and starts its own.
-   */
   /** The galaxy map's refused Jump press on a locked galaxy: Astra answers it. */
   refuseLockedJump(): void {
     const galaxy = this.galaxyMapSelection;
@@ -8192,6 +8231,11 @@ export class GameModel {
       this.refuseAs("locked");
     }
   }
+  /**
+   * Jump: the selected galaxy's flight; a locked galaxy refuses. In flight, Stay here on the
+   * galaxy Ada is flying in closes the galaxy map and resumes the same flight; another galaxy
+   * ends the flight, story progress saved, and starts its own.
+   */
   jump(): boolean {
     const galaxy = this.galaxyMapSelection;
     this.dropStrandedInteraction();

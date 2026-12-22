@@ -2,7 +2,7 @@ import { liveEnemy } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
-export type RouteGuardEvidence =
+type RouteGuardEvidence =
   | { readonly guard: SpaceObject; readonly status: "admitted" }
   | { readonly status: "resolved" }
   | { readonly admissionRecorded: boolean; readonly status: "unknown" };

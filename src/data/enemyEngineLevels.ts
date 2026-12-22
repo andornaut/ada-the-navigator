@@ -10,7 +10,7 @@ export type EnemyShip = Exclude<keyof typeof SHIP_PHYSICS, "ada">;
 export type EnemyEngineLevel = 1 | 2;
 
 /** Every mobile enemy's engine level in each galaxy pair: 1 in Sunflower and Whirlpool, else 2. */
-export const ENEMY_ENGINE_LEVEL = { 1: 1, 2: 2, 3: 2 } as const satisfies Record<
+const ENEMY_ENGINE_LEVEL = { 1: 1, 2: 2, 3: 2 } as const satisfies Record<
   GalaxyPair,
   EnemyEngineLevel
 >;

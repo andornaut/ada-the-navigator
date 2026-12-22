@@ -8,7 +8,7 @@ import type { Vec } from "../../data/types.ts";
 // toward Ada's current position and shrinks as it goes; reduced motion skips it.
 
 /** The share of its size a zipping pickup keeps as it reaches the ship. */
-export const ZIP_END_SCALE = 0.4;
+const ZIP_END_SCALE = 0.4;
 
 /** A zip `elapsed` seconds into `duration`: its world point and its scale, or null once done. */
 export function zipAt(

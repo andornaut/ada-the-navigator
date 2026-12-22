@@ -35,7 +35,7 @@ export { shipItemKey } from "./shipTree.ts";
 
 // Cargo, Equipment and Weapons occupy three inventory columns.
 
-export interface ShipWeapon {
+interface ShipWeapon {
   readonly id: Weapon;
   readonly level: number;
   /** Shots left; null for the weapon without ammunition. */
@@ -69,7 +69,7 @@ export interface ShipView {
 }
 
 /** A row's icon: colour art or a glyph masked in cream. */
-export type ShipIcon =
+type ShipIcon =
   | { readonly frames: number; readonly sprite: string }
   | { readonly mask: string }
   | { readonly vector: string };

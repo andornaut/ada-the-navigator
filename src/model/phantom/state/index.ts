@@ -35,7 +35,7 @@ export interface PhantomDeparture extends Vec {
 }
 export type PhantomSettlement = (typeof PHANTOM_DESTINATIONS)[number];
 
-export type PhantomBlockadePhase =
+type PhantomBlockadePhase =
   | { readonly phase: "warning"; readonly until: number; readonly withdrawal: Vec }
   | { readonly phase: "fighters"; readonly withdrawal: Vec }
   | {

@@ -9,7 +9,7 @@ export const ACHIEVEMENT_COLUMNS = {
   rowGap: SPACING.gap,
 } as const;
 
-export interface AchievementsTreeData {
+interface AchievementsTreeData {
   readonly columnWidth: number;
   readonly entries: readonly AchievementEntry[];
   readonly entryOffset: number;

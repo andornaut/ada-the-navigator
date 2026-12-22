@@ -40,7 +40,7 @@ import type { GameScene } from "./scene.ts";
 import { bakeScale, bakeTexture, rockTexture } from "./sceneAssets.ts";
 
 /** The scene state and methods this module's functions use. */
-export type BackdropContext = Pick<
+type BackdropContext = Pick<
   GameScene,
   | "add"
   | "asteroidArt"
@@ -102,7 +102,7 @@ export type BackdropContext = Pick<
  * flight, where the layers fill the play view; on an aboard page it is the field's zoom, and the
  * layers fill the whole canvas at that scale (fieldView).
  */
-export interface BackdropField {
+interface BackdropField {
   readonly camera: readonly [number, number];
   readonly galaxy: GalaxyNumber;
   readonly zoom: number | null;

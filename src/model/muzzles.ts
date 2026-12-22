@@ -6,7 +6,7 @@ import { ENEMY_DISPLAY_SCALE, type MuzzleArt, type MuzzleLayout } from "../data/
 import { fromScreen, headingIndex } from "../lib/index.ts";
 
 /** Art's sixteen hull headings and turret aim frames. */
-export const DRAWN_DIRECTIONS = 16;
+const DRAWN_DIRECTIONS = 16;
 
 /** The drawn frame for a world direction: index `i` faces world angle `i * 22.5` degrees. */
 export function drawnIndex(direction: Point): number {

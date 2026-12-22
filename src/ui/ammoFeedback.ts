@@ -1,7 +1,7 @@
 import { HUD_GAIN_TICK_TIMING } from "../data/noticeTiming.ts";
 import type { Weapon } from "../data/types.ts";
 
-export interface AmmoFeedback {
+interface AmmoFeedback {
   readonly added: number;
   readonly opacity: number;
 }

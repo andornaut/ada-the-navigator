@@ -12,7 +12,7 @@ export interface ExplorationState {
   renewals: Record<string, ExplorationRenewal>;
 }
 
-export interface ExplorationStateContext {
+interface ExplorationStateContext {
   readonly worldSide: number;
   readonly chunkSize: number;
   readonly validRoleId: (id: string) => boolean;
@@ -133,8 +133,7 @@ export function validExplorationState(
 
 /** Boolean entries are saved sites from before opportunity kinds were recorded. */
 export type ExplorationSiteKind = "salvage" | "rescue" | "search";
-export type ExplorationSite =
-  boolean | { readonly kind: ExplorationSiteKind; readonly scanned: boolean };
+type ExplorationSite = boolean | { readonly kind: ExplorationSiteKind; readonly scanned: boolean };
 export type ExplorationSites = Readonly<Record<string, ExplorationSite>>;
 
 export function explorationSiteScanned(site: ExplorationSite | undefined): boolean {

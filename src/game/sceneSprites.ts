@@ -7,7 +7,7 @@ import type { GameScene } from "./scene.ts";
 import { filterTexture } from "./sceneAssets.ts";
 
 /** The scene state and methods this module's functions use. */
-export type SpritesContext = Pick<GameScene, "add" | "enemySprites" | "overlay">;
+type SpritesContext = Pick<GameScene, "add" | "enemySprites" | "overlay">;
 
 /** A reusable sprite for an object, reset to opaque and untinted each frame. */
 export function objectSprite(

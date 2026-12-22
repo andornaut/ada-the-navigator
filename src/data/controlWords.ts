@@ -9,7 +9,7 @@ export const CONTROL_WORDS = {
 } as const;
 
 export type HelpControl = "aim" | "move" | "use";
-export const HELP_CONTROLS: readonly HelpControl[] = ["move", "aim", "use"];
+const HELP_CONTROLS: readonly HelpControl[] = ["move", "aim", "use"];
 
 /** Each control's name, written before its icon. */
 export type ControlWords = Readonly<Record<HelpControl, string>>;

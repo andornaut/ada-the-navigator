@@ -7,14 +7,14 @@
 import { createHash } from "node:crypto";
 
 /** A build's whole-build archive: its part paths in part order, byte size and SHA-256. */
-export interface ExpectedArchive {
+interface ExpectedArchive {
   readonly byteSize: number;
   readonly paths: readonly string[];
   readonly sha256: string;
 }
 
 /** One observed transfer of an archive part, its bytes in arrival order. */
-export interface CapturedTransfer {
+interface CapturedTransfer {
   readonly chunks: readonly Uint8Array[];
   readonly error?: string;
   readonly finished: boolean;
@@ -22,7 +22,7 @@ export interface CapturedTransfer {
 }
 
 /** The CDP session surface the capture uses, as Playwright's CDPSession provides it. */
-export interface CaptureSession {
+interface CaptureSession {
   on(event: string, handler: (params: unknown) => void): unknown;
   off(event: string, handler: (params: unknown) => void): unknown;
   send(

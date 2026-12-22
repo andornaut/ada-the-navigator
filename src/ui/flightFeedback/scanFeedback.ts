@@ -36,7 +36,7 @@ export function scanFeedbackContents(outcome: ScanOutcome): readonly ScanFeedbac
     text: completion.kind === "task" ? completion.task.text : completion.quest.name,
   }));
 }
-export type ScanFeedbackPart =
+type ScanFeedbackPart =
   | {
       readonly checked: true;
       readonly kind: "checkbox";
@@ -61,7 +61,7 @@ export function scanFeedbackParts(content: ScanFeedbackContent): readonly ScanFe
     ? [{ checked: true, kind: "checkbox", label: content.text }, text, icon]
     : [icon, text];
 }
-export interface ScanFeedbackFrame {
+interface ScanFeedbackFrame {
   readonly content: ScanFeedbackContent;
   readonly opacity: number;
 }

@@ -14,7 +14,7 @@ export type TargetKnowledge = "sensed" | "identified";
 /** Galaxy-scoped knowledge; positions and existence are reconstructed from world authority. */
 export type TargetKnowledgeRecord = Record<string, TargetKnowledge>;
 export type TargetSymbol = EdgeMarkerKind | MapSymbol;
-export type TargetContributor = "ordinary" | "sensed" | "quest" | "encounter" | "scan";
+type TargetContributor = "ordinary" | "sensed" | "quest" | "encounter" | "scan";
 export type TargetContribution = {
   readonly disclosed?: boolean;
   readonly id: string;
@@ -123,15 +123,15 @@ export interface TargetKnowledgeStore {
   remove(id: string): void;
   set(id: string, knowledge: TargetKnowledge): void;
 }
-export interface TargetRegistryContext extends TargetRegistryView {
+interface TargetRegistryContext extends TargetRegistryView {
   readonly knowledge: TargetKnowledgeRecord;
 }
-export interface TargetRegistryStoreContext extends TargetRegistryView {
+interface TargetRegistryStoreContext extends TargetRegistryView {
   readonly store: TargetKnowledgeStore;
 }
-export type TargetKnowledgeContext =
+type TargetKnowledgeContext =
   Pick<TargetRegistryContext, "knowledge"> | Pick<TargetRegistryStoreContext, "store">;
-export interface TargetRegistryEntry {
+interface TargetRegistryEntry {
   readonly contributors: Set<TargetContributor>;
   readonly id: string;
   marker: TargetMarker | null;

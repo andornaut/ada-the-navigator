@@ -22,8 +22,11 @@ and checks staged files.
 ## Checks and builds
 
 Use `make check` to run the full isolated profile, or `make lint`, `make test` and `make build`
-for individual categories. See [isolated checks](../reference/checks.md) for the npm equivalents, Docker
-requirements, CI, and build evidence.
+for individual categories. They need Docker with a `docker build` that offers `--resource` and
+`--ulimit`. See [isolated checks](../reference/checks.md) for the npm scripts, CI, and build
+evidence.
+
+`npm run build`, `preview` and `format` run on the host and need `npm ci` first.
 
 | Command           | Result                                                                     |
 | ----------------- | -------------------------------------------------------------------------- |

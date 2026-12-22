@@ -22,7 +22,7 @@ import {
   wrapPoint,
 } from "./world/index.ts";
 
-// gameplay/rules.md "Missiles": a blast is a circle on screen of radius 30 (Rapid) or 60 (Heavy)
+// gameplay/rules.md "Flight and combat": a blast is a circle on screen of radius 30 (Rapid) or 60 (Heavy)
 // that deals full damage to every target whose drawn shape it overlaps.
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const progress: GalaxyProgress = {

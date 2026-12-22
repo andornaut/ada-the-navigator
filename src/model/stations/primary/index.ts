@@ -46,7 +46,7 @@ export function stationId(cell: Vec): string {
 }
 
 /** Sample a fixed set of points inside the permitted square around an anchor. */
-export function* stationPlacementCandidates(anchor: Vec, extent: number): Iterable<Vec> {
+function* stationPlacementCandidates(anchor: Vec, extent: number): Iterable<Vec> {
   const offsets = [0, -extent / 2, extent / 2, -extent, extent];
   for (const x of offsets) {
     for (const y of offsets) {

@@ -12,7 +12,7 @@ import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { createStartScreen } from "./startScreen.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
 
-export interface ShellActions {
+interface ShellActions {
   continueGame: () => void;
   dismissNotice: () => void;
   restart: () => void;

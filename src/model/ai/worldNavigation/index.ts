@@ -28,7 +28,7 @@ import type { EnemyState } from "../enemyAi.ts";
 import type { NavigationPose, NavigationQuery } from "../navigationQuery.ts";
 import { navigationLookAhead } from "../prediction.ts";
 
-export interface NavigationWorld extends WorldContext {
+interface NavigationWorld extends WorldContext {
   readonly drawnOf: (object: SpaceObject) => Silhouette | null;
   readonly frameOf: (object: SpaceObject) => number;
   /** A rock a miner traces: it is checked at `clearance` at most instead of the berths. */

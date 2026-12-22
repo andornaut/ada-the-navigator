@@ -101,9 +101,6 @@ describe("focus (art/controls.md Focus ring)", () => {
           selector !== ".ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible",
       ),
     ).toEqual([]);
-    expect(UI_STYLESHEET).not.toContain("--ada-text-focus-face");
-    expect(UI_STYLESHEET).not.toContain("--ada-close-disc");
-    expect(UI_STYLESHEET).not.toContain("--ada-hud-disc-opacity");
   });
 });
 

@@ -34,7 +34,7 @@ export function needleCourseOffset(
   return { x: local.x - start.x, y: local.y - start.y };
 }
 
-export interface NeedleStitch {
+interface NeedleStitch {
   readonly from: Vec;
   readonly to: Vec;
 }
@@ -145,7 +145,7 @@ export interface NeedleImage {
   setTint(colour: number): this;
 }
 
-export interface NeedleRenderContext {
+interface NeedleRenderContext {
   readonly add: { image(x: number, y: number, texture: string): NeedleImage };
   /** The scene's current canonical stone chip colour. */
   readonly chipColor: number;

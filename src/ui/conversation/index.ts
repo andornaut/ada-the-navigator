@@ -1,4 +1,3 @@
-export type { DialogueIcon, DialogueInlineIcon, DialogueText } from "../../data/dialogueText.ts";
 export {
   CONVERSATION_STYLE,
   type ConversationBox,

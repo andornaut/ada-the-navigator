@@ -24,7 +24,7 @@ export interface CartwheelAsset
 }
 
 /** A story craft heading frame: `craft-{craft}-{k}`, heading `k` of 16. */
-export const STORY_CRAFT_FRAME = /^craft-([a-z][a-z0-9]*)-(\d+)$/;
+const STORY_CRAFT_FRAME = /^craft-([a-z][a-z0-9]*)-(\d+)$/;
 
 /**
  * The galaxy whose manifest lists an asset, or null for the core manifest's boot set. Cartwheel's

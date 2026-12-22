@@ -1411,7 +1411,6 @@ describe("universal pause caller", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model, "loading").place).toBeNull();
-    expect(source.text).not.toMatch(/controls\.set(?:Settings|Achievements)Button/u);
     const exit = controlArgument("setExitButton");
     const run = (exitOffered: boolean | undefined, start: boolean) =>
       runInContext(

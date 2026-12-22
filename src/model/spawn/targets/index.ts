@@ -61,7 +61,7 @@ const CLUMP_MEAN_COUNT =
  */
 const PLACEMENT_TRIES = { enemies: 24, rocks: 48 } as const;
 /** Region site kind that Cartwheel's claim jumpers gather beside. */
-export const ORE_FIELD_SITE = "ore-field";
+const ORE_FIELD_SITE = "ore-field";
 
 const tuning = CONTENT.tuning;
 const flight = tuning.flight;

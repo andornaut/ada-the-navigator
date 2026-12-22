@@ -38,7 +38,6 @@ export {
   readGalaxyBackdrop,
   SKY_AREA,
   streakEnds,
-  VIEW_MARGIN,
   viewFar,
   viewPlanets,
   viewPlates,
@@ -92,7 +91,6 @@ export {
   effectBox,
   HIT_FLASH_DEPTH,
   overlaps,
-  type Placed,
   TOW_DEPTH,
   TOW_LINE_DEPTH,
   USE_CALLOUT_DEPTH,
@@ -118,7 +116,6 @@ export {
   enemyPartFrame,
   enemyPartsToLoad,
   enemyShardsPath,
-  familyFrameKey,
   GALAXY_FAMILIES,
   galaxyFamily,
   HAMMER_ART_KEY,
@@ -183,29 +180,15 @@ export {
   readForwardFlightJets,
 } from "./forwardFlightJets.ts";
 export { SALVAGED, salvagedMatrix, spritesBounds } from "./heavyStates.ts";
-export {
-  AUTHORED_JET_LENGTH,
-  type JetPoint,
-  type JetProfile,
-  type JetShapeLayer,
-  type JetShapeMouth,
-  type JetShapePolygon,
-  jetShapePolygons,
-  type JetShapeTriangle,
-  layerAlpha,
-  validJetProfile,
-} from "./jetGeometry.ts";
+export { AUTHORED_JET_LENGTH, jetShapePolygons, layerAlpha } from "./jetGeometry.ts";
 export {
   dashes,
-  type GalaxyLandmarkArt,
   glintFrame,
   glintPing,
   type JobArt,
   type JobFrame,
-  type LandmarkLayer,
   type LandmarkMotion,
   landmarkMotionFrame,
-  type MapArea,
   nebulaTint,
   readJobArt,
   readMapArea,
@@ -222,7 +205,6 @@ export {
   keylineWidth,
   LIGHT_FIELD,
   lightGalaxy,
-  readDarkField,
   readLightField,
   readLightGalaxies,
   thresholdSilhouette,
@@ -245,21 +227,16 @@ export {
 } from "./pickups/upgradePickup.ts";
 export { hasPlayerHeadingPackage } from "./playerHeadingPackage.ts";
 export {
-  type Bounds,
   boundsOnScreen,
   type OutpostPart,
   outpostParts,
-  type OverlayAnchor,
-  type OverlayLayer,
   partsBounds,
   type PathProjectArt,
   type PlacedProjectArt,
   type ProjectArt,
   type ProjectArtSet,
-  readPlacedProject,
   readProjectArt,
   revealAlpha,
-  type WorldProjectArt,
 } from "./projectArt.ts";
 export {
   canvasFit,
@@ -302,9 +279,7 @@ export {
   engineJets,
   type JetDisplay,
   type JetGeometry,
-  type JetLayer,
   jetLength,
-  type JetMouth,
   jetOccluderRegions,
   type JetPlume,
   jetPlumes,
@@ -315,7 +290,6 @@ export {
   levelLayers,
   readEngineJets,
   readJetGeometry,
-  readJetLayers,
   readJetMouths,
   readLevelLayers,
   readShipJets,
@@ -349,7 +323,6 @@ export {
 } from "./spriteKeys.ts";
 export {
   PULL_STREAK,
-  type PullStreak,
   pullStreakWedges,
   readPullStreak,
   readStardustArt,
@@ -373,7 +346,6 @@ export {
   type StationFrame,
   stationFrame,
   stationFrameIndex,
-  type StationLoop,
   stationLoopFrame,
 } from "./stationArt.ts";
 export type {
@@ -441,11 +413,8 @@ export {
 } from "./whaleArt.ts";
 export {
   buoyFrame,
-  type BuoyPlace,
   buoyPlaces,
-  type CurrentBuoys,
   frameBounds,
-  type NurseryBeacon,
   nurseryFrame,
   poolRings,
   type ProjectFrame,
@@ -467,10 +436,8 @@ export {
   isDiscoveryCache,
   type LoopArt,
   type LoopAsset,
-  loopFrame,
   loopPhase,
   readBeaconArt,
-  readBlinkRows,
   readCacheArt,
   readLoopArt,
 } from "./worldArt.ts";

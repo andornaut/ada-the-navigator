@@ -2,7 +2,7 @@ import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { StationLabels, StationRow } from "./station.ts";
 
-export type StationShopSchema = {
+type StationShopSchema = {
   group: {
     props: { readonly indices: readonly number[]; readonly heading: string | null };
     slots: never;

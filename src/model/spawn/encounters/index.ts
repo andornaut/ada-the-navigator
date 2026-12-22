@@ -58,7 +58,7 @@ export function worldEscortCount(
 }
 
 /** Disabled hulls still occupy space. Salvaged ships no longer contribute hostile pressure. */
-export function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
+function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
   return objects.filter(
     (object) => object.kind === "enemy" && object.hp > 0 && !object.enemy?.salvaged,
   );

@@ -21,7 +21,7 @@ import {
   resourceTree,
 } from "./resourceTree.ts";
 
-export interface ResourceDetails {
+interface ResourceDetails {
   readonly icon?: HTMLElement;
   readonly level?: number | undefined;
   readonly count?: number;
@@ -284,7 +284,6 @@ export function createResourceCard(
       mounted.update(resourceTree(data, trackingLabel, useLabel));
       syncBadge();
       refreshUse();
-      adaActions(root).assertBound(modal);
       adaActions(root).assertBound(modal);
       modal.hidden = false;
       card.fit();

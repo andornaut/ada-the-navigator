@@ -1,5 +1,5 @@
 import type { GameModel } from "../model/game/index.ts";
-import type { Music } from "../platform/music.ts";
+import type { Music } from "../platform/index.ts";
 
 /** Music follows the place on show, Ada's danger and what covers her flight. */
 export function observeMusic(

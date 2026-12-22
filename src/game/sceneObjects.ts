@@ -304,7 +304,7 @@ export function drawTravelingDebris(
  * loops from the still frame when the pickup first draws, showing each step's lit frame;
  * reduced motion holds the still frame.
  */
-export function drawUpgradeChevrons(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
+function drawUpgradeChevrons(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
   const art = scene.upgradePickupArt;
   if (!art || !scene.textures.exists(UPGRADE_CHEVRON)) {
     return;
@@ -365,7 +365,7 @@ export function drawStation(
  * A fixed-facing station or outpost frame at its pivot, blinking A and B, sorted by its pivot;
  * `layer` orders a layered outpost's frames within that slot.
  */
-export function drawBlink(
+function drawBlink(
   scene: ObjectsContext,
   art: StationArt<Asset>,
   kind: "outpost" | "station",
@@ -465,7 +465,7 @@ export function drawOutpost(
  * An outpost's sprites in its depth slot, behind parts first, keylined on a light field as one
  * silhouette beneath them all.
  */
-export function drawOutpostParts(
+function drawOutpostParts(
   scene: ObjectsContext,
   id: string,
   parts: readonly OutpostPart<Asset>[],
@@ -490,7 +490,7 @@ export function drawOutpostParts(
   }
 }
 
-/** Andromeda's lit and spare guide beacon frames (art/andromeda.md, Guide beacon). */
+/** Andromeda's lit and spare guide beacon frames (art/andromeda.md "Guide beacons"). */
 const GUIDE_BEACON_FRAME = /^beacon-guide-(?:lit|spare)-/u;
 
 /**
@@ -744,7 +744,7 @@ export function drawWhale(
  * The holodisk turns from its own phase over the beacon, which pulses on its waypoint while
  * the holodisk's location is known and it is not yet recovered.
  */
-export function drawHolodisk(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
+function drawHolodisk(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
   const flight = scene.model.state.flight;
   const art = scene.holodiskArt!;
   const beacon = scene.beaconArt;
@@ -783,7 +783,7 @@ export function drawHolodisk(scene: ObjectsContext, object: SpaceObject, point: 
  * The ammo pack's cartridge clip, its glint looping from rest from when the pack first draws;
  * reduced motion holds rest. On a light field it draws over its ink keyline.
  */
-export function drawAmmoPack(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
+function drawAmmoPack(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
   const art = scene.ammoPackArt!;
   const since = scene.pickupSeen.get(object.id) ?? scene.time.now;
   scene.pickupSeen.set(object.id, since);
@@ -797,7 +797,7 @@ export function drawAmmoPack(scene: ObjectsContext, object: SpaceObject, point: 
 }
 
 /** A discovery cache stays hidden until Ada first approaches it, then loops its lights. */
-export function drawCache(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
+function drawCache(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
   const flight = scene.model.state.flight!;
   const art = scene.cacheArt!;
   if (scene.litFlight !== flight.seed) {
@@ -946,7 +946,7 @@ function drawPullStreak(
 }
 
 /** Draw the last ship pose from the same clock that releases its pickups. */
-export function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
+function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
   const wreck = object.wreck;
   if (!wreck) {
     return;
@@ -1190,7 +1190,7 @@ function drawHullSections(
 }
 
 /** Fallback without shard art: hull fragments flying outward. */
-export function drawWreckPlaceholder(
+function drawWreckPlaceholder(
   scene: ObjectsContext,
   objectId: string,
   wreck: NonNullable<SpaceObject["wreck"]>,

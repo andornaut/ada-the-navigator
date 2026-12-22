@@ -18,8 +18,7 @@ export const CONTROL_ICONS: Readonly<Record<HelpControl, string>> = {
 };
 
 /** The shared image URL for game DOM and landing markup. */
-export const controlIconSource = (control: HelpControl): string =>
-  uiIconUrl(CONTROL_ICONS[control]);
+const controlIconSource = (control: HelpControl): string => uiIconUrl(CONTROL_ICONS[control]);
 
 /**
  * The name and its icon wrap as one; the icon starts a gap after the name, centred on the line

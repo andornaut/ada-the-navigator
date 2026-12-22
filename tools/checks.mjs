@@ -415,6 +415,7 @@ function collect(name) {
   }
   const state = JSON.parse(run("docker", ["inspect", "--format", "{{json .State}}", name]));
   if (state.Running) {
+    console.error(`${name} is still running; collect it again later.`);
     process.exitCode = 75;
     return;
   }
@@ -484,11 +485,13 @@ function collect(name) {
 
 if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   try {
-    const [command, argument, flag] = process.argv.slice(2);
-    if (command === "start") {
-      start(argument ?? "all", flag === "--ci");
-    } else if (command === "collect") {
-      collect(argument);
+    const [command, ...rest] = process.argv.slice(2);
+    const ci = rest.at(-1) === "--ci";
+    const operands = ci ? rest.slice(0, -1) : rest;
+    if (command === "start" && operands.length <= 1) {
+      start(operands[0] ?? "all", ci);
+    } else if (command === "collect" && rest.length === 1) {
+      collect(rest[0]);
     } else {
       throw new Error("Usage: node tools/checks.mjs start [all|lint|test] [--ci] | collect <name>");
     }

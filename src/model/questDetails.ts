@@ -36,7 +36,7 @@ export interface QuestObjective {
   readonly location?: string;
 }
 
-export interface QuestObjectiveFacts {
+interface QuestObjectiveFacts {
   readonly currentItemKind?: QuestObjective["itemKind"];
   readonly objectives?: readonly QuestObjective[];
 }
@@ -89,7 +89,7 @@ export interface QuestDetailSnapshot {
 }
 
 /** Destination is distinct from the map's current-step target while cargo awaits collection. */
-export type RoutedQuestDetails = QuestDetails & QuestObjectiveFacts;
+type RoutedQuestDetails = QuestDetails & QuestObjectiveFacts;
 
 function descriptionFields(
   description: DialogueText,

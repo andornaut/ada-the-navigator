@@ -185,8 +185,13 @@ export class InteractionConversation {
   private readonly completed = new Set<string>();
   private docked: string | undefined;
 
+  /** Whether this panel is the live one, for which `show` changes nothing. */
+  shows(panel: InteractionFrame["panel"]): boolean {
+    return panel === this.live;
+  }
+
   show(copy: InteractionCopy, panel: InteractionFrame["panel"], continues = false): void {
-    if (panel === this.live) {
+    if (this.shows(panel)) {
       return;
     }
     const topicExit = interactionTopicExit(copy);

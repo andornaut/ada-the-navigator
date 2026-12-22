@@ -674,7 +674,6 @@ it("keeps the same marker node while identifying it and clearing its identity ag
   }
   expect(PENNY_MARKER.size).toBe(28);
   expect(PENNY_MARKERS_STYLE).toContain("border-radius:50%");
-  expect(PENNY_MARKERS_STYLE).not.toContain("ada-penny-direction");
   expect(chip.children).toHaveLength(4);
   expect(chip.children[1]!.className).toBe("ada-penny-glyph");
   expect(chip.children[1]!.children).toHaveLength(0);

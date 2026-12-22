@@ -92,7 +92,7 @@ ${TITLE_SHIP_STYLE}
 }
 `;
 
-export interface StartScreenContent {
+interface StartScreenContent {
   /** In tab order, left to right: Restart, then the primary default (Continue, or Start). */
   readonly actions: readonly {
     readonly action: StartAction;

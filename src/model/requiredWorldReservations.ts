@@ -12,7 +12,7 @@ export interface RequiredWorldReservation {
   readonly site: SpaceObject;
 }
 
-export interface RequiredWorldContext {
+interface RequiredWorldContext {
   readonly content: GameContent;
   readonly galaxy: GalaxyNumber;
   readonly worldSide?: number;

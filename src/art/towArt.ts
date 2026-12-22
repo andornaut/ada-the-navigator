@@ -62,11 +62,6 @@ export interface StrandedCraftArt<T extends TowFrame = TowFrame> {
   readonly tow: readonly Vec[];
 }
 
-export interface TowArt<T extends TowFrame = TowFrame> {
-  readonly craft: ReadonlyMap<string, StrandedCraftArt<T>>;
-  readonly line: TowLine;
-}
-
 /** The tow line from `tow.json` (version 1), or undefined to keep the placeholder line. */
 export function readTowLine(value: unknown): TowLine | undefined {
   const root = asRecord(value);

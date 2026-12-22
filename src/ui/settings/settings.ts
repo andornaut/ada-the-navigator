@@ -70,8 +70,6 @@ import {
 } from "./settingsIcons.ts";
 import { type SettingsLayoutSchema, type SettingsNative, settingsTree } from "./settingsTree.ts";
 
-export type { ControlVisibility } from "../deviceSettings.ts";
-
 export const FONT_ROLES = { body: "font-body", heading: "font-title" } as const;
 
 export interface SettingsLabels {

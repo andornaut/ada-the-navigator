@@ -4,7 +4,7 @@ import type { StationLabels } from "./station.ts";
 
 export type StationMenuButton =
   "deposit" | "talk" | "shop" | "jobs" | "projects" | "exchange" | "undock";
-export type StationMenuLabels = Pick<StationLabels, "jobs" | "projects" | "shop" | "undock"> & {
+type StationMenuLabels = Pick<StationLabels, "jobs" | "projects" | "shop" | "undock"> & {
   readonly deposit?: string;
   readonly exchange: string;
   readonly talk?: string;

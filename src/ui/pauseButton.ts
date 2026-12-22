@@ -13,7 +13,7 @@ import { kitHudDiscFaces } from "./hudDiscFaces.ts";
 const NAVIGATION_SIZES = { navigation: { face: HUD_BUTTON.target, icon: HUD_BUTTON.target } };
 
 /** Each mode's accessible name; the disc carries only the modes named. */
-export type NavigationLabels = Readonly<Partial<Record<NavigationMode, string>>>;
+type NavigationLabels = Readonly<Partial<Record<NavigationMode, string>>>;
 
 /**
  * Mounts the Game Kit navigation disc on root's action root with Art's faces for each named mode:

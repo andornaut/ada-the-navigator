@@ -13,14 +13,14 @@ import {
 // showing the page asks for a frame. The readout's state is reported, never a wake source.
 
 /** The parts of Phaser's TimeStep that frame demand drives. */
-export interface FrameLoop {
+interface FrameLoop {
   readonly running: boolean;
   sleep(): void;
   wake(): void;
 }
 
 /** The page's window: its events and animation frames. */
-export interface FrameWindow extends EventTarget {
+interface FrameWindow extends EventTarget {
   requestAnimationFrame(callback: FrameRequestCallback): number;
   cancelAnimationFrame(handle: number): void;
 }
@@ -137,7 +137,7 @@ export function idleFrame(view: FrameView): boolean {
 }
 
 /** Something that emits named events, as Phaser's emitters do. */
-export interface WakeEmitter {
+interface WakeEmitter {
   on(event: string, listener: () => void): unknown;
   off(event: string, listener: () => void): unknown;
 }

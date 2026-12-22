@@ -58,7 +58,6 @@ import {
 } from "./state/index.ts";
 
 export {
-  type PhantomBlockadePhase,
   type PhantomChatter,
   type PhantomDeparture,
   type PhantomFlight,
@@ -68,7 +67,7 @@ export {
 } from "./state/index.ts";
 
 /** Emitted by the hit owner only on the first hardpoint loss, unless that hit resolves the fight. */
-export interface PhantomHardpointEvent {
+interface PhantomHardpointEvent {
   readonly id: string;
   readonly type: "enemyFirstHardpointLost";
 }
@@ -486,7 +485,7 @@ function departAllies(state: PhantomFlight): void {
   ].slice(-T.allies * 4);
 }
 /** Only the next phase is constructed; the original per-wave stream and draw order are unchanged. */
-export function prepareNextPhantomEncounter(context: PhantomContext): void {
+function prepareNextPhantomEncounter(context: PhantomContext): void {
   const state = stateOf(context);
   if (
     !state ||

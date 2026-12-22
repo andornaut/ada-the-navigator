@@ -3,7 +3,7 @@ import {
   watchVisibility,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 
-export interface LoopControl {
+interface LoopControl {
   sleep(): void;
   wake(): void;
 }

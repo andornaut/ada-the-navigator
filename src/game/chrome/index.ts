@@ -32,7 +32,7 @@ import {
   useCalloutLayers,
 } from "../../ui/index.ts";
 
-export const UI_MANIFEST_KEY = "ui-manifest";
+const UI_MANIFEST_KEY = "ui-manifest";
 const UI_MANIFEST_PATH = "/art/ui/manifest.json";
 const UI_ROOT = "/art/ui/";
 

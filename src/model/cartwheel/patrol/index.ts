@@ -43,12 +43,10 @@ export interface CartwheelMiningRockPath {
 }
 
 /** A seeded ore field and whether a platform currently guards it. */
-export type CartwheelMiningField = Readonly<
-  Pick<OreField, "id" | "x" | "y"> & { guarded: boolean }
->;
+type CartwheelMiningField = Readonly<Pick<OreField, "id" | "x" | "y"> & { guarded: boolean }>;
 type Segment = readonly [Vec, Vec];
 
-export interface CartwheelMiningFighter {
+interface CartwheelMiningFighter {
   readonly pursuitRadius: number;
   readonly radius: number;
   /** The actor's full reachable fire envelope from a position, including inherited motion. */
@@ -56,7 +54,7 @@ export interface CartwheelMiningFighter {
 }
 
 /** One pending ordinary fighter pack, with the existing pack id and member order. */
-export interface CartwheelMiningAllocation {
+interface CartwheelMiningAllocation {
   readonly anchor: Vec;
   readonly fighters: readonly CartwheelMiningFighter[];
   readonly id: string;
@@ -156,7 +154,7 @@ export interface CartwheelMiningPatrolContext extends WorldContext {
 }
 
 type Rejection = "guarded" | "required-site" | "cover" | "occupied" | "bypass" | "admission";
-export type CartwheelMiningPatrolResult =
+type CartwheelMiningPatrolResult =
   | { readonly plan: CartwheelMiningPatrolPlan; readonly status: "planned" }
   | { readonly status: "hub-unknown" | "no-allocation" }
   | {

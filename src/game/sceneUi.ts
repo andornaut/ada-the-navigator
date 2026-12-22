@@ -204,7 +204,7 @@ const pausedMapFrames = new WeakMap<
 const shieldOreFlights = new WeakMap<object, FlightState | null>();
 
 /** The scene state and methods this module's functions use. */
-export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> &
+type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> &
   Scene &
   Pick<
     GameScene,

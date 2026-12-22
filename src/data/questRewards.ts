@@ -4,7 +4,7 @@ import { randomInt } from "@andornaut/game-kit/runtime/random";
 export type RewardRange = readonly [low: number, high: number];
 
 /** Ranged rewards draw in steps of this many Stardust (quests.md "Rewards"). */
-export const REWARD_STEP = 5;
+const REWARD_STEP = 5;
 
 /** One amount from `range` in reward steps, each equally likely. */
 export function drawReward(range: RewardRange, next: () => number): number {
