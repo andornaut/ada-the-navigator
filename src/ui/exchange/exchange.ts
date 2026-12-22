@@ -4,6 +4,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
+import { CONTENT } from "../../data/content.ts";
 import { IMMEDIATE_EXCHANGE_UNIT_COST } from "../../data/exchange.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
@@ -146,10 +147,14 @@ export function createExchangeView(
             });
             const button = action.element;
             button.classList.add("ada-exchange-amount");
-            const give = resourceName[paymentFor(order.resource)];
-            const receive = resourceName[order.resource];
             const cost = IMMEDIATE_EXCHANGE_UNIT_COST * order.amount;
-            const label = `Spend ${cost} ${give} to get ${order.amount} ${receive}`;
+            const label = (
+              order.resource === "ore"
+                ? CONTENT.labels.exchangeAmountOre!
+                : CONTENT.labels.exchangeAmountStardust!
+            )
+              .replace("{cost}", String(cost))
+              .replace("{amount}", String(order.amount));
             button.setAttribute("aria-label", label);
             button.title = label;
             button.append(exchangeIcon(order.resource));

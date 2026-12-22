@@ -58,7 +58,6 @@ export type QuestOrigin = "flight" | "list" | "ship";
 
 const questCategory = (entry: QuestEntry) => entry.line.kind;
 
-const FLIGHT_LOG_LABEL = "Flight log";
 const PAUSE_QUEST_LIST_PAGE_SIZE = 4;
 
 type QuestList = Extract<QuestsBodyData, { mode: "list" }>;
@@ -447,7 +446,7 @@ export function createQuestsScreen(
       syncTrackedTitleBadge(card.title, trackedFace(detail));
     } else {
       const listTitle = listLayout === "pause" ? labels.questsJobs : labels.quests;
-      card.setTitle(showingFlightLog ? FLIGHT_LOG_LABEL : listTitle);
+      card.setTitle(showingFlightLog ? labels.flightLog : listTitle);
       card.title.classList.remove("ada-detail-header");
       card.title.removeAttribute("aria-label");
     }
@@ -463,7 +462,7 @@ export function createQuestsScreen(
     // The Kit's modal body is the scroller: it takes the tab stop while the log overflows it.
     if (showingFlightLog) {
       body.setAttribute("role", "region");
-      body.setAttribute("aria-label", FLIGHT_LOG_LABEL);
+      body.setAttribute("aria-label", labels.flightLog);
     }
     footerSlot.append(card.footer);
     const footer = card.footer;
@@ -519,6 +518,7 @@ export function createQuestsScreen(
       bodyData = {
         ...(category ? { category } : {}),
         mode: "detail",
+        objectivesName: labels.objectives,
         ...(line.description && line.description !== line.text
           ? {
               description: miningContract
@@ -920,7 +920,7 @@ export function createQuestsScreen(
       dismiss: detailBack
         ? { actionId: "quest-back", intent: "back", label: labels.questBack ?? labels.close }
         : { actionId: "quest-close", ...rootDismissal },
-      ...(offersFlightLog ? { flightLog: { label: FLIGHT_LOG_LABEL } } : {}),
+      ...(offersFlightLog ? { flightLog: { label: labels.flightLog } } : {}),
       ...(other === undefined ? {} : { other }),
       ...(track === null
         ? {}

@@ -29,6 +29,8 @@ export type QuestsBodyData =
         readonly iconPath: string | null;
         readonly step: QuestObjective;
       }[];
+      /** The objective list's accessible name. */
+      readonly objectivesName: string;
       readonly route?: readonly QuestEndpointBody[];
       readonly reward?: {
         readonly name: string | undefined;
@@ -120,7 +122,7 @@ export function questsBodyTree(
         component: "section",
         key: "objectives",
         kind: "component",
-        props: { className: "ada-quest-objectives", name: "Objectives" },
+        props: { className: "ada-quest-objectives", name: data.objectivesName },
         slots: {
           content: data.objectives.map((props, index) => ({
             component: "objective",

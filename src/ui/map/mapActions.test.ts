@@ -461,7 +461,12 @@ it("keeps the selected-place tracking binding across a toggle and refuses it whe
       'shownTrackingLabel = "Untrack"; trackAction.setContent({ kind: "text", label: shownTrackingLabel });',
     );
   });
-  Object.assign(f.context, { placeTracking: { toggle }, render, selectedPlace: () => place });
+  Object.assign(f.context, {
+    labels: { track: "Track" },
+    placeTracking: { toggle },
+    render,
+    selectedPlace: () => place,
+  });
   const action = f.execute(
     `let shownTrackingLabel = "Track"; const trackAction = ${actual("trackAction")}; trackAction;`,
   ) as ReturnType<ActionRoot["button"]>;

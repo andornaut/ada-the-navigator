@@ -137,8 +137,17 @@ export interface MapScreenLabels {
   readonly close: string;
   /** "{distance} km". */
   readonly distance: string;
+  readonly flightLog: string;
+  readonly job: string;
+  /** "Job: {label}", the Job button's accessible name when it links to a job. */
+  readonly jobNamed: string;
   /** "Job: {objective}", under the held job's target's type line. */
   readonly jobObjective: string;
+  readonly objectives: string;
+  readonly quest: string;
+  /** "Quest: {label}", the Quest button's accessible name when it links to a quest. */
+  readonly questNamed: string;
+  readonly track: string;
   readonly map: string;
   /** "{percent}% mapped". */
   readonly galaxies: string;
@@ -214,20 +223,27 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     centerOnAda: label("mapCenterOnAda"),
     close: label("close"),
     distance: label("mapDistance"),
+    flightLog: label("flightLog"),
     galaxies: label("galaxies"),
+    job: label("job"),
+    jobNamed: label("jobNamed"),
     jobObjective: label("jobObjective"),
     map: label("map"),
     mapPercent: label("mapPercent"),
     ...(strings.mapSurveyInfo ? { mapSurveyInfo: strings.mapSurveyInfo } : {}),
     next: label("next"),
+    objectives: label("objectives"),
     optionalEncounter: label("mapOptionalEncounter"),
     page: label("achievementsPage"),
     previous: label("previous"),
 
+    quest: label("quest"),
+    questNamed: label("questNamed"),
     quests: label("quests"),
     questsEmpty: label("questsEmpty"),
     questsJobs: label("questsJobs"),
     towTravel: label("towTravel"),
+    track: label("track"),
     travelCost: label("stardustAmount").replace("{amount}", String(MAP_JUMP_COST)),
     travelEmpty: label("travelEmpty"),
     travelHere: label("travelHere"),
@@ -1361,14 +1377,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     actionBindings.add(binding);
     return binding;
   };
-  const questAction = taskAction("quest", "Quest");
-  const jobAction = taskAction("job", "Job");
+  const questAction = taskAction("quest", labels.quest);
+  const jobAction = taskAction("job", labels.job);
   const quest = questAction.element;
   const job = jobAction.element;
   let shownTrackingLabel: string | null = null;
   const trackAction = actionRoot.button({
     appearance: ADA_TEXT_BUTTON,
-    content: { kind: "text", label: "Track" },
+    content: { kind: "text", label: labels.track },
     getAction: (button) =>
       actionCurrent(button)
         ? {
@@ -1938,8 +1954,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     }
     shownTrackingLabel = trackLabel;
     actions.hidden = !travelling.offered && !storyLink && !jobLink && trackLabel === null;
-    quest.setAttribute("aria-label", storyLink ? `Quest: ${storyLink.label}` : "Quest");
-    job.setAttribute("aria-label", jobLink ? `Job: ${jobLink.label}` : "Job");
+    quest.setAttribute(
+      "aria-label",
+      storyLink ? labels.questNamed.replace("{label}", storyLink.label) : labels.quest,
+    );
+    job.setAttribute(
+      "aria-label",
+      jobLink ? labels.jobNamed.replace("{label}", jobLink.label) : labels.job,
+    );
     questAction.refresh();
     jobAction.refresh();
     trackAction.refresh();

@@ -1091,7 +1091,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       resource.open(details.title, details.description, origin, {
         ...(quests && {
           quests: {
-            label: "Quest",
+            label: CONTENT.labels.quest!,
             onOpen: () => {
               const current = quests();
               return current !== null && pause.openContextQuests(current, use);

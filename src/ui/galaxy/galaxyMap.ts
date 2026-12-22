@@ -89,7 +89,7 @@ export interface GalaxyMapLabels {
   /** The dialog's accessible name. */
   readonly galaxies: string;
   readonly home: string;
-  readonly job?: string;
+  readonly job: string;
   readonly jump: string;
   /** The destination action on Earth when Ada is away from it. */
   readonly jumpEarth: string;
@@ -99,6 +99,7 @@ export interface GalaxyMapLabels {
   readonly lockedAction: string;
   /** "Galaxy {number}". */
   readonly number: string;
+  readonly quest: string;
   /** Jump's label on the galaxy Ada is flying in, opened in flight. */
   readonly stay: string;
   /** The destination action on Earth at boarding. */
@@ -804,7 +805,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   jump.dataset.action = "galaxy-jump";
   const questAction = actions.button({
     appearance: ADA_TEXT_BUTTON,
-    content: { kind: "text", label: "Quest" },
+    content: { kind: "text", label: labels.quest },
     getAction: () => {
       const quest = selectedQuest();
       return current() && quest ? { activate: () => openQuest(quest.id) } : null;
@@ -1020,7 +1021,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     jumpFace.hidden = jump.hidden;
     questAction.setContent({
       kind: "text",
-      label: selectedQuest()?.kind === "job" ? (labels.job ?? "Job") : "Quest",
+      label: selectedQuest()?.kind === "job" ? labels.job : labels.quest,
     });
     questAction.refresh();
     questFace.hidden = quest.hidden;

@@ -186,7 +186,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
             ? { kind: "omitted" }
             : view.available
               ? { kind: "available" }
-              : { kind: "unavailable", reason: "Action unavailable." },
+              : { kind: "unavailable", reason: CONTENT.labels.actionUnavailable! },
       }),
       onUnavailable: () => refuse(button, options.reducedMotion()),
     });

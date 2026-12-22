@@ -7,7 +7,7 @@
  */
 import { pathToFileURL } from "node:url";
 
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import * as kitPlayView from "@andornaut/game-kit/runtime/view/playView";
 
 import { SCREEN } from "../src/data/screen.ts";
@@ -52,7 +52,7 @@ const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unknown>>>
 };
 
 /** CSS display sizes: desktop, the base view, wide and narrow phones, portrait, fractional. */
-const VIEWPORTS: readonly playView.Size[] = [
+const VIEWPORTS: readonly Size[] = [
   { height: 720, width: 1280 },
   { height: 360, width: 720 },
   { height: 400, width: 900 },
@@ -339,7 +339,6 @@ function cssCases(call: ReturnType<typeof recorder>): void {
     call("css.ts", "units", css.units, value);
   }
   for (const side of SIDES) {
-    call("css.ts", "viewProperty safe", css.VIEW_PROPERTIES.safe, side);
     for (const margin of Object.values(playView.SAFE_MARGIN)) {
       call("css.ts", "safeEdge", css.safeEdge, side, margin);
       for (const offset of [0, 12, -4]) {
@@ -532,25 +531,12 @@ function routeCases(call: ReturnType<typeof recorder>): void {
   for (const angle of [galaxyMap.GALAXY_MAP_ARC.first, 0, galaxyMap.GALAXY_MAP_ARC.step]) {
     call("galaxyMap.ts", "arcPoint", galaxyMap.arcPoint, angle);
   }
-  const leg = galaxyMap.GALAXY_MAP_LEGS[2]!;
-  call(
-    "galaxyMap.ts",
-    "pathStamps",
-    galaxyMap.pathStamps,
-    0.5,
-    galaxyMap.GALAXY_MAP.path.locked,
-    15,
-    leg,
-  );
   for (const position of [1, 2, 3, 4, 5, 6] as const) {
     call("galaxyMap.ts", "routeDistance", galaxyMap.routeDistance, position);
     call("galaxyMap.ts", "restingTangent", galaxyMap.restingTangent, position);
   }
   for (const distance of [0, 100, 300, 600, 2000]) {
     call("galaxyMap.ts", "routePoint", galaxyMap.routePoint, distance);
-  }
-  for (const t of [0, 0.25, 0.5, 1]) {
-    call("galaxyMap.ts", "easeInOutSine", galaxyMap.easeInOutSine, t);
   }
   for (const length of [50, 229, 530]) {
     call("galaxyMap.ts", "unlockFlightSeconds", galaxyMap.unlockFlightSeconds, length);

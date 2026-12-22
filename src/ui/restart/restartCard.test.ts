@@ -328,6 +328,7 @@ function fixture(
           canExit,
           kind: "exit-prompt",
           labels: { ...labels, restart: "Exit", title: "Exit" },
+          refusalReason: CONTENT.labels.actionUnavailable!,
           requestExit,
         }
       : rewind

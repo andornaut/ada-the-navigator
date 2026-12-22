@@ -36,6 +36,8 @@ export function createRestartCard(
     | {
         readonly kind: "exit-prompt";
         readonly canExit: () => boolean;
+        /** The reason shown when Exit cannot leave. */
+        readonly refusalReason: string;
         /** True once the guard has handed off to platform navigation. */
         readonly requestExit: () => Promise<boolean>;
         readonly commit?: never;
@@ -140,7 +142,7 @@ export function createRestartCard(
           action === "exit-prompt-confirm" &&
           !options.canExit()
         ) {
-          return { kind: "unavailable", reason: "Action unavailable." };
+          return { kind: "unavailable", reason: options.refusalReason };
         }
         return { kind: "available" };
       },

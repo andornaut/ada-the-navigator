@@ -53,7 +53,9 @@ it("retains production scan receipts under cover without screen or target measur
   const querySelectorAll = vi.fn();
   const context = createContext({
     BOX_OCCUPANT: "data-box-occupant",
-    CONTENT: { labels: { jobComplete: "Job complete: +{amount} Stardust" } },
+    CONTENT: {
+      labels: { jobComplete: "Job complete: +{amount} Stardust", questComplete: "Quest complete" },
+    },
     QUEST_CONSTELLATION: { labelMs: 3600, reducedLabelMs: 3600 },
     SAFE_AREA: {},
     VIEW_HOST_ID: "app",

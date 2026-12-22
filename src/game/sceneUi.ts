@@ -576,7 +576,7 @@ export function buildScene(scene: UiContext): void {
     label: CHEAT_COPY[id],
     ...(id === "addOre" || id === "addStardust"
       ? {}
-      : { refusalReason: () => "Action unavailable." }),
+      : { refusalReason: () => CONTENT.labels.actionUnavailable! }),
     run: () => apply(() => scene.model.cheat(id)),
   });
   scene.fpsCounter = createFpsCounter(() => scene.game.loop.actualFps, document);
@@ -1453,6 +1453,7 @@ export function buildScene(scene: UiContext): void {
       locked: label("galaxyLocked"),
       lockedAction: label("galaxyLockedAction"),
       number: label("galaxyNumber"),
+      quest: label("quest"),
       stay: label("stayHere"),
       stayEarth: label("galaxyStayEarth"),
       stayIn: label("galaxyStayIn"),
@@ -1581,6 +1582,7 @@ export function buildScene(scene: UiContext): void {
       restart: label("exit"),
       title: label("exit"),
     },
+    refusalReason: label("actionUnavailable"),
     requestExit: () => currentPageBackNavigation(window)?.leave() ?? Promise.resolve(false),
   });
   partial.push(() => exitPrompt.dispose());
@@ -1957,7 +1959,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         scan.completionLabel =
           cue.kind === "job"
             ? fill(CONTENT.labels.jobComplete ?? "", { amount: cue.amount })
-            : "Quest complete";
+            : CONTENT.labels.questComplete!;
       }
     }
     scan.view.renderCompletion(scanCovered ? undefined : scan.completionLabel, line?.key);

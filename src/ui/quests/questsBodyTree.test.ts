@@ -42,6 +42,7 @@ describe("Quest body configuration", () => {
     const tree = questsBodyTree({
       mode: "detail",
       objectives: [],
+      objectivesName: "Objectives",
       reward: { name: undefined, text: undefined },
     });
     expect(tree.slots!.content![0]).toMatchObject({ slots: { content: [] } });

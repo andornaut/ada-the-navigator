@@ -579,13 +579,6 @@ export const HIT_FLASH = {
 } as const;
 export const HIT_SHAKE = { duration: 150, offset: 8 } as const;
 
-// stationCard (src/ui/layout/stationCard.ts)
-
-export const KEEPER_PIP = { count: 3, disc: 6, gap: 4, ring: 1 };
-
-export const KEEPER_PIPS_WIDTH =
-  KEEPER_PIP.count * KEEPER_PIP.disc + (KEEPER_PIP.count - 1) * KEEPER_PIP.gap;
-
 // mapScreen (src/ui/map/layout/mapScreen.ts)
 
 /**
