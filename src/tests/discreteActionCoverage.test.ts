@@ -1,8 +1,10 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished } from "vitest";
 
 import {
   type DiscreteActionSource,
@@ -19,20 +21,6 @@ const reviews = JSON.parse(
   readFileSync(join(root, "tools", "discrete-action-reviews.json"), "utf8"),
 ) as DiscreteActionReview[];
 
-function projectSources(directory: string): DiscreteActionSource[] {
-  return readdirSync(directory, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap((entry) => {
-      const file = join(directory, entry.name);
-      if (entry.isDirectory()) {
-        return projectSources(file);
-      }
-      return entry.isFile() && entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts")
-        ? [{ path: relative(root, file), text: readFileSync(file, "utf8") }]
-        : [];
-    });
-}
-
 function review(sources: readonly DiscreteActionSource[], ledger: readonly DiscreteActionReview[]) {
   const { findings, unresolvedRuntimeAssertions } = scanDiscreteActionProject(sources);
   return {
@@ -44,14 +32,26 @@ function review(sources: readonly DiscreteActionSource[], ledger: readonly Discr
   };
 }
 
-// The census parses every source file; under parallel workers it takes longer than the default.
+// The census runs in its own Node process: the test runner's module wrapping slows it several times.
 it(
   "covers every listener the census cannot prove bound or inert with a current review",
   {
     timeout: 60_000,
   },
   () => {
-    const result = review(projectSources(join(root, "src")), reviews);
+    const directory = mkdtempSync(join(tmpdir(), "discrete-actions-"));
+    onTestFinished(() => rmSync(directory, { force: true, recursive: true }));
+    const report = join(directory, "report.json");
+    // The checker exits 1 on an open finding, which the assertions below print.
+    spawnSync(process.execPath, ["tools/check-discrete-actions.mjs", "--report", report], {
+      cwd: root,
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    const result = JSON.parse(readFileSync(report, "utf8")) as Pick<
+      ReturnType<typeof review>,
+      "stale" | "unpinned" | "unresolvedRuntimeAssertions" | "unreviewed"
+    > & { readonly inputs: readonly unknown[]; readonly reviewed: number };
+    expect(result.inputs.length).toBeGreaterThan(0);
     // An open finding prints its digest: review the listener, add a probe, then record it.
     expect(
       result.unreviewed.map(({ digest, kind, line, path, pinned, source }) => ({
@@ -66,7 +66,7 @@ it(
     expect(result.stale).toEqual([]);
     expect(result.unpinned).toEqual([]);
     expect(result.unresolvedRuntimeAssertions).toEqual([]);
-    expect(result.reviewed).toHaveLength(reviews.length);
+    expect(result.reviewed).toBe(reviews.length);
   },
 );
 
