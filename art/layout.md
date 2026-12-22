@@ -1032,6 +1032,12 @@ that one uniform gap for every list to the largest whole gap that fits,
 never below the gap that keeps neighbouring rows' press boxes disjoint, so
 the body scrolls only at that least gap.
 
+In the two-column layout, when both columns have the same number of rows,
+they share row positions: the switch tops of each pair align. The gap runs
+from the lower painted bottom of one pair to the higher painted top of the
+next, so neither column falls below the uniform gap. Columns with different
+row counts, and the stacked layout, space each list separately.
+
 Switch rows show a 16 px [icon](settings-icons.md), label and any supporting
 note, then a 32 by 16 switch above its state label. Move, Aim and FPS use Shown and Hidden. Other switches use On and Off. FPS defaults to Hidden when no device preference is saved. The choice persists with the other device
 settings, independently of saved progress. FPS shows the Game Kit
