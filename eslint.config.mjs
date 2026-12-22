@@ -92,6 +92,73 @@ const phaserModuleConfig = {
   },
 };
 
+// Source rules written as syntax selectors. A file's last matching config sets the whole
+// no-restricted-syntax list, so each config below repeats the selectors of the wider ones.
+const WITH_STATEMENT = "WithStatement";
+// A portrait touch screen turns the page frame, so a page box's width, height and edges are not
+// the frame's. Layout reads boxes through game-kit's frameBox or converts the whole rect.
+const PAGE_BOX_MEMBER = {
+  message:
+    "Read the box through game-kit's frameBox or convert the whole rect; a turned frame swaps " +
+    "a page box's sizes and edges.",
+  selector:
+    "MemberExpression[property.name=/^(width|height|top|bottom|left|right|x|y)$/]" +
+    "[object.type='CallExpression'][object.callee.property.name='getBoundingClientRect']",
+};
+const SAVE_WRITE =
+  "CallExpression[callee.property.name='save']" +
+  ":matches([callee.object.name='saves'], [callee.object.property.name='saves'])";
+const SAVE_MESSAGE = "Write saves only through flushScene in src/game/sceneUi.ts.";
+const SAVE_WRITES = { message: SAVE_MESSAGE, selector: SAVE_WRITE };
+const SAVE_WRITES_OUTSIDE_FLUSH = {
+  message: SAVE_MESSAGE,
+  selector: `${SAVE_WRITE}:not(FunctionDeclaration[id.name='flushScene'] *)`,
+};
+// The canvas draws only the world; every word the player reads is HTML over it.
+const CANVAS_TEXT = [
+  "CallExpression[callee.property.name=/^(text|bitmapText|dynamicBitmapText|rexBBCodeText)$/]" +
+    "[callee.object.property.name=/^(add|make)$/]",
+  "MemberExpression[property.name=/^(Text|BitmapText|DynamicBitmapText)$/]" +
+    ":matches([object.name='GameObjects'], [object.property.name='GameObjects'])",
+  "TSQualifiedName[right.name=/^(Text|BitmapText|DynamicBitmapText)$/]" +
+    ":matches([left.name='GameObjects'], [left.right.name='GameObjects'])",
+  "CallExpression[callee.property.name=/^(fillText|strokeText|measureText)$/]",
+  "NewExpression[callee.name=/^(Text|BitmapText)$/]",
+  "NewExpression[callee.object.name='Phaser'][callee.property.name=/^(Text|BitmapText)$/]",
+].map((selector) => ({ message: "Draw no text on the canvas; text is HTML over it.", selector }));
+// The build evaluates the UI stylesheet module and its imports in Node, where a side-effect
+// stylesheet import cannot load. Component styles reach the page through UI_STYLESHEET. The crash
+// screen never loads the UI stylesheet and imports its own.
+const STYLESHEET_IMPORT = {
+  message: "Serve UI styles through UI_STYLESHEET, not a side-effect stylesheet import.",
+  selector: "ImportDeclaration[specifiers.length=0][source.value=/\\.css$/]",
+};
+const restrictedSyntax = (...selectors) => ({
+  "no-restricted-syntax": ["error", WITH_STATEMENT, PAGE_BOX_MEMBER, ...selectors],
+});
+const PRODUCTION_IGNORES = ["src/**/*.test.ts"];
+const syntaxConfigs = [
+  { files: SOURCE_FILES, ignores: PRODUCTION_IGNORES, rules: restrictedSyntax(SAVE_WRITES) },
+  {
+    files: ["src/game/*.ts"],
+    ignores: PRODUCTION_IGNORES,
+    rules: restrictedSyntax(SAVE_WRITES, ...CANVAS_TEXT),
+  },
+  {
+    files: ["src/game/sceneUi.ts"],
+    rules: restrictedSyntax(SAVE_WRITES_OUTSIDE_FLUSH, ...CANVAS_TEXT),
+  },
+  {
+    files: ["src/ui/**/*.ts"],
+    ignores: [...PRODUCTION_IGNORES, "src/ui/crash/crashScreen.ts"],
+    rules: restrictedSyntax(SAVE_WRITES, STYLESHEET_IMPORT),
+  },
+  {
+    files: ["src/ui/crash/crashScreen.ts"],
+    rules: restrictedSyntax(SAVE_WRITES),
+  },
+];
+
 export default defineConfig(
   {
     // .claude/ and .worktrees/ hold agent and role worktrees: full copies of the repo that CI
@@ -109,6 +176,7 @@ export default defineConfig(
   ts.configs.recommended,
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   { files: SOURCE_FILES, plugins, rules: sourceRules },
+  ...syntaxConfigs,
   {
     files: ["src/ui/layout/**/*.ts", "src/ui/map/layout/**/*.ts"],
     ignores: TEST_FILES,

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
@@ -2149,21 +2149,6 @@ describe("cheats on the real save", () => {
     ) as GameSave;
     expect({ ...f.stored(), achievements: fresh.achievements }).toEqual(fresh);
     expect(f.scene.model.canContinue).toBe(false);
-  });
-
-  it("routes normal save writes through flushScene", () => {
-    const writes = readdirSync(new URL("..", import.meta.url), { recursive: true })
-      .map(String)
-      .filter((path) => path.endsWith(".ts") && !path.endsWith(".test.ts"))
-      .flatMap((path) =>
-        [
-          ...readFileSync(new URL(`../${path}`, import.meta.url), "utf8").matchAll(
-            /saves\.save\(/gu,
-          ),
-        ].map(() => path),
-      );
-    expect(writes).toEqual(["game/sceneUi.ts"]);
-    expect(callback("flushScene")).toContain("saves.save(");
   });
 });
 

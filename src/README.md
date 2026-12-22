@@ -82,12 +82,12 @@ describes their implementation.
   lowest first: lib (`src/lib/` and the build label) and data, model, saving, art (`src/art/`), layout and input state,
   platform (loading, PWA and audio),
   ui, scene, entries, then support (build, tests, tools). Outside tests, imports point down only,
-  including type-only imports, and reach another area only through its `index.ts`; authored
+  including type-only imports, and outside tests and tools reach another area only through its `index.ts`; authored
   data files are imported directly. The repository lint reports runtime cycles, and
   erased type-only edges may close a cycle within a layer. The layer table and rules are in
-  [`tools/eslint-import-layers.ts`](../tools/eslint-import-layers.ts). The rules follow
-  string-literal specifiers only, so the browser tools' `import(new URL(...))` loads of
-  `src/` modules are outside them. `src/ui/layoutDom/` is not an encapsulated area: the
+  [`tools/eslint-import-layers.ts`](../tools/eslint-import-layers.ts). The rules also follow
+  the browser tools' `import(new URL("...", import.meta.url))` loads of `src/` modules. Tests
+  and `tools/` may import past an area's `index.ts`. `src/ui/layoutDom/` is not an encapsulated area: the
   crash screen's action root imports `viewScaleBridge.ts` directly, because the area's
   `index.ts` also re-exports the full layout.
 - **Test helpers:** [`src/testing/`](testing/) is importable only from tests and

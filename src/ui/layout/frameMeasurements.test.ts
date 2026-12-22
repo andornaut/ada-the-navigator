@@ -50,10 +50,4 @@ describe("turned-frame measurements", () => {
       .sort();
     expect(users).toEqual(Object.keys(PAGE_BOX_USES).sort());
   });
-
-  it("never take a page box's size or edge straight off getBoundingClientRect", () => {
-    const direct = /\.getBoundingClientRect\(\)\??\.(?:width|height|top|bottom|left|right|x|y)\b/u;
-    const offenders = files.filter(({ text }) => direct.test(text)).map(({ file }) => file);
-    expect(offenders).toEqual([]);
-  });
 });

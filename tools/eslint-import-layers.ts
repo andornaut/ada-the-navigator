@@ -2,9 +2,10 @@
 // source-structure bands; outside tests and fixtures, every import, type-only ones included,
 // points to the module's own layer or a lower one and uses the public entry of an encapsulated
 // area; and no runtime import cycle. Reads each source with the TypeScript parser and follows
-// relative specifiers: static imports, re-exports, dynamic import() and inline import("...")
-// types. The direction rule checks each linted file; the cycle rule reads the whole runtime graph
-// once per repository lint.
+// relative specifiers: static imports, re-exports, dynamic import(), import(new URL("...",
+// import.meta.url)) and inline import("...") types. Tests and tools/ may import past an entry.
+// The direction rule checks each linted file; the cycle rule reads the whole runtime graph once
+// per repository lint.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix, relative, sep } from "node:path";
 
@@ -23,6 +24,8 @@ const TEST_SOURCE = /\.(?:test|fixture)\.ts$/u;
 
 const uiLayout = (path: string) => /^src\/ui\/(?:map\/)?layout\//u.test(path);
 
+// src/ui/layoutDom/ is not listed: the crash screen's action root imports viewScaleBridge.ts
+// directly, because that area's index.ts also loads the full layout entry.
 const ENCAPSULATED_AREAS = [
   "src/art/",
   "src/build/",
@@ -188,9 +191,25 @@ type Graph = ReadonlyMap<string, readonly Import[]>;
 const typeOnlyImport = (node: ts.ImportDeclaration) =>
   node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword;
 
+/** The path in `new URL("<path>", import.meta.url)`, the form a Node tool loads a module by. */
+function moduleUrlPath(node: ts.Node | undefined): ts.Node | undefined {
+  if (
+    !node ||
+    !ts.isNewExpression(node) ||
+    !ts.isIdentifier(node.expression) ||
+    node.expression.text !== "URL" ||
+    node.arguments?.length !== 2
+  ) {
+    return undefined;
+  }
+  const [path, base] = node.arguments;
+  return base!.getText() === "import.meta.url" ? path : undefined;
+}
+
 /**
- * Every relative module specifier in a source: static imports and re-exports, dynamic import()
- * and inline import("...") types, each marked type-only when the module never loads at runtime.
+ * Every relative module specifier in a source: static imports and re-exports, dynamic import(),
+ * import(new URL("...", import.meta.url)) and inline import("...") types, each marked type-only
+ * when the module never loads at runtime.
  */
 function specifiers(source: string): { specifier: string; typeOnly: boolean }[] {
   const file = ts.createSourceFile("module.ts", source, ts.ScriptTarget.Latest, true);
@@ -206,7 +225,7 @@ function specifiers(source: string): { specifier: string; typeOnly: boolean }[] 
     } else if (ts.isExportDeclaration(node)) {
       add(node.moduleSpecifier, node.isTypeOnly);
     } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      add(node.arguments[0], false);
+      add(moduleUrlPath(node.arguments[0]) ?? node.arguments[0], false);
     } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
       add(node.argument.literal, true);
     }
@@ -295,7 +314,7 @@ function cycles(edges: ReadonlyMap<string, readonly string[]>): string[][] {
 
 /**
  * Reports unplaced modules, imports of higher or unplaced layers, and imports that bypass an
- * area's entry. Tests can inspect private modules directly.
+ * area's entry. Tests and tools can load private modules directly.
  */
 function layerFindings(graph: Graph): string[] {
   const findings: string[] = [];
@@ -314,7 +333,7 @@ function layerFindings(graph: Graph): string[] {
         findings.push(`${path} imports ${target}, which is in no layer`);
       } else if (to > layer) {
         findings.push(`${path} (${LAYERS[layer]!.name}) imports ${target} (${LAYERS[to]!.name})`);
-      } else {
+      } else if (!path.startsWith("tools/")) {
         const area = ENCAPSULATED_AREAS.find((prefix) => target.startsWith(prefix));
         if (area && !path.startsWith(area) && target !== `${area}index.ts`) {
           findings.push(`${path} imports ${target} directly. Use ${area}index.ts`);
