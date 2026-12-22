@@ -26,8 +26,7 @@ four CPUs, four test workers and 4 GiB of memory.
 
 `typecheck` covers `tsconfig.json` (the game, `cloudflare.config.ts` and
 `vite.config.ts`) and `tsconfig.node.json` (`art/build.ts`, `art/tools/` and
-`tools/`). `tools/layout-dump.ts` is excluded: it does not type-check against
-the current layout modules.
+`tools/`).
 
 Hook verification creates its own scratch Git repository and preserves the
 caller's working files and index. `--output <proof.json>` selects explicit hook
