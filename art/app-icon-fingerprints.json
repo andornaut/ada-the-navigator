@@ -15,7 +15,7 @@
     "art/tools/ship-raster.ts": "b416aff264087840fb4e00923e931ab53877b891e76de2c1ce29181eeb67cf49",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
-    "package-lock.json": "7f05c65252f1d58768deec54ae4f67051c4a622afbc04f125db0fcdbe64d54e8",
+    "package-lock.json": "b0eda35a9b9e832a398babcf00f9f5aefd72a07812f6b865c241b9d6dd2279b8",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
