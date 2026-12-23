@@ -33,10 +33,12 @@ import {
 } from "../testing/cartwheel.fixture.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { consumeContextQuestUse } from "../ui/contextQuestUse.ts";
-import { mapDistance, mapScreenLabels } from "../ui/map/index.ts";
-import { markerName } from "../ui/pennyMarkers.ts";
+import { mapScreenLabels } from "../ui/map/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
+import { openMarker } from "./sceneUi.ts";
+
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -51,7 +53,6 @@ function parse(file: string): ts.SourceFile {
 const transpile = (text: string) =>
   ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText;
 const sceneRefresh = parse("./sceneRefresh.ts");
-const sceneUi = parse("./sceneUi.ts");
 const sceneHud = parse("./sceneHud.ts");
 
 /** The production expression a sceneRefresh.ts call passes to scene.controls.<name>. */
@@ -68,22 +69,6 @@ function controlArgument(name: string): string {
   };
   visit(sceneRefresh);
   return transpile(`(${argument!.getText(sceneRefresh)})`);
-}
-/** The penny layer's open callback: what a tap on a marker or the in-world Use icon runs. */
-function markerOpen(): string {
-  let found: ts.Expression | undefined;
-  const visit = (node: ts.Node): void => {
-    if (
-      ts.isPropertyAssignment(node) &&
-      node.name.getText(sceneUi) === "open" &&
-      ts.isArrowFunction(node.initializer)
-    ) {
-      found ??= node.initializer;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sceneUi);
-  return transpile(`(${found!.getText(sceneUi)})`);
 }
 const hudFunctions = sceneHud.statements
   .filter(
@@ -158,20 +143,21 @@ function tap(model: GameModel, id: string, asCallout: boolean, calloutId = id) {
     startShown: false,
     useCallout: { alpha: asCallout ? 1 : 0, visible: asCallout },
   };
-  const open = runInContext(
-    markerOpen(),
-    createContext({
-      apply: (run: () => void) => run(),
-      document: { hidden: false },
-      mapDistance,
-      mapLabels: mapScreenLabels(CONTENT.labels),
-      markerName,
-      scene,
-      trackingLabel: String,
-    }),
-  ) as (value: unknown, origin: unknown) => void;
   if (marker) {
-    open(marker, { hasAttribute: (name: string) => asCallout && name === "data-use-callout" });
+    vi.stubGlobal("document", { hidden: false });
+    openMarker(
+      scene as unknown as Parameters<typeof openMarker>[0],
+      {
+        apply: (run) => run(),
+        jumpAvailable: () => true,
+        mapLabels: mapScreenLabels(CONTENT.labels),
+      },
+      marker,
+      {
+        hasAttribute: (name: string) => asCallout && name === "data-use-callout",
+      } as HTMLElement,
+    );
+    vi.unstubAllGlobals();
   }
   return { marker, openMarkerDetails, requestUse };
 }

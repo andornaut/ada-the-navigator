@@ -3,14 +3,12 @@ import { createContext, runInContext } from "node:vm";
 
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { NO_INSETS, safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
-import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
-import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ModelFeedback } from "../art/index.ts";
-import { CHEAT_COPY, type CheatId } from "../data/cheatCopy.ts";
+import type { CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
@@ -19,9 +17,9 @@ import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
+import { requiredReady } from "../loading/index.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation, takeFlightAudio } from "../model/flight/index.ts";
-import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { projectMarkerDetails } from "../model/game/markerDetails.ts";
 import { shipHeading } from "../model/index.ts";
@@ -32,6 +30,7 @@ import { flightStationContext, worldStationsNear } from "../model/stations/index
 import type { GameSave } from "../model/types.ts";
 import { UPGRADE_WEAPONS } from "../model/weapons.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../model/world/index.ts";
+import { requestUpdateCheck } from "../pwa/index.ts";
 import { createAdaSaves, SAVE_KEYS, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -39,16 +38,22 @@ import type { CheatAction } from "../ui/cheatActions.ts";
 import type { JumpPlay } from "../ui/jumpOverlay.ts";
 import { VIEW_HOST_ID } from "../ui/layout/core/css.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
-import { mapDistance, mapScreenLabels } from "../ui/map/index.ts";
+import { mapScreenLabels } from "../ui/map/index.ts";
 import { createCoveredPaint } from "../ui/modalScenePaint.ts";
 import { navigationEntry } from "../ui/navigationEntry.ts";
 import { BOX_OCCUPANT, boxOccupant } from "../ui/notice.ts";
-import { galaxiesAvailable } from "../ui/pause.ts";
 import type { PauseState } from "../ui/pause/index.ts";
-import { markerName } from "../ui/pennyMarkers.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
-import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
-import { jumpCue, jumpScene } from "./sceneJump.ts";
+import { loadGalaxyArt, preloadTravelArt } from "./sceneAssets.ts";
+import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
+import {
+  flushScene,
+  observeFeedback,
+  openCampaignRewinds,
+  refreshScene,
+  renderConversation,
+  scanViews,
+} from "./sceneRefresh.ts";
 import {
   finishRescueReceipt,
   type RescueHandoffDisplay,
@@ -56,6 +61,111 @@ import {
   rescueHandoffSeconds,
 } from "./sceneRescueHandoff.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
+import {
+  aboardResource,
+  aboardZoom,
+  applyAction,
+  authorizeRewind,
+  backFromGalaxyMap,
+  backToTitle,
+  blockTransitionInput,
+  buyAtStation,
+  canJump,
+  cheatAction,
+  commitCampaignRewind,
+  continueFromTitle,
+  depositAtStation,
+  followPage,
+  galaxyMapEarth,
+  galaxyMapJump,
+  jumpThrough,
+  leaveFlightThrough,
+  openGalaxies,
+  openMarker,
+  selectWeapon,
+  startFromTitle,
+  stationServices,
+  transactAtStation,
+  transitionBlocksInput,
+  travelTo,
+} from "./sceneUi.ts";
+
+// The wiring runs against partial scenes. The calls it makes outside its module are replaced, each
+// by the real one until a test sets another.
+const saving = vi.hoisted(() => ({ saves: undefined as unknown }));
+vi.mock("phaser", async () => {
+  const { PHASER_EVENTS: events } = await import("@andornaut/game-kit/test/phaser/loaderStub");
+  return { Scale: { Events: { RESIZE: "resize" } }, Scenes: events.Scenes };
+});
+vi.mock("../loading/index.ts", async (original) => {
+  const actual = await original<typeof import("../loading/index.ts")>();
+  return { ...actual, requiredReady: vi.fn(actual.requiredReady) };
+});
+vi.mock("../pwa/index.ts", async (original) => ({
+  ...(await original<typeof import("../pwa/index.ts")>()),
+  requestUpdateCheck: vi.fn(),
+}));
+vi.mock("../saving/index.ts", async (original) => {
+  const actual = await original<typeof import("../saving/index.ts")>();
+  return {
+    ...actual,
+    saves: new Proxy(actual.saves, {
+      get: (target, key) => Reflect.get((saving.saves as typeof target | undefined) ?? target, key),
+    }),
+  };
+});
+vi.mock("./sceneAssets.ts", async (original) => ({
+  ...(await original<typeof import("./sceneAssets.ts")>()),
+  loadGalaxyArt: vi.fn(),
+  preloadTravelArt: vi.fn(),
+}));
+vi.mock("./sceneJump.ts", async (original) => {
+  const actual = await original<typeof import("./sceneJump.ts")>();
+  return {
+    ...actual,
+    coverShip: vi.fn(actual.coverShip),
+    endJump: vi.fn(actual.endJump),
+    jumpScene: vi.fn(actual.jumpScene),
+    setJumpView: vi.fn(actual.setJumpView),
+  };
+});
+vi.mock("./sceneRefresh.ts", async (original) => {
+  const actual = await original<typeof import("./sceneRefresh.ts")>();
+  return {
+    ...actual,
+    flushScene: vi.fn(actual.flushScene),
+    observeFeedback: vi.fn(actual.observeFeedback),
+    refreshScene: vi.fn(actual.refreshScene),
+    renderConversation: vi.fn(actual.renderConversation),
+  };
+});
+const replaced = [
+  coverShip,
+  endJump,
+  flushScene,
+  jumpScene,
+  loadGalaxyArt,
+  observeFeedback,
+  preloadTravelArt,
+  refreshScene,
+  renderConversation,
+  requestUpdateCheck,
+  requiredReady,
+  setJumpView,
+].map((call) => vi.mocked(call));
+afterEach(() => {
+  replaced.forEach((call) => call.mockReset());
+  saving.saves = undefined;
+  vi.unstubAllGlobals();
+});
+
+type Ui = Parameters<typeof applyAction>[0];
+type Apply = Parameters<typeof openGalaxies>[1];
+type JumpThen = Parameters<typeof backToTitle>[1];
+/** A partial scene, as the scene the wiring takes. */
+const ui = (scene: object): Ui => scene as Ui;
+/** An apply that only runs its action. */
+const direct: Apply = (action) => action();
 
 describe("rescue receipt completion", () => {
   it.each([
@@ -137,10 +247,8 @@ describe("rescue receipt completion", () => {
 
 // Execute production UI wiring against the real model without loading Phaser's DOM.
 const source = ts.createSourceFile(
-  "sceneUi.ts",
-  ["./sceneUi.ts", "./sceneRefresh.ts"]
-    .map((file) => readFileSync(new URL(file, import.meta.url), "utf8"))
-    .join("\n"),
+  "sceneRefresh.ts",
+  readFileSync(new URL("./sceneRefresh.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );
@@ -191,13 +299,18 @@ it("keeps the visible emergency jump source at flight scale until the covered sw
       storyView: { page: { background: "aboardEmergency" } },
     },
   };
-  const zoom = runInContext(callback("aboardZoom"), createContext({ aboardGalaxy, scene }));
+  const zoom = () => aboardZoom(ui(scene));
   expect(zoom()).toBeNull();
   scene.holdingJumpSource = false;
   expect(zoom()).toBe(0.35);
   scene.model.storyView.page.background = "adaRoom";
   expect(zoom()).toBeNull();
 });
+
+/** The marker card's wiring over an apply that only runs its action. */
+function markerWiring(jumpAvailable = () => true): Parameters<typeof openMarker>[1] {
+  return { apply: direct, jumpAvailable, mapLabels: mapScreenLabels(CONTENT.labels) };
+}
 
 it("opens point cards with the short wrapped distance and only the disclosed identity", () => {
   const point = {
@@ -237,10 +350,8 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
         state: { flight },
       },
     };
-    const open = runInContext(
-      callback("open"),
-      createContext({ mapDistance, mapLabels: mapScreenLabels(CONTENT.labels), markerName, scene }),
-    );
+    const open = (marker: PennyMarker, target: object) =>
+      openMarker(ui(scene), markerWiring(), marker, target as HTMLElement);
     open(point, origin);
     expect(openMarkerDetails).toHaveBeenLastCalledWith(
       expect.objectContaining({ description: "Station · 222 km", title: "Flint Station" }),
@@ -276,16 +387,9 @@ it("restores flight admission before running a quest marker's targeted Use", () 
     startShown: false,
   };
   const document = { hidden: false };
-  const context = createContext({
-    apply: (run: () => void) => run(),
-    document,
-    jumpAvailable: () => true,
-    mapDistance,
-    mapLabels: mapScreenLabels(CONTENT.labels),
-    markerName,
-    scene,
-  });
-  const open = runInContext(callback("open"), context);
+  vi.stubGlobal("document", document);
+  const open = (marker: object, origin: object) =>
+    openMarker(ui(scene), markerWiring(), marker as PennyMarker, origin as HTMLElement);
   open({}, { hasAttribute: () => true });
   expect(openMarkerDetails).not.toHaveBeenCalled();
   open({}, { hasAttribute: () => false });
@@ -317,7 +421,7 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
   const quest = { details: vi.fn(() => details), toggle: vi.fn(() => true), tracking: vi.fn() };
   const markerQuestActions = vi.fn(() => quest);
   const markerUse = vi.fn();
-  const renderConversation = vi.fn();
+  vi.mocked(renderConversation).mockImplementation(() => {});
   const scene = {
     calloutState: { id: "station" },
     controls: { navigationCovered: () => false, openMarkerDetails, requestUse },
@@ -333,19 +437,9 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
     startShown: false,
     useCallout: { alpha: 1, visible: true },
   };
-  const open = runInContext(
-    callback("open"),
-    createContext({
-      TASK_COLORS,
-      apply: (run: () => void) => run(),
-      document: { hidden: false },
-      mapDistance,
-      mapLabels: mapScreenLabels(CONTENT.labels),
-      markerName,
-      renderConversation,
-      scene,
-    }),
-  );
+  vi.stubGlobal("document", { hidden: false });
+  const open = (marker: object, origin: object) =>
+    openMarker(ui(scene), markerWiring(), marker as PennyMarker, origin as HTMLElement);
   const callout = { hasAttribute: (name: string) => name === "data-use-callout" };
   open({ id: "station" }, callout);
   expect(requestUse).toHaveBeenCalledOnce();
@@ -457,28 +551,25 @@ function navigation(model: GameModel) {
     quantum: {},
     settingsOpen: model.galaxyMapShownInFlight,
   };
-  const loadGalaxyArt = vi.fn();
-  const jumpThen = vi.fn((action: () => void, prepare?: () => void) => {
+  const jumpThen = vi.fn<JumpThen>((action, prepare) => {
     prepare?.();
     action();
   });
-  const context = createContext({
-    apply: (action: () => void) => action(),
-    jumpThen,
-    loadGalaxyArt,
-    newer: false,
-    requiredReady: () => true,
-    scene,
-  });
-  context.jumpAvailable = runInContext(callback("jumpAvailable"), context);
-  context.closeGalaxyMap = runInContext(callback("closeGalaxyMap"), context);
-  context.leaveFlight = runInContext(callback("leaveFlight"), context);
-  const onEarth = runInContext(callback("onEarth"), context) as () => void;
-  const onJump = runInContext(callback("onJump"), context) as () => void;
+  vi.mocked(requiredReady).mockReturnValue(true);
+  const leaveFlight: Parameters<typeof galaxyMapEarth>[2] = (action, prepare, routeWarp) =>
+    leaveFlightThrough(ui(scene), jumpThen, action, prepare, routeWarp);
+  const onEarth = () => galaxyMapEarth(ui(scene), direct, leaveFlight);
+  const onJump = () =>
+    galaxyMapJump(ui(scene), {
+      apply: direct,
+      closeGalaxyMap: () => backFromGalaxyMap(ui(scene), direct),
+      jumpAvailable: () => canJump(ui(scene), false),
+      leaveFlight,
+    });
   return {
     controls,
     jumpThen,
-    loadGalaxyArt,
+    loadGalaxyArt: vi.mocked(loadGalaxyArt),
     localMapOpen: () => localMapOpen,
     onEarth,
     onJump,
@@ -495,14 +586,9 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   ensureStation(CONTENT, target.id, live);
   model.state.progress[1].stations.push(target.id);
   exploreAround(model.state.progress[1], [target]);
-  const jumpThen =
-    vi.fn<(action: () => void, prepare: () => void, continuing: boolean, route: string) => void>();
-  const preloadTravelArt = vi.fn();
+  const jumpThen = vi.fn<JumpThen>();
   const scene = { model };
-  const onTravel = runInContext(
-    callback("onTravel"),
-    createContext({ jumpThen, preloadTravelArt, scene }),
-  ) as (id: string) => void;
+  const onTravel = (id: string) => travelTo(ui(scene), jumpThen, id);
   const before = { ...live.player };
 
   model.state.economy.stardust = 49;
@@ -522,7 +608,7 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
     false,
     "local-travel",
   );
-  jumpThen.mock.calls[0]![1]();
+  jumpThen.mock.calls[0]![1]!();
   expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
     scene,
     live,
@@ -551,21 +637,18 @@ it("cues only the purchases, donations and deposits that succeed", () => {
     donate: vi.fn(() => ({ kind: "refused" })),
     state: { flight: { cargo: 4 } },
   };
-  const context = createContext({
-    apply: (action: () => void) => action(),
-    item: (key: string) => key,
-    projectId: (key: string) => (key.startsWith("project:") ? key.slice(8) : null),
-    scene: { feedbackSound: { playCue }, model },
-  });
-  context.transact = runInContext(callback("transact"), context);
-  const buy = runInContext(callback("buy"), context) as (key: string) => void;
-  const deposit = runInContext(callback("deposit"), context) as { run: () => void };
-  buy("laser");
+  const scene = ui({ feedbackSound: { playCue }, model });
+  const transact = (succeeds: () => boolean) => transactAtStation(scene, direct, succeeds);
+  const buy = (key: string) => buyAtStation(scene, transact, key);
+  const deposit = { run: () => depositAtStation(scene, transact) };
+  const laser = JSON.stringify("laser");
+  buy(laser);
   buy("project:ring");
   deposit.run();
   expect(playCue).not.toHaveBeenCalled();
   model.buy.mockReturnValue({ kind: "bought" });
-  buy("laser");
+  buy(laser);
+  expect(model.buy).toHaveBeenLastCalledWith("laser");
   model.donate.mockReturnValue({ kind: "paid" });
   buy("project:ring");
   model.depositAtStation.mockImplementation(() => {
@@ -581,10 +664,7 @@ it("opens Galaxies directly from Local Map and keeps the flight in place", () =>
   const navigationCovered = vi.fn(() => false);
   const play = vi.fn();
   const scene = { controls: { navigationCovered }, jumping: false, model, quantum: { play } };
-  const open = runInContext(
-    callback("scene.openGalaxies"),
-    createContext({ apply: (action: () => boolean) => action(), galaxiesAvailable, scene }),
-  );
+  const open = () => openGalaxies(ui(scene), direct);
 
   const live = model.state.flight!;
   const position = { ...live.player };
@@ -648,7 +728,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
       reducedMotion: false,
       settingsOpen: false,
     };
-    const requiredReady = vi.fn(() => false);
+    const ready = vi.mocked(requiredReady).mockReturnValue(false);
     const prepare = vi.fn();
     const action = vi.fn(() => {
       if (blocked === "story") {
@@ -659,41 +739,40 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
       }
       return blocked !== "refused";
     });
-    const preloadTravelArt = vi.fn();
-    const fields = createContext({
-      apply: (doAction: () => void) => {
-        if (requiredReady()) {
-          doAction();
-        }
-      },
-      blockJumpInput: false,
-      coverShip: vi.fn(),
-      disposeArrival: undefined,
-      endJump: () => {
-        scene.jumping = false;
-      },
-      jumpScene: () => source,
-      newer: false,
-      preloadTravelArt,
-      refreshScene: vi.fn(),
-      requiredReady,
-      scene,
-      setJumpView: vi.fn(),
+    vi.mocked(coverShip).mockImplementation(() => {});
+    vi.mocked(endJump).mockImplementation(() => {
+      scene.jumping = false;
     });
-    fields.jumpAvailable = runInContext(callback("jumpAvailable"), fields);
-    const run = runInContext(callback("jumpThen"), fields) as (
-      commit: () => boolean,
-      prepare: () => void,
-    ) => void;
+    vi.mocked(jumpScene).mockReturnValue(source);
+    vi.mocked(refreshScene).mockImplementation(() => {});
+    vi.mocked(setJumpView).mockImplementation(() => {});
+    const run = (commit: () => boolean, before: () => void) =>
+      jumpThrough(
+        ui(scene),
+        {
+          apply: (doAction) => {
+            if (ready()) {
+              doAction();
+            }
+          },
+          jump: { blockInput: false, disposeArrival: undefined },
+          jumpAvailable: () => canJump(ui(scene), false),
+          newer: false,
+        },
+        commit,
+        before,
+        false,
+        "local-travel",
+      );
     run(action, prepare);
     expect(prepare).not.toHaveBeenCalled();
-    requiredReady.mockReturnValue(true);
+    ready.mockReturnValue(true);
     run(action, prepare);
     expect(prepare).toHaveBeenCalledOnce();
     expect(action).not.toHaveBeenCalled();
     const options = play.mock.calls[0]![0];
     if (blocked === "entry") {
-      requiredReady.mockReturnValue(false);
+      ready.mockReturnValue(false);
     }
     if (blocked === "flight") {
       state.flight = {};
@@ -718,7 +797,7 @@ it.each([false, true])(
     const destination = { ...firstFlight, player: { x: 10, y: 20 } };
     const play = vi.fn<(options: JumpPlay) => void>();
     const cancelDraw = vi.fn();
-    const setJumpView = vi.fn();
+    vi.mocked(setJumpView).mockImplementation(() => {});
     const afterFlightDraw = vi
       .fn<(flight: typeof destination, ready: () => void) => () => void>()
       .mockReturnValue(cancelDraw);
@@ -734,31 +813,25 @@ it.each([false, true])(
     };
     const optionalArt = new Promise<void>(() => {});
     const prepare = vi.fn(() => optionalArt);
-    const preloadTravelArt = vi.fn(() => optionalArt);
-    const fields = createContext({
-      apply: (action: () => void) => action(),
-      blockJumpInput: false,
-      coverShip: vi.fn(),
-      disposeArrival: undefined,
-      endJump: vi.fn(),
-      jumpAvailable: () => true,
-      jumpCue,
-      jumpScene: () => source,
-      newer: false,
-      preloadTravelArt,
-      requiredReady: () => true,
-      scene,
-      setJumpView,
-    });
-    const blocked = runInContext(callback("transitionInputBlocked"), fields) as () => boolean;
-    fields.transitionInputBlocked = blocked;
-    const blockInput = runInContext(callback("blockReturnInput"), fields);
+    vi.mocked(preloadTravelArt).mockImplementation(() => optionalArt as unknown as void);
+    vi.mocked(coverShip).mockImplementation(() => {});
+    vi.mocked(endJump).mockImplementation(() => {});
+    vi.mocked(jumpScene).mockReturnValue(source);
+    vi.mocked(requiredReady).mockReturnValue(true);
+    const jump = { blockInput: false, disposeArrival: undefined };
+    const blocked = () => transitionBlocksInput(ui(scene), jump);
     const input = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() };
-    const run = runInContext(callback("jumpThen"), fields) as (
-      commit: () => boolean,
-      prepare: () => void,
-      continuing: boolean,
-    ) => void;
+    const blockInput = (event: typeof input) =>
+      blockTransitionInput(blocked, event as unknown as Event);
+    const run = (commit: () => boolean, before: () => void, continuing: boolean) =>
+      jumpThrough(
+        ui(scene),
+        { apply: direct, jump, jumpAvailable: () => true, newer: false },
+        commit,
+        before,
+        continuing,
+        "local-travel",
+      );
     expect(blocked()).toBe(false);
     run(
       () => {
@@ -793,7 +866,7 @@ it.each([false, true])(
     expect(options.arrivalReady?.()).toBe(false);
     expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
     expect(afterFlightDraw.mock.invocationCallOrder[0]).toBeLessThan(
-      preloadTravelArt.mock.invocationCallOrder[0]!,
+      vi.mocked(preloadTravelArt).mock.invocationCallOrder[0]!,
     );
     const [, rendered] = afterFlightDraw.mock.calls[0]!;
     rendered();
@@ -838,20 +911,8 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
       jumping: false,
       model,
     };
-    const jumpThen =
-      vi.fn<
-        (
-          action: () => boolean,
-          prepare: (() => void) | undefined,
-          continuing: boolean,
-          route: string,
-        ) => void
-      >();
-    const loadGalaxyArt = vi.fn();
-    const resume = runInContext(
-      callback("continueGame"),
-      createContext({ jumpThen, loadGalaxyArt, scene }),
-    ) as () => void;
+    const jumpThen = vi.fn<JumpThen>();
+    const resume = () => continueFromTitle(ui(scene), jumpThen);
     const openFlight = kind === "cold" || kind === "warm";
     const view = {
       galaxies: { isOpen: () => false },
@@ -911,7 +972,7 @@ describe("in-flight weapon selection", () => {
     current.ammo.multiLaser = 3;
     current.fireCooldown = 0.12;
     const reset = vi.fn();
-    const flushScene = vi.fn();
+    vi.mocked(flushScene).mockImplementation(async () => {});
     const scene = {
       controls: { reset },
       emergencyReturn: { active: false },
@@ -920,25 +981,17 @@ describe("in-flight weapon selection", () => {
       model,
       settingsOpen: false,
     };
-    const requiredReady = vi.fn(() => true);
+    const ready = vi.mocked(requiredReady).mockReturnValue(true);
     const equip = vi.fn();
-    const scanViews = new Map([[scene, { state: model.state, view: { equip } }]]);
-    const context = createContext({
-      CONTENT,
-      flushScene,
-      newer: false,
-      observeFeedback: vi.fn(),
-      refreshScene: vi.fn(),
-      requiredReady,
-      scanViews,
-      scene,
-      weaponName,
-    });
-    context.observeWeaponEquip = runInContext(callback("observeWeaponEquip"), context);
-    context.apply = runInContext(callback("apply"), context);
-    const select = runInContext(callback("onWeaponSelect"), context) as (
-      weapon: typeof current.weapon,
-    ) => boolean;
+    scanViews.set(ui(scene), { state: model.state, time: undefined, view: { equip } } as never);
+    vi.mocked(observeFeedback).mockImplementation(() => {});
+    vi.mocked(refreshScene).mockImplementation(() => {});
+    const select = (weapon: typeof current.weapon) =>
+      selectWeapon(
+        ui(scene),
+        (action, options) => applyAction(ui(scene), false, action, options),
+        weapon,
+      );
     expect(select("rapidMissile")).toBe(false);
     expect(current.weapon).toBe("rapidMissile");
     expect(select("multiLaser")).toBe(false);
@@ -951,12 +1004,12 @@ describe("in-flight weapon selection", () => {
     select("laser");
     expect(current.weapon).toBe("multiLaser");
     scene.settingsOpen = false;
-    requiredReady.mockReturnValue(false);
+    ready.mockReturnValue(false);
     select("laser");
     expect(current.weapon).toBe("multiLaser");
     expect(flushScene).toHaveBeenCalledTimes(2);
 
-    requiredReady.mockReturnValue(true);
+    ready.mockReturnValue(true);
     expect(select("multiLaser")).toBe(false);
     expect(select("heavyMissile")).toBe(true);
     model.state.dialogue = { choices: [], context: "test", text: "Panel", title: "Weapon detail" };
@@ -1304,10 +1357,8 @@ describe("station service caller", () => {
         return actual;
       },
     };
-    const read = runInContext(
-      callback("services"),
-      createContext({ scene: { model } }),
-    ) as () => typeof actual;
+    const scene = ui({ model });
+    const read = () => stationServices(scene);
     expect(read()).toBe(services);
     actual = null;
     expect(read()).toBeNull();
@@ -1427,12 +1478,7 @@ describe("universal pause caller", () => {
     model.continueGame();
     const before = structuredClone(model.storyView);
     const scene = { controls: { focusGalaxies: vi.fn(), navigationCovered: () => false }, model };
-    const context = createContext({
-      apply: (action: () => void) => action(),
-      galaxiesAvailable,
-      scene,
-    });
-    const open = runInContext(callback("scene.openGalaxies"), context) as () => void;
+    const open = () => openGalaxies(ui(scene), direct);
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model).navigation).toBe("menu");
     open();
@@ -1467,14 +1513,8 @@ describe("universal pause caller", () => {
       "applyEffect",
     );
     const scene = { controls: { navigationCovered: () => false }, jumping: false, model };
-    const context = createContext({
-      apply: (action: () => void) => action(),
-      galaxiesAvailable,
-      jumpThen: (action: () => void) => action(),
-      scene,
-    });
-    const open = runInContext(callback("scene.openGalaxies"), context) as () => void;
-    const leave = runInContext(callback("onBackToTitle"), context) as () => void;
+    const open = () => openGalaxies(ui(scene), direct);
+    const leave = () => backToTitle(ui(scene), (action) => void action());
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model).navigation).toBe("menu");
     open();
@@ -1499,11 +1539,7 @@ describe("universal pause caller", () => {
       title: "Ada",
     };
     const dialogue = structuredClone(model.state.dialogue);
-    const context = createContext({
-      jumpThen: (action: () => void) => action(),
-      scene: { jumping: false, model },
-    });
-    const leave = runInContext(callback("onBackToTitle"), context) as () => void;
+    const leave = () => backToTitle(ui({ jumping: false, model }), (action) => void action());
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model).navigation).toBe("menu");
     leave();
@@ -1777,37 +1813,25 @@ function cheatScene(model: GameModel) {
     shell: { setSavingAvailable: vi.fn() },
     sys: { isActive: () => true },
   };
-  const context = createContext({
-    CHEAT_COPY,
-    CONTENT,
-    GameModel,
-    SAVE_RESTORE,
-    newer: false,
-    observeFeedback: vi.fn(),
-    openCampaignRewinds: new WeakMap(),
-    openRewoundCampaign,
-    refreshScene: vi.fn(),
-    requestUpdateCheck: vi.fn(),
-    requiredLoading: { state: { attempt: 1 } },
-    requiredReady: () => true,
-    saves: createAdaSaves(port, undefined, {
-      lock: async (operation) => operation(),
-    }),
-    scene,
-    writingCampaignRewinds: new WeakSet(),
+  const saves = createAdaSaves(port, undefined, {
+    lock: async (operation) => operation(),
   });
-  for (const name of [
-    "flushScene",
-    "campaignRewindAllowed",
-    "commitCampaignRewind",
-    "apply",
-    "jumpAvailable",
-    "jumpThen",
-    "replaceModel",
-  ]) {
-    context[name] = runInContext(callback(name), context);
-  }
-  const cheat = runInContext(callback("cheat"), context) as (id: CheatId) => CheatAction;
+  saving.saves = saves;
+  vi.mocked(observeFeedback).mockImplementation(() => {});
+  vi.mocked(refreshScene).mockImplementation(() => {});
+  vi.mocked(requiredReady).mockReturnValue(true);
+  const jump = { blockInput: false, disposeArrival: undefined };
+  const apply: Apply = (action, options) => applyAction(ui(scene), false, action, options);
+  const jumpThen: JumpThen = (action, prepare, continuing, routeWarp) =>
+    jumpThrough(
+      ui(scene),
+      { apply, jump, jumpAvailable: () => canJump(ui(scene), false), newer: false },
+      action,
+      prepare,
+      continuing,
+      routeWarp,
+    );
+  const cheat = (id: CheatId): CheatAction => cheatAction(ui(scene), apply, id);
   const settle = async () => {
     for (let turn = 0; turn < 10; turn++) {
       // eslint-disable-next-line no-await-in-loop
@@ -1820,11 +1844,13 @@ function cheatScene(model: GameModel) {
     return save;
   };
   return {
-    apply: context.apply as (action: () => void) => void,
+    apply,
     cheat,
-    context,
-    flush: () => (context.flushScene as (value: typeof scene) => Promise<void>)(scene),
+    flush: () => flushScene(ui(scene)),
+    jump,
+    jumpThen,
     port,
+    saves,
     scene,
     settle,
     stored,
@@ -1839,9 +1865,9 @@ it("commits the stored campaign with its cheat grants and only then hands off", 
   await f.flush();
   f.cheat("addStardust").run();
   await f.settle();
-  const source = await f.context.saves.readCampaign();
+  const source = (await f.saves.readCampaign())!;
   expect(source.save.economy.stardust).toBe(95 + CHEAT_AMOUNT);
-  const commit = () => f.context.commitCampaignRewind(f.scene, source, () => true);
+  const commit = () => commitCampaignRewind(ui(f.scene), source, () => true);
   f.port.write.mockRejectedValueOnce(new Error("storage unavailable"));
   expect(await commit()).toBeNull();
   expect(f.scene.model.screen).toBe("space");
@@ -1861,7 +1887,7 @@ it("commits the stored campaign with its cheat grants and only then hands off", 
   // Closing the real navigation layer notifies onPauseChange, which attempts an autosave.
   const writes = f.port.write.mock.calls.length;
   f.scene.controls.closeSettings.mockImplementation(() => void f.flush());
-  handoff(true);
+  handoff!(true);
   await f.settle();
   expect(f.port.write).toHaveBeenCalledTimes(writes);
   expect(f.stored().economy.stardust).toBe(95 + CHEAT_AMOUNT);
@@ -1878,10 +1904,9 @@ it("checks for updates when Continue leaves Start and when play returns to it", 
   const model = flight();
   model.backToTitle();
   const f = cheatScene(model);
-  f.context.loadGalaxyArt = vi.fn();
-  const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
-  const resume = runInContext(callback("continueGame"), f.context) as () => void;
-  const check = f.context.requestUpdateCheck;
+  const leave = () => backToTitle(ui(f.scene), f.jumpThen);
+  const resume = () => continueFromTitle(ui(f.scene), f.jumpThen);
+  const check = vi.mocked(requestUpdateCheck);
   await f.flush();
   leave();
   expect(check).not.toHaveBeenCalled();
@@ -1907,19 +1932,15 @@ it.each([false, true])(
     const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const play = vi.fn<(options: JumpPlay) => void>();
     Object.assign(f.scene, { quantum: { play }, reducedMotion });
-    Object.assign(f.context, {
-      blockJumpInput: false,
-      coverShip: vi.fn(),
-      disposeArrival: undefined,
-      endJump: () => {
-        f.scene.jumping = false;
-      },
-      jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
+    vi.mocked(coverShip).mockImplementation(() => {});
+    vi.mocked(endJump).mockImplementation(() => {
+      f.scene.jumping = false;
     });
-    const start = runInContext(callback("start"), f.context) as () => void;
-    const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
-    const blocked = runInContext(callback("transitionInputBlocked"), f.context) as () => boolean;
-    const check = f.context.requestUpdateCheck;
+    vi.mocked(jumpScene).mockReturnValue({ center: { x: 0, y: 0 }, heading: null, specks: [] });
+    const start = () => startFromTitle(ui(f.scene), f.jumpThen);
+    const leave = () => backToTitle(ui(f.scene), f.jumpThen);
+    const blocked = () => transitionBlocksInput(ui(f.scene), f.jump);
+    const check = vi.mocked(requestUpdateCheck);
     await f.flush();
     const before = f.stored();
     start();
@@ -1964,18 +1985,12 @@ it.each([false, true])(
 it("asks for a frame once opening Cheats has read the save, so its reset turns available", async () => {
   const f = cheatScene(flight());
   await f.flush();
+  const rewind: Parameters<typeof authorizeRewind>[1] = { request: 0, source: null };
   const requestFrame = vi.fn(() => {
-    expect(f.context.rewindSource).not.toBeNull();
+    expect(rewind.source).not.toBeNull();
   });
   Object.assign(f.scene, { requestFrame });
-  Object.assign(f.context, {
-    canRewind: () => true,
-    rewindRequest: 0,
-    rewindSource: null,
-  });
-  const authorize = runInContext(callback("authorizeCampaignRewind"), f.context) as (
-    open: boolean,
-  ) => void;
+  const authorize = (open: boolean) => authorizeRewind(ui(f.scene), rewind, () => true, open);
   authorize(true);
   expect(requestFrame).not.toHaveBeenCalled();
   await f.settle();
@@ -1985,7 +2000,7 @@ it("asks for a frame once opening Cheats has read the save, so its reset turns a
   authorize(false);
   await f.settle();
   expect(requestFrame).toHaveBeenCalledOnce();
-  expect(f.context.rewindSource).toBeNull();
+  expect(rewind.source).toBeNull();
 });
 
 describe("cheats on the real save", () => {
@@ -2057,7 +2072,7 @@ describe("cheats on the real save", () => {
 
   it("applies start-screen cheats to the game Start begins", async () => {
     const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
-    const start = runInContext(callback("start"), f.context) as () => void;
+    const start = () => startFromTitle(ui(f.scene), f.jumpThen);
     f.cheat("addStardust").run();
     f.cheat("unlockAllWeapons").run();
     await f.settle();
@@ -2126,7 +2141,7 @@ describe("canonical save caller", () => {
   it("suspends ordinary writes while the rewind confirmation owns the scene", async () => {
     const f = cheatScene(flight());
     const isOpen = vi.fn().mockReturnValue(true);
-    f.context.openCampaignRewinds.set(f.scene, isOpen);
+    openCampaignRewinds.set(ui(f.scene), isOpen);
     await f.flush();
     expect(f.port.write).not.toHaveBeenCalled();
     isOpen.mockReturnValue(false);
@@ -2144,15 +2159,11 @@ describe("canonical save caller", () => {
         entryCurrent: () => true,
         model: { screen: "space" },
       };
-      const context = createContext({
-        flushScene: vi.fn(),
-        newer,
-        observeFeedback: vi.fn(),
-        refreshScene: vi.fn(),
-        requiredReady: () => true,
-        scene,
-      });
-      const apply = runInContext(callback("apply"), context) as (operation: () => void) => void;
+      vi.mocked(flushScene).mockImplementation(async () => {});
+      vi.mocked(observeFeedback).mockImplementation(() => {});
+      vi.mocked(refreshScene).mockImplementation(() => {});
+      vi.mocked(requiredReady).mockReturnValue(true);
+      const apply = (operation: () => void) => applyAction(ui(scene), newer, operation);
       apply(action);
       expect(action).toHaveBeenCalledTimes(newer ? 0 : 1);
       expect(scene.controls.reset).toHaveBeenCalledTimes(newer ? 0 : 1);
@@ -2173,10 +2184,7 @@ describe("aboard resource details", () => {
       },
       towing: false,
     };
-    const read = runInContext(
-      callback("aboardResource"),
-      createContext({ scene: { model } }),
-    ) as () => unknown;
+    const read = () => aboardResource(ui({ model }));
     expect(read()).toEqual({
       kind: "carrying",
       text: "Canonical story description",
@@ -2211,10 +2219,7 @@ describe("aboard resource details", () => {
       map: { quests: [{ kind: "story", text: "Unrelated story" }] },
       towing: false,
     };
-    const read = runInContext(
-      callback("aboardResource"),
-      createContext({ scene: { model } }),
-    ) as () => unknown;
+    const read = () => aboardResource(ui({ model }));
     expect(read()).toBeNull();
     model.map = { quests: [{ kind: "job", text: "Canonical job step" }] };
     expect(read()).toEqual({ kind: "carrying", text: "Canonical job step", title: "Supplies" });
@@ -2232,13 +2237,10 @@ describe("aboard quest routing identity", () => {
       map: { quests: [{ kind: "job", text: "Canonical description" }] },
       towing: false,
     };
-    const read = runInContext(
-      callback("aboardResource"),
-      createContext({ scene: { model } }),
-    ) as () => { questId?: string };
-    expect(read().questId).toBe("job:1:actual");
+    const read = () => aboardResource(ui({ model }));
+    expect(read()?.questId).toBe("job:1:actual");
     model.aboardQuestId = "job:2:another";
-    expect(read().questId).toBe("job:2:another");
+    expect(read()?.questId).toBe("job:2:another");
     model.aboardQuestId = "";
     expect(read()).not.toHaveProperty("questId");
   });
@@ -2298,17 +2300,11 @@ describe("required entry save admission", () => {
       entryCurrent: () => current,
       model: { screen: "space" },
     };
-    const apply = runInContext(
-      callback("apply"),
-      createContext({
-        flushScene: vi.fn(),
-        newer: false,
-        observeFeedback: vi.fn(),
-        refreshScene: vi.fn(),
-        requiredReady: () => ready,
-        scene,
-      }),
-    ) as (action: () => void) => void;
+    vi.mocked(flushScene).mockImplementation(async () => {});
+    vi.mocked(observeFeedback).mockImplementation(() => {});
+    vi.mocked(refreshScene).mockImplementation(() => {});
+    vi.mocked(requiredReady).mockImplementation(() => ready);
+    const apply = (operation: () => void) => applyAction(ui(scene), false, operation);
     apply(action);
     ready = true;
     current = false;
@@ -2338,65 +2334,26 @@ it.each(["shutdown", "destroy", "cancel"])(
       disposeEntryResources: undefined as (() => void) | undefined,
       emergencyReturn: { cancel: vi.fn() },
       events,
-      feedbackSound: { dispose: vi.fn() },
+      feedbackSound: { dispose: vi.fn(), keepRunning: vi.fn() },
       registerEntryCleanup: vi.fn<(cleanup: () => void) => () => void>(() => () => {}),
     };
     const hide = vi.fn(),
       blockReturnInput = vi.fn(),
       unregisterReturn = vi.fn(),
-      stopPartial = vi.fn(),
-      flushScene = vi.fn();
+      stopPartial = vi.fn();
+    vi.mocked(flushScene).mockImplementation(async () => {});
     for (const type of ["keydown", "pointerdown", "click"]) {
       window.addEventListener(type, blockReturnInput, true);
     }
-    const build = source.statements.find(
-      (node) => ts.isFunctionDeclaration(node) && node.name?.text === "buildScene",
-    ) as ts.FunctionDeclaration;
-    const statements = [...build.body!.statements],
-      start = statements.findIndex(
-        (node) =>
-          ts.isVariableStatement(node) &&
-          node.declarationList.declarations.some(
-            (decl) => decl.name.getText(source) === "stopVisibility",
-          ),
-      ),
-      end = statements.findIndex(
-        (node, index) =>
-          index > start &&
-          ts.isExpressionStatement(node) &&
-          ts.isCallExpression(node.expression) &&
-          node.expression.expression.getText(source) === "observeFeedback",
-      );
-    expect(start).toBeGreaterThan(0);
-    expect(end).toBeGreaterThan(start);
-    const code = ts.transpileModule(
-      statements
-        .slice(start, end)
-        .map((node) => node.getText(source))
-        .join("\n"),
-      { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
-    ).outputText;
-    runInContext(
-      code,
-      createContext({
-        Scenes: {
-          Events: {
-            DESTROY: PHASER_EVENTS.Scenes.Events.DESTROY,
-            SHUTDOWN: PHASER_EVENTS.Scenes.Events.SHUTDOWN,
-          },
-        },
-        blockReturnInput,
-        disposePartial,
-        document,
-        flushScene,
-        hide,
-        scene,
-        stopPartial,
-        unregisterReturn,
-        watchVisibilitySignals,
-        window,
-      }),
-    );
+    vi.stubGlobal("document", document);
+    vi.stubGlobal("window", window);
+    followPage(ui(scene), {
+      blockReturnInput,
+      disposePartial,
+      hide,
+      stopPartial,
+      unregisterReturn,
+    });
     if (first === "cancel") {
       scene.registerEntryCleanup.mock.calls[0]![0]();
     } else {

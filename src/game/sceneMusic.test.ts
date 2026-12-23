@@ -1,40 +1,16 @@
-import { readFileSync } from "node:fs";
-import { createContext, runInContext } from "node:vm";
-
-import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
 import { FeedbackSound } from "../platform/index.ts";
 import type { MusicView } from "../platform/music.ts";
-import { observeMusic } from "./sceneMusic.ts";
+import { applyFeedbackSettings, followPage, hideUi } from "./sceneUi.ts";
 
-const source = ts.createSourceFile(
-  "sceneUi.ts",
-  readFileSync(new URL("sceneUi.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+vi.mock("./sceneRefresh.ts", async (original) => ({
+  ...(await original<typeof import("./sceneRefresh.ts")>()),
+  flushScene: vi.fn(),
+}));
 
-/** The scene's own callback, by the name it is declared or passed under. */
-function callback(name: string, context: object): (...values: unknown[]) => void {
-  let found: ts.Expression | undefined;
-  const visit = (node: ts.Node) => {
-    if (
-      (ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) &&
-      node.name.getText(source) === name &&
-      node.initializer &&
-      ts.isArrowFunction(node.initializer)
-    ) {
-      found = node.initializer;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  const { outputText } = ts.transpileModule(`(${found!.getText(source)})`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2023 },
-  });
-  return runInContext(outputText, createContext(context)) as (...values: unknown[]) => void;
-}
+type Ui = Parameters<typeof hideUi>[0];
 
 it("stops Music as the page hides, when no further frame runs", () => {
   const update = vi.fn<(view: MusicView) => void>();
@@ -50,13 +26,7 @@ it("stops Music as the page hides, when no further frame runs", () => {
     },
     settingsOpen: false,
   };
-  callback("hide", {
-    flushScene: vi.fn(),
-    observeMusic,
-    pausedMapFrames: new WeakMap(),
-    scanViews: new WeakMap(),
-    scene,
-  })();
+  hideUi(scene as unknown as Ui);
   expect(update).toHaveBeenCalledExactlyOnceWith({
     boss: null,
     covered: false,
@@ -69,38 +39,40 @@ it("stops Music as the page hides, when no further frame runs", () => {
 
 it("applies the Music and Sound effects settings independently", () => {
   const feedbackSound = new FeedbackSound();
-  const change = callback("onFeedbackChange", {
-    scene: {
-      cameras: { main: { shakeEffect: { reset: vi.fn() } } },
-      feedbackSound,
-      reducedMotion: false,
-    },
-    screenShakes: () => true,
-  });
+  const scene = {
+    cameras: { main: { shakeEffect: { reset: vi.fn() } } },
+    feedbackSound,
+    reducedMotion: false,
+  };
+  const change = (settings: Parameters<typeof applyFeedbackSettings>[1]) =>
+    applyFeedbackSettings(scene as unknown as Ui, settings);
   for (const [music, sound] of [
     [true, false],
     [false, true],
     [false, false],
     [true, true],
-  ]) {
+  ] as const) {
     change({ music, reducedMotion: false, sound });
     expect([feedbackSound.music.enabled, feedbackSound.enabled]).toEqual([music, sound]);
   }
 });
 
 it("opens audio from the window's gestures and the page's visibility", () => {
-  const calls: ts.CallExpression[] = [];
-  const visit = (node: ts.Node) => {
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.getText(source) === "scene.feedbackSound.keepRunning"
-    ) {
-      calls.push(node);
-    }
-    ts.forEachChild(node, visit);
+  const keepRunning = vi.fn();
+  const page = { document: new EventTarget(), window: new EventTarget() };
+  vi.stubGlobal("document", page.document);
+  vi.stubGlobal("window", page.window);
+  const scene = {
+    events: { once: vi.fn() },
+    feedbackSound: { keepRunning },
   };
-  visit(source);
-  expect(calls.map((call) => call.arguments.map((entry) => entry.getText(source)))).toEqual([
-    ["window", "document"],
-  ]);
+  followPage(scene as unknown as Ui, {
+    blockReturnInput: vi.fn(),
+    disposePartial: vi.fn(),
+    hide: vi.fn(),
+    stopPartial: undefined,
+    unregisterReturn: vi.fn(),
+  });
+  vi.unstubAllGlobals();
+  expect(keepRunning).toHaveBeenCalledExactlyOnceWith(page.window, page.document);
 });

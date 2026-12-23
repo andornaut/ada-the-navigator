@@ -79,7 +79,8 @@
   {
     "path": "src/game/sceneUi.ts",
     "kind": "raw-discrete",
-    "digest": "cefe5fab0837916c",
+    "digest": "1ed568d089c69c1d",
+    "pins": ["src/game/sceneUi.ts#blockTransitionInput"],
     "verdict": "cancellation",
     "reason": "The capture listener cancels keyboard, pointer and click events during emergency return or cold Continue before they reach their action owners.",
     "probe": {

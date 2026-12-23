@@ -70,6 +70,7 @@ import {
   type ImmediateExchangeResult,
   itemName,
   linearDialogueContinuation,
+  type PennyMarker,
   type ShopItem,
   type ShopRow,
   weaponName,
@@ -114,6 +115,7 @@ import {
   upgradeDetailTitle,
 } from "../ui/index.ts";
 import { VIEW_HOST_ID } from "../ui/layout/index.ts";
+import type { FeedbackSettings } from "../ui/settings/index.ts";
 import { readTitleScreen, StoryShell } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
@@ -193,13 +195,7 @@ export function buildScene(scene: UiContext): void {
   );
   scene.cameras.main.setBackgroundColor(background);
   scene.spaceBackground = background;
-  // The emergency return commits the story page while the source flight frame is still visible.
-  // Use the aboard field's full-canvas fit only after the jump covers that flight frame.
-  const aboardZoom = () =>
-    scene.holdingJumpSource || aboardGalaxy(scene.model.state, scene.model.storyView?.page) === null
-      ? null
-      : (scene.aboardArt?.fieldZoom ?? 1);
-  fitPlayCamera(scene, scene.cameras.main, () => scene.warpZoom ?? aboardZoom());
+  fitPlayCamera(scene, scene.cameras.main, () => scene.warpZoom ?? aboardZoom(scene));
   // SVGs (as each is next drawn, rasterDrawn), and the touch chrome on RASTER_SCALE_EVENT,
   // rasterise again once a resize moves the camera's zoom far enough (art/svg/rasters.ts).
   const followZoom = (): void => {
@@ -222,80 +218,8 @@ export function buildScene(scene: UiContext): void {
         !scene.settingsOpen &&
         !scene.model.state.dialogue &&
         !scene.model.state.docked,
-      open: (marker, origin) => {
-        // The in-world Use icon is a Use press: it runs the action it shows, through the same
-        // priority as the Use disc and keys, and never opens the target's details instead.
-        if (origin.hasAttribute("data-use-callout")) {
-          if (
-            scene.useCallout?.visible &&
-            scene.useCallout.alpha > 0 &&
-            scene.calloutState.id === marker.id &&
-            scene.model.useTarget?.id === marker.id
-          ) {
-            scene.controls.requestUse();
-          }
-          return;
-        }
-        const details = scene.model.markerDetails(marker);
-        if (!details) {
-          return;
-        }
-        const offer = scene.model.markerUse(marker);
-        const use = offer && {
-          label: () => (jumpAvailable() && !document.hidden ? offer.label() : null),
-          ...(offer.reason && { reason: offer.reason }),
-          run: () => {
-            if (
-              jumpAvailable() &&
-              scene.enabled &&
-              !scene.startShown &&
-              !document.hidden &&
-              !scene.settingsOpen &&
-              !scene.controls.navigationCovered()
-            ) {
-              apply(offer.run);
-            }
-          },
-        };
-        const quest =
-          details.kind === "quest" ? scene.model.markerQuestActions(marker, details.details) : null;
-        const { point } = details;
-        const kind = markerName(point);
-        scene.controls.openMarkerDetails(
-          {
-            description: [
-              point.label && point.label !== kind ? kind : "",
-              mapDistance(mapLabels, point.distance, scene.model.state.flight?.topology?.side),
-            ]
-              .filter(Boolean)
-              .join(" · "),
-            ...(quest && { quests: quest.details }),
-            title: point.label ?? kind,
-            tracking: {
-              label: () => {
-                const action = quest ? quest.tracking() : scene.model.markerPointTracking(marker);
-                return action ? trackingLabel(action.tracked) : null;
-              },
-              toggle: () => {
-                const changed = quest
-                  ? quest.toggle()
-                  : scene.model.toggleMarkerPointTracking(marker);
-                if (changed) {
-                  renderConversation(scene, true);
-                }
-                return changed;
-              },
-              // The tracked highlight's task tint, neutral for a point with no known task.
-              trackedFace: () =>
-                (quest ? quest.tracking() : scene.model.markerPointTracking(marker))?.tracked
-                  ? TASK_COLORS[marker.taskCategory ?? "generic"]
-                  : null,
-            },
-          },
-          origin,
-          use,
-        );
-      },
+      open: (marker, origin) =>
+        openMarker(scene, { apply, jumpAvailable, mapLabels }, marker, origin),
     });
     pennyLayers.set(scene, penny);
     partial.push(() => {
@@ -374,209 +298,36 @@ export function buildScene(scene: UiContext): void {
   const ship = scene.shipAssets.find((asset) => asset.id === "ship");
   scene.ship.setDisplaySize(ship?.displayWidth ?? 42, ship?.displayHeight ?? 42);
   scene.ship.setOrigin(ship?.pivot.x ?? 0.5, ship?.pivot.y ?? 0.5);
-  const apply = (action: () => void, { preserveInput = false } = {}): void => {
-    if (!scene.entryCurrent() || !requiredReady()) {
-      return;
-    }
-    if (newer || scene.emergencyReturn.active) {
-      return;
-    }
-    const before = scene.model.screen;
-    action();
-    observeFeedback(scene);
-    if (!preserveInput) {
-      scene.controls.reset();
-    }
-    flushScene(scene);
-    refreshScene(scene);
-    if ((before === "start") !== (scene.model.screen === "start")) {
-      requestUpdateCheck();
-    }
-  };
-  // A cheat acts on the real save like any other action: apply saves it.
-  const cheat = (id: CheatId) => ({
-    available: () => scene.model.cheatAvailable(id),
-    id,
-    label: CHEAT_COPY[id],
-    ...(id === "addOre" || id === "addStardust"
-      ? {}
-      : { refusalReason: () => CONTENT.labels.actionUnavailable }),
-    run: () => apply(() => scene.model.cheat(id)),
-  });
+  const apply = (action: () => void, options?: { preserveInput?: boolean }): void =>
+    applyAction(scene, newer, action, options);
+  const cheat = (id: CheatId) => cheatAction(scene, apply, id);
   scene.fpsCounter = createFpsCounter(() => scene.game.loop.actualFps, document);
   partial.push(() => scene.fpsCounter.dispose());
-  const jumpAvailable = () =>
-    !scene.jumping &&
-    scene.entryCurrent() &&
-    requiredReady() &&
-    !newer &&
-    !scene.emergencyReturn.active;
-  let disposeArrival: (() => void) | undefined;
-  let blockJumpInput = false;
-  partial.push(() => disposeArrival?.());
-  // The source stays covered through the model transaction and the first usable destination draw.
-  const jumpThen = (
-    action: () => boolean | void,
-    prepare: (() => void) | undefined,
-    continuing: boolean,
-    routeWarp: "to-flight" | "to-earth" | "from-title" | "to-title" | "local-travel",
-  ): void => {
-    if (!jumpAvailable()) {
-      return;
-    }
-    const sourceModel = scene.model;
-    const sourceFlight = sourceModel.state.flight;
-    if (!scene.quantum) {
-      prepare?.();
-      apply(action);
-      return;
-    }
-    const title =
-      routeWarp === "from-title" ? "departure" : routeWarp === "to-title" ? "arrival" : undefined;
-    const liveWarp = !scene.reducedMotion && !title;
-    let destinationFlight: FlightState | undefined;
-    let cancelDraw: (() => void) | undefined;
-    let destinationDrawn = false;
-    disposeArrival = () => {
-      blockJumpInput = false;
-      if (liveWarp) {
-        setJumpView(scene, 1, 0);
-      }
-      cancelDraw?.();
-    };
-    blockJumpInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
-    scene.jumping = true;
-    prepare?.();
-    const arrivalReady = () =>
-      destinationDrawn ||
-      !destinationFlight ||
-      scene.model !== sourceModel ||
-      scene.model.state.flight !== destinationFlight ||
-      scene.model.state.mode !== "space" ||
-      Boolean(scene.model.storyView) ||
-      !scene.entryCurrent() ||
-      !requiredReady() ||
-      scene.settingsOpen ||
-      newer;
-    const cinematic = !scene.reducedMotion;
-    scene.quantum.play({
-      cinematic,
-      ...(liveWarp || (cinematic && title === "departure")
-        ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
-        : {}),
-      ...(prepare ? { arrivalReady } : {}),
-      destination: () => jumpScene(scene, cinematic, continuing),
-      ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
-      emergency: false,
-      onCover: () => coverShip(scene),
-      onDone: () => {
-        disposeArrival?.();
-        disposeArrival = undefined;
-        endJump(scene);
-        if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
-          // A refused or cancelled switch leaves the map open. Restore its hidden actions.
-          scene.galaxies.show(null);
-          if (requiredReady()) {
-            refreshScene(scene);
-          }
-        }
-      },
-      onSwitch: () => {
-        if (
-          scene.settingsOpen ||
-          scene.model !== sourceModel ||
-          sourceModel.state.flight !== sourceFlight
-        ) {
-          return;
-        }
-        apply(() => {
-          const switched = action();
-          if (switched && prepare && scene.model.state.mode === "space" && !scene.model.storyView) {
-            const flight = scene.model.state.flight;
-            if (flight) {
-              destinationFlight = flight;
-              cancelDraw = scene.afterFlightDraw(flight, () => {
-                destinationDrawn = true;
-              });
-              // Optional art can keep loading over this flight once Phaser presents its first frame.
-              preloadTravelArt(scene, flight, flight.player);
-            }
-          }
-        });
-      },
-      onTransit: (phase) => jumpCue(scene, phase),
-      reducedMotion: scene.reducedMotion,
-      source: jumpScene(scene, cinematic),
-      ...(title ? { title } : {}),
-    });
-  };
-  scene.openGalaxies = () => {
-    if (
-      scene.jumping ||
-      scene.controls.navigationCovered() ||
-      !galaxiesAvailable(scene.model.inDanger)
-    ) {
-      return;
-    }
-    apply(() => scene.model.openGalaxyMap());
-  };
-  // Leaving the flight from the galaxy map closes the Paused card and the local map under it, so
-  // the jump plays over the flight.
-  const leaveFlight = (
-    action: () => boolean | void,
-    prepare: (() => void) | undefined,
-    routeWarp: "to-flight" | "to-earth",
-  ): void => {
-    if (scene.model.galaxyMapShownInFlight) {
-      scene.controls.closePause();
-    }
-    jumpThen(action, prepare, false, routeWarp);
-  };
-  // The galaxy map's back and Escape, and Stay, one step back: in flight the local map again, focus
-  // back on its Galaxies; at boarding the Welcome back page, whose page focuses its Next.
-  const closeGalaxyMap = (): void => {
-    const inFlight = scene.model.galaxyMapShownInFlight;
-    apply(() => scene.model.closeGalaxyMap());
-    if (inFlight) {
-      scene.controls.focusGalaxies();
-    }
-  };
+  const jumpAvailable = () => canJump(scene, newer);
+  const jump: JumpState = { blockInput: false, disposeArrival: undefined };
+  partial.push(() => jump.disposeArrival?.());
+  const jumpThen: JumpThen = (action, prepare, continuing, routeWarp) =>
+    jumpThrough(
+      scene,
+      { apply, jump, jumpAvailable, newer },
+      action,
+      prepare,
+      continuing,
+      routeWarp,
+    );
+  scene.openGalaxies = () => openGalaxies(scene, apply);
+  const leaveFlight: LeaveFlight = (action, prepare, routeWarp) =>
+    leaveFlightThrough(scene, jumpThen, action, prepare, routeWarp);
+  const closeGalaxyMap = (): void => backFromGalaxyMap(scene, apply);
   scene.shell = new StoryShell({
-    continueGame: () => {
-      if (scene.model.screen !== "start" || !scene.model.canContinue) {
-        return;
-      }
-      const galaxy = scene.model.continueFlightGalaxy;
-      jumpThen(
-        () => {
-          if (scene.model.continueFlightGalaxy !== galaxy) {
-            return false;
-          }
-          scene.model.continueGame();
-          return scene.model.state.mode === "space";
-        },
-        galaxy === undefined
-          ? undefined
-          : () => {
-              if (!scene.galaxyLoads.has(galaxy)) {
-                loadGalaxyArt(scene, galaxy);
-              }
-            },
-        true,
-        "from-title",
-      );
-    },
+    continueGame: () => continueFromTitle(scene, jumpThen),
     // A tap on a notice dismisses it without touching flight input.
     dismissNotice: () => {
       scene.model.dismissNotice();
       refreshScene(scene);
     },
     restart: () => scene.restartCard.open(),
-    start: () => {
-      if (scene.model.screen === "start" && !scene.model.canContinue) {
-        jumpThen(() => scene.model.start(), undefined, false, "from-title");
-      }
-    },
+    start: () => startFromTitle(scene, jumpThen),
   });
   partial.push(() => scene.shell.dispose());
   // The start screen's art: its field, wordmark, each paint's ship frame and the speed jets at
@@ -613,41 +364,12 @@ export function buildScene(scene: UiContext): void {
       (scene.aboardArt && titleShipAt(scene.aboardArt.emergency.engineLevel)) ?? titleArt,
   });
   scene.shell.setTitleArt(titleArt);
-  let rewindSource: CampaignSave | null = null;
-  let rewindRequest = 0;
+  const rewind: RewindState = { request: 0, source: null };
   const canRewind = () => !newer && campaignRewindAllowed(scene);
-  const authorizeCampaignRewind = (open: boolean) => {
-    const request = ++rewindRequest;
-    rewindSource = null;
-    if (open && canRewind()) {
-      void saves.readCampaign().then((source) => {
-        if (request === rewindRequest && canRewind()) {
-          rewindSource = source;
-          // The paused loop may already sleep, and a frame refreshes the action.
-          scene.requestFrame?.();
-        }
-      });
-    }
-  };
+  const authorizeCampaignRewind = (open: boolean) =>
+    authorizeRewind(scene, rewind, canRewind, open);
   scene.controls = createControls(scene, {
-    aboardResource: () => {
-      const aboard = scene.model.aboard;
-      if (!aboard) {
-        return null;
-      }
-      const kind = scene.model.carrying || scene.model.towing ? "job" : "story";
-      const quest = scene.model.map?.quests.find((entry) => entry.kind === kind);
-      if (!quest || (quest.kind !== "job" && quest.kind !== "story")) {
-        return null;
-      }
-      const questId = scene.model.aboardQuestId;
-      return {
-        kind: aboard.kind,
-        ...(questId ? { questId } : {}),
-        text: quest.description || quest.text,
-        title: aboard.name,
-      };
-    },
+    aboardResource: () => aboardResource(scene),
     achievements: {
       close: CONTENT.labels.close,
       mapped: CONTENT.labels.mapPercent,
@@ -664,17 +386,17 @@ export function buildScene(scene: UiContext): void {
       rows: [
         ...CHEAT_IDS.map(cheat),
         {
-          available: () => rewindSource !== null && canRewind(),
+          available: () => rewind.source !== null && canRewind(),
           id: "selectiveReset",
           label: CHEAT_COPY.selectiveReset,
           run: () => {
-            if (!rewindSource || !canRewind()) {
+            if (!rewind.source || !canRewind()) {
               return;
             }
-            const request = ++rewindRequest;
+            const request = ++rewind.request;
             void saves.readCampaign().then((source) => {
-              if (request === rewindRequest && canRewind()) {
-                rewindSource = source;
+              if (request === rewind.request && canRewind()) {
+                rewind.source = source;
                 if (source) {
                   rewindCard.open();
                 }
@@ -720,45 +442,14 @@ export function buildScene(scene: UiContext): void {
     },
     noticeLabels: CONTENT.labels,
     now: clock,
-    onFeedbackChange: (settings) => {
-      scene.feedbackSound.enabled = settings.sound;
-      scene.feedbackSound.music.enabled = settings.music;
-      scene.screenShake = screenShakes(settings);
-      if (scene.reducedMotion !== settings.reducedMotion) {
-        scene.reducedMotion = settings.reducedMotion;
-        scene.storybook?.refreshPortraitMotion();
-      }
-      if (!scene.screenShake) {
-        scene.cameras.main.shakeEffect.reset();
-      }
-    },
+    onFeedbackChange: (settings) => applyFeedbackSettings(scene, settings),
     onPauseChange: (paused) => {
       pausedMapFrames.delete(scene);
       scene.settingsOpen = paused;
       flushScene(scene);
     },
     onStartBack: () => exitPrompt.open(),
-    onWeaponSelect: (weapon) => {
-      const state = scene.model.state;
-      let refused = false;
-      if (!scene.settingsOpen && state.mode === "space" && !state.dialogue && !state.docked) {
-        apply(
-          () => {
-            const flight = state.flight;
-            const previous = flight?.weapon;
-            refused = !scene.model.selectWeapon(weapon);
-            if (!refused && flight && previous !== undefined) {
-              observeWeaponEquip(scene, flight, previous);
-              if (flight.weapon !== previous) {
-                scene.feedbackSound.playCue("weaponChange");
-              }
-            }
-          },
-          { preserveInput: true },
-        );
-      }
-      return refused;
-    },
+    onWeaponSelect: (weapon) => selectWeapon(scene, apply, weapon),
     paintSwatch: (scheme) => paintSwatch(scene, scheme),
     // Navigation lives in the Paused card; the local map's Travel here and Galaxies refuse while
     // Ada is in danger, and Back to title never does.
@@ -794,35 +485,11 @@ export function buildScene(scene: UiContext): void {
           }
         },
       },
-      onBackToTitle: () => {
-        if (scene.model.screen !== "start") {
-          jumpThen(() => scene.model.backToTitle(), undefined, false, "to-title");
-        }
-      },
+      onBackToTitle: () => backToTitle(scene, jumpThen),
       onGalaxies: () => scene.openGalaxies(),
       // Astra answers a refused Galaxies or Travel here press (rules.md "Flight and combat").
       onGalaxiesRefused: () => apply(() => scene.model.openGalaxyMap()),
-      onTravel: (id) => {
-        if (scene.model.canTeleport(id)) {
-          jumpThen(
-            () => scene.model.teleport(id),
-            () => {
-              const flight = scene.model.state.flight;
-              const arrival = scene.model.map?.places.find((place) => place.id === id);
-              if (flight && arrival) {
-                const active = flight.objects.find((object) => object.id === id);
-                const retained = active ? undefined : (flight.world.notables[id] ?? undefined);
-                const object = active ?? retained;
-                const point =
-                  object?.kind === "destination" || object?.kind === "station" ? object : arrival;
-                preloadTravelArt(scene, flight, point, retained);
-              }
-            },
-            false,
-            "local-travel",
-          );
-        }
-      },
+      onTravel: (id) => travelTo(scene, jumpThen, id),
       onTravelRefused: (id) => apply(() => scene.model.refuseMapTravel(id)),
       paint: {
         applyLabel: CONTENT.labels.shipPaintApply,
@@ -930,7 +597,6 @@ export function buildScene(scene: UiContext): void {
     ),
     offers: rows.map(stationOfferRow),
   });
-  const item = (key: string): ShopItem => JSON.parse(key) as ShopItem;
   // The conversation box never pauses play; a tap dismisses it.
   const finishConversation = (): void =>
     apply(() => {
@@ -976,12 +642,7 @@ export function buildScene(scene: UiContext): void {
     renderConversation(scene);
   });
   partial.push(() => scene.conversationBox.dispose());
-  const transact = (succeeds: () => boolean): void =>
-    apply(() => {
-      if (succeeds()) {
-        scene.feedbackSound.playCue("transaction");
-      }
-    });
+  const transact = (succeeds: () => boolean): void => transactAtStation(scene, apply, succeeds);
   scene.station = createStationView(scene.controls.overlay, {
     acceptJob: (id) => {
       let accepted = false;
@@ -995,22 +656,10 @@ export function buildScene(scene: UiContext): void {
       stardust: scene.model.state.economy.stardust,
     }),
     busyLine: () => scene.model.jobBusyLine,
-    buy: (key) =>
-      transact(() => {
-        const project = projectId(key);
-        return project
-          ? scene.model.donate(project).kind === "paid"
-          : scene.model.buy(item(key)).kind === "bought";
-      }),
+    buy: (key) => buyAtStation(scene, transact, key),
     deposit: {
       available: () => scene.model.canDepositAtStation,
-      run: () =>
-        transact(() => {
-          const flight = scene.model.state.flight;
-          const ore = flight?.cargo ?? 0;
-          scene.model.depositAtStation();
-          return (flight?.cargo ?? 0) < ore;
-        }),
+      run: () => depositAtStation(scene, transact),
     },
     dropJob: () => apply(() => scene.model.dropJob()),
     exchange: {
@@ -1144,7 +793,7 @@ export function buildScene(scene: UiContext): void {
         apply(() => scene.model.selectPaint(chosen.scheme));
       }
     },
-    services: () => scene.model.stationServices,
+    services: () => stationServices(scene),
     shopGroups: () => {
       const groups = scene.model.shopGroups();
       return groups ? [shopGroup(groups[0]), shopGroup(groups[1])] : undefined;
@@ -1285,40 +934,9 @@ export function buildScene(scene: UiContext): void {
     now: clock,
     // In flight, the local map it opened from; at boarding, the Welcome back page.
     onClose: closeGalaxyMap,
-    // In flight Earth ends the flight with the jump home; at boarding it is the room at once.
-    onEarth: () => {
-      if (scene.model.galaxyMapShownInFlight) {
-        if (scene.quantum && !scene.jumping) {
-          scene.galaxies.jump();
-        }
-        leaveFlight(() => scene.model.leaveCockpit(), undefined, "to-earth");
-      } else {
-        apply(() => scene.model.leaveCockpit());
-      }
-    },
+    onEarth: () => galaxyMapEarth(scene, apply, leaveFlight),
     onFlightEnd: () => apply(() => scene.model.finishRouteFlight()),
-    onJump: () => {
-      if (!jumpAvailable()) {
-        return;
-      }
-      const selected = scene.model.galaxyMapSelection;
-      if (scene.model.galaxyMapStays) {
-        // Stay here returns to the local map that opened this galaxy map.
-        closeGalaxyMap();
-      } else if (selected !== null && scene.model.isUnlocked(selected)) {
-        // The map is the jump's source: its panel and destination action go at once.
-        if (scene.quantum) {
-          scene.galaxies.jump();
-        }
-        leaveFlight(
-          () => scene.model.galaxyMapSelection === selected && scene.model.jump(),
-          () => loadGalaxyArt(scene, selected),
-          "to-flight",
-        );
-      } else {
-        apply(() => scene.model.jump());
-      }
-    },
+    onJump: () => galaxyMapJump(scene, { apply, closeGalaxyMap, jumpAvailable, leaveFlight }),
     onJumpRefused: () => apply(() => scene.model.refuseLockedJump()),
     onQuest: (id, restore) =>
       scene.model.galaxyMapQuest?.id === id &&
@@ -1412,7 +1030,7 @@ export function buildScene(scene: UiContext): void {
   partial.push(() => exitPrompt.dispose());
   const rewindCard = createRestartCard(scene.controls.overlay, {
     commit: async (current) => {
-      const source = rewindSource;
+      const source = rewind.source;
       if (!source || !canRewind()) {
         return null;
       }
@@ -1459,28 +1077,11 @@ export function buildScene(scene: UiContext): void {
   ];
   partial.push(() => homeLayers.forEach((unregister) => unregister()));
   partial.push(scene.controls.registerBack({ back: exitPrompt.close, isOpen: exitPrompt.isOpen }));
-  const hide = (): void => {
-    pausedMapFrames.delete(scene);
-    scene.feedbackSound.stopFlightSounds();
-    observeMusic(scene, true);
-    const scan = scanViews.get(scene);
-    if (scan) {
-      scan.time = undefined;
-      scan.view.renderEquip(true, scene.time.now);
-      scan.view.renderCompletion(undefined);
-      scan.view.renderAchievement(undefined);
-    }
-    scene.controls.reset();
-    flushScene(scene);
-  };
-  const transitionInputBlocked = () => scene.emergencyReturn.active || blockJumpInput;
+  const hide = (): void => hideUi(scene);
+  const transitionInputBlocked = () => transitionBlocksInput(scene, jump);
   partial.push(registerForegroundBlock(document, transitionInputBlocked));
-  const blockReturnInput = (event: Event): void => {
-    if (transitionInputBlocked()) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  };
+  const blockReturnInput = (event: Event): void =>
+    blockTransitionInput(transitionInputBlocked, event);
   const unregisterReturn = scene.controls.registerBack({
     back: () => undefined,
     isOpen: transitionInputBlocked,
@@ -1488,6 +1089,571 @@ export function buildScene(scene: UiContext): void {
   for (const type of ["keydown", "pointerdown", "click"]) {
     window.addEventListener(type, blockReturnInput, true);
   }
+  followPage(scene, { blockReturnInput, disposePartial, hide, stopPartial, unregisterReturn });
+  observeFeedback(scene);
+  scene.shell.setSavingAvailable(!scene.savingUnavailable);
+  if (newer) {
+    partial.push(requireNewerVersion((state) => scene.shell.setRequiredUpdate(state)));
+  }
+  refreshScene(scene);
+  loadAsteroidArt(scene);
+}
+
+type Apply = (action: () => void, options?: { preserveInput?: boolean }) => void;
+type RouteWarp = "to-flight" | "to-earth" | "from-title" | "to-title" | "local-travel";
+type JumpThen = (
+  action: () => boolean | void,
+  prepare: (() => void) | undefined,
+  continuing: boolean,
+  routeWarp: RouteWarp,
+) => void;
+type LeaveFlight = (
+  action: () => boolean | void,
+  prepare: (() => void) | undefined,
+  routeWarp: "to-flight" | "to-earth",
+) => void;
+type Transact = (succeeds: () => boolean) => void;
+/** The jump under way: whether it blocks input, and what ends its arrival. */
+interface JumpState {
+  blockInput: boolean;
+  disposeArrival: (() => void) | undefined;
+}
+/** The save a rewind would act on, and the count of the reads asked for it. */
+interface RewindState {
+  request: number;
+  source: CampaignSave | null;
+}
+interface MarkerWiring {
+  apply: Apply;
+  jumpAvailable: () => boolean;
+  mapLabels: ReturnType<typeof mapScreenLabels>;
+}
+interface JumpWiring {
+  apply: Apply;
+  jump: JumpState;
+  jumpAvailable: () => boolean;
+  newer: boolean;
+}
+interface GalaxyMapWiring {
+  apply: Apply;
+  closeGalaxyMap: () => void;
+  jumpAvailable: () => boolean;
+  leaveFlight: LeaveFlight;
+}
+
+// The emergency return commits the story page while the source flight frame is still visible.
+// Use the aboard field's full-canvas fit only after the jump covers that flight frame.
+export function aboardZoom(scene: UiContext): number | null {
+  return scene.holdingJumpSource ||
+    aboardGalaxy(scene.model.state, scene.model.storyView?.page) === null
+    ? null
+    : (scene.aboardArt?.fieldZoom ?? 1);
+}
+
+export function openMarker(
+  scene: UiContext,
+  { apply, jumpAvailable, mapLabels }: MarkerWiring,
+  marker: PennyMarker,
+  origin: HTMLElement,
+): void {
+  // The in-world Use icon is a Use press: it runs the action it shows, through the same
+  // priority as the Use disc and keys, and never opens the target's details instead.
+  if (origin.hasAttribute("data-use-callout")) {
+    if (
+      scene.useCallout?.visible &&
+      scene.useCallout.alpha > 0 &&
+      scene.calloutState.id === marker.id &&
+      scene.model.useTarget?.id === marker.id
+    ) {
+      scene.controls.requestUse();
+    }
+    return;
+  }
+  const details = scene.model.markerDetails(marker);
+  if (!details) {
+    return;
+  }
+  const offer = scene.model.markerUse(marker);
+  const use = offer && {
+    label: () => (jumpAvailable() && !document.hidden ? offer.label() : null),
+    ...(offer.reason && { reason: offer.reason }),
+    run: () => {
+      if (
+        jumpAvailable() &&
+        scene.enabled &&
+        !scene.startShown &&
+        !document.hidden &&
+        !scene.settingsOpen &&
+        !scene.controls.navigationCovered()
+      ) {
+        apply(offer.run);
+      }
+    },
+  };
+  const quest =
+    details.kind === "quest" ? scene.model.markerQuestActions(marker, details.details) : null;
+  const { point } = details;
+  const kind = markerName(point);
+  scene.controls.openMarkerDetails(
+    {
+      description: [
+        point.label && point.label !== kind ? kind : "",
+        mapDistance(mapLabels, point.distance, scene.model.state.flight?.topology?.side),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      ...(quest && { quests: quest.details }),
+      title: point.label ?? kind,
+      tracking: {
+        label: () => {
+          const action = quest ? quest.tracking() : scene.model.markerPointTracking(marker);
+          return action ? trackingLabel(action.tracked) : null;
+        },
+        toggle: () => {
+          const changed = quest ? quest.toggle() : scene.model.toggleMarkerPointTracking(marker);
+          if (changed) {
+            renderConversation(scene, true);
+          }
+          return changed;
+        },
+        // The tracked highlight's task tint, neutral for a point with no known task.
+        trackedFace: () =>
+          (quest ? quest.tracking() : scene.model.markerPointTracking(marker))?.tracked
+            ? TASK_COLORS[marker.taskCategory ?? "generic"]
+            : null,
+      },
+    },
+    origin,
+    use,
+  );
+}
+
+export function applyAction(
+  scene: UiContext,
+  newer: boolean,
+  action: () => void,
+  { preserveInput = false } = {},
+): void {
+  if (!scene.entryCurrent() || !requiredReady()) {
+    return;
+  }
+  if (newer || scene.emergencyReturn.active) {
+    return;
+  }
+  const before = scene.model.screen;
+  action();
+  observeFeedback(scene);
+  if (!preserveInput) {
+    scene.controls.reset();
+  }
+  flushScene(scene);
+  refreshScene(scene);
+  if ((before === "start") !== (scene.model.screen === "start")) {
+    requestUpdateCheck();
+  }
+}
+
+// A cheat acts on the real save like any other action: apply saves it.
+export function cheatAction(scene: UiContext, apply: Apply, id: CheatId) {
+  return {
+    available: () => scene.model.cheatAvailable(id),
+    id,
+    label: CHEAT_COPY[id],
+    ...(id === "addOre" || id === "addStardust"
+      ? {}
+      : { refusalReason: () => CONTENT.labels.actionUnavailable }),
+    run: () => apply(() => scene.model.cheat(id)),
+  };
+}
+
+export function canJump(scene: UiContext, newer: boolean): boolean {
+  return (
+    !scene.jumping &&
+    scene.entryCurrent() &&
+    requiredReady() &&
+    !newer &&
+    !scene.emergencyReturn.active
+  );
+}
+
+// The source stays covered through the model transaction and the first usable destination draw.
+export function jumpThrough(
+  scene: UiContext,
+  { apply, jump, jumpAvailable, newer }: JumpWiring,
+  action: () => boolean | void,
+  prepare: (() => void) | undefined,
+  continuing: boolean,
+  routeWarp: RouteWarp,
+): void {
+  if (!jumpAvailable()) {
+    return;
+  }
+  const sourceModel = scene.model;
+  const sourceFlight = sourceModel.state.flight;
+  if (!scene.quantum) {
+    prepare?.();
+    apply(action);
+    return;
+  }
+  const title =
+    routeWarp === "from-title" ? "departure" : routeWarp === "to-title" ? "arrival" : undefined;
+  const liveWarp = !scene.reducedMotion && !title;
+  let destinationFlight: FlightState | undefined;
+  let cancelDraw: (() => void) | undefined;
+  let destinationDrawn = false;
+  jump.disposeArrival = () => {
+    jump.blockInput = false;
+    if (liveWarp) {
+      setJumpView(scene, 1, 0);
+    }
+    cancelDraw?.();
+  };
+  jump.blockInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
+  scene.jumping = true;
+  prepare?.();
+  const arrivalReady = () =>
+    destinationDrawn ||
+    !destinationFlight ||
+    scene.model !== sourceModel ||
+    scene.model.state.flight !== destinationFlight ||
+    scene.model.state.mode !== "space" ||
+    Boolean(scene.model.storyView) ||
+    !scene.entryCurrent() ||
+    !requiredReady() ||
+    scene.settingsOpen ||
+    newer;
+  const cinematic = !scene.reducedMotion;
+  scene.quantum.play({
+    cinematic,
+    ...(liveWarp || (cinematic && title === "departure")
+      ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
+      : {}),
+    ...(prepare ? { arrivalReady } : {}),
+    destination: () => jumpScene(scene, cinematic, continuing),
+    ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
+    emergency: false,
+    onCover: () => coverShip(scene),
+    onDone: () => {
+      jump.disposeArrival?.();
+      jump.disposeArrival = undefined;
+      endJump(scene);
+      if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
+        // A refused or cancelled switch leaves the map open. Restore its hidden actions.
+        scene.galaxies.show(null);
+        if (requiredReady()) {
+          refreshScene(scene);
+        }
+      }
+    },
+    onSwitch: () => {
+      if (
+        scene.settingsOpen ||
+        scene.model !== sourceModel ||
+        sourceModel.state.flight !== sourceFlight
+      ) {
+        return;
+      }
+      apply(() => {
+        const switched = action();
+        if (switched && prepare && scene.model.state.mode === "space" && !scene.model.storyView) {
+          const flight = scene.model.state.flight;
+          if (flight) {
+            destinationFlight = flight;
+            cancelDraw = scene.afterFlightDraw(flight, () => {
+              destinationDrawn = true;
+            });
+            // Optional art can keep loading over this flight once Phaser presents its first frame.
+            preloadTravelArt(scene, flight, flight.player);
+          }
+        }
+      });
+    },
+    onTransit: (phase) => jumpCue(scene, phase),
+    reducedMotion: scene.reducedMotion,
+    source: jumpScene(scene, cinematic),
+    ...(title ? { title } : {}),
+  });
+}
+
+export function openGalaxies(scene: UiContext, apply: Apply): void {
+  if (
+    scene.jumping ||
+    scene.controls.navigationCovered() ||
+    !galaxiesAvailable(scene.model.inDanger)
+  ) {
+    return;
+  }
+  apply(() => scene.model.openGalaxyMap());
+}
+
+// Leaving the flight from the galaxy map closes the Paused card and the local map under it, so
+// the jump plays over the flight.
+export function leaveFlightThrough(
+  scene: UiContext,
+  jumpThen: JumpThen,
+  action: () => boolean | void,
+  prepare: (() => void) | undefined,
+  routeWarp: "to-flight" | "to-earth",
+): void {
+  if (scene.model.galaxyMapShownInFlight) {
+    scene.controls.closePause();
+  }
+  jumpThen(action, prepare, false, routeWarp);
+}
+
+// The galaxy map's back and Escape, and Stay, one step back: in flight the local map again, focus
+// back on its Galaxies; at boarding the Welcome back page, whose page focuses its Next.
+export function backFromGalaxyMap(scene: UiContext, apply: Apply): void {
+  const inFlight = scene.model.galaxyMapShownInFlight;
+  apply(() => scene.model.closeGalaxyMap());
+  if (inFlight) {
+    scene.controls.focusGalaxies();
+  }
+}
+
+export function continueFromTitle(scene: UiContext, jumpThen: JumpThen): void {
+  if (scene.model.screen !== "start" || !scene.model.canContinue) {
+    return;
+  }
+  const galaxy = scene.model.continueFlightGalaxy;
+  jumpThen(
+    () => {
+      if (scene.model.continueFlightGalaxy !== galaxy) {
+        return false;
+      }
+      scene.model.continueGame();
+      return scene.model.state.mode === "space";
+    },
+    galaxy === undefined
+      ? undefined
+      : () => {
+          if (!scene.galaxyLoads.has(galaxy)) {
+            loadGalaxyArt(scene, galaxy);
+          }
+        },
+    true,
+    "from-title",
+  );
+}
+
+export function startFromTitle(scene: UiContext, jumpThen: JumpThen): void {
+  if (scene.model.screen === "start" && !scene.model.canContinue) {
+    jumpThen(() => scene.model.start(), undefined, false, "from-title");
+  }
+}
+
+export function authorizeRewind(
+  scene: UiContext,
+  rewind: RewindState,
+  canRewind: () => boolean,
+  open: boolean,
+): void {
+  const request = ++rewind.request;
+  rewind.source = null;
+  if (open && canRewind()) {
+    void saves.readCampaign().then((source) => {
+      if (request === rewind.request && canRewind()) {
+        rewind.source = source;
+        // The paused loop may already sleep, and a frame refreshes the action.
+        scene.requestFrame?.();
+      }
+    });
+  }
+}
+
+export function aboardResource(scene: UiContext) {
+  const aboard = scene.model.aboard;
+  if (!aboard) {
+    return null;
+  }
+  const kind = scene.model.carrying || scene.model.towing ? "job" : "story";
+  const quest = scene.model.map?.quests.find((entry) => entry.kind === kind);
+  if (!quest || (quest.kind !== "job" && quest.kind !== "story")) {
+    return null;
+  }
+  const questId = scene.model.aboardQuestId;
+  return {
+    kind: aboard.kind,
+    ...(questId ? { questId } : {}),
+    text: quest.description || quest.text,
+    title: aboard.name,
+  };
+}
+
+export function selectWeapon(
+  scene: UiContext,
+  apply: Apply,
+  weapon: FlightState["weapon"],
+): boolean {
+  const state = scene.model.state;
+  let refused = false;
+  if (!scene.settingsOpen && state.mode === "space" && !state.dialogue && !state.docked) {
+    apply(
+      () => {
+        const flight = state.flight;
+        const previous = flight?.weapon;
+        refused = !scene.model.selectWeapon(weapon);
+        if (!refused && flight && previous !== undefined) {
+          observeWeaponEquip(scene, flight, previous);
+          if (flight.weapon !== previous) {
+            scene.feedbackSound.playCue("weaponChange");
+          }
+        }
+      },
+      { preserveInput: true },
+    );
+  }
+  return refused;
+}
+
+export function backToTitle(scene: UiContext, jumpThen: JumpThen): void {
+  if (scene.model.screen !== "start") {
+    jumpThen(() => scene.model.backToTitle(), undefined, false, "to-title");
+  }
+}
+
+export function travelTo(scene: UiContext, jumpThen: JumpThen, id: string): void {
+  if (scene.model.canTeleport(id)) {
+    jumpThen(
+      () => scene.model.teleport(id),
+      () => {
+        const flight = scene.model.state.flight;
+        const arrival = scene.model.map?.places.find((place) => place.id === id);
+        if (flight && arrival) {
+          const active = flight.objects.find((object) => object.id === id);
+          const retained = active ? undefined : (flight.world.notables[id] ?? undefined);
+          const object = active ?? retained;
+          const point =
+            object?.kind === "destination" || object?.kind === "station" ? object : arrival;
+          preloadTravelArt(scene, flight, point, retained);
+        }
+      },
+      false,
+      "local-travel",
+    );
+  }
+}
+
+export function transactAtStation(scene: UiContext, apply: Apply, succeeds: () => boolean): void {
+  apply(() => {
+    if (succeeds()) {
+      scene.feedbackSound.playCue("transaction");
+    }
+  });
+}
+
+export function buyAtStation(scene: UiContext, transact: Transact, key: string): void {
+  transact(() => {
+    const project = projectId(key);
+    return project
+      ? scene.model.donate(project).kind === "paid"
+      : scene.model.buy(item(key)).kind === "bought";
+  });
+}
+
+export function depositAtStation(scene: UiContext, transact: Transact): void {
+  transact(() => {
+    const flight = scene.model.state.flight;
+    const ore = flight?.cargo ?? 0;
+    scene.model.depositAtStation();
+    return (flight?.cargo ?? 0) < ore;
+  });
+}
+
+export function stationServices(scene: UiContext) {
+  return scene.model.stationServices;
+}
+
+// In flight Earth ends the flight with the jump home; at boarding it is the room at once.
+export function galaxyMapEarth(scene: UiContext, apply: Apply, leaveFlight: LeaveFlight): void {
+  if (scene.model.galaxyMapShownInFlight) {
+    if (scene.quantum && !scene.jumping) {
+      scene.galaxies.jump();
+    }
+    leaveFlight(() => scene.model.leaveCockpit(), undefined, "to-earth");
+  } else {
+    apply(() => scene.model.leaveCockpit());
+  }
+}
+
+export function galaxyMapJump(
+  scene: UiContext,
+  { apply, closeGalaxyMap, jumpAvailable, leaveFlight }: GalaxyMapWiring,
+): void {
+  if (!jumpAvailable()) {
+    return;
+  }
+  const selected = scene.model.galaxyMapSelection;
+  if (scene.model.galaxyMapStays) {
+    // Stay here returns to the local map that opened this galaxy map.
+    closeGalaxyMap();
+  } else if (selected !== null && scene.model.isUnlocked(selected)) {
+    // The map is the jump's source: its panel and destination action go at once.
+    if (scene.quantum) {
+      scene.galaxies.jump();
+    }
+    leaveFlight(
+      () => scene.model.galaxyMapSelection === selected && scene.model.jump(),
+      () => loadGalaxyArt(scene, selected),
+      "to-flight",
+    );
+  } else {
+    apply(() => scene.model.jump());
+  }
+}
+
+export function transitionBlocksInput(scene: UiContext, jump: JumpState): boolean {
+  return scene.emergencyReturn.active || jump.blockInput;
+}
+
+export function blockTransitionInput(blocked: () => boolean, event: Event): void {
+  if (blocked()) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}
+
+export function applyFeedbackSettings(scene: UiContext, settings: FeedbackSettings): void {
+  scene.feedbackSound.enabled = settings.sound;
+  scene.feedbackSound.music.enabled = settings.music;
+  scene.screenShake = screenShakes(settings);
+  if (scene.reducedMotion !== settings.reducedMotion) {
+    scene.reducedMotion = settings.reducedMotion;
+    scene.storybook?.refreshPortraitMotion();
+  }
+  if (!scene.screenShake) {
+    scene.cameras.main.shakeEffect.reset();
+  }
+}
+
+interface PageWiring {
+  blockReturnInput: (event: Event) => void;
+  disposePartial: () => void;
+  hide: () => void;
+  stopPartial: (() => void) | undefined;
+  unregisterReturn: () => void;
+}
+
+export function hideUi(scene: UiContext): void {
+  pausedMapFrames.delete(scene);
+  scene.feedbackSound.stopFlightSounds();
+  observeMusic(scene, true);
+  const scan = scanViews.get(scene);
+  if (scan) {
+    scan.time = undefined;
+    scan.view.renderEquip(true, scene.time.now);
+    scan.view.renderCompletion(undefined);
+    scan.view.renderAchievement(undefined);
+  }
+  scene.controls.reset();
+  flushScene(scene);
+}
+
+/** Opens audio from the page's gestures, hides with the page, and retires the interface once. */
+export function followPage(
+  scene: UiContext,
+  { blockReturnInput, disposePartial, hide, stopPartial, unregisterReturn }: PageWiring,
+): void {
   scene.feedbackSound.keepRunning(window, document);
   const stopVisibility = watchVisibilitySignals(
     { pageHideTarget: window, visibilityTarget: document },
@@ -1517,14 +1683,9 @@ export function buildScene(scene: UiContext): void {
   scene.events.once(Scenes.Events.DESTROY, disposeUi);
   stopPartial?.();
   scene.registerEntryCleanup?.(disposeUi);
-  observeFeedback(scene);
-  scene.shell.setSavingAvailable(!scene.savingUnavailable);
-  if (newer) {
-    partial.push(requireNewerVersion((state) => scene.shell.setRequiredUpdate(state)));
-  }
-  refreshScene(scene);
-  loadAsteroidArt(scene);
 }
+
+const item = (key: string): ShopItem => JSON.parse(key) as ShopItem;
 
 /** A station trade updates its status without fabricating flight pickup feedback. */
 export function confirmStationExchange(
@@ -1579,7 +1740,7 @@ function campaignRewindAllowed(scene: UiContext): boolean {
 }
 
 /** Build offscreen and replace the model only after the authorized real save was committed. */
-async function commitCampaignRewind(
+export async function commitCampaignRewind(
   scene: UiContext,
   source: CampaignSave,
   current: () => boolean,
