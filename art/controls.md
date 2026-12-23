@@ -601,6 +601,7 @@ HUD visible and live. Geometry is `CONVERSATION_BOX` in
 | Dad tab            | `#d0a0fc` | His purple T-shirt                           |
 | Pip tab            | `#acbcff` | The courier cap                              |
 | Wick tab           | `#e0b48e` | The settler's brown coat                     |
+| Settler tab        | `#e9e3da` | The greeter's pearl collar                   |
 | Lumen tab          | `#fff484` | The lantern's yellow light                   |
 | Dial tab           | `#d0d8ff` | The periwinkle shell                         |
 | Cog tab            | `#a8f0c0` | The green LEDs                               |
@@ -661,6 +662,7 @@ panel with the backdrop in sRGB using the encoded alpha byte (`0xa6` for
 | Dad            | `#181425` | `#d0a0fc`                                  | 8.67:1   |
 | Pip            | `#181425` | `#acbcff`                                  | 9.77:1   |
 | Wick           | `#181425` | `#e0b48e`                                  | 9.51:1   |
+| Settler        | `#181425` | `#e9e3da`                                  | 14.13:1  |
 | Lumen          | `#181425` | `#fff484`                                  | 15.89:1  |
 | Dial           | `#181425` | `#d0d8ff`                                  | 12.82:1  |
 | Cog            | `#181425` | `#a8f0c0`                                  | 13.63:1  |

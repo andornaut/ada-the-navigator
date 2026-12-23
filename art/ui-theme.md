@@ -176,7 +176,7 @@ Speaker tab fills (`CAST[key].tab` in `src/data/cast.ts` and the tabs in
 | Sunflower | Bramble `#d6e88a`, Clover `#8fd16a`, Nectar `#ffc2d6`, Patch `#d0c0a0`, Rivet `#ff9f6b`, Saffron `#ffc890`                                          |
 | Whirlpool | Brine `#84ccf8`, Coral `#f7b0c4`, Whale family `#eadcff`, Marlo `#bca4e8`, Ripple `#a8f0c8`                                                         |
 | Cartwheel | Garnet `#c098cc`, Jasper `#f0b080`, Mica `#fcd068`, Opal `#f5a8d8`, Quartz `#d8ccf8`, Slate `#a8c8b8`                                               |
-| Andromeda | Cog `#a8f0c0`, Dial `#d0d8ff`, Lumen `#fff484`, Pip `#acbcff`, Wick `#e0b48e`                                                                       |
+| Andromeda | Cog `#a8f0c0`, Dial `#d0d8ff`, Lumen `#fff484`, Pip `#acbcff`, Settler `#e9e3da`, Wick `#e0b48e`                                                    |
 | Needle    | Marsh `#e0c79a`, Sedge `#9fcf9f`, Willow `#d0a8e8`, Elder Loom `#e9e3da`, Reed `#e8c8ec`                                                            |
 | Phantom   | Blurbs `#b0c4ff`, Dollop `#f2a6e6`                                                                                                                  |
 
