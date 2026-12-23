@@ -1,3 +1,4 @@
+import { writeAttribute } from "./domWrite.ts";
 import { pixels, type shieldRasterGeometry } from "./layout/index.ts";
 import type { ShieldBarView, STATUS_COLOURS } from "./statusPill.ts";
 
@@ -34,7 +35,7 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
       svg.style.top = pixels(g.y);
       svg.style.width = pixels(g.width / g.density);
       svg.style.height = pixels(g.height / g.density);
-      svg.setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
+      writeAttribute(svg, "viewBox", `0 0 ${g.width} ${g.height}`);
       const rect = (
         index: number,
         x: number,
@@ -50,7 +51,7 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
           x,
           y,
         })) {
-          nodes[index]!.setAttribute(name, String(value));
+          writeAttribute(nodes[index]!, name, String(value));
         }
       };
       const outline = (
@@ -62,14 +63,14 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
       ) => {
         const { height, width, x, y } = box;
         const node = nodes[index]!;
-        node.setAttribute("fill", fill);
-        node.setAttribute("fill-rule", "evenodd");
+        writeAttribute(node, "fill", fill);
+        writeAttribute(node, "fill-rule", "evenodd");
         const outer = `M${x},${y}h${width}v${height}h${-width}z`;
         const inner = `M${x + edge},${y + edge}h${width - 2 * edge}v${height - 2 * edge}h${2 * edge - width}z`;
-        node.setAttribute("d", hidden ? "" : `${outer} ${inner}`);
+        writeAttribute(node, "d", hidden ? "" : `${outer} ${inner}`);
       };
       rect(0, 0, 0, g.width, g.height, bar.tone === "normal" ? colours.panel : colours.lowPanel);
-      nodes[0]!.setAttribute("rx", String(g.radius));
+      writeAttribute(nodes[0]!, "rx", String(g.radius));
       const bg = g.background;
       rect(1, bg.x, bg.y, bg.width, bg.height, colours.rechargeEdge);
       outline(2, g.main, g.rim, bar.tone === "normal" ? colours.rim : "var(--shield-mark)");
@@ -86,8 +87,8 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
         [nodes[3]!, g.fill.x, g.capacityWidth],
         [nodes[8]!, g.timer.x, g.timer.width],
       ] as const) {
-        node.setAttribute("data-capacity-start", String(x));
-        node.setAttribute("data-capacity-end", String(x + width));
+        writeAttribute(node, "data-capacity-start", String(x));
+        writeAttribute(node, "data-capacity-end", String(x + width));
       }
       const overlay = (index: number, range: ShieldBarView["delay"], colour: string) => {
         const from = Math.round(

@@ -17,6 +17,7 @@ import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
 import { HUD_GAIN_TICK_TIMING, HUD_SPEND_TICK_TIMING } from "../data/noticeTiming.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { adaActions } from "./actions/index.ts";
+import { writeAttribute, writeHidden } from "./domWrite.ts";
 import {
   COLOURS,
   countSlot,
@@ -38,6 +39,7 @@ import {
 } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 import { createLevelPips, setLevelPips } from "./levelPips.ts";
+import { trackFootprintMotion } from "./markerFootprints.ts";
 import { createShieldDrawing } from "./shieldDrawing.ts";
 
 // The HUD status pill (art/layout.md "Status pill", art/controls.md "Status pill"): one ink pill
@@ -642,6 +644,8 @@ function createCounter(
       ],
       { duration, fill: "forwards" },
     );
+    // The tick is a measured footprint that rises and fades.
+    trackFootprintMotion(animation);
     const current = { amount: total, animation, node };
     tick = current;
     void animation.finished
@@ -920,7 +924,7 @@ export function createStatusPill(
 
   const place = (node: HTMLElement, from: number, to: number) => {
     const offset = SHIELD_PILL.bar.inset;
-    node.hidden = to <= from;
+    writeHidden(node, to <= from);
     node.style.left = units(offset + from);
     node.style.width = units(Math.max(0, to - from));
   };
@@ -955,8 +959,8 @@ export function createStatusPill(
       if (shieldRoot.hidden === shown) {
         invalidateRaster();
       }
-      root.hidden = !shown;
-      shieldRoot.hidden = !shown;
+      writeHidden(root, !shown);
+      writeHidden(shieldRoot, !shown);
     },
     setStatus(view: StatusView, nowMs: number): void {
       const bar = shieldBar.update(view, nowMs, options.reducedMotion());
@@ -988,7 +992,7 @@ export function createStatusPill(
       paintInsideFill(bar.fill, bar.delay, delay);
       paintInsideFill(bar.fill, bar.flash, flash);
       place(edge, Math.max(0, bar.fill - SHIELD_PILL.edge), bar.edge ? bar.fill : 0);
-      rechargeTrack.hidden = bar.recharge === null;
+      writeHidden(rechargeTrack, bar.recharge === null);
       const density = renderScale(Infinity, globalThis.devicePixelRatio);
       if (!raster || rasterLevel !== level || rasterDensity !== density) {
         raster = shieldRasterGeometry(
@@ -1015,30 +1019,30 @@ export function createStatusPill(
       rechargeTrack.style.height = pixels((raster.timer.height + 2 * raster.edge) / density);
       recharge.style.width = pixels((raster.timer.width * (bar.recharge ?? 0)) / density);
       drawing.update(raster, bar.fill / shieldFillWidth(Number(level)), bar);
-      meter.setAttribute("aria-valuemax", String(view.capacity));
-      meter.setAttribute("aria-valuenow", String(Math.max(0, Math.round(view.shield))));
+      writeAttribute(meter, "aria-valuemax", String(view.capacity));
+      writeAttribute(meter, "aria-valuenow", String(Math.max(0, Math.round(view.shield))));
       stardust.set(view.stardust, view.stardustLabel, nowMs);
       ore.set(view.ore, null, nowMs);
       ore.spend(shieldOre.update(view.shieldOreSpent, view.recharging), nowMs);
       const segments = statusSegments(view);
       const hasOre = segments.includes("ore") || ore.spending();
-      oreDivider.hidden = !hasOre;
-      oreIcon.hidden = !hasOre;
-      ore.slot.hidden = !hasOre;
+      writeHidden(oreDivider, !hasOre);
+      writeHidden(oreIcon, !hasOre);
+      writeHidden(ore.slot, !hasOre);
       if (resources) {
-        resources.ore.hidden = !hasOre;
+        writeHidden(resources.ore, !hasOre);
       }
       if (oreIcon.getAttribute("aria-label") !== view.oreLabel) {
         oreIcon.setAttribute("aria-label", view.oreLabel);
       }
       const charts = view.charts;
-      chartsDivider.hidden = !charts;
-      chartsIcon.hidden = !charts;
-      chartsSlot.hidden = !charts;
+      writeHidden(chartsDivider, !charts);
+      writeHidden(chartsIcon, !charts);
+      writeHidden(chartsSlot, !charts);
       if (resources) {
-        resources.charts.hidden = !charts;
+        writeHidden(resources.charts, !charts);
         if (charts) {
-          resources.charts.setAttribute("aria-label", charts.label);
+          writeAttribute(resources.charts, "aria-label", charts.label);
         }
       }
       if (charts) {
@@ -1049,10 +1053,10 @@ export function createStatusPill(
         }
       }
       const aboard = view.aboard;
-      aboardDivider.hidden = !aboard;
-      aboardIcon.hidden = !aboard;
+      writeHidden(aboardDivider, !aboard);
+      writeHidden(aboardIcon, !aboard);
       if (resources) {
-        resources.aboard.hidden = !aboard;
+        writeHidden(resources.aboard, !aboard);
       }
       if (aboard) {
         if (aboardIcon.dataset.kind !== aboard.kind) {

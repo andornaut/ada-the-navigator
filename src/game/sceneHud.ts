@@ -444,12 +444,21 @@ export function drawKeylines(
     }
   }
   scene.craftJetsDrawn.clear();
+  // The textures on display, collected once and only when an idle silhouette asks.
+  let shown: Set<string> | undefined;
   scene.silhouettes.sweep(
     scene.rasters.scale,
-    (key) =>
-      scene.children.list.some(
-        (child) => child instanceof GameObjects.Image && child.texture.key === key,
-      ),
+    (key) => {
+      if (!shown) {
+        shown = new Set();
+        for (const child of scene.children.list) {
+          if (child instanceof GameObjects.Image) {
+            shown.add(child.texture.key);
+          }
+        }
+      }
+      return shown.has(key);
+    },
     (key) => scene.textures.remove(key),
   );
 }

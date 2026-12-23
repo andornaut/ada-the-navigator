@@ -538,10 +538,13 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   const modalOpen = (): boolean => modals.pausesPlay() || pause.isOpen();
   const syncNavigationEntry = () => {
     navigation.setMode(pausable && !pause.mapOpen() ? "pause" : "menu");
-    pauseButton.hidden = false;
-    pauseButton.inert = modalOpen() || !inCurrentView(settings.root, pauseButton);
+    if (pauseButton.hidden) {
+      pauseButton.hidden = false;
+    }
+    const covered = modalOpen();
+    pauseButton.inert = covered || !inCurrentView(settings.root, pauseButton);
     if (exitButton) {
-      exitButton.inert = modalOpen();
+      exitButton.inert = covered;
     }
   };
   function syncModal(): void {
@@ -943,7 +946,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     weapons.setShown(flightShown);
     weapons.updateFeedback(now(), flightShown);
     for (const target of settings.joystickTargets) {
-      target.hidden = !touch;
+      if (target.hidden === touch) {
+        target.hidden = !touch;
+      }
       target.inert = modalOpen();
     }
     useShown = useDiscShown(
@@ -955,7 +960,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     if (!useShown) {
       useHeld = false;
     }
-    useButton.hidden = !useShown;
+    if (useButton.hidden === useShown) {
+      useButton.hidden = !useShown;
+    }
     useButton.inert = modalOpen();
     if (context) {
       // The Kit plays the pressed strip and holds its last frame until release; focus shows
@@ -1164,7 +1171,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         if (!shown && !exitButton.hidden) {
           exit?.setPressed(false);
         }
-        exitButton.hidden = !shown;
+        if (exitButton.hidden === shown) {
+          exitButton.hidden = !shown;
+        }
         settings.root.toggleAttribute(EXIT_SHOWN_ATTRIBUTE, shown);
       }
     },

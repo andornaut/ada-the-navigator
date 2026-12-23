@@ -548,7 +548,9 @@ export function createItemNotices(
       for (const notice of queue.landed.splice(0)) {
         options.onArrive(notice.target);
       }
-      root.hidden = !running || frame === null;
+      if (root.hidden !== (!running || frame === null)) {
+        root.hidden = !root.hidden;
+      }
       if (!frame || !running) {
         if (!frame) {
           shown = null;

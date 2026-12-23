@@ -121,8 +121,11 @@ export function createHudNavigationButton(
       if (disposed || !button.isConnected || !root.contains(button)) {
         return;
       }
-      kit.setMode(mode);
-      button.title = options.labels[mode] ?? "";
+      // The Kit shows a mode's faces again on every call, which restyles the disc.
+      if (mode !== kit.mode()) {
+        kit.setMode(mode);
+        button.title = options.labels[mode] ?? "";
+      }
     },
     setPressed(pressed: boolean) {
       if (!disposed) {

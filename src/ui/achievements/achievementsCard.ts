@@ -301,6 +301,7 @@ export function createAchievementsCard(
   const summary = document.createElement("p");
   summary.className = "ada-achievement-summary";
   let entries: readonly AchievementEntry[] = [];
+  let entriesKey = "[]";
   let unlockedPercent = 0;
   let page = 0;
   let perPage = ACHIEVEMENTS_PER_PAGE;
@@ -497,9 +498,11 @@ export function createAchievementsCard(
     },
     /** The entries to list; an open card redraws its page. */
     setEntries(next: readonly AchievementEntry[], percent: number): void {
-      if (percent === unlockedPercent && JSON.stringify(next) === JSON.stringify(entries)) {
+      const key = JSON.stringify(next);
+      if (percent === unlockedPercent && key === entriesKey) {
         return;
       }
+      entriesKey = key;
       entries = next;
       unlockedPercent = percent;
       render();

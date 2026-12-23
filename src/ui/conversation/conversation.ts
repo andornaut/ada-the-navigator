@@ -47,6 +47,7 @@ import {
   TAB_COLOURS,
 } from "../dialoguePortraits.ts";
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
+import { writeHidden } from "../domWrite.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 export {
@@ -669,7 +670,7 @@ export function createInteractionCard(
   let presentation: DialogueState["presentation"];
   let checkedAttached = false;
   const hide = () => {
-    modal.hidden = true;
+    writeHidden(modal, true);
     leaveView?.();
     leaveView = undefined;
     returnFocus = null;

@@ -12,6 +12,7 @@ export {
   WHOLE_PX_EDGES,
 } from "../layout/index.ts";
 export { frameBoxIn } from "./frameBox.ts";
+export { viewEpoch } from "./viewEpoch.ts";
 export {
   createViewScaleBridge,
   type PlayLayout,

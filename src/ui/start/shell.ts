@@ -8,6 +8,7 @@ import type { Screen } from "../../model/game/index.ts";
 import type { GameState } from "../../model/index.ts";
 import { adaActions, ownDismissTouch } from "../actions/index.ts";
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
+import { writeData } from "../domWrite.ts";
 import { createStartScreen } from "./startScreen.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
 
@@ -68,9 +69,9 @@ export class StoryShell {
     inlineText?: DialogueText,
   ): void {
     const { flight } = state;
-    this.status.dataset.mode = state.mode;
-    this.status.dataset.x = String(flight?.player.x ?? 0);
-    this.status.dataset.y = String(flight?.player.y ?? 0);
+    writeData(this.status, "mode", state.mode);
+    writeData(this.status, "x", String(flight?.player.x ?? 0));
+    writeData(this.status, "y", String(flight?.player.y ?? 0));
     const content = matchingDialogueText(state.notice, inlineText);
     const noticeInline = typeof content === "string" ? undefined : content;
     const noticeChanged =
