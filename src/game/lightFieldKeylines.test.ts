@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { type JetTriangle, KEYLINE_ALPHA, keylineOffsets, LIGHT_FIELD } from "../art/index.ts";
-import { drawCraftJets, drawKeylines, fillJetKeyline, keylineSprite } from "./sceneHud.ts";
+import {
+  drawCraftJets,
+  drawKeylines,
+  fillJetKeyline,
+  keylineCopies,
+  keylineSprite,
+  rasterised,
+} from "./sceneHud.ts";
 import { LANDMARK_DEPTH } from "./sceneShared.ts";
 import { drawLandmarkLayer } from "./sceneWorld.ts";
 
@@ -293,5 +300,26 @@ describe("light-field keyline kinds", () => {
       expect(source(file), file).toMatch(/drawCraftJets\(/u);
       expect(source(file), file).not.toMatch(/enemyJets\.fillTriangle/u);
     }
+  });
+});
+
+describe("a keyline drawn as one quad", () => {
+  it("covers every copy and gives each copy's place as shares of the quad", () => {
+    const { shares, union } = keylineCopies([
+      [10, 20, 30, 60],
+      [12, 22, 32, 62],
+      [8, 18, 28, 58],
+    ]);
+
+    expect(union).toEqual([8, 18, 32, 62]);
+    expect(shares[0]).toEqual([2 / 24, 2 / 44, 20 / 24, 40 / 44]);
+    expect(shares[2]).toEqual([0, 0, 20 / 24, 40 / 44]);
+  });
+
+  it("puts a coordinate on the rasteriser's subpixel grid", () => {
+    expect(rasterised(100.03, 1748, 16, false)).toBe(100);
+    expect(rasterised(100.04, 1748, 16, false)).toBe(100.0625);
+    expect(rasterised(100.04, 804, 16, true)).toBe(100.0625);
+    expect(rasterised(100.04, 1748, 256, false)).toBeCloseTo(100.04, 2);
   });
 });

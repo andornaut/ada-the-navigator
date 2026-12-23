@@ -1,6 +1,15 @@
 // Drawing the in-world HUD: the Use callout, edge markers, indicators, feedback and keylines.
 // Functions over the scene's HudContext.
-import { GameObjects, Math as PhaserMath, ScaleModes, type Scene, Scenes, Textures } from "phaser";
+import {
+  type Cameras,
+  GameObjects,
+  Math as PhaserMath,
+  type Renderer,
+  ScaleModes,
+  type Scene,
+  Scenes,
+  Textures,
+} from "phaser";
 
 import {
   alphaTopRow,
@@ -392,16 +401,231 @@ export function fillJetKeyline(
   }
 }
 
+// One quad's fragment for a keyline: the silhouette sampled once for each of the eight copies,
+// each sample clipped to that copy's own rectangle and laid over the last as the blend of eight
+// separate copies would, so the quad covers each pixel once.
+const KEYLINE_FRAGMENT = `#pragma phaserTemplate(shaderName)
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uMainSampler;
+uniform vec4 uCopy0;
+uniform vec4 uCopy1;
+uniform vec4 uCopy2;
+uniform vec4 uCopy3;
+uniform vec4 uCopy4;
+uniform vec4 uCopy5;
+uniform vec4 uCopy6;
+uniform vec4 uCopy7;
+uniform vec3 uInk;
+uniform float uAlpha;
+uniform float uFlipY;
+varying vec2 outTexCoord;
+float clear (vec2 point, vec4 copy)
+{
+    vec2 at = (point - copy.xy) / max(copy.zw, vec2(0.000001));
+    float inside = step(0.0, at.x) * step(0.0, at.y) * (1.0 - step(1.0, at.x)) * (1.0 - step(1.0, at.y));
+    float ink = texture2D(uMainSampler, vec2(at.x, mix(at.y, 1.0 - at.y, uFlipY))).a;
+    return 1.0 - inside * uAlpha * ink;
+}
+void main ()
+{
+    vec2 point = vec2(outTexCoord.x, 1.0 - outTexCoord.y);
+    float through = clear(point, uCopy0) * clear(point, uCopy1) * clear(point, uCopy2) * clear(point, uCopy3)
+        * clear(point, uCopy4) * clear(point, uCopy5) * clear(point, uCopy6) * clear(point, uCopy7);
+    float alpha = 1.0 - through;
+    gl_FragColor = vec4(uInk * alpha, alpha);
+}
+`;
+
+const INK_RGB = [
+  ((LIGHT_FIELD.ink >> 16) & 255) / 255,
+  ((LIGHT_FIELD.ink >> 8) & 255) / 255,
+  (LIGHT_FIELD.ink & 255) / 255,
+];
+
+/** A rectangle in canvas pixels: left, top, right, bottom. */
+type PixelRect = [number, number, number, number];
+
+/** The rectangle around every copy, and each copy's left, top, width and height as shares of it. */
+export function keylineCopies(copies: readonly PixelRect[]): {
+  shares: [number, number, number, number][];
+  union: PixelRect;
+} {
+  const union: PixelRect = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [left, top, right, bottom] of copies) {
+    union[0] = Math.min(union[0], left);
+    union[1] = Math.min(union[1], top);
+    union[2] = Math.max(union[2], right);
+    union[3] = Math.max(union[3], bottom);
+  }
+  const width = union[2] - union[0];
+  const height = union[3] - union[1];
+  return {
+    shares: copies.map(([left, top, right, bottom]) => [
+      (left - union[0]) / width,
+      (top - union[1]) / height,
+      (right - left) / width,
+      (bottom - top) / height,
+    ]),
+    union,
+  };
+}
+
+// The renderer's own matrices, to place each copy as the renderer would place an image there.
+let copyMatrices:
+  | { copy: GameObjects.Components.TransformMatrix; sprite: GameObjects.Components.TransformMatrix }
+  | undefined;
+const copyQuad = new Float32Array(8);
+/** Subpixel steps per pixel of each context's rasteriser. */
+const subpixelGrids = new WeakMap<WebGLRenderingContext, number>();
+
+/** The drawing buffer's size and its rasteriser's subpixel steps per pixel. */
+type Raster = { grid: number; height: number; width: number };
+
 /**
- * Each keylined sprite's ink keyline: eight copies of its frame's ink silhouette offset by
- * its kind's keyline width in every direction (a square kernel), just beneath it in its depth
- * slot (or at its group's keyline depth), at its alpha. Keylines not drawn this frame are
+ * Where the rasteriser puts a canvas coordinate: through the projection and back in single
+ * precision, then onto its subpixel grid. `flip` is for the vertical axis, which runs upward there.
+ */
+export function rasterised(value: number, size: number, grid: number, flip: boolean): number {
+  const single = Math.fround;
+  const scaled = single(single(value) * single((flip ? -2 : 2) / size));
+  const clip = single(scaled + (flip ? 1 : -1));
+  const placed = single(single(clip * single(size / 2)) + single(size / 2));
+  const snapped = Math.round(placed * grid) / grid;
+  return flip ? size - snapped : snapped;
+}
+
+/**
+ * Where the renderer would draw a copy of the silhouette frame for `sprite`, `offset` px from it,
+ * in canvas pixels: the image transform, with its whole-pixel rounding of an unscaled image when
+ * the camera rounds pixels.
+ */
+function copyRect(
+  camera: Cameras.Scene2D.Camera,
+  view: GameObjects.Components.TransformMatrix,
+  sprite: GameObjects.Image,
+  frame: Textures.Frame,
+  offset: Vec,
+  raster: Raster,
+): PixelRect {
+  // A trimmed frame's place and size are those of its trimmed part.
+  const left = -sprite.originX * frame.realWidth + frame.x;
+  const top = -sprite.originY * frame.realHeight + frame.y;
+  copyMatrices ??= {
+    copy: new GameObjects.Components.TransformMatrix(),
+    sprite: new GameObjects.Components.TransformMatrix(),
+  };
+  const { copy: copyMatrix, sprite: spriteMatrix } = copyMatrices;
+  copyMatrix.copyWithScrollFactorFrom(view, camera.scrollX, camera.scrollY, 1, 1);
+  spriteMatrix.applyITRS(
+    sprite.x + offset.x,
+    sprite.y + offset.y,
+    0,
+    sprite.displayWidth / frame.realWidth,
+    sprite.displayHeight / frame.realHeight,
+  );
+  copyMatrix.multiply(spriteMatrix);
+  copyMatrix.setQuad(left, top, left + frame.width, top + frame.height, copyQuad);
+  const matrix = copyMatrix.matrix;
+  const unscaled = matrix[0] === 1 && matrix[1] === 0 && matrix[2] === 0 && matrix[3] === 1;
+  // Top left and bottom right of the quad's four corners.
+  const rect: PixelRect = [copyQuad[0]!, copyQuad[1]!, copyQuad[4]!, copyQuad[5]!];
+  if (unscaled && camera.roundPixels) {
+    return rect.map(Math.round) as PixelRect;
+  }
+  // The rasteriser moves each corner to its subpixel grid, which shifts the copy's texels with it.
+  return rect.map((value, index) =>
+    index % 2 === 0
+      ? rasterised(value, raster.width, raster.grid, false)
+      : rasterised(value, raster.height, raster.grid, true),
+  ) as PixelRect;
+}
+
+/**
+ * Whether one quad draws this sprite's keyline as the eight copies would. The copies take a
+ * sprite's place and size but not its turn or mirroring, so only an upright sprite under an
+ * upright camera qualifies.
+ */
+function drawsAsOneQuad(
+  sprite: GameObjects.Image,
+  view: GameObjects.Components.TransformMatrix | undefined,
+): view is GameObjects.Components.TransformMatrix {
+  return (
+    view !== undefined &&
+    view.b === 0 &&
+    view.c === 0 &&
+    view.a > 0 &&
+    view.d > 0 &&
+    sprite.rotation === 0 &&
+    sprite.scaleX > 0 &&
+    sprite.scaleY > 0
+  );
+}
+
+function drawKeylineQuad(
+  scene: HudContext,
+  view: GameObjects.Components.TransformMatrix,
+  keyed: { depth: number | undefined; key: string; sprite: GameObjects.Image },
+  silhouette: string,
+  offsets: readonly Vec[],
+): void {
+  const { depth, key, sprite } = keyed;
+  const camera = scene.cameras.main;
+  const frame = scene.textures.getFrame(silhouette);
+  const gl = (scene.renderer as Renderer.WebGL.WebGLRenderer).gl;
+  let grid = subpixelGrids.get(gl);
+  if (grid === undefined) {
+    grid = 2 ** (gl.getParameter(gl.SUBPIXEL_BITS) as number);
+    subpixelGrids.set(gl, grid);
+  }
+  const raster = { grid, height: scene.renderer.height, width: scene.renderer.width };
+  const { shares, union } = keylineCopies(
+    offsets.map((offset) => copyRect(camera, view, sprite, frame, offset, raster)),
+  );
+  let copies = scene.keylines.get(key);
+  let shader = copies?.[0];
+  if (!shader || shader instanceof GameObjects.Image) {
+    for (const copy of copies ?? []) {
+      copy.destroy();
+    }
+    shader = scene.add
+      .shader({ fragmentSource: KEYLINE_FRAGMENT, name: "Keyline" }, 0, 0, 1, 1, [silhouette])
+      .setOrigin(0, 0)
+      .setVertexRoundMode("off");
+    copies = [shader];
+    scene.keylines.set(key, copies);
+  }
+  if (shader.textures[0]?.key !== silhouette) {
+    shader.setTextures([silhouette]);
+  }
+  // The quad is the rectangle around the copies, taken back from canvas pixels to the scene.
+  shader
+    .setPosition((union[0] - view.e) / view.a, (union[1] - view.f) / view.d)
+    .setSize((union[2] - union[0]) / view.a, (union[3] - union[1]) / view.d)
+    .setDepth(depth ?? sprite.depth - 2e-6)
+    .setVisible(true)
+    .setUniform("uInk", INK_RGB)
+    .setUniform("uAlpha", sprite.alpha)
+    .setUniform("uFlipY", frame.source.flipY ? 1 : 0);
+  shares.forEach((share, index) => shader.setUniform(`uCopy${index}`, share));
+}
+
+/**
+ * Each keylined sprite's ink keyline: its frame's ink silhouette at the eight offsets of its
+ * kind's keyline width in every direction (a square kernel), just beneath it in its depth slot
+ * (or at its group's keyline depth), at its alpha. An upright sprite's is one quad that blends
+ * the eight in its fragment; any other's is eight copies. Keylines not drawn this frame are
  * destroyed.
  */
 export function drawKeylines(
   scene: HudContext & Pick<GameScene, "craftJets" | "craftJetsDrawn">,
 ): void {
   const used = new Set<string>();
+  // The canvas draws through the camera's combined matrix.
+  const view = scene.cameras?.main.getViewMatrix(false);
   for (const { depth, key, sprite, width } of scene.keyed) {
     const offsets = keylineOffsets(width);
     if (!sprite.visible) {
@@ -410,14 +634,26 @@ export function drawKeylines(
     used.add(key);
     const silhouette = keylineSilhouette(scene, sprite);
     if (!silhouette) {
+      // Only images keep a silhouette's texture from the sweep, so a quad goes with its texture.
+      const held = scene.keylines.get(key)?.[0];
+      if (held && !(held instanceof GameObjects.Image)) {
+        used.delete(key);
+      }
+      continue;
+    }
+    if (offsets.length === 8 && drawsAsOneQuad(sprite, view)) {
+      drawKeylineQuad(scene, view, { depth, key, sprite }, silhouette, offsets);
       continue;
     }
     let copies = scene.keylines.get(key);
-    if (!copies) {
+    if (!copies || copies.length !== offsets.length) {
+      for (const copy of copies ?? []) {
+        copy.destroy();
+      }
       copies = offsets.map(() => scene.add.image(0, 0, silhouette));
       scene.keylines.set(key, copies);
     }
-    copies.forEach((copy, index) => {
+    (copies as GameObjects.Image[]).forEach((copy, index) => {
       copy
         .setTexture(silhouette)
         .setOrigin(sprite.originX, sprite.originY)
