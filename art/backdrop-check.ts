@@ -93,6 +93,7 @@ const inputs = [
   "src/data/hostileStations.ts",
   "src/data/itemNames.ts",
   "src/data/jobs.ts",
+  "src/data/labels.ts",
   "src/data/landmarkScanCopy.ts",
   "src/data/needleCopy.ts",
   "src/data/phantom.ts",
