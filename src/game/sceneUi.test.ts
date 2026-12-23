@@ -836,6 +836,30 @@ it.each([false, true])(
   },
 );
 
+it("starts a new game only from a title with no game to continue", () => {
+  const jumpThen = vi.fn<JumpThen>();
+  const start = (model: GameModel) => startFromTitle(ui({ model }), jumpThen);
+  const held = flight();
+  held.backToTitle();
+  expect([held.screen, held.canContinue]).toEqual(["start", true]);
+  start(held);
+  start(flight());
+  expect(jumpThen).not.toHaveBeenCalled();
+  const fresh = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  start(fresh);
+  expect(jumpThen).toHaveBeenCalledExactlyOnceWith(
+    expect.any(Function),
+    undefined,
+    false,
+    "from-title",
+  );
+  jumpThen.mock.calls[0]![0]();
+  // The story that Start opens has nothing to continue yet, and is not the title.
+  expect([fresh.screen, fresh.canContinue]).toEqual(["story", false]);
+  start(fresh);
+  expect(jumpThen).toHaveBeenCalledOnce();
+});
+
 it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
   "leaves title under the warp and preloads only a directly resumed flight (%s)",
   (kind) => {
