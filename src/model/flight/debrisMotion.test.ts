@@ -152,12 +152,12 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
   it("advances debris on the centre line at the baseline speed plus the local current", () => {
     const { rock, step } = fixture(middle, far);
     step(dt, scale);
-    const travelled = (speed + 150) * dt;
+    const travelled = (speed + 225) * dt;
     const expected = pointOnCurrent(current, middle + travelled).point;
     expect(rock.river?.distance).toBeCloseTo(middle + travelled, 10);
     expect(rock.x).toBeCloseTo(expected.x, 10);
     expect(rock.y).toBeCloseTo(expected.y, 10);
-    expect(Math.hypot(rock.velocity!.x, rock.velocity!.y)).toBeCloseTo(speed + 150, 10);
+    expect(Math.hypot(rock.velocity!.x, rock.velocity!.y)).toBeCloseTo(speed + 225, 10);
   });
 
   it.each([
@@ -185,8 +185,8 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
       const flow = flowAt(3, at);
       expect(Math.hypot(flow.x, flow.y)).toBeGreaterThan(0);
       if (mode === "stationary") {
-        // The same 37.5% of engine top speed that Ada approaches at this strength.
-        expect(Math.hypot(flow.x * scale, flow.y * scale)).toBeCloseTo(150, 9);
+        // The same 56.25% of engine top speed that Ada approaches at this strength.
+        expect(Math.hypot(flow.x * scale, flow.y * scale)).toBeCloseTo(225, 9);
       }
       step(dt, scale);
       const first = -Math.expm1(-3 * dt);

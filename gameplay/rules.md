@@ -445,16 +445,17 @@ them. All values are provisional tuning:
   arrivals. Asteroids
   are not placed in currents, and chunk generation keeps them clear.
 - Whirlpool currents carry Ada along the local flow even with her engines off.
-  At peak flow, her drift is 37.5% of her current engine's normal top speed.
+  At peak flow, her drift is 56.25% of her current engine's normal top speed.
   Scale drift by the existing current strength across its width and ends.
   Within the flowing band, ease changes in drift over about one second.
   Where the local flow reaches zero, remove its contribution immediately.
   Add drift to Ada's engine motion, so it speeds up downstream travel, slows
   upstream travel and pushes sideways during a crossing. Ada can steer, dock
   and fight in a current.
-- Ada can always leave across a current or steer upstream, including under
-  tow. At any engine level, peak drift is 37.5% of normal top speed and towing
-  allows 65% of normal top speed. Every current ends in open space.
+- Ada can always leave across a current, including under tow, or steer
+  upstream. At any engine level, peak drift is 56.25% of normal top speed and
+  towing allows 65% of normal top speed, so with a tow she only about holds her
+  place against the centre of a current. Every current ends in open space.
 - Small enemy craft drift fully. Frigates, capitals, platforms, stations and
   whales do not drift. Inactive retained ships do not drift.
 - Projectiles, missiles and beams ignore currents, so aim stays readable.
@@ -493,7 +494,7 @@ All values are provisional tuning:
 | 600           | End fade length at each end, world units                                                      | Flow                        |
 | about a tenth | Share of open space covered by currents                                                       | Placement                   |
 | 800           | Clearance from stations, story destinations, landmarks and quantum jump arrivals, world units | Placement                   |
-| 37.5%         | Peak drift as a share of Ada’s current engine top speed                                       | Ada and ordinary asteroids  |
+| 56.25%        | Peak drift as a share of Ada’s current engine top speed                                       | Ada and ordinary asteroids  |
 | about 114     | Slowest top speed, towing included, world units per second                                    | Reference for the peak flow |
 | about a third | Share of currents that carry a debris river                                                   | Debris rivers               |
 

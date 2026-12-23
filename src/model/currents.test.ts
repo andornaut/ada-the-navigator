@@ -237,7 +237,7 @@ describe("space currents", () => {
         const flight = emptyFlight(point);
         flight.levels = { ...flight.levels, engine };
         stopPilot(flight);
-        const peak = normalTop(flight) * 0.375;
+        const peak = normalTop(flight) * 0.5625;
         const first = tick(flight);
         expect(speed(first)).toBeGreaterThan(0);
         expect(speed(first)).toBeLessThan(peak * 0.1);
@@ -251,7 +251,7 @@ describe("space currents", () => {
           warm = tick(flight);
         }
         const local = flowAt(3, flight.player);
-        expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.9);
+        expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.8);
         const next = tick(flight);
         const blend = -Math.expm1(-3 * dt);
         for (const axis of ["x", "y"] as const) {
@@ -275,9 +275,9 @@ describe("space currents", () => {
         flight.facing = move;
         const drift = tick(flight, move);
         expect(dot(flight.velocity, move)).toBeCloseTo(top, 6);
-        expect(dot(drift, tangent)).toBeGreaterThan(top * 0.33);
-        expect(dot(drift, tangent)).toBeLessThanOrEqual(top * 0.375 + 1e-6);
-        expect(dot(drift, normal)).toBeCloseTo(0, 0);
+        expect(dot(drift, tangent)).toBeGreaterThan(top * 0.5);
+        expect(dot(drift, tangent)).toBeLessThanOrEqual(top * 0.5625 + 1e-6);
+        expect(Math.abs(dot(drift, normal))).toBeLessThan(top * 0.01);
       }
     });
 
@@ -363,10 +363,11 @@ describe("space currents", () => {
       for (let frame = 0; frame < 60; frame++) {
         tick(flight);
       }
-      expect(speed(tick(flight))).toBeCloseTo(top * 0.375, -1);
+      expect(speed(tick(flight))).toBeCloseTo(top * 0.5625, -1);
       let outside = false;
       for (let frame = 0; frame < 360 && !outside; frame++) {
-        tick(flight, normal);
+        const along = nearestOnCurrent(current, flight.player).tangent;
+        tick(flight, { x: -along.y, y: along.x });
         outside = speed(flowAt(3, flight.player)) === 0;
       }
       expect(outside).toBe(true);

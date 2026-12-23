@@ -99,6 +99,8 @@ export const CURRENTS = {
   length: [3000, 8000] as const,
   /** Gap between a current's path and its cell's edge. */
   margin: 400,
+  /** Peak drift of Ada and asteroids, as a share of her engine's normal top speed. */
+  peakDrift: 0.5625,
   /** Peak flow at the centre line, world units per second. */
   peakFlow: 105,
   /** Polyline points along each path. */
