@@ -38,7 +38,6 @@ import {
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
-import { EXCHANGE_RATES } from "../../data/exchange.ts";
 import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../../data/flightGuidance.ts";
 import {
   BUILT,
@@ -70,12 +69,7 @@ import {
   poiDiscoveryPool,
 } from "../../data/poiDiscoveryLore.ts";
 import { holodiskInsertion } from "../../data/premiseCopy.ts";
-import {
-  galaxyProjects,
-  PROJECT_RELAYS,
-  PROJECT_THANKS,
-  projectsWelcomeKey,
-} from "../../data/projects.ts";
+import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import type { RefusalCase } from "../../data/refusalLines.ts";
@@ -95,7 +89,6 @@ import {
   achievementViews,
   reconcileCampaignAchievements,
   recordCombatDefeats,
-  recordEarnedPaint,
   recordEarnedUpgrade,
   recordMappedCoverage,
 } from "../achievements.ts";
@@ -149,16 +142,13 @@ import { carriesStardust, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import { rebaseHullRecovery } from "../enemyHullRecovery.ts";
-import {
-  confirmExchange,
-  type ExchangeOrder,
-  type ExchangePreview,
-  type ExchangeQuote,
-  type ImmediateExchangeOrder,
-  type ImmediateExchangePreview,
-  type ImmediateExchangeResult,
-  previewImmediateExchange,
-  quoteExchange,
+import type {
+  ExchangeOrder,
+  ExchangePreview,
+  ExchangeQuote,
+  ImmediateExchangeOrder,
+  ImmediateExchangePreview,
+  ImmediateExchangeResult,
 } from "../exchange.ts";
 import { explorationSiteScanned } from "../explorationState.ts";
 import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
@@ -265,17 +255,11 @@ import { canonicalPoiName } from "../poiNames.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { holodisksHeld } from "../progress.ts";
 import {
-  donate,
   type DonationRequest,
-  donationRequest,
   type DonationResult,
   projectAllies,
-  projectsOffered,
   type ProjectView,
-  projectViews,
-  revealWorldChange,
   type WorldChange,
-  worldChanges,
 } from "../projects.ts";
 import { type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import type { ContextQuestDetails } from "../questObjectLinks.ts";
@@ -291,25 +275,16 @@ import { canRechargeShield, shieldRechargeNeedsOre } from "../shieldRecharge.ts"
 import { SHIP_REACH } from "../shipBody.ts";
 import { SHIP_HEADINGS } from "../shipHeadingContract.ts";
 import {
-  buy,
   fill,
-  onSale,
   type PurchaseRequest,
   type PurchaseResult,
-  requestPurchase,
   restockStationShop,
-  selectPaint,
   type ShopItem,
   type ShopRow,
   type ShopTab,
   weaponName,
 } from "../shop.ts";
-import {
-  advanceStationRestock,
-  newStationRestock,
-  type StationServices,
-  stationShop,
-} from "../stations/commerce/index.ts";
+import { advanceStationRestock, type StationServices } from "../stations/commerce/index.ts";
 import {
   flightStationContext,
   HUB_STATION,
@@ -427,8 +402,7 @@ import {
 import { chapterRuntime } from "./chapters.ts";
 import { chartTrackStation, nearestChartStation } from "./chartTrack.ts";
 import { followingCurrent, leftCurrent, leftNeedlePractice } from "./contextualFlightQuips.ts";
-import { dockedExchange } from "./dockedExchange.ts";
-import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
+import { DockedServices } from "./dockedServices.ts";
 import { encounterCues, stationsInRange } from "./encounterCues.ts";
 import {
   admitExplorationSite,
@@ -874,6 +848,17 @@ export class GameModel {
     readonly stationId: string;
     readonly panel: DialogueState;
   } | null = null;
+  /** A docked station's shop, projects, exchange and paints (dockedServices.ts). */
+  private readonly dockedServices = new DockedServices({
+    achievementCelebrations: () => this.achievementCelebrations,
+    pullLoadout: () => this.pullLoadout(),
+    pushLoadout: () => this.pushLoadout(),
+    recordAchievement: (event) => this.recordAchievement(event),
+    recoverHolodisk: () => this.recoverHolodisk(),
+    state: () => this.state,
+    talk: () => this.talk,
+    undock: () => this.undock(),
+  });
   private story: StoryPosition | null = null;
   private changedReplayFrom: string | undefined;
   private choosingReplay = false;
@@ -2364,7 +2349,7 @@ export class GameModel {
       randomStream(this.state.flight?.seed ?? 1, "line-pools"),
     );
     const flight = this.state.flight;
-    if (flight && this.projectsUnlocked(flight.galaxy)) {
+    if (flight && this.dockedServices.projectsUnlocked(flight.galaxy)) {
       this.talk.introduceProjects(flight.galaxy);
     }
     if (flight?.galaxy === 3 && this.current.holodisk) {
@@ -3548,18 +3533,7 @@ export class GameModel {
     }
   }
   get stationServices(): StationServices | null {
-    const flight = this.state.flight;
-    const id = this.state.docked;
-    if (!flight || !id || !stationSite(flight, id)) {
-      return null;
-    }
-    return {
-      exchange: true,
-      heldTask: Boolean(this.state.tasks[flight.galaxy]),
-      jobs: true,
-      projects: this.projects !== null,
-      shop: stationShop(flight.galaxy, id),
-    };
+    return this.dockedServices.stationServices;
   }
   get canDepositAtStation(): boolean {
     const { dialogue, docked, flight } = this.state;
@@ -3587,191 +3561,50 @@ export class GameModel {
     });
   }
 
-  private shopSupply() {
-    return dockedShopSupply(this.stationServices, this.shopPosition, this.state);
-  }
   shopGroups() {
-    const supply = this.shopSupply();
-    if (!supply) {
-      return undefined;
-    }
-    this.pullLoadout();
-    return dockedShopGroups(this.state.economy, supply);
+    return this.dockedServices.shopGroups();
   }
   shopRows(tab: ShopTab): ShopRow[] {
-    return (
-      this.shopGroups()?.flatMap(({ category, rows }) =>
-        (category === "equipment") === (tab === "ship") ? rows : [],
-      ) ?? []
-    );
-  }
-  /** The route position of the galaxy whose shop Ada is at, which sets what it sells. */
-  private get shopPosition(): RoutePosition {
-    return ROUTE_POSITION[this.state.flight?.galaxy ?? this.state.selectedGalaxy];
+    return this.dockedServices.shopRows(tab);
   }
   requestPurchase(item: ShopItem): PurchaseRequest {
-    const supply = this.shopSupply();
-    if (!supply || !dockedShopOffers(supply, item)) {
-      return { kind: "refused", reason: "notForSale" };
-    }
-    this.pullLoadout();
-    if (item.kind === "holodisk") {
-      const row = supply.holodisk;
-      const stardust = this.state.economy.stardust;
-      return row?.price == null
-        ? { kind: "refused", reason: "notForSale" }
-        : row.price > stardust
-          ? { kind: "refused", reason: "cantAfford" }
-          : { kind: "confirm", left: stardust - row.price, price: row.price };
-    }
-    if (!onSale(this.shopPosition, item)) {
-      return { kind: "refused", reason: "notForSale" };
-    }
-    return requestPurchase(ECONOMY, this.state.economy, item, supply.visit, supply.position);
+    return this.dockedServices.requestPurchase(item);
   }
-  /**
-   * Purchases happen only while docked. Buying the hub's holodisk closes the station card and
-   * plays its insertion, as funding a project closes it for the thank-you line.
-   */
   buy(item: ShopItem): PurchaseResult {
-    const supply = this.shopSupply();
-    if (!supply || !dockedShopOffers(supply, item)) {
-      return { kind: "refused", reason: "notForSale" };
-    }
-    if (item.kind === "holodisk") {
-      const request = this.requestPurchase(item);
-      if (request.kind === "refused") {
-        return request;
-      }
-      this.state.economy.stardust -= request.price;
-      this.undock();
-      this.recoverHolodisk();
-      this.achievementCelebrations.sync();
-      return { kind: "bought", price: request.price };
-    }
-    this.pullLoadout();
-    if (!onSale(this.shopPosition, item)) {
-      return { kind: "refused", reason: "notForSale" };
-    }
-    const visit = supply.visit ?? {
-      ...supply.station,
-      state: newStationRestock(),
-      stock: supply.stock,
-    };
-    const economy = this.state.economy;
-    const result = buy(ECONOMY, item, economy, visit);
-    if (result.kind === "bought") {
-      this.state.stationRestock = visit.state;
-      if (item.kind === "weaponUpgrade" || item.kind === "track") {
-        const level =
-          item.kind === "weaponUpgrade"
-            ? economy.levels.weapons[item.weapon]
-            : economy.levels[item.track];
-        recordEarnedUpgrade(this.state.achievements, item, level);
-      } else if (item.kind === "paint") {
-        recordEarnedPaint(this.state.achievements, item.scheme);
-      }
-    }
-    this.pushLoadout();
-    this.achievementCelebrations.sync();
-    return result;
+    return this.dockedServices.buy(item);
   }
-  /**
-   * The docked galaxy's unlocked community projects, or null if the station offers none.
-   */
   get projects(): ProjectView[] | null {
-    const galaxy = this.state.flight?.galaxy;
-    if (!this.state.docked || !galaxy || !this.projectsUnlocked(galaxy)) {
-      return null;
-    }
-    return projectViews(galaxyProjects(galaxy), this.state.progress[galaxy]);
+    return this.dockedServices.projects;
   }
-  /** The donation confirm for a docked galaxy's project (projects.ts). */
   donationRequest(id: string): DonationRequest {
-    const galaxy = this.state.flight?.galaxy;
-    if (!this.state.docked || !galaxy) {
-      return { kind: "refused" };
-    }
-    return donationRequest(
-      galaxyProjects(galaxy),
-      this.state.progress[galaxy],
-      this.state.economy.stardust,
-      id,
-    );
+    return this.dockedServices.donationRequest(id);
   }
-  /**
-   * Fund a docked galaxy's project, close the station card and queue the speaker's thank-you.
-   */
   donate(id: string): DonationResult {
-    const galaxy = this.state.flight?.galaxy;
-    if (!this.state.docked || !galaxy) {
-      return { kind: "refused" };
-    }
-    const economy = this.state.economy;
-    const result = donate(
-      galaxyProjects(galaxy),
-      this.state.progress[galaxy],
-      economy.stardust,
-      id,
-    );
-    if (result.kind === "paid") {
-      economy.stardust -= result.amount;
-      this.undock();
-      this.talk.thank(id);
-      this.recordAchievement({ id, kind: "projectFunded" });
-    }
-    return result;
+    return this.dockedServices.donate(id);
   }
-  /** Each galaxy's allies for the Phantom finale, one per funded project. */
   allies(galaxy: GalaxyNumber): ReturnType<typeof projectAllies> {
-    return projectAllies(galaxyProjects(galaxy), this.state.progress[galaxy]);
+    return this.dockedServices.allies(galaxy);
   }
-  /** Each galaxy's world changes at their sites, one per funded project (projects.ts). */
   worldChanges(galaxy: GalaxyNumber): WorldChange[] {
-    return worldChanges(galaxyProjects(galaxy), this.state.progress[galaxy]);
+    return this.dockedServices.worldChanges(galaxy);
   }
-  /** Records that a funded project's world change has played its one reveal (projects.ts). */
   revealWorldChange(galaxy: GalaxyNumber, id: string): boolean {
-    return revealWorldChange(galaxyProjects(galaxy), this.state.progress[galaxy], id);
+    return this.dockedServices.revealWorldChange(galaxy, id);
   }
-  /** Exchange uses the one fungible ore balance and never emits a pickup event. */
   previewExchange(order: ExchangeOrder): ExchangePreview {
-    const exchange = dockedExchange(this.state);
-    return exchange
-      ? quoteExchange(EXCHANGE_RATES, exchange.balances, order)
-      : { kind: "refused", reason: "unavailable" };
+    return this.dockedServices.previewExchange(order);
   }
   confirmExchange(quote: ExchangeQuote): ExchangePreview {
-    const exchange = dockedExchange(this.state);
-    if (!exchange) {
-      return { kind: "refused", reason: "unavailable" };
-    }
-    const result = confirmExchange(EXCHANGE_RATES, exchange.balances, quote);
-    if (result.kind === "quote") {
-      exchange.flight.cargo = result.after.ore;
-      this.state.economy.stardust = result.after.stardust;
-    }
-    return result;
+    return this.dockedServices.confirmExchange(quote);
   }
   previewImmediateExchange(order: ImmediateExchangeOrder): ImmediateExchangePreview {
-    const exchange = dockedExchange(this.state);
-    return exchange
-      ? previewImmediateExchange(exchange.balances, order)
-      : { kind: "refused", reason: "unavailable" };
+    return this.dockedServices.previewImmediateExchange(order);
   }
-  /** Recheck live balances and apply both resource changes in one transaction. */
   exchangeImmediately(order: ImmediateExchangeOrder): ImmediateExchangeResult {
-    const flight = this.state.flight;
-    const result = this.previewImmediateExchange(order);
-    if (!flight || result.kind === "refused") {
-      return { kind: "refused", reason: result.kind === "refused" ? result.reason : "unavailable" };
-    }
-    flight.cargo = result.after.ore;
-    this.state.economy.stardust = result.after.stardust;
-    return { ...result, kind: "exchanged" };
+    return this.dockedServices.exchangeImmediately(order);
   }
   selectPaint(scheme: string): boolean {
-    return selectPaint(ECONOMY, scheme, this.state.economy);
+    return this.dockedServices.selectPaint(scheme);
   }
   /** The berth and committed story state reconstruct the due panel on Continue. */
   get stationTalk(): { readonly stationId: string; readonly panel: DialogueState | null } | null {
@@ -3908,7 +3741,8 @@ export class GameModel {
     // The galaxy's first greeted docking after its projects unlock announces them, once a save.
     const welcome = projectsWelcomeKey(galaxy);
     const projects =
-      this.projectsUnlocked(galaxy) && !this.state.seenConversations.includes(welcome);
+      this.dockedServices.projectsUnlocked(galaxy) &&
+      !this.state.seenConversations.includes(welcome);
     this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, {
       news: [
         ...(projects ? [STATION_KEEPER_COPY.projects] : []),
@@ -3925,10 +3759,6 @@ export class GameModel {
         this.state.seenConversations.push(welcome);
       }
     }
-  }
-  /** The galaxy's community projects are open: its chapter is resolved and it has a catalog. */
-  private projectsUnlocked(galaxy: GalaxyNumber): boolean {
-    return projectsOffered(this.state.progress[galaxy]) && galaxyProjects(galaxy).length > 0;
   }
   /**
    * Sells the galaxy's unsold charts as a docking opens the Station welcome (gameplay/quests.md
@@ -4021,13 +3851,13 @@ export class GameModel {
     this.recordAchievement({ galaxy: f.galaxy, id, kind: "dockedStation" });
     this.stationTalkVisit = null;
     if (this.state.stationRestock) {
-      const supply = this.shopSupply();
+      const supply = this.dockedServices.shopSupply();
       if (supply?.visit) {
         this.pullLoadout();
         restockStationShop(
           ECONOMY,
           this.state.economy,
-          this.shopPosition,
+          this.dockedServices.shopPosition,
           supply.stock,
           supply.visit,
         );
