@@ -5,6 +5,8 @@ type ParamEvent =
 /** An audio parameter whose scheduled value can be read at any time. */
 export class FakeParam {
   events: ParamEvent[] = [];
+  /** Each value curve: its values, start and length. */
+  readonly curves: (readonly [values: Float32Array, at: number, seconds: number])[] = [];
   value: number;
 
   constructor(value: number) {
@@ -25,6 +27,9 @@ export class FakeParam {
   }
   setValueAtTime(value: number, at: number) {
     this.events.push(["set", value, at]);
+  }
+  setValueCurveAtTime(values: Float32Array, at: number, seconds: number) {
+    this.curves.push([values, at, seconds]);
   }
   at(time: number): number {
     let [value, since] = [this.value, 0];
@@ -50,8 +55,12 @@ export class FakeParam {
   }
 }
 
+type NodeKind = "buffer" | "convolver" | "delay" | "destination" | "filter" | "gain" | "wave";
+
 export class FakeNode {
   readonly outputs: FakeNode[] = [];
+  /** The parameters this node modulates. */
+  readonly modulates: FakeParam[] = [];
   readonly gain = new FakeParam(1);
   readonly frequency = new FakeParam(350);
   readonly detune = new FakeParam(0);
@@ -59,23 +68,34 @@ export class FakeNode {
   readonly Q = new FakeParam(1);
   type = "sine";
   buffer: unknown;
+  loop = false;
+  loopStart = 0;
+  loopEnd = 0;
+  normalize = true;
   startAt = Infinity;
+  /** Where in its buffer a source starts. */
+  offset = 0;
   stopAt = Infinity;
   onended: (() => void) | undefined;
-  readonly kind: "buffer" | "delay" | "destination" | "filter" | "gain" | "wave";
+  readonly kind: NodeKind;
 
-  constructor(kind: "buffer" | "delay" | "destination" | "filter" | "gain" | "wave") {
+  constructor(kind: NodeKind) {
     this.kind = kind;
   }
-  connect(next: FakeNode) {
-    this.outputs.push(next);
+  connect(next: FakeNode | FakeParam) {
+    if (next instanceof FakeParam) {
+      this.modulates.push(next);
+    } else {
+      this.outputs.push(next);
+    }
     return next;
   }
   disconnect() {
     this.outputs.length = 0;
   }
-  start(at = 0) {
+  start(at = 0, offset = 0) {
     this.startAt = at;
+    this.offset = offset;
   }
   stop(at = 0) {
     this.stopAt = at;
@@ -86,21 +106,26 @@ export class FakeNode {
 export class FakeAudio {
   readonly destination = new FakeNode("destination");
   readonly nodes: FakeNode[] = [];
-  readonly sampleRate = 8000;
+  readonly sampleRate: number;
   currentTime = 0;
   state = "running";
   onstatechange: (() => void) | null = null;
+
+  constructor(sampleRate = 8000) {
+    this.sampleRate = sampleRate;
+  }
   private make(kind: FakeNode["kind"]) {
     const node = new FakeNode(kind);
     this.nodes.push(node);
     return node;
   }
   createBiquadFilter = () => this.make("filter");
-  createBuffer = (_channels: number, length: number) => ({
-    getChannelData: () => new Float32Array(length),
-    length,
-  });
+  createBuffer = (_channels: number, length: number, sampleRate: number) => {
+    const samples = new Float32Array(length);
+    return { getChannelData: () => samples, length, sampleRate };
+  };
   createBufferSource = () => this.make("buffer");
+  createConvolver = () => this.make("convolver");
   createDelay = () => this.make("delay");
   createGain = () => this.make("gain");
   createOscillator = () => this.make("wave");
@@ -136,4 +161,22 @@ export class FakeAudio {
     const next = node.outputs[0];
     return (node.kind === "gain" ? node.gain.at(time) : 1) * (next ? this.level(next, time) : 1);
   }
+}
+
+/** An offline context whose render the test finishes or fails. */
+export class FakeOfflineAudio extends FakeAudio {
+  readonly length: number;
+  /** Settles the render once it has started. */
+  finish: (() => void) | undefined;
+  fail: (() => void) | undefined;
+
+  constructor(length: number, sampleRate: number) {
+    super(sampleRate);
+    this.length = length;
+  }
+  startRendering = () =>
+    new Promise<object>((resolve, reject) => {
+      this.finish = () => resolve({ length: this.length, rendered: this });
+      this.fail = () => reject(new Error("The render failed"));
+    });
 }

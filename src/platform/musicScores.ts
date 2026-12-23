@@ -226,34 +226,183 @@ export const DROP_CHANCE = 0.25;
 /** The level a decay ends at, as a share of its peak. */
 export const DECAY_FLOOR = 0.001;
 
-export const LAYER = {
-  click: { attack: 0.004, bandpass: 850, decay: 0.045, gain: 0.0165 },
-  drum: { attack: 0.008, decay: 0.2, from: 170, gain: 0.0128, glide: 0.12, to: 72 },
-  ostinato: {
-    accents: [1, 5, 9, 13],
-    attack: 0.008,
-    decay: 0.26,
-    gain: 0.0098,
-    lowpass: 1800,
-    notes: ["E3", "E3", "G3", "E3", "A3", "E3", "G3", "D3"],
-    octaveGain: 0.0072,
-    unaccented: 0.73,
-  },
-  shaker: { attack: 0.004, bandpass: 4200, decay: 0.05, gain: 0.0063 },
-  stab: { attack: 0.01, decay: 0.5, gain: 0.0063, lowpass: 1600, notes: ["B3", "E4"] },
-  step: 0.3125,
-  steps: 16,
-};
+/** A horn note: its pitch, its first step in the bar and its length in steps. */
+type HornNote = readonly [note: string, step: number, steps: number];
 
-/** The steps, counted from 1, that each part plays on in every 16. */
-export const LAYER_PARTS = {
-  boss: {
-    drum: [1, 5, 7, 9, 13, 15],
-    shaker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
-    stab: [1, 4, 7, 11],
+interface OrchestraBar {
+  readonly chord: readonly [string, string, string];
+  readonly horns: readonly HornNote[];
+  readonly root: string;
+  /** One note a step, played four times. */
+  readonly run: readonly [string, string, string, string];
+}
+
+const BARS: readonly OrchestraBar[] = [
+  {
+    chord: ["E3", "G3", "B3"],
+    horns: [
+      ["E3", 1, 3],
+      ["E3", 4, 3],
+      ["G3", 7, 2],
+      ["B3", 9, 8],
+    ],
+    root: "E3",
+    run: ["E4", "G4", "B4", "G4"],
   },
-  encounter: { drum: [1, 5, 9, 13], shaker: [2, 4, 6, 8, 10, 12, 14, 16], stab: [] },
-} as const satisfies Record<string, Record<"drum" | "shaker" | "stab", readonly number[]>>;
+  {
+    chord: ["E3", "G3", "B3"],
+    horns: [
+      ["B3", 9, 2],
+      ["A3", 11, 2],
+      ["G3", 13, 4],
+    ],
+    root: "E3",
+    run: ["E4", "G4", "B4", "G4"],
+  },
+  {
+    chord: ["C3", "G3", "E4"],
+    horns: [
+      ["E3", 1, 6],
+      ["G3", 7, 2],
+      ["C4", 9, 8],
+    ],
+    root: "C3",
+    run: ["E4", "G4", "C5", "G4"],
+  },
+  {
+    chord: ["D3", "A3", "F#4"],
+    horns: [
+      ["A3", 1, 6],
+      ["F#3", 7, 2],
+      ["D3", 9, 8],
+    ],
+    root: "D3",
+    run: ["F#4", "A4", "D5", "A4"],
+  },
+  {
+    chord: ["E3", "B3", "G4"],
+    horns: [
+      ["E3", 1, 3],
+      ["G3", 4, 3],
+      ["B3", 7, 2],
+      ["E4", 9, 8],
+    ],
+    root: "E3",
+    run: ["E4", "G4", "B4", "G4"],
+  },
+  {
+    chord: ["G3", "B3", "D4"],
+    horns: [
+      ["D4", 1, 6],
+      ["B3", 7, 2],
+      ["G3", 9, 8],
+    ],
+    root: "G3",
+    run: ["D4", "G4", "B4", "G4"],
+  },
+  {
+    chord: ["A3", "C4", "E4"],
+    horns: [
+      ["A3", 1, 3],
+      ["C4", 4, 3],
+      ["E4", 7, 10],
+    ],
+    root: "A3",
+    run: ["E4", "A4", "C5", "A4"],
+  },
+  {
+    chord: ["B2", "F#3", "D#4"],
+    horns: [
+      ["D#4", 1, 8],
+      ["B3", 9, 4],
+      ["F#3", 13, 4],
+    ],
+    root: "B2",
+    run: ["F#4", "B4", "D#5", "B4"],
+  },
+];
+
+/** The encounter layer's orchestra: Sunflower's notes, which each galaxy moves. */
+export const ORCHESTRA = {
+  accents: [1, 4, 7, 11, 13],
+  bars: BARS,
+  hall: { attack: 0.012, decay: 0.28, length: 1.5, level: 0.35, lowpass: 2600 },
+  horn: {
+    /** Each sawtooth's cents and share of the gain. */
+    saws: [
+      [0, 0.565],
+      [3.5, 0.377],
+    ],
+    sine: 0.35,
+    /** The level at the note's start and release; it reaches 1 at half the hold. */
+    swell: 0.75,
+  },
+  parts: {
+    chord: { attack: 0.18, gain: 0.00068, holdLess: 0.12, lowpass: 1200, release: 0.35 },
+    high: { attack: 0.5, gain: 0.00084, holdLess: 0.2, lowpass: 2300, release: 0.3 },
+    horns: {
+      attack: 0.045,
+      gain: 0.00199,
+      holdLess: 0.05,
+      lowpass: 650,
+      octaveGain: 0.001,
+      release: 0.16,
+    },
+    low: {
+      accent: 0.00354,
+      attack: 0.022,
+      gain: 0.00204,
+      hold: 0.148,
+      lowpass: 850,
+      release: 0.07,
+    },
+    racing: {
+      accent: 0.00163,
+      attack: 0.022,
+      gain: 0.00094,
+      hold: 0.079,
+      lowpass: 1700,
+      release: 0.06,
+    },
+    timpani: {
+      bossGain: 0.00393,
+      /** A step only boss fights play, and its share of the boss gain. */
+      bossSteps: [[11, 0.5]],
+      gain: 0.00314,
+      /** Each step and its share of the gain. */
+      steps: [
+        [1, 1],
+        [7, 0.65],
+        [9, 0.8],
+        [13, 0.6],
+        [15, 0.6],
+      ],
+    },
+  },
+  step: 15 / 152,
+  steps: 16,
+  strings: {
+    detune: [-8, 0, 8],
+    share: 0.314,
+    vibrato: { depth: 3.8, from: 0.3, rate: 5.1, to: 1.3 },
+  },
+  timpani: {
+    attack: 0.012,
+    end: 1.6,
+    fade: 0.2,
+    /** A lower pitch plays an octave higher. */
+    floor: 60,
+    /** Each sine's multiple of the pitch, share of the gain and decay time constant. */
+    partials: [
+      [1, 1, 0.5],
+      [1.5, 0.5, 0.32],
+      [1.99, 0.3, 0.22],
+      [2.44, 0.12, 0.12],
+    ],
+    settle: 0.05,
+    sharp: 1.012,
+  },
+} as const;
 
 /** Levels and fade times from art/music.md "Switching". */
 export const SWITCHING = {
@@ -263,9 +412,9 @@ export const SWITCHING = {
   cueIn: 0.05,
   cueLevel: 0.5,
   cueOut: 0.6,
-  dangerBedLevel: 0.8,
+  dangerBedLevel: 0.2,
   dangerHold: 3,
-  dangerIn: 1,
+  dangerIn: 0.6,
   dangerOut: 6,
   hide: 0.05,
   layerPlaceOut: 1,

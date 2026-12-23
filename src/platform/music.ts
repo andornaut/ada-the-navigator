@@ -1,13 +1,14 @@
+import { lowpass, oscillator } from "./musicNodes.ts";
+import { hallImpulse, LOOP, type OfflineContext, OrchestraLoops } from "./musicOrchestra.ts";
 import {
   BEDS,
   type BedScore,
   DECAY_FLOOR,
   DROP_CHANCE,
   ECHO,
-  LAYER,
-  LAYER_PARTS,
   type MelodyNote,
   type MusicPlace,
+  ORCHESTRA,
   PAD,
   pitch,
   SWITCHING,
@@ -33,8 +34,8 @@ const PUMP_MS = 250;
 /** A chord joined after its start reaches its level over this time, without a click. */
 const JOIN = 0.05;
 const PAD_RAMPS = 12;
-// A biquad low-pass takes its Q in decibels: 0.707 is Butterworth.
-export const LOWPASS_Q = 20 * Math.log10(0.707);
+/** What a boss fight adds fades in or out over the step before the bar it changes at. */
+const BOSS_FADE = ORCHESTRA.step;
 
 /** A gain with linear fades whose level is known at any time. */
 class Fader {
@@ -120,37 +121,6 @@ class Voices {
   }
 }
 
-function filter(
-  context: AudioContext,
-  output: AudioNode,
-  type: "bandpass" | "lowpass",
-  frequency: number,
-): BiquadFilterNode {
-  const node = context.createBiquadFilter();
-  node.type = type;
-  node.frequency.value = frequency;
-  if (type === "lowpass") {
-    node.Q.value = LOWPASS_Q;
-  }
-  node.connect(output);
-  return node;
-}
-
-function oscillator(
-  context: AudioContext,
-  output: AudioNode,
-  wave: OscillatorType,
-  frequency: number,
-  detune = 0,
-): OscillatorNode {
-  const node = context.createOscillator();
-  node.type = wave;
-  node.frequency.value = frequency;
-  node.detune.value = detune;
-  node.connect(output);
-  return node;
-}
-
 interface Envelope {
   readonly attack: number;
   readonly decay: number;
@@ -205,7 +175,7 @@ class Bed {
     this.score = BEDS[place];
     this.fader = new Fader(context, output, 0);
     this.ease = new Fader(context, this.fader.node, 1);
-    this.pad = filter(context, this.ease.node, "lowpass", this.score.padLowpass);
+    this.pad = lowpass(context, this.ease.node, this.score.padLowpass);
     this.melody = context.createGain();
     this.melody.connect(this.ease.node);
     const shared = [this.fader.node, this.ease.node, this.pad, this.melody];
@@ -299,115 +269,65 @@ class Bed {
   }
 }
 
-/** The encounter layer, stepping from `origin` on the audio clock. */
+/** The encounter layer: a galaxy's rendered loops, playing from bar 1 at `origin`. */
 class Layer {
   readonly fader: Fader;
   /** The fade-out's end once danger has ended. */
   endsAt: number | undefined;
-  private readonly click: AudioNode;
-  private readonly ostinato: AudioNode;
-  private readonly shaker: AudioNode;
-  private readonly stab: AudioNode;
-  private readonly voices: Voices;
-  private parts: (typeof LAYER_PARTS)[keyof typeof LAYER_PARTS] = LAYER_PARTS.encounter;
-  private next = 0;
+  /** The level of what a boss fight adds. */
+  private readonly adds: Fader;
+  private readonly sources = new Set<AudioBufferSourceNode>();
+  private boss = false;
   private readonly context: AudioContext;
-  private readonly noise: AudioBuffer;
   private readonly origin: number;
-  /** What the bed's semitones multiply each note's frequency by. */
-  private readonly shift: number;
 
-  constructor(
-    context: AudioContext,
-    noise: AudioBuffer,
-    output: AudioNode,
-    origin: number,
-    semitones: number,
-  ) {
+  constructor(context: AudioContext, output: AudioNode, loop: AudioBuffer, origin: number) {
     this.context = context;
-    this.noise = noise;
     this.origin = origin;
-    this.shift = 2 ** (semitones / 12);
     this.fader = new Fader(context, output, 0);
-    const { node } = this.fader;
-    this.click = filter(context, node, "bandpass", LAYER.click.bandpass);
-    this.ostinato = filter(context, node, "lowpass", LAYER.ostinato.lowpass);
-    this.shaker = filter(context, node, "bandpass", LAYER.shaker.bandpass);
-    this.stab = filter(context, node, "lowpass", LAYER.stab.lowpass);
-    this.voices = new Voices([node, this.click, this.ostinato, this.shaker, this.stab]);
+    this.adds = new Fader(context, this.fader.node, 0);
+    this.play(loop, this.fader.node, origin);
   }
 
-  /** Schedules the steps before `until`; passed steps stay silent and the parts change at step 1. */
-  schedule(now: number, until: number, boss: boolean): void {
-    for (;;) {
-      const at = this.origin + this.next * LAYER.step;
-      if (at >= until) {
-        return;
-      }
-      const step = (this.next % LAYER.steps) + 1;
-      if (step === 1) {
-        this.parts = LAYER_PARTS[boss ? "boss" : "encounter"];
-      }
-      if (at >= now) {
-        this.playStep(step, at);
-      }
-      this.next++;
+  /** Plays the boss loop over the encounter loop while `boss`, changing at the start of a bar. */
+  follow(now: number, boss: boolean, loop: AudioBuffer | undefined): void {
+    if (boss === this.boss || (boss && !loop)) {
+      return;
     }
+    this.boss = boss;
+    if (boss && this.sources.size === 1) {
+      this.play(loop!, this.adds.node, now);
+    }
+    if (now <= this.origin) {
+      this.adds.fade(now, [0, 1]);
+      return;
+    }
+    const bars = Math.ceil((now + BOSS_FADE - this.origin) / LOOP.bar);
+    const from = this.origin + bars * LOOP.bar - BOSS_FADE;
+    this.adds.fade(now, [from - now, this.adds.levelAt(now)], [BOSS_FADE, boss ? 1 : 0]);
   }
 
   close(at: number): void {
-    this.voices.close(at);
+    this.sources.forEach((source) => source.stop(at));
   }
 
-  private playStep(step: number, at: number): void {
-    const { drum, ostinato, stab } = LAYER;
-    const parts: Record<keyof typeof this.parts, readonly number[]> = this.parts;
-    const accent = ostinato.accents.includes(step) ? 1 : ostinato.unaccented;
-    const frequency = this.shift * pitch(ostinato.notes[(step - 1) % ostinato.notes.length]!);
-    this.tone(this.ostinato, "triangle", [frequency], at, {
-      ...ostinato,
-      gain: ostinato.gain * accent,
-    });
-    this.tone(this.ostinato, "triangle", [frequency * 2], at, {
-      ...ostinato,
-      gain: ostinato.octaveGain * accent,
-    });
-    if (parts.drum.includes(step)) {
-      const [source] = this.tone(this.fader.node, "sine", [drum.from], at, drum);
-      source!.frequency.setValueAtTime(drum.from, at);
-      source!.frequency.exponentialRampToValueAtTime(drum.to, at + drum.glide);
-      this.burst(this.click, at, LAYER.click);
-    }
-    if (parts.shaker.includes(step)) {
-      this.burst(this.shaker, at, LAYER.shaker);
-    }
-    if (parts.stab.includes(step)) {
-      const chord = stab.notes.map((note) => this.shift * pitch(note));
-      this.tone(this.stab, "triangle", chord, at, stab);
-    }
-  }
-
-  private tone(
-    output: AudioNode,
-    wave: OscillatorType,
-    frequencies: readonly number[],
-    at: number,
-    shape: Envelope,
-  ): OscillatorNode[] {
-    const [level, end] = envelope(this.context, output, shape, at);
-    const sources = frequencies.map((frequency) =>
-      oscillator(this.context, level, wave, frequency),
-    );
-    this.voices.play(sources, [level], at, end);
-    return sources;
-  }
-
-  private burst(output: AudioNode, at: number, shape: Envelope): void {
-    const [level, end] = envelope(this.context, output, shape, at);
+  private play(loop: AudioBuffer, output: AudioNode, at: number): void {
     const source = this.context.createBufferSource();
-    source.buffer = this.noise;
-    source.connect(level);
-    this.voices.play([source], [level], at, end);
+    source.buffer = loop;
+    source.loop = true;
+    source.loopStart = LOOP.lead;
+    source.loopEnd = LOOP.lead + LOOP.length;
+    source.connect(output);
+    source.onended = () => {
+      source.disconnect();
+      this.sources.delete(source);
+      if (this.sources.size === 0) {
+        this.adds.node.disconnect();
+        this.fader.node.disconnect();
+      }
+    };
+    this.sources.add(source);
+    source.start(at, LOOP.lead + ((at - this.origin) % LOOP.length));
   }
 }
 
@@ -418,6 +338,9 @@ export class Music {
   private output: Fader | undefined;
   private bed: Bed | undefined;
   private layer: Layer | undefined;
+  /** The last galaxy's loops, kept until Ada enters another galaxy. */
+  private loops: OrchestraLoops | undefined;
+  private impulse: Float32Array | undefined;
   /** Beds and layers fading out, with the time each falls silent. */
   private readonly fading = new Map<Bed | Layer, number>();
   /** The boss has joined this fight, which lasts until it falls, Ada is calm or the flight ends. */
@@ -429,20 +352,21 @@ export class Music {
   private resume: { readonly place: MusicPlace; readonly position: number } | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private readonly runningContext: () => AudioContext | undefined;
-  private readonly noise: (context: AudioContext) => AudioBuffer;
   private readonly open: () => void;
   private readonly random: () => number;
+  private readonly offline: OfflineContext;
 
   constructor(
     runningContext: () => AudioContext | undefined,
-    noise: (context: AudioContext) => AudioBuffer,
     open: () => void,
     random: () => number = Math.random,
+    offline: OfflineContext = (length, sampleRate) =>
+      new OfflineAudioContext(1, length, sampleRate),
   ) {
     this.runningContext = runningContext;
-    this.noise = noise;
     this.open = open;
     this.random = random;
+    this.offline = offline;
   }
 
   get enabled(): boolean {
@@ -463,6 +387,10 @@ export class Music {
   update(view: MusicView): void {
     if (this.resume && this.resume.place !== view.place) {
       this.resume = undefined;
+    }
+    if (this.loops && this.loops.place !== view.place && BEDS[view.place].encounter !== null) {
+      this.loops.drop();
+      this.loops = undefined;
     }
     const over = !view.boss || view.flight !== this.view?.flight || (!view.danger && !this.layer);
     this.boss = (this.boss && !over) || (view.danger && view.boss === "engaged");
@@ -524,14 +452,15 @@ export class Music {
       const position = this.resume?.position ?? 0;
       this.resume = undefined;
       this.bed = new Bed(context, this.random, this.output.node, place, now - position);
+      // The hall's impulse is computed here, with the first bed, and not later in flight.
+      this.impulse ??= hallImpulse(LOOP.sampleRate, Math.random);
       this.bed.fader.fade(now, [this.heard === null ? on : change, 1]);
     }
     this.heard = place ?? null;
     if (this.bed) {
-      this.followDanger(context, this.bed, now, view);
-      const until = now + LOOKAHEAD;
-      this.bed.schedule(now, until);
-      this.layer?.schedule(now, Math.min(until, this.layer.endsAt ?? until), this.boss);
+      const loops = this.prepare(this.bed.place, now, !view.danger);
+      this.followDanger(context, this.bed, now, view.danger, loops);
+      this.bed.schedule(now, now + LOOKAHEAD);
     }
     this.setTimer(this.bed !== undefined);
   };
@@ -555,7 +484,8 @@ export class Music {
   dispose(): void {
     this.setTimer(false);
     this.output?.node.disconnect();
-    this.output = this.bed = this.layer = this.view = undefined;
+    this.loops?.drop();
+    this.output = this.bed = this.layer = this.loops = this.view = undefined;
   }
 
   private setTimer(on: boolean): void {
@@ -587,29 +517,43 @@ export class Music {
     }
   }
 
-  private followDanger(context: AudioContext, bed: Bed, now: number, view: MusicView): void {
+  /** A galaxy's loops, rendering in slices while its bed plays; nothing elsewhere. */
+  private prepare(place: MusicPlace, now: number, calm: boolean): OrchestraLoops | undefined {
+    const semitones = BEDS[place].encounter;
+    if (semitones === null) {
+      return undefined;
+    }
+    this.loops ??= new OrchestraLoops(place, semitones, this.offline, this.impulse!, Math.random);
+    this.loops.work(now, calm);
+    return this.loops;
+  }
+
+  private followDanger(
+    context: AudioContext,
+    bed: Bed,
+    now: number,
+    danger: boolean,
+    loops: OrchestraLoops | undefined,
+  ): void {
     const { dangerBedLevel, dangerHold, dangerIn, dangerOut } = SWITCHING;
     if (this.layer?.endsAt !== undefined && now >= this.layer.endsAt) {
       this.layer.close(now);
       this.layer = undefined;
     }
-    const semitones = BEDS[bed.place].encounter;
-    if (view.danger && semitones !== null) {
-      if (!this.layer) {
-        // The layer's steps share the melody's grid: four fill one of its steps.
-        const steps = Math.ceil((now - bed.origin) / LAYER.step);
-        const origin = bed.origin + steps * LAYER.step;
-        this.layer = new Layer(context, this.noise(context), this.output!.node, origin, semitones);
-      } else if (this.layer.endsAt === undefined) {
-        return;
+    // Until the encounter loop is ready, danger leaves the bed as it is.
+    if (danger && (this.layer || loops?.encounter)) {
+      const starting = !this.layer;
+      this.layer ??= new Layer(context, this.output!.node, loops!.encounter!, now);
+      if (starting || this.layer.endsAt !== undefined) {
+        this.layer.endsAt = undefined;
+        this.layer.fader.fade(now, [dangerIn, 1]);
+        bed.ease.fade(now, [dangerIn, dangerBedLevel]);
       }
-      this.layer.endsAt = undefined;
-      this.layer.fader.fade(now, [dangerIn, 1]);
-      bed.ease.fade(now, [dangerIn, dangerBedLevel]);
     } else if (this.layer && this.layer.endsAt === undefined) {
       this.layer.endsAt = now + dangerHold + dangerOut;
       this.layer.fader.fade(now, [dangerHold, this.layer.fader.levelAt(now)], [dangerOut, 0]);
       bed.ease.fade(now, [dangerHold, bed.ease.levelAt(now)], [dangerOut, 1]);
     }
+    this.layer?.follow(now, this.boss, loops?.boss);
   }
 }

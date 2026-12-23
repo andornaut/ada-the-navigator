@@ -8,7 +8,8 @@ import type { FeedbackKind } from "../art/index.ts";
 import { ASTEROID_SIZES, type AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
-import { LOWPASS_Q, Music } from "./music.ts";
+import { Music } from "./music.ts";
+import { LOWPASS_Q } from "./musicNodes.ts";
 import {
   FADE_OUT,
   renderSteppedNoise,
@@ -242,7 +243,6 @@ export class FeedbackSound {
   /** Music shares the cues' context and gesture unlock, on its own setting and output. */
   readonly music = new Music(
     () => this.openContext(),
-    (context) => this.noiseSamples(context),
     () => this.keeper?.open(),
   );
   private soundEnabled = true;
@@ -576,7 +576,7 @@ export class FeedbackSound {
     source.start(at, 0, duration);
   }
 
-  /** One noise buffer, 300 ms long, serves every cue and the music's percussion. */
+  /** One noise buffer, 300 ms long, serves every cue. */
   private noiseSamples(context: AudioContext): AudioBuffer {
     if (!this.noiseBuffer) {
       this.noiseBuffer = context.createBuffer(
