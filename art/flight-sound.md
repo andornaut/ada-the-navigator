@@ -10,13 +10,13 @@ Peak gains are relative to the damage tone at 0.025. Synthesis uses short
 oscillator sweeps and filtered noise through the existing sound setting,
 gesture unlock and output path.
 
-| Cue                 | Trigger                                            | Audible shape                                                                         | In-flight audition                                                                               |
-| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms       | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.    |
-| Ada's other weapons | Once when any other player volley is emitted       | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click  | Fire Phaser, Scattershot and each missile, then compare them with the Laser.                     |
-| Enemy fires         | One nearby hostile weapon release                  | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms      | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.             |
-| Collision           | An admitted physical scenery bump                  | Short filtered scrape around 530 Hz with an 84 to 48 Hz thud                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.   |
-| Defeat              | Start of the enemy wreck animation                 | Broad filtered burst with a low decay. Medium and large cues follow the visual beats. | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop. |
+| Cue                 | Trigger                                            | Audible shape                                                                                       | In-flight audition                                                                               |
+| ------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms                     | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.    |
+| Ada's other weapons | Once when any other player volley is emitted       | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click                | Fire Phaser, Scattershot and each missile, then compare them with the Laser.                     |
+| Enemy fires         | One nearby hostile weapon release                  | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                    | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.             |
+| Collision           | An admitted physical scenery bump                  | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.   |
+| Defeat              | Start of the enemy wreck animation                 | Broad filtered burst with a low decay. Medium and large cues follow the visual beats.               | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop. |
 
 Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
@@ -44,6 +44,21 @@ with a Q of 0.707. Pitch falls in a straight line, not exponentially.
 - The square wave swings between plus and minus the gain before the filter.
 - Repeat limits and the 0.55 level during damage, collision or defeat apply
   as for the other weapon cues.
+
+## Collision voice
+
+Both parts start together.
+
+| Part   | Sound                                    | Peak gain | Decay time constant | Duration |
+| ------ | ---------------------------------------- | --------- | ------------------- | -------- |
+| Crunch | Noise, bandpass 530 Hz with a Q of 1     | 0.045     | 40 ms               | 140 ms   |
+| Thud   | Sine with its second and third harmonics | 0.020     | 120 ms              | 420 ms   |
+
+- The thud starts at 160 Hz and closes on 48 Hz exponentially, with a time
+  constant of 120 ms. Its second harmonic plays at 0.35 of the gain and its
+  third at 0.2, so small speakers still carry it.
+- Both parts decay exponentially from the peak, fade in over 1 ms and fade out
+  over their last 10 ms. The crunch's gain is before its filter.
 
 ## Defeat timing
 
