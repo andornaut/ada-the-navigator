@@ -275,9 +275,9 @@ the whale glow; B dims both to the whale fin shadows.
 
 ## Stranded craft
 
-Two craft for Whirlpool's rescue tows, in the whale lilac, glow and buoy cream., drawn by `node art/tools/friendly.ts`. Each craft follows
+Two craft for Whirlpool's rescue tows, in the whale lilac, glow and buoy cream, drawn by `node art/tools/friendly.ts`. Each craft follows
 Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
+sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
 4 px padding round a centred pivot and no jets. Files are
 `/art/whirlpool/{craft}-{k}[-{a,b}].svg`;
 [whirlpool/friendly-tow.json](../public/art/whirlpool/friendly-tow.json), linked from
@@ -289,7 +289,7 @@ parts.
 | Craft                      | Job subject       | Manifest ids                             | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | -------------------------- | ----------------- | ---------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
 | `stranded-current-skimmer` | a current skimmer | `craft-stranded-current-skimmer-{k}`     |   120 |    52.5 | one                      |  `#e8a3b4` 1.23:1 | 10.86:1 |
-| `stranded-whirlpool-pod`   | a pod             | `craft-stranded-whirlpool-pod-{k}-{a,b}` |    64 |      28 | `a` lit, `b` dim, 700 ms |  `#aaa5e6` 1.37:1 | 10.86:1 |
+| `stranded-whirlpool-pod`   | a pod             | `craft-stranded-whirlpool-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#aaa5e6` 1.37:1 | 10.86:1 |
 
 - Current skimmer: a flat rounded rose hull (`#e8a3b4`, `#c47e90`, `#9c5f70`)
   with a dark canopy, a plum stern drum and a steady cream lamp `#fff2c4`. A

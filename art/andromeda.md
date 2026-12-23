@@ -296,9 +296,9 @@ integer nearest-neighbour scale follow
 
 ## Stranded craft
 
-Two craft for Andromeda's rescue tows, in the settlers' pearl, slate-blue and marker colours., drawn by `node art/tools/friendly.ts`. Each craft follows
+Two craft for Andromeda's rescue tows, in the settlers' pearl, slate-blue and marker colours, drawn by `node art/tools/friendly.ts`. Each craft follows
 Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
+sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
 4 px padding round a centred pivot and no jets. Files are
 `/art/andromeda/{craft}-{k}[-{a,b}].svg`;
 [andromeda/friendly-tow.json](../public/art/andromeda/friendly-tow.json), linked from
@@ -309,8 +309,8 @@ parts.
 
 | Craft                | Job subject          | Manifest ids                         | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | -------------------- | -------------------- | ------------------------------------ | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-courier`   | a lost courier       | `craft-stranded-courier-{k}`         |    80 |      35 | one                      |  `#e4e2ef` 2.23:1 |  6.33:1 |
-| `stranded-lamp-buoy` | a drifting lamp buoy | `craft-stranded-lamp-buoy-{k}-{a,b}` |    64 |      28 | `a` lit, `b` dim, 700 ms |  `#e4e2ef` 2.23:1 |  6.33:1 |
+| `stranded-courier`   | a lost courier       | `craft-stranded-courier-{k}`         |   104 |    45.5 | one                      |  `#e4e2ef` 2.23:1 |  6.33:1 |
+| `stranded-lamp-buoy` | a drifting lamp buoy | `craft-stranded-lamp-buoy-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#e4e2ef` 2.23:1 |  6.33:1 |
 
 Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
 6.33:1 on the field, which carries its silhouette.

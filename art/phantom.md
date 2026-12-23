@@ -117,7 +117,7 @@ blue lights and warm windows carry the settlement read.
 
 One craft for Phantom's rescue tows: travelers stranded by the blockades, drawn by `node art/tools/friendly.ts`. Each craft follows
 Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
+sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
 4 px padding round a centred pivot and no jets. Files are
 `/art/phantom/{craft}-{k}[-{a,b}].svg`;
 [phantom/friendly-tow.json](../public/art/phantom/friendly-tow.json), linked from
@@ -128,7 +128,7 @@ parts.
 
 | Craft                   | Job subject      | Manifest ids                            | Frame | Display | Frames per heading       | Hull top on field |
 | ----------------------- | ---------------- | --------------------------------------- | ----: | ------: | ------------------------ | ----------------: |
-| `stranded-traveler-pod` | a traveler's pod | `craft-stranded-traveler-pod-{k}-{a,b}` |    64 |      28 | `a` lit, `b` dim, 700 ms |  `#ddd0e2` 5.83:1 |
+| `stranded-traveler-pod` | a traveler's pod | `craft-stranded-traveler-pod-{k}-{a,b}` |    80 |      35 | `a` lit, `b` dim, 700 ms |  `#ddd0e2` 5.83:1 |
 
 - Traveler's pod: a mauve passenger capsule with inset portholes, curved teal
   storage cheeks and a blinking lilac lamp. The bow lug takes the tow line.

@@ -458,9 +458,9 @@ through `art/tools/projects.ts` ([World changes](projects.md#world-changes)). Bo
 
 ## Stranded craft
 
-Two craft for Needle's rescue tows, in the Weavers' silver, pearl, lavender and rose., drawn by `node art/tools/friendly.ts`. Each craft follows
+Two craft for Needle's rescue tows, in the Weavers' silver, pearl, lavender and rose, drawn by `node art/tools/friendly.ts`. Each craft follows
 Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
+sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
 4 px padding round a centred pivot and no jets. Files are
 `/art/needle/{craft}-{k}[-{a,b}].svg`;
 [needle/friendly-tow.json](../public/art/needle/friendly-tow.json), linked from
@@ -471,8 +471,8 @@ parts.
 
 | Craft                 | Job subject    | Manifest ids                          | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | --------------------- | -------------- | ------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-glider`     | a stuck glider | `craft-stranded-glider-{k}`           |   112 |      49 | one                      |  `#cfc5bd` 1.12:1 |  9.49:1 |
-| `stranded-needle-pod` | a pod          | `craft-stranded-needle-pod-{k}-{a,b}` |    48 |      21 | `a` lit, `b` dim, 700 ms |  `#e9e3da` 1.49:1 |  9.49:1 |
+| `stranded-glider`     | a stuck glider | `craft-stranded-glider-{k}`           |   128 |      56 | one                      |  `#cfc5bd` 1.12:1 |  9.49:1 |
+| `stranded-needle-pod` | a pod          | `craft-stranded-needle-pod-{k}-{a,b}` |    88 |    38.5 | `a` lit, `b` dim, 700 ms |  `#e9e3da` 1.49:1 |  9.49:1 |
 
 Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
 9.49:1 on the field, which carries its silhouette.

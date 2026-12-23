@@ -157,13 +157,13 @@ contrast against the light background; the pickup keeps its authored rim.
 Two craft for Cartwheel's rescue and tow jobs. Both are drawn at the sixteen
 enemy headings (heading `k` faces world angle `22.5k` degrees) so a towed craft
 turns to face the line: show the heading nearest the direction from the craft
-to Ada. As for the story craft, the smallest square frame, a multiple of 16 px,
+to Ada. As for the story craft, the smallest square frame, a multiple of 8 px,
 holds every heading with 4 px padding around a centred pivot on the world
 plane. Neither has jets. Files are `/art/cartwheel/{craft}-{k}[-{a,b}].svg`.
 
 | Craft              | Manifest ids                       | Frame | Display | Frames per heading       |
 | ------------------ | ---------------------------------- | ----: | ------: | ------------------------ |
-| `stranded-ore-pod` | `craft-stranded-ore-pod-{k}-{a,b}` |    64 |      28 | `a` lit, `b` dim, 700 ms |
+| `stranded-ore-pod` | `craft-stranded-ore-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |
 | `stranded-hauler`  | `craft-stranded-hauler-{k}`        |   128 |      56 | one                      |
 
 - Ore pod: a sealed cream cargo capsule with an ore band, a steel tow lug
