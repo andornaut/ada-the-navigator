@@ -2,9 +2,15 @@ import { destinationDrawn } from "../data/destinations.ts";
 import { type DrawnRect, POI_ART } from "../data/poiArt.ts";
 import type { Vec } from "../data/types.ts";
 import { placementRadius } from "./asteroids.ts";
-import { hull, outlineContact, type Parts } from "./convex.ts";
+import { hull, outlineContact, type Parts, partsReach, worldParts } from "./convex.ts";
 import type { FlightState, PassageSite, SpaceObject } from "./types.ts";
-import { flightWorldContext, type WorldContext, worldDistance, worldPoint } from "./world/index.ts";
+import {
+  flightWorldContext,
+  worldApart,
+  type WorldContext,
+  worldDistance,
+  worldPoint,
+} from "./world/index.ts";
 
 /** A point of interest's drawn outline about its point, in screen px. */
 interface PointOfInterest {
@@ -106,16 +112,26 @@ export function updateRockPassage(
     flight,
     sites.filter((site) => worldDistance(world, flight.player, site) <= range),
   );
+  // outlineContact finds nothing at or beyond an outline's reach plus the radius.
+  const reaches = points.map(({ outline }) => partsReach(worldParts(outline)));
   for (const object of flight.objects) {
     if (!passableRock(object)) {
       PASSING.delete(object);
       continue;
     }
     const radius = placementRadius(object) + gap;
-    const over = points.filter(({ at, outline }) =>
-      outlineContact(outline, worldPoint(world, object, at), object, radius),
-    );
-    if (over.length) {
+    // Most rocks lie far from every point of interest, so the list is made at the first overlap.
+    let over: PointOfInterest[] | undefined;
+    for (let index = 0; index < points.length; index++) {
+      const point = points[index]!;
+      if (
+        !worldApart(world, object, point.at, reaches[index]! + radius) &&
+        outlineContact(point.outline, worldPoint(world, object, point.at), object, radius)
+      ) {
+        (over ??= []).push(point);
+      }
+    }
+    if (over) {
       PASSING.set(object, { gap, over, world });
     } else {
       PASSING.delete(object);
