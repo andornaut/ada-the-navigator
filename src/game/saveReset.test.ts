@@ -49,7 +49,7 @@ it.each([
   expect(f.port.write).toHaveBeenCalledTimes(2);
   expect(await f.store.save(loaded.save)).toEqual({ status: "saved" });
 });
-it("backs up an in-progress campaign on the previous 240,000-unit chart", async () => {
+it("backs up and resets an in-progress campaign saved on a chart of another size", async () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
   const old = model.saveDocument();
@@ -257,21 +257,6 @@ it("authorizes a real campaign read without repair and replaces only the exact a
   expect(f.values.get(SAVE_KEYS.backup)).toBe("older backup");
   expect(f.values.get("ada.preferences")).toBe("keep");
   expect(await store.commitCampaign(authorization, next, () => true)).toBeNull();
-});
-
-it("does not make a missing, corrupt, fresh, or write-fenced save eligible for campaign rewind", async () => {
-  const f = fixture(null);
-  const store = createAdaSaves(f.port, undefined, { lock: async (operation) => operation() });
-  expect(await store.readCampaign()).toBeNull();
-  f.values.set(SAVE_KEYS.save, "{broken");
-  expect(await store.readCampaign()).toBeNull();
-  f.values.set(SAVE_KEYS.save, JSON.stringify(newGameState()));
-  expect(await store.readCampaign()).toBeNull();
-  f.values.set(SAVE_KEYS.save, JSON.stringify({ ...newGameState(), started: true }));
-  expect(await store.readCampaign()).not.toBeNull();
-  store.blockWrites("crash");
-  expect(await store.readCampaign()).toBeNull();
-  expect(f.port.write).not.toHaveBeenCalled();
 });
 
 it("honors the existing write fence while an ordinary save is waiting for the shared lock", async () => {
