@@ -21,6 +21,7 @@ const SEAM_STEP = 1.5;
  * so the edge is a seam, and a part thinner than it the push clears.
  */
 const SEAM_SKIN = 0.005;
+const SEAM_STEPS = [SEAM_STEP, SEAM_SKIN] as const;
 
 const WORLD_PARTS = new WeakMap<Parts, Parts>();
 /** A screen outline on the world plane: the parts whose projection is the outline. */
@@ -141,30 +142,109 @@ export function partContact(part: readonly Vec[], center: Vec, radius: number): 
   };
 }
 
-const BOXES = new WeakMap<readonly Vec[], readonly [number, number, number, number]>();
-/**
- * Whether a point outside a part lies clearly more than `radius` from its bounding box, so
- * partContact finds no edge within `radius`. The slack keeps rounding in the edge distances on
- * the side of testing the part.
- */
-function beyondBox(part: readonly Vec[], center: Vec, radius: number): boolean {
-  let box = BOXES.get(part);
-  if (!box) {
-    const xs = part.map(({ x }) => x);
-    const ys = part.map(({ y }) => y);
-    box = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    BOXES.set(part, box);
+/** An outline's edges and part bounds as flat numbers, prepared once per immutable outline. */
+interface Outline {
+  /** Each part's least x, greatest x, least y and greatest y. */
+  readonly boxes: Float64Array;
+  /** Each edge's start x and y, then its end x and y, in part order. */
+  readonly edges: Float64Array;
+  /** The first edge of each part, then the edge count. */
+  readonly starts: Int32Array;
+  /** 1 for an edge found to be a seam from every point along it. */
+  readonly seams: Uint8Array;
+}
+
+const OUTLINES = new WeakMap<Parts, Outline>();
+
+function outlineOf(parts: Parts): Outline {
+  let outline = OUTLINES.get(parts);
+  if (outline) {
+    return outline;
   }
-  const dx = Math.max(box[0] - center.x, 0, center.x - box[1]);
-  const dy = Math.max(box[2] - center.y, 0, center.y - box[3]);
-  const slack = 1e-6 * (1 + radius + Math.abs(center.x) + Math.abs(center.y));
-  return Math.hypot(dx, dy) > radius + slack;
+  const starts = new Int32Array(parts.length + 1);
+  parts.forEach((part, index) => {
+    starts[index + 1] = starts[index]! + part.length;
+  });
+  const count = starts[parts.length]!;
+  const boxes = new Float64Array(parts.length * 4);
+  const edges = new Float64Array(count * 4);
+  let edge = 0;
+  parts.forEach((part, index) => {
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (let corner = 0; corner < part.length; corner++) {
+      const { x, y } = part[corner]!;
+      const next = part[(corner + 1) % part.length]!;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      edges.set([x, y, next.x, next.y], edge);
+      edge += 4;
+    }
+    boxes.set([left, right, top, bottom], index * 4);
+  });
+  outline = { boxes, edges, seams: new Uint8Array(count), starts };
+  OUTLINES.set(parts, outline);
+  return outline;
+}
+
+/**
+ * Whether a point lies clearly more than `radius` from the box at `box`, so its part neither
+ * holds the point nor has an edge within `radius`. The slack keeps rounding in the edge distances
+ * on the side of testing the part.
+ */
+function beyondBox(boxes: Float64Array, box: number, x: number, y: number, radius: number) {
+  const dx = Math.max(boxes[box]! - x, 0, x - boxes[box + 1]!);
+  const dy = Math.max(boxes[box + 2]! - y, 0, y - boxes[box + 3]!);
+  const reach = radius + 1e-6 * (1 + radius + Math.abs(x) + Math.abs(y));
+  return dx * dx + dy * dy > reach * reach;
+}
+
+/** `inside` for part `index` of an outline, rejected by its box first. */
+function holds(outline: Outline, parts: Parts, index: number, point: Vec): boolean {
+  const part = parts[index]!;
+  // Two corners hold every point on their line.
+  return (
+    (part.length < 3 || !beyondBox(outline.boxes, index * 4, point.x, point.y, 0)) &&
+    inside(part, point)
+  );
+}
+
+/** Whether a point lies inside a part and clear of its edges by more than rounding. */
+function wellInside(part: readonly Vec[], x: number, y: number): boolean {
+  let sign = 0;
+  for (let index = 0; index < part.length; index++) {
+    const a = part[index]!;
+    const b = part[(index + 1) % part.length]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const cross = dx * (y - a.y) - dy * (x - a.x);
+    if (Math.abs(cross) <= 1e-6 * (Math.abs(dx) + Math.abs(dy)) || cross * sign < 0) {
+      return false;
+    }
+    sign = Math.sign(cross);
+  }
+  return sign !== 0;
 }
 
 /** Nearest edges of a union searched for one at a time before the rest are sorted. */
 const EDGE_SEARCHES = 8;
-/** Each edge's distance from the centre in one `unionContact` call, reused between calls. */
-let edgeGaps = new Float64Array(0);
+/** Each edge's squared distance from the centre in one `unionContact` call, reused between calls. */
+let edgeSquares = new Float64Array(0);
+
+/** The distance from `center` to edge `edge` of an outline. */
+function edgeGap(outline: Outline, edge: number, center: Vec): number {
+  const { edges } = outline;
+  const at = closestOnSegment(
+    center,
+    { x: edges[edge * 4]!, y: edges[edge * 4 + 1]! },
+    { x: edges[edge * 4 + 2]!, y: edges[edge * 4 + 3]! },
+  );
+  return Math.hypot(at.x - center.x, at.y - center.y);
+}
 
 /**
  * A circle against the union of convex parts that overlap at their seams. Outside the union the
@@ -173,17 +253,18 @@ let edgeGaps = new Float64Array(0);
  * outline.
  */
 export function unionContact(parts: Parts, center: Vec, radius: number): Contact | null {
-  const container = parts.find((part) => inside(part, center));
+  const outline = outlineOf(parts);
+  const container = parts.find((_, index) => holds(outline, parts, index, center));
   if (!container) {
     if (radius <= 0) {
       return null;
     }
     let deepest: Contact | null = null;
-    for (const part of parts) {
-      if (beyondBox(part, center, radius)) {
+    for (let index = 0; index < parts.length; index++) {
+      if (beyondBox(outline.boxes, index * 4, center.x, center.y, radius)) {
         continue;
       }
-      const contact = partContact(part, center, radius);
+      const contact = partContact(parts[index]!, center, radius);
       if (contact && (!deepest || contact.depth > deepest.depth)) {
         deepest = contact;
       }
@@ -192,59 +273,77 @@ export function unionContact(parts: Parts, center: Vec, radius: number): Contact
   }
   // Every edge's nearest point, nearest first and in part order among equals; the first that is
   // not a seam is the exit. Few are tried, so each next nearest is searched for instead of sorted.
-  let edges = 0;
-  for (const part of parts) {
-    edges += part.length;
+  const { edges, seams, starts } = outline;
+  const count = seams.length;
+  if (edgeSquares.length < count) {
+    edgeSquares = new Float64Array(count * 2);
   }
-  if (edgeGaps.length < edges) {
-    edgeGaps = new Float64Array(edges * 2);
-  }
-  let edge = 0;
-  for (const part of parts) {
-    for (let index = 0; index < part.length; index++) {
-      const at = closestOnSegment(center, part[index]!, part[(index + 1) % part.length]!);
-      edgeGaps[edge++] = Math.hypot(at.x - center.x, at.y - center.y);
+  const squares = edgeSquares;
+  for (let edge = 0; edge < count; edge++) {
+    if (seams[edge]) {
+      squares[edge] = Infinity;
+      continue;
     }
+    // closestOnSegment, without its point.
+    const ax = edges[edge * 4]!;
+    const ay = edges[edge * 4 + 1]!;
+    const dx = edges[edge * 4 + 2]! - ax;
+    const dy = edges[edge * 4 + 3]! - ay;
+    const square = dx * dx + dy * dy;
+    const t = square ? clamp01(((center.x - ax) * dx + (center.y - ay) * dy) / square) : 0;
+    const x = ax + dx * t - center.x;
+    const y = ay + dy * t - center.y;
+    squares[edge] = x * x + y * y;
   }
-  let lastGap = -Infinity;
-  let lastEdge = -1;
   // Past EDGE_SEARCHES seams, the remaining edges are sorted once instead.
-  let order: number[] | undefined;
-  for (let tried = 0; tried < edges; tried++) {
+  let order: { edge: number; gap: number }[] | undefined;
+  for (let tried = 0; tried < count; tried++) {
     let nearest = -1;
     let gap = Infinity;
     if (tried === EDGE_SEARCHES) {
-      const gaps = edgeGaps;
-      order = Array.from({ length: edges }, (_, index) => index).sort(
-        (p, q) => gaps[p]! - gaps[q]! || p - q,
-      );
-    }
-    if (order) {
-      nearest = order[tried]!;
-      gap = edgeGaps[nearest]!;
-    } else {
-      for (let index = 0; index < edges; index++) {
-        const value = edgeGaps[index]!;
-        if (value < gap && (value > lastGap || (value === lastGap && index > lastEdge))) {
-          gap = value;
-          nearest = index;
+      order = [];
+      for (let edge = 0; edge < count; edge++) {
+        if (squares[edge]! < Infinity) {
+          order.push({ edge, gap: edgeGap(outline, edge, center) });
         }
       }
-      if (nearest < 0) {
+      order.sort((p, q) => p.gap - q.gap || p.edge - q.edge);
+    }
+    if (order) {
+      const next = order[tried - EDGE_SEARCHES];
+      if (!next) {
         break;
       }
-      lastGap = gap;
-      lastEdge = nearest;
-    }
-    let index = nearest;
-    let part = parts[0]!;
-    for (const each of parts) {
-      if (index < each.length) {
-        part = each;
+      ({ edge: nearest, gap } = next);
+    } else {
+      let least = Infinity;
+      for (let edge = 0; edge < count; edge++) {
+        if (squares[edge]! < least) {
+          least = squares[edge]!;
+        }
+      }
+      if (least === Infinity) {
         break;
       }
-      index -= each.length;
+      // Squares within rounding of the least are compared by distance, the first edge among equals.
+      const limit = least * (1 + 1e-12);
+      for (let edge = 0; edge < count; edge++) {
+        if (squares[edge]! <= limit) {
+          const value = edgeGap(outline, edge, center);
+          if (value < gap) {
+            gap = value;
+            nearest = edge;
+          }
+        }
+      }
+      squares[nearest] = Infinity;
     }
+    let own = 0;
+    while (starts[own + 1]! <= nearest) {
+      own++;
+    }
+    const part = parts[own]!;
+    const index = nearest - starts[own]!;
     const a = part[index]!;
     const b = part[(index + 1) % part.length]!;
     const at = closestOnSegment(center, a, b);
@@ -252,14 +351,35 @@ export function unionContact(parts: Parts, center: Vec, radius: number): Contact
     const centroid = centroidOf(part);
     const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     let normal = { x: (b.y - a.y) / length, y: (a.x - b.x) / length };
-    if (normal.x * (at.x - centroid.x) + normal.y * (at.y - centroid.y) < 0) {
+    const outward = normal.x * (at.x - centroid.x) + normal.y * (at.y - centroid.y);
+    if (outward < 0) {
       normal = { x: -normal.x, y: -normal.y };
     }
-    const steps = [SEAM_STEP, SEAM_SKIN].map((step) => ({
-      x: at.x + normal.x * step,
-      y: at.y + normal.y * step,
-    }));
-    if (parts.some((other) => other !== part && steps.some((step) => inside(other, step)))) {
+    let seam = false;
+    const past = { x: 0, y: 0 };
+    for (let other = 0; other < parts.length && !seam; other++) {
+      if (parts[other] === part) {
+        continue;
+      }
+      for (const step of SEAM_STEPS) {
+        past.x = at.x + normal.x * step;
+        past.y = at.y + normal.y * step;
+        if (!holds(outline, parts, other, past)) {
+          continue;
+        }
+        seam = true;
+        // A convex part that holds the step past both ends holds it past every point between.
+        if (
+          Math.abs(outward) > 1e-6 &&
+          wellInside(parts[other]!, a.x + normal.x * step, a.y + normal.y * step) &&
+          wellInside(parts[other]!, b.x + normal.x * step, b.y + normal.y * step)
+        ) {
+          seams[nearest] = 1;
+        }
+        break;
+      }
+    }
+    if (seam) {
       continue;
     }
     const exit = gap > 1e-9 ? { x: (at.x - center.x) / gap, y: (at.y - center.y) / gap } : normal;
