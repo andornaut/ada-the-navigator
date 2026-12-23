@@ -2097,8 +2097,8 @@ function checkPendingStory(content: GameContent, value: SavedRoot): boolean {
             content,
             holodisks: holodisksHeld(state.progress),
             labels: {
-              next: content.labels.next ?? "next",
-              pickUpRock: content.labels.pickUpRock ?? "pickUpRock",
+              next: content.labels.next,
+              pickUpRock: content.labels.pickUpRock,
             },
           },
           reference,

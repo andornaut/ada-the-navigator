@@ -311,7 +311,7 @@ describe("edge marker point tracking", () => {
     const progress = model.state.progress[3];
     Object.assign(progress, { introduced: true, resolved: true });
     const beacon = landmarkSites(3).find(
-      (site) => landmarkLabel((key) => CONTENT.labels[key]!, site) === "Wave Light",
+      (site) => landmarkLabel((key) => CONTENT.labels[key], site) === "Wave Light",
     )!;
     flight.player = { x: beacon.x, y: beacon.y - 600 };
     exploreAround(progress, [beacon]);
@@ -364,7 +364,7 @@ describe("edge marker point tracking", () => {
     for (const [point, name] of [
       [growers, "Growers' Outpost"],
       [station, stationDisplayName(station.id)],
-      [site, landmarkLabel((key) => CONTENT.labels[key]!, site)],
+      [site, landmarkLabel((key) => CONTENT.labels[key], site)],
     ] as const) {
       flight.player = { x: point.x, y: point.y + 1000 };
       expect(mapPlace(model, point.id)).toMatchObject({ identified: true, label: name });

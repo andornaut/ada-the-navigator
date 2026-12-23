@@ -319,7 +319,7 @@ function fixture(
     close: "Close",
     restart: "Restart",
     title: "Restart?",
-    warning: CONTENT.labels.restartWarning!,
+    warning: CONTENT.labels.restartWarning,
   };
   const card = createRestartCard(
     root as unknown as HTMLElement,
@@ -328,7 +328,7 @@ function fixture(
           canExit,
           kind: "exit-prompt",
           labels: { ...labels, restart: "Exit", title: "Exit" },
-          refusalReason: CONTENT.labels.actionUnavailable!,
+          refusalReason: CONTENT.labels.actionUnavailable,
           requestExit,
         }
       : rewind

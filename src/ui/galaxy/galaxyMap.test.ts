@@ -79,11 +79,11 @@ it("rings a focused marker's backing and keeps the forced-colour selection, pres
 
 // The destination actions as the scene reads them from content.
 const labels = {
-  jumpEarth: CONTENT.labels.galaxyJumpEarth!,
-  jumpTo: CONTENT.labels.galaxyJumpTo!,
-  lockedAction: CONTENT.labels.galaxyLockedAction!,
-  stayEarth: CONTENT.labels.galaxyStayEarth!,
-  stayIn: CONTENT.labels.galaxyStayIn!,
+  jumpEarth: CONTENT.labels.galaxyJumpEarth,
+  jumpTo: CONTENT.labels.galaxyJumpTo,
+  lockedAction: CONTENT.labels.galaxyLockedAction,
+  stayEarth: CONTENT.labels.galaxyStayEarth,
+  stayIn: CONTENT.labels.galaxyStayIn,
 };
 
 it("names the selected destination and preserves current-location actions", async () => {

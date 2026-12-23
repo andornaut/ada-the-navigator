@@ -193,9 +193,9 @@ function panelFor(page: StoryPage, screen: Screen) {
 }
 
 const labels = {
-  next: CONTENT.labels.next ?? "",
-  pickUpRock: CONTENT.labels.pickUpRock ?? "",
-  previous: CONTENT.labels.previous ?? "",
+  next: CONTENT.labels.next,
+  pickUpRock: CONTENT.labels.pickUpRock,
+  previous: CONTENT.labels.previous,
 };
 const galaxies = [1, 2, 3] as const;
 // Every page of Gameplay's copy, once: each chapter's opening and resolution, the first
@@ -213,7 +213,7 @@ const PAGES: readonly StoryPage[] = [
       roomScene(CONTENT, labels, true),
       boardingScene(CONTENT, false),
       boardingScene(CONTENT, true),
-      jumpHomeScene(CONTENT.labels.jumpHome ?? "", CONTENT.labels.morningRecharge ?? ""),
+      jumpHomeScene(CONTENT.labels.jumpHome, CONTENT.labels.morningRecharge),
     ]
       .flatMap(({ pages }) => pages)
       .filter(({ sleep, text }) => !sleep && text !== "")

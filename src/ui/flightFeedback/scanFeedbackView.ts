@@ -101,7 +101,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
   trophy.append(glyph);
   const achievementLabel = parent.ownerDocument.createElement("span");
   const achievementName = parent.ownerDocument.createElement("strong");
-  const [beforeName = "", afterName = ""] = (CONTENT.labels.achievement ?? "").split("{name}");
+  const [beforeName = "", afterName = ""] = CONTENT.labels.achievement.split("{name}");
   const achievementPrefix = parent.ownerDocument.createElement("span");
   const achievementSuffix = parent.ownerDocument.createElement("span");
   achievementPrefix.textContent = beforeName;

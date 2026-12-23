@@ -51,7 +51,7 @@ export function rescueHandoffLine(
         ? "rescueSeedPodThanks"
         : "rescueThanks";
   const inlineText = fillDialogueSlot(
-    CONTENT.labels[key] ?? "",
+    CONTENT.labels[key],
     { craft: quest.itemText },
     "craft",
     "towing",
@@ -78,7 +78,7 @@ export function rescueHandoffLine(
         ? {
             reward: {
               icon: uiIconUrl("icon-stardust-20"),
-              label: fill(CONTENT.labels.stardustAmount ?? "", { amount: `+${reward.amount}` }),
+              label: fill(CONTENT.labels.stardustAmount, { amount: `+${reward.amount}` }),
             },
           }
         : {}),

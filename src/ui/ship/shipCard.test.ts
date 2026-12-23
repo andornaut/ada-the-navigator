@@ -232,7 +232,7 @@ function rendered(sections: ReturnType<typeof shipSections>): ShipElement {
   });
   return renderShipSections(
     shipActions(shipRoot()),
-    { ammo: LABELS.ammo!, cargo: "Cargo", equipment: "Equipment", weapons: LABELS.shopWeapons! },
+    { ammo: LABELS.ammo, cargo: "Cargo", equipment: "Equipment", weapons: LABELS.shopWeapons },
     sections,
   ) as unknown as ShipElement;
 }

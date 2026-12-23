@@ -52,7 +52,7 @@ describe("HUD weapon buttons", () => {
 
   it("labels a weapon button with its exact count, en-US grouped, and Laser with its name", () => {
     const labels = {
-      ammo: CONTENT.labels.weaponAmmoLabel!,
+      ammo: CONTENT.labels.weaponAmmoLabel,
       group: "",
       names: {
         heavyMissile: "Heavy Missile",

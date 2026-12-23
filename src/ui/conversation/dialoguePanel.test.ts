@@ -687,7 +687,7 @@ describe("shared Earth and space dialogue presentation", () => {
       skip: vi.fn(),
     });
     interaction.show(4, {
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      choices: [{ id: "continue", label: CONTENT.labels.continue }],
       context: "needle.arrival",
       text: "",
       title: "Elder Loom",
@@ -742,7 +742,7 @@ describe("shared Earth and space dialogue presentation", () => {
       skip: vi.fn(),
     });
     interaction.show(4, {
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      choices: [{ id: "continue", label: CONTENT.labels.continue }],
       context: "needle.arrival",
       presentation: { category: "story" },
       text: "",
@@ -882,7 +882,7 @@ it("uses the existing Use close callback only for a current backdrop tap", () =>
     skip,
   });
   interaction.show(1, {
-    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    choices: [{ id: "continue", label: CONTENT.labels.continue }],
     context: "deliveryComplete",
     text: "",
     title: "Rivet",
@@ -1179,7 +1179,7 @@ it("binds native Skip and Close once with current callbacks and disposes their r
   const resolve = (node: Element) =>
     resolveHold(parent as unknown as HTMLElement, node as unknown as EventTarget);
   interaction.show(1, {
-    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    choices: [{ id: "continue", label: CONTENT.labels.continue }],
     context: "deliveryComplete",
     text: "",
     title: "Rivet",
@@ -1208,7 +1208,7 @@ it("binds native Skip and Close once with current callbacks and disposes their r
   close.click();
   expect(closeCallback).not.toHaveBeenCalled();
   interaction.show(1, {
-    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    choices: [{ id: "continue", label: CONTENT.labels.continue }],
     context: "deliveryComplete",
     text: "",
     title: "Rivet",
@@ -1428,7 +1428,7 @@ it("enters strict Interaction focus after drawing and restores its opener across
   const callbacks = { choose: vi.fn(), close: vi.fn(), reducedMotion: () => false, skip: vi.fn() };
   const interaction = createInteractionCard(parent as unknown as HTMLElement, callbacks);
   const panel = {
-    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    choices: [{ id: "continue", label: CONTENT.labels.continue }],
     context: "deliveryComplete",
     text: "",
     title: "Rivet",
@@ -1549,7 +1549,7 @@ describe("Station Talk task glyph", () => {
     title: string,
     text: string,
   ): DialogueState => ({
-    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    choices: [{ id: "continue", label: CONTENT.labels.continue }],
     context,
     presentation: { category },
     text,
@@ -1558,7 +1558,7 @@ describe("Station Talk task glyph", () => {
 
   it("marks an unheard story Talk and keeps its topic answers and the greeting plain", () => {
     const f = stationTalk({
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      choices: [{ id: "continue", label: CONTENT.labels.continue }],
       context: "andromeda:arrival",
       presentation: { category: "story" },
       text: "Wick",
@@ -1592,7 +1592,7 @@ describe("Station Talk task glyph", () => {
 
   it("keeps an ordinary line without a task plain", () => {
     const ordinary: DialogueState = {
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      choices: [{ id: "continue", label: CONTENT.labels.continue }],
       context: "deliver",
       text: "Hello",
       title: "Slate",
@@ -1613,7 +1613,7 @@ const stationTalkVisits = (): { context: InteractionContext; panel: DialogueStat
     page = next === undefined || isCartwheelDockingTalkPage(next) ? next : undefined;
   }
   const continuePanel = (context: string, title: string, text: string): DialogueState => ({
-    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    choices: [{ id: "continue", label: CONTENT.labels.continue }],
     context,
     text,
     title,

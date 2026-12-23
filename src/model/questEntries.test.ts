@@ -120,7 +120,7 @@ describe("canonical cross-galaxy quest views", () => {
       "activity:3:guideCalf",
     ]);
     expect(entries.map(({ line }) => line.reward)).toEqual(
-      [17, 23, 29].map((amount) => CONTENT.labels.jobReward!.replace("{amount}", String(amount))),
+      [17, 23, 29].map((amount) => CONTENT.labels.jobReward.replace("{amount}", String(amount))),
     );
     expect(game.state).toEqual(before);
     expect(game.state.selectedGalaxy).toBe(3);

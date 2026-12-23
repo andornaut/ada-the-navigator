@@ -150,8 +150,8 @@ export function createExchangeView(
             const cost = IMMEDIATE_EXCHANGE_UNIT_COST * order.amount;
             const label = (
               order.resource === "ore"
-                ? CONTENT.labels.exchangeAmountOre!
-                : CONTENT.labels.exchangeAmountStardust!
+                ? CONTENT.labels.exchangeAmountOre
+                : CONTENT.labels.exchangeAmountStardust
             )
               .replace("{cost}", String(cost))
               .replace("{amount}", String(order.amount));

@@ -44,14 +44,14 @@ vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original)
 const main = readEngineJets(mainData)!;
 // The galaxy map's Earth and destination strings as the scene reads them from content.
 const destinationLabels = {
-  earthDescription: CONTENT.labels.galaxyEarthDescription!,
-  earthKicker: CONTENT.labels.galaxyEarthKicker!,
-  earthTitle: CONTENT.labels.galaxyEarthTitle!,
-  galaxies: CONTENT.labels.galaxies!,
-  jumpEarth: CONTENT.labels.galaxyJumpEarth!,
-  jumpTo: CONTENT.labels.galaxyJumpTo!,
-  stayEarth: CONTENT.labels.galaxyStayEarth!,
-  stayIn: CONTENT.labels.galaxyStayIn!,
+  earthDescription: CONTENT.labels.galaxyEarthDescription,
+  earthKicker: CONTENT.labels.galaxyEarthKicker,
+  earthTitle: CONTENT.labels.galaxyEarthTitle,
+  galaxies: CONTENT.labels.galaxies,
+  jumpEarth: CONTENT.labels.galaxyJumpEarth,
+  jumpTo: CONTENT.labels.galaxyJumpTo,
+  stayEarth: CONTENT.labels.galaxyStayEarth,
+  stayIn: CONTENT.labels.galaxyStayIn,
 };
 const display = { height: 64, width: 64 };
 const sheet: SheetArt = {
@@ -838,7 +838,7 @@ it.each([false, true])(
 it("describes only the available departure and keeps single-press activation", () => {
   const fixture = dom();
   const options = galaxyConstructionOptions();
-  const warningText = CONTENT.labels.galaxyDepartureWarning!;
+  const warningText = CONTENT.labels.galaxyDepartureWarning;
   let eligible = true;
   const map = createGalaxyMap(fixture.host, {
     ...options,

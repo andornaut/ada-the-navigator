@@ -613,9 +613,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     },
     stationMenuTree({
       ...labels,
-      ...(options.deposit && { deposit: CONTENT.labels.deposit ?? "" }),
+      ...(options.deposit && { deposit: CONTENT.labels.deposit }),
       exchange: EXCHANGE_COPY.title,
-      ...(talk && { talk: CONTENT.labels.talk ?? "" }),
+      ...(talk && { talk: CONTENT.labels.talk }),
     }),
   );
   const undock = menuButtons.get("undock")!;
@@ -780,7 +780,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     jobsCard,
     jobList,
     labels.jobs,
-    CONTENT.labels.jobsEarnStardustHint ?? "",
+    CONTENT.labels.jobsEarnStardustHint,
     CONTENT.labels.jobsEarnStardust,
     "job",
   );
@@ -796,7 +796,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     projectsCard,
     projectList,
     labels.communityProjects,
-    CONTENT.labels.projectsDonateStardustHint ?? "",
+    CONTENT.labels.projectsDonateStardustHint,
     CONTENT.labels.projectsDonateStardust,
     "project",
   );
@@ -997,8 +997,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       stationShopRowTree(
         {
           ...labels,
-          projectContribution: CONTENT.labels.projectContribution ?? "",
-          stardust: CONTENT.labels.stardust ?? "",
+          projectContribution: CONTENT.labels.projectContribution,
+          stardust: CONTENT.labels.stardust,
         },
         row,
       ),
@@ -1372,12 +1372,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const project = "catalog" in pending && pending.catalog === "projects";
     action.setContent({
       kind: "text",
-      label: project ? (CONTENT.labels.donate ?? detail.action) : detail.action,
+      label: project ? CONTENT.labels.donate : detail.action,
     });
     if (project && detail.amount?.kind === "stardust") {
       buy.setAttribute(
         "aria-label",
-        fill(CONTENT.labels.donateAmount ?? "", { amount: detail.amount.value }),
+        fill(CONTENT.labels.donateAmount, { amount: detail.amount.value }),
       );
     }
     upgradeContent?.dispose();
@@ -1399,8 +1399,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const donationAmount = (value: number): StationDetailAmount => ({
     kind: "stardust",
-    label: CONTENT.labels.projectContribution ?? "",
-    spoken: fill(CONTENT.labels.stardustAmount ?? "", { amount: value }),
+    label: CONTENT.labels.projectContribution,
+    spoken: fill(CONTENT.labels.stardustAmount, { amount: value }),
     value,
   });
 
@@ -1492,11 +1492,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     showConfirmation(
       { catalog: "projects", key: row.key, origin },
       {
-        action: CONTENT.labels.donate ?? "",
+        action: CONTENT.labels.donate,
         ...(row.price === null ? {} : { amount: donationAmount(row.price) }),
         description: { emphasis: true, text: row.projectDetails ?? row.level },
         glyph: row.glyph,
-        reason: row.reason ?? CONTENT.labels.projectUnavailable!,
+        reason: row.reason ?? CONTENT.labels.projectUnavailable,
         title: row.name,
       },
     );

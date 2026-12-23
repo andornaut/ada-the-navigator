@@ -94,7 +94,7 @@ export function resourceTree(
     slots: {
       // Keep the hidden contextual button keyed across openings, as the native card does.
       footer: resourceFooterTree(
-        { ...data, questsLabel: data.questsLabel ?? CONTENT.labels.quests! },
+        { ...data, questsLabel: data.questsLabel ?? CONTENT.labels.quests },
         trackingLabel,
         useLabel,
       ),

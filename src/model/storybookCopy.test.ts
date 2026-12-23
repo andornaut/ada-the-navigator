@@ -32,8 +32,8 @@ const COPY = read("player-copy.md");
 const CONTRACT = read("rules.md");
 
 const labels = {
-  next: CONTENT.labels.next ?? "",
-  pickUpRock: CONTENT.labels.pickUpRock ?? "",
+  next: CONTENT.labels.next,
+  pickUpRock: CONTENT.labels.pickUpRock,
 };
 const galaxies = [1, 2, 3] as const;
 const scenes: readonly Scene[] = [

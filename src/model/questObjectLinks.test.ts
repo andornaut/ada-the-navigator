@@ -133,7 +133,7 @@ describe("contextual Use quest fallback", () => {
     expect(model.useTarget).toEqual({ action: "scan", id: site.id });
     expect(model.contextQuestDetails).toBeNull();
     model.interact();
-    const expectedName = landmarkLabel((key) => CONTENT.labels[key] ?? "", site);
+    const expectedName = landmarkLabel((key) => CONTENT.labels[key], site);
     expect(model.drainScanOutcomes()).toMatchObject([
       { target: { id: site.id, name: expectedName } },
     ]);

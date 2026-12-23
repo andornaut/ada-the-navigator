@@ -51,7 +51,7 @@ describe("GameModel map quest detail integration", () => {
     const collecting = model.map!.quests.find((quest) => quest.kind === "story")!;
     expect(collecting).not.toEqual(delivering);
     expect(collecting).toMatchObject({
-      nextStep: fill(CONTENT.labels.questCollect!, { item: "the food" }),
+      nextStep: fill(CONTENT.labels.questCollect, { item: "the food" }),
     });
   });
 
@@ -73,8 +73,8 @@ describe("GameModel map quest detail integration", () => {
     const before = structuredClone(task);
     expect(model.map!.quests.find((quest) => quest.kind === "job")).toMatchObject({
       destination: null,
-      nextStep: fill(CONTENT.labels.questCollect!, { item: task.item }),
-      reward: fill(CONTENT.labels.jobReward!, { amount: task.reward }),
+      nextStep: fill(CONTENT.labels.questCollect, { item: task.item }),
+      reward: fill(CONTENT.labels.jobReward, { amount: task.reward }),
     });
     expect(task).toEqual(before);
     task.carrying = true;
@@ -82,8 +82,8 @@ describe("GameModel map quest detail integration", () => {
     model.state.progress[1].known.push(task.target.id);
     expect(model.map!.quests.find((quest) => quest.kind === "job")).toMatchObject({
       destination: task.target.id,
-      nextStep: fill(CONTENT.labels.questDeliver!, { item: task.item }),
-      reward: fill(CONTENT.labels.jobReward!, { amount: task.reward }),
+      nextStep: fill(CONTENT.labels.questDeliver, { item: task.item }),
+      reward: fill(CONTENT.labels.jobReward, { amount: task.reward }),
     });
   });
 
@@ -207,15 +207,15 @@ describe("GameModel map quest detail integration", () => {
     progress.deposited = 3;
     flight.cargo = 7;
     expect(model.map!.quests.find((quest) => quest.kind === "story")).toMatchObject({
-      nextStep: fill(CONTENT.labels.questDeliver!, { item: `${flight.cargo} ore` }),
-      progress: fill(CONTENT.labels.questProgress!, {
+      nextStep: fill(CONTENT.labels.questDeliver, { item: `${flight.cargo} ore` }),
+      progress: fill(CONTENT.labels.questProgress, {
         current: progress.deposited,
         required: CONTENT.tuning.miningMilestones[0]!,
       }),
     });
     flight.cargo = 0;
     expect(model.map!.quests.find((quest) => quest.kind === "story")).toMatchObject({
-      nextStep: fill(CONTENT.labels.questCollect!, { item: "ore" }),
+      nextStep: fill(CONTENT.labels.questCollect, { item: "ore" }),
     });
   });
 });

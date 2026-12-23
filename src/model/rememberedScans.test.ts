@@ -103,7 +103,7 @@ it("reports actual full survey completion on a live scan and keeps ordinary scan
     source: "scan",
     target: {
       id: site.id,
-      name: landmarkLabel((key) => CONTENT.labels[key] ?? key, site),
+      name: landmarkLabel((key) => CONTENT.labels[key], site),
       symbol: site.kind,
     },
   });

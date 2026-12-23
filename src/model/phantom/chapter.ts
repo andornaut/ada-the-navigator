@@ -144,7 +144,7 @@ export function phantomBossHud(
     {
       captain: ARCHIE_NAMED.name,
       id: PHANTOM_FLAGSHIP,
-      ship: context.content.labels[PHANTOM_FLAGSHIP] ?? "",
+      ship: context.content.labels[PHANTOM_FLAGSHIP],
     },
     context.flight,
     canSalvage,

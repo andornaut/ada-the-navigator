@@ -17,7 +17,7 @@ import {
 } from "./storybook.ts";
 import { readStoryCursor, storyCursor, type StorySceneReference } from "./storyCursor.ts";
 
-const labels = { next: CONTENT.labels.next!, pickUpRock: CONTENT.labels.pickUpRock! };
+const labels = { next: CONTENT.labels.next, pickUpRock: CONTENT.labels.pickUpRock };
 const key = (ref: StorySceneReference) =>
   JSON.stringify([ref.id, ref.variant ?? null, ref.background ?? null]);
 function fixture() {
@@ -36,13 +36,13 @@ function fixture() {
   const rooms = (["adaRoom", "adaRoomMorningCats", "adaRoomNight"] as const).map((background) =>
     add(roomScene(CONTENT, labels, false, background), { background, id: "room" }),
   );
-  const jump = add(jumpHomeScene(CONTENT.labels.jumpHome!, CONTENT.labels.morningRecharge!), {
+  const jump = add(jumpHomeScene(CONTENT.labels.jumpHome, CONTENT.labels.morningRecharge), {
     id: "jumpHome",
   });
   const lost = add(
     jumpHomeScene(
-      `${CONTENT.labels.jumpHome!}\n${CONTENT.labels.jumpHomeOreLost!}`,
-      CONTENT.labels.morningRecharge!,
+      `${CONTENT.labels.jumpHome}\n${CONTENT.labels.jumpHomeOreLost}`,
+      CONTENT.labels.morningRecharge,
     ),
     { id: "jumpHome", variant: "oreLost" },
   );

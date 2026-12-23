@@ -603,7 +603,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   divider.classList.add("ada-page-divider");
   divider.setAttribute("data-card-ink-skip", "");
   divider.hidden = true;
-  const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
+  const dismiss = textAction("settings-close", CONTENT.labels.questBack, "primary", () =>
     setOpen(false),
   );
   // Kit centers the footer's visible actions. Back is always present.
@@ -672,7 +672,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const stepsText = document.createElement("p");
   const stepsInstallGlyph = settingsIcon(SETTING_ICONS.install);
   stepsLine.append(stepsGlyph, stepsInstallGlyph, stepsText);
-  const stepsClose = textAction("close-install-steps", CONTENT.labels.questBack!, "secondary", () =>
+  const stepsClose = textAction("close-install-steps", CONTENT.labels.questBack, "secondary", () =>
     closeSteps(),
   );
   const stepsActions = stepsParts.footer;

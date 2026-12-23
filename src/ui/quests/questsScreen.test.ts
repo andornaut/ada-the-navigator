@@ -522,7 +522,7 @@ it("lists current galaxy active objectives in Pause and retains other quest rout
   const activity: QuestEntry = { ...trackableJob, galaxy: 2, id: "activity:2:miningContract" };
   const otherStory: QuestEntry = { ...entry, galaxy: 2, id: "story:2:1" };
   const lead = { ...trackableJob, id: "lead:1:growers" };
-  const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
+  const charts = chartsQuestEntry((key) => CONTENT.labels[key], 1, ["chart"])!;
   const all = [lead, activity, otherStory, entry, charts, job];
   const rows = () =>
     root.querySelectorAll("button").flatMap(({ dataset }) => dataset.questId ?? []);
@@ -982,7 +982,7 @@ it("locates the revealed story objective from the current map when the quest has
 
 it("shows the Explore the galaxy description alone, with no route or repeated title row", () => {
   const { root, screen } = screenFixture();
-  const description = CONTENT.labels.questExploreDetail!;
+  const description = CONTENT.labels.questExploreDetail;
   const story: QuestEntry = {
     galaxy: 1,
     id: "story:1:0",
@@ -1094,8 +1094,8 @@ it("refuses an unavailable Locate endpoint without making the Ship route actiona
   ]);
   // The arrow shows the direction: From and To are in each accessible name, never shown.
   for (const [endpoint, direction] of [
-    [from!, CONTENT.labels.questFrom!],
-    [to!, CONTENT.labels.questTo!],
+    [from!, CONTENT.labels.questFrom],
+    [to!, CONTENT.labels.questTo],
   ] as const) {
     expect(endpoint.getAttribute("aria-label")).toContain(`${direction} `);
     expect(endpoint.textContent).not.toContain(direction);
@@ -1220,7 +1220,7 @@ it("edges the quest detail, its column rule and the route in the card rim at one
 });
 
 it("offers Track and Untrack on a galaxy's chart sale row", () => {
-  const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
+  const charts = chartsQuestEntry((key) => CONTENT.labels[key], 1, ["chart"])!;
   let tracked = false;
   const track = vi.fn(() => {
     tracked = true;

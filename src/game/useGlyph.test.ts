@@ -246,7 +246,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: station.id };
     },
     glyph: "dock",
-    label: CONTENT.labels.dock!,
+    label: CONTENT.labels.dock,
     name: "Dock at a station",
   },
   {
@@ -261,7 +261,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: hub.id };
     },
     glyph: "deposit",
-    label: CONTENT.labels.deposit!,
+    label: CONTENT.labels.deposit,
     name: "Deposit ore at the mining hub",
   },
   {
@@ -279,7 +279,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: "growers" };
     },
     glyph: "talk",
-    label: CONTENT.labels.talk!,
+    label: CONTENT.labels.talk,
     name: "Talk at an outpost",
   },
   {
@@ -293,7 +293,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: station.id };
     },
     glyph: "deliver",
-    label: CONTENT.labels.deliver!,
+    label: CONTENT.labels.deliver,
     name: "Deliver the seed pod",
   },
   {
@@ -307,7 +307,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: station.id };
     },
     glyph: "deliver",
-    label: CONTENT.labels.deliver!,
+    label: CONTENT.labels.deliver,
     name: "Deliver a delivery job",
   },
   {
@@ -320,7 +320,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: "job:glyph-rescue" };
     },
     glyph: "tow",
-    label: CONTENT.labels.tow!,
+    label: CONTENT.labels.tow,
     name: "Tow attach",
   },
   {
@@ -361,7 +361,7 @@ const CASES: readonly UseCase[] = [
       return { model, target: pip.id };
     },
     glyph: "use",
-    label: CONTENT.labels.questDetails!,
+    label: CONTENT.labels.questDetails,
     name: "Quest details",
   },
 ];

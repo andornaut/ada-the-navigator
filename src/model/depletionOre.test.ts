@@ -35,7 +35,7 @@ describe("Shield depletion ore loss", () => {
     expect(model.state.economy.cargo).toBeUndefined();
     const loaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
     loaded.continueGame();
-    const lossLine = CONTENT.labels.jumpHomeOreLost!;
+    const lossLine = CONTENT.labels.jumpHomeOreLost;
     const expectedPage =
       ore > 0 ? `${CONTENT.labels.jumpHome}\n${lossLine}` : CONTENT.labels.jumpHome;
     expect(loaded.storyView?.page).toMatchObject({ id: "jumpHome", text: expectedPage });

@@ -171,7 +171,7 @@ describe("activity completion eligibility and run lifecycle", () => {
           { id: "skip", label: "Not now" },
         ],
         context: "activity:pip",
-        text: CONTENT.labels.activityPip!,
+        text: CONTENT.labels.activityPip,
         title: "Pip",
       };
       if (suspended) {

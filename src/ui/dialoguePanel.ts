@@ -192,7 +192,7 @@ export function createDialoguePaging(
     const view = actions.button({
       appearance: options.appearance,
       // The shared label until a page gives its own.
-      content: { kind: "text", label: CONTENT.labels[edge] ?? "" },
+      content: { kind: "text", label: CONTENT.labels[edge] },
       getAction: (button) => {
         const page = pageActions[edge];
         return page && (page.current?.(button) ?? true) ? action : null;

@@ -34,7 +34,7 @@ describe("Achievements card", () => {
     const column = achievementColumnWidth(available(SCREEN.width, 43));
     const text = column - ACHIEVEMENTS_CARD.badge - ACHIEVEMENTS_CARD.badgeGap;
     // The widest count a locked entry can show.
-    const widest = fillCount(CONTENT.labels.achievementProgress ?? "", 99, 99);
+    const widest = fillCount(CONTENT.labels.achievementProgress, 99, 99);
     const count = measure(widest, TYPE.body.size, "regular");
     for (const entry of ACHIEVEMENTS) {
       const name = measure(entry.name, TYPE.label.size, "bold");

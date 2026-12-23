@@ -23,7 +23,7 @@ export function scanFeedbackContents(outcome: ScanOutcome): readonly ScanFeedbac
         glyph: chipGlyph({ identified: true, symbol: outcome.target.symbol }),
         kind: "scan",
         outcome,
-        text: outcome.chartAcquired ? CONTENT.labels.chartAcquired! : outcome.target.name,
+        text: outcome.chartAcquired ? CONTENT.labels.chartAcquired : outcome.target.name,
       },
     ];
   }

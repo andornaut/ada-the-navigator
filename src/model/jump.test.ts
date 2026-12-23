@@ -300,8 +300,8 @@ describe("quantum jump home", () => {
     model.state.flight!.cargo = 2;
     seenHome(model);
     deplete(model);
-    const jumpLine = CONTENT.labels.jumpHome ?? "";
-    const oreLine = CONTENT.labels.jumpHomeOreLost ?? "";
+    const jumpLine = CONTENT.labels.jumpHome;
+    const oreLine = CONTENT.labels.jumpHomeOreLost;
     const line = `${jumpLine}\n${oreLine}`;
     expect(model.storyView?.page).toMatchObject({ id: "jumpHome", text: line });
     expect(model.state.notice).toBe("");

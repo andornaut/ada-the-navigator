@@ -25,7 +25,7 @@ interface HomeCopy {
 // steps for each browser kind, styled by public/site.css.
 const INSTALL_STEPS_DIALOG = installStepsDialogHtml({
   classes: { body: "site-steps-body", close: "site-steps-close", dialog: "site-steps" },
-  closeLabel: CONTENT.labels.close!,
+  closeLabel: CONTENT.labels.close,
   id: "install-steps",
 });
 

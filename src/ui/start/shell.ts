@@ -121,13 +121,13 @@ export class StoryShell {
           ? ([
               {
                 action: "restart",
-                label: CONTENT.labels.restart ?? "",
+                label: CONTENT.labels.restart,
                 role: "secondary",
                 run: this.actions.restart,
               },
               {
                 action: "continue",
-                label: CONTENT.labels.continue ?? "",
+                label: CONTENT.labels.continue,
                 role: "primary",
                 run: this.actions.continueGame,
               },
@@ -135,7 +135,7 @@ export class StoryShell {
           : ([
               {
                 action: "start",
-                label: CONTENT.labels.start ?? "",
+                label: CONTENT.labels.start,
                 role: "primary",
                 run: this.actions.start,
               },
@@ -145,9 +145,9 @@ export class StoryShell {
         actions,
         // Offline, the forced update says so where Start would be; downloading, the loading bar
         // travels instead.
-        note: this.requiredUpdate === "unavailable" ? (CONTENT.labels.updateRequired ?? "") : null,
+        note: this.requiredUpdate === "unavailable" ? CONTENT.labels.updateRequired : null,
         paint: paint === ECONOMY.defaultPaint ? null : paint,
-        title: CONTENT.labels.home ?? "",
+        title: CONTENT.labels.home,
       });
     }
     const restore = [
@@ -240,7 +240,7 @@ export class StoryShell {
   }
 
   private renderSavingStatus(): void {
-    const text = this.savingAvailable ? "" : (CONTENT.labels.savingUnavailable ?? "");
+    const text = this.savingAvailable ? "" : CONTENT.labels.savingUnavailable;
     if (this.savingStatus.textContent !== text) {
       this.savingStatus.textContent = text;
     }

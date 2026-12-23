@@ -158,7 +158,7 @@ export function createStationTalk(
         }
       });
     if (state.hasPrevious) {
-      add(CONTENT.labels.previous ?? "", () => state.previous(), "start");
+      add(CONTENT.labels.previous, () => state.previous(), "start");
     }
     for (const topic of state.topics) {
       add(
@@ -180,9 +180,9 @@ export function createStationTalk(
         state.routeTopicExit,
       );
     } else if (state.nextAction === "page") {
-      add(CONTENT.labels.next ?? "", () => state.advance(), "end", true);
+      add(CONTENT.labels.next, () => state.advance(), "end", true);
     } else if (state.nextAction === "continue") {
-      add(CONTENT.labels[state.forwardLabel!] ?? "", () => choose("continue"), "end", true);
+      add(CONTENT.labels[state.forwardLabel!], () => choose("continue"), "end", true);
     } else {
       for (const choice of state.choices) {
         add(

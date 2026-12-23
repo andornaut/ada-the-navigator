@@ -582,7 +582,7 @@ function showActivityHeading(name: string | null, title: HTMLElement): void {
   if (name !== null) {
     const text = title.ownerDocument.createElement("span");
     text.textContent = name;
-    title.append(text, createRepeatableMark(title.ownerDocument, CONTENT.labels.repeatable ?? ""));
+    title.append(text, createRepeatableMark(title.ownerDocument, CONTENT.labels.repeatable));
   }
 }
 
@@ -605,7 +605,7 @@ export function createInteractionCard(
   let context: InteractionContext;
   const skipAction = actionRoot.button({
     appearance: ADA_TEXT_BUTTON,
-    content: { kind: "text", label: CONTENT.labels.skip ?? "" },
+    content: { kind: "text", label: CONTENT.labels.skip },
     getAction: () =>
       !disposed && state.canSkip
         ? {
@@ -632,7 +632,7 @@ export function createInteractionCard(
   const closeAction = createStandardCloseAction(
     parent,
     "conversation-close",
-    CONTENT.labels.close ?? "",
+    CONTENT.labels.close,
     {
       current: (button) => !disposed && button.isConnected,
       run: () => close(),
@@ -757,7 +757,7 @@ export function createInteractionCard(
     };
     try {
       if (state.hasPrevious) {
-        navigation.previous = page(CONTENT.labels.previous ?? "", () => state.previous());
+        navigation.previous = page(CONTENT.labels.previous, () => state.previous());
       }
       for (const topic of state.topics) {
         add(
@@ -770,9 +770,9 @@ export function createInteractionCard(
       if (state.topicExitLabel) {
         add(state.topicExitLabel, state.topicExitAction(), true, undefined, state.routeTopicExit);
       } else if (state.nextAction === "page") {
-        navigation.next = page(CONTENT.labels.next ?? "", () => state.advance());
+        navigation.next = page(CONTENT.labels.next, () => state.advance());
       } else if (state.nextAction === "continue") {
-        navigation.next = page(CONTENT.labels[state.forwardLabel!] ?? "", () =>
+        navigation.next = page(CONTENT.labels[state.forwardLabel!], () =>
           state.choose("continue", () => options.choose("continue")),
         );
       } else {
