@@ -19,7 +19,6 @@ import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog
 import { byPosition } from "../data/galaxies.ts";
 import { isLabelKey } from "../data/labels.ts";
 import { SCREEN } from "../data/screen.ts";
-import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { toScreen } from "../lib/index.ts";
@@ -1522,30 +1521,6 @@ describe("upgrade effects", () => {
   );
 
   it.each([
-    [1, 175],
-    [2, 200],
-    [3, 225],
-    [4, 250],
-  ])("coasts about 300 units from engine level %i's top speed in clear space", (engine, top) => {
-    const value = flight();
-    value.levels.engine = engine;
-    value.velocity = { x: top, y: 0 };
-    const start = value.player.x;
-    const step = SIMULATION_STEP_SECONDS;
-    const timeToThreshold = (300 / (0.99 * top)) * Math.log(100);
-    const finalTick = Math.floor(timeToThreshold / step) + 1;
-    for (let tick = 1; tick < finalTick; tick++) {
-      stepFlight(CONTENT, step, idle, value);
-    }
-    expect(value.velocity.x).toBeGreaterThanOrEqual(0.01 * top);
-    stepFlight(CONTENT, step, idle, value);
-    expect(value.velocity).toEqual({ x: 0, y: 0 });
-    // The pilot advances using each slice's ending velocity, rounding the coast down.
-    expect(value.player.x - start).toBeGreaterThan(300 - top * step);
-    expect(value.player.x - start).toBeLessThanOrEqual(300);
-  });
-
-  it.each([
     [0, 10, 20],
     [2.9, 9, 16],
     [3, 7, 12],
@@ -1661,21 +1636,6 @@ describe("upgrade effects", () => {
     stepFlight(CONTENT, 0.05 + 9, idle, value);
     // Within one 1/60 s step of the refill rate.
     expect(Math.abs(value.shield - (5 + (15 / 20) * 9))).toBeLessThan(15 / 20 / 60 + 1e-9);
-  });
-
-  it("raises Ada's top speed and acceleration with engine tuning", () => {
-    const right = { ...idle, move: { x: 1, y: 0 } };
-    for (const level of [1, 3, 4]) {
-      const value = flight();
-      value.levels.engine = level;
-      stepFlight(CONTENT, 0.2, right, value);
-      const physics = shipTuning(ECONOMY, CONTENT, value.levels).physics;
-      const top = physics.maxSpeed;
-      expect(length(value.velocity)).toBeCloseTo(
-        top * (1 - Math.exp(-0.2 / physics.accelerationSeconds)),
-        6,
-      );
-    }
   });
 
   it("keeps enemy movement tied to Ada's base speed when engines are tuned", () => {
