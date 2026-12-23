@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 
+import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
 import { createLoadingAttempts } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
@@ -34,6 +35,7 @@ const boot = vi.hoisted(() => ({
   requiredBodies: new Map<string, unknown>(),
   reveal: { collect: vi.fn(), commit: vi.fn(), dispose: vi.fn() },
   scene: vi.fn(),
+  sceneCreates: true,
   ship: true,
   startup: { crashed: false },
   stopFrame: vi.fn(),
@@ -120,6 +122,9 @@ vi.mock("phaser", () => ({
       config.callbacks.preBoot(this);
       config.callbacks.postBoot(this);
       queueMicrotask(() => {
+        if (!boot.sceneCreates) {
+          return;
+        }
         (config.scene[0] as unknown as { entryCreate: (create: () => void) => void }).entryCreate(
           boot.construct,
         );
@@ -188,6 +193,7 @@ beforeEach(() => {
   boot.crash = undefined;
   boot.startup.crashed = false;
   boot.ship = true;
+  boot.sceneCreates = true;
   boot.constructorThrows = false;
   boot.manifest = JSON.parse(readFileSync("public/art/manifest.json", "utf8"));
   boot.requiredBodies.clear();
@@ -201,7 +207,10 @@ beforeEach(() => {
   vi.stubGlobal("screen", frame.window.screen);
   vi.stubGlobal("window", frame.window);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 async function entry() {
   const module = await import("./main.ts");
   const { requiredLoading } = await import("../loading/required.ts");
@@ -351,6 +360,36 @@ it("keeps invalid material geometry out of the scene and retries through the lau
   expect(attempt.state.kind).toBe("ready");
   expect(boot.construct).toHaveBeenCalledOnce();
   expect(boot.reveal.commit).toHaveBeenCalledOnce();
+  expect(boot.load).toHaveBeenCalledOnce();
+  module.disposeGame();
+});
+it("fails a scene that never creates once the loader's retries are spent, then admits Retry", async () => {
+  vi.useFakeTimers();
+  boot.sceneCreates = false;
+  const { attempt, module } = await entry();
+  const pending = attempt.start();
+  const limit = LOADER_CONFIG.timeout * (LOADER_CONFIG.maxRetries + 1);
+  await vi.advanceTimersByTimeAsync(limit - 1);
+  expect(attempt.state.kind).toBe("loading");
+  await vi.advanceTimersByTimeAsync(1);
+  expect(attempt.state).toMatchObject({
+    error: expect.objectContaining({ message: "Required scene creation timed out" }),
+    kind: "failed",
+  });
+  await pending;
+  expect(boot.construct).not.toHaveBeenCalled();
+  expect(boot.reveal.commit).not.toHaveBeenCalled();
+  expect(boot.blockWrites).not.toHaveBeenCalled();
+  const failed = boot.instances[0]!;
+  expect(failed.destroy).toHaveBeenCalledWith(true);
+  boot.sceneCreates = true;
+  const retry = attempt.retry();
+  await settle();
+  expect(boot.game).toHaveBeenCalledOnce();
+  failed.events.emit("destroy");
+  await retry;
+  expect(attempt.state.kind).toBe("ready");
+  expect(boot.construct).toHaveBeenCalledOnce();
   expect(boot.load).toHaveBeenCalledOnce();
   module.disposeGame();
 });
