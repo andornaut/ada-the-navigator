@@ -4,14 +4,19 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { inkEdges, LIGHT_FIELD } from "../art/index.ts";
+import { LIGHT_FIELD } from "../art/index.ts";
+import { keylineEdges } from "./sceneHud.ts";
 
-const hudSource = ts.createSourceFile(
-  "sceneHud.ts",
-  readFileSync(new URL("./sceneHud.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
+vi.mock("phaser", () => ({
+  GameObjects: { Image: class {} },
+  Math: {},
+  ScaleModes: { LINEAR: 1, NEAREST: 0 },
+  Scenes: { Events: {} },
+  Textures: {},
+}));
+vi.mock("./sceneAssets.ts", () => ({ filterTexture: vi.fn() }));
+vi.mock("./chrome/index.ts", () => ({ createUseCallout: vi.fn() }));
+
 function production(source: ts.SourceFile, name: string) {
   const node = source.statements.find(
     (node) => ts.isFunctionDeclaration(node) && node.name?.text === name,
@@ -23,13 +28,15 @@ function production(source: ts.SourceFile, name: string) {
 
 describe("foreground edges", () => {
   it("edges an effect's geometry in ink without rewriting its fills", () => {
-    const context = createContext({ LIGHT_FIELD, inkEdges });
-    const draw = runInContext(production(hudSource, "keylineEdges"), context) as (
-      scene: unknown,
-      kinds: string[],
-      shapes: unknown[],
-    ) => { colour: number }[];
-    const shape = { alpha: 1, at: { x: 10, y: 20 }, colour: 0xf0bd68, kind: "disc", radius: 4 };
+    const draw = (scene: object, kinds: string[], shapes: Parameters<typeof keylineEdges>[2]) =>
+      keylineEdges(scene as Parameters<typeof keylineEdges>[0], kinds, shapes);
+    const shape = {
+      alpha: 1,
+      at: { x: 10, y: 20 },
+      colour: 0xf0bd68,
+      kind: "disc",
+      radius: 4,
+    } as const;
     expect(draw({ light: true }, ["missile"], [shape])[0]!.colour).toBe(LIGHT_FIELD.ink);
     expect(shape.colour).toBe(0xf0bd68);
     expect(draw({ light: false }, ["missile"], [shape])).toEqual([]);
