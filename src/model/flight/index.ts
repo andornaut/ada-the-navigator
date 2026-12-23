@@ -685,6 +685,47 @@ export function populateRequiredFlight(
   return result;
 }
 
+/**
+ * Plans undiscovered sites again without their remembered positions, for a launch those
+ * positions block. Only a plan that succeeds replaces them, all together; a blocked one changes
+ * nothing. Sites outside `siteIds` keep their positions.
+ */
+export function replanRequiredFlight(
+  content: GameContent,
+  progress: GalaxyProgress,
+  siteIds: readonly string[],
+  flight: FlightState,
+): RequiredRoutePlanningResult {
+  const kept = Object.fromEntries(
+    Object.entries(progress.requiredSites ?? {}).filter(([id]) => !siteIds.includes(id)),
+  );
+  const result = planRequiredWorld(content, flight, siteIds, kept);
+  if (result.status !== "planned") {
+    return result;
+  }
+  const remembered = progress.requiredSites;
+  progress.requiredSites = kept;
+  try {
+    for (const plan of result.plans) {
+      const site = result.sites.find((candidate) => candidate.id === plan.siteId)!;
+      storeRequiredPlan(progress, flight, {
+        leader: plan.leader,
+        site,
+        support: [...plan.support],
+      });
+    }
+  } catch (error) {
+    if (remembered) {
+      progress.requiredSites = remembered;
+    } else {
+      delete progress.requiredSites;
+    }
+    throw error;
+  }
+  populateFlight(content, progress, flight);
+  return result;
+}
+
 export function createFlight(
   content: GameContent,
   galaxy: GalaxyNumber,

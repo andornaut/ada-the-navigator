@@ -185,6 +185,7 @@ import {
   populateRequiredFlight,
   questGuardPlacementContext,
   recoverExplorationWreck,
+  replanRequiredFlight,
   reserveAndromedaRelaySite,
   routeBlocked,
   stepFlight,
@@ -4541,7 +4542,12 @@ export class GameModel {
     if (flight.galaxy === 1 && !this.current.questComplete) {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));
       const planned = populateRequiredFlight(this.content, this.current, sites, flight);
-      if (planned.status === "blocked") {
+      // Remembered positions that leave a guard no room give way to new ones; these sites are
+      // all undiscovered.
+      if (
+        planned.status === "blocked" &&
+        replanRequiredFlight(this.content, this.current, sites, flight).status === "blocked"
+      ) {
         // Uncaught, this reaches the crash screen, which stops saving: the last save resumes.
         throw new RangeError(
           `No clear guard formation for required Sunflower site ${planned.siteId}`,
