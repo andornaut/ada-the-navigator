@@ -451,7 +451,7 @@ the notice is visible again.
 - **Medium.** Brief flight notices and scan receipts hold for 2000 ms and fade
   for 500 ms.
 - **Dynamic.** Longer text-bearing notices use dialogue's `lineDuration(text)`
-  for their total visible time (currently 3 s plus 30 ms per character). Any
+  for their total visible time (currently 3 s plus 50 ms per character). Any
   fade used by the notice fits within that total.
 - **Persistent.** A status such as saving unavailable stays eligible until its
   condition clears. If a higher-priority message takes the slot, the status
