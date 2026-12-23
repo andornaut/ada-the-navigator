@@ -1485,7 +1485,7 @@ describe("held story Continue caller", () => {
   it("passes model permission to the shell without setting started", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     Object.defineProperty(model, "canContinue", { value: true });
-    Object.defineProperty(model, "noticeOpacity", { value: 0.5 });
+    Object.defineProperty(model, "textNoticeOpacity", { value: 0.5 });
     const render = vi.fn();
     renderShell(ui({ model, shell: { render } }), model.state, model.screen);
     expect(render).toHaveBeenCalledWith(model.state, "start", true, 0.5, undefined);
