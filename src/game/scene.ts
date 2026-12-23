@@ -205,6 +205,7 @@ import {
   rasterDrawn,
   startRockLoads,
 } from "./sceneAssets.ts";
+import { flightSliceMs, INLINE_LOAD_SLICE, paceInlineLoads } from "./sceneAssets/pacedLoads.ts";
 import {
   aboardField,
   drawBackdrop,
@@ -584,7 +585,17 @@ export class GameScene extends Scene {
     }
   }
 
+  /** Whether the flight is on screen: in space, past the jump's cover. Preload has no model yet. */
+  private flightShows(): boolean {
+    return (this.model as GameModel | undefined)?.state.mode === "space" && !this.warpCover;
+  }
+
   private preloadEntry(): void {
+    // A sheet's frames start a few each frame; fewer once the flight shows, so it keeps its pace.
+    const stopPacing = paceInlineLoads(this.load, (elapsed) =>
+      this.flightShows() ? flightSliceMs(elapsed) : INLINE_LOAD_SLICE.covered,
+    );
+    this.events.once(Scenes.Events.SHUTDOWN, stopPacing);
     // Each time the scene starts, before its files queue; scene shutdown disposes it.
     this.loads = watchLoader(
       {
