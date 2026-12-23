@@ -44,7 +44,7 @@ import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 const [
   { GameModel },
   { CONTENT },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE },
   { BACKGROUND_ART },
   { resolveStoryScene },
@@ -392,7 +392,6 @@ export function storyCaptures(ctx) {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       model.state.unlocked = [...GALAXIES];
       model.startGalaxy(galaxy);
-      playOpening(model);
       const flight = await ctx.openHome(model.save(), { viewport: view.viewport });
       await flight.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
       await flight.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });

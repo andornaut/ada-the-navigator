@@ -36,7 +36,7 @@ const [
   { GameModel },
   { CONTENT },
   { ECONOMY },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { enemyActorDefinition },
   { createEnemy, enemyEffects },
@@ -326,7 +326,6 @@ function flightModel(galaxy, { entropy = supportEntropy, unlocked = ALL } = {}) 
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight;
   assert.ok(flight, `The fixture requires galaxy ${galaxy}'s flight`);
   model.state.progress[galaxy].introduced = true;
@@ -635,7 +634,6 @@ export function batchCaptures(ctx) {
       stage: 5,
     });
     model.startGalaxy(2);
-    playOpening(model);
     model.state.dialogue = null;
     Object.assign(model.state.progress[2], { known: ["hub"], stations: ["hub"] });
     fund(model, 2, projects);
@@ -1058,7 +1056,6 @@ export function batchCaptures(ctx) {
     const story = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     story.state.unlocked = [1, 2];
     story.startGalaxy(2);
-    playOpening(story);
     story.state.progress[2].introduced = true;
     story.state.dialogue = null;
     const storyFlight = story.state.flight;
@@ -4546,7 +4543,6 @@ export function batchCaptures(ctx) {
     model.state.economy.levels.shield = 3;
     model.state.economy.stardust = 200;
     model.startGalaxy(1);
-    playOpening(model);
     model.state.dialogue = null;
     const flight = model.state.flight;
     flight.freshDistance = CONTENT.tuning.introFreshDistance;
@@ -4986,7 +4982,6 @@ export function batchCaptures(ctx) {
   function storyResizeModel() {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     Object.assign(model.state.progress[1], {
       discoveries: 3,
       holodisk: true,
@@ -5418,7 +5413,6 @@ export function batchCaptures(ctx) {
       progress.opened = true;
     }
     model.startGalaxy(5);
-    playOpening(model);
     model.state.dialogue = null;
     const flight = model.state.flight;
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -7680,7 +7674,6 @@ export function batchCaptures(ctx) {
         model.state.progress[1].requiredSites = structuredClone(sites);
       }
       model.startGalaxy(1);
-      playOpening(model);
       const flight = model.state.flight;
       assert.ok(flight, "The fixture requires Sunflower's flight");
       model.state.progress[1].introduced = true;

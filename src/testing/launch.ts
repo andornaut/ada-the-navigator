@@ -26,16 +26,6 @@ export function relaunch(content: GameContent, saved: unknown): GameModel {
 }
 
 /**
- * Test support: launching a galaxy now starts its flight at once, since openings play at home.
- * Kept for callers that once answered the opening; it does nothing in flight.
- */
-export function playOpening(model: GameModel): void {
-  if (model.state.mode !== "space") {
-    readStory(model);
-  }
-}
-
-/**
  * Test support: reads storybook pages until the story gives way to galaxy selection or the
  * start screen, taking choice `choice` on each choice page, and returns the pages read.
  */

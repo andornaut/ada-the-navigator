@@ -17,7 +17,7 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 const [
   { GameModel },
   { CONTENT },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ECONOMY },
   { ensureStation },
@@ -97,7 +97,6 @@ function flightModel(galaxy) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3, 4, 5, 6];
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight;
   assert.ok(flight, `The fixture requires galaxy ${galaxy}'s flight`);
   model.state.dialogue = null;

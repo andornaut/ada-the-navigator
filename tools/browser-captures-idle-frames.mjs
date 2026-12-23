@@ -18,7 +18,7 @@ import { output, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 const [
   { GameModel },
   { CONTENT },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ECONOMY },
   { ensureStation },
@@ -57,7 +57,6 @@ function flightModel() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 3];
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight;
   assert.ok(flight, "The fixture requires Sunflower's flight");
   model.state.dialogue = null;

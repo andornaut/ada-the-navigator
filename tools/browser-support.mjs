@@ -259,7 +259,7 @@ export function observe(events, observed) {
 const [
   { GameModel },
   { CONTENT },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ASTEROID_ART },
   asteroidArt,
@@ -370,7 +370,6 @@ function emptyFlight(rockArt, debris, galaxy, unlocked) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = unlocked;
   model.startGalaxy(galaxy);
-  playOpening(model);
   assert.ok(model.state.flight, `The fixture requires galaxy ${galaxy}'s flight`);
   const flight = model.state.flight;
   model.state.progress[galaxy].introduced = true;
@@ -391,7 +390,6 @@ export function keylineFixture(galaxy) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3, 4, 5, 6];
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight;
   assert.ok(flight, `The keyline proof requires galaxy ${galaxy}'s flight`);
   model.state.progress[galaxy].introduced = true;
@@ -475,7 +473,6 @@ export function hubFixture() {
     stage: 5,
   });
   model.startGalaxy(2);
-  playOpening(model);
   model.state.dialogue = null;
   Object.assign(model.state.progress[2], { known: ["hub"], stations: ["hub"] });
   const flight = model.state.flight;

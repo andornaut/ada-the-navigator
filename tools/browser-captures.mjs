@@ -63,7 +63,7 @@ const watchdog = setTimeout(() => {
 const [
   { GameModel },
   { CONTENT },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { enemyActorDefinition },
   { enemyActorAvailable },
@@ -284,7 +284,6 @@ function heavyFixture(galaxy, heavies, pickups = []) {
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
   model.startGalaxy(galaxy);
-  playOpening(model);
   assert.ok(model.state.flight, `Heavy fixture requires galaxy ${galaxy}'s flight`);
   const flight = model.state.flight;
   model.state.progress[galaxy].introduced = true;

@@ -22,7 +22,7 @@ import { createEnemy, enemyEffects, type EnemyState, stepEnemy } from "../model/
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 
 interface Heavy {
   archetype: EnemyActorKind;
@@ -97,7 +97,6 @@ function fixtureFactory() {
       "assert",
       "GameModel",
       "CONTENT",
-      "playOpening",
       "supportEntropy",
       "SAVE_RESTORE",
       "restoreSave",
@@ -111,7 +110,6 @@ function fixtureFactory() {
     assert,
     GameModel,
     CONTENT,
-    playOpening,
     supportEntropy,
     SAVE_RESTORE,
     restoreSave,

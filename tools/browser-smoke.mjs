@@ -1143,7 +1143,7 @@ try {
     { CONTENT },
     { MAP_JUMP_COST },
     { ensureDestination, populateFlight, routeBlocked, teleport: teleportFlight },
-    { playOpening, relaunch, supportEntropy },
+    { relaunch, supportEntropy },
     { SAVE_RESTORE, SAVE_VERSION, restoreSave: restoreCalm },
     { ACHIEVEMENTS },
     { ACHIEVEMENTS_PER_PAGE },
@@ -2148,7 +2148,6 @@ try {
 
   const safeInput = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   safeInput.startGalaxy(1);
-  playOpening(safeInput);
   Object.assign(safeInput.state.progress[1], {
     introduced: true,
     stage: 1,
@@ -3846,7 +3845,6 @@ try {
     stage: 5,
   });
   hubInput.startGalaxy(2);
-  playOpening(hubInput);
   hubInput.state.dialogue = null;
   Object.assign(hubInput.state.progress[2], { known: ["hub"], stations: ["hub"] });
   const hubFlight = hubInput.state.flight;
@@ -5482,7 +5480,6 @@ try {
     stage: 5,
   });
   cargoSetup.startGalaxy(2);
-  playOpening(cargoSetup);
   cargoSetup.state.dialogue = null;
   Object.assign(cargoSetup.state.progress[2], { known: ["hub"], stations: ["hub"] });
   ensureDestination(CONTENT, "hub", cargoSetup.state.flight);
@@ -5557,7 +5554,6 @@ try {
   // This fixture proves only the saved-state UI boundary, not completion of the quest in a browser.
   const fixture = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   fixture.startGalaxy(1);
-  playOpening(fixture);
   assert.ok(fixture.state.flight, "The real model must create a valid flight");
   Object.assign(fixture.state.progress[1], {
     stage: 4,
@@ -5796,7 +5792,6 @@ try {
   claimModel.state.unlocked = [1, 2];
   claimModel.state.prologueSeen = true;
   claimModel.startGalaxy(2);
-  playOpening(claimModel);
   if (claimModel.state.mode !== "space") {
     claimModel.jump();
   }
@@ -5873,7 +5868,6 @@ try {
   function combatFixture(archetype, offset, missile) {
     const combat = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     combat.startGalaxy(1);
-    playOpening(combat);
     assert.ok(combat.state.flight, "Combat fixture requires a canonical flight");
     const flight = combat.state.flight;
     combat.state.progress[1].introduced = true;
@@ -6281,7 +6275,6 @@ try {
   function blastFixture(weapon) {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight;
     assert.ok(flight, "The blast proof requires galaxy one's flight");
     model.state.progress[1].introduced = true;
@@ -6548,7 +6541,6 @@ try {
   async function provePhaserFollow() {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight;
     assert.ok(flight, "The Phaser proof requires galaxy one's flight");
     model.state.progress[1].introduced = true;
@@ -6686,7 +6678,6 @@ try {
     ]);
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight;
     assert.ok(flight, "The turned scan proof requires galaxy one's flight");
     Object.assign(model.state.progress[1], { introduced: true });

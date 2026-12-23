@@ -21,7 +21,7 @@ const [
   { GameModel },
   { CONTENT },
   { ECONOMY },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ensureStation },
   { stationsNear },
@@ -58,7 +58,6 @@ function flightModel() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 3];
   model.startGalaxy(GALAXY);
-  playOpening(model);
   const flight = model.state.flight;
   assert.ok(flight, "The fixture requires Sunflower's flight");
   model.state.dialogue = null;

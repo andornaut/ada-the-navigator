@@ -22,7 +22,7 @@ const [
   { GameModel },
   { CONTENT },
   { ECONOMY },
-  { playOpening, supportEntropy },
+  { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ensureDestination, ensureStation },
   { settlementsNear, stationsNear },
@@ -80,7 +80,6 @@ function dockedModel(galaxy) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = GALAXIES;
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight;
   assert.ok(flight, `The fixture requires galaxy ${galaxy}'s flight`);
   // A resolved chapter offers its activity and community projects, so the Jobs pane shares the
