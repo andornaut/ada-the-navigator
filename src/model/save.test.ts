@@ -379,6 +379,12 @@ describe("combat save boundary", () => {
     { pursuitSeconds: -1 },
     { returnSeconds: -1 },
     { hardpoints: [] },
+    { packId: 0 },
+    { hullGraceUntil: -1 },
+    { hullRecovery: { readyAt: -1, updatedAt: 0 } },
+    { lineOfSight: { age: 9.5, clear: true } },
+    { patrolFlip: { at: 8.5, side: 0 } },
+    { provocationCued: true },
   ])("rejects malformed enemy state %j", (change) => {
     const snapshot = combatSnapshot();
     Object.assign(snapshot.flight.objects[0]!.enemy!, change);
