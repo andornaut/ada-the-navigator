@@ -63,7 +63,7 @@ const json = (path: string | undefined): unknown => {
 // Each manifest's sidecars map, which names the jets and hardpoints files its crafts load.
 const coreSidecars = readSidecars(CORE_MANIFEST.sidecars)!;
 const galaxySidecars = new Map(
-  [...GALAXY_MANIFESTS].map(([galaxy, { sidecars }]) => [GALAXY_ID[galaxy], sidecars]),
+  [...GALAXY_MANIFESTS].map(([galaxy, { sidecars }]) => [GALAXY_ID[galaxy] as string, sidecars]),
 );
 // The manifest that lists each entry, a galaxy's or the core's, whose sidecars name its files.
 const ownerOf = new Map<string, string>([

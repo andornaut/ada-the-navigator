@@ -7,7 +7,7 @@ import { FakeAudio, type FakeNode } from "../testing/fakeAudio.ts";
 import { markdownSection, markdownTable, tableRecords } from "../testing/markdownTable.ts";
 import { FeedbackSound } from "./index.ts";
 import { LOOKAHEAD, Music, type MusicView } from "./music.ts";
-import { BEDS, pitch } from "./musicScores.ts";
+import { BEDS, type BedScore, type MusicPlace, pitch } from "./musicScores.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -27,7 +27,6 @@ const FLIGHT: MusicView = {
   place: "sunflower",
 };
 const START: MusicView = { ...FLIGHT, place: "startup" };
-const SILENT: MusicView = { ...FLIGHT, place: undefined };
 
 const NOISE = {} as AudioBuffer;
 
@@ -70,12 +69,12 @@ describe("music scores", () => {
     tableRecords(markdownTable(markdownSection(SPEC, heading), ...columns));
 
   it("match Art's bed tables and melodies", () => {
-    for (const [bed, name] of [
-      ["startup", "Startup"],
-      ["sunflower", "Sunflower"],
-    ] as const) {
-      const score = BEDS[bed];
-      const row = table("## Beds", "Bed", "Chord length").find(({ Bed }) => Bed === name)!;
+    const beds = table("## Beds", "Bed", "Chord length");
+    expect(beds.map(({ Bed }) => Bed!.toLowerCase()).sort()).toEqual(Object.keys(BEDS).sort());
+    const steps = table("### Melodies", "Bed", "Steps");
+    for (const row of beds) {
+      const name = row.Bed!;
+      const score: BedScore = BEDS[name.toLowerCase() as MusicPlace];
       expect(row).toEqual({
         Bed: name,
         "Chord length": `${score.chordLength} s`,
@@ -88,11 +87,17 @@ describe("music scores", () => {
       });
       const chords = table("## Beds", "Bed", "Chord 1").find(({ Bed }) => Bed === name)!;
       expect(Object.values(chords).slice(1)).toEqual(score.chords.map((notes) => notes.join(", ")));
+      if (name !== "Startup") {
+        const notes = steps
+          .filter(({ Bed }) => Bed === name)
+          .flatMap(({ Notes }) => Notes!.split(", "));
+        const step = name === "Earth" ? 1 : 1.25;
+        expect(notes).toHaveLength((score.chordLength * score.chords.length) / step);
+        const played = notes.map(() => ".");
+        score.melody.forEach(({ at, note }) => (played[at / step] = note));
+        expect(played).toEqual(notes);
+      }
     }
-    const steps = table("### Melodies", "Steps").flatMap(({ Notes }) => Notes!.split(", "));
-    const played = steps.map(() => ".");
-    BEDS.sunflower.melody.forEach(({ at, note }) => (played[at / 1.25] = note));
-    expect(played).toEqual(steps);
     expect(BEDS.startup.melody.map(({ at, note }) => `${note} ${at}`)).toEqual([
       "G4 1",
       "C5 2",
@@ -105,6 +110,18 @@ describe("music scores", () => {
     ]);
     expect(pitch("A4")).toBe(440);
     expect(pitch("C4")).toBeCloseTo(261.626, 3);
+    expect(pitch("F#4")).toBeCloseTo(369.994, 3);
+  });
+
+  it("move the encounter notes by Art's semitones, with no layer on Startup or Earth", () => {
+    const moves = table("## Encounter layer", "Galaxy", "Semitones").map((row) => [
+      row.Galaxy!.toLowerCase(),
+      Number(row.Semitones),
+    ]);
+    expect(moves).toHaveLength(5);
+    expect(
+      Object.fromEntries(Object.entries(BEDS).map(([bed, { encounter }]) => [bed, encounter])),
+    ).toEqual({ earth: null, startup: null, sunflower: 0, ...Object.fromEntries(moves) });
   });
 });
 
@@ -292,6 +309,20 @@ describe("music scheduling", () => {
     },
   );
 
+  it("moves the ostinato, its octave and the stab, and no percussion, to fit the bed", () => {
+    const frequencies = (place: MusicPlace) => {
+      const { layer, music } = fixture();
+      music.update({ ...FLIGHT, boss: "engaged", danger: true, place });
+      return layer().map((node) => (node.kind === "buffer" ? 0 : node.frequency.value));
+    };
+    const home = frequencies("sunflower");
+    const moved = frequencies("andromeda");
+    expect(home.filter(Boolean).length).toBeGreaterThan(8);
+    expect(moved).toHaveLength(home.length);
+    moved.forEach((value, index) => expect(value).toBeCloseTo(home[index]! * 2 ** (7 / 12), 6));
+    expect(frequencies("earth")).toEqual([]);
+  });
+
   it("starts nothing more than a second ahead and releases every node that ends", () => {
     const { audio, music, run } = fixture();
     music.update({ ...FLIGHT, boss: "engaged", danger: true });
@@ -308,7 +339,7 @@ describe("music scheduling", () => {
     expect(LOOKAHEAD).toBeLessThanOrEqual(1);
     expect(seen).toBeGreaterThan(3000);
     expect(most).toBeLessThan(130);
-    music.update(SILENT);
+    music.update({ ...FLIGHT, hidden: true });
     run(2.25);
     expect(audio.live).toEqual([audio.nodes[0]]);
     expect(vi.getTimerCount()).toBe(0);

@@ -308,7 +308,7 @@ it("feeds Music each frame's place, danger, boss, cover and page visibility", ()
   document.hidden = false;
 
   flight.galaxy = 2;
-  expect(heard()).toEqual({ ...calm, place: undefined });
+  expect(heard()).toEqual({ ...calm, place: "cartwheel" });
   scene.model = relaunch(CONTENT, null);
   expect(scene.model.screen).toBe("start");
   scene.settingsOpen = true;

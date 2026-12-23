@@ -1,3 +1,4 @@
+import { GALAXY_ID } from "../data/galaxies.ts";
 import type { GameModel } from "../model/game/index.ts";
 import type { Music } from "../platform/index.ts";
 
@@ -21,12 +22,7 @@ export function observeMusic(
     danger: model.inDanger,
     flight,
     hidden,
-    place: flying
-      ? flight.galaxy === 1
-        ? "sunflower"
-        : undefined
-      : model.screen === "start"
-        ? "startup"
-        : undefined,
+    // Away from Start and flight, Ada is on Earth: its story, her room and boarding.
+    place: flying ? GALAXY_ID[flight.galaxy] : model.screen === "start" ? "startup" : "earth",
   });
 }

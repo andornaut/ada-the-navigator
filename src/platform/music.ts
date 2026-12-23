@@ -23,8 +23,7 @@ export interface MusicView {
   /** The flight itself, so a restarted or loaded flight begins a new fight. */
   readonly flight: object | null;
   readonly hidden: boolean;
-  /** Undefined where no bed is specified. */
-  readonly place: MusicPlace | undefined;
+  readonly place: MusicPlace;
 }
 
 /** Notes start at most this far ahead of the audio clock. */
@@ -315,11 +314,20 @@ class Layer {
   private readonly context: AudioContext;
   private readonly noise: AudioBuffer;
   private readonly origin: number;
+  /** What the bed's semitones multiply each note's frequency by. */
+  private readonly shift: number;
 
-  constructor(context: AudioContext, noise: AudioBuffer, output: AudioNode, origin: number) {
+  constructor(
+    context: AudioContext,
+    noise: AudioBuffer,
+    output: AudioNode,
+    origin: number,
+    semitones: number,
+  ) {
     this.context = context;
     this.noise = noise;
     this.origin = origin;
+    this.shift = 2 ** (semitones / 12);
     this.fader = new Fader(context, output, 0);
     const { node } = this.fader;
     this.click = filter(context, node, "bandpass", LAYER.click.bandpass);
@@ -355,7 +363,7 @@ class Layer {
     const { drum, ostinato, stab } = LAYER;
     const parts: Record<keyof typeof this.parts, readonly number[]> = this.parts;
     const accent = ostinato.accents.includes(step) ? 1 : ostinato.unaccented;
-    const frequency = pitch(ostinato.notes[(step - 1) % ostinato.notes.length]!);
+    const frequency = this.shift * pitch(ostinato.notes[(step - 1) % ostinato.notes.length]!);
     this.tone(this.ostinato, "triangle", [frequency], at, {
       ...ostinato,
       gain: ostinato.gain * accent,
@@ -374,7 +382,8 @@ class Layer {
       this.burst(this.shaker, at, LAYER.shaker);
     }
     if (parts.stab.includes(step)) {
-      this.tone(this.stab, "triangle", stab.notes.map(pitch), at, stab);
+      const chord = stab.notes.map((note) => this.shift * pitch(note));
+      this.tone(this.stab, "triangle", chord, at, stab);
     }
   }
 
@@ -416,7 +425,7 @@ export class Music {
   private covered = false;
   private cueUntil = -Infinity;
   /** The place last heard, or null when the next bed starts from a stop, not a place change. */
-  private heard: MusicPlace | "silent" | null = null;
+  private heard: MusicPlace | null = null;
   private resume: { readonly place: MusicPlace; readonly position: number } | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private readonly runningContext: () => AudioContext | undefined;
@@ -517,7 +526,7 @@ export class Music {
       this.bed = new Bed(context, this.random, this.output.node, place, now - position);
       this.bed.fader.fade(now, [this.heard === null ? on : change, 1]);
     }
-    this.heard = audible ? (place ?? "silent") : null;
+    this.heard = place ?? null;
     if (this.bed) {
       this.followDanger(context, this.bed, now, view);
       const until = now + LOOKAHEAD;
@@ -584,12 +593,13 @@ export class Music {
       this.layer.close(now);
       this.layer = undefined;
     }
-    if (view.danger && BEDS[bed.place].encounter) {
+    const semitones = BEDS[bed.place].encounter;
+    if (view.danger && semitones !== null) {
       if (!this.layer) {
         // The layer's steps share the melody's grid: four fill one of its steps.
         const steps = Math.ceil((now - bed.origin) / LAYER.step);
         const origin = bed.origin + steps * LAYER.step;
-        this.layer = new Layer(context, this.noise(context), this.output!.node, origin);
+        this.layer = new Layer(context, this.noise(context), this.output!.node, origin, semitones);
       } else if (this.layer.endsAt === undefined) {
         return;
       }

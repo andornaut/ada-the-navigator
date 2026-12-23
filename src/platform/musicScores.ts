@@ -3,10 +3,11 @@
 
 const SEMITONES = { A: 9, B: 11, C: 0, D: 2, E: 4, F: 5, G: 7 };
 
-/** A natural note in equal temperament, A4 at 440 Hz. */
+/** A note such as C4 or F#4 in equal temperament, A4 at 440 Hz. */
 export function pitch(note: string): number {
-  const semitone = SEMITONES[note[0] as keyof typeof SEMITONES];
-  return 440 * 2 ** ((semitone - 9) / 12 + Number(note.slice(1)) - 4);
+  const sharp = note[1] === "#" ? 1 : 0;
+  const semitone = SEMITONES[note[0] as keyof typeof SEMITONES] + sharp;
+  return 440 * 2 ** ((semitone - 9) / 12 + Number(note.slice(1 + sharp)) - 4);
 }
 
 export interface MelodyNote {
@@ -20,8 +21,8 @@ export interface BedScore {
   readonly chordLength: number;
   /** Four pad notes a chord, and as many chords as fill the loop. */
   readonly chords: readonly (readonly string[])[];
-  /** Whether danger adds the encounter layer here. */
-  readonly encounter: boolean;
+  /** Semitones the encounter layer's notes move by here, or null where danger adds no layer. */
+  readonly encounter: number | null;
   readonly melody: readonly MelodyNote[];
   readonly melodyAttack: number;
   readonly melodyGain: number;
@@ -32,12 +33,117 @@ export interface BedScore {
 
 const MELODY_STEP = 1.25;
 
-const steps = (row: string): MelodyNote[] =>
-  row
-    .split(" ")
-    .flatMap((note, index) => (note === "." ? [] : [{ at: index * MELODY_STEP, note }]));
+const steps = (row: string, step = MELODY_STEP): MelodyNote[] =>
+  row.split(" ").flatMap((note, index) => (note === "." ? [] : [{ at: index * step, note }]));
 
 export const BEDS = {
+  andromeda: {
+    chordLength: 10,
+    chords: [
+      ["D3", "A3", "E4", "F#4"],
+      ["B2", "F#3", "A3", "D4"],
+      ["E3", "B3", "E4", "G#4"],
+      ["A2", "E3", "C#4", "F#4"],
+    ],
+    encounter: 7,
+    melody: steps(
+      "D4 F#4 A4 . E5 . . . " +
+        "B4 . A4 F#4 . D4 . . " +
+        "E4 G#4 B4 . E5 . F#5 . " +
+        "C#5 . A4 . E4 . . .",
+    ),
+    melodyAttack: 0.04,
+    melodyGain: 0.0034,
+    melodyRelease: 1.8,
+    padGain: 0.00115,
+    padLowpass: 1200,
+  },
+  cartwheel: {
+    chordLength: 10,
+    chords: [
+      ["A2", "E3", "A3", "C4"],
+      ["D3", "A3", "C4", "F#4"],
+      ["A2", "E3", "G3", "C4"],
+      ["E2", "B2", "G3", "D4"],
+    ],
+    encounter: 5,
+    melody: steps(
+      "A4 . . E4 G4 . A4 . " +
+        ". F#4 . D4 . . F#4 . " +
+        "A4 . C5 . B4 G4 . . " +
+        "E4 . G4 . B4 . . .",
+    ),
+    melodyAttack: 0.012,
+    melodyGain: 0.0036,
+    melodyRelease: 1.1,
+    padGain: 0.0012,
+    padLowpass: 1000,
+  },
+  earth: {
+    chordLength: 8,
+    chords: [
+      ["F2", "C3", "A3", "E4"],
+      ["E2", "B2", "G3", "D4"],
+      ["D3", "A3", "C4", "F4"],
+      ["C3", "G3", "C4", "E4"],
+    ],
+    encounter: null,
+    melody: steps(
+      "A4 . C5 . G4 . . E4 " +
+        ". G4 . B4 . . G4 . " +
+        "F4 . A4 . C5 . . A4 " +
+        "G4 . C5 . D5 . E5 .",
+      1,
+    ),
+    melodyAttack: 0.04,
+    melodyGain: 0.0036,
+    melodyRelease: 1.8,
+    padGain: 0.00115,
+    padLowpass: 1000,
+  },
+  needle: {
+    chordLength: 10,
+    chords: [
+      ["F#2", "C#3", "A3", "E4"],
+      ["D3", "A3", "C#4", "F#4"],
+      ["A2", "E3", "B3", "C#4"],
+      ["E3", "B3", "E4", "G#4"],
+    ],
+    encounter: 2,
+    melody: steps(
+      "C#5 F#4 . A4 C#5 F#4 . . " +
+        "D5 F#4 . A4 C#5 . A4 . " +
+        "E5 A4 . B4 C#5 A4 . . " +
+        "B4 E4 . G#4 B4 . . .",
+    ),
+    melodyAttack: 0.008,
+    melodyGain: 0.0034,
+    melodyRelease: 0.8,
+    padGain: 0.00105,
+    padLowpass: 1300,
+  },
+  phantom: {
+    chordLength: 12.5,
+    chords: [
+      ["C#3", "G#3", "B3", "E4"],
+      ["A2", "E3", "G#3", "C#4"],
+      ["D3", "A3", "C#4", "F#4"],
+      ["F#2", "C#3", "A3", "E4"],
+    ],
+    encounter: -3,
+    melody: steps(
+      "G#4 . . . E4 . . . " +
+        ". . . . C#5 . . . " +
+        "G#4 . . . A4 . . . " +
+        "F#4 . . D4 . . . . " +
+        "E4 . . C#4 . . . .",
+    ),
+    melodyAttack: 0.4,
+    melodyGain: 0.0034,
+    melodyRelease: 3.5,
+    padGain: 0.0013,
+    padLowpass: 700,
+  },
   startup: {
     chordLength: 8,
     chords: [
@@ -46,7 +152,7 @@ export const BEDS = {
       ["F2", "C3", "A3", "G4"],
       ["G2", "D3", "B3", "A4"],
     ],
-    encounter: false,
+    encounter: null,
     melody: [
       { at: 1, note: "G4" },
       { at: 2, note: "C5" },
@@ -71,7 +177,7 @@ export const BEDS = {
       ["C3", "G3", "B3", "E4"],
       ["D3", "A3", "D4", "G4"],
     ],
-    encounter: true,
+    encounter: 0,
     melody: steps(
       "G4 . B4 D5 . E5 . B4 " +
         "A4 . G4 . D5 . . A4 " +
@@ -83,6 +189,27 @@ export const BEDS = {
     melodyRelease: 1.4,
     padGain: 0.00115,
     padLowpass: 1100,
+  },
+  whirlpool: {
+    chordLength: 10,
+    chords: [
+      ["D3", "A3", "C4", "F4"],
+      ["C3", "G3", "D4", "E4"],
+      ["G2", "D3", "B3", "E4"],
+      ["A2", "E3", "C4", "G4"],
+    ],
+    encounter: -2,
+    melody: steps(
+      "D5 . A4 C5 . F4 . . " +
+        "E4 . G4 C5 . . G4 . " +
+        "B4 . D5 G4 . . E4 . " +
+        "C5 . A4 E4 . G4 . .",
+    ),
+    melodyAttack: 0.25,
+    melodyGain: 0.0034,
+    melodyRelease: 3,
+    padGain: 0.00125,
+    padLowpass: 800,
   },
 } as const satisfies Record<string, BedScore>;
 

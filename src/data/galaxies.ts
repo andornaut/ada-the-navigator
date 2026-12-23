@@ -13,14 +13,14 @@ export const GALAXY_NUMBERS: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
  * Each galaxy's stable id, which Art keys every per-galaxy file by (art/galaxies.md): the core
  * manifest's galaxy map, galaxies.json, the backdrop tints and the selector previews.
  */
-export const GALAXY_ID: Readonly<Record<GalaxyNumber, string>> = {
+export const GALAXY_ID = {
   1: "sunflower",
   2: "cartwheel",
   3: "whirlpool",
   4: "needle",
   5: "andromeda",
   6: "phantom",
-};
+} as const satisfies Record<GalaxyNumber, string>;
 
 /**
  * The entries of a map keyed by stable galaxy id, by GalaxyNumber, each through `read`: a galaxy
