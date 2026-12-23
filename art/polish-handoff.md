@@ -33,7 +33,7 @@ Each of these is drawn on main from the linked specification.
 | Bolt, pellet, Multi-Laser fan  | [Weapons, bolt, pellet and fan](weapons.md#bolt-pellet-and-fan)                                                                                              |
 | Blast, beams, contacts, sparks | [Weapons, blasts](weapons.md#missile-blasts)                                                                                                                 |
 | Ring burst, shockwave          | [Weapons, ring burst](weapons.md#ring-burst)                                                                                                                 |
-| Pull streak                    | [Stardust](stardust.md#optional-pull-streak)                                                                                                                 |
+| Pull streak                    | [Stardust](stardust.md#pull-streak)                                                                                                                          |
 | Quantum jump iris rim          | [Quantum jump](quantum-jump.md#rendering): `quantum-jump.json` `iris`, a 5 px `#dcc3f2` rim from r to r + 5 and a 3 px ink `#181425` line centred at r + 6.5 |
 
 ## Disabled frames

@@ -816,7 +816,7 @@ existing pulse. The flash is 2.40:1 against the filled shield.
 
 The pill's segment icons and the [Ship card](layout.md#ship-card)'s cargo rows:
 20 by 20 pixel art in the UI subset, single `rest` frame, nearest-neighbour.
-`icon-stardust-20` is in [Stardust](stardust.md#hud-icon); the other three
+`icon-stardust-20` is in [Stardust](stardust.md#ui-icon); the other three
 rebuild with `node art/tools/cargo-icons.ts`, each inside its own 1 px ink
 edge `#181425`, so on a light field it needs no added outline.
 

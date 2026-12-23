@@ -77,7 +77,7 @@ select a family. Rendering projects the contact and direction once.
 | Mine                         | `shockwave`     | An amber ground-plane ring over a cream ellipse            |
 
 `impactEffect`, `IMPACT_STYLE` and the shared spark/blast constants in
-[`weaponEffects.ts`](../src/game/weaponEffects.ts) are the canonical presentation
+[`weaponEffects.ts`](../src/art/weaponEffects.ts) are the canonical presentation
 coefficients. The existing renderer consumes their `EffectShape` records and light-field
 edges. The ripple and every enemy fade take their values from
 [enemy-weapons.json](../public/art/enemy-weapons.json); there is no duplicated weapon

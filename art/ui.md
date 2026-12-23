@@ -21,7 +21,7 @@ The [Shop, Jobs and Projects icons](shop-icons.md) load SVGs directly from
 `/art/ui/icons/`.
 The [24px gear](settings-icon.md#24px-gear) supplies `icon-settings-nav-24` the same way.
 The [Achievements navigation icon](achievements-icon.md) supplies `icon-achievements` the same way.
-[Stardust](stardust.md#hud-icon) supplies `icon-stardust` and `icon-stardust-20` the same way.
+[Stardust](stardust.md#ui-icon) supplies `icon-stardust` and `icon-stardust-20` the same way.
 [The rock](rock.md#sheets) supplies `icon-rock`, `icon-rock-24`, `icon-rock-32` and `rock-closeup` the same way.
 [The holodisk](holodisk.md#item-icon) supplies `icon-holodisk-24` the same way; its `icon-holodisk` and `icon-holodisk-20` are SVG icons.
 `ui-pause` is Chibi's pause button sheet from commit

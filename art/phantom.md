@@ -120,7 +120,7 @@ Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
 sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
 4 px padding round a centred pivot, no jets and no collision parts. Files are
 `/art/phantom/{craft}-{k}[-{a,b}].svg`;
-[phantom/tow.json](../public/art/phantom/tow.json), linked from
+[phantom/friendly-tow.json](../public/art/phantom/friendly-tow.json), linked from
 [Phantom's manifest](../public/art/phantom/manifest.json) as `tow`, gives each craft's
 `frame`, `display`, `blink` and `frameMs`, and `headings[k].tow`, the tow point
 in frame px.

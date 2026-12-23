@@ -301,7 +301,7 @@ Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
 sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
 4 px padding round a centred pivot, no jets and no collision parts. Files are
 `/art/andromeda/{craft}-{k}[-{a,b}].svg`;
-[andromeda/tow.json](../public/art/andromeda/tow.json), linked from
+[andromeda/friendly-tow.json](../public/art/andromeda/friendly-tow.json), linked from
 [Andromeda's manifest](../public/art/andromeda/manifest.json) as `tow`, gives each craft's
 `frame`, `display`, `blink` and `frameMs`, and `headings[k].tow`, the tow point
 in frame px.

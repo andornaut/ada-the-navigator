@@ -280,7 +280,7 @@ Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
 sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
 4 px padding round a centred pivot, no jets and no collision parts. Files are
 `/art/whirlpool/{craft}-{k}[-{a,b}].svg`;
-[whirlpool/tow.json](../public/art/whirlpool/tow.json), linked from
+[whirlpool/friendly-tow.json](../public/art/whirlpool/friendly-tow.json), linked from
 [Whirlpool's manifest](../public/art/whirlpool/manifest.json) as `tow`, gives each craft's
 `frame`, `display`, `blink` and `frameMs`, and `headings[k].tow`, the tow point
 in frame px.
