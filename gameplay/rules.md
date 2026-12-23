@@ -2332,7 +2332,8 @@ any arrival calm zone, farthest from the arrivals when calm covers the whole
 area. When no spot clears everything, clearing Ada comes first, then the spared
 ships, then arrival calm; if nothing in the patrol area clears Ada, the search
 widens until a spot does and the guard patrols back. The site itself keeps its
-saved position and always enters with its guard.
+saved position, unless a launch plans it again under
+[Crowded Sunflower sites](#crowded-sunflower-sites), and always enters with its guard.
 Its support fighters number within the galaxy's fighter group range and do
 not count toward the encounter budget. When Ada comes within Talk range of a blocked destination, its guard is
 cued and flies toward her. The summons is released after the summons duration in the table below or once
@@ -2346,14 +2347,23 @@ cued again. Ambient frigate groups draw fighter escorts from the galaxy's fighte
 
 Plan actual required sites, guard hulls and exclusion zones before optional
 rocks or ambient encounters. Reserve required guard frigates before allocating
-their support. Failed placement remains an explicit blocked planning condition,
-not a whole empty route plan or story bypass. Preserve existing caps and
+their support. Failed placement, after any replanning below, remains an explicit
+blocked planning condition, not a whole empty route plan or story bypass. Preserve existing caps and
 required-guard assertions. Planning must not reveal hidden targets or grant a
 marker exception. Spawn guards near their station/objective outside its exclusion
 zone and patrol there, never remotely summon them toward Ada. The local
 Talk-range cue above is not a remote summons. Existing
 approved marker eligibility remains separate. Factory/world reservation interfaces are present at the inspected source;
 production lifecycle checks and acceptance are not established by this rule.
+
+### Crowded Sunflower sites
+
+A Sunflower launch before the galaxy's main quest is complete plans its undiscovered required
+sites at their saved positions. Positions that give every guard enough room are kept
+exactly. When a guard has no room, the launch plans all the undiscovered
+required sites again without their saved positions, and saves the new positions
+together. Discovered sites never move. If the new plan is blocked too, the
+launch fails with the blocked planning error and the save is unchanged.
 
 ### Spawn targets
 
