@@ -187,6 +187,18 @@ describe("conversation gap", () => {
     expect(talk.showing!.elapsed).toBeCloseTo(1, 6);
   });
 
+  it("resumes a set-aside line ahead of a higher-priority one that waited meanwhile", () => {
+    const talk = director();
+    lore(talk, "first", "A long line of station lore to read.");
+    run(talk, 1);
+    talk.chapterCue(astra("A story beat."));
+    run(talk, 0.05);
+    oreCue(talk);
+    tap(talk);
+    run(talk, 0.05);
+    expect(text(talk)).toBe("A long line of station lore to read.");
+  });
+
   /** A Use answer showing a second, set aside by a story beat that is then tapped away. */
   function answerUnderStoryBeat(relevant: () => boolean) {
     const talk = director();
