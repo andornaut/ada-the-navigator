@@ -72,6 +72,21 @@ export class Silhouettes {
     return key;
   }
 
+  /** Whether the frame's silhouette is held. */
+  holds(frame: Frame): boolean {
+    const key = this.key(frame);
+    return key !== undefined && this.held.has(key);
+  }
+
+  /** RGBA texels of the silhouettes held, shown and idle. */
+  heldBytes(): number {
+    let bytes = 0;
+    for (const entry of this.held.values()) {
+      bytes += entry.bytes;
+    }
+    return bytes;
+  }
+
   sweep(scale: number, inUse: (key: string) => boolean, remove: (key: string) => void): void {
     const idle: [string, number][] = [];
     let bytes = 0;

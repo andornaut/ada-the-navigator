@@ -302,7 +302,7 @@ export {
   readShipMaterials,
   ShipMaterialSources,
 } from "./shipMaterials.ts";
-export { Silhouettes } from "./silhouettes.ts";
+export { MAX_IDLE_BYTES, Silhouettes } from "./silhouettes.ts";
 export {
   FALLBACK_SPACE_PALETTE,
   galaxyPalettes,
