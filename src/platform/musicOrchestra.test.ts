@@ -187,7 +187,7 @@ async function graphs(semitones = 0, random = () => 0.25) {
       renders.push(new FakeOfflineAudio(length, sampleRate));
       return renders.at(-1) as unknown as OfflineAudioContext;
     },
-    hallImpulse(LOOP.sampleRate, random),
+    hallImpulse(LOOP.sampleRate),
     random,
   );
   let now = 0;
@@ -463,20 +463,15 @@ describe("orchestra render", () => {
   });
 
   it("shapes the impulse as low-passed noise that rises in 12 ms and decays", () => {
-    let seed = 1;
-    const random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
     const rms = (samples: Float32Array, from: number, to: number, rate: number) => {
       const part = samples.slice(Math.round(from * rate), Math.round(to * rate));
       return Math.sqrt(part.reduce((sum, value) => sum + value * value, 0) / part.length);
     };
     for (const rate of [24016, 48000]) {
-      const impulse = hallImpulse(rate, random);
+      const impulse = hallImpulse(rate);
       const energy = impulse.reduce((sum, value) => sum + value * value, 0);
-      // The squared samples sum to 1 at 48 kHz, and a lower rate keeps the hall as loud.
-      expect(energy).toBeCloseTo(48000 / rate, 4);
+      // The squared samples sum to 1 at 44.1 kHz, and a lower rate keeps the hall as loud.
+      expect(energy).toBeCloseTo(44100 / rate, 4);
       expect(Math.abs(impulse[0]!)).toBe(0);
       expect(rms(impulse, 0, 0.003, rate)).toBeLessThan(rms(impulse, 0.012, 0.03, rate) / 3);
       const fall = rms(impulse, 0.3, 0.5, rate) / rms(impulse, 0.02, 0.22, rate);
@@ -487,6 +482,36 @@ describe("orchestra render", () => {
       expect(rms(steps, 0.02, 0.22, rate)).toBeLessThan(rms(impulse, 0.02, 0.22, rate) * 0.9);
     }
   });
+});
+
+it("plays the approved hall on every load", () => {
+  const { sampleRate, seed: start } = {
+    sampleRate: Number(/At (\d+) Hz it comes from/u.exec(SPEC)![1]),
+    seed: Number(/starting at (\d+)/u.exec(SPEC)![1]),
+  };
+  expect(LOOP.sampleRate).toBe(sampleRate);
+  // The first filtered samples of the documented noise, up to the scale all samples share.
+  const angle = (2 * Math.PI * 2600) / sampleRate;
+  const alpha = Math.sin(angle) / (2 * 0.707);
+  let seed = start;
+  const x = Array.from({ length: 4 }, () => {
+    seed = Number((BigInt(seed) * 1664525n + 1013904223n) % 2n ** 32n);
+    return seed / 2 ** 31 - 1;
+  });
+  const y: number[] = [];
+  x.forEach((value, index) => {
+    const at = (list: number[], back: number) => list[index - back] ?? 0;
+    y.push(
+      (((1 - Math.cos(angle)) / 2) * (value + 2 * at(x, 1) + at(x, 2)) +
+        2 * Math.cos(angle) * at(y, 1) -
+        (1 - alpha) * at(y, 2)) /
+        (1 + alpha),
+    );
+  });
+  const impulse = hallImpulse(sampleRate);
+  for (const index of [2, 3]) {
+    expect(impulse[index]! / impulse[1]!).toBeCloseTo((y[index]! * index) / y[1]!, 5);
+  }
 });
 
 describe("orchestra loop point", () => {

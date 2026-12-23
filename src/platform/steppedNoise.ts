@@ -70,8 +70,7 @@ export const STEPPED_NOISES = {
 export type SteppedVoice = keyof typeof STEPPED_NOISES;
 
 /** The same run of values between -1 and 1 each time, so a cue always sounds alike. */
-export function whiteNoise(): () => number {
-  let seed = 1;
+export function whiteNoise(seed = 1): () => number {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2147483648 - 1;

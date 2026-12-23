@@ -1,5 +1,6 @@
 import { lowpass, oscillator } from "./musicNodes.ts";
 import { type MusicPlace, ORCHESTRA, pitch } from "./musicScores.ts";
+import { whiteNoise } from "./steppedNoise.ts";
 
 // The encounter layer's orchestra (art/music.md "Encounter layer"), rendered once a galaxy into
 // loops: scheduling its notes live costs too much during a fight.
@@ -29,7 +30,9 @@ export const LOOP = {
 };
 
 /** The rate at which the hall's squared samples sum to 1. */
-const HALL_RATE = 48000;
+const HALL_RATE = 44100;
+/** The noise run whose bar levels match the approved hall at the loops' rate. */
+const HALL_SEED = 165003;
 /** A slice adds notes to a loop's graph on the main thread, so it stays short. */
 const BUILD = {
   /** Seconds of the audio clock between slices. */
@@ -98,7 +101,7 @@ export function noteLength({ hold, part }: OrchestraNote): number {
 }
 
 /** The hall's impulse: low-passed noise under a straight attack and an exponential decay. */
-export function hallImpulse(sampleRate: number, random: () => number): Float32Array<ArrayBuffer> {
+export function hallImpulse(sampleRate: number): Float32Array<ArrayBuffer> {
   const { attack, decay, length, lowpass: cutoff } = ORCHESTRA.hall;
   const samples = new Float32Array(Math.round(length * sampleRate));
   const angle = (2 * Math.PI * cutoff) / sampleRate;
@@ -106,9 +109,10 @@ export function hallImpulse(sampleRate: number, random: () => number): Float32Ar
   const b1 = (1 - Math.cos(angle)) / (1 + alpha);
   const a1 = (-2 * Math.cos(angle)) / (1 + alpha);
   const a2 = (1 - alpha) / (1 + alpha);
+  const noise = whiteNoise(HALL_SEED);
   let [x1, x2, y1, y2, energy] = [0, 0, 0, 0, 0];
   for (let index = 0; index < samples.length; index++) {
-    const x = random() * 2 - 1;
+    const x = noise();
     const y = (b1 / 2) * (x + x2) + b1 * x1 - a1 * y1 - a2 * y2;
     x2 = x1;
     x1 = x;

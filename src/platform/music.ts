@@ -453,7 +453,7 @@ export class Music {
       this.resume = undefined;
       this.bed = new Bed(context, this.random, this.output.node, place, now - position);
       // The hall's impulse is computed here, with the first bed, and not later in flight.
-      this.impulse ??= hallImpulse(LOOP.sampleRate, Math.random);
+      this.impulse ??= hallImpulse(LOOP.sampleRate);
       this.bed.fader.fade(now, [this.heard === null ? on : change, 1]);
     }
     this.heard = place ?? null;
