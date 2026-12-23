@@ -8,6 +8,7 @@ import {
   drawKeylines,
   fillJetKeyline,
   keylineCopies,
+  keylineQuadGrid,
   keylineSprite,
   rasterised,
 } from "./sceneHud.ts";
@@ -314,6 +315,33 @@ describe("a keyline drawn as one quad", () => {
     expect(union).toEqual([8, 18, 32, 62]);
     expect(shares[0]).toEqual([2 / 24, 2 / 44, 20 / 24, 40 / 44]);
     expect(shares[2]).toEqual([0, 0, 20 / 24, 40 / 44]);
+  });
+
+  it("keeps the eight copies on a context that cannot draw the quad as they draw", () => {
+    const context = (over: {
+      bits?: unknown;
+      compiles?: boolean;
+      lost?: boolean;
+      precision?: number;
+    }) =>
+      ({
+        compileShader: () => undefined,
+        createShader: () => ({}),
+        deleteShader: () => undefined,
+        getParameter: () => ("bits" in over ? over.bits : 8),
+        getShaderParameter: () => over.compiles ?? true,
+        getShaderPrecisionFormat: () => ({ precision: over.precision ?? 23 }),
+        isContextLost: () => over.lost ?? false,
+        shaderSource: () => undefined,
+      }) as unknown as WebGLRenderingContext;
+
+    expect(keylineQuadGrid(context({}))).toBe(256);
+    expect(keylineQuadGrid(context({ bits: 4 }))).toBe(16);
+    expect(keylineQuadGrid(context({ precision: 0 }))).toBe(0);
+    expect(keylineQuadGrid(context({ compiles: false }))).toBe(0);
+    expect(keylineQuadGrid(context({ bits: null }))).toBe(0);
+    expect(keylineQuadGrid(context({ bits: 0 }))).toBe(0);
+    expect(keylineQuadGrid(context({ lost: true }))).toBe(0);
   });
 
   it("puts a coordinate on the rasteriser's subpixel grid", () => {

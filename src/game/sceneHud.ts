@@ -479,8 +479,40 @@ let copyMatrices:
   | { copy: GameObjects.Components.TransformMatrix; sprite: GameObjects.Components.TransformMatrix }
   | undefined;
 const copyQuad = new Float32Array(8);
-/** Subpixel steps per pixel of each context's rasteriser. */
-const subpixelGrids = new WeakMap<WebGLRenderingContext, number>();
+/** Each context's subpixel steps per pixel, or 0 where it cannot draw the keyline quad. */
+const quadGrids = new WeakMap<WebGLRenderingContext, number>();
+
+/**
+ * The context's subpixel steps per pixel when it can draw the keyline quad as the eight copies
+ * draw, or 0: the fragment needs high precision and must compile, and the copies' places need
+ * the rasteriser's subpixel precision. A lost context answers 0 and is asked again.
+ */
+export function keylineQuadGrid(gl: WebGLRenderingContext): number {
+  const known = quadGrids.get(gl);
+  if (known !== undefined) {
+    return known;
+  }
+  if (gl.isContextLost()) {
+    return 0;
+  }
+  const bits: unknown = gl.getParameter(gl.SUBPIXEL_BITS);
+  const precise =
+    (gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision ?? 0) > 0;
+  let grid = 0;
+  if (precise && typeof bits === "number" && Number.isInteger(bits) && bits > 0 && bits <= 16) {
+    const shader = gl.createShader(gl.FRAGMENT_SHADER);
+    if (shader) {
+      gl.shaderSource(shader, KEYLINE_FRAGMENT);
+      gl.compileShader(shader);
+      if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        grid = 2 ** bits;
+      }
+      gl.deleteShader(shader);
+    }
+  }
+  quadGrids.set(gl, grid);
+  return grid;
+}
 
 /** The drawing buffer's size and its rasteriser's subpixel steps per pixel. */
 type Raster = { grid: number; height: number; width: number };
@@ -571,16 +603,11 @@ function drawKeylineQuad(
   keyed: { depth: number | undefined; key: string; sprite: GameObjects.Image },
   silhouette: string,
   offsets: readonly Vec[],
+  grid: number,
 ): void {
   const { depth, key, sprite } = keyed;
   const camera = scene.cameras.main;
   const frame = scene.textures.getFrame(silhouette);
-  const gl = (scene.renderer as Renderer.WebGL.WebGLRenderer).gl;
-  let grid = subpixelGrids.get(gl);
-  if (grid === undefined) {
-    grid = 2 ** (gl.getParameter(gl.SUBPIXEL_BITS) as number);
-    subpixelGrids.set(gl, grid);
-  }
   const raster = { grid, height: scene.renderer.height, width: scene.renderer.width };
   const { shares, union } = keylineCopies(
     offsets.map((offset) => copyRect(camera, view, sprite, frame, offset, raster)),
@@ -626,6 +653,8 @@ export function drawKeylines(
   const used = new Set<string>();
   // The canvas draws through the camera's combined matrix.
   const view = scene.cameras?.main.getViewMatrix(false);
+  const gl = (scene.renderer as Renderer.WebGL.WebGLRenderer | undefined)?.gl;
+  const grid = view && gl ? keylineQuadGrid(gl) : 0;
   for (const { depth, key, sprite, width } of scene.keyed) {
     const offsets = keylineOffsets(width);
     if (!sprite.visible) {
@@ -641,8 +670,8 @@ export function drawKeylines(
       }
       continue;
     }
-    if (offsets.length === 8 && drawsAsOneQuad(sprite, view)) {
-      drawKeylineQuad(scene, view, { depth, key, sprite }, silhouette, offsets);
+    if (grid > 0 && offsets.length === 8 && drawsAsOneQuad(sprite, view)) {
+      drawKeylineQuad(scene, view, { depth, key, sprite }, silhouette, offsets, grid);
       continue;
     }
     let copies = scene.keylines.get(key);
