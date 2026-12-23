@@ -221,6 +221,8 @@ function prepareImage() {
         iidfile,
         "--file",
         "tests/container/Dockerfile",
+        "--build-arg",
+        `NODE_VERSION=${readFileSync(resolve(checkout, ".nvmrc"), "utf8").trim().replace(/^v/, "")}`,
         "-",
       ],
       {

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "cron": "0 * * * *",
-  "gate": ["make typecheck", "make boot-smoke"],
+  "gate": ["make typecheck", "make smoke"],
   "deploy": {
     "mode": "cloudflare",
     "skipPattern": "(\\.md$|^art/|^gameplay/)"

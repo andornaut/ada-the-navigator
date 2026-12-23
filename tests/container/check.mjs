@@ -24,7 +24,7 @@ import {
 //   most four processes. ship-materials-check.ts stays on demand: it takes about 2 minutes building
 //   the ship geometry.
 // - test:art: Compare regenerated output bytes for all sets or the named sets and their dependants.
-// - test:boot: the boot smoke suites, which the delivery gate runs through `make boot-smoke`.
+// - test:boot: the boot smoke suites, which the delivery gate runs through `make smoke`.
 // - build: bundle.
 // - bundle: the Vite build, naming the checked commit, which writes the Cloudflare Build Output
 //   to .cloudflare/output/v1/.
@@ -55,7 +55,7 @@ if (
     "lint-only": "make lint",
     test: "make test",
     "test:art": "tests/container/run test:art",
-    "test:boot": "make boot-smoke",
+    "test:boot": "make smoke",
     "test:game-kit": "tests/container/run test:game-kit",
   }[category];
   console.error(

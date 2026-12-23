@@ -26,7 +26,7 @@ four CPUs, four test workers and 4 GiB of memory.
 | `make check`                           | Complete container profile, the default Make target                     |
 | `make lint`, `make test`, `make build` | Optional aliases for this repository's categories                       |
 | `make typecheck`                       | `typecheck` in the check container, the first delivery gate step        |
-| `make boot-smoke`                      | `test:boot`: the three boot smoke suites, the second delivery gate step |
+| `make smoke`                           | `test:boot`: the three boot smoke suites, the second delivery gate step |
 
 `typecheck` covers `tsconfig.json` (the game, `cloudflare.config.ts` and
 `vite.config.ts`) and `tsconfig.node.json` (`art/build.ts`, `art/tools/` and
@@ -65,8 +65,8 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 
 The launcher `tests/container/run` builds the repository's custom
 dependency-cache image from the explicit `tests/container/context` inputs.
-`tests/container/Dockerfile` pins the Node.js image the checks run on, locally
-and in CI; the host tools use the version in `.nvmrc`. The launcher requires a
+`tests/container/Dockerfile` runs the checks on the Node.js version in `.nvmrc`,
+locally and in CI, and its build fails when the pinned digest holds another version. The launcher requires a
 `docker build` that offers `--resource` and `--ulimit` and exits 2 without them.
 Read-only Make categories extract into `/work/source` on the existing `/work`
 tmpfs.

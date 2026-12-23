@@ -24,7 +24,7 @@ its `node_modules` (see [check commands](development.md#container-profile-and-ci
 
 The detached receipt adapter keeps its direct `tests/container/check`
 categories and their recipes. The delivery gate runs `make typecheck` and
-`make boot-smoke` (see [delivery gate](delivery.md#delivery-gate)). Hook and type
+`make smoke` (see [delivery gate](delivery.md#delivery-gate)). Hook and type
 checks belong to `lint`; tests use at most four workers; build writes the
 Build Output `.cloudflare/output/v1/`. Source checks build with the Node.js image
 `tests/container/Dockerfile` pins.

@@ -7,14 +7,14 @@ its configuration and its commands; [development](development.md) covers the che
 ## Delivery gate
 
 `delivery-kit.json` lists the delivery gate as two host commands, `make typecheck`
-and `make boot-smoke`. Delivery Kit runs each in order with `sh -c` in a
+and `make smoke`. Delivery Kit runs each in order with `sh -c` in a
 detached worktree of the exact commit, after its source admission, and the first
 failure stops the gate. Delivery Kit starts no container of its own. Each Make
 target runs one category through `tests/container/run`, so the gate uses the
 same load admission (one-minute load below twice the CPU count), source snapshot, read-only
 copy, disabled networking and limits (four CPUs, four test workers, 4 GiB) as
 the other Make categories, and writes nothing to the worktree. `make typecheck`
-runs `typecheck`; `make boot-smoke` runs `test:boot`, Vitest on
+runs `typecheck`; `make smoke` runs `test:boot`, Vitest on
 `src/build/pages/bootProgress.test.ts`, `src/entry/bootstrap.test.ts` and
 `src/loading/startup.test.ts`. The gate omits the build: the hosted delivery
 workflow builds and deploys the Build Output.
