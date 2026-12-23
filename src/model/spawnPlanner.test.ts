@@ -19,6 +19,7 @@ import {
   type SpawnRegion,
   type SpawnRules,
   type SpawnSeeds,
+  warmRegion,
 } from "./spawn/planner/index.ts";
 import { periodicWorldGrid, worldCellKey } from "./world/index.ts";
 
@@ -1541,6 +1542,46 @@ describe("clumps", () => {
         rows: 2 * DEPTH + 1,
       }),
     );
+  });
+
+  it("warms a region's layers a few at a time for the same plan as without warming", () => {
+    const cell = { x: 2, y: 2 };
+    const neighbour = { x: 1, y: 2 };
+    const regionOf = (memo: SpawnMemo, exclusions: readonly ExclusionZone[] = []): SpawnRegion => ({
+      cell: { x: cell.x - DEPTH, y: cell.y - DEPTH },
+      columns: 2 * DEPTH + 1,
+      exclusions,
+      memo,
+      report: { cell, columns: 1, neighbours: ["enemies"], rows: 1 },
+      rows: 2 * DEPTH + 1,
+    });
+    // Two memos with the same past; one plans the region whole, a copy of the other warms it.
+    const whole = new SpawnMemo();
+    const kept = new SpawnMemo();
+    around(neighbour, { memo: whole });
+    around(neighbour, { memo: kept });
+    const warmed = kept.clone();
+    expect(warmRegion(clumped, seeds(5), regionOf(warmed), 0)).toBe(false);
+    let calls = 1;
+    while (!warmRegion(clumped, seeds(5), regionOf(warmed), 2)) {
+      calls++;
+    }
+    expect(calls).toBeGreaterThan(2);
+    const zone: ExclusionZone = {
+      applies: ["rock"],
+      rule: "protected",
+      shape: { kind: "disc", radius: 40, x: 0, y: 0 },
+    };
+    expect(warmed.warmedFor(regionOf(warmed, [zone]))).toBe(false);
+    expect(warmed.warmedFor(regionOf(warmed))).toBe(true);
+    const plan = planRegion(clumped, seeds(5), regionOf(whole));
+    expect(planRegion(clumped, seeds(5), regionOf(warmed))).toEqual(plan);
+    // The plan took the warmed layers, and both memos hold the same layers after it.
+    expect(warmed.warmedFor(regionOf(warmed))).toBe(false);
+    const next = { x: 3, y: 2 };
+    expect(around(next, { memo: warmed })).toEqual(around(next, { memo: whole }));
+    // The memo the copy came from is as it was.
+    expect(planRegion(clumped, seeds(5), regionOf(kept))).toEqual(plan);
   });
 
   it("forgets a memo's layers near a zone that joins or leaves the region's zones", () => {

@@ -228,6 +228,32 @@ describe("flight spawns from the planner", () => {
     expect(Math.max(...sizes)).toBeLessThanOrEqual((2 * reach + 1) ** 2);
   });
 
+  it("plans the chunks ahead of a drifting Ada and enters them with the same rocks", () => {
+    const origin = worldCellOrigin(grid, worldCellAt(grid, { x: ROUTE.from, y: ROUTE.y }));
+    const steps = 300;
+    // Ada waits beside her cell's east edge, drifting toward it or still, then crosses it.
+    const enter = (drifting: boolean) => {
+      const flight = createUnpopulatedFlight(CONTENT, GALAXY, WORLD_SEED, undefined, encounter);
+      flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
+      useEncounterRandom(flight, () => 0.999999);
+      for (let step = 0; step <= steps; step++) {
+        flight.player = { x: origin.x + grid.pitch + (step < steps ? -1 : 1), y: ROUTE.y };
+        flight.velocity = { x: drifting ? 1 : 0, y: 0 };
+        flight.shield = Infinity;
+        stepFlight(CONTENT, 1e-6, idle, flight);
+      }
+      return new Map(
+        flight.objects
+          .filter((object) => PLANNED.test(object.id) && !object.velocity)
+          .map(({ id, x, y }) => [id, { x, y }]),
+      );
+    };
+    const ahead = enter(true);
+    const column = worldCellAt(grid, { x: origin.x + grid.pitch + 1, y: ROUTE.y }).x + 2;
+    expect([...ahead.keys()].some((id) => chunkOf(id).startsWith(`${column},`))).toBe(true);
+    expect(ahead).toEqual(enter(false));
+  });
+
   it("loads the same chunk content whichever direction Ada approaches from", () => {
     const keys = inner(east);
     expect(inner(west)).toEqual(keys);

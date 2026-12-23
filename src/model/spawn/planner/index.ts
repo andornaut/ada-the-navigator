@@ -221,6 +221,18 @@ interface MemoRecord {
   statics?: ReadonlyMap<string, Arranged>;
 }
 
+/** A region's chunks, zones and sites, by which a warming plan's layers know their region. */
+const regionSignatures = new WeakMap<SpawnRegion, string>();
+function regionSignature(region: SpawnRegion): string {
+  let signature = regionSignatures.get(region);
+  if (signature === undefined) {
+    const { cell, columns, exclusions, report, rows, sites } = region;
+    signature = JSON.stringify([cell, columns, rows, report, exclusions, sites]);
+    regionSignatures.set(region, signature);
+  }
+  return signature;
+}
+
 /** Chebyshev distance in cells, the short way round a periodic world. */
 function cellDistance(periodCells: number | undefined, a: Vec, b: Vec): number {
   const along = (d: number) =>
@@ -237,15 +249,53 @@ function cellDistance(periodCells: number | undefined, a: Vec, b: Vec): number {
  * planning without it.
  */
 export class SpawnMemo {
-  private key?: {
-    readonly encounter: number;
-    readonly periodCells: number | undefined;
-    readonly rules: SpawnRules;
-    readonly world: number;
-  };
+  private key:
+    | {
+        readonly encounter: number;
+        readonly periodCells: number | undefined;
+        readonly rules: SpawnRules;
+        readonly world: number;
+      }
+    | undefined;
   private readonly records = new Map<string, MemoRecord>();
+  /** A warming plan's layers, in its region's frame, for the next plan of that region. */
+  private warm: { readonly layers: Map<string, unknown>; readonly signature: string } | undefined;
   /** The last region's zones that apply to rocks, by signature. */
   private zones: ReadonlyMap<string, ExclusionZone> | undefined;
+
+  /** A copy without warmed layers that later regions change apart from this memo. */
+  clone(): SpawnMemo {
+    const copy = new SpawnMemo();
+    copy.key = this.key;
+    copy.zones = this.zones;
+    for (const [key, record] of this.records) {
+      copy.records.set(key, {
+        ...record,
+        fits: new Map(record.fits),
+        landings: new Map(record.landings),
+      });
+    }
+    return copy;
+  }
+
+  /** Whether a warming plan of this region left its layers for the region's next plan. */
+  warmedFor(region: SpawnRegion): boolean {
+    return this.warm?.signature === regionSignature(region);
+  }
+
+  /**
+   * The layers a warming plan of this region left, begun when `warming` finds none. A plan that
+   * is not warming takes them, so no later plan reads them.
+   */
+  layersFor(region: SpawnRegion, warming: boolean): Map<string, unknown> | undefined {
+    const signature = regionSignature(region);
+    let warm = this.warm?.signature === signature ? this.warm : undefined;
+    if (warming) {
+      warm ??= { layers: new Map(), signature };
+    }
+    this.warm = warming ? warm : undefined;
+    return warm?.layers;
+  }
 
   /** The chunks it holds. */
   get size(): number {
@@ -276,6 +326,7 @@ export class SpawnMemo {
     ) {
       this.records.clear();
       this.zones = undefined;
+      this.warm = undefined;
       this.key = { encounter: seeds.encounter, periodCells, rules, world: seeds.world };
     }
     return this.records;
@@ -654,10 +705,53 @@ export function planRegion(
   region: SpawnRegion,
   draw?: LatticeDraw,
 ): SpawnPlan {
+  return planned(rules, seeds, region, draw)!;
+}
+
+/**
+ * Plans the rock layers `planRegion` would keep in the region's memo, at most `layers` of them,
+ * and returns whether none remain. `planRegion` of the same region then finds them there and
+ * plans the same rocks. Each call starts the rock pass again and reads the layers kept so far;
+ * with no layers it only records the region in the memo.
+ */
+export function warmRegion(
+  rules: SpawnRules,
+  seeds: SpawnSeeds,
+  region: SpawnRegion,
+  layers: number,
+): boolean {
+  return planned(rules, seeds, region, undefined, layers) !== undefined;
+}
+
+/** Ends a warming plan that has kept its share of layers. */
+const WARMED = Symbol("warmed");
+
+/** The region's plan; warming, only its rock pass, or undefined once `warm` layers are kept. */
+function planned(
+  rules: SpawnRules,
+  seeds: SpawnSeeds,
+  region: SpawnRegion,
+  draw?: LatticeDraw,
+  warm?: number,
+): SpawnPlan | undefined {
   validate(rules, region);
   const grid = periodicWorldGrid(rules, rules.chunkSize);
   const size = grid.pitch;
-  const area = chunks(rules, grid, region);
+  let records = region.memo?.recordsFor(rules, seeds, grid.periodCells);
+  // The rock layers by chunk. A warming plan leaves them in the memo, where its later calls and
+  // the region's next plan read them as planned, before the memo stores them by chunk origin.
+  // They also read the region's chunks and their insets, which the memo has recorded.
+  const layers =
+    (draw ? undefined : region.memo?.layersFor(region, warm !== undefined)) ??
+    new Map<string, unknown>();
+  const layer = <T>(name: string) =>
+    getOrInsertComputed(name, () => new Map<string, T>(), layers) as Map<string, T>;
+  const insets = layer<number>("insets");
+  const area = getOrInsertComputed(
+    "area",
+    () => chunks(rules, grid, region),
+    layers,
+  ) as readonly Chunk[];
   const regionChunks = area;
   const index = new SpatialIndex(Math.max(64, size / 4));
   for (const placed of draw?.placed ?? []) {
@@ -786,8 +880,6 @@ export function planRegion(
     landings: 2 * ring + 1,
     statics: 0,
   } as const;
-  let records = region.memo?.recordsFor(rules, seeds, grid.periodCells);
-  const insets = new Map<string, number>();
   const cellName = (chunk: Chunk) => `${chunk.cell.x},${chunk.cell.y}`;
   const number = (value: number) => (Math.round(value * 1000) / 1000).toString();
   // A position in the world's own frame, the same from every image of it.
@@ -827,12 +919,23 @@ export function planRegion(
       .map(enemySignature)
       .sort()
       .join(";");
+  // Counts a layer kept in the memo; a warming plan ends at its share.
+  let kept = 0;
+  const keep = () => {
+    if (warm !== undefined && ++kept >= warm) {
+      throw WARMED;
+    }
+  };
   let recorded = false;
   const record = () => {
     if (recorded || !records) {
       return;
     }
     recorded = true;
+    if (layers.has("recorded")) {
+      return;
+    }
+    layers.set("recorded", true);
     const enemyRing = Math.ceil((enemyGroupReach(rules) + rules.gap) / size);
     const envs = new Map<string, string>();
     const changed: Vec[] = [];
@@ -854,6 +957,7 @@ export function planRegion(
         records.clear();
         region.memo!.exchangeZones(undefined);
         records = undefined;
+        layers.delete("recorded");
         return;
       }
       envs.set(chunk.key, env);
@@ -1083,7 +1187,7 @@ export function planRegion(
   };
   // Each chunk's scattered and feature rocks, kind by kind. They depend only on the chunk, its
   // zones and enemy footprints, never on clumps, so a neighbour's clump can place around them.
-  const statics = new Map<string, ReadonlyMap<string, Arranged>>();
+  const statics = layer<ReadonlyMap<string, Arranged>>("statics");
   const staticsOf = (chunk: Chunk) => {
     const name = cellName(chunk);
     let kinds = statics.get(name);
@@ -1117,6 +1221,10 @@ export function planRegion(
           );
         }
         kinds = planned;
+        statics.set(name, kinds);
+        if (memo) {
+          keep();
+        }
       }
       statics.set(name, kinds);
     }
@@ -1129,7 +1237,7 @@ export function planRegion(
   // neighbouring clump's centre and clears the clump's earlier rocks, zones and enemy footprints.
   // It depends on no spill, so a neighbour's spill can place around it.
   // A chunk's clump centre in the region's frame, or undefined without a clump.
-  const centres = new Map<string, Vec | undefined>();
+  const centres = layer<Vec | undefined>("centres");
   const centreOf = (chunk: Chunk) => {
     const name = cellName(chunk);
     if (!centres.has(name)) {
@@ -1139,7 +1247,7 @@ export function planRegion(
     }
     return centres.get(name);
   };
-  const clumps = new Map<string, PlannedClump | undefined>();
+  const clumps = layer<PlannedClump | undefined>("clumps");
   const planClump = (chunk: Chunk): PlannedClump | undefined => {
     const target = chunk.band.rocks.find((rock) => rock.clump);
     const clump = target?.clump;
@@ -1243,6 +1351,9 @@ export function planRegion(
           };
         }
         clumps.set(name, value);
+        if (memo) {
+          keep();
+        }
       }
     }
     return clumps.get(name);
@@ -1317,16 +1428,13 @@ export function planRegion(
     return index;
   };
   // A chunk's base and its own spills: the base index holds both once its own spills are placed.
-  const bases = new Map<
-    string,
-    {
-      // Built when first needed: a memoized base's neighbours read its leftovers alone.
-      index?: SpatialIndex;
-      leftovers: SpillRock[];
-      placed: SpawnPlacement[];
-      rejected: string[];
-    }
-  >();
+  const bases = layer<{
+    // Built when first needed: a memoized base's neighbours read its leftovers alone.
+    index?: SpatialIndex;
+    leftovers: SpillRock[];
+    placed: SpawnPlacement[];
+    rejected: string[];
+  }>("bases");
   const baseOf = (chunk: Chunk) => {
     const name = cellName(chunk);
     let base = bases.get(name);
@@ -1380,6 +1488,9 @@ export function planRegion(
       };
     }
     bases.set(name, base);
+    if (memo) {
+      keep();
+    }
     return base;
   };
   // A chunk's base with its own spills, as an index.
@@ -1394,8 +1505,8 @@ export function planRegion(
   };
   // Where a leftover rock would sit among a chunk's scattered and feature rocks and every clump
   // that can reach it, from its own stream, or undefined.
-  const landingIndexes = new Map<string, SpatialIndex>();
-  const fits = new Map<string, Vec | undefined>();
+  const landingIndexes = layer<SpatialIndex>("landingIndexes");
+  const fits = layer<Vec | undefined>("fits");
   const fitIn = (chunk: Chunk, rock: SpillRock) => {
     const name = `${cellName(chunk)}:${spillKey(rock)}`;
     if (!fits.has(name)) {
@@ -1413,14 +1524,17 @@ export function planRegion(
         }
         const placed = placeSpill(chunk, rock, "fit", [index]);
         const at = typeof placed === "string" ? undefined : placed.at;
-        memo?.fits.set(key, at && { x: at.x - chunk.origin.x, y: at.y - chunk.origin.y });
         fits.set(name, at);
+        if (memo) {
+          memo.fits.set(key, at && { x: at.x - chunk.origin.x, y: at.y - chunk.origin.y });
+          keep();
+        }
       }
     }
     return fits.get(name);
   };
   // The neighbour a leftover rock goes to, as an offset from its own chunk, and where it fits.
-  const landings = new Map<string, { at: Vec; offset: Vec } | undefined>();
+  const landings = layer<{ at: Vec; offset: Vec } | undefined>("landings");
   const landingOf = (rock: SpillRock) => {
     const name = spillKey(rock);
     const memo = memoOf(rock.source, radii.landings);
@@ -1472,11 +1586,17 @@ export function planRegion(
         );
       }
       landings.set(name, landing);
+      if (memo) {
+        keep();
+      }
     }
     return landings.get(name);
   };
   // The neighbours' leftover rocks a chunk receives, placed largest first.
-  const arrivalsOf = (chunk: Chunk) => {
+  const arrivals = layer<{ placed: SpawnPlacement[]; rejected: string[] }>("arrivals");
+  const arrivalsOf = (chunk: Chunk) =>
+    getOrInsertComputed(cellName(chunk), () => arrive(chunk), arrivals);
+  const arrive = (chunk: Chunk) => {
     const arriving = NEIGHBOURS.flatMap((offset) => {
       const source = chunkAt({ x: chunk.cell.x - offset.x, y: chunk.cell.y - offset.y });
       return baseOf(source).leftovers.flatMap((rock) => {
@@ -1538,6 +1658,9 @@ export function planRegion(
 
   const rocks = (area: readonly Chunk[]) => {
     record();
+    if (warm === 0) {
+      throw WARMED;
+    }
     const commit = (
       chunk: Chunk,
       tally: Tally,
@@ -1867,10 +1990,21 @@ export function planRegion(
     rocks,
   };
   const neighbours = region.report?.neighbours;
-  for (const pass of draw ? (["enemies"] as const) : rules.order) {
-    passes[pass](
-      !neighbours || neighbours.includes(pass) ? area : area.filter((chunk) => chunk.counted),
-    );
+  const within = (pass: SpawnPass) =>
+    !neighbours || neighbours.includes(pass) ? area : area.filter((chunk) => chunk.counted);
+  if (warm !== undefined) {
+    try {
+      rocks(within("rocks"));
+    } catch (error) {
+      if (error !== WARMED) {
+        throw error;
+      }
+      return undefined;
+    }
+  } else {
+    for (const pass of draw ? (["enemies"] as const) : rules.order) {
+      passes[pass](within(pass));
+    }
   }
   return { placements, report: reported.report() };
 }
