@@ -19,7 +19,7 @@ edges and no outline (Chibi `art/style-guide.md`, "Achievements").
 
 ## Vector trophy
 
-`public/art/ui/icons/achievements.svg` is the retained glyph from the retired
+The view `achievements` in `public/art/ui/icons/icons-20x20.svg` is the retained glyph from the retired
 standalone Achievements control on the Start screen. It is a 20x20
 single-colour vector based on the outline of Chibi's trophy, cream `#ead4aa`.
 A reuse draws it as a mask in the HUD button's glyph colour with smooth

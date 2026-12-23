@@ -113,7 +113,7 @@ prices on the ink pill are 12.44:1 and 7.27:1 respectively.
 - Engine tuning, Shield and Tractor beam use `icon-shop-engine-tuning`,
   `icon-shop-shield` and `icon-shop-tractor-beam` from `/art/ui/icons/`.
   The row and confirm share the smooth SVG caller in
-  `src/ui/stationItemIcon.ts`. Each has a normal `.svg` and a
+  `src/ui/station/stationItemIcon.ts`. Each has a normal `.svg` and a
   `-disabled.svg`, authored by `art/tools/shop-equipment-svg.ts`.
   Paint rows use the scheme swatch.
 

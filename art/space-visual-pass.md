@@ -62,7 +62,7 @@ the palette from the core manifest and falls back to
 rocks, traveling debris and pickups where their assets are available. A
 primitive destination uses two ellipses without a name label. The resource
 circle fallback uses `pointOfInterest` via `spaceObjectColor`
-(`src/game/spacePalette.ts`). The `active` resource accent in the table is the
+(`src/art/spacePalette.ts`). The `active` resource accent in the table is the
 design intent. Primitive debris with a velocity uses the hazard-coloured
 contour. Flight shots select friendly or hostile colour from `Shot.enemy`.
 Keep motion marks readable against the field and retain distinct feedback

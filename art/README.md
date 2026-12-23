@@ -185,7 +185,7 @@ Shared files are:
   industrial stem `hardpoints`: `/art/enemies/{craft}-hardpoints.json`, the
   cargo hauler's being `retaliator-hardpoints.json`. Only the claim platform's
   layout is its family's own.
-- Cartwheel's `visitor2` jets: `/art/cartwheel/visitor1-jets.json`.
+- Cartwheel's `visitor2` jets: `/art/cartwheel/friendly-visitor1-jets.json`.
 
 ### Generator code
 

@@ -170,7 +170,7 @@ In `src/ui/modal/style.ts`, ordinary `.ada-actions` rows use
 spare width. Vertical stacks stretch. A selector for one visible direct button
 or button presentation centres matching rows and footers.
 
-`actionsWidth` in `src/ui/layout/contentCard.ts` is used by tests and
+`actionsWidth` in `src/ui/layout/core/contentCard.ts` is used by tests and
 the layout dump tool. It adds each action's padded width, with the standard
 minimum, and the intervening gaps for a row. For a stack it returns the
 largest padded width. The runtime rows size through CSS.
@@ -568,7 +568,7 @@ right, each centred on the pill's row; placement is in
 | Part        | Geometry                                                                                                                                                                                                                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Panel       | 28 high, radius 4, ink at 0.65; padding measured to drawn pixels: `SHIELD_PILL.padding.left` 5 from the pill's left edge to the icon's 20 box, which with the glyph's 3 px side bearing is 8 to its drawn pixels, and `SHIELD_PILL.padding.right` 8 from the bar to the pill's right edge |
-| Shield icon | `public/art/ui/icons/shield.svg`, 20 (`HUD_BUTTON.glyph`), a mask in the state's icon colour; its drawn pixels span x 3 to 17, side bearings 3 and 3                                                                                                                                      |
+| Shield icon | `art/ui/icons/shield.svg`, 20 (`HUD_BUTTON.glyph`), a mask in the state's icon colour; its drawn pixels span x 3 to 17, side bearings 3 and 3                                                                                                                                             |
 | Icon gap    | `SHIELD_PILL.iconGap` 3 from the icon's box to the bar, so 6 from its drawn pixels                                                                                                                                                                                                        |
 | Shield bar  | `SHIELD_PILL.bar[level]` by 12: 1 rim around the track (ink at 0.65 over the panel), fill area `bar - 4` by 8 at inset 2                                                                                                                                                                  |
 | Delay strip | Separate 3 high track inside the pill, 1 below the main bar: a 1 high fill inside a 1 px ink border, aligned to the main fill area; track stays visible at zero progress                                                                                                                  |
@@ -919,7 +919,7 @@ light-field band 2 deeper):
 
 A thin status line for loading, shared by every game through game-kit (the
 progress state and its DOM progress bar). Constants: `LOADING_BAR`,
-`src/ui/loadingBar.ts`.
+`src/ui/loading/loadingBar.ts`.
 
 It shows for startup (the boot preload), entering a galaxy (its art before the
 flight) and the first-visit offline download (the precache and the service
@@ -1062,8 +1062,8 @@ the parent's pause state. Escape, back and backdrop dismissal follow that path.
 | Middle | Unlock all galaxies  | Maximize weapon levels        |
 | Bottom | Unlock all weapons   | Reset jobs, projects & quests |
 
-`cheatsTree` in `src/ui/cheatsTree.ts` sets the order and `createCheats`
-in `src/ui/cheats.ts` mounts the card. The equal-width +1,000 grants put
+`cheatsTree` in `src/ui/cheats/cheatsTree.ts` sets the order and `createCheats`
+in `src/ui/cheats/cheats.ts` mounts the card. The equal-width +1,000 grants put
 Stardust before Ore in visual and keyboard order. Each grant draws its 20 px
 resource SVG beside the amount. The spoken labels are “Add 1,000 Stardust”
 and “Add 1,000 ore”.
@@ -1539,7 +1539,7 @@ primary Back button as its footer's sole action. Back, the close X, Escape and b
 return to Paused. Strings and row content are Gameplay's
 ([Player copy](../gameplay/player-copy.md)). Constants: `SHIP_CARD`,
 `SHIP_FORM_ROWS` and `SHIP_CARD_STYLE` in `src/ui/layout/shipCard.ts`; the
-column tree is `shipTree` in `src/ui/shipTree.ts`.
+column tree is `shipTree` in `src/ui/ship/shipTree.ts`.
 
 The body is three top-aligned columns, Cargo, Equipment and Weapons from left
 to right, at both views. The three content tracks are

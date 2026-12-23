@@ -20,7 +20,7 @@ Source files remain untouched. Reuse is explicitly authorized by the project own
 
 ## Vector gear
 
-`public/art/ui/icons/settings.svg` is the start screen's Settings glyph: a
+The view `settings` in `public/art/ui/icons/icons-20x20.svg` is the start screen's Settings glyph: a
 20x20 single-colour vector of the same gear (eight teeth, four orthogonal
 teeth 4 wide to the frame edges and four 3x3 diagonal teeth, around a body of
 radius 7.5 with a centre hole of radius 4), cream `#ead4aa`, drawn as a CSS

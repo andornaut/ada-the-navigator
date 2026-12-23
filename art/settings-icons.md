@@ -29,7 +29,8 @@ its instructions. Apple browsers use `icon-ios-share`. Other browsers use
 - The SVGs carry cream ink `#ead4aa` on a clear ground. The switch rows align
   the icon's visible top edge with the label ink on the dark lavender
   `#3b3850` card (7.76:1). The offset comes from `SETTING_ICON_INK_TOP` and
-  the measured title ink top in `src/ui/settingsIcons.ts` and `src/ui/settings.ts`.
+  the measured title ink top in `src/ui/settings/settingsIcons.ts` and
+  `src/ui/settings/settings.ts`.
 - Move uses a ring and paired chevrons. Aim uses a ring and centre dot. Use
   uses two concentric rings. Sound uses a speaker with two waves, Music two
   beamed notes, Reduced motion a wave over a straight line, and FPS counter

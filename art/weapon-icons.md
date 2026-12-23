@@ -13,14 +13,14 @@ Six weapons share their 20 px SVG masks across the HUD, [Shop](shop-icons.md),
 and weapon details. Filename case follows the runtime IDs in
 `src/data/weaponGlyphs.ts`. Every weapon glyph is fire travelling right.
 
-| ID             | Path                                          | Icon semantics                                         | Drawn extent (px) |
-| -------------- | --------------------------------------------- | ------------------------------------------------------ | ----------------- |
-| `laser`        | `public/art/ui/icons/weapon-laser.svg`        | One bolt: a round-nosed slug on a short trail          | 16.0 by 5.2       |
-| `rapidMissile` | `public/art/ui/icons/weapon-rapidMissile.svg` | Two staggered darts                                    | 14.4 by 13.6      |
-| `multiLaser`   | `public/art/ui/icons/weapon-multiLaser.svg`   | Three bolts fanning from one muzzle dot                | 16.5 by 15.8      |
-| `heavyMissile` | `public/art/ui/icons/weapon-heavyMissile.svg` | One heavy warhead with a swept tail fin block          | 15.0 by 12.4      |
-| `scattershot`  | `public/art/ui/icons/weapon-scattershot.svg`  | Six round pellets spreading in a cone: one, two, three | 14.6 by 14.2      |
-| `phaser`       | `public/art/ui/icons/weapon-phaser.svg`       | A short beam and two widening arcs ahead of it         | 15.7 by 13.6      |
+| ID             | View                  | Icon semantics                                         | Drawn extent (px) |
+| -------------- | --------------------- | ------------------------------------------------------ | ----------------- |
+| `laser`        | `weapon-laser`        | One bolt: a round-nosed slug on a short trail          | 16.0 by 5.2       |
+| `rapidMissile` | `weapon-rapidMissile` | Two staggered darts                                    | 14.4 by 13.6      |
+| `multiLaser`   | `weapon-multiLaser`   | Three bolts fanning from one muzzle dot                | 16.5 by 15.8      |
+| `heavyMissile` | `weapon-heavyMissile` | One heavy warhead with a swept tail fin block          | 15.0 by 12.4      |
+| `scattershot`  | `weapon-scattershot`  | Six round pellets spreading in a cone: one, two, three | 14.6 by 14.2      |
+| `phaser`       | `weapon-phaser`       | A short beam and two widening arcs ahead of it         | 15.7 by 13.6      |
 
 ## Sources
 
@@ -48,11 +48,11 @@ Three ammunition kinds use 20 px SVG masks on the same grid rules.
 Ammunition stands upright as stock, while weapon glyphs show fire travelling
 right.
 
-| Kind      | Path                                   | Weapons                      | Icon semantics                                                   |
-| --------- | -------------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
-| `missile` | `public/art/ui/icons/ammo-missile.svg` | Rapid Missile, Heavy Missile | Two upright missiles on a rack bar: noses, warhead seam, fins    |
-| `energy`  | `public/art/ui/icons/ammo-energy.svg`  | Multi-Laser, Phaser          | An upright cell: terminal cap, 2 px case, three charge bars      |
-| `shell`   | `public/art/ui/icons/ammo-shell.svg`   | Scattershot                  | Two upright shells: crimped tops, hull seam over the brass, rims |
+| Kind      | View           | Weapons                      | Icon semantics                                                   |
+| --------- | -------------- | ---------------------------- | ---------------------------------------------------------------- |
+| `missile` | `ammo-missile` | Rapid Missile, Heavy Missile | Two upright missiles on a rack bar: noses, warhead seam, fins    |
+| `energy`  | `ammo-energy`  | Multi-Laser, Phaser          | An upright cell: terminal cap, 2 px case, three charge bars      |
+| `shell`   | `ammo-shell`   | Scattershot                  | Two upright shells: crimped tops, hull seam over the brass, rims |
 
 Each grid is centred with 2 px padding and is symmetric about the vertical
 centre line. Shop [ammunition rows](shop.md#ammunition-rows) draw the mask in

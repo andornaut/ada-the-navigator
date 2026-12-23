@@ -115,18 +115,16 @@ arc of it shows, and the rim tells inside from outside. From `searchArea`:
 The lost item is unseen until Ada is within Gameplay's glint range (160 world
 units), then shows as the glint and is collected on contact.
 
-- Core manifest id `hunt-glint`: a 45 x 15 sheet of 15 x 15 frames, displayed
-  at 15 x 15 logical px with the pivot at the centre. `frames` names `rest`
-  (0), `glint1` (1) and `glint2` (2); pixel art, opaque or clear, drawn with
-  nearest-neighbour filtering.
-- Lavender rays `#c4afcc`, shade `#8f7c9c` and a white core, so it reads as a
-  point of interest and apart from Stardust's mint gem.
+- Core manifest id `hunt-glint`: a strip of four 24 x 40 frames in
+  `public/art/pickups/pickups-sheet.svg`, each displayed at 10.5 x 17.5
+  logical px with the pivot at the centre. `frames` names `rest` (0), `glint1`
+  (1) and `glint2` (2).
+- One slim crystal in white, `#e3d6ea` and lavender `#c4afcc`, so it reads as a
+  point of interest and apart from Stardust.
 - Loop (`loop`): rest 420 ms, glint1 60 ms, glint2 80 ms, glint1 60 ms, as
   Stardust's. Reduced motion holds `rest`.
-- Collision: each frame of `hunt-glint.json` carries `collision`, the rest
-  frame's core traced by the [shared tracer](ship.md#shared-tracer); the rays
-  are light, as the discovery cache's halo, so every frame carries the same
-  parts.
+- Collision: the rest frame's parts, in `public/art/pickups/pickups.json`, hold
+  for every frame.
 - Light field: keylined, kind `huntGlint`.
 
 Ping, from `glint.ping`: a world-plane ring, a 2:1 ellipse centred on the
@@ -145,12 +143,10 @@ alpha. Reduced motion draws no ping.
 
 ## Assets
 
-| File                                    | SHA-256                                                            |
-| --------------------------------------- | ------------------------------------------------------------------ |
-| `public/art/landmarks/nebula-outer.svg` | `ff297647e639780e5ccd34bb68fc7d771973d672778c0e9def9778fe816ce31c` |
-| `public/art/landmarks/nebula-core.svg`  | `d63fed89f279d3e5a7f451c030ebdd305b75452f50ef9326b2b50a3c171aa2af` |
-| `public/art/landmarks/nebula-stars.svg` | `a1b9a52d9c6027867b72311ddd335cc2637e54ce757ead12fe7725f9dbaeb880` |
-| `public/art/landmarks/wreck.svg`        | `fe8a0761873babdaab096ca0291adbd32df448062168f87d4114c6e4b8dd5e74` |
-| `public/art/landmarks/beacon-a.svg`     | `480e5f6431c4b767fa89714cdcdecfee2f19c01eb7966c2cafbde332e18f1163` |
-| `public/art/landmarks/beacon-b.svg`     | `41b213a41328f58f7320ab865074f2c19cc9cdd1b83d7da78946ddef2113fc74` |
-| `public/art/hunt-glint.png`             | `4d6e5783bb68d1f8e76cd68d8dfdf96a5dd8c33346e1162afaec0906617828cc` |
+| File                                       | Holds                                   |
+| ------------------------------------------ | --------------------------------------- |
+| `public/art/landmarks/nebula-outer.svg`    | Nebula, outer mass                      |
+| `public/art/landmarks/nebula-core.svg`     | Nebula, core mass                       |
+| `public/art/landmarks/nebula-stars.svg`    | Nebula, stars                           |
+| `public/art/landmarks/landmarks-sheet.svg` | Wreck and both beacon frames            |
+| `public/art/pickups/pickups-sheet.svg`     | Lost item glint, with the other pickups |

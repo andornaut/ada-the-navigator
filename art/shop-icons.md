@@ -3,7 +3,7 @@
 The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 `/art/ui/icons/`. The normal ink is cream `#ead4aa` on the navy
 `#262b44` item well. Shop rows and their confirm dialogs share
-`src/ui/stationItemIcon.ts`.
+`src/ui/station/stationItemIcon.ts`.
 
 | Item                      | Asset or treatment                                      | Size  |
 | ------------------------- | ------------------------------------------------------- | ----- |

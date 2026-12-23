@@ -273,15 +273,16 @@ colour and keeps the existing swell and held geometry.
   desktop (Escape pauses) and while a modal card or storybook page is open. It
   stays visible and live while the conversation box shows.
 - Geometry is Chibi's `pauseChromeLayers` (`chibis-way-home`
-  `src/ui/chrome/pauseChrome.ts`): circles centred at 17.5,17.5 and two 4x13
+  `src/ui/chrome/pauseChrome.ts` at
+  `d134cf9033d9311680cacc27e4661786c71e3709`): circles centred at 17.5,17.5 and two 4x13
   bars at 12,11 and 19,11 (3 apart), in the ring colour.
 
-| File                                     | Pose                   | Ink edge | Ring                    | Face                 |
-| ---------------------------------------- | ---------------------- | -------- | ----------------------- | -------------------- |
-| `public/art/ui/icons/pause.svg`          | Rest                   | r 16.5   | Cream, r 15.5, 2 px     | Navy `#262b44`, 13.5 |
-| `public/art/ui/icons/pause-press.svg`    | Press frame 0 (swell)  | r 17.5   | White, r 16.5, 3 px     | `#3a4466`, 13.5      |
-| `public/art/ui/icons/pause-held.svg`     | Press frame 1 and held | r 16.5   | White, r 15.5, 3 px     | `#3a4466`, 12.5      |
-| `public/art/ui/icons/pause-disabled.svg` | Disabled               | r 16.5   | `#75748c`, r 15.5, 2 px | `#262b44`, 13.5      |
+| File                              | Pose                   | Ink edge | Ring                    | Face                 |
+| --------------------------------- | ---------------------- | -------- | ----------------------- | -------------------- |
+| `art/ui/icons/pause.svg`          | Rest                   | r 16.5   | Cream, r 15.5, 2 px     | Navy `#262b44`, 13.5 |
+| `art/ui/icons/pause-press.svg`    | Press frame 0 (swell)  | r 17.5   | White, r 16.5, 3 px     | `#3a4466`, 13.5      |
+| `art/ui/icons/pause-held.svg`     | Press frame 1 and held | r 16.5   | White, r 15.5, 3 px     | `#3a4466`, 12.5      |
+| `art/ui/icons/pause-disabled.svg` | Disabled               | r 16.5   | `#75748c`, r 15.5, 2 px | `#262b44`, 13.5      |
 
 - The pose files are the sources of the disc's faces in
   `public/art/ui/hud-discs/`, indexed by `public/art/ui/hud-discs.json`:
@@ -841,7 +842,8 @@ through 18 of its 20 px frame, zero-indexed. Its left and right bearings are
 On the light fields the ore, cargo and tow icons read against their own ink edges,
 as the shield icon does against its outline.
 
-`public/art/ui/icons/shield.svg` is the HUD shield glyph: a 20x20 single-colour
+`art/ui/icons/shield.svg`, packed as the view `shield` in
+`public/art/ui/icons/icons-20x20.svg`, is the HUD shield glyph: a 20x20 single-colour
 heater shield with its left half filled, drawn as a smooth CSS mask like the
 [weapon icons](weapon-icons.md). Shop uses its own smooth shield SVG pair,
 `icon-shop-shield.svg` and `icon-shop-shield-disabled.svg`.
@@ -934,7 +936,8 @@ Parts against the field under the chip.
 ## Top-right HUD icon buttons
 
 The weapon selector buttons follow Chibi's skill buttons (`chibis-way-home`
-`art/style-guide.md` "Skills and room rewards", `src/scenes/skillButton.ts`):
+`art/style-guide.md` "Skills and room rewards" and `src/scenes/skillButton.ts` at
+`32a9797867b201ea385a839b57fb1f2850332e4c`):
 a smooth 33px disc centred in the 48 target, with the 20px `weapon-<id>.svg`
 glyph centred on it. Sizes and placement are `HUD_BUTTON` and `HUD_ROW` in
 [Layout](layout.md#hud-and-overlays): the rightmost base disc's edge and
