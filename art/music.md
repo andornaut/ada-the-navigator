@@ -4,13 +4,14 @@ Each place has one quiet ambient bed. An encounter fades a tension layer in
 over the bed instead of changing track. Music is synthesized at runtime
 with Web Audio, like the [sound cues](flight-sound.md), and ships no files.
 
-The first slice covers Startup, Sunflower and Sunflower's encounter and
-boss layers. Every other place is silent until its bed is specified here.
+Startup, Earth and each galaxy have their own bed. Every galaxy has the
+encounter and boss layers; Startup and Earth have neither.
 
 ## Voices
 
 Gains are linear peaks at the output, on the same scale as the sound cues.
-A pitch is a note name in equal temperament with A4 at 440 Hz.
+A pitch is a note name in equal temperament with A4 at 440 Hz. `#` raises it a
+semitone.
 
 | Voice      | Wave                               | Attack  | Decay                                       | Low-pass |
 | ---------- | ---------------------------------- | ------- | ------------------------------------------- | -------- |
@@ -32,25 +33,63 @@ the next. Low-pass filters use a Q of 0.707. Melody has an echo at
 | --------- | ------------ | ---- | ----------------------- | ------------ | ----------- | ------------- | -------------- |
 | Startup   | 8 s          | 32 s | 0.00125                 | 900 Hz       | 0.0042      | 60 ms         | 2.2 s          |
 | Sunflower | 10 s         | 40 s | 0.00115                 | 1100 Hz      | 0.0034      | 20 ms         | 1.4 s          |
+| Earth     | 8 s          | 32 s | 0.00115                 | 1000 Hz      | 0.0036      | 40 ms         | 1.8 s          |
+| Whirlpool | 10 s         | 40 s | 0.00125                 | 800 Hz       | 0.0034      | 250 ms        | 3 s            |
+| Needle    | 10 s         | 40 s | 0.00105                 | 1300 Hz      | 0.0034      | 8 ms          | 0.8 s          |
+| Andromeda | 10 s         | 40 s | 0.00115                 | 1200 Hz      | 0.0034      | 40 ms         | 1.8 s          |
+| Cartwheel | 10 s         | 40 s | 0.0012                  | 1000 Hz      | 0.0036      | 12 ms         | 1.1 s          |
+| Phantom   | 12.5 s       | 50 s | 0.0013                  | 700 Hz       | 0.0034      | 400 ms        | 3.5 s          |
 
-| Bed       | Chord 1        | Chord 2        | Chord 3        | Chord 4        |
-| --------- | -------------- | -------------- | -------------- | -------------- |
-| Startup   | C3, G3, D4, E4 | A2, E3, C4, G4 | F2, C3, A3, G4 | G2, D3, B3, A4 |
-| Sunflower | G2, D3, B3, E4 | E2, B2, G3, D4 | C3, G3, B3, E4 | D3, A3, D4, G4 |
+| Bed       | Chord 1          | Chord 2          | Chord 3          | Chord 4          |
+| --------- | ---------------- | ---------------- | ---------------- | ---------------- |
+| Startup   | C3, G3, D4, E4   | A2, E3, C4, G4   | F2, C3, A3, G4   | G2, D3, B3, A4   |
+| Sunflower | G2, D3, B3, E4   | E2, B2, G3, D4   | C3, G3, B3, E4   | D3, A3, D4, G4   |
+| Earth     | F2, C3, A3, E4   | E2, B2, G3, D4   | D3, A3, C4, F4   | C3, G3, C4, E4   |
+| Whirlpool | D3, A3, C4, F4   | C3, G3, D4, E4   | G2, D3, B3, E4   | A2, E3, C4, G4   |
+| Needle    | F#2, C#3, A3, E4 | D3, A3, C#4, F#4 | A2, E3, B3, C#4  | E3, B3, E4, G#4  |
+| Andromeda | D3, A3, E4, F#4  | B2, F#3, A3, D4  | E3, B3, E4, G#4  | A2, E3, C#4, F#4 |
+| Cartwheel | A2, E3, A3, C4   | D3, A3, C4, F#4  | A2, E3, G3, C4   | E2, B2, G3, D4   |
+| Phantom   | C#3, G#3, B3, E4 | A2, E3, G#3, C#4 | D3, A3, C#4, F#4 | F#2, C#3, A3, E4 |
 
 ### Melodies
 
 Startup plays Ada's motif: G4, C5, D5 and E5 at 1, 2, 3 and 4 s, answered by
 E5, D5, A4 and C5 at 17, 18, 19 and 20 s.
 
-Sunflower plays one step every 1.25 s for 32 steps. A dot is a rest.
+Each other bed plays its row from the start of the loop, one step every 1.25 s
+(Earth: 1 s). A dot is a rest. Earth ends on Ada's motif.
 
-| Steps    | Notes                       |
-| -------- | --------------------------- |
-| 1 to 8   | G4, ., B4, D5, ., E5, ., B4 |
-| 9 to 16  | A4, ., G4, ., D5, ., ., A4  |
-| 17 to 24 | ., B4, ., G4, E4, ., G4, .  |
-| 25 to 32 | A4, ., D5, B4, ., ., A4, .  |
+| Bed       | Steps    | Notes                           |
+| --------- | -------- | ------------------------------- |
+| Sunflower | 1 to 8   | G4, ., B4, D5, ., E5, ., B4     |
+| Sunflower | 9 to 16  | A4, ., G4, ., D5, ., ., A4      |
+| Sunflower | 17 to 24 | ., B4, ., G4, E4, ., G4, .      |
+| Sunflower | 25 to 32 | A4, ., D5, B4, ., ., A4, .      |
+| Earth     | 1 to 8   | A4, ., C5, ., G4, ., ., E4      |
+| Earth     | 9 to 16  | ., G4, ., B4, ., ., G4, .       |
+| Earth     | 17 to 24 | F4, ., A4, ., C5, ., ., A4      |
+| Earth     | 25 to 32 | G4, ., C5, ., D5, ., E5, .      |
+| Whirlpool | 1 to 8   | D5, ., A4, C5, ., F4, ., .      |
+| Whirlpool | 9 to 16  | E4, ., G4, C5, ., ., G4, .      |
+| Whirlpool | 17 to 24 | B4, ., D5, G4, ., ., E4, .      |
+| Whirlpool | 25 to 32 | C5, ., A4, E4, ., G4, ., .      |
+| Needle    | 1 to 8   | C#5, F#4, ., A4, C#5, F#4, ., . |
+| Needle    | 9 to 16  | D5, F#4, ., A4, C#5, ., A4, .   |
+| Needle    | 17 to 24 | E5, A4, ., B4, C#5, A4, ., .    |
+| Needle    | 25 to 32 | B4, E4, ., G#4, B4, ., ., .     |
+| Andromeda | 1 to 8   | D4, F#4, A4, ., E5, ., ., .     |
+| Andromeda | 9 to 16  | B4, ., A4, F#4, ., D4, ., .     |
+| Andromeda | 17 to 24 | E4, G#4, B4, ., E5, ., F#5, .   |
+| Andromeda | 25 to 32 | C#5, ., A4, ., E4, ., ., .      |
+| Cartwheel | 1 to 8   | A4, ., ., E4, G4, ., A4, .      |
+| Cartwheel | 9 to 16  | ., F#4, ., D4, ., ., F#4, .     |
+| Cartwheel | 17 to 24 | A4, ., C5, ., B4, G4, ., .      |
+| Cartwheel | 25 to 32 | E4, ., G4, ., B4, ., ., .       |
+| Phantom   | 1 to 8   | G#4, ., ., ., E4, ., ., .       |
+| Phantom   | 9 to 16  | ., ., ., ., C#5, ., ., .        |
+| Phantom   | 17 to 24 | G#4, ., ., ., A4, ., ., .       |
+| Phantom   | 25 to 32 | F#4, ., ., D4, ., ., ., .       |
+| Phantom   | 33 to 40 | E4, ., ., C#4, ., ., ., .       |
 
 From its second loop, a bed drops each melody note with a 25% chance, so the
 loop does not repeat exactly. Startup drops its answer as a whole.
@@ -58,7 +97,7 @@ loop does not repeat exactly. Startup drops its answer as a whole.
 ## Encounter layer
 
 The layer runs at 96 beats a minute in steps of 312.5 ms, so four steps fill
-one Sunflower melody step. Gains below already include the layer's level.
+one melody step in every galaxy. Gains below already include the layer's level.
 
 | Part       | Steps in each 16                      | Encounter             | Boss                |
 | ---------- | ------------------------------------- | --------------------- | ------------------- |
@@ -69,6 +108,17 @@ one Sunflower melody step. Gains below already include the layer's level.
 | Stab       | 1, 4, 7, 11                           | None                  | 0.0063 a note       |
 
 Ostinato notes outside steps 1, 5, 9 and 13 play at 0.73 of the gain.
+
+The Ostinato and Stab notes above are Sunflower's. The other galaxies move
+both by these semitones to fit their beds:
+
+| Galaxy    | Semitones |
+| --------- | --------- |
+| Whirlpool | -2        |
+| Needle    | +2        |
+| Andromeda | +7        |
+| Cartwheel | +5        |
+| Phantom   | -3        |
 
 ## Switching
 
