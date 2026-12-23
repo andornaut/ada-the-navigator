@@ -14,9 +14,7 @@ empty stretch. Tech draws them at runtime from data; Art owns this spec.
   (`nebula-whirlpool-1`, `-2`) and Phantom's smoke banks
   (`nebula-phantom-1`, `-2`). Reruns are byte-identical.
 - Every galaxy reads its backdrop the same way: the core manifest's
-  `galaxies` maps the galaxy's id to its manifest, which links `backdrop`. A
-  [placeholder galaxy](#placeholder-galaxies) has a manifest holding only that
-  link, so its own art later replaces both files with no code change.
+  `galaxies` maps the galaxy's id to its manifest, which links `backdrop`.
 - [art/tools/backdrop-field.ts](tools/backdrop-field.ts) holds the seeded
   generation the runtime follows: the hash, the motif lattice, the checker and
   chunk placement.
@@ -292,7 +290,7 @@ cameras and the opening size).
 | Key           | Holds                                                                                                                                                                                          |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `galaxy`      | The galaxy id                                                                                                                                                                                  |
-| `placeholder` | Whether this is a [placeholder](#placeholder-galaxies) backdrop                                                                                                                                |
+| `placeholder` | Always `false`; the game does not read it                                                                                                                                                      |
 | `light`       | Whether the field is light (Sunflower)                                                                                                                                                         |
 | `seed`        | The galaxy's seed                                                                                                                                                                              |
 | `background`  | The field background the tones derive from                                                                                                                                                     |
@@ -355,24 +353,6 @@ Measured over the sampled cameras, from each galaxy's `check`:
 | Andromeda |       8 | 3.592 / 4.202                            | 2.675 / 1.649                                         |
 | Cartwheel |       9 | 4.036 / 6.078                            | 2.362 / 2.385                                         |
 | Phantom   |       8 | None: the same ink, no floor             | 6.886 / 1.027                                         |
-
-## Placeholder galaxies
-
-Every galaxy now has its own recipe. A galaxy added before its art is built
-flies as a placeholder in the base space palette, with a placeholder backdrop
-from the same generator, so it moves like every other galaxy:
-
-- Its field is the base `background` `#292734` and its rock tones the base
-  `backdropLit` and `backdropSide`, as it flies.
-- Monochrome: every tone keeps the base background's own hue and chroma, with
-  no hue offsets, so it adds no hue. Stars are the base hue at Oklab L 0.83.
-- One recipe for every placeholder (`PLACEHOLDER` in the tool): one grey
-  gibbous planet look and no far items. Its plates take a motif on the shared
-  lattice like every galaxy's, so the galaxy needs its entry in `MOTIFS`. Each
-  galaxy's own seed gives it its own sky.
-- `public/art/{galaxy}/manifest.json` holds no assets and only the `backdrop`
-  link, and the core manifest maps the galaxy's id to it. A built galaxy's art
-  replaces both files; the generator never overwrites an existing manifest.
 
 ## Reduced motion
 

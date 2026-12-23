@@ -1,15 +1,13 @@
 // Layered parallax backdrop: the shared layer rules in /art/backdrop-lattice.json, each galaxy's
 // /art/{galaxy}/backdrop-lattice.json (sky, motif plates, phenomena, stars and streaks in its own
 // field tones), its rare decoration sheet, the nebula galaxies' quarter-resolution textures, and
-// contrast checks over sampled cameras that fail the build when a layer passes its cap. A
-// placeholder galaxy gets a monochrome placeholder backdrop in the base space palette and a galaxy
-// manifest holding only that link, until its own art replaces both.
+// contrast checks over sampled cameras that fail the build when a layer passes its cap.
 // Usage: node art/tools/backdrop.ts [--preview <dir>] writes the data, the textures and the
 // manifest links; --preview also writes each checked camera's layers as a PNG to <dir>.
 // Contract: art/backdrop.md.
 import { clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { oklchToSrgb, relativeLuminance, srgbToOklch } from "@andornaut/art-kit/build/colour";
@@ -56,7 +54,6 @@ const fields = read("galaxies.json") as {
   lightField: { ink: string };
 };
 const tints = (read("asteroids.json") as { tints: Record<string, Record<string, string>> }).tints;
-const palette = (read("space-palette.json") as { colors: Record<string, string> }).colors;
 // Needle's edge-on band, the fixed part of its L2 (art/needle.md, Space look): flat strips of
 // `alpha` within `halfWidth` px either side of its line. Its point stars are dropped by the
 // check's opening.
@@ -275,27 +272,9 @@ type GalaxyConfig = {
   fixed: readonly string[];
   // A nebula far look's tones: hue offset and chroma scale of its core and veil; null without one.
   nebula: { core: { hue: number; chroma: number }; veil: { hue: number; chroma: number } } | null;
-  // A placeholder flies the base space palette in monochrome: no hue offsets and the field's
-  // own chroma, so it adds no hue of its own.
-  placeholder: boolean;
 };
 
 const RAD6 = (6 * Math.PI) / 180;
-// The placeholder recipe a galaxy flies until its art is built: one grey gibbous planet, no far
-// items. Its plates still take a motif from MOTIFS. Each galaxy's own seed gives it its own sky.
-// Every galaxy has its own recipe now.
-export const PLACEHOLDER: GalaxyConfig = {
-  lighter: true,
-  lightHue: 0,
-  skyFlip: false,
-  star: null,
-  streakAngle: -18,
-  planets: [{ look: "gibbous", hue: 0, size: 0.8 }],
-  far: [],
-  fixed: [],
-  nebula: null,
-  placeholder: true,
-};
 
 // Each galaxy's backdrop seed, fixed here so a galaxy keeps its sky when its id changes.
 const SEEDS: Record<GalaxyId, number> = {
@@ -321,7 +300,6 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     far: [],
     fixed: [],
     nebula: null,
-    placeholder: false,
   },
   cartwheel: {
     lighter: true,
@@ -336,7 +314,6 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     far: ["cluster"],
     fixed: [],
     nebula: null,
-    placeholder: false,
   },
   whirlpool: {
     lighter: true,
@@ -351,7 +328,6 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     far: ["nebula"],
     fixed: [],
     nebula: { core: { hue: 40, chroma: 1.7 }, veil: { hue: -10, chroma: 1.5 } },
-    placeholder: false,
   },
   // Shadow plates only, so the spiral haze stays Andromeda's light and its core is never
   // brightened (art/andromeda.md).
@@ -365,7 +341,6 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     far: ["cluster"],
     fixed: ["backdropHaze"],
     nebula: null,
-    placeholder: false,
   },
   needle: {
     lighter: true,
@@ -377,7 +352,6 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     far: [],
     fixed: ["needleBand"],
     nebula: null,
-    placeholder: false,
   },
   phantom: {
     lighter: true,
@@ -390,7 +364,6 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     fixed: [],
     // Violet smoke: Whirlpool's +40 core offset would turn it rose.
     nebula: { core: { hue: -18, chroma: 1.6 }, veil: { hue: 8, chroma: 1.3 } },
-    placeholder: false,
   },
 };
 
@@ -516,26 +489,15 @@ type GalaxyBackdrop = {
 type Field = { background: string; light: boolean; marker: string; tints: Record<string, string> };
 
 /**
- * A galaxy's field: a built galaxy's from galaxies.json and its backdrop rock tints; a
- * placeholder's is the base space palette and the base tints, as it flies. The star colour is
- * Art's marker rule (Oklab L 0.83 at the tint hue with twice its chroma); a placeholder's keeps
- * the base background's own hue and chroma at that lightness.
+ * A galaxy's field from galaxies.json and its backdrop rock tints. The star colour is Art's marker
+ * rule (Oklab L 0.83 at the tint hue with twice its chroma).
  */
 function fieldOf(galaxy: GalaxyId): Field {
-  const built = fields.galaxies[galaxy];
-  if (CONFIG[galaxy].placeholder || !built) {
-    const [, C, H] = lch(palette.background!);
-    return {
-      background: palette.background!,
-      light: false,
-      marker: fromLch(0.83, C, H),
-      tints: tints.base!,
-    };
-  }
+  const { colors, marker, tint } = fields.galaxies[galaxy]!;
   return {
-    background: built.colors.background,
-    light: built.tint.light === true,
-    marker: built.marker ?? fromLch(0.83, built.tint.chroma * 2, built.tint.hue),
+    background: colors.background,
+    light: tint.light === true,
+    marker: marker ?? fromLch(0.83, tint.chroma * 2, tint.hue),
     tints: tints[galaxy]!,
   };
 }
@@ -600,8 +562,6 @@ function build(galaxy: GalaxyId): GalaxyBackdrop {
   const bg = field.background;
   const light = field.light;
   const caps = light ? CAPS.plates.light : CAPS.plates.dark;
-  // Chroma scale: a placeholder keeps the field's own chroma, so it stays monochrome.
-  const cs = (scale: number) => (cfg.placeholder ? 1 : scale);
   // Darker steps are grey multiplies by WCAG ratio; lighter steps screen to a hue-shifted
   // pastel, so the lighter plates carry the variety of hue.
   const darker: Record<string, number> = light
@@ -610,8 +570,8 @@ function build(galaxy: GalaxyId): GalaxyBackdrop {
   const lighter: Record<string, string> = light
     ? { "1": tone(bg, 1.05, cfg.lightHue, 0.95), "2": tone(bg, caps.lighter, cfg.lightHue, 0.8) }
     : {
-        "1": tone(bg, 1.1, cfg.lightHue / 2, cs(1.25)),
-        "2": tone(bg, caps.lighter, cfg.lightHue, cs(1.45)),
+        "1": tone(bg, 1.1, cfg.lightHue / 2, 1.25),
+        "2": tone(bg, caps.lighter, cfg.lightHue, 1.45),
       };
   const steps: StepPaint[] = [];
   for (const [step, r] of Object.entries(darker)) {
@@ -649,10 +609,10 @@ function build(galaxy: GalaxyId): GalaxyBackdrop {
           ring: tone(bg, 1 / 1.22, hue, 1.1),
         }
       : {
-          night: tone(bg, 1.05, hue, cs(1.3)),
-          body: capped(CAPS.phenomena.body, hue, cs(1.7)),
-          lit: capped(rockCap * 0.97, hue, cs(1.5)),
-          ring: capped(1.3, cfg.placeholder ? hue : hue + 10, cs(1.5)),
+          night: tone(bg, 1.05, hue, 1.3),
+          body: capped(CAPS.phenomena.body, hue, 1.7),
+          lit: capped(rockCap * 0.97, hue, 1.5),
+          ring: capped(1.3, hue + 10, 1.5),
         },
   }));
   const starColour = cfg.star ?? field.marker;
@@ -676,15 +636,13 @@ function build(galaxy: GalaxyId): GalaxyBackdrop {
   const streakColour = field.tints[light ? "backdropSide" : "backdropLit"]!;
   return {
     galaxy,
-    placeholder: cfg.placeholder,
+    placeholder: false,
     light,
     seed: SEEDS[galaxy],
     background: bg,
     sky: {
       from: bg,
-      to: light
-        ? tone(bg, 1 / CAPS.sky.light, 6, 1.1)
-        : tone(bg, 1 / CAPS.sky.dark, cfg.placeholder ? 0 : -8, cs(1.1)),
+      to: light ? tone(bg, 1 / CAPS.sky.light, 6, 1.1) : tone(bg, 1 / CAPS.sky.dark, -8, 1.1),
       weights: [0.45, 0.75],
       offset: -0.1,
       flip: cfg.skyFlip,
@@ -1559,15 +1517,7 @@ for (const galaxy of GALAXIES) {
 if (failures.length > 0) {
   throw new Error(`backdrop caps failed:\n${failures.join("\n")}`);
 }
-// A placeholder galaxy without its own manifest gets one holding only its backdrop link; a
-// built galaxy's manifest replaces it. The core map names every galaxy by its id.
-for (const galaxy of GALAXIES) {
-  const path = `${art}${galaxy}/manifest.json`;
-  if (CONFIG[galaxy].placeholder && !existsSync(path)) {
-    mkdirSync(`${art}${galaxy}`, { recursive: true });
-    writeFileSync(path, json({ version: 1, assets: [] }));
-  }
-}
+// The core map names every galaxy by its id.
 editManifest("core", (manifest) => {
   manifest.galaxies = Object.fromEntries(GALAXIES.map((galaxy) => [galaxy, manifestUrl(galaxy)]));
 });

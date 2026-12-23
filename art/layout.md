@@ -2162,14 +2162,14 @@ order.
 
 Panel and action (`GALAXY_MAP_PANEL`, `GALAXY_MAP_ACTIONS`):
 
-| Part        | Geometry                                                                                                                                                                                                                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Panel       | `ui-settings-card` face, 614x112, centred on the play view (x 53), bottom `SPACING.gap` above the action; padding 8, the 2 px frame inside it (see Exceptions)                                                                                   |
-| Capture     | The 180x90 [selector preview](galaxies.md#selector-preview) in a 1 px ink frame (182x92) at the inner top-left                                                                                                                                   |
-| Text column | 12 right of the capture frame, 404 wide, top-aligned: `Galaxy {number}` (`TYPE.body`), `SPACING.rowGap`, the name (`TYPE.heading`), `SPACING.rowGap`, flavour                                                                                    |
-| Flavour     | `TYPE.body`, wrapped to at most 2 lines (every Gameplay line fits 404 in 2); inner height `20 + 4 + 28 + 4 + 40 = 96`. A placeholder galaxy's line fits 404 in 1 (Needle 387.77, Andromeda 402.04), and "Story in development." takes the second |
-| Action      | One centred primary `TEXT_BUTTON` (`galaxy-jump`), 48 high. Fit the width to the single-line label with standard insets, up to the 614 px panel width.                                                                                           |
-| Action top  | Available rect bottom - 48                                                                                                                                                                                                                       |
+| Part        | Geometry                                                                                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel       | `ui-settings-card` face, 614x112, centred on the play view (x 53), bottom `SPACING.gap` above the action; padding 8, the 2 px frame inside it (see Exceptions) |
+| Capture     | The 180x90 [selector preview](galaxies.md#selector-preview) in a 1 px ink frame (182x92) at the inner top-left                                                 |
+| Text column | 12 right of the capture frame, 404 wide, top-aligned: `Galaxy {number}` (`TYPE.body`), `SPACING.rowGap`, the name (`TYPE.heading`), `SPACING.rowGap`, flavour  |
+| Flavour     | `TYPE.body`, wrapped to at most 2 lines (every Gameplay line fits 404 in 2); inner height `20 + 4 + 28 + 4 + 40 = 96`.                                         |
+| Action      | One centred primary `TEXT_BUTTON` (`galaxy-jump`), 48 high. Fit the width to the single-line label with standard insets, up to the 614 px panel width.         |
+| Action top  | Available rect bottom - 48                                                                                                                                     |
 
 The chart anchors to the play view's top; the panel and action anchor to the
 available rect's bottom, so a taller view opens the gap between them.
@@ -2212,7 +2212,7 @@ pill in `SelectedItem` with `SelectedItemText`, the pressed pill in
 | Selected | Lime fill at resting diameter; Earth keeps its artwork | Lime                                          | Ink on selection, 15.42:1 | Ink on cream            |
 | Focused  | The face it has                                        | The current outer edge, inside the focus ring | The number colour it has  | The label it has        |
 
-A placeholder galaxy's marker is unlocked, in its galaxy's hue. Locked is
+Locked is
 greyscale with "..." for its name and dashes on its leg, so the state reads by
 its label and line as well as its colour. Against the ink backing over the
 guarded sky, unselected numbered discs reach 5.11:1 or more (the locked grey;
@@ -2226,12 +2226,11 @@ more ([route sky](route-sky.md#guard)).
 Panel states (the panel shows the ship's galaxy, the locked galaxy last
 tapped or focused, or Earth while its marker is tapped or focused):
 
-| State       | `Galaxy {number}` | Name             | Flavour                                                                           | Capture                                       | Action                                                                         |
-| ----------- | ----------------- | ---------------- | --------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
-| Open        | `#B8B3C9`         | White, the name  | Cream, the flavour line                                                           | Its own field                                 | Live: "Jump to {galaxy}", or "Stay in {galaxy}" on the galaxy Ada is flying in |
-| Placeholder | `#B8B3C9`         | White, the name  | Cream, the flavour line, then "Story in development." in `#B8B3C9`                | Its [preview card](galaxies.md#preview-cards) | As Open                                                                        |
-| Locked      | `#B8B3C9`         | "...", `#B8B3C9` | "...", `#B8B3C9`                                                                  | The locked greyscale                          | Unavailable: "Progress the story to unlock", disabled face, refusal cue        |
-| Earth       | "Home", `#B8B3C9` | White, "Earth"   | Cream, "Ada’s life on Earth. Time here stands still while she’s aboard the ship." | Ada's room picture                            | Live: "Jump to Earth", or "Stay on Earth" at boarding                          |
+| State  | `Galaxy {number}` | Name             | Flavour                                                                           | Capture              | Action                                                                         |
+| ------ | ----------------- | ---------------- | --------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| Open   | `#B8B3C9`         | White, the name  | Cream, the flavour line                                                           | Its own field        | Live: "Jump to {galaxy}", or "Stay in {galaxy}" on the galaxy Ada is flying in |
+| Locked | `#B8B3C9`         | "...", `#B8B3C9` | "...", `#B8B3C9`                                                                  | The locked greyscale | Unavailable: "Progress the story to unlock", disabled face, refusal cue        |
+| Earth  | "Home", `#B8B3C9` | White, "Earth"   | Cream, "Ada’s life on Earth. Time here stands still while she’s aboard the ship." | Ada's room picture   | Live: "Jump to Earth", or "Stay on Earth" at boarding                          |
 
 Greyed text is the supporting colour `#B8B3C9`, 5.53:1 on the card face; the
 disabled label colour `#9A96AD` is 3.93:1 there, below 4.5:1. The panel keeps

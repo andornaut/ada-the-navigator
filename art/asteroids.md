@@ -116,7 +116,6 @@ at their own depth behind the play plane:
   cells, so no two share an edge ([Generation](backdrop.md#generation)).
 - Backdrop rocks keep no ore-field clearance: at parallax 0.8 they slide past
   an ore field, under its crystals, so a world-space clearance would not hold.
-- A placeholder galaxy's rocks and specks take the base field's tints.
 
 Density: one backdrop rock in 70% of the 320 by 320 world-unit cells at 0.6
 to 1 times its display size, and one far rock in 70% of the 240 by 240 cells
