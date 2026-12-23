@@ -719,5 +719,5 @@ renderer, service worker and caches unchanged. `verify()` combines the parts in
 archive order and requires one finished transfer per part and the build's
 archive size and SHA-256.
 
-WORKAROUND: Nested Markdown overrides address [GHSA-gg6h-894w-4m9c](https://github.com/advisories/GHSA-gg6h-894w-4m9c)
-and [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). Remove them once upstream dependencies include the fixes.
+WORKAROUND: The `katex` override addresses [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7).
+Remove it once `micromark-extension-math` depends on a fixed version.

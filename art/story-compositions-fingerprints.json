@@ -45,7 +45,7 @@
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/story-composition-rows.ts": "d74aa8f8c86459b12cb26750e435825d7c4b6d4d4ad49ba5d8abd8c487b8731b",
     "art/tools/story-compositions.ts": "bf62a26a071b7710c7b827e019e6659ccd63fa3d61c8d829b676f94c838b52db",
-    "package-lock.json": "036ea30c6c12e58c7bc1ad03e10207b0951a24ad12527bf715220f3e3b8012be",
+    "package-lock.json": "8ceece8006c880e75f8643a747e2183a0f735749aac63b8307f1cab21ab8ddd7",
     "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
