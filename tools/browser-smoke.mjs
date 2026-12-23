@@ -3204,7 +3204,7 @@ try {
     `Tab moves through the tools, the places, Galaxies, Close and back to the X: ${tabbed}`,
   );
   // Each quest line's 24 disc centres in the 28 chip slot from the face's inset, so its label
-  // starts on the text column (art/map.md "Quests modal").
+  // starts on the text column (art/map.md "Shared Quests").
   const { QUEST_ICON } = await import(new URL("../src/ui/layout/questsScreen.ts", import.meta.url));
   const questLayout = mapLayout.MAP_SCREEN.quests;
   const questIconLeft = questLayout.inset + (questLayout.chip - QUEST_ICON) / 2;
@@ -3468,7 +3468,7 @@ try {
     "With 35 to 39% of the survey charted the map header shows three cream pips and seven rings at 1280x720 " +
       "and on the notched phone",
   );
-  // The shared Quests list's proofs (art/map.md "Quests modal"): three quests across two
+  // The shared Quests list's proofs (art/map.md "Shared Quests"): three quests across two
   // galaxies page two at a time, and the held job's target is unmapped, so its detail page's To
   // endpoint is disabled while its From station is on the map. The target is the last undiscovered
   // outpost: the current story step names the workshop, which reveals it (gameplay/quests.md

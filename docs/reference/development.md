@@ -267,8 +267,6 @@ HTTP preview origin as secure (`launchBrowser` in `tools/browser-support.mjs`).
 A run fails on every failed request except an update group archive
 (`/.game-kit/group-<sha256>.bin`) aborted by a page closing mid-download.
 
-The smoke has a 900 second limit.
-
 ### Layout views
 
 Layout is verified in two views, defined in `src/testing/deviceViews.ts` and

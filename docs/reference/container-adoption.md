@@ -26,8 +26,9 @@ The detached receipt adapter keeps its direct `tests/container/check`
 categories and their recipes. The delivery gate runs `make typecheck` and
 `make smoke` (see [delivery gate](delivery.md#delivery-gate)). Hook and type
 checks belong to `lint`; tests use at most four workers; build writes the
-Build Output `.cloudflare/output/v1/`. Source checks build with the Node.js image
-`tests/container/Dockerfile` pins.
+Build Output `.cloudflare/output/v1/`. Source checks run on the Node.js version in
+`.nvmrc`: Make and `tools/checks.mjs` pass it to `tests/container/Dockerfile`, whose
+build fails when its pinned base image holds another version.
 
 Hook proof uses an owned scratch Git repository and explicit container evidence
 output, preserving dirty caller files, hooks and staged changes. Default native

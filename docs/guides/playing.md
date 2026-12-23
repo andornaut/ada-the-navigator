@@ -66,5 +66,6 @@ Each named control's icon follows its name.
 | Pause, go back or skip | `Escape` acts on the top surface and invokes Skip when visible and eligible. You can also click or tap Pause, Menu, Back or Close. |
 | Move focus             | `WASD`, `HJKL` or arrow keys. `Tab` cycles focus. `Shift` + `Tab` cycles in reverse.                                               |
 | Activate a button      | Click, tap, or focus and press `E`, `F`, `Enter` or `Space`.                                                                       |
+| Exit                   | `Q` on Start when Exit is shown.                                                                                                   |
 
 Right-click an available action on the foreground menu or card to activate it.

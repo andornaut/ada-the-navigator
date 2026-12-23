@@ -93,7 +93,7 @@ describes their implementation.
   `index.ts` also re-exports the full layout.
 - **Test helpers:** [`src/testing/`](testing/) is importable only from tests and
   `src/testSetup.ts`: `launch.ts` pins launch seeds and drives a model through the
-  opening and story pages, and `public-art.ts` reads Art's manifests from
+  opening and story pages, and `publicArt.ts` reads Art's manifests from
   `public/art/`. [`src/tests/`](tests/) holds the repository-level tests (hooks,
   check startup, kit consumption, page lifecycle) and the tests of `tools/`.
 
