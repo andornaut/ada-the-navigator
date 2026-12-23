@@ -2196,12 +2196,14 @@ try {
   assert.equal(safeInput.state.flight.freshChunk, null);
   const safeSerialized = safeInput.save();
   assert.deepEqual(relaunch(CONTENT, safeSerialized).state, safeInput.state);
+  // For the steps that fly: a coast there meets no rocks or enemies.
+  const calmSafe = JSON.stringify(calmWorld(JSON.parse(safeSerialized)));
   save("input-fixture.json", {
     scope:
       "Friendly-destination safe-zone precondition for control checks only; no quest completion proof",
     state: JSON.parse(safeSerialized),
   });
-  await seedOnce(safeSerialized, "ada-browser.input-fixture.v1");
+  await seedOnce(calmSafe, "ada-browser.input-fixture.v1");
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   assert.deepEqual(await position(), safeInput.state.flight.player);
   events.checks.push(
@@ -2542,7 +2544,7 @@ try {
   assert.equal(installedSave.economy.stardust, guardedSave.economy.stardust);
   await cheatsProof().locator('[data-action="close-cheats"]').click();
   await page.locator('[data-action="pause-cheats"]:focus').waitFor();
-  await seedOnce(safeSerialized, "ada-browser.after-cheats.v1");
+  await seedOnce(calmSafe, "ada-browser.after-cheats.v1");
   events.checks.push(
     "Direct Cheats actions pause input, retain focus in browser and installed-window fixtures, " +
       "and save their grants to the real save. The FPS counter sits 8 px in from the bottom right " +
