@@ -13,7 +13,7 @@ import {
 import {
   closestOnSegment,
   type Contact,
-  grown,
+  grownPart,
   inside,
   outlineContact,
   outlinesContact,
@@ -40,25 +40,205 @@ interface NavigationWorld extends WorldContext {
   readonly traced?: { readonly clearance: number; readonly id: string };
 }
 
-/** Bounds follow immutable outline identity; positions, frames and poses are not cached. */
-const bounded = new WeakMap<
-  Parts,
-  {
-    edges: {
-      a: Parts[number][number];
-      b: Parts[number][number];
-      left: number;
-      right: number;
-      top: number;
-      bottom: number;
-    }[];
-    part: Parts[number];
+/** One convex part with its bounds and its edges' bounds. */
+interface BoundedPart {
+  edges: {
+    a: Parts[number][number];
+    b: Parts[number][number];
     left: number;
     right: number;
     top: number;
     bottom: number;
-  }[]
->();
+  }[];
+  part: Parts[number];
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** Bounds follow immutable outline identity; positions, frames and poses are not cached. */
+const bounded = new WeakMap<Parts, BoundedPart[]>();
+
+function boundedPart(part: Parts[number]): BoundedPart {
+  return {
+    bottom: Math.max(...part.map((point) => point.y)),
+    edges: part.map((a, index) => {
+      const b = part[(index + 1) % part.length]!;
+      return {
+        a,
+        b,
+        bottom: Math.max(a.y, b.y),
+        left: Math.min(a.x, b.x),
+        right: Math.max(a.x, b.x),
+        top: Math.min(a.y, b.y),
+      };
+    }),
+    left: Math.min(...part.map((point) => point.x)),
+    part,
+    right: Math.max(...part.map((point) => point.x)),
+    top: Math.min(...part.map((point) => point.y)),
+  };
+}
+
+/** Whether `center` lies in a part or within `margin` of it. */
+function meetsPart(
+  { bottom, edges, left, part, right, top }: BoundedPart,
+  center: Vec,
+  margin: number,
+): boolean {
+  const { x, y } = center;
+  if (x < left - margin || x > right + margin || y < top - margin || y > bottom + margin) {
+    return false;
+  }
+  if (x >= left && x <= right && y >= top && y <= bottom && inside(part, center)) {
+    return true;
+  }
+  if (!(margin > 0)) {
+    return false;
+  }
+  for (const edge of edges) {
+    if (
+      x < edge.left - margin ||
+      x > edge.right + margin ||
+      y < edge.top - margin ||
+      y > edge.bottom + margin
+    ) {
+      continue;
+    }
+    const nearest = closestOnSegment(center, edge.a, edge.b);
+    const dx = center.x - nearest.x;
+    const dy = center.y - nearest.y;
+    if (dx * dx + dy * dy < margin * margin) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function overlaps(parts: Parts, center: Vec, margin: number): boolean {
+  let bounds = bounded.get(parts);
+  if (!bounds) {
+    bounds = parts.map(boundedPart);
+    bounded.set(parts, bounds);
+  }
+  for (const part of bounds) {
+    if (meetsPart(part, center, margin)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Each part's own bounds, by outline identity. */
+const partBounds = new WeakMap<Parts, OutlineBounds[]>();
+
+function partBoundsOf(parts: Parts): OutlineBounds[] {
+  let bounds = partBounds.get(parts);
+  if (!bounds) {
+    bounds = parts.map((part) => ({
+      bottom: Math.max(...part.map((point) => point.y)),
+      left: Math.min(...part.map((point) => point.x)),
+      right: Math.max(...part.map((point) => point.x)),
+      top: Math.min(...part.map((point) => point.y)),
+    }));
+    partBounds.set(parts, bounds);
+  }
+  return bounds;
+}
+
+/** Grown parts kept per generation of the navigation cache. */
+export const GROWN_PART_GENERATION = 4096;
+
+/** The parts of one obstacle outline grown by one body outline, each built when first met. */
+interface GrownPair {
+  built: number;
+  readonly parts: (BoundedPart | undefined)[];
+}
+type GrownPairs = WeakMap<Parts, WeakMap<Parts, GrownPair>>;
+// Two generations, as `grown` keeps its pairs (convex.ts): a pair met again moves to the current
+// one, and a current generation with no room retires the previous, whose parts are then released.
+const grownPairs: { current: GrownPairs; previous: GrownPairs; size: number } = {
+  current: new WeakMap(),
+  previous: new WeakMap(),
+  size: 0,
+};
+
+/** The grown parts the current navigation generation holds: at most GROWN_PART_GENERATION. */
+export function grownPartCacheSize(): number {
+  return grownPairs.size;
+}
+
+/**
+ * Puts a pair in the current generation with `added` more of its built parts counted, retiring
+ * the previous generation when they do not fit.
+ */
+function keepPair(obstacle: Parts, body: Parts, pair: GrownPair, added: number): void {
+  if (grownPairs.size + added <= GROWN_PART_GENERATION) {
+    grownPairs.size += added;
+    if (grownPairs.current.get(obstacle)?.get(body)) {
+      return;
+    }
+  } else {
+    grownPairs.previous = grownPairs.current;
+    grownPairs.current = new WeakMap();
+    grownPairs.size = pair.built;
+  }
+  let byBody = grownPairs.current.get(obstacle);
+  if (!byBody) {
+    byBody = new WeakMap();
+    grownPairs.current.set(obstacle, byBody);
+  }
+  byBody.set(body, pair);
+}
+
+function grownPair(obstacle: Parts, body: Parts): GrownPair {
+  const known = grownPairs.current.get(obstacle)?.get(body);
+  if (known) {
+    return known;
+  }
+  const pair = grownPairs.previous.get(obstacle)?.get(body) ?? { built: 0, parts: [] };
+  keepPair(obstacle, body, pair, pair.built);
+  return pair;
+}
+
+/**
+ * Whether `center` lies in the obstacle grown by the body (grownParts) or within `margin` of it.
+ * A grown part's bounds follow from its two parts' bounds, so it is built only once the point
+ * comes within them; the parts, their order and the answer are grownParts' own.
+ */
+function overlapsGrown(obstacle: Parts, body: Parts, center: Vec, margin: number): boolean {
+  const pair = grownPair(obstacle, body);
+  const obstacleBounds = partBoundsOf(obstacle);
+  const bodyBounds = partBoundsOf(body);
+  const { x, y } = center;
+  for (let part = 0; part < obstacle.length; part++) {
+    const outer = obstacleBounds[part]!;
+    for (let piece = 0; piece < body.length; piece++) {
+      const inner = bodyBounds[piece]!;
+      if (
+        x < outer.left - inner.right - margin ||
+        x > outer.right - inner.left + margin ||
+        y < outer.top - inner.bottom - margin ||
+        y > outer.bottom - inner.top + margin
+      ) {
+        continue;
+      }
+      const index = part * body.length + piece;
+      let grown = pair.parts[index];
+      if (!grown) {
+        grown = boundedPart(grownPart(obstacle[part]!, body[piece]!));
+        pair.parts[index] = grown;
+        pair.built++;
+        keepPair(obstacle, body, pair, 1);
+      }
+      if (meetsPart(grown, center, margin)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 interface OutlineBounds {
   left: number;
@@ -161,59 +341,6 @@ export function worldNavigationQuery(
       bodyReach = body ? partsReach(worldParts(body)) : enemy.radius;
     }
   };
-  const overlaps = (parts: Parts, x: number, y: number, margin: number): boolean => {
-    let bounds = bounded.get(parts);
-    if (!bounds) {
-      bounds = parts.map((part) => ({
-        bottom: Math.max(...part.map((point) => point.y)),
-        edges: part.map((a, index) => {
-          const b = part[(index + 1) % part.length]!;
-          return {
-            a,
-            b,
-            bottom: Math.max(a.y, b.y),
-            left: Math.min(a.x, b.x),
-            right: Math.max(a.x, b.x),
-            top: Math.min(a.y, b.y),
-          };
-        }),
-        left: Math.min(...part.map((point) => point.x)),
-        part,
-        right: Math.max(...part.map((point) => point.x)),
-        top: Math.min(...part.map((point) => point.y)),
-      }));
-      bounded.set(parts, bounds);
-    }
-    const center = { x, y };
-    for (const { bottom, edges, left, part, right, top } of bounds) {
-      if (x < left - margin || x > right + margin || y < top - margin || y > bottom + margin) {
-        continue;
-      }
-      if (x >= left && x <= right && y >= top && y <= bottom && inside(part, center)) {
-        return true;
-      }
-      if (!(margin > 0)) {
-        continue;
-      }
-      for (const edge of edges) {
-        if (
-          x < edge.left - margin ||
-          x > edge.right + margin ||
-          y < edge.top - margin ||
-          y > edge.bottom + margin
-        ) {
-          continue;
-        }
-        const nearest = closestOnSegment(center, edge.a, edge.b);
-        const dx = center.x - nearest.x;
-        const dy = center.y - nearest.y;
-        if (dx * dx + dy * dy < margin * margin) {
-          return true;
-        }
-      }
-    }
-    return false;
-  };
   /** The traced rock is checked at its edge clearance instead of a wider berth. */
   const berth = (clearance: number, obstacle: Obstacle): number =>
     context.traced && obstacle.object.id === context.traced.id
@@ -306,9 +433,12 @@ export function worldNavigationQuery(
             continue;
           }
         }
-        const parts = bodyParts ? grown(shape, bodyParts) : shape;
         // Boolean admission needs no exit normal or depth. Existing primitives retain exact contact boundaries.
-        if (overlaps(parts, projection.x, projection.y, margin)) {
+        if (
+          bodyParts
+            ? overlapsGrown(shape, bodyParts, projection, margin)
+            : overlaps(shape, projection, margin)
+        ) {
           return false;
         }
       }

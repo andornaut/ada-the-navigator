@@ -10,7 +10,11 @@ import type { SpaceObject } from "../types.ts";
 import { worldPoint } from "../world/index.ts";
 import { createEnemy } from "./enemyAi.ts";
 import { navigationLookAhead } from "./prediction.ts";
-import { worldNavigationQuery } from "./worldNavigation/index.ts";
+import {
+  GROWN_PART_GENERATION,
+  grownPartCacheSize,
+  worldNavigationQuery,
+} from "./worldNavigation/index.ts";
 
 it("matches authored hull contacts across wrapped positions, headings, frames and clearances", () => {
   const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === "large")!;
@@ -223,4 +227,53 @@ it("keeps zero-clearance contact at the expanded outline's outer bound", () => {
 
   expect(query.clear(pose, 0)).toBe(false);
   expect(query.clear({ ...pose, position: { x: outer.x + 1e-7, y: outer.y } }, 0)).toBe(true);
+});
+
+it("keeps the grown parts it builds bounded and answers the same after they are released", () => {
+  const definition = enemyCatalog.frigate;
+  const enemy = createEnemy(
+    definition,
+    { archetype: "frigate", id: "bounded-guard", packId: null, phase: 0.4 },
+    { x: 0, y: 0 },
+  );
+  const sweep = (): boolean[] => {
+    const answers: boolean[] = [];
+    for (const shape of ASTEROID_SHAPES.values()) {
+      const rock: SpaceObject = {
+        asteroid: shape.id,
+        hp: 10,
+        id: "bounded-rock",
+        kind: "rock",
+        radius: shape.radius,
+        x: 0,
+        y: 0,
+      };
+      const frames = scenerySilhouette(rock)!.frames.length;
+      for (let frame = 0; frame < frames; frame++) {
+        const context = {
+          drawnOf: () => scenerySilhouette(rock),
+          frameOf: () => frame,
+          worldSide: 20_000,
+        };
+        const query = worldNavigationQuery(context, [rock], definition, 1, {
+          ...enemy,
+          radius: 40,
+        })!;
+        for (let heading = 0; heading < 16; heading++) {
+          const angle = (heading * Math.PI) / 8;
+          const facing = { x: Math.cos(angle), y: Math.sin(angle) };
+          for (const distance of [0, shape.radius, shape.radius + 30]) {
+            const position = { x: distance * facing.y, y: distance * facing.x };
+            answers.push(query.clear({ facing, position, time: 0 }, 10));
+            expect(grownPartCacheSize()).toBeLessThanOrEqual(GROWN_PART_GENERATION);
+          }
+        }
+      }
+    }
+    return answers;
+  };
+  const first = sweep();
+  expect(first).toContain(true);
+  expect(first).toContain(false);
+  expect(sweep()).toEqual(first);
 });

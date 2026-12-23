@@ -284,10 +284,13 @@ export function hull(points: readonly Vec[]): Vec[] {
  * their union, so a polygon body meets a polygon obstacle as a point meets this union.
  */
 export function grownParts(obstacle: Parts, body: Parts): Parts {
-  return obstacle.flatMap((part) =>
-    body.map((piece) =>
-      hull(part.flatMap((at) => piece.map((point) => ({ x: at.x - point.x, y: at.y - point.y })))),
-    ),
+  return obstacle.flatMap((part) => body.map((piece) => grownPart(part, piece)));
+}
+
+/** One part of `grownParts`: an obstacle part grown by one body part. */
+export function grownPart(part: readonly Vec[], piece: readonly Vec[]): Vec[] {
+  return hull(
+    part.flatMap((at) => piece.map((point) => ({ x: at.x - point.x, y: at.y - point.y }))),
   );
 }
 
