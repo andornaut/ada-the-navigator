@@ -4809,7 +4809,7 @@ try {
   const storyButton = (action) => storyPanel.locator(`[data-action="story-${action}"]`);
   const storyPage = async () => ({
     background: await page.locator(".ada-story-background").getAttribute("data-background"),
-    // Unavailable Previous is hidden without a slot (art/layout.md "Station card").
+    // Unavailable Previous is hidden without a slot (art/layout.md "Station pages").
     previousShown: await storyButton("previous").isVisible(),
     skipShown: await page.locator('[data-action="story-skip"]').isVisible(),
     text: ((await storyPanel.locator(".ada-story-paragraph").textContent()) ?? "").trim(),

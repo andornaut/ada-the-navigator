@@ -2,6 +2,7 @@
 .cloudflare/
 .wrangler/
 /.worktrees/
+.delivery-kit/
 /.agents/*
 !/.agents/skills/
 /.claude/*
