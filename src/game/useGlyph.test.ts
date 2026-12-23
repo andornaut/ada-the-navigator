@@ -1,13 +1,8 @@
 // The Use disc and the in-world Use icon (gameplay/quests.md "Quest details through contextual
 // Use", art/destinations.md "Use callout symbols"): for every Use case both draw the same symbol,
 // the icon is named by the Use action and a tap on it presses Use.
-import { readFileSync } from "node:fs";
-import { createContext, runInContext } from "node:vm";
-
-import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { spriteOwner } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -15,13 +10,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { ControlState } from "../input/state.ts";
 import { GAME_AREA } from "../model/edgeMarkers.ts";
-import {
-  createFlight,
-  ensureDestination,
-  ensureStation,
-  explorationWreckId,
-  explorationWreckSite,
-} from "../model/flight/index.ts";
+import { createFlight, ensureDestination, ensureStation } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { flightLandmarkSites } from "../model/landmarks.ts";
 import { flightStationContext, worldStationsNear } from "../model/stations/index.ts";
@@ -34,35 +23,20 @@ import {
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { consumeContextQuestUse } from "../ui/contextQuestUse.ts";
 import { mapScreenLabels } from "../ui/map/index.ts";
-import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
+import { drawUseCallout } from "./sceneHud.ts";
 import { useContext } from "./sceneRefresh.ts";
-import { poiArtTops } from "./sceneTargetMarkers.ts";
 import { openMarker } from "./sceneUi.ts";
 
-vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+vi.mock("phaser", () => ({
+  GameObjects: { Image: class {} },
+  Math: {},
+  Scale: { Events: {} },
+  ScaleModes: { LINEAR: 1, NEAREST: 0 },
+  Scenes: { Events: {} },
+  Textures: {},
+}));
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-
-function parse(file: string): ts.SourceFile {
-  return ts.createSourceFile(
-    file,
-    readFileSync(new URL(file, import.meta.url), "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-}
-const transpile = (text: string) =>
-  ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText;
-const sceneHud = parse("./sceneHud.ts");
-
-const hudFunctions = sceneHud.statements
-  .filter(
-    (node) =>
-      ts.isFunctionDeclaration(node) &&
-      ["calloutRemaining", "drawnTop", "drawUseCallout"].includes(node.name?.text ?? ""),
-  )
-  .map((node) => transpile(node.getText(sceneHud).replace("export ", "")))
-  .join("\n");
 
 /** What the Use disc is given and what the in-world Use icon shows, from the real model. */
 function presented(model: GameModel) {
@@ -85,19 +59,8 @@ function presented(model: GameModel) {
     time: { now: 100 },
     useCallout: callout,
   };
-  const draw = runInContext(
-    `${hudFunctions};drawUseCallout`,
-    createContext({
-      USE_CALLOUT_FADE_MS,
-      explorationWreckId,
-      explorationWreckSite,
-      frameTop: () => 0,
-      poiArtTops,
-      spriteOwner,
-      useCalloutAlpha,
-      useCalloutLift,
-    }),
-  ) as (value: typeof scene, flight: unknown) => void;
+  const draw = (value: typeof scene, flight: GameModel["state"]["flight"]) =>
+    drawUseCallout(value as unknown as Parameters<typeof drawUseCallout>[0], flight!);
   draw(scene, model.state.flight);
   const shown = callout.setVisible.mock.lastCall?.[0] === true;
   return {

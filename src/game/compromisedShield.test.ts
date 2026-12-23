@@ -1,26 +1,20 @@
-import { readFileSync } from "node:fs";
-import { createContext, runInContext } from "node:vm";
-
-import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { LIGHT_FIELD } from "../art/index.ts";
-import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
+import { drawCompromisedShield, drawPulse } from "./sceneHud.ts";
 
-const source = ts.createSourceFile(
-  "sceneHud.ts",
-  readFileSync(new URL("./sceneHud.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
-function production(name: string) {
-  const node = source.statements.find(
-    (node) => ts.isFunctionDeclaration(node) && node.name?.text === name,
-  )!;
-  return ts.transpileModule(`(${node.getText(source).replace(/^export /u, "")})`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2023 },
-  }).outputText;
-}
+vi.mock("phaser", () => ({
+  GameObjects: { Image: class {} },
+  Math: {},
+  ScaleModes: { LINEAR: 1, NEAREST: 0 },
+  Scenes: { Events: {} },
+  Textures: {},
+}));
+vi.mock("./sceneAssets.ts", () => ({ filterTexture: vi.fn() }));
+vi.mock("./chrome/index.ts", () => ({ createUseCallout: vi.fn() }));
+
+type Hud = Parameters<typeof drawCompromisedShield>[0];
+
 function fixture(light: boolean, reducedMotion = false) {
   const overlay = {
     arc: vi.fn(),
@@ -38,19 +32,11 @@ function fixture(light: boolean, reducedMotion = false) {
     quantum: null,
     reducedMotion,
   };
-  const context = createContext({ EMERGENCY_RETURN, LIGHT_FIELD });
-  context.drawPulse = runInContext(production("drawPulse"), context);
-  const draw = runInContext(production("drawCompromisedShield"), context) as (
-    scene: unknown,
-    elapsed: number,
-    options?: { readonly opacity?: number; readonly zoom?: number },
-  ) => void;
-  return {
-    draw,
-    overlay,
-    pulse: context.drawPulse as (scene: unknown, grow: number, pulse: unknown) => void,
-    scene,
-  };
+  const draw = (value: object, elapsed: number, options?: { opacity?: number; zoom?: number }) =>
+    drawCompromisedShield(value as Hud, elapsed, options);
+  const pulse = (value: object, grow: number, shown: Parameters<typeof drawPulse>[2]) =>
+    drawPulse(value as Hud, grow, shown);
+  return { draw, overlay, pulse, scene };
 }
 
 describe("compromised shield presentation", () => {
