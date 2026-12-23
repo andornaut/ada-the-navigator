@@ -155,23 +155,54 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
   };
 }
 
-/** The producer's normalized opaque polygons in the same logical coordinates as the quad. */
-function decorationBodyPolygons(view: DecorationView): DecorationBody[] {
-  const angle = (view.rotation * Math.PI) / 180;
-  const cosine = Math.cos(angle),
-    sine = Math.sin(angle);
-  const transform = ([x, y]: Xy): Xy => {
-    const dx = (x - 0.5) * view.width,
-      dy = (y - 0.5) * view.height;
-    return [view.x + dx * cosine - dy * sine, view.y + dx * sine + dy * cosine];
-  };
-  return (view.bodies ?? []).map((body) => ({
-    id: body.id,
-    polygons: body.polygons.map(({ holes, outer }) => ({
-      holes: holes.map((ring) => ring.map(transform)),
-      outer: outer.map(transform),
-    })),
-  }));
+// A placed quad keeps its size and turn, so its body rings about its centre are worked out once
+// and each frame only moves the screen. Each sprite's bodies keep at most this many placings.
+const PLACED_LIMIT = 64;
+interface PlacedPolygon extends DecorationPolygon {
+  /** The outer ring's bounds, which hold every hole. */
+  readonly high: Xy;
+  readonly low: Xy;
+}
+const placedRings = new WeakMap<readonly DecorationBody[], Map<string, readonly PlacedPolygon[]>>();
+
+/** The producer's normalized opaque polygons in logical px about the quad's centre. */
+function decorationBodyPolygons(view: DecorationView): readonly PlacedPolygon[] {
+  const bodies = view.bodies ?? [];
+  let placed = placedRings.get(bodies);
+  if (!placed) {
+    placed = new Map();
+    placedRings.set(bodies, placed);
+  }
+  const key = `${view.width},${view.height},${view.rotation}`;
+  let polygons = placed.get(key);
+  if (!polygons) {
+    const angle = (view.rotation * Math.PI) / 180;
+    const cosine = Math.cos(angle),
+      sine = Math.sin(angle);
+    const transform = ([x, y]: Xy): Xy => {
+      const dx = (x - 0.5) * view.width,
+        dy = (y - 0.5) * view.height;
+      return [dx * cosine - dy * sine, dx * sine + dy * cosine];
+    };
+    polygons = bodies.flatMap((body) =>
+      body.polygons.map(({ holes, outer }) => {
+        const ring = outer.map(transform);
+        const xs = ring.map(([x]) => x),
+          ys = ring.map(([, y]) => y);
+        return {
+          high: [Math.max(...xs), Math.max(...ys)] as const,
+          holes: holes.map((hole) => hole.map(transform)),
+          low: [Math.min(...xs), Math.min(...ys)] as const,
+          outer: ring,
+        };
+      }),
+    );
+    if (placed.size >= PLACED_LIMIT) {
+      placed.clear();
+    }
+    placed.set(key, polygons);
+  }
+  return polygons;
 }
 
 function insideRing([x, y]: Xy, ring: readonly Xy[]): boolean {
@@ -186,24 +217,22 @@ function insideRing([x, y]: Xy, ring: readonly Xy[]): boolean {
   return inside;
 }
 
-function edgeInView(a: Xy, b: Xy): boolean {
-  let low = 0,
-    high = 1;
-  for (const [axis, extent] of [
-    [0, SCREEN.width],
-    [1, SCREEN.height],
-  ] as const) {
+/** Whether the edge from a to b meets the rectangle from `low` to `high`. */
+function edgeInRect(a: Xy, b: Xy, low: Xy, high: Xy): boolean {
+  let enter = 0,
+    leave = 1;
+  for (const axis of [0, 1] as const) {
     const delta = b[axis] - a[axis];
     if (delta === 0) {
-      if (a[axis] < 0 || a[axis] > extent) {
+      if (a[axis] < low[axis] || a[axis] > high[axis]) {
         return false;
       }
     } else {
-      const start = -a[axis] / delta,
-        end = (extent - a[axis]) / delta;
-      low = Math.max(low, Math.min(start, end));
-      high = Math.min(high, Math.max(start, end));
-      if (low > high) {
+      const start = (low[axis] - a[axis]) / delta,
+        end = (high[axis] - a[axis]) / delta;
+      enter = Math.max(enter, Math.min(start, end));
+      leave = Math.min(leave, Math.max(start, end));
+      if (enter > leave) {
         return false;
       }
     }
@@ -216,26 +245,36 @@ export function decorationVisible(view: DecorationView): boolean {
   if (!view.bodies) {
     return true;
   }
-  const corners: readonly Xy[] = [
-    [0, 0],
-    [SCREEN.width, 0],
-    [SCREEN.width, SCREEN.height],
-    [0, SCREEN.height],
-  ];
-  return decorationBodyPolygons(view).some((body) =>
-    body.polygons.some(({ holes, outer }) => {
-      if (
-        corners.some(
-          (point) => insideRing(point, outer) && !holes.some((hole) => insideRing(point, hole)),
-        )
-      ) {
-        return true;
-      }
-      return [outer, ...holes].some((ring) =>
-        ring.some((point, index) => edgeInView(point, ring[(index + 1) % ring.length]!)),
-      );
-    }),
-  );
+  // The screen about the quad's centre, to meet the rings where they are kept.
+  const low: Xy = [-view.x, -view.y];
+  const high: Xy = [SCREEN.width - view.x, SCREEN.height - view.y];
+  const corners: readonly Xy[] = [low, [high[0], low[1]], high, [low[0], high[1]]];
+  return decorationBodyPolygons(view).some((polygon) => {
+    const { holes, outer } = polygon;
+    // A polygon whose bounds miss the screen is out, and one with a point of its outer ring on
+    // the screen is in. Only the rest need the exact tests.
+    if (
+      polygon.high[0] < low[0] ||
+      polygon.low[0] > high[0] ||
+      polygon.high[1] < low[1] ||
+      polygon.low[1] > high[1]
+    ) {
+      return false;
+    }
+    if (outer.some(([x, y]) => x >= low[0] && x <= high[0] && y >= low[1] && y <= high[1])) {
+      return true;
+    }
+    if (
+      corners.some(
+        (point) => insideRing(point, outer) && !holes.some((hole) => insideRing(point, hole)),
+      )
+    ) {
+      return true;
+    }
+    return [outer, ...holes].some((ring) =>
+      ring.some((point, index) => edgeInRect(point, ring[(index + 1) % ring.length]!, low, high)),
+    );
+  });
 }
 /** Fixed distant art never enters the zoom-dependent SVG raster registry. */
 export function decorationRasterSize(

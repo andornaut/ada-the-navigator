@@ -224,8 +224,10 @@ export function drawSky(
     .setOrigin(0, 0)
     .setVertexRoundMode("off");
   const rect = zoom === null ? SKY_AREA : fieldCover(scene, zoom, SKY_AREA);
+  if (scene.skyImage.texture.key !== key) {
+    scene.skyImage.setTexture(key);
+  }
   scene.skyImage
-    .setTexture(key)
     .setPosition(rect.x, rect.y)
     .setDisplaySize(rect.width, rect.height)
     .setVisible(true);
@@ -403,22 +405,40 @@ export function drawStars(
     view,
   );
   for (const [index, star] of stars.entries()) {
-    const key = `backdrop-star-${star.r}`;
-    bakeTexture(scene, key, () => paintDisc(star.r, MAX_RENDER_SCALE));
+    const disc = starDisc(scene, star.r);
     let image = scene.starImages[index];
     if (!image) {
-      image = scene.add.image(0, 0, key).setDepth(BACKDROP_DEPTH.stars).setVertexRoundMode("off");
+      image = scene.add
+        .image(0, 0, disc.key)
+        .setDepth(BACKDROP_DEPTH.stars)
+        .setVertexRoundMode("off")
+        .setDisplaySize(disc.size, disc.size);
       scene.starImages.push(image);
     }
-    const size = scene.textures.get(key).source[0]!.width / MAX_RENDER_SCALE;
-    image
-      .setTexture(key)
-      .setPosition(star.x, star.y)
-      .setDisplaySize(size, size)
-      .setTint(tint)
-      .setAlpha(star.alpha)
-      .setVisible(true);
+    // Most frames change only a star's place and twinkle: its disc and tint are set on change.
+    if (image.texture.key !== disc.key) {
+      image.setTexture(disc.key).setDisplaySize(disc.size, disc.size);
+    }
+    if (image.tintTopLeft !== tint) {
+      image.setTint(tint);
+    }
+    image.setPosition(star.x, star.y).setAlpha(star.alpha).setVisible(true);
   }
+}
+
+/** Each star radius's baked disc and its drawn size, by scene. */
+const starDiscs = new WeakMap<object, Map<number, { key: string; size: number }>>();
+
+function starDisc(scene: BackdropContext, r: number): { key: string; size: number } {
+  const discs = getOrInsertComputed(scene, () => new Map(), starDiscs);
+  let disc = discs.get(r);
+  if (!disc || !scene.textures.exists(disc.key)) {
+    const key = `backdrop-star-${r}`;
+    bakeTexture(scene, key, () => paintDisc(r, MAX_RENDER_SCALE));
+    disc = { key, size: scene.textures.get(key).source[0]!.width / MAX_RENDER_SCALE };
+    discs.set(r, disc);
+  }
+  return disc;
 }
 
 /** L4: the dust streaks, 1 px lines of one length at the galaxy's angle and alpha. */
