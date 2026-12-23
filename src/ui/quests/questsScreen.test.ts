@@ -82,7 +82,7 @@ describe("quest objective presentation", () => {
   });
 });
 
-it("presents only canonical supplied quest identities and never uses a label dictionary as links", async () => {
+it("picks a lone job's icon for the context, the destination icon otherwise and none without quests", async () => {
   const { questContextIcon } = await import("./questsScreen.ts");
   expect(questContextIcon(null)).toBeNull();
   expect(questContextIcon({ quests: [] })).toBeNull();
