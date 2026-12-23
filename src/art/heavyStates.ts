@@ -26,12 +26,6 @@ export function salvagedMatrix(grey = SALVAGED.grey): number[] {
   return [...rows, 0, 0, 0, 1, 0];
 }
 
-/** An RGB colour (0 to 255 each) through the salvaged grey, for checks against the matrix. */
-export function salvagedColour(rgb: readonly [number, number, number], grey = SALVAGED.grey) {
-  const luma = LUMA.reduce((sum, weight, index) => sum + weight * rgb[index]!, 0);
-  return rgb.map((channel) => channel + grey * (luma - channel)) as [number, number, number];
-}
-
 /** The drawn bounds of composed sprites about the hull sprite position, in display px. */
 export function spritesBounds(sprites: readonly PositionedSprite[]): {
   bottom: number;

@@ -263,20 +263,6 @@ export function backdropRock(
 }
 
 /**
- * Every SVG the catalog draws: each plain and crystal rock frame and each backdrop sprite, once.
- */
-export function asteroidFiles(catalog: AsteroidArtCatalog): string[] {
-  return [
-    ...new Set([
-      ...[...catalog.asteroids, ...catalog.crystals.rocks].flatMap((rock) =>
-        rock.frames.map((frame) => frame.file),
-      ),
-      ...catalog.backdrop.sprites.map((sprite) => sprite.file),
-    ]),
-  ];
-}
-
-/**
  * Phaser depth of a play object by its pivot's screen y (art/asteroids.md "Placement and draw
  * order"): ascending y draws later, within one band above the field.
  */

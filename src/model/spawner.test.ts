@@ -15,8 +15,8 @@ import { pinnedEncounterRandoms } from "./flight/placement.ts";
 import { generate } from "./flight/worldGeneration.ts";
 import { ambientPackId, escortPackId } from "./geography.ts";
 import {
-  engagementAdmissions,
   groupReach,
+  worldEngagementAdmissions,
   worldFitsEncounter,
   worldRegionalEngagementAdmissions,
   worldSpawnerStage,
@@ -190,7 +190,8 @@ describe("spawner admission", () => {
         ships[1]!.enemy!.engaged = true;
         const eligible = new Set(ships.map((ship) => ship.id));
         const before = structuredClone(ships);
-        const admitted = engagementAdmissions(
+        const admitted = worldEngagementAdmissions(
+          {},
           SPAWNER_POLICIES[galaxy],
           stage,
           ships,
@@ -205,7 +206,8 @@ describe("spawner admission", () => {
           ship.enemy!.engaged = true;
         });
         expect(
-          engagementAdmissions(SPAWNER_POLICIES[galaxy], stage, ships, eligible, centre).size,
+          worldEngagementAdmissions({}, SPAWNER_POLICIES[galaxy], stage, ships, eligible, centre)
+            .size,
         ).toBe(ships.length);
       }
     }
@@ -223,11 +225,11 @@ describe("spawner admission", () => {
     escort.enemy!.packId = escortPackId(pack);
     const eligible = new Set([first.id, escort.id]);
     expect(
-      engagementAdmissions(policy, stage, [old, first, second, escort], eligible, centre),
+      worldEngagementAdmissions({}, policy, stage, [old, first, second, escort], eligible, centre),
     ).toEqual(new Set([old.id]));
-    expect(engagementAdmissions(policy, stage, [first, second, escort], eligible, centre)).toEqual(
-      new Set([first.id, second.id, escort.id]),
-    );
+    expect(
+      worldEngagementAdmissions({}, policy, stage, [first, second, escort], eligible, centre),
+    ).toEqual(new Set([first.id, second.id, escort.id]));
   });
 
   it("counts a chasing adjacent pack using its live location, including a required guard", () => {

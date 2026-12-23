@@ -81,19 +81,6 @@ export function galaxyAt(position: RoutePosition): GalaxyNumber {
  */
 export const BUILT: ReadonlySet<GalaxyNumber> = new Set<GalaxyNumber>(GALAXY_NUMBERS);
 
-/**
- * Per-position tuning for the placeholders until their own: each copies the built galaxy before
- * it on the route.
- */
-export function tuningPosition(position: RoutePosition): RoutePosition {
-  for (let at = position; at >= 1; at--) {
-    if (BUILT.has(galaxyAt(at as RoutePosition))) {
-      return at as RoutePosition;
-    }
-  }
-  return 1;
-}
-
 /** A galaxy's explicit row, or the nearest built predecessor with an entry in this table. */
 export function byPosition<T>(
   table: Readonly<Partial<Record<RoutePosition, T>>>,

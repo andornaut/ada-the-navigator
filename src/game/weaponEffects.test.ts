@@ -7,7 +7,6 @@ import {
   BEAM_MS,
   beamKeys,
   blast,
-  BLAST_SECONDS,
   burst,
   EFFECT_COLOURS,
   type EffectShape,
@@ -285,10 +284,6 @@ describe("missiles", () => {
 });
 
 describe("missile blasts", () => {
-  it("lasts 340 ms, its longest effect", () => {
-    expect(BLAST_SECONDS).toBe(0.34);
-  });
-
   it("grows an amber ring by an ease-out cubic in held alpha steps, thinning from 4 to 2 px", () => {
     const ring = (t: number) =>
       ofKind(blast(origin, 60, false, t), "ellipse").find(({ part }) => part === "ring")!;

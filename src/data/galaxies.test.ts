@@ -10,7 +10,6 @@ import {
   ROUTE,
   ROUTE_POSITION,
   type RoutePosition,
-  tuningPosition,
   unlockedBy,
 } from "./galaxies.ts";
 import { JOB_REWARDS } from "./jobs.ts";
@@ -62,10 +61,7 @@ describe("the galaxy route", () => {
 });
 
 describe("tuning by route position", () => {
-  it("uses mounted tuning positions and the nearest available shared field row", () => {
-    expect([3, 4, 6].map((position) => tuningPosition(position as RoutePosition))).toEqual([
-      3, 4, 6,
-    ]);
+  it("uses the nearest available shared field row", () => {
     const tables: readonly Readonly<Partial<Record<RoutePosition, unknown>>>[] = [
       ASTEROID_FIELDS,
       CHUNK_CATALOG,

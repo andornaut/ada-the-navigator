@@ -610,9 +610,6 @@ const BLAST = {
   totalMs: 340,
 } as const;
 
-/** How long a blast draws, the longer of its full and reduced effects. */
-export const BLAST_SECONDS = Math.max(BLAST.totalMs, BLAST.reduced.ms) / 1000;
-
 // A ground-plane circle of world radius r draws as this ellipse about the impact point.
 const ground = (at: Vec, r: number) => ({
   at,

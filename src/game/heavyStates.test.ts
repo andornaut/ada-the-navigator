@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import capitalHardpoints from "../../public/art/enemies/fleetCapital-hardpoints.json";
-import { salvagedColour } from "../art/heavyStates.ts";
 import {
   composedArchetypes,
   enemyArt,
@@ -91,7 +90,6 @@ describe("salvaged dimming", () => {
     ] as const) {
       const luma = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
       const expected = rgb.map((c) => c + 0.85 * (luma - c));
-      salvagedColour(rgb).forEach((c, index) => expect(c).toBeCloseTo(expected[index]!, 9));
       apply(matrix, rgb).forEach((c, index) => expect(c).toBeCloseTo(expected[index]!, 9));
     }
     expect(SALVAGED).toEqual({ grey: 0.85 });

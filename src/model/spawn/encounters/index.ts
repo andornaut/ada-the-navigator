@@ -420,13 +420,3 @@ function admittedAt(
   }
   return admitted;
 }
-
-export function engagementAdmissions(
-  policy: SpawnerPolicy,
-  stage: SpawnerStage,
-  objects: readonly SpaceObject[],
-  eligible: ReadonlySet<string>,
-  player: Vec,
-): Set<string> {
-  return worldEngagementAdmissions({}, policy, stage, objects, eligible, player);
-}

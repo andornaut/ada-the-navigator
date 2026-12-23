@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  asteroidFiles,
   asteroidOutline,
   backdropRock,
   backdropTint,
@@ -135,16 +134,13 @@ describe("Art's asteroid sprites", () => {
     );
   });
 
-  it("tints the backdrop by galaxy, sorts play objects by pivot y and lists every SVG", () => {
+  it("tints the backdrop by galaxy, and sorts play objects by pivot y", () => {
     expect(backdropTint(ART, 1)).toEqual(ART.tints.sunflower);
     expect(backdropTint(ART, 3)).toEqual(ART.tints.whirlpool);
     expect(backdropTint(ART, null)).toEqual(ART.tints.base);
     expect(playDepth(100)).toBeLessThan(playDepth(101));
     expect(playDepth(-50)).toBeGreaterThan(1.9);
     expect(playDepth(5000)).toBeLessThan(3);
-    // 204 plain and backdrop SVGs, and 201 crystal frames: eight 24-frame medium variants and nine
-    // still large and huge ones.
-    expect(asteroidFiles(ART)).toHaveLength(405);
   });
 
   it("draws a crystal rock as its plain rock's variant for its flag, else the plain rock", () => {
