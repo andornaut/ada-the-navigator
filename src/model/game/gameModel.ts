@@ -51,6 +51,7 @@ import {
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
 import { CHART_SALE_REMINDER_SECONDS, JOB_TUNING } from "../../data/jobs.ts";
+import { SETTLER_GREETING, settlerGreetingId } from "../../data/keepers.ts";
 import { isLabelKey, type LabelKey } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
@@ -524,6 +525,10 @@ const storyCharacter = (galaxy: GalaxyNumber, id: string): boolean =>
 const ANDROMEDA_STATION_HINT = "Ask at a settlers’ station about the guide beacons.";
 const HOLODISK_MOMENT = "holodiskMoment";
 const GROWERS_APPROACH_CUE = "chapter:sunflower:growers:approach";
+const SETTLER_GREETING_LINES = SETTLER_GREETING.map((text): ConversationLine => ({
+  speaker: "settlementGreeter",
+  text,
+}));
 const GROWERS_APPROACH_LINE = poiDiscoveryPool(1, { id: "growers", kind: "storyPlace" })[0]
   ?.lines[0];
 const NEEDLE_PRELUDE = ["arrival:4", "meeting:4:avi"] as const;
@@ -1577,13 +1582,7 @@ export class GameModel {
     }
     const world = flightWorldContext(flight);
     const range = this.content.tuning.talkRange;
-    const coversFlight = () =>
-      this.state.flight === flight &&
-      this.screen === "space" &&
-      !this.state.dialogue &&
-      !this.state.docked &&
-      !this.hubSceneCoversFlightDialogue &&
-      this.suspendedInteraction?.galaxy !== flight.galaxy;
+    const coversFlight = () => this.approachSpeechFits(flight);
     const currentPoint = (id: string) => {
       const point = this.markerPoint(flight, id);
       return point &&
@@ -1646,6 +1645,51 @@ export class GameModel {
       if (presentation) {
         this.talk.poiArrival(id, line, presentation);
       }
+    }
+  }
+
+  /** Whether an approach line may speak: `flight` is flown in the open, with no card over it. */
+  private approachSpeechFits(flight: FlightState): boolean {
+    return (
+      this.state.flight === flight &&
+      this.screen === "space" &&
+      !this.state.dialogue &&
+      !this.state.docked &&
+      !this.hubSceneCoversFlightDialogue &&
+      this.suspendedInteraction?.galaxy !== flight.galaxy
+    );
+  }
+
+  /**
+   * A settlement's settler greets Ada the first time she is within Talk range of it
+   * (gameplay/rules.md "Species and greeters"). The greeting is approach lore: it waits for the
+   * gap behind warnings, story lines and the Munix meeting, and needs the settlement in Talk
+   * range. It is saved for its settlement when its first line shows, and covers the visit's
+   * approach line.
+   */
+  private cueSettlerGreetings(flight: FlightState): void {
+    if (flight.galaxy !== 5 || !this.approachSpeechFits(flight)) {
+      return;
+    }
+    const world = flightWorldContext(flight);
+    const range = this.content.tuning.talkRange;
+    for (const place of flight.objects) {
+      if (
+        place.kind !== "destination" ||
+        place.role !== ANDROMEDA_PLACES.settlement ||
+        worldDistance(world, flight.player, place) > range ||
+        this.state.seenConversations.includes(settlerGreetingId(place.id))
+      ) {
+        continue;
+      }
+      this.talk.poiArrival(place.id, SETTLER_GREETING_LINES, {
+        onFirstShowing: () => this.coverPoiArrival(flight, place.id),
+        onceId: settlerGreetingId(place.id),
+        relevant: () =>
+          this.approachSpeechFits(flight) &&
+          flight.objects.includes(place) &&
+          worldDistance(world, flight.player, place) <= range,
+      });
     }
   }
 
@@ -4886,6 +4930,7 @@ export class GameModel {
     }
     const { approach, unknownPoi } = this.sensePoints(f);
     this.cueGrowersApproach(f);
+    this.cueSettlerGreetings(f);
     this.cueMarkedPoiArrivals(f);
     this.cueContextualFlight(f, flownFrom, events, f.time - flightTimeBeforeStep);
     if (f.galaxy === 1 || f.galaxy === 3) {

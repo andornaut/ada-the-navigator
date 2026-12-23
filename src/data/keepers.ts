@@ -131,3 +131,8 @@ export const SETTLER_GREETING: readonly [string, string] = [
   "Hello! You found our little settlement.",
   "Mail comes by courier, and visitors come by beacon light. Welcome!",
 ];
+
+/** The seen-conversations id under which one settlement's greeting is saved. */
+export function settlerGreetingId(settlement: string): string {
+  return `greeting:5:${settlement}`;
+}

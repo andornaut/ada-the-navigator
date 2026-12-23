@@ -943,13 +943,13 @@ export class ConversationDirector {
   }
 
   /**
-   * A supplied onceId is saved only when the line first shows. Explicit chapter guidance on
+   * A supplied onceId is saved only when the first line first shows. Explicit chapter guidance on
    * Ada's arrival is immediate: it waits only for warnings and game-state notices. Other arrival
    * lore waits for the gap.
    */
   poiArrival(
     instance: string,
-    line: ConversationLine,
+    lines: ConversationLine | readonly ConversationLine[],
     {
       chapterArrival,
       onceId,
@@ -967,7 +967,7 @@ export class ConversationDirector {
     this.enqueue({
       conversation: {
         id,
-        lines: [line],
+        lines: "speaker" in lines ? [lines] : lines,
         priority: "lore",
         repeat: onceId === undefined ? "always" : "never",
         trigger: { galaxy: this.galaxy, id, kind: "chapter" },
