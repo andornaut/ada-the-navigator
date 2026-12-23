@@ -156,6 +156,53 @@ describe("Use shows only within interaction range", () => {
     expect(useShown(model)).toBe(false);
   });
 
+  it("reads Use afresh after each change to what it reads", () => {
+    const model = launch(1);
+    const flight = model.state.flight!;
+    const site = flightLandmarkSites(flight)[0]!;
+    flight.player = openSpace(flight);
+    expect(model.useView).toBeUndefined();
+    besides(model, site, RANGE);
+    expect(model.useView).toMatchObject({ action: "scan", targetId: site.id });
+    expect(model.useTarget).toEqual({ action: "scan", id: site.id });
+    model.state.docked = "station";
+    expect(model.useView).toBeUndefined();
+    model.state.docked = null;
+    expect(model.useView?.action).toBe("scan");
+    model.state.mode = "home";
+    expect(model.useView).toBeUndefined();
+    model.state.mode = "space";
+    const station = nearestStation(flight);
+    model.state.progress[1].stations.push(station.id);
+    besides(model, station, RANGE);
+    expect(model.useView).toMatchObject({ action: "dock", targetId: station.id });
+    model.state.progress[1].stations.pop();
+    expect(model.useView?.targetId).not.toBe(station.id);
+  });
+
+  it("finds each landmark's Scan as a search of every landmark would", () => {
+    const model = launch(1);
+    const flight = model.state.flight!;
+    const world = flightWorldContext(flight);
+    const sites = flightLandmarkSites(flight);
+    expect(sites.length).toBeGreaterThan(12);
+    for (const site of sites) {
+      // Two sides, so that a site near the wrap edge is read across it.
+      for (const gap of [RANGE, -RANGE]) {
+        besides(model, site, gap);
+        const [nearest] = sites
+          .map((at) => ({ gap: worldDistance(world, flight.player, at), id: at.id }))
+          .filter((at) => at.gap <= RANGE)
+          .sort((a, b) => a.gap - b.gap || (a.id < b.id ? -1 : 1));
+        if (model.contextAction === "scan") {
+          expect(model.useView?.targetId).toBe(nearest!.id);
+        }
+      }
+    }
+    besides(model, sites[0]!, RANGE);
+    expect(model.contextAction).toBe("scan");
+  });
+
   it("a held rescue's Tow at tow attach range, not past it", () => {
     const model = launch(1);
     const flight = model.state.flight!;

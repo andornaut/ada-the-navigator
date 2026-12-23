@@ -104,8 +104,20 @@ export function landmarkWord(rank: number): string {
 export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[] {
   const context = flightWorldContext(flight);
   const destinations = flightDestinationSites(flight);
+  // The same destinations in the same places clear the same landmarks.
+  const kept = flightSites.get(flight);
+  if (
+    kept?.galaxy === flight.galaxy &&
+    kept.worldSide === context.worldSide &&
+    kept.destinations.length === destinations.length &&
+    kept.destinations.every(
+      (at, index) => at.x === destinations[index]!.x && at.y === destinations[index]!.y,
+    )
+  ) {
+    return kept.sites;
+  }
   const retained = new Set(retainedLandmarkSites(flight.galaxy).map(({ id }) => id));
-  return landmarkSites(flight.galaxy).filter(
+  const sites = landmarkSites(flight.galaxy).filter(
     (site) =>
       retained.has(site.id) ||
       destinations.every(
@@ -113,7 +125,25 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
           worldDistance(context, destination, site) >= LANDMARK_TUNING.placeClearance,
       ),
   );
+  flightSites.set(flight, {
+    destinations: destinations.map(({ x, y }) => ({ x, y })),
+    galaxy: flight.galaxy,
+    sites,
+    worldSide: context.worldSide,
+  });
+  return sites;
 }
+
+/** Each flight's landmark sites and the destination places that cleared them. */
+const flightSites = new WeakMap<
+  FlightState,
+  {
+    readonly destinations: readonly Vec[];
+    readonly galaxy: GalaxyNumber;
+    readonly sites: readonly LandmarkSite[];
+    readonly worldSide: number | undefined;
+  }
+>();
 
 /** Resolves authored names and the stable word qualifier of generated landmarks. */
 export function landmarkLabel(label: (key: LabelKey) => string, site: LandmarkSite): string {

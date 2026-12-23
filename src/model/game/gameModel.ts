@@ -734,6 +734,16 @@ export class GameModel {
     sites?: SiteIndex<LandmarkSite | ProceduralPoi>;
     stations?: ReturnType<typeof flightStationContext>;
   } | null = null;
+  /**
+   * What one read of the Use offer derives once (inUseRead): the nearest place, and each place's
+   * offer, Scan target and Quest details. Null outside one, where each read derives them afresh.
+   */
+  private useRead: {
+    details: Map<string | undefined, ContextQuestDetails | null>;
+    nearest?: { readonly id: string | undefined };
+    offers: Map<string | undefined, ContextOffer>;
+    scans: Map<string | undefined, LandmarkSite | ProceduralPoi | undefined>;
+  } | null = null;
   /** Each flight's scannable sites, indexed while they stay the same (siteIndexOf). */
   private readonly siteIndexes = new WeakMap<
     FlightState,
@@ -2685,6 +2695,14 @@ export class GameModel {
    * (gameplay/rules.md "Talk range").
    */
   private nearest(): string | undefined {
+    const scope = this.useRead;
+    if (!scope) {
+      return this.nearestPlace();
+    }
+    return (scope.nearest ??= { id: this.nearestPlace() }).id;
+  }
+
+  private nearestPlace(): string | undefined {
     const f = this.state.flight;
     if (!f || this.state.mode !== "space" || this.state.dialogue) {
       return undefined;
@@ -2788,12 +2806,29 @@ export class GameModel {
   }
 
   private nearestScan(placeId: string | undefined) {
+    const scope = this.useRead;
+    if (!scope) {
+      return this.nearestScanSite(placeId);
+    }
+    if (!scope.scans.has(placeId)) {
+      scope.scans.set(placeId, this.nearestScanSite(placeId));
+    }
+    return scope.scans.get(placeId);
+  }
+
+  private nearestScanSite(placeId: string | undefined) {
     const f = this.state.flight;
     if (!f || this.state.mode !== "space" || this.state.dialogue || this.state.docked) {
       return undefined;
     }
     const context = flightWorldContext(f);
     const range = this.content.tuning.talkRange;
+    // Only the landmarks and sites in the cells around Ada can lie within range.
+    const index = this.siteIndexOf(f);
+    const near = siteIndexesNear(index, range, f.player).map((at) => index.list[at]!);
+    if (!near.length) {
+      return undefined;
+    }
     const charted = [...this.current.charted];
     for (const { id, opportunity, x, y } of explorationSites(this.current, f)) {
       if (!this.scannedSite(id)) {
@@ -2816,10 +2851,7 @@ export class GameModel {
         charted.push(id);
       }
     }
-    const site = landmarkScanTarget(
-      { ...context, charted, player: f.player, range },
-      this.scannableSites(f),
-    );
+    const site = landmarkScanTarget({ ...context, charted, player: f.player, range }, near);
     const place = placeId && f.objects.find(({ id }) => id === placeId);
     return site &&
       (!place || worldDistance(context, f.player, site) < worldDistance(context, f.player, place))
@@ -2919,6 +2951,19 @@ export class GameModel {
   }
 
   private availableContextOffer(id: string | undefined): ContextOffer {
+    const scope = this.useRead;
+    if (!scope) {
+      return this.availableOffer(id);
+    }
+    let offer = scope.offers.get(id);
+    if (!offer) {
+      offer = this.availableOffer(id);
+      scope.offers.set(id, offer);
+    }
+    return offer;
+  }
+
+  private availableOffer(id: string | undefined): ContextOffer {
     if (
       this.state.mode === "space" &&
       this.suspendedInRange() &&
@@ -3003,7 +3048,10 @@ export class GameModel {
     const world = flightWorldContext(flight);
     let nearest: string | undefined;
     let reach = this.content.tuning.talkRange;
-    for (const site of this.scannableSites(flight)) {
+    // Only the landmarks and sites in the cells around Ada can lie within range.
+    const index = this.siteIndexOf(flight);
+    for (const at of siteIndexesNear(index, reach, flight.player)) {
+      const site = index.list[at]!;
       const gap = worldDistance(world, flight.player, site);
       if (
         gap <= reach &&
@@ -3091,7 +3139,7 @@ export class GameModel {
   }
 
   get contextAction(): UseAction | undefined {
-    return this.contextOffer().action;
+    return this.inUseRead(() => this.contextOffer().action);
   }
 
   /** An explicit press at a point without an available action asks for guidance. */
@@ -3156,6 +3204,27 @@ export class GameModel {
    * run the same press.
    */
   get useView(): UseView | undefined {
+    return this.inUseRead(() => this.readUseView());
+  }
+
+  /**
+   * Runs `read` as one read of the Use offer (`useRead`): it changes nothing, so each part it
+   * asks for more than once is derived once.
+   */
+  private inUseRead<T>(read: () => T): T {
+    if (this.useRead) {
+      return read();
+    }
+    const flight = this.state.flight;
+    this.useRead = { details: new Map(), offers: new Map(), scans: new Map() };
+    try {
+      return flight ? this.inProjection(flight, read) : read();
+    } finally {
+      this.useRead = null;
+    }
+  }
+
+  private readUseView(): UseView | undefined {
     const offer = this.contextOffer();
     if (offer.action === undefined) {
       const details = this.contextQuestDetails;
@@ -3204,23 +3273,55 @@ export class GameModel {
 
   /** Read-only Use fallback. Every available interaction takes priority on every visit. */
   get contextQuestDetails(): ContextQuestDetails | null {
-    return projectContextQuestDetails(this.contextQuestLookup, this.state);
+    return this.inUseRead(() => projectContextQuestDetails(this.contextQuestLookup, this.state));
   }
 
   private inRangeQuestDetails(
     flight: FlightState,
     hintTarget?: string,
   ): ContextQuestDetails | null {
+    const scope = flight === this.state.flight ? this.useRead : null;
+    if (!scope) {
+      return this.readInRangeQuestDetails(flight, hintTarget);
+    }
+    if (!scope.details.has(hintTarget)) {
+      scope.details.set(hintTarget, this.readInRangeQuestDetails(flight, hintTarget));
+    }
+    return scope.details.get(hintTarget)!;
+  }
+
+  private readInRangeQuestDetails(
+    flight: FlightState,
+    hintTarget?: string,
+  ): ContextQuestDetails | null {
     const progress = this.current;
     const task = this.state.tasks[flight.galaxy];
+    // Only a place in range reads the known places, quests and story targets.
+    let knownIds: ReadonlySet<string> | undefined;
+    let quests: readonly QuestEntry[] | undefined;
+    let storyTargets: readonly string[] | undefined;
+    const readQuests = () => this.quests;
+    const readStoryTargets = () =>
+      [this.objectiveId(flight.galaxy), questItemDestination(progress)].filter(
+        (id): id is string => typeof id === "string",
+      );
     return projectInRangeQuestDetails(
       {
         galaxy: flight.galaxy,
-        knownIds: new Set([...progress.known, ...progress.stations, ...progress.charted]),
-        quests: this.quests,
-        storyTargets: [this.objectiveId(flight.galaxy), questItemDestination(progress)].filter(
-          (id): id is string => typeof id === "string",
-        ),
+        get knownIds() {
+          return (knownIds ??= new Set([
+            ...progress.known,
+            ...progress.stations,
+            ...progress.charted,
+          ]));
+        },
+        landmarks: this.siteIndexOf(flight).landmarks,
+        get quests() {
+          return (quests ??= readQuests());
+        },
+        get storyTargets() {
+          return (storyTargets ??= readStoryTargets());
+        },
         ...(task ? { task } : {}),
         protectedUsePlace: (id) => this.protectedUsePlace(flight, id),
         range: this.content.tuning.talkRange,

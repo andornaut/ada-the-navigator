@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { LANDMARK_GALAXIES, LANDMARK_WORDS, landmarkKinds, landmarkNameKey } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
-import { landmarkById, landmarkLabel, landmarkSites, landmarkWord } from "./landmarks.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { supportEntropy } from "../testing/launch.ts";
+import { GameModel } from "./game/gameModel.ts";
+import {
+  flightLandmarkSites,
+  landmarkById,
+  landmarkLabel,
+  landmarkSites,
+  landmarkWord,
+} from "./landmarks.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { stationWords } from "./stations/index.ts";
 
@@ -76,5 +86,66 @@ describe("landmark identity labels", () => {
 
   it("keeps the station word code for stations", () => {
     expect(stationWords("station:0,0")).toBe("Flint");
+  });
+});
+
+describe("a flight's landmark sites", () => {
+  const launch = () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state, {
+      prologueSeen: true,
+      started: true,
+      unlocked: [...GALAXY_NUMBERS],
+    });
+    model.startGalaxy(3);
+    return model.state.flight!;
+  };
+
+  it("are read once while the destinations stay where they are", () => {
+    const flight = launch();
+    const sites = flightLandmarkSites(flight);
+    expect(flightLandmarkSites(flight)).toBe(sites);
+    flight.player = { x: flight.player.x + 500, y: flight.player.y };
+    flight.time += 1;
+    expect(flightLandmarkSites(flight)).toBe(sites);
+  });
+
+  it("are read again when a destination loads, moves or unloads", () => {
+    const flight = launch();
+    const retained = new Set(retainedLandmarkSites(3).map(({ id }) => id));
+    const sites = flightLandmarkSites(flight);
+    const [first, second] = sites.filter(({ id }) => !retained.has(id));
+    const ids = () => flightLandmarkSites(flight).map(({ id }) => id);
+    const destination = {
+      hp: 1,
+      id: "test:destination",
+      kind: "destination" as const,
+      radius: 1,
+      x: first!.x,
+      y: first!.y,
+    };
+    flight.objects.push(destination);
+    expect(ids()).not.toContain(first!.id);
+    expect(ids()).toContain(second!.id);
+    destination.x = second!.x;
+    destination.y = second!.y;
+    expect(ids()).toContain(first!.id);
+    expect(ids()).not.toContain(second!.id);
+    flight.objects.pop();
+    expect(ids()).toEqual(sites.map(({ id }) => id));
+  });
+
+  it("keep every retained landmark beside a destination", () => {
+    const flight = launch();
+    const [kept] = retainedLandmarkSites(3);
+    flight.objects.push({
+      hp: 1,
+      id: "test:destination",
+      kind: "destination",
+      radius: 1,
+      x: kept!.x,
+      y: kept!.y,
+    });
+    expect(flightLandmarkSites(flight).map(({ id }) => id)).toContain(kept!.id);
   });
 });

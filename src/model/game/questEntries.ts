@@ -2,7 +2,7 @@ import { ACTIVITIES, SUPPLY_ITEMS } from "../../data/activities.ts";
 import { DESTINATIONS } from "../../data/destinations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { galaxyRoute } from "../campaignState.ts";
 import { flightLandmarkSites, landmarkById } from "../landmarks.ts";
 import {
@@ -200,6 +200,8 @@ export function projectQuestDetailsFallback(
 /** Resolve the explicit hint or the nearest eligible linked place without advancing its quest. */
 export function projectInRangeQuestDetails(
   context: QuestObjectContext & {
+    /** The flight's landmark sites, when the caller has them; else they are derived. */
+    readonly landmarks?: readonly (Vec & { readonly id: string })[];
     readonly protectedUsePlace: (id: string) => boolean;
     readonly range: number;
   },
@@ -232,7 +234,7 @@ export function projectInRangeQuestDetails(
   for (const object of flight.objects) {
     consider(object.id, worldDistance(world, flight.player, object));
   }
-  for (const site of flightLandmarkSites(flight)) {
+  for (const site of context.landmarks ?? flightLandmarkSites(flight)) {
     consider(site.id, worldDistance(world, flight.player, site));
   }
   return closest;
