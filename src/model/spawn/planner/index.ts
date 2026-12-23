@@ -16,9 +16,9 @@ import {
 } from "@andornaut/game-kit/runtime/random";
 import { containsPoint, segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
-import type { AsteroidSize, CrystalFlag } from "../../../data/asteroidCatalog.ts";
+import type { AsteroidSize } from "../../../data/asteroidCatalog.ts";
 import type { Vec } from "../../../data/types.ts";
-import { type PlacedCrystals, placedRockCrystals } from "../../asteroids.ts";
+import { placedRockCrystals } from "../../asteroids.ts";
 import {
   nearestImage,
   periodicWorldGrid,
@@ -28,193 +28,70 @@ import {
   wrappedDelta,
 } from "../../world/index.ts";
 import { type EnemyTarget, formationReach, groupFormation } from "./enemyFormation.ts";
+import {
+  clumpCentre,
+  clumpOverhang,
+  clumpRequests,
+  clumpRing,
+  hugeLeavesRoom,
+  largestRock,
+  placeRock,
+  ROCK_ARRANGEMENTS,
+  shareDepth,
+  slotVariant,
+} from "./rockPlacement.ts";
+import { EPSILON, type Footprint, SpatialIndex } from "./spatialIndex.ts";
+import {
+  type Chunk,
+  type ClumpTarget,
+  type EnemyLattice,
+  type ExclusionShape,
+  type ExclusionZone,
+  type LatticeDraw,
+  type MovingTarget,
+  type RockTarget,
+  SPAWN_RULE,
+  type SpawnBand,
+  type SpawnCategory,
+  type SpawnPass,
+  type SpawnPlacement,
+  type SpawnPlan,
+  type SpawnReport,
+  type SpawnRules,
+  type SpawnSeeds,
+  type SpawnShape,
+  type SpawnUnit,
+  type SpeedRange,
+} from "./types.ts";
 
 export type { EnemyTarget } from "./enemyFormation.ts";
-
-/**
- * What an exclusion zone keeps out: static rocks, the starting footprints of rocks chosen to
- * move, or enemy ships. A moving rock's path is not checked.
- */
-export type SpawnCategory = "enemy" | "moving" | "rock";
-
-/** A rock variant and its footprint radius, drawn by weight. */
-export interface SpawnShape {
-  readonly id: string;
-  readonly radius: number;
-  readonly size?: AsteroidSize;
-  readonly weight: number;
-}
-
-/**
- * The clumped part of a rock target. A chunk scatters its own share and can hold one seeded
- * clump. Its count entries have equal weight. Its members keep a separate gap and can reach
- * into neighbouring chunks. Unplaced members keep their variant and spill under the slot rules.
- */
-export interface ClumpTarget {
-  readonly chance: number;
-  readonly counts: readonly number[];
-  readonly gap: number;
-  /** The report and id kind of clump rocks. */
-  readonly kind: string;
-  readonly radius: number;
-  readonly scattered: number;
-  readonly sizes: Readonly<Record<AsteroidSize, number>>;
-  /** The report and id kind of spilled clump rocks. */
-  readonly spill: string;
-  /**
-   * Neighbouring chunks a spilled rock with no room in its own chunk tries, in its own seeded
-   * order, before it is dropped.
-   */
-  readonly spillNeighbours: number;
-}
-
-/** Static rocks of one kind, as a mean count per chunk. */
-export interface RockTarget {
-  /** Absent, the whole request is scattered. */
-  readonly clump?: ClumpTarget;
-  readonly density: number;
-  readonly kind: string;
-  /** Use stratified requests and try seeded boundary positions before random positions. */
-  readonly packing?: {
-    /**
-     * At or above this many requests per chunk of open area, every request uses the existing
-     * compact silhouette of its size, including in a chunk that zones clip to fewer requests.
-     */
-    readonly compactFrom: number;
-  };
-  readonly shapes: readonly SpawnShape[];
-  /** Candidate positions per rock before it is dropped. */
-  readonly tries: number;
-}
-
-/**
- * Rocks a cluster leader pulls along its initial heading: a seeded `share` of chosen rocks lead, each
- * pulling from `size[0]` to `size[1]` (equal weight) of its chunk's nearest free source rocks
- * whose centres lie within `radius`, fewer when fewer qualify.
- */
-export interface ClusterTarget {
-  readonly radius: number;
-  readonly share: number;
-  readonly size: readonly [number, number];
-}
-
-/** A speed range in world units per second. */
-export type SpeedRange = readonly [number, number];
-
-/**
- * Moving rocks per chunk, chosen from that chunk's placed rocks of the `from` kinds. Every rock
- * that moves, leader or pulled, counts toward the density.
- */
-export interface MovingTarget {
-  /** Absent, every chosen rock moves alone. */
-  readonly cluster?: ClusterTarget;
-  readonly density: number;
-  readonly from: readonly string[];
-  /** When present, density is the share of actual placements of these source kinds. */
-  readonly fromPlaced?: { readonly kinds: readonly string[] };
-  readonly kind: string;
-  /**
-   * Speed range by rock size; a rock of a size without a range never moves. Each solo rock or
-   * cluster draws one uniform heading and one uniform fraction once, which every rock of the
-   * cluster maps across its own size's range.
-   */
-  readonly speed: Readonly<Partial<Record<AsteroidSize, SpeedRange>>>;
-}
-
-/** A band's local admission budget and distinct archetype limit, switched at its `from`. */
-export interface BandAdmission {
-  readonly archetypes: number;
-  readonly cap: number;
-}
-
-/** Targets for chunks whose centres lie at least `from` from the galactic centre. */
-export interface SpawnBand {
-  readonly admission?: BandAdmission;
-  readonly enemies: readonly EnemyTarget[];
-  readonly from: number;
-  readonly moving: readonly MovingTarget[];
-  readonly rocks: readonly RockTarget[];
-}
-
-/** A planning pass: whole enemy groups, static rocks, or moving rocks chosen from placed rocks. */
-export type SpawnPass = "enemies" | "moving" | "rocks";
-
-/** Square lattice cells, the chance a cell holds a group and the least anchor distance. */
-export interface EnemyLattice {
-  readonly cell: number;
-  readonly occupancy: number;
-  readonly spacing: number;
-}
-
-/**
- * Admission for a whole enemy group, counted over its own members alone: they must fit the band's
- * budget and archetype limit and hold at most `maxCapitals` capitals, and a capital in the group
- * adds `allowance` to the budget. Escorts count toward neither the budget nor the archetype limit.
- * Groups elsewhere never count.
- */
-export interface SpawnAdmission {
-  readonly allowance: number;
-  readonly capital: string;
-  readonly maxCapitals: number;
-}
-
-export interface SpawnRules {
-  /** Applies where both this and the chunk's band admission are present. */
-  readonly admission?: SpawnAdmission;
-  /** Ascending by `from`; the first starts at 0. */
-  readonly bands: readonly SpawnBand[];
-  /**
-   * Width of the band centred on each band boundary across which target densities blend
-   * linearly; other band values switch at the boundary. Absent, densities switch too.
-   */
-  readonly blend?: number;
-  readonly chunkSize: number;
-  /**
-   * The ordinary crystal rule each static rock is flagged by under the world seed; moving rocks
-   * keep their placed rock's flag. Absent, no rock is a crystal rock.
-   */
-  readonly crystals?: PlacedCrystals;
-  /**
-   * Half width of the open lanes along every chunk's edges and midlines: a static rock keeps its
-   * radius plus this from each, so it sits inside one quadrant. Absent, rocks use the whole chunk.
-   */
-  readonly corridor?: number;
-  /** Free space required between any two placed footprints. */
-  readonly gap: number;
-  /**
-   * Every pass once, in planning order; earlier passes claim space first. Moving rocks follow
-   * static rocks, since they are chosen from them.
-   */
-  readonly order: readonly SpawnPass[];
-  /** World units an enemy group's later anchor tries may move from its seeded anchor. */
-  readonly search: number;
-  /**
-   * Whether densities count per open area: each chunk's requests for a kind shrink by the share
-   * of the chunk that zones applying to the kind cover.
-   */
-  readonly openArea?: boolean;
-  /**
-   * Enemy groups on a square lattice of `cell` world units: each cell rolls once, seeded by its
-   * index, for a vacancy (occupied at `occupancy`), its group's kind (weighted by the band's
-   * densities) and an anchor offset. Anchors stay `spacing / 2` inside their cell, so any two
-   * keep `spacing` apart, and a blocked group retries only inside its own cell. Absent, each
-   * kind rolls its group count per chunk at its density, with anchors anywhere in the chunk.
-   */
-  readonly lattice?: EnemyLattice;
-  readonly worldSide?: number;
-}
-
-/** A disc, or a band of `halfWidth` either side of a polyline. */
-export type ExclusionShape =
-  | { readonly kind: "disc"; readonly radius: number; readonly x: number; readonly y: number }
-  | { readonly halfWidth: number; readonly kind: "path"; readonly points: readonly Vec[] };
-
-/** No footprint of an applicable category may touch the zone. */
-export interface ExclusionZone {
-  readonly applies: readonly SpawnCategory[];
-  readonly rule: string;
-  readonly shape: ExclusionShape;
-}
+export { clumpDepth, ROCK_ARRANGEMENTS } from "./rockPlacement.ts";
+export type {
+  BandAdmission,
+  ClumpTarget,
+  ClusterTarget,
+  EnemyLattice,
+  ExclusionShape,
+  ExclusionZone,
+  KindReport,
+  LatticeDraw,
+  MovingTarget,
+  RockTarget,
+  SpawnAdmission,
+  SpawnBand,
+  SpawnCategory,
+  SpawnMotion,
+  SpawnPass,
+  SpawnPlacement,
+  SpawnPlan,
+  SpawnReport,
+  SpawnRules,
+  SpawnSeeds,
+  SpawnShape,
+  SpawnUnit,
+  SpeedRange,
+} from "./types.ts";
+export { SPAWN_RULE } from "./types.ts";
 
 /** A rectangle of chunks from `cell`, the exclusion zones that apply in it and named sites. */
 export interface SpawnRegion {
@@ -245,205 +122,6 @@ export interface SpawnRegion {
   readonly reportExclusions?: readonly ExclusionZone[];
   /** Points enemy groups may gather beside, by site kind. */
   readonly sites?: Readonly<Record<string, readonly Vec[]>>;
-}
-
-export interface SpawnMotion {
-  /** Whether the rock starts in a group of two or more sharing one launch heading. */
-  readonly clustered: boolean;
-  readonly kind: string;
-  readonly velocity: Vec;
-}
-
-export interface SpawnPlacement extends Vec {
-  /** An enemy's archetype. */
-  readonly archetype?: string;
-  readonly category: "enemy" | "rock";
-  readonly chunk: string;
-  /** A crystal rock's flag; absent for a plain rock and for an enemy. */
-  readonly crystals?: CrystalFlag;
-  /** The enemy group a member or escort belongs to. */
-  readonly group?: string;
-  readonly id: string;
-  readonly kind: string;
-  /** The member an escort is stationed on. */
-  readonly leader?: string;
-  readonly moving?: SpawnMotion;
-  readonly radius: number;
-  readonly shape?: string;
-  readonly size?: AsteroidSize;
-}
-
-/** Rocks count one per rock; enemies count one per whole group, members and escorts included. */
-export type SpawnUnit = "groups" | "rocks";
-
-export interface KindReport {
-  readonly delivered: number;
-  readonly dropped: number;
-  /** Dropped units by the rule that rejected their last try. */
-  readonly drops: Readonly<Record<string, number>>;
-  /** Rejected tries by rule, including tries of units later accepted. */
-  readonly rejections: Readonly<Record<string, number>>;
-  readonly requested: number;
-  readonly unit: SpawnUnit;
-}
-
-export interface SpawnReport {
-  readonly kinds: Readonly<Record<string, KindReport>>;
-}
-
-export interface SpawnPlan {
-  readonly placements: readonly SpawnPlacement[];
-  readonly report: SpawnReport;
-}
-
-/**
- * Seeds for the two kinds of draw: rocks and moving rocks follow the world's geography seed,
- * enemy groups the encounter identity.
- */
-export interface SpawnSeeds {
-  readonly encounter: number;
-  readonly world: number;
-}
-
-/**
- * One encounter lattice cell's group, drawn afresh: `random` supplies the cell's draws in place
- * of its seeded stream, and `placed` footprints, such as the region's seeded rocks, block it.
- * Only that cell's enemies are planned.
- */
-export interface LatticeDraw {
-  readonly cell: Vec;
-  /** Identity key used for the live group's member footprints. */
-  readonly memberKey?: string;
-  readonly placed: readonly SpawnPlacement[];
-  readonly random: Random;
-}
-
-/** Report rule names the planner itself applies; exclusion zones add their own. */
-export const SPAWN_RULE = {
-  admission: "admission",
-  capacity: "capacity",
-  /** A clump rock leaves its clump's share of space beside a neighbouring clump's centre. */
-  clump: "clump",
-  corridor: "corridor",
-  noSourceRock: "no-source-rock",
-  overlap: "overlap",
-} as const;
-
-/** Spacings computed to exactly two radii plus the gap still clear it in floating point. */
-const EPSILON = 1e-9;
-
-interface Footprint extends Vec {
-  readonly radius: number;
-}
-
-/** Entries a spatial index scans in turn before it looks them up by bucket. */
-const LINEAR_ENTRIES = 64;
-
-/** Whether two footprints come within the gap of each other. */
-function touches(gap: number, other: Footprint, at: Footprint): boolean {
-  const reach = other.radius + at.radius + gap - EPSILON;
-  const dx = other.x - at.x;
-  const dy = other.y - at.y;
-  return Math.abs(dx) < reach && Math.abs(dy) < reach && Math.hypot(dx, dy) < reach;
-}
-
-/**
- * Placed footprints for gap checks: scanned in insertion order while few, and bucketed by square
- * cells once many, so a check meets nearby entries only.
- */
-class SpatialIndex {
-  private readonly buckets = new Map<number, Footprint[]>();
-  private readonly entries: Footprint[] = [];
-  private largest = 0;
-  private readonly size: number;
-
-  constructor(size: number) {
-    this.size = size;
-  }
-
-  add(entry: Footprint): void {
-    this.entries.push(entry);
-    const key = this.key(Math.floor(entry.x / this.size), Math.floor(entry.y / this.size));
-    const bucket = this.buckets.get(key);
-    if (bucket) {
-      bucket.push(entry);
-    } else {
-      this.buckets.set(key, [entry]);
-    }
-    this.largest = Math.max(this.largest, entry.radius);
-  }
-
-  /** The state `rollback` restores: the largest radius added so far. */
-  checkpoint(): number {
-    return this.largest;
-  }
-
-  /**
-   * Removes the most recently added entries, newest first, and restores the checkpoint taken
-   * before them, so later lookups match an index that never held them.
-   */
-  rollback(entries: readonly Footprint[], checkpoint: number): void {
-    this.largest = checkpoint;
-    for (const entry of [...entries].reverse()) {
-      const bucket = this.buckets.get(
-        this.key(Math.floor(entry.x / this.size), Math.floor(entry.y / this.size)),
-      );
-      if (bucket?.at(-1) !== entry || this.entries.at(-1) !== entry) {
-        throw new Error("Only the latest spatial index entries can be removed");
-      }
-      bucket.pop();
-      this.entries.pop();
-    }
-  }
-
-  /** A bucket's numeric key, exact for cell indices within 2^20 of zero. */
-  private key(x: number, y: number): number {
-    return (x + 0x100000) * 0x200000 + (y + 0x100000);
-  }
-
-  /** Every entry that comes within the gap of `at`. */
-  within(gap: number, at: Footprint): Footprint[] {
-    if (this.entries.length <= LINEAR_ENTRIES) {
-      return this.entries.filter((other) => touches(gap, other, at));
-    }
-    const reach = at.radius + gap + this.largest;
-    const found: Footprint[] = [];
-    for (let x = Math.floor((at.x - reach) / this.size); x <= (at.x + reach) / this.size; x++) {
-      for (let y = Math.floor((at.y - reach) / this.size); y <= (at.y + reach) / this.size; y++) {
-        for (const other of this.buckets.get(this.key(x, y)) ?? []) {
-          if (touches(gap, other, at)) {
-            found.push(other);
-          }
-        }
-      }
-    }
-    return found;
-  }
-
-  overlap(gap: number, at: Footprint): Footprint | undefined {
-    if (this.entries.length <= LINEAR_ENTRIES) {
-      return this.entries.find((other) => touches(gap, other, at));
-    }
-    const reach = at.radius + gap + this.largest;
-    const [x0, x1] = [
-      Math.floor((at.x - reach) / this.size),
-      Math.floor((at.x + reach) / this.size),
-    ];
-    const [y0, y1] = [
-      Math.floor((at.y - reach) / this.size),
-      Math.floor((at.y + reach) / this.size),
-    ];
-    for (let x = x0; x <= x1; x++) {
-      for (let y = y0; y <= y1; y++) {
-        for (const other of this.buckets.get(this.key(x, y)) ?? []) {
-          if (touches(gap, other, at)) {
-            return other;
-          }
-        }
-      }
-    }
-    return undefined;
-  }
 }
 
 class Tally {
@@ -611,16 +289,6 @@ export class SpawnMemo {
     this.zones = zones;
     return last;
   }
-}
-
-interface Chunk {
-  readonly band: SpawnBand;
-  /** The chunk's cell before any wrap, which places it in the region. */
-  readonly cell: Vec;
-  /** Whether the report counts this chunk's spawns. */
-  readonly counted: boolean;
-  readonly key: string;
-  readonly origin: Vec;
 }
 
 /** A named input with the test that rejects it, run only when every earlier one passed. */
@@ -956,133 +624,6 @@ function disc(next: Random, centre: Vec, radius: number): Vec {
 function launchVelocity(heading: number, fraction: number, range: SpeedRange): Vec {
   const magnitude = range[0] + fraction * (range[1] - range[0]);
   return { x: Math.cos(heading) * magnitude, y: Math.sin(heading) * magnitude };
-}
-
-/**
- * The shape a drawn slot shape takes: its size's most compact variant at or above the target's
- * `compactFrom` density, else itself.
- */
-function slotVariant(target: RockTarget): (shape: SpawnShape) => SpawnShape {
-  const packing = target.packing;
-  if (!packing || target.density < packing.compactFrom) {
-    return (shape) => shape;
-  }
-  const compact = new Map<AsteroidSize, SpawnShape>();
-  for (const variant of target.shapes) {
-    if (variant.size && variant.radius < (compact.get(variant.size)?.radius ?? Infinity)) {
-      compact.set(variant.size, variant);
-    }
-  }
-  return (shape) => (shape.size ? (compact.get(shape.size) ?? shape) : shape);
-}
-
-/**
- * Whether a chunk holds a clump, and its centre as an offset from the chunk's origin, from the
- * world seed and the chunk's key alone.
- */
-function clumpCentre(
-  world: number,
-  size: number,
-  clump: ClumpTarget,
-  key: string,
-): Vec | undefined {
-  const seeded = randomStream(world, `spawn:${clump.kind}:${key}:clump`);
-  const holds = chance(seeded, clump.chance);
-  const centre = { x: seeded() * size, y: seeded() * size };
-  return holds ? centre : undefined;
-}
-
-/** Keep the expected size weights while preventing a huge/large mix or more than two large. */
-function clumpRequests(
-  target: RockTarget,
-  sizes: ClumpTarget["sizes"],
-  next: Random,
-  count: number,
-): { shape: SpawnShape; spawn: number }[] {
-  const hugeChance = count * sizes.huge;
-  const huge = Number(chance(next, hugeChance));
-  // Only clumps without a huge rock draw large rocks. Condition the two draws on that outcome.
-  const largeChance = (count * sizes.large) / (2 * (1 - hugeChance));
-  const large = huge ? 0 : Number(chance(next, largeChance)) + Number(chance(next, largeChance));
-  const rest = count - huge - large;
-  const small = chanceRound(next, (rest * sizes.small) / (sizes.small + sizes.medium));
-  const variantOf = slotVariant(target);
-  const requested = { huge, large, medium: rest - small, small };
-  let spawn = 0;
-  return Object.entries(requested)
-    .flatMap(([size, count]) => {
-      const variants = target.shapes.filter((shape) => shape.size === size);
-      return Array.from({ length: count }, () => ({
-        // Preserve the indexed draw for an empty custom size group.
-        shape: variantOf(
-          variants.length ? randomPick(next, variants) : variants[randomInt(next, 0, 0)]!,
-        ),
-        spawn: spawn++,
-      }));
-    })
-    .sort((a, b) => b.shape.radius - a.shape.radius);
-}
-
-/**
- * Chunks around a chunk whose scattered and feature rocks its own rocks can depend on: it
- * receives spills from its neighbours, which test their own neighbours for room, and each of
- * those places around the clumps that can reach it, which place around the rocks of the chunks
- * they can reach.
- */
-export function clumpDepth(rules: SpawnRules): number {
-  const rounds = Math.max(
-    0,
-    ...rules.bands.flatMap((band) =>
-      band.rocks.flatMap((target) => (target.clump ? [target.clump.spillNeighbours] : [])),
-    ),
-  );
-  const ring = clumpRing(rules);
-  return ring ? (rounds ? 2 : 0) + 2 * ring : 0;
-}
-
-/** The largest footprint radius any rock target places. */
-function largestRock(rules: SpawnRules): number {
-  return Math.max(
-    0,
-    ...rules.bands.flatMap((band) =>
-      band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
-    ),
-  );
-}
-
-/** The farthest a clump rock's footprint reaches beyond its own chunk. */
-function clumpOverhang(rules: SpawnRules): number {
-  return Math.max(
-    0,
-    ...rules.bands.flatMap((band) =>
-      band.rocks.flatMap((target) =>
-        target.clump
-          ? [target.clump.radius + Math.max(0, ...target.shapes.map((shape) => shape.radius))]
-          : [],
-      ),
-    ),
-  );
-}
-
-/**
- * Chunks on each side of a clump's own chunk whose scattered and feature rocks it places around,
- * and whose clump centres share its space: two clump rocks' footprints, each within the clump
- * overhang of its own chunk, with the gap between them.
- */
-function clumpRing(rules: SpawnRules): number {
-  const overhang = clumpOverhang(rules);
-  return overhang > 0 ? Math.ceil((2 * overhang + rules.gap) / rules.chunkSize) : 0;
-}
-
-/**
- * How far a point lies inside its clump's share of space beside a neighbouring clump's centre:
- * its distance from their perpendicular bisector, toward its own centre. Two rocks whose
- * footprints plus half the gap stay inside their own shares keep the gap from each other.
- */
-function shareDepth(centre: Vec, rival: Vec, point: Vec): number {
-  const across = { x: rival.x - centre.x, y: rival.y - centre.y };
-  const length = Math.hypot(across.x, across.y);
-  return length / 2 - ((point.x - centre.x) * across.x + (point.y - centre.y) * across.y) / length;
 }
 
 /**
@@ -2332,197 +1873,6 @@ export function planRegion(
     );
   }
   return { placements, report: reported.report() };
-}
-
-/**
- * Size orders a sized chunk retries after its largest-first order drops a request. Each gives
- * up a larger footprint's first choice of space for room that fits more of the other requests.
- */
-export const ROCK_ARRANGEMENTS: readonly (readonly AsteroidSize[])[] = [
-  ["huge", "medium", "large", "small"],
-  ["medium", "large", "huge", "small"],
-  ["large", "medium", "huge", "small"],
-  ["medium", "huge", "large", "small"],
-  ["large", "huge", "medium", "small"],
-];
-
-const QUADRANT_CORNERS = [
-  { x: 0, y: 0 },
-  { x: 0, y: 1 },
-  { x: 1, y: 0 },
-  { x: 1, y: 1 },
-] as const;
-const QUADRANT_MIDPOINTS = [
-  { x: 0, y: 0.5 },
-  { x: 0.5, y: 0 },
-  { x: 0.5, y: 0.5 },
-  { x: 0.5, y: 1 },
-  { x: 1, y: 0.5 },
-] as const;
-
-/**
- * Reserve the Medium corner capacity the current chunk can use before accepting a Huge.
- * The bounded look-ahead checks four corners per quadrant and never rearranges a placement.
- */
-function hugeLeavesRoom(
-  gap: number,
-  lane: number,
-  size: number,
-  medium: number,
-  huge: number,
-  requested: number,
-  blocked: (at: Footprint) => unknown,
-  origin: Vec,
-): (point: Vec) => boolean {
-  const section = size / 2;
-  const inset = medium + lane;
-  const span = section - 2 * inset;
-  const separation = (2 * medium + gap) ** 2;
-  const minimum = (medium + huge + gap) ** 2;
-  const quadrants: Vec[][] = [];
-  if (span >= 0) {
-    for (let quadrant = 0; quadrant < 4; quadrant++) {
-      const anchors: Vec[] = [];
-      for (const corner of QUADRANT_CORNERS) {
-        const point = {
-          radius: medium,
-          x: origin.x + (quadrant % 2) * section + inset + corner.x * span,
-          y: origin.y + Math.floor(quadrant / 2) * section + inset + corner.y * span,
-        };
-        if (!blocked(point)) {
-          anchors.push(point);
-        }
-      }
-      quadrants.push(anchors);
-    }
-  }
-  const capacity = (anchors: readonly Vec[]) => {
-    if (span ** 2 >= separation) {
-      return anchors.length;
-    }
-    return anchors.some((a) =>
-      anchors.some((b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 >= separation),
-    )
-      ? 2
-      : Number(anchors.length > 0);
-  };
-  const reserve = Math.min(
-    requested,
-    quadrants.reduce((sum, anchors) => sum + capacity(anchors), 0),
-  );
-  if (reserve === 0) {
-    return () => true;
-  }
-  return (point) => {
-    let available = 0;
-    for (const anchors of quadrants) {
-      available += capacity(
-        anchors.filter((at) => (point.x - at.x) ** 2 + (point.y - at.y) ** 2 >= minimum),
-      );
-      if (available >= reserve) {
-        return true;
-      }
-    }
-    return false;
-  };
-}
-
-/**
- * A static rock uses the first clear seeded position in its quadrant's lane-free box, or
- * anywhere in the chunk without lanes. Ordinary slots check corners and midpoints before the
- * remaining uniform draws. A Huge footprint that cannot fit a quadrant uses the chunk interior
- * with its outer lanes intact.
- */
-function placeRock(
-  rules: SpawnRules,
-  size: number,
-  chunk: Chunk,
-  next: Random,
-  tries: number,
-  shape: SpawnShape,
-  layout: number | undefined,
-  rotation: number,
-  blocked: (at: Footprint) => { obstacle?: Footprint; rule: string } | undefined,
-): { at?: Vec; rejected: string[] } | string {
-  const { radius } = shape;
-  const lane = rules.corridor;
-  const inset = lane === undefined ? 0 : radius + lane;
-  const wholeChunk = lane === undefined || (shape.size === "huge" && 2 * inset > size / 2);
-  const section = wholeChunk ? size : size / 2;
-  const sections = wholeChunk ? 1 : 4;
-  const span = section - 2 * inset;
-  if (span < 0) {
-    return SPAWN_RULE.corridor;
-  }
-  const rejected: string[] = [];
-  const scan = layout !== undefined && lane !== undefined;
-  const corners = scan ? sections * QUADRANT_CORNERS.length : 0;
-  const midpoints = scan ? sections * QUADRANT_MIDPOINTS.length : 0;
-  const start = layout ?? 0;
-  const jitter = Math.min(span, rules.gap / 20);
-  const boundaryTries = Math.min(tries, corners + midpoints);
-  const tangentLimit = tries - boundaryTries;
-  const tangents: Vec[] = [];
-  for (let attempt = 0; attempt < tries; attempt++) {
-    if (attempt >= boundaryTries && attempt - boundaryTries < tangents.length) {
-      const at = tangents[attempt - boundaryTries]!;
-      const hit = blocked({ ...at, radius });
-      if (!hit) {
-        return { at, rejected };
-      }
-      rejected.push(hit.rule);
-      continue;
-    }
-    let quadrant: number;
-    let x: number;
-    let y: number;
-    if (attempt < boundaryTries) {
-      const offsets = attempt < corners ? QUADRANT_CORNERS : QUADRANT_MIDPOINTS;
-      const candidate =
-        ((attempt < corners ? attempt : attempt - corners) + rotation) %
-        (sections * offsets.length);
-      const offset = offsets[(candidate + start) % offsets.length]!;
-      quadrant = (Math.floor(candidate / offsets.length) + start) % sections;
-      x = offset.x * (span - jitter) + next() * jitter;
-      y = offset.y * (span - jitter) + next() * jitter;
-    } else {
-      quadrant = wholeChunk ? 0 : randomInt(next, 0, sections);
-      x = next() * span;
-      y = next() * span;
-    }
-    const left = chunk.origin.x + (quadrant % 2) * section + inset;
-    const top = chunk.origin.y + Math.floor(quadrant / 2) * section + inset;
-    const at = { x: left + x, y: top + y };
-    const hit = blocked({ ...at, radius });
-    if (!hit) {
-      return { at, rejected };
-    }
-    rejected.push(hit.rule);
-    if (hit.obstacle && attempt < boundaryTries && tangents.length < tangentLimit) {
-      const other = hit.obstacle;
-      const distance = radius + other.radius + rules.gap + EPSILON;
-      // Keep the sampled coordinate along the wall. Slide the other coordinate to the
-      // obstacle's clearance circle, using the remaining candidate budget for these points.
-      for (const axis of ["x", "y"] as const) {
-        const across = axis === "x" ? "y" : "x";
-        const fixed = at[across] - other[across];
-        const radial = Math.sqrt(Math.max(0, distance ** 2 - fixed ** 2));
-        for (const side of at[axis] < other[axis] ? [-1, 1] : [1, -1]) {
-          const point = { ...at, [axis]: other[axis] + side * radial };
-          if (
-            point.x >= left &&
-            point.x <= left + span &&
-            point.y >= top &&
-            point.y <= top + span &&
-            tangents.length < tangentLimit
-          ) {
-            tangents.push(point);
-          }
-        }
-      }
-    }
-  }
-  return { rejected };
 }
 
 /**
