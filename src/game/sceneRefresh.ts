@@ -669,7 +669,7 @@ export function refreshScene(
   if (!covered) {
     // The Use disc draws the same symbol and name as the in-world Use icon (drawUseCallout).
     const use = enabled ? scene.model.useView : undefined;
-    scene.controls.setContext(use && { action: use.action, glyph: use.glyph, label: use.label });
+    scene.controls.setContext(useContext(use));
     // Each Use press the model refused since the last frame plays the Use disc's refusal cue.
     const refusals = scene.model.useRefusals;
     if (refusals > scene.useRefusals) {
@@ -693,49 +693,13 @@ export function refreshScene(
     scene.screenOn = playing;
     keepScreenOn(playing);
   }
-  scene.controls.setExitButton(start && (currentPageBackNavigation(window)?.exitOffered ?? false));
-  const entry = navigationEntry({
-    background: document.hidden,
-    dialogue: Boolean(state.dialogue),
-    docked: Boolean(state.docked),
-    flight: state.flight,
-    jumping: scene.jumping,
-    mandatoryStory: Boolean(scene.model.storyView),
-    mapOpen: scene.model.galaxyMapOpen,
-    mode: state.mode,
-  });
+  scene.controls.setExitButton(exitOffered(start));
+  const entry = pauseEntry(scene);
   if (!fromVisibleFrame || !reusePausedMap(scene, entry)) {
-    scene.controls.setPause({
-      carrying: scene.model.carrying,
-      field: mapField(scene),
-      flightLog: scene.model.flightLog,
-      ...(state.mode === "space" && state.flight ? { galaxy: state.flight.galaxy } : {}),
-      inDanger: scene.model.inDanger,
-      job: scene.model.jobObjective,
-      // Built on first read, then kept: a closed Paused card reads its view only as it opens.
-      get map() {
-        const map = covered ? null : scene.model.map;
-        Object.defineProperty(this, "map", { value: map });
-        return map;
-      },
-      menuContext: start ? "start" : "nonplay",
-      navigation: entry,
-      place: entry === "pause" ? "flight" : null,
-      questEntries: scene.model.quests,
-      ship: state.mode === "space" && state.flight ? shipView(scene) : null,
-      stardust: state.economy.stardust,
-      towing: scene.model.towing,
-    });
+    scene.controls.setPause(pauseState(scene, entry, covered, start));
   }
   scene.controls.setAchievements(scene.model.achievements, scene.model.achievementUnlockedPercent);
-  const continuation: GameModel & { readonly canContinue?: boolean } = scene.model;
-  scene.shell.render(
-    state,
-    screen,
-    continuation.canContinue,
-    continuation.textNoticeOpacity,
-    continuation.noticeInlineText,
-  );
+  renderShell(scene, state, screen);
   const interactionPanel = screen === "space" && state.dialogue?.text ? state.dialogue : null;
   const interactionGalaxy = state.flight?.galaxy ?? state.selectedGalaxy;
   interactionCards.get(scene)?.show(
@@ -795,6 +759,74 @@ export function refreshScene(
   if (screen !== "start") {
     scene.restartCard.close();
   }
+}
+
+/** What the Use disc shows: the same symbol and name as the in-world Use icon. */
+export function useContext(use: GameModel["useView"] | undefined) {
+  return use && { action: use.action, glyph: use.glyph, label: use.label };
+}
+
+export function exitOffered(start: boolean): boolean {
+  return start && (currentPageBackNavigation(window)?.exitOffered ?? false);
+}
+
+export function pauseEntry(scene: UiContext): ReturnType<typeof navigationEntry> {
+  const state = scene.model.state;
+  return navigationEntry({
+    background: document.hidden,
+    dialogue: Boolean(state.dialogue),
+    docked: Boolean(state.docked),
+    flight: state.flight,
+    jumping: scene.jumping,
+    mandatoryStory: Boolean(scene.model.storyView),
+    mapOpen: scene.model.galaxyMapOpen,
+    mode: state.mode,
+  });
+}
+
+export function pauseState(
+  scene: UiContext,
+  entry: ReturnType<typeof navigationEntry>,
+  covered: boolean,
+  start: boolean,
+): Parameters<UiContext["controls"]["setPause"]>[0] {
+  const state = scene.model.state;
+  return {
+    carrying: scene.model.carrying,
+    field: mapField(scene),
+    flightLog: scene.model.flightLog,
+    ...(state.mode === "space" && state.flight ? { galaxy: state.flight.galaxy } : {}),
+    inDanger: scene.model.inDanger,
+    job: scene.model.jobObjective,
+    // Built on first read, then kept: a closed Paused card reads its view only as it opens.
+    get map() {
+      const map = covered ? null : scene.model.map;
+      Object.defineProperty(this, "map", { value: map });
+      return map;
+    },
+    menuContext: start ? "start" : "nonplay",
+    navigation: entry,
+    place: entry === "pause" ? "flight" : null,
+    questEntries: scene.model.quests,
+    ship: state.mode === "space" && state.flight ? shipView(scene) : null,
+    stardust: state.economy.stardust,
+    towing: scene.model.towing,
+  };
+}
+
+export function renderShell(
+  scene: UiContext,
+  state: GameModel["state"],
+  screen: GameModel["screen"],
+): void {
+  const continuation: GameModel & { readonly canContinue?: boolean } = scene.model;
+  scene.shell.render(
+    state,
+    screen,
+    continuation.canContinue,
+    continuation.textNoticeOpacity,
+    continuation.noticeInlineText,
+  );
 }
 
 /** The flight's galaxy for the map: its name, its field's background and fog, and whether it is light. */

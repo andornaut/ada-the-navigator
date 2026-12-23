@@ -1,22 +1,18 @@
-import { readFileSync } from "node:fs";
-import { createContext, runInContext } from "node:vm";
-
-import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createCoveredPaint } from "../ui/modalScenePaint.ts";
+import { coarsePointer } from "../input/index.ts";
+import { renderConversation, scanViews } from "./sceneRefresh.ts";
+
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+vi.mock("../input/index.ts", async (original) => ({
+  ...(await original<typeof import("../input/index.ts")>()),
+  coarsePointer: vi.fn(),
+}));
+
+type Ui = Parameters<typeof renderConversation>[0];
 
 afterEach(() => vi.unstubAllGlobals());
 it("retains production scan receipts under cover without screen or target measurements", () => {
-  const source = ts.createSourceFile(
-    "sceneRefresh.ts",
-    readFileSync(new URL("sceneRefresh.ts", import.meta.url), "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  const declaration = source.statements.find(
-    (node) => ts.isFunctionDeclaration(node) && node.name?.text === "renderConversation",
-  )!;
   const view = {
     clearEquip: vi.fn(),
     enqueue: vi.fn(),
@@ -51,34 +47,11 @@ it("retains production scan receipts under cover without screen or target measur
     time: { now: 20 },
   };
   const querySelectorAll = vi.fn();
-  const context = createContext({
-    BOX_OCCUPANT: "data-box-occupant",
-    CONTENT: {
-      labels: { jobComplete: "Job complete: +{amount} Stardust", questComplete: "Quest complete" },
-    },
-    QUEST_CONSTELLATION: { labelMs: 3600, reducedLabelMs: 3600 },
-    SAFE_AREA: {},
-    VIEW_HOST_ID: "app",
-    boxOccupant: () => null,
-    coarsePointer: () => false,
-    coveredScenePaint: new WeakMap(),
-    createCoveredPaint,
-    document: { getElementById: () => null, hidden: false, querySelectorAll },
-    fill: (template: string, { amount }: { amount: number }) =>
-      template.replace("{amount}", String(amount)),
-    markerFootprints: () => [{ height: 30, width: 100, x: 0, y: 0 }],
-    pennyLayers: { get: () => undefined },
-    safeGameArea: () => ({ height: 360, width: 720, x: 0, y: 0 }),
-    scanViews: { get: () => scan },
-    window: {},
-  });
-  runInContext(
-    ts.transpileModule(declaration.getText(source).replace("export ", ""), {
-      compilerOptions: { target: ts.ScriptTarget.ESNext },
-    }).outputText,
-    context,
-  );
-  const render = context.renderConversation as (scene: unknown) => void;
+  vi.stubGlobal("document", { getElementById: () => null, hidden: false, querySelectorAll });
+  vi.stubGlobal("window", {});
+  vi.mocked(coarsePointer).mockReturnValue(false);
+  scanViews.set(scene as unknown as Ui, scan as never);
+  const render = (value: typeof scene) => renderConversation(value as unknown as Ui);
   drainCompletionCues.mockReturnValueOnce([{ amount: 137, kind: "job" }, { kind: "quest" }]);
   render(scene);
   // The fixed slot needs no world projection or DOM footprint reads per frame.

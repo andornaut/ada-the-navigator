@@ -1,8 +1,4 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
-
-import ts from "typescript";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { JOB_TYPES } from "../data/jobs.ts";
@@ -12,43 +8,14 @@ import type { GalaxyNumber } from "../data/types.ts";
 import type { JobRow } from "../model/game/gameModel.ts";
 import { fill } from "../model/shop.ts";
 import type { StationJob } from "../ui/station/index.ts";
+import { stationJobs } from "./sceneUi.ts";
 
-const source = ts.createSourceFile(
-  "sceneUi.ts",
-  readFileSync(new URL("./sceneUi.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
-let station: ts.ObjectLiteralExpression | undefined;
-const visit = (node: ts.Node): void => {
-  if (ts.isCallExpression(node) && node.expression.getText(source) === "createStationView") {
-    const options = node.arguments[1];
-    if (options && ts.isObjectLiteralExpression(options)) {
-      station = options;
-    }
-  }
-  ts.forEachChild(node, visit);
-};
-visit(source);
-const jobs = station?.properties.find(
-  (property): property is ts.PropertyAssignment =>
-    ts.isPropertyAssignment(property) && property.name.getText(source) === "jobs",
-);
-if (!jobs) {
-  throw new Error("Missing the Station job projection");
-}
-const code = ts.transpileModule(`(${jobs.initializer.getText(source)})`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2023 },
-}).outputText;
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+
 const label = (key: string) => CONTENT.labels[labelKey(key)];
 function board(rows: readonly JobRow[], galaxy?: GalaxyNumber): readonly StationJob[] {
-  const project = runInNewContext(code, {
-    STATION_JOB_BRIEFS,
-    fill,
-    label,
-    scene: { model: { jobBoard: () => rows, state: { flight: galaxy ? { galaxy } : null } } },
-  }) as () => readonly StationJob[];
-  return project();
+  const scene = { model: { jobBoard: () => rows, state: { flight: galaxy ? { galaxy } : null } } };
+  return stationJobs(scene as unknown as Parameters<typeof stationJobs>[0], CONTENT.labels);
 }
 
 const job: JobRow = {

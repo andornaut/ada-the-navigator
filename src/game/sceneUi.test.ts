@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
-import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { NO_INSETS, safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
+import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,15 +17,15 @@ import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
+import { coarsePointer } from "../input/index.ts";
 import { requiredReady } from "../loading/index.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation, takeFlightAudio } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { projectMarkerDetails } from "../model/game/markerDetails.ts";
 import { shipHeading } from "../model/index.ts";
-import { gainSnapshot, type ItemGain, itemGains } from "../model/itemGains.ts";
+import type { ItemGain } from "../model/itemGains.ts";
 import type { PennyMarker } from "../model/pennyMarkers.ts";
-import { weaponName } from "../model/shop.ts";
 import { flightStationContext, worldStationsNear } from "../model/stations/index.ts";
 import type { GameSave } from "../model/types.ts";
 import { UPGRADE_WEAPONS } from "../model/weapons.ts";
@@ -35,23 +35,28 @@ import { createAdaSaves, SAVE_KEYS, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import type { CheatAction } from "../ui/cheatActions.ts";
+import { markerFootprints } from "../ui/index.ts";
 import type { JumpPlay } from "../ui/jumpOverlay.ts";
-import { VIEW_HOST_ID } from "../ui/layout/core/css.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { mapScreenLabels } from "../ui/map/index.ts";
-import { createCoveredPaint } from "../ui/modalScenePaint.ts";
-import { navigationEntry } from "../ui/navigationEntry.ts";
-import { BOX_OCCUPANT, boxOccupant } from "../ui/notice.ts";
 import type { PauseState } from "../ui/pause/index.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { loadGalaxyArt, preloadTravelArt } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import {
+  exitOffered,
   flushScene,
+  noticeGains,
   observeFeedback,
+  observeWeaponEquip,
   openCampaignRewinds,
+  pauseEntry,
+  pauseState,
+  pennyLayers,
   refreshScene,
   renderConversation,
+  renderShell,
+  renderStatus,
   scanViews,
 } from "./sceneRefresh.ts";
 import {
@@ -60,7 +65,6 @@ import {
   rescueHandoffLine,
   rescueHandoffSeconds,
 } from "./sceneRescueHandoff.ts";
-import { poiArtTops } from "./sceneTargetMarkers.ts";
 import {
   aboardResource,
   aboardZoom,
@@ -93,13 +97,33 @@ import {
 // The wiring runs against partial scenes. The calls it makes outside its module are replaced, each
 // by the real one until a test sets another.
 const saving = vi.hoisted(() => ({ saves: undefined as unknown }));
+const loading = vi.hoisted(() => ({ state: undefined as { attempt: number } | undefined }));
 vi.mock("phaser", async () => {
   const { PHASER_EVENTS: events } = await import("@andornaut/game-kit/test/phaser/loaderStub");
   return { Scale: { Events: { RESIZE: "resize" } }, Scenes: events.Scenes };
 });
 vi.mock("../loading/index.ts", async (original) => {
   const actual = await original<typeof import("../loading/index.ts")>();
-  return { ...actual, requiredReady: vi.fn(actual.requiredReady) };
+  return {
+    ...actual,
+    requiredLoading: new Proxy(actual.requiredLoading, {
+      get: (target, key) => (key === "state" && loading.state) || Reflect.get(target, key),
+    }),
+    requiredReady: vi.fn(actual.requiredReady),
+  };
+});
+vi.mock("@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation", async (original) => {
+  const actual =
+    await original<typeof import("@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation")>();
+  return { ...actual, currentPageBackNavigation: vi.fn(actual.currentPageBackNavigation) };
+});
+vi.mock("../input/index.ts", async (original) => {
+  const actual = await original<typeof import("../input/index.ts")>();
+  return { ...actual, coarsePointer: vi.fn(actual.coarsePointer) };
+});
+vi.mock("../ui/index.ts", async (original) => {
+  const actual = await original<typeof import("../ui/index.ts")>();
+  return { ...actual, markerFootprints: vi.fn(actual.markerFootprints) };
 });
 vi.mock("../pwa/index.ts", async (original) => ({
   ...(await original<typeof import("../pwa/index.ts")>()),
@@ -140,11 +164,14 @@ vi.mock("./sceneRefresh.ts", async (original) => {
   };
 });
 const replaced = [
+  coarsePointer,
   coverShip,
+  currentPageBackNavigation,
   endJump,
   flushScene,
   jumpScene,
   loadGalaxyArt,
+  markerFootprints,
   observeFeedback,
   preloadTravelArt,
   refreshScene,
@@ -156,6 +183,7 @@ const replaced = [
 afterEach(() => {
   replaced.forEach((call) => call.mockReset());
   saving.saves = undefined;
+  loading.state = undefined;
   vi.unstubAllGlobals();
 });
 
@@ -245,51 +273,6 @@ describe("rescue receipt completion", () => {
   });
 });
 
-// Execute production UI wiring against the real model without loading Phaser's DOM.
-const source = ts.createSourceFile(
-  "sceneRefresh.ts",
-  readFileSync(new URL("./sceneRefresh.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
-const callbacks = new Map<string, string>();
-function callback(name: string): string {
-  const compiled = callbacks.get(name);
-  if (compiled !== undefined) {
-    return compiled;
-  }
-  let found: ts.Expression | ts.FunctionDeclaration | undefined;
-  const visit = (node: ts.Node): void => {
-    if (
-      (ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) &&
-      node.name.getText(source) === name &&
-      node.initializer &&
-      (ts.isArrowFunction(node.initializer) || ts.isObjectLiteralExpression(node.initializer))
-    ) {
-      found = node.initializer;
-    }
-    if (
-      ts.isBinaryExpression(node) &&
-      node.left.getText(source) === name &&
-      ts.isArrowFunction(node.right)
-    ) {
-      found = node.right;
-    }
-    if (ts.isFunctionDeclaration(node) && node.name?.text === name) {
-      found = node;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  if (!found) {
-    throw new Error(`Missing production navigation callback ${name}`);
-  }
-  const code = ts.transpileModule(`(${found.getText(source).replace(/^export /u, "")})`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2023 },
-  }).outputText;
-  callbacks.set(name, code);
-  return code;
-}
 it("keeps the visible emergency jump source at flight scale until the covered switch", () => {
   const scene = {
     aboardArt: { fieldZoom: 0.35 },
@@ -478,49 +461,16 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
   expect(card.tracking.trackedFace()).toBe(TASK_COLORS.job);
 });
 
-function controlArgument(name: string): string {
-  let argument: ts.Expression | undefined;
-  const visit = (node: ts.Node): void => {
-    if (ts.isCallExpression(node) && node.expression.getText(source) === `scene.controls.${name}`) {
-      argument = node.arguments[0];
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  if (!argument) {
-    throw new Error(`Missing production control argument ${name}`);
-  }
-  return ts.transpileModule(`(${argument.getText(source)})`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2023 },
-  }).outputText;
-}
 function pauseView(model: GameModel, screen: string = model.screen, covered = false): PauseState {
-  const context = createContext({
-    covered,
-    document: { hidden: false },
-    mapField: () => null,
-    navigationEntry,
-    scene: { jumping: false, model },
-    screen,
-    shipView: () => ({ name: "current ship" }),
-    start: screen === "start",
-    state: model.state,
+  vi.stubGlobal("document", { hidden: false });
+  const scene = ui({
+    basePalette: { background: 0, environment: 0, environmentDetail: 0 },
+    galaxyPalettes: new Map(),
+    jumping: false,
+    lightGalaxies: new Set(),
+    model,
   });
-  const refresh = source.statements.find(
-    (node) => ts.isFunctionDeclaration(node) && node.name?.text === "refreshScene",
-  ) as ts.FunctionDeclaration;
-  const entry = refresh
-    .body!.statements.flatMap((node) =>
-      ts.isVariableStatement(node) ? [...node.declarationList.declarations] : [],
-    )
-    .find((node) => node.name.getText(source) === "entry")!;
-  runInContext(
-    ts.transpileModule(`const entry = ${entry.initializer!.getText(source)};`, {
-      compilerOptions: { target: ts.ScriptTarget.ES2023 },
-    }).outputText,
-    context,
-  );
-  return runInContext(controlArgument("setPause"), context) as PauseState;
+  return pauseState(scene, pauseEntry(scene), covered, screen === "start");
 }
 
 function flight() {
@@ -1046,15 +996,14 @@ describe("in-flight weapon selection", () => {
       SIMULATION_STEP_SECONDS,
       desktopDialogue: true,
       observeFeedback: feedback,
+      observeWeaponEquip,
       openDetails: () => {},
-      scanViews: new Map([[scene, scan]]),
       startRockBreaks: () => {},
       startZips: () => {},
       takeFlightAudio,
       time: 0,
-      weaponName,
     });
-    context.observeWeaponEquip = runInContext(callback("observeWeaponEquip"), context);
+    scanViews.set(ui(scene), scan as never);
     const sceneSource = ts.createSourceFile(
       "scene.ts",
       readFileSync(new URL("./scene.ts", import.meta.url), "utf8"),
@@ -1107,7 +1056,7 @@ describe("in-flight weapon selection", () => {
     expect(equip.mock.calls).toEqual([["laser", "Laser"]]);
 
     // A detached flight cannot announce a weapon on behalf of this scene.
-    context.observeWeaponEquip(scene, { ...current }, "rapidMissile");
+    observeWeaponEquip(ui(scene), { ...current }, "rapidMissile");
     expect(equip.mock.calls).toEqual([["laser", "Laser"]]);
   });
 });
@@ -1158,33 +1107,15 @@ describe("conversation exposure under covering cards", () => {
         visible: true,
       },
     };
-    const pennyLayers = new WeakMap([[scene, { place }]]);
+    pennyLayers.set(ui(scene), { place } as never);
     const hud = { height: 30, width: 100, x: 0, y: 0 };
-    const footprints = vi.fn(() => [hud]);
+    const footprints = vi.mocked(markerFootprints).mockImplementation(() => [hud]);
+    vi.mocked(coarsePointer).mockReturnValue(false);
     const document = { getElementById: () => null, hidden: false };
-    const context = createContext({
-      BOX_OCCUPANT,
-      SAFE_AREA,
-      VIEW_HOST_ID,
-      boxOccupant,
-      coarsePointer: () => false,
-      coveredScenePaint: new WeakMap(),
-      createCoveredPaint,
-      cssHex,
-      document,
-      lightGalaxy: (light: ReadonlySet<number>, galaxy: number | undefined) =>
-        galaxy !== undefined && light.has(galaxy),
-      markerFootprints: footprints,
-      pennyLayers,
-      poiArtTops,
-      safeGameArea,
-      scanViews: new WeakMap(),
-      window: {},
-    });
-    const update = runInContext(callback("renderConversation"), context) as (
-      value: typeof scene,
-      refreshTracking?: boolean,
-    ) => void;
+    vi.stubGlobal("document", document);
+    vi.stubGlobal("window", {});
+    const update = (value: typeof scene, refreshTracking?: boolean) =>
+      renderConversation(ui(value), refreshTracking);
     return {
       acknowledge,
       document,
@@ -1370,17 +1301,15 @@ describe("universal pause caller", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model, "loading").place).toBeNull();
-    const exit = controlArgument("setExitButton");
-    const run = (exitOffered: boolean | undefined, start: boolean) =>
-      runInContext(
-        exit,
-        createContext({
-          currentPageBackNavigation: () =>
-            exitOffered === undefined ? undefined : { exitOffered },
-          start,
-          window: {},
-        }),
+    vi.stubGlobal("window", {});
+    const run = (offered: boolean | undefined, start: boolean) => {
+      vi.mocked(currentPageBackNavigation).mockReturnValue(
+        offered === undefined
+          ? undefined
+          : ({ exitOffered: offered } as ReturnType<typeof currentPageBackNavigation>),
       );
+      return exitOffered(start);
+    };
     expect(run(true, true)).toBe(true);
     expect(run(true, false)).toBe(false);
     expect(run(false, true)).toBe(false);
@@ -1557,30 +1486,8 @@ describe("held story Continue caller", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     Object.defineProperty(model, "canContinue", { value: true });
     Object.defineProperty(model, "noticeOpacity", { value: 0.5 });
-    let call: ts.CallExpression | undefined;
-    const visit = (node: ts.Node): void => {
-      if (ts.isCallExpression(node) && node.expression.getText(source) === "scene.shell.render") {
-        call = node;
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-    if (!call) {
-      throw new Error("Missing shell render caller");
-    }
     const render = vi.fn();
-    const code = ts.transpileModule(call.getText(source), {
-      compilerOptions: { target: ts.ScriptTarget.ES2023 },
-    }).outputText;
-    runInContext(
-      code,
-      createContext({
-        continuation: model,
-        scene: { shell: { render } },
-        screen: model.screen,
-        state: model.state,
-      }),
-    );
+    renderShell(ui({ model, shell: { render } }), model.state, model.screen);
     expect(render).toHaveBeenCalledWith(model.state, "start", true, 0.5, undefined);
     expect(model.state.started).toBe(false);
   });
@@ -1711,15 +1618,7 @@ describe("shield ore spend caller", () => {
       }),
     };
     const scene = { controls, lightGalaxies: new Map(), model };
-    const context = createContext({
-      CONTENT,
-      aboardLabel: () => "",
-      fill: () => "",
-      lightGalaxy: () => false,
-      shieldOreFlights: new WeakMap(),
-      stardustCount: String,
-    });
-    const update = runInContext(callback("renderStatus"), context) as (scene: object) => void;
+    const update = (value: object) => renderStatus(ui(value));
     return { counter, order, scene, ticks, update: () => update(scene) };
   }
 
@@ -1781,8 +1680,7 @@ describe("ammo pickup scene drain", () => {
     ];
     const setGains = vi.fn<(gains: readonly ItemGain[] | null) => void>();
     const scene = { controls: { setGains }, model };
-    const context = createContext({ gainSnapshot, itemGains });
-    const update = runInContext(callback("noticeGains"), context) as (scene: object) => void;
+    const update = (value: object) => noticeGains(ui(value));
     update(scene);
     model.step(0.01, { aim: { x: 1, y: 0 }, move: { x: 0, y: 0 }, use: false });
     update(scene);
@@ -2118,16 +2016,9 @@ describe("canonical save caller", () => {
       shell: { setSavingAvailable: vi.fn() },
       sys: { isActive: () => true },
     };
-    const context = createContext({
-      openCampaignRewinds: new WeakMap(),
-      requiredLoading: { state: { attempt: 1 } },
-      requiredReady: () => true,
-      saves: { save },
-      writingCampaignRewinds: new WeakSet(),
-    });
-    const flush = runInContext(callback("flushScene"), context) as (
-      value: typeof scene,
-    ) => Promise<void>;
+    saving.saves = { save };
+    vi.mocked(requiredReady).mockReturnValue(true);
+    const flush = (value: typeof scene) => flushScene(ui(value));
     await flush(scene);
     expect(save.mock.calls[0]![0].mode).toBe("space");
     expect(save.mock.calls[0]![0].flight).toEqual(model.state.flight);
@@ -2252,6 +2143,7 @@ describe("required entry save admission", () => {
       current = true,
       finish!: (value: unknown) => void;
     const requiredLoading = { state: { attempt: 1 } };
+    loading.state = requiredLoading.state;
     const save = vi.fn(
       () =>
         new Promise((resolve) => {
@@ -2266,16 +2158,9 @@ describe("required entry save admission", () => {
       shell: { setSavingAvailable: vi.fn() },
       sys: { isActive: () => true },
     };
-    const flush = runInContext(
-      callback("flushScene"),
-      createContext({
-        openCampaignRewinds: new WeakMap(),
-        requiredLoading,
-        requiredReady: () => ready,
-        saves: { save },
-        writingCampaignRewinds: new WeakSet(),
-      }),
-    ) as (value: typeof scene) => Promise<void>;
+    saving.saves = { save };
+    vi.mocked(requiredReady).mockImplementation(() => ready);
+    const flush = (value: typeof scene) => flushScene(ui(value));
     await flush(scene);
     expect(save).not.toHaveBeenCalled();
     ready = true;

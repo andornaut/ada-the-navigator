@@ -35,6 +35,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { consumeContextQuestUse } from "../ui/contextQuestUse.ts";
 import { mapScreenLabels } from "../ui/map/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
+import { useContext } from "./sceneRefresh.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
 import { openMarker } from "./sceneUi.ts";
 
@@ -52,24 +53,8 @@ function parse(file: string): ts.SourceFile {
 }
 const transpile = (text: string) =>
   ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText;
-const sceneRefresh = parse("./sceneRefresh.ts");
 const sceneHud = parse("./sceneHud.ts");
 
-/** The production expression a sceneRefresh.ts call passes to scene.controls.<name>. */
-function controlArgument(name: string): string {
-  let argument: ts.Expression | undefined;
-  const visit = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.getText(sceneRefresh) === `scene.controls.${name}`
-    ) {
-      argument = node.arguments[0];
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sceneRefresh);
-  return transpile(`(${argument!.getText(sceneRefresh)})`);
-}
 const hudFunctions = sceneHud.statements
   .filter(
     (node) =>
@@ -81,10 +66,7 @@ const hudFunctions = sceneHud.statements
 
 /** What the Use disc is given and what the in-world Use icon shows, from the real model. */
 function presented(model: GameModel) {
-  const disc = runInContext(
-    controlArgument("setContext"),
-    createContext({ use: model.useView }),
-  ) as { action: string; glyph: string; label: string } | undefined;
+  const disc = useContext(model.useView);
   const callout = {
     setAlpha: vi.fn().mockReturnThis(),
     setFrame: vi.fn().mockReturnThis(),

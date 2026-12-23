@@ -22,6 +22,7 @@ import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.
 import { cameraWorldView, playViewport, sceneFit } from "../game/camera/index.ts";
 import { jumpCue } from "../game/sceneJump.ts";
 import { observeMusic } from "../game/sceneMusic.ts";
+import { observeFeedback } from "../game/sceneRefresh.ts";
 import { requiredReady } from "../loading/required.ts";
 import { beginArrivalGrace, type FlightAudio, takeFlightAudio } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
@@ -59,19 +60,8 @@ const projectionCode = (name: string) => {
     compilerOptions: { target: ts.ScriptTarget.ES2023 },
   }).outputText;
 };
-const sceneUiSource = ts.createSourceFile(
-  "sceneRefresh.ts",
-  readFileSync(new URL("../game/sceneRefresh.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
-const feedbackObserver = sceneUiSource.statements.find(
-  (node) => ts.isFunctionDeclaration(node) && node.name?.text === "observeFeedback",
-) as ts.FunctionDeclaration;
-const feedbackCode = ts.transpileModule(
-  `(${feedbackObserver.getText(sceneUiSource).replace("export ", "")})`,
-  { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
-).outputText;
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+
 const jumpSource = {
   center: { x: 360, y: 180 },
   heading: shipHeading({ x: 1, y: 0 }),
@@ -231,7 +221,7 @@ function setup(bare = false) {
     viewShift,
     window: {},
   });
-  Object.assign(context, { observeFeedback: runInContext(feedbackCode, context) });
+  Object.assign(context, { observeFeedback });
   Object.assign(scene, {
     canStepFlight: runInContext(projectionCode("canStepFlight"), context),
     coverEmergencyShip: runInContext(projectionCode("coverEmergencyShip"), context),

@@ -55,7 +55,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { BUILT, ROUTE } from "../data/galaxies.ts";
-import type { LabelKey } from "../data/labels.ts";
+import type { LabelKey, Labels } from "../data/labels.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { galaxyCard } from "../data/storybook.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
@@ -584,7 +584,7 @@ export function buildScene(scene: UiContext): void {
       labels,
       scene.model.state.economy.stardust,
       row,
-      (weapon) => fill(label("requiresWeapon"), { weapon: weaponName(labels, weapon) }),
+      (weapon) => weaponRequirement(labels, weapon),
       (scheme) => paintSwatch(scene, scheme),
     );
   const shopGroup = ({
@@ -671,16 +671,7 @@ export function buildScene(scene: UiContext): void {
       const quest = scene.model.stationJobQuest(id);
       return quest !== null && scene.model.isTrackedQuest(quest);
     },
-    jobs: () => {
-      const galaxy = scene.model.state.flight?.galaxy;
-      return scene.model.jobBoard().map((job) => ({
-        ...job,
-        ...(galaxy && job.kind === "job" && job.type !== "activity"
-          ? { brief: STATION_JOB_BRIEFS[galaxy][job.type] }
-          : {}),
-        rewardText: fill(label("jobReward"), { amount: job.reward }),
-      }));
-    },
+    jobs: () => stationJobs(scene, labels),
     labels: {
       back: label("questBack"),
       close: label("close"),
@@ -1061,10 +1052,7 @@ export function buildScene(scene: UiContext): void {
     // over the Paused card's local map, so it is the innermost card while that card is open.
     scene.controls.registerBack({
       back: closeGalaxyMap,
-      isOpen: () =>
-        scene.galaxies.isVisible() &&
-        !scene.controls.navigationCovered() &&
-        (scene.model.galaxyMapShownInFlight || !scene.settingsOpen),
+      isOpen: () => galaxyMapBackOpen(scene),
     }),
     scene.controls.registerBack({
       back: () => scene.restartCard.close(),
@@ -1611,6 +1599,32 @@ export function blockTransitionInput(blocked: () => boolean, event: Event): void
     event.preventDefault();
     event.stopImmediatePropagation();
   }
+}
+
+export function weaponRequirement(
+  labels: Labels,
+  weapon: NonNullable<ShopRow["requiresWeapon"]>,
+): string {
+  return fill(labels.requiresWeapon, { weapon: weaponName(labels, weapon) });
+}
+
+export function stationJobs(scene: UiContext, labels: Labels) {
+  const galaxy = scene.model.state.flight?.galaxy;
+  return scene.model.jobBoard().map((job) => ({
+    ...job,
+    ...(galaxy && job.kind === "job" && job.type !== "activity"
+      ? { brief: STATION_JOB_BRIEFS[galaxy][job.type] }
+      : {}),
+    rewardText: fill(labels.jobReward, { amount: job.reward }),
+  }));
+}
+
+export function galaxyMapBackOpen(scene: UiContext): boolean {
+  return (
+    scene.galaxies.isVisible() &&
+    !scene.controls.navigationCovered() &&
+    (scene.model.galaxyMapShownInFlight || !scene.settingsOpen)
+  );
 }
 
 export function applyFeedbackSettings(scene: UiContext, settings: FeedbackSettings): void {

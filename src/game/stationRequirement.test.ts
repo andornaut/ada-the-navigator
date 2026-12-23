@@ -1,42 +1,16 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
-
-import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { labelKey } from "../data/labels.ts";
-import { fill, type ShopRow, weaponName } from "../model/shop.ts";
+import type { ShopRow } from "../model/shop.ts";
 import { stationRow } from "../ui/index.ts";
+import { weaponRequirement } from "./sceneUi.ts";
 
-const source = ts.createSourceFile(
-  "sceneUi.ts",
-  readFileSync(new URL("./sceneUi.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
-let call: ts.CallExpression | undefined;
-const visit = (node: ts.Node): void => {
-  if (ts.isCallExpression(node) && node.expression.getText(source) === "stationRow") {
-    call = node;
-  }
-  ts.forEachChild(node, visit);
-};
-visit(source);
-if (!call?.arguments[4]) {
-  throw new Error("Station requirement callback is not wired");
-}
-const code = ts.transpileModule(`(${call.arguments[4].getText(source)})`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2023 },
-}).outputText;
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+
 const labels = CONTENT.labels;
-const requirement = runInNewContext(code, {
-  fill,
-  label: (key: string) => labels[labelKey(key)],
-  labels,
-  weaponName,
-}) as (weapon: NonNullable<ShopRow["requiresWeapon"]>) => string;
+const requirement = (weapon: NonNullable<ShopRow["requiresWeapon"]>) =>
+  weaponRequirement(labels, weapon);
 const ammo: ShopRow = {
   inUse: false,
   item: { kind: "ammo", weapon: "rapidMissile" },
@@ -56,12 +30,7 @@ it("uses the exact approved canonical phrase through the actual scene callback",
 });
 it("formats the current canonical name rather than inferring it from the ammo item", () => {
   const current = { ...labels, weaponHeavyMissile: "Current canonical name" };
-  const callback = runInNewContext(code, {
-    fill,
-    label: (key: string) => current[key as keyof typeof current],
-    labels: current,
-    weaponName,
-  }) as typeof requirement;
+  const callback: typeof requirement = (weapon) => weaponRequirement(current, weapon);
   expect(stationRow(ECONOMY, current, 10000, ammo, callback).reason).toBe(
     "Requires Current canonical name",
   );

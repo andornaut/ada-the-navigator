@@ -1,29 +1,23 @@
-import { readFileSync } from "node:fs";
-import { createContext, runInContext } from "node:vm";
-
-import ts from "typescript";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ModelFeedback } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
-import type { ImmediateExchangeOrder } from "../model/exchange.ts";
 import { GameModel } from "../model/game/gameModel.ts";
-import { gainSnapshot } from "../model/itemGains.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
+import { flushScene, refreshScene } from "./sceneRefresh.ts";
+import { confirmStationExchange } from "./sceneUi.ts";
 
-const source = ts.createSourceFile(
-  "sceneUi.ts",
-  readFileSync(new URL("./sceneUi.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
-const declaration = source.statements.find(
-  (node) => ts.isFunctionDeclaration(node) && node.name?.text === "confirmStationExchange",
-)!;
-const code = ts.transpileModule(`(${declaration.getText(source).replace(/^export /u, "")})`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2023 },
-}).outputText;
+vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
+vi.mock("./sceneRefresh.ts", async (original) => ({
+  ...(await original<typeof import("./sceneRefresh.ts")>()),
+  flushScene: vi.fn(),
+  refreshScene: vi.fn(),
+}));
+afterEach(() => {
+  vi.mocked(flushScene).mockReset();
+  vi.mocked(refreshScene).mockReset();
+});
 
 function bridge() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -42,13 +36,10 @@ function bridge() {
     feedbackSound: { playCue: vi.fn() },
     model,
   };
-  const flush = vi.fn();
-  const refresh = vi.fn();
-  const context = createContext({ flushScene: flush, gainSnapshot, refreshScene: refresh });
-  const confirm = runInContext(code, context) as (
-    scene: object,
-    order: ImmediateExchangeOrder,
-  ) => { kind: string; reason?: string };
+  const flush = vi.mocked(flushScene);
+  const refresh = vi.mocked(refreshScene);
+  const confirm = (value: object, order: Parameters<typeof confirmStationExchange>[1]) =>
+    confirmStationExchange(value as Parameters<typeof confirmStationExchange>[0], order);
   const exchange = vi.spyOn(model, "exchangeImmediately");
   return {
     confirm: () => confirm(scene, { amount: 10, resource: "ore" }),
