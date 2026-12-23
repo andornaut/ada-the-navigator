@@ -2196,7 +2196,7 @@ try {
   assert.equal(safeInput.state.flight.freshChunk, null);
   const safeSerialized = safeInput.save();
   assert.deepEqual(relaunch(CONTENT, safeSerialized).state, safeInput.state);
-  // For the steps that fly: a coast there meets no rocks or enemies.
+  // What the browser loads: a coast there meets no rocks or enemies.
   const calmSafe = JSON.stringify(calmWorld(JSON.parse(safeSerialized)));
   save("input-fixture.json", {
     scope:
@@ -2432,7 +2432,7 @@ try {
   await waitForRest(await position());
   const cheatsProof = () => page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
   // Selective rewind confirmation closes back to Cheats on Cancel and Escape.
-  await seedOnce(safeSerialized, "ada-browser.cheats-rewind-proof.v1");
+  await seedOnce(calmSafe, "ada-browser.cheats-rewind-proof.v1");
   await openPause();
   await page.locator('[data-action="pause-cheats"]').click();
   await cheatsProof().waitFor({ state: "visible" });
@@ -2484,7 +2484,7 @@ try {
   await cheatsProof().locator('[data-action="dismiss-cheats"]').click();
   await page.locator('[data-action="pause-cheats"]:focus').waitFor();
   await resumeIfPaused();
-  await seedOnce(safeSerialized, "ada-browser.before-installed-guard.v1");
+  await seedOnce(calmSafe, "ada-browser.before-installed-guard.v1");
   // The FPS counter starts Off in Settings and paints above the game's layers.
   await openPause();
   await page.locator('[data-action="pause-settings"]').click();
@@ -2513,7 +2513,7 @@ try {
     [fpsInsets.right + 8, fpsInsets.bottom + 8],
     "The FPS readout sits 8 px in from the bottom right safe-area edges",
   );
-  await seedOnce(safeSerialized, "ada-browser.before-installed-cheats.v1");
+  await seedOnce(calmSafe, "ada-browser.before-installed-cheats.v1");
   // Exercise the iOS installed-window signal in this fixture without installing a PWA.
   await page.evaluate(() => {
     Object.defineProperty(navigator, "standalone", { configurable: true, value: true });
@@ -2664,7 +2664,7 @@ try {
   assert.equal(await page.locator("#save-status").textContent(), "", "Saving works again");
   // After the two conversations above Growers offers no further Talk and Use shows the quest
   // details, so a fresh copy of the safe fixture offers Talk again.
-  await seedOnce(safeSerialized, "ada-browser.after-save-recovery.v1");
+  await seedOnce(calmSafe, "ada-browser.after-save-recovery.v1");
   await page.locator(".ada-use").waitFor({ state: "visible" });
   await tapUse(CONTENT.labels.talk);
   await interactionCard().waitFor({ state: "visible" });
@@ -4214,7 +4214,7 @@ try {
   events.checks.push(
     "The Station welcome shows the keeper paragraph and immediate section actions",
   );
-  await seedOnce(safeSerialized, "ada-browser.after-save-proof.v1");
+  await seedOnce(calmSafe, "ada-browser.after-save-proof.v1");
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   await page.setViewportSize({ width: 844, height: 390 });
   const narrowHud = await touchHudProof("844x390");
@@ -4234,7 +4234,7 @@ try {
     .evaluate((app) => Number(getComputedStyle(app).getPropertyValue("--ada-unit")));
   async function analogRun(logical, marker) {
     const distance = logical * stickUnit;
-    await seedOnce(safeSerialized, marker);
+    await seedOnce(calmSafe, marker);
     const target = await settledBox('[data-control="move-joystick"]');
     const start = await position();
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
@@ -4258,7 +4258,7 @@ try {
   );
   save("analog-proof.json", { deadTravel, smallTravel, fullTravel });
   events.checks.push("Logical move-stick dead zone and partial/full throttle affect actual flight");
-  await seedOnce(safeSerialized, "ada-browser.after-analog.v1");
+  await seedOnce(calmSafe, "ada-browser.after-analog.v1");
   const bounds = await settledBox('[data-control="move-joystick"]');
   const pointerStart = await position();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
@@ -6910,7 +6910,7 @@ try {
   await portraitContext.addInitScript(reportViolations);
   await portraitContext.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
     key: storageKey,
-    value: safeSerialized,
+    value: calmSafe,
   });
   page = await portraitContext.newPage();
   page.setDefaultTimeout(10000);
@@ -7139,7 +7139,7 @@ try {
   await phoneContext.route("**/*", previewOnly);
   await phoneContext.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
     key: storageKey,
-    value: safeSerialized,
+    value: calmSafe,
   });
   page = await phoneContext.newPage();
   page.setDefaultTimeout(10000);
