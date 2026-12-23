@@ -22,6 +22,19 @@ interface ProjectileScenery {
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
+/** The farthest from a scenery object's position a shot of `radius` can touch it. */
+export function projectileSceneryReach(
+  scenery: ProjectileScenery,
+  flight: FlightState,
+  object: SpaceObject,
+  radius: number,
+): number {
+  const drawn = scenery.drawnOf(flight, object);
+  return radius === MISSILE_HIT_RADIUS && drawn
+    ? silhouetteWorldReach(drawn) + radius
+    : sceneryBound(object, radius, drawn);
+}
+
 /** Missile widths are world-space circles against the existing drawn scenery outlines. */
 export function projectileSceneryContact(
   scenery: ProjectileScenery,

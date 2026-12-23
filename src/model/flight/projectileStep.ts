@@ -8,12 +8,17 @@ import { impactSurface } from "../projectileImpact.ts";
 import { coveredContact, rockPassing } from "../rockPassage.ts";
 import { shipBody } from "../shipBody.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
-import { canonicalPosition, flightWorldContext } from "../world/index.ts";
+import { canonicalPosition, flightWorldContext, worldApart } from "../world/index.ts";
 import { blastCoversAda, touchesAda } from "./adaContactQueries.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { strikeMines } from "./mines.ts";
-import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
+import {
+  projectileContact,
+  projectileSceneryContact,
+  projectileSceneryReach,
+  shotRadius,
+} from "./projectileContact.ts";
 
 interface ProjectileStepContext {
   readonly blast: Parameters<typeof strikeMines>[0]["blast"];
@@ -84,6 +89,21 @@ export function createProjectileStep({
       }
       const travelTime = clamp(0, elapsed, shot.life);
       const steps = Math.max(1, Math.ceil((magnitude(shot.velocity) * travelTime) / 5));
+      // An enemy shot meets only scenery within its travel this step; the flight's order holds.
+      const travel = magnitude(shot.velocity) * travelTime;
+      const nearby = shot.enemy
+        ? flight.objects.filter(
+            (object) =>
+              SCENERY.includes(object.kind) &&
+              !worldApart(
+                flightWorldContext(flight),
+                shot,
+                object,
+                travel +
+                  projectileSceneryReach(projectileScenery, flight, object, shotRadius(shot)),
+              ),
+          )
+        : [];
       for (let i = 0; i < steps && shot.life > 0; i++) {
         const from = { x: shot.x, y: shot.y };
         const radius = shotRadius(shot);
@@ -100,9 +120,8 @@ export function createProjectileStep({
             shot.life = 0;
             continue;
           }
-          const blocked = flight.objects.find(
+          const blocked = nearby.find(
             (object) =>
-              SCENERY.includes(object.kind) &&
               object.hp > 0 &&
               projectileSceneryContact(projectileScenery, flight, object, shot, radius) &&
               !(
