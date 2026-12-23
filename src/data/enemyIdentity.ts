@@ -44,10 +44,10 @@ export const AMBIENT_PACK_PREFIX = "pack:";
 /** A capital hull: the class's own, Hammer, or a capital design. */
 export type CapitalHull = "capital" | HullDesignKey;
 /** Ambient capitals fly from this route position on, Needle's (gameplay/ships.md). */
-export const AMBIENT_CAPITALS_FROM: RoutePosition = 3;
+const AMBIENT_CAPITALS_FROM: RoutePosition = 3;
 
 /** The boss hull of the galaxy at a route position: its capitals' own hull. */
-export function bossHull(position: RoutePosition): CapitalHull {
+function bossHull(position: RoutePosition): CapitalHull {
   const designs = HULL_DESIGNS.capital;
   const galaxyId = GALAXY_ID[ROUTE[position - 1]!];
   return Object.hasOwn(designs, galaxyId) ? designs[galaxyId]! : "capital";

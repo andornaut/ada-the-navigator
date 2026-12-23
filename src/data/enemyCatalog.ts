@@ -436,7 +436,7 @@ const capitalMounts = {
  * The variant an unplaced platform definition carries, such as the catalog entry and Art's
  * hardpoint export; a placed platform records its drawn variant.
  */
-export const CATALOG_PLATFORM_WEAPON: PlatformWeapon = PLATFORM_SIGNATURE.variants[0];
+const CATALOG_PLATFORM_WEAPON: PlatformWeapon = PLATFORM_SIGNATURE.variants[0];
 /**
  * Cartwheel's fixed ore-field guard: turrets at Art's offsets (art/heavies.md "Turret
  * platform"), as in tools/enemy-hardpoints.json, each firing the platform's variant.
@@ -461,7 +461,7 @@ const platformMounts = {
 } as const satisfies WeaponMounts;
 
 /** The mount tier for a route position. */
-export function mountTier(mounts: WeaponMounts, position: RoutePosition): MountTier {
+function mountTier(mounts: WeaponMounts, position: RoutePosition): MountTier {
   const first = mounts.tiers[0]!;
   // Definitions before a family's authored region, such as Needle's platforms, retain its first
   // armed layout.
@@ -536,7 +536,7 @@ export function heavyLoadout(
 /**
  * Each small craft carries its signature weapon; the galaxy sets its level.
  */
-export const SMALL_CRAFT_WEAPONS = {
+const SMALL_CRAFT_WEAPONS = {
   fighter: armed(SMALL_CRAFT_SIGNATURES.fighter),
   interceptor: armed(SMALL_CRAFT_SIGNATURES.interceptor),
   retaliator: armed(SMALL_CRAFT_SIGNATURES.retaliator),
@@ -797,7 +797,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
  * Roster behaviour changes by route position (gameplay/ships.md rosters). A placeholder reads
  * the built galaxy before it.
  */
-export const galaxyArchetypes: Readonly<
+const galaxyArchetypes: Readonly<
   Partial<
     Record<RoutePosition, Partial<Record<EnemyArchetype, Pick<EnemyDefinition, "behaviour">>>>
   >
@@ -845,7 +845,7 @@ const position = (
 });
 
 /** Difficulty by route position (gameplay/ships.md "Difficulty"). */
-export const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficulty>> = {
+const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficulty>> = {
   1: position([2, 4, 20], 1.725, 10, [60, 100, 100]),
   2: position([2, 4, 20], 1.8975, 10, [65, 120, 100]),
   3: position([4, 7, 25], 2.07, 12, [70, 140, 120]),
@@ -855,12 +855,12 @@ export const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficu
 };
 
 /** A galaxy's difficulty, by its route position. */
-export function difficultyOf(galaxy: GalaxyNumber): PositionDifficulty {
+function difficultyOf(galaxy: GalaxyNumber): PositionDifficulty {
   return POSITION_DIFFICULTY[ROUTE_POSITION[galaxy]];
 }
 
 /** An archetype's hull HP at a galaxy's position before difficultyScale. */
-export function unscaledHullHp(galaxy: GalaxyNumber, archetype: EnemyArchetype): number {
+function unscaledHullHp(galaxy: GalaxyNumber, archetype: EnemyArchetype): number {
   const difficulty = difficultyOf(galaxy);
   switch (archetype) {
     case "capital":
@@ -996,7 +996,7 @@ export function encounterQuiet(galaxy: GalaxyNumber): { distance: number; second
 
 export { PHANTOM_FLAGSHIP_ID };
 /** Archie's flagship: its hull HP and every part's, its front guns included. */
-export const FLAGSHIP_HULL_HP = 320;
+const FLAGSHIP_HULL_HP = 320;
 export const FLAGSHIP_PART_HP = 18;
 
 /**

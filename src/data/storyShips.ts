@@ -86,7 +86,7 @@ const VISITOR_2 = moored(BUOYS.visitors, "back", 14);
  * The hub's frame px to display px: the 0.4375 display scale times the hub scale 1.25
  * (art/destinations.md "Scale").
  */
-export const HUB_DISPLAY_SCALE = 0.4375 * 1.25;
+const HUB_DISPLAY_SCALE = 0.4375 * 1.25;
 
 /**
  * The hub's two berths (art/station-redesign.md "Pivots, docks and berths") as world offsets

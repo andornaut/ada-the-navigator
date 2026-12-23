@@ -249,7 +249,7 @@ export const ANDROMEDA_CONVERSATIONS = {
 } as const satisfies Readonly<Record<string, AndromedaConversation>>;
 
 /** Pip can explain the damage before Ada inspects it. */
-export const ANDROMEDA_CONFESSION_WITHOUT_INSPECTION: readonly AndromedaLine[] = [
+const ANDROMEDA_CONFESSION_WITHOUT_INSPECTION: readonly AndromedaLine[] = [
   { speaker: "Ada", text: "Pip, do you know what happened to the beacon?" },
   {
     id: "pip-confesses",

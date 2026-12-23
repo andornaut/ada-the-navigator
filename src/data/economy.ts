@@ -197,7 +197,7 @@ export interface EconomyCatalog {
  * The weapon each route position unlocks (gameplay/economy.md "Weapon unlocks"), cumulative along
  * the route; Phantom adds nothing new.
  */
-export const WEAPON_UNLOCKS: Readonly<Record<RoutePosition, UpgradeWeapon | null>> = {
+const WEAPON_UNLOCKS: Readonly<Record<RoutePosition, UpgradeWeapon | null>> = {
   1: "multiLaser",
   2: "rapidMissile",
   3: "heavyMissile",

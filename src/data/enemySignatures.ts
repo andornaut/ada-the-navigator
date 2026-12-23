@@ -208,7 +208,7 @@ export function capitalProfile(position: RoutePosition, shipId: string): "lance"
 }
 
 /** A capital carries two Scattershots, named bosses with them included. */
-export const CAPITAL_SCATTERSHOTS = 2;
+const CAPITAL_SCATTERSHOTS = 2;
 
 /**
  * The capital's turret mounts from bow to stern, mounts level with each other in fill order: the

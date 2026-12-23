@@ -175,9 +175,9 @@ export const SCROLL = {
 
 // Glyph sizes inside a well: 20 icons, the 24 upgrade composite, the 32 paint swatch. Each centres
 // in the 36 well, at 8, 6 and 2.
-export const SHOP_GLYPH = { icon: 20, swatch: 32, upgrade: 24 } as const;
+const SHOP_GLYPH = { icon: 20, swatch: 32, upgrade: 24 } as const;
 
-export const SHOP_WELL = 36;
+const SHOP_WELL = 36;
 
 export const SHOP_ROW = {
   // The icon-shop-check mark beside Owned and In use.
@@ -262,9 +262,9 @@ export const PAUSE_ART: Rect = { height: 35, width: 35, x: -1, y: -1 };
 // 48 target that is the press area, a 33 disc centred in it with a 1 ink edge in every state,
 // and a 20 glyph centred on the disc. The discs are small buttons, so neighbouring discs sit
 // SMALL_BUTTON_GAP apart: targets gap (9) apart, a 57 pitch.
-export const HUD_DISC = 33;
+const HUD_DISC = 33;
 
-export const HUD_TARGET = HIT_RULE.minTarget;
+const HUD_TARGET = HIT_RULE.minTarget;
 
 export const HUD_BUTTON = {
   annulus: 4,
@@ -394,15 +394,15 @@ export const SHIELD_PILL = {
 
 // conversationBox (src/ui/layout/conversationBox.ts)
 
-export const CONVERSATION_PORTRAIT_SLOT = 48;
+const CONVERSATION_PORTRAIT_SLOT = 48;
 
-export const CONVERSATION_FRAME_EDGE = 2;
+const CONVERSATION_FRAME_EDGE = 2;
 
-export const CONVERSATION_FRAME = CONVERSATION_PORTRAIT_SLOT + 2 * CONVERSATION_FRAME_EDGE;
+const CONVERSATION_FRAME = CONVERSATION_PORTRAIT_SLOT + 2 * CONVERSATION_FRAME_EDGE;
 
-export const CONVERSATION_PADDING = 4;
+const CONVERSATION_PADDING = 4;
 
-export const CONVERSATION_TAB = {
+const CONVERSATION_TAB = {
   edge: 1,
   height: 20,
   inset: SPACING.gap,
@@ -470,16 +470,16 @@ export const STORY_BACKGROUND = { height: 540, width: 960 } as const;
 
 // startScreen (src/ui/layout/startScreen.ts)
 
-export const START_CENTRE = SCREEN.width / 2;
+const START_CENTRE = SCREEN.width / 2;
 
-export const START_BUTTON_WIDTH = 192;
+const START_BUTTON_WIDTH = 192;
 
-export const START_WORDMARK = { height: 102, width: 270 } as const;
+const START_WORDMARK = { height: 102, width: 270 } as const;
 
-export const START_WORDMARK_TOP = SPACING.pageInset;
+const START_WORDMARK_TOP = SPACING.pageInset;
 
 // Keep the actions below the ship and reserve a body line for the status note.
-export const START_ACTIONS_TOP =
+const START_ACTIONS_TOP =
   SCREEN.height -
   TEXT_BUTTON.height -
   SPACING.gap -
@@ -746,11 +746,11 @@ export const GALAXY_MAP_SKY = {
 /** The sky and ground's left edge in play-view px: centred on the play view. */
 export const GALAXY_MAP_SKY_LEFT = (SCREEN.width - GALAXY_MAP_SKY.sky.width) / 2;
 
-export const GALAXY_MAP_CAPTURE = { frame: FRAME_LINE, height: 90, width: 180 } as const;
+const GALAXY_MAP_CAPTURE = { frame: FRAME_LINE, height: 90, width: 180 } as const;
 
-export const GALAXY_MAP_PANEL_PADDING = SPACING.gap;
+const GALAXY_MAP_PANEL_PADDING = SPACING.gap;
 
-export const GALAXY_MAP_CAPTURE_GAP = 12;
+const GALAXY_MAP_CAPTURE_GAP = 12;
 
 export const GALAXY_MAP_PANEL = {
   capture: { ...GALAXY_MAP_CAPTURE, frameColor: COLOURS.ink },
