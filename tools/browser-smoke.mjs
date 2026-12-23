@@ -43,7 +43,13 @@ import {
 import { capturePage } from "./browser-title-fit.mjs";
 import { SMOKE_LIMIT_SECONDS } from "./smoke-limit.mjs";
 
-const events = { errors: [], failedRequests: [], badResponses: [], checks: [] };
+const events = {
+  errors: [],
+  errorContexts: [],
+  failedRequests: [],
+  badResponses: [],
+  checks: [],
+};
 
 const watchdog = setTimeout(() => {
   save("events.json", events);

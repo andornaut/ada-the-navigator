@@ -221,12 +221,26 @@ export function previewOnly(route) {
   return route.abort("blockedbyclient");
 }
 
-// Records a page's errors, failed requests and error responses in `events`.
+// Records a page's errors with what it showed, failed requests and error responses in `events`.
 export function observe(events, observed) {
   observed.on("pageerror", (error) => events.errors.push(error.message));
   observed.on("console", (message) => {
     if (message.type() === "error") {
       events.errors.push(message.text());
+      const context = { after: events.checks?.at(-1), error: message.text().split("\n", 1)[0] };
+      events.errorContexts.push(context);
+      // What the page showed: the error text alone names neither the card nor the view.
+      observed
+        .evaluate(() => ({
+          cards: [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')]
+            .filter((card) => card.getClientRects().length > 0)
+            .map((card) => card.id || card.dataset.dialog || card.className),
+          view: [innerWidth, innerHeight, devicePixelRatio],
+        }))
+        .then(
+          (shown) => Object.assign(context, shown),
+          (error) => Object.assign(context, { unread: error.message }),
+        );
     }
   });
   observed.on("requestfailed", (request) =>

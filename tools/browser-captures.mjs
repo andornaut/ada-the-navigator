@@ -43,7 +43,13 @@ import { capturePage } from "./browser-title-fit.mjs";
 // canonical fixtures for Art to review, outside the gating smoke. A run fails only on a page
 // error, a failed request or a fixture that never draws Art's frames. The arguments name the
 // capture sets to run (SETS below); none runs DEFAULT_SETS.
-const events = { errors: [], failedRequests: [], badResponses: [], captures: [] };
+const events = {
+  errors: [],
+  errorContexts: [],
+  failedRequests: [],
+  badResponses: [],
+  captures: [],
+};
 const CAPTURE_LIMIT_SECONDS = 120;
 const watchdog = setTimeout(() => {
   save("events.json", events);
