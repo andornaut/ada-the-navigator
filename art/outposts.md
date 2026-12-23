@@ -89,12 +89,12 @@ Its rows are in the core manifest on `/art/pickups/pickups-sheet.svg`.
 
 Two craft for Sunflower's rescue tows, in the flower family's cream, seed brown
 and petal gold. Each follows the [stranded craft](cartwheel-props.md#stranded-craft)
-schema: 16 headings in a square frame with a centred pivot, no jets and no
-collision parts. Their rows are in
+schema: 16 headings in a square frame with a centred pivot and no jets.
+Their rows are in
 [Sunflower's manifest](../public/art/sunflower/manifest.json);
 `/art/sunflower/friendly-tow.json`, linked as `tow`, gives each craft's
 `frame`, `blink` and `frameMs`, and per heading the `tow` point and
-`collision` in frame px.
+`collision` parts in frame px. The game does not use the `collision` parts.
 
 | Craft                  | Job subject   | Manifest ids                        | Frame | Display | Frames per heading       |
 | ---------------------- | ------------- | ----------------------------------- | ----: | ------: | ------------------------ |

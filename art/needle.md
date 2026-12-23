@@ -461,12 +461,13 @@ through `art/tools/projects.ts` ([World changes](projects.md#world-changes)). Bo
 Two craft for Needle's rescue tows, in the Weavers' silver, pearl, lavender and rose., drawn by `node art/tools/friendly.ts`. Each craft follows
 Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
 sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
-4 px padding round a centred pivot, no jets and no collision parts. Files are
+4 px padding round a centred pivot and no jets. Files are
 `/art/needle/{craft}-{k}[-{a,b}].svg`;
 [needle/friendly-tow.json](../public/art/needle/friendly-tow.json), linked from
 [Needle's manifest](../public/art/needle/manifest.json) as `tow`, gives each craft's
-`frame`, `display`, `blink` and `frameMs`, and `headings[k].tow`, the tow point
-in frame px.
+`frame`, `display`, `blink` and `frameMs`, and `headings[k]` with the `tow`
+point and `collision` parts in frame px. The game does not use the `collision`
+parts.
 
 | Craft                 | Job subject    | Manifest ids                          | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | --------------------- | -------------- | ------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |

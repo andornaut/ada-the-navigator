@@ -177,11 +177,13 @@ plane. Neither has jets. Files are `/art/cartwheel/{craft}-{k}[-{a,b}].svg`.
 Every galaxy's stranded craft share this schema and one producer,
 `node art/tools/friendly.ts`. Each galaxy manifest links its own
 `friendly-tow.json` as `tow`, holding its `craft` in the shape above (`id`, `frame`,
-`display`, `blink` and `frameMs` for a blinking craft, and `headings[k].tow`);
+`display`, `blink` and `frameMs` for a blinking craft, and `headings[k]` with
+`tow` and `collision`);
 the core `tow` link keeps the line below and Cartwheel's craft. Pods and buoys
 blink a waiting light, `a` lit and `b` dim at 700 ms; crewed craft show one
 frame with their power off, dark glass, dim lamps and a list. No stranded craft
-has jets or collision parts: it takes no hits and passes through scenery. On a
+has jets. The game does not use the `collision` parts: a stranded craft takes no
+hits and passes through scenery. On a
 light field every stranded craft draws over the ink keyline (`strandedCraft`
 in `lightField.keylined`). The other galaxies' craft:
 

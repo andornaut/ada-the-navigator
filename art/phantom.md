@@ -118,12 +118,13 @@ blue lights and warm windows carry the settlement read.
 One craft for Phantom's rescue tows: travelers stranded by the blockades, drawn by `node art/tools/friendly.ts`. Each craft follows
 Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
 sixteen enemy headings, the smallest square frame (a multiple of 16 px) with
-4 px padding round a centred pivot, no jets and no collision parts. Files are
+4 px padding round a centred pivot and no jets. Files are
 `/art/phantom/{craft}-{k}[-{a,b}].svg`;
 [phantom/friendly-tow.json](../public/art/phantom/friendly-tow.json), linked from
 [Phantom's manifest](../public/art/phantom/manifest.json) as `tow`, gives each craft's
-`frame`, `display`, `blink` and `frameMs`, and `headings[k].tow`, the tow point
-in frame px.
+`frame`, `display`, `blink` and `frameMs`, and `headings[k]` with the `tow`
+point and `collision` parts in frame px. The game does not use the `collision`
+parts.
 
 | Craft                   | Job subject      | Manifest ids                            | Frame | Display | Frames per heading       | Hull top on field |
 | ----------------------- | ---------------- | --------------------------------------- | ----: | ------: | ------------------------ | ----------------: |
