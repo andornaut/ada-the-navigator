@@ -1123,7 +1123,7 @@ accepted activity keeps the amount it was offered at.
   description. The description uses the full text column and fits its goal
   in at most two lines. An active activity keeps its activity icon and
   Active status. Its goal title is "Carry supplies to a station", "Guide a whale
-  calf home", "Light the gates of a practice channel", "Fly a parcel with
+  calf home", "Clear the 10 rings of the long course", "Fly a parcel with
   Pip", "Deliver {need} ore in one load" or "Deliver repair parts to
   {destination}"; the board description shows it as a sentence with a closing
   period.

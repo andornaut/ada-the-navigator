@@ -554,7 +554,7 @@ grants one shop pack of its ammo instead.
 | ---------------------------------------- | ----------: |
 | Pack price (every weapon)                | 25 Stardust |
 | Ammunition cap per weapon                | 9,999 shots |
-| Multi-Laser bolts per fan, levels 1 to 3 |     3, 4, 5 |
+| Multi-Laser bolts per fan, levels 1 to 4 |  3, 5, 7, 9 |
 
 When the selected weapon runs out, Ada switches to Laser at once and Astra's
 notice names it: "{weapon} empty. Laser equipped." An empty weapon's icon shows

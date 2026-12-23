@@ -80,12 +80,12 @@ with the hull. An enemy's facing is saved with its other state.
 
 | Ship          | Span (Ada widths) | `maxSpeed` | `accelerationSeconds` | `brakingSeconds` | `turnSeconds` | `aimTurnSeconds` |
 | ------------- | ----------------: | ---------: | --------------------: | ---------------: | ------------: | ---------------: |
-| Ada           |                 1 |        175 |                 0.521 |            1.443 |          0.20 |             0.08 |
+| Ada           |                 1 |        175 |                 0.521 |            1.732 |          0.20 |             0.08 |
 | `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.10 |             0.10 |
 | `fighter`     |                 1 |        150 |                 0.521 |            1.039 |          0.20 |             0.15 |
 | `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.50 |             0.20 |
 | `retaliator`  |    3 (Hauler 2.5) |        120 |                  1.20 |             1.50 |          0.60 |             0.30 |
-| `frigate`     |                 5 |        100 |                   1.5 |              2.0 |           0.8 |             0.40 |
+| `frigate`     | 5 (Shoulder 4.35) |        100 |                   1.5 |              2.0 |           0.8 |             0.40 |
 | `capital`     |                 6 |         80 |                   2.5 |              3.0 |           1.2 |             0.50 |
 | `platform`    |                 4 |          0 |                     – |                – |             – |             0.30 |
 
@@ -117,10 +117,10 @@ these multipliers:
 | `accelerationSeconds`                                | 0.80 / 0.95               |
 | `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` | 0.875                     |
 
-Fighters accelerate and brake like Ada at the same engine level: their
-`accelerationSeconds` and `brakingSeconds` are Ada's at that level (0.478 and
-0.909 at engine level 2). Their top speed, `turnSeconds` and `aimTurnSeconds`
-are their own, scaled by the multipliers above. Enemies have no higher
+Fighters accelerate like Ada at the same engine level: their
+`accelerationSeconds` is Ada's at that level (0.478 at engine level 2). Their
+top speed, `brakingSeconds` (0.909 at engine level 2), `turnSeconds` and
+`aimTurnSeconds` are their own, scaled by the multipliers above. Enemies have no higher
 engine level. A swarm matches Ada's top speed at the same
 engine level. The interceptor's top speed exceeds Ada's at the same engine
 level. The finale flagship shares Phantom's capital top speed, and moves at its
@@ -157,8 +157,7 @@ and `f` is 1 ahead and the backing-off limit behind.
 
 The span column in [Values](#values) is each class's drawn width, set by
 `src/data/enemyDimensions.ts`. Every hull keeps its class width except the
-retaliator bodies, which have per-hull spans: the Manta gunship and Mining
-Freighter keep the class span, and the Cargo Hauler has its own span in
+Cargo Hauler and the Shoulder frigate, which have their own spans in
 [Values](#values). Each hull's drawn length follows its design. Sizes are
 display px at 1x, converted to world units with the scale below.
 
@@ -862,7 +861,7 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 | `fighter`     | Claim jumpers   |   2–4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
 | `interceptor` | Solo to trio    |   1–3 |   0.12 | `strafe`                                                      |
 | `retaliator`  | Pair or trio    |   2–3 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
-| `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 5 Ada widths                                    |
+| `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 4.35 Ada widths                                 |
 | `capital`     | Solo            |     1 |  0.044 | `siege`; escorts per [escort counts](#escort-counts)          |
 | `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
 
@@ -936,7 +935,7 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 | `swarm`       | Pack         |   3–4 |   0.18 | `swarm`; packs `flee` after losses                    |
 | `fighter`     | Home guard   |   2–4 |   0.25 | `chase`; a group shares pack morale                   |
 | `interceptor` | Pair or trio |   2–3 |   0.15 | `strafe`                                              |
-| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                            |
+| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 4.35 Ada widths                         |
 | `capital`     | Solo or pair |   1–2 |  0.038 | `siege`; escorts per [escort counts](#escort-counts)  |
 | `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 3–4; placed, not weighted |
 

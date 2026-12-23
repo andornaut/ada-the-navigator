@@ -659,14 +659,14 @@ Space dialogue, in story order:
 ### Andromeda copy anchor: arrival: PARTY Wick
 
 - Wick: "A traveler! Be careful. One of our guide beacons has gone dark."
-- Ada: "What's happening to the ships?"
+- Topic list exit: "What's happening to the ships?"
 - Wick: "They keep getting lost. It must be Archie's drones. Everyone is scared to fly."
+- Wick: "Without the beacons, the bright spiral is easy to get lost in."
 - Ada: "I'll look at the beacon."
 
 Optional topics:
 
 - "What do beacons do?" Wick: "They guide ships between the settlements."
-- "Why are ships lost?" Wick: "Without the beacons, the bright spiral is easy to get lost in."
 
 Ada, at the dark beacon, before meeting Pip: "This beacon isn't shot. It's
 dented, like something bumped into it."
@@ -1072,12 +1072,9 @@ pending choice for the player. Named-person deliveries use that person's PARTY.
 
 ### Tow: PARTY Astra
 
-Stranded craft:
-
-- Astra: "Its engine has stopped. I can tow it to safety, but we'll fly slower."
-- Ada: "Then let's get it somewhere safe."
-
-Tow keeps its existing attach and rescue outcome.
+Tow attaches at once and shows the "Tow attached" lines in the
+[job dialogue](quests.md#player-strings). It keeps its existing attach and rescue
+outcome.
 
 ### Ore Deposit: PARTY Astra
 

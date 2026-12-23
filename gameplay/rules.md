@@ -1320,10 +1320,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   - Reduced motion, as in Archie: a switch, on when motion is reduced, with the
     note "Reduces motion and flashes." A player's first setting on a device
     follows the device's reduced-motion preference.
-  - Install, as in Archie: shown only while installation is available and the game
-    is not installed, with the note "Full screen, offline" and an Install button.
-    The row and the landing page's Install button show in every browser that is
-    not running the installed app. The button opens the browser's install prompt
+  - Install: a footer button, not a row, shown only while installation is
+    available and the game is not installed. It and the landing page's Install
+    button show in every browser that is not running the installed app. The
+    button opens the browser's install prompt
     when it holds one; otherwise it shows that browser's steps. Strings are under
     "Install steps" in [the player copy](player-copy.md#install-steps).
 - Every setting persists on that device. Settings shows no keyboard binding text,
