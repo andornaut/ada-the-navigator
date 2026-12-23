@@ -277,7 +277,9 @@ if [[ ${action} != exec ]]; then
     source_hash=$(sha256sum "${scratch}/source.tar" | cut -d ' ' -f1)
     before=$("${git_metadata[@]}" -C "${checkout}" status --porcelain=v1 --untracked-files=all; printf '%s\n%s\n' "${revision}" "${source_hash}")
 fi
-image=${CONTAINER_IMAGE:-local-check:$(printf '%s' "${checkout}" | sha256sum | cut -c1-16)}
+# Every worktree shares the repository's tag. Runs start the image by ID, so they can overlap.
+repository=$("${git_metadata[@]}" -C "${checkout}" rev-parse --path-format=absolute --git-common-dir)
+image=${CONTAINER_IMAGE:-local-check:$(printf '%s' "${repository}" | sha256sum | cut -c1-16)}
 read -r -a build_values <<< "${CONTAINER_BUILD_ARGS:-}"
 build_args=()
 for value in "${build_values[@]}"; do

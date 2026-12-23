@@ -171,7 +171,7 @@ export function guard(ci) {
 /**
  * Build the Make profile's check image from the inputs `tests/container/run` uses: the
  * `tests/container/context` manifest, `tests/container/Dockerfile`, the `build-image` admission
- * phase, the capped build resources and the per-checkout `local-check` tag, so Docker reuses the
+ * phase, the capped build resources and the per-repository `local-check` tag, so Docker reuses the
  * layers Make builds. The canonical launcher has no build-only action, so this mirrors its build.
  */
 function prepareImage() {
@@ -201,7 +201,8 @@ function prepareImage() {
       "--",
       ...inputs,
     ]);
-    const tag = `local-check:${createHash("sha256").update(checkout).digest("hex").slice(0, 16)}`;
+    const repository = run("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    const tag = `local-check:${createHash("sha256").update(repository).digest("hex").slice(0, 16)}`;
     const iidfile = join(scratch, "image.id");
     const build = spawnSync(
       "docker",

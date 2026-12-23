@@ -180,7 +180,7 @@ follow the recorded collection instructions before retrying.
 
 `start` first builds the Make profile's check image from `tests/container/context`
 and `tests/container/Dockerfile`, after `tests/container/admit build-image`, with
-the same build limits and per-checkout `local-check` tag as the launcher, so Docker
+the same build limits and per-repository `local-check` tag as the launcher, so Docker
 reuses Make's layers. The image supplies ShellCheck and the locked dependencies;
 the container runs without a network and copies source into writable `/tmp/work`
 scratch. `startup.json` records the image ID. The `lint` mode dispatches inner `lint`;
@@ -215,17 +215,23 @@ to the allowlist.
 
 ## Removing old evidence and images
 
-Remove only what this checkout made, and nothing while one of its runs is live.
+Remove only what this repository's checkouts made, and nothing while one of their runs is live.
 
-| Remove                      | First confirm                                                                                                                                                                | Then                          |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| A collected run's evidence  | `docker ps --all --filter name=ada-check- --filter name=ada-browser- --filter name=ada-captures-` does not list `<name>`, and no uncollected browser run was started from it | `rm -r .check-results/<name>` |
-| This checkout's check image | `docker ps --all --filter ancestor=<tag>` lists no container                                                                                                                 | `docker image rm <tag>`       |
+| Remove                     | First confirm                                                                                                                                                                | Then                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| A collected run's evidence | `docker ps --all --filter name=ada-check- --filter name=ada-browser- --filter name=ada-captures-` does not list `<name>`, and no uncollected browser run was started from it | `rm -r .check-results/<name>` |
+| The shared check image     | `docker ps --all --filter ancestor=<tag>` lists no container                                                                                                                 | `docker image rm <tag>`       |
 
-`<tag>` is `local-check:` followed by
-`printf '%s' "$(pwd)" | sha256sum | cut -c1-16`, run at the checkout root.
+All worktrees share one `<tag>`. This command prints it from any of them:
+
+```bash
+printf 'local-check:%s\n' "$(printf '%s' "$(git rev-parse --path-format=absolute --git-common-dir)" \
+  | sha256sum | cut -c1-16)"
+```
+
 `docker image rm` without `--force` refuses an image a container still uses. The
-next launcher run rebuilds the image.
+next launcher run rebuilds the image. A dependency change moves the tag, and the
+host's scheduled image prune removes the untagged image it leaves.
 
 ## Browser smoke checks
 
