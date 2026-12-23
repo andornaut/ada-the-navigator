@@ -799,6 +799,8 @@ export function buildScene(scene: UiContext): void {
       void saves.readCampaign().then((source) => {
         if (request === rewindRequest && canRewind()) {
           rewindSource = source;
+          // The paused loop may already sleep, and a frame refreshes the action.
+          scene.requestFrame?.();
         }
       });
     }

@@ -2053,6 +2053,33 @@ it.each([false, true])(
   },
 );
 
+it("asks for a frame once opening Cheats has read the save, so its reset turns available", async () => {
+  const f = cheatScene(flight());
+  await f.flush();
+  const requestFrame = vi.fn(() => {
+    expect(f.context.rewindSource).not.toBeNull();
+  });
+  Object.assign(f.scene, { requestFrame });
+  Object.assign(f.context, {
+    canRewind: () => true,
+    rewindRequest: 0,
+    rewindSource: null,
+  });
+  const authorize = runInContext(callback("authorizeCampaignRewind"), f.context) as (
+    open: boolean,
+  ) => void;
+  authorize(true);
+  expect(requestFrame).not.toHaveBeenCalled();
+  await f.settle();
+  expect(requestFrame).toHaveBeenCalledOnce();
+  // A read that finishes after Cheats closed changes nothing.
+  authorize(true);
+  authorize(false);
+  await f.settle();
+  expect(requestFrame).toHaveBeenCalledOnce();
+  expect(f.context.rewindSource).toBeNull();
+});
+
 describe("cheats on the real save", () => {
   it("saves a cheat grant with play and keeps it through Back to title, reload and Continue", async () => {
     const f = cheatScene(flight());
