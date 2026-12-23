@@ -209,17 +209,16 @@ describe("artUrls", () => {
   it("lists each galaxy manifest the core manifest maps, and every file it names", () => {
     const urls = artUrls(artFiles);
     const manifest = read("/art/manifest.json") as { galaxies: Record<string, string> };
-    // However many galaxies Art has drawn: each under its stable galaxy id.
+    // Each galaxy under its stable galaxy id.
     const ids = Object.values(GALAXY_ID);
     expect(Object.keys(manifest.galaxies).filter((id) => !ids.includes(id))).toEqual([]);
     const galaxies = Object.entries(manifest.galaxies).map(([id, path]) => {
       expect(path).toBe(`/art/${id}/manifest.json`);
       return path;
     });
-    expect(galaxies.length).toBeGreaterThan(0);
+    expect(galaxies).toHaveLength(ids.length);
     for (const galaxy of galaxies) {
       expect(urls).toContain(galaxy);
-      // A placeholder galaxy's manifest names only its backdrop.
       const named = namedArtUrls(read(galaxy));
       expect(named.length).toBeGreaterThan(0);
       expect(named.filter((url) => !urls.includes(url))).toEqual([]);
