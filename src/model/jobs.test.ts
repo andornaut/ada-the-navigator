@@ -1247,6 +1247,22 @@ describe("jobs in play", () => {
     ]);
   });
 
+  it("drops a paid rescue's undrained handoff when its flight ends", () => {
+    const { flight, model } = docked();
+    take(model, "rescue");
+    const outpost = ensureDestination(CONTENT, "growers", flight);
+    calm(flight);
+    model.state.progress[1].known.push(outpost.id);
+    flight.player = { x: outpost.x + 20, y: outpost.y };
+    flight.tow = { x: outpost.x + 60, y: outpost.y };
+    expect(model.useTarget).toEqual({ action: "deliver", id: outpost.id });
+    model.interact();
+    expect(model.state.tasks[1]).toBeUndefined();
+    model.returnHome();
+    expect(model.state.flight).toBeNull();
+    expect(model.drainRescueHandoffs()).toEqual([]);
+  });
+
   it("find a lost item: the area's indicator shows outside it and contact collects the item", () => {
     const { model } = docked();
     const held = take(model, "search");

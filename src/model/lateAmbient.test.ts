@@ -7,6 +7,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { readStory } from "../testing/launch.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
 import { ConversationDirector } from "./conversations/flight/index.ts";
@@ -98,6 +99,39 @@ describe("Later chapter first encounters", () => {
     loaded.interact();
     expect(loaded.state.dialogue?.context).toBe("needle.arrival");
     expect(loaded.state.progress[4].needle?.met).toBe(false);
+  });
+
+  it("forgets a queued Loom Talk when its flight ends", () => {
+    const model = launch(4);
+    const first = model.state.flight!;
+    visit(
+      model,
+      first.objects.find(({ id }) => id === "elderLoom")!,
+    );
+    const scenery = new Set(["debris", "enemy", "rock"]);
+    first.objects = first.objects.filter(({ kind }) => !scenery.has(kind));
+    model.interact();
+    // Ada leaves on the prelude's last line, before the card it queued opens.
+    const last = `meeting:4:avi:${prelude[1]!.lines.length - 1}`;
+    for (let line = 0; model.conversation?.key !== last && line < 12; line++) {
+      waitOutLine(model);
+    }
+    expect(model.conversation?.key).toBe(last);
+    expect(model.state.dialogue).toBeNull();
+    first.dangerFor = 0;
+    model.returnHome();
+    expect(model.state.flight).toBeNull();
+    readStory(model);
+    model.startGalaxy(4);
+    visit(
+      model,
+      model.state.flight!.objects.find(({ id }) => id === "elderLoom")!,
+    );
+    model.dismissConversation();
+    expect(model.state.dialogue).toBeNull();
+    // The card opens only on a new Use press.
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("needle.arrival");
   });
 
   it("finishes the queued Loom Talk without consuming a newly eligible Scan", () => {
