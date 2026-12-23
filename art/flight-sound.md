@@ -17,7 +17,7 @@ gesture unlock and output path.
 | Ada's other weapons | Once when a Phaser or Scattershot volley is emitted      | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click                                         | Fire Phaser and Scattershot, then compare them with the Laser.                                                |
 | Enemy fires         | One nearby hostile weapon release other than a missile   | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                             | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                          |
 | Collision           | An admitted physical scenery bump                        | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                |
-| Defeat              | Start of the enemy wreck animation                       | Broad filtered burst with a low decay. Medium and large cues follow the visual beats.                                        | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.              |
+| Defeat              | Start of the enemy wreck animation                       | Bright retro blast that falls in pitch over a thud. Medium and large ships build through the visual beats.                   | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.              |
 
 Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
@@ -79,18 +79,43 @@ Both parts start together.
 - Both parts decay exponentially from the peak, fade in over 1 ms and fade out
   over their last 10 ms. The crunch's gain is before its filter.
 
-## Defeat timing
+## Defeat voice
 
-Follow the approved [enemy defeat animation](destruction.md) beats. The
-burst is low-passed noise with a descending sine below it. Peaks are
-noise gains, with the sine running at about half that gain. Use one
-capped voice group per wreck.
+Follow the approved [enemy defeat animation](destruction.md) beats with one
+capped voice group per wreck. Each beat plays a falling noise and a thud
+together, at the beat's level.
 
-| Ship size | Beat starts (ms) | Approximate noise peaks    | Final beat duration |
-| --------- | ---------------- | -------------------------- | ------------------- |
-| Small     | 0                | 0.021                      | 105 ms              |
-| Medium    | 0, 110           | 0.014, 0.025               | 155 ms              |
-| Large     | 0, 125, 265, 410 | 0.011, 0.013, 0.015, 0.030 | 270 ms              |
+| Ship size | Beat starts (ms) | Beat levels          | Final beat duration | Defeat window |
+| --------- | ---------------- | -------------------- | ------------------- | ------------- |
+| Small     | 0                | 0.8                  | 540 ms              | 105 ms        |
+| Medium    | 0, 110           | 0.6, 1               | 820 ms              | 265 ms        |
+| Large     | 0, 125, 265, 410 | 0.6, 0.66, 0.78, 1.2 | 1120 ms             | 680 ms        |
+
+Every beat before the final one lasts 300 ms. The noise is random steps
+between plus and minus its gain, each held for one tick of the noise rate. The
+rate falls during the beat, so the blast drops in pitch, unlike a rock break.
+
+| Ship size | Noise rate     | Thud pitch   |
+| --------- | -------------- | ------------ |
+| Small     | 9000 to 700 Hz | 190 to 45 Hz |
+| Medium    | 7000 to 450 Hz | 160 to 45 Hz |
+| Large     | 5500 to 300 Hz | 130 to 45 Hz |
+
+| Part  | Gain  | Fall time constant      | Decay time constant       | Duration                 |
+| ----- | ----- | ----------------------- | ------------------------- | ------------------------ |
+| Noise | 0.011 | The beat's duration / 4 | The beat's duration / 3.2 | The beat's duration      |
+| Thud  | 0.011 | 60 ms                   | 100 ms                    | The beat's, up to 400 ms |
+
+- The noise goes through a one-pole low-pass filter at 1800 Hz, then a one-pole
+  high-pass filter at 120 Hz. Its gain is before the filters.
+- The thud is a sine with its second harmonic at 0.35 of the gain and its third
+  at 0.2.
+- The noise rate and the thud pitch close on their end values exponentially.
+  Both parts decay exponentially from the start of the beat, fade in over 1 ms
+  and fade out over their last 10 ms.
+- The defeat window runs from the start of the wreck. During it, no other
+  defeat starts and other flight cues take the 0.55 level. After it the blast
+  rings on at full level, and a new defeat fades it out over 100 ms.
 
 ## Event and mix boundaries
 
@@ -101,8 +126,8 @@ capped voice group per wreck.
 - A scenery bump uses the physical contact admission and shares its
   repeat limit. If scenery and another source both damage Ada during
   the same step, ordinary damage still sounds.
-- Defeat starts from creation of the wreck. The mixer keeps one active
-  defeat group, choosing the largest wreck when several start together.
+- Defeat starts from creation of the wreck. The mixer starts one
+  defeat group in a defeat window, choosing the largest wreck when several start together.
   It drops unfinished beats when flight is held. A restored wreck has
   no new defeat cue.
 
