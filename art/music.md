@@ -144,7 +144,10 @@ Steps 1, 4, 7, 11 and 13 are accented.
 - **Hall:** the whole layer also plays through a reverb at 0.35 beside the dry
   sound. Its impulse is 1.5 s of noise through a 2600 Hz low-pass, with a straight
   12 ms attack and a 280 ms decay time constant, scaled so its squared samples
-  sum to 1. A convolver must not normalize it again.
+  sum to 1 at 44.1 kHz. A convolver must not normalize it again. The noise is the
+  same on every load, because another run of noise moves single bars by up to
+  5 dB. At 24016 Hz it comes from `seed = (seed * 1664525 + 1013904223) mod 2^32`,
+  starting at 165003, each sample being the new seed / 2^31 - 1.
 - Low-pass filters are second order with a Q of 0.707.
 
 ### Orchestra score
