@@ -80,29 +80,26 @@ gains are peaks, and times are in milliseconds from the cue's start. The
 sweep glide is where the pitch reaches its end; the fade is where the
 voice ends. A noise voice lists its filter frequency and duration.
 
-| Cue              | Trigger                                                                                                              | Shape                                                |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Rock break       | `asteroidDestroyed` within the device-safe flight view                                                               | Three falling dry crumbles                           |
-| Blast            | A missile blast flash is recorded within that view                                                                   | Sharp crack, then a low falling burst                |
-| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                                           | One short dull snap                                  |
-| Weapon change    | The equipped weapon changes by the player's choice                                                                   | Two rising ticks                                     |
-| Out of ammo      | `outOfAmmo`                                                                                                          | Two dry clicks and a low note                        |
-| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                                      | Three even pulses                                    |
-| Emergency return | The emergency warning begins                                                                                         | Three falling notes                                  |
-| Jump departure   | The departure flash starts, or the still transition starts in reduced motion or without a flash                      | Long rising sweep with air                           |
-| Jump arrival     | The arrival flash starts, or the destination first shows in reduced motion. None without a flight                    | Long falling sweep with air                          |
-| Dock             | Ada docks at a station                                                                                               | Undock's sweep reversed, with a soft low settle      |
-| Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone | Two rising notes, a fifth apart                      |
-| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                                      | The pickup sweep, then the same sweep a fifth higher |
-| Achievement      | An achievement's celebration line first shows                                                                        | Four rising notes, the last held                     |
+| Cue              | Trigger                                                                                                              | Shape                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Rock break       | `asteroidDestroyed` within the device-safe flight view                                                               | Arcade explosion: stepped low noise, deeper and longer for a bigger rock |
+| Blast            | A missile blast flash is recorded within that view                                                                   | Sharp crack, then a low falling burst                                    |
+| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                                           | One short dull snap                                                      |
+| Weapon change    | The equipped weapon changes by the player's choice                                                                   | Two rising ticks                                                         |
+| Out of ammo      | `outOfAmmo`                                                                                                          | Two dry clicks and a low note                                            |
+| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                                      | Three even pulses                                                        |
+| Emergency return | The emergency warning begins                                                                                         | Three falling notes                                                      |
+| Jump departure   | The departure flash starts, or the still transition starts in reduced motion or without a flash                      | Long rising sweep with air                                               |
+| Jump arrival     | The arrival flash starts, or the destination first shows in reduced motion. None without a flight                    | Long falling sweep with air                                              |
+| Dock             | Ada docks at a station                                                                                               | Undock's sweep reversed, with a soft low settle                          |
+| Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone | Two rising notes, a fifth apart                                          |
+| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                                      | The pickup sweep, then the same sweep a fifth higher                     |
+| Achievement      | An achievement's celebration line first shows                                                                        | Four rising notes, the last held                                         |
 
 ### Event cue voices
 
 | Cue              | Voice           | Start | Pitch       | Gain   | Glide | Fade or duration |
 | ---------------- | --------------- | ----- | ----------- | ------ | ----- | ---------------- |
-| Rock break       | Noise, bandpass | 0     | 1250        | 0.034  |       | 40               |
-| Rock break       | Noise, bandpass | 45    | 820         | 0.030  |       | 50               |
-| Rock break       | Noise, bandpass | 105   | 520         | 0.027  |       | 70               |
 | Blast            | Noise, bandpass | 0     | 1900        | 0.030  |       | 45               |
 | Blast            | Noise, bandpass | 30    | 420         | 0.034  |       | 220              |
 | Blast            | Sweep, triangle | 20    | 260 to 70   | 0.014  | 150   | 180              |
@@ -134,12 +131,28 @@ voice ends. A noise voice lists its filter frequency and duration.
 | Achievement      | Sweep, triangle | 180   | 784         | 0.012  | 50    | 100              |
 | Achievement      | Sweep, triangle | 270   | 1047        | 0.012  | 50    | 280              |
 
+### Rock break voice
+
+The rock's catalog size sets the voice. The noise is random steps between
+plus and minus the gain, each held for one tick of the noise rate, through a
+one-pole low-pass filter (6 dB an octave) at 52 Hz. Gain is before the filter.
+
+| Size           | Noise rate | Duration | Gain   |
+| -------------- | ---------- | -------- | ------ |
+| Huge and large | 1000 Hz    | 800 ms   | 0.0167 |
+| Medium         | 2000 Hz    | 600 ms   | 0.0238 |
+| Small          | 4000 Hz    | 400 ms   | 0.0356 |
+
+- Before the filter, the noise falls from the full gain to silence in 15 equal
+  steps of equal length.
+- Fade the output in over 1 ms and out over the last 10 ms to avoid clicks.
+
 ### Event cue mix
 
 - Rock break, blast and mine pop join the bounded flight voices. Each has
   a 120 ms repeat limit and takes the 0.55 level that weapon fire takes
   during damage, collision or defeat. A step with several rock breaks
-  plays one cue.
+  plays one cue, for the largest rock.
 - A blast that pops a mine plays the blast alone. A mine that hits Ada
   plays its pop with the damage tone.
 - A rock break replaces the hit tone for that rock. Other hits in the
