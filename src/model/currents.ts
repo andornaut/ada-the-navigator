@@ -208,32 +208,52 @@ export function worldNearestOnCurrent(
   return nearestOnCurrent(current, nearestImage(context.worldSide, centre, point).point);
 }
 
+const SEGMENT_LENGTHS = new WeakMap<readonly Vec[], Float64Array>();
+/** The length of each path segment by its end point's index, found once per immutable path. */
+function segmentLengths({ points }: Pick<Current, "points">): Float64Array {
+  let lengths = SEGMENT_LENGTHS.get(points);
+  if (!lengths) {
+    lengths = new Float64Array(points.length);
+    for (let index = 1; index < points.length; index++) {
+      const a = points[index - 1]!;
+      const b = points[index]!;
+      lengths[index] = Math.hypot(b.x - a.x, b.y - a.y);
+    }
+    SEGMENT_LENGTHS.set(points, lengths);
+  }
+  return lengths;
+}
+
 /** The nearest point on a current's path: its distance, arc position and unit tangent. */
 export function nearestOnCurrent(
   current: Current,
   point: Vec,
 ): { arc: number; distance: number; tangent: Vec } {
-  let best = { arc: 0, distance: Infinity, tangent: { x: 1, y: 0 } };
+  // The best segment's numbers stay in locals so that only the result is allocated.
+  let arc = 0;
+  let nearest = Infinity;
+  let tangentX = 1;
+  let tangentY = 0;
+  const lengths = segmentLengths(current);
   for (let index = 1; index < current.points.length; index++) {
     const a = current.points[index - 1]!;
     const b = current.points[index]!;
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const segment = Math.hypot(dx, dy);
+    const segment = lengths[index]!;
     if (segment === 0) {
       continue;
     }
     const t = clamp01(((point.x - a.x) * dx + (point.y - a.y) * dy) / segment ** 2);
     const distance = Math.hypot(point.x - (a.x + dx * t), point.y - (a.y + dy * t));
-    if (distance < best.distance) {
-      best = {
-        arc: current.stations[index - 1]! + segment * t,
-        distance,
-        tangent: { x: dx / segment, y: dy / segment },
-      };
+    if (distance < nearest) {
+      arc = current.stations[index - 1]! + segment * t;
+      nearest = distance;
+      tangentX = dx / segment;
+      tangentY = dy / segment;
     }
   }
-  return best;
+  return { arc, distance: nearest, tangent: { x: tangentX, y: tangentY } };
 }
 
 /** Scales world flow to the equipped engine's normal top speed for Ada and asteroid drift. */
