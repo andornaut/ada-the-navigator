@@ -5962,7 +5962,7 @@ try {
   // The sampled regions in game-area px: projection is anchored to the game area's centre
   // (360, 180), which centres in a taller view, so sampling adds the top band.
   const combatRegionsByName = {
-    // The 5-width capital centres at (180, 180).
+    // The capital centres at (180, 180).
     capital: { x: 90, y: 130, width: 180, height: 100 },
     missile: { x: 510, y: 65, width: 65, height: 55 },
     background: { x: 280, y: 280, width: 160, height: 60 },

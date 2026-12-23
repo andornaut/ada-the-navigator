@@ -5,8 +5,9 @@ item has a gold box and a visible checkmark. An incomplete item has a blue empty
 box. The shared stylesheet and size apply identically to every consumer.
 
 Achievements use `AchievementEntry.unlocked` in `src/ui/achievements/achievementsCard.ts`.
-Quest requirements, including job objectives, use `requirement.checked` in
-`src/ui/quests/questsScreen.ts`.
+Quest requirements, including job objectives, use `step.checked` in
+`src/ui/quests/questsScreen.ts`. Scan feedback uses each checkbox part's `checked` in
+`src/ui/flightFeedback/scanFeedbackView.ts`.
 
 Quest requirements without a boolean completion state retain their existing text
 or counts. Station held, owned and selected states, galaxy selection and unlock
