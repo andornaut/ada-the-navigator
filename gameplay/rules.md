@@ -906,7 +906,11 @@ lines, and landmarks have no greeter.
 Available actions are usable immediately, and there is no Next or Skip on a
 normal welcome. The existing ordering of mandatory interactions and guards applies
 before the welcome. The first time Ada comes within Talk range of a settlement, its
-settler's two-line greeting plays in the conversation box. Greetings seen are
+settler's two-line greeting plays in the conversation box. It is approach lore
+([Conversation gap](#astra-and-penny-in-flight)): it waits behind warnings, story lines and the meeting with
+the Munix, and counts as that visit's approach line. It counts as seen when its
+first line shows, so leaving, docking or a tap before the second line does not
+replay it. Greetings seen are
 saved per place, and Restart clears them. Phantom also follows the distinct
 station-keeper contract. Admiral Archie's named finale identity, dialogue and
 portrait remain part of the finale.
