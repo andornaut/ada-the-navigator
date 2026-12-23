@@ -10,7 +10,7 @@ import {
 } from "../asteroids.ts";
 import type { Parts } from "../convex.ts";
 import type { SpaceObject } from "../types.ts";
-import { worldApart, worldDelta, worldDistance, worldPoint } from "./index.ts";
+import { worldApart, worldCoordinate, worldDelta, worldDistance, worldPoint } from "./index.ts";
 
 const torus = { worldSide: 1000 };
 const square: Parts = [
@@ -83,7 +83,7 @@ describe("explicit world contact operands", () => {
     expect(object.id).toBe("one-rock");
   });
 
-  it("calls points apart only beyond the reach, across the seam and off the canonical chart", () => {
+  it("calls points apart only beyond the reach and images one axis as the whole point", () => {
     const values = [-1498, -499, -480, -20, 0, 20, 480, 499, 1502];
     for (const context of [torus, {}]) {
       for (const reach of [0, 15, 45, 600]) {
@@ -94,6 +94,9 @@ describe("explicit world contact operands", () => {
             if (worldApart(context, a, b, reach)) {
               expect(worldDistance(context, a, b)).toBeGreaterThan(reach);
             }
+            const image = worldPoint(context, a, b);
+            expect(worldCoordinate(context, a.x, b.x)).toBe(image.x);
+            expect(worldCoordinate(context, a.y, b.y)).toBe(image.y);
           }
         }
       }

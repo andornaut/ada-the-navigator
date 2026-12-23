@@ -80,6 +80,11 @@ export function nearestImage(side: number, reference: Vec, point: Vec): WorldIma
   return { offset: { x, y }, point: { x: point.x + x, y: point.y + y } };
 }
 
+/** One axis of `nearestImage`'s point, without allocating the image. */
+export function nearestImageCoordinate(side: number, reference: number, point: number): number {
+  return point + imageOffset(side, reference, point);
+}
+
 /** One axis of a nearest image's offset: whole periods, with no negative zero. */
 function imageOffset(side: number, reference: number, point: number): number {
   // A canonical pair closer than half a side is its own nearest image: the general form below

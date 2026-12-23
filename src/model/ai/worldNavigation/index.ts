@@ -23,7 +23,12 @@ import {
 } from "../../convex.ts";
 import { enemyHullByFacing } from "../../enemyBody.ts";
 import type { SpaceObject } from "../../types.ts";
-import { type WorldContext, worldDistance, worldPoint } from "../../world/index.ts";
+import {
+  type WorldContext,
+  worldCoordinate,
+  worldDistance,
+  worldPoint,
+} from "../../world/index.ts";
 import type { EnemyState } from "../enemyAi.ts";
 import type { NavigationPose, NavigationQuery } from "../navigationQuery.ts";
 import { navigationLookAhead } from "../prediction.ts";
@@ -180,31 +185,34 @@ export function worldNavigationQuery(
       bounded.set(parts, bounds);
     }
     const center = { x, y };
-    return bounds.some(({ bottom, edges, left, part, right, top }) => {
+    for (const { bottom, edges, left, part, right, top } of bounds) {
       if (x < left - margin || x > right + margin || y < top - margin || y > bottom + margin) {
-        return false;
+        continue;
       }
       if (x >= left && x <= right && y >= top && y <= bottom && inside(part, center)) {
         return true;
       }
-      return (
-        margin > 0 &&
-        edges.some((edge) => {
-          if (
-            x < edge.left - margin ||
-            x > edge.right + margin ||
-            y < edge.top - margin ||
-            y > edge.bottom + margin
-          ) {
-            return false;
-          }
-          const nearest = closestOnSegment(center, edge.a, edge.b);
-          const dx = center.x - nearest.x;
-          const dy = center.y - nearest.y;
-          return dx * dx + dy * dy < margin * margin;
-        })
-      );
-    });
+      if (!(margin > 0)) {
+        continue;
+      }
+      for (const edge of edges) {
+        if (
+          x < edge.left - margin ||
+          x > edge.right + margin ||
+          y < edge.top - margin ||
+          y > edge.bottom + margin
+        ) {
+          continue;
+        }
+        const nearest = closestOnSegment(center, edge.a, edge.b);
+        const dx = center.x - nearest.x;
+        const dy = center.y - nearest.y;
+        if (dx * dx + dy * dy < margin * margin) {
+          return true;
+        }
+      }
+    }
+    return false;
   };
   /** The traced rock is checked at its edge clearance instead of a wider berth. */
   const berth = (clearance: number, obstacle: Obstacle): number =>
@@ -245,33 +253,41 @@ export function worldNavigationQuery(
   return {
     clear(pose, wanted) {
       bodyAt(pose);
-      return !obstacles.some((obstacle) => {
+      const poseX = pose.position.x;
+      const poseY = pose.position.y;
+      // Every pose meets every obstacle, mostly out of reach, so this loop allocates nothing.
+      for (const obstacle of obstacles) {
         const clearance = berth(wanted, obstacle);
-        const { outline } = obstacle;
+        const { object, outline, projection, velocity } = obstacle;
         if (!outline) {
-          return contact(pose, clearance, obstacle) !== null;
+          if (contact(pose, clearance, obstacle) !== null) {
+            return false;
+          }
+          continue;
         }
         // A predicted pose is checked at both contact and berth clearance. Reuse its
-        // relative image only while both centres are unchanged.
-        const centre = centreAt(pose, obstacle);
-        const projection = obstacle.projection;
+        // relative image only while both centres are unchanged. The centre is `centreAt`'s.
+        const drifted = velocity && pose.time;
+        const centreX = drifted ? object.x + velocity.x * pose.time : object.x;
+        const centreY = drifted ? object.y + velocity.y * pose.time : object.y;
         if (
-          projection.poseX !== pose.position.x ||
-          projection.poseY !== pose.position.y ||
-          projection.centreX !== centre.x ||
-          projection.centreY !== centre.y
+          projection.poseX !== poseX ||
+          projection.poseY !== poseY ||
+          projection.centreX !== centreX ||
+          projection.centreY !== centreY
         ) {
-          const image = worldPoint(context, pose.position, centre);
-          projection.poseX = pose.position.x;
-          projection.poseY = pose.position.y;
-          projection.centreX = centre.x;
-          projection.centreY = centre.y;
-          projection.x = pose.position.x - image.x;
-          projection.y = pose.position.y - image.y;
+          const imageX = worldCoordinate(context, poseX, centreX);
+          const imageY = worldCoordinate(context, poseY, centreY);
+          projection.poseX = poseX;
+          projection.poseY = poseY;
+          projection.centreX = centreX;
+          projection.centreY = centreY;
+          projection.x = poseX - imageX;
+          projection.y = poseY - imageY;
           projection.distance = Math.hypot(projection.x, projection.y);
         }
         if (projection.distance >= obstacle.reach + bodyReach + clearance) {
-          return false;
+          continue;
         }
         const shape = worldParts(outline);
         const bodyParts = body ? worldParts(body) : null;
@@ -287,13 +303,16 @@ export function worldNavigationQuery(
             y < obstacleBounds.top - bodyBounds.bottom - margin ||
             y > obstacleBounds.bottom - bodyBounds.top + margin
           ) {
-            return false;
+            continue;
           }
         }
         const parts = bodyParts ? grown(shape, bodyParts) : shape;
         // Boolean admission needs no exit normal or depth. Existing primitives retain exact contact boundaries.
-        return overlaps(parts, projection.x, projection.y, margin);
-      });
+        if (overlaps(parts, projection.x, projection.y, margin)) {
+          return false;
+        }
+      }
+      return true;
     },
     escape(pose, clearance) {
       let deepest: Contact | null = null;

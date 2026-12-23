@@ -14,6 +14,7 @@ export {
 export {
   worldApart,
   type WorldContext,
+  worldCoordinate,
   worldDelta,
   worldDistance,
   worldPoint,

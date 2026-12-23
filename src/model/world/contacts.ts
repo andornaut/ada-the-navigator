@@ -1,5 +1,5 @@
 import type { Vec } from "../../data/types.ts";
-import { nearestImage, wrappedDelta, wrappedDistance } from "./geometry.ts";
+import { nearestImage, nearestImageCoordinate, wrappedDelta, wrappedDistance } from "./geometry.ts";
 
 /** Only the flight owner supplies a side; omitted topology preserves legacy Euclidean operands. */
 export interface WorldContext {
@@ -23,6 +23,13 @@ export function worldPoint(context: WorldContext, reference: Vec, point: Vec): V
   return context.worldSide === undefined
     ? point
     : nearestImage(context.worldSide, reference, point).point;
+}
+
+/** One axis of `worldPoint`, for a caller that keeps no point. */
+export function worldCoordinate(context: WorldContext, reference: number, point: number): number {
+  return context.worldSide === undefined
+    ? point
+    : nearestImageCoordinate(context.worldSide, reference, point);
 }
 
 /** World units a broad-phase bound keeps beyond its exact test, above any rounding in either. */
