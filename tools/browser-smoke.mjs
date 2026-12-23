@@ -2586,7 +2586,22 @@ try {
     const blockedPosition = await position();
     // Keys pressed on a focused page control stay with it (src/input/desktop.ts), and closing the
     // Paused card returns focus to its opener, so flight keys go to the page.
-    await page.evaluate(() => document.activeElement?.blur());
+    await page.evaluate(({ x, y }) => {
+      document.activeElement?.blur();
+      // Release the key on the frame that moves the ship: a release from the test on a slow
+      // machine carries her out of the friend's range.
+      const release = () => {
+        const { dataset } = document.querySelector("#game-status");
+        if (Number(dataset.x) === x && Number(dataset.y) === y) {
+          requestAnimationFrame(release);
+          return;
+        }
+        document.body.dispatchEvent(
+          new KeyboardEvent("keyup", { bubbles: true, code: "KeyW", key: "w" }),
+        );
+      };
+      requestAnimationFrame(release);
+    }, blockedPosition);
     await page.keyboard.down("w");
     try {
       await page.waitForFunction(({ x, y }) => {
