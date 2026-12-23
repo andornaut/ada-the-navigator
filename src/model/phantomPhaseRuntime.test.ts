@@ -2,9 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
@@ -19,16 +18,11 @@ import * as pendingPlans from "./phantom/pending/index.ts";
 import { shipTuning } from "./upgrades.ts";
 import { flightWorldContext, periodicWorldGrid, worldPoint } from "./world/index.ts";
 
-const originallyBuilt = BUILT.has(6);
 afterEach(() => {
   vi.restoreAllMocks();
-  if (!originallyBuilt) {
-    (BUILT as Set<GalaxyNumber>).delete(6);
-  }
 });
 
 function launched(withAlly = false) {
-  (BUILT as Set<GalaxyNumber>).add(6);
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   if (withAlly) {

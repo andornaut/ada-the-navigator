@@ -144,7 +144,7 @@ export interface PremiseContent {
 }
 
 export interface GameContent {
-  /** The built galaxies' chapters; a placeholder galaxy has none. */
+  /** Each galaxy's chapter. */
   chapters: Readonly<Partial<Record<GalaxyNumber, ChapterContent>>>;
   premise: PremiseContent;
   labels: Labels;

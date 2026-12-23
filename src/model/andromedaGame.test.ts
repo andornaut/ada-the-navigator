@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { COURIER } from "../data/activities.ts";
 import {
@@ -9,9 +9,8 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -50,11 +49,6 @@ import { flightStationContext, stationDisplayName, worldStationById } from "./st
 import { flightWorldContext, worldDelta, worldDistance, worldPoint } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-
-// Exercise the staged runtime through its real model without promoting the production roster.
-const built = BUILT as Set<GalaxyNumber>;
-beforeAll(() => built.add(5));
-afterAll(() => built.delete(5));
 
 function launch(seed?: number, seen: readonly string[] = []): GameModel {
   const model = new GameModel(

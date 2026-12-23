@@ -54,7 +54,7 @@ import { CHEAT_COPY, CHEAT_IDS, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
-import { BUILT, ROUTE } from "../data/galaxies.ts";
+import { ROUTE } from "../data/galaxies.ts";
 import type { LabelKey, Labels } from "../data/labels.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { galaxyCard } from "../data/storybook.ts";
@@ -904,7 +904,6 @@ export function buildScene(scene: UiContext): void {
     labels: {
       back: label("questBack"),
       close: label("close"),
-      development: label("galaxyInDevelopment"),
       earthDescription: label("galaxyEarthDescription"),
       earthKicker: label("galaxyEarthKicker"),
       earthTitle: label("galaxyEarthTitle"),
@@ -990,7 +989,6 @@ export function buildScene(scene: UiContext): void {
         flavor: card.flavor,
         hue: markerHue(markers, galaxy),
         name: card.name,
-        placeholder: !BUILT.has(galaxy),
         preview: routePreviews(card),
         unlocked: scene.model.isUnlocked(galaxy),
       };

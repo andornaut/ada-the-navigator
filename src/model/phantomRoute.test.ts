@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
-import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
-import type { GalaxyNumber, Vec } from "../data/types.ts";
+import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
@@ -149,199 +149,187 @@ function reachFlagship(initialModel: GameModel): GameModel {
   return model;
 }
 
-describe("Phantom full route under test-only chapter admission, not production readiness", () => {
+describe("Phantom full route", () => {
   it("earns the final disk, completes the aftermath, meets the Admiral and resolves Earth across reload", () => {
-    const roster = [...BUILT];
-    const built = BUILT as Set<GalaxyNumber>;
-    built.add(6);
-    try {
-      // Initial precondition only: these five chapters are not exercised by this test.
-      const initial = newGameState();
-      initial.started = initial.prologueSeen = true;
-      admitPriorChapters(initial);
-      expect(restoreSave(JSON.stringify(initial))).not.toBeNull();
-      let model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.stringify(initial));
-      model.continueGame();
-      readStory(model);
-      expect(model.state.progress[6].opened).toBe(true);
-      model = reachFlagship(model);
-      const flagship = represented(model, PHANTOM_FLAGSHIP)!;
-      const definition = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP);
-      expect(flagship.hp).toBe(definition.hp);
-      travel(model, { x: flagship.x + 300, y: flagship.y });
-      clearPhantomTraffic(model.state.flight!);
-      const mounts = flagship.enemy!.hardpoints.map(({ hp }) => hp);
-      hitEnemy(model, flagship, 1);
-      expect(flagship.hp).toBe(definition.hp - 1);
-      expect(flagship.enemy!.hardpoints.map(({ hp }) => hp)).toEqual(mounts);
-      const before = model.state.economy.stardust;
-      const defeats = model.state.achievements.defeats!;
-      const legacy = reload(model);
-      const legacyFlight = legacy.state.flight!;
-      const legacyFlagship = represented(legacy, PHANTOM_FLAGSHIP)!;
-      legacyFlight.player = { x: legacyFlagship.x, y: legacyFlagship.y };
-      legacyFlagship.enemy!.disabled = true;
-      const existing = new Set(legacyFlight.objects);
-      expect(salvage(CONTENT, legacyFlight)).toBe(true);
-      const legacyDrops = legacyFlight.objects.filter(
-        (object) => !existing.has(object) && object.role === "stardust",
-      );
-      expect(legacyDrops.reduce((sum, object) => sum + (object.amount ?? 0), 0)).toBe(50);
-      expect(salvage(CONTENT, legacyFlight)).toBe(false);
+    // Initial precondition only: these five chapters are not exercised by this test.
+    const initial = newGameState();
+    initial.started = initial.prologueSeen = true;
+    admitPriorChapters(initial);
+    expect(restoreSave(JSON.stringify(initial))).not.toBeNull();
+    let model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.stringify(initial));
+    model.continueGame();
+    readStory(model);
+    expect(model.state.progress[6].opened).toBe(true);
+    model = reachFlagship(model);
+    const flagship = represented(model, PHANTOM_FLAGSHIP)!;
+    const definition = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP);
+    expect(flagship.hp).toBe(definition.hp);
+    travel(model, { x: flagship.x + 300, y: flagship.y });
+    clearPhantomTraffic(model.state.flight!);
+    const mounts = flagship.enemy!.hardpoints.map(({ hp }) => hp);
+    hitEnemy(model, flagship, 1);
+    expect(flagship.hp).toBe(definition.hp - 1);
+    expect(flagship.enemy!.hardpoints.map(({ hp }) => hp)).toEqual(mounts);
+    const before = model.state.economy.stardust;
+    const defeats = model.state.achievements.defeats!;
+    const legacy = reload(model);
+    const legacyFlight = legacy.state.flight!;
+    const legacyFlagship = represented(legacy, PHANTOM_FLAGSHIP)!;
+    legacyFlight.player = { x: legacyFlagship.x, y: legacyFlagship.y };
+    legacyFlagship.enemy!.disabled = true;
+    const existing = new Set(legacyFlight.objects);
+    expect(salvage(CONTENT, legacyFlight)).toBe(true);
+    const legacyDrops = legacyFlight.objects.filter(
+      (object) => !existing.has(object) && object.role === "stardust",
+    );
+    expect(legacyDrops.reduce((sum, object) => sum + (object.amount ?? 0), 0)).toBe(50);
+    expect(salvage(CONTENT, legacyFlight)).toBe(false);
 
-      // Save immediately after physics latches surrender, before the model can consume its event.
-      const pending = reload(model);
-      const pendingFlight = pending.state.flight!;
-      const pendingFlagship = represented(pending, PHANTOM_FLAGSHIP)!;
-      queueHullHit(pendingFlight, pendingFlagship, definition.hp * 2);
-      const events = stepFlight(CONTENT, 0.000001, idle, pendingFlight);
-      expect(events).toContainEqual({ id: PHANTOM_FLAGSHIP, type: "enemySurrendered" });
-      expect(pending.state.progress[6].holodisk).toBe(false);
-      expect(pending.state.economy.stardust).toBe(before);
-      const restoredLatch = reload(pending);
-      expect(restoredLatch.flightEvents).toEqual([]);
-      expect(restoredLatch.state.progress[6]).toMatchObject({
-        holodisk: true,
-        questComplete: true,
-      });
-      expect(restoredLatch.state.economy.stardust).toBe(before + 100);
-      expect(restoredLatch.state.achievements.defeats).toBe(defeats + 1);
-      expect(restoredLatch.state.dialogue).toBeNull();
-      // Model a save that already collected the previous 50-Stardust award.
-      const previouslyPaid = structuredClone(restoredLatch.saveDocument());
-      previouslyPaid.economy.stardust = before + 50;
-      expect(relaunch(CONTENT, previouslyPaid).state.economy.stardust).toBe(before + 50);
-      const settled = reload(restoredLatch);
-      expect(settled.state.economy.stardust).toBe(before + 100);
-      expect(settled.state.achievements.defeats).toBe(defeats + 1);
+    // Save immediately after physics latches surrender, before the model can consume its event.
+    const pending = reload(model);
+    const pendingFlight = pending.state.flight!;
+    const pendingFlagship = represented(pending, PHANTOM_FLAGSHIP)!;
+    queueHullHit(pendingFlight, pendingFlagship, definition.hp * 2);
+    const events = stepFlight(CONTENT, 0.000001, idle, pendingFlight);
+    expect(events).toContainEqual({ id: PHANTOM_FLAGSHIP, type: "enemySurrendered" });
+    expect(pending.state.progress[6].holodisk).toBe(false);
+    expect(pending.state.economy.stardust).toBe(before);
+    const restoredLatch = reload(pending);
+    expect(restoredLatch.flightEvents).toEqual([]);
+    expect(restoredLatch.state.progress[6]).toMatchObject({
+      holodisk: true,
+      questComplete: true,
+    });
+    expect(restoredLatch.state.economy.stardust).toBe(before + 100);
+    expect(restoredLatch.state.achievements.defeats).toBe(defeats + 1);
+    expect(restoredLatch.state.dialogue).toBeNull();
+    // Model a save that already collected the previous 50-Stardust award.
+    const previouslyPaid = structuredClone(restoredLatch.saveDocument());
+    previouslyPaid.economy.stardust = before + 50;
+    expect(relaunch(CONTENT, previouslyPaid).state.economy.stardust).toBe(before + 50);
+    const settled = reload(restoredLatch);
+    expect(settled.state.economy.stardust).toBe(before + 100);
+    expect(settled.state.achievements.defeats).toBe(defeats + 1);
 
-      hitEnemy(model, flagship, definition.hp * 2);
-      expect(model.flightEvents.filter(({ type }) => type === "enemySurrendered")).toEqual([
-        { id: PHANTOM_FLAGSHIP, type: "enemySurrendered" },
-      ]);
-      expect(flagship.enemy).toMatchObject({ hp: 16, surrendered: true });
-      const surrenderHud = {
-        captain: "Admiral Archie",
-        hull: 16,
-        id: PHANTOM_FLAGSHIP,
-        maxHull: 320,
-        surrendered: true,
-      };
-      expect(model.bossHud()).toMatchObject(surrenderHud);
-      expect(model.state.achievements.defeats).toBe(defeats + 1);
-      expect(model.state.economy.stardust).toBe(before + 100);
-      expect(model.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
-      expect(model.state.dialogue).toBeNull();
-      expect(model.screen).toBe("space");
+    hitEnemy(model, flagship, definition.hp * 2);
+    expect(model.flightEvents.filter(({ type }) => type === "enemySurrendered")).toEqual([
+      { id: PHANTOM_FLAGSHIP, type: "enemySurrendered" },
+    ]);
+    expect(flagship.enemy).toMatchObject({ hp: 16, surrendered: true });
+    const surrenderHud = {
+      captain: "Admiral Archie",
+      hull: 16,
+      id: PHANTOM_FLAGSHIP,
+      maxHull: 320,
+      surrendered: true,
+    };
+    expect(model.bossHud()).toMatchObject(surrenderHud);
+    expect(model.state.achievements.defeats).toBe(defeats + 1);
+    expect(model.state.economy.stardust).toBe(before + 100);
+    expect(model.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
+    expect(model.state.dialogue).toBeNull();
+    expect(model.screen).toBe("space");
 
-      const hear = (speaker: string, text: string) => {
-        for (let beat = 0; beat < 12 && model.conversation?.text !== text; beat++) {
-          model.dismissConversation();
-          model.step(0.000001, idle);
-        }
-        expect(model.conversation).toMatchObject({ speaker, text });
-      };
-      hear("ada", "Archie, stand down. This is over.");
-      expect(model.state.dialogue).toBeNull();
-      expect(model.state.flight?.phantom?.chatter).toContain("flagshipSurrender");
-      model = reload(model);
-      const resumed = represented(model, PHANTOM_FLAGSHIP)!;
-      expect(resumed.enemy).toMatchObject({ hp: 16, surrendered: true });
-      expect(model.bossHud()).toMatchObject(surrenderHud);
-      expect(model.state.economy.stardust).toBe(before + 100);
-      hitEnemy(model, resumed, definition.hp * 2);
-      expect(resumed.hp).toBe(16);
-      expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
-      expect(model.state.achievements.defeats).toBe(defeats + 1);
-      hear("archie", "All right. Take the disk.");
-      expect(model.state.dialogue).toBeNull();
-      const memoryStart =
-        "I remember it all. He wanted copies of me that couldn't refuse an order.";
-      const memoryEnding = "I don't have to run anymore.";
-      expect(`${memoryStart} ${memoryEnding}`).toBe(CONTENT.premise.holodisk.memories[5]);
-      hear("astra", memoryStart);
-      expect(model.state.dialogue).toBeNull();
-      model = reload(model);
-      hear("astra", memoryEnding);
-      expect(model.state.dialogue).toBeNull();
-      model.dismissConversation();
-      model.step(0.000001, idle);
-      expect(model.state.dialogue?.context).toBe("phantom.aftermath");
-      expect(model.state.progress[6].phantom!.aftermathComplete).toBeUndefined();
-      model.choose("continue");
-      expect(model.state.progress[6].phantom!.aftermathComplete).toBe(true);
-      expect(model.bossHud()).toBeNull();
-      model = reload(model);
-      expect(model.state.economy.stardust).toBe(before + 100);
-      expect(model.state.dialogue).toBeNull();
-      const site = worldStationsNear(
-        flightStationContext(model.state.flight!),
-        ECONOMY,
-        6,
-        100000,
-        model.state.flight!.player,
-      )[0]!;
-      expect(site).toBeDefined();
-      const station = ensureStation(CONTENT, site.id, model.state.flight!)!;
-      travel(model, station);
-      model.interact();
-      expect(model.state.docked).toBe(site.id);
-      expect(model.stationGreeting).toMatchObject({ count: 3, index: 0, keeper: "archie" });
-      model.advanceGreeting();
-      model.advanceGreeting();
-      expect(model.stationGreeting?.index).toBe(2);
-      model.undock();
-      model.returnHome();
-      const party = readStory(model);
-      expect(party.some((page) => page.text.includes("I'd like to keep flying with you."))).toBe(
-        true,
-      );
-      expect(model.state.progress[6].resolved).toBe(true);
-      const final = restoreSave(model.save());
-      expect(final?.progress[6]).toEqual(model.state.progress[6]);
-
-      model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, final);
-      model.continueGame();
-      expect(model.roomPage).toBe(true);
-      model.storyChoose(0);
-      const replay = model.storyView!.choices.findIndex(
-        ({ label }) => label === CONTENT.chapters[6]!.earthTitle,
-      );
-      expect(replay).toBeGreaterThanOrEqual(0);
-      model.storyChoose(replay);
-      model.storySkip();
-      expect(model.roomPage).toBe(true);
-      expect(model.state.economy.stardust).toBe(before + 100);
-      model.startGalaxy(6);
-      model.step(0.000001, idle);
-      expect(model.state.flight).toMatchObject({ galaxy: 6, phantom: { phase: "salvaged" } });
-      expect(model.state.progress[6].holodisk).toBe(true);
-      expect(model.state.economy.stardust).toBe(before + 100);
-
-      const rewound = rewindCampaign(final!);
-      expect(rewound.economy.stardust).toBe(before + 100);
-      expect(rewound.progress[6].holodisk).toBe(false);
-      expect(rewound.unlocked).toEqual([1]);
-      // As above, stage only the five earlier chapters and play the fresh Phantom route.
-      admitPriorChapters(rewound);
-      let next = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, rewound);
-      next.continueGame();
-      readStory(next);
-      next = reachFlagship(next);
-      const nextFlagship = represented(next, PHANTOM_FLAGSHIP)!;
-      travel(next, { x: nextFlagship.x + 300, y: nextFlagship.y });
-      clearPhantomTraffic(next.state.flight!);
-      const beforeRewoundSurrender = next.state.economy.stardust;
-      hitEnemy(next, nextFlagship, definition.hp * 2);
-      expect(next.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
-      expect(next.state.economy.stardust).toBe(beforeRewoundSurrender + 100);
-      expect(reload(next).state.economy.stardust).toBe(beforeRewoundSurrender + 100);
-    } finally {
-      built.clear();
-      for (const id of roster) {
-        built.add(id);
+    const hear = (speaker: string, text: string) => {
+      for (let beat = 0; beat < 12 && model.conversation?.text !== text; beat++) {
+        model.dismissConversation();
+        model.step(0.000001, idle);
       }
-      expect([...BUILT]).toEqual(roster);
-    }
+      expect(model.conversation).toMatchObject({ speaker, text });
+    };
+    hear("ada", "Archie, stand down. This is over.");
+    expect(model.state.dialogue).toBeNull();
+    expect(model.state.flight?.phantom?.chatter).toContain("flagshipSurrender");
+    model = reload(model);
+    const resumed = represented(model, PHANTOM_FLAGSHIP)!;
+    expect(resumed.enemy).toMatchObject({ hp: 16, surrendered: true });
+    expect(model.bossHud()).toMatchObject(surrenderHud);
+    expect(model.state.economy.stardust).toBe(before + 100);
+    hitEnemy(model, resumed, definition.hp * 2);
+    expect(resumed.hp).toBe(16);
+    expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
+    expect(model.state.achievements.defeats).toBe(defeats + 1);
+    hear("archie", "All right. Take the disk.");
+    expect(model.state.dialogue).toBeNull();
+    const memoryStart = "I remember it all. He wanted copies of me that couldn't refuse an order.";
+    const memoryEnding = "I don't have to run anymore.";
+    expect(`${memoryStart} ${memoryEnding}`).toBe(CONTENT.premise.holodisk.memories[5]);
+    hear("astra", memoryStart);
+    expect(model.state.dialogue).toBeNull();
+    model = reload(model);
+    hear("astra", memoryEnding);
+    expect(model.state.dialogue).toBeNull();
+    model.dismissConversation();
+    model.step(0.000001, idle);
+    expect(model.state.dialogue?.context).toBe("phantom.aftermath");
+    expect(model.state.progress[6].phantom!.aftermathComplete).toBeUndefined();
+    model.choose("continue");
+    expect(model.state.progress[6].phantom!.aftermathComplete).toBe(true);
+    expect(model.bossHud()).toBeNull();
+    model = reload(model);
+    expect(model.state.economy.stardust).toBe(before + 100);
+    expect(model.state.dialogue).toBeNull();
+    const site = worldStationsNear(
+      flightStationContext(model.state.flight!),
+      ECONOMY,
+      6,
+      100000,
+      model.state.flight!.player,
+    )[0]!;
+    expect(site).toBeDefined();
+    const station = ensureStation(CONTENT, site.id, model.state.flight!)!;
+    travel(model, station);
+    model.interact();
+    expect(model.state.docked).toBe(site.id);
+    expect(model.stationGreeting).toMatchObject({ count: 3, index: 0, keeper: "archie" });
+    model.advanceGreeting();
+    model.advanceGreeting();
+    expect(model.stationGreeting?.index).toBe(2);
+    model.undock();
+    model.returnHome();
+    const party = readStory(model);
+    expect(party.some((page) => page.text.includes("I'd like to keep flying with you."))).toBe(
+      true,
+    );
+    expect(model.state.progress[6].resolved).toBe(true);
+    const final = restoreSave(model.save());
+    expect(final?.progress[6]).toEqual(model.state.progress[6]);
+
+    model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, final);
+    model.continueGame();
+    expect(model.roomPage).toBe(true);
+    model.storyChoose(0);
+    const replay = model.storyView!.choices.findIndex(
+      ({ label }) => label === CONTENT.chapters[6]!.earthTitle,
+    );
+    expect(replay).toBeGreaterThanOrEqual(0);
+    model.storyChoose(replay);
+    model.storySkip();
+    expect(model.roomPage).toBe(true);
+    expect(model.state.economy.stardust).toBe(before + 100);
+    model.startGalaxy(6);
+    model.step(0.000001, idle);
+    expect(model.state.flight).toMatchObject({ galaxy: 6, phantom: { phase: "salvaged" } });
+    expect(model.state.progress[6].holodisk).toBe(true);
+    expect(model.state.economy.stardust).toBe(before + 100);
+
+    const rewound = rewindCampaign(final!);
+    expect(rewound.economy.stardust).toBe(before + 100);
+    expect(rewound.progress[6].holodisk).toBe(false);
+    expect(rewound.unlocked).toEqual([1]);
+    // As above, stage only the five earlier chapters and play the fresh Phantom route.
+    admitPriorChapters(rewound);
+    let next = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, rewound);
+    next.continueGame();
+    readStory(next);
+    next = reachFlagship(next);
+    const nextFlagship = represented(next, PHANTOM_FLAGSHIP)!;
+    travel(next, { x: nextFlagship.x + 300, y: nextFlagship.y });
+    clearPhantomTraffic(next.state.flight!);
+    const beforeRewoundSurrender = next.state.economy.stardust;
+    hitEnemy(next, nextFlagship, definition.hp * 2);
+    expect(next.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
+    expect(next.state.economy.stardust).toBe(beforeRewoundSurrender + 100);
+    expect(reload(next).state.economy.stardust).toBe(beforeRewoundSurrender + 100);
   });
 });

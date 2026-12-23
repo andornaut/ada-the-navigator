@@ -26,10 +26,7 @@ export interface LandmarkSite extends Vec {
   readonly name: LabelKey;
 }
 
-/**
- * Fixed per-galaxy seeds, so every flight places the same landmarks. A placeholder galaxy has
- * none, so no landmarks.
- */
+/** Fixed per-galaxy seeds, so every flight places the same landmarks. */
 export const LANDMARK_SEEDS: Readonly<Partial<Record<LandmarkGalaxy & GalaxyNumber, number>>> = {
   1: 0x1a4d_0101,
   2: 0x1a4d_0202,

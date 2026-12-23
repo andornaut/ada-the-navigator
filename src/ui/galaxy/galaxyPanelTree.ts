@@ -1,8 +1,7 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 export type GalaxyPanelGroup = "screen" | "panel" | "text" | "footer";
-export type GalaxyPanelLeaf =
-  "shot" | "number" | "name" | "flavor" | "development" | "jump" | "quest";
+export type GalaxyPanelLeaf = "shot" | "number" | "name" | "flavor" | "jump" | "quest";
 export type GalaxyPanelSchema = {
   group: { props: GalaxyPanelGroup; slots: "content" };
   leaf: { props: GalaxyPanelLeaf; slots: never };
@@ -27,10 +26,7 @@ const group = (
 /** Native route Art stays outside the managed panel/footer slots; selection stays controller-owned. */
 export function galaxyPanelTree(): LayoutNode<GalaxyPanelSchema> {
   return group("screen", [
-    group("panel", [
-      leaf("shot"),
-      group("text", [leaf("number"), leaf("name"), leaf("flavor"), leaf("development")]),
-    ]),
+    group("panel", [leaf("shot"), group("text", [leaf("number"), leaf("name"), leaf("flavor")])]),
     group("footer", [leaf("jump"), leaf("quest")]),
   ]);
 }

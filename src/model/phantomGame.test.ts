@@ -1,10 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition, LANCE_TELL, PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
-import { BUILT, GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -15,28 +14,15 @@ import { ACTIVE_CHUNK_RADIUS } from "./geography.ts";
 import { validPhantomFlight, validPhantomProgress } from "./phantom/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
-const productionRoster = [...BUILT];
-afterEach(() => expect([...BUILT]).toEqual(productionRoster));
-
-/** Test-only admission exercises the prepared adapter without publishing it in the roster. */
 function withPhantom(check: (model: GameModel) => void, entropy = supportEntropy): void {
-  const built = BUILT as Set<GalaxyNumber>;
-  const admitted = built.has(6);
-  built.add(6);
-  try {
-    const model = new GameModel(CONTENT, entropy, SAVE_RESTORE);
-    model.state.started = true;
-    model.state.prologueSeen = true;
-    model.state.unlocked = [...GALAXY_NUMBERS];
-    model.state.progress[6].opened = true;
-    model.startGalaxy(6);
-    expect(model.state.flight?.galaxy).toBe(6);
-    check(model);
-  } finally {
-    if (!admitted) {
-      built.delete(6);
-    }
-  }
+  const model = new GameModel(CONTENT, entropy, SAVE_RESTORE);
+  model.state.started = true;
+  model.state.prologueSeen = true;
+  model.state.unlocked = [...GALAXY_NUMBERS];
+  model.state.progress[6].opened = true;
+  model.startGalaxy(6);
+  expect(model.state.flight?.galaxy).toBe(6);
+  check(model);
 }
 
 function represented(flight: FlightState): SpaceObject[] {

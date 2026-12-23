@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_ART, readAsteroidCatalog } from "./asteroidCatalog.ts";
-import { BUILT } from "./galaxies.ts";
 import { GALAXIES } from "./storybook.ts";
 
 const PUBLIC = new URL("../../public", import.meta.url).pathname;
@@ -58,13 +57,9 @@ describe("Art's asteroid catalog, version 1", () => {
     for (const file of sources) {
       expect(existsSync(`${PUBLIC}${file}`), file).toBe(true);
     }
-    // The base field and every built galaxy have a tint; each other tint names a galaxy.
+    // The base field and every galaxy have a tint, and no other tint exists.
     const ids = GALAXIES.map((galaxy) => galaxy.id);
-    const built = GALAXIES.filter(({ galaxy }) => BUILT.has(galaxy)).map(({ id }) => id);
-    expect(Object.keys(catalog.tints)).toEqual(expect.arrayContaining(["base", ...built]));
-    expect(Object.keys(catalog.tints).filter((id) => id !== "base" && !ids.includes(id))).toEqual(
-      [],
-    );
+    expect(Object.keys(catalog.tints).sort()).toEqual(["base", ...ids].sort());
   });
 
   it("reads crystal variants that keep their plain rocks' size, frames and geometry", () => {

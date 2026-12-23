@@ -1,4 +1,3 @@
-import { BUILT } from "../../data/galaxies.ts";
 import { NEEDLE_PLACES } from "../../data/needle.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { ANDROMEDA_RUNTIME, andromedaAction, andromedaObjectiveIndex } from "../andromeda/index.ts";
@@ -61,5 +60,5 @@ const RUNTIMES: Readonly<Partial<Record<GalaxyNumber, ChapterRuntime>>> = {
 };
 
 export function chapterRuntime(galaxy: GalaxyNumber): ChapterRuntime | undefined {
-  return BUILT.has(galaxy) ? RUNTIMES[galaxy] : undefined;
+  return RUNTIMES[galaxy];
 }

@@ -2,7 +2,7 @@ import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { RoutePosition } from "./galaxies.ts";
 
 export type ChunkTemplateId = "quiet" | "cluster" | "passage" | "poi";
-/** Chunk template weights by route position; a placeholder reads the built galaxy before it. */
+/** Chunk template weights by route position; a galaxy without a row reads the one before it. */
 export type ChunkCatalog = Readonly<
   Partial<Record<RoutePosition, readonly { id: ChunkTemplateId; weight: number }[]>>
 >;
@@ -26,7 +26,7 @@ const SHARED_ASTEROID_FIELD: AsteroidField = {
   hp: { huge: 16, large: 10, medium: 5, small: 3 },
   slotSizes: { huge: 0.05, large: 0.2, medium: 0.35, small: 0.4 },
 };
-/** Asteroid fields by route position; a placeholder reads the built galaxy before it. */
+/** Asteroid fields by route position; a galaxy without a row reads the one before it. */
 export const ASTEROID_FIELDS: Readonly<Partial<Record<RoutePosition, AsteroidField>>> = {
   1: SHARED_ASTEROID_FIELD,
   2: SHARED_ASTEROID_FIELD,

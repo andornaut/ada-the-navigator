@@ -1,6 +1,6 @@
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT, GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -36,7 +36,7 @@ export function newGameState(): GameState {
   };
 }
 
-// The built galaxies' story destinations; a placeholder galaxy has none.
+// The first three galaxies' story destinations.
 const required: Partial<Record<GalaxyNumber, readonly string[]>> = {
   1: ["growers", "workshop", "salvagers", "workshop"],
   2: ["hub", "hub", "miner", "visitors", "hub"],
@@ -52,7 +52,7 @@ export const LATE_CHAPTER_ROUTES = {
 /** A galaxy's story destinations in the order its route first visits them; the first opens it. */
 export function galaxyRoute(galaxy: GalaxyNumber): readonly string[] {
   const routes: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = LATE_CHAPTER_ROUTES;
-  return (BUILT.has(galaxy) ? routes[galaxy] : undefined) ?? [...new Set(required[galaxy] ?? [])];
+  return routes[galaxy] ?? [...new Set(required[galaxy] ?? [])];
 }
 /** A stage of the early campaign can revisit a prior required destination. */
 export function earlyRequiredDestination(galaxy: GalaxyNumber, stage: number): string | undefined {

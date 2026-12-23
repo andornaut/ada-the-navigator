@@ -87,7 +87,6 @@ export const LABELS = {
     "Ada’s life on Earth. Time here stands still while she’s aboard the ship.",
   galaxyEarthKicker: "Home",
   galaxyEarthTitle: "Earth",
-  galaxyInDevelopment: "Story in development.",
   galaxyJumpEarth: "Jump to Earth",
   galaxyJumpTo: "Jump to {galaxy}",
   galaxyLocked: "...",

@@ -208,7 +208,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
   ],
 };
 
-/** A galaxy's community projects; a placeholder galaxy has none. */
+/** A galaxy's community projects. */
 export function galaxyProjects(galaxy: GalaxyNumber): readonly CommunityProject[] {
   return PROJECTS[galaxy] ?? [];
 }

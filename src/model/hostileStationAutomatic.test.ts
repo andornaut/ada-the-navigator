@@ -1,9 +1,8 @@
-import { afterEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { fromScreen } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -26,16 +25,9 @@ import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
 
-const originallyBuilt = BUILT.has(5);
-afterEach(() => {
-  if (!originallyBuilt) {
-    (BUILT as Set<GalaxyNumber>).delete(5);
-  }
-});
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 function atCandidate() {
-  (BUILT as Set<GalaxyNumber>).add(5);
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   model.state.progress[5].opened = true;

@@ -754,10 +754,10 @@ const GALAXY_MAP_CAPTURE_GAP = 12;
 
 export const GALAXY_MAP_PANEL = {
   capture: { ...GALAXY_MAP_CAPTURE, frameColor: COLOURS.ink },
-  // The supporting colour for "Galaxy {number}", locked text and the development line.
+  // The supporting colour for "Galaxy {number}" and locked text.
   colors: {
-    development: COLOURS.supporting,
     flavor: COLOURS.cream,
+    locked: COLOURS.supporting,
     name: COLOURS.white,
     number: COLOURS.supporting,
   },

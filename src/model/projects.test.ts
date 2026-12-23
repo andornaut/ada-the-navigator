@@ -5,9 +5,8 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, SPEAKERS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT, ROUTE } from "../data/galaxies.ts";
+import { ROUTE } from "../data/galaxies.ts";
 import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
-import { GALAXIES } from "../data/storybook.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureDestination, ensureStation } from "./flight/index.ts";
@@ -157,19 +156,7 @@ describe("community projects", () => {
     const ids = Object.values(PROJECTS)
       .flat()
       .map(({ id }) => id);
-    // Art draws ahead: a project not built yet is a placeholder galaxy's in Gameplay's table.
-    const unbuilt = GALAXIES.filter(({ galaxy }) => !BUILT.has(galaxy)).map(({ name }) => name);
-    for (const id of Object.keys(art.projects).filter((project) => !ids.includes(project))) {
-      const name = ECONOMY_DOC.split("\n")
-        .find((line) => line.includes(`\`${id}\``))
-        ?.split("|")[1]
-        ?.trim();
-      const row = ECONOMY_DOC.split("\n").find((line) => line.startsWith(`| ${name} `));
-      expect(
-        unbuilt.some((galaxy) => row?.includes(`| ${galaxy} `)),
-        id,
-      ).toBe(true);
-    }
+    expect(Object.keys(art.projects).filter((project) => !ids.includes(project))).toEqual([]);
     for (const { copy, id, name } of Object.values(PROJECTS).flat()) {
       const row = ECONOMY_DOC.split("\n").find(
         (line) => line.startsWith(`| ${name} `) && line.includes(`\`${id}\``),

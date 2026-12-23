@@ -40,7 +40,6 @@ import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../../data/flightGuidance.ts";
 import {
-  BUILT,
   GALAXY_COUNT,
   GALAXY_NUMBERS,
   galaxyAt,
@@ -76,7 +75,7 @@ import type { RefusalCase } from "../../data/refusalLines.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
-import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
+import { OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import { TASK_GUIDANCE_COPY, TASK_REPEAT_ACKNOWLEDGEMENT } from "../../data/taskGuidance.ts";
@@ -562,25 +561,6 @@ export interface StoryView {
   readonly canSkip: boolean;
   /** The choices shown: a choice page's, or the optional questions not yet asked. */
   readonly choices: readonly StoryChoice[];
-}
-/** The destination that opens a built galaxy's story; none in a placeholder. */
-
-/** A placeholder galaxy's chapter: its name, with no story, objectives or dialogue. */
-function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
-  const none = ["", ""] as const;
-  return {
-    closing: "",
-    dialogue: {},
-    earthTitle: "",
-    name: galaxyCard(galaxy).name,
-    objectives: [],
-    opening: "",
-    openingBranches: none,
-    openingChoices: none,
-    resolution: "",
-    resolutionBranches: none,
-    resolutionChoices: none,
-  };
 }
 /** A chapter line is story dialogue unless it names another task (gameplay/player-copy.md). */
 function chapterDialogue(dialogue: DialogueState): DialogueState {
@@ -1783,7 +1763,6 @@ export class GameModel {
   private revealedPlaces(f: FlightState): RevealedMapPlace[] {
     const progress = this.state.progress[f.galaxy];
     const story =
-      BUILT.has(f.galaxy) &&
       progress.introduced &&
       !progress.resolved &&
       !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy))
@@ -2624,7 +2603,7 @@ export class GameModel {
     return this.chapterFor(galaxy).objectives[this.objectiveIndex(galaxy)] ?? "";
   }
   private chapterFor(galaxy: GalaxyNumber): ChapterContent {
-    return (BUILT.has(galaxy) && this.content.chapters[galaxy]) || placeholderChapter(galaxy);
+    return this.content.chapters[galaxy]!;
   }
   /** The index of a galaxy's current story objective in its chapter's objectives. */
   private objectiveIndex(galaxy: GalaxyNumber): number {
@@ -4659,7 +4638,7 @@ export class GameModel {
   }
   /**
    * Once a galaxy's holodisk, space quest and home resolution are done, unlocks the next position
-   * on the route, every placeholder after it and the next built galaxy (unlockedBy).
+   * on the route (unlockedBy).
    */
   private unlockNext(galaxy: GalaxyNumber = this.state.selectedGalaxy): void {
     const p = this.state.progress[galaxy];
@@ -4677,10 +4656,7 @@ export class GameModel {
       opened,
       to: Math.max(...opened) as RoutePosition,
     };
-    // Astra announces it only when a newly unlocked galaxy has a built story.
-    this.state.announceGalaxy = fresh.some(
-      (id) => BUILT.has(id) && Object.hasOwn(this.content.chapters, id),
-    );
+    this.state.announceGalaxy = true;
   }
   private takeHolodisk(): boolean {
     const p = this.current;
@@ -6488,9 +6464,7 @@ export class GameModel {
   /** The galaxy's active story quest, which a story track follows, or null. */
   private storyQuest(galaxy: GalaxyNumber): string | null {
     const progress = this.state.progress[galaxy];
-    return BUILT.has(galaxy) && progress.introduced && !progress.resolved
-      ? storyQuestId(galaxy, progress.stage)
-      : null;
+    return progress.introduced && !progress.resolved ? storyQuestId(galaxy, progress.stage) : null;
   }
   /** The galaxy's jobs, activities and chart sales Ada can track. */
   private taskTrackQuests(galaxy: GalaxyNumber): string[] {

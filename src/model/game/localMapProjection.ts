@@ -3,7 +3,6 @@
  * lines and the task colour of each place, read from GameModel through a context.
  */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
-import { BUILT } from "../../data/galaxies.ts";
 import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
@@ -81,7 +80,7 @@ export function markerTaskContext(
 ) {
   const progress = context.state().progress[f.galaxy];
   const task = context.state().tasks[f.galaxy];
-  const story = BUILT.has(f.galaxy) && progress.introduced && !progress.resolved;
+  const story = progress.introduced && !progress.resolved;
   const storyTargets = [context.objectiveId(f.galaxy), questItemDestination(progress)].filter(
     (id): id is string => typeof id === "string",
   );

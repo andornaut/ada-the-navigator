@@ -497,7 +497,6 @@ function mapView(flight: GalaxyMapView["flight"]): GalaxyMapView {
       flavor: "",
       hue: "#ffffff",
       name: "",
-      placeholder: false,
       preview: { locked: "", open: "" },
       unlocked: true,
     })),
@@ -512,7 +511,6 @@ function galaxyConstructionOptions(): Parameters<typeof createGalaxyMap>[1] {
     labels: {
       ...destinationLabels,
       close: "Close",
-      development: "",
       home: "Home",
       job: "Job",
       jump: "Jump",
@@ -726,7 +724,6 @@ it("draws route thrust below the painted hull and hides it under reduced motion"
     labels: {
       ...destinationLabels,
       close: "Close",
-      development: "",
       home: "",
       job: "Job",
       jump: "Jump",
@@ -802,7 +799,6 @@ it.each([false, true])(
       labels: {
         ...destinationLabels,
         close: "Close",
-        development: "",
         home: "Home",
         job: "Job",
         jump: "Jump",
@@ -999,7 +995,6 @@ it("registers native route actions once and releases selection callbacks on disp
     labels: {
       ...destinationLabels,
       close: "Close",
-      development: "",
       home: "Earth",
       job: "Job",
       jump: "Jump",

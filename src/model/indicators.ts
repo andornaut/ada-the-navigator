@@ -144,7 +144,7 @@ export function objectiveDestination(
     // The hub sells galaxy two's holodisk.
     return !progress.holodisk && galaxy === 2 ? "hub" : null;
   }
-  // A placeholder galaxy has no story destinations.
+  // Only the first three galaxies open at a fixed destination.
   if (!progress.introduced) {
     return (
       ({ 1: "growers", 2: "hub", 3: "whale" } as Partial<Record<GalaxyNumber, string>>)[galaxy] ??

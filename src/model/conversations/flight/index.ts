@@ -24,7 +24,6 @@ import {
   type Speaker,
   SPEAKERS,
 } from "../../../data/conversations.ts";
-import { BUILT } from "../../../data/galaxies.ts";
 import {
   type PoiApproachKind,
   poiApproachPool,
@@ -1290,19 +1289,18 @@ export class ConversationDirector {
     // Only drones pressing Ada call them out; damage from debris or hazards alone sets danger.
     if (this.inFight && !this.dronesCalled && dronesPress(facts)) {
       this.dronesCalled = true;
-      // A built galaxy's one broadcast, the line after the holodisks Ada holds (none while she
-      // holds none), speaks for its first engagement's drones; a placeholder plays none, and a
-      // broadcast bound to a galaxy plays only there.
+      // A galaxy's one broadcast, the line after the holodisks Ada holds (none while she holds
+      // none), speaks for its first engagement's drones; a broadcast bound to a galaxy plays
+      // only there.
       const instance = `archie:${galaxy}`;
-      const archie =
-        BUILT.has(galaxy) && !this.seen.includes(instance)
-          ? this.conversations.find(
-              ({ trigger }) =>
-                trigger.kind === "archie" &&
-                trigger.held === facts.holodisks &&
-                (trigger.galaxy === undefined || trigger.galaxy === galaxy),
-            )
-          : undefined;
+      const archie = !this.seen.includes(instance)
+        ? this.conversations.find(
+            ({ trigger }) =>
+              trigger.kind === "archie" &&
+              trigger.held === facts.holodisks &&
+              (trigger.galaxy === undefined || trigger.galaxy === galaxy),
+          )
+        : undefined;
       if (archie) {
         this.enqueue({
           conversation: archie,

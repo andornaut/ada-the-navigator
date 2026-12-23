@@ -1,15 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
-import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_LEARNING } from "../data/needleCopy.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { BEAM, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -48,14 +47,6 @@ import {
   wrapPoint,
 } from "./world/index.ts";
 
-const built = BUILT as Set<GalaxyNumber>;
-const present = built.has(4);
-beforeAll(() => built.add(4));
-afterAll(() => {
-  if (!present) {
-    built.delete(4);
-  }
-});
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launch(seed?: number): GameModel {
   const model = new GameModel(

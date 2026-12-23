@@ -260,7 +260,7 @@ function linePage(
   };
 }
 
-/** A built galaxy's chapter and Earth scenes; a placeholder galaxy has none to play. */
+/** A galaxy's chapter and Earth scenes. */
 function builtChapter(
   content: GameContent,
   galaxy: GalaxyNumber,

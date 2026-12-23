@@ -731,7 +731,7 @@ const ambientCapital = (weight: number, most: 1 | 2 = 1): EncounterEntry => ({
 
 /**
  * Open-space encounter tables by route position (galaxies.ts), each weight the one every roll
- * uses (gameplay/ships.md rosters). A placeholder reads the built galaxy before it.
+ * uses (gameplay/ships.md rosters). A galaxy without a row reads the one before it.
  */
 export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly EncounterEntry[]>>> =
   {
@@ -794,8 +794,8 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
   };
 
 /**
- * Roster behaviour changes by route position (gameplay/ships.md rosters). A placeholder reads
- * the built galaxy before it.
+ * Roster behaviour changes by route position (gameplay/ships.md rosters). A galaxy without a row
+ * reads the one before it.
  */
 const galaxyArchetypes: Readonly<
   Partial<

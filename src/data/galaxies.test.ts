@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "./chunkCatalog.ts";
 import {
-  BUILT,
   byPosition,
   GALAXY_COUNT,
   GALAXY_NUMBERS,
@@ -47,7 +46,6 @@ describe("the galaxy route", () => {
   it("keeps stable galaxy ids while mounting every authored chapter", () => {
     expect(named([1, 2, 3])).toEqual(["Sunflower", "Cartwheel", "Whirlpool"]);
     expect(named([4, 5, 6])).toEqual(["Needle", "Andromeda", "Phantom"]);
-    expect([...BUILT]).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it("unlocks exactly the next authored chapter in route order", () => {

@@ -106,10 +106,7 @@ export interface GalaxyCard {
   readonly name: string;
 }
 
-/**
- * The six galaxies in route order (galaxies.ts). Needle, Andromeda and Phantom are placeholders
- * under Art's ids, so their art replaces them in place.
- */
+/** The six galaxies in route order (galaxies.ts), under Art's ids. */
 export const GALAXIES: readonly GalaxyCard[] = [
   {
     flavor: "Scattered outposts grow, build and salvage, each on their own.",

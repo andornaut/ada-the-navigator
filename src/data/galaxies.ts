@@ -75,13 +75,7 @@ export function galaxyAt(position: RoutePosition): GalaxyNumber {
   return ROUTE[position - 1]!;
 }
 
-/**
- * Galaxies with their story, holodisk and art built. The others are placeholders: flyable, in
- * the default field, with generic enemies and rocks and nothing of their own.
- */
-export const BUILT: ReadonlySet<GalaxyNumber> = new Set<GalaxyNumber>(GALAXY_NUMBERS);
-
-/** A galaxy's explicit row, or the nearest built predecessor with an entry in this table. */
+/** A galaxy's explicit row, or the nearest predecessor on the route with a row in this table. */
 export function byPosition<T>(
   table: Readonly<Partial<Record<RoutePosition, T>>>,
   galaxy: GalaxyNumber,
@@ -93,25 +87,15 @@ export function byPosition<T>(
   }
   for (let at = position - 1; at >= 1; at--) {
     const previous = at as RoutePosition;
-    if (BUILT.has(galaxyAt(previous)) && table[previous] !== undefined) {
-      return table[previous]!;
+    if (table[previous] !== undefined) {
+      return table[previous];
     }
   }
   throw new RangeError(`No tuning row for galaxy ${galaxy}`);
 }
 
-/**
- * The galaxies a completed galaxy unlocks: the next on the route, and while that one is a
- * placeholder, each after it up to and including the next built galaxy.
- */
+/** The galaxy a completed galaxy unlocks: the next on the route, and none after the last. */
 export function unlockedBy(galaxy: GalaxyNumber): GalaxyNumber[] {
-  const unlocks: GalaxyNumber[] = [];
-  for (let at = ROUTE_POSITION[galaxy] + 1; at <= ROUTE.length; at++) {
-    const next = galaxyAt(at as RoutePosition);
-    unlocks.push(next);
-    if (BUILT.has(next)) {
-      break;
-    }
-  }
-  return unlocks;
+  const next = ROUTE_POSITION[galaxy] + 1;
+  return next <= ROUTE.length ? [galaxyAt(next as RoutePosition)] : [];
 }

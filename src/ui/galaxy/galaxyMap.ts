@@ -78,8 +78,6 @@ import {
 export interface GalaxyMapLabels {
   readonly back?: string;
   readonly close: string;
-  /** A placeholder galaxy's line under its flavour line. */
-  readonly development: string;
   /** The Earth panel's text. */
   readonly earthDescription: string;
   /** The Earth panel's kicker. */
@@ -114,8 +112,6 @@ export interface GalaxyMapEntry {
   /** Its marker's main hue (galaxies.json `marker`). */
   readonly hue: string;
   readonly name: string;
-  /** A placeholder galaxy, whose panel adds the development line. */
-  readonly placeholder: boolean;
   /** Its preview in its own field, and the locked greyscale; empty where none exists yet. */
   readonly preview: { readonly locked: string; readonly open: string };
   readonly unlocked: boolean;
@@ -489,9 +485,8 @@ ${PRESSED_LABEL}{
   margin:0
 }
 .ada-controls .ada-route-text[data-locked] .ada-route-name,
-.ada-controls .ada-route-text[data-locked] p,
-.ada-controls .ada-route-development{
-  color:${GALAXY_MAP_PANEL.colors.development}
+.ada-controls .ada-route-text[data-locked] p{
+  color:${GALAXY_MAP_PANEL.colors.locked}
 }
 .ada-controls .ada-route-flight-actions{
   position:absolute;
@@ -731,9 +726,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const name = document.createElement("p");
   name.className = "ada-route-name";
   const flavor = document.createElement("p");
-  const development = document.createElement("p");
-  development.className = "ada-route-development";
-  development.textContent = labels.development;
   // Earth is a Kit button like the galaxy markers, named by its title, with an empty disc.
   const earthKit = actions.button({
     appearance: { layout: "caller" },
@@ -875,7 +867,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     text,
   };
   const panelLeaves: Readonly<Record<GalaxyPanelLeaf, HTMLElement>> = {
-    development,
     flavor,
     jump: jumpFace,
     name,
@@ -1030,7 +1021,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       number.textContent = labels.earthKicker;
       name.textContent = labels.earthTitle;
       flavor.textContent = labels.earthDescription;
-      development.hidden = true;
       text.removeAttribute("data-locked");
       screen.setAttribute("aria-label", labels.earthTitle);
       setStoryScenePreview(art?.homeScene, art?.homePreview, shot);
@@ -1043,7 +1033,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     text.toggleAttribute("data-locked", !galaxy.unlocked);
     name.textContent = galaxy.unlocked ? galaxy.name : labels.locked;
     flavor.textContent = galaxy.unlocked ? galaxy.flavor : labels.locked;
-    development.hidden = !(galaxy.unlocked && galaxy.placeholder);
     const preview = galaxy.unlocked ? galaxy.preview.open : galaxy.preview.locked;
     setStoryScenePreview(undefined, preview, shot);
   }

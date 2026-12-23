@@ -1,6 +1,6 @@
 import { ACTIVITIES, SUPPLY_ITEMS } from "../../data/activities.ts";
 import { DESTINATIONS } from "../../data/destinations.ts";
-import { BUILT, GALAXY_NUMBERS } from "../../data/galaxies.ts";
+import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../campaignState.ts";
@@ -100,7 +100,7 @@ export function projectQuestLines(
     ...(task ? { task } : {}),
   });
   const entries: QuestEntryLine[] = [];
-  if (BUILT.has(galaxy) && progress.introduced && !progress.resolved) {
+  if (progress.introduced && !progress.resolved) {
     entries.push({
       galaxy,
       id: storyQuestId(galaxy, progress.stage),

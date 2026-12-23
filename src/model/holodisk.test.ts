@@ -4,7 +4,6 @@ import { ModelFeedback } from "../art/index.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -329,35 +328,21 @@ describe("new galaxy announcement", () => {
     expect(welcome(saved)).toBe("Welcome aboard, Navigator.");
   });
 
-  it.each([true, false])("announces Whirlpool's next chapter only when mounted=%s", (mounted) => {
-    const built = BUILT as Set<GalaxyNumber>;
-    const roster = [...built];
-    if (!mounted) {
-      built.delete(4);
-      built.delete(5);
-    }
-    try {
-      const model = questDone(3, ["whale", "family"]);
-      resolveAtHome(model);
-      model.startGalaxy(3);
-      playOpening(model);
-      model.step(0.01, idle);
-      const f = model.state.flight!;
-      defeatHolodiskGuard(model);
-      const disk = f.objects.find((o) => o.id === "holodisk")!;
-      f.player = { x: disk.x, y: disk.y };
-      model.step(0.01, idle);
-      expect(model.screen).toBe("space");
-      expect(model.state.progress[3].holodisk).toBe(true);
-      expect(model.state.unlocked).toEqual(mounted ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]);
-      expect(model.state.announceGalaxy).toBe(mounted);
-    } finally {
-      built.clear();
-      for (const galaxy of roster) {
-        built.add(galaxy);
-      }
-      expect([...BUILT]).toEqual(roster);
-    }
+  it("unlocks and announces Whirlpool's next chapter", () => {
+    const model = questDone(3, ["whale", "family"]);
+    resolveAtHome(model);
+    model.startGalaxy(3);
+    playOpening(model);
+    model.step(0.01, idle);
+    const f = model.state.flight!;
+    defeatHolodiskGuard(model);
+    const disk = f.objects.find((o) => o.id === "holodisk")!;
+    f.player = { x: disk.x, y: disk.y };
+    model.step(0.01, idle);
+    expect(model.screen).toBe("space");
+    expect(model.state.progress[3].holodisk).toBe(true);
+    expect(model.state.unlocked).toEqual([1, 2, 3, 4]);
+    expect(model.state.announceGalaxy).toBe(true);
   });
 });
 

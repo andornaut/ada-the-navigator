@@ -43,7 +43,7 @@ describe("Cartwheel art", () => {
       const set = galaxyAsset(GALAXY_MANIFESTS, asset);
       sets.set(set, [...(sets.get(set) ?? []), asset.id]);
     }
-    // Every galaxy manifest with entries; a placeholder galaxy's holds none.
+    // Every galaxy manifest with entries.
     const drawn = [...GALAXY_MANIFESTS].filter(([, galaxy]) => galaxy.assets.length > 0);
     expect([...sets.keys()].sort()).toEqual([...drawn.map(([galaxy]) => galaxy), null].sort());
     const decorationIds = (galaxy: GalaxyNumber, frames: number): ReadonlySet<string> => {

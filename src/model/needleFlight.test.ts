@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition, PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
-import { BUILT, GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
-import type { GalaxyNumber, Vec } from "../data/types.ts";
+import type { Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -370,44 +370,35 @@ describe("mounted Needle flight physics", () => {
   );
 
   it("prepares a legal new Needle flight before its first save without advancing physics", () => {
-    const built = BUILT as Set<GalaxyNumber>;
-    const present = built.has(4);
-    built.add(4);
-    try {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      Object.assign(model.state, {
-        prologueSeen: true,
-        started: true,
-        unlocked: [...GALAXY_NUMBERS],
-      });
-      for (const progress of Object.values(model.state.progress)) {
-        progress.opened = true;
-      }
-      model.startGalaxy(4);
-      const flight = model.state.flight!;
-      expect(flight.time).toBe(0);
-      expect(flight.player).toEqual({ x: 0, y: 0 });
-      expect(restoreSave(model.save())).not.toBeNull();
-      const enemies = [
-        ...flight.objects,
-        ...Object.values(flight.world.notables).filter(
-          (object): object is SpaceObject => object !== null,
-        ),
-      ].filter(({ kind }) => kind === "enemy");
-      expect(enemies.length).toBeGreaterThan(0);
-      for (const object of enemies) {
-        expect(
-          activeNeedleCourses(flight).some((course) =>
-            inNeedleChannel({ radius: object.radius }, course, object),
-          ),
-        ).toBe(false);
-      }
-      expect(model.state.progress[4].needle).toMatchObject({ eyeLit: 0, practiceLit: 0 });
-    } finally {
-      if (!present) {
-        built.delete(4);
-      }
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state, {
+      prologueSeen: true,
+      started: true,
+      unlocked: [...GALAXY_NUMBERS],
+    });
+    for (const progress of Object.values(model.state.progress)) {
+      progress.opened = true;
     }
+    model.startGalaxy(4);
+    const flight = model.state.flight!;
+    expect(flight.time).toBe(0);
+    expect(flight.player).toEqual({ x: 0, y: 0 });
+    expect(restoreSave(model.save())).not.toBeNull();
+    const enemies = [
+      ...flight.objects,
+      ...Object.values(flight.world.notables).filter(
+        (object): object is SpaceObject => object !== null,
+      ),
+    ].filter(({ kind }) => kind === "enemy");
+    expect(enemies.length).toBeGreaterThan(0);
+    for (const object of enemies) {
+      expect(
+        activeNeedleCourses(flight).some((course) =>
+          inNeedleChannel({ radius: object.radius }, course, object),
+        ),
+      ).toBe(false);
+    }
+    expect(model.state.progress[4].needle).toMatchObject({ eyeLit: 0, practiceLit: 0 });
   });
 
   it("fires an actual Phaser tell and beam into the channel at Ada", () => {

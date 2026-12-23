@@ -1,4 +1,4 @@
-import { BUILT, GALAXY_NUMBERS, ROUTE } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE } from "../data/galaxies.ts";
 import { holodiskInsertion } from "../data/premiseCopy.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import {
@@ -27,20 +27,19 @@ export function canReplayEarthChapter(
   return state.prologueSeen && Boolean(content.chapters[galaxy]) && state.progress[galaxy].resolved;
 }
 
-/** The first built Earth scene waiting in route order, with resolutions before openings. */
+/** The first Earth scene waiting in route order, with resolutions before openings. */
 export function waitingEarthScene(
   content: GameContent,
   state: Readonly<Pick<GameState, "progress" | "prologueSeen" | "unlocked">>,
 ): Scene | null {
-  const galaxies = ROUTE.filter((id) => BUILT.has(id));
-  const resolution = galaxies.find((id) => {
+  const resolution = ROUTE.find((id) => {
     const progress = state.progress[id];
     return progress.questComplete && !progress.resolved;
   });
   if (resolution !== undefined) {
     return resolutionScene(content, resolution);
   }
-  const opening = galaxies.find((id) => state.unlocked.includes(id) && !state.progress[id].opened);
+  const opening = ROUTE.find((id) => state.unlocked.includes(id) && !state.progress[id].opened);
   return opening === undefined ? null : openingScene(content, opening, !state.prologueSeen);
 }
 
