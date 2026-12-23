@@ -383,16 +383,16 @@ follow the shield icon's current HUD-relative centre.
   keep at least `SPACING.pageInset` from the weapon press areas. The `+N`
   labels sit under their counts ([Status pill](#status-pill)), so they add
   nothing across. The pill's width follows its counts and segments
-  ([Status pill](#status-pill)), from 44.90 ("0" alone) to 227.64 ("9999m"
+  ([Status pill](#status-pill)), from 44.90 ("0" alone) to 228.64 ("9999m"
   Stardust and ore, and cargo), the widest. The leftmost of six weapon targets
   starts at
   `hudRect.right + 7.5 - 48 - 57 * 5`:
 
-  | View                      | Pill left | Leftmost of six targets | Pill may reach | Clearance at 227.64 |
+  | View                      | Pill left | Leftmost of six targets | Pill may reach | Clearance at 228.64 |
   | ------------------------- | --------: | ----------------------: | -------------: | ------------------: |
-  | 720x360                   |     62.75 |                   382.5 |         303.75 |               76.11 |
-  | 874x402                   |    106.75 |                   400.5 |         277.75 |               50.11 |
-  | 720x360, desktop no pause |        12 |                   382.5 |          354.5 |              126.86 |
+  | 720x360                   |     62.75 |                   382.5 |         303.75 |               75.11 |
+  | 874x402                   |    106.75 |                   400.5 |         277.75 |               49.11 |
+  | 720x360, desktop no pause |        12 |                   382.5 |          354.5 |              125.86 |
 
   "Pill may reach" is the leftmost target less `SPACING.pageInset` less the
   pill's left; the widest pill clears at every view with six weapons, so every
@@ -478,7 +478,7 @@ Quests closes back to the paused map through its existing navigation.
 | Count         | Gameplay's count, at most five characters ("9999", "44.4k", "100k" to "9999k", "10m" and up), in `TYPE.label` on its 20 line with tabular figures, in a slot as wide as the count's own rendered width, at least one digit (`STATUS_PILL.minCount` 8.90) |
 | Ore segment   | Always visible, including zero: a divider (12 logical px from Game Kit's `DIVIDER_CLEARANCE` on each side of the 1x16 stroke), `icon-ore-20`, `STATUS_PILL.iconGap`, the ore count in its own slot                                                       |
 | Cargo segment | A divider and `icon-cargo-20` or `icon-tow-20`. `statusEndPadding` is 6 less the icon's right bearing, leaving 5 to the cargo box (bearing 1) or 1 to the tow box (bearing 5) and targeting 6 to the drawn edge.                                         |
-| Width         | `statusPillWidth`: 36 plus the Stardust slot (6 + 20 + 4, the slot, 6); add 49 plus the ore slot (25 + 20 + 4), then 43 for cargo or 40 for tow (25 + 20 less the right bearing). The left edge stays put.                                               |
+| Width         | `statusPillWidth`: 36 plus the Stardust slot (6 + 20 + 4, the slot, 6); add 49 plus the ore slot (25 + 20 + 4), then 44 for cargo or 40 for tow (25 + 20 less the right bearing). The left edge stays put.                                               |
 
 | State  | Trigger                      | Draw                                                                                                           | Timing                                                                                    |
 | ------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -540,15 +540,15 @@ Quests closes back to the paused map through its existing navigation.
 | "100k"   | None    | None         |  71.59 |
 | "9999m"  | None    | None         |  85.82 |
 | "42"     | "18"    | None         | 120.59 |
-| "9999"   | "18"    | Cargo        | 181.39 |
+| "9999"   | "18"    | Cargo        | 182.39 |
 | "42"     | None    | Tow          |  93.80 |
-| "44.4k"  | "100k"  | Cargo        | 203.63 |
+| "44.4k"  | "100k"  | Cargo        | 204.63 |
 | "9999m"  | "9999m" | None         | 184.64 |
 | "9999m"  | "9999m" | Tow          | 224.64 |
-| "9999m"  | "9999m" | Cargo        | 227.64 |
+| "9999m"  | "9999m" | Cargo        | 228.64 |
 
 Slot widths: one digit 8.90, "k" 8.90, "m" 14.23, "." 4.45; the widest
-count is "9999m" (49.82). The widest pill, 227.64, keeps 50.11 to the leftmost
+count is "9999m" (49.82). The widest pill, 228.64, keeps 49.11 to the leftmost
 of six weapon targets less `SPACING.pageInset` at 874x402 (it may reach
 277.75), the tighter view. The ore segment holds ore
 carried this flight; the cargo segment the carried job or story item or the
@@ -1385,6 +1385,18 @@ Quest symbols draw as the [Map chip](map.md): a disc in the symbol's face
 colour with a 1 ink (`#181425`) edge inside it and the ink glyph centred,
 never a bare ink glyph on the card face. The Quests list row's chip is 24
 across; an objective row's is 20 across to match its 20 px line.
+
+Every objective row has one icon slot (`QUEST_OBJECTIVE_SLOT`), so icon
+centres and text starts line up down the list. A map symbol's chip fills the
+slot. An inventory icon (cargo, ore, tow, holodisk) fills it bare at its
+authored 20. Once any row of a list has an icon, a row without one keeps the
+slot empty.
+
+| Objective row part      | Value | Source                                |
+| ----------------------- | ----- | ------------------------------------- |
+| Icon slot               | 20    | `QUEST_OBJECTIVE_SLOT.size`           |
+| Chip glyph inset        | 2     | `QUEST_OBJECTIVE_SLOT.chipGlyphInset` |
+| Mark to slot, slot text | 6     | `SPACING.markGap`                     |
 
 The Quests list and detail are one Large Kit card. When wrapped detail exceeds
 the content rect, the body scrolls alone; the title and close X stay above it
@@ -2384,7 +2396,7 @@ Tests:
 - `STATUS_PILL`'s left edge equals the pause press area's right plus
   `SPACING.gap` while the pause button shows and the HUD rect's left while it
   is hidden; its centre is the HUD row's centre line; with six weapons at
-  874x402, the widest pill (227.64) keeps `SPACING.pageInset` and 50.11 more
+  874x402, the widest pill (228.64) keeps `SPACING.pageInset` and 49.11 more
   from the leftmost weapon target.
 - `SHIELD_PILL` is 156, 216, 276 or 336 wide by Shield level, centred on the HUD
   rect, its drawn bottom on the HUD rect's bottom edge (`HUD_EDGE` above the

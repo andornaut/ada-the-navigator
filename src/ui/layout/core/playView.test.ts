@@ -323,10 +323,10 @@ describe("HUD anchors", () => {
 
   it.each([
     // Art's widths (art/layout.md "Status pill"): 36 plus the Stardust slot, ore 49 plus its slot,
-    // cargo 43 or tow 40.
+    // cargo 44 or tow 40.
     ["44.4k", null, null, 76.04],
     ["42", "18", null, 120.59],
-    ["9999m", "9999m", "carrying", 227.64],
+    ["9999m", "9999m", "carrying", 228.64],
   ] as const)(
     "size the pill to Stardust %s, ore %s, cargo %s: %d",
     (stardust, ore, aboard, width) => {
@@ -433,13 +433,13 @@ describe("HUD anchors", () => {
     }
   });
 
-  it("add 43 for cargo, 40 for tow and 49 plus its slot for the ore segment", () => {
+  it("add 44 for cargo, 40 for tow and 49 plus its slot for the ore segment", () => {
     expect(STATUS_PILL.cargoIcon).toBe(20);
     const alone = statusPillWidth({ ore: null, stardust: "42" }, null);
-    expect(statusPillWidth({ ore: null, stardust: "42" }, "carrying") - alone).toBeCloseTo(43, 9);
+    expect(statusPillWidth({ ore: null, stardust: "42" }, "carrying") - alone).toBeCloseTo(44, 9);
     expect(statusPillWidth({ ore: null, stardust: "42" }, "towing") - alone).toBeCloseTo(40, 9);
     // An item notice for cargo lands on its own icon box's centre.
-    expect(statusCargoInset("carrying")).toBe(14);
+    expect(statusCargoInset("carrying")).toBe(15);
     expect(statusCargoInset("towing")).toBe(11);
     expect(statusCargoInset(null)).toBe(16);
     const counts = { ore: "18", stardust: "42" };
@@ -458,14 +458,14 @@ describe("HUD anchors", () => {
     const { insets, view } = NOTCH;
     const left = 106.75;
     const leftmost = 400.5;
-    const clearance = 50.11;
+    const clearance = 49.11;
     const hud = hudRect(HUD_AREA, insets, view);
     const pillLeft = hud.x + STATUS_PILL.x;
     const first = hud.x + hud.width + hudButtonTarget(5).x;
     expect(pillLeft).toBeCloseTo(left, 2);
     expect(first).toBeCloseTo(leftmost, 2);
     const widest = statusPillWidth({ ore: "9999m", stardust: "9999m" }, "carrying");
-    expect(widest).toBeCloseTo(227.64, 2);
+    expect(widest).toBeCloseTo(228.64, 2);
     expect(first - SPACING.pageInset - pillLeft - widest).toBeCloseTo(clearance, 2);
   });
 });

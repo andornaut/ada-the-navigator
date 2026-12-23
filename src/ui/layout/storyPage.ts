@@ -7,6 +7,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { HUD_AREA, PLAY_AREA, STORY_SKIP } from "./core/index.ts";
 export { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 
+/** A story choice's status mark slot: the quest icon fills it and the completed tick centres in it. */
 export const STORY_CHOICE_QUEST_ICON_SIZE = 16;
 
 /**

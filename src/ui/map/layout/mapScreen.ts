@@ -106,7 +106,7 @@ export const MAP_UNKNOWN_GLYPH = "map-unknown";
 // Most glyphs start on row 2 of the authored 20 px frame. Only leading chips in
 // multiline rows use these offsets. Map markers keep the frame centred in their disc.
 const CHIP_GLYPH_INK_TOP: Readonly<Record<string, number>> = {
-  "icon-cargo-20": 4,
+  "icon-cargo-20": 1,
   "icon-holodisk-20": 1,
   "icon-ore-20": 0,
   "icon-tow-20": 1,

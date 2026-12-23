@@ -201,6 +201,20 @@ export function questObjectiveFace(entry: QuestEntry, objective: QuestObjective)
     : chipFace({ job: true, symbol: "job", taskCategory: "job" });
 }
 
+/**
+ * Each objective row's icon and chip face. Once any row has an icon, every row keeps the icon slot,
+ * so text starts line up down the list.
+ */
+export function questObjectiveRows(entry: QuestEntry, checklist: readonly QuestObjective[]) {
+  const rows = checklist.map((step) => ({
+    chipFace: questObjectiveFace(entry, step),
+    iconPath: questObjectiveIcon(entry, step),
+    step,
+  }));
+  const slot = rows.some(({ iconPath }) => iconPath !== null);
+  return rows.map((row) => ({ ...row, slot }));
+}
+
 /** Presentation only: the canonical model has already selected these active quests. */
 export function questContextIcon(
   context: { readonly quests: readonly QuestEntry[] } | null,
@@ -526,11 +540,7 @@ export function createQuestsScreen(
                 : matchingDialogueText(line.description, line.inlineDescription),
             }
           : {}),
-        objectives: checklist.map((step) => ({
-          chipFace: questObjectiveFace(entry, step),
-          iconPath: questObjectiveIcon(entry, step),
-          step,
-        })),
+        objectives: questObjectiveRows(entry, checklist),
         ...(line.source !== undefined ||
         line.destination !== undefined ||
         line.target !== null ||
@@ -621,14 +631,15 @@ export function createQuestsScreen(
           },
           objective: {
             create(initial) {
-              const { chipFace: face, iconPath, step } = initial;
+              const { chipFace: face, iconPath, slot, step } = initial;
               const row = document.createElement("div");
               row.className = "ada-quest-requirement";
               row.append(createCompletionIndicator(step.label, step.checked));
               if (iconPath) {
                 const image = document.createElement("img");
-                // A map symbol draws on its face-colour chip; an inventory icon draws bare.
-                image.className = face ? "ada-quest-icon ada-quest-chip" : "ada-quest-icon";
+                // Every kind takes the row's one icon slot: a map symbol on its face-colour chip,
+                // an inventory icon bare.
+                image.className = `ada-quest-icon ada-quest-slot${face ? " ada-quest-chip" : ""}`;
                 if (face) {
                   image.style.background = face;
                 }
@@ -636,6 +647,11 @@ export function createQuestsScreen(
                 image.src = iconPath;
                 image.setAttribute("aria-hidden", "true");
                 row.append(image);
+              } else if (slot) {
+                const empty = document.createElement("div");
+                empty.className = "ada-quest-slot";
+                empty.setAttribute("aria-hidden", "true");
+                row.append(empty);
               }
               const text = document.createElement("span");
               setDialogueText(

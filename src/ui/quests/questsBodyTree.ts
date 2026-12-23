@@ -27,6 +27,8 @@ export type QuestsBodyData =
         /** The face of the chip a map symbol draws on; null for a bare inventory icon. */
         readonly chipFace: string | null;
         readonly iconPath: string | null;
+        /** Whether the list has an icon, so every row keeps the icon slot. */
+        readonly slot: boolean;
         readonly step: QuestObjective;
       }[];
       /** The objective list's accessible name. */
@@ -59,6 +61,7 @@ export type QuestsBodySchema = {
     props: {
       readonly chipFace: string | null;
       readonly iconPath: string | null;
+      readonly slot: boolean;
       readonly step: QuestObjective;
     };
     slots: never;

@@ -14,7 +14,8 @@ import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { adaActions } from "../actions/index.ts";
-import { QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
+import { units } from "../layout/index.ts";
+import { QUEST_OBJECTIVE_SLOT, QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
 import { mapScreenLabels } from "../map/index.ts";
 import { createQuestsScreen, questRoute } from "./questsScreen.ts";
 
@@ -1027,6 +1028,114 @@ it("lists no objective row that repeats the title, whatever its icon, and shows 
   screen.back();
   screen.open(holodisk.id, "list");
   expect(root.querySelector(".ada-quest-objectives")).toBeNull();
+  screen.dispose();
+});
+
+/**
+ * The declarations the Quests stylesheet gives an objective row's child with these classes: rules
+ * on the classes alone or under `.ada-quest-requirement>`, the more specific and the later winning.
+ */
+function objectiveChildStyle(className: string): Record<string, string> {
+  const classes = new Set(className.split(" "));
+  const matched: { declarations: string; specificity: number }[] = [];
+  const css = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
+  for (const [, selectors, declarations] of css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+    for (const selector of selectors!.split(",")) {
+      const path = /^\.ada-controls (\.ada-quest-requirement\s*>\s*)?((?:\.[\w-]+)+)$/u.exec(
+        selector.trim(),
+      );
+      const own = path?.[2]?.slice(1).split(".") ?? [];
+      if (path && own.every((name) => classes.has(name))) {
+        matched.push({ declarations: declarations!, specificity: own.length + (path[1] ? 1 : 0) });
+      }
+    }
+  }
+  const style: Record<string, string> = {};
+  // A stable sort keeps source order among rules of one specificity.
+  for (const { declarations } of matched.sort((a, b) => a.specificity - b.specificity)) {
+    for (const declaration of declarations.split(";")) {
+      const colon = declaration.indexOf(":");
+      if (colon > 0) {
+        style[declaration.slice(0, colon).trim()] = declaration.slice(colon + 1).trim();
+      }
+    }
+  }
+  return style;
+}
+
+it("gives every objective row one icon slot, whichever icon kind it holds or none", () => {
+  const { root, screen } = screenFixture();
+  const mixed: QuestEntry = {
+    ...entry,
+    id: "story:1:2",
+    line: {
+      kind: "story",
+      objectives: [
+        { checked: false, label: "Search the Growers", location: "growers" },
+        { checked: false, itemKind: "ore", label: "Mine ore" },
+        { checked: false, itemKind: "holodisk", label: "Find the holodisk" },
+        { checked: false, label: "Ask around", location: "unknown" },
+      ],
+      target: null,
+      text: "Help the Growers",
+    },
+  };
+  screen.setState([mixed], [place("growers")], 1);
+  screen.open(mixed.id, "list");
+  const slots = root.querySelectorAll(".ada-quest-requirement").map((row) => row.children[1]!);
+  expect(slots.map(({ className }) => className)).toEqual([
+    "ada-quest-icon ada-quest-slot ada-quest-chip",
+    "ada-quest-icon ada-quest-slot",
+    "ada-quest-icon ada-quest-slot",
+    "ada-quest-slot",
+  ]);
+  expect(slots.map(({ tag }) => tag)).toEqual(["img", "img", "img", "div"]);
+  const size = units(QUEST_OBJECTIVE_SLOT.size);
+  for (const { className } of slots) {
+    const style = objectiveChildStyle(className);
+    expect([className, style["box-sizing"], style.width, style.height, style.flex]).toEqual([
+      className,
+      "border-box",
+      size,
+      size,
+      "none",
+    ]);
+  }
+  // A chip insets its glyph inside the slot; a bare inventory icon fills it unclipped.
+  expect(objectiveChildStyle(slots[0]!.className)).toMatchObject({
+    "border-radius": "50%",
+    padding: units(QUEST_OBJECTIVE_SLOT.chipGlyphInset),
+  });
+  expect(objectiveChildStyle(slots[1]!.className)).toMatchObject({
+    "border-radius": "0",
+    padding: "0",
+  });
+  screen.dispose();
+});
+
+it("keeps no icon slot in an objective list without icons", () => {
+  const { root, screen } = screenFixture();
+  const plain: QuestEntry = {
+    ...entry,
+    id: "story:1:3",
+    line: {
+      kind: "story",
+      objectives: [
+        { checked: false, label: "Ask around", location: "unknown" },
+        { checked: false, label: "Listen in", location: "unknown" },
+      ],
+      target: null,
+      text: "Find a lead",
+    },
+  };
+  screen.setState([plain], [], 1);
+  screen.open(plain.id, "list");
+  const rows = root.querySelectorAll(".ada-quest-requirement");
+  expect(rows).toHaveLength(2);
+  expect(rows.map((row) => row.children.map(({ tag }) => tag))).toEqual([
+    ["span", "span"],
+    ["span", "span"],
+  ]);
   screen.dispose();
 });
 
