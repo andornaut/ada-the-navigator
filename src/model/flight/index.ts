@@ -696,33 +696,16 @@ export function replanRequiredFlight(
   siteIds: readonly string[],
   flight: FlightState,
 ): RequiredRoutePlanningResult {
-  const kept = Object.fromEntries(
-    Object.entries(progress.requiredSites ?? {}).filter(([id]) => !siteIds.includes(id)),
-  );
-  const result = planRequiredWorld(content, flight, siteIds, kept);
-  if (result.status !== "planned") {
-    return result;
+  const replanned: GalaxyProgress = {
+    ...progress,
+    requiredSites: Object.fromEntries(
+      Object.entries(progress.requiredSites ?? {}).filter(([id]) => !siteIds.includes(id)),
+    ),
+  };
+  const result = populateRequiredFlight(content, replanned, siteIds, flight);
+  if (result.status === "planned") {
+    progress.requiredSites = replanned.requiredSites!;
   }
-  const remembered = progress.requiredSites;
-  progress.requiredSites = kept;
-  try {
-    for (const plan of result.plans) {
-      const site = result.sites.find((candidate) => candidate.id === plan.siteId)!;
-      storeRequiredPlan(progress, flight, {
-        leader: plan.leader,
-        site,
-        support: [...plan.support],
-      });
-    }
-  } catch (error) {
-    if (remembered) {
-      progress.requiredSites = remembered;
-    } else {
-      delete progress.requiredSites;
-    }
-    throw error;
-  }
-  populateFlight(content, progress, flight);
   return result;
 }
 
