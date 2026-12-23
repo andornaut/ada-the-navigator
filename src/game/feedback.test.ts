@@ -54,6 +54,52 @@ describe("model feedback", () => {
     expect(flight.objects[0]!.hp).toBe(enemyCatalog.frigate.hp);
   });
 
+  it("compares each step with the one before it as its snapshots take turns", () => {
+    const { feedback, flight, state } = launched();
+    const enemy = createEnemy(
+      enemyCatalog.frigate,
+      { archetype: "frigate", id: "frigate", packId: null, phase: 0 },
+      { x: 20, y: 30 },
+    );
+    const ship: SpaceObject = {
+      enemy,
+      hp: enemy.hp,
+      id: enemy.id,
+      kind: "enemy",
+      radius: 30,
+      x: 20,
+      y: 30,
+    };
+    const rock: SpaceObject = { hp: 5, id: "rock", kind: "rock", radius: 10, x: 90, y: 40 };
+    flight.objects = [ship, rock];
+    feedback.observe(100, state);
+    // A drop on each of four steps is a hit on each, with its marker where the rock is then.
+    for (let step = 1; step <= 4; step++) {
+      rock.hp--;
+      rock.x += 10;
+      expect(feedback.observe(100, state)).toEqual(["hit"]);
+      expect(feedback.pulses.at(-1)).toMatchObject({ age: 0, kind: "hit", x: 90 + step * 10 });
+      expect(feedback.observe(100, state)).toEqual([]);
+    }
+    expect(feedback.pulses.map(({ x }) => x)).toEqual([100, 110, 120, 130]);
+    // The rock takes the place the frigate's record had: it keeps none of the frigate's parts.
+    enemy.hardpoints[0]!.hp = 1;
+    feedback.observe(100, state);
+    feedback.observe(100, state);
+    flight.objects = [rock, ship];
+    feedback.observe(100, state);
+    feedback.observe(100, state);
+    rock.hp--;
+    expect(feedback.observe(100, state)).toEqual(["hit"]);
+    enemy.hardpoints[0]!.hp = 0;
+    expect(feedback.observe(100, state)).toEqual(["disabled"]);
+    flight.objects = [rock];
+    feedback.observe(100, state);
+    feedback.observe(100, state);
+    rock.hp--;
+    expect(feedback.observe(100, state)).toEqual(["hit"]);
+  });
+
   it("copies shield values without treating cargo changes as contact", () => {
     const { feedback, flight, state } = launched();
     flight.shield -= 10;
