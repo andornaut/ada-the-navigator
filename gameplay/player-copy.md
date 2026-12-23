@@ -239,10 +239,9 @@ Then Astra's memory line for how many holodisks she now holds:
   order. I don't have to run anymore."
 
 Memory lines and broadcasts follow the order holodisks are recovered. The
-Admiral's broadcast in a built galaxy plays once, in the conversation box, the
+Admiral's broadcast in a galaxy plays once, in the conversation box, the
 first time his drones engage Ada there: the line after the number of holodisks
-she holds then, so none plays while she holds none. Placeholder galaxies play no
-broadcast. His name tab reads "Unknown voice" until the third holodisk is
+she holds then, so none plays while she holds none. His name tab reads "Unknown voice" until the third holodisk is
 inserted, then "Admiral Archie". While the tab reads "Unknown voice", his
 portrait is a dark silhouette with no face; once named, it shows him:
 
@@ -1804,8 +1803,7 @@ or replay rewards.
 - Galaxy map: Galaxy {number}; Earth (marker label); one destination action
   reading Jump to {galaxy}, Stay in {galaxy} (on the galaxy Ada is flying in),
   Jump to Earth, or Stay on Earth (at boarding). A locked selection action reads
-  "Progress the story to unlock" exactly. A locked galaxy's name and text: ... A
-  placeholder galaxy: its name and flavor text, then Story in development.
+  "Progress the story to unlock" exactly. A locked galaxy's name and text: ...
 - Earth panel: kicker Home, title Earth, text "Ada’s life on Earth. Time here
   stands still while she’s aboard the ship."
 - Galaxy names and flavor text, in route order:

@@ -306,16 +306,9 @@ title "Earth", Ada's room picture and "Ada’s life on Earth. Time here stands
 still while she’s aboard the ship." One centered primary action names the
 selected destination: "Jump to {galaxy}", "Stay in {galaxy}", "Jump to Earth"
 or "Stay on Earth". There is no separate Earth or Back button. A locked galaxy's marker is greyscale, with "..." for its name and
-text. A placeholder galaxy, one whose story is not yet built, is flyable: it has
-generic space, enemies and rocks, its position's difficulty and its roster, but no
-story, holodisk or story destinations. Its panel shows its number, name and flavor
-line, then "Story in development.", and its Jump action works. Its marker is open, in its
-galaxy's hue, and its screenshot is a generic space view until its own art lands. At first only the first galaxy
+text. At first only the first galaxy
 is unlocked. Completing a galaxy (its holodisk, space quest and home resolution, as above)
-unlocks the next position, every
-placeholder after it and the next built galaxy, so placeholders never block the
-route: when the next positions are placeholders, completing a galaxy opens them
-and the next built galaxy together. Saves keep every unlock. The first boarding after an
+unlocks the next one on the route. Saves keep every unlock. The first boarding after an
 unlock shows the ship flying along the route to the farthest newly unlocked
 galaxy. When one unlock opens several galaxies, their markers open together and the
 ship flies once along the route to the farthest, passing the markers between,
