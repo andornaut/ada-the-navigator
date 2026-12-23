@@ -99,7 +99,7 @@
     "src/data/flightGuidance.ts": "5ca587a9cb706495c11d351b59031e8367e8d47fec67074889ea74b961ed5332",
     "src/data/galaxies.test.ts": "742bc9a25f2d629aed89527ed16ec3a2dff6d72a801b74ac0c38be864bb7b41c",
     "src/data/galaxies.ts": "4e5414062c0315c0ec61c75e28e73f594593cccdb657d5ada524119f651f80d7",
-    "src/data/galaxyFeatures.ts": "698967e29d3d7dbbb4a19f8aa9d6c4a089d6699bfda4bbeca0860b5aea136ede",
+    "src/data/galaxyFeatures.ts": "9c9feba827ef2d957b60359f532d581bed355146a88a056d577abaeeeea9944f",
     "src/data/galaxyTable.test.ts": "73f83e79470b1755d1225b705c6746f9e0f821588f0645d26ca30af0ff816bc8",
     "src/data/holodisks.ts": "fa1624078bd8dba0d99c39d9b786e7bc24213adb173a4d568dc735dcb2b93ef7",
     "src/data/homeCopy.ts": "f227ea4120895a7539c3e4cf3978fb2e7bad303d74dd2bf8cb4902e7b4738516",
