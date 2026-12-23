@@ -14,26 +14,26 @@ const BROWSER_USAGE = "Usage: node tools/browser-check.mjs start";
 const pacing = (...args: string[]) => ["tools/pacing-sim.ts", "--weapons", ...args];
 
 it.each([
-  ["a second start operand", ["tools/checks.mjs", "start", "all", "extra"], 1, CHECKS_USAGE],
-  ["--ci before the mode", ["tools/checks.mjs", "start", "--ci", "all"], 1, CHECKS_USAGE],
-  ["the retired test mode", ["tools/checks.mjs", "start", "test"], 1, "Unknown check mode"],
-  ["collect without a name", ["tools/checks.mjs", "collect"], 1, CHECKS_USAGE],
-  ["collect with two names", ["tools/checks.mjs", "collect", "a", "b"], 1, CHECKS_USAGE],
-  ["start without evidence", ["tools/browser-check.mjs", "start"], 1, BROWSER_USAGE],
+  ["a second start operand", ["tools/checks.mjs", "start", "all", "extra"], 2, CHECKS_USAGE],
+  ["--ci before the mode", ["tools/checks.mjs", "start", "--ci", "all"], 2, CHECKS_USAGE],
+  ["the retired test mode", ["tools/checks.mjs", "start", "test"], 2, "Unknown check mode"],
+  ["collect without a name", ["tools/checks.mjs", "collect"], 2, CHECKS_USAGE],
+  ["collect with two names", ["tools/checks.mjs", "collect", "a", "b"], 2, CHECKS_USAGE],
+  ["start without evidence", ["tools/browser-check.mjs", "start"], 2, BROWSER_USAGE],
   [
     "--captures after the evidence directory",
     ["tools/browser-check.mjs", "start", ".check-results/gate", "--captures"],
-    1,
+    2,
     BROWSER_USAGE,
   ],
-  ["browser collect without a name", ["tools/browser-check.mjs", "collect"], 1, BROWSER_USAGE],
+  ["browser collect without a name", ["tools/browser-check.mjs", "collect"], 2, BROWSER_USAGE],
   [
     "browser collect with two names",
     ["tools/browser-check.mjs", "collect", "a", "b"],
-    1,
+    2,
     BROWSER_USAGE,
   ],
-  ["serve with an argument", ["tools/browser-check.mjs", "serve", "extra"], 1, BROWSER_USAGE],
+  ["serve with an argument", ["tools/browser-check.mjs", "serve", "extra"], 2, BROWSER_USAGE],
   [
     "an unknown hook proof flag",
     ["tools/hooks-smoke.mjs", "--bogus"],

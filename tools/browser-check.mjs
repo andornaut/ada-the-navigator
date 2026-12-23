@@ -416,10 +416,11 @@ try {
   } else if (command === "serve" && rest.length === 0) {
     await serve();
   } else {
-    throw new Error(
+    console.error(
       "Usage: node tools/browser-check.mjs start <gate-evidence-directory> | " +
         "start --captures <gate-evidence-directory> [set ...] | collect <run-name>",
     );
+    process.exitCode = 2;
   }
 } catch (error) {
   console.error(error.message);
