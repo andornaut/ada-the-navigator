@@ -161,6 +161,11 @@ function beyondBox(part: readonly Vec[], center: Vec, radius: number): boolean {
   return Math.hypot(dx, dy) > radius + slack;
 }
 
+/** Nearest edges of a union searched for one at a time before the rest are sorted. */
+const EDGE_SEARCHES = 8;
+/** Each edge's distance from the centre in one `unionContact` call, reused between calls. */
+let edgeGaps = new Float64Array(0);
+
 /**
  * A circle against the union of convex parts that overlap at their seams. Outside the union the
  * nearest part decides. Inside it, the circle leaves through the nearest outer edge: an edge
@@ -185,18 +190,64 @@ export function unionContact(parts: Parts, center: Vec, radius: number): Contact
     }
     return deepest;
   }
-  // Every edge's nearest point, nearest first; the first that is not a seam is the exit.
-  const candidates: { a: Vec; at: Vec; b: Vec; gap: number; part: readonly Vec[] }[] = [];
+  // Every edge's nearest point, nearest first and in part order among equals; the first that is
+  // not a seam is the exit. Few are tried, so each next nearest is searched for instead of sorted.
+  let edges = 0;
+  for (const part of parts) {
+    edges += part.length;
+  }
+  if (edgeGaps.length < edges) {
+    edgeGaps = new Float64Array(edges * 2);
+  }
+  let edge = 0;
   for (const part of parts) {
     for (let index = 0; index < part.length; index++) {
-      const a = part[index]!;
-      const b = part[(index + 1) % part.length]!;
-      const at = closestOnSegment(center, a, b);
-      candidates.push({ a, at, b, gap: Math.hypot(at.x - center.x, at.y - center.y), part });
+      const at = closestOnSegment(center, part[index]!, part[(index + 1) % part.length]!);
+      edgeGaps[edge++] = Math.hypot(at.x - center.x, at.y - center.y);
     }
   }
-  candidates.sort((p, q) => p.gap - q.gap);
-  for (const { a, at, b, gap, part } of candidates) {
+  let lastGap = -Infinity;
+  let lastEdge = -1;
+  // Past EDGE_SEARCHES seams, the remaining edges are sorted once instead.
+  let order: number[] | undefined;
+  for (let tried = 0; tried < edges; tried++) {
+    let nearest = -1;
+    let gap = Infinity;
+    if (tried === EDGE_SEARCHES) {
+      const gaps = edgeGaps;
+      order = Array.from({ length: edges }, (_, index) => index).sort(
+        (p, q) => gaps[p]! - gaps[q]! || p - q,
+      );
+    }
+    if (order) {
+      nearest = order[tried]!;
+      gap = edgeGaps[nearest]!;
+    } else {
+      for (let index = 0; index < edges; index++) {
+        const value = edgeGaps[index]!;
+        if (value < gap && (value > lastGap || (value === lastGap && index > lastEdge))) {
+          gap = value;
+          nearest = index;
+        }
+      }
+      if (nearest < 0) {
+        break;
+      }
+      lastGap = gap;
+      lastEdge = nearest;
+    }
+    let index = nearest;
+    let part = parts[0]!;
+    for (const each of parts) {
+      if (index < each.length) {
+        part = each;
+        break;
+      }
+      index -= each.length;
+    }
+    const a = part[index]!;
+    const b = part[(index + 1) % part.length]!;
+    const at = closestOnSegment(center, a, b);
     // The edge's outward unit normal, away from its part's centroid.
     const centroid = centroidOf(part);
     const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
