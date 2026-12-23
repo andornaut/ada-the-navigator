@@ -1061,7 +1061,7 @@ it("registers native route actions once and releases selection callbacks on disp
   expect(adaActions(fixture.host).resolveHold(primary as unknown as HTMLElement)).toBeNull();
 });
 
-it("gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step", () => {
+it("the chart's capture listeners act only during the unlock and horizontal keys only step", () => {
   const fixture = dom();
   const options = galaxyConstructionOptions();
   const map = createGalaxyMap(fixture.host, options);

@@ -453,7 +453,7 @@ describe("desktop input listeners", () => {
     expect(state.sample(frame)).toEqual(neutral);
   });
 
-  it("gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press", () => {
+  it("taps, holds, drags, cancels and keys drive flight state and one Use per fresh press", () => {
     const { binding, controls, host, key, mouse, onUse, state, surface } = bind();
     const send = (type: string, properties: Record<string, unknown> = {}) => {
       const event = new Event(type, { cancelable: true });

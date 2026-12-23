@@ -603,7 +603,7 @@ it("rechecks Cheats before opening while ignoring unowned Settings siblings", ()
   f.cheats.dispose();
 });
 
-it("gesture probe: a backdrop press focuses Close and no press on Cheats runs a cheat or closes it", () => {
+it("a backdrop press focuses Close and no press on Cheats runs a cheat or closes it", () => {
   vi.useFakeTimers();
   const add = action("addOre");
   const f = setup([add], true);

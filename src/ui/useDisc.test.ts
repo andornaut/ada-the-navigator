@@ -120,7 +120,7 @@ it.each([
   },
 );
 
-it("gesture probe: the action root owns the Use disc, so each tap or hold runs Use once", () => {
+it("the action root owns the Use disc, so each tap or hold runs Use once", () => {
   const { attachment, button, root, run, use } = setup();
   const resolve = () =>
     adaActions(root as unknown as HTMLElement).resolveHold(button as unknown as HTMLElement);

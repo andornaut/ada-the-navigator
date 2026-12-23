@@ -7,7 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("gesture probe: opens audio while sound or music is on, resumes it and leaves each gesture to its owner", () => {
+it("opens audio while sound or music is on, resumes it and leaves each gesture to its owner", () => {
   const resume = vi.fn(() => Promise.resolve());
   const close = vi.fn(() => Promise.resolve());
   const opened = vi.fn();
