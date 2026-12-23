@@ -54,7 +54,7 @@ Default Vitest runs the pacing tool's bounded contracts. Run the full generation
 parity sweep and scripted pacing assertions on demand in the isolated container:
 
 ```bash
-make test TEST_ARGS='--mode pacing-review src/tests/pacingSim.test.ts'
+make test ARGS='--mode pacing-review src/tests/pacingSim.test.ts'
 ```
 
 The test category also checks the UI font subsets: `src/tests/uiStrings.test.ts` reads

@@ -5,14 +5,24 @@ BUILD_OUTPUTS := .cloudflare/output/v1
 TEST_OUTPUTS :=
 CHECK_ADMISSION := tests/container/admit
 
-override TEST_ARGS := $(value TEST_ARGS)
-export CHECK_TASKS BUILD_OUTPUTS TEST_OUTPUTS TEST_ARGS CHECK_ADMISSION
+# Only ARGS given on the make command line narrows the tests. Make also imports the
+# environment, where a stray ARGS would otherwise narrow a full test run.
+ifeq ($(origin ARGS),command line)
+override ARGS := $(value ARGS)
+else
+override ARGS :=
+endif
+export CHECK_TASKS BUILD_OUTPUTS TEST_OUTPUTS ARGS CHECK_ADMISSION
 export CHECK_TIMEOUT_SECONDS CHECK_MEMORY CHECK_SCRATCH_SIZE CHECK_WORK_SIZE CHECK_TMP_SIZE CHECK_NETWORK_LINT CONTAINER_IMAGE
 
 .PHONY: check lint test build typecheck boot-smoke
 
-check lint test build typecheck:
+check lint build typecheck:
 	@./tests/container/run $@
+
+# The shell splits ARGS on whitespace, without globbing or quote handling.
+test:
+	@set -f; ./tests/container/run test $${ARGS}
 
 boot-smoke:
 	@./tests/container/run test:boot

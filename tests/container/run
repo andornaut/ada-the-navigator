@@ -431,12 +431,10 @@ if [[ ${action} == check ]]; then
         retire_container
     done
 else
-    focused=()
-    if [[ ${action} == test && -n ${TEST_ARGS:-} ]]; then read -r -a focused <<< "${TEST_ARGS}"; fi
     if [[ ${export_requested} == 1 ]]; then
-        run_category "${action}" "${focused[@]}" "$@" > "${scratch}/artifacts.tar"
+        run_category "${action}" "$@" > "${scratch}/artifacts.tar"
     else
-        run_category "${action}" "${focused[@]}" "$@"
+        run_category "${action}" "$@"
     fi
 fi
 if [[ ${action} != exec ]]; then
