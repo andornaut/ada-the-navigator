@@ -9,6 +9,7 @@ import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { seedLaunches } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -25,6 +26,7 @@ import {
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
+import { NEEDLE_CADENCE } from "./needle/runtime/index.ts";
 import { readRequiredPlan } from "./requiredEncounterPlans.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { flightStationContext, type StationSite, worldStationInCell } from "./stations/index.ts";
@@ -193,6 +195,35 @@ describe("arrival grace", () => {
       stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
     }
     expect(flight.shield).toBeLessThan(shieldMax);
+  });
+
+  it("leaves a damaged enemy's hull grace alone while it cannot target Ada", () => {
+    const flight = createFlight(content, 2, 7, { known: [] });
+    flight.objects = [];
+    const enemy = frigate(2, "grace-frigate", { x: 200, y: 0 });
+    enemy.hp = enemy.enemy!.hp -= 1;
+    flight.objects.push(enemy);
+    beginArrivalGrace(content, flight);
+    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
+    expect(arrivalGraceActive(flight)).toBe(true);
+    expect(enemy.enemy!.hullGraceUntil).toBeUndefined();
+    endArrivalGrace(flight);
+    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
+    expect(enemy.enemy!.hullGraceUntil).toBeGreaterThan(flight.time);
+  });
+
+  it("starts no early encounter on sight while Ada is protected", () => {
+    const flight = createFlight(content, 4, 7, { known: [] });
+    flight.objects = [];
+    const boss = frigate(4, NEEDLE_CADENCE.id, { x: 200, y: 0 });
+    flight.objects.push(boss);
+    beginArrivalGrace(content, flight);
+    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
+    expect(arrivalGraceActive(flight)).toBe(true);
+    expect(boss.enemy!.earlyEncounter).toBeUndefined();
+    endArrivalGrace(flight);
+    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
+    expect(boss.enemy!.earlyEncounter).toMatchObject({ kind: "crossbow" });
   });
 
   it("keeps scenery bumps and hazards from damaging Ada during the grace", () => {
