@@ -64,7 +64,7 @@ vi.mock("../ui/crash/crashScreen.ts", () => ({
 vi.mock("../saving/index.ts", () => ({
   saves: { blockWrites: boot.blockWrites, load: boot.load },
 }));
-vi.mock("../game/sceneUi.ts", () => ({ flushScene: vi.fn(), refreshScene: vi.fn() }));
+vi.mock("../game/sceneRefresh.ts", () => ({ flushScene: vi.fn(), refreshScene: vi.fn() }));
 vi.mock("../game/scene.ts", () => ({
   GameScene: class {
     events = new EventEmitter();

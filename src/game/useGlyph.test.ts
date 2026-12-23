@@ -50,23 +50,24 @@ function parse(file: string): ts.SourceFile {
 }
 const transpile = (text: string) =>
   ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText;
+const sceneRefresh = parse("./sceneRefresh.ts");
 const sceneUi = parse("./sceneUi.ts");
 const sceneHud = parse("./sceneHud.ts");
 
-/** The production expression a sceneUi.ts call passes to scene.controls.<name>. */
+/** The production expression a sceneRefresh.ts call passes to scene.controls.<name>. */
 function controlArgument(name: string): string {
   let argument: ts.Expression | undefined;
   const visit = (node: ts.Node): void => {
     if (
       ts.isCallExpression(node) &&
-      node.expression.getText(sceneUi) === `scene.controls.${name}`
+      node.expression.getText(sceneRefresh) === `scene.controls.${name}`
     ) {
       argument = node.arguments[0];
     }
     ts.forEachChild(node, visit);
   };
-  visit(sceneUi);
-  return transpile(`(${argument!.getText(sceneUi)})`);
+  visit(sceneRefresh);
+  return transpile(`(${argument!.getText(sceneRefresh)})`);
 }
 /** The penny layer's open callback: what a tap on a marker or the in-world Use icon runs. */
 function markerOpen(): string {

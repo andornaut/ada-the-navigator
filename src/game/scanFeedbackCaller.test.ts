@@ -9,8 +9,8 @@ import { createCoveredPaint } from "../ui/modalScenePaint.ts";
 afterEach(() => vi.unstubAllGlobals());
 it("retains production scan receipts under cover without screen or target measurements", () => {
   const source = ts.createSourceFile(
-    "sceneUi.ts",
-    readFileSync(new URL("sceneUi.ts", import.meta.url), "utf8"),
+    "sceneRefresh.ts",
+    readFileSync(new URL("sceneRefresh.ts", import.meta.url), "utf8"),
     ts.ScriptTarget.Latest,
     true,
   );

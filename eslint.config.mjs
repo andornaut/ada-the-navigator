@@ -30,6 +30,7 @@ const PHASER_MODULES = [
   "game/sceneHud",
   "game/sceneJump",
   "game/sceneObjects",
+  "game/sceneRefresh",
   "game/sceneShared",
   "game/sceneSprites",
   "game/sceneUi",
@@ -108,7 +109,7 @@ const PAGE_BOX_MEMBER = {
 const SAVE_WRITE =
   "CallExpression[callee.property.name='save']" +
   ":matches([callee.object.name='saves'], [callee.object.property.name='saves'])";
-const SAVE_MESSAGE = "Write saves only through flushScene in src/game/sceneUi.ts.";
+const SAVE_MESSAGE = "Write saves only through flushScene in src/game/sceneRefresh.ts.";
 const SAVE_WRITES = { message: SAVE_MESSAGE, selector: SAVE_WRITE };
 const SAVE_WRITES_OUTSIDE_FLUSH = {
   message: SAVE_MESSAGE,
@@ -145,7 +146,7 @@ const syntaxConfigs = [
     rules: restrictedSyntax(SAVE_WRITES, ...CANVAS_TEXT),
   },
   {
-    files: ["src/game/sceneUi.ts"],
+    files: ["src/game/sceneRefresh.ts"],
     rules: restrictedSyntax(SAVE_WRITES_OUTSIDE_FLUSH, ...CANVAS_TEXT),
   },
   {

@@ -138,7 +138,9 @@ describe("rescue receipt completion", () => {
 // Execute production UI wiring against the real model without loading Phaser's DOM.
 const source = ts.createSourceFile(
   "sceneUi.ts",
-  readFileSync(new URL("./sceneUi.ts", import.meta.url), "utf8"),
+  ["./sceneUi.ts", "./sceneRefresh.ts"]
+    .map((file) => readFileSync(new URL(file, import.meta.url), "utf8"))
+    .join("\n"),
   ts.ScriptTarget.Latest,
   true,
 );

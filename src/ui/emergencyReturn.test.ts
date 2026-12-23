@@ -60,8 +60,8 @@ const projectionCode = (name: string) => {
   }).outputText;
 };
 const sceneUiSource = ts.createSourceFile(
-  "sceneUi.ts",
-  readFileSync(new URL("../game/sceneUi.ts", import.meta.url), "utf8"),
+  "sceneRefresh.ts",
+  readFileSync(new URL("../game/sceneRefresh.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

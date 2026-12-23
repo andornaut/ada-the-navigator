@@ -244,6 +244,14 @@ import {
 import { observeMusic } from "./sceneMusic.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
+import {
+  flushScene,
+  observeFeedback,
+  observeWeaponEquip,
+  questConstellationAge,
+  refreshScene,
+  renderConversation,
+} from "./sceneRefresh.ts";
 import type { RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
 import {
   ABOARD_KEY,
@@ -253,15 +261,7 @@ import {
   TITLE_SCREEN_KEY,
 } from "./sceneShared.ts";
 import { acknowledgeTargetDraws, beginPoiArtFrame } from "./sceneTargetMarkers.ts";
-import {
-  buildScene,
-  flushScene,
-  observeFeedback,
-  observeWeaponEquip,
-  questConstellationAge,
-  refreshScene,
-  renderConversation,
-} from "./sceneUi.ts";
+import { buildScene } from "./sceneUi.ts";
 import {
   drawCurrents,
   drawJobs,
