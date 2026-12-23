@@ -111,7 +111,7 @@ A single file renders with
 | E15 | 58983a6fd | The portrait and `characters/*.png` sheets at 4x                                                        |
 
 In-game captures (`node tools/browser-check.mjs start --captures .check-results/ada-check-UUID <set>`,
-[checks](../docs/reference/checks.md#art-review-captures)):
+[checks](../docs/reference/development.md#art-review-captures)):
 
 Runs on 8b5dfd500 from gate `ada-check-644593fd`:
 

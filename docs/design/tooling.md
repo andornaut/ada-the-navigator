@@ -15,6 +15,6 @@ The Vite build reads `pages/` and
 `.cloudflare/output/v1/`, the only directory the hosted delivery deploys.
 `docs/` is never served or packaged.
 
-Reference: [checks](../reference/checks.md), [container adoption](../reference/container-adoption.md),
+Reference: [development](../reference/development.md), [delivery](../reference/delivery.md), [container adoption](../reference/container-adoption.md),
 [download size](../reference/download-size.md), [Developing](../../README.md#developing),
 [Deploying](../../README.md#deploying).

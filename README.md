@@ -2,8 +2,8 @@
 
 [![Test](https://github.com/andornaut/ada-the-navigator/actions/workflows/test.yml/badge.svg)](https://github.com/andornaut/ada-the-navigator/actions/workflows/test.yml)
 
-A browser-game prototype combining space exploration with interactive stories at home. Ada travels
-through six galaxies and brings what she learns back to Earth.
+A browser-game prototype in which Ada explores six galaxies and brings what she learns back to
+interactive stories at home on Earth.
 
 ## Playing
 
@@ -13,14 +13,17 @@ through six galaxies and brings what she learns back to Earth.
 
 ## Developing
 
+Install the dependencies with `npm ci --ignore-scripts && npm run prepare`, then run `npm run dev`
+for local development and `make check` for the isolated project gate.
+
 - [Local setup and checks](docs/guides/development.md)
 - [Source architecture](src/README.md)
 
 ## Deploying
 
-- [Delivery and deployment](docs/reference/checks.md#cloudflare-build-and-deployment-checks)
+- [Delivery and deployment](docs/reference/delivery.md)
 
-## Docs
+## Documentation
 
 - [Documentation index](docs/README.md)
 - [Art specifications and assets](art/README.md)

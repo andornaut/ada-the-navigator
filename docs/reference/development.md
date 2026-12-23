@@ -1,4 +1,8 @@
-# Isolated checks
+# Development
+
+Commands, checks, the container profile, CI and browser checks. Use the
+[development guide](../guides/development.md) to start a local checkout and [delivery](delivery.md)
+for the gate, the hosted workflow and deployment.
 
 ## Native commands and Make
 
@@ -7,7 +11,7 @@ Most npm scripts call the check recipes in `tests/container/check` directly.
 `tests/container/run`. Only `typecheck` and `bundle` can run outside the check
 container: `npm run check`, `npm run lint` and `npm test` exit 2 on the host and
 name the Make command to run instead. `npm run build` and `npm run typecheck`
-need `npm ci` first and exit 2 without it. Local admission (`tests/container/admit`) requires one-minute load below twice
+need the dependencies installed first and exit 2 without them. Local admission (`tests/container/admit`) requires one-minute load below twice
 the CPU count and otherwise exits 75. The container limits are
 four CPUs, four test workers and 4 GiB of memory.
 
@@ -120,7 +124,7 @@ paths, removing stale content.
 The `Test` workflow (`.github/workflows/test.yml`) runs on every pushed branch
 and on pull requests to `main`. `Lint` runs `make lint` for every change.
 A successful delivery admission on the exact main push selects
-`make test`, and the [protected delivery producer](delivery-artifact.md)
+`make test`, and the [protected delivery producer](delivery.md#hosted-delivery-workflow)
 owns `make build` and the production artifact. Other pushes, pull requests,
 and a failed or inconclusive admission probe keep `make test build`.
 
@@ -138,21 +142,6 @@ build also retains the verified Build Output copy as `build-output/`. `AI attrib
 workflow.
 
 See [container compatibility](container-adoption.md) for runner boundaries.
-
-## Delivery gate
-
-`delivery-kit.json` lists the delivery gate as two host commands, `make typecheck`
-and `make boot-smoke`. Delivery Kit runs each in order with `sh -c` in a
-detached worktree of the exact commit, after its source admission, and the first
-failure stops the gate. Delivery Kit starts no container of its own. Each Make
-target runs one category through `tests/container/run`, so the gate uses the
-same load admission (one-minute load below twice the CPU count), source snapshot, read-only
-copy, disabled networking and limits (four CPUs, four test workers, 4 GiB) as
-the other Make categories, and writes nothing to the worktree. `make typecheck`
-runs `typecheck`; `make boot-smoke` runs `test:boot`, Vitest on
-`src/build/pages/bootProgress.test.ts`, `src/entry/bootstrap.test.ts` and
-`src/loading/startup.test.ts`. The gate omits the build: the hosted delivery
-workflow builds and deploys the Build Output.
 
 The source Dockerfile's `toolchain` stage pins its Node.js image and ShellCheck
 0.12.0 by digest. The default `check` stage adds the locked dependencies
@@ -237,46 +226,6 @@ Remove only what this checkout made, and nothing while one of its runs is live.
 `printf '%s' "$(pwd)" | sha256sum | cut -c1-16`, run at the checkout root.
 `docker image rm` without `--force` refuses an image a container still uses. The
 next launcher run rebuilds the image.
-
-## Cloudflare build and deployment checks
-
-`cloudflare.config.ts` defines the existing assets-only Worker `ada-the-navigator`
-with compatibility date `2026-11-10`, its shared account and custom domain, and
-logs and traces enabled. No application Worker entrypoint is configured.
-
-Game Kit's `gameViteConfig` builds the site with `@cloudflare/vite-plugin` from
-that file into the Cloudflare Build Output `.cloudflare/output/v1/`: `config.json`,
-`workers/default/worker.config.json` and the site files in
-`workers/default/assets/`. The [hosted delivery workflow](delivery-artifact.md)
-validates that tree, dry-runs `cf deploy --prebuilt` and deploys it with its
-own locked `cf` version. The container's `build` category runs only `bundle`.
-
-The Delivery Kit root runner, installed at the Games Workspace root, uses the same
-gate and push path for the exact local `main` commit on scheduled and
-user-authorized ad hoc deliveries. After each push, the runner waits until
-every push workflow run on the exact commit, except `delivery-artifact.yml`,
-has passed with every job passed or skipped. The hosted workflow deploys the
-admitted artifact after every other push run on the commit passes and the
-remote commit matches. When a later push cancels the commit's push runs, both
-report the delivery as superseded, not failed, and do not deploy it.
-The game coordinator submits approved ad hoc deliveries with
-`delivery-kit delivery ship ada-the-navigator --key KEY`. Persisted desired control
-governs admission to both kinds of delivery.
-
-`delivery-kit.json` schedules hourly deliveries with `cron` `0 * * * *` in the
-system time zone and sets `deploy.mode` to `cloudflare`. It names no app:
-Delivery Kit takes the app `ada-the-navigator` from the Coordination Kit entry
-whose path holds the file. It sets no `loadLimit`, so the runner's load limit is
-twice the CPU count. Delivery Kit takes the remote, the delivered
-branch and the GitHub repository from the checkout's only remote and its remote
-HEAD. A pushed range that changes only Markdown, `art/` or `gameplay/`
-files (`deploy.skipPattern`) does not deploy. When all changed paths are under
-`docs/` and no deployment is pending, the runner pushes the exact commit and
-starts CI without a local gate or deployment. Delivery messages go to this app's
-Coordination Kit address; `runner start --notify` adds other
-recipients. The monitor schedule and existing OAuth authentication remain
-in place. Credentials are not part of the repository. No manual deployment is
-part of this procedure.
 
 ## Browser smoke checks
 

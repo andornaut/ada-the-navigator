@@ -246,7 +246,7 @@ opens the browser's prompt or that browser's menu steps.
   [`src/model/cheats.ts`](model/cheats.ts).
 - **Launch worlds:** `ADA_LAUNCH_SEED=<n>` replays tests in another launch-seed world
   on demand, through the launcher's `exec` form in
-  [isolated checks](../docs/reference/checks.md#native-commands-and-make); the test
+  [isolated checks](../docs/reference/development.md#native-commands-and-make); the test
   category runs only the default world.
 - **Pacing:** [`tools/pacing-sim.ts`](../tools/pacing-sim.ts) simulates Stardust
   pacing headlessly for Gameplay review. `--galaxy` takes 1 to 6. Only Sunflower,
@@ -256,7 +256,7 @@ opens the browser's prompt or that browser's menu steps.
   UI layout result as canonical JSON.
 - **Browser smoke:** [`tools/browser-check.mjs`](../tools/browser-check.mjs) runs
   [`tools/browser-smoke.mjs`](../tools/browser-smoke.mjs) against a gated build; see
-  [check commands and evidence](../docs/reference/checks.md).
+  [check commands and evidence](../docs/reference/development.md).
 
 The shield's lighter outer pill contains one opaque dark rectangle behind both
 bars. The main border has the same gap to the dark rectangle's top, left and

@@ -10,23 +10,24 @@ Use Node.js 24.24.0 from [`.nvmrc`](../../.nvmrc). The package also supports Nod
 at 26.12.0.
 
 ```bash
-npm ci && \
+npm ci --ignore-scripts && \
+  npm run prepare && \
   npm run dev
 ```
 
 Open the URL printed by Vite, then follow Play to `/play/`. The website and game share an
 origin, and the game keeps its [save data](../../src/README.md#save-data) in that browser.
-Dependency installation enables the [Husky pre-commit hook](../../.husky/pre-commit), which formats
+`npm run prepare` enables the [Husky pre-commit hook](../../.husky/pre-commit), which formats
 and checks staged files.
 
 ## Checks and builds
 
 Use `make check` to run the full isolated profile, or `make lint`, `make test` and `make build`
 for individual categories. They need Docker with a `docker build` that offers `--resource` and
-`--ulimit`. See [isolated checks](../reference/checks.md) for the npm scripts, CI, and build
+`--ulimit`. See the [development reference](../reference/development.md) for the npm scripts, CI, and build
 evidence.
 
-`npm run build`, `preview` and `format` run on the host and need `npm ci` first.
+`npm run build`, `preview` and `format` run on the host and need the dependencies installed first.
 
 | Command           | Result                                                                     |
 | ----------------- | -------------------------------------------------------------------------- |
@@ -39,5 +40,5 @@ evidence.
 
 [The Cloudflare configuration](../../cloudflare.config.ts) serves the site files in the Build
 Output as [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/).
-The [deployment checks](../reference/checks.md#cloudflare-build-and-deployment-checks) describe the existing
+The [delivery reference](../reference/delivery.md) describes the existing
 Delivery Kit runner, its schedule and required CI.
