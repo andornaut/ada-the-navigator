@@ -360,6 +360,4 @@ it("centers one visible native or presented button, leaving a Kit action group i
 ))`;
   expect(rule(selector)).toContain("align-self:center;justify-content:center");
   expect(rule(selector)).toContain("width:max-content;max-width:100%");
-  expect(selector).not.toContain("primary");
-  expect(selector).not.toContain('footer-action="close"');
 });

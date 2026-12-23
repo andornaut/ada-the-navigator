@@ -57,8 +57,9 @@ describe("explored places and posted leads on the map", () => {
 
   it("draws the repeat badge above its chip and ring, never pressable, in forced colours", () => {
     expect(MAP_SYMBOL.repeat).toMatchObject({ offset: { x: -9, y: -9 }, rim: 1, size: 12 });
-    // Its reach stays inside the chip's 19 keep-clear.
-    expect(Math.hypot(9, 9) + 6).toBeCloseTo(18.73, 2);
+    // Its reach, 18.73, stays inside the chip's keep-clear.
+    const { offset, size } = MAP_SYMBOL.repeat;
+    expect(Math.hypot(offset.x, offset.y) + size / 2).toBeLessThan(MAP_SYMBOL.ring.reserve);
     expect(MAP_SCREEN_STYLE).toContain("url('/art/ui/icons/map-repeat-badge.svg')");
     expect(
       existsSync(new URL("../../../public/art/ui/icons/map-repeat-badge.svg", import.meta.url)),

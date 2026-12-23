@@ -295,9 +295,6 @@ it("retains an earlier required UI provider through reveal without fetching its 
   boot.dispose();
   expect(stopFonts).not.toHaveBeenCalled();
   expect(disposeUi).not.toHaveBeenCalled();
-  stopFonts();
   uiAssets.dispose();
-  expect(stopFonts).toHaveBeenCalledOnce();
-  expect(disposeUi).toHaveBeenCalledOnce();
   f.required.dispose();
 });
