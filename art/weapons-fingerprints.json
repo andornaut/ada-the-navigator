@@ -54,7 +54,7 @@
     "src/data/enemyIdentity.ts": "27fb2423fbdf16765bfa9806f43f8e2dc4d90f3da832df8d19250fdaa45d90ac",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
     "src/data/enemySignatures.ts": "02c0894b8955cc165fd9ecab1e8b7a2fc7ec3f29305a4ab13c60b75b97c55ec5",
-    "src/data/galaxies.ts": "6a0d6af8e9951407a2d1d2b2caa49f83a70a1101b3fd6852fd625fc05564a78c",
+    "src/data/galaxies.ts": "4e5414062c0315c0ec61c75e28e73f594593cccdb657d5ada524119f651f80d7",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
