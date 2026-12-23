@@ -155,6 +155,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> 
     | "jets"
     | "jobArt"
     | "jumping"
+    | "jumps"
     | "launchInk"
     | "lightGalaxies"
     | "light"

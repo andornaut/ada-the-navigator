@@ -179,6 +179,7 @@ import {
   WAKE_WINDOW_EVENTS,
   wakeOn,
 } from "./frameDemand.ts";
+import { JumpSignal } from "./heldOffer.ts";
 import {
   clearPhantomJump,
   clearPhantomSong,
@@ -483,7 +484,13 @@ export class GameScene extends Scene {
   // scene's specks, and the warp ship's paint: its source and the scheme last loaded.
   quantum: ReturnType<typeof createJumpOverlay> | null = null;
   warpZoom: number | null = null;
-  jumping = false;
+  readonly jumps = new JumpSignal();
+  get jumping(): boolean {
+    return this.jumps.active;
+  }
+  set jumping(value: boolean) {
+    this.jumps.active = value;
+  }
   readonly emergencyReturn = new EmergencyReturn();
   private emergencyMotion: EmergencyMotion | "lead" = "deferred";
   private holdSource = false;

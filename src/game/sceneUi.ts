@@ -119,6 +119,7 @@ import type { FeedbackSettings } from "../ui/settings/index.ts";
 import { readTitleScreen, StoryShell } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
+import { loadingWithJumps } from "./heldOffer.ts";
 import {
   loadAsteroidArt,
   loadGalaxyArt,
@@ -539,7 +540,7 @@ export function buildScene(scene: UiContext): void {
     storage: pageLocalStore(window),
     subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
     update: {
-      loading: requiredLoading,
+      loading: loadingWithJumps(scene.jumps, requiredLoading),
       offer: updateOffer,
       restore: () => scene.shell.defaultControl(),
       // Update now saves the game before it switches builds.
