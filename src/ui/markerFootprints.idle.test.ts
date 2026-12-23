@@ -92,11 +92,28 @@ describe("marker footprints over frames where nothing moved", () => {
     ["a moved marker", "marker", { attributeName: "style", type: "attributes" }],
     ["a meter value", "pill", { attributeName: "aria-valuenow", type: "attributes" }],
     ["the flight coordinates", "pill", { attributeName: "data-x", type: "attributes" }],
+    ["a portrait frame", "pill", { attributeName: "data-frame", type: "attributes" }],
   ] as const)("keeps its reading through %s", (_name, target, record) => {
     const f = page();
     markerFootprints(f.doc, f.host);
     const after = f.reads.count;
     f.mutate({ ...record, target: f[target] });
+    markerFootprints(f.doc, f.host);
+    expect(f.reads.count).toBe(after);
+  });
+
+  it("keeps its reading through a new portrait background", () => {
+    const f = page();
+    markerFootprints(f.doc, f.host);
+    const after = f.reads.count;
+    f.pill.getAttribute = (() =>
+      "background: url(b.png) 0px 0px / 10px; background-position-x: -8px; width: 4px;") as never;
+    f.mutate({
+      attributeName: "style",
+      oldValue: "background: url(a.png) 0px 0px / 10px; background-position-x: 0px; width: 4px;",
+      target: f.pill,
+      type: "attributes",
+    });
     markerFootprints(f.doc, f.host);
     expect(f.reads.count).toBe(after);
   });

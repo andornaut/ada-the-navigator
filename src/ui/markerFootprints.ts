@@ -24,7 +24,8 @@ const MARKER_SELECTORS = [
 
 // Changes that never move, show or hide a footprint. The markers are what the footprints place.
 // The shield pill keeps its box while the parts inside it redraw, and its mark and rim colours
-// pulse. Names, meter values and the test status's flight coordinates change no box.
+// pulse. Names, meter values, a portrait's frame and background, and the test status's flight
+// coordinates change no box.
 const UNMEASURED = [
   ".ada-penny-markers",
   ".ada-shield-drawing",
@@ -36,11 +37,12 @@ const UNMEASURED_ATTRIBUTES = new Set([
   "aria-valuemax",
   "aria-valuenow",
   "aria-valuetext",
+  "data-frame",
   "data-x",
   "data-y",
   "title",
 ]);
-const COLOUR_PROPERTIES = /--shield-(?:mark|rim):[^;]*;?/g;
+const PAINT_PROPERTIES = /(?:--shield-(?:mark|rim)|background(?:-[a-z]+)*):[^;]*;?/g;
 const MOTION_START = ["transitionrun", "animationstart"] as const;
 
 interface FootprintWatch {
@@ -54,8 +56,8 @@ const watches = new WeakMap<HTMLElement, FootprintWatch>();
 const tracked = new Set<FootprintWatch>();
 const followed = new WeakSet<Animation>();
 
-const withoutColours = (style: string | null): string =>
-  (style ?? "").replace(COLOUR_PROPERTIES, "").trim();
+const withoutPaint = (style: string | null): string =>
+  (style ?? "").replace(PAINT_PROPERTIES, "").replace(/\s+/g, " ").trim();
 
 function moves(record: MutationRecord): boolean {
   const target =
@@ -74,8 +76,7 @@ function moves(record: MutationRecord): boolean {
     return false;
   }
   return (
-    name !== "style" ||
-    withoutColours(record.oldValue) !== withoutColours(target.getAttribute("style"))
+    name !== "style" || withoutPaint(record.oldValue) !== withoutPaint(target.getAttribute("style"))
   );
 }
 
