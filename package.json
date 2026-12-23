@@ -1,6 +1,8 @@
 {
   "name": "ada-the-navigator",
   "version": "0.0.1",
+  "description": "A browser-game prototype in which Ada explores six galaxies and brings what she learns back to interactive stories at home on Earth.",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "engines": {

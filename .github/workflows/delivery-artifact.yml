@@ -1,5 +1,4 @@
 name: Delivery artifact
-
 on:
   push:
     branches: [main]
