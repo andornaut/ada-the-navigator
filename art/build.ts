@@ -495,9 +495,14 @@ const phases = {
   },
 } as const;
 
+// The previews phase loads its inputs from the galaxy art, so it is built only when it runs.
+const phaseNames = [...Object.keys(phases), "previews"];
+const phaseConfig = async (name: string) =>
+  name === "previews" ? await previewPhase() : phases[name as keyof typeof phases];
+
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | galaxies | fleet | asteroids | weapons | ship | ship-retro-jets | story | story-compositions | previews | title | backdrop | portraits | world | jump | ui | fonts)",
+  `       node art/build.ts (--plan | --regenerate | --regenerate-all) (${phaseNames.join(" | ")})`,
 ].join("\n");
 // Art Kit moves declared outputs aside before running the title producer.
 const installedTitle =
@@ -520,42 +525,19 @@ if (mode === "--check-inventory" && args.length === 1) {
     async (output, name) =>
       buildCommand(
         {
-          ...(name === "previews" ? await previewPhase() : phases[name as keyof typeof phases]),
+          ...(await phaseConfig(name)),
           ...output,
         },
         [mode],
       ),
-    [...Object.keys(phases), "previews"],
+    phaseNames,
   );
 } else if (mode === "--plan" || mode === "--regenerate" || mode === "--regenerate-all") {
-  if (
-    args.length !== 2 ||
-    (phase !== "app-icon" &&
-      phase !== "controls" &&
-      phase !== "galaxies" &&
-      phase !== "fleet" &&
-      phase !== "asteroids" &&
-      phase !== "weapons" &&
-      phase !== "ship" &&
-      phase !== "story" &&
-      phase !== "previews" &&
-      phase !== "title" &&
-      phase !== "ship-retro-jets" &&
-      phase !== "story-compositions" &&
-      phase !== "backdrop" &&
-      phase !== "portraits" &&
-      phase !== "world" &&
-      phase !== "jump" &&
-      phase !== "ui" &&
-      phase !== "fonts")
-  ) {
+  if (args.length !== 2 || phase === undefined || !phaseNames.includes(phase)) {
     console.error(usage);
     process.exitCode = 2;
   } else {
-    process.exitCode = await buildCommand(
-      phase === "previews" ? await previewPhase() : phases[phase],
-      [mode],
-    );
+    process.exitCode = await buildCommand(await phaseConfig(phase), [mode]);
   }
 } else {
   if (mode === "--check") checkInventory();

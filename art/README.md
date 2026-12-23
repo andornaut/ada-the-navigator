@@ -289,6 +289,9 @@ naming its sets and the regenerate command, such as
 `Stale: sunflower, cartwheel (regenerate with: node art/build.ts --regenerate previews)`.
 It exits with the first failing phase's status.
 
+`art/tools/receipt-inputs.test.ts` fails when a phase's receipt lacks a file that its
+producers import. Add the file to that phase's input list.
+
 Use `node art/build.ts --plan <phase>` to identify affected outputs.
 Run `node art/build.ts --plan` to see the phase names. Use `--regenerate`
 with the same phase to rebuild affected outputs and update its receipt, in the

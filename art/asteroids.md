@@ -412,6 +412,9 @@ Sheets in `public/art/asteroids/`:
 `asteroid-crystals-full-static-sheet.svg` (`l1` to `l3`) and
 `asteroid-crystals-small-static-sheet.svg` (`l1` to `l3`, `h1` to `h3`).
 
+`node art/tools/asteroid-crystal-contact-sheet.ts <dir>` writes review sheets of
+the variants, a field of rocks for each galaxy and the fitted sizes.
+
 `asteroids.json` holds them under `crystals`: `ramp`; `selection` (`flag`, `oreField`, and
 `ordinary` with `value`, `sizes`, `share`, `salt` and `except`); `variants`,
 each plain shape id to its variant ids by flag value; and `rocks`, the variant
