@@ -2,7 +2,7 @@
   "contract": "2dbfc6fd0371e8481d8fe370aa444aa17254f470cbf5488d4b458d5e4486f8de",
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "b20a28041266f54bfa9ebf501f40a544ff12ff80cf98e8324230c124bc6d7970",
+    "art/build.ts": "f65935e75d8051e7b8c33a065f372e909442f0378b2c787f1b3f27f749882949",
     "art/tools/app-icon.ts": "4af1ff524ec06431d4e0f9a2141cafdce89a8526af816deaec1dccbe51eefb6b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
