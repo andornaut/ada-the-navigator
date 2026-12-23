@@ -7,7 +7,7 @@ import { worldRecordObjectRemoval } from "../geography.ts";
 import { impactSurface } from "../projectileImpact.ts";
 import { coveredContact, rockPassing } from "../rockPassage.ts";
 import { shipBody } from "../shipBody.ts";
-import type { FlightEvent, FlightState, Shot } from "../types.ts";
+import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { canonicalPosition, flightWorldContext, worldApart } from "../world/index.ts";
 import { blastCoversAda, touchesAda } from "./adaContactQueries.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
@@ -82,6 +82,22 @@ export function createProjectileStep({
     events: FlightEvent[],
     shotDelays: ReadonlyMap<string, number>,
   ): void {
+    // How far each scenery object reaches for a shot of each radius, found once per step: its
+    // shape and the shot's radius decide it.
+    const reaches = new Map<number, Map<SpaceObject, number>>();
+    const reachOf = (object: SpaceObject, radius: number): number => {
+      let known = reaches.get(radius);
+      if (!known) {
+        known = new Map();
+        reaches.set(radius, known);
+      }
+      let reach = known.get(object);
+      if (reach === undefined) {
+        reach = projectileSceneryReach(projectileScenery, flight, object, radius);
+        known.set(object, reach);
+      }
+      return reach;
+    };
     for (const shot of flight.shots) {
       const elapsed = Math.max(0, dt - (shotDelays.get(shot.id) ?? 0));
       if (elapsed === 0) {
@@ -91,6 +107,7 @@ export function createProjectileStep({
       const steps = Math.max(1, Math.ceil((magnitude(shot.velocity) * travelTime) / 5));
       // An enemy shot meets only scenery within its travel this step; the flight's order holds.
       const travel = magnitude(shot.velocity) * travelTime;
+      const reached = shotRadius(shot);
       const nearby = shot.enemy
         ? flight.objects.filter(
             (object) =>
@@ -99,8 +116,7 @@ export function createProjectileStep({
                 flightWorldContext(flight),
                 shot,
                 object,
-                travel +
-                  projectileSceneryReach(projectileScenery, flight, object, shotRadius(shot)),
+                travel + reachOf(object, reached),
               ),
           )
         : [];
