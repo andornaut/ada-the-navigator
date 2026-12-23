@@ -1,6 +1,6 @@
 # Ada the Navigator ideas
 
-The [shared Ideas policy](https://github.com/andornaut/game-coordinator/blob/main/docs/design/game-policies.md#ideas) governs proposals here.
+The [shared Ideas policy](https://github.com/andornaut/games-workspace/blob/main/docs/design/game-policies.md#ideas) governs proposals here.
 See [the version one rules](rules.md) for Ada's current six-galaxy scope.
 
 ## Future candidates
