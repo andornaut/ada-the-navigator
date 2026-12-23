@@ -773,6 +773,36 @@ it("uses an identified landmark's spoken discovery for its first approach and sp
   expect(model.drainScanOutcomes()).toEqual([]);
 });
 
+it("gives an identified landmark an approach line only until it is charted", () => {
+  const approachTo = (charted: boolean) => {
+    const { model, target } = newFlight();
+    const flight = model.state.flight!;
+    model.flightMarkerShown(markUnknownPoi(model, target.id, target));
+    moveTo(model, target);
+    model.markerTargetDisplayed(target.id);
+    hear(model);
+    model.state.seenConversations.push("poi:heard:scan-lesson");
+    if (charted) {
+      model.state.progress[1].charted.push(target.id);
+    }
+    moveTo(model, { x: target.x - 1200, y: target.y });
+    hear(model, CONVERSATION_TUNING.gapSeconds + 2);
+    for (const station of flight.objects.filter(({ kind }) => kind === "station")) {
+      model.state.seenConversations.push(
+        `poi:approach:${flight.galaxy}:${flightEncounterSeed(flight)}:${station.id}`,
+      );
+    }
+    flight.player = { x: target.x - 1200, y: target.y };
+    flight.velocity = { x: 180, y: 0 };
+    clearFixtureThreats(model);
+    model.step(0.05, idle);
+    return model.conversation?.text;
+  };
+  const lines = poiApproachPool(1, "landmark").map(({ lines }) => lines[0]!.text);
+  expect(lines).toContain(approachTo(false));
+  expect(lines).not.toContain(approachTo(true));
+});
+
 it("reuses station discovery and non-Pip destination dialogue for shown physical markers", () => {
   const { model } = newFlight();
   const flight = model.state.flight!;
