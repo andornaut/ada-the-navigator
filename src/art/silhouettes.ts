@@ -15,9 +15,10 @@ type Entry = {
   scale: number;
 };
 
-const MAX_IDLE_KEYS = 16;
-// RGBA texels per copy. The canvas and WebGL copies together can use twice this allowance.
-const MAX_IDLE_BYTES = 1024 * 1024;
+// RGBA texels per copy. The canvas and WebGL copies together can use twice this allowance. It
+// holds the spin and heading frames of the rocks and craft of one fight, which come round again
+// within seconds, so each silhouette is built once. Only memory bounds the count.
+export const MAX_IDLE_BYTES = 16 * 1024 * 1024;
 
 /** Owns visible silhouettes and a bounded cache of recently drawn image frames. */
 export class Silhouettes {
@@ -86,8 +87,9 @@ export class Silhouettes {
       idle.push([key, entry.bytes]);
       bytes += entry.bytes;
     }
-    for (const [index, [key, size]] of idle.entries()) {
-      if (idle.length - index <= MAX_IDLE_KEYS && bytes <= MAX_IDLE_BYTES) {
+    // The least recently drawn go first.
+    for (const [key, size] of idle) {
+      if (bytes <= MAX_IDLE_BYTES) {
         break;
       }
       bytes -= size;

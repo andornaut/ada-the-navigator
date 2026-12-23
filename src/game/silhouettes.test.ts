@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Silhouettes } from "../art/silhouettes.ts";
+import { MAX_IDLE_BYTES, Silhouettes } from "../art/silhouettes.ts";
 
 class ImageSource {}
 
@@ -80,21 +80,36 @@ describe("keyline silhouettes", () => {
     expect(textures.has(idle)).toBe(false);
   });
 
-  it("caps idle keys and bytes, spending spare capacity on the most recent frames", () => {
+  it("keeps every idle frame of a spin set, so a second turn builds none", () => {
     const { draw, sweep, textures } = world();
-    const small = Array.from({ length: 18 }, (_, index) => frame(String(index), 9));
-    const keys = small.map((sprite) => draw(sprite));
-    sweep();
-    draw(small[0]!);
-    sweep();
-    expect(textures.has(keys[1]!)).toBe(false);
-    expect(textures.has(keys[0]!)).toBe(true);
-    expect(textures.size).toBe(17);
+    const spin = Array.from({ length: 72 }, (_, index) => frame(String(index), 111, 74));
+    const keys = spin.map((sprite) => {
+      const key = draw(sprite);
+      sweep();
+      return key;
+    });
+    expect(textures).toEqual(new Set(keys));
+    for (const sprite of spin) {
+      expect(textures.has(draw(sprite))).toBe(true);
+      sweep();
+    }
+  });
 
-    const large = Array.from({ length: 3 }, (_, index) => draw(frame(`large-${index}`, 384)));
+  it("caps idle bytes, dropping the least recently drawn frames first", () => {
+    const { draw, sweep, textures } = world();
+    // Each takes just over half the allowance.
+    const side = Math.ceil(Math.sqrt(MAX_IDLE_BYTES / 8)) + 1;
+    const sprite = frame("small", 9);
+    const small = draw(sprite);
+    const large = Array.from({ length: 3 }, (_, index) => draw(frame(`large-${index}`, side)));
     sweep();
     sweep();
     expect(textures).toEqual(new Set([large[2]!]));
+    const again = draw(sprite);
+    expect(again).toBe(small);
+    sweep();
+    sweep();
+    expect(textures).toEqual(new Set([large[2]!, again]));
   });
 
   it("keeps a referenced texture and frees it as soon as its invalid frame is unreferenced", () => {
