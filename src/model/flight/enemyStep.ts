@@ -14,7 +14,7 @@ import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import { ENEMY_AIM, enemyCatalog, enemyOnly, enemyWeaponReach } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { AMBIENT_PACK_PREFIX, ordinaryHeavy, retaliatorVariant } from "../../data/enemyIdentity.ts";
-import { ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
+import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
@@ -270,6 +270,25 @@ function enemySees(flight: FlightState, perception: number, object: SpaceObject)
   return clear;
 }
 
+/** The widest detour the steering grid offers, in radians, with room for rounding. */
+const WIDEST_DETOUR =
+  ((Math.ceil(ENEMY_AVOIDANCE.steeringDirections / 4) - 1) * Math.PI * 2) /
+    ENEMY_AVOIDANCE.steeringDirections +
+  1e-9;
+
+/**
+ * Whether the ship in `slot` of the stepped order chooses its obstacle course in the slice that
+ * ends at the flight's time. Slots take turns, so a slice carries only a share of the ships.
+ */
+export function courseChoiceDue(
+  flight: Pick<FlightState, "time">,
+  sliceDt: number,
+  slot: number,
+): boolean {
+  const turns = Math.max(1, Math.round(ENEMY_AVOIDANCE.courseSeconds / sliceDt));
+  return (Math.round(flight.time / sliceDt) + slot) % turns === 0;
+}
+
 function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boolean {
   const offset = (fnv1a(FNV_BASIS, id) % 1000) / 1000;
   const tick = (time: number) => Math.floor(time / OFFSCREEN_STEP_SECONDS + offset);
@@ -433,7 +452,9 @@ export function enemies(
   const scenery = flight.objects.filter(
     (object) => object.hp > 0 && (object.kind === "rock" || object.kind === "debris"),
   );
+  let slot = -1;
   for (const object of objects) {
+    slot++;
     const far =
       worldDistance(flightWorldContext(flight), object, flight.player) > OFFSCREEN_STEP_DISTANCE &&
       !object.enemy?.engaged &&
@@ -497,21 +518,30 @@ export function enemies(
       industrialVariant && MINING_HULLS.includes(industrialVariant)
         ? spacingRadius(ROUTE_POSITION[flight.galaxy], state) + ENEMY_KEEP_MOVING.edgeGap
         : null;
-    const navigationQuery = worldNavigationQuery(
-      {
-        ...flightWorldContext(flight),
-        drawnOf: (entry) => drawnOf(flight, entry),
-        frameOf: (entry) => frameOf(flight, entry),
-        // A miner checks its traced rock at the edge gap instead of the avoidance berths.
-        ...(minerOffset !== null && state.miner?.rock
-          ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
-          : {}),
-      },
-      scenery,
-      definition,
-      ROUTE_POSITION[flight.galaxy],
-      { ...state, position: before, radius: object.radius },
-    );
+    // A ship near Ada holds its obstacle course between its turns to choose one. A turn beyond
+    // the widest detour that is no reversal leaves a berth the ship lost, which each step checks.
+    const turn = Math.abs(state.avoidTurn ?? 0);
+    const courseHeld =
+      !far &&
+      (turn <= WIDEST_DETOUR || turn === Math.PI) &&
+      !courseChoiceDue(flight, sliceDt, slot);
+    const navigationQuery = courseHeld
+      ? undefined
+      : worldNavigationQuery(
+          {
+            ...flightWorldContext(flight),
+            drawnOf: (entry) => drawnOf(flight, entry),
+            frameOf: (entry) => frameOf(flight, entry),
+            // A miner checks its traced rock at the edge gap instead of the avoidance berths.
+            ...(minerOffset !== null && state.miner?.rock
+              ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
+              : {}),
+          },
+          scenery,
+          definition,
+          ROUTE_POSITION[flight.galaxy],
+          { ...state, position: before, radius: object.radius },
+        );
     const stationGuardAnchor = guardPatrolFrame(content, flight, object);
     const industrialBody = industrialVariant
       ? enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], state)
@@ -639,6 +669,7 @@ export function enemies(
         loadedPackMembers,
         ...(minerFacts ? { miner: minerFacts } : {}),
         ...(navigationQuery ? { navigationQuery } : {}),
+        ...(courseHeld ? { navigationHeld: true as const } : {}),
         packSpacing: SPAWNER_POLICIES[flight.galaxy].memberSpacing,
         peers,
         player: flight.player,

@@ -15,7 +15,9 @@ export const ENEMY_STRAFE = {
 } as const;
 
 /**
- * Navigation-only world-space hull clearance and bounded prediction resolution. A detour side, once
+ * Navigation-only world-space hull clearance and bounded prediction resolution. A ship near Ada
+ * chooses its course every `courseSeconds`, ships taking turns, and holds the chosen turn from its
+ * request between choices; one leaving a berth it has lost chooses at each step. A detour side, once
  * taken, is tried first until `sideHoldSeconds` after the ship last needed it, so a ship passing a
  * rock keeps to one side of it. Prediction integrates each course at the runtime step, at most
  * `integrationSteps` steps over its horizon, and checks clearance at `predictionSamples` poses;
@@ -24,6 +26,7 @@ export const ENEMY_STRAFE = {
  */
 export const ENEMY_AVOIDANCE = {
   clearance: 80,
+  courseSeconds: 1 / 15,
   directions: 16,
   integrationSteps: 32,
   lookAheadScale: 1.25,

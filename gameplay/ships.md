@@ -1558,7 +1558,12 @@ The optional read-only navigation query steers around authored scenery using
 each ship's drawn hull in its galaxy, its mounts facing with the hull, and
 drawn obstacle outlines. `ENEMY_AVOIDANCE` in `src/data/enemyNavigation.ts`
 supplies the values in the table below. Before scaling, look-ahead is the
-greater of the turn and acceleration times plus the braking time. At each
+greater of the turn and acceleration times plus the braking time. A ship stepped
+at every physics step chooses its course at the course-choice interval, ships
+taking turns so that each physics step carries only a share of them. Between
+choices it holds the chosen turn from its request and checks nothing. A ship
+leaving a berth it has lost chooses again at each step. A distant ship stepped less often chooses at each of its
+steps. At each
 clearance, avoidance checks up to the listed courses. Once a ship detours to one
 side, it tries that side first, at both berths, until the detour-side hold
 ([Keep moving](#keep-moving)) after it last needed a detour; otherwise each
@@ -1585,6 +1590,7 @@ Combat speed, pursuit limits, weapon intent and damage remain unchanged.
 | Constrained-passage berth | 40 world units                                                              |
 | Look-ahead multiplier     | 1.25, for time and query reach                                              |
 | Steering grid             | 12 directions                                                               |
+| Course-choice interval    | 1/15 second, 4 physics steps                                                |
 | Courses checked           | Up to 5: straight, and 30 or 60 degrees to either side                      |
 | Quest guard home grid     | 16 directions                                                               |
 | Prediction step limit     | At most 32 steps over the horizon                                           |

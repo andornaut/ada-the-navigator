@@ -25,7 +25,8 @@ export function avoidObstacles(
 }
 
 /**
- * The obstacle-steered request, whether no course was clear (then the ship reverses its request
+ * The obstacle-steered request, its turn in radians from the request when it is not the request's
+ * own course, whether no course was clear (then the ship reverses its request
  * instead of stopping, gameplay/ships.md "Keep moving") and the side of the detour it took, if any.
  * A side taken within ENEMY_AVOIDANCE.sideHoldSeconds is tried at both berths before the other
  * side; else each berth takes the smallest detour, the ship's seeded side first.
@@ -37,7 +38,7 @@ export function steerAroundObstacles(
   speed: number,
   state: EnemyState,
   request: Point,
-): { blocked: boolean; request: Point; side?: -1 | 1 } {
+): { blocked: boolean; request: Point; side?: -1 | 1; turn?: number } {
   const share = Math.min(1, magnitude(request));
   if (!share || !speed) {
     return { blocked: false, request };
@@ -47,7 +48,14 @@ export function steerAroundObstacles(
   if (!query.clear(pose, ENEMY_AVOIDANCE.passageClearance)) {
     const escape = query.escape(pose, ENEMY_AVOIDANCE.passageClearance);
     if (escape) {
-      return { blocked: false, request: { x: escape.x * share, y: escape.y * share } };
+      return {
+        blocked: false,
+        request: { x: escape.x * share, y: escape.y * share },
+        turn: Math.atan2(
+          request.x * escape.y - request.y * escape.x,
+          request.x * escape.x + request.y * escape.y,
+        ),
+      };
     }
   }
   const desired = direction(request);
@@ -235,20 +243,20 @@ export function steerAroundObstacles(
       ]
     : berths.flatMap((clearance) => [straight(clearance), ...turns([side, other], clearance)]);
   for (const { clearance, sign, step } of courses) {
-    const course = courseOf(
-      sign ? sign * step : 0,
-      sign
-        ? rotate(((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * sign, desired)
-        : desired,
-    );
+    const turn = ((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * (sign ?? 0);
+    const course = courseOf(sign ? sign * step : 0, sign ? rotate(turn, desired) : desired);
     if (safe(course, clearance)) {
       const steered = { x: course.direction.x * share, y: course.direction.y * share };
       return sign
-        ? { blocked: false, request: steered, side: sign }
+        ? { blocked: false, request: steered, side: sign, turn }
         : { blocked: false, request: steered };
     }
   }
   // With no clear course the ship reverses rather than waiting for a request that never changes
   // while it stands still.
-  return { blocked: true, request: { x: 0 - desired.x * share, y: 0 - desired.y * share } };
+  return {
+    blocked: true,
+    request: { x: 0 - desired.x * share, y: 0 - desired.y * share },
+    turn: Math.PI,
+  };
 }

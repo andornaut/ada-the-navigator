@@ -351,10 +351,35 @@ describe("every movable enemy keeps moving", () => {
         x: 0.5,
         y: 0,
       }),
-    ).toEqual({ blocked: true, request: { x: -0.5, y: 0 } });
+    ).toEqual({ blocked: true, request: { x: -0.5, y: 0 }, turn: Math.PI });
     const boxed = stepEnemy(definition, { ...observation([state]), navigationQuery: box }, state);
     expect(boxed.state.patrolFlip).toEqual({ at: dt, side: expect.any(Number) });
     expect(Math.hypot(boxed.velocity.x, boxed.velocity.y)).toBeGreaterThan(0);
+  });
+
+  it("holds its chosen turn between choices and drops it at a choice with no obstacle", () => {
+    const definition = enemyCatalog.fighter;
+    const state = spawn("fighter", "boxed", { x: 0, y: 0 }, { facing: { x: 1, y: 0 } });
+    const box = {
+      clear: (pose: { position: Vec }) => pose.position.x === 0 && pose.position.y === 0,
+      escape: () => null,
+      obstacleSpeed: 0,
+    };
+    const chosen = stepEnemy(definition, { ...observation([state]), navigationQuery: box }, state);
+    expect(chosen.state.avoidTurn).toBe(Math.PI);
+    // A held step asks nothing and flies the same turn from its request.
+    const turned = { ...state, avoidTurn: Math.PI };
+    const held = stepEnemy(definition, { ...observation([turned]), navigationHeld: true }, turned);
+    expect(held.state.avoidTurn).toBe(Math.PI);
+    expect(held.velocity.x).toBeCloseTo(chosen.velocity.x, 9);
+    expect(held.velocity.y).toBeCloseTo(chosen.velocity.y, 9);
+    const plain = stepEnemy(definition, observation([state]), state);
+    expect(stepEnemy(definition, { ...observation([state]), navigationHeld: true }, state)).toEqual(
+      plain,
+    );
+    const free = stepEnemy(definition, observation([turned]), turned);
+    expect(free.state.avoidTurn).toBeUndefined();
+    expect(free.velocity).toEqual(plain.velocity);
   });
 
   it("keeps legacy damaged frigates moving and leaves wrecks and platforms to their physics", () => {

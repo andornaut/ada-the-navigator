@@ -124,6 +124,11 @@ export interface EnemyState {
    * ENEMY_AVOIDANCE.sideHoldSeconds that side is tried first (steerAroundObstacles).
    */
   avoidSide?: { at: number; side: -1 | 1 };
+  /**
+   * The turn, in radians, from the ship's request to the obstacle course it last chose; absent
+   * when it chose its request. It holds until the ship next chooses (ENEMY_AVOIDANCE.courseSeconds).
+   */
+  avoidTurn?: number;
   /** This retaliator's spawn group has already shown its visual cue. */
   provocationCued?: true;
   /** The ship's age at its last hit; absent until one lands. */
@@ -229,6 +234,8 @@ export interface EnemyContext extends WorldContext {
   retaliatorNavigation?: Pick<RetaliatorNavigationContext, "physicalReach">;
   /** Optional hull-clearance steering, separate from perception and weapon intent. */
   navigationQuery?: NavigationQuery;
+  /** The ship holds its last obstacle course this step instead of choosing one. */
+  navigationHeld?: true;
   /**
    * A Mining Freighter's runtime facts: the qualifying rocks when it picks, and its traced
    * rock's edge while that rock is live and at rest.
@@ -1821,7 +1828,15 @@ export function stepEnemy(
   ) {
     request = keepMoving(state, request);
   }
-  if (context.navigationQuery && !effects.disabled && !effects.movementStopped) {
+  const steers = !effects.disabled && !effects.movementStopped;
+  if (steers && context.navigationHeld) {
+    if (state.avoidTurn !== undefined && magnitude(request)) {
+      request = scale(Math.min(1, magnitude(request)), rotate(state.avoidTurn, direction(request)));
+    }
+  } else {
+    delete next.avoidTurn;
+  }
+  if (context.navigationQuery && steers && !context.navigationHeld) {
     const steered = steerAroundObstacles(
       physics,
       context.navigationQuery,
@@ -1830,6 +1845,9 @@ export function stepEnemy(
       state,
       request,
     );
+    if (steered.turn) {
+      next.avoidTurn = steered.turn;
+    }
     request = steered.request;
     if (steered.side) {
       next.avoidSide = { at: next.age, side: steered.side };

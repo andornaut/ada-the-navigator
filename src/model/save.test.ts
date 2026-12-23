@@ -326,6 +326,7 @@ describe("combat save boundary", () => {
     const enemy = snapshot.flight.objects[0]!.enemy!;
     Object.assign(enemy, {
       avoidSide: { at: 9, side: -1 },
+      avoidTurn: -Math.PI / 6,
       circleFlip: { at: 8.5, side: 1 },
       foughtAt: 9.25,
       hitAt: 9,
@@ -339,6 +340,8 @@ describe("combat save boundary", () => {
       { circleFlip: { at: 8.5, side: 0 } },
       { circleFlip: { at: 10, side: 1 } },
       { avoidSide: { side: -1 } },
+      { avoidTurn: 4 },
+      { avoidTurn: "left" },
     ]) {
       const malformed = combatSnapshot();
       Object.assign(malformed.flight.objects[0]!.enemy!, change);
