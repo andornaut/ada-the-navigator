@@ -45,6 +45,8 @@ function incoming(flight: FlightState): void {
   flight.shots.push({
     ...flight.player,
     damage: 1,
+    // A drawn bolt, so a hit that lands records its impact effect.
+    effectFamily: "pellet",
     enemy: true,
     hitIds: [],
     id: `incoming:${flight.nextId++}`,
@@ -158,6 +160,7 @@ describe("arrival grace", () => {
     incoming(flight);
     model.step(SIMULATION_STEP_SECONDS, idle);
     expect(flight.shield).toBe(shieldMax - 1);
+    expect(activeProjectileImpacts(flight)).toHaveLength(1);
   });
 
   it("is neither saved nor given by Continue", () => {
