@@ -36,15 +36,17 @@ what it clears and keeps.
   Missile, Scattershot and Phaser and refills each weapon with a finite ammo
   supply to capacity. Levels, selection and Stardust are unchanged. Disabled
   when Ada owns every weapon and every ammo supply is full.
-- **Unlock all equipment** sets Shield, Engine tuning and Tractor beam to level
-  3 and makes Ada own every ship paint; the selected paint stays. Disabled once
-  all are at level 3 and every paint is owned.
+- **Unlock all equipment** sets Shield, Engine tuning and Tractor beam to the
+  highest level the shop offers at Ada's route position and makes Ada own every
+  ship paint; the selected paint stays. Disabled once all are at that level and
+  every paint is owned.
 - **Unlock all galaxies** unlocks all six route positions, so the galaxy map can
   jump to any of them. Story progress, holodisks, chapters and quests are
   unchanged, and the next boarding plays the route flight to the farthest newly
   unlocked galaxy. Disabled once every galaxy is unlocked.
-- **Maximize weapon levels** sets every owned weapon, Laser included, to level 3.
-  Disabled once every owned weapon is at level 3.
+- **Maximize weapon levels** sets every owned weapon, Laser included, to the
+  highest level the shop offers at Ada's route position. Disabled once every
+  owned weapon is at that level.
 - **Add 1,000 ore** adds 1,000 to Ada's ore balance on every press.
 - **Add 1,000 Stardust** adds 1,000 Stardust on every press.
 
