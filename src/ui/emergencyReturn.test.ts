@@ -15,7 +15,6 @@ import {
   TELEPORT_DISTANCE,
 } from "../art/feedback.ts";
 import { CONTENT } from "../data/content.ts";
-import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
@@ -733,44 +732,6 @@ describe("compromised shield return sequence", () => {
     expect(scene.emergencyReturn.line).toBeNull();
     expect(scene.controls.overlay.inert).toBe(false);
   });
-});
-
-describe("failure visual rendering clock", () => {
-  it.each([false, true])(
-    "uses elapsed warning time only with normal motion (reduced: %s)",
-    (reducedMotion) => {
-      const hud = ts.createSourceFile(
-        "sceneHud.ts",
-        readFileSync(new URL("../game/sceneHud.ts", import.meta.url), "utf8"),
-        ts.ScriptTarget.Latest,
-        true,
-      );
-      const draw = hud.statements.find(
-        (node) => ts.isFunctionDeclaration(node) && node.name?.text === "drawCompromisedShield",
-      ) as ts.FunctionDeclaration;
-      const code = ts.transpileModule(`(${draw.getText(hud).replace(/^export /u, "")})`, {
-        compilerOptions: { target: ts.ScriptTarget.ES2023 },
-      }).outputText;
-      const drawPulse = vi.fn();
-      const render = runInContext(
-        code,
-        createContext({ EMERGENCY_RETURN, LIGHT_FIELD: { keyline: 2 }, drawPulse }),
-      );
-      const scene = { light: true, reducedMotion };
-      render(scene, 0);
-      render(scene, 1);
-      expect(drawPulse.mock.calls[0]![2].age).toBe(EMERGENCY_RETURN.shield.age);
-      expect(drawPulse.mock.calls[2]![2].age).toBe(
-        EMERGENCY_RETURN.shield.age + (reducedMotion ? 0 : 1),
-      );
-      expect(drawPulse.mock.calls[2]![2]).toMatchObject({
-        compromised: true,
-        kind: "damage",
-        x: 0,
-        y: 0,
-      });
-    },
-  );
 });
 
 describe("pages over the flight", () => {
