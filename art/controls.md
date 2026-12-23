@@ -818,21 +818,25 @@ existing pulse. The flash is 2.40:1 against the filled shield.
 ### Cargo icons
 
 The pill's segment icons and the [Ship card](layout.md#ship-card)'s cargo rows:
-20 by 20 pixel art in the UI subset, single `rest` frame, nearest-neighbour.
-`icon-stardust-20` is in [Stardust](stardust.md#ui-icon); the other three
-rebuild with `node art/tools/cargo-icons.ts`, each inside its own 1 px ink
+20 by 20 vectors in the [icon sheets](../public/art/ui/icons/icons-20x20.svg).
+`icon-stardust-20` is in [Stardust](stardust.md#ui-icon) and `icon-ore-20` comes
+from [currency-svg.ts](tools/currency-svg.ts). The cargo and tow icons rebuild
+with [shared-resource-svg.ts](tools/shared-resource-svg.ts). Each keeps its own ink
 edge `#181425`, so on a light field it needs no added outline.
+
+The carry case, including its ink edge, is centred in its 20 px frame with
+bearings of 1 px on every side.
 
 The tow hook, including its ink edge, spans columns 4 through 14 and rows 1
 through 18 of its 20 px frame, zero-indexed. Its left and right bearings are
 4 and 5 px.
 
-| Key                                              | Shows                                   | Colours                                                                                                |
-| ------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `icon-ore-20`                                    | A nugget and a pebble                   | Ore's palette ([ore nugget](cartwheel-props.md#ore-nugget)), rim lit `#e798cd`, shade `#d481b9`        |
-| `icon-cargo-20`                                  | A strapped crate, any carried item      | The Map's job orange `#feae34`, shade `#c9781c`, strap cream `#ead4aa`                                 |
-| `icon-tow-20`                                    | The tow hook on its line, a towed craft | The tow line's core `#b8bfc9` and edge `#4f5462`                                                       |
-| `icon-cargo-20-disabled`, `icon-tow-20-disabled` | The same icons, unavailable             | The crate and the hook core in the disabled mark `#9a96ad`, the straps in `#2f2d3d`, the ink edge kept |
+| Key                                              | Shows                                                                     | Colours                                                                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon-ore-20`                                    | A nugget and a pebble                                                     | Ore's palette ([ore nugget](cartwheel-props.md#ore-nugget)), rim lit `#e798cd`, shade `#d481b9`                                          |
+| `icon-cargo-20`                                  | A carry case with a handle and a latch, any item Ada carries or looks for | Lid in the Map's job orange `#feae34`, base `#c9781c`, handle `#ffd27a`, latch `#fff3d6`                                                 |
+| `icon-tow-20`                                    | The tow hook on its line, a towed craft                                   | The tow line's core `#b8bfc9` and edge `#4f5462`                                                                                         |
+| `icon-cargo-20-disabled`, `icon-tow-20-disabled` | The same icons, unavailable                                               | The case, its handle and the hook core in the disabled mark `#9a96ad`, the case's base `#77738a`, its latch `#2f2d3d`, the ink edge kept |
 
 | Mark          | Colour    | Base, on the panel | Phantom, on the panel | Sunflower, on the panel | On its ink edge |
 | ------------- | --------- | -----------------: | --------------------: | ----------------------: | --------------: |
