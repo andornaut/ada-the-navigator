@@ -10,18 +10,20 @@ Peak gains are relative to the damage tone at 0.025. Synthesis uses short
 oscillator sweeps and filtered noise through the existing sound setting,
 gesture unlock and output path.
 
-| Cue                 | Trigger                                            | Audible shape                                                                                       | In-flight audition                                                                               |
-| ------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms                     | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.    |
-| Ada's other weapons | Once when any other player volley is emitted       | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click                | Fire Phaser, Scattershot and each missile, then compare them with the Laser.                     |
-| Enemy fires         | One nearby hostile weapon release                  | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                    | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.             |
-| Collision           | An admitted physical scenery bump                  | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.   |
-| Defeat              | Start of the enemy wreck animation                 | Broad filtered burst with a low decay. Medium and large cues follow the visual beats.               | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop. |
+| Cue                 | Trigger                                                  | Audible shape                                                                                                                | In-flight audition                                                                                            |
+| ------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted       | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms                                              | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.                 |
+| Missile launch      | Once when Ada, or one nearby hostile, releases a missile | Thruster burn: deep rough noise that swells, then falls away. Heavy Missile burns about three times as long as Rapid Missile | Fire Heavy Missile, then hold Rapid Missile. Compare both with the Laser, then with a missile from a frigate. |
+| Ada's other weapons | Once when a Phaser or Scattershot volley is emitted      | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click                                         | Fire Phaser and Scattershot, then compare them with the Laser.                                                |
+| Enemy fires         | One nearby hostile weapon release other than a missile   | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                             | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                          |
+| Collision           | An admitted physical scenery bump                        | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                |
+| Defeat              | Start of the enemy wreck animation                       | Broad filtered burst with a low decay. Medium and large cues follow the visual beats.                                        | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.              |
 
 Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
 nearby attack. It is quieter than Ada's release and does not advertise
-offscreen simulation. Enemy releases share one cue.
+offscreen simulation. Enemy missiles share the missile launch, and all other
+enemy releases share one cue.
 
 A damaging scenery bump uses the collision sound once while retaining
 visual shield feedback. Ordinary damage keeps the current shield tone.
@@ -44,6 +46,23 @@ with a Q of 0.707. Pitch falls in a straight line, not exponentially.
 - The square wave swings between plus and minus the gain before the filter.
 - Repeat limits and the 0.55 level during damage, collision or defeat apply
   as for the other weapon cues.
+
+## Missile voice
+
+The burn is noise of random steps between plus and minus the gain, each held
+for one tick of 12000 Hz, through two one-pole low-pass filters (6 dB an octave
+each) in series, at 160 Hz and 420 Hz. Gain is before the filters.
+
+| Missile | Ada's gain | Enemy gain | Swell | Decay time constant | Duration |
+| ------- | ---------- | ---------- | ----- | ------------------- | -------- |
+| Heavy   | 0.049      | 0.032      | 80 ms | 280 ms              | 900 ms   |
+| Rapid   | 0.049      | 0.032      | 30 ms | 85 ms               | 300 ms   |
+
+- Gain rises in a straight line over the swell, then decays exponentially with
+  the time constant. The last 10 ms fade to silence. Duration includes both.
+- A missile launch takes the repeat limit and the 0.55 combat level of the
+  release it replaces. When enemies release a missile and another weapon in the
+  same step, the missile launch plays, and Heavy plays over Rapid.
 
 ## Collision voice
 
