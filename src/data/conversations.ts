@@ -29,6 +29,7 @@ export type Speaker =
   | "pip"
   | "salvager"
   | "station"
+  | "settlementGreeter"
   | "settler"
   | "whaleFamily"
   | "workshop";
@@ -157,6 +158,8 @@ export const SPEAKERS: Readonly<
   penny: { name: "Penny", side: "right" },
   pip: { name: "Pip", side: "right" },
   salvager: { name: "Salvager", side: "right" },
+  // Every settlement's unnamed settler; the story's settler is Wick.
+  settlementGreeter: { name: "Settler", side: "right" },
   settler: { name: "Wick", side: "right" },
   station: { name: "Station", side: "right" },
   whaleFamily: { name: "Whale family", side: "right" },

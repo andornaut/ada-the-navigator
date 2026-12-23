@@ -13,6 +13,7 @@ export type CastKey =
   | "pip"
   | "reed"
   | "settler"
+  | "settler-greeter"
   | "bramble"
   | "brine"
   | "clover"
@@ -75,6 +76,8 @@ const COMMUNITY_CAST = {
   rivet: { home: "sunflower", name: "Rivet", tab: "#ff9f6b" },
   saffron: { home: "sunflower", name: "Saffron", tab: "#ffc890" },
   sedge: { home: "needle", name: "Sedge", tab: "#9fcf9f" },
+  // The settlements' greeter, unnamed: the tab reads the copy's role label.
+  "settler-greeter": { home: "andromeda", name: "Settler", tab: "#e9e3da" },
   slate: { home: "cartwheel", name: "Slate", tab: "#a8c8b8" },
   willow: { home: "needle", name: "Willow", tab: "#d0a8e8" },
 } as const;
@@ -104,6 +107,7 @@ export const SPEAKER_CAST: Readonly<Partial<Record<Speaker, CastKey>>> = {
   miner: "mica",
   pip: "pip",
   salvager: "patch",
+  settlementGreeter: "settler-greeter",
   settler: "settler",
   station: "quartz",
   whaleFamily: "family",
