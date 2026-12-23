@@ -53,7 +53,6 @@ it("stops Music as the page hides, when no further frame runs", () => {
   callback("hide", {
     flushScene: vi.fn(),
     observeMusic,
-    pauseNetworkPlayClock: vi.fn(),
     pausedMapFrames: new WeakMap(),
     scanViews: new WeakMap(),
     scene,

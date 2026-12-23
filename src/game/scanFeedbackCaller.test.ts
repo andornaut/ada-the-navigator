@@ -70,7 +70,6 @@ it("retains production scan receipts under cover without screen or target measur
     pennyLayers: { get: () => undefined },
     safeGameArea: () => ({ height: 360, width: 720, x: 0, y: 0 }),
     scanViews: { get: () => scan },
-    showNetworkPlay: () => false,
     window: {},
   });
   runInContext(

@@ -3,7 +3,6 @@
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { asRecord } from "@andornaut/game-kit/runtime/json";
 import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
-import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
@@ -58,7 +57,6 @@ import {
 } from "../art/index.ts";
 import { CHEAT_COPY, CHEAT_IDS, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
-import { lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { BUILT, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
@@ -92,7 +90,6 @@ import {
   installApp,
   installState,
   keepScreenOn,
-  networkPlayNotice,
   offersInstall,
   onInstallStateChange,
   requestUpdateCheck,
@@ -911,9 +908,6 @@ export function buildScene(scene: UiContext): void {
     onPauseChange: (paused) => {
       pausedMapFrames.delete(scene);
       scene.settingsOpen = paused;
-      if (paused) {
-        pauseNetworkPlayClock(scene);
-      }
       flushScene(scene);
     },
     onStartBack: () => exitPrompt.open(),
@@ -1648,7 +1642,6 @@ export function buildScene(scene: UiContext): void {
       scan.view.renderCompletion(undefined);
       scan.view.renderAchievement(undefined);
     }
-    pauseNetworkPlayClock(scene);
     scene.controls.reset();
     flushScene(scene);
   };
@@ -1701,11 +1694,6 @@ export function buildScene(scene: UiContext): void {
   if (newer) {
     partial.push(requireNewerVersion((state) => scene.shell.setRequiredUpdate(state)));
   }
-  partial.push(
-    networkPlayNotice((notice) => {
-      networkPlays.set(scene, { reason: notice.reason });
-    }),
-  );
   refreshScene(scene);
   loadAsteroidArt(scene);
 }
@@ -1743,49 +1731,6 @@ const coveredScenePaint = new WeakMap<
     markers: ReturnType<typeof createCoveredPaint<ReturnType<GameModel["targetMarkers"]>[number]>>;
   }
 >();
-
-// The network-play notice per scene once the launch reports it: the time it still has to show,
-// set at the first flight, and the frame time it last showed at.
-const networkPlays = new WeakMap<
-  object,
-  { reason: NetworkPlayNotice["reason"]; remaining?: number; shownAt?: number | undefined }
->();
-
-function pauseNetworkPlayClock(scene: object): void {
-  const notice = networkPlays.get(scene);
-  if (notice) {
-    notice.shownAt = undefined;
-  }
-}
-
-/**
- * Whether the network-play notice wants the save status slot. Once per launch from the first
- * flight, the notice uses the line's full reading time, running only between visible samples.
- */
-export function showNetworkPlay(
-  scene: Pick<UiContext, "model" | "shell" | "time">,
-  visible: boolean,
-): boolean {
-  const notice = networkPlays.get(scene);
-  if (!notice) {
-    return false;
-  }
-  const { flight, mode } = scene.model.state;
-  const now = scene.time.now;
-  const inFlight = mode === "space" && Boolean(flight);
-  if (notice.remaining === undefined && inFlight) {
-    const label = notice.reason === "quota" ? "networkPlayQuota" : "networkPlayUnsupported";
-    notice.remaining = lineDuration(CONTENT.labels[label] ?? "") * 1000;
-  }
-  const reading = visible && inFlight;
-  if (reading && notice.shownAt !== undefined && notice.remaining !== undefined) {
-    notice.remaining -= Math.max(0, now - notice.shownAt);
-  }
-  const wanted = notice.remaining !== undefined && notice.remaining > 0;
-  notice.shownAt = wanted && reading ? now : undefined;
-  scene.shell.setNetworkPlay(wanted ? notice.reason : undefined);
-  return wanted;
-}
 
 function visibleRescueHandoff(scene: UiContext) {
   const display = scene.rescueHandoff;
@@ -1865,19 +1810,10 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   const showsLine = line !== null && !sceneCovered;
   // A notice waits hidden under a card, a station or a story moment (GameModel.noticeOpacity).
   const showsNotice = notice !== "" && !sceneCovered && scene.model.textNoticeOpacity > 0;
-  const networkPlay = showNetworkPlay(
-    scene,
-    !showsLine &&
-      !showsNotice &&
-      !covered &&
-      !scene.jumping &&
-      !document.hidden &&
-      scene.model.screen === "space",
-  );
   const occupant = boxOccupant({
     line: showsLine,
     notice: showsNotice,
-    saveStatus: scene.savingUnavailable || networkPlay,
+    saveStatus: scene.savingUnavailable,
   });
   // Written only on a change: an attribute write restyles the whole play area.
   if (occupant !== scene.boxOccupant) {

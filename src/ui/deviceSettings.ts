@@ -1,4 +1,4 @@
-import type { SessionStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
+import type { PageStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { decodeSwitch, encodeSwitch } from "@andornaut/game-kit/runtime/web/save/switchSetting";
 
 // The settings a player keeps on this device, each under its own localStorage key:
@@ -36,7 +36,7 @@ export const DEVICE_STORAGE_KEYS: Readonly<Record<DeviceSetting, string>> = {
 };
 
 /** Where the device settings live: pageLocalStore(window) in play. */
-export type DeviceStorage = Pick<SessionStore, "read" | "write">;
+export type DeviceStorage = Pick<PageStore, "read" | "write">;
 
 // Anything other than a stored "on" or "off" reads as unset, so the setting's default applies.
 function read(storage: DeviceStorage, setting: DeviceSetting): boolean | undefined {

@@ -21,7 +21,6 @@ const kit = vi.hoisted(() => {
         value: unknown,
         options: {
           onFailure: (failure: { reason: string; retry: () => void }) => void;
-          onNetworkPlay: (notice: { reason: "quota" | "unsupported" }) => void;
           onProgress: (progress: unknown) => void;
           onRequireNewer: (state: "unavailable" | "updating") => void;
           onUpdateProgress: (progress: UpdateProgress) => void;
@@ -205,7 +204,6 @@ describe("launch", () => {
     });
     expect(Object.keys(options()).sort()).toEqual([
       "onFailure",
-      "onNetworkPlay",
       "onProgress",
       "onRequireNewer",
       "onUpdateProgress",
@@ -311,28 +309,6 @@ describe("launch", () => {
     expect(retry).toHaveBeenCalledOnce();
     expect(views.at(-1)!.kind).toBe("loading");
   });
-
-  it.each(["unsupported", "quota"] as const)(
-    "relays a %s first install's network play to the game, before or after it listens",
-    async (reason) => {
-      stubDevice({});
-      const pwa = await import("./index.ts");
-      void pwa.launchPhoneApp(loadingFailureChrome);
-      options().onNetworkPlay({ reason });
-      const early = vi.fn();
-      const stopEarly = pwa.networkPlayNotice(early);
-      expect(early).toHaveBeenCalledExactlyOnceWith({ reason });
-      const late = vi.fn();
-      pwa.networkPlayNotice(late);
-      options().onNetworkPlay({ reason });
-      expect(early.mock.calls).toEqual([[{ reason }], [{ reason }]]);
-      expect(late.mock.calls).toEqual([[{ reason }], [{ reason }]]);
-      stopEarly();
-      options().onNetworkPlay({ reason });
-      expect(early).toHaveBeenCalledTimes(2);
-      expect(late).toHaveBeenCalledTimes(3);
-    },
-  );
 
   it("offers a staged version on any screen; Update now saves, then switches", async () => {
     stubDevice({});

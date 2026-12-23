@@ -1,4 +1,4 @@
-import { memoryStorage } from "@andornaut/game-kit/runtime/save/storage";
+import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -73,7 +73,7 @@ it.each([false, true])(
     expect(routeBlocked("growers", flight)).toBe(false);
     expect(inspectAdaSave(raw)).toEqual({ problem: "invalid-save", status: "issue" });
     const values = new Map<string, string>([[SAVE_KEYS.save, raw]]);
-    const store = createAdaSaves(memoryStorage(values));
+    const store = createAdaSaves(storageFixture({}, values));
     const loaded = await store.load();
     expect(loaded.status).toBe("loaded");
     expect(loaded.save).toEqual(newGameState());

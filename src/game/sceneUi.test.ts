@@ -12,7 +12,6 @@ import { describe, expect, it, vi } from "vitest";
 import { ModelFeedback } from "../art/index.ts";
 import { CHEAT_COPY, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
-import { lineDuration } from "../data/conversations.ts";
 import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { STATUS_PILL_LAYOUT } from "../data/layout.ts";
@@ -1107,7 +1106,6 @@ describe("conversation exposure under covering cards", () => {
     const hud = { height: 30, width: 100, x: 0, y: 0 };
     const footprints = vi.fn(() => [hud]);
     const document = { getElementById: () => null, hidden: false };
-    const networkPlay = vi.fn(() => false);
     const context = createContext({
       BOX_OCCUPANT,
       SAFE_AREA,
@@ -1125,7 +1123,6 @@ describe("conversation exposure under covering cards", () => {
       poiArtTops,
       safeGameArea,
       scanViews: new WeakMap(),
-      showNetworkPlay: networkPlay,
       window: {},
     });
     const update = runInContext(callback("renderConversation"), context) as (
@@ -1141,7 +1138,6 @@ describe("conversation exposure under covering cards", () => {
       marker,
       markers,
       model,
-      networkPlay,
       place,
       read,
       render,
@@ -1177,30 +1173,6 @@ describe("conversation exposure under covering cards", () => {
       expect(ui.scene.boxOccupant).toBe("line");
     },
   );
-
-  it("counts network-play only when the flight's slot can be read", () => {
-    const ui = covered("settings", false);
-    ui.read.mockReturnValue(null);
-    const reading = (visible: boolean) => {
-      ui.update();
-      expect(ui.networkPlay).toHaveBeenLastCalledWith(ui.scene, visible);
-    };
-    reading(false);
-    ui.scene.settingsOpen = false;
-    reading(true);
-    ui.model.state.notice = "A flight notice";
-    reading(false);
-    ui.model.state.notice = "";
-    ui.read.mockReturnValueOnce(ui.line);
-    reading(false);
-    ui.document.hidden = true;
-    reading(false);
-    ui.document.hidden = false;
-    ui.scene.jumping = true;
-    reading(false);
-    ui.scene.jumping = false;
-    reading(true);
-  });
 
   it("measures the HUD footprints only for markers to place", () => {
     const ui = covered("docked", false);
@@ -1311,73 +1283,6 @@ describe("conversation exposure under covering cards", () => {
     expect(ui.markers).not.toHaveBeenCalled();
     expect(ui.place.mock.lastCall?.at(-1)).toEqual([]);
     expect(ui.scene.boxOccupant).toBe("line");
-  });
-});
-
-describe("network-play notice", () => {
-  it.each([
-    ["quota", CONTENT.labels.networkPlayQuota!],
-    ["unsupported", CONTENT.labels.networkPlayUnsupported!],
-  ] as const)("gives %s one line's visible reading time per launch", (reason, text) => {
-    const networkPlays = new WeakMap<object, { reason: string; remaining?: number }>();
-    const context = createContext({ CONTENT, lineDuration, networkPlays });
-    const show = runInContext(callback("showNetworkPlay"), context) as (
-      value: typeof scene,
-      visible: boolean,
-    ) => boolean;
-    const pause = runInContext(callback("pauseNetworkPlayClock"), context) as (
-      value: typeof scene,
-    ) => void;
-    const scene = {
-      model: { state: { flight: null as object | null, mode: "home" } },
-      shell: { setNetworkPlay: vi.fn() },
-      time: { now: 1000 },
-    };
-    const duration = lineDuration(text) * 1000;
-    expect(show(scene, true)).toBe(false);
-    expect(scene.shell.setNetworkPlay).not.toHaveBeenCalled();
-    networkPlays.set(scene, { reason });
-    expect(show(scene, true)).toBe(false);
-    expect(scene.shell.setNetworkPlay).toHaveBeenLastCalledWith(undefined);
-    scene.model.state = { flight: {}, mode: "space" };
-    expect(show(scene, false)).toBe(true);
-    scene.time.now += 4 * duration;
-    expect(show(scene, false)).toBe(true);
-    expect(scene.shell.setNetworkPlay).toHaveBeenLastCalledWith(reason);
-
-    expect(show(scene, true)).toBe(true);
-    scene.time.now += 1000;
-    expect(show(scene, true)).toBe(true);
-    // The first frame under a cover can follow a long gap in scene updates.
-    scene.time.now += 4 * duration;
-    expect(show(scene, false)).toBe(true);
-    scene.time.now += 4 * duration;
-    expect(show(scene, true)).toBe(true);
-    scene.time.now += 1000;
-    expect(show(scene, true)).toBe(true);
-    // Page visibility can change and return without a covered frame being sampled.
-    pause(scene);
-    scene.time.now += 4 * duration;
-    expect(show(scene, true)).toBe(true);
-    scene.time.now += duration - 2001;
-    expect(show(scene, true)).toBe(true);
-    scene.time.now += 2;
-    expect(show(scene, true)).toBe(false);
-    expect(scene.shell.setNetworkPlay).toHaveBeenLastCalledWith(undefined);
-
-    scene.model.state = { flight: null, mode: "home" };
-    show(scene, true);
-    scene.model.state = { flight: {}, mode: "space" };
-    expect(show(scene, true)).toBe(false);
-  });
-
-  it("holds Gameplay's copy for each reason", () => {
-    expect(CONTENT.labels.networkPlayUnsupported).toBe(
-      "Playing online. This browser can't download the game for offline play.",
-    );
-    expect(CONTENT.labels.networkPlayQuota).toBe(
-      "Playing online. Storage is full, so the game can't download for offline play.",
-    );
   });
 });
 

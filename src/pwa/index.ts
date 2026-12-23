@@ -8,10 +8,7 @@
 // construction or save access; during a session the staged version is offered through Update now
 // on any screen. A newer save is the automatic exception (requireNewerVersion).
 import type { LoadingFailurePresentation } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
-import type {
-  LaunchResult,
-  NetworkPlayNotice,
-} from "@andornaut/game-kit/runtime/web/pwa/buildContract";
+import type { LaunchResult } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import {
   type InstallFlow,
   type InstallOutcome,
@@ -66,9 +63,6 @@ let preparedLaunch: PhoneLaunch | undefined;
 let screenWakeLock: ScreenWakeLock | undefined;
 // The forced update's state once a newer save requires it, replayed to each listener.
 const requiredUpdates = createReplayState<RequiredUpdateState>();
-// Why this document plays from the network after a first install could not complete, replayed
-// to each listener.
-const networkPlays = createReplayState<NetworkPlayNotice>();
 // The in-session update offer, on any screen: Update now saves, then switches to the staged
 // build; Cancel keeps the active build until the next launch applies the update silently.
 export const updateOffer = createUpdateOffer();
@@ -91,7 +85,6 @@ function requiredUpdate(state: RequiredUpdateState): void {
 function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaunch> {
   const created = createLaunch(context, {
     onFailure: launchSink.onFailure(installationFailure.reportFailure),
-    onNetworkPlay: networkPlays.report,
     onProgress: launchSink.report,
     onRequireNewer: requiredUpdate,
     onUpdateProgress: updateProgressActivity,
@@ -218,12 +211,6 @@ export function launchPhoneApp(
 /** Check for an update in the current document, using the launch lifecycle's normal guards. */
 export function requestUpdateCheck(): void {
   launch?.requestUpdateCheck();
-}
-
-// A supported launcher can fall back to network play after an install attempt. onNotice hears
-// that outcome now, if known, and each report until the returned function is called.
-export function networkPlayNotice(onNotice: (notice: NetworkPlayNotice) => void): () => void {
-  return networkPlays.subscribe(onNotice);
 }
 
 // "installed" while it runs as an installed app, otherwise "prompt" while the browser holds its

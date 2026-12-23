@@ -23,7 +23,6 @@ it("forwards the build identity, boot files and grouped first install to the kit
   });
   const options = captured.options!;
   expect(options.buildId).toBe(full);
-  expect(options.packs).toBeUndefined();
   expect(Object.hasOwn(options, "wholeBuild")).toBe(false);
   expect(options.groupedFirstInstall!.deferDynamicImports).toBe(true);
   const archiveOnly = (url: string) =>
@@ -93,9 +92,11 @@ it("preserves the public production rejection for missing clean Git identity", a
   );
   const plugin = actual.precachePlugin({
     buildId: "2".repeat(40),
+    groupedFirstInstall: { deferDynamicImports: true },
     pageHtmlFile: "play/index.html",
     policy: { cacheNamePrefix: "test-", hashedAssetPrefix: "/assets/" },
     serviceWorkerSource: "/source/worker.ts",
+    updateGroup: () => "all",
   });
   const hook = plugin.configResolved as (config: {
     build: { assetsDir: string };
