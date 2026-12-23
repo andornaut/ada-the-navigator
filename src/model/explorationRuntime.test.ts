@@ -356,6 +356,21 @@ function pilotAt(model: GameModel, flight: FlightState, point: Vec) {
   model.step(0.01, pilot);
 }
 
+it("earns no site time while Ada drifts through fresh space without a steering command", () => {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.progress[1].geography = { seed: 13, sitePolicy: "seeded", version: 1 };
+  model.startGalaxy(1);
+  const flight = model.state.flight!;
+  pilotAt(model, flight, { x: 0, y: 0 });
+  const earned = flight.exploration!.pacing!.freshSeconds;
+  expect(earned).toBeGreaterThan(0);
+  const flown = flight.freshDistance;
+  flight.velocity = { x: 100, y: 0 };
+  model.step(0.01, idle);
+  expect(flight.freshDistance).toBeGreaterThan(flown);
+  expect(flight.exploration!.pacing!.freshSeconds).toBe(earned);
+});
+
 it("credits fresh far travel at half rate and saves the earned region until a new far cell", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.progress[1].geography = { seed: 13, sitePolicy: "seeded", version: 1 };
