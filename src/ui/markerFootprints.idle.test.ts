@@ -1,5 +1,9 @@
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import { NO_INSETS } from "@andornaut/game-kit/runtime/view/playView";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { NOTCH_VIEW } from "../testing/deviceViews.ts";
+import { playLayout, VIEW_SCALE_EVENT, viewProperties } from "./layout/core/index.ts";
 import { markerFootprints, trackFootprintMotion } from "./markerFootprints.ts";
 
 /** A page host whose layout reads are counted, with the observers a browser gives it. */
@@ -7,6 +11,8 @@ function page() {
   const reads = { count: 0 };
   let pending: Partial<MutationRecord>[] = [];
   const listeners = new Map<string, (event: unknown) => void>();
+  const viewListeners = new Map<string, () => void>();
+  const hostAt = { left: 0, top: 0 };
   const measured = (className: string) => ({
     className,
     closest: (selector: string) => (selector.split(",").includes(`.${className}`) ? {} : null),
@@ -35,7 +41,7 @@ function page() {
         return records;
       }
     },
-    addEventListener: () => {},
+    addEventListener: (name: string, listener: () => void) => viewListeners.set(name, listener),
     getComputedStyle: () => getComputedStyle({} as Element),
   };
   const host = {
@@ -43,7 +49,7 @@ function page() {
       listeners.set(name, listener),
     getBoundingClientRect: () => {
       reads.count++;
-      return { left: 0, top: 0, x: 0, y: 0 };
+      return { left: hostAt.left, top: hostAt.top, x: hostAt.left, y: hostAt.top };
     },
     ownerDocument: { defaultView: view, documentElement: { getAttribute: () => null } },
   } as unknown as HTMLElement;
@@ -51,11 +57,13 @@ function page() {
   return {
     doc,
     host,
+    hostAt,
     listeners,
     marker,
     mutate: (record: object) => pending.push(record as Partial<MutationRecord>),
     pill,
     reads,
+    viewListeners,
   };
 }
 
@@ -116,6 +124,39 @@ describe("marker footprints over frames where nothing moved", () => {
     });
     markerFootprints(f.doc, f.host);
     expect(f.reads.count).toBe(after);
+  });
+
+  it("reads again when the notched view's insets arrive, by each way they are reported", () => {
+    const size = { height: NOTCH_VIEW.viewport.height, width: NOTCH_VIEW.viewport.width };
+    const properties = (insets: EdgeBox) =>
+      viewProperties(playLayout(insets, size))
+        .map(([name, value]) => `${name}: ${value};`)
+        .join(" ");
+    const plain = properties(NO_INSETS);
+    const notched = properties(NOTCH_VIEW.cssInsets);
+    // The insets change the view properties, so the view-scale bridge writes them on the host
+    // and sends the view-scale event.
+    expect(notched).not.toBe(plain);
+    const reports: readonly ((f: ReturnType<typeof page>) => void)[] = [
+      (f) => f.viewListeners.get(VIEW_SCALE_EVENT)!(),
+      (f) => f.viewListeners.get("resize")!(),
+      (f) => {
+        Object.assign(f.host, { closest: () => null, getAttribute: () => notched });
+        f.mutate({ attributeName: "style", oldValue: plain, target: f.host, type: "attributes" });
+      },
+    ];
+    for (const report of reports) {
+      const f = page();
+      const [before] = markerFootprints(f.doc, f.host);
+      const after = f.reads.count;
+      f.hostAt.left = NOTCH_VIEW.cssInsets.left;
+      markerFootprints(f.doc, f.host);
+      expect(f.reads.count).toBe(after);
+      report(f);
+      const [moved] = markerFootprints(f.doc, f.host);
+      expect(f.reads.count).toBeGreaterThan(after);
+      expect(moved!.x).toBe(before!.x - NOTCH_VIEW.cssInsets.left);
+    }
   });
 
   it("keeps its reading through a shield colour pulse, not through another style change", () => {
