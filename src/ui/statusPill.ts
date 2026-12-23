@@ -914,6 +914,8 @@ export function createStatusPill(
   const shieldOre = new ShieldOreSpendCounter();
 
   let raster: ReturnType<typeof shieldRasterGeometry> | undefined;
+  // The raster whose boxes the mark, meter and timer track last took.
+  let placedRaster: typeof raster;
   let rasterLevel = "";
   let rasterDensity = 0;
   const invalidateRaster = () => {
@@ -922,7 +924,13 @@ export function createStatusPill(
   globalThis.addEventListener?.(VIEW_SCALE_EVENT, invalidateRaster);
   globalThis.addEventListener?.("resize", invalidateRaster);
 
+  const placed = new Map<HTMLElement, string>();
   const place = (node: HTMLElement, from: number, to: number) => {
+    const span = `${from},${to}`;
+    if (placed.get(node) === span) {
+      return;
+    }
+    placed.set(node, span);
     const offset = SHIELD_PILL.bar.inset;
     writeHidden(node, to <= from);
     node.style.left = units(offset + from);
@@ -1007,16 +1015,19 @@ export function createStatusPill(
         rasterLevel = level;
         rasterDensity = density;
       }
-      shieldMark.style.top = pixels(raster.y + raster.iconY / density);
-      meter.style.position = "absolute";
-      meter.style.left = pixels(raster.main.x / density);
-      meter.style.top = pixels(raster.main.y / density);
-      meter.style.width = pixels(raster.main.width / density);
-      meter.style.height = pixels(raster.main.height / density);
-      rechargeTrack.style.left = pixels((raster.timer.x - raster.edge) / density);
-      rechargeTrack.style.top = pixels((raster.timer.y - raster.edge) / density);
-      rechargeTrack.style.width = pixels((raster.timer.width + 2 * raster.edge) / density);
-      rechargeTrack.style.height = pixels((raster.timer.height + 2 * raster.edge) / density);
+      if (raster !== placedRaster) {
+        placedRaster = raster;
+        shieldMark.style.top = pixels(raster.y + raster.iconY / density);
+        meter.style.position = "absolute";
+        meter.style.left = pixels(raster.main.x / density);
+        meter.style.top = pixels(raster.main.y / density);
+        meter.style.width = pixels(raster.main.width / density);
+        meter.style.height = pixels(raster.main.height / density);
+        rechargeTrack.style.left = pixels((raster.timer.x - raster.edge) / density);
+        rechargeTrack.style.top = pixels((raster.timer.y - raster.edge) / density);
+        rechargeTrack.style.width = pixels((raster.timer.width + 2 * raster.edge) / density);
+        rechargeTrack.style.height = pixels((raster.timer.height + 2 * raster.edge) / density);
+      }
       recharge.style.width = pixels((raster.timer.width * (bar.recharge ?? 0)) / density);
       drawing.update(raster, bar.fill / shieldFillWidth(Number(level)), bar);
       writeAttribute(meter, "aria-valuemax", String(view.capacity));

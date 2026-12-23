@@ -465,7 +465,14 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
   const feedback = new AmmoFeedbackQueue();
   let lastFeedbackTime: number | undefined;
 
+  // The facts the last render drew; an equal render changes nothing.
+  let rendered: string | undefined;
   const render = (): void => {
+    const facts = JSON.stringify([enabled, shown, choices]);
+    if (facts === rendered) {
+      return;
+    }
+    rendered = facts;
     writeHidden(root, !(shown ?? enabled) || choices.length === 0);
     const ids = new Set(choices.map((choice) => choice.id));
     let layoutChanged = false;

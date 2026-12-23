@@ -28,9 +28,28 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
     svg.append(node);
     return node;
   });
+  let drawn = "";
+  let drawnGeometry: ReturnType<typeof shieldRasterGeometry> | undefined;
   return {
     node: svg,
     update(g: ReturnType<typeof shieldRasterGeometry>, fraction: number, bar: ShieldBarView) {
+      // Everything below follows the geometry and these facts alone.
+      const facts = [
+        fraction,
+        bar.tone,
+        bar.fill,
+        bar.delay?.from,
+        bar.delay?.to,
+        bar.flash?.from,
+        bar.flash?.to,
+        bar.edge,
+        bar.recharge,
+      ].join();
+      if (g === drawnGeometry && facts === drawn) {
+        return;
+      }
+      drawnGeometry = g;
+      drawn = facts;
       svg.style.left = pixels(g.x);
       svg.style.top = pixels(g.y);
       svg.style.width = pixels(g.width / g.density);

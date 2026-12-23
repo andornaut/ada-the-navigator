@@ -699,7 +699,10 @@ export function refreshScene(
   if (!fromVisibleFrame || !reusePausedMap(scene, entry)) {
     scene.controls.setPause(pauseState(scene, entry, covered, start));
   }
-  scene.controls.setAchievements(scene.model.achievements, scene.model.achievementUnlockedPercent);
+  scene.controls.setAchievements(() => ({
+    entries: scene.model.achievements,
+    percent: scene.model.achievementUnlockedPercent,
+  }));
   renderShell(scene, state, screen);
   const interactionPanel = screen === "space" && state.dialogue?.text ? state.dialogue : null;
   const interactionGalaxy = state.flight?.galaxy ?? state.selectedGalaxy;

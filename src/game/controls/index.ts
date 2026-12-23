@@ -231,7 +231,10 @@ export interface Controls {
   reset(): void;
   sample(frame?: DesktopFrame): ControlSample;
   // The Achievements card's entries.
-  setAchievements(entries: readonly AchievementEntry[], unlockedPercent: number): void;
+  /** The Achievements card's entries and unlocked percent, read as it opens and while open. */
+  setAchievements(
+    read: () => { readonly entries: readonly AchievementEntry[]; readonly percent: number },
+  ): void;
   // What Use does here and its name, or undefined with nothing in reach.
   setContext(context: UseContext | undefined): void;
   // Plays the refusal cue on the Use disc; a repeat while it plays restarts it.
@@ -442,6 +445,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     onAchievements: () => {
       returnToPause = "achievements";
+      syncAchievements();
       achievements.open({
         intent: "back",
         label: options.pause.labels.mapScreen.questBack ?? options.pause.labels.close,
@@ -478,6 +482,15 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       syncModal();
     },
   });
+  // A closed card lists nothing, so its entries are read as it opens and while it is open.
+  let readAchievements:
+    (() => { readonly entries: readonly AchievementEntry[]; readonly percent: number }) | undefined;
+  const syncAchievements = () => {
+    const read = readAchievements?.();
+    if (read) {
+      achievements.setEntries(read.entries, read.percent);
+    }
+  };
   settings.root.classList.add("ada-no-settings-button");
   const openNavigation = () =>
     activateNavigation(
@@ -1083,7 +1096,10 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     layout: () => layout,
     localMapOpen: () => pause.mapOpen(),
     navigationCovered,
-    openAchievements: () => achievements.open(),
+    openAchievements: () => {
+      syncAchievements();
+      achievements.open();
+    },
     openContextQuests,
     openGalaxyQuest: (id, restore) =>
       !disposed &&
@@ -1143,7 +1159,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         sample,
       );
     },
-    setAchievements: (entries, percent) => achievements.setEntries(entries, percent),
+    setAchievements(read) {
+      readAchievements = read;
+      if (achievements.isOpen()) {
+        syncAchievements();
+      }
+    },
     setContext(next) {
       state.setUseAvailable(next !== undefined);
       if (
