@@ -32,7 +32,6 @@ import {
   INTERACTION_COPY,
   MAPPED_PLACE_RETURN_LINE,
   type Mood,
-  type NoticeRank,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
@@ -59,7 +58,6 @@ import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../data/needleCopy.ts";
-import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FINALE_CHATTER,
@@ -80,7 +78,7 @@ import {
 } from "../../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
-import { REFUSAL_LINES, type RefusalCase, refusalVariant } from "../../data/refusalLines.ts";
+import type { RefusalCase } from "../../data/refusalLines.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
@@ -471,6 +469,7 @@ import {
 import { projectMarkerDetails } from "./markerDetails.ts";
 import { knownTargetPlace, type MarkerSensingContext } from "./markerSensing.ts";
 import { stepNeedleThread } from "./needleThread.ts";
+import { GameNotices } from "./notices.ts";
 import {
   type ContextQuestLookup,
   projectContextQuestDetails,
@@ -842,30 +841,12 @@ export class GameModel {
   private readonly talk: ConversationDirector;
   private shieldOreShortage: object | undefined;
   private pickupFeedback: PickupFeedback[] = [];
-  /**
-   * The showing notice's speaker, when it is spoken in the conversation box: a job's completion
-   * by its giver, or Astra's refusal line.
-   */
-  private spokenNotice:
-    | {
-        readonly clock: object;
-        readonly completionBadge?: true;
-        readonly text: string;
-        readonly contact: RescueHandoff["contact"];
-        readonly sequence: number;
-        readonly quest?: DialogueCategory;
-      }
-    | undefined;
-  private spokenSequence = 0;
-  /** Each refusal case's last variant shown, so the next draw differs. */
-  private readonly lastRefusal: Partial<Record<RefusalCase, number>> = {};
-  private refusalDraws = 0;
-  private noticeClock: ReturnType<typeof visualNoticeTiming> & {
-    elapsedMs: number;
-    readonly inlineText?: Exclude<DialogueText, string>;
-  } = { elapsedMs: 0, ...visualNoticeTiming("brief", "") };
-  /** The showing game notice's rank: a press refusal's, or an ordinary notice's. */
-  private noticeRank: NoticeRank = "notice";
+  /** The game notice: its text, clock, rank and spoken form (notices.ts). */
+  private readonly notices = new GameNotices({
+    heldFlight: () => this.heldFlight,
+    screen: () => this.screen,
+    state: () => this.state,
+  });
   /** Held-job moments since the last flight step, for the conversation director. */
   private jobMoments: "jobComplete"[] = [];
   /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
@@ -1085,122 +1066,31 @@ export class GameModel {
     this.state.docked = null;
     this.state.notice = "";
   }
-  /**
-   * A notice shows at once in the conversation box's slot, ahead of every line but a warning's or
-   * a scan receipt's (BOX_PRIORITIES); lower lines wait under it and resume after. A warning or
-   * receipt interrupts a notice, which resumes at the same point in its hold or fade.
-   */
-  private notify(
-    line: DialogueText,
-    timing: "brief" | "reading" = "brief",
-    rank: NoticeRank = "notice",
-  ): void {
-    const text = typeof line === "string" ? line : line.text;
-    this.state.notice = text;
-    this.noticeRank = rank;
-    this.noticeClock = {
-      elapsedMs: 0,
-      ...visualNoticeTiming(timing, text),
-      ...(typeof line === "string" ? {} : { inlineText: line }),
-    };
-  }
-  /**
-   * The notice answering Ada's own refused press (Dock, Travel here, Galaxies or any other
-   * refused action): it takes the slot at once, over a warning too, and the line it interrupts
-   * resumes after it if still relevant (BOX_PRIORITIES).
-   */
-  private refuse(text: string, timing: "brief" | "reading" = "brief"): void {
-    this.notify(text, timing, "refusal");
-  }
-  /**
-   * Astra's answer to a refused press in flight or on the maps (gameplay/player-copy.md "Refusal
-   * lines"): a press refusal spoken in the conversation box, a variant other than the case's last.
-   */
-  private refuseAs(refusal: RefusalCase): void {
-    const lines = REFUSAL_LINES[refusal];
-    const seed = this.state.flight?.seed ?? this.heldFlight?.flight?.seed ?? 1;
-    const roll = randomStream(seed, `refusal:${refusal}:${this.refusalDraws++}`)();
-    const index = refusalVariant(lines.length, this.lastRefusal[refusal], roll);
-    this.lastRefusal[refusal] = index;
-    this.refuse(lines[index]!, "reading");
-    this.spokenNotice = {
-      clock: this.noticeClock,
-      contact: { name: SPEAKERS.astra.name, speaker: "astra" },
-      sequence: ++this.spokenSequence,
-      text: this.state.notice,
-    };
-  }
   /** Astra's refusal of a Use press: the line and the Use disc's refusal cue. */
   private refuseUse(refusal: RefusalCase): void {
-    this.refuseAs(refusal);
+    this.notices.refuseAs(refusal);
     this.useRefusalCount++;
   }
-  /**
-   * A press refusal's clock while flight does not step, as under the maps or at boarding: it runs
-   * its time there too, as it shows over them.
-   */
   tickPressRefusal(seconds: number): void {
-    if (!this.refusalShowing || !isPositive(seconds)) {
-      return;
-    }
-    const clock = this.noticeClock;
-    clock.elapsedMs += seconds * 1000;
-    if (clock.elapsedMs >= clock.holdMs + clock.fadeMs - 1e-6) {
-      this.dismissNotice();
-    }
+    this.notices.tickPressRefusal(seconds);
   }
-  /** A tap on a game notice dismisses it at once; lines waiting under it resume. */
   dismissNotice(): void {
-    this.spokenNotice = undefined;
-    this.state.notice = "";
+    this.notices.dismissNotice();
   }
-  /**
-   * Opacity at the notice's current phase. A notice other than a press refusal, raised or showing
-   * under a dialogue card, a station or a story moment, waits hidden with its clock held and
-   * shows once that surface closes.
-   */
   get noticeOpacity(): number {
-    if (!this.noticeShowing || this.noticeCovered) {
-      return 0;
-    }
-    const { elapsedMs, fadeMs, holdMs } = this.noticeClock;
-    return Math.max(0, 1 - Math.max(0, elapsedMs - holdMs) / fadeMs);
+    return this.notices.noticeOpacity;
   }
-  /** The showing notice's speaker, while that notice is unchanged. */
-  private get spokenNoticeShowing() {
-    const spoken = this.spokenNotice;
-    return spoken?.clock === this.noticeClock && spoken.text === this.state.notice
-      ? spoken
-      : undefined;
-  }
-  private get completionNotice() {
-    const spoken = this.spokenNoticeShowing;
-    return spoken?.quest === "job" ? spoken : undefined;
-  }
-  /** The live notice's decoration belongs to its current clock and unchanged text. */
   get noticeInlineText(): DialogueText | undefined {
-    const marked = this.noticeClock.inlineText;
-    return marked?.text === this.state.notice ? marked : undefined;
+    return this.notices.noticeInlineText;
   }
   get textNoticeOpacity(): number {
-    return this.spokenNoticeShowing ? 0 : this.noticeOpacity;
+    return this.notices.textNoticeOpacity;
   }
-  /** Badge-backed payouts leave the conversation slot free for other lines. */
-  private get foregroundNoticeShowing(): boolean {
-    return this.noticeShowing && !this.spokenNoticeShowing?.completionBadge;
+  get refusalShowing(): boolean {
+    return this.notices.refusalShowing;
   }
-  private get noticeShowing(): boolean {
-    return this.state.notice !== "";
-  }
-  /**
-   * Whether a dialogue card, a station or a story moment covers the notice's slot. A press
-   * refusal answers Ada's own press on that surface, so it shows over it.
-   */
-  private get noticeCovered(): boolean {
-    return (
-      this.noticeRank !== "refusal" &&
-      (Boolean(this.state.dialogue || this.state.docked) || this.screen === "story")
-    );
+  get refusalLine(): ConversationView | null {
+    return this.notices.refusalLine;
   }
   private get achievementPresentationCovered(): boolean {
     return (
@@ -1212,7 +1102,7 @@ export class GameModel {
   }
   /** The trophy notice follows exactly the currently shown Astra unlock line. */
   get achievementNotice(): { readonly name: string } | undefined {
-    if (this.achievementPresentationCovered || this.foregroundNoticeShowing) {
+    if (this.achievementPresentationCovered || this.notices.foregroundNoticeShowing) {
       return undefined;
     }
     const name = this.talk.achievementName;
@@ -1221,38 +1111,6 @@ export class GameModel {
   /** A warning shows in the box, over any notice but a press refusal. */
   get warningShowing(): boolean {
     return this.state.mode === "space" && this.talk.warningShowing && !this.refusalShowing;
-  }
-  get refusalShowing(): boolean {
-    return this.noticeShowing && this.noticeRank === "refusal";
-  }
-  private spokenNoticeView(
-    spoken: NonNullable<GameModel["spokenNoticeShowing"]>,
-  ): ConversationView {
-    const { name, portrait, speaker } = spoken.contact;
-    const inlineText = this.noticeInlineText;
-    return {
-      ...(inlineText ? { inlineText } : {}),
-      ...(portrait === undefined ? {} : { portrait }),
-      elapsed: this.noticeClock.elapsedMs / 1000,
-      key: `spoken-notice:${spoken.sequence}`,
-      mood: "neutral",
-      name,
-      named: speaker === "archie" && name === ARCHIE_NAMED.name,
-      opacity: this.noticeOpacity,
-      ...(spoken.quest ? { quest: { category: spoken.quest } } : {}),
-      ...(this.noticeRank === "refusal" ? { refusal: true as const } : {}),
-      side: SPEAKERS[speaker].side,
-      speaker,
-      text: spoken.text,
-    };
-  }
-  /**
-   * Astra's answer to a refused press while it shows. It shows over every surface, the maps and
-   * cards included, as it answers Ada's own press there.
-   */
-  get refusalLine(): ConversationView | null {
-    const spoken = this.spokenNoticeShowing;
-    return spoken && this.refusalShowing ? this.spokenNoticeView(spoken) : null;
   }
   /**
    * The line the conversation box shows now, if any: Astra's press refusal, a warning's or scan
@@ -1279,9 +1137,9 @@ export class GameModel {
         progress: this.current,
       });
     }
-    if (this.foregroundNoticeShowing && !this.talk.showsOver(this.noticeRank)) {
-      const spoken = this.spokenNoticeShowing;
-      return spoken ? this.spokenNoticeView(spoken) : null;
+    if (this.notices.foregroundNoticeShowing && !this.talk.showsOver(this.notices.noticeRank)) {
+      const spoken = this.notices.spokenNoticeShowing;
+      return spoken ? this.notices.spokenNoticeView(spoken) : null;
     }
     const showing = this.talk.showing;
     if (!showing || (showing.achievement && this.achievementPresentationCovered)) {
@@ -2454,9 +2312,9 @@ export class GameModel {
   /** A tap on the conversation box dismisses the whole conversation, skipping its remaining lines. */
   dismissConversation(): void {
     if (
-      this.foregroundNoticeShowing &&
-      this.spokenNoticeShowing &&
-      !this.talk.showsOver(this.noticeRank)
+      this.notices.foregroundNoticeShowing &&
+      this.notices.spokenNoticeShowing &&
+      !this.talk.showsOver(this.notices.noticeRank)
     ) {
       this.dismissNotice();
       return;
@@ -3273,7 +3131,7 @@ export class GameModel {
 
   private sayUseAnswer(line: ConversationLine, relevant?: () => boolean): void {
     // Explicit guidance replaces any earlier press's refusal notice.
-    if (this.noticeRank === "refusal") {
+    if (this.notices.noticeRank === "refusal") {
       this.dismissNotice();
     }
     this.talk.useAnswer(line, relevant);
@@ -4180,7 +4038,7 @@ export class GameModel {
     const sale = this.sellCharts(f.galaxy);
     this.greet(f.galaxy, id, sale?.line);
     if (sale) {
-      this.notify(payoutDialogue(this.label("chartsSold"), sale.amount));
+      this.notices.notify(payoutDialogue(this.label("chartsSold"), sale.amount));
       if (f.galaxy === 1 && sale.amount > 0) {
         this.cueFlightReaction(f, "sunflowerCharts");
       }
@@ -4225,7 +4083,7 @@ export class GameModel {
     }
   }
   private jobCompletionPanel(): void {
-    const contact = this.completionNotice?.contact;
+    const contact = this.notices.completionNotice?.contact;
     if (!contact) {
       return;
     }
@@ -4408,7 +4266,7 @@ export class GameModel {
     }
     const busy = this.state.tasks[f.galaxy];
     if (busy) {
-      this.refuse(this.label(busy.kind === "job" ? "jobBusy" : "activityBusy"), "reading");
+      this.notices.refuse(this.label(busy.kind === "job" ? "jobBusy" : "activityBusy"), "reading");
       return;
     }
     const terms = activityTerms(this.content, this.state, f, place);
@@ -4730,7 +4588,7 @@ export class GameModel {
   }
   private home(forced: boolean): void {
     if (!forced && this.inDanger) {
-      this.refuseAs("danger");
+      this.notices.refuseAs("danger");
       return;
     }
     this.endFlight(forced ? "lose" : "keep");
@@ -4874,9 +4732,9 @@ export class GameModel {
   }
   private refuseTravel(reason: NonNullable<ReturnType<typeof travelState>["reason"]>): void {
     if (reason === "nearby") {
-      this.refuse(this.label("travelTooClose"));
+      this.notices.refuse(this.label("travelTooClose"));
     } else {
-      this.refuseAs(reason);
+      this.notices.refuseAs(reason);
     }
   }
   canTeleport(id: string): boolean {
@@ -4942,7 +4800,7 @@ export class GameModel {
     }
     this.current.questComplete = true;
     if (this.current.holodisk) {
-      this.notify(this.label("chapterComplete"), "reading");
+      this.notices.notify(this.label("chapterComplete"), "reading");
     }
   }
   /** Recheck prior deposits when the visitor card and any earlier scene have cleared. */
@@ -5012,7 +4870,7 @@ export class GameModel {
     }
     this.unlockNext();
     if (p.questComplete) {
-      this.notify(this.label("chapterComplete"), "reading");
+      this.notices.notify(this.label("chapterComplete"), "reading");
     }
     return true;
   }
@@ -5109,7 +4967,7 @@ export class GameModel {
     if (!this.questSteps.has(f)) {
       this.followQuestSteps();
     }
-    const noticeAtStart = this.noticeClock;
+    const noticeAtStart = this.notices.noticeClock;
     const runtime = chapterRuntime(f.galaxy);
     const context = runtime && this.chapterContext();
     if (context) {
@@ -5197,14 +5055,14 @@ export class GameModel {
     this.chartedForSale = false;
     const near = (range: number) => (object: { x: number; y: number }) =>
       Math.hypot(object.x - f.player.x, object.y - f.player.y) <= range;
-    const held = this.noticeShowing ? this.noticeRank : null;
-    const foreground = this.foregroundNoticeShowing ? held : null;
+    const held = this.notices.noticeShowing ? this.notices.noticeRank : null;
+    const foreground = this.notices.foregroundNoticeShowing ? held : null;
     // Count the step only for a notice that was already present and is still uncovered.
-    const clock = this.noticeClock;
+    const clock = this.notices.noticeClock;
     if (
       held &&
       clock === noticeAtStart &&
-      !this.noticeCovered &&
+      !this.notices.noticeCovered &&
       this.screen === "space" &&
       !this.talk.showsOver(held)
     ) {
@@ -5529,7 +5387,7 @@ export class GameModel {
         this.state.economy.stardust += event.amount;
       }
       if (event.type === "outOfAmmo") {
-        this.notify(
+        this.notices.notify(
           fill(this.label("outOfAmmo"), { weapon: weaponName(this.content.labels, event.weapon) }),
         );
       }
@@ -6239,7 +6097,7 @@ export class GameModel {
         });
         return;
       case "guidance":
-        if (offer.action === "scan" && this.noticeRank === "refusal") {
+        if (offer.action === "scan" && this.notices.noticeRank === "refusal") {
           this.dismissNotice();
         }
         if (
@@ -7473,7 +7331,7 @@ export class GameModel {
   ): void {
     const line = payoutDialogue(this.label("jobComplete"), amount);
     const suffix = completionNote ? ` ${completionNote}` : "";
-    this.notify(
+    this.notices.notify(
       typeof line === "string" ? line + suffix : { ...line, text: line.text + suffix },
       "reading",
     );
@@ -7485,14 +7343,14 @@ export class GameModel {
         flight,
       });
     }
-    this.spokenNotice = {
-      clock: this.noticeClock,
+    this.notices.spokenNotice = {
+      clock: this.notices.noticeClock,
       ...(showJobBadge ? { completionBadge: true } : {}),
       contact: giver
         ? this.taskContact(galaxy, giver)
         : { name: SPEAKERS.astra.name, speaker: "astra" },
       quest: "job",
-      sequence: ++this.spokenSequence,
+      sequence: ++this.notices.spokenSequence,
       text: this.state.notice,
     };
   }
@@ -7775,7 +7633,10 @@ export class GameModel {
     if (selected.refused) {
       const busy = this.state.tasks[this.state.selectedGalaxy];
       if (busy && dialogue.context.startsWith("activity:")) {
-        this.refuse(this.label(busy.kind === "job" ? "jobBusy" : "activityBusy"), "reading");
+        this.notices.refuse(
+          this.label(busy.kind === "job" ? "jobBusy" : "activityBusy"),
+          "reading",
+        );
       }
       return;
     }
@@ -7930,7 +7791,7 @@ export class GameModel {
       if (this.noticeInlineText === undefined) {
         const inlineText = savedPayoutText(this.label("chartsSold"), this.state.notice);
         if (inlineText) {
-          this.noticeClock = { ...this.noticeClock, inlineText };
+          this.notices.noticeClock = { ...this.notices.noticeClock, inlineText };
         }
       }
       this.stationTalkVisit = null;
@@ -8192,7 +8053,7 @@ export class GameModel {
       return false;
     }
     if (this.inDanger) {
-      this.refuseAs("danger");
+      this.notices.refuseAs("danger");
       return false;
     }
     this.selection = ROUTE_POSITION[this.state.selectedGalaxy];
@@ -8248,7 +8109,7 @@ export class GameModel {
   refuseLockedJump(): void {
     const galaxy = this.galaxyMapSelection;
     if (galaxy !== null && !this.isUnlocked(galaxy)) {
-      this.refuseAs("locked");
+      this.notices.refuseAs("locked");
     }
   }
   /**
@@ -8518,7 +8379,9 @@ export class GameModel {
         pendingInteraction: this.suspendedInteraction,
         story: this.story ? { position: this.story, slept: this.slept } : this.heldStory,
       },
-      this.spokenNoticeShowing?.completionBadge ? { ...this.state, notice: "" } : this.state,
+      this.notices.spokenNoticeShowing?.completionBadge
+        ? { ...this.state, notice: "" }
+        : this.state,
     );
   }
   save(): string {
