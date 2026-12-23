@@ -1,7 +1,7 @@
 # Music
 
-Each place has one quiet ambient bed. An encounter fades a tension layer in
-over the bed instead of changing track. Music is synthesized at runtime
+Each place has one quiet ambient bed. An encounter fades an orchestral
+layer in over the bed, which drops low but keeps playing. Music is synthesized at runtime
 with Web Audio, like the [sound cues](flight-sound.md), and ships no files.
 
 Startup, Earth and each galaxy have their own bed. Every galaxy has the
@@ -13,15 +13,10 @@ Gains are linear peaks at the output, on the same scale as the sound cues.
 A pitch is a note name in equal temperament with A4 at 440 Hz. `#` raises it a
 semitone.
 
-| Voice      | Wave                               | Attack  | Decay                                       | Low-pass |
-| ---------- | ---------------------------------- | ------- | ------------------------------------------- | -------- |
-| Pad        | Two triangles, 4 cents either side | 3 s     | Holds the chord, then a 3 s fade            | Per bed  |
-| Melody     | Sine                               | Per bed | Exponential to 0.001 over the bed's release | None     |
-| Ostinato   | Triangle, plus its octave          | 8 ms    | Exponential to 0.001 over 260 ms            | 1800 Hz  |
-| Drum       | Sine, 170 to 72 Hz over 120 ms     | 8 ms    | Exponential over 200 ms                     | None     |
-| Drum click | Noise, bandpass 850 Hz             | 4 ms    | Exponential over 45 ms                      | None     |
-| Shaker     | Noise, bandpass 4200 Hz            | 4 ms    | Exponential over 50 ms                      | None     |
-| Stab       | Triangle pair, B3 and E4           | 10 ms   | Exponential to 0.001 over 500 ms            | 1600 Hz  |
+| Voice  | Wave                               | Attack  | Decay                                       | Low-pass |
+| ------ | ---------------------------------- | ------- | ------------------------------------------- | -------- |
+| Pad    | Two triangles, 4 cents either side | 3 s     | Holds the chord, then a 3 s fade            | Per bed  |
+| Melody | Sine                               | Per bed | Exponential to 0.001 over the bed's release | None     |
 
 Pad fades are equal-power, so the last 3 s of a chord overlap the start of
 the next. Low-pass filters use a Q of 0.707. Melody has an echo at
@@ -96,21 +91,90 @@ loop does not repeat exactly. Startup drops its answer as a whole.
 
 ## Encounter layer
 
-The layer runs at 96 beats a minute in steps of 312.5 ms, so four steps fill
-one melody step in every galaxy. Gains below already include the layer's level.
+A fast orchestra: bowed strings, horns and timpani in a hall. It has no clicks,
+shakers or other noise percussion, and no note starts faster than 12 ms.
 
-| Part       | Steps in each 16                      | Encounter             | Boss                |
-| ---------- | ------------------------------------- | --------------------- | ------------------- |
-| Ostinato   | E3, E3, G3, E3, A3, E3, G3, D3, twice | 0.0098, octave 0.0072 | Same                |
-| Drum       | 1, 5, 9, 13                           | 0.0128                | Adds steps 7 and 15 |
-| Drum click | With each drum                        | 0.0165                | Same                |
-| Shaker     | 2, 4, 6, 8, 10, 12, 14, 16            | 0.0063                | Every step          |
-| Stab       | 1, 4, 7, 11                           | None                  | 0.0063 a note       |
+It runs at 152 beats a minute in 4/4. A bar has 16 steps of 98.7 ms (15 / 152 s)
+and the loop has 8 bars, 12.63 s. Notes below are Sunflower's.
 
-Ostinato notes outside steps 1, 5, 9 and 13 play at 0.73 of the gain.
+### Orchestra
 
-The Ostinato and Stab notes above are Sunflower's. The other galaxies move
-both by these semitones to fit their beds:
+| Part           | Plays                                               | Steps           | Voice   | Low-pass | Attack | Hold                        | Release |
+| -------------- | --------------------------------------------------- | --------------- | ------- | -------- | ------ | --------------------------- | ------- |
+| Chord          | The bar's three chord notes                         | 1               | Strings | 1200 Hz  | 180 ms | The bar less 120 ms         | 350 ms  |
+| Low strings    | The bar's root                                      | Every odd step  | Strings | 850 Hz   | 22 ms  | 148 ms                      | 70 ms   |
+| Racing strings | The bar's run, one note a step, four times          | Every step      | Strings | 1700 Hz  | 22 ms  | 79 ms                       | 60 ms   |
+| Horns          | The horn call                                       | As listed       | Horn    | 650 Hz   | 45 ms  | The note's steps less 50 ms | 160 ms  |
+| Timpani        | The root an octave down                             | 1, 7, 9, 13, 15 | Timpani | None     | 12 ms  | None                        | None    |
+| High strings   | The third chord note an octave up, boss fights only | 1               | Strings | 2300 Hz  | 500 ms | The bar less 200 ms         | 300 ms  |
+
+Hold runs from the note's start to its release and includes the attack.
+
+| Part           | Encounter gain                          | Boss gain                                        |
+| -------------- | --------------------------------------- | ------------------------------------------------ |
+| Chord          | 0.00068 a note                          | Same                                             |
+| Low strings    | 0.00354 accented, 0.00204 otherwise     | Same                                             |
+| Racing strings | 0.00163 accented, 0.00094 otherwise     | Same                                             |
+| Horns          | 0.00199                                 | Same, with the same call an octave up at 0.00100 |
+| Timpani        | 0.00314 times 1, 0.65, 0.8, 0.6 and 0.6 | 0.00393 times the same, and step 11 at 0.5       |
+| High strings   | None                                    | 0.00084                                          |
+
+Steps 1, 4, 7, 11 and 13 are accented.
+
+### Orchestra voices
+
+- **Strings:** three sawtooths at -8, 0 and 8 cents, each at 0.314 of the gain
+  with its own random phase, through the low-pass. Attack and release are raised
+  cosines. Chord and High strings add a vibrato of 3.8 cents at 5.1 Hz that
+  fades in from 300 ms to 1.3 s.
+- **Horn:** a sawtooth at 0.565 of the gain and another 3.5 cents sharp at 0.377,
+  both through the low-pass, plus an unfiltered sine at 0.35. Attack and release
+  are raised cosines. The level swells from 0.75 to 1 at half the hold and back.
+- **Timpani:** four sines, with a straight 12 ms attack. They start 1.2% sharp and
+  settle within 50 ms. A 200 ms fade ends them at 1.6 s. A root below 60 Hz, after
+  the galaxy's move, plays an octave higher.
+
+| Timpani partial | Multiple of the pitch | Share of the gain | Decay time constant |
+| --------------- | --------------------- | ----------------- | ------------------- |
+| 1               | 1                     | 1                 | 500 ms              |
+| 2               | 1.5                   | 0.5               | 320 ms              |
+| 3               | 1.99                  | 0.3               | 220 ms              |
+| 4               | 2.44                  | 0.12              | 120 ms              |
+
+- **Hall:** the whole layer also plays through a reverb at 0.35 beside the dry
+  sound. Its impulse is 1.5 s of noise through a 2600 Hz low-pass, with a straight
+  12 ms attack and a 280 ms decay time constant, scaled so its squared samples
+  sum to 1. A convolver must not normalize it again.
+- Low-pass filters are second order with a Q of 0.707.
+
+### Orchestra score
+
+| Bar | Chord        | Root | Run              |
+| --- | ------------ | ---- | ---------------- |
+| 1   | E3, G3, B3   | E3   | E4, G4, B4, G4   |
+| 2   | E3, G3, B3   | E3   | E4, G4, B4, G4   |
+| 3   | C3, G3, E4   | C3   | E4, G4, C5, G4   |
+| 4   | D3, A3, F#4  | D3   | F#4, A4, D5, A4  |
+| 5   | E3, B3, G4   | E3   | E4, G4, B4, G4   |
+| 6   | G3, B3, D4   | G3   | D4, G4, B4, G4   |
+| 7   | A3, C4, E4   | A3   | E4, A4, C5, A4   |
+| 8   | B2, F#3, D#4 | B2   | F#4, B4, D#5, B4 |
+
+Each horn note gives its first step and its length in steps.
+
+| Bar | Horn call                                                  |
+| --- | ---------------------------------------------------------- |
+| 1   | E3 at 1 for 3; E3 at 4 for 3; G3 at 7 for 2; B3 at 9 for 8 |
+| 2   | B3 at 9 for 2; A3 at 11 for 2; G3 at 13 for 4              |
+| 3   | E3 at 1 for 6; G3 at 7 for 2; C4 at 9 for 8                |
+| 4   | A3 at 1 for 6; F#3 at 7 for 2; D3 at 9 for 8               |
+| 5   | E3 at 1 for 3; G3 at 4 for 3; B3 at 7 for 2; E4 at 9 for 8 |
+| 6   | D4 at 1 for 6; B3 at 7 for 2; G3 at 9 for 8                |
+| 7   | A3 at 1 for 3; C4 at 4 for 3; E4 at 7 for 10               |
+| 8   | D#4 at 1 for 8; B3 at 9 for 4; F#3 at 13 for 4             |
+
+Every part moves by these semitones to fit the galaxy's bed. Sunflower does not
+move.
 
 | Galaxy    | Semitones |
 | --------- | --------- |
@@ -122,24 +186,26 @@ both by these semitones to fit their beds:
 
 ## Switching
 
-| Change                              | Behaviour                                                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Danger begins (`inDanger`)          | The layer starts on step 1 and fades in over 1 s. The bed eases to 0.8                                       |
-| Danger ends                         | Hold 3 s, then fade the layer out over 6 s while the bed returns to full                                     |
-| Danger returns while fading         | Fade up from the current level without restarting the pattern                                                |
-| A galaxy boss fight is active       | Use the boss parts until the boss is defeated, changing at step 1. Remaining danger uses the encounter parts |
-| Place changes                       | Cross-fade the beds over 2 s. The layer fades out over 1 s                                                   |
-| Card, dialogue or map covers flight | Ease all music to 0.6 over 300 ms and return over 600 ms                                                     |
-| Critical shield cue                 | Ease all music to 0.5 for the cue, then return over 600 ms                                                   |
-| Page hidden                         | Stop music. Resume the same bed with a 1 s fade when shown                                                   |
-| Music turned off                    | Fade out over 200 ms and schedule nothing. Turning it on fades the bed in over 1 s                           |
+| Change                              | Behaviour                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Danger begins (`inDanger`)          | The layer starts on bar 1 at once and fades in over 600 ms. The bed eases to 0.2                                         |
+| Danger ends                         | Hold 3 s, then fade the layer out over 6 s while the bed returns to full                                                 |
+| Danger returns while fading         | Fade up from the current level without restarting the pattern                                                            |
+| A galaxy boss fight is active       | Use the boss parts until the boss is defeated, changing at the start of a bar. Remaining danger uses the encounter parts |
+| Place changes                       | Cross-fade the beds over 2 s. The layer fades out over 1 s                                                               |
+| Card, dialogue or map covers flight | Ease all music to 0.6 over 300 ms and return over 600 ms                                                                 |
+| Critical shield cue                 | Ease all music to 0.5 for the cue, then return over 600 ms                                                               |
+| Page hidden                         | Stop music. Resume the same bed with a 1 s fade when shown                                                               |
+| Music turned off                    | Fade out over 200 ms and schedule nothing. Turning it on fades the bed in over 1 s                                       |
 
 - Music opens with the first gesture that unlocks audio, so the title can
   start silent.
 - Music has its own output, apart from the cue outputs. It never delays,
   drops or takes the repeat limit of a cue.
 - Encounter state only reads danger. It changes no rule or save.
-- Schedule notes at most 1 s ahead and release every node when it ends.
+- Schedule a bed's notes at most 1 s ahead and release every node when it ends.
+- The layer may play from a loop rendered in advance. The loop's start then
+  carries the hall and releases left over from its end.
 
 ## Setting
 
