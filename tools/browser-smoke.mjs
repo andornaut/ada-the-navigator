@@ -2498,8 +2498,8 @@ try {
   await resumeIfPaused();
   // The Kit readout, a child of <html>, sits 8 CSS px in from the window's bottom and right edges.
   const fpsCounter = page.locator("html > .ui-fps-readout");
-  await fpsCounter.waitFor({ state: "visible" });
-  assert.match((await fpsCounter.textContent()) ?? "", /^\d+ FPS$/u);
+  // It reads Idle until the resumed loop has drawn frames.
+  await fpsCounter.filter({ hasText: /^\d+ FPS$/u }).waitFor({ state: "visible" });
   // The readout follows the screen's safe-area insets (env()), which setFrameInsets emulates.
   const fpsInsets = await page.evaluate(() => {
     const inset = (side) =>
