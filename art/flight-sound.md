@@ -73,6 +73,12 @@ at 1500 Hz. Its gain is before the filter.
 - Ada hit has its own 200 ms repeat limit and plays beside a hit on a target.
 - Hits do not delay or drop pickup, credit, deposit or teleport tones.
 
+## Stepped noise
+
+Every stepped noise below takes one of two values, plus or minus its gain, at
+random with equal chance, and holds it for one tick of the noise rate. Values
+in between make it about 5 dB quieter and break the loudness order.
+
 ## Laser voices
 
 Both zaps use one voice: a square wave through a low-pass filter at 1800 Hz
