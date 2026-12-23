@@ -142,7 +142,7 @@ export const GALAXIES: readonly GalaxyCard[] = [
     name: "Cartwheel",
   },
   {
-    flavor: "A shadowed rim where someone is watching.",
+    flavor: "Faint and ghostly, and something in it is watching.",
     galaxy: 6,
     id: GALAXY_ID[6],
     name: "Phantom",
