@@ -47,7 +47,6 @@ it("retains one required leader and its drawn support through Continue without c
   );
   expect(routeGuardPlanResult(flight, "growers").status).toBe("admitted");
   expect(flight.combat!.routeEncounters).toEqual(["growers"]);
-  expect(flight.combat!.emptyRoutePlans).toBeUndefined();
   expect(model.state.progress[1].destroyedEnemies).toBe(before.kills);
   expect(model.state.economy.stardust).toBe(before.stardust);
   guard.enemy!.hardpoints[0]!.cooldown = 0.73;

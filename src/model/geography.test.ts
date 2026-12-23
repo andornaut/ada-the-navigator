@@ -188,8 +188,6 @@ describe("regenerating ordinary chunks and persistent notables", () => {
       expect(Math.max(...worldSizes.slice(100))).toBeLessThan(
         Math.max(...worldSizes.slice(0, 50)) + 20000,
       );
-      expect(Object.hasOwn(flight, "dormant")).toBe(false);
-      expect(Object.hasOwn(flight, "exploredChunks")).toBe(false);
     });
   });
 

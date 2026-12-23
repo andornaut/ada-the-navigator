@@ -75,11 +75,6 @@ it("retains actual required plans and complete flight clocks through valid Conti
   expect(f.values.get(SAVE_KEYS.save)).toBe(raw);
   expect(f.port.write).not.toHaveBeenCalled();
   expect(f.values.get(SAVE_KEYS.backup)).toBe("older backup");
-  document.flight!.combat ??= { initialPackSizes: {}, routeEncounters: [] };
-  document.flight!.combat.emptyRoutePlans = ["growers"];
-  const invalid = fixture(JSON.stringify(document));
-  expect((await invalid.store.load()).save).toEqual(newGameState());
-  expect(invalid.values.get(SAVE_KEYS.backup)).toBe(JSON.stringify(document));
 });
 it("rotates the campaign generation once when replacing an older save format", async () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

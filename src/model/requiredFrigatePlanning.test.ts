@@ -165,7 +165,6 @@ it("keeps the drawn support beside an occupied budget, and reports a full one wi
   const before = structuredClone(flight);
   expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)).toBeNull();
   expect(flight).toEqual(before);
-  expect(flight.combat?.emptyRoutePlans).toBeUndefined();
 });
 
 it("reserves all three real Sunflower leaders before their drawn support without revealing planned sites", () => {
@@ -284,7 +283,6 @@ it("generates optional content around hidden required footprints and retains cap
     ),
   ).toBe(true);
   expect(activateRequiredRoute(CONTENT, "growers", flight).status).toBe("created");
-  expect(flight.combat?.emptyRoutePlans).toBeUndefined();
   expect(progress.known).toEqual([]);
 });
 

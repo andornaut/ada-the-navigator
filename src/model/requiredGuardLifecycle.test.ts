@@ -113,7 +113,6 @@ it("preserves hidden full states through Continue and retains site coordinates a
       y: site.y,
     })),
   ).toEqual(Object.values(plans ?? {}).map(({ site }) => ({ id: site.id, x: site.x, y: site.y })));
-  expect(next.combat?.emptyRoutePlans).toBeUndefined();
 });
 
 it("keeps Sounder and the disk formation outside Sunflower required-site planning", () => {

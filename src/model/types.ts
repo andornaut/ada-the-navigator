@@ -245,11 +245,6 @@ export interface FlightState {
     /** New ordinary leader packs use stable profiles. Older count-only packs stay stock. */
     profiledPacks?: Record<string, OrdinaryHeavy>;
     routeEncounters: string[];
-    /**
-     * CLEANUP (added 2026-11-15): Retain only empty legacy journals until supported saves
-     * omit this obsolete field at the v1 compatibility boundary.
-     */
-    emptyRoutePlans?: string[];
     /** Whale destinations whose hunting pack has been placed this flight. */
     huntingPacks?: string[];
     unloadedPackMembers?: Record<string, number>;

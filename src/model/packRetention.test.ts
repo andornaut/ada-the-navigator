@@ -157,7 +157,6 @@ describe("loaded ordinary pack state", () => {
           y: home.y,
         });
         ensureRouteEncounter(content, "growers", flight);
-        expect(flight.combat!.emptyRoutePlans).toBeUndefined();
         expect(members(model, packId)).toEqual(expectedSurvivors);
       }
       expect(members(model, packId)).toHaveLength(clearance === "destination" ? 1 : 2);

@@ -861,13 +861,11 @@ describe("current generation save boundary", () => {
     expect(restoreSave(snapshot)).toBeNull();
   });
 
-  it("rejects old generation schemas and uses the existing safe home fallback without migration", () => {
+  it("rejects a flight without its world and visited pages and falls back to home", () => {
     const snapshot = notableSnapshot();
     const old = JSON.parse(JSON.stringify(snapshot)) as { flight: Record<string, unknown> };
     delete old.flight.world;
     delete old.flight.visited;
-    old.flight.dormant = { packMembers: {}, pages: {}, routes: [], version: 1 };
-    old.flight.exploredChunks = ["0,0"];
     expect(restoreSave(old)).toBeNull();
     expect(relaunch(CONTENT, old).state.mode).toBe("home");
     expect(relaunch(CONTENT, old).state.flight).toBeNull();

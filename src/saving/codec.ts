@@ -516,8 +516,6 @@ function combatState(
         ))) &&
     strings(value.routeEncounters) &&
     (value.routeEncounters as string[]).every((id) => routes.includes(id)) &&
-    (value.emptyRoutePlans === undefined ||
-      (Array.isArray(value.emptyRoutePlans) && value.emptyRoutePlans.length === 0)) &&
     (value.huntingPacks === undefined ||
       (strings(value.huntingPacks) &&
         (value.huntingPacks as string[]).every((id) => HUNTING_PACKS.destinations.includes(id))))
@@ -1767,9 +1765,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
       f.chunks.length > (ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2 ||
       new Set(f.chunks).size !== f.chunks.length ||
       !f.chunks.every((key) => typeof key === "string" && chunkCoordinates(key) !== null) ||
-      !validVisitedPages(f.visited) ||
-      f.dormant !== undefined ||
-      f.exploredChunks !== undefined
+      !validVisitedPages(f.visited)
     ) {
       return false;
     }
