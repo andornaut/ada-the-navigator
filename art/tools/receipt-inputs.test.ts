@@ -28,14 +28,8 @@ function valueImports(file: string): readonly string[] {
   };
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node)) {
-      const clause = node.importClause;
-      const named = clause?.namedBindings;
-      const typesOnly =
-        clause?.isTypeOnly ||
-        (clause && !clause.name && named && ts.isNamedImports(named)
-          ? named.elements.length > 0 && named.elements.every(({ isTypeOnly }) => isTypeOnly)
-          : false);
-      if (!typesOnly) add(node.moduleSpecifier);
+      // Node strips `import type` only: `import { type A }` still loads the module.
+      if (!node.importClause?.isTypeOnly) add(node.moduleSpecifier);
     } else if (ts.isExportDeclaration(node)) {
       if (!node.isTypeOnly) add(node.moduleSpecifier);
     } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
