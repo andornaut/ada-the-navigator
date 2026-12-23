@@ -880,7 +880,7 @@ export function enemies(
       } else {
         shotDelays.set(id, fire.delay);
         flight.shots.push(shot);
-        enemyRelease(gameArea, flight, object);
+        enemyRelease(gameArea, flight, object, fire.weapon);
       }
     }
     for (const [delay, origins] of rings) {

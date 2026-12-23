@@ -1,8 +1,14 @@
+import type { AsteroidSize } from "../../data/asteroidCatalog.ts";
 import type { EnemyArchetype } from "../../data/enemyCatalog.ts";
-import type { Vec } from "../../data/types.ts";
+import type { EnemyWeapon, Vec, Weapon } from "../../data/types.ts";
 import { viewEdgeDistance, type ViewExtent } from "../ai/index.ts";
-import type { FlightState } from "../types.ts";
+import { asteroidSize } from "../asteroids.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
+
+/** The enemy releases that sound apart, in the order the later plays over the earlier. */
+const ENEMY_RELEASE_CUES = ["other", "rapidMissile", "heavyMissile"] as const;
+type EnemyReleaseCue = (typeof ENEMY_RELEASE_CUES)[number];
 
 export interface FlightAudio {
   blast?: true;
@@ -10,12 +16,14 @@ export interface FlightAudio {
   collisionDamage?: true;
   criticalShield?: true;
   defeats?: EnemyArchetype[];
-  enemyRelease?: true;
+  /** The enemy release that sounds this step. */
+  enemyRelease?: EnemyReleaseCue;
   minePop?: true;
   ordinaryDamage?: true;
-  playerRelease?: true;
-  /** The ids of the rocks that broke in view. */
-  rockBreaks?: string[];
+  /** The weapon whose volley or beam Ada released. */
+  playerRelease?: Weapon;
+  /** The rocks that broke in view. */
+  rockBreaks?: { readonly id: string; readonly size: AsteroidSize }[];
 }
 
 // Receipts belong only to the current step. They do not travel with saved or streamed actors.
@@ -65,18 +73,25 @@ export function minePopCue(flight: FlightState, point: Vec): void {
   }
 }
 
-export function rockBreakCue(flight: FlightState, rock: Vec & { readonly id: string }): void {
+export function rockBreakCue(flight: FlightState, rock: SpaceObject): void {
   if (audible(flight, rock)) {
-    (flightAudio(flight).rockBreaks ??= []).push(rock.id);
+    (flightAudio(flight).rockBreaks ??= []).push({ id: rock.id, size: asteroidSize(rock) });
   }
 }
 
 /** Only a release inside the same device-safe view that steers enemy range is audible. */
-export function enemyRelease(view: ViewExtent, flight: FlightState, muzzle: Vec): void {
-  if (receipts.get(flight)?.enemyRelease) {
+export function enemyRelease(
+  view: ViewExtent,
+  flight: FlightState,
+  muzzle: Vec,
+  weapon?: EnemyWeapon,
+): void {
+  const cue = weapon === "heavyMissile" || weapon === "rapidMissile" ? weapon : "other";
+  const heard = receipts.get(flight)?.enemyRelease;
+  if (heard && ENEMY_RELEASE_CUES.indexOf(heard) >= ENEMY_RELEASE_CUES.indexOf(cue)) {
     return;
   }
   if (inView(view, flight, muzzle)) {
-    flightAudio(flight).enemyRelease = true;
+    flightAudio(flight).enemyRelease = cue;
   }
 }

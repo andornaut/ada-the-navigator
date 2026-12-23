@@ -67,12 +67,12 @@ function degrees(a: Vec, b: Vec): number {
 describe("flight boundaries", () => {
   it("receipts one fan or staggered attack from its commit and keeps restored wrecks silent", () => {
     const flight = empty();
-    for (const weapon of ["multiLaser", "scattershot"] as const) {
+    for (const weapon of ["multiLaser", "phaser", "scattershot"] as const) {
       flight.weapon = weapon;
       flight.ammo[weapon] = 3;
       flight.fireCooldown = 0;
       stepFlight(CONTENT, SIMULATION_STEP_SECONDS, { ...idle, fire: true }, flight);
-      expect(takeFlightAudio(flight)?.playerRelease).toBe(true);
+      expect(takeFlightAudio(flight)?.playerRelease).toBe(weapon);
       stepFlight(CONTENT, 0.2, idle, flight);
       expect(takeFlightAudio(flight)?.playerRelease).toBeUndefined();
     }
@@ -100,7 +100,14 @@ describe("flight boundaries", () => {
     enemyRelease(view, flight, { x: flight.player.x + 151, y: flight.player.y });
     expect(takeFlightAudio(flight)).toBeUndefined();
     enemyRelease(view, flight, { x: flight.player.x + 100, y: flight.player.y });
-    expect(takeFlightAudio(flight)).toEqual({ enemyRelease: true });
+    expect(takeFlightAudio(flight)).toEqual({ enemyRelease: "other" });
+    const near = { x: flight.player.x + 100, y: flight.player.y };
+    const heard = (...weapons: Parameters<typeof enemyRelease>[3][]) => {
+      weapons.forEach((weapon) => enemyRelease(view, flight, near, weapon));
+      return takeFlightAudio(flight)?.enemyRelease;
+    };
+    expect(heard("laser", "rapidMissile", "multiLaser")).toBe("rapidMissile");
+    expect(heard("rapidMissile", "heavyMissile", "rapidMissile")).toBe("heavyMissile");
   });
 
   it("receipts rock breaks, blasts and mine pops in view, with a blast in place of its pops", () => {
@@ -145,7 +152,9 @@ describe("flight boundaries", () => {
       return { audio: takeFlightAudio(flight), events, popped };
     };
     const missile = { blast: 60, projectile: "missile" } as const;
-    expect(step(100, {}, 0, true).audio).toEqual({ rockBreaks: ["rock"] });
+    expect(step(100, {}, 0, true).audio).toEqual({
+      rockBreaks: [{ id: "rock", size: "medium" }],
+    });
     const far = step(900, {}, 0, true);
     expect(far.events).toContainEqual(expect.objectContaining({ type: "asteroidDestroyed" }));
     expect(far.audio).toBeUndefined();

@@ -34,7 +34,7 @@ const PUMP_MS = 250;
 const JOIN = 0.05;
 const PAD_RAMPS = 12;
 // A biquad low-pass takes its Q in decibels: 0.707 is Butterworth.
-const LOWPASS_Q = 20 * Math.log10(0.707);
+export const LOWPASS_Q = 20 * Math.log10(0.707);
 
 /** A gain with linear fades whose level is known at any time. */
 class Fader {

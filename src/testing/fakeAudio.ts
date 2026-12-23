@@ -1,4 +1,6 @@
-type ParamEvent = readonly [kind: "exponential" | "linear" | "set", value: number, at: number];
+type ParamEvent =
+  | readonly [kind: "exponential" | "linear" | "set", value: number, at: number]
+  | readonly [kind: "target", value: number, at: number, decay: number];
 
 /** An audio parameter whose scheduled value can be read at any time. */
 export class FakeParam {
@@ -18,24 +20,33 @@ export class FakeParam {
   linearRampToValueAtTime(value: number, at: number) {
     this.events.push(["linear", value, at]);
   }
+  setTargetAtTime(value: number, at: number, decay: number) {
+    this.events.push(["target", value, at, decay]);
+  }
   setValueAtTime(value: number, at: number) {
     this.events.push(["set", value, at]);
   }
   at(time: number): number {
     let [value, since] = [this.value, 0];
-    for (const [kind, target, at] of this.events) {
+    let toward: { decay: number; target: number } | undefined;
+    const settled = (until: number) =>
+      toward
+        ? toward.target + (value - toward.target) * Math.exp((since - until) / toward.decay)
+        : value;
+    for (const [kind, target, at, decay] of this.events) {
       if (at > time) {
-        if (kind === "set") {
-          return value;
+        if (kind === "set" || kind === "target") {
+          return settled(time);
         }
         const part = (time - since) / (at - since);
         return kind === "linear"
           ? value + (target - value) * part
           : value * (target / value) ** part;
       }
-      [value, since] = [target, at];
+      [value, since] = [kind === "target" ? settled(at) : target, at];
+      toward = kind === "target" ? { decay, target } : undefined;
     }
-    return value;
+    return settled(time);
   }
 }
 
@@ -85,7 +96,10 @@ export class FakeAudio {
     return node;
   }
   createBiquadFilter = () => this.make("filter");
-  createBuffer = () => ({ getChannelData: () => new Float32Array(2400) });
+  createBuffer = (_channels: number, length: number) => ({
+    getChannelData: () => new Float32Array(length),
+    length,
+  });
   createBufferSource = () => this.make("buffer");
   createDelay = () => this.make("delay");
   createGain = () => this.make("gain");

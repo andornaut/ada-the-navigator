@@ -47,7 +47,8 @@ describe("model feedback", () => {
     ];
     feedback.observe(100, state);
     enemy.hardpoints[0]!.hp--;
-    expect(feedback.observe(100, state)).toEqual(["hit"]);
+    expect(feedback.observe(100, state)).toEqual(["enemyHit"]);
+    expect(feedback.pulses.map(({ kind }) => kind)).toEqual(["hit"]);
     enemy.hardpoints[0]!.hp = 0;
     expect(feedback.observe(100, state)).toEqual(["disabled"]);
     expect(flight.objects[0]!.hp).toBe(enemyCatalog.frigate.hp);
@@ -268,12 +269,18 @@ describe("model feedback", () => {
     flight.objects = [rock("broken")];
     feedback.observe(100, state);
     strike(["broken"]);
-    expect(feedback.observe(100, state, [], ["broken"])).toEqual([]);
+    expect(feedback.observe(100, state, [], [{ id: "broken" }])).toEqual([]);
     expect(feedback.pulses).toEqual([{ age: 0, kind: "hit", x: 20, y: 30 }]);
     flight.objects = [rock("seen"), rock("other")];
     feedback.observe(100, state);
     strike(["seen", "other"]);
-    expect(feedback.observe(100, state, [], ["seen"])).toEqual(["hit"]);
+    expect(feedback.observe(100, state, [], [{ id: "seen" }])).toEqual(["hit"]);
+    // A target that is not an enemy never has the weapon destroyed cue, whatever its marker.
+    flight.objects = [rock("worn")];
+    feedback.observe(100, state);
+    flight.objects = [{ ...rock("worn"), hp: 0 }];
+    expect(feedback.observe(100, state)).toEqual(["hit"]);
+    expect(feedback.pulses.at(-1)?.kind).toBe("disabled");
   });
 
   it("reports a docking once, with its chart sale, and none for a restored berth", () => {

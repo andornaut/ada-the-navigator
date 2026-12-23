@@ -576,7 +576,7 @@ it("carries a rock break from the frame loop to the player in place of the rock'
   scene.feedback.baseline(model.state);
   frame(20);
   expect(scene.feedbackSound.playFlight).toHaveBeenCalledExactlyOnceWith([], {
-    rockBreaks: ["rock"],
+    rockBreaks: [{ id: "rock", size: "medium" }],
   });
   expect(scene.feedback.pulses.map(({ kind }) => kind)).toEqual(["hit"]);
 });

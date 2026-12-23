@@ -141,14 +141,14 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
   expect(sweeps).toEqual([]);
 
   state = "running";
-  sound.play(["pickup", "damage"]);
+  sound.play(["pickup"]);
   time = 0.0966;
   sound.playAction("scan");
   sound.playAction("scan");
-  sound.play(["damage"]);
+  sound.play(["pickup"]);
   sound.playAction("useRefused");
   expect(sweeps).toEqual([
-    { from: 110, to: 70, volume: 0.025, wave: "sine" },
+    { from: 520, to: 780, volume: 0.025, wave: "sine" },
     { from: 910, to: 1250, volume: 0.019, wave: "sine" },
     { from: 560, to: 495, volume: 0.017, wave: "triangle" },
     { from: 415, to: 345, volume: 0.017, wave: "triangle" },
@@ -160,14 +160,14 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
 
   time = 0.22;
   sound.playAction("useRefused");
-  sound.play(["damage"]);
+  sound.play(["pickup"]);
   time = 0.34;
   sound.playAction("useRefused");
   time = 0.35;
   sound.playAction("useRefused");
   sound.playAction("undock");
   expect(sweeps.slice(4)).toEqual([
-    { from: 110, to: 70, volume: 0.025, wave: "sine" },
+    { from: 520, to: 780, volume: 0.025, wave: "sine" },
     { from: 560, to: 495, volume: 0.017, wave: "triangle" },
     { from: 415, to: 345, volume: 0.017, wave: "triangle" },
   ]);

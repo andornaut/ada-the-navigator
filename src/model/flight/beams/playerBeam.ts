@@ -45,7 +45,7 @@ export function fireBeam(
   if (!span || range <= 0) {
     return;
   }
-  flightAudio(flight).playerRelease = true;
+  flightAudio(flight).playerRelease = "phaser";
   const heading = { x: aim.x / span, y: aim.y / span };
   const world = flightWorldContext(flight);
   const halfWidth = BEAM.halfWidth;

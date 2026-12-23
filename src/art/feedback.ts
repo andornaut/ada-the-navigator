@@ -16,7 +16,10 @@ import {
 export const TELEPORT_DISTANCE = 20;
 
 export type FeedbackKind =
+  /** A shot landed on something other than an enemy. */
   | "hit"
+  | "enemyHit"
+  /** An enemy lost a weapon, or its life. */
   | "disabled"
   | "damage"
   | "pickup"
@@ -29,7 +32,7 @@ export type FeedbackKind =
 export interface FeedbackPulse extends Vec {
   /** A static presentation cue after the model has committed an emergency return. */
   compromised?: true;
-  kind: Exclude<FeedbackKind, "credit" | "dock" | "outOfAmmo" | "upgrade">;
+  kind: Exclude<FeedbackKind, "credit" | "dock" | "enemyHit" | "outOfAmmo" | "upgrade">;
   age: number;
 }
 interface Snapshot {
@@ -73,7 +76,7 @@ export class ModelFeedback {
     teleportDistance: number,
     state: GameState,
     stepEvents?: readonly FlightEvent[],
-    rockBreaks: readonly string[] = [],
+    rockBreaks: readonly { readonly id: string }[] = [],
   ): FeedbackKind[] {
     const flight = state.flight;
     const previous = this.previous;
@@ -145,13 +148,13 @@ export class ModelFeedback {
       events.add(kind);
       pulse(kind, point);
     };
-    // A destroyed enemy's destruction art replaces its markers: the cue sounds, no bracket.
-    const destroyed = (id: string, kind: "hit" | "disabled", point: Vec) => {
-      if (kind === "disabled" && next.objects.has(wreckId(id))) {
-        events.add(kind);
-        return;
+    // The marker is the same for every target, but only an enemy has the enemy cues.
+    const strike = (id: string, enemy: boolean, kind: "hit" | "disabled", point: Vec) => {
+      events.add(!enemy ? "hit" : kind === "hit" ? "enemyHit" : "disabled");
+      // A destroyed enemy's destruction art replaces its markers.
+      if (kind === "hit" || !next.objects.has(wreckId(id))) {
+        pulse(kind, point);
       }
-      emit(kind, point);
     };
     // Shield recharge shows only on the shield bar.
     if (next.shield < previous.shield) {
@@ -190,8 +193,9 @@ export class ModelFeedback {
         disabled ||= oldHp !== undefined && oldHp > 0 && hp <= 0;
       }
       if (hit) {
-        destroyed(
+        strike(
           id,
+          object.enemy,
           disabled || object.hp <= 0 ? "disabled" : "hit",
           contactFor(id) ?? object.point,
         );
@@ -204,7 +208,7 @@ export class ModelFeedback {
         continue;
       }
       if (before.enemy && removedDestroyed > 0) {
-        destroyed(id, "disabled", before.point);
+        strike(id, true, "disabled", before.point);
         removedDestroyed--;
       } else if (
         contactFor(id) ||
@@ -212,8 +216,13 @@ export class ModelFeedback {
           (shot) => shot.hitIds.includes(id) && !previous.impacts.has(`${shot.id}:${id}`),
         )
       ) {
-        // The rock break cue replaces the hit tone, not its marker.
-        (rockBreaks.includes(id) ? pulse : emit)("hit", contactFor(id) ?? before.point);
+        const point = contactFor(id) ?? before.point;
+        if (rockBreaks.some((rock) => rock.id === id)) {
+          // The rock break cue replaces the hit cue, not its marker.
+          pulse("hit", point);
+        } else {
+          strike(id, before.enemy, "hit", point);
+        }
       }
     }
     // Bound effects even when many objects take damage in one frame.

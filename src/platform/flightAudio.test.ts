@@ -3,10 +3,16 @@ import { readFileSync } from "node:fs";
 import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { afterEach, expect, it, vi } from "vitest";
 
+import type { FeedbackKind } from "../art/index.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
+import { FakeAudio } from "../testing/fakeAudio.ts";
+import { markdownSection, markdownTable, tableRecords } from "../testing/markdownTable.ts";
 import { FeedbackSound } from "./index.ts";
+import { renderSteppedNoise, STEPPED_NOISES } from "./steppedNoise.ts";
 
 afterEach(() => vi.unstubAllGlobals());
+
+const SPEC = readFileSync(new URL("../../art/flight-sound.md", import.meta.url), "utf8");
 
 function soundFixture() {
   let now = 0;
@@ -23,7 +29,9 @@ function soundFixture() {
   const param = () => ({
     exponentialRampToValueAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
+    setTargetAtTime: vi.fn(),
     setValueAtTime: vi.fn(),
+    value: 0,
   });
   const ms = (seconds: number) => String(Number((seconds * 1000).toFixed(6)));
   const ramp = (
@@ -53,7 +61,7 @@ function soundFixture() {
         return { getChannelData: () => new Float32Array(2400) };
       }
       createBiquadFilter() {
-        return { ...node(), frequency: param(), type: "" };
+        return { ...node(), Q: param(), frequency: param(), type: "" };
       }
       createBufferSource() {
         let filter: ReturnType<typeof this.createBiquadFilter>;
@@ -61,11 +69,17 @@ function soundFixture() {
           ...node(),
           connect: (next: typeof filter) => (filter = next),
           start: (at: number, _offset: number, duration: number) => {
+            // A rock break's buffer needs no filter.
+            if (!("frequency" in filter)) {
+              return;
+            }
             bursts.push({
               at,
               duration,
               filter: filter.type,
-              pitch: filter.frequency.setValueAtTime.mock.calls[0]?.[0] as number,
+              pitch:
+                (filter.frequency.setValueAtTime.mock.calls[0]?.[0] as number | undefined) ??
+                filter.frequency.value,
             });
             rows.push([
               `Noise, ${filter.type}`,
@@ -86,6 +100,10 @@ function soundFixture() {
           start(at: number) {
             const pitch = frequency.setValueAtTime.mock.calls[0]?.[0] as number;
             tones.push({ at, pitch });
+            // Only the sweeps in the table glide exponentially.
+            if (!frequency.exponentialRampToValueAtTime.mock.calls.length) {
+              return;
+            }
             const [end, glide] = ramp("exponentialRampToValueAtTime", frequency);
             const [, fade] = ramp("exponentialRampToValueAtTime", gains.at(-1)!.gain);
             rows.push([
@@ -118,75 +136,82 @@ function soundFixture() {
       state = next;
     },
     sound,
+    /** When each thud of this pitch starts. */
+    thuds: (from: number) => tones.filter(({ pitch }) => pitch === from).map(({ at }) => at),
     tones,
     unlock: () => gesture.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0])),
   };
 }
 
 it("mixes committed releases, collision and one timed wreck group around ordinary damage", () => {
-  const { advance, bursts, disconnect, sound, tones, unlock } = soundFixture();
-  sound.playFlight([], { playerRelease: true });
+  const { advance, bursts, disconnect, sound, thuds, tones, unlock } = soundFixture();
+  sound.playFlight([], { playerRelease: "scattershot" });
   expect(tones).toEqual([]);
   unlock();
 
   sound.playFlight(["damage", "hit"], {
     collision: true,
     collisionDamage: true,
-    playerRelease: true,
+    playerRelease: "scattershot",
   });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([84, 850]);
+  expect(tones.map(({ pitch }) => pitch)).toEqual([160, 320, 480, 850]);
   expect(bursts.map(({ pitch }) => pitch)).toEqual([530, 1800]);
   advance(0.01);
-  sound.playFlight(["damage"], { enemyRelease: true, ordinaryDamage: true, playerRelease: true });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([84, 850, 110, 245, 350]);
+  sound.playFlight(["damage"], {
+    enemyRelease: "other",
+    ordinaryDamage: true,
+    playerRelease: "scattershot",
+  });
+  expect(tones.map(({ pitch }) => pitch)).toEqual([
+    160, 320, 480, 850, 330, 990, 1650, 260, 780, 1300, 830,
+  ]);
   advance(0.03);
-  sound.playFlight([], { enemyRelease: true, playerRelease: true });
-  expect(tones).toHaveLength(5);
+  sound.playFlight([], { enemyRelease: "other", playerRelease: "scattershot" });
+  expect(tones).toHaveLength(11);
 
   advance(1);
   sound.playFlight(["disabled"], { defeats: ["fighter", "retaliator", "frigate"] });
   advance(1.1);
   sound.playFlight(["disabled"], { defeats: ["fighter"] });
-  const wreck = bursts.filter(({ filter }) => filter === "lowpass");
-  expect(wreck.map(({ at }) => Math.round((at - 1) * 1000))).toEqual([0, 125, 265, 410]);
-  expect(wreck.at(-1)?.duration).toBe(0.27);
-  expect(tones.map(({ pitch }) => pitch).slice(5)).toEqual([145, 145, 145, 145]);
+  // The largest wreck sounds, and its window holds the second one back.
+  expect(thuds(130).map((at) => Math.round((at - 1) * 1000))).toEqual([0, 125, 265, 410]);
+  expect(tones).toHaveLength(23);
 
   sound.enabled = false;
   expect(disconnect).toHaveBeenCalledTimes(2);
   advance(2);
-  sound.playFlight([], { defeats: ["fighter"], playerRelease: true });
-  expect(tones).toHaveLength(9);
+  sound.playFlight([], { defeats: ["fighter"], playerRelease: "scattershot" });
+  expect(tones).toHaveLength(23);
 });
 
 it("admits a new wreck when either an active defeat or the whole flight mix is cancelled", () => {
-  const { advance, bursts, gains, sound, unlock } = soundFixture();
-  const beatTimes = () => bursts.filter(({ filter }) => filter === "lowpass").map(({ at }) => at);
+  const { advance, gains, sound, thuds, unlock } = soundFixture();
   unlock();
   sound.playFlight([], { defeats: ["frigate"] });
   const output = gains[0]!;
   const oldGroup = gains[1]!;
-  expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41]);
+  expect(thuds(130)).toEqual([0, 0.125, 0.265, 0.41]);
   expect(oldGroup.connect).toHaveBeenCalledExactlyOnceWith(output);
 
   advance(0.05);
   sound.stopDefeat();
   expect(oldGroup.disconnect).toHaveBeenCalledOnce();
   advance(0.075);
-  sound.playFlight([], { playerRelease: true });
+  sound.playFlight([], { playerRelease: "scattershot" });
   expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(0.015);
 
   advance(0.1);
   sound.playFlight([], { defeats: ["fighter"] });
-  const newGroup = gains.at(-3)!;
-  expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41, 0.1]);
+  // The noise, the thud and its three harmonics each take a gain after the group's.
+  const newGroup = gains.at(-6)!;
+  expect(thuds(190)).toEqual([0.1]);
   expect(newGroup.connect).toHaveBeenCalledExactlyOnceWith(output);
   expect(oldGroup.connect).toHaveBeenCalledOnce();
   expect(oldGroup.disconnect).toHaveBeenCalledOnce();
 
   advance(0.15);
   sound.playFlight([], { defeats: ["retaliator"] });
-  expect(beatTimes()).toHaveLength(5);
+  expect(thuds(160)).toEqual([]);
   expect(newGroup.disconnect).not.toHaveBeenCalled();
 
   advance(0.16);
@@ -195,78 +220,503 @@ it("admits a new wreck when either an active defeat or the whole flight mix is c
   expect(newGroup.disconnect).toHaveBeenCalledOnce();
   advance(0.17);
   sound.playFlight([], { defeats: ["fighter"] });
-  expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41, 0.1, 0.17]);
+  expect(thuds(190)).toEqual([0.1, 0.17]);
   expect(oldGroup.connect).toHaveBeenCalledOnce();
 });
 
-it("keeps the enemy answer quieter than player fire and the shield tone at its own level", () => {
-  const { advance, gains, sound, tones, unlock } = soundFixture();
-  const peak = (index: number) => gains.at(index)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0];
-  unlock();
-  sound.playFlight([], { enemyRelease: true, playerRelease: true });
-  expect(peak(-4)).toBe(0.015);
-  expect(peak(-2)).toBe(0.0113);
-  expect(peak(-1)).toBe(0.0063);
+/** The context after one step's sounds, with its nodes and levels. */
+function played(audio: FlightAudio, kinds: FeedbackKind[] = []): FakeAudio {
+  const contexts: FakeAudio[] = [];
+  vi.stubGlobal(
+    "AudioContext",
+    class extends FakeAudio {
+      constructor() {
+        super();
+        contexts.push(this);
+      }
+    },
+  );
+  const sound = new FeedbackSound();
+  const page = new EventTarget();
+  sound.keepRunning(page);
+  page.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0]));
+  sound.playFlight(kinds, audio);
+  return contexts[0]!;
+}
 
+it("plays the documented zap for lasers and enemies, and the triangle for other weapons", () => {
+  const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Laser voices"), "Cue"));
+  const [player, enemy] = ["Ada's lasers", "Enemy fires"].map((name) => {
+    const row = rows.find(({ Cue }) => Cue === name)!;
+    const [from, to] = row.Pitch!.split(" to ").map(Number);
+    return {
+      decay: parseFloat(row["Decay time constant"]!) / 1000,
+      fall: parseFloat(row.Fall!) / 1000,
+      from,
+      gain: Number(row["Peak gain"]),
+      to,
+    };
+  });
+  for (const [audio, voice] of [
+    [{ playerRelease: "laser" }, player!],
+    [{ playerRelease: "multiLaser" }, player!],
+    [{ enemyRelease: "other" }, enemy!],
+  ] as const) {
+    const context = played(audio);
+    expect(context.sources).toHaveLength(1);
+    const [source] = context.sources;
+    const { decay, fall, from, gain, to } = voice;
+    expect([source!.type, source!.startAt]).toEqual(["square", 0]);
+    expect(source!.frequency.at(0)).toBe(from);
+    expect(source!.frequency.at(fall / 2)).toBeCloseTo((from! + to!) / 2);
+    expect(source!.frequency.at(fall)).toBe(to);
+    const [filter] = source!.outputs;
+    expect([filter!.type, filter!.frequency.value]).toEqual(["lowpass", 1800]);
+    expect(filter!.Q.value).toBeCloseTo(-3.01, 2);
+    const level = (at: number) => context.level(source!, at) / gain;
+    expect([level(0), level(0.001), level(0.002)]).toEqual([0, 0.5, 1]);
+    expect(level(0.002 + decay / 2)).toBeCloseTo(0.13 + 0.87 * Math.exp(-0.5));
+    const reached = 0.13 + 0.87 * Math.exp((0.002 - fall) / decay);
+    expect(level(fall - 1e-9)).toBeCloseTo(reached, 6);
+    expect(level(fall + 0.004)).toBeCloseTo(reached / 2, 6);
+    expect(level(fall + 0.008)).toBeCloseTo(0, 6);
+    expect(source!.stopAt).toBeCloseTo(fall + 0.008);
+    const [lowered] = played(audio, ["damage"]).sources.slice(-1);
+    expect(context.level(lowered!, 0.002)).toBeCloseTo(gain * 0.55, 8);
+    context.advanceTo(1);
+    expect([source, filter].map((node) => node!.outputs)).toEqual([[], []]);
+  }
+  for (const playerRelease of ["phaser", "scattershot"] as const) {
+    const { sources } = played({ playerRelease });
+    expect(sources.map(({ frequency, kind, type }) => [kind, type, frequency.at(0)])).toEqual([
+      ["wave", "triangle", 850],
+      ["buffer", "sine", 350],
+    ]);
+  }
+});
+
+it("plays each defeat's beats as documented and fades its tail under the next defeat", () => {
+  const section = markdownSection(SPEC, "## Defeat voice");
+  const [timing, pitches] = [
+    ["Ship size", "Beat starts (ms)"],
+    ["Ship size", "Noise rate"],
+  ].map((columns) => tableRecords(markdownTable(section, ...columns)));
+  const list = (cell: string) => cell.split(", ").map(Number);
+  for (const [archetype, size] of [
+    ["fighter", "Small"],
+    ["retaliator", "Medium"],
+    ["frigate", "Large"],
+  ] as const) {
+    const row = timing!.find((entry) => entry["Ship size"] === size)!;
+    const starts = list(row["Beat starts (ms)"]!);
+    const levels = list(row["Beat levels"]!);
+    const pitch = pitches!.find((entry) => entry["Ship size"] === size)!;
+    const from = parseFloat(pitch["Thud pitch"]!);
+    const gain = Number(pitch["Gain of each part"]);
+    const context = played({ defeats: [archetype] });
+    const noises = context.sources.filter(({ kind }) => kind === "buffer");
+    const thuds = context.sources.filter(({ kind }) => kind === "wave");
+    expect(noises.map(({ startAt }) => Math.round(startAt * 1000))).toEqual(starts);
+    expect(thuds).toHaveLength(starts.length * 3);
+    starts.forEach((start, beat) => {
+      const at = start / 1000;
+      const last = beat === starts.length - 1;
+      const duration = last ? parseFloat(row["Final beat duration"]!) / 1000 : 0.3;
+      expect(noises[beat]!.buffer).toMatchObject({ length: context.sampleRate * duration });
+      expect(context.level(noises[beat]!, at)).toBeCloseTo(gain * levels[beat]!, 8);
+      [1, 0.35, 0.2].forEach((share, index) => {
+        const partial = thuds[beat * 3 + index]!;
+        const peak = gain * levels[beat]! * share;
+        expect(partial.stopAt).toBeCloseTo(at + Math.min(duration, 0.4));
+        expect(partial.frequency.at(at)).toBe(from * (index + 1));
+        expect(partial.frequency.at(at + 0.06)).toBeCloseTo(
+          (45 + (from - 45) * Math.exp(-1)) * (index + 1),
+        );
+        expect(context.level(partial, at + 0.001)).toBeCloseTo(peak, 8);
+        expect(context.level(partial, at + 0.101)).toBeCloseTo(peak * Math.exp(-1), 8);
+      });
+    });
+  }
+
+  const { advance, gains, sound, unlock } = soundFixture();
+  unlock();
+  sound.playFlight([], { defeats: ["fighter"] });
+  const [, first] = gains;
+  advance(0.104);
+  sound.playFlight([], { defeats: ["fighter"] });
+  expect(first!.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
+  advance(0.105);
+  sound.playFlight([], { defeats: ["fighter"] });
+  expect(first!.gain.setValueAtTime).toHaveBeenLastCalledWith(1, 0.105);
+  expect(first!.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, expect.closeTo(0.205));
+  expect(first!.disconnect).not.toHaveBeenCalled();
+});
+
+/** Expects a random run of -1 and 1 that turns only on a tick, at the documented volume. */
+function expectSteps(
+  entered: readonly number[],
+  ticks: (at: number) => number,
+  volume: (at: number) => number,
+): void {
+  const shares = entered.map((value, index) => value / volume(index / 48000));
+  expect(Math.max(...shares.map((share) => Math.abs(Math.abs(share) - 1)))).toBeLessThan(0.01);
+  const tick = (index: number) => Math.floor(ticks(index / 48000));
+  const turns = shares.flatMap((share, index) =>
+    index && Math.sign(share) !== Math.sign(shares[index - 1]!) ? [index] : [],
+  );
+  expect(turns.filter((index) => tick(index) === tick(index - 1))).toEqual([]);
+  // Half the ticks turn, on average.
+  const share = turns.length / tick(entered.length);
+  expect(share).toBeGreaterThan(0.35);
+  expect(share).toBeLessThan(0.65);
+}
+
+it("renders each defeat noise at a rate and level that fall as documented", () => {
+  const sampleRate = 48000;
+  for (const [voice, duration, from, to] of [
+    ["smallBlast", 0.54, 9000, 700],
+    ["mediumBeat", 0.3, 7000, 450],
+    ["mediumBlast", 0.82, 7000, 450],
+    ["largeBeat", 0.3, 5500, 300],
+    ["largeBlast", 1.12, 5500, 300],
+  ] as const) {
+    const samples = new Float32Array(sampleRate * duration);
+    // Undoing the high-pass sums every error before it, so leave out the fade in.
+    renderSteppedNoise(samples, sampleRate, { ...STEPPED_NOISES[voice], fadeIn: 0 });
+    // Undo the high-pass, then the low-pass, to read the noise that entered them.
+    const [low, high] = [1800, 120].map(
+      (frequency) => 1 - Math.exp((-2 * Math.PI * frequency) / sampleRate),
+    );
+    let removed = 0;
+    let last = 0;
+    const entered = Array.from(samples, (value) => {
+      const passed = (value + (1 - high!) * removed) / (1 - high!);
+      removed += high! * (passed - removed);
+      const before = (passed - last) / low! + last;
+      last = passed;
+      return before;
+    });
+    const fall = duration / 4;
+    expectSteps(
+      entered.slice(0, -sampleRate / 100),
+      (at) => to * at + (from - to) * fall * (1 - Math.exp(-at / fall)),
+      (at) => Math.exp((-3.2 * at) / duration),
+    );
+  }
+});
+
+it("plays the documented crunch and thud for a collision", () => {
+  const [crunch, thud] = tableRecords(
+    markdownTable(markdownSection(SPEC, "## Collision voice"), "Part"),
+  ).map((row) => ({
+    decay: parseFloat(row["Decay time constant"]!) / 1000,
+    duration: parseFloat(row.Duration!) / 1000,
+    gain: Number(row["Peak gain"]),
+  }));
+  const context = played({ collision: true });
+  const [noise, ...partials] = context.sources;
+  const [filter] = noise!.outputs;
+  expect([filter!.type, filter!.frequency.value, filter!.Q.value]).toEqual(["bandpass", 530, 1]);
+  expect(partials.map(({ type }) => type)).toEqual(["sine", "sine", "sine"]);
+  for (const [source, { decay, duration, gain }, share] of [
+    [noise!, crunch!, 1],
+    [partials[0]!, thud!, 1],
+    [partials[1]!, thud!, 0.35],
+    [partials[2]!, thud!, 0.2],
+  ] as const) {
+    const level = (at: number) => context.level(source, at) / (gain * share);
+    expect([level(0), level(0.001)]).toEqual([0, expect.closeTo(1) as number]);
+    expect(level(0.001 + decay)).toBeCloseTo(Math.exp(-1));
+    expect(level(duration - 0.005)).toBeCloseTo(level(duration - 0.01) / 2);
+    expect(level(duration)).toBeCloseTo(0, 6);
+  }
+  partials.forEach(({ frequency, stopAt }, index) => {
+    const pitch = (at: number) => frequency.at(at) / (index + 1);
+    expect([pitch(0), pitch(0.12)]).toEqual([
+      160,
+      expect.closeTo(48 + 112 * Math.exp(-1)) as number,
+    ]);
+    expect(stopAt).toBe(thud!.duration);
+  });
+  context.advanceTo(1);
+  noise!.onended!();
+  expect(context.live).toHaveLength(1);
+});
+
+it("renders each rock size at its documented noise rate, length and level", () => {
+  const rows = tableRecords(markdownTable(markdownSection(SPEC, "### Rock break voice"), "Size"));
+  const sampleRate = 48000;
+  for (const [size, name, voice] of [
+    ["huge", "Huge and large", "bigRock"],
+    ["large", "Huge and large", "bigRock"],
+    ["medium", "Medium", "mediumRock"],
+    ["small", "Small", "smallRock"],
+  ] as const) {
+    const row = rows.find(({ Size }) => Size === name)!;
+    const context = played({ rockBreaks: [{ id: "rock", size }] });
+    const [source] = context.sources;
+    expect(context.level(source!, 0)).toBe(Number(row.Gain));
+    const duration = parseFloat(row.Duration!) / 1000;
+    expect(source!.buffer).toMatchObject({ length: context.sampleRate * duration });
+
+    const rate = parseFloat(row["Noise rate"]!);
+    const samples = new Float32Array(sampleRate * duration);
+    renderSteppedNoise(samples, sampleRate, STEPPED_NOISES[voice]);
+    // Undo the one-pole filter to read the noise that entered it, clear of both fades.
+    const smoothing = 1 - Math.exp((-2 * Math.PI * 110) / sampleRate);
+    const entered = (index: number) =>
+      (samples[index]! - samples[index - 1]!) / smoothing + samples[index - 1]!;
+    const hold = sampleRate / rate;
+    const held = Array.from({ length: rate * duration - 20 * (rate / 1000) }, (_, tick) => {
+      const start = (tick + 2 * (rate / 1000)) * hold;
+      return { at: start / sampleRate, first: entered(start + 1), last: entered(start + hold - 1) };
+    });
+    // Each value holds for a whole tick unless the volume steps inside it.
+    expect(held.filter(({ first, last }) => Math.abs(first - last) > 0.01).length).toBeLessThan(15);
+    for (let step = 0; step < 14; step++) {
+      const inStep = held.filter(({ at }) => Math.floor((at / duration) * 15) === step);
+      const peak = Math.max(...inStep.map(({ first }) => Math.abs(first)));
+      const volume = 1 - step / 15;
+      expect(peak).toBeLessThan(volume * 1.01);
+      expect(peak).toBeGreaterThan(volume * 0.99);
+    }
+    expect(samples[0]).toBeCloseTo(0);
+    expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001);
+  }
+});
+
+it("plays the documented burn for a missile launch, Ada's louder than an enemy's", () => {
+  const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Missile voice"), "Missile"));
+  const sampleRate = 48000;
+  const seconds = (cell: string) => parseFloat(cell) / 1000;
+  for (const [weapon, name] of [
+    ["heavyMissile", "Heavy"],
+    ["rapidMissile", "Rapid"],
+  ] as const) {
+    const row = rows.find(({ Missile }) => Missile === name)!;
+    const duration = seconds(row.Duration!);
+    for (const [audio, gain] of [
+      [{ playerRelease: weapon }, row["Ada's gain"]],
+      [{ enemyRelease: weapon }, row["Enemy gain"]],
+    ] as const) {
+      const context = played(audio);
+      expect(context.sources).toHaveLength(1);
+      expect(context.level(context.sources[0]!, 0)).toBe(Number(gain));
+      expect(context.sources[0]!.buffer).toMatchObject({ length: context.sampleRate * duration });
+      const lowered = played(audio, ["damage"]);
+      expect(lowered.level(lowered.sources.at(-1)!, 0)).toBeCloseTo(Number(gain) * 0.55, 8);
+    }
+
+    const samples = new Float32Array(sampleRate * duration);
+    renderSteppedNoise(samples, sampleRate, STEPPED_NOISES[weapon]);
+    // Undo both one-pole filters to read the noise that entered them, clear of the last fade.
+    const undo = (output: ArrayLike<number>, lowpass: number) => {
+      const smoothing = 1 - Math.exp((-2 * Math.PI * lowpass) / sampleRate);
+      return Array.from(output, (value, index) => {
+        const last = index ? output[index - 1]! : 0;
+        return (value - last) / smoothing + last;
+      });
+    };
+    const entered = undo(undo(samples, 420), 160);
+    const swell = seconds(row.Swell!);
+    const decay = seconds(row["Decay time constant"]!);
+    const volume = (at: number) => (at < swell ? at / swell : Math.exp((swell - at) / decay));
+    const shares = Array.from({ length: (duration - 0.01) * 12000 }, (_, tick) => {
+      // Each value holds for four samples.
+      const [first, last] = [4 * tick + 1, 4 * tick + 3].map(
+        (index) => entered[index]! / volume(index / sampleRate),
+      );
+      expect(Math.abs(first! - last!)).toBeLessThan(0.05);
+      return Math.abs(first!);
+    });
+    for (let start = 0; start + 300 <= shares.length; start += 300) {
+      const peak = Math.max(...shares.slice(start, start + 300));
+      expect(peak).toBeGreaterThan(0.95);
+      expect(peak).toBeLessThan(1.05);
+    }
+    expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001);
+  }
+});
+
+it("limits player releases to one in 65 ms and enemy releases to one in 120 ms", () => {
+  const { advance, sound, tones, unlock } = soundFixture();
+  const pitches = () => tones.splice(0).map(({ pitch }) => pitch);
+  const both = { enemyRelease: "other", playerRelease: "laser" } as const;
+  unlock();
+  sound.playFlight([], both);
+  expect(pitches()).toEqual([820, 830]);
+  advance(0.064);
+  sound.playFlight([], both);
+  expect(pitches()).toEqual([]);
   advance(0.119);
-  sound.playFlight([], { enemyRelease: true });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([850, 245, 350]);
+  sound.playFlight([], both);
+  expect(pitches()).toEqual([820]);
   advance(0.12);
-  sound.playFlight(["damage"], { enemyRelease: true, ordinaryDamage: true });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([850, 245, 350, 110, 245, 350]);
-  expect(peak(-3)).toBe(0.025);
-  expect(peak(-2)).toBeCloseTo(0.0113 * 0.55, 8);
-  expect(peak(-1)).toBeCloseTo(0.0063 * 0.55, 8);
+  sound.playFlight([], both);
+  expect(pitches()).toEqual([830]);
+});
+
+it("plays each hit's documented voices beside the tone lane, the gravest target hit alone", () => {
+  const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
+  const seconds = (cell: string) => parseFloat(cell) / 1000;
+  for (const [kinds, names] of [
+    [["hit"], ["Rock hit"]],
+    [["hit", "enemyHit"], ["Enemy hit"]],
+    [["hit", "enemyHit", "disabled"], ["Weapon destroyed"]],
+    [
+      ["damage", "enemyHit"],
+      ["Enemy hit", "Ada hit"],
+    ],
+  ] as const) {
+    const context = played({}, [...kinds, "pickup"]);
+    const sources = [...context.sources];
+    expect(sources.pop()!.frequency.at(0)).toBe(520);
+    // Each voice plays its noise before its tones.
+    const parts = names.flatMap((name) =>
+      rows
+        .filter(({ Cue }) => Cue === name)
+        .sort((a, b) => Number(b.Part === "Rough noise") - Number(a.Part === "Rough noise")),
+    );
+    for (const part of parts) {
+      const start = seconds(part.Start!);
+      const duration = seconds(part.Duration!);
+      const gain = Number(part.Gain);
+      if (part.Part === "Rough noise") {
+        const source = sources.shift()!;
+        expect([source.kind, source.startAt]).toEqual(["buffer", start]);
+        expect(source.buffer).toMatchObject({ length: context.sampleRate * duration });
+        expect(context.level(source, start)).toBe(gain);
+        continue;
+      }
+      const [from, to] = part["Pitch or noise rate"]!.split(" to ").map(parseFloat);
+      const fall = seconds(part["Fall time constant"]!);
+      const decay = seconds(part["Decay time constant"]!);
+      for (const multiple of [1, 3, 5]) {
+        const source = sources.shift()!;
+        const level = (at: number) => (context.level(source, start + at) * multiple) / gain;
+        expect([source.type, source.startAt, source.stopAt]).toEqual([
+          "sine",
+          start,
+          expect.closeTo(start + duration),
+        ]);
+        expect(source.frequency.at(start)).toBeCloseTo(from! * multiple);
+        expect(source.frequency.at(start + fall)).toBeCloseTo(
+          (to! + (from! - to!) * Math.exp(-1)) * multiple,
+        );
+        expect(level(0.001)).toBeCloseTo(1);
+        expect(level(0.001 + decay)).toBeCloseTo(Math.exp(-1));
+        expect(level(duration)).toBeCloseTo(0, 6);
+      }
+    }
+    expect(sources).toEqual([]);
+  }
+});
+
+it("renders each hit noise at its documented rate and decay", () => {
+  const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
+  const sampleRate = 48000;
+  for (const [name, voice] of [
+    ["Rock hit", "rockHit"],
+    ["Weapon destroyed", "weaponDestroyed"],
+  ] as const) {
+    const row = rows.find(({ Cue, Part }) => Cue === name && Part === "Rough noise")!;
+    const duration = parseFloat(row.Duration!) / 1000;
+    const decay = parseFloat(row["Decay time constant"]!) / 1000;
+    const samples = new Float32Array(sampleRate * duration);
+    renderSteppedNoise(samples, sampleRate, { ...STEPPED_NOISES[voice], fadeIn: 0 });
+    const smoothing = 1 - Math.exp((-2 * Math.PI * 1500) / sampleRate);
+    const entered = Array.from(samples, (value, index) => {
+      const last = index ? samples[index - 1]! : 0;
+      return (value - last) / smoothing + last;
+    });
+    const rate = parseFloat(row["Pitch or noise rate"]!);
+    expectSteps(
+      entered.slice(0, -sampleRate / 100),
+      (at) => at * rate,
+      (at) => Math.exp(-at / decay),
+    );
+  }
+});
+
+it("limits target hits to one in 120 ms and Ada's own to one in 200 ms", () => {
+  const { advance, sound, tones, unlock } = soundFixture();
+  const pitches = () => tones.splice(0).map(({ pitch }) => pitch);
+  const [blip, ada] = [
+    [1500, 4500, 7500],
+    [330, 990, 1650, 260, 780, 1300],
+  ];
+  unlock();
+  sound.play(["enemyHit", "damage"]);
+  expect(pitches()).toEqual([...blip!, ...ada!]);
+  advance(0.119);
+  sound.play(["enemyHit", "damage"]);
+  expect(pitches()).toEqual([]);
+  advance(0.12);
+  sound.play(["enemyHit", "damage"]);
+  expect(pitches()).toEqual(blip);
+  advance(0.2);
+  sound.play(["enemyHit", "damage"]);
+  expect(pitches()).toEqual(ada);
+});
+
+it("drops the hits that a bump or a wreck already sounds", () => {
+  const pitches = (audio: FlightAudio, kinds: FeedbackKind[]) =>
+    played(audio, kinds)
+      .sources.filter(({ kind }) => kind === "wave")
+      .map(({ frequency, startAt }) => frequency.at(startAt));
+  const thud = [160, 320, 480];
+  const ada = [330, 990, 1650, 260, 780, 1300];
+  const bump = { collision: true, collisionDamage: true } as const;
+  expect(pitches(bump, ["damage", "hit", "enemyHit"])).toEqual(thud);
+  expect(pitches({ ...bump, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...thud]);
+  expect(pitches({ defeats: ["fighter"] }, ["disabled"])).toEqual([190, 380, 570]);
+  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([
+    1500, 4500, 7500, 190, 380, 570,
+  ]);
 });
 
 const peakOf = (gain: { gain: { linearRampToValueAtTime: { mock: { calls: unknown[][] } } } }) =>
   gain.gain.linearRampToValueAtTime.mock.calls[0]?.[0] as number | undefined;
 
-it("limits each rock break, blast and mine pop to 120 ms and lowers them during combat", () => {
+it("limits each rock break, blast and mine pop to 120 ms and keeps them at full level", () => {
   const { advance, bursts, gains, sound, unlock } = soundFixture();
-  const rock = [1250, 820, 520];
   unlock();
-  sound.playFlight([], { rockBreaks: ["one", "two"] });
-  expect(bursts.map(({ pitch }) => pitch)).toEqual(rock);
-  expect(bursts.map(({ at }) => at)).toEqual([0, 0.045, 0.105]);
-  expect(gains.slice(1).map(peakOf)).toEqual([0.034, 0.03, 0.027]);
+  const small = { id: "one", size: "small" } as const;
+  const rockPeaks = () =>
+    gains
+      .filter(({ gain }) => !gain.linearRampToValueAtTime.mock.calls.length)
+      .flatMap(({ gain }) => gain.setValueAtTime.mock.calls.map(([peak]) => peak as number));
+  sound.playFlight([], { rockBreaks: [small, { id: "two", size: "medium" }, small] });
+  expect(rockPeaks()).toEqual([0.0845]);
 
   advance(0.119);
-  sound.playFlight([], { blast: true, minePop: true, rockBreaks: ["three"] });
-  expect(bursts.map(({ pitch }) => pitch)).toEqual([...rock, 1900, 420, 950]);
+  sound.playFlight([], { blast: true, minePop: true, rockBreaks: [small] });
+  expect(bursts.map(({ pitch }) => pitch)).toEqual([1900, 420, 950]);
+  expect(rockPeaks()).toHaveLength(1);
   advance(0.12);
-  const before = gains.length;
-  sound.playFlight([], { collision: true, rockBreaks: ["four"] });
-  expect(bursts.slice(6).map(({ pitch }) => pitch)).toEqual([530, ...rock]);
-  expect(gains.slice(before).map(peakOf).slice(-3)).toEqual([
-    0.034 * 0.55,
-    0.03 * 0.55,
-    0.027 * 0.55,
-  ]);
+  sound.playFlight([], { collision: true, rockBreaks: [small] });
+  expect(rockPeaks()).toEqual([0.0845, 0.0948]);
   advance(0.25);
   sound.playFlight(["damage"], { blast: true, minePop: true, ordinaryDamage: true });
-  expect(gains.slice(-5).map(peakOf)).toEqual(
-    [0.03, 0.034, 0.014, 0.017, 0.012].map((peak) => peak * 0.55),
-  );
+  expect(gains.slice(-5).map(peakOf)).toEqual([0.137, 0.155, 0.064, 0.126, 0.089]);
 });
 
 it("sounds critical shield beside damage and cancels it, not later cues, on emergency return", () => {
   const { advance, gains, setState, sound, tones, unlock } = soundFixture();
   unlock();
   sound.playFlight(["damage"], { criticalShield: true, ordinaryDamage: true });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([110, 392, 392, 392]);
-  const flightOutput = gains[1]!;
+  expect(tones.map(({ pitch }) => pitch)).toEqual([330, 990, 1650, 260, 780, 1300, 392, 392, 392]);
+  // Each of Ada's two hit tones takes a gain and one for each harmonic.
+  const flightOutput = gains[8]!;
   advance(0.1);
   sound.playCue("emergencyReturn");
   expect(flightOutput.disconnect).toHaveBeenCalledOnce();
-  expect(tones.slice(4)).toEqual([
+  expect(tones.slice(9)).toEqual([
     { at: 0.25, pitch: 587 },
     { at: expect.closeTo(0.43) as number, pitch: 440 },
     { at: 0.61, pitch: 294 },
   ]);
-  const cueOutput = gains.find(
-    (gain) => gain !== flightOutput && gain.connect.mock.calls.length && peakOf(gain) === undefined,
-  )!;
+  const cueOutput = gains.find((gain) => gains.indexOf(gain) > 8 && peakOf(gain) === undefined)!;
   expect(cueOutput.disconnect).not.toHaveBeenCalled();
 
   sound.enabled = false;
@@ -276,7 +726,7 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
   setState("suspended");
   sound.playCue("achievement");
   sound.playFlight([], { blast: true, criticalShield: true });
-  expect(tones).toHaveLength(7);
+  expect(tones).toHaveLength(12);
 });
 
 it("plays step cues beside the tone lane and gives a transaction the lane", () => {
@@ -284,8 +734,8 @@ it("plays step cues beside the tone lane and gives a transaction the lane", () =
   sound.playCue("jumpDeparture");
   expect(tones).toEqual([]);
   unlock();
-  sound.play(["upgrade", "damage", "outOfAmmo"]);
-  expect(tones.map(({ pitch }) => pitch)).toEqual([520, 780, 294, 110]);
+  sound.play(["upgrade", "teleport", "outOfAmmo"]);
+  expect(tones.map(({ pitch }) => pitch)).toEqual([520, 780, 294, 160]);
   expect(bursts).toHaveLength(2);
   advance(0.05);
   sound.play(["dock"]);
@@ -299,8 +749,7 @@ it("plays step cues beside the tone lane and gives a transaction the lane", () =
 });
 
 it("plays every voice in the event cue table at its documented values", () => {
-  const spec = readFileSync(new URL("../../art/flight-sound.md", import.meta.url), "utf8");
-  const [, section] = spec.split("### Event cue voices");
+  const [, section] = SPEC.split("### Event cue voices");
   const table = section!
     .split("### ")[0]!
     .split("\n")
@@ -316,7 +765,6 @@ it("plays every voice in the event cue table at its documented values", () => {
     Blast: { blast: true },
     "Critical shield": { criticalShield: true },
     "Mine pop": { minePop: true },
-    "Rock break": { rockBreaks: ["rock"] },
   } satisfies Record<string, FlightAudio>;
   const others = {
     Achievement: "achievement",

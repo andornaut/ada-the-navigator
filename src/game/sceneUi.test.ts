@@ -1068,7 +1068,7 @@ describe("in-flight weapon selection", () => {
     expect(feedback).toHaveBeenLastCalledWith(
       scene,
       false,
-      { playerRelease: true },
+      { playerRelease: "rapidMissile" },
       model.flightEvents,
     );
     expect(current.ammo.rapidMissile).toBe(0);

@@ -66,7 +66,7 @@ export function firePlayerWeapon(
     events,
   );
   if (volley.projectiles.length) {
-    flightAudio(flight).playerRelease = true;
+    flightAudio(flight).playerRelease = weapon;
   }
   flight.fireCooldown += volley.interval;
   // Release the full fan before spending its unit and potentially switching to Laser.

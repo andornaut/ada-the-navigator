@@ -5,19 +5,24 @@ import {
 import type { VisibilitySource } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 
 import type { FeedbackKind } from "../art/index.ts";
+import { ASTEROID_SIZES, type AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
-import { Music } from "./music.ts";
+import { LOWPASS_Q, Music } from "./music.ts";
+import {
+  FADE_OUT,
+  renderSteppedNoise,
+  STEPPED_NOISES,
+  type SteppedVoice,
+  whiteNoise,
+} from "./steppedNoise.ts";
 
 export type { Music } from "./music.ts";
 
-type ToneKind = Exclude<FeedbackKind, EventCue>;
+type ToneKind = Exclude<FeedbackKind, EventCue | HitKind>;
 const tones: Record<ToneKind, [number, number]> = {
   credit: [520, 780],
-  damage: [110, 70],
   deposit: [440, 660],
-  disabled: [180, 80],
-  hit: [230, 160],
   pickup: [520, 780],
   teleport: [160, 640],
 };
@@ -35,14 +40,14 @@ const cueVoices = {
     ["triangle", 270, 1047, 1047, 0.012, 50, 280],
   ],
   blast: [
-    ["noise", 0, 1900, 0.03, 45],
-    ["noise", 30, 420, 0.034, 220],
-    ["triangle", 20, 260, 70, 0.014, 150, 180],
+    ["noise", 0, 1900, 0.137, 45],
+    ["noise", 30, 420, 0.155, 220],
+    ["triangle", 20, 260, 70, 0.064, 150, 180],
   ],
   criticalShield: [
-    ["sine", 0, 392, 392, 0.02, 50, 90],
-    ["sine", 140, 392, 392, 0.02, 50, 90],
-    ["sine", 280, 392, 392, 0.02, 50, 90],
+    ["sine", 0, 392, 392, 0.037, 50, 90],
+    ["sine", 140, 392, 392, 0.037, 50, 90],
+    ["sine", 280, 392, 392, 0.037, 50, 90],
   ],
   dock: [
     ["triangle", 0, 355, 180, 0.0226, 90, 120],
@@ -62,18 +67,13 @@ const cueVoices = {
     ["noise", 60, 1400, 0.01, 280],
   ],
   minePop: [
-    ["noise", 0, 950, 0.017, 50],
-    ["triangle", 0, 340, 120, 0.012, 60, 75],
+    ["noise", 0, 950, 0.126, 50],
+    ["triangle", 0, 340, 120, 0.089, 60, 75],
   ],
   outOfAmmo: [
     ["noise", 0, 2400, 0.02, 18],
     ["noise", 70, 2400, 0.02, 18],
     ["triangle", 140, 294, 277, 0.017, 60, 90],
-  ],
-  rockBreak: [
-    ["noise", 0, 1250, 0.034, 40],
-    ["noise", 45, 820, 0.03, 50],
-    ["noise", 105, 520, 0.027, 70],
   ],
   transaction: [
     ["sine", 0, 660, 660, 0.013, 40, 70],
@@ -89,7 +89,7 @@ const cueVoices = {
   ],
 } as const satisfies Record<string, readonly Voice[]>;
 type Cue = keyof typeof cueVoices;
-/** The cues that take the flight mix's repeat limit and combat level. */
+/** The explosions that share the flight mix's repeat limit. */
 const combatCues = ["blast", "minePop", "rockBreak"] as const;
 type CombatCue = (typeof combatCues)[number];
 type EventCue = Exclude<Cue, CombatCue | "criticalShield">;
@@ -105,24 +105,126 @@ const actionTones = {
   undock: [180, 355, "triangle"],
 } as const;
 type ActionCue = keyof typeof actionTones | "useRefused";
+// art/flight-sound.md "Laser voices", in Hz and seconds.
+const zaps = {
+  enemy: { decay: 0.2, fall: 0.18, from: 830, gain: 0.0042, to: 630 },
+  player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0065, to: 110 },
+} as const;
+const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
+// art/flight-sound.md "Collision voice", in Hz and seconds.
+const crunch = { bandpass: 530, decay: 0.04, duration: 0.14, gain: 0.098 };
+interface Tone {
+  readonly decay: number;
+  readonly duration: number;
+  readonly from: number;
+  readonly gain: number;
+  /** Each sine's multiple of the pitch and its share of the gain. */
+  readonly harmonics: readonly (readonly [number, number])[];
+  readonly pitchDecay: number;
+  readonly to: number;
+}
+const thudHarmonics = [
+  [1, 1],
+  [2, 0.35],
+  [3, 0.2],
+] as const;
+const hullThud: Tone = {
+  decay: 0.12,
+  duration: 0.42,
+  from: 160,
+  gain: 0.044,
+  harmonics: thudHarmonics,
+  pitchDecay: 0.12,
+  to: 48,
+};
+// art/flight-sound.md "Hit voices", in Hz and seconds.
+const buzz = (
+  [from, to]: readonly [number, number],
+  pitchDecay: number,
+  gain: number,
+  decay: number,
+  duration: number,
+): Tone => ({
+  decay,
+  duration,
+  from,
+  gain,
+  harmonics: [
+    [1, 1],
+    [3, 1 / 3],
+    [5, 1 / 5],
+  ],
+  pitchDecay,
+  to,
+});
+interface HitVoice {
+  readonly noise?: readonly [SteppedVoice, number];
+  /** Each tone after its start. */
+  readonly tones?: readonly (readonly [number, Tone])[];
+}
+/** The hits on a target, in the order an earlier one plays over a later. */
+const targetHits = ["disabled", "enemyHit", "hit"] as const;
+type HitKind = (typeof targetHits)[number] | "damage";
+const hitVoices: Record<HitKind, HitVoice> = {
+  damage: {
+    tones: [
+      [0, buzz([330, 110], 0.05, 0.0292, 0.06, 0.15)],
+      [0.13, buzz([260, 80], 0.06, 0.0292, 0.07, 0.2)],
+    ],
+  },
+  disabled: {
+    noise: ["weaponDestroyed", 0.0128],
+    tones: [[0, buzz([900, 150], 0.08, 0.0107, 0.09, 0.3)]],
+  },
+  enemyHit: { tones: [[0, buzz([1500, 520], 0.025, 0.0146, 0.04, 0.1)]] },
+  hit: { noise: ["rockHit", 0.0179] },
+};
+const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
+// art/flight-sound.md "Rock break voice": each size's noise and gain.
+const rockVoices = {
+  huge: ["bigRock", 0.087],
+  large: ["bigRock", 0.087],
+  medium: ["mediumRock", 0.0845],
+  small: ["smallRock", 0.0948],
+} as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
+// art/flight-sound.md "Missile voice".
+const missileGains = { enemy: 0.032, player: 0.049 };
+/** The fades that keep the crunch and falling tones from clicking. */
+const edges = { attack: 0.001, release: FADE_OUT };
 const soundInterval = 0.12;
+const damageInterval = 0.2;
 const refusalInterval = 0.25;
 const refusalNote = { fade: 0.044, glide: 0.026 };
-const defeatBeats = {
-  large: [
-    [0, 0.011, 0.08],
-    [0.125, 0.013, 0.095],
-    [0.265, 0.015, 0.105],
-    [0.41, 0.03, 0.27],
-  ],
-  medium: [
-    [0, 0.014, 0.075],
-    [0.11, 0.025, 0.155],
-  ],
-  small: [[0, 0.021, 0.105]],
+// art/flight-sound.md "Defeat voice", in Hz and seconds: each beat's start, level and
+// noise, and the gain of its noise and thud.
+const defeats = {
+  large: {
+    beats: [
+      [0, 0.6, "largeBeat"],
+      [0.125, 0.66, "largeBeat"],
+      [0.265, 0.78, "largeBeat"],
+      [0.41, 1.2, "largeBlast"],
+    ],
+    gain: 0.0197,
+    thud: 130,
+    window: 0.68,
+  },
+  medium: {
+    beats: [
+      [0, 0.6, "mediumBeat"],
+      [0.11, 1, "mediumBlast"],
+    ],
+    gain: 0.021,
+    thud: 160,
+    window: 0.265,
+  },
+  small: { beats: [[0, 0.8, "smallBlast"]], gain: 0.0262, thud: 190, window: 0.105 },
 } as const;
+const defeatThud = { decay: 0.1, longest: 0.4, pitchDecay: 0.06, to: 45 };
+/** A new defeat fades the last one's tail out over this time. */
+const defeatFade = 0.1;
 
-function wreckSize(archetype: EnemyArchetype): keyof typeof defeatBeats {
+function wreckSize(archetype: EnemyArchetype): keyof typeof defeats {
   switch (archetype) {
     case "capital":
     case "frigate":
@@ -156,7 +258,10 @@ export class FeedbackSound {
   private defeatBus: GainNode | undefined;
   private cueBus: GainNode | undefined;
   private noiseBuffer: AudioBuffer | undefined;
+  private readonly steppedBuffers = new Map<SteppedVoice, AudioBuffer>();
   private defeatingUntil = -Infinity;
+  private lastDamage = -Infinity;
+  private lastTargetHit = -Infinity;
   private lastPlayerRelease = -Infinity;
   private lastEnemyRelease = -Infinity;
   private readonly lastCombatCue: Record<CombatCue, number> = {
@@ -208,17 +313,40 @@ export class FeedbackSound {
   play(kinds: readonly FeedbackKind[]): void {
     kinds.filter(isEventCue).forEach((cue) => this.playCue(cue));
     const context = this.runningContext();
-    if (!context || context.currentTime - this.lastSound < soundInterval) {
+    if (!context) {
       return;
     }
-    const lane = kinds.filter((kind): kind is ToneKind => !isEventCue(kind));
-    const kind = lane.find((kind) => kind === "damage") ?? lane[0];
-    if (!kind) {
+    this.playHits(context, kinds);
+    const kind = kinds.find((kind): kind is ToneKind => !isEventCue(kind) && !isHit(kind));
+    if (!kind || context.currentTime - this.lastSound < soundInterval) {
       return;
     }
     this.lastSound = context.currentTime;
     const [start, end] = tones[kind];
     this.sweep(context, start, end, "sine", 0.025);
+  }
+
+  /** Hits sound beside the tone lane: one on a target, and one on Ada. */
+  private playHits(context: AudioContext, kinds: readonly FeedbackKind[]): void {
+    const at = context.currentTime;
+    const target = targetHits.find((kind) => kinds.includes(kind));
+    if (target && at - this.lastTargetHit >= soundInterval) {
+      this.lastTargetHit = at;
+      this.playHit(context, at, hitVoices[target]);
+    }
+    if (kinds.includes("damage") && at - this.lastDamage >= damageInterval) {
+      this.lastDamage = at;
+      this.playHit(context, at, hitVoices.damage);
+    }
+  }
+
+  private playHit(context: AudioContext, at: number, { noise, tones = [] }: HitVoice): void {
+    if (noise) {
+      this.playStepped(context, context.destination, noise[0], at, noise[1]);
+    }
+    for (const [start, tone] of tones) {
+      this.playTone(context, context.destination, at + start, tone);
+    }
   }
 
   playAction(cue: ActionCue): void {
@@ -274,7 +402,7 @@ export class FeedbackSound {
         ? kinds.filter(
             (kind) =>
               !(bumpedShield && kind === "damage") &&
-              !(audio.collision && kind === "hit") &&
+              !(audio.collision && (kind === "hit" || kind === "enemyHit")) &&
               !(audio.defeats && kind === "disabled"),
           )
         : kinds,
@@ -300,16 +428,24 @@ export class FeedbackSound {
     if (audio.defeats && at >= this.defeatingUntil) {
       this.playDefeat(context, output, audio.defeats, at);
     }
+    // Weapons alone give way to combat: hits and explosions always play in full.
     const level =
       kinds.includes("damage") || audio.collision || at < this.defeatingUntil ? 0.55 : 1;
     if (audio.collision) {
-      this.noise(context, output, at, "bandpass", 530, 0.018, 0.085);
-      this.sweep(context, 84, 48, "sine", 0.015, { at, fade: 0.09, glide: 0.07, output });
+      this.playCollision(context, output, at);
     }
     for (const cue of due) {
       if (at - this.lastCombatCue[cue] >= soundInterval) {
         this.lastCombatCue[cue] = at;
-        this.playVoices(context, output, cue, at, level);
+        if (cue === "rockBreak") {
+          // Rocks that break in one step share the largest one's voice.
+          const broken = audio.rockBreaks!.map(({ size }) => size);
+          const [voice, gain] =
+            rockVoices[ASTEROID_SIZES.findLast((size) => broken.includes(size))!];
+          this.playStepped(context, output, voice, at, gain);
+        } else {
+          this.playVoices(context, output, cue, at);
+        }
       }
     }
     if (audio.criticalShield) {
@@ -318,28 +454,28 @@ export class FeedbackSound {
     }
     if (audio.playerRelease && at - this.lastPlayerRelease >= 0.065) {
       this.lastPlayerRelease = at;
-      this.sweep(context, 850, 380, "triangle", 0.015 * level, {
-        at,
-        fade: 0.065,
-        glide: 0.065,
-        output,
-      });
-      this.noise(context, output, at, "bandpass", 1800, 0.009 * level, 0.02);
+      const weapon = audio.playerRelease;
+      if (weapon === "laser" || weapon === "multiLaser") {
+        this.zap(context, output, at, zaps.player, level);
+      } else if (weapon === "heavyMissile" || weapon === "rapidMissile") {
+        this.playStepped(context, output, weapon, at, missileGains.player * level);
+      } else {
+        this.sweep(context, 850, 380, "triangle", 0.015 * level, {
+          at,
+          fade: 0.065,
+          glide: 0.065,
+          output,
+        });
+        this.noise(context, output, at, 1800, 0.009 * level, 0.02);
+      }
     }
     if (audio.enemyRelease && at - this.lastEnemyRelease >= 0.12) {
       this.lastEnemyRelease = at;
-      this.sweep(context, 245, 430, "triangle", 0.0113 * level, {
-        at,
-        fade: 0.045,
-        glide: 0.04,
-        output,
-      });
-      this.sweep(context, 350, 230, "triangle", 0.0063 * level, {
-        at: at + 0.045,
-        fade: 0.04,
-        glide: 0.03,
-        output,
-      });
+      if (audio.enemyRelease === "other") {
+        this.zap(context, output, at, zaps.enemy, level);
+      } else {
+        this.playStepped(context, output, audio.enemyRelease, at, missileGains.enemy * level);
+      }
     }
   }
 
@@ -349,21 +485,15 @@ export class FeedbackSound {
     return bus;
   }
 
-  private playVoices(
-    context: AudioContext,
-    output: GainNode,
-    cue: Cue,
-    at: number,
-    level = 1,
-  ): void {
+  private playVoices(context: AudioContext, output: GainNode, cue: Cue, at: number): void {
     for (const voice of cueVoices[cue] as readonly Voice[]) {
       const start = at + voice[1] / 1000;
       if (voice[0] === "noise") {
         const [, , frequency, gain, duration] = voice;
-        this.noise(context, output, start, "bandpass", frequency, gain * level, duration / 1000);
+        this.noise(context, output, start, frequency, gain, duration / 1000);
       } else {
         const [wave, , from, to, gain, glide, fade] = voice;
-        this.sweep(context, from, to, wave, gain * level, {
+        this.sweep(context, from, to, wave, gain, {
           at: start,
           fade: fade / 1000,
           glide: glide / 1000,
@@ -380,25 +510,24 @@ export class FeedbackSound {
     at: number,
   ): void {
     const sizes = archetypes.map(wreckSize);
-    const beats =
-      defeatBeats[
-        sizes.includes("large") ? "large" : sizes.includes("medium") ? "medium" : "small"
-      ];
-    const [offset, , duration] = beats.at(-1)!;
-    this.stopDefeat();
-    this.defeatingUntil = at + offset + duration;
+    const { beats, gain, thud, window } =
+      defeats[sizes.includes("large") ? "large" : sizes.includes("medium") ? "medium" : "small"];
+    this.defeatBus?.gain.setValueAtTime(1, at);
+    this.defeatBus?.gain.linearRampToValueAtTime(0, at + defeatFade);
+    this.defeatingUntil = at + window;
     const group = context.createGain();
     group.connect(output);
     this.defeatBus = group;
-    for (const [offset, peak, duration] of beats) {
+    const { longest, ...shape } = defeatThud;
+    for (const [offset, level, voice] of beats) {
       const start = at + offset;
-      this.noise(context, group, start, "lowpass", 950, peak, duration);
-      this.sweep(context, 145, 52, "sine", peak / 2, {
-        at: start,
-        fade: duration,
-        glide: duration * 0.8,
-        output: group,
-        stop: duration,
+      this.playStepped(context, group, voice, start, gain * level);
+      this.playTone(context, group, start, {
+        ...shape,
+        duration: Math.min(STEPPED_NOISES[voice].duration, longest),
+        from: thud,
+        gain: gain * level,
+        harmonics: thudHarmonics,
       });
     }
   }
@@ -425,7 +554,6 @@ export class FeedbackSound {
     context: AudioContext,
     output: AudioNode,
     at: number,
-    type: BiquadFilterType,
     frequency: number,
     peak: number,
     duration: number,
@@ -433,7 +561,7 @@ export class FeedbackSound {
     const source = context.createBufferSource();
     source.buffer = this.noiseSamples(context);
     const filter = context.createBiquadFilter();
-    filter.type = type;
+    filter.type = "bandpass";
     filter.frequency.setValueAtTime(frequency, at);
     const gain = context.createGain();
     gain.gain.setValueAtTime(0, at);
@@ -457,10 +585,9 @@ export class FeedbackSound {
         context.sampleRate,
       );
       const samples = this.noiseBuffer.getChannelData(0);
-      let seed = 1;
+      const next = whiteNoise();
       for (let index = 0; index < samples.length; index++) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        samples[index] = seed / 2147483648 - 1;
+        samples[index] = next();
       }
     }
     return this.noiseBuffer;
@@ -486,8 +613,7 @@ export class FeedbackSound {
       fade = 0.12,
       glide = 0.09,
       output = context.destination as AudioNode,
-      stop = fade + 0.01,
-    }: { at?: number; fade?: number; glide?: number; output?: AudioNode; stop?: number } = {},
+    }: { at?: number; fade?: number; glide?: number; output?: AudioNode } = {},
   ): void {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
@@ -503,7 +629,154 @@ export class FeedbackSound {
       gain.disconnect();
     };
     oscillator.start(at);
-    oscillator.stop(at + stop);
+    oscillator.stop(at + fade + 0.01);
+  }
+
+  /**
+   * A gain that rises to its peak, decays toward a share of it by a time constant, then fades to
+   * silence once `hold` has passed.
+   */
+  private decay(
+    context: AudioContext,
+    output: AudioNode,
+    at: number,
+    peak: number,
+    {
+      attack,
+      decay,
+      floor = 0,
+      hold,
+      release,
+    }: { attack: number; decay: number; floor?: number; hold: number; release: number },
+  ): GainNode {
+    const node = context.createGain();
+    const { gain } = node;
+    gain.setValueAtTime(0, at);
+    gain.linearRampToValueAtTime(peak, at + attack);
+    gain.setTargetAtTime(peak * floor, at + attack, decay);
+    // The fade needs a set start: the level the decay has reached.
+    const reached = floor + (1 - floor) * Math.exp((attack - hold) / decay);
+    gain.setValueAtTime(peak * reached, at + hold);
+    gain.linearRampToValueAtTime(0, at + hold + release);
+    node.connect(output);
+    return node;
+  }
+
+  private playCollision(context: AudioContext, output: AudioNode, at: number): void {
+    const source = context.createBufferSource();
+    source.buffer = this.noiseSamples(context);
+    const filter = context.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = crunch.bandpass;
+    const crunchGain = this.decay(context, output, at, crunch.gain, {
+      ...edges,
+      decay: crunch.decay,
+      hold: crunch.duration - edges.release,
+    });
+    source.connect(filter).connect(crunchGain);
+    source.onended = () => {
+      source.disconnect();
+      filter.disconnect();
+      crunchGain.disconnect();
+    };
+    source.start(at, 0, crunch.duration);
+
+    this.playTone(context, output, at, hullThud);
+  }
+
+  /** A falling sine with its harmonics, so small speakers still carry a low one. */
+  private playTone(context: AudioContext, output: AudioNode, at: number, tone: Tone): void {
+    const envelope = this.decay(context, output, at, tone.gain, {
+      ...edges,
+      decay: tone.decay,
+      hold: tone.duration - edges.release,
+    });
+    const partials = tone.harmonics.map(([multiple, share]) => {
+      const oscillator = context.createOscillator();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(tone.from * multiple, at);
+      oscillator.frequency.setTargetAtTime(tone.to * multiple, at, tone.pitchDecay);
+      const level = context.createGain();
+      level.gain.value = share;
+      oscillator.connect(level).connect(envelope);
+      oscillator.start(at);
+      oscillator.stop(at + tone.duration);
+      return { level, oscillator };
+    });
+    // The partials stop together, so the first one's end releases them all.
+    partials[0]!.oscillator.onended = () => {
+      for (const { level, oscillator } of partials) {
+        oscillator.disconnect();
+        level.disconnect();
+      }
+      envelope.disconnect();
+    };
+  }
+
+  private playStepped(
+    context: AudioContext,
+    output: AudioNode,
+    voice: SteppedVoice,
+    at: number,
+    level: number,
+  ): void {
+    const source = context.createBufferSource();
+    source.buffer = this.steppedSamples(context, voice);
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(level, at);
+    source.connect(gain).connect(output);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(at);
+  }
+
+  private steppedSamples(context: AudioContext, voice: SteppedVoice): AudioBuffer {
+    let buffer = this.steppedBuffers.get(voice);
+    if (!buffer) {
+      const { sampleRate } = context;
+      const noise = STEPPED_NOISES[voice];
+      buffer = context.createBuffer(1, Math.ceil(sampleRate * noise.duration), sampleRate);
+      renderSteppedNoise(buffer.getChannelData(0), sampleRate, noise);
+      this.steppedBuffers.set(voice, buffer);
+    }
+    return buffer;
+  }
+
+  /** A softened square wave whose pitch falls in a straight line. */
+  private zap(
+    context: AudioContext,
+    output: AudioNode,
+    at: number,
+    { decay, fall, from, gain, to }: (typeof zaps)[keyof typeof zaps],
+    level: number,
+  ): void {
+    const { attack, floor, lowpass, release } = zapVoice;
+    const end = at + fall;
+    const oscillator = context.createOscillator();
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(from, at);
+    oscillator.frequency.linearRampToValueAtTime(to, end);
+    const filter = context.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = lowpass;
+    filter.Q.value = LOWPASS_Q;
+    const envelope = this.decay(context, output, at, gain * level, {
+      attack,
+      decay,
+      floor,
+      hold: fall,
+      release,
+    });
+    oscillator.connect(filter).connect(envelope);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      filter.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(at);
+    oscillator.stop(end + release);
   }
 
   dispose(): void {
