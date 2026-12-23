@@ -10,12 +10,13 @@ Peak gains are relative to the damage tone at 0.025. Synthesis uses short
 oscillator sweeps and filtered noise through the existing sound setting,
 gesture unlock and output path.
 
-| Cue         | Trigger                              | Audible shape                                                                         | In-flight audition                                                                               |
-| ----------- | ------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Ada fires   | Once when a player volley is emitted | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click  | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.    |
-| Enemy fires | One nearby hostile weapon release    | Quieter upward triangle, 245 to 430 Hz, with a short descending answer                | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.             |
-| Collision   | An admitted physical scenery bump    | Short filtered scrape around 530 Hz with an 84 to 48 Hz thud                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.   |
-| Defeat      | Start of the enemy wreck animation   | Broad filtered burst with a low decay. Medium and large cues follow the visual beats. | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop. |
+| Cue                 | Trigger                                            | Audible shape                                                                         | In-flight audition                                                                               |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms       | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.    |
+| Ada's other weapons | Once when any other player volley is emitted       | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click  | Fire Phaser, Scattershot and each missile, then compare them with the Laser.                     |
+| Enemy fires         | One nearby hostile weapon release                  | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms      | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.             |
+| Collision           | An admitted physical scenery bump                  | Short filtered scrape around 530 Hz with an 84 to 48 Hz thud                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.   |
+| Defeat              | Start of the enemy wreck animation                 | Broad filtered burst with a low decay. Medium and large cues follow the visual beats. | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop. |
 
 Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
@@ -26,6 +27,23 @@ A damaging scenery bump uses the collision sound once while retaining
 visual shield feedback. Ordinary damage keeps the current shield tone.
 One enemy defeat cue can contain several short pulses. The wreck's
 Stardust and other pickups keep their own existing sound on collection.
+
+## Laser voices
+
+Both zaps use one voice: a square wave through a low-pass filter at 1800 Hz
+with a Q of 0.707. Pitch falls in a straight line, not exponentially.
+
+| Cue          | Pitch      | Fall   | Peak gain | Decay time constant |
+| ------------ | ---------- | ------ | --------- | ------------------- |
+| Ada's lasers | 820 to 110 | 220 ms | 0.0065    | 70 ms               |
+| Enemy fires  | 830 to 630 | 180 ms | 0.0042    | 200 ms              |
+
+- Gain rises to its peak in 2 ms, decays exponentially toward 0.13 of the peak
+  with the time constant above, then fades to silence in the 8 ms after the
+  fall ends.
+- The square wave swings between plus and minus the gain before the filter.
+- Repeat limits and the 0.55 level during damage, collision or defeat apply
+  as for the other weapon cues.
 
 ## Defeat timing
 
