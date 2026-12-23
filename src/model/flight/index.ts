@@ -79,7 +79,13 @@ import { flightChunkKey, type FreshTravel, movePilot, stopPilot } from "./pilotM
 import { stepRingEmissions } from "./ringEmissions.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult } from "./routeGuards.ts";
-import { adaContact, adaSceneryContact, bumpAda, settleAda } from "./shipContact.ts";
+import {
+  ADA_CONTACT_REACH,
+  adaContact,
+  adaSceneryContact,
+  bumpAda,
+  settleAda,
+} from "./shipContact.ts";
 import { firePlayerWeapon, releaseFriendlyVolley, releasePendingPellets } from "./weaponRelease.ts";
 import { reserveWhirlpoolDiskSite } from "./whirlpoolSounder.ts";
 
@@ -221,6 +227,7 @@ const weaponReleaseContact = {
 };
 const pilotScenery = {
   contactOf: adaContact,
+  contactReach: ADA_CONTACT_REACH,
   onContact: adaSceneryContact,
   resolution: sceneryResolution,
 };

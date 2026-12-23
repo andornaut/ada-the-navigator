@@ -10,7 +10,7 @@ import {
 } from "../asteroids.ts";
 import type { Parts } from "../convex.ts";
 import type { SpaceObject } from "../types.ts";
-import { worldDelta, worldDistance, worldPoint } from "./index.ts";
+import { worldApart, worldDelta, worldDistance, worldPoint } from "./index.ts";
 
 const torus = { worldSide: 1000 };
 const square: Parts = [
@@ -81,6 +81,30 @@ describe("explicit world contact operands", () => {
     expect({ body, drawn }).toEqual(before);
     expect(object.x).toBe(-498);
     expect(object.id).toBe("one-rock");
+  });
+
+  it("calls points apart only beyond the reach, across the seam and off the canonical chart", () => {
+    const values = [-1498, -499, -480, -20, 0, 20, 480, 499, 1502];
+    for (const context of [torus, {}]) {
+      for (const reach of [0, 15, 45, 600]) {
+        for (const ax of values) {
+          for (const bx of values) {
+            const a = { x: ax, y: bx };
+            const b = { x: bx, y: 20 };
+            if (worldApart(context, a, b, reach)) {
+              expect(worldDistance(context, a, b)).toBeGreaterThan(reach);
+            }
+          }
+        }
+      }
+    }
+    expect(worldApart(torus, { x: 0, y: 0 }, { x: 100, y: 0 }, 40)).toBe(true);
+    expect(worldApart(torus, { x: 0, y: 0 }, { x: 0, y: -100 }, 40)).toBe(true);
+    expect(worldApart(torus, { x: 490, y: 0 }, { x: -490, y: 0 }, 40)).toBe(false);
+    expect(worldApart({}, { x: 490, y: 0 }, { x: -490, y: 0 }, 40)).toBe(true);
+    // Coordinates a whole period apart are left to the exact test.
+    expect(worldApart(torus, { x: 0, y: 0 }, { x: 1000, y: 0 }, 40)).toBe(false);
+    expect(worldApart(torus, { x: NaN, y: 0 }, { x: 0, y: 0 }, 40)).toBe(false);
   });
 
   it.each([false, true])(

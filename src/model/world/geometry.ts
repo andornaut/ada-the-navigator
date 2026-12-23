@@ -35,9 +35,20 @@ export function wrapPoint(side: number, point: Vec): Vec {
   return { x: wrapCoordinate(side, point.x), y: wrapCoordinate(side, point.y) };
 }
 
+/**
+ * Whether both coordinates are canonical on a valid side, so wrapping either changes at most the
+ * sign of a zero and neither validation can throw.
+ */
+function canonicalPair(side: number, a: number, b: number): boolean {
+  const half = side / 2;
+  return a >= -half && a < half && b >= -half && b < half && Number.isSafeInteger(side);
+}
+
 /** One axis of `wrappedDelta`, without allocating the wrapped points. */
 function wrappedAxis(side: number, from: number, to: number): number {
-  const delta = wrapCoordinate(side, to) - wrapCoordinate(side, from);
+  const delta = canonicalPair(side, from, to)
+    ? to - from
+    : wrapCoordinate(side, to) - wrapCoordinate(side, from);
   if (delta > side / 2) {
     return delta - side;
   }
@@ -71,6 +82,11 @@ export function nearestImage(side: number, reference: Vec, point: Vec): WorldIma
 
 /** One axis of a nearest image's offset: whole periods, with no negative zero. */
 function imageOffset(side: number, reference: number, point: number): number {
+  // A canonical pair closer than half a side is its own nearest image: the general form below
+  // rounds a rounding error far below one period to zero periods.
+  if (canonicalPair(side, reference, point) && Math.abs(point - reference) < side / 2) {
+    return 0;
+  }
   const periods = Math.round((reference + wrappedAxis(side, reference, point) - point) / side);
   return periods === 0 ? 0 : periods * side;
 }

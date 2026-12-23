@@ -89,6 +89,22 @@ describe("finite torus coordinates", () => {
     expect(target).toEqual({ x: -4.875, y: -4.75 });
   });
 
+  it("measures canonical pairs as it measures their translated images", () => {
+    const values = [-5, -4.75, -2.5, -0.25, -0, 0, 0.25, 2.5, 4.75];
+    for (const fromX of values) {
+      for (const toX of values) {
+        const from = { x: fromX, y: toX };
+        const to = { x: toX, y: fromX };
+        // A point one period away is not canonical, so it takes the general form.
+        const shifted = { x: to.x + 10, y: to.y - 10 };
+        expect(wrappedDelta(10, from, to)).toEqual(wrappedDelta(10, from, shifted));
+        expect(nearestImage(10, from, to).point).toEqual(nearestImage(10, from, shifted).point);
+      }
+    }
+    expect(() => wrappedDelta(0.5, { x: 0, y: 0 }, { x: 0, y: 0 })).toThrow(RangeError);
+    expect(() => nearestImage(0.5, { x: 0, y: 0 }, { x: 0, y: 0 })).toThrow(RangeError);
+  });
+
   it.each([0, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
     "rejects invalid extent %s",
     (side) => {

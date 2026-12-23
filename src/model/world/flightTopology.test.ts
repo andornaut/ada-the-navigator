@@ -6,7 +6,7 @@ import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
 import { GameModel } from "../game/gameModel.ts";
 import type { FlightState } from "../types.ts";
-import { flightWorldContext, validFlightTopology } from "./index.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext, validFlightTopology } from "./index.ts";
 
 describe("explicit flight geometry context", () => {
   it("keeps absent metadata legacy regardless of large coordinates or seed", () => {
@@ -68,6 +68,8 @@ it("starts and resumes only the new canonical flight chart", () => {
   const current = model.saveDocument();
   expect(current.flight?.topology).toEqual({ kind: "torus", side: 180_000, version: 1 });
   expect(restoreSave(current)?.flight?.topology).toEqual(current.flight?.topology);
+  // The shared record, which every world query accepts without validating it again.
+  expect(restoreSave(current)?.flight?.topology).toBe(CURRENT_FLIGHT_TOPOLOGY);
   expect(restoreSave({ ...current, version: SAVE_VERSION - 1 })).toBeNull();
 
   const missing = structuredClone(current);

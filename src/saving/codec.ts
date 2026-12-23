@@ -120,6 +120,7 @@ import {
 } from "../model/stations/commerce/index.ts";
 import { HUB_STATION, namesSavedStation } from "../model/stations/index.ts";
 import {
+  CURRENT_FLIGHT_TOPOLOGY,
   flightWorldContext,
   periodicWorldGrid,
   validFlightTopology,
@@ -2167,6 +2168,8 @@ function normalizeRestored(content: GameContent, restored: GameSave): void {
   }
   if (restored.flight) {
     const { flight } = restored;
+    // checkFlight accepted only the current chart, whose shared record skips per-query validation.
+    flight.topology = CURRENT_FLIGHT_TOPOLOGY;
     flight.ammo = clampAmmo(ECONOMY, flight.ammo);
     flight.shield = Math.min(flight.shield, shipTuning(ECONOMY, content, flight.levels).shieldMax);
     if (flight.shieldRechargeCredit !== undefined) {

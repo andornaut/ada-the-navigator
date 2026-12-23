@@ -1,13 +1,18 @@
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { Vec } from "../../data/types.ts";
 import { MISSILE_HIT_RADIUS } from "../../data/weaponCatalog.ts";
-import { type Silhouette, worldSceneryContact } from "../asteroids.ts";
+import {
+  sceneryBound,
+  type Silhouette,
+  silhouetteWorldReach,
+  worldSceneryContact,
+} from "../asteroids.ts";
 import { outlineContact } from "../convex.ts";
 import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { impactEntry, impactSurface } from "../projectileImpact.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightState, Shot, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { flightWorldContext, worldApart, worldPoint } from "../world/index.ts";
 
 export const shotRadius = (shot: Pick<Shot, "projectile">) =>
   shot.projectile === "missile" ? MISSILE_HIT_RADIUS : 3;
@@ -25,20 +30,22 @@ export function projectileSceneryContact(
   at: Vec,
   radius: number,
 ) {
+  const world = flightWorldContext(flight);
   const drawn = scenery.drawnOf(flight, object);
-  if (radius === MISSILE_HIT_RADIUS && drawn) {
+  const missile = radius === MISSILE_HIT_RADIUS && drawn;
+  // Most scenery is far from any one shot: neither contact below reaches past its bound.
+  const bound = missile
+    ? silhouetteWorldReach(drawn) + radius
+    : sceneryBound(object, radius, drawn);
+  if (worldApart(world, at, object, bound)) {
+    return null;
+  }
+  if (missile) {
     const frame = scenery.frameOf(flight, object);
-    const image = worldPoint(flightWorldContext(flight), at, object);
+    const image = worldPoint(world, at, object);
     return outlineContact(drawn.frames[frame] ?? drawn.frames[0]!, image, at, radius);
   }
-  return worldSceneryContact(
-    flightWorldContext(flight),
-    object,
-    at,
-    radius,
-    scenery.frameOf(flight, object),
-    drawn,
-  );
+  return worldSceneryContact(world, object, at, radius, scenery.frameOf(flight, object), drawn);
 }
 
 /** The detected contact's surface, refined within the existing sampled movement segment. */

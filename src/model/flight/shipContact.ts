@@ -8,7 +8,7 @@ import { outlinesContact } from "../convex.ts";
 import { enemyHull } from "../enemyBody.ts";
 import { isNeedleRim, needleRimContact, needleRims } from "../needle/contact/index.ts";
 import { sceneryImpact } from "../sceneryImpact.ts";
-import { shipBody, shipCircleContact } from "../shipBody.ts";
+import { SHIP_REACH, shipBody, shipCircleContact } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { isExplorationWreck } from "./destruction.ts";
@@ -159,6 +159,9 @@ export function bounceShips(
   return closing;
 }
 
+/** Screen px no heading's outline passes: a screen offset is at most sqrt(2) its world offset. */
+export const ADA_CONTACT_REACH = SHIP_REACH * Math.SQRT2;
+
 /** Ada's drawn ship against scenery at her current facing. */
 export function adaContact(flight: FlightState): SceneryContactOf {
   const world = flightWorldContext(flight);
@@ -182,5 +185,6 @@ export function settleAda(
     flight.player,
     undefined,
     needleRims(flight),
+    ADA_CONTACT_REACH,
   );
 }

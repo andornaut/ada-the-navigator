@@ -24,3 +24,24 @@ export function worldPoint(context: WorldContext, reference: Vec, point: Vec): V
     ? point
     : nearestImage(context.worldSide, reference, point).point;
 }
+
+/** World units a broad-phase bound keeps beyond its exact test, above any rounding in either. */
+const APART_SLACK = 1;
+
+function axisApart(side: number | undefined, a: number, b: number, reach: number): boolean {
+  const gap = Math.abs(a - b);
+  // On a periodic axis the points are also `side - gap` apart the other way round.
+  return gap > reach && (side === undefined || (gap < side && side - gap > reach));
+}
+
+/**
+ * Whether two points are certainly more than `reach` apart, from one axis alone and without
+ * allocating: a broad phase for exact tests that find nothing beyond `reach`. False decides
+ * nothing, so the caller then runs its exact test.
+ */
+export function worldApart(context: WorldContext, a: Vec, b: Vec, reach: number): boolean {
+  const limit = reach + APART_SLACK;
+  return (
+    axisApart(context.worldSide, a.x, b.x, limit) || axisApart(context.worldSide, a.y, b.y, limit)
+  );
+}

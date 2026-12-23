@@ -239,6 +239,8 @@ function debrisTouchesAda(
   const drawn = scenery.drawnOf(flight, object);
   if (!drawn) {
     return (
+      // No heading's outline reaches a move that passes farther from her than this.
+      segmentDistance(from, end, player) <= object.radius + SHIP_REACH + 1 &&
       shipNearSegment(flight.facing, player, from, end, object.radius) &&
       !coveredContact(player, object)
     );

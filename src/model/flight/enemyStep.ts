@@ -790,6 +790,9 @@ export function enemies(
               ),
         onContact,
         point,
+        undefined,
+        undefined,
+        hull ? partsReach(hull) : object.radius,
       );
       object.x = point.x;
       object.y = point.y;

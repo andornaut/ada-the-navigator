@@ -172,12 +172,11 @@ export function ricochetRocks(
   tuning: RockRicochet,
   objects: readonly SpaceObject[],
 ): void {
-  const candidates = objects
-    .filter(ricochetRock)
-    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const candidates = objects.filter(ricochetRock);
   if (!candidates.some((rock) => rock.velocity)) {
     return;
   }
+  candidates.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   // Ricochets move the rocks and change their velocities, but keep their silhouettes.
   let maximumReach = 0;
   const rocks = candidates.map((rock) => {
@@ -208,17 +207,17 @@ export function ricochetRocks(
       if (!a.velocity) {
         continue;
       }
+      const movingAtStart = moving.has(a);
       for (const at of worldCellsNear(grid, reach + maximumReach, a)) {
         for (const { reach: otherReach, rock: b } of cells.get(worldCellKey(grid, at)) ?? []) {
-          if (b === a || (moving.has(a) && moving.has(b) && b.id < a.id)) {
-            continue;
-          }
           const combinedReach = reach + otherReach;
           // Leave floating-point boundary decisions and aliases to the original distance check.
           const limit = combinedReach * (1 + 4 * Number.EPSILON);
           if (
             separatedOnAxis(a.x, b.x, limit, halfSide) ||
-            separatedOnAxis(a.y, b.y, limit, halfSide)
+            separatedOnAxis(a.y, b.y, limit, halfSide) ||
+            b === a ||
+            (movingAtStart && moving.has(b) && b.id < a.id)
           ) {
             continue;
           }

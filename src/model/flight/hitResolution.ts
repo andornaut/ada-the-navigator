@@ -191,6 +191,7 @@ export function createHitResolution(
   },
 ) {
   const { frameOf, kinds: SCENERY } = projectileScenery;
+  const STRUCK = ["enemy", ...SCENERY];
 
   /**
    * Ada's shot strikes every enemy and obstacle it touches at its position that it has not struck,
@@ -208,7 +209,7 @@ export function createHitResolution(
     }
     for (const object of flight.objects) {
       if (
-        !["enemy", ...SCENERY].includes(object.kind) ||
+        !STRUCK.includes(object.kind) ||
         object.hp <= 0 ||
         object.enemy?.salvaged ||
         isExplorationWreck(flight, object) ||

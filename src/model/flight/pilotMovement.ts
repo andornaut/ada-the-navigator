@@ -80,6 +80,8 @@ function returnTo(position: Vec): () => void {
 
 interface PilotScenery {
   readonly contactOf: (flight: FlightState) => SceneryContactOf;
+  /** How far the body `contactOf` tests extends, as resolveScenery's `reach`. */
+  readonly contactReach: number;
   readonly onContact: (
     content: GameContent,
     events: FlightEvent[],
@@ -143,6 +145,7 @@ export function movePilot(
     flight.player,
     undefined,
     needleRims(flight),
+    scenery.contactReach,
   );
   // A current's flow adds drift outside Ada's physics and speed cap.
   const drift = pilotCurrentDrift(flight, normalPhysics.maxSpeed, dt);
@@ -164,6 +167,7 @@ export function movePilot(
         flight.player.y = before.y;
       },
       needleRims(flight),
+      scenery.contactReach,
     );
     canonicalPosition(flight, flight.player);
     const afterKey = flightChunkKey(content, flight, flight.player);
@@ -201,6 +205,7 @@ export function movePilot(
         flight.facing = turnedFrom;
       },
       needleRims(flight),
+      scenery.contactReach,
     );
   }
   return start;
