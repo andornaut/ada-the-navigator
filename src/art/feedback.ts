@@ -165,7 +165,7 @@ export class ModelFeedback {
       pulse("pickup", next.player);
     } else if (!docked && next.stardust > previous.stardust) {
       // Chart sales on docking share the dock cue.
-      // Job rewards and other balance credits keep their existing tone without a contact pulse.
+      // Job rewards and other balance credits sound the credit tone without a contact pulse.
       events.add("credit");
     }
     if (next.deposited > previous.deposited) {

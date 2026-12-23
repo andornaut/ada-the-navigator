@@ -353,7 +353,6 @@ export function readQuantumJump(value: unknown): QuantumJump | undefined {
   };
 }
 
-/** The phase and step showing at `ms`, or null once the jump is over. Steps hold. */
 /** Emergency motion starts at the first authored effect, preserving every visible fade or step. */
 export function emergencyStartMs(reducedMotion: boolean, jump: QuantumJump): number {
   return reducedMotion
@@ -362,6 +361,7 @@ export function emergencyStartMs(reducedMotion: boolean, jump: QuantumJump): num
     : (jump.frames.find((frame) => frame.name !== "space")?.startMs ?? 0);
 }
 
+/** The phase and step showing at `ms`, or null once the jump is over. Steps hold. */
 export function jumpStepAt(
   jump: QuantumJump,
   ms: number,

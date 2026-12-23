@@ -18,7 +18,7 @@ const ROLES = [
 ] as const;
 export type SpacePalette = Readonly<Record<(typeof ROLES)[number], number>>;
 
-// Preserve the existing placeholder contrast when palette data cannot load or validate.
+// The placeholder contrast, used when palette data cannot load or validate.
 export const FALLBACK_SPACE_PALETTE: SpacePalette = {
   active: 0xffffff,
   ammo: 0xffffff,
@@ -56,7 +56,7 @@ export function readSpacePalette(value: unknown): SpacePalette | undefined {
   return result;
 }
 
-/** Match existing collision classes, including zero-speed debris with ballistic ownership. */
+/** Colours follow the collision classes, including zero-speed debris with ballistic ownership. */
 export function spaceObjectColor(palette: SpacePalette, object: SpaceObject): number {
   switch (object.kind) {
     case "enemy":

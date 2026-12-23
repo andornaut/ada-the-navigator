@@ -778,7 +778,7 @@ export function mine(
   return { edged: hint, shapes: hint, solid: { alpha: 1, blink, scale: 1, step } };
 }
 
-/** How long a mine's pop draws, the longer of its full and reduced effects. */
+/** How long a mine's pop draws; reduced motion uses Art's `reducedMotion.pop.ms`. */
 export const MINE_POP_MS = 220;
 
 /** A mine's pop `t` ms after a shot or Ada sets it off. */

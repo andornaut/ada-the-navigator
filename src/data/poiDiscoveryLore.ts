@@ -43,7 +43,7 @@ function boundLine(line: AuthoredLine): ConversationLine {
   return { speaker, text };
 }
 
-/** One single-line conversation per authored variant, using the existing lore priority. */
+/** One single-line conversation per authored variant, using the lore priority. */
 export function poiDiscoveryPool(galaxy: GalaxyNumber, cue: PoiLoreCue): readonly Conversation[] {
   const { key, lines } = pool(galaxy, cue);
   const id = `poi:${galaxy}:${key}`;

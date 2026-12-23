@@ -51,7 +51,7 @@ export interface RockTarget {
   /** Use stratified requests and try seeded boundary positions before random positions. */
   readonly packing?: {
     /**
-     * At or above this many requests per chunk of open area, every request uses the existing
+     * At or above this many requests per chunk of open area, every request uses the
      * compact silhouette of its size, including in a chunk that zones clip to fewer requests.
      */
     readonly compactFrom: number;

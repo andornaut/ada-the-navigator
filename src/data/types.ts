@@ -67,7 +67,6 @@ export interface PremiseLine {
   speaker?: string;
   text: string;
 }
-/** A prologue panel. Its choice replaces Continue; its optional questions never gate progress. */
 /**
  * A storybook location with Art's background image: the Earth scenes (Ada's room also before the
  * rock is polished and with the recorder, Grandma's garden also with the tray spilled and
@@ -108,6 +107,7 @@ export type AboardBackground = "aboard" | "aboardEmergency";
 /** A storybook page's location. */
 export type Background = AboardBackground | ArtBackground;
 
+/** A prologue panel. Its choice replaces Continue; its optional questions never gate progress. */
 export interface PrologueStep extends PremiseLine {
   /** Where the page is; aboard unless given. */
   background?: Background;

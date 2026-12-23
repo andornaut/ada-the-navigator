@@ -105,7 +105,7 @@ function recolor(core: ShardData, palette: ReadonlyMap<string, string>): ShardDa
   };
 }
 
-/** Validates the candidate v2 wrapper as a whole. The caller keeps the separate v1 entry point. */
+/** Validates the version 2 wrapper as a whole; version 1 files go through `readShards`. */
 export function readShardPalettePack(
   value: unknown,
   archetype: string,

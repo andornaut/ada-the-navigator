@@ -20,7 +20,7 @@ export function enemyActorAvailable(galaxy: GalaxyNumber, kind: EnemyActorKind):
   );
 }
 
-/** Existing unscaled ship definitions, distinct from station actor profiles and economy policy. */
+/** Unscaled ship definitions, distinct from station actor profiles and economy policy. */
 export function shipCatalogEntry(kind: EnemyActorKind): EnemyDefinition | undefined {
   return kind === "hostileStation" ? undefined : enemyCatalog[kind];
 }

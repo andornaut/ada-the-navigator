@@ -226,7 +226,7 @@ export const CAPITAL_MOUNTS_FRONT_TO_BACK = [
 ] as const;
 
 /**
- * Assigns weapons to existing active mounts. Unnamed capitals keep one seeded specialist. A
+ * Assigns weapons to the active mounts. Unnamed capitals keep one seeded specialist. A
  * capital's Scattershots take the front-most of its free active mounts
  * (CAPITAL_MOUNTS_FRONT_TO_BACK; gameplay/ships.md "Enemy weapons").
  */
@@ -278,7 +278,7 @@ function weaponTier(
   };
 }
 
-/** Existing v1 tiers use the actual route positions, rather than fixed two-position bands. */
+/** One tier per route position that changes the count, rather than fixed two-position bands. */
 export function platformSignatureTiers(): readonly SignatureTier[] {
   return PLATFORM_SIGNATURE.tiers.map(({ count, position }) =>
     weaponTier(PLATFORM_SIGNATURE.fill, position, count),

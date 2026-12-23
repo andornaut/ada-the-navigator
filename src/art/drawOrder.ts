@@ -1,7 +1,7 @@
-import { clamp } from "@andornaut/game-kit/runtime/numbers";
 // The layers over the backdrop: play objects sort by pivot screen y (playDepth); the tow craft
 // and its line draw above them; Ada draws above all of those; shots, indicators, flashes and
 // markers draw above her.
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import { edgeBoxesOverlap as overlaps } from "@andornaut/game-kit/runtime/rect";
 
 import type { Vec } from "../data/types.ts";

@@ -102,7 +102,7 @@ export const ENEMY_HEADINGS = 16;
 export const CORAL = "enemy-";
 export const CLAIM = "enemy-claim-";
 
-/** The claim archetypes Cartwheel draws in the claim family: all seven. */
+/** The archetypes Cartwheel draws in the claim family. */
 export const CLAIM_WIRED: ReadonlySet<string> = new Set([
   "hostileStation",
   "capital",
@@ -141,9 +141,9 @@ export interface EnemyFamily {
   readonly wired: ReadonlySet<string>;
 }
 
-/** Each galaxy's own enemy family; every other galaxy flies Archie's coral family. */
 const GARNET_WIRED: ReadonlySet<string> = new Set([...RECOLOURED, "hostileStation"]);
 
+/** Each galaxy's own enemy family; every other galaxy flies Archie's coral family. */
 export const GALAXY_FAMILIES: readonly EnemyFamily[] = [
   { family: "claim", galaxy: "cartwheel", prefix: CLAIM, wired: CLAIM_WIRED },
   { family: "garnet", galaxy: "andromeda", prefix: GARNET, wired: GARNET_WIRED },

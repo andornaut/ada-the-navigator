@@ -40,7 +40,7 @@ export const SHARED_SHIP_PHYSICS: SharedShipPhysics = {
   restSpeedFraction: 0.01,
 };
 
-/** Time constant for Ada's 300-unit coast from top speed to the existing rest threshold. */
+/** Time constant for Ada's 300-unit coast from top speed to the rest threshold. */
 export function adaBrakingSeconds(topSpeed: number): number {
   return 300 / ((1 - SHARED_SHIP_PHYSICS.restSpeedFraction) * topSpeed);
 }

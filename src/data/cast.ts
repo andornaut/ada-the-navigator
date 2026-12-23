@@ -121,7 +121,7 @@ export const STORY_CAST: Readonly<Record<string, CastKey>> = {
 /** Every cast sheet's one frame, which the manifests name `neutral`. */
 const CAST_FRAMES = { frames: 1, neutral: 0 } as const;
 
-/** A cast sheet's declared geometry; existing single-frame portraits keep their shared default. */
+/** A cast sheet's declared geometry; single-frame portraits keep the shared default. */
 export function castFrames(key: CastKey): { frames: number; neutral: number } {
   const member = CAST[key];
   return {

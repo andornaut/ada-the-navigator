@@ -807,14 +807,14 @@ export const CONVERSATIONS: readonly Conversation[] = [
   ),
 ];
 
-/** Approved chapter copy uses internal speaker keys; panels use their existing display names. */
+/** Chapter copy uses internal speaker keys; panels use their display names. */
 function displayChapterSpeaker(speaker: string): string {
   return speaker === "archie"
     ? ARCHIE_NAMED.name
     : (SPEAKERS[(speaker === "loom" ? "elderLoom" : speaker) as Speaker]?.name ?? speaker);
 }
 
-/** Approved Use exchanges, keyed by existing runtime galaxy and dialogue context. */
+/** Use exchanges, keyed by runtime galaxy and dialogue context. */
 export interface InteractionLine {
   readonly inlineText?: DialogueText;
   readonly id?: string;

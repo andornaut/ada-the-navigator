@@ -39,7 +39,7 @@ export const BEAM = { flashSeconds: 0.15, halfWidth: 6, sparkSeconds: 0.16 } as 
 
 /** Full missile collision width is 12 world units. */
 export const MISSILE_HIT_RADIUS = 6;
-/** The enemy-only charged lance retains its existing collision width. */
+/** The enemy-only charged lance has its own collision width. */
 export const LANCE_HIT_RADIUS = 4;
 
 const projectile = {
@@ -142,7 +142,7 @@ const scattershotBase = {
   rangeWorld: WEAPON_REACH.ada.scattershot,
 } as const;
 
-/** Canonical weapon values; levels change only each weapon's approved growth dimensions. */
+/** Canonical weapon values; levels change only each weapon's growth dimensions. */
 export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   heavyMissile: [
     { ...heavyMissileBase, damageRatio: 5 },

@@ -8,7 +8,7 @@ interface SceneryDetail {
   readonly seams: readonly (readonly [Vec, Vec])[];
 }
 
-// Normalized decoration stays within the existing rock ellipse and circular collider.
+// Normalized decoration stays within the rock ellipse and circular collider.
 const DETAILS: readonly SceneryDetail[] = [
   {
     kind: "faceted-rock",

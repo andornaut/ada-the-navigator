@@ -2,7 +2,7 @@ import { ECONOMY } from "./economy.ts";
 import { LANDMARK_KINDS, LANDMARK_TUNING, type SharedLandmarkKind } from "./jobs.ts";
 import type { LabelKey } from "./labels.ts";
 
-/** Additional nonstory places use the existing survey's initial per-area density, without its credit. */
+/** Additional nonstory places use the survey's initial per-area density, without its credit. */
 export const PROCEDURAL_POIS = {
   cellSize: ECONOMY.station.cellSize,
   density: LANDMARK_TUNING.retained.count / (Math.PI * LANDMARK_TUNING.retained.radius ** 2),
@@ -23,7 +23,7 @@ export const PROCEDURAL_POIS = {
   spacing: LANDMARK_TUNING.spacing,
 } as const;
 
-/** Generic existing labels distinguish these places from the twelve named survey landmarks. */
+/** Generic labels distinguish these places from the twelve named survey landmarks. */
 export const PROCEDURAL_POI_NAMES: Readonly<Record<SharedLandmarkKind, LabelKey>> = {
   beacon: "mapKindBeacon",
   nebula: "mapKindNebula",

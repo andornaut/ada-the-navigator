@@ -143,7 +143,7 @@ export const ENEMY_RETREAT: RetreatPolicy = {
   seconds: 1.6,
 };
 
-/** Noncombat movement shares use each archetype's existing combat speed. */
+/** Noncombat movement shares use each archetype's combat speed. */
 export interface EnemyNavigation {
   approachRadius: number;
   ellipseRatio: readonly [number, number];
@@ -499,7 +499,7 @@ function mountedHardpoints(
 }
 
 /**
- * A heavy's stable signature on its existing active mounts. A platform arms every active mount
+ * A heavy's stable signature on its active mounts. A platform arms every active mount
  * with its variant, CATALOG_PLATFORM_WEAPON when none is given. An ambient capital at route
  * `galaxyPosition` arms the mounts of its hull's galaxy (hullPosition).
  */

@@ -186,7 +186,7 @@ export class ShipMaterialSources {
     return this.source(`ship:${paint}:${heading}`, paint, 96, this.materials.headings.get(heading));
   }
 
-  /** The same geometry serialized like the former standalone Classic SVG. */
+  /** The same geometry serialized as a standalone Classic SVG with its title. */
   standaloneClassic(heading: number): MaterialSvg | undefined {
     const key = `standalone-classic:${heading}`;
     const cached = this.sources.get(key);
