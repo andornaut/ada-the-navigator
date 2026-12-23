@@ -12,7 +12,7 @@ import {
   recoverHull,
   stepHullRecovery,
 } from "./enemyHullRecovery.ts";
-import { createUnpopulatedFlight } from "./flight/index.ts";
+import { createUnpopulatedFlight, ensureDestination, teleport } from "./flight/index.ts";
 import type { SpaceObject } from "./types.ts";
 
 function fixture(archetype: "capital" | "fighter" | "frigate", id = "fixture") {
@@ -61,6 +61,17 @@ it("requires both grace expiry and range, then heals at Ada's rate and restarts 
   step(61 + delay, true);
   expect(object.hp).toBe(definition.hp);
   expect(enemy.hullRecovery).toBeUndefined();
+});
+
+it("starts the delay at once when Ada travels away, without waiting out the sight-loss grace", () => {
+  const { enemy, flight, object, step } = fixture("frigate");
+  step(1, false);
+  expect(enemy.hullGraceUntil).toBe(1 + ENEMY_SIGHT_LOSS.graceSeconds);
+  flight.objects.push(object);
+  const growers = ensureDestination(CONTENT, "growers", flight);
+  expect(teleport(CONTENT, growers.id, flight)).toBe(true);
+  expect(enemy.hullGraceUntil).toBeUndefined();
+  expect(enemy.hullRecovery?.readyAt).toBe(flight.time + CONTENT.tuning.shieldRechargeDelay);
 });
 
 it("credits paged time and rebases a named boss's remaining delay on a fresh flight", () => {
