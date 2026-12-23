@@ -109,7 +109,7 @@
     "src/data/hostileStations.ts": "964e5725a5045fdafd3db62bfa55a725f76a195f891f059f139db9b2fb8d4199",
     "src/data/hudDiscs.test.ts": "677d36554feedda4bae75583173427ec9ffa2ff7124e7470c0a57241eda3d120",
     "src/data/hudDiscs.ts": "6d2501a0374a80d10770989b031718994f6c5a888dd62515a646705cd3b225f9",
-    "src/data/hudIconBearings.ts": "6e8a7f57010949540b3e39110686bb13ebb45abb082e928d56460586d9f4e729",
+    "src/data/hudIconBearings.ts": "1887bdf9367ded886c40aa71ac993a2cc0ba93c66eb70d08080a4203d50bde02",
     "src/data/itemNames.ts": "d6445df9000893be0a80d5a115000176223a9c1e2f2578d772e2b44eda299872",
     "src/data/jobs.ts": "4103252d18a1472f50646f56ea5d1d53a3eff386a2cc9477e6288ff5338209bc",
     "src/data/keepers.ts": "0cc8621db35317e63145c09839e6861c971ec1d50a97b5275e8708d15c2202ef",
