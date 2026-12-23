@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { labelKey } from "../data/labels.ts";
 import { dockedJobRows } from "./game/jobBoard.ts";
 import { sentence } from "./sentence.ts";
 
 const SENTENCE_END = /[.?!]$/u;
-const label = (key: string) => CONTENT.labels[key] ?? key;
+const label = (key: string) => CONTENT.labels[labelKey(key)];
 
 describe("sentence", () => {
   it.each([

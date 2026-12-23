@@ -4,6 +4,7 @@ import { MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TYPES } from "../data/jobs.ts";
+import type { LabelKey } from "../data/labels.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -42,7 +43,7 @@ const templates: Readonly<Record<string, string>> = {
   questSupplyDetail: "{item}|{source}|{destination}",
   questSurveyDetail: "{landmark}",
 };
-const label = (key: string) => templates[key] ?? CONTENT.labels[key] ?? key;
+const label = (key: LabelKey) => templates[key] ?? CONTENT.labels[key];
 const context = (galaxy: GalaxyNumber = 1): QuestDetailContext => ({
   galaxy,
   jobText: () => ({ detail: "board-detail", title: "board-title" }),
@@ -511,8 +512,8 @@ describe("revealed objective checklist facts", () => {
     const detailsContext = {
       ...context(),
       jobText: () => jobCopy,
-      label: (key: string) => CONTENT.labels[key] ?? "",
-      placeLabel: () => landmarkLabel((key) => CONTENT.labels[key] ?? "", target),
+      label: (key: LabelKey) => CONTENT.labels[key],
+      placeLabel: () => landmarkLabel((key) => CONTENT.labels[key], target),
     };
     const state = snapshot(model, task);
     const before = structuredClone(state.progress);

@@ -2,6 +2,7 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { CONTENT } from "../../data/content.ts";
+import type { Labels } from "../../data/labels.ts";
 import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
@@ -63,7 +64,7 @@ export interface PauseLabels {
     readonly weapons: string;
   };
   /** Player copy for the Ship card's rows. */
-  readonly shipRows: Readonly<Record<string, string>>;
+  readonly shipRows: Labels;
   readonly title: string;
 }
 
@@ -186,7 +187,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
             ? { kind: "omitted" }
             : view.available
               ? { kind: "available" }
-              : { kind: "unavailable", reason: CONTENT.labels.actionUnavailable! },
+              : { kind: "unavailable", reason: CONTENT.labels.actionUnavailable },
       }),
       onUnavailable: () => refuse(button, options.reducedMotion()),
     });
@@ -225,7 +226,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     paused.card.dataset.menuContext = next;
   };
   showContext("pause");
-  const backLabel = labels.mapScreen.questBack ?? CONTENT.labels.questBack!;
+  const backLabel = labels.mapScreen.questBack ?? CONTENT.labels.questBack;
   const ship = createKitCard(
     document,
     closeControl("close-ship", labels.close, closeShip),
@@ -456,7 +457,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         text = RESOURCE_DESCRIPTIONS[row.item.id];
       } else if (row.item.kind === "cargo") {
         if (row.item.id === "holodisks") {
-          text = labels.shipRows.holodiskAbout ?? "";
+          text = labels.shipRows.holodiskAbout;
         } else {
           title = row.count ?? row.label;
           quantity = undefined;

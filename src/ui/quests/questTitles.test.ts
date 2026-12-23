@@ -5,6 +5,7 @@ import { CONTENT } from "../../data/content.ts";
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { JOB_POOL } from "../../data/jobs.ts";
+import { labelKey } from "../../data/labels.ts";
 import { TYPE } from "../../data/layout.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
 import { GALAXIES } from "../../data/storybook.ts";
@@ -30,13 +31,7 @@ const JOB_ROW_COLUMN = 510.41;
 /** Cell coordinates past the station grid's period on each side, so every label appears. */
 const CELL_REACH = 20;
 
-const label = (key: string): string => {
-  const text = CONTENT.labels[key];
-  if (text === undefined) {
-    throw new Error(`Missing label ${key}`);
-  }
-  return text;
-};
+const label = (key: string): string => CONTENT.labels[labelKey(key)];
 const titleWidth = (text: string) => measure(text, TYPE.heading.size, "bold");
 const widest = (values: readonly string[]) =>
   values.reduce((best, value) => (titleWidth(value) > titleWidth(best) ? value : best));

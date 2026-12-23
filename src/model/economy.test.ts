@@ -17,6 +17,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY, UPGRADE_PRICE_FACTOR, type UpgradeWeapon } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
+import { isLabelKey } from "../data/labels.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
@@ -1999,8 +2000,8 @@ describe("shop purchases", () => {
     expect(about("phaser")).toBe("An instant beam that pierces targets in its path.");
     expect(itemAbout(ECONOMY, labels, { kind: "track", track: "shield" })).toBe("");
     expect(itemAbout(ECONOMY, labels, { kind: "ammo", weapon: "heavyMissile" })).toBe("×75");
-    expect(labels.aboutMissiles).toBeUndefined();
-    expect(labels.aboutTripleLaser).toBeUndefined();
+    expect(isLabelKey("aboutMissiles")).toBe(false);
+    expect(isLabelKey("aboutTripleLaser")).toBe(false);
   });
 
   it("names the five shop weapons and their upgrades", () => {
@@ -2055,9 +2056,9 @@ describe("shop purchases", () => {
     ]);
     expect(labels.inUse).toBe("In use");
     expect(labels.stationWelcome).toBe("Welcome aboard. Trade your Stardust, or take a job.");
-    expect(fill(labels.confirmLeft!, { amount: 50 })).toBe("50 left after");
-    expect(fill(labels.level!, { level: 1, max: 3 })).toBe("Level 1 of 3");
-    expect(fill(labels.stardustAmount!, { amount: 7 })).toBe("7 Stardust");
+    expect(fill(labels.confirmLeft, { amount: 50 })).toBe("50 left after");
+    expect(fill(labels.level, { level: 1, max: 3 })).toBe("Level 1 of 3");
+    expect(fill(labels.stardustAmount, { amount: 7 })).toBe("7 Stardust");
   });
 
   it("fills each own slot lazily and keeps unknown and inherited shop slots", () => {

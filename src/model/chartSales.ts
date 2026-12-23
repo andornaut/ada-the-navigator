@@ -1,6 +1,7 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { CHART_PRICE_RANGE } from "../data/jobs.ts";
+import type { LabelKey } from "../data/labels.ts";
 import { drawReward } from "../data/questRewards.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import { galaxyCard } from "../data/storybook.ts";
@@ -24,7 +25,7 @@ export function chartsPrice(galaxy: GalaxyNumber, charts: readonly string[]): nu
 
 /** The keeper's line for a docking that sells `charts`, with the amount: one names its landmark. */
 export function chartSaleLine(
-  label: (key: string) => string,
+  label: (key: LabelKey) => string,
   galaxy: GalaxyNumber,
   charts: readonly string[],
 ): string {
@@ -81,7 +82,7 @@ export function chartsQuestId(galaxy: GalaxyNumber): string {
  * track guides to one held station.
  */
 export function chartsQuestEntry(
-  label: (key: string) => string,
+  label: (key: LabelKey) => string,
   galaxy: GalaxyNumber,
   charts: readonly string[],
 ): QuestEntry | null {

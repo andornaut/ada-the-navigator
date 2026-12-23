@@ -6,6 +6,7 @@ import { CONTENT } from "./content.ts";
 import { EXCHANGE_COPY } from "./exchangeCopy.ts";
 import { GALAXY_NUMBERS } from "./galaxies.ts";
 import { STATION_JOB_TYPE_LABELS } from "./jobs.ts";
+import { labelKey } from "./labels.ts";
 import { PROJECTS } from "./projects.ts";
 
 // Every title is one sentence with no trailing period (gameplay/player-copy.md). A new title
@@ -46,13 +47,7 @@ const CARD_TITLE_KEYS = [
   "shipTowingTitle",
 ] as const;
 
-function label(key: string): string {
-  const text = CONTENT.labels[key];
-  if (text === undefined) {
-    throw new Error(`Missing title label ${key}`);
-  }
-  return text;
-}
+const label = (key: string): string => CONTENT.labels[labelKey(key)];
 
 const chapters = GALAXY_NUMBERS.flatMap((galaxy) => {
   const chapter = CONTENT.chapters[galaxy];

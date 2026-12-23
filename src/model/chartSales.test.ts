@@ -6,6 +6,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { CHART_PRICE_RANGE } from "../data/jobs.ts";
+import { labelKey } from "../data/labels.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -30,7 +31,7 @@ const QUESTS = readFileSync(new URL("../../gameplay/quests.md", import.meta.url)
 const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const ORIGIN = { x: 0, y: 0 };
-const label = (key: string) => CONTENT.labels[key] ?? "";
+const label = (key: string) => CONTENT.labels[labelKey(key)];
 
 /** A calm flight in a galaxy with every lesson heard, nothing in reach. */
 function flying(galaxy: GalaxyNumber = 1): GameModel {

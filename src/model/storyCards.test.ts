@@ -4,6 +4,7 @@ import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
+import { labelKey } from "../data/labels.ts";
 import { inRewardRange } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -97,7 +98,7 @@ describe("Sunflower's story cards", () => {
           { id: "skip", label: CONTENT.labels.activitySkip },
         ],
         context: `activity:${id}`,
-        text: `${CONTENT.labels[ACTIVITIES[1]!.places[id]!]}\n\n${quote} Stardust`,
+        text: `${CONTENT.labels[labelKey(ACTIVITIES[1]!.places[id]!)]}\n\n${quote} Stardust`,
       });
       model.choose("skip");
     }

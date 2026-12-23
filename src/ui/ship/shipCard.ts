@@ -15,6 +15,7 @@ import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxe
 
 import { ECONOMY } from "../../data/economy.ts";
 import { GALAXY_COUNT } from "../../data/galaxies.ts";
+import type { Labels } from "../../data/labels.ts";
 import type { Weapon } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { WEAPON_LEVEL_COUNT } from "../../data/weaponCatalog.ts";
@@ -107,16 +108,14 @@ export interface ShipSections {
   readonly equipment: readonly [readonly ShipRow[], readonly ShipRow[]];
 }
 
-type Labels = Readonly<Record<string, string>>;
-
 const sprite = (name: string): ShipIcon => ({ frames: 1, sprite: name });
 const equipmentIcon = (key: string): ShipIcon => ({ vector: uiIconUrl(`icon-shop-${key}`) });
 
 /** "Carrying: {item}" or "Towing: {craft}", the status pill's label. */
 export function aboardLabel(labels: Labels, aboard: Aboard): string {
   return aboard.kind === "towing"
-    ? fill(labels.shipTowing ?? "", { craft: aboard.name })
-    : fill(labels.shipCarrying ?? "", { item: aboard.name });
+    ? fill(labels.shipTowing, { craft: aboard.name })
+    : fill(labels.shipCarrying, { item: aboard.name });
 }
 
 /**
@@ -126,25 +125,25 @@ export function aboardLabel(labels: Labels, aboard: Aboard): string {
  * its level and, apart from the unlimited one, its shots left.
  */
 export function shipSections(labels: Labels, view: ShipView): ShipSections {
-  const level = (value: number, max: number) => fill(labels.shipLevel ?? "", { max, n: value });
+  const level = (value: number, max: number) => fill(labels.shipLevel, { max, n: value });
   const cargo: ShipRow[] = [
     {
       count: stardustCount(view.stardust),
       icon: sprite("icon-stardust-20"),
       item: { id: "stardust", kind: "resource" },
-      label: labels.stardust ?? "",
+      label: labels.stardust,
     },
     {
       count: stardustCount(view.ore),
       icon: sprite("icon-ore-20"),
       item: { id: "ore", kind: "resource" },
-      label: labels.ore ?? "",
+      label: labels.ore,
     },
     {
-      count: fill(labels.shipHolodiskCount ?? "", { n: view.holodisks, total: GALAXY_COUNT }),
+      count: fill(labels.shipHolodiskCount, { n: view.holodisks, total: GALAXY_COUNT }),
       icon: sprite("icon-holodisk-20"),
       item: { id: "holodisks", kind: "cargo" },
-      label: labels.shipHolodisks ?? "",
+      label: labels.shipHolodisks,
     },
   ];
   const legacy = view.aboard
@@ -164,13 +163,13 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     return sprite(fact ? icon : `${icon}-disabled`);
   };
   const status = (kind: Aboard["kind"], fact: ShipItemFact | null): ShipRow => ({
-    count: fact?.name ?? labels.shipNothing ?? "",
+    count: fact?.name ?? labels.shipNothing,
     icon: statusIcon(kind, fact),
     item: {
       id: fact?.id === "aboard" ? "aboard" : `${kind}:${fact?.id ?? "empty"}`,
       kind: "cargo",
     },
-    label: (kind === "towing" ? labels.shipTowingTitle : labels.shipCarryingTitle) ?? "",
+    label: kind === "towing" ? labels.shipTowingTitle : labels.shipCarryingTitle,
     ...(fact?.questId ? { questId: fact.questId } : {}),
     ...(!fact ? { inert: true } : {}),
   });
@@ -184,29 +183,29 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     {
       icon: equipmentIcon("engine-tuning"),
       item: { id: "engine", kind: "equipment" },
-      label: labels.engine ?? "",
+      label: labels.engine,
       level: level(view.engine, ECONOMY.trackPrices.engine.length + 1),
       tier: view.engine,
     },
     {
       icon: equipmentIcon("shield"),
       item: { id: "shield", kind: "equipment" },
-      label: labels.shield ?? "",
+      label: labels.shield,
       level: level(view.shield, ECONOMY.trackPrices.shield.length + 1),
       tier: view.shield,
     },
     {
       icon: equipmentIcon("tractor-beam"),
       item: { id: "tractor", kind: "equipment" },
-      label: labels.tractorBeam ?? "",
+      label: labels.tractorBeam,
       level: level(view.tractor, ECONOMY.trackPrices.tractor.length + 1),
       tier: view.tractor,
     },
     {
-      actionLabel: labels.shipChangePaint ?? "",
+      actionLabel: labels.shipChangePaint,
       icon: view.paintSwatch ? { vector: view.paintSwatch } : equipmentIcon("ship-paint"),
       item: { id: "paint", kind: "equipment" },
-      label: fill(labels.shipPaintName ?? "{paint}", { paint: view.paint }),
+      label: fill(labels.shipPaintName, { paint: view.paint }),
     },
   ];
   const right: ShipRow[] = view.weapons.map((weapon): ShipRow => ({

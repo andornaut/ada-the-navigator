@@ -1,3 +1,4 @@
+import type { LabelKey } from "../../data/labels.ts";
 import { landmarkLabel, type LandmarkSite } from "../landmarks.ts";
 import type { MarkerDetails, PennyMarker } from "../pennyMarkers.ts";
 import type { QuestEntry } from "../questDetails.ts";
@@ -6,7 +7,9 @@ import type { FlightState, OptionalTask } from "../types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext, wrappedDistance } from "../world/index.ts";
 
 interface MarkerDetailContext {
-  readonly label: (key: string) => string;
+  /** A place id's label where one is declared, or the empty string. */
+  readonly idLabel: (id: string) => string;
+  readonly label: (key: LabelKey) => string;
   readonly placeName?: (id: string) => string | undefined;
   readonly quests: () => readonly QuestEntry[];
   readonly scannableSites: () => readonly LandmarkSite[];
@@ -54,7 +57,7 @@ export function projectMarkerDetails(
   const label =
     context.placeName?.(id) ||
     (site ? landmarkLabel(context.label, site) : "") ||
-    context.label(id) ||
+    context.idLabel(id) ||
     (marker.trackedLabel !== context.label("station") ? marker.trackedLabel : undefined) ||
     (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
     (category === "station" ? context.label("station") : "") ||

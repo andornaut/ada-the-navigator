@@ -23,6 +23,7 @@ import {
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
+import { labelKey } from "../data/labels.ts";
 import { inRewardRange } from "../data/questRewards.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { galaxyCard } from "../data/storybook.ts";
@@ -101,7 +102,7 @@ function tableRows(after: string): string[][] {
 // Landmark names by their legacy galaxy number (LandmarkGalaxy): Phantom is 4.
 // By galaxy: Sunflower, Cartwheel, Whirlpool, Needle, Andromeda, Phantom.
 const GALAXY_NAMES = ["Sunflower", "Cartwheel", "Whirlpool", "Needle", "Andromeda", "Phantom"];
-const label = (key: string) => CONTENT.labels[key];
+const label = (key: string) => CONTENT.labels[labelKey(key)];
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const use = { ...idle, use: true };
@@ -960,12 +961,12 @@ describe("jobs in play", () => {
     const title = model.jobObjective!;
     const site = landmarkSites(1).find(({ id }) => id === held.target.id)!;
     // Surveys name their landmark.
-    expect(title).toBe(`Chart the ${landmarkLabel((key) => label(key) ?? "", site)}`);
+    expect(title).toBe(`Chart the ${landmarkLabel((key) => label(key), site)}`);
     // The survey step names its landmark, so the Map shows it uncharted with its real icon.
     expect(model.map?.places.find(({ job }) => job)).toMatchObject({
       id: site.id,
       kind: "landmark",
-      label: landmarkLabel((key) => label(key) ?? "", site),
+      label: landmarkLabel((key) => label(key), site),
       symbol: site.kind,
       travel: false,
       x: site.x,
@@ -976,7 +977,7 @@ describe("jobs in play", () => {
     model.interact();
     const charted = model.map!.places.find(({ id }) => id === site.id)!;
     expect(charted).toMatchObject({ job: false, kind: "landmark", travel: false });
-    expect(charted.label).toBe(landmarkLabel((key) => label(key) ?? "", site));
+    expect(charted.label).toBe(landmarkLabel((key) => label(key), site));
     expect(model.map!.places.some(({ job }) => job)).toBe(false);
     expect(model.map!.mapped).toBeGreaterThanOrEqual(before);
   });

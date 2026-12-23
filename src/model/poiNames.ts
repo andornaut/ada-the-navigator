@@ -1,5 +1,6 @@
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
+import type { LabelKey } from "../data/labels.ts";
 import { NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
@@ -12,7 +13,7 @@ const outpostNames: Readonly<Partial<Record<string, string>>> = {
   workshop: "The Workshop",
 };
 
-const placeLabelKeys: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
+const placeLabelKeys: Readonly<Partial<Record<GalaxyNumber, readonly LabelKey[]>>> = {
   4: NEEDLE_PLACES,
   5: [ANDROMEDA_PLACES.beacon],
   6: [...PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP],
@@ -39,7 +40,7 @@ export function canonicalPoiName(
   }
   if (id.startsWith("landmark:")) {
     const site = landmarkById(galaxy, id);
-    return site ? landmarkLabel((key) => content.labels[key] ?? "", site) : undefined;
+    return site ? landmarkLabel((key) => content.labels[key], site) : undefined;
   }
   if (galaxy === 1 && Object.hasOwn(outpostNames, id)) {
     return outpostNames[id];
@@ -50,5 +51,6 @@ export function canonicalPoiName(
   if ((galaxy === 3 || galaxy === 4) && id === "holodisk") {
     return content.labels.mapHolodiskWaypoint;
   }
-  return placeLabelKeys[galaxy]?.includes(id) ? content.labels[id] : undefined;
+  const place = placeLabelKeys[galaxy]?.find((key) => key === id);
+  return place ? content.labels[place] : undefined;
 }

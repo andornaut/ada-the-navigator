@@ -30,6 +30,7 @@ import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFra
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
 import { DARK_FIELD, readMapArea } from "../../art/index.ts";
+import type { LabelKey, Labels } from "../../data/labels.ts";
 import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
@@ -194,28 +195,28 @@ export interface MapScreenLabels {
 }
 
 /** The map's labels from the player strings. */
-export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapScreenLabels {
-  const label = (key: string) => strings[key] ?? "";
+export function mapScreenLabels(strings: Labels): MapScreenLabels {
+  const label = (key: LabelKey) => strings[key];
   const questLabels = Object.fromEntries(
-    [
-      "questBack",
-      "questOtherQuests",
-      "questProgressLabel",
-      "questObjective",
-      "questNextAction",
-      "questStoryProgress",
-      "questExplore",
-      "questFrom",
-      "questLocate",
-      "questOutcome",
-      "questReward",
-      "questTo",
-      "questsJobsHeading",
-      "questsStoryHeading",
-      "repeatable",
-    ]
-      .filter((key) => Boolean(strings[key]))
-      .map((key) => [key, strings[key]]),
+    (
+      [
+        "questBack",
+        "questOtherQuests",
+        "questProgressLabel",
+        "questObjective",
+        "questNextAction",
+        "questStoryProgress",
+        "questExplore",
+        "questFrom",
+        "questLocate",
+        "questOutcome",
+        "questReward",
+        "questTo",
+        "questsJobsHeading",
+        "questsStoryHeading",
+        "repeatable",
+      ] as const
+    ).map((key) => [key, strings[key]]),
   );
   return {
     ...questLabels,

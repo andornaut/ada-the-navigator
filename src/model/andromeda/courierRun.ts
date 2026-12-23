@@ -103,8 +103,12 @@ export function courierScoutTarget(world: WorldContext, held: HeldActivity) {
     return null;
   }
   return held.courier.scout === "return"
-    ? { ...held.start, id: "courier:return", label: "pip" }
-    : { ...midpoint(world, held.start, held.target), id: PATROL, label: "courierPatrolArea" };
+    ? { ...held.start, id: "courier:return", label: "pip" as const }
+    : {
+        ...midpoint(world, held.start, held.target),
+        id: PATROL,
+        label: "courierPatrolArea" as const,
+      };
 }
 
 /** Moves the existing Pip actor, including across paging or a resumed flight. */

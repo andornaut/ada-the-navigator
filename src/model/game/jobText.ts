@@ -1,9 +1,10 @@
 import type { JobType } from "../../data/jobs.ts";
+import type { LabelKey } from "../../data/labels.ts";
 import { fill } from "../shop.ts";
 import type { JobOffer } from "../types.ts";
 
 export function projectJobText(
-  label: (key: string) => string,
+  label: (key: LabelKey) => string,
   placeLabel: (id: string) => string,
   poiName: (id: string) => string | undefined,
   job: Readonly<Pick<JobOffer, "item" | "target" | "type">>,

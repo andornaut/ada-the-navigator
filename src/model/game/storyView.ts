@@ -1,3 +1,4 @@
+import type { LabelKey } from "../../data/labels.ts";
 import {
   canGoBack,
   currentPage,
@@ -14,7 +15,7 @@ interface StoryViewContext {
   readonly canSkip: (page: StoryPage) => boolean;
   readonly choosingReplay: () => boolean;
   readonly continues: (page: StoryPage) => boolean;
-  readonly label: (key: string) => string;
+  readonly label: (key: LabelKey) => string;
   readonly replayChoices: () => readonly StoryChoice[];
   readonly roomHasReplays: () => boolean;
   readonly run: () => StoryRun;

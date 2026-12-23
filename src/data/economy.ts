@@ -3,6 +3,7 @@ import type { EnemyActorKind } from "./enemyActors.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import { type DefeatProfile, ENEMY_DEFEAT } from "./enemyDefeat.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
+import type { LabelKey } from "./labels.ts";
 import {
   STATION_DISCOVERY_RADIUS,
   STATION_EXCLUSION_RADIUS,
@@ -33,7 +34,7 @@ export interface LeveledValue {
 /** A cosmetic colour scheme for Ada's ship; Art designs each one. */
 export interface PaintScheme {
   /** Player string key for the scheme's name. */
-  label: string;
+  label: LabelKey;
   /** The scheme's top colour, Art's `top` in ship-paint.json, which rims its item notice. */
   top: string;
 }

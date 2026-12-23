@@ -6,6 +6,7 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { JOB_TYPES } from "../data/jobs.ts";
+import { labelKey } from "../data/labels.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import type { GalaxyNumber } from "../data/types.ts";
 import type { JobRow } from "../model/game/gameModel.ts";
@@ -39,7 +40,7 @@ if (!jobs) {
 const code = ts.transpileModule(`(${jobs.initializer.getText(source)})`, {
   compilerOptions: { target: ts.ScriptTarget.ES2023 },
 }).outputText;
-const label = (key: string) => CONTENT.labels[key] ?? "";
+const label = (key: string) => CONTENT.labels[labelKey(key)];
 function board(rows: readonly JobRow[], galaxy?: GalaxyNumber): readonly StationJob[] {
   const project = runInNewContext(code, {
     STATION_JOB_BRIEFS,

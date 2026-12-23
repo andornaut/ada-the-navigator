@@ -60,6 +60,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { BUILT, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
+import type { LabelKey } from "../data/labels.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
@@ -573,7 +574,7 @@ export function buildScene(scene: UiContext): void {
     label: CHEAT_COPY[id],
     ...(id === "addOre" || id === "addStardust"
       ? {}
-      : { refusalReason: () => CONTENT.labels.actionUnavailable! }),
+      : { refusalReason: () => CONTENT.labels.actionUnavailable }),
     run: () => apply(() => scene.model.cheat(id)),
   });
   scene.fpsCounter = createFpsCounter(() => scene.game.loop.actualFps, document);
@@ -822,14 +823,14 @@ export function buildScene(scene: UiContext): void {
       };
     },
     achievements: {
-      close: CONTENT.labels.close ?? "",
-      mapped: CONTENT.labels.mapPercent ?? "",
-      next: CONTENT.labels.next ?? "",
-      page: CONTENT.labels.achievementsPage ?? "",
-      previous: CONTENT.labels.previous ?? "",
-      progress: CONTENT.labels.achievementProgress ?? "",
-      summary: CONTENT.labels.achievementsSummary ?? "",
-      title: CONTENT.labels.achievements ?? "",
+      close: CONTENT.labels.close,
+      mapped: CONTENT.labels.mapPercent,
+      next: CONTENT.labels.next,
+      page: CONTENT.labels.achievementsPage,
+      previous: CONTENT.labels.previous,
+      progress: CONTENT.labels.achievementProgress,
+      summary: CONTENT.labels.achievementsSummary,
+      title: CONTENT.labels.achievements,
     },
     cheats: {
       labels: CHEAT_COPY,
@@ -861,7 +862,7 @@ export function buildScene(scene: UiContext): void {
     // Exit shows only where the page's Back owner offers it, and closes the window.
     exit: currentPageBackNavigation(window)?.exitOffered
       ? {
-          label: CONTENT.labels.exit ?? "",
+          label: CONTENT.labels.exit,
           onExit: () => exitApp(browserExitPage(), { tab: "close" }),
         }
       : undefined,
@@ -878,18 +879,18 @@ export function buildScene(scene: UiContext): void {
       steps: INSTALL_STEPS_TEXT,
     },
     labels: {
-      aimControls: CONTENT.labels.aimControls ?? "",
-      close: CONTENT.labels.close ?? "",
-      controlsNote: CONTENT.labels.controlsNote ?? "",
-      install: CONTENT.labels.install ?? "",
-      motionNote: CONTENT.labels.motionNote ?? "",
-      moveControls: CONTENT.labels.moveControls ?? "",
-      music: CONTENT.labels.music ?? "",
-      musicNote: CONTENT.labels.musicNote ?? "",
-      reducedMotion: CONTENT.labels.reducedMotion ?? "",
-      settings: CONTENT.labels.settings ?? "",
-      sound: CONTENT.labels.sound ?? "",
-      soundNote: CONTENT.labels.soundNote ?? "",
+      aimControls: CONTENT.labels.aimControls,
+      close: CONTENT.labels.close,
+      controlsNote: CONTENT.labels.controlsNote,
+      install: CONTENT.labels.install,
+      motionNote: CONTENT.labels.motionNote,
+      moveControls: CONTENT.labels.moveControls,
+      music: CONTENT.labels.music,
+      musicNote: CONTENT.labels.musicNote,
+      reducedMotion: CONTENT.labels.reducedMotion,
+      settings: CONTENT.labels.settings,
+      sound: CONTENT.labels.sound,
+      soundNote: CONTENT.labels.soundNote,
     },
     noticeLabels: CONTENT.labels,
     now: clock,
@@ -936,23 +937,23 @@ export function buildScene(scene: UiContext): void {
     // Navigation lives in the Paused card; the local map's Travel here and Galaxies refuse while
     // Ada is in danger, and Back to title never does.
     pause: {
-      buttonLabel: CONTENT.labels.pause ?? "",
+      buttonLabel: CONTENT.labels.pause,
       labels: {
-        backToTitle: CONTENT.labels.backToTitle ?? "",
-        close: CONTENT.labels.close ?? "",
-        map: CONTENT.labels.map ?? "",
+        backToTitle: CONTENT.labels.backToTitle,
+        close: CONTENT.labels.close,
+        map: CONTENT.labels.map,
         mapScreen: mapScreenLabels(CONTENT.labels),
-        resume: CONTENT.labels.resume ?? "",
-        settings: CONTENT.labels.settings ?? "",
-        ship: CONTENT.labels.ship ?? "",
+        resume: CONTENT.labels.resume,
+        settings: CONTENT.labels.settings,
+        ship: CONTENT.labels.ship,
         shipHeadings: {
-          ammo: CONTENT.labels.ammo ?? "",
-          cargo: CONTENT.labels.cargo ?? "",
-          equipment: CONTENT.labels.equipment ?? "",
-          weapons: CONTENT.labels.shopWeapons ?? "",
+          ammo: CONTENT.labels.ammo,
+          cargo: CONTENT.labels.cargo,
+          equipment: CONTENT.labels.equipment,
+          weapons: CONTENT.labels.shopWeapons,
         },
         shipRows: CONTENT.labels,
-        title: CONTENT.labels.pauseTitle ?? "",
+        title: CONTENT.labels.pauseTitle,
       },
       mapTracking: {
         label: (place) => {
@@ -967,7 +968,6 @@ export function buildScene(scene: UiContext): void {
           }
         },
       },
-      menuLabel: CONTENT.labels.menu ?? "Menu",
       onBackToTitle: () => {
         if (scene.model.screen !== "start") {
           jumpThen(() => scene.model.backToTitle(), undefined, false, "to-title");
@@ -999,9 +999,9 @@ export function buildScene(scene: UiContext): void {
       },
       onTravelRefused: (id) => apply(() => scene.model.refuseMapTravel(id)),
       paint: {
-        applyLabel: CONTENT.labels.shipPaintApply ?? "",
+        applyLabel: CONTENT.labels.shipPaintApply,
         current: () => scene.model.state.economy.paint,
-        inUseLabel: CONTENT.labels.inUse ?? "",
+        inUseLabel: CONTENT.labels.inUse,
         schemes: () =>
           ECONOMY.paintOrder
             .filter(
@@ -1016,7 +1016,7 @@ export function buildScene(scene: UiContext): void {
               };
             }),
         select: (id) => apply(() => scene.model.selectPaint(id), { preserveInput: true }),
-        title: CONTENT.labels.shipPaintPicker ?? "",
+        title: CONTENT.labels.shipPaintPicker,
       },
       questTracking: {
         canTrack: (id) => scene.model.canTrackQuest(id),
@@ -1042,7 +1042,7 @@ export function buildScene(scene: UiContext): void {
     },
     rasterScale: scene.rasters.scale,
     requiredReady,
-    shieldLabel: CONTENT.labels.shield ?? "",
+    shieldLabel: CONTENT.labels.shield,
     storage: pageLocalStore(window),
     subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
     update: {
@@ -1054,19 +1054,19 @@ export function buildScene(scene: UiContext): void {
       text: {
         ...UPDATE_OFFER_TEXT,
         ...CONTENT.update,
-        close: CONTENT.labels.close ?? UPDATE_OFFER_TEXT.close,
+        close: CONTENT.labels.close,
       },
     },
     weaponLabels: {
-      ammo: CONTENT.labels.weaponAmmoLabel ?? "",
-      group: CONTENT.labels.weapon ?? "",
+      ammo: CONTENT.labels.weaponAmmoLabel,
+      group: CONTENT.labels.weapon,
       names: {
-        heavyMissile: CONTENT.labels.weaponHeavyMissile ?? "",
-        laser: CONTENT.labels.weaponLaser ?? "",
-        multiLaser: CONTENT.labels.weaponMultiLaser ?? "",
-        phaser: CONTENT.labels.weaponPhaser ?? "",
-        rapidMissile: CONTENT.labels.weaponRapidMissile ?? "",
-        scattershot: CONTENT.labels.weaponScattershot ?? "",
+        heavyMissile: CONTENT.labels.weaponHeavyMissile,
+        laser: CONTENT.labels.weaponLaser,
+        multiLaser: CONTENT.labels.weaponMultiLaser,
+        phaser: CONTENT.labels.weaponPhaser,
+        rapidMissile: CONTENT.labels.weaponRapidMissile,
+        scattershot: CONTENT.labels.weaponScattershot,
       },
     },
   });
@@ -1084,7 +1084,7 @@ export function buildScene(scene: UiContext): void {
     scanViews.delete(scene);
   });
   const labels = CONTENT.labels;
-  const label = (key: string): string => labels[key] ?? "";
+  const label = (key: LabelKey): string => labels[key];
   const stationOfferRow = (row: ShopRow) =>
     stationRow(
       ECONOMY,
@@ -1099,7 +1099,9 @@ export function buildScene(scene: UiContext): void {
     rows,
   }: NonNullable<ReturnType<GameModel["shopGroups"]>>[number]) => ({
     category,
-    label: label({ ammo: "ammo", equipment: "equipment", weapons: "shopWeapons" }[category]),
+    label: label(
+      ({ ammo: "ammo", equipment: "equipment", weapons: "shopWeapons" } as const)[category],
+    ),
     offers: rows.map(stationOfferRow),
   });
   const item = (key: string): ShopItem => JSON.parse(key) as ShopItem;
@@ -1896,8 +1898,8 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         scan.questStarted = now;
         scan.completionLabel =
           cue.kind === "job"
-            ? fill(CONTENT.labels.jobComplete ?? "", { amount: cue.amount })
-            : CONTENT.labels.questComplete!;
+            ? fill(CONTENT.labels.jobComplete, { amount: cue.amount })
+            : CONTENT.labels.questComplete;
       }
     }
     scan.view.renderCompletion(scanCovered ? undefined : scan.completionLabel, line?.key);
@@ -2042,7 +2044,7 @@ export function shipView(scene: UiContext): ShipView {
         }
       : {}),
     ...(scene.model.aboardQuestId ? { aboardQuestId: scene.model.aboardQuestId } : {}),
-    paint: (paint && CONTENT.labels[paint]) ?? "",
+    paint: paint ? CONTENT.labels[paint] : "",
     ...(swatch ? { paintSwatch: swatch } : {}),
   };
 }
@@ -2089,7 +2091,7 @@ export function renderStatus(scene: UiContext): void {
       ? {
           charts: {
             count: chartCount,
-            label: fill(CONTENT.labels.chartsCount ?? "", { count: chartCount }),
+            label: fill(CONTENT.labels.chartsCount, { count: chartCount }),
             questId: chartsQuestId(flight.galaxy),
           },
         }
@@ -2102,14 +2104,14 @@ export function renderStatus(scene: UiContext): void {
       state.mode === "space" ? state.flight?.galaxy : undefined,
     ),
     ore: scene.model.ship.ore,
-    oreLabel: CONTENT.labels.ore ?? "",
+    oreLabel: CONTENT.labels.ore,
     rechargeDelay: CONTENT.tuning.shieldRechargeDelay,
     recharging: scene.model.shieldRecharging,
     shield: state.flight?.shield ?? 0,
     shieldOreSpent: flight?.shieldOreSpent ?? 0,
     sinceDamage: state.flight?.sinceDamage ?? 0,
     stardust: state.economy.stardust,
-    stardustLabel: fill(CONTENT.labels.stardustAmount ?? "", {
+    stardustLabel: fill(CONTENT.labels.stardustAmount, {
       amount: stardustCount(state.economy.stardust),
     }),
   });

@@ -2,6 +2,7 @@ import type { MapSymbol } from "../data/destinations.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
 import { STORY_ITEM_NAMES } from "../data/itemNames.ts";
 import type { JobType } from "../data/jobs.ts";
+import type { LabelKey } from "../data/labels.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -56,7 +57,7 @@ export interface QuestEntry {
 
 export interface QuestDetailContext {
   readonly galaxy: GalaxyNumber;
-  readonly label: (key: string) => string;
+  readonly label: (key: LabelKey) => string;
   /**
    * Canonical POI name or the existing text fallback, with "the station" for a station the galaxy
    * does not know yet: for located places, and for the places a delivery or supply run
@@ -133,7 +134,7 @@ export function questDetails(
   readonly jobDetails?: RoutedQuestDetails;
 } {
   const { flight, progress, task } = snapshot;
-  const text = (key: string, tokens: Readonly<Record<string, string | number>> = {}) =>
+  const text = (key: LabelKey, tokens: Readonly<Record<string, string | number>> = {}) =>
     fill(context.label(key), tokens);
   const known = (id: string) => progress.known.includes(id) || progress.stations.includes(id);
   const visible = (id: string): string | null => (known(id) ? id : null);
@@ -166,29 +167,31 @@ export function questDetails(
   } else if (!progress.resolved && !progress.questComplete && progress.introduced) {
     if (context.galaxy === 1) {
       // These are the three exchanges performed by interact, including replacement cargo.
-      const exchange = [
-        {
-          clause: "Take their {item} to the workshop",
-          item: "food",
-          key: "questFoodDetail",
-          noun: "food",
-          source: "growers",
-        },
-        {
-          clause: "Take its {item} to the salvagers",
-          item: "toolkit",
-          key: "questToolkitDetail",
-          noun: "tool kit",
-          source: "workshop",
-        },
-        {
-          clause: "have {item} to spare",
-          item: "parts",
-          key: "questSparePartsDetail",
-          noun: "parts",
-          source: "salvagers",
-        },
-      ][progress.stage - 1];
+      const exchange = (
+        [
+          {
+            clause: "Take their {item} to the workshop",
+            item: "food",
+            key: "questFoodDetail",
+            noun: "food",
+            source: "growers",
+          },
+          {
+            clause: "Take its {item} to the salvagers",
+            item: "toolkit",
+            key: "questToolkitDetail",
+            noun: "tool kit",
+            source: "workshop",
+          },
+          {
+            clause: "have {item} to spare",
+            item: "parts",
+            key: "questSparePartsDetail",
+            noun: "parts",
+            source: "salvagers",
+          },
+        ] as const
+      )[progress.stage - 1];
       if (exchange) {
         const carried = progress.questItem === exchange.item;
         const destination = questItemDestination({ questItem: exchange.item });
@@ -263,12 +266,14 @@ export function questDetails(
     const reward = text("jobReward", { amount: task.reward });
     const activityItem = task.kind === "activity" ? activityDeliveryItem(task) : undefined;
     if (task.kind === "job") {
-      const key = {
-        delivery: "questDeliveryDetail",
-        rescue: "questRescueDetail",
-        search: "questSearchDetail",
-        survey: "questSurveyDetail",
-      }[task.type];
+      const key = (
+        {
+          delivery: "questDeliveryDetail",
+          rescue: "questRescueDetail",
+          search: "questSearchDetail",
+          survey: "questSurveyDetail",
+        } as const
+      )[task.type];
       const landmark =
         task.type === "survey" && landmarkById(context.galaxy, task.target.id)
           ? context.placeLabel(task.target.id)

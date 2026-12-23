@@ -6,6 +6,7 @@ import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { labelKey } from "../data/labels.ts";
 import { fill, type ShopRow, weaponName } from "../model/shop.ts";
 import { stationRow } from "../ui/index.ts";
 
@@ -32,7 +33,7 @@ const code = ts.transpileModule(`(${call.arguments[4].getText(source)})`, {
 const labels = CONTENT.labels;
 const requirement = runInNewContext(code, {
   fill,
-  label: (key: string) => labels[key],
+  label: (key: string) => labels[labelKey(key)],
   labels,
   weaponName,
 }) as (weapon: NonNullable<ShopRow["requiresWeapon"]>) => string;

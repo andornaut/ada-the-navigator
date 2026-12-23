@@ -54,6 +54,7 @@ import {
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
 import { CHART_SALE_REMINDER_SECONDS, JOB_TUNING } from "../../data/jobs.ts";
+import { isLabelKey, type LabelKey } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
@@ -2432,6 +2433,7 @@ export class GameModel {
     }
     const details = projectMarkerDetails(
       {
+        idLabel: (id) => this.idLabel(id),
         label: (key) => this.label(key),
         placeName: (id) => this.canonicalPoiName(flight.galaxy, id),
         quests: () => this.quests,
@@ -2754,10 +2756,16 @@ export class GameModel {
   private get chapter(): ChapterContent {
     return this.chapterFor(this.state.selectedGalaxy);
   }
-  private label(id: string): string {
+  private label(key: LabelKey): string {
+    return this.content.labels[key];
+  }
+  /** A place id's label where one is declared, or the empty string: most ids have none. */
+  private idLabel(id: string): string {
     return id === ANDROMEDA_REDACT.relayId
       ? ANDROMEDA_REDACT.relayLabel
-      : (this.content.labels[id] ?? "");
+      : isLabelKey(id)
+        ? this.content.labels[id]
+        : "";
   }
   /** How many Use presses have been refused, such as Dock in danger; the scene cues each new one. */
   get useRefusals(): number {
@@ -3408,7 +3416,7 @@ export class GameModel {
   private destinationLabel(id: string): string {
     return (
       this.canonicalPoiName(this.state.selectedGalaxy, id) ??
-      (this.label(id) ||
+      (this.idLabel(id) ||
         (id.startsWith("settlement:")
           ? this.label("settlement")
           : (this.chapter.dialogue[dialogueKeys[id] ?? id]?.speaker ?? this.chapter.name)))
@@ -4248,7 +4256,8 @@ export class GameModel {
       this.storyCard(place, key);
       return;
     }
-    const speaker = this.chapter.dialogue[key]?.speaker ?? (this.label(place) || this.chapter.name);
+    const speaker =
+      this.chapter.dialogue[key]?.speaker ?? (this.idLabel(place) || this.chapter.name);
     const context = this.chapterContext();
     const extraChoices = context
       ? (chapterRuntime(f.galaxy)?.activityChoices?.(context, place) ?? [])
@@ -4298,7 +4307,8 @@ export class GameModel {
       };
       return;
     }
-    const line = this.label(activity.places[place]!);
+    const lineKey = activity.places[place];
+    const line = lineKey ? this.label(lineKey) : "";
     const wording =
       activity.id === "dockRepairRun"
         ? fill(line, { destination: this.placeLabelIn(f.galaxy, terms.target!.id) })
@@ -6584,7 +6594,7 @@ export class GameModel {
     const name =
       this.canonicalPoiName(galaxy, id) ??
       (storyCharacter(galaxy, id) ? DESTINATIONS[id]?.sentence : undefined) ??
-      this.label(id);
+      this.idLabel(id);
     if (name) {
       return name;
     }
@@ -6926,7 +6936,7 @@ export class GameModel {
         GALAXY_NUMBERS.map((galaxy) => [galaxy, this.locatedProgress(galaxy)]),
       ) as Record<GalaxyNumber, GalaxyProgress>,
     );
-    const label = (key: string) => this.label(key);
+    const label = (key: LabelKey) => this.label(key);
     return [
       ...entries,
       ...GALAXY_NUMBERS.flatMap(

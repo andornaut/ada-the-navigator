@@ -2,6 +2,7 @@ import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import { ECONOMY, type UpgradeTrack } from "../../data/economy.ts";
 import { HUD_ICON_BEARINGS } from "../../data/hudIconBearings.ts";
+import type { LabelKey, Labels } from "../../data/labels.ts";
 import { COMPACT_LEVEL_PIPS } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
@@ -65,10 +66,8 @@ export interface Notice {
   readonly target: NoticeTarget;
 }
 
-type Labels = Readonly<Record<string, string>>;
-
 /** Each upgrade track's shop icon and its level's item label. */
-const TRACK_NOTICES: Readonly<Record<UpgradeTrack, { label: string; vector: string }>> = {
+const TRACK_NOTICES: Readonly<Record<UpgradeTrack, { label: LabelKey; vector: string }>> = {
   engine: { label: "itemEngineLevel", vector: uiIconUrl("icon-shop-engine-tuning") },
   shield: { label: "itemShieldLevel", vector: uiIconUrl("icon-shop-shield") },
   tractor: { label: "itemTractorLevel", vector: uiIconUrl("icon-shop-tractor-beam") },
@@ -83,14 +82,14 @@ export function gainNotice(
   paintSwatch: PaintSwatch | undefined,
   gain: ItemGain,
 ): Notice {
-  const label = (item: string) => fill(labels.itemNotice ?? "", { item });
+  const label = (item: string) => fill(labels.itemNotice, { item });
   if (gain.kind === "holodisk") {
     return {
       accent: NOTICE_ACCENTS.holodisk,
       icon: { sprite: "icon-holodisk-20" },
       key: "holodisk",
       kind: "holodisk",
-      label: label(labels.itemHolodisk ?? ""),
+      label: label(labels.itemHolodisk),
       target: { kind: "none" },
     };
   }
@@ -114,13 +113,14 @@ export function gainNotice(
       icon: { vector: track.vector },
       key: `level:${gain.track}:${gain.level}`,
       kind: shield ? "shield" : "upgrade",
-      label: label(fill(labels[track.label] ?? "", { n: gain.level })),
+      label: label(fill(labels[track.label], { n: gain.level })),
       level: gain.level,
       target: { kind: shield ? "shield" : "none" },
     };
   }
   if (gain.kind === "paint") {
-    const name = labels[ECONOMY.paints[gain.scheme]?.label ?? ""] ?? gain.scheme;
+    const paint = ECONOMY.paints[gain.scheme]?.label;
+    const name = paint ? labels[paint] : gain.scheme;
     return {
       accent: ECONOMY.paints[gain.scheme]?.top ?? NOTICE_ACCENTS.weapon,
       // The scheme's shop swatch shows its main colour and wing-tip accent; the roller stands in
@@ -128,16 +128,16 @@ export function gainNotice(
       icon: { vector: paintSwatch?.(gain.scheme) ?? uiIconUrl("icon-shop-ship-paint") },
       key: `paint:${gain.scheme}`,
       kind: "upgrade",
-      label: label(fill(labels.itemPaint ?? "", { paint: name })),
+      label: label(fill(labels.itemPaint, { paint: name })),
       target: { kind: "none" },
     };
   }
   const name = weaponName(labels, gain.weapon);
   const item =
     gain.kind === "ammo"
-      ? fill(labels.itemAmmo ?? "", { weapon: name })
+      ? fill(labels.itemAmmo, { weapon: name })
       : gain.kind === "weaponLevel"
-        ? fill(labels.itemWeaponLevel ?? "", { n: gain.level, weapon: name })
+        ? fill(labels.itemWeaponLevel, { n: gain.level, weapon: name })
         : name;
   const level = gain.kind === "weaponLevel";
   return {
@@ -175,7 +175,7 @@ function noticeIconBearings(icon: Notice["icon"]) {
 
 /** A notice's label with its merged count: " ×{n}" after repeats. */
 function countedLabel(labels: Labels, label: string, count: number): string {
-  return count > 1 ? fill(labels.itemMerged ?? "", { count, label }) : label;
+  return count > 1 ? fill(labels.itemMerged, { count, label }) : label;
 }
 
 type NoticePhase = "appear" | "fade" | "hold";

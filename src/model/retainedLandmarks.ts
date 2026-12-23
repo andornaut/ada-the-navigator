@@ -9,6 +9,7 @@ import {
   landmarkNameKey,
   type SharedLandmarkKind,
 } from "../data/jobs.ts";
+import { type LabelKey, labelKey } from "../data/labels.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { dropRandom } from "./drops.ts";
 import { worldLegacyStationsNear } from "./stations/primary/index.ts";
@@ -22,7 +23,7 @@ export interface LandmarkSite extends Vec {
   readonly id: string;
   readonly kind: LandmarkKind;
   /** The player-string key of its name (landmarkNameKey). */
-  readonly name: string;
+  readonly name: LabelKey;
 }
 
 /**
@@ -91,7 +92,7 @@ export function retainedLandmarkSites(galaxy: GalaxyNumber): readonly LandmarkSi
       ...at,
       id: `landmark:${galaxy}:${index}`,
       kind,
-      name: landmarkNameKey(landmarkGalaxy, kind, ++named[kind]),
+      name: labelKey(landmarkNameKey(landmarkGalaxy, kind, ++named[kind])),
     });
   }
   sites.set(galaxy, placed);

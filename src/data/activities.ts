@@ -1,3 +1,4 @@
+import type { LabelKey } from "./labels.ts";
 import { PHANTOM_DESTINATIONS } from "./phantom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
@@ -10,12 +11,12 @@ export type ActivityId =
 
 export interface ActivityDefinition {
   /** The board row's detail line: the goal's label key. */
-  readonly goal: string;
+  readonly goal: LabelKey;
   readonly id: ActivityId;
   /** The board row's title: the activity's name in Gameplay's table. */
   readonly name: string;
-  /** Each offering story place's id, to its activity line's label key. */
-  readonly places: Readonly<Record<string, string>>;
+  /** Each offering story place's id, to its activity line's label key; empty with no Talk line. */
+  readonly places: Readonly<Record<string, LabelKey | "">>;
   /** Its final reward; a supply run pays the delivery rewards for its length instead. */
   readonly reward?: number;
 }

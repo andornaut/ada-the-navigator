@@ -3,6 +3,7 @@ import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, type EconomyCatalog, type UpgradeTrack } from "../data/economy.ts";
 import { EQUIPMENT_DESCRIPTIONS, EQUIPMENT_LEVEL_SUMMARIES } from "../data/equipmentDetails.ts";
+import type { Labels } from "../data/labels.ts";
 import type { Weapon } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { WEAPON_DETAIL_LABELS, weaponDetailLines } from "../data/weaponDetails.ts";
@@ -53,7 +54,7 @@ export function upgradeableItemDetail(
   level: number,
   context: DetailContext = {},
   catalog: EconomyCatalog = ECONOMY,
-  labels: Readonly<Record<string, string>> = CONTENT.labels,
+  labels: Labels = CONTENT.labels,
 ): UpgradeableItemDetail {
   if (identity.kind === "weapon") {
     const weapon = identity.id;

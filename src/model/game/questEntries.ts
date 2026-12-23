@@ -79,7 +79,8 @@ export function projectTaskObjective(
     );
   }
   if (activity?.id === "threadNeedle" || activity?.id === "courierRun") {
-    return context.label(ACTIVITIES[galaxy]?.goal ?? "");
+    const goal = ACTIVITIES[galaxy]?.goal;
+    return goal ? context.label(goal) : "";
   }
   return null;
 }

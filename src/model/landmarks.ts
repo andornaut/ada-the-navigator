@@ -12,6 +12,7 @@ import {
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
+import { type LabelKey, labelKey } from "../data/labels.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { flightDestinationSites } from "./destinationContext.ts";
@@ -70,7 +71,7 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
       ...at,
       id: `landmark:${galaxy}:${index}`,
       kind,
-      name: landmarkNameKey(galaxy, kind, (index % 4) + 1),
+      name: labelKey(landmarkNameKey(galaxy, kind, (index % 4) + 1)),
     });
   }
   // The nth new landmark sharing a base name, by index over the full placement, takes the nth word.
@@ -115,7 +116,7 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
 }
 
 /** Resolves authored names and the stable word qualifier of generated landmarks. */
-export function landmarkLabel(label: (key: string) => string, site: LandmarkSite): string {
+export function landmarkLabel(label: (key: LabelKey) => string, site: LandmarkSite): string {
   const base = label(site.name);
   return site.nameWords === undefined
     ? base

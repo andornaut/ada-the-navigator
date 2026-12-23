@@ -3,6 +3,7 @@ import { randomPick, randomStream, weightedPick } from "@andornaut/game-kit/runt
 
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TYPES, type JobType, type SharedLandmarkKind } from "../data/jobs.ts";
+import type { LabelKey } from "../data/labels.ts";
 import { PROCEDURAL_POI_NAMES, PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { retainedLandmarkSites as landmarkSites } from "./retainedLandmarks.ts";
@@ -46,7 +47,7 @@ export interface ProceduralPoi extends Vec {
   readonly id: string;
   readonly kind: SharedLandmarkKind;
   /** An existing generic player-string key; never an authored landmark's name. */
-  readonly name: string;
+  readonly name: LabelKey;
   readonly opportunity: ProceduralPoiOpportunity;
 }
 

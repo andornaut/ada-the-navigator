@@ -1,14 +1,23 @@
 import type { Conversation, Speaker } from "./conversations.ts";
+import type { LabelKey } from "./labels.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 /** How a project's ally joins the Phantom finale: an enemy behaviour rule, or the whales' current. */
 export type ProjectAlly = "chase" | "current" | "escort";
 
+type LabelSuffix<Prefix extends string> = LabelKey extends infer Key
+  ? Key extends `${Prefix}${infer Suffix}`
+    ? Suffix
+    : never
+  : never;
+/** A project's label suffix: one with both an effect line and a description declared. */
+export type ProjectCopy = LabelSuffix<"projectAbout"> & LabelSuffix<"projectEffect">;
+
 /** A community project Ada can fund with Stardust once its galaxy's chapter is complete. */
 export interface CommunityProject {
   readonly ally: ProjectAlly;
   /** The suffix of its effect line's and description's label keys (projectEffect, projectAbout). */
-  readonly copy: string;
+  readonly copy: ProjectCopy;
   /** Stardust to fund it in full, paid in parts. */
   readonly cost: number;
   /** Its shop glyph in the UI manifest (art/projects.md). */

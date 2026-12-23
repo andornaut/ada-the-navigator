@@ -20,6 +20,7 @@ import type { GameObjects, Scene } from "phaser";
 import { RASTER_SCALE_EVENT } from "../../art/index.ts";
 import { BUILD_LABEL } from "../../buildLabel.ts";
 import { CONTENT } from "../../data/content.ts";
+import type { Labels } from "../../data/labels.ts";
 import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { Weapon } from "../../data/types.ts";
 import {
@@ -178,7 +179,7 @@ interface ControlsOptions {
   // Returns whether the switch was refused.
   readonly onWeaponSelect: (weapon: Weapon) => boolean;
   // Player copy for the item notices (src/ui/flightFeedback/itemNotice.ts).
-  readonly noticeLabels: Readonly<Record<string, string>>;
+  readonly noticeLabels: Labels;
   // Each paint scheme's shop swatch, the paint notice's icon.
   readonly paintSwatch?: PaintSwatch;
   readonly shieldLabel: string;
@@ -379,7 +380,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     available: () => state.accepts() && context !== undefined && useShown,
     beforeClick: (event, button) => event.detail === 0 || resolveUsePointer(event) === button,
     current: () => !disposed,
-    name: CONTENT.labels.use ?? "Use",
+    name: CONTENT.labels.use,
     reducedMotion: () => reducedMotion,
     run: () => state.requestUse(),
   });
@@ -615,7 +616,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
           ...(icon ? { icon } : {}),
         });
       } else {
-        resource.open(CONTENT.labels[kind] ?? "", RESOURCE_DESCRIPTIONS[kind], origin, {
+        resource.open(CONTENT.labels[kind], RESOURCE_DESCRIPTIONS[kind], origin, {
           ...(icon ? { icon } : {}),
           ...(statusView ? { count: statusView[kind] } : {}),
         });
@@ -1091,7 +1092,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       resource.open(details.title, details.description, origin, {
         ...(quests && {
           quests: {
-            label: CONTENT.labels.quest!,
+            label: CONTENT.labels.quest,
             onOpen: () => {
               const current = quests();
               return current !== null && pause.openContextQuests(current, use);

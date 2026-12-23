@@ -111,8 +111,8 @@ function deliveryActivityText(
   const line = active ? text : text.slice(0, divider);
   // The active panel speaks the activity's title as a sentence.
   const current = active
-    ? sentence(CONTENT.labels[repair ? "dockRepairGoal" : "supplyObjective"] ?? "")
-    : (CONTENT.labels[label] ?? "");
+    ? sentence(CONTENT.labels[repair ? "dockRepairGoal" : "supplyObjective"])
+    : CONTENT.labels[label];
   // Pending offers persist their original prose. Keep their cargo and payout spans on Continue.
   const template =
     repair && !active && slot(current, line, "destination") === undefined
@@ -138,7 +138,7 @@ function deliveryActivityText(
   }
   if (!active) {
     const offset = divider + 2;
-    const quote = savedPayoutText(CONTENT.labels.jobReward ?? "", text.slice(offset));
+    const quote = savedPayoutText(CONTENT.labels.jobReward, text.slice(offset));
     if (!quote) {
       return undefined;
     }
@@ -160,6 +160,6 @@ export function taskPanelInlineText(
   panel: Pick<DialogueState, "context" | "text">,
 ): MarkedText | undefined {
   return panel.context === "deliver"
-    ? savedPayoutText(CONTENT.labels.jobComplete ?? "", panel.text)
+    ? savedPayoutText(CONTENT.labels.jobComplete, panel.text)
     : deliveryActivityText(galaxy, panel.context, panel.text);
 }

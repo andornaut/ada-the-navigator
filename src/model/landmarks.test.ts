@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { LANDMARK_GALAXIES, LANDMARK_WORDS, landmarkKinds, landmarkNameKey } from "../data/jobs.ts";
+import { labelKey } from "../data/labels.ts";
 import { landmarkById, landmarkLabel, landmarkSites, landmarkWord } from "./landmarks.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { stationWords } from "./stations/index.ts";
 
-const label = (key: string) => CONTENT.labels[key] ?? "";
+const label = (key: string) => CONTENT.labels[labelKey(key)];
 
 describe("landmark identity labels", () => {
   it("leaves every retained landmark's exact label key and display unchanged", () => {

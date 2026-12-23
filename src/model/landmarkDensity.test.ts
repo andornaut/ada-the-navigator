@@ -12,6 +12,7 @@ import {
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
+import { labelKey } from "../data/labels.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -31,7 +32,7 @@ import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { settlementsNear, stationById, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 
-const label = (key: string) => CONTENT.labels[key] ?? "";
+const label = (key: string) => CONTENT.labels[labelKey(key)];
 const WORLD = { worldSide: GALAXY_SIDE };
 
 describe("expanded landmark placement", () => {

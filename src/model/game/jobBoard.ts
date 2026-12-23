@@ -1,5 +1,6 @@
 import { ACTIVITIES } from "../../data/activities.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
+import type { LabelKey } from "../../data/labels.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { isPostedLead } from "../jobs.ts";
 import { sentence } from "../sentence.ts";
@@ -35,7 +36,7 @@ interface JobBoardViewContext {
   readonly held: JobOffer | undefined;
   readonly remoteIssuer?: string;
   readonly jobText: (job: JobOffer) => { readonly detail: string; readonly title: string };
-  readonly label: (key: string) => string;
+  readonly label: (key: LabelKey) => string;
 }
 
 /**
@@ -52,6 +53,7 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
     state,
     type: job.type,
   });
+  const goal = ACTIVITIES[galaxy]?.goal;
   const activityRow: JobRow[] = activity
     ? [
         {
@@ -59,7 +61,7 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
             activity.detail ??
             (activity.id === "miningContract" && activity.shipmentOre !== undefined
               ? fill(label("contractShipmentGoal"), { need: activity.shipmentOre })
-              : sentence(label(ACTIVITIES[galaxy]?.goal ?? ""))),
+              : sentence(goal ? label(goal) : "")),
           id: activity.id,
           kind: "activity",
           reward: activity.reward,

@@ -6,7 +6,7 @@ import { landmarkScanTarget } from "./landmarkScan.ts";
 const site = (id: string, x: number): LandmarkSite => ({
   id,
   kind: "wreck",
-  name: "wreckName",
+  name: "mapKindWreck",
   x,
   y: 0,
 });

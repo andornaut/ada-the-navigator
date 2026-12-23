@@ -1,4 +1,5 @@
 import type { EconomyCatalog } from "../data/economy.ts";
+import type { Labels } from "../data/labels.ts";
 import type { Weapon } from "../data/types.ts";
 import { ammoGlyphPath } from "../data/weaponGlyphs.ts";
 import {
@@ -54,7 +55,7 @@ function offeredLevel(row: ShopRow): number | undefined {
 /** A purchase describes the offered configuration, independent of the installed one. */
 export function shopItemDetail(
   catalog: EconomyCatalog,
-  labels: Readonly<Record<string, string>>,
+  labels: Labels,
   row: ShopRow,
   context?: {
     readonly ownedWeapon: (
@@ -110,7 +111,7 @@ export function shopDisplayPrice(catalog: EconomyCatalog, row: ShopRow): number 
 
 export function stationRow(
   catalog: EconomyCatalog,
-  labels: Readonly<Record<string, string>>,
+  labels: Labels,
   stardust: number,
   row: ShopRow,
   requirementText?: (weapon: NonNullable<ShopRow["requiresWeapon"]>) => string,
@@ -126,11 +127,11 @@ export function stationRow(
     // row's pack size takes the level line's place.
     level:
       level !== undefined
-        ? fill(labels.shopLevel ?? "", { level })
+        ? fill(labels.shopLevel, { level })
         : row.item.kind === "ammo"
           ? packCount(catalog, labels, row.item.weapon)
           : row.item.kind === "holodisk"
-            ? (labels.holodiskAbout ?? "")
+            ? labels.holodiskAbout
             : "",
     name: itemName(catalog, labels, row.item),
     price: shopDisplayPrice(catalog, row),

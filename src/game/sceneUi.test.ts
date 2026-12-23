@@ -221,7 +221,8 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
         markerDetails: (marker: PennyMarker) =>
           projectMarkerDetails(
             {
-              label: (key) => (key === point.id ? "Flint Station" : ""),
+              idLabel: (id) => (id === point.id ? "Flint Station" : ""),
+              label: () => "",
               quests: () => [],
               scannableSites: () => [],
               task: () => undefined,

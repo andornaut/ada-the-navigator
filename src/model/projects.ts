@@ -2,6 +2,7 @@ import {
   CARTWHEEL_PREVIOUS_PROJECT_COSTS,
   type CommunityProject,
   type ProjectAlly,
+  type ProjectCopy,
 } from "../data/projects.ts";
 import type { GalaxyProgress } from "./types.ts";
 
@@ -23,7 +24,7 @@ export interface WorldChange {
 /** A project as the station shows it: what is paid, what remains, and whether it is funded. */
 export interface ProjectView {
   /** Its effect line's and description's label key suffix. */
-  readonly copy: string;
+  readonly copy: ProjectCopy;
   readonly cost: number;
   readonly funded: boolean;
   readonly icon: string;

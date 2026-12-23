@@ -9,6 +9,7 @@ import {
   type UpgradeWeapon,
 } from "../data/economy.ts";
 import { ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
+import type { LabelKey, Labels } from "../data/labels.ts";
 import type { Weapon } from "../data/types.ts";
 import {
   readStationStockEntry,
@@ -503,7 +504,7 @@ export function fill(template: string, values: Readonly<Record<string, string | 
   );
 }
 
-const WEAPON_LABELS: Readonly<Record<Weapon, string>> = {
+const WEAPON_LABELS: Readonly<Record<Weapon, LabelKey>> = {
   heavyMissile: "weaponHeavyMissile",
   laser: "weaponLaser",
   multiLaser: "weaponMultiLaser",
@@ -511,13 +512,13 @@ const WEAPON_LABELS: Readonly<Record<Weapon, string>> = {
   rapidMissile: "weaponRapidMissile",
   scattershot: "weaponScattershot",
 };
-const TRACK_LABELS: Readonly<Record<UpgradeTrack, string>> = {
+const TRACK_LABELS: Readonly<Record<UpgradeTrack, LabelKey>> = {
   engine: "engineTuning",
   shield: "shield",
   tractor: "tractorBeam",
 };
 
-const ABOUT_LABELS: Readonly<Record<UpgradeWeapon, string>> = {
+const ABOUT_LABELS: Readonly<Record<UpgradeWeapon, LabelKey>> = {
   heavyMissile: "aboutHeavyMissile",
   multiLaser: "aboutMultiLaser",
   phaser: "aboutPhaser",
@@ -525,57 +526,45 @@ const ABOUT_LABELS: Readonly<Record<UpgradeWeapon, string>> = {
   scattershot: "aboutScattershot",
 };
 
-export function weaponName(labels: Readonly<Record<string, string>>, weapon: Weapon): string {
-  return labels[WEAPON_LABELS[weapon]] ?? "";
+export function weaponName(labels: Labels, weapon: Weapon): string {
+  return labels[WEAPON_LABELS[weapon]];
 }
 
 /** An ammunition pack's size line, such as "×200". */
-export function packCount(
-  catalog: EconomyCatalog,
-  labels: Readonly<Record<string, string>>,
-  weapon: UpgradeWeapon,
-): string {
-  return fill(labels.ammoPackCount ?? "", { count: catalog.ammo.pack[weapon] });
+export function packCount(catalog: EconomyCatalog, labels: Labels, weapon: UpgradeWeapon): string {
+  return fill(labels.ammoPackCount, { count: catalog.ammo.pack[weapon] });
 }
 
 /**
  * The buy confirm's one line under the glyph: a weapon's description or an ammunition pack's
  * size; other items have none.
  */
-export function itemAbout(
-  catalog: EconomyCatalog,
-  labels: Readonly<Record<string, string>>,
-  item: ShopItem,
-): string {
+export function itemAbout(catalog: EconomyCatalog, labels: Labels, item: ShopItem): string {
   switch (item.kind) {
     case "weapon":
-      return labels[ABOUT_LABELS[item.weapon]] ?? "";
+      return labels[ABOUT_LABELS[item.weapon]];
     case "ammo":
       return packCount(catalog, labels, item.weapon);
     case "holodisk":
-      return labels.holodiskAbout ?? "";
+      return labels.holodiskAbout;
     default:
       return "";
   }
 }
 
 /** The player-facing name used by rows and the confirm title. */
-export function itemName(
-  catalog: EconomyCatalog,
-  labels: Readonly<Record<string, string>>,
-  item: ShopItem,
-): string {
+export function itemName(catalog: EconomyCatalog, labels: Labels, item: ShopItem): string {
   switch (item.kind) {
     case "weapon":
     case "weaponUpgrade":
       return weaponName(labels, item.weapon);
     case "ammo":
-      return fill(labels.ammoPack ?? "", { weapon: weaponName(labels, item.weapon) });
+      return fill(labels.ammoPack, { weapon: weaponName(labels, item.weapon) });
     case "track":
-      return labels[TRACK_LABELS[item.track]] ?? "";
+      return labels[TRACK_LABELS[item.track]];
     case "holodisk":
-      return labels.holodisk ?? "";
+      return labels.holodisk;
     default:
-      return labels[catalog.paints[item.scheme]?.label ?? "shipPaint"] ?? "";
+      return labels[catalog.paints[item.scheme]?.label ?? "shipPaint"];
   }
 }

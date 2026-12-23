@@ -4,6 +4,7 @@
  */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { BUILT } from "../../data/galaxies.ts";
+import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
@@ -57,7 +58,7 @@ export interface LocalMapContext
   readonly jobObjective: () => string | null;
   readonly jobText: (job: JobOffer) => { readonly detail: string; readonly title: string };
   readonly keeperStationName: (galaxy: GalaxyNumber, id: string) => string;
-  readonly label: (key: string) => string;
+  readonly label: (key: LabelKey) => string;
   readonly locatedProgress: (galaxy: GalaxyNumber) => GalaxyProgress;
   readonly markerStore: (flight: FlightState) => TargetKnowledgeStore;
   readonly objective: () => string;

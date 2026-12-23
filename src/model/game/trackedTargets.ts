@@ -4,6 +4,7 @@
  */
 import { CAST } from "../../data/cast.ts";
 import type { JobType } from "../../data/jobs.ts";
+import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { courierScoutTarget } from "../andromeda/index.ts";
@@ -48,7 +49,7 @@ export interface TrackedTargetContext {
   /** The selected galaxy's progress. */
   readonly current: () => GalaxyProgress;
   readonly destinationLabel: (id: string) => string;
-  readonly label: (key: string) => string;
+  readonly label: (key: LabelKey) => string;
   readonly manualTrack: (
     flight: FlightState,
     revealed: readonly RevealedMapPlace[],

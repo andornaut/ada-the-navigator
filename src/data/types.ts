@@ -1,3 +1,4 @@
+import type { Labels } from "./labels.ts";
 import type { ShipPhysics } from "./shipPhysics.ts";
 
 export interface Vec {
@@ -146,7 +147,7 @@ export interface GameContent {
   /** The built galaxies' chapters; a placeholder galaxy has none. */
   chapters: Readonly<Partial<Record<GalaxyNumber, ChapterContent>>>;
   premise: PremiseContent;
-  labels: Readonly<Record<string, string>>;
+  labels: Labels;
   /** The start screen's update offer. */
   update: { accept: string; cancel: string; title: string };
   tuning: {
