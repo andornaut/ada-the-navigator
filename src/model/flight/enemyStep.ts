@@ -164,6 +164,7 @@ function keepClear(
   drift: Vec,
   dt: number,
   object: SpaceObject,
+  bodies: readonly SpaceObject[],
 ): Vec {
   const enemy = object.enemy!;
   // A ship pressing its request into a contact would otherwise slide ever slower.
@@ -195,7 +196,7 @@ function keepClear(
     worldDistance(world, other, object) <= reach + CONTACT_SLACK;
   // Peers and exclusion zones it would enter or already touches all count as contacts, so a
   // slide off one never runs into another.
-  const normals = flight.objects.flatMap((other) => {
+  const normals = bodies.flatMap((other) => {
     if (other === object) {
       return [];
     }
@@ -728,6 +729,10 @@ export function enemies(
       1,
       Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4),
     );
+    // Only ships and exclusion zones block or turn a ship; the flight's order among them holds.
+    const bodies = flight.objects.filter(
+      (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,
+    );
     for (let i = 0; i < steps; i++) {
       if (powered) {
         velocity = keepClear(
@@ -739,12 +744,13 @@ export function enemies(
           drift,
           dt / steps,
           object,
+          bodies,
         );
       }
       object.enemy.velocity = { ...velocity };
       /** A live peer blocks `point`, unless the move takes the ships apart. */
       const peerBlocks = (point: Vec): boolean =>
-        flight.objects.some(
+        bodies.some(
           (other) =>
             other !== object &&
             exclusionZoneRadius(content, other) === null &&
@@ -777,7 +783,7 @@ export function enemies(
         }
         const blocked =
           needleChannelContains({ radius: object.radius }, flight, point) ||
-          flight.objects.some((other) => {
+          bodies.some((other) => {
             const zone = exclusionZoneRadius(content, other);
             const reach = worldDistance(flightWorldContext(flight), other, point);
             // A ship already inside a zone's edge, pushed there by scenery, may still move out.
