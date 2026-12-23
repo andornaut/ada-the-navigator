@@ -463,8 +463,13 @@ export function worldSyncFlightRegion(
     removed = new Set();
     archived.set(flight, removed);
   }
-  const loaded = new Map(flight.objects.map((object) => [object.id, object] as const));
-  const leader = (id: string) => loaded.get(id) ?? flight.world.notables[id];
+  // Only a ship that leaves or follows a leader asks, so the loaded objects are indexed then.
+  const objects = flight.objects;
+  let loaded: Map<string, SpaceObject> | undefined;
+  const leader = (id: string) => {
+    loaded ??= new Map(objects.map((object) => [object.id, object] as const));
+    return loaded.get(id) ?? flight.world.notables[id];
+  };
   const grid = periodicWorldGrid(context, content.tuning.chunkSize);
   // A chunk keeps its record while all of it lies within the simulation radius.
   const recorded = (cell: Vec) =>
