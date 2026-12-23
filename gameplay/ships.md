@@ -1670,8 +1670,8 @@ is inside its [nose arc](#nose-fire).
 
 ### Runtime integration interface
 
-The settled Tech-owned source paths are `src/model/enemyAi.ts`,
-`src/model/enemyAi.test.ts` and `src/data/enemyCatalog.ts`.
+The settled Tech-owned source paths are `src/model/ai/enemyAi.ts`,
+`src/model/ai/enemyAi.test.ts` and `src/data/enemyCatalog.ts`.
 
 `SpaceObject` carries optional `enemy`, `velocity` and `routeId` fields. Enemy state
 lives on `SpaceObject.enemy`; ballistic debris uses `SpaceObject.velocity`.
@@ -1701,7 +1701,7 @@ Preserve Ada's shield damage and collision motion on a closing ram.
 
 ### Integrated verification required
 
-The existing AI regression path is `src/model/enemyAi.test.ts`. The hull-only
+The existing AI regression path is `src/model/ai/enemyAi.test.ts`. The hull-only
 combat scenarios are in `src/model/flight/hullCombat.test.ts`. The integrated
 isolated gate typechecks, lints, tests and builds the source, including
 actual intents and adapter commands in the following scenarios:

@@ -1426,7 +1426,7 @@ Formation positions, firing warnings and route markers carry the timing.
 
 Each cue shows once in the small conversation box. Runtime strings are in
 `src/model/earlyEncounterRuntime.ts` (Hammer, Manta Dreadnought and Crossbow),
-`src/model/andromeda/runtime.ts` (Andromeda), `src/model/game.ts` (Cartwheel)
+`src/model/andromeda/runtime.ts` (Andromeda), `src/model/game/gameModel.ts` (Cartwheel)
 and `src/model/phantom/blockadeCue.ts` (Phantom).
 
 Under [hull-only damage](ships.md#heavy-hull-and-defeat) a mount takes no
