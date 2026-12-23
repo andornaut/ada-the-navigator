@@ -11,10 +11,9 @@ import type { Contact } from "./convex.ts";
 import { coveredContact } from "./rockPassage.ts";
 import type { SpaceObject } from "./types.ts";
 import {
+  eachWorldCellNear,
   periodicWorldGrid,
   worldCellAt,
-  worldCellKey,
-  worldCellsNear,
   type WorldContext,
   worldDistance,
   wrapPoint,
@@ -182,53 +181,73 @@ export function ricochetRocks(
   const rocks = candidates.map((rock) => {
     const reach = reachOf(rock);
     maximumReach = Math.max(maximumReach, reach);
-    return { reach, rock };
+    return { moving: false, reach, rock };
   });
   const grid = periodicWorldGrid(context.world, context.chunkSize);
   const halfSide = grid.worldSide === undefined ? undefined : grid.worldSide / 2;
+  // The rocks of each cell as a pass began, by column then row; the passes share the lists.
+  const columns = new Map<number, Map<number, typeof rocks>>();
+  let touched: boolean;
+  let a = rocks[0]!.rock;
+  let reach = 0;
+  let movingAtStart = false;
+  const meet = (x: number, y: number): void => {
+    const cell = columns.get(x)?.get(y);
+    if (!cell) {
+      return;
+    }
+    for (const other of cell) {
+      const b = other.rock;
+      const combinedReach = reach + other.reach;
+      // Leave floating-point boundary decisions and aliases to the original distance check.
+      const limit = combinedReach * (1 + 4 * Number.EPSILON);
+      if (
+        separatedOnAxis(a.x, b.x, limit, halfSide) ||
+        separatedOnAxis(a.y, b.y, limit, halfSide) ||
+        b === a ||
+        (movingAtStart && other.moving && b.id < a.id)
+      ) {
+        continue;
+      }
+      const contact = rockContact(context, a, b, combinedReach);
+      // A contact inside a footprint either rock passes beneath counts for nothing.
+      if (contact && !coveredContact(contact.point, a) && !coveredContact(contact.point, b)) {
+        ricochet(context, tuning, contact, a, b);
+        touched = true;
+      }
+    }
+  };
   for (let pass = 0; pass < RICOCHET_PASSES; pass++) {
-    const cells = new Map<string, typeof rocks>();
-    const moving = new Set<SpaceObject>();
+    for (const column of columns.values()) {
+      for (const cell of column.values()) {
+        cell.length = 0;
+      }
+    }
     for (const entry of rocks) {
-      const key = worldCellKey(grid, worldCellAt(grid, entry.rock));
-      const cell = cells.get(key);
+      const at = worldCellAt(grid, entry.rock);
+      let column = columns.get(at.x);
+      if (!column) {
+        column = new Map();
+        columns.set(at.x, column);
+      }
+      const cell = column.get(at.y);
       if (cell) {
         cell.push(entry);
       } else {
-        cells.set(key, [entry]);
+        column.set(at.y, [entry]);
       }
       // A pair of rocks moving as the pass began is resolved once, from its lower id.
-      if (entry.rock.velocity) {
-        moving.add(entry.rock);
-      }
+      entry.moving = Boolean(entry.rock.velocity);
     }
-    let touched = false;
-    for (const { reach, rock: a } of rocks) {
-      if (!a.velocity) {
+    touched = false;
+    for (const entry of rocks) {
+      if (!entry.rock.velocity) {
         continue;
       }
-      const movingAtStart = moving.has(a);
-      for (const at of worldCellsNear(grid, reach + maximumReach, a)) {
-        for (const { reach: otherReach, rock: b } of cells.get(worldCellKey(grid, at)) ?? []) {
-          const combinedReach = reach + otherReach;
-          // Leave floating-point boundary decisions and aliases to the original distance check.
-          const limit = combinedReach * (1 + 4 * Number.EPSILON);
-          if (
-            separatedOnAxis(a.x, b.x, limit, halfSide) ||
-            separatedOnAxis(a.y, b.y, limit, halfSide) ||
-            b === a ||
-            (movingAtStart && moving.has(b) && b.id < a.id)
-          ) {
-            continue;
-          }
-          const contact = rockContact(context, a, b, combinedReach);
-          // A contact inside a footprint either rock passes beneath counts for nothing.
-          if (contact && !coveredContact(contact.point, a) && !coveredContact(contact.point, b)) {
-            ricochet(context, tuning, contact, a, b);
-            touched = true;
-          }
-        }
-      }
+      a = entry.rock;
+      reach = entry.reach;
+      movingAtStart = entry.moving;
+      eachWorldCellNear(grid, reach + maximumReach, a, meet);
     }
     if (!touched) {
       return;

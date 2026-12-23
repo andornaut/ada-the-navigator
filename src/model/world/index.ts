@@ -1,4 +1,5 @@
 export {
+  eachWorldCellNear,
   periodicWorldGrid,
   worldCell,
   worldCellAt,
