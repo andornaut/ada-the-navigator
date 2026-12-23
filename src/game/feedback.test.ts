@@ -23,13 +23,12 @@ import { GameModel } from "../model/game/gameModel.ts";
 import { syncFlightRegion } from "../model/geography.ts";
 import type { SpaceObject } from "../model/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { publicJson } from "../testing/publicArt.ts";
 
 function launched() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const feedback = new ModelFeedback();
   feedback.observe(100, model.state);
   return { feedback, flight: model.state.flight!, model, state: model.state };

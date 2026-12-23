@@ -8,7 +8,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import {
@@ -214,7 +214,6 @@ describe("community projects", () => {
 function docked(stardust: number) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   Object.assign(model.state.progress[1], { holodisk: true, questComplete: true, resolved: true });
   model.state.dialogue = null;
   model.state.economy.stardust = stardust;
@@ -236,7 +235,6 @@ function dockedCartwheel(stardust: number) {
     stations: [HUB_STATION],
   });
   model.startGalaxy(2);
-  playOpening(model);
   const flight = model.state.flight!;
   const hub = ensureDestination(CONTENT, HUB_STATION, flight);
   flight.player = { x: hub.x + 100, y: hub.y };

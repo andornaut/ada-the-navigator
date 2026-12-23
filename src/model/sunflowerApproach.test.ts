@@ -5,7 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { MAP_JUMP_COST } from "../data/mapJump.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   besideSunflowerPlace,
   readCards,
@@ -24,7 +24,6 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function withParts() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   useAtSunflowerPlace(model, "growers");
   readCards(model);
   const flight = model.state.flight!;
@@ -67,7 +66,6 @@ describe("Sunflower spare-parts approaches", () => {
       "lesson:stardust",
     );
     model.startGalaxy(1);
-    playOpening(model);
     useAtSunflowerPlace(model, "growers");
     readCards(model);
     useAtSunflowerPlace(model, "workshop");

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { lineDuration } from "../data/conversations.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, seedLaunches, supportEntropy } from "../testing/launch.ts";
+import { seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { BUMP_DAMAGE, createFlight, inDanger, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -62,7 +62,6 @@ describe("reviewed rules", () => {
       seedLaunches(173);
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       model.startGalaxy(1);
-      playOpening(model);
       const flight = model.state.flight!;
       model.step(1 / 60, idle);
       expect(flight.seed).toBe(173);

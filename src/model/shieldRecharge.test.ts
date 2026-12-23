@@ -6,7 +6,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { canRechargeShield, rechargeShield, shieldRechargeNeedsOre } from "./shieldRecharge.ts";
@@ -35,7 +35,6 @@ function calm(flight: FlightState): void {
 function launched() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   calm(model.state.flight!);
   endArrivalGrace(model.state.flight!);
   return model;
@@ -307,7 +306,6 @@ describe("shield recharge ore guidance", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.seenConversations.push("lesson:move", "lesson:aim", "arrival:1");
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     calm(flight);
     endArrivalGrace(flight);

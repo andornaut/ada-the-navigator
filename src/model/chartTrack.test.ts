@@ -6,7 +6,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { distance, magnitude } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureStation, syncFlightRegion } from "./flight/index.ts";
@@ -26,7 +26,6 @@ function flying(): GameModel {
   model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.startGalaxy(1);
-  playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
   flight.objects = [];

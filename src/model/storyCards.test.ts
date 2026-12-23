@@ -7,7 +7,7 @@ import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
 import { inRewardRange } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import {
   besideSunflowerPlace,
   completeSunflowerChapter,
@@ -26,7 +26,6 @@ const card = (model: GameModel): GameModel["state"]["dialogue"] => model.state.d
 function sunflower(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   model.state.dialogue = null;
   return model;
 }

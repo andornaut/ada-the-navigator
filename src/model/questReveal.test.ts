@@ -7,7 +7,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { magnitude } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { inspectAdaSave } from "../saving/integrity.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import {
@@ -29,7 +29,6 @@ function flying(galaxy: GalaxyNumber = 1): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3];
   model.startGalaxy(galaxy);
-  playOpening(model);
   model.state.dialogue = null;
   return model;
 }

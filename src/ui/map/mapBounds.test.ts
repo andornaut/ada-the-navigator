@@ -8,7 +8,7 @@ import { landmarkSites } from "../../model/landmarks.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { exploreAround } from "../../testing/explored.ts";
-import { playOpening, supportEntropy } from "../../testing/launch.ts";
+import { supportEntropy } from "../../testing/launch.ts";
 import {
   fitRegion,
   innerRegion,
@@ -35,7 +35,6 @@ function cornerMap(galaxy: GalaxyNumber) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [...GALAXIES];
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight!;
   const side = CURRENT_FLIGHT_TOPOLOGY.side;
   flight.player = { x: side / 2 - 300, y: side / 2 - 300 };

@@ -9,7 +9,7 @@ import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, relaunch } from "../testing/launch.ts";
+import { relaunch } from "../testing/launch.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import saved from "../testing/saves/blockedSalvagers.json";
 import { createEnemy } from "./ai/index.ts";
@@ -574,7 +574,6 @@ describe("tracked required destinations", () => {
   it("draws every revealed and marked Sunflower site after its activation, however crowded", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     model.state.dialogue = null;
     const flight = model.state.flight!;
     const sites = model.state.progress[1].requiredSites!;

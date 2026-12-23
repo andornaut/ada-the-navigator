@@ -12,7 +12,7 @@ import { poiAmbientLine, poiApproachPool, poiDiscoveryPool } from "../data/poiDi
 import deck from "../data/poiFlavourCopy.json";
 import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, markdownSection, markdownTables } from "../testing/markdownTable.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import {
@@ -159,7 +159,6 @@ function newFlight() {
   model.state.progress[1].opened = true;
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   const target = retainedLandmarkSites(1)[0]!;
   const arrival = { ...flight.player };
@@ -353,7 +352,6 @@ it("queues Whirlpool holodisk lore only for the loaded body without recovering i
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.state.progress[1].holodisk = true;
   model.startGalaxy(3);
-  playOpening(model);
   Object.assign(model.state.progress[3], {
     introduced: true,
     known: ["whale", "family"],

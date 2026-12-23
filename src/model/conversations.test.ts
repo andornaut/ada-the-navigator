@@ -18,7 +18,7 @@ import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { topicConversationVisits } from "../testing/topicConversations.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
@@ -1232,7 +1232,6 @@ describe("conversations in the game", () => {
     model.state.achievements.unlocked.push("newNavigator");
     model.state.seenConversations.push(...heard);
     model.startGalaxy(1);
-    playOpening(model);
     expect(model.state.mode).toBe("space");
     const flight = model.state.flight!;
     // No enemies, stations, discoveries or drifting debris, which can strike Ada and start a fight.

@@ -7,7 +7,7 @@ import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { bedroomBackground } from "../ui/story/bedroom.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { shipHeading } from "./nose.ts";
@@ -25,7 +25,6 @@ const anyStation = () => stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 })[0]!;
 function launched(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   model.state.flight!.objects = [];
   return model;
 }
@@ -166,7 +165,6 @@ describe("quantum jump home", () => {
     expect(ECONOMY).not.toHaveProperty("jumpFee");
     // The next flight still has the weapon at its level.
     model.startGalaxy(1);
-    playOpening(model);
     expect(model.state.flight).toMatchObject({ weapon: "rapidMissile" });
     expect(model.state.flight!.levels.weapons.rapidMissile).toBe(3);
   });
@@ -205,7 +203,6 @@ describe("quantum jump home", () => {
     });
     expect(model.state.flight).toBeNull();
     model.startGalaxy(1);
-    playOpening(model);
     const next = model.state.flight!;
     expect(next.seed).toBe(seed);
     expect(next.encounterSeed).not.toBe(encounterSeed);
@@ -604,7 +601,6 @@ describe("shop through the model", () => {
     model.undock();
     model.returnHome();
     model.startGalaxy(1);
-    playOpening(model);
     expect(model.weapons().map((choice) => choice.id)).toEqual(["laser", "multiLaser"]);
     expect(model.state.economy.stardust).toBe(0);
   });
@@ -651,7 +647,6 @@ describe("shop through the model", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [...GALAXY_NUMBERS];
     model.startGalaxy(galaxy);
-    playOpening(model);
     const site = stationsNear(ECONOMY, galaxy, 40000, model.state.flight!.player).find(
       (site) =>
         stationShop(galaxy, site.id).includes("equipment") &&

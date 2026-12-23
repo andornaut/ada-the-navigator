@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { markerObjectTracked } from "./markerKnowledge.ts";
@@ -13,7 +13,6 @@ import { flightEncounterSeed } from "./world/index.ts";
 function fixture() {
   const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   game.startGalaxy(1);
-  playOpening(game);
   const flight = game.state.flight!;
   const pickup: SpaceObject = {
     amount: ECONOMY.discoveryStardust,

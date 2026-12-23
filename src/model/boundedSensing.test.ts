@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { type Entropy, GameModel } from "./game/gameModel.ts";
@@ -39,7 +38,6 @@ function flying(seed = 7) {
   const model = new GameModel(CONTENT, seeded(seed), SAVE_RESTORE);
   model.state.economy.levels.shield = 3;
   model.startGalaxy(1);
-  playOpening(model);
   model.state.dialogue = null;
   return model;
 }

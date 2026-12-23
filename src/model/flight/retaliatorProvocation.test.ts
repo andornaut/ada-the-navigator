@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { enemyCatalog } from "../../data/enemyCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
-import { playOpening, supportEntropy } from "../../testing/launch.ts";
+import { supportEntropy } from "../../testing/launch.ts";
 import { createEnemy } from "../ai/index.ts";
 import { GameModel } from "../game/gameModel.ts";
 import { newProgress } from "../progress.ts";
@@ -178,7 +178,6 @@ describe("retaliator provocation", () => {
   it("accepts saves without cue bookkeeping and keeps a provoked group hostile after restore", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     const first = member(flight, "first", "pack");
     const peer = member(flight, "peer", "pack");

@@ -5,7 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { enemyStardust, rollEnemyDrop } from "./drops.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -23,7 +23,6 @@ function docked() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true });
   model.startGalaxy(1);
-  playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
   const sites = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40000, {

@@ -6,7 +6,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import type { Weapon } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { rollAmmoDrop, rollRockAmmoDrop } from "./drops.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { gainSnapshot, type ItemGain, itemGains } from "./itemGains.ts";
@@ -284,7 +284,6 @@ describe("ammo pack drops", () => {
   it("gives its pack as Ada collects it, an item notice's ammo gain", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     model.state.economy.ownedWeapons = ["multiLaser"];
     flight.ownedWeapons = ["multiLaser"];
@@ -320,7 +319,6 @@ describe("collecting an upgrade pickup", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [1, 2];
     model.startGalaxy(galaxy);
-    playOpening(model);
     const flight = model.state.flight!;
     const full = maxed(galaxy === 2 ? 4 : 3);
     if (gift === "shield") {

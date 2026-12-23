@@ -7,7 +7,7 @@ import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import type { WeaponLevel } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { SpaceObject } from "./types.ts";
@@ -15,7 +15,6 @@ import type { SpaceObject } from "./types.ts";
 function snapshot(retained = false, weaponLevel?: WeaponLevel) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const saved = model.saveDocument();
   const definition = enemyDefinition(1, "capital", "guard");
   const enemy = createEnemy(

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { grown, GROWN_GENERATION, grownCacheSize, type Parts } from "./convex.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
@@ -13,7 +13,6 @@ it("keeps a long flight's loaded objects and grown outlines bounded", { timeout:
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.economy.levels.shield = 3;
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   const start = { ...flight.player };
   const move = { x: 1, y: 0.2 };

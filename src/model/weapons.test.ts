@@ -9,7 +9,7 @@ import { WEAPON_LEVEL_COUNT, weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { beginArrivalGrace, ensureDestination, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationShop } from "./stations/commerce/index.ts";
@@ -22,7 +22,6 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   model.state.flight!.objects = [];
   endArrivalGrace(model.state.flight!);
   return model;
@@ -141,7 +140,6 @@ describe("owned upgrade weapons", () => {
     expect(model.state.flight).toBeNull();
     expect(model.state.progress[1].deposited).toBe(42);
     model.startGalaxy(1);
-    playOpening(model);
     expect(model.state.flight!.seed).toBe(seed);
     expect(model.state.flight!.encounterSeed).not.toBe(encounterSeed);
     expect(model.weapons()).toEqual([
@@ -347,7 +345,6 @@ describe("ammunition", () => {
     expect(model.state.economy.ownedWeapons).toEqual(["multiLaser", "scattershot"]);
     expect(model.state.economy.ammo).toMatchObject({ multiLaser: 123, scattershot: 45 });
     model.startGalaxy(1);
-    playOpening(model);
     expect(model.state.flight!.ammo).toMatchObject({ multiLaser: 123, scattershot: 45 });
     // Finding it again gives one pack, as for any weapon Ada owns.
     model.state.flight!.objects = [];

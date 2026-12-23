@@ -12,7 +12,7 @@ import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsPrice, chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -40,7 +40,6 @@ function flying(galaxy: GalaxyNumber = 1): GameModel {
   model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.startGalaxy(galaxy);
-  playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
   flight.objects = [];
@@ -732,7 +731,6 @@ describe("chart sales", () => {
     const pending = { ...model.state.progress[1].chartSaleReminder! };
     model.returnHome();
     model.startGalaxy(3);
-    playOpening(model);
     expect(model.state.flight?.galaxy).toBe(3);
     expect(listen(model, 75, "unused")).not.toContain("guidance:chart-sale:1");
     expect(model.state.progress[1].chartSaleReminder).toEqual(pending);

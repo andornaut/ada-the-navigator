@@ -7,7 +7,7 @@ import {
   activateCartwheelHubFixture,
   completeCartwheelHubIntroductionFixture,
 } from "../testing/cartwheel.fixture.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureDestination, teleport as teleportFlight } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 
@@ -17,7 +17,6 @@ function approach(galaxy: GalaxyNumber) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3];
   model.startGalaxy(galaxy);
-  playOpening(model);
   const flight = model.state.flight!;
   flight.objects = [];
   if (galaxy === 2) {
@@ -163,7 +162,6 @@ describe("galaxy route", () => {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       model.state.unlocked = [1, 2, 3];
       model.startGalaxy(galaxy);
-      playOpening(model);
       const flight = model.state.flight!;
       expect(flight.objects.some(({ kind }) => kind === "destination")).toBe(false);
       flight.freshDistance = CONTENT.tuning.introFreshDistance;

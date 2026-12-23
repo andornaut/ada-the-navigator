@@ -6,14 +6,13 @@ import * as actors from "../data/enemyActors.ts";
 import * as catalog from "../data/enemyCatalog.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 
 function fixture() {
   const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   game.startGalaxy(1);
-  playOpening(game);
   const saved = structuredClone(game.saveDocument());
   const definition = catalog.enemyDefinition(1, "fighter", "actor");
   const enemy = createEnemy(

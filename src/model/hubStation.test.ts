@@ -6,7 +6,7 @@ import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -30,7 +30,6 @@ function atHub(resolved = false): GameModel {
     });
   }
   model.startGalaxy(2);
-  playOpening(model);
   model.state.dialogue = null;
   const f = model.state.flight!;
   const hub = resolved

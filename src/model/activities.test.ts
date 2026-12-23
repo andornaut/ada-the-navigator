@@ -12,7 +12,7 @@ import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   acceptActivity,
   activityOffer,
@@ -95,7 +95,6 @@ function atPlace(galaxy: GalaxyNumber, place: string, chapterOpen = false) {
   model.state.unlocked = [1, 2, 3];
   if (galaxy === 1) {
     model.startGalaxy(galaxy);
-    playOpening(model);
   }
   const progress = model.state.progress[galaxy];
   Object.assign(progress, {
@@ -108,7 +107,6 @@ function atPlace(galaxy: GalaxyNumber, place: string, chapterOpen = false) {
   progress.known = [...new Set([...progress.known, place])];
   if (galaxy !== 1) {
     model.startGalaxy(galaxy);
-    playOpening(model);
   }
   model.state.dialogue = null;
   const flight = model.state.flight!;
@@ -870,7 +868,6 @@ describe("repeatable activities", () => {
     model.returnHome();
     expect(heldActivity(1, model.state)?.carrying).toBe(true);
     model.startGalaxy(1);
-    playOpening(model);
     model.state.dialogue = null;
     // At the station Use delivers, before Dock.
     const before = model.state.economy.stardust;
@@ -1180,7 +1177,6 @@ describe("Guide a calf", () => {
     flight.dangerFor = 0;
     model.returnHome();
     model.startGalaxy(3);
-    playOpening(model);
     model.state.dialogue = null;
     model.step(0.05, idle);
     const next = model.state.flight!;

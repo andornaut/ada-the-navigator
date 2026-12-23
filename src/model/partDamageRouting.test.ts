@@ -5,7 +5,7 @@ import { enemyDefinition, PHANTOM_FLAGSHIP_ID } from "../data/enemyCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, damageEnemy, enemyEffects } from "./ai/index.ts";
 import { worldParts } from "./convex.ts";
 import { enemyPartOutline } from "./enemyBody.ts";
@@ -87,7 +87,6 @@ describe("single-target heavy damage routing", () => {
   it("hits the primary hull once through a part outline and resumes exactly", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     flight.player = { x: 0, y: 0 };
     flight.velocity = { x: 0, y: 0 };

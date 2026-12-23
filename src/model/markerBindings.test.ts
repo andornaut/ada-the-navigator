@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -21,7 +21,6 @@ import { flightEncounterSeed, flightWorldContext } from "./world/index.ts";
 function fixture() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   flight.objects = [];
   flight.world.notables = {};

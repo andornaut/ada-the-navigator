@@ -11,7 +11,7 @@ import { hostileStationWeapon } from "../data/enemySignatures.ts";
 import type { Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 
@@ -267,7 +267,6 @@ describe("heavy fire clocks", () => {
     });
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     model.state.flight!.objects = [
       {
         ...held.position,

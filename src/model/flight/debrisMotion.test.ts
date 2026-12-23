@@ -5,7 +5,7 @@ import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { Vec } from "../../data/types.ts";
 import { fromScreen } from "../../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
-import { playOpening, supportEntropy } from "../../testing/launch.ts";
+import { supportEntropy } from "../../testing/launch.ts";
 import {
   currentsNear,
   currentSpeedScale,
@@ -129,7 +129,6 @@ describe("Whirlpool river exits", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [1, 2, 3];
     model.startGalaxy(3);
-    playOpening(model);
     model.state.flight!.objects = [rock];
     expect(restoreSave(model.save())?.flight?.objects[0]?.river).toEqual(rock.river);
   });
@@ -264,7 +263,6 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       model.state.unlocked = [1, 2, 3];
       model.startGalaxy(3);
-      playOpening(model);
       const flight = model.state.flight!;
       const liveCurrent = worldCurrentsNear(
         flightWorldContext(flight),

@@ -15,7 +15,7 @@ import {
   completeCartwheelHubIntroductionFixture,
   flyCartwheelApproachFixture,
 } from "../testing/cartwheel.fixture.ts";
-import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
@@ -93,7 +93,6 @@ it("talks within the 150 Talk range, whatever the exclusion radius", () => {
 it("does not offer or pay manual Salvage beside an unpaid legacy heavy", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   flight.objects = [];
   const at = { x: flight.player.x + 100, y: flight.player.y };

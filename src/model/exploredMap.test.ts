@@ -5,7 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { RESPAWN_RADIUS } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { EXPLORED_RADIUS, insideExplored, surelyExplored } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
@@ -20,7 +20,6 @@ const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function flying() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   model.state.dialogue = null;
   flight.velocity = { x: 0, y: 0 };
@@ -161,7 +160,6 @@ describe("the explored area on the local map", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [1, 2, 3, 4, 5];
     model.startGalaxy(5);
-    playOpening(model);
     model.state.dialogue = null;
     const progress = model.state.progress[5];
     const relay = { x: 60000, y: 4000 };

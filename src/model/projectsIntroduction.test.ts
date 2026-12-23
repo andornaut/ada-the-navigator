@@ -14,7 +14,7 @@ import {
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { chartsPrice } from "./chartSales.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -41,7 +41,6 @@ function flying(galaxy: GalaxyNumber): GameModel {
   model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.startGalaxy(galaxy);
-  playOpening(model);
   calm(model);
   return model;
 }

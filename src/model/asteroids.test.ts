@@ -9,7 +9,7 @@ import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { playOpening, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
+import { relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   ASTEROID_SHAPES,
@@ -439,7 +439,6 @@ describe("asteroids in flight", () => {
     seedLaunches(LAUNCH_SEED);
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     expect(flight.seed).toBe(LAUNCH_SEED);
     flight.objects = flight.objects.filter((object) => object.kind !== "rock");

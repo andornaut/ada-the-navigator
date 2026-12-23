@@ -5,7 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   createFlight,
@@ -107,7 +107,6 @@ describe("calm Travel arrivals", () => {
   it("saves Travel arrivals and rejects malformed ones", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     flight.arrivals = [{ x: 4000, y: -1200 }];
     expect(restoreSave(model.save())?.flight?.arrivals).toEqual([{ x: 4000, y: -1200 }]);

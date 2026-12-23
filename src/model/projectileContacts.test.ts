@@ -5,7 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { BEAM, MISSILE_HIT_RADIUS, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES, worldSceneryContact } from "./asteroids.ts";
 import { worldParts } from "./convex.ts";
@@ -18,7 +18,6 @@ const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: fals
 function fixture() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   flight.player = { x: 0, y: 0 };
   flight.velocity = { x: 0, y: 0 };

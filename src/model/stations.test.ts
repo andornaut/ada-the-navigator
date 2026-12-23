@@ -6,7 +6,7 @@ import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -55,7 +55,6 @@ function atStation(seed = 5): FlightState {
 function launched() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   const current = worldStationById(flightStationContext(flight), ECONOMY, 1, site.id)!;
   flight.player = { x: current.x + 200 * Math.SQRT1_2, y: current.y + 200 * Math.SQRT1_2 };

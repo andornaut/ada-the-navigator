@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import {
   OFFSCREEN_STEP_DISTANCE,
@@ -27,7 +27,6 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function fixture(retained = false) {
   const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   game.startGalaxy(1);
-  playOpening(game);
   const flight = game.state.flight!;
   // The remote formation is a legacy snapshot with no required-first planning records.
   delete flight.requiredPlans;

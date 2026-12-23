@@ -6,7 +6,7 @@ import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { CHART_SALE_REMINDER_SECONDS } from "../data/jobs.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, stepDebris, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { stepFlight } from "./flight/index.ts";
@@ -22,7 +22,6 @@ describe("save boundary", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     expect(restoreSave(model.save())).toEqual(model.state);
     model.startGalaxy(1);
-    playOpening(model);
     const restored = restoreSave(model.save());
     expect(restored).toEqual(model.state);
     expect(restored?.flight).not.toBe(model.state.flight);
@@ -30,7 +29,6 @@ describe("save boundary", () => {
   it("roundtrips the canonical periodic chart and rejects a different side length", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const original = model.saveDocument();
     expect(original.version).toBe(SAVE_VERSION);
     expect(restoreSave(original)).toEqual(original);
@@ -41,7 +39,6 @@ describe("save boundary", () => {
   it.each([null, 12.5])("continues an ambient encounter with its first-fire deadline %s", (at) => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     const pack = ambientPackId("0,0#9");
     const id = packMemberId(pack, 0);
@@ -81,7 +78,6 @@ describe("save boundary", () => {
   it("rejects truncated, corrupt and unsupported data without throwing", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     for (const change of [
       // Whole-state validation accepts only the current save schema.
       { version: SAVE_VERSION - 1 },
@@ -121,7 +117,6 @@ describe("save boundary", () => {
   )("rejects a save without %s", (_, path) => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const saved = JSON.parse(model.save()) as Record<string, unknown>;
     expect(restoreSave(saved)).not.toBeNull();
     const parent = path
@@ -133,7 +128,6 @@ describe("save boundary", () => {
   it("preserves level-four weapons and equipment in the flight and stored loadout", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     model.state.economy.levels.weapons.laser = 4;
     model.state.flight!.levels.weapons.laser = 4;
     for (const levels of [model.state.economy.levels, model.state.flight!.levels]) {
@@ -162,7 +156,6 @@ describe("save boundary", () => {
   it("rejects a flight's single ammunition count", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const saved = JSON.parse(model.save()) as { flight: Record<string, unknown> };
     saved.flight.ammo = 7;
     expect(restoreSave(saved)).toBeNull();
@@ -172,7 +165,6 @@ describe("save boundary", () => {
 function combatSnapshot() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   if (!model.state.flight) {
     throw new Error("Expected launched flight");
   }
@@ -663,7 +655,6 @@ describe("asteroid save boundary", () => {
   it("keeps an Art rock and rejects a rock shape outside Art's catalog", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const saved = JSON.parse(model.save()) as GameState;
     const base = saved.flight!.objects;
     const rock: SpaceObject = {
@@ -686,7 +677,6 @@ describe("asteroid save boundary", () => {
   it("keeps whale debris stone shapes and ore field rocks, rejecting misplaced ones", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const saved = JSON.parse(model.save()) as GameState;
     const base = saved.flight!.objects;
     const stone: SpaceObject = {
@@ -724,7 +714,6 @@ describe("asteroid save boundary", () => {
   it("keeps a story scene and a replay scene, rejecting unknown ones", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     const saved = JSON.parse(model.save()) as GameState;
     saved.flight!.storyScene = { at: 3, id: "blocked", lineDue: false };
     saved.progress[2].replayScene = "docking";
@@ -878,7 +867,6 @@ describe("delivery save boundary", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [1, 2, 3];
     model.startGalaxy(3);
-    playOpening(model);
     model.state.dialogue = null;
     const station = stationsNear(ECONOMY, 3, 40_000, { x: 0, y: 0 })[0]!;
     const job = (id: string, target: string) => ({
@@ -959,7 +947,6 @@ describe("optional saved fields", () => {
   const launched = (): GameState => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     return model.saveDocument();
   };
   const flight = (fields: object) => (save: GameState) => Object.assign(save.flight!, fields);

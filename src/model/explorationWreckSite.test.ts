@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { heavyInSight } from "./conversations/flight/index.ts";
 import type { ExplorationSiteKind } from "./explorationState.ts";
 import { placeExplorationSite, recoverExplorationWreck } from "./flight/index.ts";
@@ -19,7 +19,6 @@ function admittedSite(seed: number, kind: "rescue" | "salvage") {
   const progress = model.state.progress[1];
   progress.geography = { seed, sitePolicy: "seeded", version: 1 };
   model.startGalaxy(1);
-  playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
   const opportunityEligibility = {

@@ -12,7 +12,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   EXPLORED_CELL,
   EXPLORED_RADIUS,
@@ -53,7 +53,6 @@ import { wrappedDistance } from "./world/index.ts";
 function flying() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   return model;
 }
 
@@ -754,7 +753,6 @@ describe("galaxy map", () => {
     flight.dangerFor = 0;
     model.returnHome();
     model.startGalaxy(1);
-    playOpening(model);
     // A new flight starts at the origin, and the record still reveals the far area.
     expect(model.state.flight!.player).toEqual({ x: 0, y: 0 });
     expect(flownAt(model.state.progress[1].explored)).toBe(true);
@@ -766,7 +764,6 @@ describe("galaxy map", () => {
     expect(reloaded.screen).toBe("start");
     expect(reloaded.state.progress[1].explored).toBe(NO_EXPLORED);
     reloaded.startGalaxy(1);
-    playOpening(reloaded);
     expect(flownAt(reloaded.state.progress[1].explored)).toBe(false);
   });
 
@@ -789,7 +786,6 @@ describe("galaxy map", () => {
     model.state.progress[1].known = ["growers"];
     model.returnHome();
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     const growers = flight.objects.find((o) => o.id === "growers")!;
     expect(model.map?.places.some(({ id }) => id === "growers")).toBe(false);

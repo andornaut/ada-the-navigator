@@ -16,7 +16,7 @@ import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { gameAreaPoint } from "./edgeMarkers.ts";
 import { exclusionZoneRadius } from "./exclusionZones.ts";
@@ -325,7 +325,6 @@ describe("ambient encounter rolls", () => {
   it("round-trips loaded ambient enemies and rolled cells through save and Continue", () => {
     const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     game.startGalaxy(1);
-    playOpening(game);
     const saved = game.saveDocument();
     const flight = saved.flight!;
     useEncounterRandom(flight, pinned(4));

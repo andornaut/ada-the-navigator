@@ -9,7 +9,7 @@ import {
 import { FLIGHT_GUIDANCE_COPY } from "../data/flightGuidance.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { ConversationDirector, type ConversationFacts } from "./conversations/flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { SpaceObject } from "./types.ts";
@@ -336,7 +336,6 @@ describe("conversation gap in the game", () => {
     model.state.achievements.unlocked.push("newNavigator");
     model.state.seenConversations.push("arrival:1");
     model.startGalaxy(1);
-    playOpening(model);
     const flight = model.state.flight!;
     const quiet = (object: SpaceObject) =>
       object.kind !== "enemy" &&

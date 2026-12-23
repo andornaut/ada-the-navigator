@@ -8,7 +8,7 @@ import { HOLODISKS } from "../data/holodisks.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   activateRequiredRoute,
   ensureDestination,
@@ -96,7 +96,6 @@ function questDone(
   }
   if (galaxy === 3) {
     model.startGalaxy(galaxy);
-    playOpening(model);
   }
   Object.assign(model.state.progress[galaxy], {
     discoveries: known.length,
@@ -107,7 +106,6 @@ function questDone(
   } satisfies Partial<GalaxyProgress>);
   if (galaxy === 2) {
     model.startGalaxy(galaxy);
-    playOpening(model);
   }
   model.state.dialogue = null;
   return model;
@@ -117,7 +115,6 @@ function partsAboard(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.prologueSeen = true;
   model.startGalaxy(1);
-  playOpening(model);
   Object.assign(model.state.progress[1], {
     discoveries: 3,
     introduced: true,
@@ -332,7 +329,6 @@ describe("new galaxy announcement", () => {
     const model = questDone(3, ["whale", "family"]);
     resolveAtHome(model);
     model.startGalaxy(3);
-    playOpening(model);
     model.step(0.01, idle);
     const f = model.state.flight!;
     defeatHolodiskGuard(model);
@@ -354,7 +350,6 @@ describe("unlocking the next galaxy", () => {
     expect(model.state.unlocked).toEqual([1, 2, 3]);
     // A resolved galaxy relaunches straight into flight, where the holodisk unlocks the next.
     model.startGalaxy(3);
-    playOpening(model);
     expect(model.state.mode).toBe("space");
     expect(model.objective).toBe("Defeat the guard, then collect the holodisk");
     model.step(0.01, idle);

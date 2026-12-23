@@ -6,7 +6,7 @@ import type { Weapon } from "../data/types.ts";
 import { BEAM, WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
@@ -33,7 +33,6 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(weapon: Weapon) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   endArrivalGrace(flight);
   flight.objects = [];

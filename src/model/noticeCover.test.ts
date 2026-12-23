@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { readCards, useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { collectWeapon } from "./weapons.ts";
@@ -14,7 +14,6 @@ describe("game notices under cards and story moments", () => {
   it("hold Sunflower's chapter notice hidden through the holodisk moment, then show it", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    playOpening(model);
     model.state.dialogue = null;
     for (const id of ["growers", "workshop", "salvagers"]) {
       useAtSunflowerPlace(model, id);
@@ -50,7 +49,6 @@ describe("game notices under cards and story moments", () => {
     model.state.prologueSeen = true;
     model.state.achievements.unlocked.push("newNavigator");
     model.startGalaxy(1);
-    playOpening(model);
     model.state.dialogue = null;
     const flight = model.state.flight!;
     for (const object of flight.objects.filter(({ kind }) => kind === "enemy")) {

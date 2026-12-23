@@ -7,7 +7,7 @@ import { inRewardRange } from "../data/questRewards.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { type StationShop, stationShop } from "./stations/commerce/index.ts";
@@ -29,7 +29,6 @@ function dockedIn(galaxy: GalaxyNumber, shop: StationShop = ["weapons", "ammo"])
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2, 3, 4, 5, 6] });
   model.startGalaxy(galaxy);
-  playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
   const site = worldStationsNear(flightStationContext(flight), ECONOMY, galaxy, 40000, {

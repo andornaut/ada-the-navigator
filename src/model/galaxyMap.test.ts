@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { GameModel } from "./game/gameModel.ts";
 
 // The galaxy map opened in flight from the local map's Galaxies (gameplay/rules.md "Aboard and
@@ -15,7 +15,6 @@ function flying() {
   model.state.unlocked = [1, 3];
   model.state.prologueSeen = true;
   model.startGalaxy(1);
-  playOpening(model);
   const flight = model.state.flight!;
   flight.objects = [];
   flight.dangerFor = 0;
@@ -123,7 +122,6 @@ describe("the galaxy map at boarding", () => {
     model.state.unlocked = [1, 3];
     model.state.prologueSeen = true;
     model.startGalaxy(1);
-    playOpening(model);
     model.state.flight!.dangerFor = 0;
     model.returnHome();
     const pages = readStory(model);

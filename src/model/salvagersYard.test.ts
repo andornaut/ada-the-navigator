@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
@@ -45,7 +45,6 @@ function talk(model: GameModel, id: string): void {
 function carryingFood(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
-  playOpening(model);
   model.state.dialogue = null;
   model.state.flight!.freshDistance = CONTENT.tuning.introFreshDistance;
   model.step(1 / 60, idle);
@@ -127,7 +126,6 @@ describe("Sunflower's salvagers' yard through each lifecycle path", () => {
     model.returnHome();
     readStory(model);
     model.startGalaxy(1);
-    playOpening(model);
     model.state.dialogue = null;
     const flight = model.state.flight!;
     expect(flight.freshDistance).toBe(0);
