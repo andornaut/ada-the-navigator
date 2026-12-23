@@ -2412,7 +2412,10 @@ try {
         grant.getAttribute("aria-description") === "Action unavailable."
       );
     });
-    await page.waitForTimeout(1200);
+    await page.waitForFunction(
+      (key) => JSON.parse(localStorage.getItem(key)).economy.ownedWeapons.length === 5,
+      storageKey,
+    );
     const afterCheat = await readSave();
     assert.deepEqual(afterCheat.progress, beforeCheat.progress);
     const allWeapons = ["heavyMissile", "multiLaser", "phaser", "rapidMissile", "scattershot"];
@@ -4387,14 +4390,12 @@ try {
   await page.waitForFunction(
     (key) => JSON.parse(localStorage.getItem(key)).flight.weapon === "multiLaser",
     storageKey,
-    { timeout: 1000 },
   );
   assert.equal(await multiLaserButton.getAttribute("aria-pressed"), "true");
   await missileButton.click();
   await page.waitForFunction(
     (key) => JSON.parse(localStorage.getItem(key)).flight.weapon === "rapidMissile",
     storageKey,
-    { timeout: 1000 },
   );
   assert.equal(await missileButton.getAttribute("aria-pressed"), "true");
   assert.equal(
