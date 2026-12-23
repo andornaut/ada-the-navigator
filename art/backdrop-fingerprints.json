@@ -1,11 +1,11 @@
 {
-  "contract": "b37a16e696e2e2193a6cff728dd1d6358a85d36c4b6fd4b825f5380a1888ac64",
+  "contract": "968a2f4ae5be5d6125ca67f412d86ac6a3a699790ca12517b2882f082d5b09ad",
   "derivedInputs": {
     "backdrop": "5b2e851a32c72fdcfd643925d3dcca6a5a7ee89a34a1f047951fa3e42948d403"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/backdrop-check.ts": "b8cc7be9bd794006676377da5aec8367f87600407be2a23ef5faca63ccbc251b",
+    "art/backdrop-check.ts": "c22dd95deb921f341b98dc5de86df695e721626d53deff841af31f93af82dd4c",
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
     "art/build.ts": "b20a28041266f54bfa9ebf501f40a544ff12ff80cf98e8324230c124bc6d7970",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
@@ -38,8 +38,8 @@
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "art/tools/solid.ts": "afd12e40e7ecc8cc4ef16ef3ab179d34b02463bf4016400fa482f6573a7bd8dd",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
-    "package-lock.json": "d336daeb47099e9e4c0d1aae71e98b168f41cec305ccdbe8312bc4286ebba086",
-    "package.json": "995c0d64f31a6c64eb0b402c9e9d236fa9f6c809fe3c8f7706bbbd30f929f07d",
+    "package-lock.json": "036ea30c6c12e58c7bc1ad03e10207b0951a24ad12527bf715220f3e3b8012be",
+    "package.json": "d01bc6dd93ee055986034a6a04f42a58c3a6fc13366afc6d33dd339f875c0fdb",
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/asteroids.json": "ac02d428599702c5c38e831147b13ddd820291f67b6002d4661e558da50bcca2",
@@ -72,11 +72,11 @@
     "src/data/authoredDialogue.ts": "ebe451f408e0570deef53b1d1bdf88bf133d28749c9bb023bd322f269812fc0a",
     "src/data/capitalBosses.ts": "a78ee84cd9bc76dc6fd64225676918541985350278632fcadd46d5210f227e3c",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
-    "src/data/content.ts": "7a631e1771fa6bab7331640b0b0f2ac9c8882bfa13f94c14c31132a6abe8840c",
+    "src/data/content.ts": "e0a6bd3ad7aca8d7b889e0092a4515fc398b95dd47a80a16ae84c63122ca2693",
     "src/data/controlWords.ts": "929a3d5fd6fdbd8082c7f219309177f3be9825983d8f8b5d9ca54953d7cdce07",
     "src/data/conversations.ts": "824b04665b2be6167268059a1bd84c4240b64f911c90a35406bb15fc1dd76f5d",
     "src/data/dialogueText.ts": "bdb036841857fada55514827fdb68ddd96a448f66fcb58e37309574f87b1d375",
-    "src/data/economy.ts": "e4e36ac433024b6c611ae492d9882e9f9f4bb2ebdf2b7a22256bd7725495208e",
+    "src/data/economy.ts": "70fd631f9080135e89027ad7d9a5e78562b4be36401c09fa98278cabbe8f5626",
     "src/data/enemyActors.ts": "cfa784e668226d68bfabfa408350d00e2a1ab88f79fe28d55507a7b390e44fb0",
     "src/data/enemyCatalog.ts": "201313173a16e53661547e05708049cc4e0dd76db73b09892a332f7d9e8eb7b8",
     "src/data/enemyDefeat.ts": "1d82968d684f0eb7c5913beffbbabea360592436fb57595d2cd0f2ac2b887a38",
@@ -92,6 +92,7 @@
     "src/data/hostileStations.ts": "964e5725a5045fdafd3db62bfa55a725f76a195f891f059f139db9b2fb8d4199",
     "src/data/itemNames.ts": "d6445df9000893be0a80d5a115000176223a9c1e2f2578d772e2b44eda299872",
     "src/data/jobs.ts": "4103252d18a1472f50646f56ea5d1d53a3eff386a2cc9477e6288ff5338209bc",
+    "src/data/labels.ts": "be35378d5b59e1f1bf04e02a4858f7a760d54538ab2a33eb8b600b515fb1bc6a",
     "src/data/landmarkScanCopy.ts": "6821d6eee6107d3b001e7305ff443f69e89c3674b7957e234e0de742809f374d",
     "src/data/needleCopy.ts": "471270af212ff6c8ef63365955fe7e5dcc4239cd14b85860ea5a66ab81ceeb9b",
     "src/data/phantom.ts": "b88b091722631c7d54e64287e19dbe938406d6e6c83c11a3e9ca274b08489822",
@@ -101,7 +102,7 @@
     "src/data/shipPhysics.ts": "bcea4d25a7f10fc458ce7c5feeacaccd1fa7f0fa2be2865429c143fb14fcf864",
     "src/data/spawnTargets.ts": "d7ec14341cbbdc4d74ad27b8b6b4258e4fabe65847fb6169ea4a190e395fc639",
     "src/data/targetMarkers.ts": "9f41e69f80c0f021a692d4f6b28303daa4c8f4b73afd913e5ecd697540667954",
-    "src/data/types.ts": "0dc9d3a72a9c21805384c601b660c0924bc9861942f081a26a7a34a3584dd483",
+    "src/data/types.ts": "f9504c48bdfb5b04527a6cb88c0ac29c1d18471ec2f6c7a10fa5d666cb4bcfaf",
     "src/data/weaponCatalog.ts": "648d6b551d88eedfe22a4fcee8aafc69591e478d4725de3e41346f273f84a88b",
     "src/data/world.ts": "bc9ba28adb36f4f2ff5a1dbf2936907b0c46cd6606a995ec2f7c54c1babe502a",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
@@ -132,6 +133,6 @@
   },
   "schema": 1,
   "sets": {
-    "backdrop": "71929a20c86f1e17dd650e7ff4509907dbea17210fe5a0f2e17484fe80419150"
+    "backdrop": "8152aba0074dc74df9b1c0b8707081ca8ba5b886f3640444f2f9d75af8bcf4cd"
   }
 }
