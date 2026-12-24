@@ -5,15 +5,16 @@ import type { Vec } from "../data/types.ts";
 import type { TrailLayout } from "../model/index.ts";
 import { paintRamps, RAMP, rampU, rampV } from "./colourRamps.ts";
 import {
-  armLine,
+  armMarks,
   endQuads,
   type FeatureArt,
   type FeatureFrame,
   type FeaturePart,
+  inView,
   type Line,
   listQuad,
   lookalikeLine,
-  normal,
+  onLine,
   quadList,
   screenX,
   screenY,
@@ -100,12 +101,11 @@ function wispPoints(shapes: readonly SmokeShape[], wisp: SmokeWisp): SmokeRibbon
 
 /** Bends a wisp's points along `line`. */
 const bend = (line: Line, points: readonly SmokeRibbon[]): SmokeRibbon[] => {
-  const onLine = ([s, d]: readonly [number, number]) => {
-    const middle = line.point(s);
-    const across = normal(line, s);
-    return [middle.x + across.x * d, middle.y + across.y * d] as const;
+  const bent = ([s, d]: readonly [number, number]) => {
+    const { x, y } = onLine(d, line, s);
+    return [x, y] as const;
   };
-  return points.map((ribbon) => ribbon.map(([left, right]) => [onLine(left), onLine(right)]));
+  return points.map((ribbon) => ribbon.map(([left, right]) => [bent(left), bent(right)]));
 };
 
 const everyPoint = (points: readonly SmokeRibbon[], test: (x: number, y: number) => boolean) =>
@@ -213,12 +213,7 @@ function fillPart(
     const x = wisps.x[index]!;
     const y = wisps.y[index]!;
     const reach = wisps.reach[index]!;
-    if (
-      x + reach < frame.left ||
-      x - reach > frame.right ||
-      y + reach / 2 < frame.top ||
-      y - reach / 2 > frame.bottom
-    ) {
+    if (!inView(y + reach / 2, frame, x - reach, x + reach, y - reach / 2)) {
       continue;
     }
     if (index < banked) {
@@ -249,22 +244,15 @@ function placePart(
     points: wispPoints(art.shapes, wisp),
     wisp,
   }));
-  for (const arm of trail.arms) {
-    const line = armLine(arm, rules.armLength);
-    for (let tile = 0; tile < rules.armLength; tile += length) {
-      for (const tiled of wisps) {
-        const wisp = { ...tiled, x: tiled.x + tile };
-        const along = wispPoints(art.shapes, wisp);
-        const points = bend(line, along);
-        const at = lerp(density.tip, density.place, wisp.x / rules.armLength);
-        if (
-          at > wisp.from &&
-          everyPoint(along, (s) => s >= 0) &&
-          everyPoint(points, (x, y) => Math.hypot(x, y) >= bank.radius)
-        ) {
-          placed.push({ density: at, points, wisp });
-        }
-      }
+  for (const { density: at, line, mark } of armMarks(density, length, wisps, rules, trail)) {
+    const along = wispPoints(art.shapes, mark);
+    const points = bend(line, along);
+    if (
+      at > mark.from &&
+      everyPoint(along, (s) => s >= 0) &&
+      everyPoint(points, (x, y) => Math.hypot(x, y) >= bank.radius)
+    ) {
+      placed.push({ density: at, points, wisp: mark });
     }
   }
   return buildPart(art, trail.place, placed, trail.id);
@@ -281,7 +269,7 @@ function lookalikePart(art: SmokeArt, lookalike: TrailLayout["lookalikes"][numbe
 }
 
 /** The smoke from its data file, or undefined to draw none. */
-export function readSmoke(_scale: number, value: unknown): FeatureArt | undefined {
+export function readSmoke(value: unknown): FeatureArt | undefined {
   const read = readSmokeArt(value);
   if (!read) {
     return undefined;

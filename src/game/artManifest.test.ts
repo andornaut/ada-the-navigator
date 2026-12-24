@@ -47,6 +47,7 @@ describe("split art manifest", () => {
       backdrop: "/art/cartwheel/backdrop-lattice.json",
       cartwheelDebris: "/art/cartwheel/debris.json",
       oreField: "/art/cartwheel/ore-field.json",
+      spentRocks: "/art/cartwheel/spent-rocks.json",
     });
     expect(GALAXY_MANIFESTS.get(3)!.links).toEqual({
       backdrop: "/art/whirlpool/backdrop-lattice.json",

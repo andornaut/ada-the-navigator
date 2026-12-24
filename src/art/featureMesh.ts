@@ -1,3 +1,5 @@
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
+
 import type { TrailRules } from "../data/featureTrails.ts";
 import type { Vec } from "../data/types.ts";
 import { armDirection, armPoint, type TrailArm, type TrailLayout } from "../model/index.ts";
@@ -47,12 +49,13 @@ export interface FeaturePart extends QuadList {
   readonly vertices: Float32Array;
 }
 
-/** A galaxy's feature, read from its data: its parts for a layout, and the texture they draw from. */
+/** A galaxy's feature, read from its data: its parts for a layout and how they are painted. */
 export interface FeatureArt {
   /** Seconds the feature takes to thin once its place is out of danger; none if it never does. */
   readonly clearSeconds?: number;
   readonly parts: (layout: TrailLayout, rules: TrailRules) => FeaturePart[];
-  readonly texture: {
+  /** The texture it paints; none when it draws from a sheet the scene loads. */
+  readonly texture?: {
     readonly height: number;
     readonly paint: (context: CanvasRenderingContext2D) => void;
     readonly width: number;
@@ -94,6 +97,46 @@ export function lookalikeLine({
     side: mirrored ? -1 : 1,
   };
 }
+
+/** The point `d` world units across `line` at `s` along it. */
+export function onLine(d: number, line: Line, s: number): Vec {
+  const middle = line.point(s);
+  const across = normal(line, s);
+  return { x: middle.x + across.x * d, y: middle.y + across.y * d };
+}
+
+/**
+ * Every mark along a trail's two arms, whose tile of marks repeats each `length` from the tip: the
+ * mark with its `x` from the tip, and the density there.
+ */
+export function armMarks<T extends { readonly x: number }>(
+  density: { readonly place: number; readonly tip: number },
+  length: number,
+  marks: readonly T[],
+  rules: TrailRules,
+  trail: TrailLayout["trails"][number],
+): { readonly density: number; readonly line: Line; readonly mark: T }[] {
+  const tiles = Array.from({ length: Math.ceil(rules.armLength / length) }, (_, tile) => tile);
+  return trail.arms.flatMap((arm) => {
+    const line = armLine(arm, rules.armLength);
+    return tiles.flatMap((tile) =>
+      marks.map((mark) => {
+        const x = mark.x + tile * length;
+        const at = lerp(density.tip, density.place, x / rules.armLength);
+        return { density: at, line, mark: { ...mark, x } };
+      }),
+    );
+  });
+}
+
+/** Whether a box, in screen px about the part's origin, shows in `view`. */
+export const inView = (
+  bottom: number,
+  view: FeatureView,
+  left: number,
+  right: number,
+  top: number,
+): boolean => right >= view.left && left <= view.right && bottom >= view.top && top <= view.bottom;
 
 /** An empty list with room for `held` quads over `vertices` vertices. */
 export function quadList(held: number, vertices: number): QuadList {

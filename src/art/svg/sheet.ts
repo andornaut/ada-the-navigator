@@ -59,15 +59,31 @@ export function vectorSheetKey(path: string): string {
   return `vector-sheet:${path}`;
 }
 
+/** A frame's place and size in its sheet. */
+export interface SheetBox {
+  readonly height: number;
+  readonly width: number;
+  readonly x: number;
+  readonly y: number;
+}
+
 /** An SVG sheet: roots side by side in one parent, each a frame of its own. */
 export interface VectorSheet {
   /** The sheet's own children with this id: one in a valid sheet. */
   members(id: string): readonly Element[];
+  /** Where the sheet holds the frame with this id, or undefined when it holds no one such frame. */
+  box(id: string): SheetBox | undefined;
+  /** The sheet's own size. */
+  readonly size: Pick<SheetBox, "height" | "width">;
 }
 
 // An opening SVG tag, whose quoted values can hold any character, or a closing one.
 const SVG_TAG = /<svg(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>|<\/svg\s*>/gu;
 const TAG_ID = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/u;
+
+/** A tag's numeric attribute, 0 when absent as SVG reads a place. */
+const tagNumber = (name: "height" | "width" | "x" | "y", tag: string): number =>
+  Number(new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "u").exec(tag)?.[1] ?? 0);
 
 let parser: DOMParser | undefined;
 
@@ -111,19 +127,29 @@ export function vectorSheet(text: string): VectorSheet | undefined {
   if (!closed) {
     return undefined;
   }
+  const sized = (tag: string) => ({
+    height: tagNumber("height", tag),
+    width: tagNumber("width", tag),
+  });
   return {
+    box: (member) => {
+      const [span, ...others] = spans.get(member) ?? [];
+      const tag = others.length === 0 ? span?.match(SVG_TAG)?.[0] : undefined;
+      return tag ? { ...sized(tag), x: tagNumber("x", tag), y: tagNumber("y", tag) } : undefined;
+    },
     members: (member) =>
       (spans.get(member) ?? []).flatMap((span) => {
         parser ??= new DOMParser();
         const root = parser.parseFromString(`${open}${span}</svg>`, "text/xml").documentElement;
         return Array.from(root.children).filter((child) => child.id === member);
       }),
+    size: sized(open),
   };
 }
 
 /** Extract one independent SVG root at its original intrinsic size. */
 export function vectorSheetSource(
-  sheet: VectorSheet | undefined,
+  sheet: Pick<VectorSheet, "members"> | undefined,
   path: string,
   {
     height,

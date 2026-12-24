@@ -1,6 +1,14 @@
+import { readFileSync } from "node:fs";
+
 import { expect, it, vi } from "vitest";
 
-import { readSeedDrift, readSmoke } from "../art/index.ts";
+import {
+  featureSprite,
+  readSeedDrift,
+  readSmoke,
+  readSpentRocks,
+  vectorSheet,
+} from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
@@ -18,10 +26,22 @@ import { passingRockDepth, TRAIL_DEPTH } from "./sceneShared.ts";
 vi.mock("phaser", () => ({}));
 
 const DRIFT = readSeedDrift(2, publicJson(GALAXY_MANIFESTS.get(1)!.links.seedDrift!))!;
-const SMOKE = readSmoke(2, publicJson(GALAXY_MANIFESTS.get(6)!.links.smoke!))!;
+const SMOKE = readSmoke(publicJson(GALAXY_MANIFESTS.get(6)!.links.smoke!))!;
+const CARTWHEEL = GALAXY_MANIFESTS.get(2)!;
+const ROCK_SPRITES = CARTWHEEL.assets.filter(featureSprite);
+const ROCK_SHEET = readFileSync(
+  new URL(`../../public${ROCK_SPRITES[0]!.path}`, import.meta.url),
+  "utf8",
+);
+const ROCKS = readSpentRocks(
+  ROCK_SPRITES,
+  vectorSheet(ROCK_SHEET),
+  publicJson(CARTWHEEL.links.spentRocks!),
+)!;
 /** Each galaxy with a feature, and the place it is flown to here. */
 const FEATURES = [
   [1, "growers"],
+  [2, "hub"],
   [6, "phantomSettlement1"],
 ] as const;
 type FeatureGalaxy = (typeof FEATURES)[number][0];
@@ -73,6 +93,7 @@ function fixture(model: GameModel) {
     scale: { zoom: 1 },
     trailArt: new Map([
       [1, { art: DRIFT, texture: "seed-drift" }],
+      [2, { art: ROCKS, texture: "spent-rocks" }],
       [6, { art: SMOKE, texture: "smoke" }],
     ]),
   } as unknown as Parameters<typeof drawFeatureTrail>[0];

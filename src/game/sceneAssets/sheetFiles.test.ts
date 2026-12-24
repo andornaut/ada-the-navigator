@@ -24,7 +24,7 @@ it("caches an XML file as its split sheet, and fails text that is no sheet", () 
   const stop = splitSheetFiles(loader as unknown as Parameters<typeof splitSheetFiles>[0]);
   const { file, whole } = add(loader, "xml", `<svg><svg id="a"/></svg>`);
   expect(whole).not.toHaveBeenCalled();
-  expect(file.data).toEqual({ members: expect.any(Function) as unknown });
+  expect(file.data).toMatchObject({ members: expect.any(Function) as unknown });
   expect(file.onProcessComplete).toHaveBeenCalledOnce();
 
   const page = add(loader, "xml", "<!doctype html>").file;

@@ -52,6 +52,8 @@ export interface GalaxyLinks {
   readonly seedDrift?: string;
   /** The smoke round Phantom's blockaded settlements (smoke.json), read with readSmoke. */
   readonly smoke?: string;
+  /** The spent rocks that lead to the mining hub (spent-rocks.json), read with readSpentRocks. */
+  readonly spentRocks?: string;
   readonly whales?: string;
   readonly whirlpoolCurrents?: string;
   readonly whirlpoolDebris?: string;
@@ -79,6 +81,7 @@ const LINKS: readonly (keyof GalaxyLinks)[] = [
   "oreField",
   "seedDrift",
   "smoke",
+  "spentRocks",
   "whales",
   "whirlpoolCurrents",
   "whirlpoolDebris",
@@ -91,6 +94,10 @@ export const ABOARD_HOLODISK_FRAMES: ReadonlySet<string> = new Set([
   "aboard-holodisk-2",
   "aboard-holodisk-3",
 ]);
+
+/** Whether a sprite draws with a feature's whole sheet as one texture, and never loads alone. */
+export const featureSprite = ({ id }: { readonly id: string }): boolean =>
+  id.startsWith("spent-rock-");
 
 /**
  * Whether a galaxy manifest's asset loads with the galaxy's first flight: hull headings, props and
@@ -107,6 +114,7 @@ export function galaxyLoadsAtOnce(
   return (
     asset.portraitCrop === undefined &&
     !(asset.svgSheet && ABOARD_HOLODISK_FRAMES.has(asset.id)) &&
+    !featureSprite(asset) &&
     !enemyPartFrame(asset) &&
     !whaleFrameAsset(asset)
   );

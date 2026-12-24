@@ -2,6 +2,7 @@ export { type AboardArt, readAboardArt } from "./aboardArt.ts";
 export {
   ABOARD_HOLODISK_FRAMES,
   type CoreManifest,
+  featureSprite,
   galaxyLoadsAtOnce,
   type GalaxyManifest,
   galaxyManifestKey,
@@ -315,6 +316,7 @@ export {
   spaceObjectColor,
   type SpacePalette,
 } from "./spacePalette.ts";
+export { readSpentRocks } from "./spentRocks.ts";
 export {
   beaconKey,
   flashKey,

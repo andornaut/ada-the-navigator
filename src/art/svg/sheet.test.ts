@@ -8,7 +8,7 @@ const svg = "http://www.w3.org/2000/svg";
 const path = "/art/enemies/capital-lance-top-sheet.svg";
 const id = "enemy-capital-lance-top-0";
 
-function root(children: readonly { readonly id: string }[]): VectorSheet {
+function root(children: readonly { readonly id: string }[]): Pick<VectorSheet, "members"> {
   return {
     members: (member) => children.filter((child) => child.id === member) as unknown as Element[],
   };
@@ -174,3 +174,14 @@ it.each(["", "<!doctype html><p>Not found</p>", "<svg><svg id='a'>", "<svg></svg
     );
   },
 );
+
+it("places each frame where its sheet holds it", () => {
+  const sheet = vectorSheet(
+    `<svg xmlns="${svg}" width="30" height="9"><svg id="a" width="10" height="9"/>` +
+      `<svg id="b" x="10" y="2" width="20" height="7"><path stroke-width="3"/></svg></svg>`,
+  )!;
+  expect(sheet.size).toEqual({ height: 9, width: 30 });
+  expect(sheet.box("a")).toEqual({ height: 9, width: 10, x: 0, y: 0 });
+  expect(sheet.box("b")).toEqual({ height: 7, width: 20, x: 10, y: 2 });
+  expect(sheet.box("c")).toBeUndefined();
+});

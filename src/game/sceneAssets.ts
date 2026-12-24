@@ -27,6 +27,8 @@ import {
   enemyPartFrame,
   enemyPartsToLoad,
   enemyShardsPath,
+  type FeatureArt,
+  featureSprite,
   GALAXY_FAMILIES,
   galaxyFamily,
   galaxyLoadsAtOnce,
@@ -60,6 +62,7 @@ import {
   readShipMaterials,
   readSidecars,
   readSmoke,
+  readSpentRocks,
   readStrandedCraft,
   readStreakSpec,
   readTowLine,
@@ -772,6 +775,7 @@ function queueGalaxyAssets(
     ["cartwheel-debris", manifest.links.cartwheelDebris],
     ["seed-drift", manifest.links.seedDrift],
     ["smoke", manifest.links.smoke],
+    ["spent-rocks", manifest.links.spentRocks],
     ["whales", manifest.links.whales],
     ["whirlpool-currents", manifest.links.whirlpoolCurrents],
     ["whirlpool-debris", manifest.links.whirlpoolDebris],
@@ -781,6 +785,8 @@ function queueGalaxyAssets(
       scene.load.json(key, path);
     }
   }
+  // Last, so no ship or place waits for scenery.
+  queueFeatureSheets(scene, assets);
 }
 
 /**
@@ -953,27 +959,50 @@ export function readGalaxyArt(scene: AssetsContext): void {
 
 /** Reads each feature's data once it has loaded, with its texture painted before it first draws. */
 function readFeatures(scene: AssetsContext): void {
-  for (const [galaxy, key, read] of [
-    [1, "seed-drift", readSeedDrift],
-    [6, "smoke", readSmoke],
-  ] as const) {
-    const art = scene.trailArt.has(galaxy)
-      ? undefined
-      : read(MAX_RENDER_SCALE, scene.cache.json.get(key));
+  const data = (key: string): unknown => scene.cache.json.get(key);
+  const rocks = (scene.galaxyManifests.get(2)?.assets ?? []).filter(featureSprite);
+  const rockSheet = vectorSheetKey(rocks[0]?.path ?? "");
+  const features: readonly (readonly [GalaxyNumber, string, () => FeatureArt | undefined])[] = [
+    [1, "seed-drift", () => readSeedDrift(MAX_RENDER_SCALE, data("seed-drift"))],
+    [
+      2,
+      rockSheet,
+      () =>
+        readSpentRocks(rocks, scene.cache.xml.get(rockSheet) as VectorSheet, data("spent-rocks")),
+    ],
+    [6, "smoke", () => readSmoke(data("smoke"))],
+  ];
+  for (const [galaxy, key, read] of features) {
+    const art = scene.trailArt.has(galaxy) ? undefined : read();
     if (!art) {
       continue;
     }
-    const { height, paint, width } = art.texture;
-    const texture = scene.textures.exists(key)
-      ? null
-      : scene.textures.createCanvas(key, width, height);
-    if (texture) {
-      paint(texture.getContext());
-      texture.refresh();
-      filterTexture(scene, key, "linear");
+    if (art.texture && !scene.textures.exists(key)) {
+      const { height, paint, width } = art.texture;
+      const texture = scene.textures.createCanvas(key, width, height);
+      if (texture) {
+        paint(texture.getContext());
+        texture.refresh();
+        filterTexture(scene, key, "linear");
+      }
     }
     if (scene.textures.exists(key)) {
       scene.trailArt.set(galaxy, { art, texture: key });
+    }
+  }
+}
+
+/** Queues each sheet of feature sprites as one texture, and as the text that places its sprites. */
+function queueFeatureSheets(scene: AssetsContext, assets: readonly Asset[]): void {
+  for (const [path, [sprite]] of svgSheets(assets.filter(featureSprite))) {
+    const key = vectorSheetKey(path);
+    const { displayWidth, width } = sprite!;
+    if (!scene.cache.xml.get(key)) {
+      scene.load.xml(key, path);
+    }
+    if (!scene.textures.exists(key)) {
+      const size = (scale: number) => ({ scale: (scale * (displayWidth ?? width)) / width });
+      queueSvg(scene, { key, path, size });
     }
   }
 }

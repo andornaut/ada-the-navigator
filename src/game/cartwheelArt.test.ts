@@ -99,6 +99,7 @@ describe("Cartwheel art", () => {
       ["debris", (id) => id.startsWith("cartwheel-debris-"), 8],
       ["claim hulls", (id) => id.startsWith("enemy-claim-") && !part(id), claimHullIds.length],
       ["stranded", (id) => id.startsWith("craft-stranded-"), 16 * 2 + 16],
+      ["spent rocks", (id) => id.startsWith("spent-rock-"), 23],
       ["claim parts", part],
       ["portraits", portrait],
       ["rare decorations", (id) => cartwheelDecorations.has(id), 3],

@@ -35,5 +35,6 @@ export const TRAIL_RULES: TrailRules = {
 /** The story places each galaxy's trails lead to, by destination id. */
 export const TRAIL_PLACES: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
   1: ["growers"],
+  2: ["hub"],
   6: PHANTOM_DESTINATIONS,
 };

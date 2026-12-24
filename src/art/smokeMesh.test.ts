@@ -14,7 +14,7 @@ const PLACES = [
   { id: "b", place: { x: 8000, y: 0 } },
 ];
 const LAYOUT = trailLayout(TRAIL_RULES, 11, PLACES);
-const build = () => readSmoke(2, DATA)!.parts(LAYOUT, TRAIL_RULES);
+const build = () => readSmoke(DATA)!.parts(LAYOUT, TRAIL_RULES);
 const ALL = { bottom: 1e5, left: -1e5, right: 1e5, top: -1e5 };
 
 interface Corner {
