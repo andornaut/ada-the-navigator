@@ -9,7 +9,9 @@ encounter and boss layers; Startup and Earth have neither.
 
 ## Voices
 
-Gains are linear peaks at the output, on the same scale as the sound cues.
+Gains are linear peaks on the same scale as the sound cues. All music, beds and
+encounter layer alike, then plays at the music gain of 1.41, 3 dB up, before the shared
+[output level](flight-sound.md#output-level). Eases and fades multiply with it.
 A pitch is a note name in equal temperament with A4 at 440 Hz. `#` raises it a
 semitone.
 

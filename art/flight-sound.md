@@ -6,7 +6,7 @@ a separate repeat limit so firing leaves room for damage and defeat.
 
 ## Cue set
 
-Gains are linear peaks at the output. Synthesis uses short oscillator sweeps
+Gains are linear peaks before the [output level](#output-level). Synthesis uses short oscillator sweeps
 and filtered noise through the existing sound setting, gesture unlock and
 output path.
 
@@ -34,6 +34,24 @@ A damaging scenery bump uses the collision sound once while retaining
 visual shield feedback. Any other damage uses the Ada hit cue.
 One enemy defeat cue can contain several short pulses. The wreck's
 Stardust and other pickups keep their own existing sound on collection.
+
+## Output level
+
+Every cue and all [music](music.md) meet in one output stage, the only thing
+connected to the speakers. It raises the whole game and changes no balance: to make
+the game louder or quieter, change its gain and no other.
+
+| Setting      | Value | Effect                               |
+| ------------ | ----- | ------------------------------------ |
+| Output gain  | 15.8  | 24 dB up                             |
+| Limiter knee | 0.7   | Below it the signal passes unchanged |
+
+- The limiter follows the gain. A sample of size `a` above the knee becomes
+  `0.7 + 0.3 tanh((a - 0.7) / 0.3)` with its own sign, so nothing passes 1. It
+  shapes each sample alone, with no attack, release, delay or make-up gain.
+- A busy fight with music measures about -25 LUFS and peaks near half of full scale. Only
+  several loud cues at the same instant reach the limiter.
+- Every other gain and loudness in these pages is before this stage.
 
 ## Loudness levels
 
