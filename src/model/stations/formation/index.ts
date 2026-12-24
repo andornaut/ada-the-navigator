@@ -25,6 +25,13 @@ export interface StationPlacementContext {
   readonly drawnOf: (object: SpaceObject) => Silhouette | null;
   readonly flight: FlightState;
   readonly frameOf: (object: SpaceObject) => number;
+  /** The flight's stationPopulationObjects, for a caller that tests the same flight many times. */
+  readonly population?: readonly SpaceObject[];
+}
+
+/** An enemy's assembled footprint for admission; null for anything else. */
+export function formationBody(galaxy: FlightState["galaxy"], { enemy }: SpaceObject): Parts | null {
+  return enemy ? enemyPhysicalBody(ROUTE_POSITION[galaxy], enemy) : null;
 }
 
 /** Admission uses assembled geometry; it does not enlarge any actor's physical collider. */
@@ -34,15 +41,12 @@ export function stationFormationClear(
 ): boolean {
   const { content, flight } = context;
   const world = flightWorldContext(flight);
-  const bodyOf =
-    context.bodyOf ??
-    ((object: SpaceObject) =>
-      object.enemy ? enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], object.enemy) : null);
+  const bodyOf = context.bodyOf ?? ((object: SpaceObject) => formationBody(flight.galaxy, object));
   const overlaps =
     context.overlapOf ??
     ((obstacle: Parts, origin: Vec, body: Parts, position: Vec) =>
       Boolean(outlinesContact(obstacle, origin, body, position)));
-  const objects = stationPopulationObjects(flight).filter(
+  const objects = (context.population ?? stationPopulationObjects(flight)).filter(
     (object) => object.hp > 0 && !context.ignoreIds?.has(object.id),
   );
   for (const [index, actor] of actors.entries()) {

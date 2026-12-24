@@ -10,6 +10,7 @@ import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { WIDEST_VIEW } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
+import type { Parts } from "../convex.ts";
 import { encounterOf, retainedObject } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
@@ -21,7 +22,7 @@ import {
   worldEncounterPopulationRefusal,
   worldSpawnerStage,
 } from "../spawn/encounters/index.ts";
-import { stationFormationClear } from "../stations/formation/index.ts";
+import { formationBody, stationFormationClear } from "../stations/formation/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { onScreen } from "../viewport.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
@@ -170,13 +171,27 @@ export function admitRequiredFormation(
   const ambient = flight.objects.filter((object) => yields(flight, leaderOf, object));
   const ambientIds = new Set(ambient.map(({ id }) => id));
   const projection = { ...flight, objects: [...formation.occupants] };
-  const placement = questGuardPlacementContext(content, projection);
+  const population = stationPopulationObjects(projection);
+  // Nothing here changes a ship's pose, so each body is assembled once.
+  const bodies = new Map<SpaceObject, Parts | null>();
+  const bodyOf = (object: SpaceObject): Parts | null => {
+    let body = bodies.get(object);
+    if (body === undefined) {
+      body = formationBody(flight.galaxy, object);
+      bodies.set(object, body);
+    }
+    return body;
+  };
+  const placement = { ...questGuardPlacementContext(content, projection), bodyOf, population };
   const arrivals = arrivalPoints(flight);
   const settled = { ...placement, arrivals: [], playerAbsent: true };
-  const everyone = stationPopulationObjects(projection).map(({ id }) => id);
-  const allPopulation = new Set(everyone);
+  const allPopulation = new Set(population.map(({ id }) => id));
   const rank = (offset: Vec): SpotRank => {
-    const candidate = formation.actors.map((actor) => shifted(actor, offset));
+    const candidate = formation.actors.map((actor) => {
+      const next = shifted(actor, offset);
+      bodies.set(next, bodyOf(actor));
+      return next;
+    });
     return {
       // Each actor alone, so only Ada can fail it.
       ada: candidate.every((actor) =>
@@ -212,12 +227,12 @@ export function admitRequiredFormation(
   };
   // Each ambient object is tested alone, so staying neighbours never implicate it. A formation
   // that fails on its own was planned that way and implicates nothing.
-  if (stationFormationClear({ ...settled, ignoreIds: new Set(everyone) }, formation.actors)) {
+  if (stationFormationClear({ ...settled, ignoreIds: allPopulation }, formation.actors)) {
     for (const object of ambient) {
-      const ignoreIds = new Set(everyone.filter((id) => id !== object.id));
+      const alone = population.filter(({ id }) => id === object.id);
       if (
         !evicted.has(object.id) &&
-        !stationFormationClear({ ...settled, ignoreIds }, formation.actors)
+        !stationFormationClear({ ...settled, population: alone }, formation.actors)
       ) {
         evict(object);
       }
