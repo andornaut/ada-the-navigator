@@ -201,8 +201,23 @@ export function drawnFrameKey(family: EnemyFamily | undefined, key: string): str
   return family || key === HAMMER_ART_KEY ? familyFrameKey(key) : key;
 }
 
-/** A frame's key: its archetype, or the hull design its id names (a retaliator body or a design). */
+const frameKeys = new WeakMap<object, { readonly key: string | undefined }>();
+
+/**
+ * A frame's key: its archetype, or the hull design its id names (a retaliator body or a design).
+ * It is worked out once for each manifest entry, which never changes: the readers below ask for
+ * the keys of thousands of entries each time art loads.
+ */
 export function enemyFrameKey(asset: Pick<EnemyFrame, "archetype" | "id">): string | undefined {
+  let known = frameKeys.get(asset);
+  if (!known) {
+    known = { key: readFrameKey(asset) };
+    frameKeys.set(asset, known);
+  }
+  return known.key;
+}
+
+function readFrameKey(asset: Pick<EnemyFrame, "archetype" | "id">): string | undefined {
   const designs: readonly string[] =
     asset.archetype === "retaliator"
       ? INDUSTRIAL_BODY_KEYS
