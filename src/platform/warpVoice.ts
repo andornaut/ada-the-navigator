@@ -1,3 +1,4 @@
+import { CUT_FADE, cutBus, outputBus } from "./outputStage.ts";
 import { type Fill, finish, Slices } from "./slices.ts";
 import { SWELL_LOOP, WARP_RATE, warpSamples } from "./warpSamples.ts";
 
@@ -49,11 +50,12 @@ export class WarpVoice {
     this.jump = phase === "jump" ? this.start(context, "jump", at) : undefined;
   }
 
-  /** Ends every sound at once. */
-  silence(): void {
-    this.swell?.source.stop();
-    this.jump?.source.stop();
-    this.bus?.disconnect();
+  /** Cuts every sound. Without a running context, they end at once. */
+  silence(context: AudioContext | undefined): void {
+    const end = context && context.currentTime + CUT_FADE;
+    this.swell?.source.stop(end);
+    this.jump?.source.stop(end);
+    cutBus(context, this.bus);
     this.bus = this.swell = this.jump = undefined;
   }
 
@@ -62,10 +64,7 @@ export class WarpVoice {
   }
 
   private start(context: AudioContext, name: "jump" | "swell", at: number): Voice {
-    if (!this.bus) {
-      this.bus = context.createGain();
-      this.bus.connect(context.destination);
-    }
+    this.bus ??= outputBus(context);
     const output = context.createGain();
     output.connect(this.bus);
     const source = context.createBufferSource();

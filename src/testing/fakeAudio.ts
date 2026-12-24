@@ -55,7 +55,8 @@ export class FakeParam {
   }
 }
 
-type NodeKind = "buffer" | "convolver" | "delay" | "destination" | "filter" | "gain" | "wave";
+type NodeKind =
+  "buffer" | "convolver" | "delay" | "destination" | "filter" | "gain" | "shaper" | "wave";
 
 export class FakeNode {
   readonly outputs: FakeNode[] = [];
@@ -68,6 +69,8 @@ export class FakeNode {
   readonly Q = new FakeParam(1);
   type = "sine";
   buffer: unknown;
+  /** A shaper's curve. */
+  curve: Float32Array | undefined;
   loop = false;
   loopStart = 0;
   loopEnd = 0;
@@ -129,6 +132,7 @@ export class FakeAudio {
   createDelay = () => this.make("delay");
   createGain = () => this.make("gain");
   createOscillator = () => this.make("wave");
+  createWaveShaper = () => this.make("shaper");
   close = () => Promise.resolve();
   resume = () => {
     this.setState("running");
@@ -156,9 +160,15 @@ export class FakeAudio {
   get live() {
     return this.nodes.filter(({ outputs }) => outputs.length > 0);
   }
-  /** The gain product from `node` to the output at `time`, along its first connections. */
+  /**
+   * The gain product from `node` at `time`, along its first connections, up to the output stage or
+   * the output itself.
+   */
   level(node: FakeNode, time: number): number {
     const next = node.outputs[0];
+    if (next?.kind === "shaper") {
+      return 1;
+    }
     return (node.kind === "gain" ? node.gain.at(time) : 1) * (next ? this.level(next, time) : 1);
   }
 }

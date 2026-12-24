@@ -36,6 +36,9 @@ const MELODY_STEP = 1.25;
 const steps = (row: string, step = MELODY_STEP): MelodyNote[] =>
   row.split(" ").flatMap((note, index) => (note === "." ? [] : [{ at: index * step, note }]));
 
+/** What all music plays at, beside the cues (art/music.md "Voices"). */
+export const MUSIC_GAIN = 1.41;
+
 export const BEDS = {
   andromeda: {
     chordLength: 10,

@@ -21,6 +21,12 @@ const phaserGains = () => {
   return Array.from(shape.matchAll(/gain (0\.\d+)/gu), ([, gain]) => Number(gain));
 };
 
+/** Expects a bus to fade out over 20 ms from a time. */
+function expectCut({ gain }: ReturnType<typeof soundFixture>["gains"][number], at: number) {
+  expect(gain.setValueAtTime).toHaveBeenLastCalledWith(1, at);
+  expect(gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, expect.closeTo(at + 0.02));
+}
+
 function soundFixture() {
   let now = 0;
   let state = "running";
@@ -28,10 +34,9 @@ function soundFixture() {
   const bursts: { at: number; duration: number; filter: string; pitch: number }[] = [];
   // Each voice as a row of the "Event cue voices" table, without its cue.
   const rows: string[][] = [];
-  const disconnect = vi.fn();
   const node = () => ({
     connect: vi.fn((next: object) => next),
-    disconnect: vi.fn(() => disconnect()),
+    disconnect: vi.fn(),
   });
   const param = () => ({
     exponentialRampToValueAtTime: vi.fn(),
@@ -63,6 +68,11 @@ function soundFixture() {
         const gain = { ...node(), gain: param() };
         gains.push(gain);
         return gain;
+      }
+      createWaveShaper() {
+        // The output stage's gain comes right before its shaper, and is no voice.
+        gains.pop();
+        return { ...node(), curve: null };
       }
       createBuffer() {
         return { getChannelData: () => new Float32Array(2400) };
@@ -136,7 +146,6 @@ function soundFixture() {
       now = at;
     },
     bursts,
-    disconnect,
     gains,
     rows,
     setState: (next: string) => {
@@ -151,7 +160,7 @@ function soundFixture() {
 }
 
 it("mixes committed releases, collision and one timed wreck group around ordinary damage", () => {
-  const { advance, bursts, disconnect, sound, thuds, tones, unlock } = soundFixture();
+  const { advance, bursts, sound, thuds, tones, unlock } = soundFixture();
   sound.playFlight([], { playerRelease: "scattershot" });
   expect(tones).toEqual([]);
   unlock();
@@ -185,7 +194,6 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
   expect(tones).toHaveLength(23);
 
   sound.enabled = false;
-  expect(disconnect).toHaveBeenCalledTimes(2);
   advance(2);
   sound.playFlight([], { defeats: ["fighter"], playerRelease: "scattershot" });
   expect(tones).toHaveLength(23);
@@ -202,7 +210,7 @@ it("admits a new wreck when either an active defeat or the whole flight mix is c
 
   advance(0.05);
   sound.stopDefeat();
-  expect(oldGroup.disconnect).toHaveBeenCalledOnce();
+  expectCut(oldGroup, 0.05);
   advance(0.075);
   sound.playFlight([], { playerRelease: "scattershot" });
   expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(phaserGains()[0]);
@@ -214,17 +222,16 @@ it("admits a new wreck when either an active defeat or the whole flight mix is c
   expect(thuds(190)).toEqual([0.1]);
   expect(newGroup.connect).toHaveBeenCalledExactlyOnceWith(output);
   expect(oldGroup.connect).toHaveBeenCalledOnce();
-  expect(oldGroup.disconnect).toHaveBeenCalledOnce();
 
   advance(0.15);
   sound.playFlight([], { defeats: ["retaliator"] });
   expect(thuds(160)).toEqual([]);
-  expect(newGroup.disconnect).not.toHaveBeenCalled();
+  expect(newGroup.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
 
   advance(0.16);
   sound.stopFlightSounds();
-  expect(output.disconnect).toHaveBeenCalledOnce();
-  expect(newGroup.disconnect).toHaveBeenCalledOnce();
+  expectCut(output, 0.16);
+  expectCut(newGroup, 0.16);
   advance(0.17);
   sound.playFlight([], { defeats: ["fighter"] });
   expect(thuds(190)).toEqual([0.1, 0.17]);
@@ -469,7 +476,8 @@ it("plays the documented crunch and thud for a collision", () => {
   });
   context.advanceTo(1);
   noise!.onended!();
-  expect(context.live).toHaveLength(1);
+  // The flight bus, the output stage and its limiter.
+  expect(context.live).toHaveLength(3);
 });
 
 it("renders each rock size at its documented noise rate, length and level", () => {
@@ -920,21 +928,21 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
   unlock();
   sound.playFlight(["damage"], { criticalShield: true, ordinaryDamage: true });
   expect(tones.map(({ pitch }) => pitch)).toEqual([330, 990, 1650, 260, 780, 1300, 392, 392, 392]);
-  // Each of Ada's two hit tones takes a gain and one for each harmonic.
-  const flightOutput = gains[8]!;
+  // The hit's bus comes first, then a gain for each of its two tones and one for each harmonic.
+  const flightOutput = gains[9]!;
   advance(0.1);
   sound.playCue("emergencyReturn");
-  expect(flightOutput.disconnect).toHaveBeenCalledOnce();
+  expectCut(flightOutput, 0.1);
   expect(tones.slice(9)).toEqual([
     { at: 0.25, pitch: 587 },
     { at: expect.closeTo(0.43) as number, pitch: 440 },
     { at: 0.61, pitch: 294 },
   ]);
-  const cueOutput = gains.find((gain) => gains.indexOf(gain) > 8 && peakOf(gain) === undefined)!;
-  expect(cueOutput.disconnect).not.toHaveBeenCalled();
+  const cueOutput = gains[0]!;
+  expect(cueOutput.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
 
   sound.enabled = false;
-  expect(cueOutput.disconnect).toHaveBeenCalledOnce();
+  expectCut(cueOutput, 0.1);
   sound.playCue("achievement");
   sound.enabled = true;
   setState("suspended");

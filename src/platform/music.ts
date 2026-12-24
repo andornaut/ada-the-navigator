@@ -7,12 +7,14 @@ import {
   DROP_CHANCE,
   ECHO,
   type MelodyNote,
+  MUSIC_GAIN,
   type MusicPlace,
   ORCHESTRA,
   PAD,
   pitch,
   SWITCHING,
 } from "./musicScores.ts";
+import { outputBus } from "./outputStage.ts";
 
 /** What the scene shows, as far as Music hears it. */
 export interface MusicView {
@@ -424,7 +426,11 @@ export class Music {
       return;
     }
     const now = context.currentTime;
-    this.output ??= new Fader(context, context.destination, 1);
+    if (!this.output) {
+      const level = outputBus(context);
+      level.gain.value = MUSIC_GAIN;
+      this.output = new Fader(context, level, 1);
+    }
     const audible = this.on && !view.hidden;
     const place = audible ? view.place : undefined;
     const { hide, layerPlaceOut, off, on, place: change } = SWITCHING;

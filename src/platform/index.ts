@@ -11,6 +11,7 @@ import type { FlightAudio } from "../model/flight/index.ts";
 import { Music } from "./music.ts";
 import { LOWPASS_Q } from "./musicNodes.ts";
 import { NoiseBuffers } from "./noiseBuffers.ts";
+import { cutBus, outputBus } from "./outputStage.ts";
 import { STEPPED_NOISES, type SteppedVoice } from "./steppedNoise.ts";
 import { decayingGain, EDGES, playTone, type Tone } from "./tones.ts";
 import { type WarpPhase, WarpVoice } from "./warpVoice.ts";
@@ -326,6 +327,10 @@ export class FeedbackSound {
             const context = new AudioContext();
             this.noises = new NoiseBuffers(context);
             context.onstatechange = () => {
+              if (context.state !== "running") {
+                // What an interruption cuts off may not resume partway through its wave.
+                this.stopSounds();
+              }
               this.music.sync();
               this.prepareNoises();
             };
@@ -380,11 +385,12 @@ export class FeedbackSound {
   }
 
   private playHit(context: AudioContext, at: number, { noise, tones = [] }: HitVoice): void {
+    const output = this.cueOutput(context);
     if (noise) {
-      this.playStepped(context, context.destination, noise[0], at, noise[1]);
+      this.playStepped(context, output, noise[0], at, noise[1]);
     }
     for (const [start, tone] of tones) {
-      playTone(context, context.destination, at + start, tone);
+      playTone(context, output, at + start, tone);
     }
   }
 
@@ -429,8 +435,7 @@ export class FeedbackSound {
       // A deposit's own tone yields to the transaction that made it.
       this.lastSound = context.currentTime;
     }
-    this.cueBus ??= this.bus(context);
-    this.playVoices(context, this.cueBus, cue, context.currentTime);
+    this.playVoices(context, this.cueOutput(context), cue, context.currentTime);
   }
 
   /** Phases that come while sound cannot play stay silent, and end what still sounds. */
@@ -439,7 +444,7 @@ export class FeedbackSound {
     if (context) {
       this.warp.play(context, phase);
     } else {
-      this.warp.silence();
+      this.warp.silence(this.openContext());
     }
   }
 
@@ -472,7 +477,7 @@ export class FeedbackSound {
       return;
     }
     const at = context.currentTime;
-    this.flightBus ??= this.bus(context);
+    this.flightBus ??= outputBus(context);
     const output = this.flightBus;
     if (audio.defeats && at >= this.defeatingUntil) {
       this.playDefeat(context, output, audio.defeats, at);
@@ -530,10 +535,9 @@ export class FeedbackSound {
     }
   }
 
-  private bus(context: AudioContext): GainNode {
-    const bus = context.createGain();
-    bus.connect(context.destination);
-    return bus;
+  /** Where every cue outside the flight voices plays. */
+  private cueOutput(context: AudioContext): GainNode {
+    return (this.cueBus ??= outputBus(context));
   }
 
   private playVoices(
@@ -590,21 +594,21 @@ export class FeedbackSound {
   }
 
   stopDefeat(): void {
-    this.defeatBus?.disconnect();
+    cutBus(this.openContext(), this.defeatBus);
     this.defeatBus = undefined;
     this.defeatingUntil = -Infinity;
   }
 
   stopFlightSounds(): void {
     this.stopDefeat();
-    this.flightBus?.disconnect();
+    cutBus(this.openContext(), this.flightBus);
     this.flightBus = undefined;
   }
 
   private stopSounds(): void {
     this.stopFlightSounds();
-    this.warp.silence();
-    this.cueBus?.disconnect();
+    this.warp.silence(this.openContext());
+    cutBus(this.openContext(), this.cueBus);
     this.cueBus = undefined;
   }
 
@@ -653,7 +657,7 @@ export class FeedbackSound {
       at = context.currentTime,
       fade = 0.12,
       glide = 0.09,
-      output = context.destination as AudioNode,
+      output = this.cueOutput(context) as AudioNode,
     }: { at?: number; fade?: number; glide?: number; output?: AudioNode } = {},
   ): void {
     const oscillator = context.createOscillator();
@@ -664,6 +668,7 @@ export class FeedbackSound {
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(volume, at + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + fade);
+    gain.gain.linearRampToValueAtTime(0, at + fade + 0.01);
     oscillator.connect(gain).connect(output);
     oscillator.onended = () => {
       oscillator.disconnect();
@@ -751,10 +756,10 @@ export class FeedbackSound {
 
   dispose(): void {
     this.disposed = true;
+    this.keeper?.dispose();
     this.stopSounds();
     this.music.dispose();
     this.noises?.dispose();
     this.warp.dispose();
-    this.keeper?.dispose();
   }
 }

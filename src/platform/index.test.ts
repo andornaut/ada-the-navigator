@@ -94,16 +94,21 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
       close = () => Promise.resolve();
       createGain() {
         return {
-          connect: vi.fn(),
+          connect: (next: unknown) => next,
           disconnect: vi.fn(),
           gain: {
             exponentialRampToValueAtTime: vi.fn(),
             linearRampToValueAtTime: (volume: number) => {
-              sweeps.at(-1)!.volume = volume;
+              if (volume) {
+                sweeps.at(-1)!.volume = volume;
+              }
             },
             setValueAtTime: vi.fn(),
           },
         };
+      }
+      createWaveShaper() {
+        return { connect: vi.fn() };
       }
       createOscillator() {
         const sweep = { from: 0, to: 0, volume: 0, wave: "" };

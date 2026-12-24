@@ -255,9 +255,7 @@ function warping({ open = true } = {}) {
 }
 const samplesOf = ({ buffer }: FakeNode) =>
   (buffer as { getChannelData: () => Float32Array }).getChannelData();
-const levelAt = (node: FakeNode, time: number): number =>
-  (node.kind === "gain" ? node.gain.at(time) : 1) *
-  (node.outputs[0] ? levelAt(node.outputs[0], time) : 1);
+const levelAt = (node: FakeNode, time: number) => new FakeAudio().level(node, time);
 
 it("renders both sounds in short slices before any audio opens, and never again", () => {
   const { play, press } = warping({ open: false });
@@ -358,8 +356,9 @@ it("ends a warp's sound when sound cannot play and joins again only from a later
   const context = press();
   const swell = play("swell", 1)!;
   sound.enabled = false;
-  expect(swell.stopAt).toBeLessThanOrEqual(1);
-  expect(context.nodes.filter(({ outputs }) => outputs[0] === context.destination)).toEqual([]);
+  expect(levelAt(swell, 1.01)).toBeCloseTo(0.5);
+  expect(levelAt(swell, 1.02)).toBeCloseTo(0);
+  expect(swell.stopAt).toBe(1.02);
   expect(play("jump", 2)).toBeUndefined();
   sound.enabled = true;
   expect(play("jump", 4)).toBeDefined();

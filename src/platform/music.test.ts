@@ -8,7 +8,7 @@ import { markdownSection, markdownTable, tableRecords } from "../testing/markdow
 import { FeedbackSound } from "./index.ts";
 import { LOOKAHEAD, Music, type MusicView } from "./music.ts";
 import { LOOP, orchestraNotes } from "./musicOrchestra.ts";
-import { BEDS, type BedScore, type MusicPlace, pitch } from "./musicScores.ts";
+import { BEDS, type BedScore, MUSIC_GAIN, type MusicPlace, pitch } from "./musicScores.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -78,7 +78,9 @@ function fixture(random = () => 1) {
   const layer = () => audio.sources.filter(({ kind }) => kind === "buffer");
   /** The render a loop plays. */
   const rendered = (node: FakeNode) => (node.buffer as { rendered: FakeOfflineAudio }).rendered;
-  const output = () => audio.nodes.find(({ outputs }) => outputs[0] === audio.destination)!;
+  const into = (next: FakeNode) => audio.nodes.find(({ outputs }) => outputs[0] === next)!;
+  /** The fader that covers and cues ease, before the music gain and the output stage. */
+  const output = () => into(into(into(into(audio.destination))));
   /** Each bed or layer's fader, oldest first. */
   const faders = () => audio.nodes.filter(({ outputs }) => outputs[0] === output());
   const level = (node: FakeNode) => node.gain.at(audio.currentTime);
@@ -175,12 +177,12 @@ describe("music scheduling", () => {
     const lowpass = chord.outputs[0]!.outputs[0]!;
     expect([lowpass.type, lowpass.frequency.value]).toEqual(["lowpass", 1100]);
     expect(lowpass.Q.value).toBeCloseTo(-3.01, 2);
-    expect(audio.level(chord, 3)).toBeCloseTo(0.00115, 8);
-    expect(audio.level(chord, 1.5)).toBeCloseTo(0.00115 * Math.SQRT1_2, 5);
+    expect(audio.level(chord, 3)).toBeCloseTo(0.00115 * MUSIC_GAIN, 8);
+    expect(audio.level(chord, 1.5)).toBeCloseTo(0.00115 * MUSIC_GAIN * Math.SQRT1_2, 5);
     const note = melody()[1]!;
     expect([note.startAt, note.frequency.value]).toEqual([2.5, pitch("B4")]);
-    expect(audio.level(note, 2.52)).toBeCloseTo(0.0034, 8);
-    expect(audio.level(note, 3.92)).toBeCloseTo(0.0034 * 0.001, 8);
+    expect(audio.level(note, 2.52)).toBeCloseTo(0.0034 * MUSIC_GAIN, 8);
+    expect(audio.level(note, 3.92)).toBeCloseTo(0.0034 * MUSIC_GAIN * 0.001, 8);
     expect(note.stopAt).toBeCloseTo(3.92, 8);
   });
 
@@ -229,7 +231,8 @@ describe("music scheduling", () => {
     expect(layer()).toHaveLength(2);
     music.update({ ...FLIGHT, hidden: true });
     run(2.25);
-    expect(audio.live).toEqual([audio.nodes[0]]);
+    // The music gain, the output stage and its limiter, and the fader over all music.
+    expect(audio.live).toEqual(audio.nodes.slice(0, 4));
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -634,7 +637,8 @@ describe("music switching", () => {
     run(4);
     music.update({ ...danger, hidden: true });
     run(2.25);
-    expect(audio.live).toEqual([audio.nodes[0]]);
+    // The music gain, the output stage and its limiter, and the fader over all music.
+    expect(audio.live).toEqual(audio.nodes.slice(0, 4));
     run(5);
     music.update(danger);
     expect(layer()).toHaveLength(2);
@@ -843,6 +847,8 @@ describe("music beside sound effects", () => {
     expect(audio!.sources).toHaveLength(bed + 4);
     sound.enabled = false;
     expect(audio!.sources.slice(0, bed).every(({ outputs }) => outputs.length > 0)).toBe(true);
+    // The cut cues are released once faded.
+    vi.advanceTimersByTime(200);
     sound.dispose();
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -859,13 +865,8 @@ describe("music beside sound effects", () => {
     expect(audio.sources).toHaveLength(4);
 
     sound.music.enabled = true;
-    const output = audio.nodes.find(
-      (node) =>
-        node.kind === "gain" &&
-        node.outputs[0] === audio.destination &&
-        !node.gain.events.length &&
-        node !== audio.sources[0]!.outputs[0]!.outputs[0],
-    )!;
+    const level = audio.nodes.find(({ gain }) => gain.value === MUSIC_GAIN)!;
+    const output = audio.nodes.find(({ outputs }) => outputs[0] === level)!;
     sound.enabled = false;
     sound.playFlight([], { criticalShield: true });
     expect(output.gain.at(0.2)).toBe(1);
