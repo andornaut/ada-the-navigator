@@ -203,14 +203,19 @@ elsewhere in the galaxy. Their density is even, so they point nowhere.
 The whale family is a place beside a current, not a painted feature. Among the
 positions that meet the story place distances, take one within the family's
 distance of a current whose flow leads Ada furthest back towards Marlo. That is
-the whales' current. If no position qualifies, place the family as before and
-use the nearest current. A family Ada has already found does not move.
+the whales' current, with or without a debris river. Measure how far it leads
+from where it passes the family to its nearest point to Marlo downstream. If no
+position qualifies, place the family as before and use the nearest current.
+
+The family keeps its position once Ada has sensed or identified it, or once
+Marlo's quest has begun. In any other save, a family with no such current moves
+on the next flight, and an undiscovered holodisk is placed again with it.
 
 All values are provisional tuning, in world units:
 
 | Value       | Setting                                                    | Used by      |
 | ----------- | ---------------------------------------------------------- | ------------ |
-| 800 to 1200 | Distance from the family to the centre line of its current | Whale family |
+| 950 to 1200 | Distance from the family to the centre line of its current | Whale family |
 
 ### Unfound story place
 
