@@ -1820,8 +1820,12 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   use it up. Enemy shots frozen near the station while she was docked cannot
   damage her during the undocking grace. Closing a conversation card gives no
   grace.
+- In the first flight of a new save, the arrival grace also covers all the time
+  before Ada first steers, and its full time runs from then. A new player can
+  read Astra's first lesson in safety. Firing does not end the wait.
 - Resuming a flight with Continue is not a launch and gives no
-  grace, and a running grace is not saved.
+  grace, and a running grace is not saved. A first flight in which Ada has not
+  steered yet still waits for her.
 - The grace always runs its full time. Ada's own fire, a hit
   she lands and any other action leave it unchanged. An enemy she hits during
   the grace still engages and attacks once the grace ends.
