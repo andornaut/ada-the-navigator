@@ -14,11 +14,11 @@ output path.
 | ------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted                                                            | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms                                              | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.                 |
 | Missile launch      | Once when Ada, or one nearby hostile, releases a missile                                                      | Thruster burn: deep rough noise that swells, then falls away. Heavy Missile burns about three times as long as Rapid Missile | Fire Heavy Missile, then hold Rapid Missile. Compare both with the Laser, then with a missile from a frigate. |
-| Ada's other weapons | Once when a Phaser or Scattershot volley is emitted                                                           | Dry, bright downward triangle, 850 to 380 Hz over 65 ms, with a short filtered click                                         | Fire Phaser and Scattershot, then compare them with the Laser.                                                |
-| Enemy fires         | One nearby hostile weapon release other than a missile                                                        | Quieter retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                             | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                          |
+| Ada's other weapons | Once when a Phaser or Scattershot volley is emitted                                                           | Dry, bright downward triangle, 850 to 380 Hz over 65 ms at gain 0.0117, with a 20 ms click at 1800 Hz and gain 0.0070        | Fire Phaser and Scattershot, then compare them with the Laser.                                                |
+| Enemy fires         | One nearby hostile weapon release other than a missile                                                        | Slightly louder retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                     | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                          |
 | Rock hit            | Ada's shot other than a missile damages a rock or other object that is not an enemy                           | Dull soft tap, quieter than the shot                                                                                         | Hold fire on a large asteroid, then an enemy.                                                                 |
-| Rock blast          | Ada's missile strikes a rock or other object that is not an enemy, and its blast touches no enemy and no mine | Soft low thump, quieter than the launch of other weapons                                                                     | Fire Heavy Missile at an asteroid, then at an enemy.                                                          |
-| Enemy hit           | Ada's shot damages an enemy                                                                                   | Short square blip falling from 1500 to 520 Hz                                                                                | Hold fire on a frigate and listen for each landing shot over the Laser.                                       |
+| Rock blast          | Ada's missile strikes a rock or other object that is not an enemy, and its blast touches no enemy and no mine | Soft low thump, as loud as the launch                                                                                        | Fire Heavy Missile at an asteroid, then at an enemy.                                                          |
+| Enemy hit           | Ada's shot damages an enemy                                                                                   | Metal clank: a short, steady ring with a dry tick                                                                            | Hold fire on a frigate and listen for each landing shot over the Laser.                                       |
 | Weapon destroyed    | An enemy loses a weapon hardpoint, or an enemy is defeated without a wreck cue                                | Falling square buzz with rough noise                                                                                         | Shoot off a frigate's weapons one at a time.                                                                  |
 | Ada hit             | Ada's shield falls, other than by a scenery bump                                                              | Two falling square buzzes                                                                                                    | Let a fighter hit Ada while she returns fire.                                                                 |
 | Collision           | An admitted physical scenery bump                                                                             | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                |
@@ -26,7 +26,7 @@ output path.
 
 Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
-nearby attack. It is quieter than Ada's release and does not advertise
+nearby attack. It is slightly louder than Ada's release and does not advertise
 offscreen simulation. Enemy missiles share the missile launch, and all other
 enemy releases share one cue.
 
@@ -35,22 +35,32 @@ visual shield feedback. Any other damage uses the Ada hit cue.
 One enemy defeat cue can contain several short pulses. The wreck's
 Stardust and other pickups keep their own existing sound on collection.
 
-## Loudness order
+## Loudness levels
 
-Weapons are the quietest, then hits, then explosions. Sounds of shots on rocks
-stay low because they are the most frequent. Loudness here is the
-highest A-weighted level with a 125 ms time constant, relative to Ada's
-lasers. Keep a new or changed cue within its group's range.
+Three levels. The more often a sound plays, the quieter it is. Loudness is the
+highest A-weighted level with a 125 ms time constant. 0 dB is a steady 1 kHz
+sine at a gain of 0.00325, a fixed reference that no cue change moves. Keep a
+new or changed cue within 0.5 dB of its level.
 
-| Group       | Cues                                                       | Loudness      |
-| ----------- | ---------------------------------------------------------- | ------------- |
-| Weapons     | Lasers, missile launches, other weapons and all enemy fire | 0 dB or less  |
-| Rock hits   | Rock hit -7, rock blast -2                                 | -7 to -2 dB   |
-| Rock breaks | Small 0.5, medium 1.5, huge and large 2.5                  | 0.5 to 2.5 dB |
-| Hits        | Enemy hit 4.5, weapon destroyed, Ada hit and collision 6.5 | 4.5 to 6.5 dB |
-| Warp        | The whole warp voice                                       | 7 dB          |
-| Warning     | Critical shield                                            | 6.5 dB        |
-| Explosions  | Mine pop 9.5, blast 10.5, defeat 10.5 to 14                | 9.5 to 14 dB  |
+| Level         | Cues                                                                                                                                            | Loudness |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Routine       | Ada's weapons, missile launches and blasts, rock blast, rock breaks of every size, mine pop, and the pickup, credit, deposit and teleport tones | -4 dB    |
+| Enemy attacks | Every enemy release, and the blast of an enemy's missile                                                                                        | -1 dB    |
+| Notices       | Scan, transaction, upgrade pickup, achievement                                                                                                  | -1 dB    |
+| Combat        | Enemy hit, weapon destroyed, Ada hit, collision, defeat of every size, critical shield and the warp                                             | 1.5 dB   |
+
+- A weapon plays at one level: its launch and its blast are equally loud.
+- Rock hit is the one cue below its level, at -7.5 dB, because it always plays
+  over a shot.
+- A bigger rock or ship sounds deeper and longer, not louder.
+- Station and control cues not listed stay between -6 and 0.5 dB.
+
+| Tone or action    | Pitch       | Gain   |
+| ----------------- | ----------- | ------ |
+| Pickup and credit | 520 to 780  | 0.0097 |
+| Deposit           | 440 to 660  | 0.0109 |
+| Teleport          | 160 to 640  | 0.0250 |
+| Scan              | 910 to 1250 | 0.0101 |
 
 Weapon cues take a 0.55 level during damage, collision or defeat. Hits and
 explosions always play at full level.
@@ -70,13 +80,25 @@ over 12 ms, and Rock hit over 5 ms, in a straight line.
 | Cue              | Part        | Start  | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
 | ---------------- | ----------- | ------ | ------------------- | ------------------ | ------ | ------------------- | -------- |
 | Rock hit         | Soft noise  | 0      | 3500 Hz             |                    | 0.0166 | 22 ms               | 90 ms    |
-| Rock blast       | Soft noise  | 0      | 3000 Hz             |                    | 0.0350 | 75 ms               | 300 ms   |
-| Rock blast       | Low tone    | 0      | 150 to 70 Hz        | 30 ms              | 0.0288 | 60 ms               | 250 ms   |
-| Enemy hit        | Square tone | 0      | 1500 to 520 Hz      | 25 ms              | 0.0146 | 40 ms               | 100 ms   |
-| Weapon destroyed | Square tone | 0      | 900 to 150 Hz       | 80 ms              | 0.0107 | 90 ms               | 300 ms   |
-| Weapon destroyed | Rough noise | 0      | 5000 Hz             |                    | 0.0128 | 80 ms               | 300 ms   |
-| Ada hit          | Square tone | 0      | 330 to 110 Hz       | 50 ms              | 0.0292 | 60 ms               | 150 ms   |
-| Ada hit          | Square tone | 130 ms | 260 to 80 Hz        | 60 ms              | 0.0292 | 70 ms               | 200 ms   |
+| Rock blast       | Soft noise  | 0      | 3000 Hz             |                    | 0.0289 | 75 ms               | 300 ms   |
+| Rock blast       | Low tone    | 0      | 150 to 70 Hz        | 30 ms              | 0.0238 | 60 ms               | 250 ms   |
+| Weapon destroyed | Square tone | 0      | 900 to 150 Hz       | 80 ms              | 0.0062 | 90 ms               | 300 ms   |
+| Weapon destroyed | Rough noise | 0      | 5000 Hz             |                    | 0.0074 | 80 ms               | 300 ms   |
+| Ada hit          | Square tone | 0      | 330 to 110 Hz       | 50 ms              | 0.0168 | 60 ms               | 150 ms   |
+| Ada hit          | Square tone | 130 ms | 260 to 80 Hz        | 60 ms              | 0.0168 | 70 ms               | 200 ms   |
+
+Enemy hit is struck metal: four sines at steady, unrelated pitches with a dry
+tick on top, all starting together. Each sine fades in over 1 ms, decays with
+its own time constant and fades out over the last 10 ms of 170 ms. The tick is
+the bandpass noise voice of the [event cues](#event-cue-voices).
+
+| Part | Pitch   | Gain   | Decay time constant | Duration |
+| ---- | ------- | ------ | ------------------- | -------- |
+| Sine | 1240 Hz | 0.0081 | 45 ms               | 170 ms   |
+| Sine | 1830 Hz | 0.0056 | 34 ms               | 170 ms   |
+| Sine | 2630 Hz | 0.0040 | 25 ms               | 170 ms   |
+| Sine | 3410 Hz | 0.0028 | 18 ms               | 170 ms   |
+| Tick | 3200 Hz | 0.0097 |                     | 15 ms    |
 
 - Pitch closes on its end value exponentially. Each part decays exponentially
   from its start, fades in over 1 ms unless stated above and fades out over its last 10 ms.
@@ -90,7 +112,7 @@ over 12 ms, and Rock hit over 5 ms, in a straight line.
 
 Every stepped noise below takes one of two values, plus or minus its gain, at
 random with equal chance, and holds it for one tick of the noise rate. Values
-in between make it about 5 dB quieter and break the loudness order.
+in between make it about 5 dB quieter and break the loudness levels.
 
 ## Laser voices
 
@@ -99,7 +121,7 @@ with a Q of 0.707. Pitch falls in a straight line, not exponentially.
 
 | Cue          | Pitch      | Fall   | Peak gain | Decay time constant |
 | ------------ | ---------- | ------ | --------- | ------------------- |
-| Ada's lasers | 820 to 110 | 220 ms | 0.0065    | 70 ms               |
+| Ada's lasers | 820 to 110 | 220 ms | 0.0041    | 70 ms               |
 | Enemy fires  | 830 to 630 | 180 ms | 0.0042    | 200 ms              |
 
 - Gain rises to its peak in 2 ms, decays exponentially toward 0.13 of the peak
@@ -116,8 +138,8 @@ each) in series, at 160 Hz and 420 Hz. Gain is before the filters.
 
 | Missile | Ada's gain | Enemy gain | Swell | Decay time constant | Duration |
 | ------- | ---------- | ---------- | ----- | ------------------- | -------- |
-| Heavy   | 0.049      | 0.032      | 80 ms | 280 ms              | 900 ms   |
-| Rapid   | 0.049      | 0.032      | 30 ms | 85 ms               | 300 ms   |
+| Heavy   | 0.0406     | 0.0573     | 80 ms | 280 ms              | 900 ms   |
+| Rapid   | 0.0571     | 0.0807     | 30 ms | 85 ms               | 300 ms   |
 
 - Gain rises in a straight line over the swell, then decays exponentially with
   the time constant. The last 10 ms fade to silence. Duration includes both.
@@ -131,8 +153,8 @@ Both parts start together.
 
 | Part   | Sound                                    | Peak gain | Decay time constant | Duration |
 | ------ | ---------------------------------------- | --------- | ------------------- | -------- |
-| Crunch | Noise, bandpass 530 Hz with a Q of 1     | 0.098     | 40 ms               | 140 ms   |
-| Thud   | Sine with its second and third harmonics | 0.044     | 120 ms              | 420 ms   |
+| Crunch | Noise, bandpass 530 Hz with a Q of 1     | 0.0544    | 40 ms               | 140 ms   |
+| Thud   | Sine with its second and third harmonics | 0.0244    | 120 ms              | 420 ms   |
 
 - The thud starts at 160 Hz and closes on 48 Hz exponentially, with a time
   constant of 120 ms. Its second harmonic plays at 0.35 of the gain and its
@@ -158,9 +180,9 @@ rate falls during the beat, so the blast drops in pitch, unlike a rock break.
 
 | Ship size | Noise rate     | Thud pitch   | Gain of each part |
 | --------- | -------------- | ------------ | ----------------- |
-| Small     | 9000 to 700 Hz | 190 to 45 Hz | 0.0262            |
-| Medium    | 7000 to 450 Hz | 160 to 45 Hz | 0.0210            |
-| Large     | 5500 to 300 Hz | 130 to 45 Hz | 0.0197            |
+| Small     | 9000 to 700 Hz | 190 to 45 Hz | 0.0095            |
+| Medium    | 7000 to 450 Hz | 160 to 45 Hz | 0.0064            |
+| Large     | 5500 to 300 Hz | 130 to 45 Hz | 0.0050            |
 
 | Part  | Gain     | Fall time constant      | Decay time constant       | Duration                 |
 | ----- | -------- | ----------------------- | ------------------------- | ------------------------ |
@@ -218,32 +240,35 @@ voice ends. A noise voice lists its filter frequency and duration.
 
 | Cue              | Voice           | Start | Pitch       | Gain   | Glide | Fade or duration |
 | ---------------- | --------------- | ----- | ----------- | ------ | ----- | ---------------- |
-| Blast            | Noise, bandpass | 0     | 1900        | 0.137  |       | 45               |
-| Blast            | Noise, bandpass | 30    | 420         | 0.155  |       | 220              |
-| Blast            | Sweep, triangle | 20    | 260 to 70   | 0.064  | 150   | 180              |
-| Mine pop         | Noise, bandpass | 0     | 950         | 0.126  |       | 50               |
-| Mine pop         | Sweep, triangle | 0     | 340 to 120  | 0.089  | 60    | 75               |
+| Blast            | Noise, bandpass | 0     | 1900        | 0.0285 |       | 45               |
+| Blast            | Noise, bandpass | 30    | 420         | 0.0323 |       | 220              |
+| Blast            | Sweep, triangle | 20    | 260 to 70   | 0.0133 | 150   | 180              |
+| Mine pop         | Noise, bandpass | 0     | 950         | 0.0297 |       | 50               |
+| Mine pop         | Sweep, triangle | 0     | 340 to 120  | 0.0210 | 60    | 75               |
 | Weapon change    | Sweep, triangle | 0     | 470         | 0.012  | 20    | 35               |
 | Weapon change    | Sweep, triangle | 45    | 705         | 0.012  | 20    | 45               |
 | Out of ammo      | Noise, bandpass | 0     | 2400        | 0.020  |       | 18               |
 | Out of ammo      | Noise, bandpass | 70    | 2400        | 0.020  |       | 18               |
 | Out of ammo      | Sweep, triangle | 140   | 294 to 277  | 0.017  | 60    | 90               |
-| Critical shield  | Sweep, sine     | 0     | 392         | 0.037  | 50    | 90               |
-| Critical shield  | Sweep, sine     | 140   | 392         | 0.037  | 50    | 90               |
-| Critical shield  | Sweep, sine     | 280   | 392         | 0.037  | 50    | 90               |
+| Critical shield  | Sweep, sine     | 0     | 392         | 0.0221 | 50    | 90               |
+| Critical shield  | Sweep, sine     | 140   | 392         | 0.0221 | 50    | 90               |
+| Critical shield  | Sweep, sine     | 280   | 392         | 0.0221 | 50    | 90               |
 | Emergency return | Sweep, triangle | 150   | 587 to 554  | 0.017  | 120   | 160              |
 | Emergency return | Sweep, triangle | 330   | 440 to 415  | 0.017  | 120   | 160              |
 | Emergency return | Sweep, triangle | 510   | 294 to 220  | 0.019  | 240   | 300              |
 | Dock             | Sweep, triangle | 0     | 355 to 180  | 0.0226 | 90    | 120              |
 | Dock             | Sweep, sine     | 90    | 120 to 90   | 0.014  | 60    | 90               |
-| Transaction      | Sweep, sine     | 0     | 660         | 0.013  | 40    | 70               |
-| Transaction      | Sweep, sine     | 70    | 990         | 0.013  | 40    | 130              |
-| Upgrade pickup   | Sweep, sine     | 0     | 520 to 780  | 0.018  | 80    | 100              |
-| Upgrade pickup   | Sweep, sine     | 90    | 780 to 1170 | 0.018  | 120   | 160              |
-| Achievement      | Sweep, triangle | 0     | 523         | 0.012  | 50    | 100              |
-| Achievement      | Sweep, triangle | 90    | 659         | 0.012  | 50    | 100              |
-| Achievement      | Sweep, triangle | 180   | 784         | 0.012  | 50    | 100              |
-| Achievement      | Sweep, triangle | 270   | 1047        | 0.012  | 50    | 280              |
+| Transaction      | Sweep, sine     | 0     | 660         | 0.0085 | 40    | 70               |
+| Transaction      | Sweep, sine     | 70    | 990         | 0.0085 | 40    | 130              |
+| Upgrade pickup   | Sweep, sine     | 0     | 520 to 780  | 0.0087 | 80    | 100              |
+| Upgrade pickup   | Sweep, sine     | 90    | 780 to 1170 | 0.0087 | 120   | 160              |
+| Achievement      | Sweep, triangle | 0     | 523         | 0.0077 | 50    | 100              |
+| Achievement      | Sweep, triangle | 90    | 659         | 0.0077 | 50    | 100              |
+| Achievement      | Sweep, triangle | 180   | 784         | 0.0077 | 50    | 100              |
+| Achievement      | Sweep, triangle | 270   | 1047        | 0.0077 | 50    | 280              |
+
+An enemy missile's blast plays the same voice with every gain times 1.413.
+A step with both blasts plays the enemy's.
 
 ### Warp voice
 
@@ -258,13 +283,13 @@ Ada arrives. It replaces the former departure and arrival sweeps.
 
 | Phase     | Part            | Pitch or filter  | Moves over | Gain   |
 | --------- | --------------- | ---------------- | ---------- | ------ |
-| Power-up  | Rumble          | 44 to 74 Hz      | 850 ms     | 0.0097 |
-| Power-up  | Noise, low-pass | 140 to 1100 Hz   | 850 ms     | 0.0213 |
-| Power-up  | Triangle        | 160 to 640 Hz    | 850 ms     | 0.0027 |
-| Power-up  | Triangle        | 241 to 965 Hz    | 850 ms     | 0.0019 |
-| Boom      | Thud            | 130 toward 31 Hz |            | 0.0308 |
-| Boom      | Noise, low-pass | 2600 to 110 Hz   | 900 ms     | 0.0293 |
-| Wind-down | Noise, bandpass | 1500 to 220 Hz   | 1 s        | 0.0123 |
+| Power-up  | Rumble          | 44 to 74 Hz      | 850 ms     | 0.0051 |
+| Power-up  | Noise, low-pass | 140 to 1100 Hz   | 850 ms     | 0.0113 |
+| Power-up  | Triangle        | 160 to 640 Hz    | 850 ms     | 0.0014 |
+| Power-up  | Triangle        | 241 to 965 Hz    | 850 ms     | 0.0010 |
+| Boom      | Thud            | 130 toward 31 Hz |            | 0.0164 |
+| Boom      | Noise, low-pass | 2600 to 110 Hz   | 900 ms     | 0.0156 |
+| Wind-down | Noise, bandpass | 1500 to 220 Hz   | 1 s        | 0.0065 |
 
 - Every move is exponential in frequency and follows a smoothstep in time.
   The thud instead closes on 31 Hz with a 90 ms time constant.
@@ -295,9 +320,9 @@ one-pole low-pass filter (6 dB an octave) at 110 Hz. Gain is before the filter.
 
 | Size           | Noise rate | Duration | Gain   |
 | -------------- | ---------- | -------- | ------ |
-| Huge and large | 1000 Hz    | 800 ms   | 0.0309 |
-| Medium         | 2000 Hz    | 600 ms   | 0.0300 |
-| Small          | 4000 Hz    | 400 ms   | 0.0336 |
+| Huge and large | 1000 Hz    | 800 ms   | 0.0151 |
+| Medium         | 2000 Hz    | 600 ms   | 0.0163 |
+| Small          | 4000 Hz    | 400 ms   | 0.0206 |
 
 - Before the filter, the noise falls from the full gain to silence in 15 equal
   steps of equal length.
