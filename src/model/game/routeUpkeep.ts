@@ -168,11 +168,20 @@ export function ensureWhaleDebris(content: GameContent, state: GameState, f: Fli
   }
 }
 
+/** Places the first three galaxies' opening destination; a later chapter places its own at launch. */
+export function placeOpener(content: GameContent, progress: GalaxyProgress, f: FlightState): void {
+  const opener = chapterRuntime(f.galaxy) ? undefined : galaxyRoute(f.galaxy)[0];
+  if (opener !== undefined) {
+    activateRequiredRolePlan(content, progress, f, opener);
+    ensureDestination(content, opener, f);
+  }
+}
+
 /**
  * Places the galaxy's opening destination and the story step's required destination once Ada has
- * flown far enough, or once the step names it, keeps their approach encounters, the hunting packs
- * and the whale's debris, and replays a hub scene an earlier flight cut short once Ada reaches the
- * hub.
+ * flown far enough, or once the step names it or Astra's lead shows it, keeps their approach
+ * encounters, the hunting packs and the whale's debris, and replays a hub scene an earlier flight
+ * cut short once Ada reaches the hub.
  */
 export function advanceRequiredRoute(
   content: GameContent,
@@ -186,10 +195,9 @@ export function advanceRequiredRoute(
   if (
     opener !== undefined &&
     !progress.introduced &&
-    f.freshDistance >= content.tuning.introFreshDistance
+    (f.freshDistance >= content.tuning.introFreshDistance || progress.storyLead === opener)
   ) {
-    activateRequiredRolePlan(content, progress, f, opener);
-    ensureDestination(content, opener, f);
+    placeOpener(content, progress, f);
     if (f.freshDistance > previousFreshDistance && !progress.known.includes(opener)) {
       if (state.flight) {
         placePending(content, state, state.flight, opener);

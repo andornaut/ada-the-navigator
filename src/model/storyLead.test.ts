@@ -1,0 +1,345 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { STORY_LEAD_TUNING, storyLeadId, storyLeadPool } from "../data/storyLeads.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { readStory, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
+import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
+import { CHARTING_RADIUS, exploredPercent, recordFlownPath } from "./explored.ts";
+import { rewindCampaign } from "./game/campaignRewind.ts";
+import { GameModel } from "./game/gameModel.ts";
+import { storyLeadPercent } from "./storyLead.ts";
+import type { GameSave } from "./types.ts";
+import { flightWorldContext, worldDistance } from "./world/index.ts";
+
+const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+/** Farther than the reveal radius, so ground flown this far away leaves a place unfound. */
+const UNSEEN = 4000;
+
+/** Each galaxy's possible first places (gameplay/rules.md "Unfound story place"). */
+const FIRST: Readonly<Record<GalaxyNumber, readonly string[]>> = {
+  1: ["growers"],
+  2: ["hub"],
+  3: ["whale"],
+  4: ["elderLoom"],
+  5: ["darkBeacon"],
+  6: ["phantomSettlement1", "phantomSettlement2", "phantomSettlement3"],
+};
+
+/** A new flight, Ada beyond the reveal radius of the first places, which stand near the launch. */
+function flying(galaxy: GalaxyNumber): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.unlocked = [...GALAXY_NUMBERS];
+  model.startGalaxy(galaxy);
+  const flight = model.state.flight!;
+  flight.player = { x: 0, y: 23_000 };
+  for (const site of sites(model)) {
+    expect(worldDistance(flightWorldContext(flight), flight.player, site)).toBeGreaterThan(UNSEEN);
+  }
+  return model;
+}
+
+/** Where the galaxy's first places stand or are planned to stand. */
+function sites(model: GameModel): Vec[] {
+  const flight = model.state.flight!;
+  return FIRST[flight.galaxy].map(
+    (id) =>
+      flight.objects.find((object) => object.id === id) ??
+      flight.world.notables[id] ??
+      model.state.progress[flight.galaxy].requiredSites![id]!,
+  );
+}
+
+/** Flies the charting circle clear of the first places up to `percent`, or just short of it. */
+function explore(model: GameModel, percent: number, short = false): void {
+  const flight = model.state.flight!;
+  const progress = model.state.progress[flight.galaxy];
+  const avoid = sites(model);
+  const world = flightWorldContext(flight);
+  const step = 1000;
+  progress.explored = recordFlownPath(progress.explored, flight.player, flight.player);
+  for (let y = -CHARTING_RADIUS; y <= CHARTING_RADIUS; y += step) {
+    for (let x = -CHARTING_RADIUS; x <= CHARTING_RADIUS; x += step) {
+      const point = { x, y };
+      if (avoid.some((site) => worldDistance(world, site, point) < UNSEEN)) {
+        continue;
+      }
+      const next = recordFlownPath(progress.explored, point, point);
+      if (exploredPercent(next) >= percent && short) {
+        return;
+      }
+      progress.explored = next;
+      if (exploredPercent(next) >= percent) {
+        return;
+      }
+    }
+  }
+  throw new Error(`Only ${exploredPercent(progress.explored)} percent mapped`);
+}
+
+const threshold = (model: GameModel) =>
+  storyLeadPercent(model.state.flight!.galaxy, model.state.flight!.seed);
+
+const leading = (model: GameModel) =>
+  model.conversation?.key.startsWith(storyLeadId(model.state.flight!.galaxy)) ?? false;
+
+/** Idles in open space, reading every line, until Astra's lead shows. */
+function awaitLead(model: GameModel, seconds = 60): boolean {
+  for (let time = 0; time < seconds; time += 0.1) {
+    const flight = model.state.flight!;
+    flight.objects = flight.objects.filter(
+      ({ kind }) => kind === "destination" || kind === "station",
+    );
+    model.step(0.1, IDLE);
+    if (leading(model)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const lead = (model: GameModel) =>
+  model.state.progress[model.state.flight!.galaxy].storyLead ?? "none";
+const mapPlace = (model: GameModel) => model.map!.places.find(({ id }) => id === lead(model));
+const marker = (model: GameModel) =>
+  model.targetMarkers(GAME_AREA).find(({ id }) => id === lead(model));
+
+/** A flight whose lead has just shown. */
+function led(galaxy: GalaxyNumber): GameModel {
+  const model = flying(galaxy);
+  explore(model, threshold(model));
+  expect(awaitLead(model)).toBe(true);
+  return model;
+}
+
+/** One hit empties the shield, which jumps Ada home. */
+function deplete(model: GameModel): void {
+  const flight = model.state.flight!;
+  endArrivalGrace(flight);
+  flight.objects = [];
+  flight.shield = CONTENT.tuning.hazardDamage;
+  flight.shots.push({
+    ...flight.player,
+    damage: 1,
+    enemy: true,
+    hitIds: [],
+    id: "test:hit",
+    life: 1,
+    piercing: false,
+    velocity: { x: 0, y: 0 },
+  });
+  model.step(0.01, IDLE);
+  expect(model.state.flight).toBeNull();
+}
+
+beforeEach(() => {
+  seedLaunches(839);
+});
+
+describe("the drawn percentage", () => {
+  it("takes every whole number of rules.md's range about equally often", () => {
+    const row = namedRow(gameplayDoc("rules.md"), "Astra's lead line");
+    const { least, most } = STORY_LEAD_TUNING.mapped;
+    expect(row.Value).toBe(`${least}% to ${most}%`);
+    const seeds = 21_000;
+    for (const galaxy of GALAXY_NUMBERS) {
+      const counts = new Map<number, number>();
+      for (let seed = 0; seed < seeds; seed++) {
+        const percent = storyLeadPercent(galaxy, seed);
+        counts.set(percent, (counts.get(percent) ?? 0) + 1);
+      }
+      expect([...counts.keys()].sort((a, b) => a - b)).toEqual(
+        Array.from({ length: most - least + 1 }, (_, index) => least + index),
+      );
+      expect(Math.min(...counts.values())).toBeGreaterThan(850);
+      expect(Math.max(...counts.values())).toBeLessThan(1150);
+    }
+  });
+
+  it("differs between galaxies on one seed", () => {
+    const draws = GALAXY_NUMBERS.map((galaxy) => storyLeadPercent(galaxy, 839));
+    expect(new Set(draws).size).toBeGreaterThan(1);
+  });
+});
+
+describe("Astra's lead copy", () => {
+  it("plays player-copy.md's two exchanges for each galaxy", () => {
+    const copy = gameplayDoc("player-copy.md").replace(/\s+/g, " ");
+    for (const galaxy of GALAXY_NUMBERS) {
+      const pool = storyLeadPool(galaxy);
+      expect(pool).toHaveLength(2);
+      for (const { lines } of pool) {
+        const [astra, ada] = lines;
+        const mood = ada!.mood ? ` (${ada!.mood})` : "";
+        expect(copy).toContain(`- Astra: "${astra!.text}" Ada: "${ada!.text}"${mood}`);
+      }
+    }
+  });
+
+  it("draws either exchange", () => {
+    const heard = new Set<string>();
+    for (let seed = 1; seed <= 12 && heard.size < 2; seed++) {
+      seedLaunches(seed);
+      heard.add(led(4).conversation!.text);
+    }
+    expect(heard).toEqual(new Set(storyLeadPool(4).map(({ lines }) => lines[0]!.text)));
+  });
+});
+
+describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) => {
+  it("shows once at the drawn percentage as a tracked `?` at any distance", () => {
+    const model = led(galaxy);
+    const id = lead(model);
+    expect(FIRST[galaxy]).toContain(id);
+    expect(mapPlace(model)).toMatchObject({
+      identified: false,
+      label: "",
+      taskCategory: "story",
+      tracked: "story",
+    });
+    expect(marker(model)).toMatchObject({
+      identified: false,
+      taskCategory: "story",
+      trackedLabel: "Unknown signal",
+    });
+    const flight = model.state.flight!;
+    const place = flight.objects.find((object) => object.id === id)!;
+    expect(worldDistance(flightWorldContext(flight), flight.player, place)).toBeGreaterThan(3000);
+
+    model.dismissConversation();
+    explore(model, threshold(model) + 2);
+    expect(awaitLead(model, 20)).toBe(false);
+    expect(mapPlace(model)).toMatchObject({ identified: false });
+    model.markerTargetDisplayed(id);
+    expect(mapPlace(model)).toMatchObject({ identified: true });
+  });
+
+  it("stays quiet below the drawn percentage", () => {
+    const model = flying(galaxy);
+    explore(model, threshold(model), true);
+    expect(awaitLead(model, 20)).toBe(false);
+    expect(model.state.progress[galaxy].storyLead).toBeUndefined();
+  });
+
+  it("keeps its place through Continue, Earth, a jump and a shield failure", () => {
+    let model = led(galaxy);
+    const id = lead(model);
+    const { x, y } = mapPlace(model)!;
+    const percent = threshold(model);
+    // Only the first page has shown.
+    model.dismissConversation();
+    const kept = () => {
+      model.step(0.1, IDLE);
+      expect(lead(model)).toBe(id);
+      expect(mapPlace(model)).toMatchObject({ identified: false, x, y });
+      expect(threshold(model)).toBe(percent);
+      expect(awaitLead(model, 15)).toBe(false);
+    };
+    model = relaunch(CONTENT, model.save());
+    kept();
+    model.state.flight!.dangerFor = 0;
+    model.returnHome();
+    readStory(model);
+    model.startGalaxy(galaxy);
+    kept();
+    const other = galaxy === 1 ? 4 : 1;
+    for (const next of [other, galaxy] as const) {
+      model.state.flight!.dangerFor = 0;
+      model.openGalaxyMap();
+      model.viewGalaxy(ROUTE_POSITION[next]);
+      model.jump();
+      readStory(model);
+      expect(model.state.flight!.galaxy).toBe(next);
+    }
+    kept();
+    deplete(model);
+    model = relaunch(CONTENT, model.save());
+    model.startGalaxy(galaxy);
+    kept();
+  });
+});
+
+describe("a place found before the line shows", () => {
+  it.each([
+    [undefined, true],
+    ["sensed", false],
+    ["identified", false],
+    ["known", false],
+  ] as const)("found as %s, the waiting line plays: %s", (found, plays) => {
+    const model = flying(4);
+    // Another line shows first, so Astra's lead waits its turn.
+    model.step(0.1, IDLE);
+    expect(model.conversation).not.toBeNull();
+    explore(model, threshold(model));
+    model.step(0.1, IDLE);
+    expect(leading(model)).toBe(false);
+    const progress = model.state.progress[4];
+    if (found === "known") {
+      progress.known.push("elderLoom");
+    } else if (found) {
+      (progress.markerKnowledge ??= {}).elderLoom = found;
+    }
+    expect(awaitLead(model, 30)).toBe(plays);
+    expect(progress.storyLead).toBe(plays ? "elderLoom" : undefined);
+  });
+});
+
+describe("what Ada tracks", () => {
+  it("stays on another point", () => {
+    const model = flying(4);
+    explore(model, threshold(model));
+    model.state.flight!.track = { id: "needleEye", kind: "point" };
+    expect(awaitLead(model)).toBe(true);
+    expect(model.state.flight!.track).toEqual({ id: "needleEye", kind: "point" });
+    expect(mapPlace(model)).toMatchObject({ identified: false, taskCategory: "story" });
+    expect(mapPlace(model)).not.toHaveProperty("tracked");
+  });
+
+  it("stays on a job", () => {
+    const model = flying(4);
+    explore(model, threshold(model));
+    model.state.progress[4].charted = ["landmark:4:0"];
+    model.state.progress[4].unsoldCharts = ["landmark:4:0"];
+    model.state.flight!.track = { id: "charts:4", kind: "quest" };
+    expect(model.trackedQuest).toBe("charts:4");
+    expect(awaitLead(model)).toBe(true);
+    expect(model.trackedQuest).toBe("charts:4");
+  });
+});
+
+describe("the saved lead", () => {
+  it("clears on Restart and stays in a rewound campaign", () => {
+    const model = led(4);
+    const saved = JSON.parse(model.save()) as GameSave;
+    expect(rewindCampaign(saved).progress[4].storyLead).toBe("elderLoom");
+    model.backToTitle();
+    model.restart();
+    expect(model.state.progress[4].storyLead).toBeUndefined();
+    expect(model.state.seenConversations).not.toContain(storyLeadId(4));
+  });
+
+  it("restores a save without one, which then gets its line", () => {
+    const model = flying(4);
+    explore(model, threshold(model));
+    const saved = model.save();
+    expect(saved).not.toContain("storyLead");
+    const resumed = relaunch(CONTENT, saved);
+    expect(resumed.state.flight!.seed).toBe(model.state.flight!.seed);
+    expect(awaitLead(resumed)).toBe(true);
+  });
+
+  it.each([
+    ["a place that is not the galaxy's first", { storyLead: "needleEye" }],
+    ["a place without its point", { requiredSites: {} }],
+    ["a value that is no place", { storyLead: true }],
+  ])("rejects %s", (_name, change) => {
+    const saved = JSON.parse(led(4).save()) as GameSave;
+    expect(SAVE_RESTORE.restoreGameSave(CONTENT, saved)).not.toBeNull();
+    Object.assign(saved.progress[4], change);
+    expect(SAVE_RESTORE.restoreGameSave(CONTENT, saved)).toBeNull();
+  });
+});

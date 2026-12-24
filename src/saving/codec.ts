@@ -96,6 +96,7 @@ import {
   type SpaceObject,
   stationShopRows,
   stationStock,
+  storyLeadPlaces,
   UPGRADE_WEAPONS,
   type UpgradeLevels,
   validActivity,
@@ -1570,6 +1571,13 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
         Object.entries(p.requiredSites).every(
           ([siteId, point]) => destinationIds[id]?.includes(siteId) && vector(point),
         )
+      )) ||
+    (p.storyLead !== undefined &&
+      !(
+        typeof p.storyLead === "string" &&
+        storyLeadPlaces(id as GalaxyNumber).includes(p.storyLead) &&
+        isRecord(p.requiredSites) &&
+        Object.hasOwn(p.requiredSites, p.storyLead)
       )) ||
     !validHostileStationSites(id, p.hostileSites) ||
     (isRecord(p.hostileSites) &&

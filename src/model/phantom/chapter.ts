@@ -21,7 +21,7 @@ import { rayCircle } from "../convex.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
   activateRouteEncounter,
-  ensureDestination,
+  ensureRememberedDestination,
   questGuardPlacementContext,
   rollEncounter,
   salvage,
@@ -230,7 +230,7 @@ export function initPhantom(context: PhantomContext): void {
   }
   const progress = progressOf(context);
   const settlements = PHANTOM_DESTINATIONS.map((id) =>
-    ensureDestination(context.content, id, context.flight),
+    ensureRememberedDestination(context.content, context.progress, id, context.flight),
   );
   const state: PhantomFlight = {
     allies: [],

@@ -342,6 +342,8 @@ export interface GalaxyProgress {
   hostileSites?: Record<string, HostileStationSiteState>;
   /** Canonical required-site points; planning alone grants no discovery or marker knowledge. */
   requiredSites?: Record<string, Vec>;
+  /** The unfound story place Astra has put on the map, its point in requiredSites. */
+  storyLead?: string;
   markerKnowledge?: TargetKnowledgeRecord;
   /** Persistent geography; null seed explicitly records unavailable legacy history. */
   geography?: GalaxyGeography;

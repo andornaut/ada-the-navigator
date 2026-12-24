@@ -828,6 +828,25 @@ export class ConversationDirector {
     });
   }
 
+  /** Actionable guidance drawn from its pool's variants, heard once a save. */
+  guidancePool(
+    variants: readonly Conversation[],
+    presentation: Required<Pick<Request, "onFirstShowing" | "relevant">>,
+  ): void {
+    const conversation = variants[0];
+    if (this.galaxy === null || !conversation?.pool) {
+      return;
+    }
+    this.enqueue({
+      conversation,
+      holds: always,
+      instance: conversation.pool,
+      optional: "guidance",
+      variants,
+      ...presentation,
+    });
+  }
+
   /** A one-time live combat instruction on Ada's approach, immediate ahead of other warnings. */
   encounterCue(id: string, line: ConversationLine, relevant: () => boolean): void {
     this.eventCue([line], id, false, "never", { relevant, timedWarning: true });

@@ -142,6 +142,7 @@ export {
   type StoryPage,
 } from "./storybook.ts";
 export { readStoryCursor } from "./storyCursor.ts";
+export { storyLeadPlaces } from "./storyLead.ts";
 export { canReplayEarthChapter, resolveStoryScene } from "./storyScenes.ts";
 export {
   drawnHeading,

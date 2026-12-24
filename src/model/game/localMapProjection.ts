@@ -68,6 +68,8 @@ export interface LocalMapContext
   readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
   readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
   readonly scannedSite: (id: string) => boolean;
+  /** The story place Astra's lead shows, until Ada finds it and starts the quest. */
+  readonly storyLead: (flight: FlightState) => string | undefined;
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
 
@@ -275,7 +277,7 @@ export function mapTrackingWaypoint(
 
 /**
  * The tracked indicator's face on the tracked Local Map point (art/map.md "Symbols"), where the
- * tracked highlight marks it in flight: the story objective; a held job's
+ * tracked highlight marks it in flight: the story objective or Astra's story lead; a held job's
  * target or a chart sale's station in the job face; or the tracked point.
  */
 function mapTrackFace(
@@ -293,8 +295,8 @@ function mapTrackFace(
     return (place) => (place.id === point || (held && place.job) ? "job" : null);
   }
   const point = f.track?.kind === "point" ? f.track.id : null;
-  return (place) =>
-    place.id === point && place.hostileStationStatus !== "removed" ? "manual" : null;
+  const face = point !== null && point === context.storyLead(f) ? "story" : "manual";
+  return (place) => (place.id === point && place.hostileStationStatus !== "removed" ? face : null);
 }
 
 /** A station shown through the already disclosed Map waypoint Ada chose to pin. */
@@ -321,6 +323,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const labels = new Map(context.destinations().map(({ id, label }) => [id, label]));
   const objective = context.objectiveId(f.galaxy);
   const chapterWaypoint = mapChapterWaypoint(context, f);
+  const lead = context.storyLead(f);
   const map = localMap({
     ...flightStationContext(f),
     ...(chapterWaypoint ? { chapterWaypoint } : {}),
@@ -353,6 +356,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       surveyTotal: landmarks.filter(withinChartingRadius).length,
       total: landmarks.length,
     },
+    lead,
     objective,
     progress: context.current(),
     quests: {
@@ -419,11 +423,12 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
         ...(tracked ? { tracked } : {}),
-        taskCategory: storyBoss(f.galaxy, place.id)
-          ? "story"
-          : place.id === chartStation && category === "generic"
-            ? "job"
-            : category,
+        taskCategory:
+          storyBoss(f.galaxy, place.id) || place.id === lead
+            ? "story"
+            : place.id === chartStation && category === "generic"
+              ? "job"
+              : category,
       } satisfies MapPlace;
     }),
   };

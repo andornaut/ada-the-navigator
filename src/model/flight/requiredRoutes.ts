@@ -658,6 +658,19 @@ export function ensureDestinationAt(
   return ensureFlightDestinationAt(destinationPlacement, content, id, point, flight);
 }
 
+/** A chapter's place at the point the campaign remembers for it, else at its usual placement. */
+export function ensureRememberedDestination(
+  content: GameContent,
+  progress: Pick<GalaxyProgress, "requiredSites">,
+  id: string,
+  flight: FlightState,
+): SpaceObject {
+  const point = progress.requiredSites?.[id];
+  return point
+    ? ensureDestinationAt(content, id, point, flight)
+    : ensureDestination(content, id, flight);
+}
+
 /** Reposition an undiscovered encounter only while its old location is outside the generated near field. */
 export function placeDestinationAhead(
   content: GameContent,

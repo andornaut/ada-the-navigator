@@ -77,6 +77,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { OVERNIGHT_SLEEP } from "../../data/storybook.ts";
+import { storyLeadPool } from "../../data/storyLeads.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import { TASK_GUIDANCE_COPY, TASK_REPEAT_ACKNOWLEDGEMENT } from "../../data/taskGuidance.ts";
@@ -151,7 +152,7 @@ import type {
   ImmediateExchangeResult,
 } from "../exchange.ts";
 import { explorationSiteScanned } from "../explorationState.ts";
-import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
+import { exploredPercent, FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
   beginArrivalGrace,
   carryPickup,
@@ -263,6 +264,7 @@ import {
 } from "../projects.ts";
 import { type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import type { ContextQuestDetails } from "../questObjectLinks.ts";
+import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import {
   immutableScanOutcome,
@@ -318,6 +320,7 @@ import {
   type StoryStep,
 } from "../storybook.ts";
 import { readStoryCursor, type StorySceneReference } from "../storyCursor.ts";
+import { storyLeadPercent, storyLeadPlaces } from "../storyLead.ts";
 import {
   canReplayEarthChapter,
   resolveStoryScene,
@@ -459,6 +462,7 @@ import {
   ensureRequiredApproaches,
   ensureWhaleDebris,
   passSunflowerWaypoint,
+  placeOpener,
 } from "./routeUpkeep.ts";
 import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
@@ -809,6 +813,8 @@ export class GameModel {
   private readonly entropy: Entropy;
   private readonly talk: ConversationDirector;
   private shieldOreShortage: object | undefined;
+  /** The explored record Astra's story lead was last checked for in this flight. */
+  private storyLeadChecked: string | null = null;
   private pickupFeedback: PickupFeedback[] = [];
   /** The game notice: its text, clock, rank and spoken form (notices.ts). */
   private readonly notices = new GameNotices({
@@ -932,6 +938,7 @@ export class GameModel {
       scannableSites: (flight) => this.scannableSites(flight),
       scannedSite: (id) => this.scannedSite(id),
       state: () => this.state,
+      storyLead: (flight) => this.storyLead(flight),
       trackedQuest: (flight) => this.trackedQuestTrack(flight),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
     };
@@ -951,6 +958,7 @@ export class GameModel {
       scanLeads: this.scanLeads,
       scannedSite: (id) => this.scannedSite(id),
       state: () => this.state,
+      storyLead: (flight) => this.storyLead(flight),
       targetObject: (flight, id) => this.targetObject(flight, id),
       trackedTargets: this.trackedTargets,
     };
@@ -2367,6 +2375,7 @@ export class GameModel {
   }
   private beginConversations(): void {
     this.shieldOreShortage = undefined;
+    this.storyLeadChecked = null;
     this.seenCaches.clear();
     this.scannedLandmarks = [];
     this.chartedForSale = false;
@@ -4365,9 +4374,12 @@ export class GameModel {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));
       const planned = populateRequiredFlight(this.content, this.current, sites, flight);
       // Remembered positions that leave a guard no room give way to new ones; these sites are
-      // all undiscovered.
+      // all undiscovered. The one Astra's lead shows gives way last.
       if (
         planned.status === "blocked" &&
+        (!this.current.storyLead ||
+          replanRequiredFlight(this.content, this.current, sites, flight, this.current.storyLead)
+            .status === "blocked") &&
         replanRequiredFlight(this.content, this.current, sites, flight).status === "blocked"
       ) {
         // Uncaught, this reaches the crash screen, which stops saving: the last save resumes.
@@ -5068,6 +5080,7 @@ export class GameModel {
     if (!achievementPresentationCovered) {
       this.achievementCelebrations.offer(this.talk);
     }
+    this.offerStoryLead(f);
     this.offerSearchGuidance(f);
     this.offerLowAmmoGuidance(f, armed);
     const ship = shipTuning(ECONOMY, this.content, f.levels);
@@ -5744,7 +5757,7 @@ export class GameModel {
               : this.destinationLabel(id))));
     const waypoint = named ?? mapped;
     return {
-      category: "generic",
+      category: id === this.storyLead(f) ? "story" : "generic",
       id,
       label,
       manual: true,
@@ -7323,6 +7336,85 @@ export class GameModel {
     this.recordAchievement({ kind: "jobCompleted" });
     return reward;
   }
+  /** A galaxy's first story place while the story's first step still explores for it. */
+  private firstStoryPlace(f: FlightState): string | undefined {
+    if (this.objectiveIndex(f.galaxy) !== 0) {
+      return undefined;
+    }
+    const id = this.objectiveId(f.galaxy) ?? galaxyRoute(f.galaxy)[0];
+    return id !== undefined && storyLeadPlaces(f.galaxy).includes(id) ? id : undefined;
+  }
+
+  /**
+   * The first story place and its point while Ada has neither sensed nor identified it. A place in
+   * Penny's range counts as sensed before the step that records it.
+   */
+  private unfoundStoryPlace(f: FlightState): (Vec & { readonly id: string }) | undefined {
+    const progress = this.state.progress[f.galaxy];
+    const id = this.firstStoryPlace(f);
+    const resolved = id === undefined ? undefined : this.targetObject(f, id);
+    return resolved?.state === "present" &&
+      !progress.known.includes(resolved.object.id) &&
+      this.markerStore(f).get(resolved.object.id) === undefined &&
+      worldDistance(flightWorldContext(f), f.player, resolved.object) >
+        CONVERSATION_TUNING.pennyRange
+      ? { id: resolved.object.id, x: resolved.object.x, y: resolved.object.y }
+      : undefined;
+  }
+
+  /**
+   * The story place Astra's lead has put on the map, until Ada has found it and the story moves on
+   * (gameplay/rules.md "Unfound story place").
+   */
+  private storyLead(f: FlightState): string | undefined {
+    const progress = this.state.progress[f.galaxy];
+    const id = progress.storyLead;
+    return id !== undefined &&
+      ((!progress.known.includes(id) && this.markerStore(f).get(id) !== "identified") ||
+        this.objectiveIndex(f.galaxy) === 0)
+      ? id
+      : undefined;
+  }
+
+  /** Astra's lead to the unfound first story place, checked only as the explored area grows. */
+  private offerStoryLead(f: FlightState): void {
+    const progress = this.state.progress[f.galaxy];
+    if (progress.storyLead !== undefined || progress.explored === this.storyLeadChecked) {
+      return;
+    }
+    this.storyLeadChecked = progress.explored;
+    if (
+      exploredPercent(progress.explored) < storyLeadPercent(f.galaxy, f.seed) ||
+      this.firstStoryPlace(f) === undefined
+    ) {
+      return;
+    }
+    placeOpener(this.content, progress, f);
+    if (!this.unfoundStoryPlace(f)) {
+      return;
+    }
+    this.talk.guidancePool(storyLeadPool(f.galaxy), {
+      onFirstShowing: () => this.revealStoryLead(f),
+      relevant: () =>
+        this.state.flight === f &&
+        (progress.storyLead !== undefined || this.unfoundStoryPlace(f) !== undefined),
+    });
+  }
+
+  /** Puts the place on the map where it stands, and tracks it over nothing or the story quest. */
+  private revealStoryLead(f: FlightState): void {
+    const place = this.unfoundStoryPlace(f);
+    if (!place) {
+      return;
+    }
+    const progress = this.state.progress[f.galaxy];
+    rememberRequiredSite(progress, place.id, place);
+    progress.storyLead = place.id;
+    if (!this.tracking(f) || this.trackedQuestTrack(f)?.story) {
+      f.track = { id: place.id, kind: "point" };
+    }
+  }
+
   /** Astra's approach instruction, followed by Penny and Ada near the marked search area. */
   private offerSearchGuidance(f: FlightState): void {
     const held = heldJob(f.galaxy, this.state);

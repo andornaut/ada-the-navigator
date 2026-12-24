@@ -168,6 +168,7 @@ export {
   activateRequiredRoute,
   ensureDestination,
   ensureDestinationAt,
+  ensureRememberedDestination,
   ensureRouteEncounter,
   placeDestinationAhead,
   planRequiredCartwheelRoute,
@@ -695,18 +696,21 @@ export function populateRequiredFlight(
 /**
  * Plans undiscovered sites again without their remembered positions, for a launch those
  * positions block. Only a plan that succeeds replaces them, all together; a blocked one changes
- * nothing. Sites outside `siteIds` keep their positions.
+ * nothing. Sites outside `siteIds`, and the `held` one, keep their positions.
  */
 export function replanRequiredFlight(
   content: GameContent,
   progress: GalaxyProgress,
   siteIds: readonly string[],
   flight: FlightState,
+  held?: string,
 ): RequiredRoutePlanningResult {
   const replanned: GalaxyProgress = {
     ...progress,
     requiredSites: Object.fromEntries(
-      Object.entries(progress.requiredSites ?? {}).filter(([id]) => !siteIds.includes(id)),
+      Object.entries(progress.requiredSites ?? {}).filter(
+        ([id]) => id === held || !siteIds.includes(id),
+      ),
     ),
   };
   const result = populateRequiredFlight(content, replanned, siteIds, flight);

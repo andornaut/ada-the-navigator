@@ -6,7 +6,11 @@ import { NEEDLE_COPY, NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../../data/
 import type { Vec } from "../../../data/types.ts";
 import type { CapitalBossProgress } from "../../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../../chapterProtocol.ts";
-import { ensureDestination, ensureDestinationAt, spawnChapterEnemy } from "../../flight/index.ts";
+import {
+  ensureDestinationAt,
+  ensureRememberedDestination,
+  spawnChapterEnemy,
+} from "../../flight/index.ts";
 import { worldActivateFlightRegion } from "../../geography.ts";
 import type { DialogueChoice, DialogueState, UseAction } from "../../types.ts";
 import { shipTuning } from "../../upgrades.ts";
@@ -137,7 +141,12 @@ export function initNeedle(context: ChapterContext): void {
   progressOf(context);
   let state = stateOf(context);
   if (!state) {
-    const loom = ensureDestination(context.content, "elderLoom", context.flight);
+    const loom = ensureRememberedDestination(
+      context.content,
+      context.progress,
+      "elderLoom",
+      context.flight,
+    );
     state = { anchor: { x: loom.x, y: loom.y }, chatter: [], exitPackPlaced: false, eyeBend: true };
     context.flight.needle = state;
   }

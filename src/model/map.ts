@@ -273,6 +273,8 @@ export interface MapContext extends StationPlacementContext {
   /** Each discovered destination's, station's and the holodisk waypoint's label, by id. */
   readonly label: (id: string, kind: "destination" | "holodisk" | "station") => string;
   readonly landmarks: LandmarkChart;
+  /** The story place Astra's lead shows on the fog, `?` until Ada identifies it. */
+  readonly lead?: string | undefined;
   /** The current objective's destination, shown once it is mapped. */
   readonly objective: string | null;
   readonly progress: {
@@ -332,7 +334,8 @@ export function localMap(context: MapContext): LocalMap {
     !revealedIds.has(place.id) &&
     !listed.has(place.id) &&
     listed.add(place.id) &&
-    (place.identified || sensed ? insideExplored : surelyExplored)(context.explored, place)
+    (place.id === context.lead ||
+      (place.identified || sensed ? insideExplored : surelyExplored)(context.explored, place))
       ? [
           {
             ...place,
