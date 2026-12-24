@@ -155,6 +155,7 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "towInk"
     | "towLine"
     | "towSprite"
+    | "trailArt"
     | "useCallout"
     | "whaleArt"
     | "whaleRequests"

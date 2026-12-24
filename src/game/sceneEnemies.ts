@@ -147,6 +147,7 @@ export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
     | "textures"
     | "time"
     | "towLine"
+    | "trailArt"
     | "useCallout"
     | "whaleArt"
     | "whaleRequests"

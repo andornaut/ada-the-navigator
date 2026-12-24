@@ -216,6 +216,7 @@ export type ObjectsContext = Partial<Pick<GameScene, "fieldLight">> &
     | "textures"
     | "time"
     | "towLine"
+    | "trailArt"
     | "upgradePickupArt"
     | "useCallout"
     | "whaleArt"

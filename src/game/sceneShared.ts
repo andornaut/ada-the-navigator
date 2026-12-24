@@ -64,6 +64,9 @@ export function projectId(key: string): string | null {
 export const LANDMARK_DEPTH = -0.5;
 export const EXPLORATION_WRECK_DEPTH = -0.7;
 
+/** A story place's trail (art/feature-trails.md): over the backdrop rocks, under all else. */
+export const TRAIL_DEPTH = -0.75;
+
 /** The world y a passing rock's depth spans, so passing rocks still draw back to front. */
 const PASSING_ROCK_REACH = 1e7;
 

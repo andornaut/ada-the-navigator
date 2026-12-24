@@ -229,6 +229,7 @@ import {
   startZips,
 } from "./sceneEffects.ts";
 import { drawEffect, drawEnemyWeapons, enemyWeaponsView } from "./sceneEnemies.ts";
+import { drawFeatureTrail, type FeatureTrail, type LoadedTrail } from "./sceneFeatureTrails.ts";
 import { ForwardJetComposition } from "./sceneForwardJets.ts";
 import { createGuideLights } from "./sceneGuideLights.ts";
 import {
@@ -432,6 +433,9 @@ export class GameScene extends Scene {
   familyParts = new Map<string, readonly Asset[]>();
   debrisArt: ReadonlyMap<GalaxyNumber, DebrisArt> = new Map();
   streakSpec: StreakSpec | undefined;
+  // Each galaxy's trail data once loaded, and the trail built for the flight's place.
+  trailArt = new Map<GalaxyNumber, LoadedTrail>();
+  featureTrail: FeatureTrail | null = null;
   stardustArt: StardustArt<Asset> | undefined;
   cacheArt: CacheArt<Asset> | undefined;
   holodiskArt: LoopArt<Asset> | undefined;
@@ -888,6 +892,7 @@ export class GameScene extends Scene {
       this.skyImage = null;
       this.plateInk = null;
       this.streakInk = null;
+      this.featureTrail = null;
       this.backdropSprites.clear();
       this.craftJets.clear();
       this.backdropItems.clear();
@@ -1509,6 +1514,7 @@ export class GameScene extends Scene {
     }
     this.landmarksDrawn.clear();
     this.glintSprite?.setVisible(false);
+    this.featureTrail?.mesh.setVisible(false);
     for (const group of this.salvagedGroups.values()) {
       group.setVisible(false);
     }
@@ -1564,6 +1570,7 @@ export class GameScene extends Scene {
       }
     }
     loadGalaxyArt(this, flight.galaxy);
+    drawFeatureTrail(this, flight);
     drawCurrents(this, flight);
     drawWhirlpoolProjects(this, flight);
     const guideLights = this.drawGuideLights(this, flight);

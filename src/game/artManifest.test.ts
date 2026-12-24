@@ -57,6 +57,7 @@ describe("split art manifest", () => {
     });
     expect(GALAXY_MANIFESTS.get(1)!.links).toEqual({
       backdrop: "/art/sunflower/backdrop-lattice.json",
+      seedDrift: "/art/sunflower/seed-drift.json",
     });
     // Phantom also links the finale ally data and the shared whale metadata.
     const phantom = GALAXY_MANIFESTS.get(6)!;

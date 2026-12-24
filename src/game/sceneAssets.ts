@@ -37,6 +37,7 @@ import {
   mergeEnemyAssets,
   paintBand,
   paintFrames,
+  paintTrailAtlas,
   PHANTOM_ALLIES_ART,
   type Raster,
   readBackdropBand,
@@ -61,6 +62,7 @@ import {
   readStrandedCraft,
   readStreakSpec,
   readTowLine,
+  readTrailArt,
   readWhaleArt,
   readWhirlpoolProjects,
   rockArt,
@@ -72,6 +74,7 @@ import {
   storyNoses,
   type SvgRequest,
   type TextureFilter,
+  trailAtlas,
   vectorRaster,
   type VectorSheet,
   vectorSheetKey,
@@ -356,6 +359,7 @@ type AssetsContext = Pick<
   | "streakSpec"
   | "textures"
   | "towLine"
+  | "trailArt"
   | "whaleArt"
   | "whaleRequests"
   | "whirlpoolProjects"
@@ -767,6 +771,7 @@ function queueGalaxyAssets(
   for (const [key, path] of [
     [galaxyTowKey(galaxy), manifest.tow],
     ["cartwheel-debris", manifest.links.cartwheelDebris],
+    ["seed-drift", manifest.links.seedDrift],
     ["whales", manifest.links.whales],
     ["whirlpool-currents", manifest.links.whirlpoolCurrents],
     ["whirlpool-debris", manifest.links.whirlpoolDebris],
@@ -933,6 +938,7 @@ export function readGalaxyArt(scene: AssetsContext): void {
   }
   scene.debrisArt = debris;
   scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
+  readTrails(scene);
   scene.whirlpoolProjects = readWhirlpoolProjects(
     loaded,
     scene.cache.json.get("whirlpool-projects"),
@@ -943,6 +949,28 @@ export function readGalaxyArt(scene: AssetsContext): void {
   scene.whaleArt =
     readWhaleArt(whaleData, whaleFrames) ??
     (linkedPhantom ? readMarloArt(whaleData, whaleFrames) : undefined);
+}
+
+/** Reads each trail's data once it has loaded, with its texture painted before it first draws. */
+function readTrails(scene: AssetsContext): void {
+  for (const [galaxy, key] of [[1, "seed-drift"]] as const) {
+    const art = scene.trailArt.has(galaxy) ? undefined : readTrailArt(scene.cache.json.get(key));
+    if (!art) {
+      continue;
+    }
+    const atlas = trailAtlas(art, MAX_RENDER_SCALE);
+    const texture = scene.textures.exists(key)
+      ? null
+      : scene.textures.createCanvas(key, atlas.width, atlas.height);
+    if (texture) {
+      paintTrailAtlas(art, atlas, texture.getContext());
+      texture.refresh();
+      filterTexture(scene, key, "linear");
+    }
+    if (scene.textures.exists(key)) {
+      scene.trailArt.set(galaxy, { art, atlas, texture: key });
+    }
+  }
 }
 
 function queueRockSvg(scene: AssetsContext, file: string, path: string): void {

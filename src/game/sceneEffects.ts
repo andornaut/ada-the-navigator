@@ -92,6 +92,7 @@ type EffectsContext = Scene &
     | "streakSpec"
     | "textures"
     | "towLine"
+    | "trailArt"
     | "useCallout"
     | "whaleArt"
     | "whaleRequests"

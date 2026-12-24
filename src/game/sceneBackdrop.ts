@@ -95,6 +95,7 @@ type BackdropContext = Pick<
   | "textures"
   | "time"
   | "towLine"
+  | "trailArt"
   | "whaleArt"
   | "whaleRequests"
   | "whirlpoolProjects"
