@@ -567,9 +567,10 @@ same conversation as the spare-parts delivery.
 Ada loves her dog but resents walking it and overlooks its dependence on her for
 movement and exploration. Her space experience changes her understanding of care.
 
-Ada encounters an intelligent space whale trapped by debris: medium stone
-rocks, evenly spaced on a ring around the whale's centre, clear of its drawn
-outline (values in the whale debris table below). She shoots the
+Ada encounters an intelligent space whale trapped by debris: large and medium
+stone rocks in turn, in a ring around the whale that reads as closed, clear of
+its drawn outline (values in the whale debris table below). Art sets each rock's
+[place in the ring](../art/whirlpool.md). She shoots the
 obstructions clear without harming the whale, learns about its needs and culture,
 explores until she finds its family, then returns and relays their coordinates.
 A short departure scene confirms reunion. The whale's family gives Ada a waypoint
@@ -581,11 +582,12 @@ recovered. No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
 
-| Value | Setting                                          | Used by       |
-| ----: | ------------------------------------------------ | ------------- |
-|     3 | Medium stone rocks around the whale              | Trapped whale |
-|     3 | HP of each of those rocks                        | Trapped whale |
-|    92 | Ring radius from the whale's centre, world units | Trapped whale |
+| Value | Setting                            | Used by       |
+| ----: | ---------------------------------- | ------------- |
+|     3 | Large stone rocks around the whale | Trapped whale |
+|     3 | Medium stone rocks between them    | Trapped whale |
+|     4 | HP of each large rock              | Trapped whale |
+|     2 | HP of each medium rock             | Trapped whale |
 
 Whirlpool's space is teal and full of swirling debris. Archie's hunter drones
 chase the whale family; the roster is in [Ships](ships.md#whirlpool-roster).

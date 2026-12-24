@@ -512,7 +512,7 @@ home muddy and happy."
 Objectives, in order:
 
 1. Explore the galaxy
-2. Shoot the three rocks trapping Marlo
+2. Shoot the rocks trapping Marlo
 3. Talk with the freed whale
 4. Explore to find the whale's family
 5. Share the coordinates with the whale
