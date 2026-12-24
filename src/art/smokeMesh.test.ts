@@ -79,7 +79,8 @@ describe("readSmokeArt", () => {
       for (const ribbon of [body, light]) {
         const area = enclosed(ribbon);
         expect(Math.abs(filled(ribbon) / area - 1)).toBeLessThan(0.02);
-        const thin = thinRibbon(ribbon);
+        // As a wisp of 300 world units is thinned, or tighter.
+        const thin = thinRibbon(ribbon, 0.75 / 300);
         expect(thin.length).toBeLessThan(ribbon.length * 0.75);
         expect(Math.abs(filled(thin) / area - 1)).toBeLessThan(0.02);
       }
@@ -143,6 +144,9 @@ describe("smoke mesh", () => {
     };
     const near = seen(0, view);
     expect(near.length).toBeGreaterThan(100);
+    // Hardly a rib off screen: those past an edge by less than their own length.
+    expect(part!.quads - near.length).toBeLessThan(near.length / 4);
+    expect(seen(50, view)).toEqual(near);
     expect(seen(50, ALL)).toEqual(near);
     lookalike!.fill({ ...ALL, cleared: 0, seconds: 0 });
     const whole = quads(lookalike!).flat();
