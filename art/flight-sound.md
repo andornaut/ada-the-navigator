@@ -18,7 +18,7 @@ output path.
 | Enemy fires         | One nearby hostile weapon release other than a missile                                                        | Slightly louder retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                     | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                          |
 | Rock hit            | Ada's shot other than a missile damages a rock or other object that is not an enemy                           | Dull soft tap, quieter than the shot                                                                                         | Hold fire on a large asteroid, then an enemy.                                                                 |
 | Rock blast          | Ada's missile strikes a rock or other object that is not an enemy, and its blast touches no enemy and no mine | Soft low thump, as loud as the launch                                                                                        | Fire Heavy Missile at an asteroid, then at an enemy.                                                          |
-| Enemy hit           | Ada's shot damages an enemy                                                                                   | Metal clank: a short, steady ring with a dry tick                                                                            | Hold fire on a frigate and listen for each landing shot over the Laser.                                       |
+| Enemy hit           | Ada's shot damages an enemy                                                                                   | Gritty crunch over a low knock                                                                                               | Hold fire on a frigate and listen for each landing shot over the Laser.                                       |
 | Weapon destroyed    | An enemy loses a weapon hardpoint, or an enemy is defeated without a wreck cue                                | Falling square buzz with rough noise                                                                                         | Shoot off a frigate's weapons one at a time.                                                                  |
 | Ada hit             | Ada's shield falls, other than by a scenery bump                                                              | Two falling square buzzes                                                                                                    | Let a fighter hit Ada while she returns fire.                                                                 |
 | Collision           | An admitted physical scenery bump                                                                             | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                |
@@ -87,18 +87,15 @@ over 12 ms, and Rock hit over 5 ms, in a straight line.
 | Ada hit          | Square tone | 0      | 330 to 110 Hz       | 50 ms              | 0.0168 | 60 ms               | 150 ms   |
 | Ada hit          | Square tone | 130 ms | 260 to 80 Hz        | 60 ms              | 0.0168 | 70 ms               | 200 ms   |
 
-Enemy hit is struck metal: four sines at steady, unrelated pitches with a dry
-tick on top, all starting together. Each sine fades in over 1 ms, decays with
-its own time constant and fades out over the last 10 ms of 170 ms. The tick is
-the bandpass noise voice of the [event cues](#event-cue-voices).
+Enemy hit is a gritty crunch over a low knock, both starting together. The
+crunch is [stepped noise](#stepped-noise) at 9000 Hz through a bandpass filter
+at 2600 Hz with a Q of 1.2; its gain is before the filter. The knock is a sine
+with its second harmonic at 0.35 of the gain and its third at 0.2.
 
-| Part | Pitch   | Gain   | Decay time constant | Duration |
-| ---- | ------- | ------ | ------------------- | -------- |
-| Sine | 1240 Hz | 0.0081 | 45 ms               | 170 ms   |
-| Sine | 1830 Hz | 0.0056 | 34 ms               | 170 ms   |
-| Sine | 2630 Hz | 0.0040 | 25 ms               | 170 ms   |
-| Sine | 3410 Hz | 0.0028 | 18 ms               | 170 ms   |
-| Tick | 3200 Hz | 0.0097 |                     | 15 ms    |
+| Part   | Pitch        | Fall time constant | Gain   | Decay time constant | Duration |
+| ------ | ------------ | ------------------ | ------ | ------------------- | -------- |
+| Crunch |              |                    | 0.0154 | 20 ms               | 90 ms    |
+| Knock  | 260 to 95 Hz | 25 ms              | 0.0092 | 45 ms               | 140 ms   |
 
 - Pitch closes on its end value exponentially. Each part decays exponentially
   from its start, fades in over 1 ms unless stated above and fades out over its last 10 ms.
