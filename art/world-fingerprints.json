@@ -1,13 +1,13 @@
 {
-  "contract": "46659f72ccdb2195a158373dce5ab41ac505ecc651d4202beaecf7a26d3f441f",
+  "contract": "30298313894540f986ec8752fff2615c89192bd10ec6c9fc91bedfcda03ed0d8",
   "derivedInputs": {
     "world": "1d69195e3193ee802f8578264cbbe72999ab56c04d83d0628c77e2972f62e5a9"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "c19d4b0df268b06f6c14d5d231cad4178768f719c576f46b039f2947dd8763f4",
-    "art/build.ts": "6e70a395243b045e7ab672a702e5ffb3d38dad79bb1cfffeeb9ef2175e339311",
+    "art/build-paths.json": "57ac281eb70f5834bed485fcc10ac3d874faa36488f1266c9c8325c1b5b472d7",
+    "art/build.ts": "1a51c900f67b971bc0fbb81176ce8371a454aa29bd4882d7aa9e8a4a121d0263",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
     "art/sources/whale-metadata.json": "7964461c2790534c4b6da8e1a3804d1f90ad3e1bc5693b3541054ad7c5afa1f2",
     "art/tools/aboard-title-ship.ts": "77e8a2cc1431d70002b36496dd1fd5574d9307c82c0e8d805d04f4bc0bba4851",
@@ -53,13 +53,14 @@
     "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
+    "art/tools/smoke-bank.ts": "3f03b88343817dbe39a76783888d92b45aa2ffd301434a0cd18089e229214728",
     "art/tools/solid.ts": "afd12e40e7ecc8cc4ef16ef3ab179d34b02463bf4016400fa482f6573a7bd8dd",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
     "art/tools/station-models.ts": "1d751b77a6c149fb737d41e91795c9303b248863501d09aa8e889822ecea76d7",
     "art/tools/stations.ts": "fd6ae013a2d507cf481e3139be7640a701450a063157ded2d5284c1a2ace7274",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "art/tools/whirlpool.ts": "ea09c71bc7677c7f29e8a291bd624f4e0f18232065f6d44f88c3e0e797a960b4",
-    "art/world-check.ts": "d5d6eaa6351f7e02b0882e680dee733232d63950040711a032cdbdcd1c14b1ce",
+    "art/world-check.ts": "4be6c567b44166102be096a4b8e6186d6a9ff170cfd5e4924ad4785f2eeeeeda",
     "package-lock.json": "8ceece8006c880e75f8643a747e2183a0f735749aac63b8307f1cab21ab8ddd7",
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
@@ -92,7 +93,7 @@
     "public/art/needle/band.json": "1da960531f3fd3f948e52fad9dc8e3656f1cdd5df34502a0d9cfbff7a293c324",
     "public/art/needle/manifest.json": "5a248ee42da2517c50e9b48fe92fc78310ecf0639d8de8f48b9f972d5ef87588",
     "public/art/ore-nugget.json": "654ac7fe4f6c1d3681f56468a430fdba4a430ff811832b817f79292dd04ab6d2",
-    "public/art/phantom/manifest.json": "97ead294f2a16d7e1aa170dedcd4c661038042235ab30fc4d6885749bd5e019f",
+    "public/art/phantom/manifest.json": "bf9f4cf38a61af982d10f8f7d91c1fdb1c42e0c25cb38e62dc5f15f708b3a372",
     "public/art/quantum-jump.json": "45b36c6e3fa98a33c88646dbc334b1447d32a71ff5f8cf9096b0da6f2a38256e",
     "public/art/ship-jets.json": "fed24793b9f33808eec242ed2debe5c734f7c914da622281b85e03f39d51a2f6",
     "public/art/ship-materials.json": "f667450ce821f5c50c59e37c4222b559a131b2b422a7ab38277518e7243a93eb",
@@ -877,6 +878,7 @@
     "public/art/phantom/homes-triarm-sheet.svg": "71bf4d9c12ca3dfd9e1d77408ee9465211286f6bdb115597fce3363e81a89ac9",
     "public/art/phantom/landmarks-sheet.svg": "ce859df185bfb0e1421b1417ca3b521e2b0c33b58cd583b2b8a3e502280e2cc6",
     "public/art/phantom/signal-triarm-sheet.svg": "e6b10f3d2d86887b30b41675a6b3c007ac4eace734af51feffadb06b71a9be71",
+    "public/art/phantom/smoke.json": "33ece4eb8a72fef444d0b7ddc5361b8af8bbd78018aa3d2ff7ff8c70496240e4",
     "public/art/phantom/triarm-station-sheet.svg": "e649b8654c66ac4a9ac057acbaede2f8d1cb316c65cf3ef5e1aad00dd7cba9e8",
     "public/art/pickups/pickups-sheet.svg": "aeb0f9494ef7fadd634c44be6ed0b0d5e9120fa32120e5e2a3b894b2b8ffa277",
     "public/art/pickups/pickups.json": "28827f554208e947534388b6421a2463948c4d1436a52f65d28a8804dbcdfec5",
@@ -917,6 +919,6 @@
   },
   "schema": 1,
   "sets": {
-    "world": "9359fd4345d32d58089e2ffc9bfcde108918518210ba4ca6042ea1974e61183f"
+    "world": "42e6ea18561cd2dc13a5d77f5c5c0f7f8c3dd05386e56cc0fad65ce050f7578b"
   }
 }

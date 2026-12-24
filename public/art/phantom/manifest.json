@@ -15114,5 +15114,6 @@
     }
   },
   "allies": "/art/phantom/allies.json",
-  "whales": "/art/friendly-whales.json"
+  "whales": "/art/friendly-whales.json",
+  "smoke": "/art/phantom/smoke.json"
 }

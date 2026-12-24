@@ -1,8 +1,9 @@
 # Feature trails
 
 The scenery that belongs to a story place and leads Ada to it
-([Gameplay's rule](../gameplay/rules.md)). `art/tools/feature-trails.ts` writes one
-data file per feature and links it in its galaxy's manifest. Tech draws the marks at
+([Gameplay's rule](../gameplay/rules.md)). `art/tools/feature-trails.ts` writes the
+seed drift and `art/tools/smoke-bank.ts` the smoke, each one data file linked in its
+galaxy's manifest. Tech draws the marks at
 runtime; there are no sprites. A trail is field paint: it takes no keyline and lies
 above the backdrop and below every play object, pickup, marker and effect.
 
@@ -52,3 +53,27 @@ On Sunflower's `#D8C994` (WCAG). A seed takes no ink outline and no lavender, un
 | Seed bodies | `#c98d1c`, `#b87c16`, `#dba02a` | 1.74, 2.14, 1.40:1 |
 | Seed shades | `#8f5f10`, `#80530d`, `#a06c14` | 3.33, 4.02, 2.73:1 |
 | Spores      | `#fff3c4`, `#c2922c`            | 1.49, 1.71:1       |
+
+## Smoke bank
+
+`public/art/phantom/smoke.json`, version 1, linked as `smoke`: curling violet wisps on
+Phantom's field, round each blockaded settlement and on the trail to it. A wisp is a
+thin tail that swells into a curl. On the trail every curl is at the end nearer the
+settlement; round it the wisps circle one way and lean inwards.
+
+Lengths are world units, and every point goes through the view projection.
+
+| Part   | Rule                                                                                                                                                                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shape  | `shapes[k]` holds two closed outlines, `body` and `light`, for a wisp of length 1 from its tail at `x` 0 to its curl at `x` 1. Fill `body` with `tones.body`, then `light` with `tones.light`                                                                |
+| Wisp   | A tuple `[x, y, from, shape, length, angle, side]`. A shape point `(a, b)` lies `(a - 0.5) length` along the wisp's `angle` (radians) and `b length side` across it, from its middle `(x, y)`                                                                |
+| Alpha  | `clamp((g - from) / fade, 0, 1)` for the density `g` at the wisp's middle. Draw nothing at 0                                                                                                                                                                 |
+| Bank   | `bank.wisps`, `(x, y)` in world axes from the settlement, all within `bank.radius`. `g` is `density.whole` while the settlement is blockaded and `density.thinned` after, moving evenly from one to the other over `thinSeconds`                             |
+| Trail  | `trail.wisps`, `x` along the arm from its tip and `y` across it, repeating every `trail.length` as the [seed drift](#seed-drift) does. Each point follows the arm's bend. `g` runs evenly from `density.tip` at the tip to `density.place` at the settlement |
+| Ends   | Skip a trail wisp that starts before the tip or reaches inside `bank.radius`, so trail and bank never overlap                                                                                                                                                |
+| Patch  | `patch.wisps`, the [lookalike](#lookalike), 1200 by 500, from its centre and always whole. Its curls lie at both ends, so it points nowhere. Turn it to any angle, and mirror it for variety                                                                 |
+| Motion | None                                                                                                                                                                                                                                                         |
+
+No two wisps touch, so nothing is drawn over another wisp. At their densest they cover
+about a fifth of a view. On Phantom's `#514955` (WCAG) the body `#6a5880` is 1.36:1 and
+the light `#8a74a4` 2.10:1.

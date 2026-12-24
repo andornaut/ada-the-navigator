@@ -161,6 +161,7 @@ const sets = {
       "cartwheel-props",
       "whirlpool",
       "feature-trails",
+      "smoke-bank",
       "needle-channels",
       "needle-sky",
       "job-art",
