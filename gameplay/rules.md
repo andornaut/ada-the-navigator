@@ -187,6 +187,7 @@ A feature is scenery that belongs to a story place and leads Ada to it:
 | --------- | ------------------------- | -------------------------------------------------------------------- |
 | Sunflower | The growers               | Seed drift: golden streams of seeds, thicker by the outpost          |
 | Phantom   | The blockaded settlements | Smoke bank: curling violet wisps around the settlement, with a trail |
+| Cartwheel | The mining hub            | Spent rocks: drilled rubble and dead drill pods, thicker by the hub  |
 | Whirlpool | The whale family          | A current that passes close by                                       |
 
 - A feature is painted under every ship, shot, pickup, rock and marker. It hides
@@ -209,6 +210,9 @@ to and between lookalikes run from edge to edge.
 
 A blockaded settlement's smoke thins when Ada breaks its blockade, and stays
 thin. The smoke never hides a settlement, a blockade ship or Ada.
+
+Spent rocks read as drilled and worked out, so no one takes them for asteroids
+that hold ore or block the way.
 
 The whale family is a place beside a current, not a painted feature. Among the
 positions that meet the story place distances, take one within the family's
