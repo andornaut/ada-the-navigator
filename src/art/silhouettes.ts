@@ -15,7 +15,7 @@ type Entry = {
   scale: number;
 };
 
-// RGBA texels per copy. The canvas and WebGL copies together can use twice this allowance. It
+// RGBA texels per copy. The array and WebGL copies together can use twice this allowance. It
 // holds the spin and heading frames of the rocks and craft of one fight, which come round again
 // within seconds, so each silhouette is built once. Only memory bounds the count.
 export const MAX_IDLE_BYTES = 16 * 1024 * 1024;

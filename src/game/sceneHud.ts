@@ -781,16 +781,21 @@ export function keylineSilhouette(
   );
   const pixels = context.getImageData(0, 0, width, height);
   const bounds = thresholdSilhouette(LIGHT_FIELD.ink, KEYLINE_ALPHA, pixels);
-  const canvas = scene.textures.createCanvas(key, bounds.width, bounds.height);
-  if (!canvas) {
+  // Its texels upload from an array, so no silhouette holds a canvas: a phone limits canvas memory.
+  const row = bounds.width * 4;
+  const texels = new Uint8Array(row * bounds.height);
+  for (let y = 0; y < bounds.height; y++) {
+    const from = ((bounds.y + y) * width + bounds.x) * 4;
+    texels.set(pixels.data.subarray(from, from + row), y * row);
+  }
+  const texture = scene.textures.addUint8Array(key, texels, bounds.width, bounds.height);
+  if (!texture) {
     return undefined;
   }
-  canvas.getContext().putImageData(pixels, -bounds.x, -bounds.y);
   // Keep the source frame's full dimensions and origin for both sprites and offscreen stamps.
   if (bounds.width !== width || bounds.height !== height) {
-    canvas.get().setTrim(width, height, bounds.x, bounds.y, bounds.width, bounds.height);
+    texture.get().setTrim(width, height, bounds.x, bounds.y, bounds.width, bounds.height);
   }
-  canvas.refresh();
   // The silhouette samples as its source does.
   filterTexture(scene, key, frame.source.scaleMode === ScaleModes.NEAREST ? "nearest" : "linear");
   return key;

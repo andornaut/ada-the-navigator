@@ -9,6 +9,7 @@ import {
   fillJetKeyline,
   keylineCopies,
   keylineQuadGrid,
+  keylineSilhouette,
   keylineSprite,
   rasterised,
 } from "./sceneHud.ts";
@@ -349,5 +350,52 @@ describe("a keyline drawn as one quad", () => {
     expect(rasterised(100.04, 1748, 16, false)).toBe(100.0625);
     expect(rasterised(100.04, 804, 16, true)).toBe(100.0625);
     expect(rasterised(100.04, 1748, 256, false)).toBeCloseTo(100.04, 2);
+  });
+});
+
+describe("a silhouette's texture", () => {
+  it("uploads the trimmed ink from an array, and makes no canvas for it", () => {
+    // Two opaque texels in a 5 by 4 frame: the trim keeps one clear texel around them.
+    const data = new Uint8ClampedArray(5 * 4 * 4);
+    for (const [x, y] of [
+      [2, 1],
+      [2, 2],
+    ] as const) {
+      data[(y * 5 + x) * 4 + 3] = 255;
+    }
+    const createElement = vi.fn(() => ({
+      getContext: () => ({
+        canvas: {},
+        drawImage: vi.fn(),
+        getImageData: () => ({ data, height: 4, width: 5 }),
+      }),
+    }));
+    vi.stubGlobal("document", { createElement });
+    try {
+      const setTrim = vi.fn();
+      const addUint8Array = vi.fn<
+        (key: string, texels: Uint8Array, width: number, height: number) => unknown
+      >(() => ({ get: () => ({ setTrim }) }));
+      const scene = {
+        rasters: { scale: 1 },
+        silhouettes: { bindTextureStore: vi.fn(), use: (frame: { name: string }) => frame.name },
+        textures: { addUint8Array, exists: () => false, get: () => ({ source: [] }) },
+      };
+      const frame = { cutHeight: 4, cutWidth: 5, cutX: 0, cutY: 0, source: { scaleMode: 0 } };
+
+      for (const name of ["first", "second"]) {
+        expect(keylineSilhouette(scene as never, { frame: { ...frame, name } } as never)).toBe(
+          name,
+        );
+      }
+      const [key, texels, width, height] = addUint8Array.mock.calls[0]!;
+      expect([key, width, height]).toEqual(["first", 3, 4]);
+      const alpha = Array.from({ length: 12 }, (_, index) => texels[index * 4 + 3]);
+      expect(alpha).toEqual([0, 0, 0, 0, 255, 0, 0, 255, 0, 0, 0, 0]);
+      expect(setTrim).toHaveBeenLastCalledWith(5, 4, 1, 0, 3, 4);
+      expect(createElement).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
