@@ -213,6 +213,29 @@ from the pivot by `displayScale` for display px.
 
 Every frame passes the floor.
 
+## Marlo's rocks
+
+Six still stone rocks close a ring round Marlo until Ada clears them: three
+[large](asteroids.md#classes) boulders with a medium rock wedged between each two.
+Each angle is in world radians from Marlo's centre, and each distance runs from
+that centre to the rock's pivot in world units.
+
+| Rock          | Angle | Distance | Frame |
+| ------------- | ----: | -------: | ----: |
+| `asteroid-l1` | 0.350 |      122 |     0 |
+| `asteroid-m1` | 1.397 |      100 |     5 |
+| `asteroid-l2` | 2.444 |      124 |     0 |
+| `asteroid-m3` | 3.492 |      100 |     3 |
+| `asteroid-l3` | 4.539 |      124 |     0 |
+| `asteroid-m4` | 5.586 |      100 |     9 |
+
+- Gaps between neighbours' footprint circles are 19 to 23 units, so the ring reads
+  as closed. Every rock clears Marlo's widest footprint, 58.5, by at least 4.
+- The rocks neither drift nor spin. They are plain stone, never
+  [crystal rocks](asteroids.md#crystal-rocks).
+- They sort with Marlo by pivot as every play object does, so the front ones may
+  cover a little of Marlo.
+
 ## Project world changes
 
 Whirlpool's two [community projects](projects.md) change the world at the whale
