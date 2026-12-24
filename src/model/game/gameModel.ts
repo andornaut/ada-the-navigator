@@ -431,6 +431,7 @@ import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
 import {
   chapterEnemyAdmission,
+  chapterEnemyPursuit,
   drawnPointsOfInterest,
   explorationPacer,
   type ExplorationTravel,
@@ -5067,10 +5068,12 @@ export class GameModel {
     const pacingActive = f.topology && this.current.geography?.seed === f.seed;
     const flightTimeBeforeStep = f.time;
     const admitEnemy = chapterEnemyAdmission(input, f, this.current);
+    const pursueUnseen = chapterEnemyPursuit(f, this.current);
     const pointsOfInterest = drawnPointsOfInterest(this.scannableSites(f));
     const combatInput = {
       ...input,
       pointsOfInterest,
+      ...(pursueUnseen ? { pursueUnseen } : {}),
       ...(f.galaxy === 2 && this.current.known.includes(HUB_STATION)
         ? { cartwheelHubKnown: true }
         : {}),

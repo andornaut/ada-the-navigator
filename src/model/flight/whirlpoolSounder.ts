@@ -1,4 +1,5 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
+import { enemyCatalog } from "../../data/enemyCatalog.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
 import { CALM_RADIUS } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -264,5 +265,21 @@ export function whirlpoolSounderIdle(site: Vec | undefined, flight: FlightState)
     !Object.entries(flight.world.notables).some(
       ([key, object]) => object === null && key.startsWith(`${id}:`),
     )
+  );
+}
+
+/**
+ * Whether the formation comes for Ada without sight of her: it has woken, by her reaching the
+ * disk's site or by engaging her, and she is within Manta Dreadnought's perception of the site.
+ */
+export function whirlpoolSounderPursues(site: Vec | undefined, flight: FlightState): boolean {
+  if (!site) {
+    return false;
+  }
+  const distance = worldDistance(flightWorldContext(flight), flight.player, site);
+  return (
+    distance <= WHIRLPOOL_CAPITAL_BOSS.approach ||
+    (distance <= enemyCatalog.capital.perception &&
+      flight.objects.some((object) => whirlpoolSounderActor(object) && object.enemy!.engaged))
   );
 }

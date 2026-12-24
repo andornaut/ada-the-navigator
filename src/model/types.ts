@@ -37,6 +37,8 @@ export type UseAction =
 export interface FlightInput {
   /** Model-owned combat admission for authored phases. Withheld ships still move and collide. */
   admitEnemy?: (flight: FlightState, enemy: SpaceObject) => boolean;
+  /** Model-owned pursuit: enemies that know where Ada is without sight of her and come for her. */
+  pursueUnseen?: (flight: FlightState, enemy: SpaceObject) => boolean;
   /** Cartwheel may reassign one new ordinary fighter allocation after Ada knows its hub. */
   cartwheelHubKnown?: boolean;
   /** Explicit fire request; absent preserves the legacy aim-to-fire control. */

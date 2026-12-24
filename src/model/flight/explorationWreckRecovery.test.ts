@@ -165,6 +165,7 @@ it("steers a powered enemy through the wreck as if the hull was absent", () => {
       0.02,
       { x: 0, y: 0 },
       undefined,
+      undefined,
       state,
       [],
       new Map(),

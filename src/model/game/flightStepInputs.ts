@@ -10,7 +10,11 @@ import {
   type ExplorationSiteRegion,
   OUTER_OPPORTUNITY_SECONDS,
 } from "../explorationPacing.ts";
-import { whirlpoolSounderActor, whirlpoolSounderIdle } from "../flight/index.ts";
+import {
+  whirlpoolSounderActor,
+  whirlpoolSounderIdle,
+  whirlpoolSounderPursues,
+} from "../flight/index.ts";
 import type { LandmarkSite } from "../landmarks.ts";
 import { phantomBlockadeAdmits } from "../phantom/index.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
@@ -51,6 +55,25 @@ export function chapterEnemyAdmission(
           courier !== "held" && courier !== "ended" && input.admitEnemy?.(flight, enemy) !== false
         );
       }
+    : undefined;
+}
+
+/**
+ * The chapter's pursuit without sight for the step: Whirlpool's woken Sounder and its crew, but
+ * not a ship that is disabled, has surrendered or flees.
+ */
+export function chapterEnemyPursuit(
+  f: FlightState,
+  progress: Pick<GalaxyProgress, "requiredSites" | "sounder">,
+): FlightInput["pursueUnseen"] {
+  return f.galaxy === 3 &&
+    progress.sounder?.phase === "active" &&
+    whirlpoolSounderPursues(progress.requiredSites?.holodisk, f)
+    ? (_, object) =>
+        whirlpoolSounderActor(object) &&
+        !object.enemy!.disabled &&
+        !object.enemy!.surrendered &&
+        !object.enemy!.fleeing
     : undefined;
 }
 

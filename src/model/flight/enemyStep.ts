@@ -337,6 +337,7 @@ export function enemies(
   sliceDt: number,
   playerDisplacement: Vec,
   admitEnemy: FlightInput["admitEnemy"],
+  pursueUnseen: FlightInput["pursueUnseen"],
   flight: FlightState,
   events: FlightEvent[],
   shotDelays: Map<string, number>,
@@ -481,8 +482,10 @@ export function enemies(
         : { ...base, physics: { ...base.physics, maxSpeed: base.physics.maxSpeed * song } };
     const combatAllowed = !standDown && !withheld?.has(object);
     const targetable = combatAllowed && !adaProtected(flight);
-    const summoned = combatAllowed && flight.summonedGuards?.includes(object.id) === true;
     const visible = visibility.get(object.id)!;
+    const summoned =
+      (combatAllowed && flight.summonedGuards?.includes(object.id) === true) ||
+      (targetable && !visible && pursueUnseen?.(flight, object) === true);
     const before = { x: object.x, y: object.y };
     const pack = state.packId;
     if (

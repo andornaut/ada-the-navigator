@@ -432,6 +432,7 @@ it("holds first fire offscreen and releases it only after 1.5 seconds on the fli
       dt,
       { x: 0, y: 0 },
       undefined,
+      undefined,
       flight,
       [],
       delays,
