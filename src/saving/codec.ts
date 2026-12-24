@@ -1651,6 +1651,8 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !validExploredRecord(p.explored) ||
     (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
     (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||
+    (p.marloUnmet !== undefined &&
+      (id !== 3 || p.marloUnmet !== true || p.introduced !== true || Number(p.stage) > 2)) ||
     (p.replayScene !== undefined &&
       !(
         typeof p.replayScene === "string" &&
@@ -1720,6 +1722,14 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
       ].every((k) => isNonnegative(f[k])) ||
       !rechargeState(f) ||
       (f.awaitsSteering !== undefined && f.awaitsSteering !== true) ||
+      (f.marlo !== undefined &&
+        !(
+          f.galaxy === 3 &&
+          isRecord(f.marlo) &&
+          Object.entries(f.marlo).every(
+            ([key, value]) => ["called", "thanksDue"].includes(key) && value === true,
+          )
+        )) ||
       (f.secondWindPending !== undefined &&
         (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
       (f.track !== undefined && !validTrack(f.track)) ||

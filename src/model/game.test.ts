@@ -1083,8 +1083,7 @@ it("places whale debris offscreen and preserves pre-introduction clearing", () =
       }),
     ).toBe(false);
   }
-  expect(model.state.progress[3].introduced).toBe(false);
-  expect(model.state.progress[3].stage).toBe(2);
+  expect(model.state.progress[3]).toMatchObject({ introduced: true, marloUnmet: true, stage: 2 });
   const restored = relaunch(CONTENT, model.save());
   expect(restored.state).toEqual(model.state);
   arrive(restored, "whale");
@@ -1093,15 +1092,17 @@ it("places whale debris offscreen and preserves pre-introduction clearing", () =
   restored.step(0.01, idle);
   expect(flight.time).toBeGreaterThan(time);
   expect(restored.state.dialogue).toBeNull();
-  expect(restored.state.progress[3]).toMatchObject({ introduced: false, stage: 2 });
+  expect(restored.state.progress[3]).toMatchObject({ marloUnmet: true, stage: 2 });
   expect(restored.contextAction).toBe("talk");
   restored.interact();
   expect(restored.state.dialogue).toMatchObject({
-    context: "freed",
-    text: CONTENT.chapters[3]!.dialogue.freed!.text,
+    context: "freedMeeting",
+    text: CONTENT.chapters[3]!.dialogue.freedMeeting!.text,
   });
   expect(restored.state.progress[3]).toMatchObject({ introduced: true, stage: 3 });
+  expect(restored.state.progress[3].marloUnmet).toBeUndefined();
   expect(restored.state.flight!.objects.some((o) => o.id.startsWith("whale-debris:"))).toBe(false);
+  restored.choose("continue");
   restored.choose("continue");
   talk(restored, "family");
   talk(restored, "whale");

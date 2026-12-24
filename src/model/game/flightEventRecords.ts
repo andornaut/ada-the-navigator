@@ -87,12 +87,25 @@ export function discoveryConfirmation(
   return { place, role };
 }
 
-/** Whether the Whirlpool whale is free of its debris before stage 2. */
-export function whaleDebrisCleared(progress: GalaxyProgress, flight: FlightState): boolean {
+const whaleDebris = (id: string): boolean => id.startsWith("whale-debris:");
+
+/** Whether rocks still trap the Whirlpool whale in this flight. */
+export function whaleTrapped(progress: GalaxyProgress, flight: FlightState): boolean {
   return (
     flight.galaxy === 3 &&
     progress.stage <= 1 &&
-    !flight.objects.some((object) => object.id.startsWith("whale-debris:") && object.hp > 0)
+    flight.objects.some(({ hp, id }) => whaleDebris(id) && hp > 0)
+  );
+}
+
+/** Whether breaking debris `id` freed the Whirlpool whale, before stage 2. */
+export function whaleDebrisCleared(
+  progress: GalaxyProgress,
+  flight: FlightState,
+  id: string,
+): boolean {
+  return (
+    flight.galaxy === 3 && progress.stage <= 1 && whaleDebris(id) && !whaleTrapped(progress, flight)
   );
 }
 

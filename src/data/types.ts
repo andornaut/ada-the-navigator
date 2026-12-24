@@ -188,6 +188,8 @@ export interface GameContent {
     talkRange: number;
     /** The least distance between a flight's destinations; story places keep STORY_SPACING. */
     storySpacing: number;
+    /** Ada's distance from Marlo at which he calls for help. */
+    whaleCallOutRange: number;
     /** The rocks round Marlo: each one's world angle and distance from him, and the frame it holds. */
     whaleDebris: {
       angle: number;

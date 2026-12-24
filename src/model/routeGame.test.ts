@@ -47,7 +47,9 @@ describe("required route approach encounters", () => {
       model.step(1, idle);
       model.interact();
       expect(model.state.dialogue).toBeNull();
-      expect(model.state.progress[galaxy].introduced).toBe(false);
+      // Marlo calls from beyond his guard, which begins his quest before any talk.
+      expect(model.state.progress[galaxy].introduced).toBe(galaxy === 3);
+      expect(model.state.progress[galaxy].marloUnmet).toBe(galaxy === 3 ? true : undefined);
       expect(model.state.progress[galaxy].known).not.toContain(target.id);
       expect(flight.shield).toBeGreaterThanOrEqual(shield);
       const resumed = relaunch(CONTENT, model.save());
@@ -101,7 +103,7 @@ describe("required route approach encounters", () => {
         const time = next.time;
         resumed.step(1 / 60, idle);
         expect(next.time).toBeGreaterThan(time);
-        expect(resumed.state.progress[3]).toMatchObject({ introduced: false, stage: 0 });
+        expect(resumed.state.progress[3]).toMatchObject({ marloUnmet: true, stage: 1 });
         expect(resumed.state.dialogue).toBeNull();
         expect(resumed.contextAction).toBe("talk");
         const continued = relaunch(CONTENT, resumed.save());
@@ -114,6 +116,7 @@ describe("required route approach encounters", () => {
           text: CONTENT.chapters[3]!.dialogue.whale!.text,
         });
         expect(continued.state.progress[3]).toMatchObject({ introduced: true, stage: 1 });
+        expect(continued.state.progress[3].marloUnmet).toBeUndefined();
         const pending = relaunch(CONTENT, continued.save());
         expect(pending.state.dialogue).toEqual(continued.state.dialogue);
         pending.choose("continue");

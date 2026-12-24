@@ -1,6 +1,7 @@
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { talkedWithMarlo } from "./progress.ts";
 import type { GalaxyProgress } from "./types.ts";
 
 /** Undefined means there is no known anchor. False permits only the authored speculation. */
@@ -15,8 +16,7 @@ export function ambientSecondThread(
     case 2:
       return known("hub") || progress.stations.includes("hub") ? known("miner") : undefined;
     case 3:
-      // Whirlpool sets introduced when Marlo's first encounter opens.
-      return progress.introduced ? known("family") : undefined;
+      return talkedWithMarlo(progress) ? known("family") : undefined;
     case 4:
       return progress.needle?.met ? known("needlePractice") : undefined;
     case 5:

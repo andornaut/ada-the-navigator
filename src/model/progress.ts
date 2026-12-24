@@ -25,6 +25,13 @@ export function newProgress(): GalaxyProgress {
   };
 }
 
+/** Whether Ada has talked with Marlo; his quest can begin before that. */
+export function talkedWithMarlo(
+  progress: Pick<GalaxyProgress, "introduced" | "marloUnmet">,
+): boolean {
+  return progress.introduced && !progress.marloUnmet;
+}
+
 /** Holodisks recovered across every galaxy, the count memory lines and broadcasts follow. */
 export function holodisksHeld(
   progress: Readonly<Partial<Record<GalaxyNumber, Pick<GalaxyProgress, "holodisk">>>>,

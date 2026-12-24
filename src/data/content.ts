@@ -217,8 +217,27 @@ export const CONTENT: GameContent = {
           ].join(""),
           speaker: "Whale",
           text: [
-            "That's better. Thank you. But I don't know where my family went. ",
-            "Would you look for them? They'll be searching for me too.",
+            "Thank you. The rocks closed in around me, and I couldn't swim out. ",
+            "I don't know where my family went. Would you look for them? ",
+            "They'll be searching for me too.",
+          ].join(""),
+        },
+        // Their first talk, when Ada freed him before it.
+        freedMeeting: {
+          speaker: "Ada",
+          text: "A whale in space! And you can talk?",
+          then: "freedReply",
+        },
+        freedReply: {
+          optional: [
+            "The young ones learn our routes from us. I like familiar voices and ",
+            "finding places I haven't seen before.",
+          ].join(""),
+          speaker: "Whale",
+          text: [
+            "Yes, and thank you. The rocks closed in around me, and I couldn't swim out. ",
+            "I don't know where my family went. Would you look for them? ",
+            "They'll be searching for me too.",
           ].join(""),
         },
         // The family's lead as the holodisk waypoint appears, after the reunion.
@@ -374,6 +393,8 @@ export const CONTENT: GameContent = {
     storySpacing: 1200,
     // Talk range, centre to centre (gameplay/rules.md "Ranges").
     talkRange: TALK_RANGE,
+    // Marlo calls for help within this distance (gameplay/rules.md, the call-out distance).
+    whaleCallOutRange: 900,
     // The closed ring round Marlo (art/whirlpool.md "Marlo's rocks"; HP from gameplay/rules.md).
     whaleDebris: [
       { angle: 0.35, asteroid: "asteroid-l1", distance: 122, frame: 0, hp: 4 },

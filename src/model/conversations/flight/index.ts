@@ -974,11 +974,10 @@ export class ConversationDirector {
       chapterArrival,
       onceId,
       ...presentation
-    }: Pick<Request, "onFirstShowing" | "relevant"> &
-      (
-        | { readonly chapterArrival?: never; readonly onceId?: string }
-        | { readonly chapterArrival: true; readonly onceId: string }
-      ),
+    }: Pick<Request, "onFirstShowing" | "ready" | "relevant"> & {
+      readonly chapterArrival?: true;
+      readonly onceId?: string;
+    },
   ): void {
     if (this.galaxy === null) {
       return;

@@ -31,6 +31,7 @@ import {
   CONVERSATIONS,
   INTERACTION_COPY,
   MAPPED_PLACE_RETURN_LINE,
+  MARLO_FLIGHT_COPY,
   type Mood,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
@@ -256,7 +257,7 @@ import { SEARCH_GLINT } from "../pickupBody.ts";
 import { ambientSecondThread } from "../poiDiscourse.ts";
 import { canonicalPoiName } from "../poiNames.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
-import { holodisksHeld } from "../progress.ts";
+import { holodisksHeld, talkedWithMarlo } from "../progress.ts";
 import {
   type DonationRequest,
   type DonationResult,
@@ -424,6 +425,7 @@ import {
   identifyRouteGuards,
   recordHubStation,
   whaleDebrisCleared,
+  whaleTrapped,
 } from "./flightEventRecords.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
@@ -1714,6 +1716,92 @@ export class GameModel {
           flight.objects.includes(place) &&
           worldDistance(world, flight.player, place) <= range,
       });
+    }
+  }
+
+  /** Whirlpool's quest begins before Ada has talked with Marlo. */
+  private beginMarloQuest(stage: 1 | 2): void {
+    const progress = this.current;
+    progress.stage = stage;
+    if (!progress.introduced) {
+      progress.introduced = true;
+      progress.marloUnmet = true;
+    }
+  }
+
+  /**
+   * Marlo's in-flight lines (gameplay/rules.md "Marlo's rescue"): his call for help once a flight
+   * while rocks trap him, which begins the quest, and his thanks when the last rock breaks. Each
+   * is asked for again until it shows, so one that another line or a panel held back still plays.
+   */
+  private cueMarlo(f: FlightState): void {
+    if (f.galaxy !== 3) {
+      return;
+    }
+    const progress = this.current;
+    const open = () => this.state.flight === f && !this.state.dialogue;
+    const cue = (key: keyof typeof MARLO_FLIGHT_COPY, relevant: () => boolean, shown: () => void) =>
+      this.talk.poiArrival(`marlo:${key}`, MARLO_FLIGHT_COPY[key], {
+        chapterArrival: true,
+        onFirstShowing: () => {
+          shown();
+          this.coverPoiArrival(f, "whale");
+        },
+        ready: () => this.approachSpeechFits(f),
+        relevant: () => open() && relevant(),
+      });
+    if (f.marlo?.thanksDue) {
+      cue(
+        "rocksCleared",
+        () => progress.stage === 2,
+        () => delete f.marlo?.thanksDue,
+      );
+      return;
+    }
+    const whale = f.objects.find(({ id }) => id === "whale");
+    const near = () =>
+      whale !== undefined &&
+      worldDistance(flightWorldContext(f), f.player, whale) <=
+        this.content.tuning.whaleCallOutRange;
+    if (!whaleTrapped(progress, f) || !near()) {
+      return;
+    }
+    if (!progress.introduced) {
+      this.withTaskGuidance(f, {}, () => this.beginMarloQuest(1));
+    }
+    if (!f.marlo?.called) {
+      // Once called, only this showing goes on; a talk replaces the record and so ends it.
+      const called = { called: true } as const;
+      cue(
+        "callOut",
+        () => whaleTrapped(progress, f) && (f.marlo?.called ? f.marlo === called : near()),
+        () => {
+          f.marlo = called;
+        },
+      );
+    }
+  }
+
+  /** Talk with Marlo until Ada finds the family, for whom he asks again on every later talk. */
+  private talkWithMarlo(f: FlightState): void {
+    const progress = this.current;
+    const talked = talkedWithMarlo(progress);
+    this.coverPoiArrival(f, "whale");
+    // The talk stands in for a line that still waits or shows.
+    f.marlo = { called: true };
+    delete progress.marloUnmet;
+    const begun = progress.introduced;
+    progress.introduced = true;
+    progress.stage = progress.stage >= 2 ? 3 : 1;
+    ensureWhaleDebris(this.content, this.state, f);
+    if (begun && !talked) {
+      // Ada takes the quest on here, although it began in flight.
+      this.setQuestTrack(f, storyQuestId(3, progress.stage));
+    }
+    if (progress.stage === 1) {
+      this.exchange(talked ? "trapped" : "whale");
+    } else {
+      this.exchange(talked ? "freed" : "freedMeeting");
     }
   }
 
@@ -5027,6 +5115,7 @@ export class GameModel {
     this.advanceCourier(f, f.time - flightTimeBeforeStep);
     this.stepChapter(f, runtime, context, dt, previousChapterPosition, events);
     materializeGeneratedHostileStations(this.content, this.current, f);
+    this.cueMarlo(f);
     // A completed hop must be observed before clearing its location as untargetable.
     this.followQuestSteps();
     this.clearRemovedTracking(f);
@@ -5422,10 +5511,9 @@ export class GameModel {
           });
         }
       }
-      if (event.type === "debrisCleared" && whaleDebrisCleared(this.current, f)) {
-        this.withTaskGuidance(f, {}, () => {
-          this.current.stage = 2;
-        });
+      if (event.type === "debrisCleared" && whaleDebrisCleared(this.current, f, event.id)) {
+        this.withTaskGuidance(f, {}, () => this.beginMarloQuest(2));
+        f.marlo = { ...f.marlo, thanksDue: true };
       }
     }
     return { mapped, poiConfirmations, stationsDiscovered };
@@ -5864,7 +5952,11 @@ export class GameModel {
       ) {
         advancedFromPoint.push(id);
       }
-      const takenOn = before === undefined && isStory;
+      // A quest that began in flight, before Ada talked with Marlo, leaves another track alone.
+      const takenOn =
+        before === undefined &&
+        isStory &&
+        (!this.current.marloUnmet || !this.tracking(f) || point === "whale");
       if ((takenOn || (changed && !this.tracking(f))) && this.trackedQuestTrack(f)?.id !== id) {
         this.setQuestTrack(f, id);
       }
@@ -6303,25 +6395,8 @@ export class GameModel {
       } else {
         this.talkAt(id, id);
       }
-    } else if (f.galaxy === 3 && id === "whale" && !p.introduced) {
-      this.coverPoiArrival(f, id);
-      p.introduced = true;
-      p.stage = Math.max(1, p.stage);
-      if (this.state.flight) {
-        ensureWhaleDebris(this.content, this.state, this.state.flight);
-      }
-      if (p.stage === 2) {
-        p.stage = 3;
-        this.exchange("freed");
-      } else {
-        this.exchange(id);
-      }
-    } else if (id === "whale" && p.stage === 1) {
-      this.exchange("trapped");
-    } else if (id === "whale" && (p.stage === 2 || p.stage === 3)) {
-      // Until Ada finds the family, Marlo asks for them again.
-      p.stage = 3;
-      this.exchange("freed");
+    } else if (id === "whale" && p.stage <= 3) {
+      this.talkWithMarlo(f);
     } else if (id === "family" && p.stage === 3) {
       p.stage = 4;
       this.exchange("family");

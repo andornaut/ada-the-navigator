@@ -277,6 +277,8 @@ export interface FlightState {
   sinceDamage: number;
   /** A new save's first flight, protected until Ada steers (flight/lifecycle.ts). */
   awaitsSteering?: true;
+  /** Marlo's in-flight lines: his call for help has played, and his thanks have yet to. */
+  marlo?: { called?: true; thanksDue?: true };
   /** Survived damage at critical shields during this flight. */
   secondWindPending?: true;
   /** Unused paid recharge as a fraction of maximum capacity, at most 0.01. */
@@ -363,6 +365,8 @@ export interface GalaxyProgress {
   lastCompletedStationJob?: JobType;
   stage: number;
   introduced: boolean;
+  /** Whirlpool's quest has begun, and Ada has yet to talk with Marlo; absent once she has. */
+  marloUnmet?: true;
   questComplete: boolean;
   resolved: boolean;
   known: string[];

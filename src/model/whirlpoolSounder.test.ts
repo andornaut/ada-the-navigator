@@ -88,7 +88,7 @@ function revealSounder(
   const { encounterFreshDistance, introFreshDistance } = CONTENT.tuning;
   const whale = reachGuardedSite(model, "whale", introFreshDistance);
   expect(model.state.dialogue).toBeNull();
-  expect(progressOf(model)).toMatchObject({ introduced: false, stage: 0 });
+  expect(progressOf(model)).toMatchObject({ introduced: true, marloUnmet: true, stage: 1 });
   expect(model.contextAction).toBe("talk");
   model.interact();
   expect(model.state.dialogue).toMatchObject({

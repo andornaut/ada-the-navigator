@@ -24,6 +24,7 @@ export type Speaker =
   | "astra"
   | "archie"
   | "grower"
+  | "marlo"
   | "miner"
   | "penny"
   | "pip"
@@ -154,6 +155,7 @@ export const SPEAKERS: Readonly<
   elderLoom: { name: "Elder Loom", side: "right" },
   // The community projects' thank-you speakers (gameplay/economy.md "Donations").
   grower: { name: "Grower", side: "right" },
+  marlo: { name: "Marlo", side: "right" },
   miner: { name: "Miner", side: "right" },
   penny: { name: "Penny", side: "right" },
   pip: { name: "Pip", side: "right" },
@@ -168,6 +170,15 @@ export const SPEAKERS: Readonly<
 
 /** Archie's name tab once the third holodisk is inserted, from whichever galaxy. */
 export const ARCHIE_NAMED = { holodisks: 3, name: "Admiral Archie" } as const;
+
+/** Marlo's in-flight lines around his rescue (gameplay/player-copy.md "3.callOut", "3.rocksCleared"). */
+export const MARLO_FLIGHT_COPY = {
+  callOut: [
+    { speaker: "marlo", text: "Hello, little ship! I'm trapped in these rocks. Can you help?" },
+    { speaker: "ada", text: "Someone's stuck! Let's break those rocks." },
+  ],
+  rocksCleared: [{ speaker: "marlo", text: "The way is clear! Thank you." }],
+} as const satisfies Record<string, readonly ConversationLine[]>;
 
 /** Seconds a displayed in-flight dialogue line shows unless dismissed. */
 export function lineDuration(text: string): number {
@@ -856,6 +867,51 @@ export const SUNFLOWER_APPROACH_COPY = {
   question: "Which way will you fly?",
 } as const;
 
+/** What both openings of "3.freed" go on to say. */
+const FREED_CONVERSATION: InteractionCopy = {
+  lines: [
+    {
+      id: "marlo-plans",
+      speaker: "Ada",
+      text: "Where will you go now?",
+    },
+    {
+      speaker: "Marlo",
+      text: "I don't know where my family went. Would you look for them?",
+    },
+    {
+      speaker: "Ada",
+      text: "I'll look. Then I'll bring you their coordinates.",
+    },
+  ],
+  party: "Marlo",
+  topicExit: { label: "Ask where Marlo will go", target: "marlo-plans" },
+  topics: [
+    {
+      id: "family-search",
+      label: "Will they be looking?",
+      lines: [
+        {
+          speaker: "Marlo",
+          text: "They'll be searching for me too.",
+        },
+      ],
+      returnTo: "topics",
+    },
+    {
+      id: "marlo-preferences",
+      label: "What do you like?",
+      lines: [
+        {
+          speaker: "Marlo",
+          text: "Familiar voices and finding places I haven't seen before. The young ones learn our routes from us.",
+        },
+      ],
+      returnTo: "topics",
+    },
+  ],
+};
+
 export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
   ...Object.fromEntries(
     Object.entries(NEEDLE_COPY).map(([key, copy]) => [
@@ -1364,50 +1420,34 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     ],
   },
   "3.freed": {
+    ...FREED_CONVERSATION,
     lines: [
       {
         speaker: "Marlo",
-        text: "That's better. Thank you.",
+        text: "Thank you. The rocks closed in around me, and I couldn't swim out.",
       },
-      {
-        id: "marlo-plans",
-        speaker: "Ada",
-        text: "Where will you go now?",
-      },
-      {
-        speaker: "Marlo",
-        text: "I don't know where my family went. Would you look for them?",
-      },
+      ...FREED_CONVERSATION.lines,
+    ],
+  },
+  // Ada and Marlo have not talked before. His reply opens the panel that holds the topics.
+  "3.freedMeeting": {
+    lines: [
       {
         speaker: "Ada",
-        text: "I'll look. Then I'll bring you their coordinates.",
+        text: "A whale in space! And you can talk?",
       },
     ],
     party: "Marlo",
-    topicExit: { label: "Ask where Marlo will go", target: "marlo-plans" },
-    topics: [
+    topics: [],
+  },
+  "3.freedReply": {
+    ...FREED_CONVERSATION,
+    lines: [
       {
-        id: "family-search",
-        label: "Will they be looking?",
-        lines: [
-          {
-            speaker: "Marlo",
-            text: "They'll be searching for me too.",
-          },
-        ],
-        returnTo: "topics",
+        speaker: "Marlo",
+        text: "Yes, and thank you. The rocks closed in around me, and I couldn't swim out.",
       },
-      {
-        id: "marlo-preferences",
-        label: "What do you like?",
-        lines: [
-          {
-            speaker: "Marlo",
-            text: "Familiar voices and finding places I haven't seen before. The young ones learn our routes from us.",
-          },
-        ],
-        returnTo: "topics",
-      },
+      ...FREED_CONVERSATION.lines,
     ],
   },
   "3.holodiskLead": {
