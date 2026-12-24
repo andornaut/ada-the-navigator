@@ -1,20 +1,30 @@
+import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { WHIRLPOOL_BOSS_CUES, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { WIDEST_VIEW } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { asLaterFlight, endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { NOTCH } from "../testing/deviceViews.ts";
 import { relaunch } from "../testing/launch.ts";
+import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { capitalBossActor, type RequiredCapitalBossProgress } from "./capitalBossEncounter.ts";
 import { hit } from "./flight/hitResolution.ts";
-import { clearWhirlpoolDiskSite, syncFlightRegion, whirlpoolSounderActor } from "./flight/index.ts";
+import {
+  clearWhirlpoolDiskSite,
+  ensureStation,
+  syncFlightRegion,
+  whirlpoolSounderActor,
+} from "./flight/index.ts";
 import { projectBossCue } from "./game/bossCues.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { liveEnemy } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { requiredRolePlanConsistent } from "./requiredRolePlans.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 import { onScreen } from "./viewport.ts";
 
@@ -201,7 +211,13 @@ describe("a site inside an arrival's calm", () => {
     const flight = flightOf(model);
     endArrivalGrace(flight);
     const boss = mantaOf(model)!;
-    flyTo(model, { x: boss.x + 500, y: boss.y });
+    const site = siteOf(model);
+    const out = Math.hypot(boss.x - site.x, boss.y - site.y);
+    // Beyond Manta from the site, so Ada is not at the site.
+    flyTo(model, {
+      x: boss.x + ((boss.x - site.x) / out) * 500,
+      y: boss.y + ((boss.y - site.y) / out) * 500,
+    });
     model.step(0.05, IDLE);
     expect(boss.enemy!.engaged).toBe(false);
     hit(CONTENT, 1, null, boss, flight, []);
@@ -276,4 +292,127 @@ it("accepts a formation without its swarm or alone, but not with one escort", ()
   expect(consistent([boss!, first!, second!, swarm[1]!])).toBe(true);
   expect(consistent([boss!, first!])).toBe(false);
   expect(consistent([boss!, swarm[0]!])).toBe(false);
+});
+
+describe("the woken crew's pursuit", () => {
+  const PHONE = {
+    ...IDLE,
+    safeArea: safeGameArea(SAFE_AREA, NOTCH.insets, NOTCH.view),
+    viewportHeight: NOTCH.view.height,
+    viewportWidth: NOTCH.view.width,
+  };
+  /** From Ada's arrival to a crew member on screen with enemy fire in flight, at most. */
+  const MEETING_SECONDS = 10;
+  const STEP = 0.05;
+  const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  /** Continues `saved` with every later draw fixed by `seed`. */
+  function resumed(seed: number, saved: string): GameModel {
+    let state = seed;
+    const draw = () => (state = Math.imul(state ^ (state >>> 15), 2246822519) + 1);
+    const model = new GameModel(CONTENT, draw, SAVE_RESTORE, saved);
+    model.continueGame();
+    return model;
+  }
+
+  /** One phone step toward `target`, with a full shield; Ada holds still within 50 of it. */
+  function stepToward(model: GameModel, target: Vec): void {
+    const flight = flightOf(model);
+    flight.shield = model.shieldMax;
+    const away = distance(flight.player, target);
+    const move =
+      away < 50
+        ? { x: 0, y: 0 }
+        : { x: (target.x - flight.player.x) / away, y: (target.y - flight.player.y) / away };
+    model.step(STEP, { ...PHONE, move });
+    model.dismissConversation();
+  }
+
+  const met = (model: GameModel) =>
+    flightOf(model).shots.some(({ enemy }) => enemy) &&
+    crewOf(model).some((ship) =>
+      onScreen(NOTCH.view, flightOf(model).player, { ...ship, radius: 0 }),
+    );
+
+  /** Seconds until the crew meets Ada, who steers for `target` each step; Infinity past the limit. */
+  function secondsToMeet(target: () => Vec, model: GameModel): number {
+    for (let elapsed = 0; elapsed <= MEETING_SECONDS; elapsed += STEP) {
+      stepToward(model, target());
+      if (met(model)) {
+        return elapsed;
+      }
+    }
+    return Infinity;
+  }
+
+  it("rounds the rocks between them and Ada, 250 short of a site beside a station", () => {
+    const seed = 977 * 19;
+    const model = launched(seed);
+    const station = worldStationsNear(flightStationContext(flightOf(model)), ECONOMY, 3, 14000, {
+      x: 0,
+      y: 0,
+    }).filter((point) => Math.hypot(point.x, point.y) > 3000)[seed % 3]!;
+    ensureStation(CONTENT, station.id, flightOf(model));
+    progressOf(model).stations.push(station.id);
+    flightOf(model).arrivals = [{ x: station.x, y: station.y }];
+    emptied(
+      model,
+      { phase: "revealed" },
+      { x: station.x + Math.cos(seed) * 360, y: station.y + Math.sin(seed) * 360 },
+    );
+    const played = resumed(7919 * 19 + 125, model.save());
+    flyTo(played, { x: siteOf(played).x + 1600, y: siteOf(played).y });
+    played.step(STEP, PHONE);
+    const site = { ...siteOf(played) };
+    const stop = { x: site.x + 250, y: site.y };
+    for (let i = 0; i < 400 && distance(flightOf(played).player, site) > 460; i++) {
+      stepToward(played, stop);
+    }
+    expect(distance(flightOf(played).player, site)).toBeLessThanOrEqual(460);
+    expect(secondsToMeet(() => stop, played)).toBeLessThanOrEqual(MEETING_SECONDS);
+  });
+
+  it.each(["the same flight", "a Continue"])(
+    "comes for Ada standing still among rocks that block its sight, in %s",
+    (how) => {
+      const { model, site } = besideArrival(977, 2300);
+      const still = { x: site.x + 100, y: site.y };
+      flyTo(model, still);
+      for (let i = 0; i < 7; i++) {
+        const at = (i / 7) * Math.PI * 2;
+        flightOf(model).objects.push({
+          hp: 1e6,
+          id: `test:rock:${i}`,
+          kind: "rock",
+          radius: 65,
+          x: still.x + Math.cos(at) * 160,
+          y: still.y + Math.sin(at) * 160,
+        });
+      }
+      const played = how === "a Continue" ? resumed(977, model.save()) : model;
+      expect(secondsToMeet(() => still, played)).toBeLessThanOrEqual(MEETING_SECONDS);
+    },
+  );
+
+  it("meets Ada while she circles the site at 450", () => {
+    const model = resumed(977, launched(977 * 3).save());
+    const site = { ...siteOf(model) };
+    flyTo(model, { x: site.x + 450, y: site.y });
+    const ahead = () => {
+      const { player } = flightOf(model);
+      const at = Math.atan2(player.y - site.y, player.x - site.x) + 0.5;
+      return { x: site.x + Math.cos(at) * 450, y: site.y + Math.sin(at) * 450 };
+    };
+    expect(secondsToMeet(ahead, model)).toBeLessThanOrEqual(MEETING_SECONDS);
+  });
+
+  it("does not pursue Ada without sight before it has woken", () => {
+    const { model, site } = besideArrival(977, 600);
+    flyTo(model, { x: site.x + approach + 50, y: site.y });
+    endArrivalGrace(flightOf(model));
+    for (let i = 0; i < 40; i++) {
+      stepToward(model, flightOf(model).player);
+    }
+    expect(crewOf(model).some(({ enemy }) => enemy!.engaged)).toBe(false);
+  });
 });
