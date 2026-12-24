@@ -2,9 +2,9 @@
 
 The scenery that belongs to a story place and leads Ada to it
 ([Gameplay's rule](../gameplay/rules.md)). `art/tools/feature-trails.ts` writes the
-seed drift and `art/tools/smoke-bank.ts` the smoke, each one data file linked in its
-galaxy's manifest. Tech draws the marks at
-runtime; there are no sprites. A trail is field paint: it takes no keyline and lies
+seed drift, `art/tools/smoke-bank.ts` the smoke and `art/tools/spent-rocks.ts` the
+spent rocks, each a data file linked in its galaxy's manifest. Tech draws the first two
+as shapes at runtime; the rocks are sprites. A trail is field paint: it takes no keyline and lies
 above the backdrop and below every play object, pickup, marker and effect.
 
 ## Seed drift
@@ -77,3 +77,37 @@ Lengths are world units, and every point goes through the view projection.
 No two wisps touch, so nothing is drawn over another wisp. At their densest they cover
 about a fifth of a view. On Phantom's `#514955` (WCAG) the body `#6a5880` is 1.36:1 and
 the light `#8a74a4` 2.10:1.
+
+## Spent rocks
+
+`public/art/cartwheel/spent-rocks.json`, version 1, linked as `spentRocks`, and the
+sprites `spent-rock-{kind}-{n}` in `spent-rocks-sheet.svg`: drilled clay rubble along
+the trail to the mining hub. In each cluster the biggest rock leads towards the hub and
+the rest trail behind it. Dead drill pods sit on some of the large and medium rocks.
+
+| Kind     | Sprites | Mean radius (display px) | With a pod |
+| -------- | ------: | ------------------------ | ---------: |
+| `large`  |       5 | 29 to 47                 |          3 |
+| `medium` |       7 | 15 to 27                 |          2 |
+| `small`  |       6 | 8.5 to 13.5              |          0 |
+| `crumb`  |       5 | 3.6 to 6                 |          0 |
+
+- A rock is a tuple `[x, y, from, sprite]`: its place in world units, the density at
+  which it shows and its index in `sprites`. Draw the sprite upright on its pivot, never
+  turned or mirrored, so the light stays at the upper left.
+- `trail.rocks` repeat along the arm as the [seed drift](#seed-drift)'s marks do, `x`
+  along it from its tip and `y` across it. The density `g` runs evenly from
+  `density.tip` to `density.place`. Draw a rock whole when `g` at its place is `from` or
+  more, else not at all: a half-clear rock looks like a ghost.
+- Skip a rock before the tip or within `trail.clear` of the hub's position.
+- `patch.rocks` are the [lookalike](#lookalike), from its centre, always whole. Its
+  clusters lead both ways, so it points nowhere. Turn the places to any angle, the
+  sprites never.
+- Nothing moves. No two rocks overlap, at any angle of the trail.
+- Unlike an [asteroid](asteroids.md), a spent rock has no ink keyline, is clay
+  instead of neutral stone, and holds still; unlike the [spent mine](landmarks.md) it
+  has no glint or beams.
+
+On Cartwheel's `#BC9D90` (WCAG) the clay runs `#cbb0a4` 1.23:1, `#b8998b` 1.05, `#a68778`
+1.32, `#927466` 1.70, `#7d6155` 2.25 and `#66503f` 3.00; the bores `#5a463c` 3.52 and
+`#463630` 4.57; the pods `#aaa4b1` 1.03, `#857f8e` 1.54 and `#5f596a` 2.68.

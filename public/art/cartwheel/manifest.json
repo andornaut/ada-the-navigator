@@ -32164,6 +32164,328 @@
       "archetype": "capital",
       "family": "claim",
       "svgSheet": true
+    },
+    {
+      "id": "spent-rock-large-0",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 112,
+      "height": 131,
+      "displayWidth": 49,
+      "displayHeight": 57.3125,
+      "pivot": {
+        "x": 0.48214,
+        "y": 0.37405
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-large-1",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 108,
+      "height": 173,
+      "displayWidth": 47.25,
+      "displayHeight": 75.6875,
+      "pivot": {
+        "x": 0.64815,
+        "y": 0.44509
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-large-2",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 129,
+      "height": 128,
+      "displayWidth": 56.4375,
+      "displayHeight": 56,
+      "pivot": {
+        "x": 0.54264,
+        "y": 0.39063
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-large-3",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 130,
+      "height": 146,
+      "displayWidth": 56.875,
+      "displayHeight": 63.875,
+      "pivot": {
+        "x": 0.51538,
+        "y": 0.42466
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-large-4",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 222,
+      "height": 165,
+      "displayWidth": 97.125,
+      "displayHeight": 72.1875,
+      "pivot": {
+        "x": 0.46847,
+        "y": 0.41212
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-0",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 75,
+      "height": 59,
+      "displayWidth": 32.8125,
+      "displayHeight": 25.8125,
+      "pivot": {
+        "x": 0.45333,
+        "y": 0.40678
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-1",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 59,
+      "height": 70,
+      "displayWidth": 25.8125,
+      "displayHeight": 30.625,
+      "pivot": {
+        "x": 0.42373,
+        "y": 0.37143
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-2",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 99,
+      "height": 80,
+      "displayWidth": 43.3125,
+      "displayHeight": 35,
+      "pivot": {
+        "x": 0.48485,
+        "y": 0.375
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-3",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 75,
+      "height": 95,
+      "displayWidth": 32.8125,
+      "displayHeight": 41.5625,
+      "pivot": {
+        "x": 0.56,
+        "y": 0.4
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-4",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 125,
+      "height": 80,
+      "displayWidth": 54.6875,
+      "displayHeight": 35,
+      "pivot": {
+        "x": 0.4,
+        "y": 0.45
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-5",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 136,
+      "height": 117,
+      "displayWidth": 59.5,
+      "displayHeight": 51.1875,
+      "pivot": {
+        "x": 0.53676,
+        "y": 0.39316
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-medium-6",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 152,
+      "height": 110,
+      "displayWidth": 66.5,
+      "displayHeight": 48.125,
+      "pivot": {
+        "x": 0.49342,
+        "y": 0.43636
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-small-0",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 28,
+      "height": 34,
+      "displayWidth": 12.25,
+      "displayHeight": 14.875,
+      "pivot": {
+        "x": 0.53571,
+        "y": 0.44118
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-small-1",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 52,
+      "height": 34,
+      "displayWidth": 22.75,
+      "displayHeight": 14.875,
+      "pivot": {
+        "x": 0.53846,
+        "y": 0.41176
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-small-2",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 38,
+      "height": 60,
+      "displayWidth": 16.625,
+      "displayHeight": 26.25,
+      "pivot": {
+        "x": 0.57895,
+        "y": 0.48333
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-small-3",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 58,
+      "height": 32,
+      "displayWidth": 25.375,
+      "displayHeight": 14,
+      "pivot": {
+        "x": 0.56897,
+        "y": 0.375
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-small-4",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 67,
+      "height": 51,
+      "displayWidth": 29.3125,
+      "displayHeight": 22.3125,
+      "pivot": {
+        "x": 0.44776,
+        "y": 0.41176
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-small-5",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 69,
+      "height": 50,
+      "displayWidth": 30.1875,
+      "displayHeight": 21.875,
+      "pivot": {
+        "x": 0.55072,
+        "y": 0.32
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-crumb-0",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 20,
+      "height": 19,
+      "displayWidth": 8.75,
+      "displayHeight": 8.3125,
+      "pivot": {
+        "x": 0.45,
+        "y": 0.42105
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-crumb-1",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 19,
+      "height": 27,
+      "displayWidth": 8.3125,
+      "displayHeight": 11.8125,
+      "pivot": {
+        "x": 0.47368,
+        "y": 0.40741
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-crumb-2",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 27,
+      "height": 22,
+      "displayWidth": 11.8125,
+      "displayHeight": 9.625,
+      "pivot": {
+        "x": 0.48148,
+        "y": 0.40909
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-crumb-3",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 29,
+      "height": 30,
+      "displayWidth": 12.6875,
+      "displayHeight": 13.125,
+      "pivot": {
+        "x": 0.44828,
+        "y": 0.46667
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "spent-rock-crumb-4",
+      "path": "/art/cartwheel/spent-rocks-sheet.svg",
+      "svgSheet": true,
+      "width": 27,
+      "height": 24,
+      "displayWidth": 11.8125,
+      "displayHeight": 10.5,
+      "pivot": {
+        "x": 0.48148,
+        "y": 0.29167
+      },
+      "facing": "fixed"
     }
   ],
   "cartwheelDebris": "/art/cartwheel/debris.json",
@@ -32221,5 +32543,6 @@
     "visitor2": {
       "jets": "/art/cartwheel/friendly-visitor1-jets.json"
     }
-  }
+  },
+  "spentRocks": "/art/cartwheel/spent-rocks.json"
 }

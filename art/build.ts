@@ -162,6 +162,7 @@ const sets = {
       "whirlpool",
       "feature-trails",
       "smoke-bank",
+      "spent-rocks",
       "needle-channels",
       "needle-sky",
       "job-art",

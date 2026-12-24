@@ -1,13 +1,13 @@
 {
-  "contract": "30298313894540f986ec8752fff2615c89192bd10ec6c9fc91bedfcda03ed0d8",
+  "contract": "1cec44a445647490b3fcc92cf862c282899b4f5d9d4c26ecfa940b0b5648b647",
   "derivedInputs": {
     "world": "1d69195e3193ee802f8578264cbbe72999ab56c04d83d0628c77e2972f62e5a9"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "57ac281eb70f5834bed485fcc10ac3d874faa36488f1266c9c8325c1b5b472d7",
-    "art/build.ts": "1a51c900f67b971bc0fbb81176ce8371a454aa29bd4882d7aa9e8a4a121d0263",
+    "art/build-paths.json": "98b1b32e7c2b793db310f803052f51ff0dbf9ff0d06f5a5e17f80ce3e187e5a5",
+    "art/build.ts": "69ca4f45c8c5ee789275f6bd7e339fd9daf45a6626d8515e10c2c8373f3e331b",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
     "art/sources/whale-metadata.json": "7964461c2790534c4b6da8e1a3804d1f90ad3e1bc5693b3541054ad7c5afa1f2",
     "art/tools/aboard-title-ship.ts": "77e8a2cc1431d70002b36496dd1fd5574d9307c82c0e8d805d04f4bc0bba4851",
@@ -55,19 +55,20 @@
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "art/tools/smoke-bank.ts": "3f03b88343817dbe39a76783888d92b45aa2ffd301434a0cd18089e229214728",
     "art/tools/solid.ts": "afd12e40e7ecc8cc4ef16ef3ab179d34b02463bf4016400fa482f6573a7bd8dd",
+    "art/tools/spent-rocks.ts": "315b12a7ba7aa3409d8d41da1c3a2b016653982bc2060a300566d3839f8e5b7a",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
     "art/tools/station-models.ts": "1d751b77a6c149fb737d41e91795c9303b248863501d09aa8e889822ecea76d7",
     "art/tools/stations.ts": "fd6ae013a2d507cf481e3139be7640a701450a063157ded2d5284c1a2ace7274",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "art/tools/whirlpool.ts": "ea09c71bc7677c7f29e8a291bd624f4e0f18232065f6d44f88c3e0e797a960b4",
-    "art/world-check.ts": "4be6c567b44166102be096a4b8e6186d6a9ff170cfd5e4924ad4785f2eeeeeda",
+    "art/world-check.ts": "8443e4af2c34788f8439f9a4b895aa79ae9ce3473a644804bd980196d5b6c2ae",
     "package-lock.json": "8ceece8006c880e75f8643a747e2183a0f735749aac63b8307f1cab21ab8ddd7",
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/asteroids.json": "ac02d428599702c5c38e831147b13ddd820291f67b6002d4661e558da50bcca2",
     "public/art/cartwheel/enemies/hostileStationClaim-hardpoints.json": "f99475e57da05a26566a26bdd4a40db11b8b0d179756eb50c053138616212a14",
     "public/art/cartwheel/enemies/platformWheel-hardpoints.json": "3eff423e9843833dfe4e00f0106467c4f5b4972dfd459372c63cfc4be6e56e74",
-    "public/art/cartwheel/manifest.json": "b949bfbf0581d48f06227295f9be5f5b625d26c88e053df502d0a0d72ebe5d37",
+    "public/art/cartwheel/manifest.json": "6d2ae581b9647ab9fcc1c0d59a1d6db010146716f59a515d63e5960f3dbc9690",
     "public/art/cartwheel/ore-field.json": "0ca53379d65ef255d8b3da8e52bbfcecf065fa884a388d0f068f07790ba3b494",
     "public/art/enemies/archie-hardpoints.json": "6a7923e396c011a2890f8dd1324592e0ebe5e41916a7ec25bfd7789849241d52",
     "public/art/enemies/fleetCapital-hardpoints.json": "2c72bebb3c999c2db2fef435753208998124f89ea7f011694d44a13c18b2871a",
@@ -834,6 +835,8 @@
     "public/art/cartwheel/friendly-visitor1-sheet.svg": "526fb372c66a7ae675a914040dc075ed16e7f24e091cea0e55457eae8585145a",
     "public/art/cartwheel/friendly-visitor2-sheet.svg": "42e568b9c91d7a15bf63908e3c39d89c02a78a37962f760df1c029e931255c7f",
     "public/art/cartwheel/landmarks-sheet.svg": "74df95a26d8eb1285eaffb4e44eae9537e2edc1eda7fb51aece81946c62c6f1f",
+    "public/art/cartwheel/spent-rocks-sheet.svg": "0a10e0c50726caf7b863283125274a0f59b09abd77bb0b17cd5a1885685534a2",
+    "public/art/cartwheel/spent-rocks.json": "0b34c5b8c6e53afffe6d0b2199bf67eadd3f6ff7578e6ab9d3ea01587fd39ba2",
     "public/art/cartwheel/wheel-hub-sheet.svg": "eb92e94851f6b0630c22970628ee1a1d3a17272393d86046291be0fbefb74089",
     "public/art/friendly-whales.json": "3093e429cbf4242abc71f629150b765f2f9a93f10156c181c764918b4ecea602",
     "public/art/jobs.json": "8b5721c8f1ecc9711eebb4c0cf11428d8f0184b77cab83d162904c22579d0fa0",
@@ -919,6 +922,6 @@
   },
   "schema": 1,
   "sets": {
-    "world": "42e6ea18561cd2dc13a5d77f5c5c0f7f8c3dd05386e56cc0fad65ce050f7578b"
+    "world": "69cb399fea715c2cc8d55e9448c9511a70029fccc4a485dde2b76a3a1d807b27"
   }
 }
