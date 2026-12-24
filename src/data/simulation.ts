@@ -7,6 +7,6 @@ export const SIMULATION_STEP_SECONDS = 1 / 60;
  * rather than running it ahead in a burst.
  */
 export const FLIGHT_FRAME_STEPS = {
-  maxFrameMs: 200,
+  maxFrameMs: 50,
   stepMs: SIMULATION_STEP_SECONDS * 1000,
 } as const;

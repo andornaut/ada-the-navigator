@@ -322,21 +322,41 @@ describe("emergency return presentation", () => {
     flight.shield = scene.model.shieldMax;
     const started = flight.time;
     frame(300);
-    expect(flight.time - started).toBeCloseTo(0.2);
+    expect(flight.time - started).toBeCloseTo(0.05);
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(setRendering).toHaveBeenLastCalledWith(scene.game, scene, true);
     frame(10);
-    expect(flight.time - started).toBeCloseTo(0.2);
+    expect(flight.time - started).toBeCloseTo(0.05);
     frame(10);
-    expect(flight.time - started).toBeCloseTo(0.2 + 1 / 60);
+    expect(flight.time - started).toBeCloseTo(0.05 + 1 / 60);
 
     document.hidden = true;
     frame(60000);
     document.hidden = false;
     frame(60000);
-    expect(flight.time - started).toBeCloseTo(0.2 + 1 / 60);
+    expect(flight.time - started).toBeCloseTo(0.05 + 1 / 60);
     frame(20);
-    expect(flight.time - started).toBeCloseTo(0.2 + 2 / 60);
+    expect(flight.time - started).toBeCloseTo(0.05 + 2 / 60);
+  });
+
+  it("runs flight slower than real time through late frames, with its clocks in step", () => {
+    const { flight, frame, scene } = setup();
+    flight.shots = [];
+    flight.shield = scene.model.shieldMax;
+    const started = flight.time;
+    const clock = scene.flightClock;
+    // Ten frames of 100 ms: each steps 50 ms, and none of the rest is made up.
+    for (let i = 0; i < 10; i++) {
+      frame(100);
+    }
+    expect(flight.time - started).toBeCloseTo(0.5);
+    expect(scene.flightClock - clock).toBeCloseTo(500);
+    // Frames within the limit then keep real time again.
+    for (let i = 0; i < 10; i++) {
+      frame(50);
+    }
+    expect(flight.time - started).toBeCloseTo(1);
+    expect(scene.flightClock - clock).toBeCloseTo(1000);
   });
 
   it("snapshots specks only for the confirmed return, never during ordinary flight or its held presentation", () => {
