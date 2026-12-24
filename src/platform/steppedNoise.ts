@@ -85,12 +85,15 @@ export function whiteNoise(start = 1): () => number {
   };
 }
 
-/** Renders a voice at full gain. */
-export function renderSteppedNoise(
+/**
+ * Renders a voice at full gain. Each call of the result fills the samples up to an index, from
+ * where the last call ended.
+ */
+export function steppedNoise(
   samples: Float32Array,
   sampleRate: number,
   { duration, fadeIn, highpass, lowpass, ticks, volume }: SteppedNoise,
-): void {
+): (end: number) => void {
   const pole = (frequency: number) => ({
     level: 0,
     smoothing: 1 - Math.exp((-2 * Math.PI * frequency) / sampleRate),
@@ -101,22 +104,25 @@ export function renderSteppedNoise(
   const next = whiteNoise();
   let tick = -1;
   let held = 0;
-  for (let index = 0; index < samples.length; index++) {
-    const at = index / sampleRate;
-    const now = Math.floor(ticks(at));
-    if (now > tick) {
-      tick = now;
-      held = next() < 0 ? -1 : 1;
+  let index = 0;
+  return (end) => {
+    for (; index < end; index++) {
+      const at = index / sampleRate;
+      const now = Math.floor(ticks(at));
+      if (now > tick) {
+        tick = now;
+        held = next() < 0 ? -1 : 1;
+      }
+      let value = held * volume(at);
+      for (const stage of poles) {
+        value = stage.level += stage.smoothing * (value - stage.level);
+      }
+      if (removed) {
+        removed.level += removed.smoothing * (value - removed.level);
+        value -= removed.level;
+      }
+      const rise = at < fadeIn ? at / fadeIn : 1;
+      samples[index] = value * rise * Math.min(1, Math.max(0, duration - at) / FADE_OUT);
     }
-    let value = held * volume(at);
-    for (const stage of poles) {
-      value = stage.level += stage.smoothing * (value - stage.level);
-    }
-    if (removed) {
-      removed.level += removed.smoothing * (value - removed.level);
-      value -= removed.level;
-    }
-    const rise = at < fadeIn ? at / fadeIn : 1;
-    samples[index] = value * rise * Math.min(1, Math.max(0, duration - at) / FADE_OUT);
-  }
+  };
 }

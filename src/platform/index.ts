@@ -10,13 +10,8 @@ import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
 import { Music } from "./music.ts";
 import { LOWPASS_Q } from "./musicNodes.ts";
-import {
-  FADE_OUT,
-  renderSteppedNoise,
-  STEPPED_NOISES,
-  type SteppedVoice,
-  whiteNoise,
-} from "./steppedNoise.ts";
+import { NoiseBuffers } from "./noiseBuffers.ts";
+import { FADE_OUT, STEPPED_NOISES, type SteppedVoice } from "./steppedNoise.ts";
 
 export type { Music } from "./music.ts";
 
@@ -281,8 +276,8 @@ export class FeedbackSound {
   private flightBus: GainNode | undefined;
   private defeatBus: GainNode | undefined;
   private cueBus: GainNode | undefined;
-  private noiseBuffer: AudioBuffer | undefined;
-  private readonly steppedBuffers = new Map<SteppedVoice, AudioBuffer>();
+  /** Set with the context. */
+  private noises: NoiseBuffers | undefined;
   private defeatingUntil = -Infinity;
   private lastDamage = -Infinity;
   private lastTargetHit = -Infinity;
@@ -303,6 +298,7 @@ export class FeedbackSound {
     this.soundEnabled = value;
     if (turnedOn) {
       this.keeper?.open();
+      this.prepareNoises();
     }
     if (!value) {
       this.stopSounds();
@@ -323,7 +319,11 @@ export class FeedbackSound {
         source: {
           create: () => {
             const context = new AudioContext();
-            context.onstatechange = this.music.sync;
+            this.noises = new NoiseBuffers(context);
+            context.onstatechange = () => {
+              this.music.sync();
+              this.prepareNoises();
+            };
             return context;
           },
           kind: "lazy",
@@ -332,6 +332,13 @@ export class FeedbackSound {
       },
       gestureTarget,
     );
+  }
+
+  /** Renders the cues' noise once audio runs, so that no flight frame has to. */
+  private prepareNoises(): void {
+    if (this.runningContext()) {
+      this.noises!.prepare();
+    }
   }
 
   play(kinds: readonly FeedbackKind[]): void {
@@ -583,7 +590,7 @@ export class FeedbackSound {
     duration: number,
   ): void {
     const source = context.createBufferSource();
-    source.buffer = this.noiseSamples(context);
+    source.buffer = this.noises!.get("white");
     const filter = context.createBiquadFilter();
     filter.type = "bandpass";
     filter.frequency.setValueAtTime(frequency, at);
@@ -598,23 +605,6 @@ export class FeedbackSound {
       gain.disconnect();
     };
     source.start(at, 0, duration);
-  }
-
-  /** One noise buffer, 300 ms long, serves every cue. */
-  private noiseSamples(context: AudioContext): AudioBuffer {
-    if (!this.noiseBuffer) {
-      this.noiseBuffer = context.createBuffer(
-        1,
-        Math.ceil(context.sampleRate * 0.3),
-        context.sampleRate,
-      );
-      const samples = this.noiseBuffer.getChannelData(0);
-      const next = whiteNoise();
-      for (let index = 0; index < samples.length; index++) {
-        samples[index] = next();
-      }
-    }
-    return this.noiseBuffer;
   }
 
   private runningContext(): AudioContext | undefined {
@@ -688,7 +678,7 @@ export class FeedbackSound {
 
   private playCollision(context: AudioContext, output: AudioNode, at: number): void {
     const source = context.createBufferSource();
-    source.buffer = this.noiseSamples(context);
+    source.buffer = this.noises!.get("white");
     const filter = context.createBiquadFilter();
     filter.type = "bandpass";
     filter.frequency.value = crunch.bandpass;
@@ -746,7 +736,7 @@ export class FeedbackSound {
     level: number,
   ): void {
     const source = context.createBufferSource();
-    source.buffer = this.steppedSamples(context, voice);
+    source.buffer = this.noises!.get(voice);
     const gain = context.createGain();
     gain.gain.setValueAtTime(level, at);
     source.connect(gain).connect(output);
@@ -755,18 +745,6 @@ export class FeedbackSound {
       gain.disconnect();
     };
     source.start(at);
-  }
-
-  private steppedSamples(context: AudioContext, voice: SteppedVoice): AudioBuffer {
-    let buffer = this.steppedBuffers.get(voice);
-    if (!buffer) {
-      const { sampleRate } = context;
-      const noise = STEPPED_NOISES[voice];
-      buffer = context.createBuffer(1, Math.ceil(sampleRate * noise.duration), sampleRate);
-      renderSteppedNoise(buffer.getChannelData(0), sampleRate, noise);
-      this.steppedBuffers.set(voice, buffer);
-    }
-    return buffer;
   }
 
   /** A softened square wave whose pitch falls in a straight line. */
@@ -808,6 +786,7 @@ export class FeedbackSound {
     this.disposed = true;
     this.stopSounds();
     this.music.dispose();
+    this.noises?.dispose();
     this.keeper?.dispose();
   }
 }

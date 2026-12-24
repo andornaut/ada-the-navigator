@@ -8,7 +8,7 @@ import type { FlightAudio } from "../model/flight/index.ts";
 import { FakeAudio } from "../testing/fakeAudio.ts";
 import { markdownSection, markdownTable, tableRecords } from "../testing/markdownTable.ts";
 import { FeedbackSound } from "./index.ts";
-import { renderSteppedNoise, STEPPED_NOISES } from "./steppedNoise.ts";
+import { STEPPED_NOISES, steppedNoise } from "./steppedNoise.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -352,6 +352,9 @@ it("plays each defeat's beats as documented and fades its tail under the next de
   expect(first!.disconnect).not.toHaveBeenCalled();
 });
 
+const renderSteppedNoise = (...voice: Parameters<typeof steppedNoise>) =>
+  steppedNoise(...voice)(voice[0].length);
+
 /** Expects a random run of -1 and 1 that turns only on a tick, at the documented volume. */
 function expectSteps(
   entered: readonly number[],
@@ -535,6 +538,71 @@ it("plays the documented burn for a missile launch, Ada's louder than an enemy's
       expect(peak).toBeLessThan(1.05);
     }
     expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001);
+  }
+});
+
+it("renders every noise in short slices between frames once audio runs, and none again", () => {
+  vi.useFakeTimers();
+  try {
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 0.5));
+    const buffers: { samples: Float32Array }[] = [];
+    const contexts: FakeAudio[] = [];
+    vi.stubGlobal(
+      "AudioContext",
+      class extends FakeAudio {
+        override state = "suspended";
+        constructor() {
+          super();
+          contexts.push(this);
+          const create = this.createBuffer;
+          this.createBuffer = (...shape) => {
+            const buffer = create(...shape);
+            buffers.push({ samples: buffer.getChannelData() });
+            return buffer;
+          };
+        }
+      },
+    );
+    const sound = new FeedbackSound();
+    const page = new EventTarget();
+    sound.enabled = false;
+    sound.keepRunning(page);
+    page.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0]));
+    vi.runAllTimers();
+    // Music alone opens audio but needs no cue's noise.
+    expect(contexts[0]!.state).toBe("running");
+    expect(buffers).toEqual([]);
+
+    sound.enabled = true;
+    expect(buffers).toEqual([]);
+    const rendered = () =>
+      buffers.reduce((sum, { samples }) => sum + samples.findLastIndex(Boolean) + 1, 0);
+    let slices = 0;
+    let last = 0;
+    while (vi.getTimerCount() > 0) {
+      vi.runOnlyPendingTimers();
+      slices++;
+      const total = rendered();
+      expect(total - last).toBeLessThanOrEqual(4 * 512);
+      last = total;
+    }
+    expect(slices).toBeGreaterThan(10);
+    expect(buffers).toHaveLength(Object.keys(STEPPED_NOISES).length + 1);
+
+    const heavy = STEPPED_NOISES.heavyMissile;
+    const whole = new Float32Array(contexts[0]!.sampleRate * heavy.duration);
+    renderSteppedNoise(whole, contexts[0]!.sampleRate, heavy);
+    expect(buffers.some(({ samples }) => samples.every((value, at) => value === whole[at]))).toBe(
+      true,
+    );
+    sound.playFlight(["hit"], { blast: true, playerRelease: "heavyMissile" });
+    expect(buffers).toHaveLength(Object.keys(STEPPED_NOISES).length + 1);
+
+    sound.dispose();
+  } finally {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   }
 });
 
