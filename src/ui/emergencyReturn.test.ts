@@ -340,6 +340,31 @@ describe("emergency return presentation", () => {
     expect(flight.time - started).toBeCloseTo(0.05 + 2 / 60);
   });
 
+  it("takes a late frame's flight in one step and a Use press once", () => {
+    const { flight, frame, scene } = setup();
+    flight.shots = [];
+    flight.shield = scene.model.shieldMax;
+    const step = vi.spyOn(scene.model, "step");
+    const taken = () =>
+      step.mock.calls.map(([seconds, { use }]) => [Math.round(seconds * 60), use]);
+    scene.controls.sample.mockReturnValueOnce({
+      aim: { x: 0, y: 0 },
+      move: { x: 0, y: 0 },
+      use: true,
+    });
+    // A press on a frame that banks no whole slice waits for the next one.
+    frame(10);
+    expect(taken()).toEqual([]);
+    frame(45);
+    frame(34);
+    frame(16);
+    expect(taken()).toEqual([
+      [3, true],
+      [2, false],
+      [1, false],
+    ]);
+  });
+
   it("runs flight slower than real time through late frames, with its clocks in step", () => {
     const { flight, frame, scene, startRockBreaks, startZips } = setup();
     flight.shots = [];
