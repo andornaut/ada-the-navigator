@@ -48,15 +48,17 @@ export function heldFiles({ load }: Pick<GameScene, "load">): number {
 /**
  * Everything a jump to the galaxy asks for, one piece a step: its art, the art around the flight
  * Continue restores and the parts of the first frame. Yields false when a step was the last its
- * frame has time for.
+ * frame has time for, and returns false once a file fails.
  */
 export function* aheadPieces(
   scene: AheadContext &
     Parameters<typeof loadGalaxyAhead>[0] &
     Parameters<typeof prepareArrival>[0],
   galaxy: GalaxyNumber,
-): Generator<boolean, void> {
-  yield* loadGalaxyAhead(scene, galaxy);
+): Generator<boolean, boolean> {
+  if (!(yield* loadGalaxyAhead(scene, galaxy))) {
+    return false;
+  }
   const flight = scene.model.continueFlight;
   if (flight?.galaxy === galaxy) {
     const pieces = travelPieces(scene, flight, flight.player);
@@ -70,4 +72,5 @@ export function* aheadPieces(
   while (prepareArrival(scene, galaxy)) {
     yield false;
   }
+  return true;
 }

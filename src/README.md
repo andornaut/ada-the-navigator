@@ -235,7 +235,8 @@ selected on the map. Loading starts once the choice has stayed the same for
 in a late one, and shows no bar. Another choice, or leaving, drops what has not
 started, and one galaxy loaded ahead but not flown keeps its textures at most. The
 jump queues only what is left, so it is the same with none of the
-art here. A hidden page and a browser that asks to save data load nothing ahead.
+art here. Once a file fails, loading ahead stops until
+another choice or a touch, and the jump asks for the missing files again. A hidden page and a browser that asks to save data load nothing ahead.
 
 Both pages link `/manifest.webmanifest`, which installs the game at `/play/`.
 The build writes each icon in `src/build/pages/icons.ts` again under a content-hashed

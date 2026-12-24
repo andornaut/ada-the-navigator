@@ -113,7 +113,7 @@ import {
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
-import { queueRockSheetFrame } from "./sceneAssets/rockSheets.ts";
+import { loadPendingRockSheets, queueRockSheetFrame } from "./sceneAssets/rockSheets.ts";
 import type { Asset } from "./sceneShared.ts";
 
 interface MaterialCache {
@@ -496,12 +496,18 @@ function runEveryPiece(pieces: Iterator<void, void>): void {
 interface GalaxyArtQueue {
   /** Its flight begins, so every piece queues as soon as the manifest is here. */
   entered: boolean;
+  /** A file failed before the flight began, so the queue starts over when it does. */
+  failed: boolean;
   /** What takes too long for a frame of the page, so it waits for the jump. */
   readonly held: (() => void)[];
   /** Queues one more piece at each step, once the manifest is here. */
   pieces: Iterator<void, void> | undefined;
   /** Every piece has queued. */
   queued: boolean;
+  /** The enemy parts asked for before this galaxy's were. */
+  readonly parts: ReadonlySet<string>;
+  /** Stops watching for failed files. */
+  readonly unwatch: () => void;
 }
 
 const galaxyArtQueues = new WeakMap<AssetsContext, Map<GalaxyNumber, GalaxyArtQueue>>();
@@ -516,15 +522,54 @@ function queueEveryPiece(queue: GalaxyArtQueue): void {
   }
 }
 
+/** Forgets a galaxy's backdrop, whose data names its textures as it loads. */
+function forgetBackdrop(scene: AssetsContext, galaxy: GalaxyNumber): void {
+  scene.galaxyBackdrops.delete(galaxy);
+  scene.backdrops.delete(galaxy);
+  for (const key of [`backdrop-${galaxy}`, `backdrop-haze-${galaxy}`, `backdrop-band-${galaxy}`]) {
+    if (scene.cache.json.exists(key)) {
+      scene.cache.json.remove(key);
+    }
+  }
+}
+
+/** Forgets a queue with a failed file, so that whatever is not here is asked for again. */
+function forgetFailed(scene: AssetsContext, galaxy: GalaxyNumber, queue: GalaxyArtQueue): void {
+  queue.unwatch();
+  galaxyArtQueues.get(scene)?.delete(galaxy);
+  forgetBackdrop(scene, galaxy);
+  loadPendingRockSheets(scene);
+  for (const key of scene.partLoads) {
+    if (!queue.parts.has(key)) {
+      scene.partLoads.delete(key);
+    }
+  }
+}
+
 /** The galaxy's queue, which starts with its manifest and the data every galaxy shares. */
 function galaxyArtQueue(scene: AssetsContext, galaxy: GalaxyNumber): GalaxyArtQueue {
   const queues = getOrInsertComputed(scene, () => new Map(), galaxyArtQueues);
   const held = queues.get(galaxy);
-  if (held) {
+  if (held && !held.failed) {
     return held;
   }
-  const queue: GalaxyArtQueue = { entered: false, held: [], pieces: undefined, queued: false };
+  if (held) {
+    forgetFailed(scene, galaxy, held);
+  }
+  const fail = (): void => {
+    queue.failed = true;
+  };
+  const queue: GalaxyArtQueue = {
+    entered: false,
+    failed: false,
+    held: [],
+    parts: new Set(scene.partLoads),
+    pieces: undefined,
+    queued: false,
+    unwatch: () => scene.load.off(Loader.Events.FILE_LOAD_ERROR, fail),
+  };
   queues.set(galaxy, queue);
+  scene.load.on(Loader.Events.FILE_LOAD_ERROR, fail);
   // Any galaxy's rescue draws the tow line, so it loads with the first flight.
   for (const [key, path] of [
     ["tow", scene.manifest.tow],
@@ -540,13 +585,22 @@ function galaxyArtQueue(scene: AssetsContext, galaxy: GalaxyNumber): GalaxyArtQu
     scene.load.once("filecomplete-json-backdrop-layers", () => readBackdrop(scene));
   }
   const ready = (): void => {
+    const known = held && scene.galaxyManifests.get(galaxy);
+    if (known) {
+      queueCoralEnemyData(scene, known.assets, known.sidecars);
+    }
     queue.pieces = galaxyPieces(scene, undefined, galaxy);
     if (queue.entered) {
       queueEveryPiece(queue);
     }
   };
   const path = scene.galaxyManifestPaths[galaxy];
-  if (scene.galaxyManifests.has(galaxy) || !path) {
+  if (
+    scene.galaxyManifests.has(galaxy) ||
+    !path ||
+    // Here since another choice dropped this one, and the loader takes no file it holds.
+    scene.cache.json.exists(galaxyManifestKey(galaxy))
+  ) {
     ready();
   } else {
     scene.load.once(`filecomplete-json-${galaxyManifestKey(galaxy)}`, ready);
@@ -567,6 +621,7 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
   const queue = galaxyArtQueue(scene, galaxy);
   const loaded = queue.queued && !scene.load.isLoading();
   queue.entered = true;
+  queue.unwatch();
   queueEveryPiece(queue);
   for (const queueHeld of queue.held.splice(0)) {
     queueHeld();
@@ -587,15 +642,23 @@ const borrowedKey = (
   { archetype, family }: { readonly archetype?: string; readonly family?: string | undefined },
 ): string => [galaxy, family, archetype].join(":");
 
+/** The textures the scene's objects use, shown or not. */
+function usedTextures(objects: readonly GameObjects.GameObject[]): string[] {
+  return objects.flatMap((object) => {
+    const { list = [], texture } = object as Partial<GameObjects.Container & GameObjects.Image>;
+    return [...(texture ? [texture.key] : []), ...usedTextures(list)];
+  });
+}
+
 /**
  * Removes the textures of a galaxy loaded ahead whose flight never began, so that looking
- * through the map holds one such galaxy at most. Core's textures, those of galaxies flown and
- * those a flight borrowed stay. Its next load asks for the rest again.
+ * through the map holds one such galaxy at most. Core's textures, those of galaxies flown, those a
+ * flight borrowed and those any object uses stay. Its next load asks for the rest again.
  */
 function releaseGalaxyAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
   const manifest = scene.galaxyManifests.get(galaxy);
   const backdrop = scene.galaxyBackdrops.get(galaxy);
-  const kept = new Set(scene.coreAssetIds);
+  const kept = new Set([...scene.coreAssetIds, ...usedTextures(scene.children.list)]);
   for (const flown of scene.galaxyLoads) {
     for (const { id } of scene.galaxyManifests.get(flown)?.assets ?? []) {
       kept.add(id);
@@ -617,14 +680,7 @@ function releaseGalaxyAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
       scene.textures.remove(key);
     }
   }
-  // The backdrop's data names its textures as it loads.
-  scene.galaxyBackdrops.delete(galaxy);
-  scene.backdrops.delete(galaxy);
-  for (const key of [`backdrop-${galaxy}`, `backdrop-haze-${galaxy}`, `backdrop-band-${galaxy}`]) {
-    if (scene.cache.json.exists(key)) {
-      scene.cache.json.remove(key);
-    }
-  }
+  forgetBackdrop(scene, galaxy);
 }
 
 /** Releases every galaxy loaded ahead but this one and those flown. */
@@ -633,6 +689,7 @@ function releaseOthersAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
   let released = false;
   for (const [other, queue] of queues ?? []) {
     if (other !== galaxy && !queue.entered) {
+      queue.unwatch();
       queues!.delete(other);
       releaseGalaxyAhead(scene, other);
       released = true;
@@ -645,23 +702,35 @@ function releaseOthersAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
 }
 
 /**
- * Queues a galaxy's art before its flight, one piece a step: false once the step waits for the
- * manifest. Its flight queues only the pieces not taken here.
+ * Queues a galaxy's art before its flight, one piece a step, and waits until it is here: a step is
+ * false while it waits. Its flight queues only the pieces not taken here. Returns false, for the
+ * flight to ask again, once a file fails.
  */
 export function* loadGalaxyAhead(
   scene: AssetsContext,
   galaxy: GalaxyNumber,
-): Generator<boolean, void> {
+): Generator<boolean, boolean> {
   if (scene.galaxyLoads.has(galaxy)) {
-    return;
+    return true;
   }
   releaseOthersAhead(scene, galaxy);
   const queue = galaxyArtQueue(scene, galaxy);
-  while (!queue.queued) {
-    queueNextPiece(queue);
-    scene.load.start();
-    yield queue.pieces !== undefined;
+  scene.load.start();
+  while (!queue.failed && (!queue.queued || scene.load.isLoading())) {
+    if (queue.queued) {
+      yield false;
+    } else if (queue.pieces) {
+      queueNextPiece(queue);
+      scene.load.start();
+      yield true;
+    } else if (scene.load.isLoading()) {
+      yield false;
+    } else {
+      // The manifest came to nothing.
+      queue.failed = true;
+    }
   }
+  return !queue.failed;
 }
 
 /**

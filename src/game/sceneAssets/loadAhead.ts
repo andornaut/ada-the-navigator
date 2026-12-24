@@ -16,8 +16,11 @@ interface AheadPorts<T> {
   /** The files the loader holds. */
   readonly files: () => number;
   readonly now: () => number;
-  /** A destination's pieces, one a step: false when no other piece may start this frame. */
-  readonly pieces: (destination: T) => Iterator<boolean, void>;
+  /**
+   * A destination's pieces, one a step: false when no other piece may start this frame. The last
+   * step returns false when the destination gave up.
+   */
+  readonly pieces: (destination: T) => Iterator<boolean, boolean>;
 }
 
 /** Loads the current destination ahead. Another destination, or none, drops what has not started. */
@@ -25,11 +28,13 @@ export class LoadAhead<T> {
   private readonly ports: AheadPorts<T>;
   private destination: T | null = null;
   private finished: T | null = null;
+  /** The finished destination gave up. */
+  private gaveUp = false;
   private last = 0;
   private late = false;
   /** The running mean of the page's frames, in ms. */
   private mean = 0;
-  private pieces: Iterator<boolean, void> | null = null;
+  private pieces: Iterator<boolean, boolean> | null = null;
   private since = 0;
   /** Files of a destination that was dropped may still wait. */
   private trailing = false;
@@ -51,9 +56,16 @@ export class LoadAhead<T> {
     return this.late ? 0 : LOAD_AHEAD.sliceMs;
   }
 
-  /** The player touched the page: it stays free of loading until it has settled again. */
+  /**
+   * The player touched the page: it stays free of loading until it has settled again. A
+   * destination that gave up then tries once more.
+   */
   touched(): void {
     this.since = this.ports.now();
+    if (this.gaveUp) {
+      this.finished = null;
+      this.gaveUp = false;
+    }
   }
 
   frame(destination: T | null): void {
@@ -63,6 +75,7 @@ export class LoadAhead<T> {
     if (destination !== (this.destination ?? this.finished)) {
       this.destination = destination;
       this.finished = null;
+      this.gaveUp = false;
       this.late = false;
       this.mean = 0;
       this.trailing = this.pieces !== null;
@@ -94,6 +107,7 @@ export class LoadAhead<T> {
       const { done, value } = this.pieces.next();
       if (done) {
         this.finished = this.destination;
+        this.gaveUp = !value;
         this.destination = null;
         return;
       }

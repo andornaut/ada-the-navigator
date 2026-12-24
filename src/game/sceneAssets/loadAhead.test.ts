@@ -4,7 +4,7 @@ import { LOAD_AHEAD, LoadAhead } from "./loadAhead.ts";
 
 /** A page that draws a frame each 16 ms over destinations of ten pieces each. */
 function fixture() {
-  const page = { cost: 1, files: 0, more: true, now: 1000 };
+  const page = { cost: 1, files: 0, fine: true, more: true, now: 1000 };
   const taken: string[] = [];
   const ahead = new LoadAhead<string>({
     files: () => page.files,
@@ -15,6 +15,7 @@ function fixture() {
         page.now += page.cost;
         yield page.more;
       }
+      return page.fine;
     },
   });
   const frame = (destination: string | null, elapsed = 16) => {
@@ -122,4 +123,27 @@ it("stops while the player touches the page, and goes on once it has settled", (
   expect(taken).toHaveLength(3);
   frame("a");
   expect(taken).toHaveLength(6);
+});
+
+it("tries a destination that gave up again only after a touch or another choice", () => {
+  const { ahead, frame, page, settle, taken } = fixture();
+  page.fine = false;
+  const rest = (destination: string) => {
+    settle(destination);
+    for (let step = 0; step < 50; step++) {
+      frame(destination);
+    }
+  };
+  rest("a");
+  rest("a");
+  expect(taken).toHaveLength(10);
+  expect(ahead.waiting).toBe(false);
+  ahead.touched();
+  rest("a");
+  expect(taken).toHaveLength(20);
+  page.fine = true;
+  rest("b");
+  ahead.touched();
+  rest("b");
+  expect(taken).toHaveLength(30);
 });

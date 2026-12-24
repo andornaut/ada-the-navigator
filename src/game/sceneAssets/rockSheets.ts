@@ -49,6 +49,13 @@ interface RockSheetPorts<Scene extends RockSheetScene> {
 
 const loadingRockSheets = new WeakMap<RockSheetScene, Map<string, string[]>>();
 
+/** Asks again for each sheet not here yet; the loader ignores one on its way. */
+export function loadPendingRockSheets(scene: RockSheetScene): void {
+  for (const path of loadingRockSheets.get(scene)?.keys() ?? []) {
+    scene.load.xml(vectorSheetKey(path), path);
+  }
+}
+
 /** Queue a registered sheet frame, returning false for standalone SVGs. */
 export function queueRockSheetFrame<Scene extends RockSheetScene>(
   scene: Scene,
