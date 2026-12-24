@@ -537,14 +537,14 @@ galaxy's own palette. Every galaxy has nebulae, wrecks and beacons plus two
 kinds of its own, and new placements draw evenly among its five kinds. Wrecks
 are old hulls with no one aboard.
 
-| Galaxy    | Own landmark kinds       | Keys                       | Look                                                                    |
-| --------- | ------------------------ | -------------------------- | ----------------------------------------------------------------------- |
-| Sunflower | Seed cloud, Sunstone     | `seedCloud`, `sunstone`    | A drift of golden spores; a warm glowing boulder                        |
-| Whirlpool | Ice comet, Eddy          | `iceComet`, `eddy`         | A tumbling comet with a teal tail; a slow vortex of glittering dust     |
-| Needle    | Old gate, Spire          | `oldGate`, `spire`         | A ring of ancient carved stone; a tall thin crystal                     |
-| Andromeda | Star nursery, Rogue moon | `starNursery`, `rogueMoon` | A bright cloud with young stars; a lone cratered moon                   |
-| Cartwheel | Spent mine, Geode        | `spentMine`, `geode`       | A hollowed asteroid with old scaffolds; a split rock lined with crystal |
-| Phantom   | Ghost light, Echo shell  | `ghostLight`, `echoShell`  | A pale light that drifts and fades; a hollow shell that hums            |
+| Galaxy    | Own landmark kinds       | Keys                       | Look                                                                                                                       |
+| --------- | ------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Seed cloud, Sunstone     | `seedCloud`, `sunstone`    | A drift of golden spores; a small sun with sixteen pointed rays                                                            |
+| Whirlpool | Ice comet, Eddy          | `iceComet`, `eddy`         | A comet breaking up, with a teal tail; a slow vortex of glittering dust                                                    |
+| Needle    | Old gate, Crystal web    | `oldGate`, `crystalWeb`    | A ring of ancient carved stone; eight long crystal points around a lavender centre, strung with thread like a spider's web |
+| Andromeda | Star nursery, Rogue moon | `starNursery`, `rogueMoon` | A bright cloud with young stars; a lone cratered moon                                                                      |
+| Cartwheel | Spent mine, Geode        | `spentMine`, `geode`       | A hollowed asteroid with old scaffolds; a split rock lined with crystal                                                    |
+| Phantom   | Ghost light, Echo shell  | `ghostLight`, `echoShell`  | A pale light that drifts and fades; a hollow shell that hums                                                               |
 
 Seeded placements extend to the maximum placement radius from the galaxy's
 origin, retaining the landmark spacing and the clearance from stations and story
@@ -691,7 +691,7 @@ Each galaxy's own landmark kinds use these four canonical names, in order:
 | Whirlpool | Ice comet    | Frost Tail, Teal Comet, Snowball Comet, Glacier Wanderer           |
 | Whirlpool | Eddy         | Little Eddy, Spinning Eddy, Glitter Swirl, Slow Spiral             |
 | Needle    | Old gate     | Carved Gate, Thimble Arch, Weaver's Gate, Old Eye Gate             |
-| Needle    | Spire        | Crystal Spire, Needle Spire, Thin Spire, Pinpoint Spire            |
+| Needle    | Crystal web  | Lavender Web, Crystal Lace, Dewdrop Web, Spinner's Star            |
 | Andromeda | Star nursery | Cradle Cloud, Little Star Nursery, Sparkle Nest, Young Light Cloud |
 | Andromeda | Rogue moon   | Wandering Moon, Lonely Moon, Pocked Moon, Drifter Moon             |
 | Cartwheel | Spent mine   | Empty Mine, Old Dig Site, Hollow Shaft, Scaffold Rock              |
