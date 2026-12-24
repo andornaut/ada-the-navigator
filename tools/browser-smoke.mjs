@@ -1143,7 +1143,7 @@ try {
     { CONTENT },
     { MAP_JUMP_COST },
     { ensureDestination, populateFlight, routeBlocked, teleport: teleportFlight },
-    { relaunch, supportEntropy },
+    { pinnedRandomValues, relaunch, seedLaunches, supportEntropy },
     { SAVE_RESTORE, SAVE_VERSION, restoreSave: restoreCalm },
     { ACHIEVEMENTS },
     { ACHIEVEMENTS_PER_PAGE },
@@ -2146,53 +2146,58 @@ try {
   );
   events.checks.push("Reload resumes the persisted flight without regeneration");
 
-  const safeInput = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  safeInput.startGalaxy(1);
-  Object.assign(safeInput.state.progress[1], {
-    introduced: true,
-    stage: 1,
-    questItem: "food",
-    known: ["growers"],
-    discoveries: 1,
-  });
-  assert.ok(safeInput.state.flight, "Safe input fixture requires a real flight");
-  const friendly = ensureDestination(CONTENT, "growers", safeInput.state.flight);
-  assert.equal(
-    teleportFlight(CONTENT, "growers", safeInput.state.flight),
-    true,
-    "Safe input fixture must reach Growers",
-  );
-  assert.deepEqual(safeInput.state.flight.player, { x: friendly.x, y: friendly.y });
-  // Chapter one's stage places a quest guard on the Growers route; salvaged, it is powered down and
-  // no longer blocks the way in (routeBlocked via src/model/flight/routeGuards.ts), so Talk is
-  // offered there. Its support fighter is already defeated, so nothing engages Ada. Enemy AI
-  // derives its disabled effect from `salvaged`, so the stored `disabled` flag alone does not stop
-  // its weapons.
-  const growersGuards = new Set(
-    safeInput.state.flight.objects
-      .filter((guard) => guard.kind === "enemy" && guard.routeId === "growers")
-      .map(({ id }) => id),
-  );
-  safeInput.state.flight.objects = safeInput.state.flight.objects.filter(
-    (actor) => !growersGuards.has(actor.enemy?.escortOf),
-  );
-  for (const guard of safeInput.state.flight.objects) {
-    if (growersGuards.has(guard.id)) {
-      guard.enemy.salvaged = true;
+  // Ada at the Growers on an open route, in a world made from `entropy`.
+  function safeFlight(entropy) {
+    const safeInput = new GameModel(CONTENT, entropy, SAVE_RESTORE);
+    safeInput.startGalaxy(1);
+    Object.assign(safeInput.state.progress[1], {
+      introduced: true,
+      stage: 1,
+      questItem: "food",
+      known: ["growers"],
+      discoveries: 1,
+    });
+    assert.ok(safeInput.state.flight, "Safe input fixture requires a real flight");
+    const friendly = ensureDestination(CONTENT, "growers", safeInput.state.flight);
+    assert.equal(
+      teleportFlight(CONTENT, "growers", safeInput.state.flight),
+      true,
+      "Safe input fixture must reach Growers",
+    );
+    assert.deepEqual(safeInput.state.flight.player, { x: friendly.x, y: friendly.y });
+    // Chapter one's stage places a quest guard on the Growers route; salvaged, it is powered down and
+    // no longer blocks the way in (routeBlocked via src/model/flight/routeGuards.ts), so Talk is
+    // offered there. Its support fighter is already defeated, so nothing engages Ada. Enemy AI
+    // derives its disabled effect from `salvaged`, so the stored `disabled` flag alone does not stop
+    // its weapons.
+    const growersGuards = new Set(
+      safeInput.state.flight.objects
+        .filter((guard) => guard.kind === "enemy" && guard.routeId === "growers")
+        .map(({ id }) => id),
+    );
+    safeInput.state.flight.objects = safeInput.state.flight.objects.filter(
+      (actor) => !growersGuards.has(actor.enemy?.escortOf),
+    );
+    for (const guard of safeInput.state.flight.objects) {
+      if (growersGuards.has(guard.id)) {
+        guard.enemy.salvaged = true;
+      }
     }
+    assert.equal(
+      routeBlocked("growers", safeInput.state.flight),
+      false,
+      "The safe input fixture's Growers route is open",
+    );
+    // The first flight's move and aim lessons are seen, so no lesson line holds the notice slot the
+    // save status yields to (src/ui/notice.ts).
+    safeInput.state.seenConversations.push("lesson:move", "lesson:aim");
+    // Every flight follows the prologue, which unlocks the Paused card's Map and New Navigator.
+    safeInput.state.prologueSeen = true;
+    safeInput.state.achievements.unlocked.push(ACHIEVEMENTS[0].id);
+    assert.equal(safeInput.state.flight.freshChunk, null);
+    return safeInput;
   }
-  assert.equal(
-    routeBlocked("growers", safeInput.state.flight),
-    false,
-    "The safe input fixture's Growers route is open",
-  );
-  // The first flight's move and aim lessons are seen, so no lesson line holds the notice slot the
-  // save status yields to (src/ui/notice.ts).
-  safeInput.state.seenConversations.push("lesson:move", "lesson:aim");
-  // Every flight follows the prologue, which unlocks the Paused card's Map and New Navigator.
-  safeInput.state.prologueSeen = true;
-  safeInput.state.achievements.unlocked.push(ACHIEVEMENTS[0].id);
-  assert.equal(safeInput.state.flight.freshChunk, null);
+  const safeInput = safeFlight(supportEntropy);
   const safeSerialized = safeInput.save();
   assert.deepEqual(relaunch(CONTENT, safeSerialized).state, safeInput.state);
   // What the browser loads: a coast there meets no rocks or enemies.
@@ -7473,6 +7478,10 @@ try {
   // with collection. With the flight clock paused, drifting scenery cannot pull in new spin
   // sets during sampling. The visible canvas still draws and updates its SVG rasters.
   {
+    // A fixed world: memory rises with each texture drawn at a new scale, so a random world would
+    // pass or fail by its rocks in view. This one draws about 26 of them, more than most worlds.
+    seedLaunches(14);
+    const resizeSerialized = safeFlight(() => pinnedRandomValues(new Uint32Array(1))[0]).save();
     const probe = await browser.newContext({
       hasTouch: true,
       viewport: { height: 720, width: 1280 },
@@ -7620,7 +7629,7 @@ try {
           return createElement.call(this, tag, ...rest);
         };
       },
-      { key: storageKey, serialized: safeSerialized },
+      { key: storageKey, serialized: resizeSerialized },
     );
     const tab = await probe.newPage();
     tab.setDefaultTimeout(15000);
