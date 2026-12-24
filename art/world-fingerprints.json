@@ -388,7 +388,7 @@
     "src/model/exploredFrameCost.test.ts": "05b47b6746cff29d3f2811ebc9d035a71671f159eb9c26f12a5860299ccc551d",
     "src/model/exploredMap.test.ts": "79874308fa2fcc2ff2a789f2c526b22fbbb8d62095495c5cb883fd0a5d166f94",
     "src/model/exploredStations.ts": "84245aad36902855c8e0dab94368e1bd31ec69ebb9fdd31ca9cd07a071f55843",
-    "src/model/familyPlacement.test.ts": "fef5f2ad7b15e912fba00dfbade5d39bf6fbb1aaada50308161af9f31461a39c",
+    "src/model/familyPlacement.test.ts": "de651706a698f35d88b404df4f2dce8f2bd23168d734ce7d50c8ae2f2389e2be",
     "src/model/familyPlacementFallback.test.ts": "d0bf86668cb20930ba1a3f1460f42460c18091bdfe16d6682f89f8ca9d8f520a",
     "src/model/featureTrails.test.ts": "083ac88cf6024c48ba018b471376c8f0322f5df25439b83e9b1016cc4f0a5d05",
     "src/model/featureTrails.ts": "9ad8bd4caca2b68229276b94b8ea8d02534eec5e846e8cb1ac0f30a32aa7e7d4",
