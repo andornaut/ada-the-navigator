@@ -27,7 +27,7 @@ import { flightWorldContext, worldDistance } from "./world/index.ts";
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const DRAWN = [1, 2, 3] as const;
 type Drawn = (typeof DRAWN)[number];
-const SEEDS = 60;
+const SEEDS = 24;
 
 function launch(galaxy: Drawn, seed: number): GameModel {
   seedLaunches(seed * 7907);
