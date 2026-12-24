@@ -167,7 +167,7 @@ export type GalaxyLandmarkKind =
   | "iceComet"
   | "eddy"
   | "oldGate"
-  | "spire"
+  | "crystalWeb"
   | "starNursery"
   | "rogueMoon"
   | "spentMine"
@@ -190,7 +190,7 @@ export const GALAXY_LANDMARK_KINDS: Readonly<
   1: ["seedCloud", "sunstone"],
   2: ["spentMine", "geode"],
   3: ["iceComet", "eddy"],
-  4: ["oldGate", "spire"],
+  4: ["oldGate", "crystalWeb"],
   5: ["starNursery", "rogueMoon"],
   6: ["ghostLight", "echoShell"],
 };

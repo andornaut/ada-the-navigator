@@ -126,6 +126,7 @@ const threatDisc = (marker: Pick<PennyMarker, "identified" | "symbol">): boolean
   marker.identified && threatSymbol(marker.symbol);
 const markerNames: Readonly<Record<PennyMarker["symbol"], string>> = {
   beacon: "Beacon",
+  crystalWeb: "Crystal web",
   destination: "Destination",
   echoShell: "Echo shell",
   eddy: "Eddy",
@@ -145,7 +146,6 @@ const markerNames: Readonly<Record<PennyMarker["symbol"], string>> = {
   salvagers: "Outpost",
   seedCloud: "Seed cloud",
   spentMine: "Spent mine",
-  spire: "Spire",
   starNursery: "Star nursery",
   station: "Station",
   sunstone: "Sunstone",

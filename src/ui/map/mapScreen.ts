@@ -254,6 +254,7 @@ export function mapScreenLabels(strings: Labels): MapScreenLabels {
     typeLine: label("mapTypeLine"),
     types: {
       beacon: label("mapKindBeacon"),
+      crystalWeb: label("mapKindCrystalWeb"),
       echoShell: label("mapKindEchoShell"),
       eddy: label("mapKindEddy"),
       geode: label("mapKindGeode"),
@@ -266,7 +267,6 @@ export function mapScreenLabels(strings: Labels): MapScreenLabels {
       rogueMoon: label("mapKindRogueMoon"),
       seedCloud: label("mapKindSeedCloud"),
       spentMine: label("mapKindSpentMine"),
-      spire: label("mapKindSpire"),
       starNursery: label("mapKindStarNursery"),
       station: label("mapKindStation"),
       story: label("mapKindStory"),

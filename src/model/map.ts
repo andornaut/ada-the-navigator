@@ -68,6 +68,7 @@ export type MapPlaceType = LandmarkKind | "holodisk" | "outpost" | "station" | "
 
 const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   beacon: "beacon",
+  crystalWeb: "crystalWeb",
   destination: "story",
   echoShell: "echoShell",
   eddy: "eddy",
@@ -84,7 +85,6 @@ const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   salvagers: "outpost",
   seedCloud: "seedCloud",
   spentMine: "spentMine",
-  spire: "spire",
   starNursery: "starNursery",
   station: "station",
   sunstone: "sunstone",

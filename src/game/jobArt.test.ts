@@ -164,7 +164,7 @@ describe("the station jobs' art in flight", () => {
         "rogueMoon",
         "seedCloud",
         "spentMine",
-        "spire",
+        "crystalWeb",
         "starNursery",
         "sunstone",
       ].sort(),
@@ -196,7 +196,7 @@ describe("the station jobs' art in flight", () => {
     for (const [kind, id] of [
       ["sunstone", "landmark-sunstone"],
       ["oldGate", "landmark-old-gate"],
-      ["spire", "landmark-spire"],
+      ["crystalWeb", "landmark-crystal-web"],
       ["rogueMoon", "landmark-rogue-moon"],
       ["spentMine", "landmark-spent-mine"],
       ["geode", "landmark-geode"],

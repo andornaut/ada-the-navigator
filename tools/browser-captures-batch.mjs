@@ -169,7 +169,7 @@ const GALAXY_KIND_SITES = [
   [3, "iceComet", "landmark:3:77"],
   [3, "eddy", "landmark:3:75"],
   [4, "oldGate", "landmark:4:67"],
-  [4, "spire", "landmark:4:50"],
+  [4, "crystalWeb", "landmark:4:50"],
   [5, "starNursery", "landmark:5:42"],
   [5, "rogueMoon", "landmark:5:68"],
   [6, "ghostLight", "landmark:6:30"],
