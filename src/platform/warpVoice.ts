@@ -31,7 +31,7 @@ const build = (gain: number, share: number) =>
 const powerUp = {
   fadeIn: 0.03,
   fadeOut: 0.05,
-  noise: { glide: glide(140, 1100, BUILD), level: build(0.0113, 0.05), q: lowpassQ(0.9) },
+  noise: { glide: glide(140, 1100, BUILD), level: build(0.0105, 0.05), q: lowpassQ(0.9) },
   rumble: {
     glide: glide(44, 74, BUILD),
     harmonics: [
@@ -41,11 +41,11 @@ const powerUp = {
       [4, 0.3],
       [6, 0.15],
     ],
-    level: build(0.0051, 0.1),
+    level: build(0.0048, 0.1),
   },
   triangles: [
-    { glide: glide(160, 640, BUILD), level: build(0.0014, 0) },
-    { glide: glide(241, 965, BUILD), level: build(0.001, 0) },
+    { glide: glide(160, 640, BUILD), level: build(0.0013, 0) },
+    { glide: glide(241, 965, BUILD), level: build(0.0009, 0) },
   ],
 } as const;
 const thud: Tone = {
@@ -53,7 +53,7 @@ const thud: Tone = {
   decay: 0.5,
   duration: 1.9,
   from: 130,
-  gain: 0.0164,
+  gain: 0.0153,
   harmonics: [
     [1, 1],
     [2, 0.5],
@@ -66,14 +66,14 @@ const thud: Tone = {
 };
 const boomNoise = {
   envelope: { attack: 0.008, decay: 0.34, hold: 1.5, release: 0.3 },
-  gain: 0.0156,
+  gain: 0.0146,
   glide: glide(2600, 110, 0.9),
   q: lowpassQ(0.75),
 };
 const windDown = {
   after: 0.17,
   envelope: { attack: 0.2, decay: 0.33, hold: 1, release: 0.2 },
-  gain: 0.0065,
+  gain: 0.0061,
   glide: glide(1500, 220, 1),
   q: 1.2,
 };

@@ -21,9 +21,9 @@ export type { WarpPhase } from "./warpVoice.ts";
 type ToneKind = Exclude<FeedbackKind, EventCue | HitKind>;
 // art/flight-sound.md "Loudness levels": each tone's start and end in Hz, and its gain.
 const tones: Record<ToneKind, readonly [number, number, number]> = {
-  credit: [520, 780, 0.0097],
+  credit: [520, 780, 0.0091],
   deposit: [440, 660, 0.0109],
-  pickup: [520, 780, 0.0097],
+  pickup: [520, 780, 0.0091],
   teleport: [160, 640, 0.025],
 };
 
@@ -40,9 +40,9 @@ const cueVoices = {
     ["triangle", 270, 1047, 1047, 0.0077, 50, 280],
   ],
   blast: [
-    ["noise", 0, 1900, 0.0285, 45],
-    ["noise", 30, 420, 0.0323, 220],
-    ["triangle", 20, 260, 70, 0.0133, 150, 180],
+    ["noise", 0, 1900, 0.0269, 45],
+    ["noise", 30, 420, 0.0305, 220],
+    ["triangle", 20, 260, 70, 0.0126, 150, 180],
   ],
   criticalShield: [
     ["sine", 0, 392, 392, 0.0221, 50, 90],
@@ -59,8 +59,8 @@ const cueVoices = {
     ["triangle", 510, 294, 220, 0.019, 240, 300],
   ],
   minePop: [
-    ["noise", 0, 950, 0.0297, 50],
-    ["triangle", 0, 340, 120, 0.021, 60, 75],
+    ["noise", 0, 950, 0.0277, 50],
+    ["triangle", 0, 340, 120, 0.0196, 60, 75],
   ],
   outOfAmmo: [
     ["noise", 0, 2400, 0.02, 18],
@@ -99,8 +99,8 @@ const actionTones = {
 type ActionCue = keyof typeof actionTones | "useRefused";
 // art/flight-sound.md "Laser voices", in Hz and seconds.
 const zaps = {
-  enemy: { decay: 0.2, fall: 0.18, from: 830, gain: 0.0042, to: 630 },
-  player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0041, to: 110 },
+  enemy: { decay: 0.2, fall: 0.18, from: 830, gain: 0.005, to: 630 },
+  player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0048, to: 110 },
 } as const;
 const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
 // art/flight-sound.md "Collision voice", in Hz and seconds.
@@ -159,7 +159,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
     tones: [[0, buzz([900, 150], 0.08, 0.0062, 0.09, 0.3)]],
   },
   enemyHit: {
-    noise: ["enemyHit", 0.0154],
+    noise: ["enemyHit", 0.0142],
     tones: [
       [
         0,
@@ -167,7 +167,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
           decay: 0.045,
           duration: 0.14,
           from: 260,
-          gain: 0.0092,
+          gain: 0.0085,
           harmonics: thudHarmonics,
           pitchDecay: 0.025,
           to: 95,
@@ -177,7 +177,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
   },
   hit: { noise: ["rockHit", 0.0166] },
   rockBlast: {
-    noise: ["rockBlast", 0.0289],
+    noise: ["rockBlast", 0.0326],
     tones: [
       [
         0,
@@ -187,7 +187,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
           duration: 0.25,
           from: 150,
           // The fade in ends where a decay from the start has reached.
-          gain: 0.0238 * Math.exp(-0.012 / 0.06),
+          gain: 0.0268 * Math.exp(-0.012 / 0.06),
           harmonics: [
             [1, 1],
             [2, 0.25],

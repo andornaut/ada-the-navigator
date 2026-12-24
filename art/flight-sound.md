@@ -57,7 +57,7 @@ new or changed cue within 0.5 dB of its level.
 
 | Tone or action    | Pitch       | Gain   |
 | ----------------- | ----------- | ------ |
-| Pickup and credit | 520 to 780  | 0.0097 |
+| Pickup and credit | 520 to 780  | 0.0091 |
 | Deposit           | 440 to 660  | 0.0109 |
 | Teleport          | 160 to 640  | 0.0250 |
 | Scan              | 910 to 1250 | 0.0101 |
@@ -80,8 +80,8 @@ over 12 ms, and Rock hit over 5 ms, in a straight line.
 | Cue              | Part        | Start  | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
 | ---------------- | ----------- | ------ | ------------------- | ------------------ | ------ | ------------------- | -------- |
 | Rock hit         | Soft noise  | 0      | 3500 Hz             |                    | 0.0166 | 22 ms               | 90 ms    |
-| Rock blast       | Soft noise  | 0      | 3000 Hz             |                    | 0.0289 | 75 ms               | 300 ms   |
-| Rock blast       | Low tone    | 0      | 150 to 70 Hz        | 30 ms              | 0.0238 | 60 ms               | 250 ms   |
+| Rock blast       | Soft noise  | 0      | 3000 Hz             |                    | 0.0326 | 75 ms               | 300 ms   |
+| Rock blast       | Low tone    | 0      | 150 to 70 Hz        | 30 ms              | 0.0268 | 60 ms               | 250 ms   |
 | Weapon destroyed | Square tone | 0      | 900 to 150 Hz       | 80 ms              | 0.0062 | 90 ms               | 300 ms   |
 | Weapon destroyed | Rough noise | 0      | 5000 Hz             |                    | 0.0074 | 80 ms               | 300 ms   |
 | Ada hit          | Square tone | 0      | 330 to 110 Hz       | 50 ms              | 0.0168 | 60 ms               | 150 ms   |
@@ -94,8 +94,8 @@ with its second harmonic at 0.35 of the gain and its third at 0.2.
 
 | Part   | Pitch        | Fall time constant | Gain   | Decay time constant | Duration |
 | ------ | ------------ | ------------------ | ------ | ------------------- | -------- |
-| Crunch |              |                    | 0.0154 | 20 ms               | 90 ms    |
-| Knock  | 260 to 95 Hz | 25 ms              | 0.0092 | 45 ms               | 140 ms   |
+| Crunch |              |                    | 0.0142 | 20 ms               | 90 ms    |
+| Knock  | 260 to 95 Hz | 25 ms              | 0.0085 | 45 ms               | 140 ms   |
 
 - Pitch closes on its end value exponentially. Each part decays exponentially
   from its start, fades in over 1 ms unless stated above and fades out over its last 10 ms.
@@ -118,13 +118,14 @@ with a Q of 0.707. Pitch falls in a straight line, not exponentially.
 
 | Cue          | Pitch      | Fall   | Peak gain | Decay time constant |
 | ------------ | ---------- | ------ | --------- | ------------------- |
-| Ada's lasers | 820 to 110 | 220 ms | 0.0041    | 70 ms               |
-| Enemy fires  | 830 to 630 | 180 ms | 0.0042    | 200 ms              |
+| Ada's lasers | 820 to 110 | 220 ms | 0.0048    | 70 ms               |
+| Enemy fires  | 830 to 630 | 180 ms | 0.0050    | 200 ms              |
 
 - Gain rises to its peak in 2 ms, decays exponentially toward 0.13 of the peak
   with the time constant above, then fades to silence in the 8 ms after the
   fall ends.
-- The square wave swings between plus and minus the gain before the filter.
+- The square wave is a Web Audio oscillator, which the browser scales to 0.85 of
+  the gain. The gains above allow for that.
 - Repeat limits and the 0.55 combat level apply as for the other weapon cues.
 
 ## Missile voice
@@ -237,11 +238,11 @@ voice ends. A noise voice lists its filter frequency and duration.
 
 | Cue              | Voice           | Start | Pitch       | Gain   | Glide | Fade or duration |
 | ---------------- | --------------- | ----- | ----------- | ------ | ----- | ---------------- |
-| Blast            | Noise, bandpass | 0     | 1900        | 0.0285 |       | 45               |
-| Blast            | Noise, bandpass | 30    | 420         | 0.0323 |       | 220              |
-| Blast            | Sweep, triangle | 20    | 260 to 70   | 0.0133 | 150   | 180              |
-| Mine pop         | Noise, bandpass | 0     | 950         | 0.0297 |       | 50               |
-| Mine pop         | Sweep, triangle | 0     | 340 to 120  | 0.0210 | 60    | 75               |
+| Blast            | Noise, bandpass | 0     | 1900        | 0.0269 |       | 45               |
+| Blast            | Noise, bandpass | 30    | 420         | 0.0305 |       | 220              |
+| Blast            | Sweep, triangle | 20    | 260 to 70   | 0.0126 | 150   | 180              |
+| Mine pop         | Noise, bandpass | 0     | 950         | 0.0277 |       | 50               |
+| Mine pop         | Sweep, triangle | 0     | 340 to 120  | 0.0196 | 60    | 75               |
 | Weapon change    | Sweep, triangle | 0     | 470         | 0.012  | 20    | 35               |
 | Weapon change    | Sweep, triangle | 45    | 705         | 0.012  | 20    | 45               |
 | Out of ammo      | Noise, bandpass | 0     | 2400        | 0.020  |       | 18               |
@@ -280,13 +281,13 @@ Ada arrives. It replaces the former departure and arrival sweeps.
 
 | Phase     | Part            | Pitch or filter  | Moves over | Gain   |
 | --------- | --------------- | ---------------- | ---------- | ------ |
-| Power-up  | Rumble          | 44 to 74 Hz      | 850 ms     | 0.0051 |
-| Power-up  | Noise, low-pass | 140 to 1100 Hz   | 850 ms     | 0.0113 |
-| Power-up  | Triangle        | 160 to 640 Hz    | 850 ms     | 0.0014 |
-| Power-up  | Triangle        | 241 to 965 Hz    | 850 ms     | 0.0010 |
-| Boom      | Thud            | 130 toward 31 Hz |            | 0.0164 |
-| Boom      | Noise, low-pass | 2600 to 110 Hz   | 900 ms     | 0.0156 |
-| Wind-down | Noise, bandpass | 1500 to 220 Hz   | 1 s        | 0.0065 |
+| Power-up  | Rumble          | 44 to 74 Hz      | 850 ms     | 0.0048 |
+| Power-up  | Noise, low-pass | 140 to 1100 Hz   | 850 ms     | 0.0105 |
+| Power-up  | Triangle        | 160 to 640 Hz    | 850 ms     | 0.0013 |
+| Power-up  | Triangle        | 241 to 965 Hz    | 850 ms     | 0.0009 |
+| Boom      | Thud            | 130 toward 31 Hz |            | 0.0153 |
+| Boom      | Noise, low-pass | 2600 to 110 Hz   | 900 ms     | 0.0146 |
+| Wind-down | Noise, bandpass | 1500 to 220 Hz   | 1 s        | 0.0061 |
 
 - Every move is exponential in frequency and follows a smoothstep in time.
   The thud instead closes on 31 Hz with a 90 ms time constant.
