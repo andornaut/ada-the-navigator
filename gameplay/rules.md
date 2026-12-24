@@ -184,7 +184,8 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 - A story place Ada has sensed is there from the start of every later flight,
   at the same position, a flight after a knockout included.
 - A story character never repeats a scene the story has passed. While Ada still
-  looks for the whale family, Talk with Marlo repeats `3.freed`.
+  looks for the whale family, Talk with Marlo repeats `3.freed`, in its form for
+  an earlier talk.
 - In Sunflower, Whirlpool and Cartwheel a story character offers Talk only at
   their own story steps:
 
@@ -582,12 +583,31 @@ recovered. No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
 
-| Value | Setting                            | Used by       |
-| ----: | ---------------------------------- | ------------- |
-|     3 | Large stone rocks around the whale | Trapped whale |
-|     3 | Medium stone rocks between them    | Trapped whale |
-|     4 | HP of each large rock              | Trapped whale |
-|     2 | HP of each medium rock             | Trapped whale |
+| Value | Setting                                                    | Used by       |
+| ----: | ---------------------------------------------------------- | ------------- |
+|     3 | Large stone rocks around the whale                         | Trapped whale |
+|     3 | Medium stone rocks between them                            | Trapped whale |
+|     4 | HP of each large rock                                      | Trapped whale |
+|     2 | HP of each medium rock                                     | Trapped whale |
+|   900 | Distance to Marlo at which the call-out plays, world units | Trapped whale |
+
+Marlo's rescue works in either order, talk first or rocks first:
+
+1. When Ada comes within the call-out distance, before her weapons reach the
+   rocks, Marlo calls for help (`3.callOut`). The quest starts and the objective
+   becomes "Shoot the rocks trapping Marlo". The call-out plays once per flight
+   while a rock remains, and is dropped if none does.
+2. Talk with Marlo is offered while the rocks remain, but clearing them does not
+   need it.
+3. When the last rock breaks, Marlo thanks Ada at once (`3.rocksCleared`),
+   whether or not they have talked. It replaces a call-out still showing, plays
+   once per save and makes "Talk with the freed whale" the objective.
+4. The next Talk is `3.freed`. Marlo explains being trapped and asks for the
+   family. If they have not talked before, it opens with Ada's surprise at a
+   talking whale.
+
+The call-out and the thanks are chapter story cues in the
+[in-flight box](#astra-and-penny-in-flight), so flight continues.
 
 Whirlpool's space is teal and full of swirling debris. Archie's hunter drones
 chase the whale family; the roster is in [Ships](ships.md#whirlpool-roster).

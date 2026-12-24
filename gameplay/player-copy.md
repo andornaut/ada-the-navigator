@@ -415,7 +415,14 @@ Mom, after the branch page: "Ada, Penny's been waiting by the door all morning."
 
 Space dialogue, in story order:
 
+### 3.callOut: in-flight box, as Ada nears Marlo
+
+- Marlo: "Hello, little ship! I'm trapped in these rocks. Can you help?"
+- Ada: "Someone's stuck! Let's break those rocks."
+
 ### 3.whale / 3.trapped: PARTY Marlo
+
+Plays on Talk while a rock remains.
 
 - Marlo: "Can you hear me? I can't get through these rocks."
 - Ada: "A whale in space! And you can talk?"
@@ -427,14 +434,28 @@ Optional topics:
 - "Where do you travel?" Marlo: "We travel through space together. There are places we visit and currents we follow."
 - "Are you stuck?" Marlo: "These rocks block my way. Clear them so I can move again."
 
+### 3.rocksCleared: in-flight box, as the last rock breaks
+
+- Marlo: "The way is clear! Thank you."
+
 ### 3.freed: PARTY Marlo
 
-Talk repeats this exchange until Ada finds the family.
+If Ada and Marlo have not talked before, it opens with:
 
-- Marlo: "That's better. Thank you."
+- Ada: "A whale in space! And you can talk?"
+- Marlo: "Yes, and thank you. The rocks closed in around me, and I couldn't swim out."
+
+If they have, it opens with:
+
+- Marlo: "Thank you. The rocks closed in around me, and I couldn't swim out."
+
+Both continue:
+
 - Ada: "Where will you go now?"
 - Marlo: "I don't know where my family went. Would you look for them?"
 - Ada: "I'll look. Then I'll bring you their coordinates."
+
+Talk repeats the form for an earlier talk until Ada finds the family.
 
 Optional topics:
 
