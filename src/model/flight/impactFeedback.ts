@@ -1,7 +1,7 @@
 import type { Vec } from "../../data/types.ts";
 import { BEAM } from "../../data/weaponCatalog.ts";
 import { nosePoint } from "../nose.ts";
-import type { FlightState } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import type { ImpactFamily, WeaponImpact } from "../weaponImpacts.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { blastCue } from "./flightAudio.ts";
@@ -154,11 +154,12 @@ export function recordProjectileImpact(flight: FlightState, impact: ProjectileIm
   projectileImpacts.set(flight, impacts);
 }
 
-export function recordBlastFlash(flight: FlightState, flash: BlastFlash): void {
+/** `rock` is what a missile struck when its blast touched no enemy and no mine. */
+export function recordBlastFlash(flight: FlightState, flash: BlastFlash, rock?: SpaceObject): void {
   const blasts = blastFlashes.get(flight) ?? [];
   blasts.push(flash);
   blastFlashes.set(flight, blasts);
-  blastCue(flight, flash);
+  blastCue(flight, flash, rock);
 }
 
 export function recordBeamFlash(flight: FlightState, flash: BeamFlash): void {

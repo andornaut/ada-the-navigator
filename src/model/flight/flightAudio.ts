@@ -19,9 +19,13 @@ export interface FlightAudio {
   /** The enemy release that sounds this step. */
   enemyRelease?: EnemyReleaseCue;
   minePop?: true;
+  /** The rocks and other objects that Ada's missiles damaged, in view or not. */
+  missileHits?: string[];
   ordinaryDamage?: true;
   /** The weapon whose volley or beam Ada released. */
   playerRelease?: Weapon;
+  /** Ada's missile struck a rock or other object, and its blast touched no enemy and no mine. */
+  rockBlast?: true;
   /** The rocks that broke in view. */
   rockBreaks?: { readonly id: string; readonly size: AsteroidSize }[];
 }
@@ -60,10 +64,22 @@ function audible(flight: FlightState, point: Vec): boolean {
   return view !== undefined && inView(view, flight, point);
 }
 
-export function blastCue(flight: FlightState, point: Vec): void {
-  if (audible(flight, point)) {
-    flightAudio(flight).blast = true;
+/** `rock` is what a missile struck when its blast touched no enemy and no mine. */
+export function blastCue(flight: FlightState, point: Vec, rock?: SpaceObject): void {
+  if (!audible(flight, point)) {
+    return;
   }
+  const audio = flightAudio(flight);
+  if (!rock) {
+    audio.blast = true;
+  } else if (!audio.rockBreaks?.some(({ id }) => id === rock.id)) {
+    audio.rockBlast = true;
+  }
+}
+
+/** A rock or other object that a missile damages has no hit cue of its own. */
+export function missileHit(flight: FlightState, object: SpaceObject): void {
+  (flightAudio(flight).missileHits ??= []).push(object.id);
 }
 
 /** A pop that a missile causes has the blast cue instead. */

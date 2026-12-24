@@ -498,7 +498,7 @@ export function observeFeedback(
 ): void {
   // The jump cues replace the teleport tone for a warp's own relocation.
   const kinds = scene.feedback
-    .observe(TELEPORT_DISTANCE, scene.model.state, stepEvents, audio?.rockBreaks)
+    .observe(TELEPORT_DISTANCE, scene.model.state, stepEvents, audio)
     .filter((kind) => !(scene.jumping && kind === "teleport"));
   // A depletion return has already cleared the flight when the observer reads the model.
   if (shieldLost && !kinds.includes("damage")) {

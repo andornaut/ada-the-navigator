@@ -12,7 +12,7 @@ import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
-import { rockBreakCue } from "./flightAudio.ts";
+import { missileHit, rockBreakCue } from "./flightAudio.ts";
 import {
   recordBlastFlash,
   recordProjectileImpact,
@@ -274,10 +274,14 @@ export function createHitResolution(
     flight: FlightState,
     events: FlightEvent[],
   ): void {
-    recordBlastFlash(flight, { age: 0, radius, x: at.x, y: at.y });
+    let rock = struck && struck.kind !== "enemy" ? struck : undefined;
+    if (rock) {
+      missileHit(flight, rock);
+    }
     for (const mine of flight.mines) {
       if (armed(mine) && screenGap(flight, at, mine) <= radius) {
         mine.end = { age: 0, kind: "pop" };
+        rock = undefined;
       }
     }
     for (const object of [...flight.objects]) {
@@ -298,6 +302,7 @@ export function createHitResolution(
           blastCoversRock(frameOf, flight, radius, at, object)
         ) {
           hit(content, amount, null, object, flight, events);
+          missileHit(flight, object);
         }
         continue;
       }
@@ -305,12 +310,14 @@ export function createHitResolution(
       if (covered === null) {
         continue;
       }
+      rock = undefined;
       hit(content, amount, covered.part, object, flight, events);
       markBlasted(object, flight);
     }
     if (struck) {
       markBlasted(struck, flight);
     }
+    recordBlastFlash(flight, { age: 0, radius, x: at.x, y: at.y }, rock);
   }
 
   return { blast, strike };

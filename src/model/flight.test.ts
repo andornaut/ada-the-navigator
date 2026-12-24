@@ -166,6 +166,10 @@ describe("flight boundaries", () => {
     expect(blasted.popped).toBe(2);
     expect(blasted.audio).toEqual({ blast: true });
     expect(step(900, missile, 2, false)).toMatchObject({ audio: undefined, popped: 2 });
+    const rockAudio = { rockBreaks: [{ id: "rock", size: "medium" }] };
+    // The break replaces the blast of the missile that broke the rock, but not one on a mine.
+    expect(step(100, missile, 0, true).audio).toEqual({ missileHits: ["rock"], ...rockAudio });
+    expect(step(100, missile, 1, true).audio).toMatchObject({ blast: true, ...rockAudio });
     const contact = step(0, null, 1, false);
     expect(contact.popped).toBe(1);
     expect(contact.audio).toMatchObject({ minePop: true });
@@ -187,6 +191,73 @@ describe("flight boundaries", () => {
     stepFlight(CONTENT, SIMULATION_STEP_SECONDS, { ...idle, fire: true }, beam);
     expect(beam.mines[0]!.end?.kind).toBe("pop");
     expect(takeFlightAudio(beam)?.minePop).toBe(true);
+  });
+
+  it("receipts a rock blast only for Ada's missile that strikes a rock clear of enemies and mines", () => {
+    const missile = { blast: 60, projectile: "missile" } as const;
+    const heard = (
+      range: number,
+      shot: Partial<Shot> = missile,
+      other: "enemy" | "mine" | "none" = "none",
+      rock = true,
+    ) => {
+      const flight = empty();
+      const at = { x: flight.player.x + range, y: flight.player.y };
+      // Beside the rock, out of the missile's own reach but inside its blast.
+      const beside = { x: at.x, y: at.y + 40 };
+      if (rock) {
+        flight.objects.push({
+          ...at,
+          asteroid: "asteroid-m1",
+          hp: 100,
+          id: "rock",
+          kind: "rock",
+          radius: 20,
+        });
+      }
+      if (other === "enemy") {
+        const enemy = createEnemy(
+          enemyCatalog.frigate,
+          { archetype: "frigate", id: "foe", packId: null, phase: 0 },
+          beside,
+        );
+        flight.objects.push({
+          ...beside,
+          enemy,
+          hp: enemy.hp,
+          id: "foe",
+          kind: "enemy",
+          radius: 30,
+        });
+      } else if (other === "mine") {
+        flight.mines = [{ ...beside, age: 1, damage: 1, id: "mine", ownerId: "layer" }];
+      }
+      flight.shots = [
+        {
+          ...at,
+          damage: 9,
+          enemy: false,
+          hitIds: [],
+          id: "shot",
+          life: 1,
+          piercing: false,
+          velocity: { x: 0, y: 0 },
+          ...shot,
+        },
+      ];
+      stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
+      const { blast, missileHits, rockBlast } = takeFlightAudio(flight) ?? {};
+      return { blast, missileHits, rockBlast };
+    };
+    expect(heard(100)).toEqual({ missileHits: ["rock"], rockBlast: true });
+    expect(heard(900)).toEqual({ missileHits: ["rock"] });
+    expect(heard(100, missile, "enemy")).toEqual({ blast: true, missileHits: ["rock"] });
+    expect(heard(100, missile, "mine")).toEqual({ blast: true, missileHits: ["rock"] });
+    // A missile that ends in empty space, or an enemy's, always has the full blast.
+    const spent = { ...missile, life: SIMULATION_STEP_SECONDS / 2 };
+    expect(heard(100, spent, "none", false)).toEqual({ blast: true });
+    expect(heard(100, { ...missile, enemy: true })).toEqual({ blast: true });
+    expect(heard(100, {})).toEqual({});
   });
 
   it("receipts critical shield once per fall, rearmed above 10% and silent on resume", () => {

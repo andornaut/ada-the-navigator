@@ -4,7 +4,7 @@ import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
 import type { Vec } from "../data/types.ts";
-import { activeProjectileImpacts, wreckId } from "../model/flight/index.ts";
+import { activeProjectileImpacts, type FlightAudio, wreckId } from "../model/flight/index.ts";
 import {
   archivedObjectIds,
   type FlightEvent,
@@ -16,8 +16,10 @@ import {
 export const TELEPORT_DISTANCE = 20;
 
 export type FeedbackKind =
-  /** A shot landed on something other than an enemy. */
+  /** A shot other than a missile landed on something other than an enemy. */
   | "hit"
+  /** A missile's blast on something other than an enemy. */
+  | "rockBlast"
   | "enemyHit"
   /** An enemy lost a weapon, or its life. */
   | "disabled"
@@ -32,7 +34,10 @@ export type FeedbackKind =
 export interface FeedbackPulse extends Vec {
   /** A static presentation cue after the model has committed an emergency return. */
   compromised?: true;
-  kind: Exclude<FeedbackKind, "credit" | "dock" | "enemyHit" | "outOfAmmo" | "upgrade">;
+  kind: Exclude<
+    FeedbackKind,
+    "credit" | "dock" | "enemyHit" | "outOfAmmo" | "rockBlast" | "upgrade"
+  >;
   age: number;
 }
 interface Snapshot {
@@ -76,7 +81,7 @@ export class ModelFeedback {
     teleportDistance: number,
     state: GameState,
     stepEvents?: readonly FlightEvent[],
-    rockBreaks: readonly { readonly id: string }[] = [],
+    audio: Pick<FlightAudio, "missileHits" | "rockBlast" | "rockBreaks"> = {},
   ): FeedbackKind[] {
     const flight = state.flight;
     const previous = this.previous;
@@ -95,6 +100,9 @@ export class ModelFeedback {
     const events = new Set<FeedbackKind>();
     if (fresh.some((event) => event.type === "outOfAmmo")) {
       events.add("outOfAmmo");
+    }
+    if (audio.rockBlast) {
+      events.add("rockBlast");
     }
     if (collected) {
       events.add(fresh.some((event) => event.type === "upgradeCollected") ? "upgrade" : "pickup");
@@ -150,7 +158,15 @@ export class ModelFeedback {
     };
     // The marker is the same for every target, but only an enemy has the enemy cues.
     const strike = (id: string, enemy: boolean, kind: "hit" | "disabled", point: Vec) => {
-      events.add(!enemy ? "hit" : kind === "hit" ? "enemyHit" : "disabled");
+      if (enemy) {
+        events.add(kind === "hit" ? "enemyHit" : "disabled");
+      } else if (
+        // A rock break or a missile's blast replaces the hit cue, not its marker.
+        !audio.missileHits?.includes(id) &&
+        !audio.rockBreaks?.some((rock) => rock.id === id)
+      ) {
+        events.add("hit");
+      }
       // A destroyed enemy's destruction art replaces its markers.
       if (kind === "hit" || !next.objects.has(wreckId(id))) {
         pulse(kind, point);
@@ -216,13 +232,7 @@ export class ModelFeedback {
           (shot) => shot.hitIds.includes(id) && !previous.impacts.has(`${shot.id}:${id}`),
         )
       ) {
-        const point = contactFor(id) ?? before.point;
-        if (rockBreaks.some((rock) => rock.id === id)) {
-          // The rock break cue replaces the hit cue, not its marker.
-          pulse("hit", point);
-        } else {
-          strike(id, before.enemy, "hit", point);
-        }
+        strike(id, before.enemy, "hit", contactFor(id) ?? before.point);
       }
     }
     // Bound effects even when many objects take damage in one frame.

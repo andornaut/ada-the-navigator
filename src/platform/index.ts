@@ -115,6 +115,8 @@ const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
 // art/flight-sound.md "Collision voice", in Hz and seconds.
 const crunch = { bandpass: 530, decay: 0.04, duration: 0.14, gain: 0.098 };
 interface Tone {
+  /** The fade in, 1 ms unless set. */
+  readonly attack?: number;
   readonly decay: number;
   readonly duration: number;
   readonly from: number;
@@ -164,7 +166,7 @@ interface HitVoice {
   readonly tones?: readonly (readonly [number, Tone])[];
 }
 /** The hits on a target, in the order an earlier one plays over a later. */
-const targetHits = ["disabled", "enemyHit", "hit"] as const;
+const targetHits = ["disabled", "enemyHit", "rockBlast", "hit"] as const;
 type HitKind = (typeof targetHits)[number] | "damage";
 const hitVoices: Record<HitKind, HitVoice> = {
   damage: {
@@ -178,15 +180,37 @@ const hitVoices: Record<HitKind, HitVoice> = {
     tones: [[0, buzz([900, 150], 0.08, 0.0107, 0.09, 0.3)]],
   },
   enemyHit: { tones: [[0, buzz([1500, 520], 0.025, 0.0146, 0.04, 0.1)]] },
-  hit: { noise: ["rockHit", 0.0179] },
+  hit: { noise: ["rockHit", 0.0166] },
+  rockBlast: {
+    noise: ["rockBlast", 0.035],
+    tones: [
+      [
+        0,
+        {
+          attack: 0.012,
+          decay: 0.06,
+          duration: 0.25,
+          from: 150,
+          // The fade in ends where a decay from the start has reached.
+          gain: 0.0288 * Math.exp(-0.012 / 0.06),
+          harmonics: [
+            [1, 1],
+            [2, 0.25],
+          ],
+          pitchDecay: 0.03,
+          to: 70,
+        },
+      ],
+    ],
+  },
 };
 const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
 // art/flight-sound.md "Rock break voice": each size's noise and gain.
 const rockVoices = {
-  huge: ["bigRock", 0.087],
-  large: ["bigRock", 0.087],
-  medium: ["mediumRock", 0.0845],
-  small: ["smallRock", 0.0948],
+  huge: ["bigRock", 0.0309],
+  large: ["bigRock", 0.0309],
+  medium: ["mediumRock", 0.03],
+  small: ["smallRock", 0.0336],
 } as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
 // art/flight-sound.md "Missile voice".
 const missileGains = { enemy: 0.032, player: 0.049 };
@@ -687,9 +711,10 @@ export class FeedbackSound {
   /** A falling sine with its harmonics, so small speakers still carry a low one. */
   private playTone(context: AudioContext, output: AudioNode, at: number, tone: Tone): void {
     const envelope = this.decay(context, output, at, tone.gain, {
-      ...edges,
+      attack: tone.attack ?? edges.attack,
       decay: tone.decay,
       hold: tone.duration - edges.release,
+      release: edges.release,
     });
     const partials = tone.harmonics.map(([multiple, share]) => {
       const oscillator = context.createOscillator();

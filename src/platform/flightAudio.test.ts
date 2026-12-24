@@ -559,9 +559,11 @@ it("limits player releases to one in 65 ms and enemy releases to one in 120 ms",
 it("plays each hit's documented voices beside the tone lane, the gravest target hit alone", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
   const seconds = (cell: string) => parseFloat(cell) / 1000;
+  const isNoise = ({ Part }: Record<string, string>) => Part!.endsWith("noise");
   for (const [kinds, names] of [
     [["hit"], ["Rock hit"]],
-    [["hit", "enemyHit"], ["Enemy hit"]],
+    [["hit", "rockBlast"], ["Rock blast"]],
+    [["hit", "rockBlast", "enemyHit"], ["Enemy hit"]],
     [["hit", "enemyHit", "disabled"], ["Weapon destroyed"]],
     [
       ["damage", "enemyHit"],
@@ -575,13 +577,13 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
     const parts = names.flatMap((name) =>
       rows
         .filter(({ Cue }) => Cue === name)
-        .sort((a, b) => Number(b.Part === "Rough noise") - Number(a.Part === "Rough noise")),
+        .sort((a, b) => Number(isNoise(b)) - Number(isNoise(a))),
     );
     for (const part of parts) {
       const start = seconds(part.Start!);
       const duration = seconds(part.Duration!);
       const gain = Number(part.Gain);
-      if (part.Part === "Rough noise") {
+      if (isNoise(part)) {
         const source = sources.shift()!;
         expect([source.kind, source.startAt]).toEqual(["buffer", start]);
         expect(source.buffer).toMatchObject({ length: context.sampleRate * duration });
@@ -591,20 +593,30 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
       const [from, to] = part["Pitch or noise rate"]!.split(" to ").map(parseFloat);
       const fall = seconds(part["Fall time constant"]!);
       const decay = seconds(part["Decay time constant"]!);
-      for (const multiple of [1, 3, 5]) {
+      const [attack, harmonics] =
+        part.Part === "Low tone"
+          ? ([0.012, { 1: 1, 2: 0.25 }] as const)
+          : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
+      for (const [multiple, share] of Object.entries(harmonics).map(([key, value]) => [
+        Number(key),
+        value,
+      ])) {
         const source = sources.shift()!;
-        const level = (at: number) => (context.level(source, start + at) * multiple) / gain;
+        const level = (at: number) => context.level(source, start + at) / (gain * share!);
         expect([source.type, source.startAt, source.stopAt]).toEqual([
           "sine",
           start,
           expect.closeTo(start + duration),
         ]);
-        expect(source.frequency.at(start)).toBeCloseTo(from! * multiple);
+        expect(source.frequency.at(start)).toBeCloseTo(from! * multiple!);
         expect(source.frequency.at(start + fall)).toBeCloseTo(
-          (to! + (from! - to!) * Math.exp(-1)) * multiple,
+          (to! + (from! - to!) * Math.exp(-1)) * multiple!,
         );
-        expect(level(0.001)).toBeCloseTo(1);
-        expect(level(0.001 + decay)).toBeCloseTo(Math.exp(-1));
+        // Every decay runs from the part's start, which a 1 ms fade in barely delays.
+        const peak = attack === 0.001 ? 1 : Math.exp(-attack / decay);
+        expect(level(attack / 2)).toBeCloseTo(peak / 2);
+        expect(level(attack)).toBeCloseTo(peak);
+        expect(level(attack + decay)).toBeCloseTo(peak * Math.exp(-1));
         expect(level(duration)).toBeCloseTo(0, 6);
       }
     }
@@ -615,20 +627,28 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
 it("renders each hit noise at its documented rate and decay", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
   const sampleRate = 48000;
-  for (const [name, voice] of [
-    ["Rock hit", "rockHit"],
-    ["Weapon destroyed", "weaponDestroyed"],
+  for (const [name, voice, lowpass, fadeIn] of [
+    ["Rock hit", "rockHit", [600, 600], 0.005],
+    ["Rock blast", "rockBlast", [260, 260], 0.012],
+    ["Weapon destroyed", "weaponDestroyed", [1500], 0.001],
   ] as const) {
-    const row = rows.find(({ Cue, Part }) => Cue === name && Part === "Rough noise")!;
+    const row = rows.find(({ Cue, Part }) => Cue === name && Part!.endsWith("noise"))!;
     const duration = parseFloat(row.Duration!) / 1000;
     const decay = parseFloat(row["Decay time constant"]!) / 1000;
     const samples = new Float32Array(sampleRate * duration);
     renderSteppedNoise(samples, sampleRate, { ...STEPPED_NOISES[voice], fadeIn: 0 });
-    const smoothing = 1 - Math.exp((-2 * Math.PI * 1500) / sampleRate);
-    const entered = Array.from(samples, (value, index) => {
-      const last = index ? samples[index - 1]! : 0;
-      return (value - last) / smoothing + last;
-    });
+    const faded = new Float32Array(samples.length);
+    renderSteppedNoise(faded, sampleRate, STEPPED_NOISES[voice]);
+    const early = Math.round((sampleRate * fadeIn) / 4);
+    expect(faded[early]! / samples[early]!).toBeCloseTo(early / (sampleRate * fadeIn), 4);
+    let entered = Array.from(samples);
+    for (const frequency of lowpass) {
+      const smoothing = 1 - Math.exp((-2 * Math.PI * frequency) / sampleRate);
+      entered = entered.map((value, index) => {
+        const last = index ? entered[index - 1]! : 0;
+        return (value - last) / smoothing + last;
+      });
+    }
     const rate = parseFloat(row["Pitch or noise rate"]!);
     expectSteps(
       entered.slice(0, -sampleRate / 100),
@@ -687,7 +707,7 @@ it("limits each rock break, blast and mine pop to 120 ms and keeps them at full 
       .filter(({ gain }) => !gain.linearRampToValueAtTime.mock.calls.length)
       .flatMap(({ gain }) => gain.setValueAtTime.mock.calls.map(([peak]) => peak as number));
   sound.playFlight([], { rockBreaks: [small, { id: "two", size: "medium" }, small] });
-  expect(rockPeaks()).toEqual([0.0845]);
+  expect(rockPeaks()).toEqual([0.03]);
 
   advance(0.119);
   sound.playFlight([], { blast: true, minePop: true, rockBreaks: [small] });
@@ -695,7 +715,7 @@ it("limits each rock break, blast and mine pop to 120 ms and keeps them at full 
   expect(rockPeaks()).toHaveLength(1);
   advance(0.12);
   sound.playFlight([], { collision: true, rockBreaks: [small] });
-  expect(rockPeaks()).toEqual([0.0845, 0.0948]);
+  expect(rockPeaks()).toEqual([0.03, 0.0336]);
   advance(0.25);
   sound.playFlight(["damage"], { blast: true, minePop: true, ordinaryDamage: true });
   expect(gains.slice(-5).map(peakOf)).toEqual([0.137, 0.155, 0.064, 0.126, 0.089]);
@@ -770,8 +790,6 @@ it("plays every voice in the event cue table at its documented values", () => {
     Achievement: "achievement",
     Dock: "dock",
     "Emergency return": "emergencyReturn",
-    "Jump arrival": "jumpArrival",
-    "Jump departure": "jumpDeparture",
     "Out of ammo": "outOfAmmo",
     Transaction: "transaction",
     "Upgrade pickup": "upgrade",

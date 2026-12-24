@@ -315,12 +315,27 @@ describe("model feedback", () => {
     flight.objects = [rock("broken")];
     feedback.observe(100, state);
     strike(["broken"]);
-    expect(feedback.observe(100, state, [], [{ id: "broken" }])).toEqual([]);
+    expect(
+      feedback.observe(100, state, [], { rockBreaks: [{ id: "broken", size: "small" }] }),
+    ).toEqual([]);
     expect(feedback.pulses).toEqual([{ age: 0, kind: "hit", x: 20, y: 30 }]);
     flight.objects = [rock("seen"), rock("other")];
     feedback.observe(100, state);
     strike(["seen", "other"]);
-    expect(feedback.observe(100, state, [], [{ id: "seen" }])).toEqual(["hit"]);
+    expect(
+      feedback.observe(100, state, [], { rockBreaks: [{ id: "seen", size: "small" }] }),
+    ).toEqual(["hit"]);
+    // A missile's blast has its own cue, and none when the rock it struck breaks.
+    flight.objects = [rock("blasted")];
+    feedback.observe(100, state);
+    flight.objects = [{ ...rock("blasted"), hp: 0.5 }];
+    const missileHits = ["blasted"];
+    expect(feedback.observe(100, state, [], { missileHits, rockBlast: true })).toEqual([
+      "rockBlast",
+    ]);
+    expect(feedback.pulses.at(-1)?.kind).toBe("hit");
+    flight.objects = [{ ...rock("blasted"), hp: 0.2 }];
+    expect(feedback.observe(100, state, [], { missileHits })).toEqual([]);
     // A target that is not an enemy never has the weapon destroyed cue, whatever its marker.
     flight.objects = [rock("worn")];
     feedback.observe(100, state);

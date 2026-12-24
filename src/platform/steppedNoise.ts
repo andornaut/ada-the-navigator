@@ -32,10 +32,16 @@ const missile = (duration: number, swell: number, decay: number): SteppedNoise =
   volume: (at) => (at < swell ? at / swell : Math.exp((swell - at) / decay)),
 });
 
-const rough = (duration: number, rate: number, decay: number): SteppedNoise => ({
+const hitNoise = (
+  duration: number,
+  rate: number,
+  decay: number,
+  fadeIn: number,
+  lowpass: readonly number[],
+): SteppedNoise => ({
   duration,
-  fadeIn: 0.001,
-  lowpass: [1500],
+  fadeIn,
+  lowpass,
   ticks: (at) => at * rate,
   volume: (at) => Math.exp(-at / decay),
 });
@@ -62,10 +68,11 @@ export const STEPPED_NOISES = {
   mediumBlast: blast(0.82, 7000, 450),
   mediumRock: rock(0.6, 2000),
   rapidMissile: missile(0.3, 0.03, 0.085),
-  rockHit: rough(0.1, 3500, 0.03),
+  rockBlast: hitNoise(0.3, 3000, 0.075, 0.012, [260, 260]),
+  rockHit: hitNoise(0.09, 3500, 0.022, 0.005, [600, 600]),
   smallBlast: blast(0.54, 9000, 700),
   smallRock: rock(0.4, 4000),
-  weaponDestroyed: rough(0.3, 5000, 0.08),
+  weaponDestroyed: hitNoise(0.3, 5000, 0.08, 0.001, [1500]),
 };
 export type SteppedVoice = keyof typeof STEPPED_NOISES;
 
