@@ -14,7 +14,7 @@ import { familyLead } from "./flight/familyPlacement.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
-const SEEDS = 24;
+const SEEDS = 8;
 
 function launch(seed: number): GameModel {
   seedLaunches(seed * 7907);

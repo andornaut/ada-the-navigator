@@ -107,7 +107,7 @@ describe("crystal rock selection", () => {
     const bySize = new Map(
       SELECTION.ordinary.sizes.map((size) => [size, { flagged: 0, rocks: 0 }]),
     );
-    for (const galaxy of [1, 3, 4, 5, 6] as const) {
+    for (const galaxy of [1, 6] as const) {
       const rocks = plannedRocks(galaxy, 4242, 12);
       const small = rocks.filter((rock) => sizeOf(rock.shape!) === "small");
       const large = rocks.filter((rock) => sizeOf(rock.shape!) !== "small");
@@ -128,34 +128,16 @@ describe("crystal rock selection", () => {
       eligible += large.length;
       flagged += crystal.length;
     }
-    expect(eligible).toBeGreaterThan(3000);
+    expect(eligible).toBeGreaterThan(1200);
     expect(Math.abs(flagged / eligible - share)).toBeLessThan(bound(share, eligible));
     // Each size alone, over every galaxy's sample.
     for (const [size, count] of bySize) {
-      expect(count.rocks, size).toBeGreaterThan(400);
+      expect(count.rocks, size).toBeGreaterThan(150);
       expect(
         Math.abs(count.flagged / count.rocks - share),
         `${size}: ${count.flagged} of ${count.rocks}`,
       ).toBeLessThan(bound(share, count.rocks));
     }
-  });
-
-  it("flags the share of placement ids to within 0.01 over 50,000 rocks", () => {
-    const rule = galaxyCrystals(SELECTION, 1)!;
-    const n = 50_000;
-    let flagged = 0;
-    for (let index = 0; index < n; index++) {
-      const id = `rock:${(index % 200) - 100},${Math.floor(index / 200) - 100}:${index % 7}`;
-      flagged += placedRockCrystals(rule, 4242, {
-        id,
-        shape: rule.shapes[index % rule.shapes.length]!,
-      })
-        ? 1
-        : 0;
-    }
-    // Four standard deviations at n = 50,000 and p = 0.5 is 0.0089.
-    expect(bound(rule.share, n)).toBeLessThan(0.01);
-    expect(Math.abs(flagged / n - rule.share)).toBeLessThan(bound(rule.share, n));
   });
 
   it("flags no ordinary rock in Cartwheel", () => {

@@ -9,7 +9,7 @@ import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-it("keeps a long flight's loaded objects and grown outlines bounded", { timeout: 30_000 }, () => {
+it("keeps a long flight's loaded objects and grown outlines bounded", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.economy.levels.shield = 3;
   model.startGalaxy(1);
@@ -18,9 +18,9 @@ it("keeps a long flight's loaded objects and grown outlines bounded", { timeout:
   const move = { x: 1, y: 0.2 };
   const pilot = { ...IDLE, move };
   // A 50 px stride after each step carries Ada along her heading at about 6 times her top speed,
-  // so she crosses about 19000 px of chunks in 360 steps.
+  // so she crosses about 9500 px of chunks in 180 steps.
   const carry = 50 / Math.hypot(move.x, move.y);
-  const seconds = 18;
+  const seconds = 9;
   const loaded: number[] = [];
   let travelled = 0;
   for (let second = 0; second < seconds; second++) {

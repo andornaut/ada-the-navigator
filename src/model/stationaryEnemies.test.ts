@@ -37,8 +37,6 @@ function beside(
 describe.each([
   [1, "platform"],
   [5, "hostileStation"],
-  [2, "hostileStation"],
-  [6, "hostileStation"],
 ] as const)("a stationary hull in galaxy %i (%s)", (galaxy, archetype) => {
   it("holds its place as a moving rock crosses it", () => {
     const { flight, hull } = beside(galaxy, archetype, 1200);

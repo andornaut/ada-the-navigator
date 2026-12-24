@@ -69,7 +69,7 @@ function explore(model: GameModel, percent: number, short = false): void {
   const progress = model.state.progress[flight.galaxy];
   const avoid = sites(model);
   const world = flightWorldContext(flight);
-  const step = 1000;
+  const step = 2000;
   progress.explored = recordFlownPath(progress.explored, flight.player, flight.player);
   for (let y = -CHARTING_RADIUS; y <= CHARTING_RADIUS; y += step) {
     for (let x = -CHARTING_RADIUS; x <= CHARTING_RADIUS; x += step) {

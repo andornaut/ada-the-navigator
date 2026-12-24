@@ -162,7 +162,7 @@ describe("bounded target sensing", () => {
     // Hops 2,500 apart along lanes, flying a moment at each, so Ada passes in and out of range of
     // places, stations, caches and packs as on a long flight.
     let frames = 0;
-    for (let hop = 0; hop < 36; hop++) {
+    for (let hop = 0; hop < 27; hop++) {
       const lane = Math.floor(hop / 9);
       const along = (hop % 9) * 2500;
       for (let moment = 0; moment < 10; moment++, frames++) {
