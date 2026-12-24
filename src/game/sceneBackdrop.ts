@@ -318,9 +318,42 @@ export function watchCameraFill(scene: BackdropContext): void {
   });
 }
 
+/** The galaxy's sky as a texture, baked once at a quarter texel per px. */
+function skyTexture(
+  scene: BackdropContext,
+  galaxy: GalaxyNumber,
+  backdrop: GalaxyBackdrop,
+): string {
+  const key = `backdrop-sky-${galaxy}`;
+  bakeTexture(scene, key, () => paintSky(backdrop.sky, 1 / 4));
+  return key;
+}
+
 /**
- * L0: the galaxy's sky, one quad over the view, baked once at a quarter texel per px; on a
- * zoomed field, over the whole canvas at the field's zoom.
+ * Bakes the sky and star discs of the galaxy a jump leads to, one texture a call, while the jump
+ * still shows its source: its first frame there bakes only what is left.
+ */
+export function bakeSkyAhead(scene: BackdropContext): void {
+  const galaxy = [...scene.galaxyLoads].at(-1);
+  const backdrop = galaxy === undefined ? undefined : scene.galaxyBackdrops.get(galaxy);
+  const stars = scene.backdropRules?.stars;
+  if (galaxy === undefined || !backdrop || !stars) {
+    return;
+  }
+  if (!scene.textures.exists(`backdrop-sky-${galaxy}`)) {
+    skyTexture(scene, galaxy, backdrop);
+    return;
+  }
+  const radii = stars.layers.flatMap(({ radius }) => [radius, radius * stars.large.scale]);
+  const next = radii.find((r) => !scene.textures.exists(starKey(r)));
+  if (next !== undefined) {
+    starDisc(scene, next);
+  }
+}
+
+/**
+ * L0: the galaxy's sky, one quad over the view; on a zoomed field, over the whole canvas at the
+ * field's zoom.
  */
 export function drawSky(
   scene: BackdropContext,
@@ -328,8 +361,7 @@ export function drawSky(
   backdrop: GalaxyBackdrop,
   zoom: number | null = null,
 ): void {
-  const key = `backdrop-sky-${galaxy}`;
-  bakeTexture(scene, key, () => paintSky(backdrop.sky, 1 / 4));
+  const key = skyTexture(scene, galaxy, backdrop);
   scene.skyImage ??= scene.add
     .image(0, 0, key)
     .setDepth(BACKDROP_DEPTH.sky)
@@ -622,11 +654,13 @@ export function drawStars(
 /** Each star radius's baked disc and its drawn size, by scene. */
 const starDiscs = new WeakMap<object, Map<number, { key: string; size: number }>>();
 
+const starKey = (r: number) => `backdrop-star-${r}`;
+
 function starDisc(scene: BackdropContext, r: number): { key: string; size: number } {
   const discs = getOrInsertComputed(scene, () => new Map(), starDiscs);
   let disc = discs.get(r);
   if (!disc || !scene.textures.exists(disc.key)) {
-    const key = `backdrop-star-${r}`;
+    const key = starKey(r);
     bakeTexture(scene, key, () => paintDisc(r, MAX_RENDER_SCALE));
     disc = { key, size: scene.textures.get(key).source[0]!.width / MAX_RENDER_SCALE };
     discs.set(r, disc);

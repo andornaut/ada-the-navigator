@@ -219,6 +219,7 @@ import { splitSheetFiles } from "./sceneAssets/sheetFiles.ts";
 import { packInlineSvgs, pagePackPorts } from "./sceneAssets/svgPacks.ts";
 import {
   aboardField,
+  bakeSkyAhead,
   drawBackdrop,
   drawBackdropLayer,
   drawBackdropLayers,
@@ -1220,6 +1221,9 @@ export class GameScene extends Scene {
           }
         }
       }
+    }
+    if (this.jumping) {
+      bakeSkyAhead(this);
     }
     // A storybook page that covers the game area hides the flight scene: it is neither drawn nor
     // rendered, so the canvas is not presented again until the page closes. The story clock above
