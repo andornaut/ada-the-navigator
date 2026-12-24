@@ -10,7 +10,7 @@
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "f65935e75d8051e7b8c33a065f372e909442f0378b2c787f1b3f27f749882949",
+    "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/tools/galaxy-previews.ts": "332e9b93ef356bc7a14f5602dc613ed2894392b4b5255cbc54f012a4810b432f",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
@@ -23,7 +23,7 @@
     "package-lock.json": "8ceece8006c880e75f8643a747e2183a0f735749aac63b8307f1cab21ab8ddd7",
     "public/art/andromeda/saucer-station-sheet.svg": "2c1617d0225701ab7443d109236f4289279c09979382fe2c386d3aad44bfaba4",
     "public/art/cartwheel/wheel-hub-sheet.svg": "eb92e94851f6b0630c22970628ee1a1d3a17272393d86046291be0fbefb74089",
-    "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7",
+    "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
     "public/art/needle/eye-station-sheet.svg": "1d904032339d0cf112543390e402178fd363b9d3476b0db0cf146636934d60b3",
     "public/art/phantom/triarm-station-sheet.svg": "e649b8654c66ac4a9ac057acbaede2f8d1cb316c65cf3ef5e1aad00dd7cba9e8",
     "public/art/station-bloom-sheet.svg": "10be34e3fe796ffc0dcf96c6c46cfec73496915fb171777b8c1b49c693d95389",

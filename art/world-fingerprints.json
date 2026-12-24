@@ -1,7 +1,7 @@
 {
   "contract": "7e16e3e8f5f0ea5ccb90baf6a68cfcb6821720c856ec88286246e9234a564207",
   "derivedInputs": {
-    "world": "1d69195e3193ee802f8578264cbbe72999ab56c04d83d0628c77e2972f62e5a9"
+    "world": "af3e21c7f741db72d13fcd6270bfd985ed8d88811e0f69fb6d35669a3de0206a"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
@@ -158,6 +158,7 @@
     "src/data/equipmentDetails.ts": "130faabadb0fbaead20001a1db8939f9601e1900fb01c32829a58a4a2374050f",
     "src/data/exchange.ts": "b38fcfea274d8d11b518bc835c66dc77de0b76f218a2bfa736d9f551092794cc",
     "src/data/exchangeCopy.ts": "82faa424464a32b25c86d08b8321a1ebd64ac93847ec5dc14e500dbb94de08ff",
+    "src/data/featureTrails.ts": "11c21c7a81b9561fc0a894a04d79b3c7881afb66cbdb2724175f066269df9797",
     "src/data/firstStoryPlace.ts": "5e6e82d5f78f4d6e56b9293a8e0de2715b8f26f7fda0bdb97ee9ce4e0f504fab",
     "src/data/flightGuidance.ts": "5ca587a9cb706495c11d351b59031e8367e8d47fec67074889ea74b961ed5332",
     "src/data/galaxies.test.ts": "742bc9a25f2d629aed89527ed16ec3a2dff6d72a801b74ac0c38be864bb7b41c",
@@ -389,6 +390,8 @@
     "src/model/exploredStations.ts": "84245aad36902855c8e0dab94368e1bd31ec69ebb9fdd31ca9cd07a071f55843",
     "src/model/familyPlacement.test.ts": "fef5f2ad7b15e912fba00dfbade5d39bf6fbb1aaada50308161af9f31461a39c",
     "src/model/familyPlacementFallback.test.ts": "d0bf86668cb20930ba1a3f1460f42460c18091bdfe16d6682f89f8ca9d8f520a",
+    "src/model/featureTrails.test.ts": "083ac88cf6024c48ba018b471376c8f0322f5df25439b83e9b1016cc4f0a5d05",
+    "src/model/featureTrails.ts": "9ad8bd4caca2b68229276b94b8ea8d02534eec5e846e8cb1ac0f30a32aa7e7d4",
     "src/model/firstFlightGrace.test.ts": "0aa7e11f1e6ea8cfb9df7d76146eaab9f02edef3cb7ccac1737506a1b48eba19",
     "src/model/firstStoryPlace.test.ts": "8d51d0effdb823b379b7ed90e72d44f94914d57fc766c4607c7ae7cab9084f30",
     "src/model/flight.test.ts": "05f1853bd1d06537280cc51d82444ef87485a495205988aa99450fd85bd6c4ae",
@@ -525,7 +528,7 @@
     "src/model/hubStation.test.ts": "e2f7cdbbfd49d2fcbc45f54bbdb51d1e0fefddae21f73508a256468f86258800",
     "src/model/huntingPacks.test.ts": "eabee1184e94f7a4a228ff4185761a7b7f86241409a29baa2d4726d9edb87ef5",
     "src/model/immediateExchange.test.ts": "8481f67993036a19574155bdb2e49ecfae633b152437c710140227e5d712cdfe",
-    "src/model/index.ts": "251ed04b863a56d970a2883d0d69c7961d7dacc02075354acda4b6d1f92e5e3c",
+    "src/model/index.ts": "1741fd20f818c2a47cdf63141b36299081bacb95c30bde7e5c28c9a445e35434",
     "src/model/indicators.test.ts": "4d0eaceb9eb538b8002cac8ddc88744e2bca21673158902b1ace489a684ca481",
     "src/model/indicators.ts": "d7c93b0c19431456e231c28193cc10ac6e0effcb47b6ee46b765cd93214bb8ed",
     "src/model/interactionFlow.test.ts": "5b80c6f910615b28e94e98b86177663888f9a0f3ed4fb73ba4c67f5b53fc7ba9",
@@ -893,6 +896,7 @@
     "public/art/sunflower/friendly-stranded-seed-pod-sheet.svg": "8d866b4dc62ef376704d9c94c572d53723d9ac9b1638faa219a2f579623c6ae3",
     "public/art/sunflower/friendly-tow.json": "96339965c9c0f7e418b879ebc051def57d16d31b6408bdff5511a4038188a210",
     "public/art/sunflower/growers-leaf-sheet.svg": "2578e26a3870019ec11c61294e0e9fb777de9c9bf8f650f71e72dfcc3e701571",
+    "public/art/sunflower/hull-scrap-sheet.svg": "3b5eadfb8ec5035d8d2b9b596df1d725f98411527ff932dd4c3090a1c35401fe",
     "public/art/sunflower/landmarks-sheet.svg": "004cec35ee60791d05900392ace28b8a2d0c0b3629bcf05d3af2db6c4ef21c64",
     "public/art/sunflower/salvagers-leaf-sheet.svg": "f30d7433b23c00b4c75e5dbb6f4be86bc8147e19b1c641f221042561f000a506",
     "public/art/sunflower/seed-drift.json": "c48889519b1a8ec4e734f6249350f61926d9eab62c4655c81b599712297b5402",
