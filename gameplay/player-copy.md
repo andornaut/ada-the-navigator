@@ -429,6 +429,8 @@ Optional topics:
 
 ### 3.freed: PARTY Marlo
 
+Talk repeats this exchange until Ada finds the family.
+
 - Marlo: "That's better. Thank you."
 - Ada: "Where will you go now?"
 - Marlo: "I don't know where my family went. Would you look for them?"

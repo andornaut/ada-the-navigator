@@ -179,6 +179,23 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 |  5500 | Start distance of later story places, world units                  | Their other places         |
 |  1850 | Distance from the hub to every hostile station's site, world units | The hub                    |
 
+### Return to story places
+
+- A story place Ada has sensed is there from the start of every later flight,
+  at the same position, a flight after a knockout included.
+- A story character never repeats a scene the story has passed. While Ada still
+  looks for the whale family, Talk with Marlo repeats `3.freed`.
+- In Sunflower, Whirlpool and Cartwheel a story character offers Talk only at
+  their own story steps:
+
+| Character         | Offers Talk                                            |
+| ----------------- | ------------------------------------------------------ |
+| Sunflower outpost | At its own steps                                       |
+| Marlo             | From the first meeting through the reunion             |
+| Whale family      | While Ada looks for them                               |
+| Mica              | From the second ore deposit milestone, until they talk |
+| Opal              | At the step after Mica's                               |
+
 ### Features at story places
 
 A feature is scenery that belongs to a story place and leads Ada to it:
