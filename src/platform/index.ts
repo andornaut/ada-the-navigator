@@ -205,8 +205,8 @@ const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, 
 const rockVoices = {
   huge: ["bigRock", 0.0151],
   large: ["bigRock", 0.0151],
-  medium: ["mediumRock", 0.0163],
-  small: ["smallRock", 0.0206],
+  medium: ["mediumRock", 0.0152],
+  small: ["smallRock", 0.0153],
 } as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
 // art/flight-sound.md "Missile voice".
 const missileGains = {

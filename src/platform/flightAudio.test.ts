@@ -504,9 +504,16 @@ it("renders each rock size at its documented noise rate, length and level", () =
     const entered = (index: number) =>
       (samples[index]! - samples[index - 1]!) / smoothing + samples[index - 1]!;
     const hold = sampleRate / rate;
-    const held = Array.from({ length: rate * duration - 20 * (rate / 1000) }, (_, tick) => {
-      const start = (tick + 2 * (rate / 1000)) * hold;
-      return { at: start / sampleRate, first: entered(start + 1), last: entered(start + hold - 1) };
+    // The first sample of a tick, which may begin between two samples.
+    const begin = (tick: number) => Math.ceil(tick * hold);
+    const skipped = Math.ceil(rate * 0.002);
+    const held = Array.from({ length: Math.floor(rate * (duration - 0.02)) }, (_, index) => {
+      const start = begin(skipped + index);
+      return {
+        at: start / sampleRate,
+        first: entered(start + 1),
+        last: entered(begin(skipped + index + 1) - 1),
+      };
     });
     // Each value holds for a whole tick unless the volume steps inside it.
     expect(held.filter(({ first, last }) => Math.abs(first - last) > 0.01).length).toBeLessThan(15);
