@@ -1359,8 +1359,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   opened from gameplay returns to gameplay with primary "Close". The close
   X, Escape and back always perform the same action as the current primary footer
   button. Detail never paginates, scrolls or truncates; only the list paginates.
-  The local map has three tools, Zoom out, Zoom in and Center on Ada, and no
-  close X; the primary button in its footer dismisses it, reading "Back" when the
+  The local map has three tools, Zoom out, Zoom in and Center on Ada, left of
+  the close X. The primary button in its footer also dismisses it, reading "Back" when the
   map was opened from Paused and "Close" otherwise.
   The local map shows the current galaxy: Ada's position, the explored area,
   every place inside it, a known holodisk waypoint until its holodisk is
@@ -1945,8 +1945,9 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
 - An enemy shot that reaches Ada during the grace is spent on
   contact with no damage and no hit effect, so it cannot linger and strike her
   after the grace ends.
-- Scenery bumps and marked hazards also deal no damage during the
-  grace, so one rule covers every damage source.
+- Scenery bumps and marked hazards also deal Ada no damage during the
+  grace, so one rule covers every damage source. A rock she bumps still takes its
+  own damage.
 - Everywhere else normal combat applies, near stations and destinations and in
   Needle's channels included. Enemies chase and fire up to the edge of a
   station's or destination's exclusion zone, and their shots cross it. Enemies

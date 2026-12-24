@@ -54,7 +54,8 @@ return one layer to the Station welcome. Projects follow
   and Drop in that order. Omit a repeated job title from the body. If Ada
   already tracks this job, show Untrack in the same position. Tracking toggles
   Ada's single selection and keeps the
-  modal open. Dropping loses the job's progress and returns it to the board
+  modal open. Dropping loses the job's progress and
+  its target's marker, and returns it to the board
   that offered it. For a job accepted at another station, show
   “Accepted at {station}” on the active row. Before Drop, show the shared
   warning icon and “If you drop this job, you can only accept it again at {station}.”
@@ -75,9 +76,9 @@ return one layer to the Station welcome. Projects follow
 - A job pays at completion wherever Ada is: a notice shows "Job complete: +{amount}
   Stardust", then Astra says one unseen lore line from the galaxy's job pool.
 
-Jobs persist across flights, regeneration, closing the game and visits to other
-galaxies. A job's targets are fixed and saved when it is offered, and survive
-layout regeneration like stations. Restart clears jobs and boards.
+Jobs persist across flights, closing the game and visits to other
+galaxies. A job's targets are fixed and saved when it is offered, and keep
+their places like stations. Restart clears jobs and boards.
 
 ### Job types
 
@@ -107,7 +108,7 @@ visible and preserve existing quest and job identities.
   distance away, preferring the nearest, with no upper limit. The job names the destination by
   its Map name. A board offers no delivery while no known place qualifies as its
   destination, and shows no line about it. An outpost destination keeps its id
-  and reward when the layout regenerates, and the indicator points to its
+  and reward across flights, and the indicator points to its
   current position. Accepting loads the item into a job carried-item slot,
   separate from story items and mining cargo. Deliver at the destination
   completes the job. A lost item is replaced at the issuing station, as for

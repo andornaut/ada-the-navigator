@@ -712,7 +712,8 @@ earning and donating Stardust.
 
 An unfunded project's row uses the unaffordable state when Ada has less Stardust
 than the remaining cost. Show the required amount. Ada can open the details to
-read the description. Donate is disabled.
+read the description. Donate looks unavailable but stays pressable; a press plays
+the refusal cue and donates nothing.
 Existing donations count toward the remaining cost.
 
 Activating an affordable row opens the project details with its name as the
@@ -767,10 +768,11 @@ Effect lines use the keys `projectEffectGreenhouse`, `projectEffectCrane`,
 ## Quantum jump home
 
 When the shield is depleted, Astra quantum jumps the ship home to Earth so it
-can recharge overnight. The cost is only the inconvenience: the flight ends, the
-galaxy's layout regenerates on the next flight, and open-space enemies, pickups,
-all undeposited ore and a towed pod are lost. The jump-home page says when ore
-was lost. Going home or jumping to another galaxy by choice keeps all ore.
+can recharge overnight. The cost is only the inconvenience: the flight ends, and
+open-space enemies, pickups, all undeposited ore and a towed pod are lost. The
+galaxy keeps its geography, and its enemies are placed afresh on the next flight
+([Persistence](rules.md#persistence-and-regeneration)). The jump-home page says
+when ore was lost. Going home or jumping to another galaxy by choice keeps all ore.
 Accepted jobs stay open, each with its carried item (see [Rules](rules.md)). Ada
 keeps every weapon, upgrade level, Stardust, purchase, charted landmark and
 story progress.
