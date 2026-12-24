@@ -1,16 +1,24 @@
 import { enemyOnly } from "../../data/enemyCatalog.ts";
+import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { GameContent } from "../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS, WEAPON_REACH, weaponAt } from "../../data/weaponCatalog.ts";
-import type { EnemyAttackOpportunity } from "../ai/index.ts";
-import { crossbowAllowsAttack, crossbowSector } from "../earlyEncounterPatterns.ts";
+import { toScreen } from "../../lib/index.ts";
+import type { EnemyAttackAdmission, EnemyAttackOpportunity } from "../ai/index.ts";
+import { partsExit } from "../convex.ts";
+import {
+  crossbowAllowedPaths,
+  type CrossbowAttackPath,
+  crossbowSector,
+} from "../earlyEncounterPatterns.ts";
 import { EARLY_LANCE_SECONDS } from "../earlyEncounterRuntime.ts";
 import { BEAM_TIMING } from "../enemyBeamState.ts";
+import { enemyPhysicalBody } from "../enemyBody.ts";
 import { planEnemyProjectile } from "../enemyProjectiles.ts";
 import { needleCourses } from "../needle/index.ts";
 import { fanHeading } from "../playerProjectiles.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
-import { flightWorldContext } from "../world/index.ts";
+import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { projectedLength } from "./beams/enemyBeams.ts";
 import { shotRadius } from "./projectileContact.ts";
 
@@ -25,6 +33,28 @@ export function crossbowFrame(flight: FlightState, actor: SpaceObject, elapsed: 
     : undefined;
 }
 
+/** An attack's path from where its whole width clears Crossbow's drawn hull. */
+export function crossbowPath(
+  flight: FlightState,
+  actor: SpaceObject,
+  path: CrossbowAttackPath,
+): CrossbowAttackPath {
+  const body = actor.enemy && enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], actor.enemy);
+  if (!body) {
+    return path;
+  }
+  const { from, screenRadius, travel } = path;
+  const muzzle = worldDelta(flightWorldContext(flight), actor, from);
+  const end = { x: muzzle.x + travel.x, y: muzzle.y + travel.y };
+  const share = partsExit(body, toScreen(muzzle), toScreen(end), screenRadius);
+  return {
+    ...path,
+    from: { x: from.x + travel.x * share, y: from.y + travel.y * share },
+    travel: { x: travel.x * (1 - share), y: travel.y * (1 - share) },
+  };
+}
+
+/** The shots of a due attack that fit the active sector, or a hold until one does. */
 export function crossbowAttack(
   context: {
     readonly content: GameContent;
@@ -34,53 +64,53 @@ export function crossbowAttack(
   },
   actor: SpaceObject,
   opportunity: EnemyAttackOpportunity,
-): boolean {
+): EnemyAttackAdmission {
   const { content, flight, viewportWidth } = context;
   const state = actor.enemy?.earlyEncounter;
   if (state?.kind !== "crossbow") {
-    return false;
+    return "hold";
   }
   const { aim, delay, launchVelocity, origin, profile } = opportunity;
   const sector = crossbowFrame(flight, actor, state.elapsed + delay);
-  if (!sector) {
-    return false;
+  if (sector?.phase !== "active") {
+    return "hold";
   }
-  const world = flightWorldContext(flight);
+  const admit = (fireBy: number, paths: readonly CrossbowAttackPath[]): EnemyAttackAdmission => {
+    const allowed = crossbowAllowedPaths(flightWorldContext(flight), sector, {
+      fireBy,
+      paths: paths.map((path) => crossbowPath(flight, actor, path)),
+    });
+    return allowed.length ? allowed : "hold";
+  };
   if (profile.weapon === "chargedLance") {
     const heading = direction(aim);
     const projection = projectedLength(heading);
     if (state.pendingLance || !projection) {
-      return false;
+      return "hold";
     }
     const range = viewportWidth / projection;
-    return crossbowAllowsAttack(world, sector, {
-      fireBy: EARLY_LANCE_SECONDS,
-      paths: [
-        {
-          from: origin,
-          screenRadius: LANCE_HIT_RADIUS,
-          travel: { x: heading.x * range, y: heading.y * range },
-        },
-      ],
-    });
+    return admit(EARLY_LANCE_SECONDS, [
+      {
+        from: origin,
+        screenRadius: LANCE_HIT_RADIUS,
+        travel: { x: heading.x * range, y: heading.y * range },
+      },
+    ]);
   }
   if (profile.weapon === "phaser") {
     const heading = direction(aim);
     const range = WEAPON_REACH.enemy.phaser;
-    return crossbowAllowsAttack(world, sector, {
-      fireBy: BEAM_TIMING.phaser.fires,
-      paths: [
-        {
-          from: origin,
-          screenRadius: BEAM.halfWidth,
-          travel: { x: heading.x * range, y: heading.y * range },
-        },
-      ],
-    });
+    return admit(BEAM_TIMING.phaser.fires, [
+      {
+        from: origin,
+        screenRadius: BEAM.halfWidth,
+        travel: { x: heading.x * range, y: heading.y * range },
+      },
+    ]);
   }
   const { projectile } = profile;
   if (projectile === "mine" || projectile === "beam" || enemyOnly(profile.weapon)) {
-    return false;
+    return "hold";
   }
   const definition = weaponAt(profile.weapon, profile.level);
   const launchContext = {
@@ -101,8 +131,5 @@ export function crossbowAttack(
       travel: { x: launch.velocity.x * launch.life, y: launch.velocity.y * launch.life },
     };
   });
-  return crossbowAllowsAttack(world, sector, {
-    fireBy: Math.max(0, ...(profile.pelletDelays ?? [])),
-    paths,
-  });
+  return admit(Math.max(0, ...(profile.pelletDelays ?? [])), paths);
 }

@@ -4,7 +4,7 @@ import { HEAVY_SIGNATURES } from "../data/enemySignatures.ts";
 import {
   advanceHammerTutorial,
   authoredLanceAction,
-  crossbowAllowsAttack,
+  crossbowAllowedPaths,
   crossbowContainsAttack,
   crossbowPattern,
   crossbowSector,
@@ -135,7 +135,7 @@ it("keeps each escort's fixed offset and changes crossing direction only on a cl
   expect(mantaEscortMayFire(7.5, 1)).toBe(false);
 });
 
-it("withholds the entire Crossbow volley for an escaping pellet, beam width or missed deadline", () => {
+it("drops only the paths that leave Crossbow's sector, and all of them outside its window", () => {
   const origin = { x: 0, y: 0 };
   const frame = { exit: { x: 10, y: 0 }, home: origin, vertex: origin };
   const sector = crossbowSector({}, { elapsed: 2.75 }, frame);
@@ -146,13 +146,15 @@ it("withholds the entire Crossbow volley for an escaping pellet, beam width or m
   expect(crossbowContainsAttack({}, sector, clear)).toBe(true);
   expect(crossbowContainsAttack({}, sector, { ...tooWide, screenRadius: 0 })).toBe(true);
   for (const bad of [escaping, beyond, tooWide]) {
-    expect(crossbowAllowsAttack({}, sector, { fireBy: 0.12, paths: [clear, bad] })).toBe(false);
+    expect(crossbowAllowedPaths({}, sector, { fireBy: 0.12, paths: [bad, clear, bad] })).toEqual([
+      1,
+    ]);
   }
-  expect(crossbowAllowsAttack({}, sector, { fireBy: 1, paths: [clear] })).toBe(true);
-  expect(crossbowAllowsAttack({}, sector, { fireBy: 1.25, paths: [clear] })).toBe(false);
+  expect(crossbowAllowedPaths({}, sector, { fireBy: 1, paths: [clear] })).toEqual([0]);
+  expect(crossbowAllowedPaths({}, sector, { fireBy: 1.25, paths: [clear] })).toEqual([]);
   for (const elapsed of [0, 4, 5]) {
     const closed = crossbowSector({}, { elapsed }, frame);
-    expect(crossbowAllowsAttack({}, closed, { fireBy: 0, paths: [clear] })).toBe(false);
+    expect(crossbowAllowedPaths({}, closed, { fireBy: 0, paths: [clear] })).toEqual([]);
   }
   const opposite = crossbowSector({}, { elapsed: 6 }, frame);
   expect(crossbowContainsAttack({}, opposite, clear)).toBe(false);

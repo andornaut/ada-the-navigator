@@ -6,7 +6,8 @@ import { enemyFireLine, type FireIntent } from "../../ai/index.ts";
 import {
   advanceHammerTutorial,
   authoredLanceAction,
-  crossbowAllowsAttack,
+  crossbowAllowedPaths,
+  type CrossbowAttackPath,
   type CrossbowSector,
 } from "../../earlyEncounterPatterns.ts";
 import {
@@ -91,6 +92,11 @@ interface EnemyBeamContact {
     actor: SpaceObject,
     elapsed: number,
   ) => CrossbowSector | undefined;
+  readonly crossbowPath: (
+    flight: FlightState,
+    actor: SpaceObject,
+    path: CrossbowAttackPath,
+  ) => CrossbowAttackPath;
   readonly damage: (amount: number, flight: FlightState) => void;
   readonly obstacleStop: (
     flight: FlightState,
@@ -256,16 +262,16 @@ export function stepEnemyBeams(
           early?.kind === "crossbow" &&
             !(
               sector &&
-              crossbowAllowsAttack(flightWorldContext(flight), sector, {
+              crossbowAllowedPaths(flightWorldContext(flight), sector, {
                 fireBy: 0,
                 paths: [
-                  {
+                  contact.crossbowPath(flight, owner, {
                     from: beam.muzzle,
                     screenRadius: LANCE_HIT_RADIUS,
                     travel: { x: beam.direction.x * beam.range, y: beam.direction.y * beam.range },
-                  },
+                  }),
                 ],
-              })
+              }).length
             ),
         );
         if (action === "cancel") {

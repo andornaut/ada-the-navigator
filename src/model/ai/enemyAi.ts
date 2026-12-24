@@ -221,9 +221,16 @@ export interface EnemyAttackOpportunity {
   readonly profile: Readonly<FireProfile>;
 }
 
+/**
+ * What an authored encounter allows of a due attack: all of it, none of it with its cadence
+ * unchanged, only the shots at these indices of the profile's angles, or none of it yet, with the
+ * mount ready to try again on the next step.
+ */
+export type EnemyAttackAdmission = boolean | "hold" | readonly number[];
+
 export interface EnemyContext extends WorldContext {
-  /** An authored encounter can withhold a due attack without changing its cadence. */
-  allowAttack?: (opportunity: EnemyAttackOpportunity) => boolean;
+  /** An authored encounter's answer to a due attack. */
+  allowAttack?: (opportunity: EnemyAttackOpportunity) => EnemyAttackAdmission;
   /** Time from the start of this step before an arriving group may begin firing. */
   fireDelay?: number;
   /** A living escort follows its authored course with ordinary movement and avoidance. */
@@ -2043,6 +2050,9 @@ export function stepEnemy(
           origin: from,
           profile,
         }) ?? true;
+      if (allowed === "hold") {
+        return { burst: bolt, cooldown: 0 };
+      }
       if (allowed) {
         if (bolt === 0) {
           volleys++;
@@ -2071,6 +2081,9 @@ export function stepEnemy(
           }
         } else {
           for (const [index, degrees] of profile.angles.entries()) {
+            if (allowed !== true && !allowed.includes(index)) {
+              continue;
+            }
             fire.push({
               ...shot,
               aim: fanHeading(muzzleAim, degrees),

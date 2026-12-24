@@ -197,9 +197,10 @@ export function crossbowSector(
   };
 }
 
-interface CrossbowAttackPath {
+export interface CrossbowAttackPath {
+  /** Where the attack clears Crossbow's drawn hull. */
   readonly from: Readonly<Vec>;
-  /** Actual world displacement to the end of the attack, without wrapping its length. */
+  /** Actual world displacement from there to the end of the attack, without wrapping its length. */
   readonly travel: Readonly<Vec>;
   /** The collision half-width or shot radius in rendered coordinates. */
   readonly screenRadius: number;
@@ -231,19 +232,15 @@ export function crossbowContainsAttack(
   );
 }
 
-/** Reject the whole opportunity if any pellet or the tell fails the same sector constraint. */
-export function crossbowAllowsAttack(
+/** The indices of the paths that stay in the sector, or none when the attack misses the window. */
+export function crossbowAllowedPaths(
   world: WorldContext,
   sector: CrossbowSector,
   { fireBy, paths }: { readonly fireBy: number; readonly paths: readonly CrossbowAttackPath[] },
-): boolean {
-  return (
-    sector.phase === "active" &&
-    fireBy >= 0 &&
-    fireBy < sector.fireRemaining &&
-    paths.length > 0 &&
-    paths.every((path) => crossbowContainsAttack(world, sector, path))
-  );
+): readonly number[] {
+  return sector.phase === "active" && fireBy >= 0 && fireBy < sector.fireRemaining
+    ? paths.flatMap((path, index) => (crossbowContainsAttack(world, sector, path) ? [index] : []))
+    : [];
 }
 
 interface AuthoredLanceStatus {

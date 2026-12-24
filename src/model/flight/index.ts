@@ -55,7 +55,7 @@ import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beams/beamContact.ts";
 import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
 import { fireBeam } from "./beams/playerBeam.ts";
-import { crossbowFrame } from "./crossbow.ts";
+import { crossbowFrame, crossbowPath } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
@@ -877,7 +877,7 @@ function obstacleStop(
   return stop;
 }
 
-const enemyBeamContact = { crossbowFrame, damage, obstacleStop, touchesAda };
+const enemyBeamContact = { crossbowFrame, crossbowPath, damage, obstacleStop, touchesAda };
 
 /**
  * Fires Ada's weapon as often in a long slice as in short ones: its cooldown runs down in steps of

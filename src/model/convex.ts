@@ -431,6 +431,29 @@ export function partsReach(parts: Parts): number {
   return reach;
 }
 
+/**
+ * The share of the way from `a` to `b` beyond which a disc of `radius` stays clear of the parts:
+ * 0 when it never meets them, and 1 when it still does at `b`.
+ */
+export function partsExit(parts: Parts, a: Vec, b: Vec, radius: number): number {
+  const at = (share: number) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share });
+  if (!segmentNearParts(parts, a, b, radius)) {
+    return 0;
+  }
+  // The rest of the way meets the parts up to one share and none after it.
+  let met = 0;
+  let clear = 1;
+  for (let step = 0; step < 12; step++) {
+    const middle = (met + clear) / 2;
+    if (segmentNearParts(parts, at(middle), b, radius)) {
+      met = middle;
+    } else {
+      clear = middle;
+    }
+  }
+  return clear;
+}
+
 /** Convex hull of points, counter-clockwise in screen axes (y down), by monotone chain. */
 export function hull(points: readonly Vec[]): Vec[] {
   const sorted = [...points].sort((p, q) => p.x - q.x || p.y - q.y);
