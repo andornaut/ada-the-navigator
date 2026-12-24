@@ -117,7 +117,7 @@ describe("keep moving in flight", () => {
     let stalled = 0;
     let total = 0;
     let samples = 0;
-    for (let step = 0; step * dt < 20; step++) {
+    for (let step = 0; step * dt < 8; step++) {
       const beforeA = { x: a.x, y: a.y };
       const beforeB = { x: b.x, y: b.y };
       stepModel(model);

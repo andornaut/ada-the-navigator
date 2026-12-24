@@ -2257,10 +2257,16 @@ describe("Use conversation paging", () => {
     contexts.push(
       ...["salvage", "deposit", "tow", "deliver"].map((context) => [1, context] as const),
     );
+    const models = new Map(
+      [...new Set(contexts.map(([galaxy]) => galaxy))].map((galaxy) => {
+        const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+        model.state.unlocked = [galaxy];
+        model.startGalaxy(galaxy);
+        return [galaxy, model] as const;
+      }),
+    );
     for (const [galaxy, context] of contexts) {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      model.state.unlocked = [galaxy];
-      model.startGalaxy(galaxy);
+      const model = models.get(galaxy)!;
       if (context === "holodiskHandover") {
         model.state.progress[galaxy].holodisk = true;
       }

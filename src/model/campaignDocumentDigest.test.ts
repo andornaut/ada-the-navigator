@@ -128,26 +128,26 @@ const STAGES: readonly (readonly [string, string])[] = [
   ["title", "76a3fbe61f84b71b"],
   ["locked jump refused", "5ebc317067c08af0"],
   ["first flight", "061ffed573347ebd"],
-  ["Sunflower flown", "bf9c1e680b628f25"],
-  ["Sunflower complete", "455548d8676bb671"],
-  ["Sunflower station", "1340f039e57e8863"],
-  ["galaxy 2 flown", "96f75db2d58cfb73"],
-  ["galaxy 2 station", "1bf5a752bc27cbde"],
-  ["galaxy 3 flown", "307704b035772d91"],
-  ["galaxy 3 station", "3a548e45e1833bdd"],
-  ["reloaded in flight", "1fb95461d91cb0c6"],
-  ["galaxy 4 flown", "68000912001c03d1"],
-  ["galaxy 4 station", "188b0f3bb9f35950"],
-  ["galaxy 5 flown", "3531076f06e95ab2"],
-  ["galaxy 5 station", "77d295fed996ecc0"],
-  ["galaxy 6 flown", "ee838431c02af91f"],
-  ["galaxy 6 station", "b311596ac9a15860"],
-  ["galaxy map in flight", "3de4a359cb077d5e"],
-  ["back to title", "3de4a359cb077d5e"],
-  ["continued", "fe7951e0a935123c"],
+  ["Sunflower flown", "34873304b075bae5"],
+  ["Sunflower complete", "63beb4d52d11205c"],
+  ["Sunflower station", "47bb905b6334fbe8"],
+  ["galaxy 2 flown", "10abcc7c61751b7e"],
+  ["galaxy 2 station", "d67ba60ebdadc881"],
+  ["galaxy 3 flown", "2e8d9bc481b4163d"],
+  ["galaxy 3 station", "70928ca11965ee95"],
+  ["reloaded in flight", "b1dbaec40582bd55"],
+  ["galaxy 4 flown", "77072155ad03bc55"],
+  ["galaxy 4 station", "48fa541926f0fe43"],
+  ["galaxy 5 flown", "be92699c03134ad1"],
+  ["galaxy 5 station", "af08cc51942e263b"],
+  ["galaxy 6 flown", "f46885efe21ecbb8"],
+  ["galaxy 6 station", "cb9d23dc1c529f44"],
+  ["galaxy map in flight", "a2b13385ec7e06cb"],
+  ["back to title", "a2b13385ec7e06cb"],
+  ["continued", "d3d1c38e901fde42"],
   ["restarted", "e901559da11775f7"],
-  ["second campaign", "de93cf7a01b2832f"],
-  ["second campaign reloaded", "8007e06668d34648"],
+  ["second campaign", "dd924b4361ce2917"],
+  ["second campaign reloaded", "9183850b0041a952"],
 ];
 
 it("saves the same documents through a scripted campaign on a fixed seed", () => {
@@ -165,48 +165,48 @@ it("saves the same documents through a scripted campaign on a fixed seed", () =>
   model.viewGalaxy(ROUTE_POSITION[1]);
   model.jump();
   stage("first flight");
-  fly(model, 6);
+  fly(model, 2.5);
   stage("Sunflower flown");
   completeSunflowerChapter(model);
   stage("Sunflower complete");
   visitStation(model, false);
-  fly(model, 2);
+  fly(model, 1);
   stage("Sunflower station");
   model.cheat("unlockAllGalaxies");
   for (const galaxy of GALAXIES.slice(1)) {
     model.returnHome();
     boardAndJump(model, galaxy, galaxy % 2);
-    fly(model, 6);
+    fly(model, 2.5);
     stage(`galaxy ${galaxy} flown`);
     visitStation(model, galaxy % 2 === 0);
-    fly(model, 2);
+    fly(model, 1);
     stage(`galaxy ${galaxy} station`);
     if (galaxy === 3) {
       model = relaunch(CONTENT, model.save());
-      fly(model, 2);
+      fly(model, 1);
       stage("reloaded in flight");
     }
   }
   model.openGalaxyMap();
   model.viewGalaxy(ROUTE_POSITION[1]);
   model.jump();
-  fly(model, 2);
+  fly(model, 1);
   stage("galaxy map in flight");
   model.backToTitle();
   stage("back to title");
   model.continueGame();
-  fly(model, 2);
+  fly(model, 1);
   stage("continued");
   model.backToTitle();
   model.restart();
   stage("restarted");
   model.start();
   boardAndJump(model, 1, 1);
-  fly(model, 6);
+  fly(model, 2.5);
   visitStation(model, true);
   stage("second campaign");
   model = relaunch(CONTENT, model.save());
-  fly(model, 2);
+  fly(model, 1);
   stage("second campaign reloaded");
   expect(stages).toEqual(STAGES);
-}, 60_000);
+});

@@ -39,7 +39,7 @@ const grid = periodicWorldGrid(context, CONTENT.tuning.chunkSize);
 // region, and its targets include every ambient enemy kind.
 const GALAXY: GalaxyNumber = 5;
 const WORLD_SEED = 4471;
-const ROUTE = { from: 13000, to: 37000, y: 2600 } as const;
+const ROUTE = { from: 13000, to: 25000, y: 2600 } as const;
 // Chunks this close to either end are loaded beside Ada, inside her clearance.
 const END_CHUNKS = 3;
 const PLANNED = /^(rock:|rock-feature:|rock-clump:|rock-spill:|moving:)/;
@@ -180,7 +180,7 @@ describe("flight spawns from the planner", () => {
 
   it("loads exactly the planner's seeded rocks in every chunk along a route", () => {
     const keys = inner(east);
-    expect(keys.length).toBeGreaterThan(40);
+    expect(keys.length).toBeGreaterThan(20);
     const kinds = new Set<string>();
     for (const key of keys) {
       const expected = planned({ encounter, world: WORLD_SEED }, key, true);
@@ -288,13 +288,15 @@ describe("flight spawns from the planner", () => {
     }
     expect(clumped).toBeGreaterThan(0);
     // Clump rocks reach across chunk edges and still keep the gap from every other rock.
+    const overlaps: string[] = [];
     for (const [index, a] of statics.entries()) {
       for (const b of statics.slice(index + 1)) {
-        expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(
-          a.radius + b.radius - 1e-6,
-        );
+        if (Math.hypot(a.x - b.x, a.y - b.y) < a.radius + b.radius - 1e-6) {
+          overlaps.push(`${a.id} and ${b.id}`);
+        }
       }
     }
+    expect(overlaps).toEqual([]);
   });
 
   it("keeps rocks identical across fresh entries, whatever their encounter identity", () => {

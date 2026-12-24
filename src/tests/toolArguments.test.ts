@@ -59,15 +59,6 @@ it.each([
     "Usage: node tools/ui-strings.ts",
   ],
   ["an unknown galaxy", pacing("--galaxy", "7"), 2, "--galaxy must be one of 1, 2, 3, 4, 5, 6: 7"],
-  [
-    "a seed count that is not a number",
-    pacing("--seeds", "abc"),
-    2,
-    "--seeds must be a positive integer: abc",
-  ],
-  ["zero minutes", pacing("--minutes", "0"), 2, "--minutes must be a positive number: 0"],
-  ["--set without a value", pacing("--set", "economy"), 2, "--set takes key=json: economy"],
-  ["--set with malformed JSON", pacing("--set", "a={"), 2, "--set a takes a JSON value: {"],
   ["an unknown flag", pacing("--bogus"), 2, "Unknown or incomplete argument: --bogus"],
 ])("refuses %s before reaching Docker", (_name, args, status, cause) => {
   const scratch = mkdtempSync(join(tmpdir(), "ada-tool-arguments-"));

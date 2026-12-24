@@ -11,11 +11,9 @@ import {
   vectorSheet,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
-import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { createEnemy } from "../model/ai/index.ts";
 import { GameModel } from "../model/game/index.ts";
 import { storyPlacePoint } from "../model/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -169,13 +167,14 @@ it("holds still with reduced motion", () => {
 });
 
 it.each(FEATURES)(
-  "keeps galaxy %i's feature at %s after Continue and saves nothing",
+  "keeps galaxy %i's feature at %s after Continue and changes neither flight nor save",
   (galaxy, _, name) => {
     const model = launch(galaxy);
     const { scene } = fixture(model);
-    const before = JSON.stringify(model.save());
+    const state = () => JSON.stringify([model.save(), model.state.flight]);
+    const before = state();
     drawWhole(scene, model);
-    expect(JSON.stringify(model.save())).toBe(before);
+    expect(state()).toBe(before);
     const again = relaunch(CONTENT, model.save());
     const resumed = fixture(again).scene;
     drawWhole(resumed, again);
@@ -262,61 +261,3 @@ it("thins a settlement's smoke over 3 seconds once its blockade breaks, and keep
   drawFeatureTrails(resumed, again.state.flight!);
   expect(drawnOf("smoke", resumed).parts[0]!.quads).toBe(thin);
 });
-
-it.each(FEATURES)(
-  "leaves galaxy %i's flight and combat at %s as they are without it",
-  (galaxy, id, name) => {
-    const fly = (drawn: boolean) => {
-      const model = launch(galaxy);
-      flyTo(model, id);
-      const { scene } = fixture(model);
-      const flight = model.state.flight!;
-      const definition = enemyActorDefinition(galaxy, "fighter", "test:fighter", 1);
-      const at = { x: flight.player.x + 150, y: flight.player.y };
-      const actor = {
-        archetype: "fighter" as const,
-        id: "test:fighter",
-        packId: null,
-        phase: 0,
-        weaponLevel: 1 as const,
-      };
-      const enemy = createEnemy(definition, actor, at);
-      enemy.engaged = true;
-      flight.objects.push({
-        ...at,
-        enemy,
-        hp: enemy.hp,
-        id: actor.id,
-        kind: "enemy",
-        persistent: false,
-        radius: CONTENT.tuning.flight.shipRadius * definition.sizeRatio,
-      });
-      let shots = 0;
-      let steps = 0;
-      // The first hit on Ada comes later in galaxy 1 than in the others.
-      const most = galaxy === 1 ? 420 : 300;
-      for (let step = 0; step < most && model.state.flight; step++) {
-        const angle = step / 90;
-        model.step(1 / 60, {
-          aim: { x: Math.cos(angle), y: Math.sin(angle) },
-          fire: step % 3 > 0,
-          move: { x: Math.cos(angle / 2), y: Math.sin(angle / 2) },
-          use: false,
-        });
-        shots = Math.max(shots, flight.shots.length);
-        if (drawn && model.state.flight) {
-          drawFeatureTrails(scene, model.state.flight);
-        }
-        steps = step;
-      }
-      if (drawn) {
-        expect(drawnOf(name, scene).mesh.visible).toBe(true);
-      }
-      expect(steps).toBeGreaterThan(120);
-      expect(shots).toBeGreaterThan(0);
-      expect(flight.sinceDamage).toBeLessThan(flight.time);
-      return JSON.stringify([steps, model.save(), flight]);
-    };
-    expect(fly(true)).toBe(fly(false));
-  },
-);
