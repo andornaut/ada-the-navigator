@@ -14,7 +14,10 @@ const PLACES = [
   { id: "b", place: { x: 8000, y: 0 } },
 ];
 const LAYOUT = trailLayout(TRAIL_RULES, 11, PLACES);
-const build = () => readSmoke(DATA)!.parts(LAYOUT, TRAIL_RULES);
+const build = () =>
+  readSmoke(DATA)!
+    .parts(LAYOUT, TRAIL_RULES)
+    .map(({ build: make }) => make());
 const ALL = { bottom: 1e5, left: -1e5, right: 1e5, top: -1e5 };
 
 interface Corner {
@@ -80,7 +83,11 @@ describe("readSmokeArt", () => {
         const area = enclosed(ribbon);
         expect(Math.abs(filled(ribbon) / area - 1)).toBeLessThan(0.02);
         // As a wisp of 300 world units is thinned, or tighter.
-        const thin = thinRibbon(ribbon, 0.75 / 300);
+        const ribs = thinRibbon(Float64Array.from(ribbon.flat(2)), 0.75 / 300);
+        const thin = Array.from({ length: ribs.length / 4 }, (_, rib) => {
+          const [ax, ay, bx, by] = ribs.subarray(4 * rib) as unknown as readonly number[];
+          return [[ax!, ay!] as const, [bx!, by!] as const] as const;
+        });
         expect(thin.length).toBeLessThan(ribbon.length * 0.75);
         expect(Math.abs(filled(thin) / area - 1)).toBeLessThan(0.02);
       }

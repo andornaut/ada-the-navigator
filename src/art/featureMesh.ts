@@ -55,6 +55,12 @@ export interface FeaturePart extends QuadList {
   readonly vertices: Float32Array;
 }
 
+/** A part yet to be built, and where it stands. */
+export interface PartPlan<Part extends FeaturePart = FeaturePart> {
+  readonly build: () => Part;
+  readonly origin: Vec;
+}
+
 /** Pieces scattered round one story place: their part from the galaxy's seed. */
 export interface ScatterArt {
   readonly scatter: (seed: number, trail: TrailPlace) => FeaturePart;
@@ -64,7 +70,7 @@ export interface ScatterArt {
 export interface FeatureArt {
   /** Seconds the feature takes to thin once its place is out of danger; none if it never does. */
   readonly clearSeconds?: number;
-  readonly parts: (layout: TrailLayout, rules: TrailRules) => FeaturePart[];
+  readonly parts: (layout: TrailLayout, rules: TrailRules) => PartPlan[];
   /** The texture it paints; none when it draws from a sheet the scene loads. */
   readonly texture?: {
     readonly height: number;

@@ -161,7 +161,7 @@ export {
   ringDart,
   ringEmission,
 } from "./enemyWeaponsArt.ts";
-export type { FeatureArt, FeatureFrame, FeaturePart, ScatterArt } from "./featureMesh.ts";
+export type { FeatureArt, FeatureFrame, FeaturePart, PartPlan, ScatterArt } from "./featureMesh.ts";
 export {
   applyHitShake,
   type CameraShake,

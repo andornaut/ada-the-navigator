@@ -18,7 +18,10 @@ const SPRITES = MANIFEST.assets.filter(featureSprite) as readonly SheetSprite[];
 const TEXT = readFileSync(new URL(`../../public${SPRITES[0]!.path}`, import.meta.url), "utf8");
 const SHEET = vectorSheet(TEXT)!;
 const LAYOUT = trailLayout(TRAIL_RULES, 11, [{ id: "hub", place: { x: 0, y: 9000 } }]);
-const build = () => readSpentRocks(SPRITES, SHEET, DATA)!.parts(LAYOUT, TRAIL_RULES);
+const build = () =>
+  readSpentRocks(SPRITES, SHEET, DATA)!
+    .parts(LAYOUT, TRAIL_RULES)
+    .map(({ build: make }) => make());
 const ALL = { bottom: 1e5, cleared: 0, left: -1e5, right: 1e5, seconds: 0, top: -1e5 };
 
 /** The listed sprites: each one's pivot in world units, its box in screen px and its texture box. */

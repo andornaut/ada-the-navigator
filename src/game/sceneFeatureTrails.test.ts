@@ -108,6 +108,13 @@ function fixture(model: GameModel) {
 const drawnOf = (name: Feature, scene: ReturnType<typeof fixture>["scene"]) =>
   scene.featureTrails.get(name)!;
 
+/** Draws until every part of the galaxy's features is built. */
+function drawWhole(scene: ReturnType<typeof fixture>["scene"], model: GameModel): void {
+  do {
+    drawFeatureTrails(scene, model.state.flight!);
+  } while ([...scene.featureTrails.values()].some(({ planned }) => planned.length > 0));
+}
+
 function flyTo(model: GameModel, id: string): void {
   const flight = model.state.flight!;
   const { x, y } = storyPlacePoint(flight, model.state.progress[flight.galaxy], id)!;
@@ -135,6 +142,18 @@ it("draws the drift at the growers under every play object, built once", () => {
   expect(meshes).toHaveLength(2);
 });
 
+it("builds one part a frame, the one Ada is at first", () => {
+  const model = launch(6);
+  flyTo(model, "phantomSettlement2");
+  const { scene } = fixture(model);
+  drawFeatureTrails(scene, model.state.flight!);
+  const trail = drawnOf("smoke", scene);
+  expect(trail.parts.map(({ id }) => id)).toEqual(["phantomSettlement2"]);
+  expect(trail.mesh.visible).toBe(true);
+  drawFeatureTrails(scene, model.state.flight!);
+  expect(trail.parts).toHaveLength(2);
+});
+
 it("holds still with reduced motion", () => {
   const model = launch(1);
   flyTo(model, "growers");
@@ -155,11 +174,11 @@ it.each(FEATURES)(
     const model = launch(galaxy);
     const { scene } = fixture(model);
     const before = JSON.stringify(model.save());
-    drawFeatureTrails(scene, model.state.flight!);
+    drawWhole(scene, model);
     expect(JSON.stringify(model.save())).toBe(before);
     const again = relaunch(CONTENT, model.save());
     const resumed = fixture(again).scene;
-    drawFeatureTrails(resumed, again.state.flight!);
+    drawWhole(resumed, again);
     expect(drawnOf(name, resumed).places).toEqual(drawnOf(name, scene).places);
     expect(drawnOf(name, resumed).parts.map(({ origin }) => origin)).toEqual(
       drawnOf(name, scene).parts.map(({ origin }) => origin),
@@ -177,7 +196,7 @@ it.each(FEATURES)(
       flyTo(model, id);
       const fresh = fixture(model).scene;
       for (const each of [fresh, scene]) {
-        drawFeatureTrails(each, model.state.flight!);
+        drawWhole(each, model);
       }
       const shapes = [fresh, scene].map((each) =>
         drawnOf(name, each).parts.map(({ origin, vertices }) => [

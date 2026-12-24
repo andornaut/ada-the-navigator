@@ -15,6 +15,7 @@ import {
   listQuad,
   lookalikeLine,
   normal,
+  type PartPlan,
   quadList,
   screenX,
   screenY,
@@ -292,10 +293,16 @@ export function seedDriftParts(
   atlas: SeedDriftAtlas,
   layout: TrailLayout,
   rules: TrailRules,
-): SeedDriftPart[] {
+): PartPlan<SeedDriftPart>[] {
   return [
-    ...layout.trails.map((trail) => trailPart(art, atlas, rules, trail)),
-    ...layout.lookalikes.map((lookalike) => lookalikePart(art, atlas, lookalike)),
+    ...layout.trails.map((trail) => ({
+      build: () => trailPart(art, atlas, rules, trail),
+      origin: trail.place,
+    })),
+    ...layout.lookalikes.map((lookalike) => ({
+      build: () => lookalikePart(art, atlas, lookalike),
+      origin: lookalike,
+    })),
   ];
 }
 

@@ -20,13 +20,7 @@ import {
   screenY,
   VERTEX,
 } from "./featureMesh.ts";
-import {
-  readSmokeArt,
-  type SmokeArt,
-  type SmokeRibbon,
-  type SmokeShape,
-  type SmokeWisp,
-} from "./smokeArt.ts";
+import { readSmokeArt, type SmokeArt, type SmokeShape, type SmokeWisp } from "./smokeArt.ts";
 
 // Phantom's smoke as triangles (art/feature-trails.md, Smoke bank). Every wisp is built with its
 // part and nothing moves: a frame lists the ribs in view, and fades a bank's as it thins.
@@ -36,11 +30,17 @@ const RIB_SLACK = 0.75;
 const TEXTURE = { height: 2 * RAMP.height, width: RAMP.width } as const;
 const TONES = ["body", "light"] as const;
 
-/** A wisp's points from its middle's `s` along a line and `d` across it, for each of its tones. */
-interface PlacedWisp {
+/** A ribbon's ribs laid end to end: the x and y of each one's left point, then of its right. */
+type Ribs = Float64Array;
+const RIB = 4;
+
+/** A wisp's ribbon for each of its tones, thinned and in screen px about its part's origin. */
+interface DrawnWisp {
   /** Whether it lies in a bank, which thins. */
   readonly banked: boolean;
-  readonly points: readonly SmokeRibbon[];
+  /** World units from the origin that hold it. */
+  readonly reach: number;
+  readonly ribbons: readonly Ribs[];
   readonly wisp: SmokeWisp;
 }
 
@@ -60,120 +60,147 @@ interface Wisps {
 }
 
 /** The ribs that keep the ribbon within `slack` of its outline. */
-export function thinRibbon(ribbon: SmokeRibbon, slack: number): SmokeRibbon {
-  const kept = [ribbon[0]!];
+export function thinRibbon(ribs: Ribs, slack: number): Ribs {
+  const last = ribs.length - RIB;
   let from = 0;
+  let kept = RIB;
   const strays = (to: number) => {
-    for (let rib = from + 1; rib < to; rib++) {
-      for (const side of [0, 1] as const) {
-        const [ax, ay] = ribbon[from]![side];
-        const [bx, by] = ribbon[to]![side];
-        const [px, py] = ribbon[rib]![side];
-        const length = Math.hypot(bx - ax, by - ay);
-        const off = Math.abs((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / (length || 1);
-        if (off > slack) {
+    for (let side = 0; side < RIB; side += 2) {
+      const ax = ribs[from + side]!;
+      const ay = ribs[from + side + 1]!;
+      const dx = ribs[to + side]! - ax;
+      const dy = ribs[to + side + 1]! - ay;
+      const length = Math.hypot(dx, dy) || 1;
+      for (let at = from + RIB + side; at < to; at += RIB) {
+        if (Math.abs(dx * (ribs[at + 1]! - ay) - dy * (ribs[at]! - ax)) / length > slack) {
           return true;
         }
       }
     }
     return false;
   };
-  for (let to = 2; to < ribbon.length; to++) {
+  const thinned = ribs.slice();
+  for (let to = 2 * RIB; to <= last; to += RIB) {
     if (strays(to)) {
-      from = to - 1;
-      kept.push(ribbon[from]!);
+      from = to - RIB;
+      thinned.copyWithin(kept, from, to);
+      kept += RIB;
     }
   }
-  return [...kept, ribbon.at(-1)!];
+  thinned.set(ribs.subarray(last), kept);
+  return thinned.slice(0, kept + RIB);
 }
 
 /** A wisp's ribbons in the units of its data: along and across what it lies on. */
-function wispPoints(shapes: readonly SmokeShape[], wisp: SmokeWisp): SmokeRibbon[] {
+function wispPoints(shapes: readonly SmokeShape[], wisp: SmokeWisp): Ribs[] {
   const cos = Math.cos(wisp.angle);
   const sin = Math.sin(wisp.angle);
-  const place = ([a, b]: readonly [number, number]) => {
-    const along = (a - 0.5) * wisp.length;
-    const across = b * wisp.length * wisp.side;
-    return [wisp.x + along * cos - across * sin, wisp.y + along * sin + across * cos] as const;
-  };
   const shape = shapes[wisp.shape]!;
-  return TONES.map((tone) => shape[tone].map(([left, right]) => [place(left), place(right)]));
+  return TONES.map((tone) => {
+    const ribs = new Float64Array(shape[tone].length * RIB);
+    let at = 0;
+    for (const sides of shape[tone]) {
+      for (const [a, b] of sides) {
+        const along = (a - 0.5) * wisp.length;
+        const across = b * wisp.length * wisp.side;
+        ribs[at++] = wisp.x + along * cos - across * sin;
+        ribs[at++] = wisp.y + along * sin + across * cos;
+      }
+    }
+    return ribs;
+  });
 }
 
-/** Bends a wisp's points along `line`. */
-const bend = (line: Line, points: readonly SmokeRibbon[]): SmokeRibbon[] => {
-  const bent = ([s, d]: readonly [number, number]) => {
-    const { x, y } = onLine(d, line, s);
-    return [x, y] as const;
-  };
-  return points.map((ribbon) => ribbon.map(([left, right]) => [bent(left), bent(right)]));
+/** Bends a wisp's points along `line`, in place. */
+function bend(line: Line, points: readonly Ribs[]): void {
+  for (const ribs of points) {
+    for (let at = 0; at < ribs.length; at += 2) {
+      const { x, y } = onLine(ribs[at + 1]!, line, ribs[at]!);
+      ribs[at] = x;
+      ribs[at + 1] = y;
+    }
+  }
+}
+
+const everyPoint = (points: readonly Ribs[], test: (x: number, y: number) => boolean) => {
+  for (const ribs of points) {
+    for (let at = 0; at < ribs.length; at += 2) {
+      if (!test(ribs[at]!, ribs[at + 1]!)) {
+        return false;
+      }
+    }
+  }
+  return true;
 };
 
-const everyPoint = (points: readonly SmokeRibbon[], test: (x: number, y: number) => boolean) =>
-  points.every((ribbon) => ribbon.every((rib) => rib.every(([x, y]) => test(x, y))));
+/** A wisp from its points in world units about its part's origin, which it takes over. */
+function drawnWisp(banked: boolean, points: readonly Ribs[], wisp: SmokeWisp): DrawnWisp {
+  let farthest = 0;
+  for (const ribs of points) {
+    for (let at = 0; at < ribs.length; at += 2) {
+      const point = { x: ribs[at]!, y: ribs[at + 1]! };
+      farthest = Math.max(farthest, point.x * point.x + point.y * point.y);
+      ribs[at] = screenX(point);
+      ribs[at + 1] = screenY(point);
+    }
+  }
+  const ribbons = points.map((ribs) => thinRibbon(ribs, RIB_SLACK));
+  return { banked, reach: Math.sqrt(farthest), ribbons, wisp };
+}
 
-/** A part from its wisps, whose points are in world units about its origin. */
+/** A part from its wisps. */
 function buildPart(
   art: SmokeArt,
   origin: Vec,
-  placed: readonly PlacedWisp[],
+  placed: readonly DrawnWisp[],
   id?: string,
 ): FeaturePart {
-  let reach = 0;
-  const project = ([x, y]: readonly [number, number]) => {
-    reach = Math.max(reach, Math.hypot(x, y));
-    return [screenX({ x, y }), screenY({ x, y })] as const;
-  };
-  const drawn = placed.map(({ points }) =>
-    points.map((ribbon) =>
-      thinRibbon(
-        ribbon.map(([left, right]) => [project(left), project(right)]),
-        RIB_SLACK,
-      ),
-    ),
-  );
-  const ribs = drawn.reduce((sum, ribbons) => sum + ribbons.flat().length, 0);
+  let ribs = 0;
+  for (const { ribbons } of placed) {
+    for (const ribbon of ribbons) {
+      ribs += ribbon.length / RIB;
+    }
+  }
   const vertices = new Float32Array(2 * ribs * VERTEX);
   const wisps: Wisps = {
-    bottom: new Float32Array(placed.length),
+    bottom: new Float32Array(placed.length).fill(-Infinity),
     first: new Uint32Array(placed.length),
     from: Float32Array.from(placed, ({ wisp }) => wisp.from),
-    left: new Float32Array(placed.length),
+    left: new Float32Array(placed.length).fill(Infinity),
     quads: new Uint16Array(placed.length),
-    right: new Float32Array(placed.length),
+    right: new Float32Array(placed.length).fill(-Infinity),
     shown: new Float32Array(placed.length).fill(1),
-    top: new Float32Array(placed.length),
+    top: new Float32Array(placed.length).fill(Infinity),
   };
-  const starts: number[][] = [];
+  // A ribbon has a quad less than it has ribs.
+  const quadStarts = new Uint32Array(ribs - TONES.length * placed.length);
+  const whole = rampU(1, TEXTURE.width);
+  let quad = 0;
   let vertex = 0;
-  for (const [index, ribbons] of drawn.entries()) {
-    const corners = ribbons.flat(2);
-    const xs = corners.map(([x]) => x);
-    const ys = corners.map(([, y]) => y);
-    wisps.bottom[index] = Math.max(...ys);
+  for (const [index, { ribbons }] of placed.entries()) {
+    const start = quad;
     wisps.first[index] = vertex;
-    wisps.left[index] = Math.min(...xs);
-    wisps.right[index] = Math.max(...xs);
-    wisps.top[index] = Math.min(...ys);
-    const quads: number[] = [];
     for (const [row, ribbon] of ribbons.entries()) {
-      for (const [rib, sides] of ribbon.entries()) {
-        if (rib < ribbon.length - 1) {
-          quads.push(vertex);
+      const v = rampV(TEXTURE.height, row);
+      for (let at = 0; at < ribbon.length; at += 2) {
+        if (at % RIB === 0 && at < ribbon.length - RIB) {
+          quadStarts[quad++] = vertex;
         }
-        for (const at of sides) {
-          vertices.set(
-            [...at, rampU(1, TEXTURE.width), rampV(TEXTURE.height, row)],
-            vertex * VERTEX,
-          );
-          vertex++;
-        }
+        const x = ribbon[at]!;
+        const y = ribbon[at + 1]!;
+        const to = vertex++ * VERTEX;
+        vertices[to] = x;
+        vertices[to + 1] = y;
+        vertices[to + 2] = whole;
+        vertices[to + 3] = v;
+        wisps.bottom[index] = Math.max(wisps.bottom[index]!, y);
+        wisps.left[index] = Math.min(wisps.left[index]!, x);
+        wisps.right[index] = Math.max(wisps.right[index]!, x);
+        wisps.top[index] = Math.min(wisps.top[index]!, y);
       }
     }
-    wisps.quads[index] = quads.length;
-    starts.push(quads);
+    wisps.quads[index] = quad - start;
   }
-  const quadStarts = Uint32Array.from(starts.flat());
   // The bank's wisps come first, and only they change.
   const banked = placed.filter((wisp) => wisp.banked).length;
   const part: FeaturePart = {
@@ -183,7 +210,7 @@ function buildPart(
     },
     ...(id === undefined ? {} : { id }),
     origin,
-    reach,
+    reach: placed.reduce((most, { reach }) => Math.max(most, reach), 0),
     vertices,
   };
   return part;
@@ -271,28 +298,31 @@ function fillPart(
   endQuads(part);
 }
 
+/** The bank round every settlement. */
+const bankWisps = ({ bank, shapes }: SmokeArt): DrawnWisp[] =>
+  bank.wisps.map((wisp) => drawnWisp(true, wispPoints(shapes, wisp), wisp));
+
 /** The bank round a settlement and the two arms that lead to it. */
 function placePart(
   art: SmokeArt,
+  bank: readonly DrawnWisp[],
   rules: TrailRules,
   trail: TrailLayout["trails"][number],
 ): FeaturePart {
-  const { bank } = art;
+  const { radius } = art.bank;
   const { density, length, wisps } = art.trail;
-  const placed: PlacedWisp[] = bank.wisps.map((wisp) => ({
-    banked: true,
-    points: wispPoints(art.shapes, wisp),
-    wisp,
-  }));
+  const placed = [...bank];
   for (const { density: at, line, mark } of armMarks(density, length, wisps, rules, trail)) {
-    const along = wispPoints(art.shapes, mark);
-    const points = bend(line, along);
-    if (
-      at > mark.from &&
-      everyPoint(along, (s) => s >= 0) &&
-      everyPoint(points, (x, y) => Math.hypot(x, y) >= bank.radius)
-    ) {
-      placed.push({ banked: false, points, wisp: mark });
+    if (at <= mark.from) {
+      continue;
+    }
+    const points = wispPoints(art.shapes, mark);
+    if (!everyPoint(points, (s) => s >= 0)) {
+      continue;
+    }
+    bend(line, points);
+    if (everyPoint(points, (x, y) => x * x + y * y >= radius * radius)) {
+      placed.push(drawnWisp(false, points, mark));
     }
   }
   return buildPart(art, trail.place, placed, trail.id);
@@ -300,11 +330,11 @@ function placePart(
 
 function lookalikePart(art: SmokeArt, lookalike: TrailLayout["lookalikes"][number]): FeaturePart {
   const line = lookalikeLine(lookalike);
-  const placed = art.patch.wisps.map((wisp) => ({
-    banked: false,
-    points: bend(line, wispPoints(art.shapes, wisp)),
-    wisp,
-  }));
+  const placed = art.patch.wisps.map((wisp) => {
+    const points = wispPoints(art.shapes, wisp);
+    bend(line, points);
+    return drawnWisp(false, points, wisp);
+  });
   return buildPart(art, lookalike, placed);
 }
 
@@ -316,10 +346,19 @@ export function readSmoke(value: unknown): FeatureArt | undefined {
   }
   return {
     clearSeconds: art.bank.thinSeconds,
-    parts: (layout, rules) => [
-      ...layout.trails.map((trail) => placePart(art, rules, trail)),
-      ...layout.lookalikes.map((lookalike) => lookalikePart(art, lookalike)),
-    ],
+    parts: (layout, rules) => {
+      let bank: DrawnWisp[] | undefined;
+      return [
+        ...layout.trails.map((trail) => ({
+          build: () => placePart(art, (bank ??= bankWisps(art)), rules, trail),
+          origin: trail.place,
+        })),
+        ...layout.lookalikes.map((lookalike) => ({
+          build: () => lookalikePart(art, lookalike),
+          origin: lookalike,
+        })),
+      ];
+    },
     texture: {
       ...TEXTURE,
       paint: (context) => paintRamps([art.tones.body, art.tones.light], context),

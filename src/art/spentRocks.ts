@@ -133,17 +133,23 @@ export function readSpentRocks(
   return (
     sprites && {
       parts: (layout, rules) => [
-        ...layout.trails.map((trail) => trailPart(art.trail, rules, sprites, trail)),
-        ...layout.lookalikes.map((lookalike) => {
-          const line = lookalikeLine(lookalike);
-          return spritePart(
-            lookalike,
-            art.patch.rocks.map(({ sprite, x, y }) => ({
-              ...onLine(y, line, x),
-              sprite: sprites[sprite]!,
-            })),
-          );
-        }),
+        ...layout.trails.map((trail) => ({
+          build: () => trailPart(art.trail, rules, sprites, trail),
+          origin: trail.place,
+        })),
+        ...layout.lookalikes.map((lookalike) => ({
+          build: () => {
+            const line = lookalikeLine(lookalike);
+            return spritePart(
+              lookalike,
+              art.patch.rocks.map(({ sprite, x, y }) => ({
+                ...onLine(y, line, x),
+                sprite: sprites[sprite]!,
+              })),
+            );
+          },
+          origin: lookalike,
+        })),
       ],
     }
   );

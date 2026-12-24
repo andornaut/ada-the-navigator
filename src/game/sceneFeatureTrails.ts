@@ -3,13 +3,13 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { GameObjects } from "phaser";
 
-import type { FeatureArt, FeatureFrame, FeaturePart, ScatterArt } from "../art/index.ts";
+import type { FeatureArt, FeatureFrame, FeaturePart, PartPlan, ScatterArt } from "../art/index.ts";
 import { type FeatureName, GALAXY_FEATURES, TRAIL_RULES } from "../data/featureTrails.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { type FlightState, placeFreed, storyPlacePoint, trailLayout } from "../model/index.ts";
-import { flightWorldContext, worldCoordinate } from "../model/world/index.ts";
+import { flightWorldContext, worldCoordinate, worldDistance } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { TRAIL_DEPTH } from "./sceneShared.ts";
 
@@ -25,8 +25,10 @@ export interface FeatureTrail {
   readonly freed: Map<string, number>;
   readonly loaded: LoadedTrail;
   readonly mesh: GameObjects.Mesh2D;
-  readonly parts: readonly FeaturePart[];
+  readonly parts: FeaturePart[];
   readonly places: readonly Vec[];
+  /** The parts still to build, the one that stood nearest Ada last. */
+  readonly planned: PartPlan[];
   readonly seed: number;
 }
 
@@ -42,7 +44,7 @@ function buildTrail(
   ids: readonly string[],
   loaded: LoadedTrail,
   points: readonly Vec[],
-  seed: number,
+  flight: FlightState,
 ): FeatureTrail {
   const { art } = loaded;
   const places = points.map(({ x, y }) => ({ x, y }));
@@ -53,15 +55,20 @@ function buildTrail(
     .setUseOrderedIndices(true)
     .setVertexRoundMode("off")
     .setVisible(false);
+  const { player, seed } = flight;
+  const world = flightWorldContext(flight);
+  const away = ({ origin }: PartPlan) => worldDistance(world, player, origin);
+  const plans: PartPlan[] =
+    "scatter" in art
+      ? placed.map((place) => ({ build: () => art.scatter(seed, place), origin: place.place }))
+      : art.parts(trailLayout(TRAIL_RULES, seed, placed), TRAIL_RULES);
   return {
     freed: new Map(),
     loaded,
     mesh,
-    parts:
-      "scatter" in art
-        ? placed.map((place) => art.scatter(seed, place))
-        : art.parts(trailLayout(TRAIL_RULES, seed, placed), TRAIL_RULES),
+    parts: [],
     places,
+    planned: plans.sort((a, b) => away(b) - away(a)),
     seed,
   };
 }
@@ -101,7 +108,7 @@ function currentTrail(
   if (!trail || !built) {
     const points = ids.map((id) => storyPlacePoint(flight, progress, id)!);
     trail?.mesh.destroy();
-    trail = buildTrail(scene, ids, loaded, points, flight.seed);
+    trail = buildTrail(scene, ids, loaded, points, flight);
     scene.featureTrails.set(name, trail);
   }
   for (const id of ids) {
@@ -118,13 +125,17 @@ function currentTrail(
 
 /**
  * Draws the part of each of the galaxy's features in view: one feature's parts lie too far apart for
- * two to show at once. The geometry is built when the seed or a place changes; other frames allocate
- * nothing.
+ * two to show at once. When the seed or a place changes the parts are built one a frame, the nearest
+ * first; other frames allocate nothing.
  */
 export function drawFeatureTrails(scene: TrailContext, flight: FlightState): void {
   for (const { name, places } of GALAXY_FEATURES[flight.galaxy] ?? []) {
     const trail = currentTrail(scene, flight, places, name);
     if (trail) {
+      const next = trail.planned.pop();
+      if (next) {
+        trail.parts.push(next.build());
+      }
       drawTrail(scene, flight, trail);
     }
   }
