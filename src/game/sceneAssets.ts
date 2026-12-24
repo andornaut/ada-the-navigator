@@ -1413,13 +1413,13 @@ export function replaceImage(scene: AssetsContext, key: string, from: string): v
   });
 }
 
-/** Sets a texture's filter on every source it draws from. */
+/** Sets a texture's filter on every source it draws from, without uploading it again. */
 export function filterTexture(
   scene: Pick<AssetsContext, "textures">,
   key: string,
   filter: TextureFilter,
 ): void {
-  setTextureFilters(scene.textures, new Map([[key, filter]]));
+  setTextureFilters({ inPlace: true, textures: scene.textures }, new Map([[key, filter]]));
 }
 
 /**
