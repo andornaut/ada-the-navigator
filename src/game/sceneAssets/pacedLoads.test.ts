@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { flightSliceMs, paceInlineLoads } from "./pacedLoads.ts";
 
 function harness(sliceMs = 3) {
+  const pace = { sliceMs };
   const listeners = new Set<(...args: never[]) => void>();
   const slices: (() => void)[] = [];
   let time = 0;
@@ -12,7 +13,7 @@ function harness(sliceMs = 3) {
       off: (_event, listener) => listeners.delete(listener),
       on: (_event, listener) => listeners.add(listener),
     },
-    () => sliceMs,
+    () => pace.sliceMs,
     { next: (slice) => slices.push(slice), now: () => time },
   );
   /** Adds a file to the loader, which starts it at once, as Phaser's load queue does. */
@@ -34,7 +35,7 @@ function harness(sliceMs = 3) {
     }
     added.load();
   };
-  return { add, frame: () => slices.shift()?.(), listeners, run, slices, started, stop };
+  return { add, frame: () => slices.shift()?.(), listeners, pace, run, slices, started, stop };
 }
 
 it("starts inline SVGs in later slices, each within the slice's time", () => {
@@ -49,6 +50,16 @@ it("starts inline SVGs in later slices, each within the slice's time", () => {
   frame();
   expect(started).toEqual(["a", "b", "c", "d", "e"]);
   expect(slices).toHaveLength(0);
+});
+
+it("starts nothing in a slice of no time, and goes on in the next", () => {
+  const { add, frame, pace, started } = harness(0);
+  add("a", { base64: true, type: "svg" });
+  frame();
+  expect(started).toEqual([]);
+  pace.sliceMs = 3;
+  frame();
+  expect(started).toEqual(["a"]);
 });
 
 it("starts one file a slice even when it alone outlasts the slice", () => {

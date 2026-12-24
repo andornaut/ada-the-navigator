@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { isRecord } from "@andornaut/game-kit/runtime/json";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -78,11 +79,17 @@ const names = new Set([
   "PHANTOM_CRAFT_JETS_PATH",
   "coralSidecars",
   "enemyArtKey",
+  "borrowedArt",
+  "borrowedKey",
   "enemyJetCacheKey",
   "ensureEnemyFamilyManifest",
   "ensureEnemySourceManifest",
   "galaxyNumber",
   "loadEnemyParts",
+  "galaxyArtQueue",
+  "galaxyArtQueues",
+  "galaxyPieces",
+  "loadGalaxyAhead",
   "loadGalaxyArt",
   "loadGalaxyAsset",
   "loadedShardView",
@@ -90,7 +97,11 @@ const names = new Set([
   "publishShards",
   "queueFamilyShards",
   "shardPacks",
-  "queueGalaxyArt",
+  "queueEveryPiece",
+  "queueNextPiece",
+  "releaseGalaxyAhead",
+  "releaseOthersAhead",
+  "runEveryPiece",
   "queueGalaxyAssets",
   "queueCoralEnemyData",
   "queueEagerSvgSheets",
@@ -144,21 +155,25 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
   const readArt = vi.fn();
   const scene = {
     asteroidArt: ASTEROID_ART,
+    backdrops: new Map(),
     cache: {
       json: {
         add: (key: string, value: unknown) => cache.set(key, value),
         exists: (key: string) => cache.has(key),
         get: (key: string) => cache.get(key),
+        remove: (key: string) => cache.delete(key),
       },
       xml: { get: (key: string) => documents.get(key) },
     },
     children: { list: [] },
+    coreAssetIds: ["core"],
     destruction: { archetypes: { platform: {} } },
     enemyArt: new Map<string, unknown>(),
     family: family as EnemyFamily | undefined,
     familyArts: new Map<string, Map<string, unknown>>(),
     familyParts: new Map(),
     familyShards: new Map(),
+    galaxyBackdrops: new Map<number, object>(),
     galaxyLoads: new Set(),
     galaxyManifestPaths: {
       2: "/art/cartwheel/manifest.json",
@@ -170,6 +185,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     ]),
     load: {
       inflight: new Set(),
+      isLoading: () => false,
       json,
       list: new Set<{ key: string; type: string }>(),
       off: events.off.bind(events),
@@ -193,7 +209,11 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     rockRequests: new Set<string>(),
     shards: new Map(),
     shipAssets: [] as Asset[],
-    textures: { exists: (key: string) => textures.has(key) },
+    textures: {
+      exists: (key: string) => textures.has(key),
+      getTextureKeys: () => [...textures],
+      remove: (key: string) => textures.delete(key),
+    },
   };
   const context = createContext({
     ASTEROID_ART,
@@ -225,6 +245,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     galaxyLoadsAtOnce,
     galaxyManifestKey,
     galaxyTowKey,
+    getOrInsertComputed,
     hullDesign,
     hullDesignClass,
     isRecord,
@@ -257,6 +278,10 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     extract,
     json,
     life,
+    loadAhead: context.loadGalaxyAhead as (
+      value: typeof scene,
+      galaxy: number,
+    ) => Iterator<boolean, void>,
     loadParts: context.loadEnemyParts as (value: typeof scene, archetype: string) => void,
     loadRaster,
     loadWorld: context.loadGalaxyArt as (value: typeof scene, galaxy: number) => void,
@@ -1102,4 +1127,117 @@ it("streams the chosen galaxy and its queued descendants while another batch is 
   load.list.delete(manifest);
   f.events.emit(`filecomplete-json-${key}`);
   expect([...load.list].map(({ key }) => key)).toEqual(["unrelated", "backdrop-2"]);
+});
+
+describe("a galaxy loaded ahead of its flight", () => {
+  const runAll = (pieces: Iterator<unknown, unknown>) => {
+    let step = pieces.next();
+    while (!step.done) {
+      step = pieces.next();
+    }
+  };
+  const requests = (f: ReturnType<typeof fixture>) => [
+    ...f.json.mock.calls.map(([key]) => `json ${key as string}`),
+    ...f.xml.mock.calls.map(([key]) => `xml ${key as string}`),
+    ...f.loadRaster.mock.calls.map(([key]) => `svg ${key as string}`),
+    ...f.scene.load.spritesheet.mock.calls.map(([key]) => `sheet ${key as string}`),
+    ...f.backdrop.mock.calls.map(([, galaxy]) => `backdrop ${galaxy as number}`),
+  ];
+  const arrive = (f: ReturnType<typeof fixture>) => {
+    f.cache.set("art-manifest", core);
+    f.cache.set(galaxyManifestKey(4), needle);
+    f.events.emit(`filecomplete-json-${galaxyManifestKey(4)}`);
+  };
+  const direct = () => {
+    const f = fixture(undefined, true);
+    f.loadWorld(f.scene, 4);
+    arrive(f);
+    return requests(f);
+  };
+
+  it.each([0, 5, Infinity])(
+    "asks for every file once when the flight begins after %d pieces",
+    (taken) => {
+      const f = fixture(undefined, true);
+      const ahead = f.loadAhead(f.scene, 4);
+      expect(ahead.next().value).toBe(false);
+      arrive(f);
+      let piece = 0;
+      while (piece < taken && !ahead.next().done) {
+        piece += 1;
+      }
+      const before = requests(f).length;
+      f.loadWorld(f.scene, 4);
+      expect(requests(f)).toEqual(direct());
+      expect(before === requests(f).length).toBe(taken === Infinity);
+      expect(ahead.next().done).toBe(true);
+      expect(f.scene.loads.waitFor).toHaveBeenCalledTimes(taken === Infinity ? 0 : 1);
+      expect(f.readArt).not.toHaveBeenCalled();
+      f.events.emit("complete");
+      expect(f.readArt).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("queues the rest when the flight begins before the manifest is here", () => {
+    const f = fixture(undefined, true);
+    f.loadAhead(f.scene, 4).next();
+    f.loadWorld(f.scene, 4);
+    arrive(f);
+    expect(requests(f)).toEqual(direct());
+  });
+
+  describe("and never flown", () => {
+    const own = needle.assets.find((asset) => galaxyLoadsAtOnce(asset as Asset))!.id;
+    /** Needle loaded ahead, with one of its textures and its sky here. */
+    const ahead = () => {
+      const f = fixture(undefined, true);
+      f.loadAhead(f.scene, 4).next();
+      arrive(f);
+      const pieces = f.loadAhead(f.scene, 4);
+      runAll(pieces);
+      for (const key of [own, "core", "backdrop-sky-4", "backdrop-sky-2"]) {
+        f.textures.add(key);
+      }
+      f.scene.galaxyBackdrops.set(4, { far: [{ assets: ["cloud"], look: "nebula" }] });
+      f.textures.add("cloud");
+      f.cache.set("backdrop-4", {});
+      return f;
+    };
+
+    it("gives up its own textures for another galaxy, and asks for them again later", () => {
+      const f = ahead();
+      const before = requests(f).length;
+      f.loadAhead(f.scene, 2).next();
+      expect([...f.textures]).toEqual(["core", "backdrop-sky-2"]);
+      expect(f.scene.galaxyBackdrops.has(4)).toBe(false);
+      expect(f.cache.has("backdrop-4")).toBe(false);
+      const again = f.loadAhead(f.scene, 4);
+      runAll(again);
+      expect(requests(f).length).toBeGreaterThan(before + 1);
+    });
+
+    it("keeps its textures while it stays the choice, and once its flight begins", () => {
+      const f = ahead();
+      const held = [...f.textures];
+      f.loadAhead(f.scene, 4).next();
+      expect([...f.textures]).toEqual(held);
+      f.loadWorld(f.scene, 4);
+      f.loadAhead(f.scene, 2).next();
+      expect([...f.textures]).toEqual(held);
+    });
+
+    it("keeps the textures a galaxy flown shares, and reads the art again", () => {
+      const f = ahead();
+      f.scene.galaxyLoads.add(6);
+      f.scene.galaxyManifests.set(6, {
+        assets: [{ id: own } as Asset],
+        links: {},
+        sidecars: new Map(),
+      });
+      f.loadAhead(f.scene, 2).next();
+      expect(f.textures.has(own)).toBe(true);
+      expect(f.textures.has("cloud")).toBe(false);
+      expect(f.readArt).toHaveBeenCalledOnce();
+    });
+  });
 });

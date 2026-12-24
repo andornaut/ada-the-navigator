@@ -63,9 +63,9 @@ export interface LoadPace {
 
 /**
  * Starts each inline SVG the loader takes from now on in a paced slice: slices run one a frame
- * and start files until `sliceMs(elapsed)` has passed, one at least, `elapsed` being the ms since
- * the last slice began. A paced file stays in flight for the loader until it starts, so the
- * loader's own completion still waits for it.
+ * and start files until `sliceMs(elapsed)` has passed, `elapsed` being the ms since the last slice
+ * began: one at least, or none when it is 0. A paced file stays in flight for the loader until it
+ * starts, so the loader's own completion still waits for it.
  */
 export function paceInlineLoads(
   loader: PacedLoader,
@@ -87,6 +87,10 @@ export function paceInlineLoads(
     const started = clock.now();
     const limit = sliceMs(started - last);
     last = started;
+    if (limit <= 0) {
+      schedule();
+      return;
+    }
     try {
       do {
         waiting.shift()?.();

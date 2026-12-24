@@ -398,40 +398,42 @@ function warmProgram(
 /**
  * Does one part of a jump's first frame of flight while the jump still shows its source, one a
  * call: a shader program, the sky, a cluster or planet in view of the flight that Continue
- * restores, a mesh or a star disc. The first frame does what is left.
+ * restores, a mesh or a star disc. Returns whether it did one; the first frame does what is left.
+ * `ahead` of the jump, for the galaxy it would go to, clusters and planets wait: one can take two
+ * frames of the page.
  */
-export function prepareArrival(scene: BackdropContext): void {
+export function prepareArrival(scene: BackdropContext, ahead?: GalaxyNumber): boolean {
   if (warmProgram(scene, meshNode(scene), () => keylineShader(scene))) {
-    return;
+    return true;
   }
   // The set keeps the order the galaxies were asked for in, and a jump asks for its own.
-  const galaxy = [...scene.galaxyLoads].at(-1);
+  const galaxy = ahead ?? [...scene.galaxyLoads].at(-1);
   const backdrop = galaxy === undefined ? undefined : scene.galaxyBackdrops.get(galaxy);
   const rules = scene.backdropRules;
   if (galaxy === undefined || !backdrop || !rules) {
-    return;
+    return false;
   }
   const has = (key: string) => scene.textures.exists(key);
   if (!has(`backdrop-sky-${galaxy}`)) {
     skyTexture(scene, galaxy, backdrop);
-    return;
+    return true;
   }
   const flight = scene.model.continueFlight;
   const camera = flight?.galaxy === galaxy ? ([flight.player.x, flight.player.y] as const) : null;
-  if (camera) {
+  if (camera && ahead === undefined) {
     const cluster = viewFar(rules, backdrop, camera).find(
       (item) => item.recipe.look === "cluster" && !has(clusterKey(galaxy, item)),
     );
     if (cluster) {
       clusterTexture(scene, rules, galaxy, backdrop, cluster);
-      return;
+      return true;
     }
     const planet = viewPlanets(rules, backdrop, camera).find(
       (item) => !has(planetKey(galaxy, item)),
     );
     if (planet) {
       planetTexture(scene, rules, galaxy, planet);
-      return;
+      return true;
     }
   }
   const source = (asset: string) => scene.textures.get(asset).source[0]!;
@@ -442,14 +444,14 @@ export function prepareArrival(scene: BackdropContext): void {
   );
   if (sprite?.bodies) {
     cachedDecorationMesh(sprite.bodies, source(sprite.asset));
-    return;
+    return true;
   }
   const nebula = backdrop.far
     .flatMap((far) => (far.look === "nebula" ? far.assets : []))
     .find((asset) => has(asset) && !nebulaMeshes.has(source(asset).image!));
   if (nebula) {
     nebulaMesh(source(nebula));
-    return;
+    return true;
   }
   const radii = rules.stars.layers.flatMap(({ radius }) => [
     radius,
@@ -459,6 +461,7 @@ export function prepareArrival(scene: BackdropContext): void {
   if (star !== undefined) {
     starDisc(scene, star);
   }
+  return star !== undefined;
 }
 
 /**

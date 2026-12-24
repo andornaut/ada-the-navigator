@@ -21,6 +21,7 @@ const PHASER_MODULES = [
   "game/phantom/render",
   "game/phantom/song",
   "game/scene",
+  "game/sceneAhead",
   "game/sceneAndromeda",
   "game/sceneAssets",
   "game/sceneBackdrop",

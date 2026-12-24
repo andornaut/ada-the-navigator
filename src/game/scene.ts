@@ -189,6 +189,7 @@ import {
   drawPhantomSettlement,
 } from "./phantom/index.ts";
 import { setRendering } from "./renderLoop.ts";
+import { aheadGalaxy, aheadPage, aheadPieces, heldFiles } from "./sceneAhead.ts";
 import { drawAndromeda } from "./sceneAndromeda.ts";
 import {
   filterTexture,
@@ -209,6 +210,7 @@ import {
   startRockLoads,
 } from "./sceneAssets.ts";
 import { filterWithoutUpload } from "./sceneAssets/filterOnce.ts";
+import { LoadAhead } from "./sceneAssets/loadAhead.ts";
 import {
   flightSliceMs,
   INLINE_LOAD_SLICE,
@@ -419,6 +421,11 @@ export class GameScene extends Scene {
   galaxyManifestPaths: Partial<Record<GalaxyNumber, string>> = {};
   galaxyManifests = new Map<GalaxyNumber, GalaxyManifest<Asset>>();
   galaxyLoads = new Set<GalaxyNumber>();
+  private readonly ahead = new LoadAhead<GalaxyNumber>({
+    files: () => heldFiles(this),
+    now: () => performance.now(),
+    pieces: (galaxy) => aheadPieces(this, galaxy),
+  });
   hubArt: HubArt<Asset> | undefined;
   buoyArt: StationArt<Asset> | undefined;
   craftArt: ReadonlyMap<string, EnemyArt<Asset>> = new Map();
@@ -610,7 +617,9 @@ export class GameScene extends Scene {
     }
     // A sheet's frames start a few each frame; fewer once the flight shows, so it keeps its pace.
     this.pace = paceInlineLoads(this.load, (elapsed) =>
-      this.flightShows() ? flightSliceMs(elapsed) : INLINE_LOAD_SLICE.covered,
+      this.flightShows()
+        ? flightSliceMs(elapsed)
+        : ((this.jumping ? undefined : this.ahead.sliceMs) ?? INLINE_LOAD_SLICE.covered),
     );
     this.events.once(Scenes.Events.SHUTDOWN, this.pace.stop);
     this.events.once(Scenes.Events.SHUTDOWN, splitSheetFiles(this.load));
@@ -879,6 +888,10 @@ export class GameScene extends Scene {
       },
       frames,
     );
+    const stopTouches = wakeOn(
+      { emitters: [], targets: [[window, WAKE_WINDOW_EVENTS]] },
+      { request: () => this.ahead.touched() },
+    );
     const restored = () => this.rasters.restore((key) => pixelsLost(this, key));
     this.game.renderer.on(Renderer.Events.RESTORE_WEBGL, restored);
     this.events.once(Scenes.Events.SHUTDOWN, () =>
@@ -894,6 +907,7 @@ export class GameScene extends Scene {
       this.events.off(Scenes.Events.DESTROY, disposeRenderer);
       stopVisibility();
       stopWakes();
+      stopTouches();
       frames.dispose();
       if (this.frames === frames) {
         this.frames = undefined;
@@ -944,6 +958,7 @@ export class GameScene extends Scene {
         this.emergencyReturn.pending ||
         this.arrivalDraw !== undefined ||
         this.load.isLoading() ||
+        this.ahead.waiting ||
         this.model.sleeping ||
         this.model.refusalShowing ||
         this.feedback.pulses.length > 0 ||
@@ -1222,6 +1237,7 @@ export class GameScene extends Scene {
     if (this.arrivalAhead) {
       prepareArrival(this);
     }
+    this.ahead.frame(aheadGalaxy(this, aheadPage()));
     // A storybook page that covers the game area hides the flight scene: it is neither drawn nor
     // rendered, so the canvas is not presented again until the page closes. The story clock above
     // and the save below keep running, and refreshScene keeps showing the page and navigation.

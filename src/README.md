@@ -227,6 +227,16 @@ during play (scenery, rocks, ship parts, paint) shows nothing, and with nothing
 waited for there is no bar. Its cream fill and ink track sit on a 1 px ink rule,
 so it reads on every galaxy's field.
 
+Home and the galaxy map load the jump they offer ahead of it
+([`src/game/sceneAhead.ts`](game/sceneAhead.ts)): the galaxy Continue opens, with
+the art around Ada and the parts of the flight's first frame, or the galaxy
+selected on the map. Loading starts once the choice has stayed the same for
+300 ms with the page untouched and its own files in, takes at most 3 ms of a frame and nothing
+in a late one, and shows no bar. Another choice, or leaving, drops what has not
+started, and one galaxy loaded ahead but not flown keeps its textures at most. The
+jump queues only what is left, so it is the same with none of the
+art here. A hidden page and a browser that asks to save data load nothing ahead.
+
 Both pages link `/manifest.webmanifest`, which installs the game at `/play/`.
 The build writes each icon in `src/build/pages/icons.ts` again under a content-hashed
 name in `/assets/` and points the built pages and manifest there, so a redrawn

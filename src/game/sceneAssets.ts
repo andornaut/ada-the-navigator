@@ -485,15 +485,46 @@ function queueFamilyShards(
   }
 }
 
-/**
- * Queues one galaxy's art on confirmed Jump or its first draw. Optional art keeps its normal
- * placeholders if unavailable.
- */
-export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void {
-  if (scene.galaxyLoads.has(galaxy)) {
-    return;
+function runEveryPiece(pieces: Iterator<void, void>): void {
+  let step = pieces.next();
+  while (!step.done) {
+    step = pieces.next();
   }
-  scene.galaxyLoads.add(galaxy);
+}
+
+/** A galaxy's art from the first time anything asks for it. */
+interface GalaxyArtQueue {
+  /** Its flight begins, so every piece queues as soon as the manifest is here. */
+  entered: boolean;
+  /** What takes too long for a frame of the page, so it waits for the jump. */
+  readonly held: (() => void)[];
+  /** Queues one more piece at each step, once the manifest is here. */
+  pieces: Iterator<void, void> | undefined;
+  /** Every piece has queued. */
+  queued: boolean;
+}
+
+const galaxyArtQueues = new WeakMap<AssetsContext, Map<GalaxyNumber, GalaxyArtQueue>>();
+
+function queueNextPiece(queue: GalaxyArtQueue): void {
+  queue.queued ||= queue.pieces?.next().done === true;
+}
+
+function queueEveryPiece(queue: GalaxyArtQueue): void {
+  while (queue.pieces && !queue.queued) {
+    queueNextPiece(queue);
+  }
+}
+
+/** The galaxy's queue, which starts with its manifest and the data every galaxy shares. */
+function galaxyArtQueue(scene: AssetsContext, galaxy: GalaxyNumber): GalaxyArtQueue {
+  const queues = getOrInsertComputed(scene, () => new Map(), galaxyArtQueues);
+  const held = queues.get(galaxy);
+  if (held) {
+    return held;
+  }
+  const queue: GalaxyArtQueue = { entered: false, held: [], pieces: undefined, queued: false };
+  queues.set(galaxy, queue);
   // Any galaxy's rescue draws the tow line, so it loads with the first flight.
   for (const [key, path] of [
     ["tow", scene.manifest.tow],
@@ -508,19 +539,129 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
   if (!scene.backdropRules) {
     scene.load.once("filecomplete-json-backdrop-layers", () => readBackdrop(scene));
   }
+  const ready = (): void => {
+    queue.pieces = galaxyPieces(scene, undefined, galaxy);
+    if (queue.entered) {
+      queueEveryPiece(queue);
+    }
+  };
   const path = scene.galaxyManifestPaths[galaxy];
   if (scene.galaxyManifests.has(galaxy) || !path) {
-    queueGalaxyArt(scene, galaxy);
+    ready();
   } else {
-    scene.load.once(`filecomplete-json-${galaxyManifestKey(galaxy)}`, () =>
-      queueGalaxyArt(scene, galaxy),
-    );
+    scene.load.once(`filecomplete-json-${galaxyManifestKey(galaxy)}`, ready);
     scene.load.json(galaxyManifestKey(galaxy), path);
   }
+  return queue;
+}
+
+/**
+ * Queues one galaxy's art on confirmed Jump or its first draw: what loadGalaxyAhead has not.
+ * Optional art keeps its normal placeholders if unavailable.
+ */
+export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void {
+  if (scene.galaxyLoads.has(galaxy)) {
+    return;
+  }
+  scene.galaxyLoads.add(galaxy);
+  const queue = galaxyArtQueue(scene, galaxy);
+  const loaded = queue.queued && !scene.load.isLoading();
+  queue.entered = true;
+  queueEveryPiece(queue);
+  for (const queueHeld of queue.held.splice(0)) {
+    queueHeld();
+  }
   scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
-  // Report the optional batch while it streams into the flight.
-  scene.loads?.waitFor();
+  if (!loaded) {
+    // Report the optional batch while it streams into the flight.
+    scene.loads?.waitFor();
+  }
   scene.load.start();
+}
+
+/** The hulls a flight borrows from another galaxy's manifest, by that galaxy. */
+const borrowedArt = new WeakMap<AssetsContext, Set<string>>();
+
+const borrowedKey = (
+  galaxy: GalaxyNumber,
+  { archetype, family }: { readonly archetype?: string; readonly family?: string | undefined },
+): string => [galaxy, family, archetype].join(":");
+
+/**
+ * Removes the textures of a galaxy loaded ahead whose flight never began, so that looking
+ * through the map holds one such galaxy at most. Core's textures, those of galaxies flown and
+ * those a flight borrowed stay. Its next load asks for the rest again.
+ */
+function releaseGalaxyAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
+  const manifest = scene.galaxyManifests.get(galaxy);
+  const backdrop = scene.galaxyBackdrops.get(galaxy);
+  const kept = new Set(scene.coreAssetIds);
+  for (const flown of scene.galaxyLoads) {
+    for (const { id } of scene.galaxyManifests.get(flown)?.assets ?? []) {
+      kept.add(id);
+    }
+  }
+  const borrowed = borrowedArt.get(scene);
+  const own = (manifest?.assets ?? [])
+    .filter((asset) => galaxyLoadsAtOnce(asset) && !borrowed?.has(borrowedKey(galaxy, asset)))
+    .map(({ id }) => id);
+  const drawn = [
+    ...(backdrop?.far.flatMap((far) => (far.look === "nebula" ? far.assets : [])) ?? []),
+    ...[scene.backdrops.get(galaxy)?.asset ?? []].flat(),
+    ...scene.textures
+      .getTextureKeys()
+      .filter((key) => /^backdrop-(?:cluster|planet|sky)-(\d)/u.exec(key)?.[1] === `${galaxy}`),
+  ];
+  for (const key of new Set([...own, ...drawn])) {
+    if (!kept.has(key) && scene.textures.exists(key)) {
+      scene.textures.remove(key);
+    }
+  }
+  // The backdrop's data names its textures as it loads.
+  scene.galaxyBackdrops.delete(galaxy);
+  scene.backdrops.delete(galaxy);
+  for (const key of [`backdrop-${galaxy}`, `backdrop-haze-${galaxy}`, `backdrop-band-${galaxy}`]) {
+    if (scene.cache.json.exists(key)) {
+      scene.cache.json.remove(key);
+    }
+  }
+}
+
+/** Releases every galaxy loaded ahead but this one and those flown. */
+function releaseOthersAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
+  const queues = galaxyArtQueues.get(scene);
+  let released = false;
+  for (const [other, queue] of queues ?? []) {
+    if (other !== galaxy && !queue.entered) {
+      queues!.delete(other);
+      releaseGalaxyAhead(scene, other);
+      released = true;
+    }
+  }
+  if (released && scene.galaxyLoads.size > 0) {
+    // What a flight read while those textures were here.
+    readGalaxyArt(scene);
+  }
+}
+
+/**
+ * Queues a galaxy's art before its flight, one piece a step: false once the step waits for the
+ * manifest. Its flight queues only the pieces not taken here.
+ */
+export function* loadGalaxyAhead(
+  scene: AssetsContext,
+  galaxy: GalaxyNumber,
+): Generator<boolean, void> {
+  if (scene.galaxyLoads.has(galaxy)) {
+    return;
+  }
+  releaseOthersAhead(scene, galaxy);
+  const queue = galaxyArtQueue(scene, galaxy);
+  while (!queue.queued) {
+    queueNextPiece(queue);
+    scene.load.start();
+    yield queue.pieces !== undefined;
+  }
 }
 
 /**
@@ -533,6 +674,17 @@ export function preloadTravelArt(
   arrival: Vec,
   retained?: SpaceObject,
 ): void {
+  const pieces = travelPieces(scene, flight, arrival, retained);
+  runEveryPiece(pieces);
+}
+
+/** The same art, one rock or craft a step. */
+export function* travelPieces(
+  scene: AssetsContext,
+  flight: FlightState,
+  arrival: Vec,
+  retained?: SpaceObject,
+): Generator<void, void> {
   const world = flightWorldContext(flight);
   const parts = new Set<string>();
   const rocks = new Set<AsteroidArt>();
@@ -553,7 +705,7 @@ export function preloadTravelArt(
       parts.add(
         object.id === PHANTOM_FLAGSHIP
           ? "archie"
-          : enemyArtKey(scene, object.enemy.archetype, object.id),
+          : enemyArtKey(scene, object.enemy.archetype, object.id, flight.galaxy),
       );
     }
     if (object.asteroid) {
@@ -570,11 +722,13 @@ export function preloadTravelArt(
   }
   for (const art of rocks) {
     rockFrameTexture(scene, art, 0);
+    startRockLoads(scene);
+    yield;
   }
   for (const archetype of parts) {
-    loadEnemyParts(scene, archetype);
+    loadEnemyParts(scene, archetype, flight.galaxy);
+    yield;
   }
-  startRockLoads(scene);
 }
 
 /** Queues one of a galaxy manifest's SVGs or sheets; whale frames and part frames wait. */
@@ -590,14 +744,6 @@ export function loadGalaxyAsset(scene: AssetsContext, asset: Asset): void {
       frameWidth: asset.frameWidth,
     });
   }
-}
-
-/**
- * Adds a galaxy's loaded manifest to the known assets and data links, then queues its art:
- * its SVGs and sheets, its craft and claim jumper data and its own data files.
- */
-export function queueGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void {
-  queueGalaxyAssets(scene, undefined, galaxy);
 }
 
 const PHANTOM_CRAFT_JETS_PATH = "/art/phantom/friendly-craft-jets.json";
@@ -634,7 +780,7 @@ function queuePhantomCraftJets(scene: AssetsContext, craft: readonly string[]): 
       for (const id of craft) {
         scene.cache.json.add(`craft-jets-${id}`, records[id]);
       }
-      if (initialLoadFinished) {
+      if (initialLoadFinished && scene.galaxyLoads.has(6)) {
         scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
       }
     },
@@ -649,11 +795,30 @@ export function queueEnemyJets(scene: Pick<AssetsContext, "load">, path: string)
   scene.load.json(enemyJetCacheKey(path), path);
 }
 
+interface FamilySubset {
+  readonly archetype: string;
+  readonly family: string | undefined;
+}
+
 function queueGalaxyAssets(
   scene: AssetsContext,
-  familySubset: { readonly family: string | undefined; readonly archetype: string } | undefined,
+  familySubset: FamilySubset,
   galaxy: GalaxyNumber,
 ): void {
+  const pieces = galaxyPieces(scene, familySubset, galaxy);
+  runEveryPiece(pieces);
+}
+
+/**
+ * Adds a galaxy's loaded manifest to the known assets and data links, then queues its art, or a
+ * subset of its enemies, one piece a step: its SVGs and sheets, its craft and claim jumper data
+ * and its own data files.
+ */
+function* galaxyPieces(
+  scene: AssetsContext,
+  familySubset: FamilySubset | undefined,
+  galaxy: GalaxyNumber,
+): Generator<void, void> {
   const manifest =
     scene.galaxyManifests.get(galaxy) ??
     readGalaxyManifest<Asset>(scene.cache.json.get(galaxyManifestKey(galaxy)));
@@ -682,6 +847,7 @@ function queueGalaxyAssets(
       manifest.assets.filter((asset) => enemyPartFrame(asset) && asset.family === undefined),
     );
     queueCoralEnemyData(scene, manifest.assets, manifest.sidecars);
+    yield;
   }
   const allies = manifest.links.allies;
   if (galaxy === 6 && !familySubset && allies && !scene.cache.json.exists(PHANTOM_ALLIES_ART)) {
@@ -705,25 +871,24 @@ function queueGalaxyAssets(
     scene.load.once(Loader.Events.COMPLETE, () => {
       batchFinished = true;
     });
-    queueEagerSvgSheets(
-      scene,
-      current,
-      (error) => console.warn(error),
-      packed,
-      () => {
-        if (batchFinished) {
-          // A transport retry can deliver the sheet after the first galaxy read.
-          batchFinished = false;
-          scene.load.once(Loader.Events.COMPLETE, () => {
-            batchFinished = true;
-            if (current()) {
-              readGalaxyArt(scene);
-            }
-          });
-        }
-      },
-    );
+    const queued = () => {
+      if (batchFinished && (familySubset || scene.galaxyLoads.has(galaxy))) {
+        // A transport retry can deliver the sheet after the first galaxy read.
+        batchFinished = false;
+        scene.load.once(Loader.Events.COMPLETE, () => {
+          batchFinished = true;
+          if (current()) {
+            readGalaxyArt(scene);
+          }
+        });
+      }
+    };
+    for (const frames of svgSheets(packed).values()) {
+      yield;
+      queueEagerSvgSheets(scene, current, (error) => console.warn(error), frames, queued);
+    }
   }
+  yield;
   // Data files come from the manifest's own sidecars map; a Phantom platform subset reads
   // Cartwheel's.
   const { sidecars } = manifest;
@@ -744,6 +909,7 @@ function queueGalaxyAssets(
       if (!wired.has(archetype)) {
         continue;
       }
+      yield;
       const jets = frames.length > 1 ? enemyJetsPath(sidecars, archetype) : undefined;
       if (jets) {
         queueEnemyJets(scene, jets);
@@ -777,7 +943,9 @@ function queueGalaxyAssets(
   if (familySubset) {
     return;
   }
+  yield;
   queueBackdrop(scene, galaxy, manifest);
+  yield;
   // The galaxy's own data files, named by its manifest's links, and its stranded craft data.
   for (const [key, path] of [
     [galaxyTowKey(galaxy), manifest.tow],
@@ -794,6 +962,7 @@ function queueGalaxyAssets(
       scene.load.json(key, path);
     }
   }
+  yield;
   // Last, so no ship or place waits for scenery.
   queueFeatureSheets(scene, assets);
 }
@@ -823,7 +992,12 @@ export function queueBackdrop(
       queueHaze(scene, galaxy, manifest);
     }
     if (backdrop.fixed.includes("needleBand")) {
-      queueBand(scene, galaxy, manifest);
+      const queue = galaxyArtQueues.get(scene)?.get(galaxy);
+      if (queue && !queue.entered) {
+        queue.held.push(() => queueBand(scene, galaxy, manifest));
+      } else {
+        queueBand(scene, galaxy, manifest);
+      }
     }
     for (const id of backdrop.far.flatMap((far) => (far.look === "nebula" ? far.assets : []))) {
       const asset = manifest.assets.find((entry) => entry.id === id);
@@ -1161,8 +1335,11 @@ export function readEnemyArt(scene: AssetsContext): void {
  * The family the flight's galaxy draws a craft in: its own (Cartwheel's claim jumpers,
  * Andromeda's garnet drones), else Archie's coral.
  */
-export function familyOf(scene: AssetsContext, archetype: string): EnemyFamily | undefined {
-  const galaxy = scene.model.state.flight?.galaxy;
+export function familyOf(
+  scene: AssetsContext,
+  archetype: string,
+  galaxy = scene.model.state.flight?.galaxy,
+): EnemyFamily | undefined {
   return galaxyFamily(galaxy === undefined ? undefined : GALAXY_ID[galaxy], archetype);
 }
 
@@ -1172,9 +1349,13 @@ export function familyOf(scene: AssetsContext, archetype: string): EnemyFamily |
  * design's frame key (`frigateTwin`, `capitalManta`, `capitalForked`), as an ambient capital
  * flying another galaxy's boss hull does.
  */
-export function enemyArtKey(scene: AssetsContext, archetype: string, id?: string): string {
+export function enemyArtKey(
+  scene: AssetsContext,
+  archetype: string,
+  id?: string,
+  galaxy = scene.model.state.flight?.galaxy,
+): string {
   if (archetype === "capital" || archetype === "frigate") {
-    const galaxy = scene.model.state.flight?.galaxy;
     const galaxyId = galaxy === undefined ? undefined : GALAXY_ID[galaxy];
     // An ambient capital flying the Hammer draws the core capital frames.
     if (ambientCapitalHull({ archetype, id }, galaxyId) === "capital") {
@@ -1183,7 +1364,7 @@ export function enemyArtKey(scene: AssetsContext, archetype: string, id?: string
     const design = hullDesign({ archetype, id }, galaxyId);
     if (design) {
       const own = hullDesign({ archetype }, galaxyId) === design;
-      return own && familyOf(scene, archetype) ? archetype : design;
+      return own && familyOf(scene, archetype, galaxy) ? archetype : design;
     }
   }
   return archetype === "capital" || archetype === "retaliator"
@@ -1230,11 +1411,20 @@ function ensureEnemySourceManifest(
   if (galaxy === undefined) {
     return false;
   }
+  const subset = { archetype, family: source.family };
+  const borrowed = getOrInsertComputed(scene, () => new Set(), borrowedArt);
+  const first = !borrowed.has(borrowedKey(galaxy, subset));
+  borrowed.add(borrowedKey(galaxy, subset));
   if (scene.galaxyManifests.has(galaxy)) {
+    if (first && galaxyArtQueues.get(scene)?.get(galaxy)?.entered === false) {
+      // Known from loading ahead, which may have stopped before this hull.
+      queueGalaxyAssets(scene, subset, galaxy);
+      scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
+      scene.load.start();
+    }
     return true;
   }
   const key = galaxyManifestKey(galaxy);
-  const subset = { archetype, family: source.family };
   if (scene.cache.json.exists(key)) {
     queueGalaxyAssets(scene, subset, galaxy);
     if (!scene.galaxyManifests.has(galaxy)) {
@@ -1362,11 +1552,14 @@ function queueEnemyPartSheets(scene: AssetsContext, parts: readonly Asset[]): vo
  * their hundreds of frames never delay a screen that shows none. Until they load, the craft
  * keeps its vector placeholder.
  */
-export function loadEnemyParts(scene: AssetsContext, archetype: string): void {
-  const family = familyOf(scene, archetype);
+export function loadEnemyParts(
+  scene: AssetsContext,
+  archetype: string,
+  galaxy = scene.model.state.flight?.galaxy,
+): void {
+  const family = familyOf(scene, archetype, galaxy);
   // A shared family or a borrowed coral hull can come from a different galaxy than the current
   // flight. Coral parts are known once the galaxy manifest that carries their rows has loaded.
-  const galaxy = scene.model.state.flight?.galaxy;
   const galaxyId = galaxy === undefined ? undefined : GALAXY_ID[galaxy];
   // An ambient capital can fly a coral design whose rows only another galaxy's manifest carries.
   const borrowed =
