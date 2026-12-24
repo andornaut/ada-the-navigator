@@ -38,14 +38,30 @@ function fixture() {
     starImages: [],
     textures: { exists: vi.fn((key: string) => key === "d"), remove: vi.fn() },
   };
-  const item = { asset: "d", height: 1650, id: "0,0", rotation: -18, width: 2200, x: 1, y: 2 };
+  const item: Record<string, unknown> = {
+    asset: "d",
+    height: 1650,
+    id: "0,0",
+    rotation: -18,
+    width: 2200,
+    x: 1,
+    y: 2,
+  };
   const view = vi.fn(() => [item]);
   // The zoomed field's view: the play view divided by the zoom.
   const fieldView = vi.fn((_scene: unknown, zoom: number | null) =>
     zoom === null ? [720, 360] : [720 / zoom, 360 / zoom],
   );
+  const mesh = {
+    setAngle: vi.fn().mockReturnThis(),
+    setPosition: vi.fn().mockReturnThis(),
+    setScale: vi.fn().mockReturnThis(),
+    setVisible: vi.fn().mockReturnThis(),
+  };
+  const decorationItem = vi.fn(() => mesh);
   const context = createContext({
     BACKDROP_DEPTH,
+    decorationItem,
     drawFarItems: vi.fn(),
     drawPlates: vi.fn(),
     drawSky: vi.fn(),
@@ -56,6 +72,7 @@ function fixture() {
   });
   runInContext(ts.transpile(code), context);
   return {
+    decorationItem,
     draw: context.drawDecorations as (
       s: unknown,
       g: unknown,
@@ -67,6 +84,7 @@ function fixture() {
     image,
     item,
     layers: context.drawBackdropLayers as (s: unknown, f: unknown) => void,
+    mesh,
     scene,
     view,
   };
@@ -88,6 +106,24 @@ describe("production rare decoration drawing", () => {
     expect(BACKDROP_DEPTH.decorations).toBeGreaterThan(BACKDROP_DEPTH.far);
     expect(BACKDROP_DEPTH.decorations).toBeLessThan(BACKDROP_DEPTH.planets);
     expect(f.scene.textures.remove).not.toHaveBeenCalled();
+  });
+  it("draws a decoration with known outlines as a mesh of its size, without its quad", () => {
+    const f = fixture();
+    const bodies = [{}];
+    f.view.mockReturnValue([{ ...f.item, bodies }]);
+    const used = new Set<string>();
+    f.draw(f.scene, 1, {}, [0, 0], used);
+    expect(f.decorationItem).toHaveBeenCalledWith(
+      f.scene,
+      "backdrop-decoration-1-0,0",
+      "d",
+      bodies,
+    );
+    expect(f.mesh.setPosition).toHaveBeenCalledWith(1, 2);
+    expect(f.mesh.setScale).toHaveBeenCalledWith(2200, 1650);
+    expect(f.mesh.setAngle).toHaveBeenCalledWith(-18);
+    expect(f.scene.add.image).not.toHaveBeenCalled();
+    expect([...used]).toEqual(["backdrop-decoration-1-0,0"]);
   });
   it("skips missing textures and the original in-flight galaxy-map exception", () => {
     const f = fixture();

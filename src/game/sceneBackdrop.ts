@@ -3,7 +3,7 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { canvasSize, MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
-import { BlendModes, Geom, Scenes, TintModes } from "phaser";
+import { BlendModes, type GameObjects, Geom, Renderer, Scenes, TintModes } from "phaser";
 
 import {
   type AboardArt,
@@ -15,6 +15,7 @@ import {
   type BackdropRules,
   backdropTint,
   clusterReach,
+  decorationMesh,
   type GalaxyBackdrop,
   paintCluster,
   paintDisc,
@@ -67,6 +68,7 @@ type BackdropContext = Pick<
   | "galaxyManifestPaths"
   | "galaxyManifests"
   | "galaxyStations"
+  | "game"
   | "hubArt"
   | "jobArt"
   | "load"
@@ -342,7 +344,7 @@ export function backdropItem(
   used: Set<string>,
 ) {
   used.add(key);
-  let image = scene.backdropItems.get(key);
+  let image = scene.backdropItems.get(key) as GameObjects.Image | undefined;
   if (!image) {
     image = scene.add.image(0, 0, texture).setDepth(depth).setVertexRoundMode("off");
     scene.backdropItems.set(key, image);
@@ -392,6 +394,51 @@ export function drawFarItems(
   }
 }
 
+type DecorationBodies = NonNullable<ReturnType<typeof viewDecorations>[number]["bodies"]>;
+
+/** Each decoration's mesh, by its bodies: its texture keeps one size. */
+const decorationMeshes = new WeakMap<DecorationBodies, ReturnType<typeof decorationMesh>>();
+
+/** Draws a whole mesh of one texture in one batch, with the shader of the lone quads. */
+const MESH_NODE = "BatchHandlerDecorationMesh";
+
+/** The mesh drawing a decoration's art without the clear part of its quad, made on first use. */
+function decorationItem(
+  scene: BackdropContext,
+  key: string,
+  asset: string,
+  bodies: DecorationBodies,
+): GameObjects.Mesh2D {
+  const made = scene.backdropItems.get(key) as GameObjects.Mesh2D | undefined;
+  if (made) {
+    return made;
+  }
+  const { renderNodes } = scene.game.renderer as Renderer.WebGL.WebGLRenderer;
+  if (!renderNodes.hasNode(MESH_NODE)) {
+    renderNodes.addNode(
+      MESH_NODE,
+      new Renderer.WebGL.RenderNodes.BatchHandlerQuadSingle(renderNodes, {
+        instancesPerBatch: 512,
+        name: MESH_NODE,
+      }),
+    );
+  }
+  const { quads, vertices } = getOrInsertComputed(
+    bodies,
+    () => decorationMesh(bodies, scene.textures.get(asset).source[0]!),
+    decorationMeshes,
+  );
+  const mesh = scene.add
+    .mesh2d(0, 0, asset, vertices, quads)
+    .setUseOrderedIndices(true)
+    .setDepth(BACKDROP_DEPTH.decorations)
+    .setVertexRoundMode("off")
+    .setRenderNodeRole("BatchHandler", MESH_NODE);
+  mesh.indicesOrdered = quads;
+  scene.backdropItems.set(key, mesh);
+  return mesh;
+}
+
 /** Shared distant decorations have no model objects or per-instance baked textures. */
 export function drawDecorations(
   scene: BackdropContext,
@@ -408,13 +455,17 @@ export function drawDecorations(
     if (!scene.textures.exists(item.asset)) {
       continue;
     }
-    backdropItem(
-      scene,
-      `backdrop-decoration-${galaxy}-${item.id}`,
-      item.asset,
-      BACKDROP_DEPTH.decorations,
-      used,
-    )
+    const key = `backdrop-decoration-${galaxy}-${item.id}`;
+    if (item.bodies) {
+      used.add(key);
+      decorationItem(scene, key, item.asset, item.bodies)
+        .setPosition(item.x, item.y)
+        .setScale(item.width, item.height)
+        .setAngle(item.rotation)
+        .setVisible(true);
+      continue;
+    }
+    backdropItem(scene, key, item.asset, BACKDROP_DEPTH.decorations, used)
       .setRenderNodeRole("BatchHandler", "BatchHandlerQuadSingle")
       .setPosition(item.x, item.y)
       .setOrigin(0.5, 0.5)

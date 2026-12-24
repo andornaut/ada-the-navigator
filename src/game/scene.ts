@@ -460,7 +460,7 @@ export class GameScene extends Scene {
   backdropRules: BackdropRules | undefined;
   galaxyBackdrops = new Map<GalaxyNumber, GalaxyBackdrop>();
   skyImage: GameObjects.Image | null = null;
-  backdropItems = new Map<string, GameObjects.Image>();
+  backdropItems = new Map<string, GameObjects.Image | GameObjects.Mesh2D>();
   plateInk: Record<"multiply" | "screen", GameObjects.Graphics> | null = null;
   starImages: GameObjects.Image[] = [];
   streakInk: GameObjects.Graphics | null = null;
