@@ -188,6 +188,7 @@ A feature is scenery that belongs to a story place and leads Ada to it:
 | Sunflower | The growers               | Seed drift: golden streams of seeds, thicker by the outpost          |
 | Phantom   | The blockaded settlements | Smoke bank: curling violet wisps around the settlement, with a trail |
 | Cartwheel | The mining hub            | Spent rocks: drilled rubble and dead drill pods, thicker by the hub  |
+| Sunflower | The salvagers             | Scrap scatter: torn hull plates around the yard, no trail            |
 | Whirlpool | The whale family          | A current that passes close by                                       |
 
 - A feature is painted under every ship, shot, pickup, rock and marker. It hides
@@ -238,6 +239,8 @@ All values are provisional tuning, in world units:
 | 1500        | Radius of the bank around a settlement                                     | Smoke banks                            |
 | 3 seconds   | Time the smoke takes to thin                                               | Smoke banks                            |
 | a quarter   | Share of the smoke left after it thins                                     | Smoke banks                            |
+| 24          | Hull plates around the yard, denser near it                                | Scrap scatter                          |
+| 200 to 800  | Distance of a plate from the yard                                          | Scrap scatter                          |
 | a quarter   | Most of the screen a feature covers at its densest                         | Painted features except the seed drift |
 | 1           | Most layers of a feature over any point                                    | Painted features except the seed drift |
 | 950 to 1200 | Distance from the family to the centre line of its current                 | Whale family                           |
