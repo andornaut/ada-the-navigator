@@ -116,6 +116,7 @@ import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
+import type { FeatureName } from "../data/featureTrails.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -229,7 +230,7 @@ import {
   startZips,
 } from "./sceneEffects.ts";
 import { drawEffect, drawEnemyWeapons, enemyWeaponsView } from "./sceneEnemies.ts";
-import { drawFeatureTrail, type FeatureTrail, type LoadedTrail } from "./sceneFeatureTrails.ts";
+import { drawFeatureTrails, type FeatureTrail, type LoadedTrail } from "./sceneFeatureTrails.ts";
 import { ForwardJetComposition } from "./sceneForwardJets.ts";
 import { createGuideLights } from "./sceneGuideLights.ts";
 import {
@@ -434,8 +435,8 @@ export class GameScene extends Scene {
   debrisArt: ReadonlyMap<GalaxyNumber, DebrisArt> = new Map();
   streakSpec: StreakSpec | undefined;
   // Each galaxy's trail data once loaded, and the trail built for the flight's place.
-  trailArt = new Map<GalaxyNumber, LoadedTrail>();
-  featureTrail: FeatureTrail | null = null;
+  trailArt = new Map<FeatureName, LoadedTrail>();
+  featureTrails = new Map<FeatureName, FeatureTrail>();
   stardustArt: StardustArt<Asset> | undefined;
   cacheArt: CacheArt<Asset> | undefined;
   holodiskArt: LoopArt<Asset> | undefined;
@@ -892,7 +893,7 @@ export class GameScene extends Scene {
       this.skyImage = null;
       this.plateInk = null;
       this.streakInk = null;
-      this.featureTrail = null;
+      this.featureTrails.clear();
       this.backdropSprites.clear();
       this.craftJets.clear();
       this.backdropItems.clear();
@@ -1514,7 +1515,9 @@ export class GameScene extends Scene {
     }
     this.landmarksDrawn.clear();
     this.glintSprite?.setVisible(false);
-    this.featureTrail?.mesh.setVisible(false);
+    for (const { mesh } of this.featureTrails.values()) {
+      mesh.setVisible(false);
+    }
     for (const group of this.salvagedGroups.values()) {
       group.setVisible(false);
     }
@@ -1570,7 +1573,7 @@ export class GameScene extends Scene {
       }
     }
     loadGalaxyArt(this, flight.galaxy);
-    drawFeatureTrail(this, flight);
+    drawFeatureTrails(this, flight);
     drawCurrents(this, flight);
     drawWhirlpoolProjects(this, flight);
     const guideLights = this.drawGuideLights(this, flight);

@@ -136,6 +136,7 @@ describe("Cartwheel art", () => {
         .get(1)!
         .every(
           (id) =>
+            id.startsWith("hull-scrap-") ||
             id.startsWith("outpost-") ||
             id.startsWith("landmark-") ||
             id.startsWith("craft-stranded-") ||

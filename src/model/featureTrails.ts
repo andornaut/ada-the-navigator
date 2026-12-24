@@ -1,7 +1,7 @@
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-import type { TrailRules } from "../data/featureTrails.ts";
+import type { ScatterRules, TrailRules } from "../data/featureTrails.ts";
 import type { Vec } from "../data/types.ts";
 import { CHARTING_RADIUS } from "../data/world.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
@@ -116,6 +116,56 @@ export function trailLayout(
     }
   }
   return { lookalikes, trails };
+}
+
+/** A scattered piece: its index among the pieces' sizes and its place, relative to the story place. */
+export interface ScatterPiece extends Vec {
+  readonly piece: number;
+}
+
+/**
+ * Where the pieces round a story place lie, thicker near it. They are dealt in a random order, each
+ * again only once all are placed, and no two overlap on screen; `sizes` are theirs in screen px,
+ * about their centres.
+ */
+export function scatterLayout(
+  rules: ScatterRules,
+  seed: number,
+  id: string,
+  sizes: readonly { readonly height: number; readonly width: number }[],
+): ScatterPiece[] {
+  const random = randomStream(seed, `scatter:${id}`);
+  const placed: ScatterPiece[] = [];
+  let deal: number[] = [];
+  const free = (piece: number, x: number, y: number) =>
+    placed.every((other) => {
+      const dx = x - other.x;
+      const dy = y - other.y;
+      const { height, width } = sizes[piece]!;
+      const { height: otherHeight, width: otherWidth } = sizes[other.piece]!;
+      return (
+        Math.hypot(dx, dy) >= rules.spacing &&
+        (Math.abs(dx - dy) >= (width + otherWidth) / 2 || Math.abs(dx + dy) >= height + otherHeight)
+      );
+    });
+  for (let index = 0; index < rules.count; index++) {
+    if (deal.length === 0) {
+      deal = sizes.map((_, piece) => piece);
+    }
+    const [piece] = deal.splice(Math.floor(random() * deal.length), 1);
+    for (let tries = 0; tries < TRIES; tries++) {
+      // Even along the distance, so the ground is thicker with pieces the nearer it lies.
+      const out = lerp(rules.distance[0], rules.distance[1], random());
+      const spoke = random() * 2 * Math.PI;
+      const x = out * Math.cos(spoke);
+      const y = out * Math.sin(spoke);
+      if (free(piece!, x, y)) {
+        placed.push({ piece: piece!, x, y });
+        break;
+      }
+    }
+  }
+  return placed;
 }
 
 /**

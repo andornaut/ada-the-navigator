@@ -51,6 +51,7 @@ import {
   readGalaxyManifest,
   readGalaxyStationArt,
   readHubArt,
+  readHullScrap,
   readJobArt,
   readMarloArt,
   readQuantumJump,
@@ -70,6 +71,7 @@ import {
   readWhirlpoolProjects,
   rockArt,
   RockFrames,
+  type ScatterArt,
   type ShardData,
   ShipMaterialSources,
   type Sidecars,
@@ -95,6 +97,7 @@ import {
   hullDesignClass,
   INDUSTRIAL_BODY_KEYS,
 } from "../data/enemyIdentity.ts";
+import type { FeatureName } from "../data/featureTrails.ts";
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -960,24 +963,29 @@ export function readGalaxyArt(scene: AssetsContext): void {
 /** Reads each feature's data once it has loaded, with its texture painted before it first draws. */
 function readFeatures(scene: AssetsContext): void {
   const data = (key: string): unknown => scene.cache.json.get(key);
-  const rocks = (scene.galaxyManifests.get(2)?.assets ?? []).filter(featureSprite);
-  const rockSheet = vectorSheetKey(rocks[0]?.path ?? "");
-  const features: readonly (readonly [GalaxyNumber, string, () => FeatureArt | undefined])[] = [
-    [1, "seed-drift", () => readSeedDrift(MAX_RENDER_SCALE, data("seed-drift"))],
-    [
-      2,
-      rockSheet,
-      () =>
-        readSpentRocks(rocks, scene.cache.xml.get(rockSheet) as VectorSheet, data("spent-rocks")),
-    ],
-    [6, "smoke", () => readSmoke(data("smoke"))],
+  const sprites = (galaxy: GalaxyNumber) => {
+    const assets = (scene.galaxyManifests.get(galaxy)?.assets ?? []).filter(featureSprite);
+    const key = vectorSheetKey(assets[0]?.path ?? "");
+    return { assets, key, sheet: scene.cache.xml.get(key) as VectorSheet | undefined };
+  };
+  const scrap = sprites(1);
+  const rocks = sprites(2);
+  const features: readonly (readonly [
+    FeatureName,
+    string,
+    () => FeatureArt | ScatterArt | undefined,
+  ])[] = [
+    ["seedDrift", "seed-drift", () => readSeedDrift(MAX_RENDER_SCALE, data("seed-drift"))],
+    ["scrap", scrap.key, () => readHullScrap(scrap.assets, scrap.sheet)],
+    ["spentRocks", rocks.key, () => readSpentRocks(rocks.assets, rocks.sheet, data("spent-rocks"))],
+    ["smoke", "smoke", () => readSmoke(data("smoke"))],
   ];
-  for (const [galaxy, key, read] of features) {
-    const art = scene.trailArt.has(galaxy) ? undefined : read();
+  for (const [name, key, read] of features) {
+    const art = scene.trailArt.has(name) ? undefined : read();
     if (!art) {
       continue;
     }
-    if (art.texture && !scene.textures.exists(key)) {
+    if ("texture" in art && art.texture && !scene.textures.exists(key)) {
       const { height, paint, width } = art.texture;
       const texture = scene.textures.createCanvas(key, width, height);
       if (texture) {
@@ -987,7 +995,7 @@ function readFeatures(scene: AssetsContext): void {
       }
     }
     if (scene.textures.exists(key)) {
-      scene.trailArt.set(galaxy, { art, texture: key });
+      scene.trailArt.set(name, { art, texture: key });
     }
   }
 }

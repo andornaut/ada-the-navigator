@@ -2,7 +2,13 @@ import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { TrailRules } from "../data/featureTrails.ts";
 import type { Vec } from "../data/types.ts";
-import { armDirection, armPoint, type TrailArm, type TrailLayout } from "../model/index.ts";
+import {
+  armDirection,
+  armPoint,
+  type TrailArm,
+  type TrailLayout,
+  type TrailPlace,
+} from "../model/index.ts";
 
 // What every feature at a story place shares (art/feature-trails.md): parts whose triangles are built
 // once in screen px about their origin, of which a frame only lists the quads in view.
@@ -49,7 +55,12 @@ export interface FeaturePart extends QuadList {
   readonly vertices: Float32Array;
 }
 
-/** A galaxy's feature, read from its data: its parts for a layout and how they are painted. */
+/** Pieces scattered round one story place: their part from the galaxy's seed. */
+export interface ScatterArt {
+  readonly scatter: (seed: number, trail: TrailPlace) => FeaturePart;
+}
+
+/** A trail feature, read from its data: its parts for a layout and how they are painted. */
 export interface FeatureArt {
   /** Seconds the feature takes to thin once its place is out of danger; none if it never does. */
   readonly clearSeconds?: number;

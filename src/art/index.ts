@@ -160,7 +160,7 @@ export {
   ringDart,
   ringEmission,
 } from "./enemyWeaponsArt.ts";
-export type { FeatureArt, FeatureFrame, FeaturePart } from "./featureMesh.ts";
+export type { FeatureArt, FeatureFrame, FeaturePart, ScatterArt } from "./featureMesh.ts";
 export {
   applyHitShake,
   type CameraShake,
@@ -183,6 +183,7 @@ export {
   readForwardFlightJets,
 } from "./forwardFlightJets.ts";
 export { SALVAGED, salvagedMatrix, spritesBounds } from "./heavyStates.ts";
+export { readHullScrap } from "./hullScrap.ts";
 export { AUTHORED_JET_LENGTH, jetShapePolygons, layerAlpha } from "./jetGeometry.ts";
 export {
   dashes,

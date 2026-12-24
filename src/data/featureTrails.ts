@@ -32,9 +32,32 @@ export const TRAIL_RULES: TrailRules = {
   turn: [0.35, 0.8],
 };
 
-/** The story places each galaxy's trails lead to, by destination id. */
-export const TRAIL_PLACES: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
-  1: ["growers"],
-  2: ["hub"],
-  6: PHANTOM_DESTINATIONS,
+/** Pieces scattered round a story place, with no trail; distances in world units. */
+export interface ScatterRules {
+  readonly count: number;
+  /** A piece's least and greatest distance from the place. */
+  readonly distance: readonly [number, number];
+  /** Least distance between two pieces' pivots. */
+  readonly spacing: number;
+}
+
+export const SCRAP_RULES: ScatterRules = { count: 24, distance: [200, 800], spacing: 120 };
+
+export type FeatureName = "scrap" | "seedDrift" | "smoke" | "spentRocks";
+
+/** Each galaxy's features, in painting order, and the story places they belong to by destination id. */
+export const GALAXY_FEATURES: Readonly<
+  Partial<
+    Record<
+      GalaxyNumber,
+      readonly { readonly name: FeatureName; readonly places: readonly string[] }[]
+    >
+  >
+> = {
+  1: [
+    { name: "seedDrift", places: ["growers"] },
+    { name: "scrap", places: ["salvagers"] },
+  ],
+  2: [{ name: "spentRocks", places: ["hub"] }],
+  6: [{ name: "smoke", places: PHANTOM_DESTINATIONS }],
 };

@@ -68,10 +68,12 @@ export {
   armDirection,
   armPoint,
   placeFreed,
+  scatterLayout,
   storyPlacePoint,
   type TrailArm,
   type TrailLayout,
   trailLayout,
+  type TrailPlace,
 } from "./featureTrails.ts";
 export { requiredFrigateEscortId } from "./frigateEscorts.ts";
 export { freshGalaxyGeography, validGalaxyGeography } from "./galaxyGeography.ts";

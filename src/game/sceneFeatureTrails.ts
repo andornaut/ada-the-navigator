@@ -3,8 +3,8 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { GameObjects } from "phaser";
 
-import type { FeatureArt, FeatureFrame, FeaturePart } from "../art/index.ts";
-import { TRAIL_PLACES, TRAIL_RULES } from "../data/featureTrails.ts";
+import type { FeatureArt, FeatureFrame, FeaturePart, ScatterArt } from "../art/index.ts";
+import { type FeatureName, GALAXY_FEATURES, TRAIL_RULES } from "../data/featureTrails.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -13,13 +13,13 @@ import { flightWorldContext, worldCoordinate } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { TRAIL_DEPTH } from "./sceneShared.ts";
 
-/** A galaxy's feature with its texture's key. */
+/** A feature with its texture's key. */
 export interface LoadedTrail {
-  readonly art: FeatureArt;
+  readonly art: FeatureArt | ScatterArt;
   readonly texture: string;
 }
 
-/** The feature built for one galaxy's seed and places, and the mesh that draws the part in view. */
+/** A feature built for one galaxy's seed and places, and the mesh that draws the part in view. */
 export interface FeatureTrail {
   /** The flight time each freed place's danger ended; before the trail was built, -Infinity. */
   readonly freed: Map<string, number>;
@@ -32,7 +32,7 @@ export interface FeatureTrail {
 
 type TrailContext = Pick<
   GameScene,
-  "add" | "cameras" | "featureTrail" | "model" | "reducedMotion" | "scale" | "trailArt"
+  "add" | "cameras" | "featureTrails" | "model" | "reducedMotion" | "scale" | "trailArt"
 >;
 
 const frame: FeatureFrame = { bottom: 0, cleared: 0, left: 0, right: 0, seconds: 0, top: 0 };
@@ -44,13 +44,9 @@ function buildTrail(
   points: readonly Vec[],
   seed: number,
 ): FeatureTrail {
-  scene.featureTrail?.mesh.destroy();
+  const { art } = loaded;
   const places = points.map(({ x, y }) => ({ x, y }));
-  const layout = trailLayout(
-    TRAIL_RULES,
-    seed,
-    ids.map((id, index) => ({ id, place: places[index]! })),
-  );
+  const placed = ids.map((id, index) => ({ id, place: places[index]! }));
   const mesh = scene.add
     .mesh2d(0, 0, loaded.texture, [], [])
     .setDepth(TRAIL_DEPTH)
@@ -61,7 +57,10 @@ function buildTrail(
     freed: new Map(),
     loaded,
     mesh,
-    parts: loaded.art.parts(layout, TRAIL_RULES),
+    parts:
+      "scatter" in art
+        ? placed.map((place) => art.scatter(seed, place))
+        : art.parts(trailLayout(TRAIL_RULES, seed, placed), TRAIL_RULES),
     places,
     seed,
   };
@@ -70,35 +69,41 @@ function buildTrail(
 /** How far a part's place has cleared since Ada freed it, from 0 to 1. */
 function clearedShare(flight: FlightState, id: string | undefined, trail: FeatureTrail): number {
   const since = id === undefined ? undefined : trail.freed.get(id);
-  const { clearSeconds } = trail.loaded.art;
+  const { art } = trail.loaded;
+  const clearSeconds = "scatter" in art ? undefined : art.clearSeconds;
   return since === undefined || clearSeconds === undefined
     ? 0
     : clamp01((flight.time - since) / clearSeconds);
 }
 
-/** The galaxy's feature as its places stand now, or null before each has a position. */
-function currentTrail(scene: TrailContext, flight: FlightState): FeatureTrail | null {
-  const ids = TRAIL_PLACES[flight.galaxy];
-  const loaded = scene.trailArt.get(flight.galaxy);
-  if (!ids || !loaded) {
+/** A feature as its places stand now, or null before it has loaded and each has a position. */
+function currentTrail(
+  scene: TrailContext,
+  flight: FlightState,
+  ids: readonly string[],
+  name: FeatureName,
+): FeatureTrail | null {
+  const loaded = scene.trailArt.get(name);
+  if (!loaded) {
     return null;
   }
   const progress = scene.model.state.progress[flight.galaxy];
-  const { featureTrail } = scene;
-  let built = featureTrail?.loaded === loaded && featureTrail.seed === flight.seed;
+  let trail = scene.featureTrails.get(name);
+  let built = trail?.loaded === loaded && trail.seed === flight.seed;
   for (let index = 0; index < ids.length; index++) {
     const place = storyPlacePoint(flight, progress, ids[index]!);
     if (!place) {
       return null;
     }
-    const known = featureTrail?.places[index];
+    const known = trail?.places[index];
     built &&= known?.x === place.x && known.y === place.y;
   }
-  if (!built) {
+  if (!trail || !built) {
     const points = ids.map((id) => storyPlacePoint(flight, progress, id)!);
-    scene.featureTrail = buildTrail(scene, ids, loaded, points, flight.seed);
+    trail?.mesh.destroy();
+    trail = buildTrail(scene, ids, loaded, points, flight.seed);
+    scene.featureTrails.set(name, trail);
   }
-  const trail = scene.featureTrail!;
   for (const id of ids) {
     const since = trail.freed.get(id);
     if (!placeFreed(progress, id)) {
@@ -112,15 +117,20 @@ function currentTrail(scene: TrailContext, flight: FlightState): FeatureTrail | 
 }
 
 /**
- * Draws the part of the galaxy's feature in view: its trails and lookalikes lie too far apart for
+ * Draws the part of each of the galaxy's features in view: one feature's parts lie too far apart for
  * two to show at once. The geometry is built when the seed or a place changes; other frames allocate
  * nothing.
  */
-export function drawFeatureTrail(scene: TrailContext, flight: FlightState): void {
-  const trail = currentTrail(scene, flight);
-  if (!trail) {
-    return;
+export function drawFeatureTrails(scene: TrailContext, flight: FlightState): void {
+  for (const { name, places } of GALAXY_FEATURES[flight.galaxy] ?? []) {
+    const trail = currentTrail(scene, flight, places, name);
+    if (trail) {
+      drawTrail(scene, flight, trail);
+    }
   }
+}
+
+function drawTrail(scene: TrailContext, flight: FlightState, trail: FeatureTrail): void {
   // What the camera shows, grown past a hit shake's reach, as the dust specks take it.
   const camera = scene.cameras.main;
   const margin = HIT_SHAKE.offset / (camera.zoom * scene.scale.zoom);

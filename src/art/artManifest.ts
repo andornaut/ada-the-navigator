@@ -97,7 +97,7 @@ export const ABOARD_HOLODISK_FRAMES: ReadonlySet<string> = new Set([
 
 /** Whether a sprite draws with a feature's whole sheet as one texture, and never loads alone. */
 export const featureSprite = ({ id }: { readonly id: string }): boolean =>
-  id.startsWith("spent-rock-");
+  id.startsWith("spent-rock-") || id.startsWith("hull-scrap-");
 
 /**
  * Whether a galaxy manifest's asset loads with the galaxy's first flight: hull headings, props and
