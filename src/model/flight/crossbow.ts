@@ -1,4 +1,4 @@
-import { enemyOnly } from "../../data/enemyCatalog.ts";
+import { type EnemyDefinition, enemyOnly } from "../../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { GameContent } from "../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS, WEAPON_REACH, weaponAt } from "../../data/weaponCatalog.ts";
@@ -6,6 +6,7 @@ import { toScreen } from "../../lib/index.ts";
 import type { EnemyAttackAdmission, EnemyAttackOpportunity } from "../ai/index.ts";
 import { partsExit } from "../convex.ts";
 import {
+  CROSSBOW_MOUNT_GAP,
   crossbowAllowedPaths,
   type CrossbowAttackPath,
   crossbowSector,
@@ -54,8 +55,44 @@ export function crossbowPath(
   };
 }
 
+/**
+ * One step's attack admission for Crossbow: an attack waits until it fits the active sector and
+ * CROSSBOW_MOUNT_GAP has passed since another mount fired the same weapon.
+ */
+export function crossbowAdmission(
+  context: Parameters<typeof crossbowAttack>[0],
+  definition: EnemyDefinition,
+  actor: SpaceObject,
+): (opportunity: EnemyAttackOpportunity) => EnemyAttackAdmission {
+  const firedNow = new Set<string>();
+  return (opportunity) => {
+    const { delay, hardpointId, profile } = opportunity;
+    const gap = CROSSBOW_MOUNT_GAP[profile.weapon === "heavyMissile" ? "heavyMissile" : "other"];
+    const recent = definition.hardpoints.some((part) => {
+      const mount = actor.enemy?.hardpoints.find(({ id }) => id === part.id);
+      return (
+        part.kind === "weapon" &&
+        part.id !== hardpointId &&
+        part.fire.weapon === profile.weapon &&
+        mount !== undefined &&
+        mount.hp > 0 &&
+        // A mount's cooldown starts at its interval when it fires.
+        part.fire.interval - mount.cooldown + delay < gap
+      );
+    });
+    if (recent || firedNow.has(profile.weapon)) {
+      return "hold";
+    }
+    const allowed = crossbowAttack(context, actor, opportunity);
+    if (allowed !== "hold") {
+      firedNow.add(profile.weapon);
+    }
+    return allowed;
+  };
+}
+
 /** The shots of a due attack that fit the active sector, or a hold until one does. */
-export function crossbowAttack(
+function crossbowAttack(
   context: {
     readonly content: GameContent;
     readonly flight: FlightState;

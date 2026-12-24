@@ -134,6 +134,8 @@ export function mantaEscortMayFire(elapsed: number, escort: MantaEscortIndex): b
 
 export const CROSSBOW_WARNING = 1;
 const CROSSBOW_FIRE_END = CROSSBOW_WARNING + 3;
+/** Seconds between the attacks of two Crossbow mounts that carry the same weapon. */
+export const CROSSBOW_MOUNT_GAP = { heavyMissile: 1, other: 0.5 } as const;
 const CROSSBOW_SIDE_SECONDS = CROSSBOW_FIRE_END + 1;
 const CROSSBOW_LANE_HALF_ANGLE = (20 * Math.PI) / 180;
 const CROSSBOW_OUTER_ANGLE = (110 * Math.PI) / 180;

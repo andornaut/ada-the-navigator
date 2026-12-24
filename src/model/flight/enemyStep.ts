@@ -76,7 +76,7 @@ import {
   worldPoint,
 } from "../world/index.ts";
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
-import { crossbowAttack } from "./crossbow.ts";
+import { crossbowAdmission } from "./crossbow.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
 import { enemyRelease } from "./flightAudio.ts";
 import {
@@ -627,12 +627,11 @@ export function enemies(
     let lanceFailed = false;
     const allowAttack =
       kind === "crossbow"
-        ? (attack: EnemyAttackOpportunity) =>
-            crossbowAttack(
-              { content, flight, viewportWidth: viewport.viewportWidth },
-              object,
-              attack,
-            )
+        ? crossbowAdmission(
+            { content, flight, viewportWidth: viewport.viewportWidth },
+            definition,
+            object,
+          )
         : early?.kind === "hammer" && early.phase !== "complete"
           ? (attack: EnemyAttackOpportunity) => {
               const allowed =
