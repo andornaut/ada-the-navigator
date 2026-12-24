@@ -7,8 +7,8 @@ import { CHARTING_RADIUS } from "../data/world.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
 
 // Where a trail feature lies (gameplay/rules.md "Features at story places"): two gently curved arms
-// from its story place and lookalike patches elsewhere in the charting circle, all from the galaxy's
-// seed and the place's position. Scenery only: nothing here is saved or read by the simulation.
+// from each story place and lookalike patches elsewhere in the charting circle, all from the galaxy's
+// seed and the places' positions. Scenery only: nothing here is saved or read by the simulation.
 
 /** One arm: a circular arc leaving the place at `heading`, turning by `bend` radians a world unit. */
 export interface TrailArm {
@@ -22,9 +22,19 @@ export interface TrailLookalike extends Vec {
   readonly mirrored: boolean;
 }
 
-export interface TrailLayout {
+/** A story place with a trail, by destination id. */
+export interface TrailPlace {
+  readonly id: string;
+  readonly place: Vec;
+}
+
+export interface Trail extends TrailPlace {
   readonly arms: readonly [TrailArm, TrailArm];
+}
+
+export interface TrailLayout {
   readonly lookalikes: readonly TrailLookalike[];
+  readonly trails: readonly Trail[];
 }
 
 /** The arm's middle line `out` world units from the place, relative to it; negative runs past it. */
@@ -42,25 +52,49 @@ export function armDirection(arm: TrailArm, out: number): Vec {
 }
 
 const ARM_STEP = 100;
-/** Draws tried for each lookalike; the circle has room for far more than a trail's few. */
+/** Draws tried for each lookalike and for the trails; both need far fewer. */
 const TRIES = 200;
 
-/** A trail's layout from the galaxy's `seed` and its place's id and position. */
-export function trailLayout(rules: TrailRules, seed: number, id: string, place: Vec): TrailLayout {
-  const random = randomStream(seed, `trail:${id}`);
-  const heading = random() * 2 * Math.PI;
-  const bend = () =>
-    ((random() < 0.5 ? -1 : 1) * lerp(rules.turn[0], rules.turn[1], random())) / rules.armLength;
-  const arms = [
-    { bend: bend(), heading },
-    { bend: bend(), heading: heading + Math.PI },
-  ] as const;
-  const middle: Vec[] = arms.flatMap((arm) =>
+const middleLine = (rules: TrailRules, { arms, place }: Trail): Vec[] =>
+  arms.flatMap((arm) =>
     Array.from({ length: Math.floor(rules.armLength / ARM_STEP) + 1 }, (_, step) => {
       const point = armPoint(arm, step * ARM_STEP);
       return { x: place.x + point.x, y: place.y + point.y };
     }),
   );
+
+/** Whether every point of `line` lies `least` or further from `x` and `y`. */
+const beyond = (line: readonly Vec[], least: number, x: number, y: number): boolean =>
+  line.every((point) => Math.hypot(point.x - x, point.y - y) >= least);
+
+/** The layout of a galaxy's trails and lookalikes from its `seed` and its places' positions. */
+export function trailLayout(
+  rules: TrailRules,
+  seed: number,
+  places: readonly TrailPlace[],
+): TrailLayout {
+  const random = randomStream(seed, `trail:${places[0]?.id}`);
+  const bend = () =>
+    ((random() < 0.5 ? -1 : 1) * lerp(rules.turn[0], rules.turn[1], random())) / rules.armLength;
+  let trails: Trail[] = [];
+  let lines: Vec[][] = [];
+  const clear = () =>
+    lines.every((line, index) =>
+      lines
+        .slice(0, index)
+        .every((other) => line.every(({ x, y }) => beyond(other, rules.apart, x, y))),
+    );
+  for (let tries = 0; tries === 0 || (tries < TRIES && !clear()); tries++) {
+    trails = places.map(({ id, place }) => {
+      const heading = random() * 2 * Math.PI;
+      const arms = [
+        { bend: bend(), heading },
+        { bend: bend(), heading: heading + Math.PI },
+      ] as const;
+      return { arms, id, place };
+    });
+    lines = trails.map((trail) => middleLine(rules, trail));
+  }
   const { clearance, count, length, width } = rules.lookalikes;
   // From rim to rim, whatever way a patch lies.
   const reach = Math.hypot(length, width) / 2;
@@ -74,12 +108,14 @@ export function trailLayout(rules: TrailRules, seed: number, id: string, place: 
     const mirrored = random() < 0.5;
     const x = radius * Math.cos(spoke);
     const y = radius * Math.sin(spoke);
-    const beyond = (least: number) => (point: Vec) => Math.hypot(point.x - x, point.y - y) >= least;
-    if (middle.every(beyond(fromTrail)) && lookalikes.every(beyond(fromOther))) {
+    if (
+      lines.every((line) => beyond(line, fromTrail, x, y)) &&
+      beyond(lookalikes, fromOther, x, y)
+    ) {
       lookalikes.push({ angle, mirrored, x, y });
     }
   }
-  return { arms, lookalikes };
+  return { lookalikes, trails };
 }
 
 /**

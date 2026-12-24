@@ -19,14 +19,15 @@ const apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 describe("trailLayout", () => {
   it("depends only on the seed and the place", () => {
     const place = PLACES[1]!;
-    const layout = trailLayout(TRAIL_RULES, 11, "growers", place);
-    expect(trailLayout(TRAIL_RULES, 11, "growers", { ...place })).toEqual(layout);
-    expect(trailLayout(TRAIL_RULES, 12, "growers", place)).not.toEqual(layout);
+    const layout = trailLayout(TRAIL_RULES, 11, [{ id: "growers", place }]);
+    expect(trailLayout(TRAIL_RULES, 11, [{ id: "growers", place: { ...place } }])).toEqual(layout);
+    expect(trailLayout(TRAIL_RULES, 12, [{ id: "growers", place }])).not.toEqual(layout);
   });
 
   it("bends two arms gently from opposite sides of the place, without a corner there", () => {
     for (const seed of SEEDS) {
-      const { arms } = trailLayout(TRAIL_RULES, seed, "growers", PLACES[0]!);
+      const { trails } = trailLayout(TRAIL_RULES, seed, [{ id: "growers", place: PLACES[0]! }]);
+      const { arms } = trails[0]!;
       const [first, second] = arms;
       expect(Math.hypot(...Object.values(armPoint(first, 0)))).toBe(0);
       const ahead = armDirection(first, 0);
@@ -51,9 +52,9 @@ describe("trailLayout", () => {
     const reach = Math.hypot(lookalikes.length, lookalikes.width) / 2;
     for (const place of PLACES) {
       for (const seed of SEEDS) {
-        const layout = trailLayout(TRAIL_RULES, seed, "growers", place);
+        const layout = trailLayout(TRAIL_RULES, seed, [{ id: "growers", place }]);
         expect(layout.lookalikes).toHaveLength(lookalikes.count);
-        const trail = layout.arms.flatMap((arm) =>
+        const trail = layout.trails[0]!.arms.flatMap((arm) =>
           Array.from({ length: armLength / 50 + 1 }, (_, step) => {
             const point = armPoint(arm, step * 50);
             return { x: place.x + point.x, y: place.y + point.y };

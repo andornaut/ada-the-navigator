@@ -48,7 +48,7 @@ export interface GalaxyLinks {
   /** Needle's edge-on band (band.json), a fixed backdrop layer like a haze. */
   readonly needleBand?: string;
   readonly oreField?: string;
-  /** The seed drift that leads to the growers (seed-drift.json), read with readTrailArt. */
+  /** The seed drift that leads to the growers (seed-drift.json), read with readSeedDrift. */
   readonly seedDrift?: string;
   readonly whales?: string;
   readonly whirlpoolCurrents?: string;

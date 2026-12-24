@@ -9,14 +9,14 @@ import {
   isPositive,
 } from "@andornaut/game-kit/runtime/json";
 
-// Art's data for a trail feature (art/feature-trails.md): one repeating tile of marks along an arm
-// and one even patch for its lookalikes. trailMesh.ts turns it into geometry.
+// The seed drift's data (art/feature-trails.md): one repeating tile of marks along an arm
+// and one even patch for its lookalikes. seedDriftMesh.ts turns it into geometry.
 
 /** A band's half width along its length: [part of the length, part of `half`]. */
-export type TrailProfile = readonly (readonly [number, number])[];
+export type DriftProfile = readonly (readonly [number, number])[];
 
 /** `s` is where the band starts along its arm, `d` its middle across it. */
-export interface TrailBand {
+export interface DriftBand {
   readonly color: string;
   readonly d: number;
   /** The density at which it appears. */
@@ -27,7 +27,7 @@ export interface TrailBand {
 }
 
 /** Seeds or spores as columns, in order of `s`, so a frame reads them without allocating. */
-export interface TrailMarks {
+export interface DriftMarks {
   /** Each mark's turn from its arm's direction, as cosine and sine. */
   readonly cos: Float32Array;
   readonly d: Float32Array;
@@ -40,29 +40,29 @@ export interface TrailMarks {
 }
 
 /** The marks of an arm's tile, or of a whole patch. */
-export interface TrailTile {
-  readonly bands: readonly TrailBand[];
+export interface DriftTile {
+  readonly bands: readonly DriftBand[];
   readonly length: number;
-  readonly profile: TrailProfile;
-  readonly seeds: TrailMarks;
-  readonly spores: TrailMarks;
+  readonly profile: DriftProfile;
+  readonly seeds: DriftMarks;
+  readonly spores: DriftMarks;
   readonly width: number;
 }
 
-export interface TrailSeedTone {
+export interface SeedTone {
   readonly body: string;
   readonly glint: string;
   readonly shade: string;
 }
 
-export interface TrailArt {
+export interface SeedDriftArt {
   readonly density: { readonly place: number; readonly tip: number };
   /** How much density past its `from` a mark takes to show in full. */
   readonly fade: number;
   /** How far past the place a band may end. */
   readonly overrun: number;
   /** The lookalike: `s` and `d` from its centre, every mark in full. */
-  readonly patch: TrailTile;
+  readonly patch: DriftTile;
   readonly seedShape: {
     readonly body: string;
     readonly glint: string;
@@ -71,9 +71,9 @@ export interface TrailArt {
   };
   /** World units a second towards the place, for seeds and spores. */
   readonly speed: number;
-  readonly tile: TrailTile;
+  readonly tile: DriftTile;
   readonly tones: {
-    readonly seeds: readonly TrailSeedTone[];
+    readonly seeds: readonly SeedTone[];
     readonly spores: readonly string[];
   };
 }
@@ -81,7 +81,7 @@ export interface TrailArt {
 /** A mark that shows at every density. */
 const ALWAYS = -1;
 
-function readProfile(value: unknown): TrailProfile | undefined {
+function readProfile(value: unknown): DriftProfile | undefined {
   if (
     !Array.isArray(value) ||
     value.length < 2 ||
@@ -100,11 +100,11 @@ function readProfile(value: unknown): TrailProfile | undefined {
 }
 
 /** Bands in file order; a patch's hold their middle in `s` and no `from`. */
-function readBands(patch: boolean, value: unknown): TrailBand[] | undefined {
+function readBands(patch: boolean, value: unknown): DriftBand[] | undefined {
   if (!Array.isArray(value) || value.length === 0) {
     return undefined;
   }
-  const bands: TrailBand[] = [];
+  const bands: DriftBand[] = [];
   for (const entry of value) {
     if (
       !hasFiniteFields(["d", "half", "length", "s"], entry) ||
@@ -135,7 +135,7 @@ function readMarks(
   tones: number,
   turned: boolean,
   value: unknown,
-): TrailMarks | undefined {
+): DriftMarks | undefined {
   const width = 4 + (patch ? 0 : 1) + (turned ? 1 : 0);
   if (!Array.isArray(value)) {
     return undefined;
@@ -170,15 +170,15 @@ function readMarks(
   };
 }
 
-function readSeedTone(value: unknown): TrailSeedTone | undefined {
+function readSeedTone(value: unknown): SeedTone | undefined {
   const { body, glint, shade } = asRecord(value) ?? {};
   return isHexColour(body) && isHexColour(glint) && isHexColour(shade)
     ? { body, glint, shade }
     : undefined;
 }
 
-/** A trail's data file, version 1, or undefined to draw no trail. */
-export function readTrailArt(value: unknown): TrailArt | undefined {
+/** The drift's data file, version 1, or undefined to draw none. */
+export function readSeedDriftArt(value: unknown): SeedDriftArt | undefined {
   const root = asRecord(value);
   const tile = asRecord(root?.tile);
   const density = asRecord(root?.density);
@@ -215,7 +215,7 @@ export function readTrailArt(value: unknown): TrailArt | undefined {
     even: boolean,
     length: number,
     width: number,
-  ): TrailTile | undefined => {
+  ): DriftTile | undefined => {
     const bands = readBands(even, data.bands);
     const profile = readProfile(data.profile);
     const seeds = readMarks(even, seedTones.length, true, data.seeds);

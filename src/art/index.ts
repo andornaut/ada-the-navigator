@@ -159,6 +159,7 @@ export {
   ringDart,
   ringEmission,
 } from "./enemyWeaponsArt.ts";
+export type { FeatureArt, FeatureFrame, FeaturePart } from "./featureMesh.ts";
 export {
   applyHitShake,
   type CameraShake,
@@ -267,6 +268,7 @@ export {
   routePreviews,
 } from "./routeArt.ts";
 export { sceneryDetail } from "./scenery.ts";
+export { readSeedDrift } from "./seedDriftMesh.ts";
 export { readShardPalettePack } from "./shardPalettePack.ts";
 export {
   hasShipHeadings,
@@ -381,9 +383,6 @@ export {
   type TowLine,
   towOffset,
 } from "./towArt.ts";
-export { readTrailArt, type TrailArt } from "./trailArt.ts";
-export { paintTrailAtlas, type TrailAtlas, trailAtlas } from "./trailAtlas.ts";
-export { fillTrailPart, type TrailPart, trailParts, type TrailView } from "./trailMesh.ts";
 export {
   ADA_MISSILES,
   beam,

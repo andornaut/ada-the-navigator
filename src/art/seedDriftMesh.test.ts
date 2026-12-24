@@ -3,22 +3,20 @@ import { describe, expect, it } from "vitest";
 import { TRAIL_RULES } from "../data/featureTrails.ts";
 import { armDirection, armPoint, trailLayout } from "../model/index.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
-import { readTrailArt } from "./trailArt.ts";
-import { trailAtlas } from "./trailAtlas.ts";
-import {
-  fillTrailPart,
-  profileAt,
-  type TrailPart,
-  trailParts,
-  type TrailView,
-} from "./trailMesh.ts";
+import type { FeatureView } from "./featureMesh.ts";
+import { readSeedDriftArt } from "./seedDriftArt.ts";
+import { seedDriftAtlas } from "./seedDriftAtlas.ts";
+import { profileAt, type SeedDriftPart, seedDriftParts } from "./seedDriftMesh.ts";
 
 const DATA = publicJson(GALAXY_MANIFESTS.get(1)!.links.seedDrift!) as Record<string, unknown>;
-const ART = readTrailArt(DATA)!;
-const ATLAS = trailAtlas(ART, 2);
+const ART = readSeedDriftArt(DATA)!;
+const ATLAS = seedDriftAtlas(ART, 2);
 const PLACE = { x: 4000, y: -9000 };
-const LAYOUT = trailLayout(TRAIL_RULES, 11, "growers", PLACE);
-const build = () => trailParts(ART, ATLAS, LAYOUT, PLACE, TRAIL_RULES);
+const LAYOUT = trailLayout(TRAIL_RULES, 11, [{ id: "growers", place: PLACE }]);
+const { arms: ARMS } = LAYOUT.trails[0]!;
+const build = () => seedDriftParts(ART, ATLAS, LAYOUT, TRAIL_RULES);
+const fill = (part: SeedDriftPart, seconds: number, view: FeatureView) =>
+  part.fill({ ...view, cleared: 0, seconds });
 
 interface Corner {
   readonly u: number;
@@ -28,7 +26,7 @@ interface Corner {
 }
 
 /** The listed quads' corners, empty ones left out. */
-function quads(part: TrailPart): Corner[][] {
+function quads(part: SeedDriftPart): Corner[][] {
   return Array.from({ length: part.quads }, (_, quad) =>
     [0, 1, 2, 6].map((corner) => {
       const at = part.indices[quad * 8 + corner]! * 4;
@@ -39,8 +37,8 @@ function quads(part: TrailPart): Corner[][] {
 }
 
 /** A view of the play area centred `out` world units along an arm. */
-function viewAt(arm: number, out: number, width = 720, height = 360): TrailView {
-  const point = armPoint(LAYOUT.arms[arm]!, out);
+function viewAt(arm: number, out: number, width = 720, height = 360): FeatureView {
+  const point = armPoint(ARMS[arm]!, out);
   const x = point.x - point.y;
   const y = (point.x + point.y) / 2;
   return { bottom: y + height / 2, left: x - width / 2, right: x + width / 2, top: y - height / 2 };
@@ -52,12 +50,12 @@ const area = (quad: readonly Corner[]) => {
     Math.abs((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y)) / 2;
   return triangle(a, b, c) + triangle(b, c, d);
 };
-const bandArea = (part: TrailPart) =>
+const bandArea = (part: SeedDriftPart) =>
   quads(part)
     .slice(0, part.quads - part.marks)
     .reduce((sum, quad) => sum + area(quad), 0);
 
-describe("readTrailArt", () => {
+describe("readSeedDriftArt", () => {
   it("rejects data it cannot draw", () => {
     const patch = DATA.patch as Record<string, unknown>;
     for (const wrong of [
@@ -70,9 +68,9 @@ describe("readTrailArt", () => {
       { spores: [[0, 0, 0, 0]] },
       { patch: { ...patch, bands: undefined } },
     ]) {
-      expect(readTrailArt({ ...DATA, ...wrong }), JSON.stringify(wrong)).toBeUndefined();
+      expect(readSeedDriftArt({ ...DATA, ...wrong }), JSON.stringify(wrong)).toBeUndefined();
     }
-    expect(readTrailArt(undefined)).toBeUndefined();
+    expect(readSeedDriftArt(undefined)).toBeUndefined();
   });
 
   it("keeps the patch within the largest lookalike and the tile as wide as an arm", () => {
@@ -82,7 +80,7 @@ describe("readTrailArt", () => {
   });
 });
 
-describe("trail mesh", () => {
+describe("seed drift mesh", () => {
   it("joins a profile's points without overshoot", () => {
     for (const { profile } of [ART.tile, ART.patch]) {
       for (const [u, h] of profile) {
@@ -99,7 +97,7 @@ describe("trail mesh", () => {
     for (const arm of [0, 1]) {
       const shown = [7000, 5000, 3000, 1000].map((out) => {
         // A whole tile's length either side evens out where its bands and seeds happen to lie.
-        fillTrailPart(trail!, 0, viewAt(arm, out, 2400, 1200));
+        fill(trail!, 0, viewAt(arm, out, 2400, 1200));
         return { bands: bandArea(trail!), marks: trail!.marks };
       });
       for (const key of ["bands", "marks"] as const) {
@@ -118,12 +116,12 @@ describe("trail mesh", () => {
       return x >= view.left && x <= view.right && y >= view.top && y <= view.bottom;
     };
     const marks = () => quads(trail!).slice(trail!.quads - trail!.marks);
-    fillTrailPart(trail!, 500, view);
+    fill(trail!, 500, view);
     const near = marks();
     const shown = near.filter(inside);
     expect(shown.length).toBeGreaterThan(100);
     expect(near.length - shown.length).toBeLessThan(shown.length * 0.2);
-    fillTrailPart(trail!, 500, viewAt(0, 600, 1600, 800));
+    fill(trail!, 500, viewAt(0, 600, 1600, 800));
     expect(marks().filter(inside)).toEqual(shown);
   });
 
@@ -131,14 +129,14 @@ describe("trail mesh", () => {
     const [trail] = build();
     const view = viewAt(0, 2000);
     const snapshot = (seconds: number) => {
-      fillTrailPart(trail!, seconds, view);
+      fill(trail!, seconds, view);
       const all = quads(trail!);
       return { bands: all.slice(0, -trail!.marks), marks: all.slice(-trail!.marks) };
     };
     const before = snapshot(0);
     const after = snapshot(1);
     expect(after.bands).toEqual(before.bands);
-    const direction = armDirection(LAYOUT.arms[0], 2000);
+    const direction = armDirection(ARMS[0], 2000);
     const step = {
       x: (direction.x - direction.y) * ART.speed,
       y: ((direction.x + direction.y) / 2) * ART.speed,
@@ -159,15 +157,15 @@ describe("trail mesh", () => {
 
   it("draws nothing past an arm's tip, and shows each lookalike whole and still", () => {
     const [trail, ...lookalikes] = build();
-    fillTrailPart(trail!, 0, viewAt(0, TRAIL_RULES.armLength + 1500));
+    fill(trail!, 0, viewAt(0, TRAIL_RULES.armLength + 1500));
     expect(trail!.quads).toBe(0);
     expect(lookalikes).toHaveLength(LAYOUT.lookalikes.length);
     const all = { bottom: 2000, left: -2000, right: 2000, top: -2000 };
     for (const part of lookalikes) {
-      fillTrailPart(part, 0, all);
+      fill(part, 0, all);
       expect(part.marks).toBe(ART.patch.seeds.s.length + ART.patch.spores.s.length);
       const still = quads(part);
-      fillTrailPart(part, 1000, all);
+      fill(part, 1000, all);
       expect(quads(part)).toEqual(still);
     }
   });
@@ -175,8 +173,8 @@ describe("trail mesh", () => {
   it("fills the same buffers each frame, padded with empty quads", () => {
     const [trail] = build();
     const { buffer } = trail!.indices;
-    fillTrailPart(trail!, 0, viewAt(1, 300));
-    fillTrailPart(trail!, 0, viewAt(1, 7900));
+    fill(trail!, 0, viewAt(1, 300));
+    fill(trail!, 0, viewAt(1, 7900));
     expect(trail!.indices.buffer).toBe(buffer);
     expect([...trail!.indices.subarray(trail!.quads * 8)].every((index) => index === 0)).toBe(true);
   });

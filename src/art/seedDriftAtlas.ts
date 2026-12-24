@@ -1,8 +1,9 @@
-import type { TrailArt } from "./trailArt.ts";
+import { paintRamps, RAMP } from "./colourRamps.ts";
+import type { SeedDriftArt } from "./seedDriftArt.ts";
 
-// A trail's one texture. The mesh takes every colour and opacity from its texture coordinates, so
-// the bands, spores and seeds of a view draw as one object: a strip of rising opacity for each
-// colour of band, and each seed and spore tone at every step of its fade.
+// The seed drift's one texture. The mesh takes every colour and opacity from its texture
+// coordinates, so the bands, spores and seeds of a view draw as one object: a strip of rising
+// opacity for each colour of band, and each seed and spore tone at every step of its fade.
 
 /** Steps of a seed's or spore's fade, the last in full. */
 export const FADE_LEVELS = 8;
@@ -10,8 +11,6 @@ export const FADE_LEVELS = 8;
 export const SEED_REACH = { x: 2.6, y: 1.4 } as const;
 /** Clear logical px round a seed or spore, so its edge fades inside its cell. */
 export const MARK_EDGE = 1;
-
-const RAMP = { height: 4, width: 128 } as const;
 
 /** A row of cells `width` by `height` texels, each sprite at its cell's centre. */
 interface Cells {
@@ -22,7 +21,7 @@ interface Cells {
   readonly width: number;
 }
 
-export interface TrailAtlas {
+export interface SeedDriftAtlas {
   /** The bands' colours, in strips `RAMP.height` texels high from the top. */
   readonly colors: readonly string[];
   readonly height: number;
@@ -36,7 +35,7 @@ const largest = (...sizes: readonly Float32Array[]): number =>
   sizes.reduce((most, column) => column.reduce((a, b) => Math.max(a, b), most), 1);
 
 /** The atlas's layout at `scale` texels a logical px. */
-export function trailAtlas(art: TrailArt, scale: number): TrailAtlas {
+export function seedDriftAtlas(art: SeedDriftArt, scale: number): SeedDriftAtlas {
   const colors = [...new Set([...art.tile.bands, ...art.patch.bands].map(({ color }) => color))];
   const cell = (reach: number) => 2 * Math.ceil((reach + MARK_EDGE) * scale);
   const seed = largest(art.tile.seeds.size, art.patch.seeds.size);
@@ -63,26 +62,13 @@ export function trailAtlas(art: TrailArt, scale: number): TrailAtlas {
   };
 }
 
-/** The texture coordinates of a band's colour at `alpha`; `v` runs up, as WebGL reads it. */
-export function rampPoint(atlas: TrailAtlas, color: string, alpha: number): [number, number] {
-  const row = (atlas.colors.indexOf(color) + 0.5) * RAMP.height;
-  return [(0.5 + alpha * (RAMP.width - 1)) / atlas.width, 1 - row / atlas.height];
-}
-
 /** Paints the atlas into a canvas of its size. */
-export function paintTrailAtlas(
-  art: TrailArt,
-  atlas: TrailAtlas,
+export function paintSeedDrift(
+  art: SeedDriftArt,
+  atlas: SeedDriftAtlas,
   context: CanvasRenderingContext2D,
 ): void {
-  for (const [row, color] of atlas.colors.entries()) {
-    context.fillStyle = color;
-    for (let x = 0; x < RAMP.width; x++) {
-      context.globalAlpha = x / (RAMP.width - 1);
-      context.fillRect(x, row * RAMP.height, 1, RAMP.height);
-    }
-  }
-  context.globalAlpha = 1;
+  paintRamps(atlas.colors, context);
   // The last cell of each row holds the whole sprite, which the fainter cells copy flattened, so
   // its overlapping parts never show through each other.
   const fade = (cells: Cells, row: number, paint: () => void) => {

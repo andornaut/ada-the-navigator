@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { readTrailArt, trailAtlas } from "../art/index.ts";
+import { readSeedDrift } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -15,7 +15,7 @@ import { passingRockDepth, TRAIL_DEPTH } from "./sceneShared.ts";
 
 vi.mock("phaser", () => ({}));
 
-const art = readTrailArt(publicJson(GALAXY_MANIFESTS.get(1)!.links.seedDrift!))!;
+const art = readSeedDrift(2, publicJson(GALAXY_MANIFESTS.get(1)!.links.seedDrift!))!;
 
 function counter(seed: number) {
   let next = seed;
@@ -61,7 +61,7 @@ function fixture(model: GameModel) {
     model,
     reducedMotion: false,
     scale: { zoom: 1 },
-    trailArt: new Map([[1, { art, atlas: trailAtlas(art, 2), texture: "seed-drift" }]]),
+    trailArt: new Map([[1, { art, texture: "seed-drift" }]]),
   } as unknown as Parameters<typeof drawFeatureTrail>[0];
   return { meshes, scene };
 }
@@ -118,7 +118,7 @@ it("keeps the drift's place after Continue and saves nothing for it", () => {
   const again = relaunch(CONTENT, model.save());
   const resumed = fixture(again).scene;
   drawFeatureTrail(resumed, again.state.flight!);
-  expect(resumed.featureTrail!.place).toEqual(scene.featureTrail!.place);
+  expect(resumed.featureTrail!.places).toEqual(scene.featureTrail!.places);
   expect(resumed.featureTrail!.parts.map(({ origin }) => origin)).toEqual(
     scene.featureTrail!.parts.map(({ origin }) => origin),
   );

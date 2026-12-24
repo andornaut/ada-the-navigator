@@ -68,6 +68,7 @@ export {
   armDirection,
   armPoint,
   storyPlacePoint,
+  type TrailArm,
   type TrailLayout,
   trailLayout,
 } from "./featureTrails.ts";

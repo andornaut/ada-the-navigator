@@ -37,7 +37,6 @@ import {
   mergeEnemyAssets,
   paintBand,
   paintFrames,
-  paintTrailAtlas,
   PHANTOM_ALLIES_ART,
   type Raster,
   readBackdropBand,
@@ -53,6 +52,7 @@ import {
   readJobArt,
   readMarloArt,
   readQuantumJump,
+  readSeedDrift,
   readShardPalettePack,
   readShards,
   readShipJets,
@@ -62,7 +62,6 @@ import {
   readStrandedCraft,
   readStreakSpec,
   readTowLine,
-  readTrailArt,
   readWhaleArt,
   readWhirlpoolProjects,
   rockArt,
@@ -74,7 +73,6 @@ import {
   storyNoses,
   type SvgRequest,
   type TextureFilter,
-  trailAtlas,
   vectorRaster,
   type VectorSheet,
   vectorSheetKey,
@@ -938,7 +936,7 @@ export function readGalaxyArt(scene: AssetsContext): void {
   }
   scene.debrisArt = debris;
   scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
-  readTrails(scene);
+  readFeatures(scene);
   scene.whirlpoolProjects = readWhirlpoolProjects(
     loaded,
     scene.cache.json.get("whirlpool-projects"),
@@ -951,24 +949,26 @@ export function readGalaxyArt(scene: AssetsContext): void {
     (linkedPhantom ? readMarloArt(whaleData, whaleFrames) : undefined);
 }
 
-/** Reads each trail's data once it has loaded, with its texture painted before it first draws. */
-function readTrails(scene: AssetsContext): void {
-  for (const [galaxy, key] of [[1, "seed-drift"]] as const) {
-    const art = scene.trailArt.has(galaxy) ? undefined : readTrailArt(scene.cache.json.get(key));
+/** Reads each feature's data once it has loaded, with its texture painted before it first draws. */
+function readFeatures(scene: AssetsContext): void {
+  for (const [galaxy, key, read] of [[1, "seed-drift", readSeedDrift]] as const) {
+    const art = scene.trailArt.has(galaxy)
+      ? undefined
+      : read(MAX_RENDER_SCALE, scene.cache.json.get(key));
     if (!art) {
       continue;
     }
-    const atlas = trailAtlas(art, MAX_RENDER_SCALE);
+    const { height, paint, width } = art.texture;
     const texture = scene.textures.exists(key)
       ? null
-      : scene.textures.createCanvas(key, atlas.width, atlas.height);
+      : scene.textures.createCanvas(key, width, height);
     if (texture) {
-      paintTrailAtlas(art, atlas, texture.getContext());
+      paint(texture.getContext());
       texture.refresh();
       filterTexture(scene, key, "linear");
     }
     if (scene.textures.exists(key)) {
-      scene.trailArt.set(galaxy, { art, atlas, texture: key });
+      scene.trailArt.set(galaxy, { art, texture: key });
     }
   }
 }

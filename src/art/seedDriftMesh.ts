@@ -2,32 +2,45 @@ import { clamp, clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { TrailRules } from "../data/featureTrails.ts";
 import type { Vec } from "../data/types.ts";
-import { armDirection, armPoint, type TrailLayout } from "../model/index.ts";
-import type { TrailArt, TrailMarks, TrailProfile, TrailTile } from "./trailArt.ts";
-import { FADE_LEVELS, rampPoint, type TrailAtlas } from "./trailAtlas.ts";
+import type { TrailLayout } from "../model/index.ts";
+import { rampU, rampV } from "./colourRamps.ts";
+import {
+  armLine,
+  endQuads,
+  type FeatureArt,
+  type FeatureFrame,
+  type FeaturePart,
+  type FeatureView,
+  type Line,
+  listQuad,
+  lookalikeLine,
+  normal,
+  quadList,
+  screenX,
+  screenY,
+  VERTEX,
+} from "./featureMesh.ts";
+import {
+  type DriftMarks,
+  type DriftProfile,
+  type DriftTile,
+  readSeedDriftArt,
+  type SeedDriftArt,
+} from "./seedDriftArt.ts";
+import {
+  FADE_LEVELS,
+  paintSeedDrift,
+  type SeedDriftAtlas,
+  seedDriftAtlas,
+} from "./seedDriftAtlas.ts";
 
-// A trail feature as triangles (art/feature-trails.md). Each part, the trail or one lookalike, is
-// built once with its bands in screen px about its origin. A frame then only lists the quads of the
-// bands in view and writes the drifting marks in view into buffers made with the part.
+// The seed drift as triangles (art/feature-trails.md, Seed drift). A part's bands are built with it.
+// A frame lists those in view and writes the seeds and spores in view into the part's vertices.
 
 /** Quads each band is cut into along its length. */
 const BAND_CUTS = 16;
 /** World units between the points a lane's marks are placed from. */
 const NODE_STEP = 50;
-/** Numbers of a vertex (x, y, u, v) and of a quad's two triangles (a, b, c and texture page). */
-const VERTEX = 4;
-const QUAD = 8;
-/** Quads are listed in blocks this large, filled up with empty ones, over views made once. */
-const QUAD_BLOCK = 32;
-
-/** What the camera shows, in screen px about a part's origin. */
-export interface TrailView {
-  bottom: number;
-  left: number;
-  right: number;
-  top: number;
-}
-
 /** A line that marks lie along: an arm from its tip, 0, or a patch through its centre. */
 interface Lane {
   /** The part of the lane in view this frame; empty while `near` exceeds `far`. */
@@ -49,7 +62,7 @@ interface Lane {
     readonly y: Float32Array;
   };
   readonly speed: number;
-  readonly tile: TrailTile;
+  readonly tile: DriftTile;
   /** Whether the tile repeats along the lane. */
   readonly tiled: boolean;
 }
@@ -61,46 +74,20 @@ interface LaneBand {
   readonly s: number;
 }
 
-export interface TrailPart {
-  readonly atlas: TrailAtlas;
+export interface SeedDriftPart extends FeaturePart {
+  readonly atlas: SeedDriftAtlas;
   readonly bands: readonly LaneBand[];
   readonly fade: number;
-  /** The quads of the last fill, as Phaser's Mesh2D reads them: a view of `views`. */
-  indices: Uint16Array;
   readonly lanes: readonly Lane[];
   /** The seeds and spores of the last fill, and the most its vertices hold. */
   marks: number;
   readonly marksHeld: number;
   /** The first vertex of the seeds and spores, after every band's. */
   readonly marksStart: number;
-  readonly origin: Vec;
-  /** World units from the origin that hold every mark. */
-  readonly reach: number;
-  /** The quads of the last fill. */
-  quads: number;
-  /** Numbers of each vertex: x and y in screen px about the origin, then u and v. */
-  readonly vertices: Float32Array;
-  /** `views[n]` holds the first n blocks of one index buffer. */
-  readonly views: readonly Uint16Array[];
 }
-
-/** A lane's middle line: its point and unit direction at `s`, in world units about the origin. */
-interface Line {
-  readonly direction: (s: number) => Vec;
-  readonly point: (s: number) => Vec;
-  /** 1, or -1 to mirror the lane across its middle line. */
-  readonly side: 1 | -1;
-}
-
-const screenX = (point: Vec) => point.x - point.y;
-const screenY = (point: Vec) => (point.x + point.y) / 2;
-const normal = ({ direction, side }: Line, s: number): Vec => {
-  const { x, y } = direction(s);
-  return { x: -y * side, y: x * side };
-};
 
 /** The profile's half width at `u`, through its points without overshoot (monotone cubic). */
-export function profileAt(profile: TrailProfile, u: number): number {
+export function profileAt(profile: DriftProfile, u: number): number {
   const last = profile.length - 1;
   let index = 0;
   while (index < last - 1 && u > profile[index + 1]![0]) {
@@ -162,7 +149,7 @@ function laneNodes(end: number, line: Line, start: number): Lane["nodes"] {
 
 interface PlacedBand {
   readonly alpha: number;
-  readonly band: TrailTile["bands"][number];
+  readonly band: DriftTile["bands"][number];
   readonly lane: Lane;
   readonly line: Line;
   readonly s: number;
@@ -170,13 +157,14 @@ interface PlacedBand {
 
 /** A part from its lanes and the bands on them, in painting order. */
 function buildPart(
-  art: TrailArt,
-  atlas: TrailAtlas,
+  art: SeedDriftArt,
+  atlas: SeedDriftAtlas,
   origin: Vec,
   reach: number,
   lanes: readonly Lane[],
   placed: readonly PlacedBand[],
-): TrailPart {
+  id?: string,
+): SeedDriftPart {
   const perBand = 2 * (BAND_CUTS + 1);
   const marksStart = placed.length * perBand;
   // The view is far shorter than a tile, so an arm shows less than two tiles of marks.
@@ -186,7 +174,8 @@ function buildPart(
   );
   const vertices = new Float32Array((marksStart + 4 * marksHeld) * VERTEX);
   const bands = placed.map(({ alpha, band, lane, line, s }, index): LaneBand => {
-    const [u, v] = rampPoint(atlas, band.color, alpha);
+    const u = rampU(alpha, atlas.width);
+    const v = rampV(atlas.height, atlas.colors.indexOf(band.color));
     const cut = band.length / BAND_CUTS;
     for (let step = 0; step <= BAND_CUTS; step++) {
       const middle = line.point(s + step * cut);
@@ -201,43 +190,35 @@ function buildPart(
     }
     return { cut, first: index * perBand, lane, s };
   });
-  const blocks = Math.ceil((placed.length * BAND_CUTS + marksHeld) / QUAD_BLOCK);
-  const buffer = new Uint16Array(blocks * QUAD_BLOCK * QUAD);
-  const views = Array.from({ length: blocks + 1 }, (_, count) =>
-    buffer.subarray(0, count * QUAD_BLOCK * QUAD),
-  );
-  return {
+  const held = placed.length * BAND_CUTS + marksHeld;
+  const part: SeedDriftPart = {
+    ...quadList(held, vertices.length / VERTEX),
     atlas,
     bands,
     fade: art.fade,
-    indices: views[0]!,
+    fill: (frame) => fillPart(frame, part),
+    ...(id === undefined ? {} : { id }),
     lanes,
     marks: 0,
     marksHeld,
     marksStart,
     origin,
-    quads: 0,
     reach,
     vertices,
-    views,
   };
+  return part;
 }
 
 /** The trail itself: two arms that meet at the place. */
 function trailPart(
-  art: TrailArt,
-  atlas: TrailAtlas,
-  layout: TrailLayout,
-  place: Vec,
+  art: SeedDriftArt,
+  atlas: SeedDriftAtlas,
   rules: TrailRules,
-): TrailPart {
+  trail: TrailLayout["trails"][number],
+): SeedDriftPart {
   const length = rules.armLength;
-  const arms = layout.arms.map((arm) => {
-    const line: Line = {
-      direction: (s) => armDirection(arm, length - s),
-      point: (s) => armPoint(arm, length - s),
-      side: 1,
-    };
+  const arms = trail.arms.map((arm) => {
+    const line = armLine(arm, length);
     const lane: Lane = {
       density: {
         most: art.density.place,
@@ -277,25 +258,21 @@ function trailPart(
   return buildPart(
     art,
     atlas,
-    place,
+    trail.place,
     reach,
     arms.map(({ lane }) => lane),
     placed,
+    trail.id,
   );
 }
 
 function lookalikePart(
-  art: TrailArt,
-  atlas: TrailAtlas,
+  art: SeedDriftArt,
+  atlas: SeedDriftAtlas,
   lookalike: TrailLayout["lookalikes"][number],
-): TrailPart {
+): SeedDriftPart {
   const { length, width } = art.patch;
-  const direction = { x: Math.cos(lookalike.angle), y: Math.sin(lookalike.angle) };
-  const line: Line = {
-    direction: () => direction,
-    point: (s) => ({ x: direction.x * s, y: direction.y * s }),
-    side: lookalike.mirrored ? -1 : 1,
-  };
+  const line = lookalikeLine(lookalike);
   const lane: Lane = {
     density: { most: 1, rise: 0, tip: 1 },
     far: 0,
@@ -311,22 +288,38 @@ function lookalikePart(
   return buildPart(art, atlas, lookalike, Math.hypot(length, width), [lane], placed);
 }
 
-/** Every part of a trail feature, the trail first. */
-export function trailParts(
-  art: TrailArt,
-  atlas: TrailAtlas,
+/** Every part of the drift, the trails first. */
+export function seedDriftParts(
+  art: SeedDriftArt,
+  atlas: SeedDriftAtlas,
   layout: TrailLayout,
-  place: Vec,
   rules: TrailRules,
-): TrailPart[] {
+): SeedDriftPart[] {
   return [
-    trailPart(art, atlas, layout, place, rules),
+    ...layout.trails.map((trail) => trailPart(art, atlas, rules, trail)),
     ...layout.lookalikes.map((lookalike) => lookalikePart(art, atlas, lookalike)),
   ];
 }
 
+/** The drift from its data file, or undefined to draw none. `scale` is texels a logical px. */
+export function readSeedDrift(scale: number, value: unknown): FeatureArt | undefined {
+  const art = readSeedDriftArt(value);
+  if (!art) {
+    return undefined;
+  }
+  const atlas = seedDriftAtlas(art, scale);
+  return {
+    parts: (layout, rules) => seedDriftParts(art, atlas, layout, rules),
+    texture: {
+      height: atlas.height,
+      paint: (context) => paintSeedDrift(art, atlas, context),
+      width: atlas.width,
+    },
+  };
+}
+
 /** Finds the stretch of a lane whose marks, up to half its width off its middle, may be in view. */
-function cullLane(lane: Lane, view: TrailView): void {
+function cullLane(lane: Lane, view: FeatureView): void {
   const { start, x, y } = lane.nodes;
   const half = lane.tile.width / 2 + NODE_STEP;
   const reachX = half * Math.SQRT2;
@@ -345,20 +338,6 @@ function cullLane(lane: Lane, view: TrailView): void {
       lane.far = s + NODE_STEP;
     }
   }
-}
-
-/** Lists the quad whose four corners start at vertex `first`: two either side of each end. */
-function listQuad(first: number, part: TrailPart): void {
-  const indices = part.views.at(-1)!;
-  const at = part.quads++ * QUAD;
-  indices[at] = first;
-  indices[at + 1] = first + 1;
-  indices[at + 2] = first + 2;
-  indices[at + 3] = 0;
-  indices[at + 4] = first + 1;
-  indices[at + 5] = first + 2;
-  indices[at + 6] = first + 3;
-  indices[at + 7] = 0;
 }
 
 /** The first of `values`, in rising order, at or above `least`. */
@@ -380,14 +359,14 @@ function firstFrom(least: number, values: Float32Array): number {
 function placeMark(
   index: number,
   lane: Lane,
-  part: TrailPart,
+  part: SeedDriftPart,
   s: number,
   seeds: boolean,
-  view: TrailView,
+  view: FeatureView,
 ): void {
   const { atlas, vertices } = part;
   const { nodes } = lane;
-  const marks: TrailMarks = seeds ? lane.tile.seeds : lane.tile.spores;
+  const marks: DriftMarks = seeds ? lane.tile.seeds : lane.tile.spores;
   const cells = seeds ? atlas.seeds : atlas.spores;
   const shown = (densityAt(lane, s) - marks.from[index]!) / part.fade;
   const level = Math.ceil(clamp01(shown) * FADE_LEVELS);
@@ -444,10 +423,10 @@ function placeMark(
 /** Places the seeds or spores of a lane that are in view. */
 function placeMarks(
   lane: Lane,
-  part: TrailPart,
+  part: SeedDriftPart,
   seconds: number,
   seeds: boolean,
-  view: TrailView,
+  view: FeatureView,
 ): void {
   const near = Math.max(lane.from, lane.near);
   const far = Math.min(lane.to, lane.far);
@@ -473,15 +452,13 @@ function placeMarks(
   }
 }
 
-/**
- * Fills `part.indices` and the drifting marks' vertices with what `view` shows at `seconds` on the
- * flight clock, in painting order: bands, spores, then seeds. Allocates nothing.
- */
-export function fillTrailPart(part: TrailPart, seconds: number, view: TrailView): void {
+/** Lists what a frame shows, in painting order: bands, spores, then seeds. */
+function fillPart(frame: FeatureFrame, part: SeedDriftPart): void {
+  const { seconds } = frame;
   part.quads = 0;
   part.marks = 0;
   for (const lane of part.lanes) {
-    cullLane(lane, view);
+    cullLane(lane, frame);
   }
   for (const { cut, first, lane, s } of part.bands) {
     const from = Math.max(0, Math.floor((lane.near - s) / cut));
@@ -491,13 +468,10 @@ export function fillTrailPart(part: TrailPart, seconds: number, view: TrailView)
     }
   }
   for (const lane of part.lanes) {
-    placeMarks(lane, part, seconds, false, view);
+    placeMarks(lane, part, seconds, false, frame);
   }
   for (const lane of part.lanes) {
-    placeMarks(lane, part, seconds, true, view);
+    placeMarks(lane, part, seconds, true, frame);
   }
-  const blocks = Math.ceil(part.quads / QUAD_BLOCK);
-  part.indices = part.views[blocks]!;
-  // The rest of the last block is empty quads: every corner on one vertex.
-  part.indices.fill(0, part.quads * QUAD);
+  endQuads(part);
 }
