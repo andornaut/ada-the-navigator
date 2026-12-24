@@ -64,6 +64,7 @@ describe("split art manifest", () => {
     expect(phantom.links).toEqual({
       allies: "/art/phantom/allies.json",
       backdrop: "/art/phantom/backdrop-lattice.json",
+      smoke: "/art/phantom/smoke.json",
       whales: "/art/friendly-whales.json",
     });
     expect(phantom.assets.map(({ id }) => id)).toEqual(

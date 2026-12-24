@@ -1,5 +1,6 @@
 // Drawing the scenery that leads Ada to a story place (gameplay/rules.md "Features at story
 // places"): one mesh on the field, under every play object.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { GameObjects } from "phaser";
 
 import type { FeatureArt, FeatureFrame, FeaturePart } from "../art/index.ts";
@@ -7,7 +8,7 @@ import { TRAIL_PLACES, TRAIL_RULES } from "../data/featureTrails.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
-import { type FlightState, storyPlacePoint, trailLayout } from "../model/index.ts";
+import { type FlightState, placeFreed, storyPlacePoint, trailLayout } from "../model/index.ts";
 import { flightWorldContext, worldCoordinate } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { TRAIL_DEPTH } from "./sceneShared.ts";
@@ -20,6 +21,8 @@ export interface LoadedTrail {
 
 /** The feature built for one galaxy's seed and places, and the mesh that draws the part in view. */
 export interface FeatureTrail {
+  /** The flight time each freed place's danger ended; before the trail was built, -Infinity. */
+  readonly freed: Map<string, number>;
   readonly loaded: LoadedTrail;
   readonly mesh: GameObjects.Mesh2D;
   readonly parts: readonly FeaturePart[];
@@ -54,7 +57,23 @@ function buildTrail(
     .setUseOrderedIndices(true)
     .setVertexRoundMode("off")
     .setVisible(false);
-  return { loaded, mesh, parts: loaded.art.parts(layout, TRAIL_RULES), places, seed };
+  return {
+    freed: new Map(),
+    loaded,
+    mesh,
+    parts: loaded.art.parts(layout, TRAIL_RULES),
+    places,
+    seed,
+  };
+}
+
+/** How far a part's place has cleared since Ada freed it, from 0 to 1. */
+function clearedShare(flight: FlightState, id: string | undefined, trail: FeatureTrail): number {
+  const since = id === undefined ? undefined : trail.freed.get(id);
+  const { clearSeconds } = trail.loaded.art;
+  return since === undefined || clearSeconds === undefined
+    ? 0
+    : clamp01((flight.time - since) / clearSeconds);
 }
 
 /** The galaxy's feature as its places stand now, or null before each has a position. */
@@ -79,7 +98,17 @@ function currentTrail(scene: TrailContext, flight: FlightState): FeatureTrail | 
     const points = ids.map((id) => storyPlacePoint(flight, progress, id)!);
     scene.featureTrail = buildTrail(scene, ids, loaded, points, flight.seed);
   }
-  return scene.featureTrail;
+  const trail = scene.featureTrail!;
+  for (const id of ids) {
+    const since = trail.freed.get(id);
+    if (!placeFreed(progress, id)) {
+      trail.freed.delete(id);
+    } else if (since === undefined || since > flight.time) {
+      // A place freed before this flight, whose clock starts over, has long been clear.
+      trail.freed.set(id, built && since === undefined ? flight.time : -Infinity);
+    }
+  }
+  return trail;
 }
 
 /**
@@ -116,6 +145,7 @@ export function drawFeatureTrail(scene: TrailContext, flight: FlightState): void
     ) {
       continue;
     }
+    frame.cleared = clearedShare(flight, part.id, trail);
     part.fill(frame);
     if (part.quads > 0) {
       // Phaser only reads these by index; its types name plain arrays.

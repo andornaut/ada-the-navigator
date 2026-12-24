@@ -1,3 +1,4 @@
+import { PHANTOM_DESTINATIONS } from "./phantom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 /** A trail's sizes in world units (gameplay/rules.md "Features at story places"). */
@@ -34,4 +35,5 @@ export const TRAIL_RULES: TrailRules = {
 /** The story places each galaxy's trails lead to, by destination id. */
 export const TRAIL_PLACES: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
   1: ["growers"],
+  6: PHANTOM_DESTINATIONS,
 };

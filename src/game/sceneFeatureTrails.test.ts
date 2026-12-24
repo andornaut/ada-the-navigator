@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { readSeedDrift } from "../art/index.ts";
+import { readSeedDrift, readSmoke } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -15,17 +15,25 @@ import { passingRockDepth, TRAIL_DEPTH } from "./sceneShared.ts";
 
 vi.mock("phaser", () => ({}));
 
-const art = readSeedDrift(2, publicJson(GALAXY_MANIFESTS.get(1)!.links.seedDrift!))!;
+const DRIFT = readSeedDrift(2, publicJson(GALAXY_MANIFESTS.get(1)!.links.seedDrift!))!;
+const SMOKE = readSmoke(2, publicJson(GALAXY_MANIFESTS.get(6)!.links.smoke!))!;
+/** Each galaxy with a feature, and the place it is flown to here. */
+const FEATURES = [
+  [1, "growers"],
+  [6, "phantomSettlement1"],
+] as const;
+type FeatureGalaxy = (typeof FEATURES)[number][0];
 
 function counter(seed: number) {
   let next = seed;
   return () => (next = (Math.imul(next, 1664525) + 1013904223) >>> 0);
 }
 
-function launch(seed: number): GameModel {
-  const model = new GameModel(CONTENT, counter(seed), SAVE_RESTORE);
+function launch(galaxy: FeatureGalaxy): GameModel {
+  const model = new GameModel(CONTENT, counter(5), SAVE_RESTORE);
   model.state.prologueSeen = true;
-  model.startGalaxy(1);
+  model.state.unlocked = [1, 2, 3, 4, 5, 6];
+  model.startGalaxy(galaxy);
   model.state.dialogue = null;
   return model;
 }
@@ -61,22 +69,23 @@ function fixture(model: GameModel) {
     model,
     reducedMotion: false,
     scale: { zoom: 1 },
-    trailArt: new Map([[1, { art, texture: "seed-drift" }]]),
+    trailArt: new Map([
+      [1, { art: DRIFT, texture: "seed-drift" }],
+      [6, { art: SMOKE, texture: "smoke" }],
+    ]),
   } as unknown as Parameters<typeof drawFeatureTrail>[0];
   return { meshes, scene };
 }
 
-const growers = (model: GameModel) =>
-  storyPlacePoint(model.state.flight!, model.state.progress[1], "growers")!;
-
-function flyToGrowers(model: GameModel): void {
-  const { x, y } = growers(model);
-  model.state.flight!.player = { x: x + 200, y };
+function flyTo(model: GameModel, id: string): void {
+  const flight = model.state.flight!;
+  const { x, y } = storyPlacePoint(flight, model.state.progress[flight.galaxy], id)!;
+  flight.player = { x: x + 200, y };
 }
 
 it("draws the drift at the growers under every play object, built once", () => {
-  const model = launch(5);
-  flyToGrowers(model);
+  const model = launch(1);
+  flyTo(model, "growers");
   const { meshes, scene } = fixture(model);
   drawFeatureTrail(scene, model.state.flight!);
   const trail = scene.featureTrail!;
@@ -96,8 +105,8 @@ it("draws the drift at the growers under every play object, built once", () => {
 });
 
 it("holds still with reduced motion", () => {
-  const model = launch(5);
-  flyToGrowers(model);
+  const model = launch(1);
+  flyTo(model, "growers");
   const { scene } = fixture(model);
   const drawn = (time: number) => {
     model.state.flight!.time = time;
@@ -109,8 +118,8 @@ it("holds still with reduced motion", () => {
   expect(drawn(100)).toEqual(drawn(110));
 });
 
-it("keeps the drift's place after Continue and saves nothing for it", () => {
-  const model = launch(5);
+it.each(FEATURES)("keeps galaxy %i's feature after Continue and saves nothing", (galaxy) => {
+  const model = launch(galaxy);
   const { scene } = fixture(model);
   const before = JSON.stringify(model.save());
   drawFeatureTrail(scene, model.state.flight!);
@@ -124,13 +133,40 @@ it("keeps the drift's place after Continue and saves nothing for it", () => {
   );
 });
 
-it("leaves flight and combat exactly as they are without it", () => {
+it("thins a settlement's smoke over 3 seconds once its blockade breaks, and keeps it thin", () => {
+  const model = launch(6);
+  flyTo(model, "phantomSettlement1");
+  const { scene } = fixture(model);
+  const flight = model.state.flight!;
+  const quads = (at: number) => {
+    flight.time = at;
+    drawFeatureTrail(scene, model.state.flight!);
+    return scene.featureTrail!.parts[0]!.quads;
+  };
+  const whole = quads(20);
+  model.state.progress[6].phantom!.broken.push("phantomSettlement1");
+  expect(quads(21)).toBe(whole);
+  const part = quads(22.5);
+  const thin = quads(24);
+  expect(part).toBeLessThan(whole);
+  expect(thin).toBeLessThan(part);
+  expect(quads(60)).toBe(thin);
+  // A new flight, whose clock starts over, and a fresh scene show it thin at once.
+  expect(quads(0)).toBe(thin);
+  const again = relaunch(CONTENT, model.save());
+  flyTo(again, "phantomSettlement1");
+  const resumed = fixture(again).scene;
+  drawFeatureTrail(resumed, again.state.flight!);
+  expect(resumed.featureTrail!.parts[0]!.quads).toBe(thin);
+});
+
+it.each(FEATURES)("leaves galaxy %i's flight and combat as they are without it", (galaxy, id) => {
   const fly = (drawn: boolean) => {
-    const model = launch(5);
-    flyToGrowers(model);
+    const model = launch(galaxy);
+    flyTo(model, id);
     const { scene } = fixture(model);
     const flight = model.state.flight!;
-    const definition = enemyActorDefinition(1, "fighter", "test:fighter", 1);
+    const definition = enemyActorDefinition(galaxy, "fighter", "test:fighter", 1);
     const at = { x: flight.player.x + 150, y: flight.player.y };
     const actor = {
       archetype: "fighter" as const,
@@ -151,7 +187,9 @@ it("leaves flight and combat exactly as they are without it", () => {
       radius: CONTENT.tuning.flight.shipRadius * definition.sizeRatio,
     });
     let shots = 0;
-    for (let step = 0; step < 900; step++) {
+    let steps = 0;
+    // The blockade ends Ada's flight before the time is up.
+    for (let step = 0; step < 900 && model.state.flight; step++) {
       const angle = step / 90;
       model.step(1 / 60, {
         aim: { x: Math.cos(angle), y: Math.sin(angle) },
@@ -160,16 +198,18 @@ it("leaves flight and combat exactly as they are without it", () => {
         use: false,
       });
       shots = Math.max(shots, flight.shots.length);
-      if (drawn) {
-        drawFeatureTrail(scene, model.state.flight!);
+      if (drawn && model.state.flight) {
+        drawFeatureTrail(scene, model.state.flight);
       }
+      steps = step;
     }
     if (drawn) {
       expect(scene.featureTrail!.mesh.visible).toBe(true);
     }
+    expect(steps).toBeGreaterThan(120);
     expect(shots).toBeGreaterThan(0);
     expect(flight.sinceDamage).toBeLessThan(flight.time);
-    return JSON.stringify([model.save(), model.state.flight]);
+    return JSON.stringify([steps, model.save(), flight]);
   };
   expect(fly(true)).toBe(fly(false));
 });

@@ -49,6 +49,8 @@ export interface FeaturePart extends QuadList {
 
 /** A galaxy's feature, read from its data: its parts for a layout, and the texture they draw from. */
 export interface FeatureArt {
+  /** Seconds the feature takes to thin once its place is out of danger; none if it never does. */
+  readonly clearSeconds?: number;
   readonly parts: (layout: TrailLayout, rules: TrailRules) => FeaturePart[];
   readonly texture: {
     readonly height: number;

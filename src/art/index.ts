@@ -306,6 +306,7 @@ export {
   ShipMaterialSources,
 } from "./shipMaterials.ts";
 export { Silhouettes } from "./silhouettes.ts";
+export { readSmoke } from "./smokeMesh.ts";
 export {
   FALLBACK_SPACE_PALETTE,
   galaxyPalettes,

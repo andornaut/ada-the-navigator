@@ -67,6 +67,7 @@ export {
 export {
   armDirection,
   armPoint,
+  placeFreed,
   storyPlacePoint,
   type TrailArm,
   type TrailLayout,

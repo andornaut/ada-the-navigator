@@ -135,3 +135,7 @@ export function storyPlacePoint(
   const plans = flight.requiredPlans;
   return plans && Object.hasOwn(plans, id) ? plans[id]!.site : progress.requiredSites?.[id];
 }
+
+/** Whether Ada has broken the blockade at a settlement, so its smoke thins. */
+export const placeFreed = (progress: Pick<GalaxyProgress, "phantom">, id: string): boolean =>
+  progress.phantom?.broken.includes(id) ?? false;

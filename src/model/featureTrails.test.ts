@@ -48,6 +48,32 @@ describe("trailLayout", () => {
     }
   });
 
+  it("keeps the trails of one galaxy apart, so none crosses another or its bank", () => {
+    const places = [
+      { id: "a", place: { x: 0, y: -6000 } },
+      { id: "b", place: { x: 6000, y: 0 } },
+      { id: "c", place: { x: -2000, y: 4000 } },
+    ];
+    for (const seed of SEEDS) {
+      const { lookalikes: patches, trails } = trailLayout(TRAIL_RULES, seed, places);
+      expect(patches).toHaveLength(lookalikes.count);
+      const lines = trails.map(({ arms, place }) =>
+        arms.flatMap((arm) =>
+          Array.from({ length: armLength / 100 + 1 }, (_, step) => {
+            const point = armPoint(arm, step * 100);
+            return { x: place.x + point.x, y: place.y + point.y };
+          }),
+        ),
+      );
+      for (const [index, line] of lines.entries()) {
+        for (const other of lines.slice(0, index)) {
+          const nearest = Math.min(...line.flatMap((a) => other.map((b) => apart(a, b))));
+          expect(nearest).toBeGreaterThanOrEqual(TRAIL_RULES.apart);
+        }
+      }
+    }
+  });
+
   it("keeps every lookalike in the charting circle and clear of the trail and its place", () => {
     const reach = Math.hypot(lookalikes.length, lookalikes.width) / 2;
     for (const place of PLACES) {

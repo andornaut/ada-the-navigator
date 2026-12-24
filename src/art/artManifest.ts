@@ -50,6 +50,8 @@ export interface GalaxyLinks {
   readonly oreField?: string;
   /** The seed drift that leads to the growers (seed-drift.json), read with readSeedDrift. */
   readonly seedDrift?: string;
+  /** The smoke round Phantom's blockaded settlements (smoke.json), read with readSmoke. */
+  readonly smoke?: string;
   readonly whales?: string;
   readonly whirlpoolCurrents?: string;
   readonly whirlpoolDebris?: string;
@@ -76,6 +78,7 @@ const LINKS: readonly (keyof GalaxyLinks)[] = [
   "needleBand",
   "oreField",
   "seedDrift",
+  "smoke",
   "whales",
   "whirlpoolCurrents",
   "whirlpoolDebris",

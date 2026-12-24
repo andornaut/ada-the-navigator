@@ -59,6 +59,7 @@ import {
   readShipMaterialPalettes,
   readShipMaterials,
   readSidecars,
+  readSmoke,
   readStrandedCraft,
   readStreakSpec,
   readTowLine,
@@ -770,6 +771,7 @@ function queueGalaxyAssets(
     [galaxyTowKey(galaxy), manifest.tow],
     ["cartwheel-debris", manifest.links.cartwheelDebris],
     ["seed-drift", manifest.links.seedDrift],
+    ["smoke", manifest.links.smoke],
     ["whales", manifest.links.whales],
     ["whirlpool-currents", manifest.links.whirlpoolCurrents],
     ["whirlpool-debris", manifest.links.whirlpoolDebris],
@@ -951,7 +953,10 @@ export function readGalaxyArt(scene: AssetsContext): void {
 
 /** Reads each feature's data once it has loaded, with its texture painted before it first draws. */
 function readFeatures(scene: AssetsContext): void {
-  for (const [galaxy, key, read] of [[1, "seed-drift", readSeedDrift]] as const) {
+  for (const [galaxy, key, read] of [
+    [1, "seed-drift", readSeedDrift],
+    [6, "smoke", readSmoke],
+  ] as const) {
     const art = scene.trailArt.has(galaxy)
       ? undefined
       : read(MAX_RENDER_SCALE, scene.cache.json.get(key));
