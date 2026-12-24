@@ -224,7 +224,7 @@ describe("Marlo's rescue", () => {
     expect(progressOf(model).stage).toBeLessThan(2);
     clear(model);
     expect(progressOf(model)).toMatchObject({ introduced: true, marloUnmet: true, stage: 2 });
-    expect(model.objective).toBe("Talk with the freed whale");
+    expect(model.objective).toBe("Talk with Marlo");
     // A call for help still showing gives way at once.
     expect(model.conversation).toMatchObject({ name: "Marlo", text: THANKS });
     expect(listen(model).filter((text) => text !== THANKS)).toEqual([]);

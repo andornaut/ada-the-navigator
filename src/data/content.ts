@@ -280,9 +280,9 @@ export const CONTENT: GameContent = {
       objectives: [
         "Explore the galaxy",
         "Shoot the rocks trapping Marlo",
-        "Talk with the freed whale",
-        "Explore to find the whale's family",
-        "Share the coordinates with the whale",
+        "Talk with Marlo",
+        "Explore to find Marlo's family",
+        "Share the coordinates with Marlo",
         "Defeat the guard, then collect the holodisk",
         "Go home to Earth when ready",
       ],
