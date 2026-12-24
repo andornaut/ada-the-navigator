@@ -83,7 +83,7 @@
     "src/data/enemyHardpoints.test.ts": "bdd1d2973841c26c7143b0fe428d32af0771fa859270e347162d7d150100c0ff",
     "src/data/enemyHardpoints.ts": "96548d9f931b860354af63ba228773c30f2468b32ccbbc98663ac09f9b049985",
     "src/data/enemyHullBars.ts": "3ea68bfdd239300687c87c6eb23c6d71dc7cb1bc4723e738f1c1810dc7974a06",
-    "src/data/enemyIdentity.ts": "27fb2423fbdf16765bfa9806f43f8e2dc4d90f3da832df8d19250fdaa45d90ac",
+    "src/data/enemyIdentity.ts": "d82fe6eda073b9a24e272a09d6408ee4a307a0e5b8ecd4e1263e0f9030594244",
     "src/data/enemyMuzzles.ts": "a4c75462ba59c5cc92747f7b19f72a0508c06ed54623283f0508883320c6b796",
     "src/data/enemyNavigation.ts": "8f6f7b0cb4778e502bb4791e572337b40f678428d27fa93448ecf522cdd8cec2",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
