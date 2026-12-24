@@ -321,6 +321,7 @@ import {
 } from "../storybook.ts";
 import { readStoryCursor, type StorySceneReference } from "../storyCursor.ts";
 import { storyLeadPercent, storyLeadPlaces } from "../storyLead.ts";
+import { isStoryPlace } from "../storyPlaces.ts";
 import {
   canReplayEarthChapter,
   resolveStoryScene,
@@ -958,7 +959,6 @@ export class GameModel {
       scanLeads: this.scanLeads,
       scannedSite: (id) => this.scannedSite(id),
       state: () => this.state,
-      storyLead: (flight) => this.storyLead(flight),
       targetObject: (flight, id) => this.targetObject(flight, id),
       trackedTargets: this.trackedTargets,
     };
@@ -5757,7 +5757,8 @@ export class GameModel {
               : this.destinationLabel(id))));
     const waypoint = named ?? mapped;
     return {
-      category: id === this.storyLead(f) ? "story" : "generic",
+      category:
+        !this.state.progress[f.galaxy].resolved && isStoryPlace(f.galaxy, id) ? "story" : "generic",
       id,
       label,
       manual: true,

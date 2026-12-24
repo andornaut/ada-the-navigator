@@ -83,7 +83,6 @@ export interface TargetMarkerContext {
   readonly scanLeads: WeakMap<FlightState, ScanActionLead & { origin: Vec }>;
   readonly scannedSite: (id: string) => boolean;
   readonly state: () => GameState;
-  readonly storyLead: (flight: FlightState) => string | undefined;
   readonly targetObject: (flight: FlightState, id: string) => TargetObjectResolution;
   readonly trackedTargets: TrackedTargetContext;
 }
@@ -210,7 +209,6 @@ export function projectTargetMarkers(
     : [...examined!]
         .filter((id) => candidateOrder(id) !== null)
         .sort((a, b) => byPlace(candidateOrder(a)!, candidateOrder(b)!));
-  const storyLead = model.storyLead(f);
   const categories = new Map<string, NonNullable<PennyMarker["taskCategory"]>>();
   const contributions: TargetContribution[] = [
     ...known.map((id) => ({ id, source: "ordinary" as const })),
@@ -237,7 +235,7 @@ export function projectTargetMarkers(
       indicator === "objective" || indicator === "questItem" || indicator === "holodisk",
       indicator === "job",
     );
-    categories.set(id, storyBoss(f.galaxy, id) || id === storyLead ? "story" : category);
+    categories.set(id, storyBoss(f.galaxy, id) ? "story" : category);
     if (links.length > 0) {
       contributions.push({ id, source: "quest" });
     }

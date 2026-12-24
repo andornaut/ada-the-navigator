@@ -30,6 +30,7 @@ import type { ProceduralPoi } from "../proceduralPois.ts";
 import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
 import { flightStationContext } from "../stations/index.ts";
+import { isStoryPlace } from "../storyPlaces.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
@@ -101,12 +102,17 @@ export function markerTaskContext(
       links: readonly QuestObjectLink[],
       currentStory: boolean,
       currentJob: boolean,
-    ) =>
-      taskMarkerCategory(
+    ) => {
+      const category = taskMarkerCategory(
         links,
         story && (currentStory || storyTargets.includes(id)),
         Boolean(task && (currentJob || (task.kind === "job" && id === `job:${task.id}`))),
-      ),
+      );
+      // A story place takes the story tint before its quest starts too; a job there keeps its own.
+      return category === "generic" && !progress.resolved && isStoryPlace(f.galaxy, id)
+        ? "story"
+        : category;
+    },
     links: (id: string) => questsForObject(questContext, id),
     storyTargets,
   };
@@ -423,12 +429,11 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
         ...(tracked ? { tracked } : {}),
-        taskCategory:
-          storyBoss(f.galaxy, place.id) || place.id === lead
-            ? "story"
-            : place.id === chartStation && category === "generic"
-              ? "job"
-              : category,
+        taskCategory: storyBoss(f.galaxy, place.id)
+          ? "story"
+          : place.id === chartStation && category === "generic"
+            ? "job"
+            : category,
       } satisfies MapPlace;
     }),
   };

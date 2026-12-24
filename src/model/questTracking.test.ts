@@ -100,7 +100,7 @@ describe("quest tracking", () => {
     // A point replaces the quest, and a quest the point.
     flight.track = { id: growers.id, kind: "point" };
     expect(model.trackedQuest).toBeNull();
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
     expect(model.trackQuest("story:1:1")).toBe(true);
     expect(flight.track).toEqual({ kind: "story" });
     expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
@@ -566,20 +566,20 @@ describe("Map tracking", () => {
         identified: false,
         onScreen: false,
         symbol: "destination",
-        taskCategory: "generic",
+        taskCategory: "story",
         trackedLabel: "Unknown signal",
       }),
     );
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
 
-    // Identified as the job's pickup, it stays a neutral point track.
+    // Identified as the job's pickup, it stays a point track.
     model.markerTargetDisplayed(growers.id);
     const identified = mapPlace(model, growers.id);
     expect(identified).toMatchObject({ identified: true, symbol: "growers", tracked: "manual" });
     expect(identified.questLinks?.map(({ id }) => id)).toEqual(["job:1:delivery"]);
     expect(model.mapTracking(identified)).toEqual({ kind: "other", tracked: true });
     expect(model.toggleMapTracking(unknown)).toBe(false);
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
 
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
     expect(flight.track).toEqual({ kind: "story" });
@@ -591,11 +591,11 @@ describe("Map tracking", () => {
     });
     expect(model.toggleMapTracking(mapPlace(model, growers.id))).toBe(true);
     expect(flight.track).toMatchObject({ id: growers.id, kind: "point" });
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
     expect(model.state.tasks[1]).toMatchObject({ id: "delivery" });
   });
 
-  it("keeps a point that becomes a quest target neutral until the existing pin is cleared", () => {
+  it("keeps a point that becomes a quest target a point until the existing pin is cleared", () => {
     const { model, progress, workshop } = fixture();
     // Before the story is introduced, this is an ordinary unknown signal.
     progress.introduced = false;
@@ -603,7 +603,7 @@ describe("Map tracking", () => {
     exploreAround(progress, [workshop]);
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
     progress.introduced = true;
-    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
     expect(mapPlace(model, workshop.id).tracked).toBe("manual");
     expect(model.mapTracking(mapPlace(model, workshop.id))).toEqual({
       kind: "other",
