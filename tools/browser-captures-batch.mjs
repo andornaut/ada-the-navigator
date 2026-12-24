@@ -8574,15 +8574,15 @@ export function batchCaptures(ctx) {
     await track.waitFor();
     await page.waitForTimeout(300);
     await ctx.pageShot("chart-track-1-quest.png");
-    const detail = quests.locator(".ada-quest-content");
+    const title = quests.locator(".ui-modal-title");
     const stop = page.getByRole("button", { exact: true, name: "Untrack" });
     await track.click();
     await stop.waitFor();
-    assert.equal(await detail.locator(".ada-tracked-badge").count(), 1);
+    assert.equal(await title.locator(".ada-tracked-badge").count(), 1);
     await ctx.pageShot("chart-track-1-tracked.png");
     await stop.click();
     await track.waitFor();
-    assert.equal(await detail.locator(".ada-tracked-badge").count(), 0);
+    assert.equal(await title.locator(".ada-tracked-badge").count(), 0);
     await track.press("Enter");
     await stop.waitFor();
     assert.equal(await stop.evaluate((button) => document.activeElement === button), true);
