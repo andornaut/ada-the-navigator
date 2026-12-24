@@ -381,6 +381,9 @@ export {
   type TowLine,
   towOffset,
 } from "./towArt.ts";
+export { readTrailArt, type TrailArt } from "./trailArt.ts";
+export { paintTrailAtlas, type TrailAtlas, trailAtlas } from "./trailAtlas.ts";
+export { fillTrailPart, type TrailPart, trailParts, type TrailView } from "./trailMesh.ts";
 export {
   ADA_MISSILES,
   beam,
