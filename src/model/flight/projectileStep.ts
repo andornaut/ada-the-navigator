@@ -68,7 +68,7 @@ export function createProjectileStep({
       });
     }
     if (shot.blast !== undefined) {
-      recordBlastFlash(flight, { age: 0, radius: shot.blast, x: shot.x, y: shot.y });
+      recordBlastFlash(flight, "enemy", { age: 0, radius: shot.blast, x: shot.x, y: shot.y });
     }
     if (struck || (shot.blast !== undefined && blastCoversAda(flight, shot, shot.blast))) {
       damage(shot.damage, flight);

@@ -164,12 +164,12 @@ describe("flight boundaries", () => {
     expect(step(100, {}, 1, false)).toMatchObject({ audio: { minePop: true }, popped: 1 });
     const blasted = step(100, missile, 2, false);
     expect(blasted.popped).toBe(2);
-    expect(blasted.audio).toEqual({ blast: true });
+    expect(blasted.audio).toEqual({ blast: "player" });
     expect(step(900, missile, 2, false)).toMatchObject({ audio: undefined, popped: 2 });
     const rockAudio = { rockBreaks: [{ id: "rock", size: "medium" }] };
     // The break replaces the blast of the missile that broke the rock, but not one on a mine.
     expect(step(100, missile, 0, true).audio).toEqual({ missileHits: ["rock"], ...rockAudio });
-    expect(step(100, missile, 1, true).audio).toMatchObject({ blast: true, ...rockAudio });
+    expect(step(100, missile, 1, true).audio).toMatchObject({ blast: "player", ...rockAudio });
     const contact = step(0, null, 1, false);
     expect(contact.popped).toBe(1);
     expect(contact.audio).toMatchObject({ minePop: true });
@@ -251,13 +251,37 @@ describe("flight boundaries", () => {
     };
     expect(heard(100)).toEqual({ missileHits: ["rock"], rockBlast: true });
     expect(heard(900)).toEqual({ missileHits: ["rock"] });
-    expect(heard(100, missile, "enemy")).toEqual({ blast: true, missileHits: ["rock"] });
-    expect(heard(100, missile, "mine")).toEqual({ blast: true, missileHits: ["rock"] });
+    expect(heard(100, missile, "enemy")).toEqual({ blast: "player", missileHits: ["rock"] });
+    expect(heard(100, missile, "mine")).toEqual({ blast: "player", missileHits: ["rock"] });
     // A missile that ends in empty space, or an enemy's, always has the full blast.
     const spent = { ...missile, life: SIMULATION_STEP_SECONDS / 2 };
-    expect(heard(100, spent, "none", false)).toEqual({ blast: true });
-    expect(heard(100, { ...missile, enemy: true })).toEqual({ blast: true });
+    expect(heard(100, spent, "none", false)).toEqual({ blast: "player" });
+    expect(heard(100, { ...missile, enemy: true })).toEqual({ blast: "enemy" });
     expect(heard(100, {})).toEqual({});
+  });
+
+  it("receipts an enemy's blast over Ada's in the same step, whichever comes first", () => {
+    for (const sides of [
+      [true, false],
+      [false, true],
+    ]) {
+      const flight = empty();
+      flight.shots = sides.map((enemy, index) => ({
+        blast: 10,
+        damage: 9,
+        enemy,
+        hitIds: [],
+        id: `shot:${index}`,
+        life: SIMULATION_STEP_SECONDS / 2,
+        piercing: false,
+        projectile: "missile",
+        velocity: { x: 0, y: 0 },
+        x: flight.player.x + 100,
+        y: flight.player.y,
+      }));
+      stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
+      expect(takeFlightAudio(flight)?.blast).toBe("enemy");
+    }
   });
 
   it("receipts critical shield once per fall, rearmed above 10% and silent on resume", () => {

@@ -608,7 +608,7 @@ it("renders every noise in short slices between frames once audio runs, and none
     expect(buffers.some(({ samples }) => samples.every((value, at) => value === whole[at]))).toBe(
       true,
     );
-    sound.playFlight(["hit"], { blast: true, playerRelease: "heavyMissile" });
+    sound.playFlight(["hit"], { blast: "player", playerRelease: "heavyMissile" });
     expect(buffers).toHaveLength(Object.keys(STEPPED_NOISES).length + 1);
 
     sound.dispose();
@@ -790,14 +790,14 @@ it("limits each rock break, blast and mine pop to 120 ms and keeps them at full 
   expect(rockPeaks()).toEqual([0.03]);
 
   advance(0.119);
-  sound.playFlight([], { blast: true, minePop: true, rockBreaks: [small] });
+  sound.playFlight([], { blast: "player", minePop: true, rockBreaks: [small] });
   expect(bursts.map(({ pitch }) => pitch)).toEqual([1900, 420, 950]);
   expect(rockPeaks()).toHaveLength(1);
   advance(0.12);
   sound.playFlight([], { collision: true, rockBreaks: [small] });
   expect(rockPeaks()).toEqual([0.03, 0.0336]);
   advance(0.25);
-  sound.playFlight(["damage"], { blast: true, minePop: true, ordinaryDamage: true });
+  sound.playFlight(["damage"], { blast: "player", minePop: true, ordinaryDamage: true });
   expect(gains.slice(-5).map(peakOf)).toEqual([0.137, 0.155, 0.064, 0.126, 0.089]);
 });
 
@@ -825,7 +825,7 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
   sound.enabled = true;
   setState("suspended");
   sound.playCue("achievement");
-  sound.playFlight([], { blast: true, criticalShield: true });
+  sound.playFlight([], { blast: "player", criticalShield: true });
   expect(tones).toHaveLength(12);
 });
 
@@ -862,7 +862,7 @@ it("plays every voice in the event cue table at its documented values", () => {
       return [cue, voice, start, pitch, String(Number(gain)), ...times];
     });
   const flight = {
-    Blast: { blast: true },
+    Blast: { blast: "player" },
     "Critical shield": { criticalShield: true },
     "Mine pop": { minePop: true },
   } satisfies Record<string, FlightAudio>;

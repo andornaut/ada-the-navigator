@@ -10,8 +10,12 @@ import { flightWorldContext, worldDelta } from "../world/index.ts";
 const ENEMY_RELEASE_CUES = ["other", "rapidMissile", "heavyMissile"] as const;
 type EnemyReleaseCue = (typeof ENEMY_RELEASE_CUES)[number];
 
+/** Whose missile a blast is. */
+export type BlastOwner = "enemy" | "player";
+
 export interface FlightAudio {
-  blast?: true;
+  /** The missile blast that sounds this step: an enemy's over Ada's. */
+  blast?: BlastOwner;
   collision?: true;
   collisionDamage?: true;
   criticalShield?: true;
@@ -65,13 +69,18 @@ function audible(flight: FlightState, point: Vec): boolean {
 }
 
 /** `rock` is what a missile struck when its blast touched no enemy and no mine. */
-export function blastCue(flight: FlightState, point: Vec, rock?: SpaceObject): void {
+export function blastCue(
+  flight: FlightState,
+  owner: BlastOwner,
+  point: Vec,
+  rock?: SpaceObject,
+): void {
   if (!audible(flight, point)) {
     return;
   }
   const audio = flightAudio(flight);
   if (!rock) {
-    audio.blast = true;
+    audio.blast = audio.blast === "enemy" ? "enemy" : owner;
   } else if (!audio.rockBreaks?.some(({ id }) => id === rock.id)) {
     audio.rockBlast = true;
   }

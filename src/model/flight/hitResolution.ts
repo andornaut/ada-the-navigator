@@ -317,7 +317,7 @@ export function createHitResolution(
     if (struck) {
       markBlasted(struck, flight);
     }
-    recordBlastFlash(flight, { age: 0, radius, x: at.x, y: at.y }, rock);
+    recordBlastFlash(flight, "player", { age: 0, radius, x: at.x, y: at.y }, rock);
   }
 
   return { blast, strike };
