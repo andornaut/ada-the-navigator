@@ -725,6 +725,10 @@ Full all-edge rendered acceptance remains unverified here.
 - Known targets use their real icon, with no Penny question mark. An unknown
   sensed target uses `?`; actual visual identification changes that same entry
   to its real icon. Sensing alone does not identify the target.
+- When Ada comes within Talk range of a place that a guard blocks, the guard is
+  identified, seen or not, so its own icon shows at the edge. At a Phantom
+  settlement this covers every ship whose blockade still holds it. A route
+  guard's support fighters keep the ordinary rule.
 - A target's edge marker and its local map chip always match: the same glyph
   from one shared icon set, the same `?` or real-icon state and the same task
   tint. Only the frame differs, with the edge marker's pointer showing
@@ -838,7 +842,10 @@ location and completes an active quest objective there, tracking follows that
 quest to its next eligible objective. At a location shared by several quests,
 the quest that advances determines the next stop. If an advancement does not
 identify a single quest with a next eligible stop, keep the location tracked
-while it remains targetable.
+while it remains targetable. The story quest is the exception: when a story
+objective completes at the tracked location, tracking moves to the story quest at
+once, also while its next stop is not on the Map yet, and marks that stop as soon
+as it is.
 
 When nothing is tracked, completing an objective tracks that quest's next
 objective. Progress on an unrelated quest leaves the current track in place.
