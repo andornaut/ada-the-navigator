@@ -93,6 +93,9 @@ export default ({ command }: ConfigEnv) =>
     ...config,
     test: {
       ...config.test,
+      // Workers that share modules hold more; a heap limit keeps four of them, and Vitest, inside
+      // the check container's 4 GB.
+      execArgv: ["--max-old-space-size=640"],
       // Each project names its own files; Vitest would add the shared list to them.
       include: [],
       projects: testProjects(import.meta.dirname),
