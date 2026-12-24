@@ -77,6 +77,7 @@ function readWhaleKinds<T extends WhaleFrame>(
   if (root?.version !== 1 || !Array.isArray(root.kinds) || !Array.isArray(root.family)) {
     return undefined;
   }
+  const byId = new Map(assets.map((asset) => [asset.id, asset]));
   const kinds = new Map<WhaleKind, WhaleKindArt<T>>();
   for (const entry of root.kinds as unknown[]) {
     const kind = asRecord(entry);
@@ -119,9 +120,7 @@ function readWhaleKinds<T extends WhaleFrame>(
     for (let heading = 0; heading < HEADINGS; heading++) {
       const loopFrames: T[] = [];
       for (let frame = 0; frame < (loop.frames as number); frame++) {
-        const asset = assets.find(
-          (candidate) => candidate.id === `whale-${name}-${heading}-${frame}`,
-        );
+        const asset = byId.get(`whale-${name}-${heading}-${frame}`);
         if (
           !asset ||
           asset.kind !== name ||
