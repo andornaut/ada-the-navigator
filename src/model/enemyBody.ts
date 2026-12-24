@@ -19,10 +19,10 @@ import miningParts from "../../public/art/enemies/fleetRetaliatorMiningFreighter
 import miningJets from "../../public/art/enemies/fleetRetaliatorMiningFreighter-jets.json" with { type: "json" };
 import swarm from "../../public/art/enemies/fleetSwarm-jets.json" with { type: "json" };
 import phantomStation from "../../public/art/enemies/hostileStationCoral-hardpoints.json" with { type: "json" };
-import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
-import { type EnemyGeometryKey, enemyGeometryKey } from "../data/enemyIdentity.ts";
+import { enemyActorDefinition, enemyActorLoadout } from "../data/enemyActorDefinition.ts";
+import { type EnemyGeometryKey, enemyGeometryKey, hullPosition } from "../data/enemyIdentity.ts";
 import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
-import type { RoutePosition } from "../data/galaxies.ts";
+import { ROUTE, type RoutePosition } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
 import type { EnemyState } from "./ai/index.ts";
@@ -474,6 +474,86 @@ function composedPart(
     PART_OUTLINES.set(key, parts);
   }
   return parts;
+}
+
+const PART_TOPS = new WeakMap<Parts, number>();
+
+/** The highest point of drawn parts, display px above their origin. Kept per outline. */
+function above(parts: Parts | undefined): number {
+  if (!parts) {
+    return -Infinity;
+  }
+  let top = PART_TOPS.get(parts);
+  if (top === undefined) {
+    top = Math.max(-Infinity, ...parts.flat().map(({ y }) => -y));
+    PART_TOPS.set(parts, top);
+  }
+  return top;
+}
+
+const REACHES = new Map<string, number | null>();
+
+/**
+ * How far an enemy's art reaches above its position at route `position`, in screen px: over every
+ * aim of its turrets, its mounts intact or destroyed, and every heading unless the ship is
+ * stationary, which keeps its facing. Null without Art's outline. Kept per ship.
+ */
+export function enemyReachAbove(
+  position: RoutePosition,
+  enemy: Pick<EnemyState, "archetype" | "facing" | "hullProfile" | "id" | "platformWeapon">,
+): number | null {
+  const own =
+    enemyActorDefinition(ROUTE[position - 1]!, enemy.archetype, enemy.id).behaviour.kind ===
+    "stationary"
+      ? headingIndex(HEADINGS, enemy.facing)
+      : undefined;
+  const { archetype, hullProfile, id, platformWeapon } = enemy;
+  const ship = `${position}|${archetype}|${id}|${hullProfile}|${platformWeapon}|${own}`;
+  let reach = REACHES.get(ship);
+  if (reach === undefined) {
+    if (REACHES.size >= SHIP_HULL_LIMIT) {
+      REACHES.delete(REACHES.keys().next().value!);
+    }
+    reach = reachAbove(position, enemy, own);
+    REACHES.set(ship, reach);
+  }
+  return reach;
+}
+
+function reachAbove(
+  position: RoutePosition,
+  enemy: Parameters<typeof enemyReachAbove>[1],
+  own: number | undefined,
+): number | null {
+  const outline = OUTLINES[enemyGeometryKey(enemy, position)];
+  if (!outline) {
+    return null;
+  }
+  const loadout = enemyActorLoadout(enemy.archetype, position, enemy.id, enemy.platformWeapon);
+  // An ambient capital's mounts are its hull's galaxy's.
+  const tier = hullPosition(enemy, position);
+  let reach = -Infinity;
+  outline.hulls.forEach((hull, heading) => {
+    if (own !== undefined && heading !== own) {
+      return;
+    }
+    reach = Math.max(reach, above(hull));
+    for (const [id, part] of outline.hardpoints) {
+      const base = part.bases[heading]!;
+      const carried = carriedTop(outline, tier, id, part.top, loadout?.get(id));
+      if (carried === "capped") {
+        reach = Math.max(reach, above(base.capped));
+        continue;
+      }
+      reach = Math.max(reach, above(base.intact), above(base.destroyed));
+      const pivot = part.pivots[heading];
+      const aims = (pivot && carried && outline.tops.get(carried.top)) || [];
+      for (const top of carried?.aft ? [aims[(heading + HEADINGS / 2) % HEADINGS]] : aims) {
+        reach = Math.max(reach, above(top) - pivot!.y);
+      }
+    }
+  });
+  return reach;
 }
 
 /** Complete current assembled footprint for placement, including capped and damaged parts. */

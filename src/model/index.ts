@@ -41,7 +41,7 @@ export {
   inGameArea,
 } from "./edgeMarkers.ts";
 export { BEAM_TIMING } from "./enemyBeamState.ts";
-export { enemyHull, enemyPartOutline, enemyPhysicalBody } from "./enemyBody.ts";
+export { enemyHull, enemyPartOutline, enemyPhysicalBody, enemyReachAbove } from "./enemyBody.ts";
 export { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 export {
   EXCHANGE_AMOUNTS,

@@ -389,13 +389,17 @@ function primitiveTop(shape: PrimitiveTargetShape): number {
   return top;
 }
 
-/** Called only after the named target's existing primitive draw command has executed. */
+/**
+ * Called only after the named target's existing primitive draw command has executed. `top` is the
+ * highest a shape that turns or changes size reaches, which its pin holds.
+ */
 export function acknowledgePrimitiveTarget(
   context: PrimitiveDrawContext,
   ink: DrawVisibility,
   shape: PrimitiveTargetShape,
   id: string,
   landmark = false,
+  top = primitiveTop(shape),
 ): void {
   const acknowledge = context.model.state.flight && targetDrawVisible(context);
   if (
@@ -405,7 +409,7 @@ export function acknowledgePrimitiveTarget(
   ) {
     return;
   }
-  recordPoiArtTop(context, landmark ? id : (explorationWreckSite(id) ?? id), primitiveTop(shape));
+  recordPoiArtTop(context, landmark ? id : (explorationWreckSite(id) ?? id), top);
   if (acknowledge) {
     context.model.markerTargetDisplayed(id);
   }

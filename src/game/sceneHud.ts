@@ -22,6 +22,7 @@ import {
   keylineOffsets,
   keylineWidth,
   LIGHT_FIELD,
+  loopTop,
   spriteOwner,
   thresholdSilhouette,
   USE_CALLOUT_DEPTH,
@@ -188,7 +189,8 @@ export function calloutRemaining(scene: HudContext, now: number): number {
 
 /**
  * A drawn object's top in display px above its pivot at `point`: the topmost pixel at alpha 0.5
- * or more over its sprites and every frame they have shown this flight.
+ * or more over its sprites and every frame they have shown this flight, or of their whole loops
+ * (loopTop).
  */
 export function drawnTop(
   scene: HudContext & Pick<GameScene, "landmarkSprites">,
@@ -208,7 +210,7 @@ export function drawnTop(
   for (const sprites of [scene.enemySprites, scene.landmarkSprites]) {
     for (const [key, sprite] of sprites) {
       if (owns(key) && sprite.visible) {
-        const fraction = frameTop(scene, sprite.frame);
+        const fraction = loopTop(sprite.frame.texture.key) ?? frameTop(scene, sprite.frame);
         const drawn =
           sprite.y - sprite.originY * sprite.displayHeight + fraction * sprite.displayHeight;
         top = Math.max(top, point.y - drawn);
@@ -260,7 +262,10 @@ export function frameTop(
   return fraction;
 }
 
-/** The placed frame's visible ink and the reach of its keyline, when drawn. */
+/**
+ * The placed art's highest ink and the reach of its keyline, when drawn: over every frame of a
+ * loop or turning craft that has one height (loopTop), else the placed frame's own.
+ */
 export function recordPoiSpriteTop(
   scene: Pick<HudContext, "frameTops">,
   id: string,
@@ -277,6 +282,10 @@ export function recordPoiSpriteTop(
       fraction < 1
         ? y + (fraction - originY - 0.5 / Math.max(1, frame.cutHeight)) * displayHeight
         : Infinity;
+    const held = loopTop(frame.texture.key);
+    if (held !== undefined) {
+      return rowAt(held) - keyline;
+    }
     const ink = rowAt(frameTop(scene, frame, 1 / 255));
     const outline = keyline > 0 ? rowAt(frameTop(scene, frame)) - keyline : Infinity;
     return Math.min(ink, outline);

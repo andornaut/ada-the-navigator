@@ -378,7 +378,8 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
         .setPosition(point.x, point.y)
         .setDepth(playDepth(point.y))
         .setAlpha(alpha);
-      keylineSprite(scene, "nurseryBeacon", key, sprite);
+      // The lantern comes and goes beside the family, so it never lifts the family's pin.
+      keylineSprite(scene, "nurseryBeacon", key, sprite, undefined, null);
     }
   }
   const buoys = art.currentBuoys;
@@ -559,6 +560,7 @@ export function drawJobs(scene: WorldContext): void {
         },
         key,
         true,
+        point.y - 28.5,
       );
     }
     if (!scene.settingsOpen) {
@@ -653,7 +655,8 @@ export function drawJobs(scene: WorldContext): void {
       scene.overlay.lineStyle(2, scene.palette.active, 1 - pulse * 0.5);
       scene.overlay.lineBetween(glint.x - size, glint.y, glint.x + size, glint.y);
       scene.overlay.lineBetween(glint.x, glint.y - size, glint.x, glint.y + size);
-      recordPoiArtTop(scene, scenery.glint.id, glint.y - size - 1);
+      // The pin clears the cross at its largest.
+      recordPoiArtTop(scene, scenery.glint.id, glint.y - 8 - 1);
     }
   }
 }

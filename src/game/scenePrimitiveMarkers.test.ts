@@ -625,7 +625,65 @@ describe("emitted primitive marker geometry", () => {
     beginPoiArtFrame(f.scene, flight);
     const code = production("./sceneWorld.ts", ["drawJobs"], f.globals);
     code.drawJobs(f.scene);
-    expect(poiArtTops(f.scene, flight)?.get("job:lost")).toBe(95);
+    expect(poiArtTops(f.scene, flight)?.get("job:lost")).toBe(91);
+  });
+  it.each(["glint", "landmark"])("holds the %s's pin over its placeholder's pulse", (kind) => {
+    const f = fixture();
+    const at = { x: 100, y: 100 };
+    Object.defineProperty(f.model, "jobScenery", {
+      value:
+        kind === "glint"
+          ? { glint: { id: "target", ...at }, landmarks: [] }
+          : { landmarks: [{ id: "target", kind: "beacon", ...at }] },
+    });
+    vi.spyOn(f.model, "landmarkDisplayed").mockImplementation(() => {});
+    const flight = f.model.state.flight;
+    const code = production("./sceneWorld.ts", ["drawJobs"], f.globals);
+    const drawn = new Set<number>();
+    const tops = new Set<number>();
+    for (let now = 0; now < 4000; now += 130) {
+      f.scene.time.now = now;
+      f.ink.strokeCircle.mockClear();
+      f.ink.lineBetween.mockClear();
+      beginPoiArtFrame(f.scene, flight);
+      code.drawJobs(f.scene);
+      const top =
+        kind === "glint"
+          ? (f.ink.lineBetween.mock.calls[1]![1] as number) - 1
+          : at.y - (f.ink.strokeCircle.mock.calls[0]![2] as number) - 0.5;
+      drawn.add(top);
+      tops.add(poiArtTops(f.scene, flight)!.get("target")!);
+      expect(Math.min(...tops)).toBeLessThanOrEqual(top);
+    }
+    expect(drawn.size).toBeGreaterThan(3);
+    expect(tops.size).toBe(1);
+  });
+  it("holds a placeholder enemy's pin while its hull turns", () => {
+    const f = fixture();
+    const scene = {
+      ...f.scene,
+      project: ({ x, y }: { x: number; y: number }) => ({ x: x - y, y: (x + y) / 2 }),
+    };
+    const flight = f.model.state.flight;
+    const enemy = createEnemy(
+      enemyDefinition(1, "fighter", "target"),
+      { archetype: "fighter", id: "target", packId: null, phase: 0 },
+      { x: 300, y: 100 },
+    );
+    const code = production("./sceneEnemies.ts", ["drawEnemy"], f.globals);
+    const tops = new Set<number>();
+    for (let index = 0; index < 32; index++) {
+      const angle = (index * Math.PI) / 16;
+      enemy.facing = { x: Math.cos(angle), y: Math.sin(angle) };
+      f.ink.strokePoints.mockClear();
+      beginPoiArtFrame(scene, flight);
+      code.drawEnemy(scene, { x: 200, y: 200 }, { ...f.target, enemy, x: 300, y: 100 });
+      const top = poiArtTops(scene, flight)!.get("target")!;
+      const points = f.ink.strokePoints.mock.calls[0]![0] as { y: number }[];
+      expect(top).toBeLessThanOrEqual(Math.min(...points.map(({ y }) => y)));
+      tops.add(top);
+    }
+    expect(tops.size).toBe(1);
   });
   it.each(["hidden", "transparent", "masked", "covered"])(
     "suppresses %s primitive acknowledgments",

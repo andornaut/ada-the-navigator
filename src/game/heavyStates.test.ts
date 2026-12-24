@@ -33,7 +33,10 @@ vi.mock("./sceneSprites.ts", () => {
   }
   return { drawTaper: vi.fn(), objectSprite: vi.fn(() => sprite) };
 });
-vi.mock("./sceneTargetMarkers.ts", () => ({ acknowledgePrimitiveTarget: vi.fn() }));
+vi.mock("./sceneTargetMarkers.ts", () => ({
+  acknowledgePrimitiveTarget: vi.fn(),
+  recordTargetArtLayer: vi.fn(),
+}));
 
 const assets = ART_MANIFEST.assets as EnemyFrame[];
 const capital = enemyArt(

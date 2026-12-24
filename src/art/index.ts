@@ -9,6 +9,7 @@ export {
   galaxyTowKey,
   readGalaxyManifest,
 } from "./artManifest.ts";
+export { loopTop } from "./artTops.ts";
 export {
   type AsteroidOutline,
   type BackdropRock,

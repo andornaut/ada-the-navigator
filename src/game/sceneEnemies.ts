@@ -48,6 +48,7 @@ import {
 import {
   enemyEquipmentDefinition,
   enemyHull,
+  enemyReachAbove,
   type FlightState,
   hullOffset,
   type SpaceObject,
@@ -64,7 +65,7 @@ import {
 } from "./sceneHud.ts";
 import type { Asset } from "./sceneShared.ts";
 import { drawTaper, groupTexture, objectSprite } from "./sceneSprites.ts";
-import { acknowledgePrimitiveTarget } from "./sceneTargetMarkers.ts";
+import { acknowledgePrimitiveTarget, recordTargetArtLayer } from "./sceneTargetMarkers.ts";
 
 /** The least alpha a pixel shows at, so a hull's antialiased fringe counts as drawn. */
 const VISIBLE_ALPHA = 1 / 255;
@@ -245,6 +246,9 @@ export function drawEnemy(scene: EnemiesContext, point: Vec, object: SpaceObject
     scene.ink,
     { closed: true, filled: true, kind: "path", points: polygon, strokeWidth: 1.5 },
     object.id,
+    false,
+    // Its highest vertex over every facing, on the projected plane.
+    point.y - (width * Math.max(...hull.map(([x, y]) => Math.hypot(x, y)))) / Math.SQRT2 - 0.75,
   );
   if (large) {
     const a = local(-0.16, -0.5);
@@ -349,6 +353,14 @@ export function drawEnemySprite(
   }
   const depth = playDepth(point.y);
   const drawn: { displayHeight: number; frame: Textures.Frame; originY: number; y: number }[] = [];
+  // Its pin holds one height while the hull turns and its turrets aim. A wreck site does neither.
+  const turns = !explorationWreckSite(id);
+  if (turns) {
+    recordTargetArtLayer(scene, id, () => {
+      const reach = enemyReachAbove(position, enemy);
+      return reach === null ? Infinity : point.y - reach - keylineReach(scene, enemy.archetype);
+    });
+  }
   sprites.forEach((part, index) => {
     const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
     const sprite = objectSprite(scene, key, part.frame.id)
@@ -358,7 +370,8 @@ export function drawEnemySprite(
       // Parts keep the heading's layer order within the hull's screen depth.
       .setDepth(depth + index * 1e-7);
     // Every part's keyline shares one slot beneath the whole craft, so they join as one shape.
-    keylineSprite(scene, enemy.archetype, key, sprite, depth - 2e-6);
+    const target = turns ? null : undefined;
+    keylineSprite(scene, enemy.archetype, key, sprite, depth - 2e-6, target);
     drawn.push(sprite);
     const hp = part.hardpoint === null ? undefined : state(part.hardpoint)?.hp;
     if (hp !== undefined && scene.hitFlashes.observe(key, hp, scene.time.now)) {

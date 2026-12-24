@@ -47,7 +47,8 @@ export function drawAndromedaLaneCourier(scene: WorldContext, flight: FlightStat
     .setOrigin(frame.pivot.x, frame.pivot.y)
     .setPosition(point.x, point.y)
     .setDepth(playDepth(point.y));
-  keylineSprite(scene, "storyCraft", id, sprite);
+  // A passing craft never lifts the beacon's pin.
+  keylineSprite(scene, "storyCraft", id, sprite, undefined, null);
   if (scene.flightLive && !scene.warpCover) {
     model.andromedaCourierDisplayed(flight);
   }

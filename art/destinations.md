@@ -63,9 +63,16 @@ The callout shares the world pin's 28 × 34 logical px frame. The disc centre
 
 - **Placement**: `O` is on the pivot's vertical, and the tail tip (0, 20)
   sits 4 px above the target's silhouette top, using the world pin's gap.
-  Use and the world pin share the top of the rendered target artwork when
-  available. The callout falls back to the target's placeholder or sprite
+  Use, the world pin and its name share the top of the rendered target artwork
+  when available. The callout falls back to the target's placeholder or sprite
   top.
+- **Steady height**: the silhouette top is the highest point the target's art
+  reaches over its whole animation: every frame of a loop, every heading of a
+  craft or enemy that turns, every aim of a turret and the largest size of a
+  pulse. The pin, its name and the callout keep that height from the first
+  frame and move only with the target. A lasting change of the art, such as a
+  repair, an added project or a salvaged hull, moves them once. A passing
+  craft or light beside the target does not move them.
 - **Symbols**: the callout symbol equals the Use disc symbol for every action,
   as listed in [Use callout symbols](#use-callout-symbols). The Use disc never
   shows a quest icon, so neither does the callout.
@@ -101,7 +108,7 @@ disc and in the callout. The disc faces are in
 Destinations stay pass-through and carry no `collision`. Ada enters stations
 by Use. The body's silhouette and decorative mouth offsets use the dimensions
 in its manifest, measured relative to the pivot. The Use callout sits 4 px
-above the current silhouette. Gameplay keeps its 160-world-unit Use range
+above the silhouette's [steady height](#use-callout). Gameplay keeps its 160-world-unit Use range
 centred on the destination.
 
 - **Stations**: Ada enters by Use. Story craft use the hub and Weavers' station

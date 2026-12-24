@@ -45,7 +45,16 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
     drawnTops: new Map(),
     enemySprites: new Map(),
     landmarkSprites: new Map([
-      [partKey(id, "0"), { displayHeight: 84, frame: {}, originY: 0.5, visible: true, y: 100 }],
+      [
+        partKey(id, "0"),
+        {
+          displayHeight: 84,
+          frame: { texture: { key: "landmark-wreck" } },
+          originY: 0.5,
+          visible: true,
+          y: 100,
+        },
+      ],
     ]),
     model: {
       jobScenery: { landmarks: [landmark] },
@@ -62,6 +71,7 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
     explorationWreckId,
     explorationWreckSite,
     frameTop: () => 0.25,
+    loopTop: () => undefined,
     poiArtTops,
     spriteOwner,
     useCalloutAlpha,
@@ -108,7 +118,7 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
   };
   const sprite = {
     displayHeight: 0,
-    frame: {},
+    frame: { texture: { key: "craft-glider-0" } },
     originY: 0,
     setDepth: vi.fn().mockReturnThis(),
     setDisplaySize: vi.fn((_width: number, height: number) => {
@@ -163,6 +173,7 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
     flightWorldContext,
     frameTop: () => 0.25,
     keylineSprite,
+    loopTop: () => undefined,
     objectSprite,
     playDepth: (y: number) => y,
     poiArtTops,
@@ -317,6 +328,7 @@ it("draws ground wrecks for empty sites and lifts Scan above their art", () => {
     explorationWreckSite,
     frameTop: () => 0.25,
     landmarkMotionFrame: () => 0,
+    loopTop: () => undefined,
     partKey,
     poiArtTops,
     spriteOwner,
