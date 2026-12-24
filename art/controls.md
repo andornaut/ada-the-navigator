@@ -884,8 +884,8 @@ cream, with the "+" in the rim's accent colour.
 
 The accents are the job orange and tow steel of the cargo icons, the primary
 face gold and the holodisk's pink. A level reached by an upgrade drop
-takes its upgrade tier's colour, the one the level pips and Ada's jets
-show at that level: blue `#4c8cff` at level 2 and
+takes its upgrade tier's colour, the one the level pips show at that level
+(Ada's jets have [their own colours](ship.md#speed-jets)): blue `#4c8cff` at level 2 and
 purple `#a66bff` at level 3, for a weapon, the Shield, the Engine or the
 Tractor beam alike, so a level always reads in one colour. A newly gained
 weapon keeps the gold; its ammunition is unchanged. A paint scheme takes its

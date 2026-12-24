@@ -22,14 +22,14 @@ scenery: greyscale sprites tinted per galaxy at runtime.
 Each rock's scale puts its footprint radius inside its class's world range, and
 keeps each class's footprint radius order. Silhouette widths are display px of
 frame 0, the width the generator scales each rock to (Ada is 42 px wide). Spin
-and drift rates are ranges; Tech picks one value per rock from the level seed.
+rates are ranges; Tech picks one value per rock from the level seed.
 
-| Size     | Shapes | Footprint range | Footprint radii | Silhouette width | Frames | Spin       | Drift         |  HP | Stardust |
-| -------- | -----: | --------------- | --------------- | ---------------- | -----: | ---------- | ------------- | --: | -------: |
-| `small`  |      4 | 12 to 18        | 13 to 17.2      | 26.71 to 50      |     24 | 8 to 18°/s | 14 to 32 px/s |   3 |      0–1 |
-| `medium` |      4 | 24 to 34        | 31.43 to 33.8   | 57.12 to 84      |     24 | 4 to 10°/s | 8 to 20 px/s  |   5 |        1 |
-| `large`  |      3 | 52 to 70        | 58.28 to 61.37  | 135.34 to 167.19 |      1 | none       | none          |  10 |        2 |
-| `huge`   |      3 | 84 to 104       | 97.25 to 102    | 233.29 to 260    |      1 | none       | none          |  16 |        3 |
+| Size     | Shapes | Footprint range | Footprint radii | Silhouette width | Frames | Spin       |  HP | Stardust |
+| -------- | -----: | --------------- | --------------- | ---------------- | -----: | ---------- | --: | -------: |
+| `small`  |      4 | 12 to 18        | 13 to 17.2      | 26.71 to 50      |     24 | 8 to 18°/s |   3 |      0–1 |
+| `medium` |      4 | 24 to 34        | 31.43 to 33.8   | 57.12 to 84      |     24 | 4 to 10°/s |   5 |        1 |
+| `large`  |      3 | 52 to 70        | 58.28 to 61.37  | 135.34 to 167.19 |      1 | none       |  10 |        2 |
+| `huge`   |      3 | 84 to 104       | 97.25 to 102    | 233.29 to 260    |      1 | none       |  16 |        3 |
 
 - Each model is a seeded star-shaped plan with one or two concave bays, built up
   through a tapered base, a full girth, an inset shoulder and a crown of one to
@@ -38,8 +38,8 @@ and drift rates are ranges; Tech picks one value per rock from the level seed.
   under a fixed world light, so facets change tone as it turns. Show frame
   `floor(angle / 15) mod 24`; play frames ascending or descending for the two
   spin directions.
-- Only small and medium rocks drift; large and huge rocks have
-  `eligible: false` and a `[0, 0]` speed.
+- Rocks of every size can move. Which ones do, and how fast, are Gameplay values
+  ([rules](../gameplay/rules.md#space-encounters-and-feedback)).
 - HP and Stardust are Gameplay values ([economy](../gameplay/economy.md)), listed
   here for reference.
 
@@ -149,8 +149,8 @@ Gameplay rules, recorded here for the art's use and implemented by Gameplay and
 Tech:
 
 - Every asteroid can be destroyed; HP and Stardust follow [Classes](#classes).
-- Drifting rocks follow seeded closed loops that never overlap other rocks, so
-  rocks never bounce off each other.
+- Moving rocks travel in straight lines and ricochet off other rocks
+  ([rules](../gameplay/rules.md#space-encounters-and-feedback)).
 - Every hit, bounce, pickup, dock and tow contact uses drawn silhouettes, and
   placement keeps drawn objects from overlapping on screen.
 - Shots hit, and ships (Ada's and enemies') bounce off, a rock's current
@@ -225,8 +225,8 @@ Destroyed rocks use the same fade at every motion setting:
     it.
   - `footprintRadius`: world units from the pivot to the farthest footprint
     point over all frames.
-  - `drift`: `eligible` and `speed`, a `[min, max]` range in logical px per
-    second; `[0, 0]` when not eligible.
+  - `drift`: `eligible` and `speed`. Play does not use it: rock motion follows the
+    Gameplay rules.
   - `spin`: `{ "degPerSecond": [min, max] }`, or `false` for one still frame.
   - `frames[k]`:
     - `file`: public path of the frame's SVG.
