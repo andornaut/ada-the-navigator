@@ -14,6 +14,7 @@ import {
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { UNLISTED_COLOURS } from "../src/data/uiColours.ts";
+import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { dialogueChoiceWidth, STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
 import { MAP_COLORS } from "../src/ui/map/layout/index.ts";
@@ -326,6 +327,7 @@ function flightModel(galaxy, { entropy = supportEntropy, unlocked = ALL } = {}) 
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
   model.startGalaxy(galaxy);
+  asLaterFlight(model.state.flight);
   const flight = model.state.flight;
   assert.ok(flight, `The fixture requires galaxy ${galaxy}'s flight`);
   model.state.progress[galaxy].introduced = true;

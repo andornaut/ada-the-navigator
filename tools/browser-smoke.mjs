@@ -14,6 +14,7 @@ import {
 import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
+import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
 import { BASE_VIEW, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
 import {
@@ -4608,6 +4609,7 @@ try {
   events.checks.push("The status pill grows with its counts, its left edge fixed");
 
   const damaged = relaunch(CONTENT, equipmentSave);
+  asLaterFlight(damaged.state.flight);
   assert.ok(damaged.selectWeapon("rapidMissile"));
   // Ada flies clear of the friendly destination's exclusion zone.
   damaged.state.flight.player.x += CONTENT.tuning.exclusionRadius * 2;
@@ -5800,6 +5802,7 @@ try {
   if (claimModel.state.mode !== "space") {
     claimModel.jump();
   }
+  asLaterFlight(claimModel.state.flight);
   {
     const flight = claimModel.state.flight;
     flight.objects = [];
@@ -5873,6 +5876,7 @@ try {
   function combatFixture(archetype, offset, missile) {
     const combat = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     combat.startGalaxy(1);
+    asLaterFlight(combat.state.flight);
     assert.ok(combat.state.flight, "Combat fixture requires a canonical flight");
     const flight = combat.state.flight;
     combat.state.progress[1].introduced = true;
@@ -6280,6 +6284,7 @@ try {
   function blastFixture(weapon) {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
+    asLaterFlight(model.state.flight);
     const flight = model.state.flight;
     assert.ok(flight, "The blast proof requires galaxy one's flight");
     model.state.progress[1].introduced = true;
@@ -6546,6 +6551,7 @@ try {
   async function provePhaserFollow() {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
+    asLaterFlight(model.state.flight);
     const flight = model.state.flight;
     assert.ok(flight, "The Phaser proof requires galaxy one's flight");
     model.state.progress[1].introduced = true;
@@ -6683,6 +6689,7 @@ try {
     ]);
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
+    asLaterFlight(model.state.flight);
     const flight = model.state.flight;
     assert.ok(flight, "The turned scan proof requires galaxy one's flight");
     Object.assign(model.state.progress[1], { introduced: true });

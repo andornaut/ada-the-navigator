@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import { SCREEN } from "../src/data/screen.ts";
+import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
 import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import {
   assertWeaponsDestroyed,
@@ -284,6 +285,7 @@ function heavyFixture(galaxy, heavies, pickups = []) {
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
   model.startGalaxy(galaxy);
+  asLaterFlight(model.state.flight);
   assert.ok(model.state.flight, `Heavy fixture requires galaxy ${galaxy}'s flight`);
   const flight = model.state.flight;
   model.state.progress[galaxy].introduced = true;

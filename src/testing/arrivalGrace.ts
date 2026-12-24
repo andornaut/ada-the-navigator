@@ -16,7 +16,7 @@ export function endArrivalGrace(flight: FlightState): void {
   beginArrivalGrace(ENDED, flight);
 }
 
-/** Test support: makes a new save's first flight protect Ada only for its launch, as later ones do. */
+/** Test support: gives a new save's first flight only the arrival grace of a later one. */
 export function asLaterFlight(flight: FlightState): void {
   delete flight.awaitsSteering;
 }
