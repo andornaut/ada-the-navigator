@@ -350,8 +350,10 @@ one-pole low-pass filter (6 dB an octave) at 110 Hz. Gain is before the filter.
 | Size           | Noise rate | Duration | Gain   |
 | -------------- | ---------- | -------- | ------ |
 | Huge and large | 1000 Hz    | 800 ms   | 0.0151 |
-| Medium         | 2000 Hz    | 600 ms   | 0.0163 |
-| Small          | 4000 Hz    | 400 ms   | 0.0206 |
+| Medium         | 1190 Hz    | 750 ms   | 0.0152 |
+| Small          | 1410 Hz    | 700 ms   | 0.0153 |
+
+The steps between sizes are equal and small, so a small rock never hisses.
 
 - Before the filter, the noise falls from the full gain to silence in 15 equal
   steps of equal length.
