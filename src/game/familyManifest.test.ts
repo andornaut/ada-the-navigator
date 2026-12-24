@@ -1005,28 +1005,30 @@ describe("deferred core capital sheets", () => {
       width: newImage.width,
     };
     const resizeBase = vi.fn();
-    const remove = vi.fn();
     const original = {
       get: () => ({ setSize: resizeBase }),
       getFrameNames: () => [],
       source: [source],
     };
-    const get = vi.fn((key: string) =>
-      key === top.id ? original : { getSourceImage: () => newImage },
+    const get = vi.fn(() => original);
+    Object.assign(f.scene.textures, { get });
+    const file = { addToCache: vi.fn(), data: newImage };
+    f.loadRaster.mockImplementation((key: string) =>
+      f.events.emit("addfile", key, "svg", f.scene.load, file),
     );
-    Object.assign(f.scene.textures, { get, remove });
     expect(f.scene.rasters.resize(2)).toBe(true);
     const due = f.scene.rasters.due((key) => key === top.id);
     f.rasterAgain(f.scene, due);
     const replacement = `${top.id}@2`;
     expect(f.loadRaster).toHaveBeenLastCalledWith(replacement, uri, { height: 49, width: 49 });
-    f.events.emit(`filecomplete-svg-${replacement}`);
-    expect(get.mock.calls).toEqual([[top.id], [replacement]]);
+    file.addToCache();
+    expect(get.mock.calls).toEqual([[top.id]]);
     expect(source.updateSource).toHaveBeenCalledExactlyOnceWith(newImage);
     expect(resizeBase).toHaveBeenCalledExactlyOnceWith(49, 49);
     expect(original.source[0]).toBe(source);
     expect(source.filter).toBe("linear");
-    expect(remove).toHaveBeenCalledExactlyOnceWith(replacement);
+    // One texture is enough: the new raster never has a texture of its own.
+    expect(f.events.listenerCount("addfile")).toBe(0);
     expect(f.xml).not.toHaveBeenCalled();
   });
 

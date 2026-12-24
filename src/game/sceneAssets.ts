@@ -1337,10 +1337,17 @@ export function queueSvg(scene: AssetsContext, request: SvgRequest): void {
   scene.load.svg(request.key, request.path, scene.rasters.request(request));
 }
 
+/** The fields of a loader's image file that rasterAgain uses. */
+interface RasterFile {
+  addToCache: () => void;
+  readonly data: HTMLImageElement;
+}
+
 /**
  * Rasterises loaded SVGs again at the current raster scale: each loads under a scale-suffixed
- * key, then replaces its texture's image in place, and every image drawing it keeps its display
- * size and origin. A raster for a scale replaced meanwhile is dropped.
+ * key, then its image goes straight into the SVG's own texture, one upload in all, and every
+ * image drawing it keeps its display size and origin. A raster for a scale replaced meanwhile is
+ * dropped.
  */
 export function rasterAgain(scene: AssetsContext, requests: readonly SvgRequest[]): void {
   if (requests.length === 0) {
@@ -1348,17 +1355,17 @@ export function rasterAgain(scene: AssetsContext, requests: readonly SvgRequest[
   }
   const scale = scene.rasters.scale;
   for (const request of requests) {
-    const raster = `${request.key}@${scale}`;
-    if (scene.textures.exists(raster)) {
-      continue;
-    }
-    scene.load.once(`filecomplete-svg-${raster}`, () => {
-      if (scale === scene.rasters.scale && scene.textures.exists(request.key)) {
-        replaceImage(scene, request.key, raster);
-      }
-      scene.textures.remove(raster);
-    });
-    scene.load.svg(raster, request.path, request.size(scale));
+    const added = (_key: string, _type: string, _loader: unknown, file: RasterFile): void => {
+      file.addToCache = () => {
+        if (scale === scene.rasters.scale && scene.textures.exists(request.key)) {
+          replaceImage(scene, request.key, file.data);
+        }
+      };
+    };
+    // The loader takes the file inside this call, or skips one it already holds.
+    scene.load.on(Loader.Events.ADD, added);
+    scene.load.svg(`${request.key}@${scale}`, request.path, request.size(scale));
+    scene.load.off(Loader.Events.ADD, added);
   }
   scene.load.start();
 }
@@ -1385,8 +1392,8 @@ export function rasterDrawn(scene: AssetsContext): void {
   );
 }
 
-/** Puts the image of texture from into texture key, keeping every user's display size. */
-export function replaceImage(scene: AssetsContext, key: string, from: string): void {
+/** Puts an image into texture key, keeping every user's display size. */
+function replaceImage(scene: AssetsContext, key: string, image: HTMLImageElement): void {
   const texture = scene.textures.get(key);
   const users = scene.children.list.filter(
     (child): child is GameObjects.Image =>
@@ -1395,7 +1402,7 @@ export function replaceImage(scene: AssetsContext, key: string, from: string): v
   const sizes = users.map((user) => [user.displayWidth, user.displayHeight] as const);
   const source = texture.source[0]!;
   const before = { height: source.height, width: source.width };
-  source.updateSource(scene.textures.get(from).getSourceImage() as HTMLImageElement);
+  source.updateSource(image);
   texture.get("__BASE").setSize(source.width, source.height);
   // A sliced strip's frames keep their share of the new raster.
   const sx = source.width / before.width;
