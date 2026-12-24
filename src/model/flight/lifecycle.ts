@@ -1,5 +1,5 @@
 import { ECONOMY } from "../../data/economy.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import type { EconomyState, FlightState } from "../types.ts";
 import { noLevels, shipTuning } from "../upgrades.ts";
 import { markVisited } from "../visited.ts";
@@ -80,8 +80,22 @@ export function beginArrivalGrace(content: GameContent, flight: FlightState): vo
   arrivalGraceEnds.set(flight, flight.time + content.tuning.flight.arrivalGrace);
 }
 
-/** Whether Ada's arrival grace still runs; it counts flight time, so pauses do not use it up. */
+/** Starts the full arrival grace of a new save's first flight once Ada first steers. */
+export function startAwaitedGrace(content: GameContent, move: Vec, flight: FlightState): void {
+  if (flight.awaitsSteering && (move.x !== 0 || move.y !== 0)) {
+    delete flight.awaitsSteering;
+    beginArrivalGrace(content, flight);
+  }
+}
+
+/**
+ * Whether Ada's arrival grace still runs. It counts flight time, so pauses do not use it up, and
+ * a new save's first flight holds it until she steers.
+ */
 export function arrivalGraceActive(flight: FlightState): boolean {
+  if (flight.awaitsSteering) {
+    return true;
+  }
   const end = arrivalGraceEnds.get(flight);
   return end !== undefined && flight.time < end;
 }

@@ -72,6 +72,7 @@ import {
   beginArrivalGrace,
   createUnpopulatedFlight,
   type Loadout,
+  startAwaitedGrace,
 } from "./lifecycle.ts";
 import { stepMines } from "./mines.ts";
 import { stepPickup } from "./pickups.ts";
@@ -887,6 +888,7 @@ export function stepFlight(
   if (!isPositive(dt) || flight.shield <= 0) {
     return events;
   }
+  startAwaitedGrace(content, input.move, flight);
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
   // Settle capitals that the region sync just paged in from dormant chunks.
   settleResumedCapitals(content, flight);

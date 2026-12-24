@@ -1716,6 +1716,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
         "weaponSwitchFor",
       ].every((k) => isNonnegative(f[k])) ||
       !rechargeState(f) ||
+      (f.awaitsSteering !== undefined && f.awaitsSteering !== true) ||
       (f.secondWindPending !== undefined &&
         (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
       (f.track !== undefined && !validTrack(f.track)) ||

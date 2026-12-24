@@ -6,6 +6,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { asLaterFlight } from "../testing/arrivalGrace.ts";
 import { relaunch } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { worldParts } from "./convex.ts";
@@ -69,6 +70,7 @@ function revealSounder() {
   model.state.progress[1].holodisk = true;
   progressOf(model).opened = true;
   model.startGalaxy(3);
+  asLaterFlight(flightOf(model));
   expect(flightOf(model)).toMatchObject({ encounterSeed: 301, galaxy: 3, seed: 173 });
   expect(waypoint(model)).toBeUndefined();
   expect(progressOf(model).sounder).toBeUndefined();

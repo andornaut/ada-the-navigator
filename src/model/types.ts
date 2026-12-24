@@ -273,6 +273,8 @@ export interface FlightState {
   facing: Vec;
   shield: number;
   sinceDamage: number;
+  /** A new save's first flight, protected until Ada steers (flight/lifecycle.ts). */
+  awaitsSteering?: true;
   /** Survived damage at critical shields during this flight. */
   secondWindPending?: true;
   /** Unused paid recharge as a fraction of maximum capacity, at most 0.01. */

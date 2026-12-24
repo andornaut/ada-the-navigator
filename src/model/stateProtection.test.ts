@@ -9,7 +9,7 @@ import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { asLaterFlight, endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { seedLaunches } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -63,6 +63,7 @@ function sunflower(): GameModel {
   model.state.progress[1].opened = true;
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
+  asLaterFlight(model.state.flight!);
   return model;
 }
 
@@ -522,6 +523,7 @@ describe("guards fire back wherever Ada attacks from", () => {
       model.startGalaxy(3);
       model.state.dialogue = null;
       const flight = model.state.flight!;
+      asLaterFlight(flight);
       model.step(SIMULATION_STEP_SECONDS, idle);
       outlastGrace(model);
       const leader = stationPopulationObjects(flight).find(

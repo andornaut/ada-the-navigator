@@ -4364,6 +4364,10 @@ export class GameModel {
   }
   private launch(): void {
     this.pickupFeedback = [];
+    // Only a save that has never launched has drawn no galaxy's map yet.
+    const firstFlight = Object.values(this.state.progress).every(
+      ({ explored, geography }) => (geography?.seed ?? null) === null && !explored,
+    );
     const geography = initializeGalaxyGeography(this.entropy, this.current);
     const randomSeed = this.entropy();
     const seed = randomSeed === this.previousSeed ? (randomSeed + 1) >>> 0 : randomSeed;
@@ -4376,6 +4380,9 @@ export class GameModel {
       seed,
     );
     flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+    if (firstFlight) {
+      flight.awaitsSteering = true;
+    }
     drawFirstStorySite(this.content, this.current, flight);
     if (flight.galaxy === 1 && !this.current.questComplete) {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));

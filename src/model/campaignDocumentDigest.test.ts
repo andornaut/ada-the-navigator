@@ -127,7 +127,7 @@ function visitStation(model: GameModel, drop: boolean): void {
 const STAGES: readonly (readonly [string, string])[] = [
   ["title", "76a3fbe61f84b71b"],
   ["locked jump refused", "5ebc317067c08af0"],
-  ["first flight", "31b6d08547dd3c03"],
+  ["first flight", "061ffed573347ebd"],
   ["Sunflower flown", "bf9c1e680b628f25"],
   ["Sunflower complete", "455548d8676bb671"],
   ["Sunflower station", "1340f039e57e8863"],
