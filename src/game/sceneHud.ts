@@ -1,7 +1,6 @@
 // Drawing the in-world HUD: the Use callout, edge markers, indicators, feedback and keylines.
 // Functions over the scene's HudContext.
 import {
-  type Cameras,
   GameObjects,
   Math as PhaserMath,
   type Renderer,
@@ -399,7 +398,8 @@ export function fillJetKeyline(
 
 // One quad's fragment for a keyline: the silhouette sampled once for each of the eight copies,
 // each sample clipped to that copy's own rectangle and laid over the last as the blend of eight
-// separate copies would, so the quad covers each pixel once.
+// separate copies would, so the quad covers each pixel once. The copies stand in three columns and
+// three rows: uCopies holds each column's left and width, then each row's top and height.
 const KEYLINE_FRAGMENT = `#pragma phaserTemplate(shaderName)
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -407,21 +407,16 @@ precision highp float;
 precision mediump float;
 #endif
 uniform sampler2D uMainSampler;
-uniform vec4 uCopy0;
-uniform vec4 uCopy1;
-uniform vec4 uCopy2;
-uniform vec4 uCopy3;
-uniform vec4 uCopy4;
-uniform vec4 uCopy5;
-uniform vec4 uCopy6;
-uniform vec4 uCopy7;
+uniform vec4 uCopies0;
+uniform vec4 uCopies1;
+uniform vec4 uCopies2;
 uniform vec3 uInk;
 uniform float uAlpha;
 uniform float uFlipY;
 varying vec2 outTexCoord;
-float clear (vec2 point, vec4 copy)
+float clear (vec2 point, vec4 column, vec4 row)
 {
-    vec2 at = (point - copy.xy) / max(copy.zw, vec2(0.000001));
+    vec2 at = (point - vec2(column.x, row.z)) / max(vec2(column.y, row.w), vec2(0.000001));
     float inside = step(0.0, at.x) * step(0.0, at.y) * (1.0 - step(1.0, at.x)) * (1.0 - step(1.0, at.y));
     float ink = texture2D(uMainSampler, vec2(at.x, mix(at.y, 1.0 - at.y, uFlipY))).a;
     return 1.0 - inside * uAlpha * ink;
@@ -429,8 +424,10 @@ float clear (vec2 point, vec4 copy)
 void main ()
 {
     vec2 point = vec2(outTexCoord.x, 1.0 - outTexCoord.y);
-    float through = clear(point, uCopy0) * clear(point, uCopy1) * clear(point, uCopy2) * clear(point, uCopy3)
-        * clear(point, uCopy4) * clear(point, uCopy5) * clear(point, uCopy6) * clear(point, uCopy7);
+    float through = clear(point, uCopies0, uCopies0) * clear(point, uCopies1, uCopies0)
+        * clear(point, uCopies2, uCopies0) * clear(point, uCopies0, uCopies1)
+        * clear(point, uCopies2, uCopies1) * clear(point, uCopies0, uCopies2)
+        * clear(point, uCopies1, uCopies2) * clear(point, uCopies2, uCopies2);
     float alpha = 1.0 - through;
     gl_FragColor = vec4(uInk * alpha, alpha);
 }
@@ -442,39 +439,6 @@ const INK_RGB = [
   (LIGHT_FIELD.ink & 255) / 255,
 ];
 
-/** A rectangle in canvas pixels: left, top, right, bottom. */
-type PixelRect = [number, number, number, number];
-
-/** The rectangle around every copy, and each copy's left, top, width and height as shares of it. */
-export function keylineCopies(copies: readonly PixelRect[]): {
-  shares: [number, number, number, number][];
-  union: PixelRect;
-} {
-  const union: PixelRect = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [left, top, right, bottom] of copies) {
-    union[0] = Math.min(union[0], left);
-    union[1] = Math.min(union[1], top);
-    union[2] = Math.max(union[2], right);
-    union[3] = Math.max(union[3], bottom);
-  }
-  const width = union[2] - union[0];
-  const height = union[3] - union[1];
-  return {
-    shares: copies.map(([left, top, right, bottom]) => [
-      (left - union[0]) / width,
-      (top - union[1]) / height,
-      (right - left) / width,
-      (bottom - top) / height,
-    ]),
-    union,
-  };
-}
-
-// The renderer's own matrices, to place each copy as the renderer would place an image there.
-let copyMatrices:
-  | { copy: GameObjects.Components.TransformMatrix; sprite: GameObjects.Components.TransformMatrix }
-  | undefined;
-const copyQuad = new Float32Array(8);
 /** Each context's subpixel steps per pixel, or 0 where it cannot draw the keyline quad. */
 const quadGrids = new WeakMap<WebGLRenderingContext, number>();
 
@@ -510,9 +474,6 @@ export function keylineQuadGrid(gl: WebGLRenderingContext): number {
   return grid;
 }
 
-/** The drawing buffer's size and its rasteriser's subpixel steps per pixel. */
-type Raster = { grid: number; height: number; width: number };
-
 /**
  * Where the rasteriser puts a canvas coordinate: through the projection and back in single
  * precision, then onto its subpixel grid. `flip` is for the vertical axis, which runs upward there.
@@ -526,50 +487,51 @@ export function rasterised(value: number, size: number, grid: number, flip: bool
   return flip ? size - snapped : snapped;
 }
 
+/** One axis of an upright view, sprite and silhouette frame. */
+export interface KeylineAxis {
+  /** The frame's near edge from the sprite's origin, and its length, in texels. */
+  readonly edge: number;
+  readonly length: number;
+  /** The sprite's place, and its scale over the frame's texels. */
+  readonly at: number;
+  readonly scale: number;
+  /** The view's offset and scale. */
+  readonly viewAt: number;
+  readonly viewScale: number;
+}
+
+const near = new Float64Array(3);
+const far = new Float64Array(3);
+
 /**
- * Where the renderer would draw a copy of the silhouette frame for `sprite`, `offset` px from it,
- * in canvas pixels: the image transform, with its whole-pixel rounding of an unscaled image when
- * the camera rounds pixels.
+ * Where the renderer would draw the copies `-grow`, 0 and `grow` px from the sprite along one axis,
+ * in canvas pixels: the image transform in the renderer's single precision, then `place`. Writes
+ * each copy's near edge and length, as shares of the span around all three, to `copies` from
+ * `slot` on, and answers the span's ends.
  */
-function copyRect(
-  camera: Cameras.Scene2D.Camera,
-  view: GameObjects.Components.TransformMatrix,
-  sprite: GameObjects.Image,
-  frame: Textures.Frame,
-  offset: Vec,
-  raster: Raster,
-): PixelRect {
-  // A trimmed frame's place and size are those of its trimmed part.
-  const left = -sprite.originX * frame.realWidth + frame.x;
-  const top = -sprite.originY * frame.realHeight + frame.y;
-  copyMatrices ??= {
-    copy: new GameObjects.Components.TransformMatrix(),
-    sprite: new GameObjects.Components.TransformMatrix(),
-  };
-  const { copy: copyMatrix, sprite: spriteMatrix } = copyMatrices;
-  copyMatrix.copyWithScrollFactorFrom(view, camera.scrollX, camera.scrollY, 1, 1);
-  spriteMatrix.applyITRS(
-    sprite.x + offset.x,
-    sprite.y + offset.y,
-    0,
-    sprite.displayWidth / frame.realWidth,
-    sprite.displayHeight / frame.realHeight,
-  );
-  copyMatrix.multiply(spriteMatrix);
-  copyMatrix.setQuad(left, top, left + frame.width, top + frame.height, copyQuad);
-  const matrix = copyMatrix.matrix;
-  const unscaled = matrix[0] === 1 && matrix[1] === 0 && matrix[2] === 0 && matrix[3] === 1;
-  // Top left and bottom right of the quad's four corners.
-  const rect: PixelRect = [copyQuad[0]!, copyQuad[1]!, copyQuad[4]!, copyQuad[5]!];
-  if (unscaled && camera.roundPixels) {
-    return rect.map(Math.round) as PixelRect;
+export function keylineSpan(
+  axis: KeylineAxis,
+  grow: number,
+  place: (value: number) => number,
+  copies: readonly [number[], number[], number[]],
+  slot: 0 | 2,
+): [number, number] {
+  const single = Math.fround;
+  const { at, edge, length, viewAt } = axis;
+  const viewScale = single(axis.viewScale);
+  const scale = single(single(axis.scale) * viewScale);
+  for (let index = 0; index < 3; index++) {
+    const from = single(single(at + (index - 1) * grow) * viewScale + single(viewAt));
+    near[index] = place(single(edge * scale + from));
+    far[index] = place(single((edge + length) * scale + from));
   }
-  // The rasteriser moves each corner to its subpixel grid, which shifts the copy's texels with it.
-  return rect.map((value, index) =>
-    index % 2 === 0
-      ? rasterised(value, raster.width, raster.grid, false)
-      : rasterised(value, raster.height, raster.grid, true),
-  ) as PixelRect;
+  const start = Math.min(near[0]!, near[1]!, near[2]!);
+  const end = Math.max(far[0]!, far[1]!, far[2]!);
+  for (let index = 0; index < 3; index++) {
+    copies[index]![slot] = (near[index]! - start) / (end - start);
+    copies[index]![slot + 1] = (far[index]! - near[index]!) / (end - start);
+  }
+  return [start, end];
 }
 
 /**
@@ -603,15 +565,54 @@ function drawKeylineQuad(
   view: GameObjects.Components.TransformMatrix,
   keyed: { depth: number | undefined; key: string; sprite: GameObjects.Image },
   silhouette: string,
-  offsets: readonly Vec[],
+  grow: number,
   grid: number,
 ): void {
   const { depth, key, sprite } = keyed;
   const camera = scene.cameras.main;
   const frame = scene.textures.getFrame(silhouette);
-  const raster = { grid, height: scene.renderer.height, width: scene.renderer.width };
-  const { shares, union } = keylineCopies(
-    offsets.map((offset) => copyRect(camera, view, sprite, frame, offset, raster)),
+  const { height, width } = scene.renderer;
+  const scaleX = sprite.displayWidth / frame.realWidth;
+  const scaleY = sprite.displayHeight / frame.realHeight;
+  // An unscaled image takes the camera's whole-pixel rounding. Any other's corners move to the
+  // rasteriser's subpixel grid, which shifts the copy's texels with them.
+  const whole =
+    camera.roundPixels &&
+    Math.fround(Math.fround(scaleX) * view.a) === 1 &&
+    Math.fround(Math.fround(scaleY) * view.d) === 1;
+  const places: [number[], number[], number[]] = [
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  // A trimmed frame's place and size are those of its trimmed part.
+  const [left, right] = keylineSpan(
+    {
+      at: sprite.x,
+      edge: -sprite.originX * frame.realWidth + frame.x,
+      length: frame.width,
+      scale: scaleX,
+      viewAt: view.e,
+      viewScale: view.a,
+    },
+    grow,
+    whole ? Math.round : (value) => rasterised(value, width, grid, false),
+    places,
+    0,
+  );
+  const [top, bottom] = keylineSpan(
+    {
+      at: sprite.y,
+      edge: -sprite.originY * frame.realHeight + frame.y,
+      length: frame.height,
+      scale: scaleY,
+      viewAt: view.f,
+      viewScale: view.d,
+    },
+    grow,
+    whole ? Math.round : (value) => rasterised(value, height, grid, true),
+    places,
+    2,
   );
   let copies = scene.keylines.get(key);
   let shader = copies?.[0];
@@ -628,14 +629,14 @@ function drawKeylineQuad(
   }
   // The quad is the rectangle around the copies, taken back from canvas pixels to the scene.
   shader
-    .setPosition((union[0] - view.e) / view.a, (union[1] - view.f) / view.d)
-    .setSize((union[2] - union[0]) / view.a, (union[3] - union[1]) / view.d)
+    .setPosition((left - view.e) / view.a, (top - view.f) / view.d)
+    .setSize((right - left) / view.a, (bottom - top) / view.d)
     .setDepth(depth ?? sprite.depth - 2e-6)
     .setVisible(true)
     .setUniform("uInk", INK_RGB)
     .setUniform("uAlpha", sprite.alpha)
     .setUniform("uFlipY", frame.source.flipY ? 1 : 0);
-  shares.forEach((share, index) => shader.setUniform(`uCopy${index}`, share));
+  places.forEach((place, index) => shader.setUniform(`uCopies${index}`, place));
 }
 
 /**
@@ -669,7 +670,7 @@ export function drawKeylines(
       continue;
     }
     if (grid > 0 && offsets.length === 8 && drawsAsOneQuad(sprite, view)) {
-      drawKeylineQuad(scene, view, { depth, key, sprite }, silhouette, offsets, grid);
+      drawKeylineQuad(scene, view, { depth, key, sprite }, silhouette, width, grid);
       continue;
     }
     let copies = scene.keylines.get(key);

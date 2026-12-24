@@ -7,9 +7,9 @@ import {
   drawCraftJets,
   drawKeylines,
   fillJetKeyline,
-  keylineCopies,
   keylineQuadGrid,
   keylineSilhouette,
+  keylineSpan,
   keylineSprite,
   rasterised,
 } from "./sceneHud.ts";
@@ -307,15 +307,24 @@ describe("light-field keyline kinds", () => {
 
 describe("a keyline drawn as one quad", () => {
   it("covers every copy and gives each copy's place as shares of the quad", () => {
-    const { shares, union } = keylineCopies([
-      [10, 20, 30, 60],
-      [12, 22, 32, 62],
-      [8, 18, 28, 58],
-    ]);
+    const copies: [number[], number[], number[]] = [[], [], []];
+    const axis = { at: 10, edge: -4, length: 8, scale: 1, viewAt: 100, viewScale: 2 };
 
-    expect(union).toEqual([8, 18, 32, 62]);
-    expect(shares[0]).toEqual([2 / 24, 2 / 44, 20 / 24, 40 / 44]);
-    expect(shares[2]).toEqual([0, 0, 20 / 24, 40 / 44]);
+    expect(keylineSpan(axis, 1, (value) => value, copies, 0)).toEqual([110, 130]);
+    expect(copies).toEqual([
+      [0, 16 / 20],
+      [2 / 20, 16 / 20],
+      [4 / 20, 16 / 20],
+    ]);
+  });
+
+  it("places each copy before it takes the span around them", () => {
+    const copies: [number[], number[], number[]] = [[], [], []];
+    const axis = { at: 10.2, edge: -4, length: 8, scale: 1, viewAt: 0, viewScale: 1 };
+
+    expect(keylineSpan(axis, 0.5, Math.round, copies, 2)).toEqual([6, 15]);
+    expect(copies.map((copy) => copy[2]! * 9)).toEqual([0, 0, 1]);
+    expect(copies.map((copy) => copy[3]! * 9)).toEqual([8, 8, 8]);
   });
 
   it("keeps the eight copies on a context that cannot draw the quad as they draw", () => {
