@@ -47,11 +47,6 @@ export class SvgRasters {
     return this.stale.size > 0;
   }
 
-  // Whether key waits to rasterise again at the current scale.
-  isStale(key: string): boolean {
-    return this.stale.has(key);
-  }
-
   // Records request at the current scale and returns its load size.
   request(request: SvgRequest): SvgSize {
     this.entries.set(request.key, { loaded: false, request, scale: this.current });

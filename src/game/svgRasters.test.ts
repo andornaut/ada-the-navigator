@@ -41,9 +41,7 @@ describe("SVG rasters", () => {
       rasters.loaded(request.key);
     }
     rasters.resize(4);
-    expect(rasters.isStale("ship")).toBe(true);
     expect(rasters.due((key) => key === "ship")).toEqual([ship]);
-    expect([rasters.isStale("ship"), rasters.isStale("rock")]).toEqual([false, true]);
     expect(rasters.due((key) => key === "ship")).toEqual([]);
     expect(rasters.pending).toBe(true);
     // The rock is first drawn frames later, stamped into a group.

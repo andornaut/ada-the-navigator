@@ -1332,18 +1332,6 @@ export function loadEnemyParts(scene: AssetsContext, archetype: string): void {
   scene.load.start();
 }
 
-/** The part frames of an enemy art key's drawn design, loaded or not. */
-export function enemyPartFrames(scene: AssetsContext, archetype: string): readonly Asset[] {
-  const family = familyOf(scene, archetype);
-  const parts = family ? (scene.familyParts.get(family.family) ?? []) : scene.partAssets;
-  return enemyPartsToLoad(true, () => false, parts, drawnFrameKey(family, archetype)) ?? [];
-}
-
-/** Whether an enemy art key's parts are loaded or loading. */
-export function enemyPartsStarted(scene: AssetsContext, archetype: string): boolean {
-  return scene.partLoads.has(`${familyOf(scene, archetype)?.family ?? "coral"}:${archetype}`);
-}
-
 /** Queues an SVG at the current raster scale (art/svg/rasters.ts). */
 export function queueSvg(scene: AssetsContext, request: SvgRequest): void {
   scene.load.svg(request.key, request.path, scene.rasters.request(request));

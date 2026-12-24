@@ -75,7 +75,6 @@ import {
   LIGHT_FIELD,
   lightGalaxy,
   type LoopArt,
-  MAX_IDLE_BYTES,
   missileFlame,
   missileFrame,
   missileKind,
@@ -149,7 +148,6 @@ import {
   shipTuning,
   type StoryNoses,
 } from "../model/index.ts";
-import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { FeedbackSound } from "../platform/index.ts";
 import {
   aboardGalaxy,
@@ -192,13 +190,8 @@ import {
 import { setRendering } from "./renderLoop.ts";
 import { drawAndromeda } from "./sceneAndromeda.ts";
 import {
-  enemyArtKey,
-  enemyPartFrames,
-  enemyPartsStarted,
-  familyArt,
   filterTexture,
   flightShipMask,
-  loadEnemyParts,
   loadGalaxyArt,
   loadGalaxyAsset,
   loadSvg,
@@ -212,7 +205,6 @@ import {
   rasterDrawn,
   startRockLoads,
 } from "./sceneAssets.ts";
-import { type AheadScene, kindsAhead, workAhead } from "./sceneAssets/aheadOfContact.ts";
 import {
   flightSliceMs,
   INLINE_LOAD_SLICE,
@@ -248,7 +240,6 @@ import {
   fillJetKeyline,
   fillJets,
   keylineEdges,
-  keylineSilhouette,
   keylineSprite,
 } from "./sceneHud.ts";
 import {
@@ -1633,7 +1624,6 @@ export class GameScene extends Scene {
     drawRockBreaks(this);
     drawZips(this);
     startRockLoads(this);
-    workAheadOfContact(this, flight);
     for (const impact of activeWeaponImpacts(flight)) {
       const enemyArt = this.enemyWeaponsArt;
       const shapes = impactEffect(
@@ -1899,92 +1889,4 @@ export class GameScene extends Scene {
     // The plumes' ink sits with the hull keyline, so no ink falls between hull and plume.
     this.jetKeyline.setDepth(depth + ADA_LAYERS.jetKeyline);
   }
-}
-
-// The scene's side of the work done ahead of first contact (sceneAssets/aheadOfContact.ts).
-type AheadContext = GameScene;
-
-const adapters = new WeakMap<AheadContext, AheadScene>();
-
-function adapter(scene: AheadContext): AheadScene {
-  // Only a loaded image's silhouette is kept while idle, so only that is worth building ahead.
-  const frame = (id: string) => {
-    const found = scene.textures.exists(id) ? scene.textures.getFrame(id) : undefined;
-    return found?.source.image instanceof HTMLImageElement ? found : undefined;
-  };
-  return {
-    buildSilhouette: (id) => {
-      const found = frame(id);
-      return found !== undefined && keylineSilhouette(scene, { frame: found }) !== undefined;
-    },
-    frames: (kind) => [
-      ...(familyArt(scene, kind)?.frames ?? []).map(({ id }) => id),
-      ...enemyPartFrames(scene, kind).map(({ id }) => id),
-    ],
-    heldSilhouetteBytes: () => scene.silhouettes.heldBytes(),
-    holdsSilhouette: (id) => {
-      const found = frame(id);
-      return found !== undefined && scene.silhouettes.holds(found);
-    },
-    get keylined() {
-      return scene.light;
-    },
-    loadParts: (kind) => {
-      if (enemyPartsStarted(scene, kind)) {
-        return false;
-      }
-      loadEnemyParts(scene, kind);
-      return enemyPartsStarted(scene, kind);
-    },
-    loading: () => scene.load.isLoading(),
-    partBytes: (kind) =>
-      enemyPartFrames(scene, kind).reduce((bytes, { id }) => {
-        const source = scene.textures.exists(id) ? scene.textures.get(id).source[0] : undefined;
-        return bytes + (source ? source.width * source.height * 4 : 0);
-      }, 0),
-    silhouetteAllowance: MAX_IDLE_BYTES,
-    silhouetteBytes: (id) => {
-      const found = scene.rasters.isStale(id) ? undefined : frame(id);
-      return found ? Math.max(1, found.cutWidth) * Math.max(1, found.cutHeight) * 4 : 0;
-    },
-  };
-}
-
-/**
- * One flight frame's share of the work ahead of first contact, while the flight steps or a jump
- * covers it: a paused flight nears no contact.
- */
-function workAheadOfContact(scene: AheadContext, flight: FlightState): void {
-  if (!scene.flightLive && !scene.warpCover) {
-    return;
-  }
-  let made = adapters.get(scene);
-  if (!made) {
-    made = adapter(scene);
-    adapters.set(scene, made);
-  }
-  workAhead(
-    made,
-    () => {
-      const centre = worldDelta(flightWorldContext(flight), { x: 0, y: 0 }, flight.player);
-      const present = new Set<string>();
-      for (const object of flight.objects) {
-        if (object.enemy) {
-          present.add(
-            object.id === PHANTOM_FLAGSHIP
-              ? "archie"
-              : enemyArtKey(scene, object.enemy.archetype, object.id),
-          );
-        }
-      }
-      return {
-        present: [...present],
-        spawnable: kindsAhead(flight.galaxy, Math.hypot(centre.x, centre.y)).map((kind) =>
-          enemyArtKey(scene, kind),
-        ),
-      };
-    },
-    performance.now(),
-    scene.warpCover,
-  );
 }
