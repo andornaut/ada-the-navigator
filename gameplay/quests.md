@@ -755,9 +755,11 @@ Full all-edge rendered acceptance remains unverified here.
   objective marks it at any distance. A place a story line adds to the map,
   such as Andromeda's Hidden relay, counts as a quest reveal. A search step
   reveals its search area
-  only; hidden items stay undisclosed. Places no current or completed step has
-  named keep the discoverability rules: unknown sensed places use `?`, and
-  identification shows their real icon.
+  only; hidden items stay undisclosed. Astra's line about an
+  [unfound story place](rules.md#unfound-story-place) also counts as a quest
+  reveal, but the place shows `?` until Ada identifies it. Places no current or
+  completed step has named keep the discoverability rules: unknown sensed places
+  use `?`, and identification shows their real icon.
 
 ### Marker state and presentation
 

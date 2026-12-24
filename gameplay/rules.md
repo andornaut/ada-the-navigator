@@ -149,6 +149,41 @@ point. Record time per stage, map jumps, retries and optional detours so travel,
 combat and objective time can be compared. Use measured play to tune leg
 length or activity before adding more mandatory steps.
 
+### Unfound story place
+
+Astra points Ada to a galaxy's story when exploring alone has not found it. The
+line plays when all of these hold:
+
+- The local map shows at least the galaxy's lead percentage in the table below.
+- The galaxy's story objective is still its first, "Explore the galaxy".
+- The first story place is not on the local map, neither sensed nor identified.
+
+| Value      | Setting                                          | Used by           |
+| ---------- | ------------------------------------------------ | ----------------- |
+| 40% to 60% | Lead percentage, mapped, that calls for the line | Astra's lead line |
+
+Each galaxy draws its own lead percentage once per save: a whole number in the
+range, ends included, each equally likely. It stays the same across flights and
+reloads. Restart draws again.
+
+The first story place is the one that starts the galaxy's space quest. In
+Phantom it is the nearest unbroken blockade's settlement.
+
+The [line](player-copy.md#in-flight-conversations) is actionable guidance: it
+keeps the conversation gap and its order of priority, and rechecks these
+conditions before it shows. When its first line shows:
+
+- The place joins the local map as `?` in the story tint, on the fog, and counts
+  as a [quest reveal](quests.md#marker-eligibility). Seeing it on screen shows
+  its real icon, as for any sensed place.
+- Its position is fixed from then on.
+- Ada's track moves to it if she tracks nothing or that galaxy's story quest.
+  Any other track stays.
+
+Dismissing the line keeps the reveal. The line plays once per galaxy in a save,
+and the reveal is saved. A save that already meets the conditions gets the line
+on its next flight in that galaxy.
+
 ### Dialogue navigation
 
 On Earth and in space, Next opens another dialogue page. Use Done for a
@@ -1189,7 +1224,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   test edge markers use; the fog's drawn cells may reach slightly farther. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
   charts a landmark. Discovery caches never show on the map. The one exception is a destination a quest
-  step or story line has revealed, such as Andromeda's Hidden relay: its
+  step or story line has revealed, such as Andromeda's Hidden relay or an
+  [unfound story place](#unfound-story-place): its
   icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle
   (see the map table below) that the explored area covers, rounded down. The landmark pips count charted landmarks separately. An outline-only
@@ -1918,6 +1954,7 @@ holodisks, seen conversations and greetings.
 | The calf guide                      | Resumes         | Resumes       | Calf returns to its start       | Calf returns to its start       | Calf returns to its start       | Cleared |
 | Pip's courier run                   | Resumes         | Resumes       | Pip returns to his start        | Pip returns to his start        | Pip returns to his start        | Cleared |
 | Explored area and charted landmarks | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
+| Revealed unfound story place        | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
 | Project funding                     | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
 | Achievements and lifetime progress  | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Kept    |
 | Device settings                     | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Kept    |

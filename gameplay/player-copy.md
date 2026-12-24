@@ -1193,6 +1193,11 @@ New destination mapped:
 - Astra: "Saved to the map. We can come back any time." Ada: "Good. I want to
   visit again." (happy)
 
+[Unfound story place](rules.md#unfound-story-place), once per galaxy:
+
+- Astra: "A strange waypoint has appeared on our map. We should investigate!"
+  Ada: "Let's go and see!" (happy)
+
 First landmark chart of a save, once, after the mapped line:
 
 - Astra: "Stations pay for fresh charts. We can sell this one when we dock."
