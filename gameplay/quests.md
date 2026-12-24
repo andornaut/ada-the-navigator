@@ -512,13 +512,21 @@ fit at the disk's site, use the first of these that works:
 2. Place Manta Dreadnought with fewer swarm ships, then with none, then without
    its escorts.
 3. Move the disk and its waypoint to the nearest site where the formation fits.
-4. Release the disk without a fight or a heavy reward.
+4. Release the disk without a fight, a heavy reward or a line.
 
 The formation can stand within the [calm radius](rules.md#ranges). There it stays
-idle until Ada approaches the disk or hits one of its ships.
+idle until Ada comes within the wake distance of the disk or hits one of its
+ships. A site too near an arrival moves, so that Ada does not wake the formation
+as she arrives.
 
 This also repairs a save whose waypoint has neither. If Ada is already at the
 site, the formation enters from outside her view.
+
+| Value | Setting                                                                    | Used by      |
+| ----: | -------------------------------------------------------------------------- | ------------ |
+|   300 | Wake distance from the disk, world units                                   | Idle guards  |
+|   350 | Least distance from the site to an arrival, world units                    | Disk site    |
+|   700 | Least distance from a moved site to other places and stations, world units | A moved site |
 
 Continue preserves the encounter, current flight damage and shown cues.
 Leaving Whirlpool during the unresolved encounter retains the surviving
