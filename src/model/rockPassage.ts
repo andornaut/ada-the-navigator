@@ -1,8 +1,11 @@
 import { destinationDrawn } from "../data/destinations.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { type DrawnRect, POI_ART } from "../data/poiArt.ts";
 import type { Vec } from "../data/types.ts";
 import { placementRadius } from "./asteroids.ts";
 import { hull, outlineContact, type Parts, partsReach, worldParts } from "./convex.ts";
+import { enemyPhysicalBody } from "./enemyBody.ts";
+import { liveEnemy } from "./geography.ts";
 import type { FlightState, PassageSite, SpaceObject } from "./types.ts";
 import {
   flightWorldContext,
@@ -43,8 +46,8 @@ function radiusRect(radius: number): DrawnRect {
 
 /**
  * The points of interest in flight and `sites`, each with its drawn outline: stations, drawn
- * destinations (outposts by their role, others by their radius), and landmarks and sites that
- * draw above rocks.
+ * destinations (outposts by their role, others by their radius), intact hostile stations and
+ * turret platforms, and landmarks and sites that draw above rocks.
  */
 function pointsOfInterest(flight: FlightState, sites: readonly PassageSite[]): PointOfInterest[] {
   const fromObjects = flight.objects.flatMap((object): PointOfInterest[] => {
@@ -62,6 +65,14 @@ function pointsOfInterest(flight: FlightState, sites: readonly PassageSite[]): P
         POI_ART.outposts[object.role ?? object.id] ??
         (object.id === "hub" ? POI_ART.stations[flight.galaxy] : undefined);
       return [{ at: object, outline: rectOutline(art ?? radiusRect(object.radius)) }];
+    }
+    const { enemy } = object;
+    if (
+      (enemy?.archetype === "hostileStation" || enemy?.archetype === "platform") &&
+      liveEnemy(object)
+    ) {
+      const body = enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], enemy);
+      return [{ at: object, outline: body ?? rectOutline(radiusRect(object.radius)) }];
     }
     return [];
   });

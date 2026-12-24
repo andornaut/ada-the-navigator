@@ -8,15 +8,19 @@ import { describe, expect, it, vi } from "vitest";
 import { drawnRockId, footprintOutline, playDepth, rockArt } from "../art/asteroidArt.ts";
 import { debrisFrame, debrisMarks, debrisPiece, readDebrisArt } from "../art/debrisArt.ts";
 import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
+import { CONTENT } from "../data/content.ts";
+import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
+import { createEnemy } from "../model/ai/index.ts";
 import { rockFrame } from "../model/asteroids.ts";
 import { debrisPieceIndex } from "../model/debrisBody.ts";
 import { carriesStardust } from "../model/drops.ts";
 import { explorationWreckSite } from "../model/explorationWrecks.ts";
+import { createFlight } from "../model/flight/index.ts";
 import { ORE_FIELD_ROLE } from "../model/oreFields.ts";
 import { orePickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
-import { rockPassing } from "../model/rockPassage.ts";
+import { rockPassing, updateRockPassage } from "../model/rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
 import type { FlightEvent, SpaceObject } from "../model/types.ts";
 import type { RockBreak } from "./sceneEffects.ts";
@@ -423,6 +427,32 @@ describe("crystal rock rendering", () => {
     f.context.drawObject(f.scene, rock("asteroid-h1", "full"));
     expect(f.rockFrameTexture.mock.calls[0]![1].id).toBe("asteroid-h1");
   });
+});
+
+it("draws a rock beneath a hostile station until the station is destroyed", () => {
+  const f = fixture();
+  const at = { x: 40, y: 80 };
+  const definition = enemyActorDefinition(5, "hostileStation", "station");
+  const identity = { archetype: "hostileStation", id: "station", packId: null, phase: 0 } as const;
+  const station: SpaceObject = {
+    ...at,
+    enemy: createEnemy(definition, identity, at),
+    hp: definition.hp,
+    id: "station",
+    kind: "enemy",
+    radius: 130,
+  };
+  const { id: asteroid } = ASTEROID_ART.asteroids[0]!;
+  const rock: SpaceObject = { ...at, asteroid, hp: 5, id: "rock", kind: "rock", radius: 18 };
+  const flight = createFlight(CONTENT, 5, 173, { known: [] });
+  flight.objects = [rock, station];
+  updateRockPassage(20, 1000, [], flight);
+  f.context.drawObject(f.scene, rock);
+  expect(f.sprite.setDepth).toHaveBeenLastCalledWith(passingRockDepth(140));
+  station.hp = 0;
+  updateRockPassage(20, 1000, [], flight);
+  f.context.drawObject(f.scene, rock);
+  expect(f.sprite.setDepth).toHaveBeenLastCalledWith(playDepth(140));
 });
 
 describe("ore quantity rendering", () => {

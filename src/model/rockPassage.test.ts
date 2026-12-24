@@ -366,3 +366,78 @@ describe("a rock partly beneath a point of interest", () => {
     expect(boulder.velocity).toBeDefined();
   });
 });
+
+describe.each([
+  [1, "platform"],
+  [2, "hostileStation"],
+  [5, "hostileStation"],
+  [6, "hostileStation"],
+] as const)("a rock under a hostile hull in galaxy %i (%s)", (galaxy, archetype) => {
+  /** The hull at `at` with a boulder over its centre, and Ada out of its sight. */
+  function covered() {
+    const flight = createFlight(CONTENT, galaxy, 173, progress);
+    flight.player = { x: at.x, y: at.y + 1200 };
+    flight.velocity = { x: 0, y: 0 };
+    // The region's own rocks generate on the first step; only the hull and boulder remain.
+    stepFlight(CONTENT, 0.001, idle, flight);
+    const definition = enemyActorDefinition(galaxy, archetype, "hull");
+    const identity = { archetype, id: "hull", packId: null, phase: 0 };
+    const hull: SpaceObject = {
+      ...at,
+      enemy: createEnemy(definition, identity, at),
+      hp: definition.hp,
+      id: "hull",
+      kind: "enemy",
+      persistent: true,
+      radius: definition.sizeRatio * CONTENT.tuning.flight.shipRadius,
+    };
+    const boulder = rock("boulder", smallest, { ...at });
+    flight.objects = [boulder, hull];
+    flight.shots = [];
+    return { boulder, flight, hull };
+  }
+
+  it("draws beneath it, and is solid and level with ships again once it is destroyed", () => {
+    const { boulder, flight, hull } = covered();
+    updateRockPassage(GAP, RANGE, [], flight);
+    expect(rockPassing(boulder)).toBe(true);
+    expect(coveredContact(at, boulder)).toBe(true);
+    hull.enemy!.hp = 0;
+    updateRockPassage(GAP, RANGE, [], flight);
+    expect(rockPassing(boulder)).toBe(false);
+    expect(coveredContact(at, boulder)).toBe(false);
+  });
+
+  it("takes no hit from Ada's shot, which hits the hull", () => {
+    const { boulder, flight, hull } = covered();
+    const total = () =>
+      hull.enemy!.hp + hull.enemy!.hardpoints.reduce((sum, { hp }) => sum + hp, 0);
+    const before = total();
+    flight.shots.push({
+      damage: 1,
+      enemy: false,
+      hitIds: [],
+      id: "shot",
+      life: 1,
+      piercing: false,
+      velocity: { x: 0, y: -600 },
+      x: at.x,
+      y: at.y + 10,
+    });
+    for (let index = 0; index < 20; index++) {
+      stepFlight(CONTENT, 0.02, idle, flight);
+    }
+    expect(boulder.hp).toBe(5);
+    expect(total()).toBeLessThan(before);
+  });
+
+  it.each([
+    ["a debris-river rock", { river: { arc: 0, current: "current:0,0" } }],
+    ["whale quest debris", { id: "whale-debris:0" }],
+  ])("leaves %s solid", (_, fields) => {
+    const { boulder, flight } = covered();
+    Object.assign(boulder, fields);
+    updateRockPassage(GAP, RANGE, [], flight);
+    expect(rockPassing(boulder)).toBe(false);
+  });
+});
