@@ -1342,7 +1342,10 @@ into a station's or destination's exclusion zone or the Needle channel is still
 rejected. There is no pathfinder or reachability oracle.
 
 Every flight frame runs whole slices only. Time under one slice carries to
-the next frame. Time past the frame limit is dropped: on a device that cannot
+the next frame. A late frame takes its two or three slices as one longer slice,
+which costs the device one step. Ships move in pieces of at most 4 world units
+and shots in pieces of at most 5, every weapon fires at its own times within the
+slice, and timers count seconds, so a longer slice changes no rate or range. Time past the frame limit is dropped: on a device that cannot
 keep up, flight runs slower than real time instead of skipping ahead. A frame
 that runs no slice adds nothing (pause, hidden tab).
 
@@ -1350,7 +1353,7 @@ Observation values:
 
 | Value                    | Setting                                   |
 | ------------------------ | ----------------------------------------- |
-| Simulation slice         | Exactly 1/60 second                       |
+| Simulation slice         | 1/60 second; 1/30 or 1/20 in a late frame |
 | Frame time limit         | 50 ms (3 slices); longer time is dropped  |
 | Line-of-sight check rate | 10 Hz                                     |
 | Perception radius        | 1000 world units, for every enemy         |

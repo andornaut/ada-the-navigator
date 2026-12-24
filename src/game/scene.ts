@@ -1118,19 +1118,18 @@ export class GameScene extends Scene {
         this.flightStepClock = clock;
         // A Use press waits for the next step when this frame banks less than one.
         this.flightUseHeld = steps === 0 && input.use;
-        // One flight step: false once flight stops.
+        // Every step this frame banked, taken as one: a late frame that took two or three would
+        // make the next one late too. False once flight stops.
         const stepFlight = (): boolean => {
           const previousWeapon = flight.weapon;
-          this.flightClock += FLIGHT_FRAME_STEPS.stepMs;
+          this.flightClock += steps * FLIGHT_FRAME_STEPS.stepMs;
           const shieldLost = this.model.step(
-            SIMULATION_STEP_SECONDS,
-            input,
+            steps * SIMULATION_STEP_SECONDS,
+            { ...input, wholeStep: true },
             openDetails,
             desktopDialogue,
             !this.enabled || this.controls.navigationCovered(),
           );
-          // Use is a press. Movement and weapon inputs stay held across the frame's steps.
-          input.use = false;
           const [handoff] = this.model.drainRescueHandoffs();
           if (handoff) {
             this.rescueHandoff = { flight, handoff, started: flight.time };
@@ -1141,12 +1140,8 @@ export class GameScene extends Scene {
           startZips(this, this.flightClock);
           return this.canStepFlight(flight);
         };
-        for (let index = 0; index < steps; index++) {
-          if (!stepFlight()) {
-            // A stopped flight drops the rest of the frame's time.
-            this.flightStepClock = holdStepClock(this.flightStepClock);
-            break;
-          }
+        if (steps > 0 && !stepFlight()) {
+          this.flightStepClock = holdStepClock(this.flightStepClock);
         }
       } else {
         holdFlight();

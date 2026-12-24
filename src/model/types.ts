@@ -60,6 +60,11 @@ export interface FlightInput {
     readonly x: number;
     readonly y: number;
   };
+  /**
+   * Takes the whole step at once, as a late frame does; absent, flight takes it in slices of
+   * SIMULATION_STEP_SECONDS.
+   */
+  wholeStep?: boolean;
   /** The device's reduced-motion setting, which times and places destruction drops. */
   reducedMotion?: boolean;
   /** The drawn landmarks and exploration sites used for rock passage. */

@@ -1024,6 +1024,7 @@ describe("in-flight weapon selection", () => {
       openDetails: () => {},
       startRockBreaks: () => {},
       startZips: () => {},
+      steps: 1,
       takeFlightAudio,
       time: 0,
     });

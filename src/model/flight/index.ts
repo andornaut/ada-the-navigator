@@ -874,6 +874,45 @@ function obstacleStop(
 
 const enemyBeamContact = { crossbowFrame, damage, obstacleStop, touchesAda };
 
+/**
+ * Fires Ada's weapon as often in a long slice as in short ones: its cooldown runs down in steps of
+ * SIMULATION_STEP_SECONDS, and a shot from a later one starts that much later.
+ */
+function stepPlayerWeapon(
+  content: GameContent,
+  slice: number,
+  firing: boolean,
+  viewportWidth: number,
+  flight: FlightState,
+  events: FlightEvent[],
+  shotDelays: Map<string, number>,
+): void {
+  const steps = Math.max(1, Math.round(slice / SIMULATION_STEP_SECONDS));
+  const step = slice / steps;
+  for (let index = 0; index < steps; index++) {
+    flight.fireCooldown = Math.max(0, flight.fireCooldown - step);
+    if (!firing || flight.fireCooldown > 0) {
+      continue;
+    }
+    const delay = index * step;
+    const held = new Set(flight.shots);
+    const waiting = new Set(flight.pendingPellets);
+    firePlayerWeapon(weaponReleaseContact, content, viewportWidth, flight.facing, flight, events);
+    if (delay > 0) {
+      for (const shot of flight.shots) {
+        if (!held.has(shot)) {
+          shotDelays.set(shot.id, delay);
+        }
+      }
+      for (const pellet of flight.pendingPellets ?? []) {
+        if (!waiting.has(pellet)) {
+          pellet.delay += delay;
+        }
+      }
+    }
+  }
+}
+
 export function stepFlight(
   content: GameContent,
   dt: number,
@@ -911,7 +950,7 @@ export function stepFlight(
   const oreBefore = flight.shieldOreSpent ?? 0;
   let remaining = dt;
   while (remaining > 1e-9 && flight.shield > 0) {
-    const slice = Math.min(remaining, SIMULATION_STEP_SECONDS);
+    const slice = input.wholeStep ? remaining : Math.min(remaining, SIMULATION_STEP_SECONDS);
     remaining -= slice;
     const shieldAtStart = flight.shield;
     flight.time += slice;
@@ -945,7 +984,6 @@ export function stepFlight(
       settleAda(sceneryResolution, content, flight);
     }
     ageFlashes(slice, flight);
-    flight.fireCooldown = Math.max(0, flight.fireCooldown - slice);
     if (!aiming && input.turn) {
       const facing = flight.facing;
       flight.facing = turnToward(
@@ -956,17 +994,16 @@ export function stepFlight(
       );
       settleAda(sceneryResolution, content, flight);
     }
-    if ((input.fire ?? aiming) && flight.fireCooldown <= 0) {
-      firePlayerWeapon(
-        weaponReleaseContact,
-        content,
-        input.viewportWidth ?? SCREEN.width,
-        flight.facing,
-        flight,
-        events,
-      );
-    }
     const shotDelays = new Map<string, number>();
+    stepPlayerWeapon(
+      content,
+      slice,
+      input.fire ?? aiming,
+      viewportWidth,
+      flight,
+      events,
+      shotDelays,
+    );
     const withheld = enemies(
       viewport,
       content,
