@@ -162,6 +162,7 @@ const LAYERS: readonly Layer[] = [
   {
     band: "Support",
     holds: (path) =>
+      path === "src/testGlobals.ts" ||
       path === "src/testSetup.ts" ||
       /^src\/(?:build|testing|tests)\//u.test(path) ||
       path.startsWith("tools/"),

@@ -3,14 +3,19 @@ import { join } from "node:path";
 
 /** What replaces a module, a global or the clock, which later files in a worker would meet. */
 const REPLACES = [
-  /\bvi\.(?:doMock|hoisted|mock|resetModules|stubEnv|stubGlobal|useFakeTimers)\b/u,
+  /\bvi\s*\.\s*(?:doMock|hoisted|mock|resetModules|stubEnv|stubGlobal|useFakeTimers)\b/u,
   /\bglobalThis\.\w+ = /u,
   /\bObject\.(?:assign|defineProperty)\(globalThis\b/u,
 ];
 
+/** Files that load art, scenes or screens, which get workers without the model tests' memory. */
+const VIEWS = /^src\/(?:art|game|ui)\//u;
+
 /**
  * Vitest's projects: a file that replaces modules, globals or the clock runs isolated, and the
- * others share each worker's loaded modules, so a worker evaluates the model once.
+ * others share each worker's loaded modules, so a worker evaluates the model once. A shared file
+ * that leaves a global changed all the same fails in src/testGlobals.ts. Functions that keep
+ * results by part of their arguments need the game's own arguments in a shared file.
  */
 export function testProjects(repoRoot: string) {
   const files = globSync("src/**/*.test.ts", { cwd: repoRoot });
@@ -18,11 +23,23 @@ export function testProjects(repoRoot: string) {
     const source = readFileSync(join(repoRoot, file), "utf8");
     return REPLACES.some((pattern) => pattern.test(source));
   });
+  const shared = files.filter((file) => !isolated.includes(file));
   return [
     { extends: true as const, test: { include: isolated, isolate: true, name: "isolated" } },
-    {
-      extends: true as const,
-      test: { exclude: isolated, include: ["src/**/*.test.ts"], isolate: false, name: "shared" },
-    },
+    sharing(
+      "model",
+      shared.filter((file) => !VIEWS.test(file)),
+    ),
+    sharing(
+      "views",
+      shared.filter((file) => VIEWS.test(file)),
+    ),
   ];
+}
+
+function sharing(name: string, include: string[]) {
+  return {
+    extends: true as const,
+    test: { include, isolate: false, name, setupFiles: ["src/testGlobals.ts"] },
+  };
 }

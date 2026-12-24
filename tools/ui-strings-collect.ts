@@ -60,6 +60,7 @@ const shippedScript = (path: string) =>
   !path.startsWith("src/testing/") &&
   !path.startsWith("src/tests/") &&
   !path.startsWith("src/build/") &&
+  path !== "src/testGlobals.ts" &&
   path !== "src/testSetup.ts";
 
 // A script's string literals and template text, cooked so escapes resolve, and the module

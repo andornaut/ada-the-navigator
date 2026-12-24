@@ -45,7 +45,7 @@ const PHASER_FILES = [
   "src/entry/main.ts",
   ...PHASER_MODULES.flatMap((module) => [`src/${module}.ts`, `src/${module}.test.ts`]),
 ];
-const TEST_FILES = ["src/**/*.test.ts", "src/testSetup.ts"];
+const TEST_FILES = ["src/**/*.test.ts", "src/testGlobals.ts", "src/testSetup.ts"];
 // The Kit's Phaser test stubs, which load no Phaser: only tests import them.
 const KIT_PHASER_STUBS = [
   "@andornaut/game-kit/test/phaser/loaderStub",

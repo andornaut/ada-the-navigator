@@ -50,6 +50,13 @@ tests/container/run exec env ADA_LAUNCH_SEED=<n> \
   node node_modules/vitest/vitest.mjs run --configLoader runner <test files>
 ```
 
+Test files share each worker's loaded modules unless they replace a module, a
+global or the clock, which `src/build/testProjects.ts` reads from their source.
+`src/testGlobals.ts` undoes a shared file's spies, freezes the game's data and
+fails a file that leaves a global, the clock or the environment changed. It
+cannot see a cache inside a module: a shared file calls a function that caches by
+part of its arguments only with the arguments the game uses.
+
 Default Vitest runs the pacing tool's bounded contracts. Run the full generation
 parity sweep and scripted pacing assertions on demand in the isolated container:
 
