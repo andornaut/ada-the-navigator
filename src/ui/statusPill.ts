@@ -483,7 +483,7 @@ ${SHIELD_PILL.bars
 }
 .ada-controls .ada-status-charts{
   margin-right:${units(STATUS_PILL.iconGap)};
-  ${cargoIcon(uiIconUrl("icon-job-survey"))}
+  ${cargoIcon(uiIconUrl("icon-chart-20"))}
 }
 .ada-controls .ada-status-cargo[data-kind=carrying]{
   ${cargoIcon(CARGO_ICONS.carrying)}

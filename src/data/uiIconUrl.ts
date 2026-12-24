@@ -12,6 +12,7 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   "icon-browser-menu": "icons-16x16.svg",
   "icon-cargo-20": "icons-20x20.svg",
   "icon-cargo-20-disabled": "icons-20x20-disabled.svg",
+  "icon-chart-20": "icons-20x20.svg",
   "icon-fps-counter": "icons-16x16.svg",
   "icon-holodisk": "icons-16x16.svg",
   "icon-holodisk-20": "icons-20x20.svg",
