@@ -148,7 +148,6 @@ function laneNodes(end: number, line: Line, start: number): Lane["nodes"] {
 }
 
 interface PlacedBand {
-  readonly alpha: number;
   readonly band: DriftTile["bands"][number];
   readonly lane: Lane;
   readonly line: Line;
@@ -173,8 +172,8 @@ function buildPart(
     0,
   );
   const vertices = new Float32Array((marksStart + 4 * marksHeld) * VERTEX);
-  const bands = placed.map(({ alpha, band, lane, line, s }, index): LaneBand => {
-    const u = rampU(alpha, atlas.width);
+  const bands = placed.map(({ band, lane, line, s }, index): LaneBand => {
+    const u = rampU(1, atlas.width);
     const v = rampV(atlas.height, atlas.colors.indexOf(band.color));
     const cut = band.length / BAND_CUTS;
     for (let step = 0; step <= BAND_CUTS; step++) {
@@ -244,10 +243,9 @@ function trailPart(
         .flatMap((band) => {
           const found: PlacedBand[] = [];
           for (let s = band.s; s + band.length <= length + art.overrun; s += art.tile.length) {
-            const density = densityAt(lane, s + band.length / 2);
-            const alpha = clamp01((density - band.from) / art.fade);
-            if (s >= 0 && alpha > 0) {
-              found.push({ alpha, band, lane, line, s });
+            // Whole or not at all, so every edge is opaque.
+            if (s >= 0 && densityAt(lane, s + band.length / 2) > band.from) {
+              found.push({ band, lane, line, s });
             }
           }
           return found;
@@ -284,7 +282,7 @@ function lookalikePart(
     tiled: false,
     to: length / 2,
   };
-  const placed = art.patch.bands.map((band) => ({ alpha: 1, band, lane, line, s: band.s }));
+  const placed = art.patch.bands.map((band) => ({ band, lane, line, s: band.s }));
   return buildPart(art, atlas, lookalike, Math.hypot(length, width), [lane], placed);
 }
 

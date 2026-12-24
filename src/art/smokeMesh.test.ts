@@ -5,7 +5,7 @@ import { armPoint, trailLayout } from "../model/index.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 import type { FeaturePart } from "./featureMesh.ts";
 import { readSmokeArt, type SmokeRibbon } from "./smokeArt.ts";
-import { readSmoke, thinRibbon } from "./smokeMesh.ts";
+import { bankAlpha, readSmoke, thinRibbon } from "./smokeMesh.ts";
 
 const DATA = publicJson(GALAXY_MANIFESTS.get(6)!.links.smoke!) as Record<string, unknown>;
 const ART = readSmokeArt(DATA)!;
@@ -108,6 +108,24 @@ describe("smoke mesh", () => {
     expect(Math.max(...outside.map(({ x, y }) => Math.hypot(x, y)))).toBeLessThan(
       TRAIL_RULES.armLength + TRAIL_RULES.armWidth / 2,
     );
+  });
+
+  it("keeps every wisp opaque at rest, and only ever fades one while the bank thins", () => {
+    const { density, wisps } = ART.bank;
+    for (const { from } of wisps) {
+      const steps = Array.from({ length: 101 }, (_, step) => bankAlpha(ART, step / 100, from));
+      expect(steps[0]).toBe(from < density.whole ? 1 : 0);
+      expect(steps.at(-1)).toBe(from < density.thinned ? 1 : 0);
+      expect(steps).toEqual([...steps].sort((a, b) => b - a));
+    }
+    const [part] = build();
+    const least = (cleared: number) => {
+      part!.fill({ ...ALL, cleared, seconds: 0 });
+      return Math.min(...quads(part!).flatMap((quad) => quad.map(({ alpha }) => alpha)));
+    };
+    expect(least(0)).toBeCloseTo(1, 4);
+    expect(least(0.5)).toBeLessThan(0.99);
+    expect(least(1)).toBeCloseTo(1, 4);
   });
 
   it("leaves a quarter of the bank once cleared, and the trail as it was", () => {

@@ -38,8 +38,8 @@ const TONES = ["body", "light"] as const;
 
 /** A wisp's points from its middle's `s` along a line and `d` across it, for each of its tones. */
 interface PlacedWisp {
-  /** The density where it lies; none for a bank's, whose density changes. */
-  readonly density?: number;
+  /** Whether it lies in a bank, which thins. */
+  readonly banked: boolean;
   readonly points: readonly SmokeRibbon[];
   readonly wisp: SmokeWisp;
 }
@@ -146,9 +146,7 @@ function buildPart(
   };
   const starts: number[][] = [];
   let vertex = 0;
-  for (const [index, { density, wisp }] of placed.entries()) {
-    const alpha = density === undefined ? 1 : clamp01((density - wisp.from) / art.fade);
-    const ribbons = drawn[index]!;
+  for (const [index, ribbons] of drawn.entries()) {
     const corners = ribbons.flat(2);
     const xs = corners.map(([x]) => x);
     const ys = corners.map(([, y]) => y);
@@ -156,7 +154,6 @@ function buildPart(
     wisps.first[index] = vertex;
     wisps.left[index] = Math.min(...xs);
     wisps.right[index] = Math.max(...xs);
-    wisps.shown[index] = alpha;
     wisps.top[index] = Math.min(...ys);
     const quads: number[] = [];
     for (const [row, ribbon] of ribbons.entries()) {
@@ -166,7 +163,7 @@ function buildPart(
         }
         for (const at of sides) {
           vertices.set(
-            [...at, rampU(alpha, TEXTURE.width), rampV(TEXTURE.height, row)],
+            [...at, rampU(1, TEXTURE.width), rampV(TEXTURE.height, row)],
             vertex * VERTEX,
           );
           vertex++;
@@ -177,14 +174,12 @@ function buildPart(
     starts.push(quads);
   }
   const quadStarts = Uint32Array.from(starts.flat());
-  const { density } = art.bank;
   // The bank's wisps come first, and only they change.
-  const banked = placed.filter((wisp) => wisp.density === undefined).length;
+  const banked = placed.filter((wisp) => wisp.banked).length;
   const part: FeaturePart = {
     ...quadList(quadStarts.length, vertex),
     fill: (frame) => {
-      const now = lerp(density.whole, density.thinned, frame.cleared);
-      fillPart(art.fade, banked, now, frame, part, quadStarts, wisps);
+      fillPart(art, banked, frame, part, quadStarts, wisps);
     },
     ...(id === undefined ? {} : { id }),
     origin,
@@ -221,11 +216,23 @@ function quadInView(first: number, frame: FeatureFrame, vertices: Float32Array):
   return inView(bottom, frame, left, right, top);
 }
 
-/** Lists the ribs in view, those of the first `banked` wisps at the bank's `density`. */
+/** The opacity of a bank's wisp once the bank is `cleared`, from 0 to 1: whole or 0 at both ends. */
+export function bankAlpha(
+  { bank: { density }, fade }: Pick<SmokeArt, "bank" | "fade">,
+  cleared: number,
+  from: number,
+): number {
+  if (from < density.thinned) {
+    return 1;
+  }
+  const now = lerp(density.whole + fade, density.thinned, cleared);
+  return from < density.whole ? clamp01((now - from) / fade) : 0;
+}
+
+/** Lists the ribs in view, those of the first `banked` wisps as their bank thins. */
 function fillPart(
-  fade: number,
+  art: SmokeArt,
   banked: number,
-  density: number,
   frame: FeatureFrame,
   part: FeaturePart,
   quadStarts: Uint32Array,
@@ -244,7 +251,7 @@ function fillPart(
       continue;
     }
     if (index < banked) {
-      const alpha = clamp01((density - wisps.from[index]!) / fade);
+      const alpha = bankAlpha(art, frame.cleared, wisps.from[index]!);
       if (alpha === 0) {
         continue;
       }
@@ -273,6 +280,7 @@ function placePart(
   const { bank } = art;
   const { density, length, wisps } = art.trail;
   const placed: PlacedWisp[] = bank.wisps.map((wisp) => ({
+    banked: true,
     points: wispPoints(art.shapes, wisp),
     wisp,
   }));
@@ -284,7 +292,7 @@ function placePart(
       everyPoint(along, (s) => s >= 0) &&
       everyPoint(points, (x, y) => Math.hypot(x, y) >= bank.radius)
     ) {
-      placed.push({ density: at, points, wisp: mark });
+      placed.push({ banked: false, points, wisp: mark });
     }
   }
   return buildPart(art, trail.place, placed, trail.id);
@@ -293,7 +301,7 @@ function placePart(
 function lookalikePart(art: SmokeArt, lookalike: TrailLayout["lookalikes"][number]): FeaturePart {
   const line = lookalikeLine(lookalike);
   const placed = art.patch.wisps.map((wisp) => ({
-    density: Infinity,
+    banked: false,
     points: bend(line, wispPoints(art.shapes, wisp)),
     wisp,
   }));

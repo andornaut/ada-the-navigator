@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { TRAIL_RULES } from "../data/featureTrails.ts";
 import { armDirection, armPoint, trailLayout } from "../model/index.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
+import { rampU } from "./colourRamps.ts";
 import type { FeatureView } from "./featureMesh.ts";
 import { readSeedDriftArt } from "./seedDriftArt.ts";
 import { seedDriftAtlas } from "./seedDriftAtlas.ts";
@@ -104,6 +105,19 @@ describe("seed drift mesh", () => {
         const values = shown.map((entry) => entry[key]);
         expect(values, key).toEqual([...values].sort((a, b) => a - b));
       }
+    }
+  });
+
+  it("draws every band opaque", () => {
+    for (const part of build()) {
+      fill(part, 0, { bottom: 1e5, left: -1e5, right: 1e5, top: -1e5 });
+      const bands = quads(part)
+        .slice(0, part.quads - part.marks)
+        .flat();
+      expect(bands.length).toBeGreaterThan(0);
+      expect(new Set(bands.map(({ u }) => u))).toEqual(
+        new Set([Math.fround(rampU(1, ATLAS.width))]),
+      );
     }
   });
 
