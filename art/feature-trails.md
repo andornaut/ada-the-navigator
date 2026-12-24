@@ -23,7 +23,7 @@ without a corner.
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tile    | The marks repeat every `tile.length` along the arm: a mark's `s` is its tile position plus `k` tiles, for every whole `k`, -1 included                                                   |
 | Density | `g(s)` runs evenly from `density.tip` at the tip to `density.place` at the place and stays there beyond it                                                                               |
-| Alpha   | `clamp((g - from) / fade, 0, 1)`, with `g` at the mark, or at the middle of a band. Draw nothing at 0                                                                                    |
+| Alpha   | A band is whole when `g` at its middle is above its `from`, else not drawn. A seed or spore, which moves, has `clamp((g - from) / fade, 0, 1)` with `g` at the mark. Draw nothing at 0   |
 | Band    | From `s` to `s + length`: for each `[u, h]` of `profile`, the edge points `P(s + u length, d + h half)` and `P(s + u length, d - h half)`, joined smoothly into one flat fill of `color` |
 | Ends    | Skip a band that starts before the tip or ends more than `overrun` past the place. Draw seeds and spores from 0 to `ARM` only                                                            |
 | Seed    | `seedShape` scaled by the size and turned to the arm's direction on screen plus `turn` degrees: `body`, `shade`, then the `glint` stroke, in the seed's tone                             |
@@ -63,19 +63,21 @@ settlement; round it the wisps circle one way and lean inwards.
 
 Lengths are world units, and every point goes through the view projection.
 
-| Part   | Rule                                                                                                                                                                                                                                                         |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Shape  | `shapes[k]` holds two closed outlines, `body` and `light`, for a wisp of length 1 from its tail at `x` 0 to its curl at `x` 1. Fill `body` with `tones.body`, then `light` with `tones.light`                                                                |
-| Wisp   | A tuple `[x, y, from, shape, length, angle, side]`. A shape point `(a, b)` lies `(a - 0.5) length` along the wisp's `angle` (radians) and `b length side` across it, from its middle `(x, y)`                                                                |
-| Alpha  | `clamp((g - from) / fade, 0, 1)` for the density `g` at the wisp's middle. Draw nothing at 0                                                                                                                                                                 |
-| Bank   | `bank.wisps`, `(x, y)` in world axes from the settlement, all within `bank.radius`. `g` is `density.whole` while the settlement is blockaded and `density.thinned` after, moving evenly from one to the other over `thinSeconds`                             |
-| Trail  | `trail.wisps`, `x` along the arm from its tip and `y` across it, repeating every `trail.length` as the [seed drift](#seed-drift) does. Each point follows the arm's bend. `g` runs evenly from `density.tip` at the tip to `density.place` at the settlement |
-| Ends   | Skip a trail wisp that starts before the tip or reaches inside `bank.radius`, so trail and bank never overlap                                                                                                                                                |
-| Patch  | `patch.wisps`, the [lookalike](#lookalike), 1200 by 500, from its centre and always whole. Its curls lie at both ends, so it points nowhere. Turn it to any angle, and mirror it for variety                                                                 |
-| Motion | None                                                                                                                                                                                                                                                         |
+| Part     | Rule                                                                                                                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shape    | `shapes[k]` holds two closed outlines, `body` and `light`, for a wisp of length 1 from its tail at `x` 0 to its curl at `x` 1. Fill `body` with `tones.body`, then `light` with `tones.light`                                                                |
+| Wisp     | A tuple `[x, y, from, shape, length, angle, side]`. A shape point `(a, b)` lies `(a - 0.5) length` along the wisp's `angle` (radians) and `b length side` across it, from its middle `(x, y)`                                                                |
+| Alpha    | At rest a wisp is whole when the density `g` at its middle is above its `from`, else not drawn, so every edge is opaque                                                                                                                                      |
+| Thinning | Over `thinSeconds`, `g` runs evenly from `density.whole + fade` to `density.thinned`. A wisp with `from` below `density.thinned` stays whole. Any other has `clamp((g - from) / fade, 0, 1)`, which ends at 0                                                |
+| Bank     | `bank.wisps`, `(x, y)` in world axes from the settlement, all within `bank.radius`. `g` is `density.whole` while the settlement is blockaded and `density.thinned` after. Only the bank thins; the trail stays                                               |
+| Trail    | `trail.wisps`, `x` along the arm from its tip and `y` across it, repeating every `trail.length` as the [seed drift](#seed-drift) does. Each point follows the arm's bend. `g` runs evenly from `density.tip` at the tip to `density.place` at the settlement |
+| Ends     | Skip a trail wisp that starts before the tip or reaches inside `bank.radius`, so trail and bank never overlap                                                                                                                                                |
+| Patch    | `patch.wisps`, the [lookalike](#lookalike), 1200 by 500, from its centre and always whole. Its curls lie at both ends, so it points nowhere. Turn it to any angle, and mirror it for variety                                                                 |
+| Motion   | None                                                                                                                                                                                                                                                         |
 
 No two wisps touch, so nothing is drawn over another wisp. At their densest they cover
-about a fifth of a view. On Phantom's `#514955` (WCAG) the body `#6a5880` is 1.36:1 and
+about a fifth of a view, and at most 26%. An outline may be simplified by up to 0.75
+logical px. On Phantom's `#514955` (WCAG) the body `#6a5880` is 1.36:1 and
 the light `#8a74a4` 2.10:1.
 
 ## Spent rocks
