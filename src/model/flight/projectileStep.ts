@@ -1,5 +1,6 @@
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
+import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { outlineContact, type Parts } from "../convex.ts";
@@ -82,7 +83,15 @@ export function createProjectileStep({
     flight: FlightState,
     events: FlightEvent[],
     shotDelays: ReadonlyMap<string, number>,
+    adaTravel: Vec,
   ): void {
+    // A long step's shots meet Ada where she was in each of its slices, not only where she ends.
+    const slices = Math.max(1, Math.round(dt / SIMULATION_STEP_SECONDS));
+    const adaEnd = { ...flight.player };
+    const adaAt = (elapsed: number): Vec => {
+      const ahead = 1 - Math.min(slices, Math.ceil((elapsed / dt) * slices - 1e-9)) / slices;
+      return { x: adaEnd.x - adaTravel.x * ahead, y: adaEnd.y - adaTravel.y * ahead };
+    };
     // How far each scenery object reaches for a shot of each radius, found once per step: its
     // shape and the shot's radius decide it.
     const reaches = new Map<number, Map<SpaceObject, number>>();
@@ -129,6 +138,9 @@ export function createProjectileStep({
         shot.y = next.y;
         canonicalPosition(flight, shot);
         if (shot.enemy) {
+          if (slices > 1) {
+            Object.assign(flight.player, adaAt(dt - elapsed + (travelTime * (i + 1)) / steps));
+          }
           const struck = touchesAda(flight, shot, radius);
           if (struck && adaProtected(flight)) {
             shot.life = 0;
@@ -170,6 +182,7 @@ export function createProjectileStep({
         }
         strike(content, shot, flight, events, from);
       }
+      Object.assign(flight.player, adaEnd);
       // A missile still flying at the end of its reach explodes where it is.
       const reachEnd = shot.life > 0 && shot.life <= elapsed;
       shot.life = Math.max(0, shot.life - elapsed);

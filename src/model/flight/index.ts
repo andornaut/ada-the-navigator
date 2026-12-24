@@ -994,6 +994,7 @@ export function stepFlight(
       );
       settleAda(sceneryResolution, content, flight);
     }
+    const playerTravel = worldDelta(flightWorldContext(flight), playerBeforeMove, flight.player);
     const shotDelays = new Map<string, number>();
     stepPlayerWeapon(
       content,
@@ -1008,7 +1009,7 @@ export function stepFlight(
       viewport,
       content,
       slice,
-      worldDelta(flightWorldContext(flight), playerBeforeMove, flight.player),
+      playerTravel,
       admitEnemy,
       flight,
       events,
@@ -1069,7 +1070,7 @@ export function stepFlight(
       }
     }
     releasePendingPellets(strike, content, slice, flight, events, shotDelays);
-    shots(content, slice, flight, events, shotDelays);
+    shots(content, slice, flight, events, shotDelays, playerTravel);
     stepMines(damage, slice, flight);
     stepWrecks(content, slice, input.reducedMotion ?? false, flight);
     for (const object of flight.objects) {
