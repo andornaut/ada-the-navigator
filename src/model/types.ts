@@ -111,6 +111,8 @@ export interface SpaceObject extends Vec {
   river?: { arc: number; current: string; distance?: number; maxHp?: number };
   /** The spin frame an ore field rock starts on (art/cartwheel-props.md "Ore field"). */
   spinStart?: number;
+  /** The frame a rock that never spins holds (art/whirlpool.md "Marlo's rocks"). */
+  stillFrame?: number;
   radius: number;
   hp: number;
   role?: string;

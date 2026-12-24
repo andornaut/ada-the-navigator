@@ -1408,14 +1408,9 @@ export function drawAsteroidSprite(
   scale = 1,
 ): void {
   const flight = scene.model.state.flight!;
-  const frame = rockFrame(
-    art,
-    flight.seed,
-    scene.reducedMotion,
-    object.id,
-    flight.time,
-    object.spinStart,
-  );
+  const frame =
+    object.stillFrame ??
+    rockFrame(art, flight.seed, scene.reducedMotion, object.id, flight.time, object.spinStart);
   const texture = rockFrameTexture(scene, art, frame);
   if (!texture) {
     drawAsteroid(scene, point, footprintOutline(art, frame), scale);

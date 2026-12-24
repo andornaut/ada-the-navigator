@@ -248,7 +248,7 @@ describe("Marlo", () => {
         .filter(({ id }) => id === "whale" || id.startsWith("whale-debris:"))
         .map(({ id, x, y }) => ({ id, x, y }));
     const before = trapped();
-    expect(before).toHaveLength(1 + CONTENT.tuning.whaleDebris.count);
+    expect(before).toHaveLength(1 + CONTENT.tuning.whaleDebris.length);
     const world = flightWorldContext(flight);
     const [current] = worldCurrentsNear(world, 3, 0, at);
     const { tangent } = worldNearestOnCurrent(world, current!, at);

@@ -607,11 +607,14 @@ function spaceObject(
         isNonnegative(value.orbit.radius) &&
         isFiniteNumber(value.orbit.rate) &&
         isFiniteNumber(value.orbit.phase))) &&
-    (value.spinStart === undefined ||
-      (typeof value.asteroid === "string" &&
-        Number.isInteger(value.spinStart) &&
-        isNonnegative(value.spinStart) &&
-        (value.spinStart as number) < (ASTEROID_SHAPES.get(value.asteroid)?.frames.length ?? 0))) &&
+    [value.spinStart, value.stillFrame].every(
+      (frame) =>
+        frame === undefined ||
+        (typeof value.asteroid === "string" &&
+          Number.isInteger(frame) &&
+          isNonnegative(frame) &&
+          (frame as number) < (ASTEROID_SHAPES.get(value.asteroid)?.frames.length ?? 0)),
+    ) &&
     (value.river === undefined ||
       (value.kind === "debris" &&
         isRecord(value.river) &&

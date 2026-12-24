@@ -188,7 +188,14 @@ export interface GameContent {
     talkRange: number;
     /** The least distance between a flight's destinations; story places keep STORY_SPACING. */
     storySpacing: number;
-    whaleDebris: { asteroids: string[]; count: number; hp: number; spacing: number };
+    /** The rocks round Marlo: each one's world angle and distance from him, and the frame it holds. */
+    whaleDebris: {
+      angle: number;
+      asteroid: string;
+      distance: number;
+      frame: number;
+      hp: number;
+    }[];
     flight: {
       objectsPerChunk: number;
       spawnWeights: { rock: number; enemy: number; pickup: number };

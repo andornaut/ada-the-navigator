@@ -21,7 +21,7 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import { createEnemy } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
-import { exclusionZoneRadius } from "../exclusionZones.ts";
+import { layoutZoneRadius } from "../exclusionZones.ts";
 import {
   liveEnemy,
   persistentObject,
@@ -153,7 +153,7 @@ export function clearOfExclusionZones(
   return (
     requiredPlacementClear(content, flight, object) &&
     flight.objects.every((o) => {
-      const radius = exclusionZoneRadius(content, o);
+      const radius = layoutZoneRadius(content, o);
       return radius === null || clearOf(flight, radius, o, object);
     }) &&
     arrivalPoints(flight).every((point) =>

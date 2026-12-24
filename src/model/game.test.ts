@@ -44,6 +44,7 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { needleCourses } from "./needle/index.ts";
 import { rememberRequiredSite } from "./requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
+import { direction } from "./shipPhysics.ts";
 import { flightStationContext } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
@@ -1044,13 +1045,18 @@ it("places whale debris offscreen and preserves pre-introduction clearing", () =
   expect(model.state.dialogue).toBeNull();
   expect(model.state.progress[3].introduced).toBe(false);
   const debris = f.objects.filter((o) => o.id.startsWith("whale-debris:"));
-  expect(debris).toHaveLength(CONTENT.tuning.whaleDebris.count);
+  expect(debris).toHaveLength(CONTENT.tuning.whaleDebris.length);
   expect(debris.map((o) => [o.asteroid, o.radius])).toEqual(
-    CONTENT.tuning.whaleDebris.asteroids.map((id) => [id, ASTEROID_SHAPES.get(id)!.radius]),
+    CONTENT.tuning.whaleDebris.map(({ asteroid }) => [
+      asteroid,
+      ASTEROID_SHAPES.get(asteroid)!.radius,
+    ]),
   );
   f.objects = f.objects.filter((o) => o.kind === "destination" || o.id.startsWith("whale-debris:"));
   for (const obstruction of debris) {
-    f.player = { x: obstruction.x - 300, y: obstruction.y };
+    // From outside the ring, on the far side of the rock from the whale.
+    const out = direction({ x: obstruction.x - whale.x, y: obstruction.y - whale.y });
+    f.player = { x: obstruction.x + out.x * 200, y: obstruction.y + out.y * 200 };
     f.velocity = { x: 0, y: 0 };
     populateFlight(CONTENT, model.state.progress[3], f);
     ensureHuntingPacks(CONTENT, f);
@@ -1061,7 +1067,7 @@ it("places whale debris offscreen and preserves pre-introduction clearing", () =
       (object) => object.kind === "destination" || object.id.startsWith("whale-debris:"),
     );
     for (let i = 0; i < 400 && f.objects.some((o) => o.id === obstruction.id); i++) {
-      model.step(0.05, { ...idle, aim: { x: 1, y: 0 } });
+      model.step(0.05, { ...idle, aim: { x: -out.x, y: -out.y } });
     }
     expect(
       f.objects.some((o) => o.id === obstruction.id),

@@ -14,6 +14,7 @@ import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { enemyDefeated } from "../ai/index.ts";
+import { layoutZoneRadius } from "../exclusionZones.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "../frigateEscorts.ts";
 import {
   escortPackId,
@@ -626,7 +627,9 @@ function clearDestinationLayout(
   object: SpaceObject,
 ): void {
   clearLayoutObjects(
-    (o) => o.kind === "destination" || clearOf(flight, content.tuning.exclusionRadius, object, o),
+    (o) =>
+      o.kind === "destination" ||
+      clearOf(flight, layoutZoneRadius(content, object) ?? 0, object, o),
     flight,
   );
 }

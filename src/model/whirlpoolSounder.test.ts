@@ -48,7 +48,7 @@ function reachGuardedSite(model: GameModel, id: "whale" | "family", distance: nu
 function clearWhaleDebris(model: GameModel): void {
   const flight = flightOf(model);
   const debris = flight.objects.filter(({ id }) => id.startsWith("whale-debris:"));
-  expect(debris).toHaveLength(CONTENT.tuning.whaleDebris.count);
+  expect(debris).toHaveLength(CONTENT.tuning.whaleDebris.length);
   for (const rock of debris) {
     // This story case needs the destruction event. The separate flight test covers each rock's full HP.
     rock.hp = 1;

@@ -153,20 +153,18 @@ export function ensureWhaleDebris(content: GameContent, state: GameState, f: Fli
   if (!whale || f.objects.some((o) => o.id.startsWith("whale-debris:"))) {
     return;
   }
-  const tuning = content.tuning.whaleDebris;
-  for (let i = 0; i < tuning.count; i++) {
-    const angle = (i * Math.PI * 2) / tuning.count;
-    const asteroid = tuning.asteroids[i % tuning.asteroids.length]!;
+  content.tuning.whaleDebris.forEach(({ angle, asteroid, distance, frame, hp }, index) => {
     f.objects.push({
       asteroid,
-      hp: tuning.hp,
-      id: `whale-debris:${i}`,
+      hp,
+      id: `whale-debris:${index}`,
       kind: "debris",
       radius: ASTEROID_SHAPES.get(asteroid)!.radius,
-      x: whale.x + Math.cos(angle) * tuning.spacing,
-      y: whale.y + Math.sin(angle) * tuning.spacing,
+      stillFrame: frame,
+      x: whale.x + Math.cos(angle) * distance,
+      y: whale.y + Math.sin(angle) * distance,
     });
-  }
+  });
 }
 
 /** Places the first three galaxies' opening destination on the site its launch planned. */

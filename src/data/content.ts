@@ -260,7 +260,7 @@ export const CONTENT: GameContent = {
       name: "The Whale Family",
       objectives: [
         "Explore the galaxy",
-        "Shoot the three rocks trapping Marlo",
+        "Shoot the rocks trapping Marlo",
         "Talk with the freed whale",
         "Explore to find the whale's family",
         "Share the coordinates with the whale",
@@ -374,14 +374,15 @@ export const CONTENT: GameContent = {
     storySpacing: 1200,
     // Talk range, centre to centre (gameplay/rules.md "Ranges").
     talkRange: TALK_RANGE,
-    // Medium stone rocks from the asteroid set; a ring 92 from the whale's centre clears
-    // Marlo's 58.5 footprint plus the largest of their footprints (33).
-    whaleDebris: {
-      asteroids: ["asteroid-m1", "asteroid-m2", "asteroid-m3"],
-      count: 3,
-      hp: 3,
-      spacing: 92,
-    },
+    // The closed ring round Marlo (art/whirlpool.md "Marlo's rocks"; HP from gameplay/rules.md).
+    whaleDebris: [
+      { angle: 0.35, asteroid: "asteroid-l1", distance: 122, frame: 0, hp: 4 },
+      { angle: 1.397, asteroid: "asteroid-m1", distance: 100, frame: 5, hp: 2 },
+      { angle: 2.444, asteroid: "asteroid-l2", distance: 124, frame: 0, hp: 4 },
+      { angle: 3.492, asteroid: "asteroid-m3", distance: 100, frame: 3, hp: 2 },
+      { angle: 4.539, asteroid: "asteroid-l3", distance: 124, frame: 0, hp: 4 },
+      { angle: 5.586, asteroid: "asteroid-m4", distance: 100, frame: 9, hp: 2 },
+    ],
   },
   update: { accept: "Update now", cancel: "Cancel", title: "Update available" },
 };

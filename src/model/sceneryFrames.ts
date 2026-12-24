@@ -26,6 +26,9 @@ export class SceneryFrames {
     if (!shape) {
       return 0;
     }
+    if (object.stillFrame !== undefined) {
+      return object.stillFrame;
+    }
     const previous = this.entries.get(object);
     if (
       previous &&

@@ -31,7 +31,7 @@ import {
 } from "../cartwheel/patrol/index.ts";
 import { planChunkCaches } from "../chunkCaches.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
-import { exclusionZoneRadius } from "../exclusionZones.ts";
+import { layoutZoneRadius } from "../exclusionZones.ts";
 import { explorationWreckSite } from "../explorationWrecks.ts";
 import { FRIGATE_ESCORT_ROLE } from "../frigateEscorts.ts";
 import {
@@ -275,11 +275,11 @@ function flightSpawnExclusions(
       if (object.id === SUNFLOWER_CAPITAL_BOSS.cacheId) {
         return disc("authored-cache", ["rock", "moving"], object, object.radius + gap);
       }
-      const reach = exclusionZoneRadius(content, object);
+      const reach = layoutZoneRadius(content, object);
       return reach === null ? [] : disc(object.kind, ["rock", "moving", "enemy"], object, reach);
     }),
     ...required.sites.flatMap((site) => {
-      const reach = exclusionZoneRadius(content, site);
+      const reach = layoutZoneRadius(content, site);
       return reach === null ? [] : disc("required", ["rock", "moving", "enemy"], site, reach);
     }),
     ...required.actors.flatMap((actor) => [

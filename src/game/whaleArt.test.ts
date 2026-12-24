@@ -55,15 +55,11 @@ describe("whale art", () => {
     const footprints = art.kinds.get("whale")!.footprints;
     expect(Math.min(...footprints)).toBeCloseTo(51.518, 2);
     expect(Math.max(...footprints)).toBeCloseTo(58.484, 2);
-    const { asteroids, spacing } = CONTENT.tuning.whaleDebris;
-    const radius = Math.max(...asteroids.map((id) => ASTEROID_SHAPES.get(id)!.radius));
-    expect(spacing).toBe(92);
-    expect(asteroids.map((id) => ASTEROID_SHAPES.get(id)!.size)).toEqual([
-      "medium",
-      "medium",
-      "medium",
-    ]);
-    expect(spacing - radius).toBeGreaterThan(Math.max(...footprints));
+    for (const { asteroid, distance } of CONTENT.tuning.whaleDebris) {
+      expect(distance - ASTEROID_SHAPES.get(asteroid)!.radius, asteroid).toBeGreaterThan(
+        Math.max(...footprints) + 4,
+      );
+    }
   });
 
   it("loops idle and swimming at Art's timings from each whale's phase", () => {
