@@ -48,6 +48,7 @@ lasers. Keep a new or changed cue within its group's range.
 | Rock hits   | Rock hit -7, rock blast -2                                 | -7 to -2 dB   |
 | Rock breaks | Small 0.5, medium 1.5, huge and large 2.5                  | 0.5 to 2.5 dB |
 | Hits        | Enemy hit 4.5, weapon destroyed, Ada hit and collision 6.5 | 4.5 to 6.5 dB |
+| Warp        | The whole warp voice                                       | 7 dB          |
 | Warning     | Critical shield                                            | 6.5 dB        |
 | Explosions  | Mine pop 9.5, blast 10.5, defeat 10.5 to 14                | 9.5 to 14 dB  |
 
@@ -208,8 +209,6 @@ voice ends. A noise voice lists its filter frequency and duration.
 | Out of ammo      | `outOfAmmo`                                                                                                          | Two dry clicks and a low note                                            |
 | Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                                      | Three even pulses                                                        |
 | Emergency return | The emergency warning begins                                                                                         | Three falling notes                                                      |
-| Jump departure   | The departure flash starts, or the still transition starts in reduced motion or without a flash                      | Long rising sweep with air                                               |
-| Jump arrival     | The arrival flash starts, or the destination first shows in reduced motion. None without a flight                    | Long falling sweep with air                                              |
 | Dock             | Ada docks at a station                                                                                               | Undock's sweep reversed, with a soft low settle                          |
 | Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone | Two rising notes, a fifth apart                                          |
 | Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                                      | The pickup sweep, then the same sweep a fifth higher                     |
@@ -235,10 +234,6 @@ voice ends. A noise voice lists its filter frequency and duration.
 | Emergency return | Sweep, triangle | 150   | 587 to 554  | 0.017  | 120   | 160              |
 | Emergency return | Sweep, triangle | 330   | 440 to 415  | 0.017  | 120   | 160              |
 | Emergency return | Sweep, triangle | 510   | 294 to 220  | 0.019  | 240   | 300              |
-| Jump departure   | Sweep, triangle | 0     | 220 to 880  | 0.017  | 300   | 360              |
-| Jump departure   | Noise, bandpass | 60    | 1400        | 0.010  |       | 280              |
-| Jump arrival     | Sweep, triangle | 0     | 880 to 220  | 0.013  | 240   | 300              |
-| Jump arrival     | Noise, bandpass | 0     | 900         | 0.010  |       | 200              |
 | Dock             | Sweep, triangle | 0     | 355 to 180  | 0.0226 | 90    | 120              |
 | Dock             | Sweep, sine     | 90    | 120 to 90   | 0.014  | 60    | 90               |
 | Transaction      | Sweep, sine     | 0     | 660         | 0.013  | 40    | 70               |
@@ -249,6 +244,48 @@ voice ends. A noise voice lists its filter frequency and duration.
 | Achievement      | Sweep, triangle | 90    | 659         | 0.012  | 50    | 100              |
 | Achievement      | Sweep, triangle | 180   | 784         | 0.012  | 50    | 100              |
 | Achievement      | Sweep, triangle | 270   | 1047        | 0.012  | 50    | 280              |
+
+### Warp voice
+
+A low rumble builds as the tunnel opens, booms at the flash and winds down as
+Ada arrives. It replaces the former departure and arrival sweeps.
+
+| Phase     | Starts                                                                                                                   | Ends                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| Power-up  | The warp transition starts                                                                                               | At the boom, with a 50 ms fade |
+| Boom      | The peak of the departure flash. Without one, the peak of the arrival flash. Without either, the destination is revealed | 1.9 s later                    |
+| Wind-down | 170 ms after the boom. None without a flight at the destination                                                          | 1.2 s later                    |
+
+| Phase     | Part            | Pitch or filter  | Moves over | Gain   |
+| --------- | --------------- | ---------------- | ---------- | ------ |
+| Power-up  | Rumble          | 44 to 74 Hz      | 850 ms     | 0.0097 |
+| Power-up  | Noise, low-pass | 140 to 1100 Hz   | 850 ms     | 0.0213 |
+| Power-up  | Triangle        | 160 to 640 Hz    | 850 ms     | 0.0027 |
+| Power-up  | Triangle        | 241 to 965 Hz    | 850 ms     | 0.0019 |
+| Boom      | Thud            | 130 toward 31 Hz |            | 0.0308 |
+| Boom      | Noise, low-pass | 2600 to 110 Hz   | 900 ms     | 0.0293 |
+| Wind-down | Noise, bandpass | 1500 to 220 Hz   | 1 s        | 0.0123 |
+
+- Every move is exponential in frequency and follows a smoothstep in time.
+  The thud instead closes on 31 Hz with a 90 ms time constant.
+- The power-up's level rises as (time / 850 ms) to the power 1.7. The rumble
+  starts from 0.1 of its gain, the noise from 0.05 and the triangles from 0,
+  after a 30 ms fade-in. From 850 ms it holds at full level and pitch until the
+  boom, however long the destination takes to load.
+- Rumble is sines at 1, 2, 3, 4 and 6 times the pitch, at 1, 0.7, 0.5, 0.3 and
+  0.15 of the gain. Thud is sines at 1, 2, 3 and 4 times, at 1, 0.5, 0.3 and 0.15.
+- The thud fades in over 12 ms, decays with a 500 ms time constant and fades out
+  over its last 100 ms.
+- The boom's noise fades in over 8 ms, decays with a 340 ms time constant and
+  fades out over the last 300 ms of its 1.8 s.
+- The wind-down rises over 200 ms, decays with a 330 ms time constant and fades
+  out over its last 200 ms.
+- Noise is uniform between plus and minus the gain, before the filter. Q is 0.9
+  for the power-up, 0.75 for the boom and 1.2 for the wind-down, as plain ratios.
+  Its buffer is at least 2 s long so a repeat is not heard.
+- In reduced motion the power-up starts with the still transition, the boom plays
+  at 400 ms and the wind-down follows as above.
+- A warp that is cancelled fades its sound out over 100 ms.
 
 ### Rock break voice
 
@@ -280,11 +317,11 @@ one-pole low-pass filter (6 dB an octave) at 110 Hz. Gain is before the filter.
   shield rises above 10%. A flight that starts or resumes at or below 10%
   is silent.
 - Emergency return cancels critical shield and unfinished flight voices.
-  The warp that follows plays its departure cue.
-- Jump cues replace the teleport tone for the same relocation. Teleport
+  The warp that follows plays its own voice.
+- The warp voice replaces the teleport tone for the same relocation. Teleport
   still sounds for a displacement without a warp.
 - Purchase and trade refusals are silent. A refused Dock press keeps the
   Use refusal cue. Chart sales on docking share the dock cue.
 - An achievement waits for its line and sounds once, including when
   another cue is playing.
-- Loading or restoring a save plays only the jump cues of its warp.
+- Loading or restoring a save plays only the warp voice of its warp.
