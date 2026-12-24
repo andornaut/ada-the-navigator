@@ -359,14 +359,15 @@ Jobs pane showing other than its board's first four rows, a box on the page
 that scrolls or a footer on more than one row. A set takes about a minute, so
 name one per run. `quest-titles` opens Quest details at 720x360 and on the
 notched phone for the widest story titles (Cartwheel's regulars and Needle's
-Practice Channel steps), Sunflower's tool kit and spare parts steps and an
-accepted posted lead. `quest-bodies` opens held jobs naming the widest known
+Practice Channel steps), Sunflower's tool kit, spare parts and go-home steps and
+an accepted posted lead. `quest-bodies` opens held jobs naming the widest known
 stations at both views: deliveries in Sunflower and Andromeda, whose routes put
 To on a second row, and Sunflower's widest supply run. Each set saves
 `<set>-<view>-<fixture>.png` and `<set>.json`, with the scroll body's client and
 scroll heights and each route's box, endpoint press areas and arrow, and fails
 on a title over its line limit (one, or two in `quest-bodies`), a description
-over two, a described step without its description or a box that scrolls. `idle-frames`
+over two, a described step without its description, a reward without objective
+rows off the box's middle or a box that scrolls. `idle-frames`
 opens each screen at 720x360 with the FPS readout on, lets it settle 1.5 seconds
 without input, then counts the page's animation frame callbacks, Phaser's loop
 steps among them, over 2 seconds. Idle screens are the Start screen, the

@@ -1469,6 +1469,8 @@ Route:
 
 Reward: the Reward heading and its value share one row, `SPACING.gap` apart.
 The value moves under the heading only when the row cannot hold both.
+Without objective rows the reward is alone in the right column, and its
+capitals centre between the box's top and bottom edges.
 
 No Quest detail body scrolls at either view. Measured over every story stage,
 project, chart sale and lead, a job board sample, and deliveries and supply

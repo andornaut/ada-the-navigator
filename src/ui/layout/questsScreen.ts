@@ -287,4 +287,8 @@ export const QUESTS_SCREEN_STYLE = `
   column-gap:${units(SPACING.gap)};
   row-gap:${units(SPACING.rowGap)}}
 .ada-controls .ada-quest-content .ada-quest-reward>h3{margin-bottom:0}
+/* Alone in its column, the reward centres between the box's edges. */
+.ada-controls .ada-quest-content .ada-quest-objective+.ada-quest-reward{
+  grid-row:1 / span 2;
+  align-self:center}
 `;

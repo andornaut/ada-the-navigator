@@ -11,7 +11,7 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 // Sunflower and Andromeda, whose routes drop To to a second row, and Sunflower's widest supply run.
 // Each saves <set>-<view>-<fixture>.png and <set>.json, and fails when a title takes more lines
 // than it may (two for a known station name, else one), a description more than two, or a box in
-// the card scrolls. The JSON records the scroll body's client and scroll heights and each route's
+// the card scrolls, or a reward without objective rows is off the box's middle. The JSON records the scroll body's client and scroll heights and each route's
 // box, endpoint faces and press areas, and arrow in CSS px.
 
 const [
@@ -56,6 +56,18 @@ const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
 const DESCRIBED = ["toolkit", "spare-parts", "regulars"];
 /** Story fixtures: each chapter progress and the objective it makes current. */
 const STORIES = [
+  {
+    galaxy: 1,
+    index: CONTENT.chapters[1].objectives.length - 1,
+    name: "go-home",
+    progress: {
+      holodisk: true,
+      introduced: true,
+      known: SUNFLOWER_KNOWN,
+      questComplete: true,
+      stage: 4,
+    },
+  },
   {
     galaxy: 1,
     index: 2,
@@ -305,6 +317,8 @@ export function questTitleCaptures(ctx) {
       const rect = element.getBoundingClientRect();
       return { height: rect.height, width: rect.width, x: rect.x, y: rect.y };
     };
+    const content = box(card.querySelector(".ada-quest-content"));
+    const reward = box(card.querySelector(".ada-quest-reward"));
     const route = card.querySelector(".ada-quest-route");
     const press = (endpoint) => {
       const style = getComputedStyle(endpoint, "::before");
@@ -317,6 +331,10 @@ export function questTitleCaptures(ctx) {
       body: scroller && { client: scroller.clientHeight, scroll: scroller.scrollHeight },
       description: card.querySelector(".ada-quest-description")?.textContent.trim() ?? null,
       overflow: heading.dataset.titleOverflow ?? null,
+      // How far a reward alone in its column centres from the middle of the box, in CSS px.
+      rewardOffset: card.querySelector(".ada-quest-objectives")
+        ? null
+        : reward.y + reward.height / 2 - (content.y + content.height / 2),
       route: route && {
         arrow: box(route.querySelector(".ada-quest-arrow")),
         box: box(route),
@@ -356,8 +374,20 @@ export function questTitleCaptures(ctx) {
     }
     assert.deepEqual(
       report.filter(
-        ({ copy, description, fixture, overflow, route, scrolling, text, title, titleLines }) =>
+        ({
+          copy,
+          description,
+          fixture,
+          overflow,
+          rewardOffset,
+          route,
+          scrolling,
+          text,
+          title,
+          titleLines,
+        }) =>
           !text.startsWith(title) ||
+          Math.abs(rewardOffset ?? 0) > 0.5 ||
           // A described story step fills the left column.
           (DESCRIBED.includes(fixture) && !description) ||
           // Every chip endpoint face is its chip and place on one line, enabled or refused. An
@@ -372,7 +402,7 @@ export function questTitleCaptures(ctx) {
           scrolling.length > 0,
       ),
       [],
-      "Each Quest details title fits its lines, its route faces match and no box scrolls",
+      "Each Quest details title fits, its route faces match, a lone reward is centred and no box scrolls",
     );
   }
 
