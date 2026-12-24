@@ -274,8 +274,9 @@ it.each(FEATURES)(
       });
       let shots = 0;
       let steps = 0;
-      // The blockade ends Ada's flight before the time is up.
-      for (let step = 0; step < 900 && model.state.flight; step++) {
+      // The first hit on Ada comes later in galaxy 1 than in the others.
+      const most = galaxy === 1 ? 420 : 300;
+      for (let step = 0; step < most && model.state.flight; step++) {
         const angle = step / 90;
         model.step(1 / 60, {
           aim: { x: Math.cos(angle), y: Math.sin(angle) },
