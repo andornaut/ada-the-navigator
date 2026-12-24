@@ -3,6 +3,8 @@ import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { Vec } from "../data/types.ts";
 
 export const COVER_MS = 833;
+/** The jump sounds no earlier than this into a warp, so its swell can rise (art/flight-sound.md). */
+export const JUMP_MIN_MS = 1250;
 export const IGNITION_RADIUS = 60;
 const IGNITION_MS = 300;
 export const TELEPORT_FLASH_RADIUS = 105;

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { FakeAudio, type FakeNode } from "../testing/fakeAudio.ts";
 import { markdownSection, markdownTable, tableRecords } from "../testing/markdownTable.ts";
+import { JUMP_MIN_MS } from "../ui/cinematicWarp.ts";
 import { FeedbackSound } from "./index.ts";
 import { SWELL_LOOP, WARP_RATE, warpSamples } from "./warpSamples.ts";
 
@@ -211,6 +212,11 @@ it("renders every documented part of the jump", () => {
   expect(samples).toHaveLength(length);
   const expected = wow.map((value, index) => value + cable[index]! + boom[index]!);
   expect(difference(samples, expected)).toBeLessThan(0.01);
+});
+
+it("holds the tunnel for as long as the spec's swell needs", () => {
+  const [seconds] = /at least (\d\.\d+) s after the swell starts/u.exec(SPEC)!.slice(1);
+  expect(JUMP_MIN_MS).toBe(Number(seconds) * 1000);
 });
 
 function warping({ open = true } = {}) {

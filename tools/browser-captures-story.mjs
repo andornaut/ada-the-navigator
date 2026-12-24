@@ -185,10 +185,10 @@ const ABOARD_PAGES = {
 const ABOARD_GALAXIES = { phantom: 6, sunflower: 1 };
 // The holodisk sequence's length, aboard.json's durationMs, and a margin past it.
 const HOLODISK_SETTLE_MS = 1650 + 550;
-// The warp close's frame step, and its shots past the switch: its disc starts closing 260 ms
+// The warp close's frame step, and its shots past the switch: its disc starts closing 530 ms
 // after it and closes over 833 ms (src/ui/cinematicWarp.ts).
 const WARP_FRAME_MS = 16;
-const WARP_CLOSE_MS = [600, 760, 930];
+const WARP_CLOSE_MS = [870, 1030, 1200];
 // How long the cost set measures each page.
 const COST_MS = 2000;
 

@@ -31,6 +31,7 @@ import { SHIP_HEADINGS } from "../model/index.ts";
 import {
   cinematicFrame,
   IGNITION_RADIUS,
+  JUMP_MIN_MS,
   TELEPORT_FLASH_RADIUS,
   TELEPORT_SOURCE_PEAK_MS,
   traceWarpDisc,
@@ -782,15 +783,21 @@ export function createJumpOverlay(
         }
       }
       const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
-      // The cover holds for a destination that is not ready, for at most MAX_ARRIVAL_HOLD_MS.
+      // The cover holds until the earliest jump, and for a destination that is not ready, for at
+      // most MAX_ARRIVAL_HOLD_MS.
       const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
       if (
         play.switched &&
         play.arrivalStartedAt === undefined &&
+        ms >= JUMP_MIN_MS - TELEPORT_SOURCE_PEAK_MS &&
         (coveredFor >= MAX_ARRIVAL_HOLD_MS || play.arrivalReady?.() !== false)
       ) {
-        play.arrivalStartedAt = ms;
-        play.cinematicDestination = play.destination();
+        const arriving = play.destination();
+        // The first flash peaks at the earliest jump. Without one, the reveal waits for it.
+        if (sourceHeading !== null || arriving.heading !== null || ms >= JUMP_MIN_MS) {
+          play.arrivalStartedAt = ms;
+          play.cinematicDestination = arriving;
+        }
       }
       const source = play.source.center;
       const destination = play.cinematicDestination;

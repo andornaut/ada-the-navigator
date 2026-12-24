@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import authored from "../../public/art/quantum-jump.json";
 import title from "../../public/art/title-screen.json";
 import { readQuantumJump } from "../art/index.ts";
-import { COVER_MS, TELEPORT_FLASH_RADIUS } from "./cinematicWarp.ts";
+import { COVER_MS, JUMP_MIN_MS, TELEPORT_FLASH_RADIUS } from "./cinematicWarp.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import {
@@ -494,7 +494,7 @@ it.each([true, false])(
 
       onSwitch.mockClear();
       onDone.mockClear();
-      const readyAt = COVER_MS + 16;
+      const readyAt = JUMP_MIN_MS - 130;
       const burstAt = readyAt + 130;
       const revealAt = burstAt + 130;
       overlay.play({
@@ -736,9 +736,13 @@ it.each([true, false])(
       expect(phases()).toEqual(["cancel", "swell"]);
       render(COVER_MS);
       expect(phases()).toEqual(["cancel", "swell"]);
+      // The reveal is the jump, so it waits for the time a flash would peak.
       render(readyAt);
+      render(JUMP_MIN_MS - 1);
+      expect(phases()).toEqual(["cancel", "swell"]);
+      render(JUMP_MIN_MS);
       expect(phases()).toEqual(["cancel", "swell", "jump"]);
-      render(readyAt + 400);
+      render(JUMP_MIN_MS + 400);
       expect(phases()).toEqual(["cancel", "swell", "jump"]);
 
       // Reduced motion jumps at its still, before a slow destination.
@@ -755,6 +759,52 @@ it.each([true, false])(
       overlay.play({ ...play, onPhase, reducedMotion: true });
       render(5000);
       expect(phases()).toEqual(["cancel", "swell", "jump"]);
+
+      // Frame by frame, a destination that is ready at once waits for the swell, and one that takes
+      // longer to load than that waits for nothing more.
+      const jumpAt = (loadedAt: number) => {
+        onPhase.mockClear();
+        onDone.mockClear();
+        let ms = 0;
+        overlay.play({ ...play, arrivalReady: () => ms >= loadedAt, cinematic: true, onPhase });
+        for (; !phases().includes("jump"); ms += 16) {
+          expect(ms).toBeLessThan(5000);
+          render(ms);
+        }
+        const sounded = ms - 16;
+        for (; !onDone.mock.calls.length; ms += 16) {
+          render(ms);
+        }
+        return [sounded, ms - 16 - sounded];
+      };
+      const [quick, quickEnd] = jumpAt(0);
+      expect(quick).toBeGreaterThanOrEqual(JUMP_MIN_MS);
+      expect(quick).toBeLessThan(JUMP_MIN_MS + 32);
+      const [slow, slowEnd] = jumpAt(1600);
+      expect(slow).toBeGreaterThanOrEqual(1600 + 130);
+      expect(slow).toBeLessThan(1600 + 130 + 32);
+      expect(slowEnd).toBe(quickEnd);
+
+      // A jump replaced while it holds is cancelled, and its hold does not carry over.
+      onPhase.mockClear();
+      onDone.mockClear();
+      onSwitch.mockClear();
+      overlay.play({ ...play, cinematic: true, onPhase });
+      render(COVER_MS);
+      render(COVER_MS + 16);
+      render(readyAt - 1);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      expect(phases()).toEqual(["swell"]);
+      overlay.play({ ...play, cinematic: true, onPhase });
+      expect(phases()).toEqual(["swell", "cancel", "swell"]);
+      expect(onDone).not.toHaveBeenCalled();
+      render(COVER_MS);
+      render(readyAt);
+      render(readyAt + 130);
+      render(readyAt + 330);
+      render(readyAt + 460 + COVER_MS);
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(phases()).toEqual(["swell", "cancel", "swell", "jump"]);
 
       onPhase.mockClear();
       vi.stubGlobal("document", { ...document, hidden: true });

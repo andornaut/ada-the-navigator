@@ -37,8 +37,12 @@ viewport. The bands twist faster than the edge expands. The tunnel art
 has no bright spokes.
 
 Full cover stays opaque until the destination can draw, with the tunnel
-still moving. The small cinematic hull holds its position and heading while
-it waits. A visible departure ship vanishes at the peak of its local flash.
+still moving. It also holds until the first flash can peak 1250 ms after the
+warp starts, or until the reveal can start then without a flash, so the
+[swell](flight-sound.md#warp-voice) can rise. Loading counts toward that time.
+A warp whose destination is ready at once takes about 2.4 seconds with two
+flashes. The small cinematic hull holds its position and heading while it
+waits. A visible departure ship vanishes at the peak of its local flash.
 A visible arrival ship appears at the peak of its own flash, facing its live
 heading. Always play both flashes when a visible ship departs and arrives,
 even when both flashes are at the same location. A shipless endpoint has no
