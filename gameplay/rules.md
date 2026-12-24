@@ -197,12 +197,15 @@ A feature is scenery that belongs to a story place and leads Ada to it:
   its position as the place does. It stays after the quest.
 - With reduced motion it holds still.
 - It is built from small, separate pieces with hard, opaque edges and gaps
-  between them, never large soft layers, so phones can draw it cheaply.
+  between them, never large soft layers, so phones can draw it cheaply. The seed
+  drift is exempt from the gaps and from the screen and layer limits below: the
+  user chose its wide, opaque streams.
 
 A trail is a feature with two arms on opposite sides of its place. Each arm
 curves gently and grows steadily denser towards the place, so any stretch in
 view shows which way to go. Lookalikes are small patches of the same art
-elsewhere in the galaxy. Their density is even, so they point nowhere.
+elsewhere in the galaxy. Their density is even, so they point nowhere. Distances
+to and between lookalikes run from edge to edge.
 
 A blockaded settlement's smoke thins when Ada breaks its blockade, and stays
 thin. The smoke never hides a settlement, a blockade ship or Ada.
@@ -220,19 +223,20 @@ on the next flight, and an undiscovered holodisk is placed again with it.
 
 All values are provisional tuning, in world units:
 
-| Value       | Setting                                                    | Used by          |
-| ----------- | ---------------------------------------------------------- | ---------------- |
-| 8000        | Length of each arm from the place                          | Trails           |
-| 700         | Width of an arm                                            | Trails           |
-| 10          | Lookalikes in the charting circle                          | Trail galaxies   |
-| 1200 by 500 | Largest size of a lookalike                                | Lookalikes       |
-| 2500        | Least distance from a lookalike to a trail or its place    | Lookalikes       |
-| 1500        | Radius of the bank around a settlement                     | Smoke banks      |
-| 3 seconds   | Time the smoke takes to thin                               | Smoke banks      |
-| a quarter   | Share of the smoke left after it thins                     | Smoke banks      |
-| a quarter   | Most of the screen a feature covers at its densest         | Painted features |
-| 1           | Most layers of a feature over any point                    | Painted features |
-| 950 to 1200 | Distance from the family to the centre line of its current | Whale family     |
+| Value       | Setting                                                                    | Used by                                |
+| ----------- | -------------------------------------------------------------------------- | -------------------------------------- |
+| 8000        | Length of each arm from the place                                          | Trails                                 |
+| 700         | Width of an arm                                                            | Trails                                 |
+| 0.35 to 0.8 | Radians an arm turns over its length                                       | Trails                                 |
+| 10          | Lookalikes in the charting circle                                          | Trail galaxies                         |
+| 1200 by 500 | Largest size of a lookalike                                                | Lookalikes                             |
+| 2500        | Least distance from a lookalike to a trail, its place or another lookalike | Lookalikes                             |
+| 1500        | Radius of the bank around a settlement                                     | Smoke banks                            |
+| 3 seconds   | Time the smoke takes to thin                                               | Smoke banks                            |
+| a quarter   | Share of the smoke left after it thins                                     | Smoke banks                            |
+| a quarter   | Most of the screen a feature covers at its densest                         | Painted features except the seed drift |
+| 1           | Most layers of a feature over any point                                    | Painted features except the seed drift |
+| 950 to 1200 | Distance from the family to the centre line of its current                 | Whale family                           |
 
 ### Unfound story place
 
