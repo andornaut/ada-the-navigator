@@ -2268,6 +2268,11 @@ before applying each rock's size cap. A moving rock keeps its own new velocity.
 A struck static rock drifts, slows to rest within the table's rest time and stays
 where it settles.
 
+Two rocks ricochet only while the outline of at least one lies within the table's
+view margin of the widest supported view around Ada, the same on every device.
+Two rocks that both lie outside it pass through each other. Rocks that overlap
+when one comes within the margin part at once, before either is drawn.
+
 | Value           | Setting                                                    | Used by        |
 | --------------- | ---------------------------------------------------------- | -------------- |
 | 75%             | Share of initial resource units that is ore                | Asteroid yield |
@@ -2280,6 +2285,7 @@ where it settles.
 | 300             | Cluster pull radius within the leader's chunk, world units | Moving rocks   |
 | 0.4             | Share of closing speed kept along the contact normal       | Ricochet       |
 | about 4 seconds | Time for a struck static rock to slow to rest              | Ricochet       |
+| 220             | Margin past the widest view, screen pixels                 | Ricochet       |
 
 | Size   | Resource-yield cap | Slot request weight | Moving speed, world units per second |
 | ------ | -----------------: | ------------------: | ------------------------------------ |

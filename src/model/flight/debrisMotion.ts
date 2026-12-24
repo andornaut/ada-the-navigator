@@ -3,7 +3,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
-import { WIDEST_VIEW } from "../../data/screen.ts";
+import { DRAW_MARGIN, WIDEST_VIEW } from "../../data/screen.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { stepDebris } from "../ai/index.ts";
 import {
@@ -48,8 +48,6 @@ interface DebrisMotion {
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
-// Match the play object's off-view draw margin (sceneObjects drawObject).
-const RIVER_VIEW_MARGIN = 60;
 type RiverView = Pick<FlightInput, "viewportHeight" | "viewportWidth">;
 
 function riverInView(
@@ -57,7 +55,7 @@ function riverInView(
   view: RiverView,
   player: Vec,
   position: Vec,
-  margin = RIVER_VIEW_MARGIN,
+  margin: number = DRAW_MARGIN,
 ): boolean {
   return onScreen(
     {
@@ -367,7 +365,12 @@ export function moveDebris(
     canonicalPosition(flight, object);
   }
   ricochetRocks(
-    { chunkSize: content.tuning.chunkSize, frameOf: (rock) => motion.frameOf(flight, rock), world },
+    {
+      chunkSize: content.tuning.chunkSize,
+      frameOf: (rock) => motion.frameOf(flight, rock),
+      player: flight.player,
+      world,
+    },
     content.tuning.flight.rockRicochet,
     flight.objects,
   );

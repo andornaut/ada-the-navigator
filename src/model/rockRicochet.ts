@@ -1,5 +1,7 @@
+import { RICOCHET_VIEW_MARGIN, WIDEST_VIEW } from "../data/screen.ts";
 import type { RockRicochet, Vec } from "../data/types.ts";
 import {
+  ASTEROID_SHAPES,
   cappedAsteroidVelocity,
   type SceneryContact,
   sceneryShape,
@@ -10,11 +12,13 @@ import {
 import type { Contact } from "./convex.ts";
 import { coveredContact } from "./rockPassage.ts";
 import type { SpaceObject } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 import {
   eachWorldCellNear,
   periodicWorldGrid,
   worldCellAt,
   type WorldContext,
+  worldDelta,
   worldDistance,
   wrapPoint,
 } from "./world/index.ts";
@@ -33,6 +37,8 @@ export interface RicochetContext {
   readonly chunkSize: number;
   /** The frame a rock shows and collides with now. */
   readonly frameOf: (object: SpaceObject) => number;
+  /** Ada's position: a pair ricochets only while one of its rocks is near her view. */
+  readonly player: Vec;
 }
 
 /**
@@ -57,6 +63,38 @@ export function rockMass(object: SpaceObject): number {
 function reachOf(object: SpaceObject): number {
   return silhouetteWorldReach(sceneryShape(object)!.silhouette);
 }
+
+/** Whether an outline of `reach` screen px around a rock comes within `margin` of the widest view. */
+function nearView(
+  { player, world }: RicochetContext,
+  margin: number,
+  reach: number,
+  rock: SpaceObject,
+): boolean {
+  return onScreen(
+    WIDEST_VIEW,
+    { x: 0, y: 0 },
+    { ...worldDelta(world, player, rock), radius: reach + margin },
+  );
+}
+
+/**
+ * Screen px past the ricochet margin within which a rock can touch one inside it: that rock's
+ * reach, then a world offset of both reaches, which spans at most sqrt(2) as much on the screen.
+ */
+const TOUCH_MARGIN =
+  RICOCHET_VIEW_MARGIN +
+  Math.max(
+    ...[...ASTEROID_SHAPES.values()].map((shape) => silhouetteWorldReach(shape.silhouette)),
+  ) *
+    (1 + 2 * Math.SQRT2);
+
+/**
+ * The rocks within the ricochet margin after the last step. A rock that comes within it may
+ * overlap one it passed or came to rest on outside, so it parts from that rock then, moving or
+ * not. A restored flight checks each rock once more, which changes nothing: they are apart.
+ */
+const ricocheting = new WeakSet<SpaceObject>();
 
 /** A canonical pair is clear on this axis if neither the direct gap nor its seam image fits. */
 function separatedOnAxis(a: number, b: number, reach: number, halfSide?: number): boolean {
@@ -160,19 +198,22 @@ function ricochet(
 }
 
 /**
- * Every moving rock that touches another asteroid ricochets off it, and both respond
+ * Every moving or arriving rock that touches another asteroid ricochets off it, and both respond
  * (gameplay/rules.md "Space encounters and feedback"). Rocks are taken in id order and found
- * through the chunk grid, so the result follows from the rocks alone, and a step costs the
- * moving rocks' neighbours, never every pair. Passes repeat while any pair still touches, up to
- * RICOCHET_PASSES.
+ * through the chunk grid, so the result follows from the rocks and Ada's position alone, and a
+ * step costs the moving rocks' neighbours, never every pair. Two rocks that both lie past
+ * RICOCHET_VIEW_MARGIN from the widest view pass through each other. Passes repeat while any pair
+ * still touches, up to RICOCHET_PASSES.
  */
 export function ricochetRocks(
   context: RicochetContext,
   tuning: RockRicochet,
   objects: readonly SpaceObject[],
 ): void {
-  const candidates = objects.filter(ricochetRock);
-  if (!candidates.some((rock) => rock.velocity)) {
+  const candidates = objects.filter(
+    (object) => ricochetRock(object) && nearView(context, TOUCH_MARGIN, 0, object),
+  );
+  if (!candidates.length) {
     return;
   }
   candidates.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -181,8 +222,23 @@ export function ricochetRocks(
   const rocks = candidates.map((rock) => {
     const reach = reachOf(rock);
     maximumReach = Math.max(maximumReach, reach);
-    return { moving: false, reach, rock };
+    const near = nearView(
+      context,
+      RICOCHET_VIEW_MARGIN,
+      sceneryShape(rock)!.silhouette.reach,
+      rock,
+    );
+    const entered = near && !ricocheting.has(rock);
+    if (entered) {
+      ricocheting.add(rock);
+    } else if (!near) {
+      ricocheting.delete(rock);
+    }
+    return { entered, moving: false, near, reach, rock };
   });
+  if (!rocks.some(({ entered, rock }) => entered || rock.velocity)) {
+    return;
+  }
   const grid = periodicWorldGrid(context.world, context.chunkSize);
   const halfSide = grid.worldSide === undefined ? undefined : grid.worldSide / 2;
   // The rocks of each cell as a pass began, by column then row; the passes share the lists.
@@ -190,6 +246,7 @@ export function ricochetRocks(
   let touched: boolean;
   let a = rocks[0]!.rock;
   let reach = 0;
+  let near = false;
   let movingAtStart = false;
   const meet = (x: number, y: number): void => {
     const cell = columns.get(x)?.get(y);
@@ -197,6 +254,9 @@ export function ricochetRocks(
       return;
     }
     for (const other of cell) {
+      if (!near && !other.near) {
+        continue;
+      }
       const b = other.rock;
       const combinedReach = reach + other.reach;
       // Leave floating-point boundary decisions and aliases to the original distance check.
@@ -241,10 +301,11 @@ export function ricochetRocks(
     }
     touched = false;
     for (const entry of rocks) {
-      if (!entry.rock.velocity) {
+      if (!entry.rock.velocity && !entry.entered) {
         continue;
       }
       a = entry.rock;
+      near = entry.near;
       reach = entry.reach;
       movingAtStart = entry.moving;
       eachWorldCellNear(grid, reach + maximumReach, a, meet);

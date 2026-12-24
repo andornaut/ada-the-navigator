@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { DRAW_MARGIN, RICOCHET_VIEW_MARGIN, WIDEST_VIEW } from "../data/screen.ts";
 import type { RockRicochet, Vec } from "../data/types.ts";
 import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -12,12 +13,14 @@ import {
   rocksContact,
 } from "./rockRicochet.ts";
 import type { FlightInput, FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 import { worldDelta, wrapCoordinate } from "./world/index.ts";
 
 const RULES = CONTENT.tuning.flight.rockRicochet;
 const context: RicochetContext = {
   chunkSize: CONTENT.tuning.chunkSize,
   frameOf: () => 0,
+  player: { x: 0, y: 0 },
   world: {},
 };
 const shapes = [...ASTEROID_SHAPES.values()].sort(
@@ -213,7 +216,7 @@ describe("rock ricochet", () => {
     expect(seam[1]!.x).toBeLessThan(0);
     seam[1]!.x += alias;
     ricochetRocks(context, RULES, near);
-    ricochetRocks({ ...context, world }, RULES, seam);
+    ricochetRocks({ ...context, player: origin, world }, RULES, seam);
     for (const [index, object] of seam.entries()) {
       const local = worldDelta(world, origin, object);
       expect(local.x).toBeCloseTo(near[index]!.x, 9);
@@ -222,6 +225,62 @@ describe("rock ricochet", () => {
       expect(object.velocity!.y).toBeCloseTo(near[index]!.velocity!.y, 9);
       expect(object.settle).toBe(near[index]!.settle);
     }
+  });
+
+  it("bounces a pair only while one of its rocks is within the margin of the widest view", () => {
+    // Straight down the screen: a world offset of (d, d) draws d px lower.
+    const edge = WIDEST_VIEW.height / 2 + RICOCHET_VIEW_MARGIN;
+    const reach = (shape: AsteroidShape) => shape.silhouette.reach;
+    const meet = (y: number) => {
+      const still = rock("still", largest, { x: y, y });
+      const moving = mover("a", smallest, { x: y, y }, { x: -40, y: 0 });
+      touching(moving, still);
+      ricochetRocks(context, RULES, [still, moving]);
+      return moving.velocity!.x !== -40;
+    };
+    expect(meet(edge + reach(largest) - 1)).toBe(true);
+    expect(meet(edge + 3 * reach(largest))).toBe(false);
+  });
+
+  it("parts rocks that overlap as one comes near the view before either is drawn", () => {
+    const drawn = (player: Vec, object: SpaceObject) =>
+      onScreen(WIDEST_VIEW, player, {
+        radius: ASTEROID_SHAPES.get(object.asteroid!)!.silhouette.reach + DRAW_MARGIN,
+        x: object.x,
+        y: object.y,
+      });
+    let visible = 0;
+    let hidden = 0;
+    for (const a of shapes) {
+      for (const b of shapes) {
+        for (const [x, y] of [
+          [1, 1],
+          [-1, 1],
+          [1, 0],
+          [0, -1],
+        ] as const) {
+          const pair = [rock("a", a, { x: 12, y: 5 }), rock("b", b, { x: 0, y: 0 })];
+          // Ada comes from out of range until both rocks are drawn.
+          for (let away = 1200; away >= 0; away -= 5) {
+            const player = { x: x * away, y: y * away };
+            const before = structuredClone(pair);
+            ricochetRocks({ ...context, player }, RULES, pair);
+            for (const [index, object] of pair.entries()) {
+              const was = before[index]!;
+              const step = Math.hypot(object.x - was.x, object.y - was.y);
+              if (drawn(player, was) || drawn(player, object)) {
+                visible = Math.max(visible, step);
+              } else {
+                hidden = Math.max(hidden, step);
+              }
+            }
+          }
+          expect(overlapping(pair)).toEqual([]);
+        }
+      }
+    }
+    expect(hidden).toBeGreaterThan(100);
+    expect(visible).toBe(0);
   });
 
   it("ignores rocks outside the moving rocks' neighbourhood", () => {

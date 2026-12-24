@@ -9,3 +9,13 @@ export const SCREEN = { height: 360, width: 720 } as const;
  * what Ada can see judge against it, so nothing in a notched margin vanishes in view.
  */
 export const WIDEST_VIEW = largestLogicalView("landscape", SCREEN);
+
+/** Screen px past the view's edge within which an object's outline is still drawn. */
+export const DRAW_MARGIN = 60;
+
+/**
+ * Screen px past the edge of WIDEST_VIEW within which a rock's outline ricochets, on every device.
+ * It covers DRAW_MARGIN and the widest move that parts two rocks overlapping as one enters, so
+ * neither moves in view.
+ */
+export const RICOCHET_VIEW_MARGIN = 220;

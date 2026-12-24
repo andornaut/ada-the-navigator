@@ -229,7 +229,12 @@ describe("rocks under points of interest", () => {
     );
     flight.objects = [station, still, moving];
     updateRockPassage(GAP, RANGE, [], flight);
-    const context = { chunkSize: CONTENT.tuning.chunkSize, frameOf: () => 0, world: {} };
+    const context = {
+      chunkSize: CONTENT.tuning.chunkSize,
+      frameOf: () => 0,
+      player: at,
+      world: {},
+    };
     ricochetRocks(context, CONTENT.tuning.flight.rockRicochet, flight.objects);
     expect(still.velocity).toBeUndefined();
     expect(moving.velocity).toEqual({ x: -40, y: 0 });
@@ -351,7 +356,12 @@ describe("a rock partly beneath a point of interest", () => {
     );
     flight.objects.push(moving);
     updateRockPassage(GAP, RANGE, [], flight);
-    const context = { chunkSize: CONTENT.tuning.chunkSize, frameOf: () => 0, world: {} };
+    const context = {
+      chunkSize: CONTENT.tuning.chunkSize,
+      frameOf: () => 0,
+      player: at,
+      world: {},
+    };
     ricochetRocks(context, CONTENT.tuning.flight.rockRicochet, flight.objects);
     expect(boulder.velocity).toBeDefined();
   });
