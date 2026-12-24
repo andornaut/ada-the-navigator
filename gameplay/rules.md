@@ -30,7 +30,7 @@ with simple placeholders only where art has not landed yet.
 Its sprite is white and blue, an elongated triangle with one front point, two
 rear points, twin thrusters at those rear points, a small tail and a compact
 canopy with room for Ada and her dog. Keep the ship small relative to the viewport.
-When actual velocity is backward relative to the ship's facing or aim, yellow
+When the requested movement is backward relative to the ship's facing, yellow
 reverse-thrust flames point forward just forward of the wingtip leading edges,
 without covering the wing tips or extending the attachment points outside the
 wings. Standard rear thruster flames remain blue. This is presentation only and does not change
@@ -785,11 +785,11 @@ groups with more frigates than Needle's; its roster is tuned like the others.
 
 Andromeda's stations are settlers' stations, drawn with the settlers' art, as
 Cartwheel's station is the mining hub: each is a full station with dock, Trade,
-its supported specialties and, once the chapter is complete, projects. The local
+Jobs, a Shop and, once the chapter is complete, projects. The local
 map calls it Station.
 Going with Pip to the settlers ends at the nearest settlers' station. Getting the beacon parts with Pip ends at the
 nearest settlement, where Pip collects them and Ada carries them to the dark
-beacon. The
+beacon. Astra's interaction card confirms that the parts are aboard. The
 settlements are Andromeda's outposts: the local map calls them Outpost, Ada uses one
 like Sunflower's outposts rather than docking, and the courier run, deliveries
 and tows can end at one. Their sentence names are "the settlers' station" and
@@ -2042,7 +2042,7 @@ content ahead of arrival, not visibly spawn it on top of the player. Optional
 exploration sites pace by piloted fresh travel through
 [Lead pacing](quests.md#lead-pacing).
 
-Discovered destinations become teleport options, including the whale. Travel is
+The local map offers Travel only to discovered friendly stations. Travel is
 available only outside danger (defined under [Flight and combat](#flight-and-combat))
 and while Ada tows nothing and carries no job or activity item. Ada can return to Earth or jump to another unlocked galaxy voluntarily through
 the local map's Galaxies.
@@ -2352,9 +2352,8 @@ ordinary Stardust bundle, and pays the cache payout in the feedback table
 below. It uses normal contact
 collection and the tractor beam. It is not special: Penny does not sense it,
 and it has no edge marker or map chip. Like other ordinary chunk contents, a
-collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Stations are rare
-points of interest with Trade everywhere and seeded equipment,
-weapons-and-ammunition or jobs specialties, at the density in
+collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Every
+friendly station has Jobs, Trade and a Shop, at the density in
 [Economy](economy.md#stations).
 
 Visual effects distinguish hits, shield damage, destroyed ships, pickups and
