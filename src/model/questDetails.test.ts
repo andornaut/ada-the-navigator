@@ -161,6 +161,22 @@ describe("story quest facts", () => {
     }
   });
 
+  it("describes every galaxy's return home once the holodisk is aboard", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const { objectives } = CONTENT.chapters[galaxy]!;
+      expect(objectives.at(-1)).toBe("Go home to Earth when ready");
+      const details = (holodisk: boolean) =>
+        questDetails(context(galaxy), {
+          flight: { cargo: 0 },
+          objectiveIndex: objectives.length - 1,
+          progress: { ...newProgress(), holodisk, introduced: true, questComplete: true },
+        }).storyDetails;
+      expect(details(true)).toMatchObject({ description: CONTENT.labels.questHomeDetail });
+      expect(details(true)).not.toHaveProperty("destination");
+      expect(details(false)).not.toHaveProperty("description");
+    }
+  });
+
   it("describes the Mining Hub's regulars step and not the approach after it", () => {
     const objectives = CONTENT.chapters[2]!.objectives;
     const regulars = objectives.indexOf("Ask the regulars to approach together");

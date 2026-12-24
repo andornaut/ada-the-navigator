@@ -8,11 +8,12 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 // each at 720x360 and on the notched phone. `quest-titles` opens the widest story titles,
 // Sunflower's tool kit and spare parts steps with their two-endpoint routes, and an accepted
 // posted lead. `quest-bodies` opens held jobs naming the widest known stations: deliveries in
-// Sunflower and Andromeda, whose routes drop To to a second row, and Sunflower's widest supply run.
-// Each saves <set>-<view>-<fixture>.png and <set>.json, and fails when a title takes more lines
-// than it may (two for a known station name, else one), a description more than two, or a box in
-// the card scrolls, or a reward without objective rows is off the box's middle. The JSON records the scroll body's client and scroll heights and each route's
-// box, endpoint faces and press areas, and arrow in CSS px.
+// Sunflower and Andromeda, whose routes drop To to a second row, and Sunflower's widest supply
+// run. Each saves <set>-<view>-<fixture>.png and <set>.json, and fails when a title takes more
+// lines than it may (two for a known station name, else one), a description more than two, or a
+// box in the card scrolls, or a reward without objective rows is off the box's middle. The JSON
+// records the scroll body's client and scroll heights and each route's box, endpoint faces and
+// press areas, and arrow in CSS px.
 
 const [
   { GameModel },
@@ -53,20 +54,14 @@ const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
 
 const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
 /** Story fixtures whose step has an authored description (gameplay/quests.md). */
-const DESCRIBED = ["toolkit", "spare-parts", "regulars"];
+const DESCRIBED = ["go-home", "toolkit", "spare-parts", "regulars"];
 /** Story fixtures: each chapter progress and the objective it makes current. */
 const STORIES = [
   {
-    galaxy: 1,
-    index: CONTENT.chapters[1].objectives.length - 1,
+    galaxy: 2,
+    index: CONTENT.chapters[2].objectives.length - 1,
     name: "go-home",
-    progress: {
-      holodisk: true,
-      introduced: true,
-      known: SUNFLOWER_KNOWN,
-      questComplete: true,
-      stage: 4,
-    },
+    progress: { holodisk: true, introduced: true, questComplete: true, stage: 5 },
   },
   {
     galaxy: 1,

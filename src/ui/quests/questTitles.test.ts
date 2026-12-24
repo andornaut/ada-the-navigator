@@ -145,6 +145,7 @@ const AUTHORED: readonly (readonly [string, string])[] = [
 const DESCRIPTIONS = [
   "questExploreDetail",
   "questFoodDetail",
+  "questHomeDetail",
   "questRegularsDetail",
   "questSparePartsDetail",
   "questToolkitDetail",

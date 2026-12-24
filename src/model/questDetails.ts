@@ -261,6 +261,10 @@ export function questDetails(
   if (!progress.resolved && progress.introduced && progress.questComplete && !progress.holodisk) {
     storyDetails = { ...storyDetails, currentItemKind: "holodisk" };
   }
+  if (!progress.resolved && progress.introduced && progress.questComplete && progress.holodisk) {
+    // Every galaxy's last objective, "Go home to Earth when ready".
+    storyDetails = { ...storyDetails, description: context.label("questHomeDetail") };
+  }
   let jobDetails: RoutedQuestDetails | undefined;
   if (task) {
     const reward = text("jobReward", { amount: task.reward });
