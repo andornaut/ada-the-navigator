@@ -183,10 +183,11 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 
 A feature is scenery that belongs to a story place and leads Ada to it:
 
-| Galaxy    | Story place      | Feature                                                     |
-| --------- | ---------------- | ----------------------------------------------------------- |
-| Sunflower | The growers      | Seed drift: golden seeds and spores, thicker by the outpost |
-| Whirlpool | The whale family | A current that passes close by                              |
+| Galaxy    | Story place               | Feature                                                      |
+| --------- | ------------------------- | ------------------------------------------------------------ |
+| Sunflower | The growers               | Seed drift: golden seeds and spores, thicker by the outpost  |
+| Phantom   | The blockaded settlements | Smoke bank: violet smoke around the settlement, with a trail |
+| Whirlpool | The whale family          | A current that passes close by                               |
 
 - A feature is painted under every ship, shot, pickup, rock and marker. It hides
   and dims none of them. Ada, ships and shots pass over it unaffected.
@@ -202,6 +203,9 @@ A trail is a feature with two arms on opposite sides of its place. Each arm
 curves gently and grows steadily denser towards the place, so any stretch in
 view shows which way to go. Lookalikes are small patches of the same art
 elsewhere in the galaxy. Their density is even, so they point nowhere.
+
+A blockaded settlement's smoke thins when Ada breaks its blockade, and stays
+thin. The smoke never hides a settlement, a blockade ship or Ada.
 
 The whale family is a place beside a current, not a painted feature. Among the
 positions that meet the story place distances, take one within the family's
@@ -223,6 +227,9 @@ All values are provisional tuning, in world units:
 | 10          | Lookalikes in the charting circle                          | Trail galaxies   |
 | 1200 by 500 | Largest size of a lookalike                                | Lookalikes       |
 | 2500        | Least distance from a lookalike to a trail or its place    | Lookalikes       |
+| 1500        | Radius of the bank around a settlement                     | Smoke banks      |
+| 3 seconds   | Time the smoke takes to thin                               | Smoke banks      |
+| a quarter   | Share of the smoke left after it thins                     | Smoke banks      |
 | a quarter   | Most of the screen a feature covers at its densest         | Painted features |
 | 1           | Most layers of a feature over any point                    | Painted features |
 | 950 to 1200 | Distance from the family to the centre line of its current | Whale family     |
