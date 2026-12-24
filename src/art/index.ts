@@ -356,7 +356,7 @@ export type {
   StorySourceRect,
 } from "./storyPreview.ts";
 export { RASTER_SCALE_EVENT, SvgRasters, type SvgRequest } from "./svg/rasters.ts";
-export { vectorSheetKey, vectorSheetSource } from "./svg/sheet.ts";
+export { type VectorSheet, vectorSheet, vectorSheetKey, vectorSheetSource } from "./svg/sheet.ts";
 export {
   chromeAtlasGrid,
   fileFilter,

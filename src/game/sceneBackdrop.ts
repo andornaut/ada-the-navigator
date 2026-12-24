@@ -73,6 +73,7 @@ type BackdropContext = Pick<
   | "loads"
   | "manifest"
   | "model"
+  | "pace"
   | "paintAssets"
   | "paintLoads"
   | "partAssets"

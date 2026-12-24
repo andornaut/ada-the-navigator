@@ -59,9 +59,71 @@ export function vectorSheetKey(path: string): string {
   return `vector-sheet:${path}`;
 }
 
+/** An SVG sheet: roots side by side in one parent, each a frame of its own. */
+export interface VectorSheet {
+  /** The sheet's own children with this id: one in a valid sheet. */
+  members(id: string): readonly Element[];
+}
+
+// An opening SVG tag, whose quoted values can hold any character, or a closing one.
+const SVG_TAG = /<svg(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>|<\/svg\s*>/gu;
+const TAG_ID = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/u;
+
+let parser: DOMParser | undefined;
+
+/**
+ * A sheet read from its text, or undefined for text that is no SVG document. A sheet can be over
+ * a megabyte, so it is never parsed whole: each frame is parsed alone when it is asked for.
+ */
+export function vectorSheet(text: string): VectorSheet | undefined {
+  const spans = new Map<string, string[]>();
+  let open = "";
+  let depth = 0;
+  let start = 0;
+  let id: string | undefined;
+  let closed = false;
+  for (const { 0: tag, index } of text.matchAll(SVG_TAG)) {
+    const closing = tag.startsWith("</");
+    if (closed || (closing && depth === 0)) {
+      return undefined;
+    }
+    if (!closing && depth === 0) {
+      open = tag;
+    } else if (!closing && depth === 1) {
+      start = index;
+      const match = TAG_ID.exec(tag);
+      id = match?.[1] ?? match?.[2];
+    }
+    const empty = tag.endsWith("/>");
+    depth += closing ? -1 : empty ? 0 : 1;
+    if (depth === 1 && (closing || empty) && id !== undefined) {
+      const span = text.slice(start, index + tag.length);
+      const same = spans.get(id);
+      if (same) {
+        same.push(span);
+      } else {
+        spans.set(id, [span]);
+      }
+      id = undefined;
+    }
+    closed = depth === 0;
+  }
+  if (!closed) {
+    return undefined;
+  }
+  return {
+    members: (member) =>
+      (spans.get(member) ?? []).flatMap((span) => {
+        parser ??= new DOMParser();
+        const root = parser.parseFromString(`${open}${span}</svg>`, "text/xml").documentElement;
+        return Array.from(root.children).filter((child) => child.id === member);
+      }),
+  };
+}
+
 /** Extract one independent SVG root at its original intrinsic size. */
 export function vectorSheetSource(
-  xml: Document | undefined,
+  sheet: VectorSheet | undefined,
   path: string,
   {
     height,
@@ -80,15 +142,14 @@ export function vectorSheetSource(
   },
   viewBoxOrigin: { readonly x: number; readonly y: number } = { x: 0, y: 0 },
 ): string {
-  const root = xml?.documentElement;
-  if (root?.localName !== "svg" || root.namespaceURI !== SVG_NAMESPACE) {
+  if (!sheet) {
     throw new Error(`Invalid vector sheet: ${path}`);
   }
   const member = svgSheetMember === undefined ? id : svgSheetMember;
   if (!isNonEmptyString(member)) {
     throw new Error(`Invalid frame ${id} in vector sheet: ${path}`);
   }
-  const matches = Array.from(root.children).filter((child) => child.id === member);
+  const matches = sheet.members(member);
   const frame = matches[0];
   const viewBox = frame
     ?.getAttribute("viewBox")

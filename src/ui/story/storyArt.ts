@@ -10,6 +10,8 @@ import {
   type StoryBackgroundArt,
   type StoryOverlay,
   type StorySourceRect,
+  type VectorSheet,
+  vectorSheet,
   vectorSheetSource,
 } from "../../art/index.ts";
 import {
@@ -699,9 +701,10 @@ const fetchJson = async (url: string): Promise<unknown> => {
   return response.json();
 };
 
-let holodiskSheet: { readonly path: string; readonly xml: Promise<Document> } | undefined;
+let holodiskSheet:
+  { readonly path: string; readonly xml: Promise<VectorSheet | undefined> } | undefined;
 
-async function fetchHolodiskSheet(path: string): Promise<Document> {
+async function fetchHolodiskSheet(path: string): Promise<VectorSheet | undefined> {
   if (holodiskSheet?.path === path) {
     return holodiskSheet.xml;
   }
@@ -709,7 +712,7 @@ async function fetchHolodiskSheet(path: string): Promise<Document> {
     if (!response.ok) {
       throw new Error(`${path}: ${response.status}`);
     }
-    return new DOMParser().parseFromString(await response.text(), "image/svg+xml");
+    return vectorSheet(await response.text());
   });
   holodiskSheet = { path, xml };
   try {

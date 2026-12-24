@@ -69,6 +69,7 @@ type EffectsContext = Scene &
     | "manifest"
     | "model"
     | "overlay"
+    | "pace"
     | "paintAssets"
     | "paintLoads"
     | "palette"

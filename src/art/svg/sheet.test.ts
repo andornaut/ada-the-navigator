@@ -2,16 +2,16 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, expect, it, vi } from "vitest";
 
-import { vectorSheetSource } from "./sheet.ts";
+import { type VectorSheet, vectorSheet, vectorSheetSource } from "./sheet.ts";
 
 const svg = "http://www.w3.org/2000/svg";
 const path = "/art/enemies/capital-lance-top-sheet.svg";
 const id = "enemy-capital-lance-top-0";
 
-function root(children: readonly unknown[]): Document {
+function root(children: readonly { readonly id: string }[]): VectorSheet {
   return {
-    documentElement: { children, localName: "svg", namespaceURI: svg },
-  } as unknown as Document;
+    members: (member) => children.filter((child) => child.id === member) as unknown as Element[],
+  };
 }
 
 function frame(attributes: Record<string, string>, memberId = id) {
@@ -134,3 +134,43 @@ it.each([
     });
   }
 });
+
+/** Records the text each frame is parsed from; the parsed root holds one child per frame opened. */
+function recordParsedText(): string[] {
+  const parsed: string[] = [];
+  vi.stubGlobal(
+    "DOMParser",
+    class {
+      parseFromString(text: string) {
+        parsed.push(text);
+        const ids = Array.from(text.matchAll(/<svg id="([^"]*)"/gu), ([, member]) => member);
+        return { documentElement: { children: ids.slice(0, 1).map((member) => ({ id: member })) } };
+      }
+    },
+  );
+  return parsed;
+}
+
+it("parses each frame alone, from its own text inside the sheet's root", () => {
+  const parsed = recordParsedText();
+  const open = `<svg xmlns="${svg}" width="20">`;
+  const nested = `<svg id="b" data-note="a > b"><svg id="a"/><path d="M0,0"/></svg>`;
+  const sheet = vectorSheet(`${open}<svg id="a"/>${nested}<svg id="a"><g/></svg></svg>\n`)!;
+  expect(parsed).toEqual([]);
+  expect(sheet.members("b")).toHaveLength(1);
+  expect(sheet.members("a")).toHaveLength(2);
+  expect(sheet.members("missing")).toEqual([]);
+  expect(parsed).toEqual(
+    [nested, `<svg id="a"/>`, `<svg id="a"><g/></svg>`].map((span) => `${open}${span}</svg>`),
+  );
+});
+
+it.each(["", "<!doctype html><p>Not found</p>", "<svg><svg id='a'>", "<svg></svg></svg>"])(
+  "takes no sheet from text that is no whole SVG: %j",
+  (text) => {
+    expect(vectorSheet(text)).toBeUndefined();
+    expect(() => vectorSheetSource(vectorSheet(text), path, part)).toThrow(
+      `Invalid vector sheet: ${path}`,
+    );
+  },
+);

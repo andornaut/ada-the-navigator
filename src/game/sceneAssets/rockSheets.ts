@@ -1,4 +1,4 @@
-import { vectorSheetKey, vectorSheetSource } from "../../art/index.ts";
+import { type VectorSheet, vectorSheetKey, vectorSheetSource } from "../../art/index.ts";
 import { ASTEROID_ART, type AsteroidArt } from "../../data/asteroidCatalog.ts";
 
 interface RockSheetFrame {
@@ -32,7 +32,7 @@ function registerRockSheets(rocks: readonly AsteroidArt[], intrinsicScale: numbe
 }
 registerRockSheets([...ASTEROID_ART.asteroids, ...ASTEROID_ART.crystals.rocks], 1);
 
-type RockSheetComplete = (key: string, type: string, source: Document) => void;
+type RockSheetComplete = (key: string, type: string, source: VectorSheet) => void;
 
 interface RockSheetScene {
   readonly cache: { readonly xml: { get(key: string): unknown } };
@@ -61,7 +61,7 @@ export function queueRockSheetFrame<Scene extends RockSheetScene>(
   }
   const { path } = frame;
   const key = vectorSheetKey(path);
-  const queueFrame = (logicalFile: string, xml: Document): void => {
+  const queueFrame = (logicalFile: string, xml: VectorSheet): void => {
     try {
       const source = vectorSheetSource(xml, path, rockSheetFrames.get(logicalFile)!);
       queueRockSvg(scene, logicalFile, source);
@@ -70,7 +70,7 @@ export function queueRockSheetFrame<Scene extends RockSheetScene>(
       console.warn(error);
     }
   };
-  const xml = scene.cache.xml.get(key) as Document | undefined;
+  const xml = scene.cache.xml.get(key) as VectorSheet | undefined;
   if (xml) {
     queueFrame(file, xml);
     scene.rockQueued = true;
@@ -89,7 +89,7 @@ export function queueRockSheetFrame<Scene extends RockSheetScene>(
   const requested = [file];
   loading.set(path, requested);
   // The loader's existing automatic retry repeats the XML request with the same key.
-  scene.load.once(`filecomplete-xml-${key}`, (_key: string, _type: string, source: Document) => {
+  scene.load.once(`filecomplete-xml-${key}`, (_key: string, _type: string, source: VectorSheet) => {
     loading.delete(path);
     for (const logicalFile of requested) {
       queueFrame(logicalFile, source);

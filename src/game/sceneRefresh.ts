@@ -121,6 +121,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> 
     | "enabled"
     | "entropy"
     | "entryCurrent"
+    | "pace"
     | "registerEntryCleanup"
     | "disposeEntryResources"
     | "enemyArt"

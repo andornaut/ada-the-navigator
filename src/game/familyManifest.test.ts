@@ -182,6 +182,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     loads: { waitFor: vi.fn() },
     manifest: { assets: [] as Asset[] },
     model: { state: { flight: { galaxy: 6 } } },
+    pace: { run: (step: () => void) => step(), stop: () => undefined },
     partAssets: [] as Asset[],
     partLoads: new Set<string>(),
     rasters: new SvgRasters(1),

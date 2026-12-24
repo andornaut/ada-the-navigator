@@ -180,6 +180,7 @@ export type ObjectsContext = Partial<Pick<GameScene, "fieldLight">> &
     | "loads"
     | "manifest"
     | "mineInk"
+    | "pace"
     | "settingsOpen"
     | "warpCover"
     | "model"

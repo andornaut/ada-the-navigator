@@ -142,11 +142,16 @@ it.each([false, true])(
     }));
     const fetch = vi.fn(async (url: string) =>
       url === path
-        ? { ok: true, text: async () => "<svg/>" }
+        ? {
+            ok: true,
+            text: async () =>
+              `<svg>${children.map(({ id }) => `<svg id="${id}"/>`).join("")}</svg>`,
+          }
         : { json: async () => (url === manifest.titleScreen ? title : placed), ok: true },
     );
-    const parseFromString = vi.fn(() => ({
-      documentElement: { children, localName: "svg", namespaceURI },
+    // Each frame is parsed alone, from its own text.
+    const parseFromString = vi.fn((text: string) => ({
+      documentElement: { children: children.filter(({ id }) => text.includes(`"${id}"`)) },
     }));
     vi.stubGlobal("fetch", fetch);
     vi.stubGlobal(
@@ -171,7 +176,6 @@ it.each([false, true])(
       expect(concurrent).toEqual(first);
       expect(await loadStoryArt(packed)).toEqual(first);
       expect(fetch.mock.calls.filter(([url]) => url === path)).toHaveLength(1);
-      expect(parseFromString).toHaveBeenCalledExactlyOnceWith("<svg/>", "image/svg+xml");
       expect(readHolodisk(packed.assets, aboard, placed)).toBeNull();
       // The ship still places without the frames.
       expect(first.aboard).not.toBeNull();

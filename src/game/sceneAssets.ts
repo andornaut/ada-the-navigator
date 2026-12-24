@@ -73,6 +73,7 @@ import {
   type SvgRequest,
   type TextureFilter,
   vectorRaster,
+  type VectorSheet,
   vectorSheetKey,
   vectorSheetSource,
   whaleFrameAsset,
@@ -204,7 +205,7 @@ function queueEagerSvgSheets(
 ): void {
   for (const [path, frames] of svgSheets(assets.filter(galaxyLoadsAtOnce))) {
     const key = vectorSheetKey(path);
-    const queue = (xml: Document | undefined): void => {
+    const queue = (xml: VectorSheet | undefined): void => {
       if (!current()) {
         return;
       }
@@ -236,13 +237,13 @@ function queueEagerSvgSheets(
         fail(error);
       }
     };
-    const xml = scene.cache.xml.get(key) as Document | undefined;
+    const xml = scene.cache.xml.get(key) as VectorSheet | undefined;
     if (xml) {
       queue(xml);
       continue;
     }
     scene.load.once(`filecomplete-xml-${key}`, () =>
-      queue(scene.cache.xml.get(key) as Document | undefined),
+      queue(scene.cache.xml.get(key) as VectorSheet | undefined),
     );
     scene.load.xml(key, path);
   }
@@ -339,6 +340,7 @@ type AssetsContext = Pick<
   | "loads"
   | "manifest"
   | "model"
+  | "pace"
   | "paintAssets"
   | "paintLoads"
   | "partAssets"
@@ -1192,40 +1194,58 @@ function queueEnemyPartSheets(scene: AssetsContext, parts: readonly Asset[]): vo
     events.off(Scenes.Events.DESTROY, dispose);
     scene.load.off(Loader.Events.FILE_COMPLETE, complete);
   };
-  const queueFrames = (key: string, xml: Document | undefined): void => {
+  const queueFrames = (key: string, xml: VectorSheet | undefined): void => {
     const sheet = sheets.get(key);
     if (!sheet) {
       return;
     }
     sheets.delete(key);
-    try {
-      // Validate the entire sheet before queuing any of its textures. Part roots keep their
-      // authored display size, except the bases of Art's model-layer hostile stations and Claim
-      // platform, which have the raw-intrinsic contract.
-      const textures = sheet.frames.map((part) => ({
-        ...part,
-        path: vectorSheetSource(
-          xml,
-          sheet.path,
-          part.hardpoint !== undefined &&
-            (part.archetype === "hostileStation" || part.archetype === "platform")
-            ? part
-            : {
-                ...part,
-                intrinsicHeight: part.displayHeight ?? part.height,
-                intrinsicWidth: part.displayWidth ?? part.width,
-              },
-        ),
-      }));
-      textures.forEach((part) => loadSvg(scene, part));
-    } catch (error) {
-      // Optional art keeps the heavy placeholder when a delivered sheet has invalid frames.
-      console.warn(error);
+    // Validate the entire sheet before queuing any of its textures. Part roots keep their
+    // authored display size, except the bases of Art's model-layer hostile stations and Claim
+    // platform, which have the raw-intrinsic contract.
+    const textures: Asset[] = [];
+    let valid = true;
+    for (const part of sheet.frames) {
+      scene.pace.run(() => {
+        if (!valid) {
+          return;
+        }
+        try {
+          textures.push({
+            ...part,
+            path: vectorSheetSource(
+              xml,
+              sheet.path,
+              part.hardpoint !== undefined &&
+                (part.archetype === "hostileStation" || part.archetype === "platform")
+                ? part
+                : {
+                    ...part,
+                    intrinsicHeight: part.displayHeight ?? part.height,
+                    intrinsicWidth: part.displayWidth ?? part.width,
+                  },
+            ),
+          });
+        } catch (error) {
+          // Optional art keeps the heavy placeholder when a delivered sheet has invalid frames.
+          valid = false;
+          console.warn(error);
+        }
+        if (textures.length === sheet.frames.length) {
+          for (const texture of textures) {
+            scene.pace.run(() => {
+              loadSvg(scene, texture);
+              // The loader can be idle by now.
+              scene.load.start();
+            });
+          }
+        }
+      });
     }
   };
   const complete = (key: string, type: string): void => {
     if (type === "xml" && sheets.has(key)) {
-      queueFrames(key, scene.cache.xml.get(key) as Document | undefined);
+      queueFrames(key, scene.cache.xml.get(key) as VectorSheet | undefined);
     } else if (
       type === "svg" &&
       scene.textures.exists(key) &&
@@ -1242,7 +1262,7 @@ function queueEnemyPartSheets(scene: AssetsContext, parts: readonly Asset[]): vo
   // A retry can complete after the original loader batch ends. Observe file success, not the batch.
   scene.load.on(Loader.Events.FILE_COMPLETE, complete);
   for (const [key, { path }] of sheets) {
-    const xml = scene.cache.xml.get(key) as Document | undefined;
+    const xml = scene.cache.xml.get(key) as VectorSheet | undefined;
     if (xml) {
       queueFrames(key, xml);
     } else {
@@ -1542,7 +1562,7 @@ function queueWhaleSheetFrame(scene: WhaleTextureContext, frame: Asset): void {
   const { path } = frame;
   const { pending } = loading;
   const key = vectorSheetKey(path);
-  const queueFrame = (asset: Asset, xml: Document): void => {
+  const queueFrame = (asset: Asset, xml: VectorSheet): void => {
     try {
       const viewBox = whaleViewBox(scene.whaleArt, asset);
       if (!viewBox) {
@@ -1562,7 +1582,7 @@ function queueWhaleSheetFrame(scene: WhaleTextureContext, frame: Asset): void {
       console.warn(error);
     }
   };
-  const xml = scene.cache.xml.get(key) as Document | undefined;
+  const xml = scene.cache.xml.get(key) as VectorSheet | undefined;
   if (xml) {
     queueFrame(frame, xml);
     scene.rockQueued = true;
@@ -1576,7 +1596,7 @@ function queueWhaleSheetFrame(scene: WhaleTextureContext, frame: Asset): void {
   const batch = [frame];
   pending.set(path, batch);
   // Keep the batch pending while the optional loader retries the same physical key.
-  scene.load.once(`filecomplete-xml-${key}`, (_key: string, _type: string, source: Document) => {
+  scene.load.once(`filecomplete-xml-${key}`, (_key: string, _type: string, source: VectorSheet) => {
     if (whaleSheets.get(scene) !== loading) {
       return;
     }

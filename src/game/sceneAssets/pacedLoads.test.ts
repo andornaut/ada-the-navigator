@@ -7,7 +7,7 @@ function harness(sliceMs = 3) {
   const slices: (() => void)[] = [];
   let time = 0;
   const started: string[] = [];
-  const stop = paceInlineLoads(
+  const { run, stop } = paceInlineLoads(
     {
       off: (_event, listener) => listeners.delete(listener),
       on: (_event, listener) => listeners.add(listener),
@@ -34,7 +34,7 @@ function harness(sliceMs = 3) {
     }
     added.load();
   };
-  return { add, frame: () => slices.shift()?.(), listeners, slices, started, stop };
+  return { add, frame: () => slices.shift()?.(), listeners, run, slices, started, stop };
 }
 
 it("starts inline SVGs in later slices, each within the slice's time", () => {
@@ -148,4 +148,24 @@ it("drops the files not yet started once stopped, and paces no later file", () =
   frame();
   expect(started).toEqual([]);
   expect(listeners.size).toBe(0);
+});
+
+it("runs other steps in the same slices, after the files already waiting", () => {
+  const { add, frame, run, started, stop } = harness(2);
+  add("first", { base64: true, type: "svg" });
+  add("second", { base64: true, type: "svg" });
+  run(() => {
+    started.push("step");
+    run(() => started.push("later step"));
+  });
+  expect(started).toEqual([]);
+  frame();
+  expect(started).toEqual(["first", "second"]);
+  frame();
+  expect(started).toEqual(["first", "second", "step", "later step"]);
+  run(() => started.push("dropped"));
+  stop();
+  frame();
+  run(() => started.push("after stop"));
+  expect(started).toHaveLength(4);
 });

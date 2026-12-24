@@ -1,6 +1,7 @@
 // Sheet frames reach the loader as data URLs. The loader decodes and processes each such file
 // inside the call that starts it, so a sheet's hundreds of frames would all run in one task.
-// Here each inline SVG starts in a later slice instead, a few each frame.
+// Here each inline SVG starts in a later slice instead, a few each frame, and so does other
+// loading work that comes in many small steps.
 
 /** The loader events and file fields this module uses. */
 interface PacedFile {
@@ -52,18 +53,25 @@ export const pageClock: PaceClock = {
   now: () => performance.now(),
 };
 
+/** The slices of one loader. */
+export interface LoadPace {
+  /** Runs one step of loading work in a later slice, after the work already waiting. */
+  readonly run: (step: () => void) => void;
+  /** Stops pacing and drops the work not yet run. */
+  readonly stop: () => void;
+}
+
 /**
  * Starts each inline SVG the loader takes from now on in a paced slice: slices run one a frame
  * and start files until `sliceMs(elapsed)` has passed, one at least, `elapsed` being the ms since
  * the last slice began. A paced file stays in flight for the loader until it starts, so the
- * loader's own completion still waits for it. Returns the call that stops pacing and drops the
- * files not yet started.
+ * loader's own completion still waits for it.
  */
 export function paceInlineLoads(
   loader: PacedLoader,
   sliceMs: (elapsed: number) => number,
   clock: PaceClock = pageClock,
-): () => void {
+): LoadPace {
   let waiting: (() => void)[] = [];
   let scheduled = false;
   let stopped = false;
@@ -87,20 +95,26 @@ export function paceInlineLoads(
       schedule();
     }
   };
+  const run = (step: () => void): void => {
+    if (!stopped) {
+      waiting.push(step);
+      schedule();
+    }
+  };
   const added = (_key: string, _type: string, _loader: unknown, file: PacedFile): void => {
     if (file.type !== "svg" || !file.base64) {
       return;
     }
     const start = file.load.bind(file);
-    file.load = () => {
-      waiting.push(start);
-      schedule();
-    };
+    file.load = () => run(start);
   };
   loader.on("addfile", added);
-  return () => {
-    stopped = true;
-    waiting = [];
-    loader.off("addfile", added);
+  return {
+    run,
+    stop: () => {
+      stopped = true;
+      waiting = [];
+      loader.off("addfile", added);
+    },
   };
 }

@@ -213,7 +213,13 @@ import {
   startRockLoads,
 } from "./sceneAssets.ts";
 import { type AheadScene, kindsAhead, workAhead } from "./sceneAssets/aheadOfContact.ts";
-import { flightSliceMs, INLINE_LOAD_SLICE, paceInlineLoads } from "./sceneAssets/pacedLoads.ts";
+import {
+  flightSliceMs,
+  INLINE_LOAD_SLICE,
+  type LoadPace,
+  paceInlineLoads,
+} from "./sceneAssets/pacedLoads.ts";
+import { splitSheetFiles } from "./sceneAssets/sheetFiles.ts";
 import {
   aboardField,
   drawBackdrop,
@@ -557,6 +563,7 @@ export class GameScene extends Scene {
   // The loader runs the player waits for show the loading bar; on-demand art loads silently. The
   // kit's watch also gives every file the loader's timeout and retries failed loads in rounds.
   loads: LoaderWatch | undefined;
+  pace!: LoadPace;
 
   entryCurrent: () => boolean = () => true;
   entryFailure: ((error: unknown) => void) | undefined;
@@ -602,10 +609,11 @@ export class GameScene extends Scene {
 
   private preloadEntry(): void {
     // A sheet's frames start a few each frame; fewer once the flight shows, so it keeps its pace.
-    const stopPacing = paceInlineLoads(this.load, (elapsed) =>
+    this.pace = paceInlineLoads(this.load, (elapsed) =>
       this.flightShows() ? flightSliceMs(elapsed) : INLINE_LOAD_SLICE.covered,
     );
-    this.events.once(Scenes.Events.SHUTDOWN, stopPacing);
+    this.events.once(Scenes.Events.SHUTDOWN, this.pace.stop);
+    this.events.once(Scenes.Events.SHUTDOWN, splitSheetFiles(this.load));
     // Each time the scene starts, before its files queue; scene shutdown disposes it.
     this.loads = watchLoader(
       {
