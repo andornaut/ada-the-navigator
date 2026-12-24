@@ -51,6 +51,7 @@ the game louder or quieter, change its gain and no other.
   shapes each sample alone, with no attack, release, delay or make-up gain.
 - A busy fight with music measures about -25 LUFS and peaks near half of full scale. Only
   several loud cues at the same instant reach the limiter.
+- Mute, a hidden page and stopped sounds fade over 20 ms, so nothing clicks.
 - Every other gain and loudness in these pages is before this stage.
 
 ## Loudness levels
