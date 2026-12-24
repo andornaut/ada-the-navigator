@@ -208,6 +208,7 @@ import {
   releasePixels,
   startRockLoads,
 } from "./sceneAssets.ts";
+import { filterWithoutUpload } from "./sceneAssets/filterOnce.ts";
 import {
   flightSliceMs,
   INLINE_LOAD_SLICE,
@@ -600,6 +601,10 @@ export class GameScene extends Scene {
   }
 
   private preloadEntry(): void {
+    const { renderer } = this.game;
+    if ("gl" in renderer) {
+      filterWithoutUpload<Renderer.WebGL.Wrappers.WebGLTextureWrapper>(renderer);
+    }
     // A sheet's frames start a few each frame; fewer once the flight shows, so it keeps its pace.
     this.pace = paceInlineLoads(this.load, (elapsed) =>
       this.flightShows() ? flightSliceMs(elapsed) : INLINE_LOAD_SLICE.covered,
