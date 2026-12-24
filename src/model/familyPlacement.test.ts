@@ -53,7 +53,11 @@ function savedElsewhere() {
 
 it("takes the family's distance from rules.md", () => {
   const { least, most } = FAMILY_CURRENT_DISTANCE;
-  expect(namedRow(gameplayDoc("rules.md"), "Whale family").Value).toBe(`${least} to ${most}`);
+  const row = namedRow(
+    gameplayDoc("rules.md"),
+    "Distance from the family to the centre line of its current",
+  );
+  expect(row.Value).toBe(`${least} to ${most}`);
 });
 
 it("places the family beside the whales' current, which leads back to Marlo, for every seed", () => {
