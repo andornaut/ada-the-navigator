@@ -1453,5 +1453,6 @@
     }
   ],
   "backdrop": "/art/sunflower/backdrop-lattice.json",
-  "tow": "/art/sunflower/friendly-tow.json"
+  "tow": "/art/sunflower/friendly-tow.json",
+  "seedDrift": "/art/sunflower/seed-drift.json"
 }

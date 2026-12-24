@@ -1,13 +1,13 @@
 {
-  "contract": "788cc8738844d2ca0787e062d69161adc92fd3b0094963a332737a0fa854e35a",
+  "contract": "46659f72ccdb2195a158373dce5ab41ac505ecc651d4202beaecf7a26d3f441f",
   "derivedInputs": {
     "world": "1d69195e3193ee802f8578264cbbe72999ab56c04d83d0628c77e2972f62e5a9"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
-    "art/build.ts": "f65935e75d8051e7b8c33a065f372e909442f0378b2c787f1b3f27f749882949",
+    "art/build-paths.json": "c19d4b0df268b06f6c14d5d231cad4178768f719c576f46b039f2947dd8763f4",
+    "art/build.ts": "6e70a395243b045e7ab672a702e5ffb3d38dad79bb1cfffeeb9ef2175e339311",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
     "art/sources/whale-metadata.json": "7964461c2790534c4b6da8e1a3804d1f90ad3e1bc5693b3541054ad7c5afa1f2",
     "art/tools/aboard-title-ship.ts": "77e8a2cc1431d70002b36496dd1fd5574d9307c82c0e8d805d04f4bc0bba4851",
@@ -20,6 +20,7 @@
     "art/tools/debris.ts": "e00ae86aaa5f89a63e575a610865007352337bd8fff57380050b00e449f23c4a",
     "art/tools/enemy-outline.ts": "49b45050fee53b6a615324cb8793c4e65cacb93c73027a482c1a33479cfa622b",
     "art/tools/enemy-size.ts": "79d504ac5269ae5f9213a7512bff62ce6aad0e3a357acb02140ae60c73b33cf7",
+    "art/tools/feature-trails.ts": "d072cfc9eceb7df810f755f7ea7bdaf4ae76e8b30dcd4e33f1af731559a43c04",
     "art/tools/fleet-models.ts": "ec6f31321d8dfe3b049fee2ad421feb193d8bc32caf965b0c368b5439d0514fc",
     "art/tools/fleet.ts": "7deb7e0aba23b59156a003e0c483dac91b7e0068dd930fdefa6c5e7bd64bf0a9",
     "art/tools/friendly-craft-models.ts": "36a4b0d9d7267487229ac4107e0df8f91d1c80d04c1da58ff9fd47203aa8217f",
@@ -58,7 +59,7 @@
     "art/tools/stations.ts": "fd6ae013a2d507cf481e3139be7640a701450a063157ded2d5284c1a2ace7274",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "art/tools/whirlpool.ts": "ea09c71bc7677c7f29e8a291bd624f4e0f18232065f6d44f88c3e0e797a960b4",
-    "art/world-check.ts": "2c477f304b4cb0430b4779b78691da75c97a2a46729f6634bf8d794b1d0477e7",
+    "art/world-check.ts": "d5d6eaa6351f7e02b0882e680dee733232d63950040711a032cdbdcd1c14b1ce",
     "package-lock.json": "8ceece8006c880e75f8643a747e2183a0f735749aac63b8307f1cab21ab8ddd7",
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
@@ -98,7 +99,7 @@
     "public/art/ship-nose.json": "13e33cac416f2ae67c6707b99979376dcf13deaa0156d70cdbb1d6bcaef29a02",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/stardust.json": "351687028510cfe38a5656fa18d82bd2489bc2267c711c69091d921adc30b032",
-    "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
+    "public/art/sunflower/manifest.json": "d52ee5bebd011fb1b55e0cbee7c5d46297220f81be55acdaad36c94a72345d5d",
     "public/art/title-screen.json": "8da6f1bfe198005be75cc30bb3f63400ac22c51cb63abb282301d394a74d704f",
     "public/art/whirlpool/manifest.json": "c8f9c7ffcff998c2e8aabdaff0960679ef05d4d47ec7443c234e426d16ac4fa7",
     "src/art/jetGeometry.ts": "efa66a5842b7a973b0d97a45188facd855c4a4e3dae78a4803c59b86dabb1ffe",
@@ -888,6 +889,7 @@
     "public/art/sunflower/growers-leaf-sheet.svg": "2578e26a3870019ec11c61294e0e9fb777de9c9bf8f650f71e72dfcc3e701571",
     "public/art/sunflower/landmarks-sheet.svg": "004cec35ee60791d05900392ace28b8a2d0c0b3629bcf05d3af2db6c4ef21c64",
     "public/art/sunflower/salvagers-leaf-sheet.svg": "f30d7433b23c00b4c75e5dbb6f4be86bc8147e19b1c641f221042561f000a506",
+    "public/art/sunflower/seed-drift.json": "c48889519b1a8ec4e734f6249350f61926d9eab62c4655c81b599712297b5402",
     "public/art/sunflower/workshop-bloom-sheet.svg": "d64509f43bd2abbfd2bd580f55d4b7c684ecad6361a820894c755236087f47e4",
     "public/art/sunflower/workshop-boom-sheet.svg": "423b4d828f6e742d1b28850a38a5e8ca61ccca6a256409f10a09885320715b03",
     "public/art/ui/sprites/icon-holodisk-24.json": "002458fc93fb43e1405eca18baf66e5012cb880a03c253629084c5a2b6280cf4",
@@ -915,6 +917,6 @@
   },
   "schema": 1,
   "sets": {
-    "world": "73f82795f5a4d20637f18a13ba96864cd06405a0af1058a038d2dda5d659774e"
+    "world": "9359fd4345d32d58089e2ffc9bfcde108918518210ba4ca6042ea1974e61183f"
   }
 }

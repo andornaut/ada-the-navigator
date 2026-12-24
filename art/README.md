@@ -39,6 +39,8 @@ Gameplay supplies semantic requirements.
 - [Cartwheel](cartwheel.md) covers the hub, mooring buoy and story craft.
   [Cartwheel props](cartwheel-props.md) covers traveling debris, the ore nugget,
   stranded craft, the tow line and ore field layouts.
+- [Feature trails](feature-trails.md) covers the scenery that leads Ada to a story
+  place.
 - [Whirlpool](whirlpool.md) covers current streaks, river debris and project
   world changes. [Andromeda](andromeda.md) covers the settlers' station,
   settlements, guide beacons, Pip's mail scooter, project world changes and

@@ -160,6 +160,7 @@ const sets = {
       "friendly",
       "cartwheel-props",
       "whirlpool",
+      "feature-trails",
       "needle-channels",
       "needle-sky",
       "job-art",
