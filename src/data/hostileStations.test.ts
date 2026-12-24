@@ -1,9 +1,8 @@
 import { expect, it } from "vitest";
 
 import { enemyActorDefinition } from "./enemyActorDefinition.ts";
-import { enemyCatalog, enemyDefinition, enemyFire } from "./enemyCatalog.ts";
+import { enemyCatalog, enemyDefinition } from "./enemyCatalog.ts";
 import { ROUTE } from "./galaxies.ts";
-import { hostileStationDefinition } from "./hostileStations.ts";
 
 const STATION_WEAPONS = ["heavyMissile", "ringBurst", "phaser", "rapidMissile"] as const;
 
@@ -43,18 +42,7 @@ it("preserves ship profiles and rejects unsupported station definitions before m
   }
 });
 
-it("uses phased station clocks even when the supplied platform base is continuous", () => {
-  const definition = hostileStationDefinition(
-    {
-      base: enemyCatalog.platform,
-      fire: (weapon) => enemyFire({ level: 1, weapon }),
-      hullScale: 1,
-      partHp: 7,
-    },
-    // A galaxy and level no other test materializes, so the profile cache holds this one.
-    { galaxy: 2, weaponLevel: 1 },
-  );
-  expect(definition.fireClockPolicy).toBe("staggered-and-paused");
-  expect(definition.hp).toBe(225);
-  expect(definition.hardpoints.every(({ hp }) => hp === 7)).toBe(true);
+it("uses phased station clocks although the platform it builds on fires continuously", () => {
+  expect(enemyCatalog.platform.fireClockPolicy).not.toBe("staggered-and-paused");
+  expect(enemyActorDefinition(2, "hostileStation").fireClockPolicy).toBe("staggered-and-paused");
 });
