@@ -179,6 +179,39 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 |  5500 | Start distance of later story places, world units                  | Their other places         |
 |  1850 | Distance from the hub to every hostile station's site, world units | The hub                    |
 
+### Features at story places
+
+A feature is scenery that belongs to a story place and leads Ada to it:
+
+| Galaxy    | Story place      | Feature                        |
+| --------- | ---------------- | ------------------------------ |
+| Whirlpool | The whale family | A current that passes close by |
+
+- A feature is painted under every ship, shot, pickup, rock and marker. It hides
+  and dims none of them. Ada, ships and shots pass over it unaffected.
+- It is not a place: it has no Map entry, marker or Scan, and Penny does not
+  sense it. It must not look like something Ada can scan, collect or shoot.
+- It is placed with its story place, from the start of every flight, and keeps
+  its position as the place does. It stays after the quest.
+- With reduced motion it holds still.
+
+A trail is a feature with two arms on opposite sides of its place. Each arm
+curves gently and grows steadily denser towards the place, so any stretch in
+view shows which way to go. Lookalikes are small patches of the same art
+elsewhere in the galaxy. Their density is even, so they point nowhere.
+
+The whale family is a place beside a current, not a painted feature. Among the
+positions that meet the story place distances, take one within the family's
+distance of a current whose flow leads Ada furthest back towards Marlo. That is
+the whales' current. If no position qualifies, place the family as before and
+use the nearest current. A family Ada has already found does not move.
+
+All values are provisional tuning, in world units:
+
+| Value       | Setting                                                    | Used by      |
+| ----------- | ---------------------------------------------------------- | ------------ |
+| 800 to 1200 | Distance from the family to the centre line of its current | Whale family |
+
 ### Unfound story place
 
 Astra points Ada to a galaxy's story when exploring alone has not started it.
@@ -532,8 +565,8 @@ them. All values are provisional tuning:
 - Small enemy craft drift fully. Frigates, capitals, platforms, stations and
   whales do not drift. Inactive retained ships do not drift.
 - Projectiles, missiles and beams ignore currents, so aim stays readable.
-- The whales' current is the current that passes nearest the whale family,
-  chosen by the seed with the rest. The Map shows no currents.
+- The whales' current passes close to the whale family
+  ([Features at story places](#features-at-story-places)). The Map shows no currents.
 - Currents never move pickups, including the holodisk and placed pickups; the
   tractor beam pulls them as usual.
 - Add the same local flow vector and engine-level scaling used for Ada's
