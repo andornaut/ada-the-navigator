@@ -9,8 +9,11 @@ import { HUB_STATION } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, SpaceObject } from "../types.ts";
 
-/** Senses each live, undisabled guard of route `routeId` that is not an escort or identified. */
-export function senseRouteGuards(
+/**
+ * Identifies each live, undisabled guard of route `routeId` that is not an escort, seen or not, so
+ * its edge marker shows what blocks the place (gameplay/quests.md "Marker eligibility").
+ */
+export function identifyRouteGuards(
   store: TargetKnowledgeStore,
   flight: FlightState,
   routeId: string,
@@ -23,7 +26,7 @@ export function senseRouteGuards(
       guard.enemy?.escortOf == null &&
       store.get(guard.id) !== "identified"
     ) {
-      store.set(guard.id, "sensed");
+      store.set(guard.id, "identified");
     }
   }
 }

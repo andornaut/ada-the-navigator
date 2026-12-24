@@ -103,9 +103,20 @@ describe("a blocking guard's cue", () => {
     expect(followers.every((member) => !(flight.summonedGuards ?? []).includes(member.id))).toBe(
       true,
     );
-    expect(flight.markerActors?.knowledge[guard.id]).toBe("sensed");
+    expect(flight.markerActors?.knowledge[guard.id]).toBe("identified");
     expect(stepFlight(CONTENT, 1 / 30, idle, flight)).not.toContainEqual(cue);
     expect(flight.guardCues).toEqual([site.id]);
+  });
+
+  it("marks the guard with its own icon off screen though Ada has not seen it", () => {
+    const { flight, guard, site } = guarded();
+    const tracker = markerModel(flight);
+    // Off screen, still within Talk range of the site.
+    guard.x = site.x + 900;
+    guard.y = site.y - 900;
+    tracker.step(1 / 30, idle);
+    const marker = tracker.targetMarkers(GAME_AREA).find(({ id }) => id === guard.id);
+    expect(marker).toMatchObject({ identified: true, symbol: "guard" });
   });
 
   it("patrols the associated site without changing home when Ada moves away and returns", () => {

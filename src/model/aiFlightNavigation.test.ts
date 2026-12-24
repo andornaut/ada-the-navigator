@@ -86,7 +86,7 @@ it.each([false, true])(
     const tracker = markerModel(flight);
     tracker.step(1 / 30, idle);
     expect(tracker.flightEvents).toContainEqual({ id: "quest", type: "guardCue" });
-    expect(flight.markerActors?.knowledge[guard.id]).toBe("sensed");
+    expect(flight.markerActors?.knowledge[guard.id]).toBe("identified");
     const radius = guard.radius;
     const hp = guard.hp;
     let closest = Infinity;

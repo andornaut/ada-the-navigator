@@ -404,10 +404,10 @@ describe("production unified marker facade", () => {
       expect(model.flightEvents).toContainEqual({ id: "quest", type: "guardCue" });
       expect(flight.guardCues).toContain("quest");
       delete flight.summonedGuards;
-      expect(store.get(guard.id)).toBe(identified ? "identified" : "sensed");
+      expect(store.get(guard.id)).toBe("identified");
       expect(store.get(escort.id)).toBeUndefined();
       expect(model.targetMarkers(GAME_AREA).find(({ id }) => id === guard.id)).toMatchObject({
-        identified,
+        identified: true,
       });
       guard.x = TARGET_MARKER_RANGE + 1;
       guard.y = 0;

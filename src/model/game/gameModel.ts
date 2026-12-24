@@ -420,8 +420,8 @@ import {
 } from "./explorationOffers.ts";
 import {
   discoveryConfirmation,
+  identifyRouteGuards,
   recordHubStation,
-  senseRouteGuards,
   whaleDebrisCleared,
 } from "./flightEventRecords.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
@@ -2397,6 +2397,10 @@ export class GameModel {
       randomStream(this.state.flight?.seed ?? 1, "line-pools"),
     );
     const flight = this.state.flight;
+    // A guard is cued once, so a flight saved with its guard only sensed identifies it here.
+    for (const id of flight?.guardCues ?? []) {
+      identifyRouteGuards(this.markerStore(flight!), flight!, id);
+    }
     if (flight && this.dockedServices.projectsUnlocked(flight.galaxy)) {
       this.talk.introduceProjects(flight.galaxy);
     }
@@ -5335,7 +5339,7 @@ export class GameModel {
         });
       }
       if (event.type === "guardCue") {
-        senseRouteGuards(this.markerStore(f), f, event.id);
+        identifyRouteGuards(this.markerStore(f), f, event.id);
       }
       if (
         event.type === "enemyDestroyed" ||
