@@ -168,13 +168,16 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 - The three galaxies' later story places keep their own start distance below.
   They lie in the charting circle wherever a site there fits.
 - The hub's miner, visitors and approaches move with it.
+- The hub keeps the hostile station distance below, so no station's defenders
+  reach Ada at the hub. A hub position too near one is skipped.
 - A save that has the place on its local map, a `?` included, or has started its
   quest, keeps the position it has. Any other save draws one on its next flight.
 
-| Value | Setting                                           | Used by                    |
-| ----: | ------------------------------------------------- | -------------------------- |
-|  3000 | Start distance, world units (sensing range)       | The growers, hub and Marlo |
-|  5500 | Start distance of later story places, world units | Their other places         |
+| Value | Setting                                                            | Used by                    |
+| ----: | ------------------------------------------------------------------ | -------------------------- |
+|  3000 | Start distance, world units (sensing range)                        | The growers, hub and Marlo |
+|  5500 | Start distance of later story places, world units                  | Their other places         |
+|  1850 | Distance from the hub to every hostile station's site, world units | The hub                    |
 
 ### Unfound story place
 
