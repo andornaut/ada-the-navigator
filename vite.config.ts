@@ -7,6 +7,7 @@ import type { ConfigEnv } from "vite";
 
 import { authoredGeometryChunk } from "./src/build/authoredGeometry.ts";
 import type * as ConfigModules from "./src/build/index.ts";
+import { testProjects } from "./src/build/testProjects.ts";
 
 // The landing page at / and the game at /play/, from pages/.
 // authoredGeometryChunk keeps the authored geometry JSON in its own chunk (src/build/authoredGeometry.ts).
@@ -90,5 +91,11 @@ export default ({ command }: ConfigEnv) =>
     testTimeout: 10_000,
   }).then((config) => ({
     ...config,
-    test: { ...config.test, setupFiles: ["src/testSetup.ts"] },
+    test: {
+      ...config.test,
+      // Each project names its own files; Vitest would add the shared list to them.
+      include: [],
+      projects: testProjects(import.meta.dirname),
+      setupFiles: ["src/testSetup.ts"],
+    },
   }));
