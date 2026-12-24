@@ -163,6 +163,7 @@ const sets = {
       "feature-trails",
       "smoke-bank",
       "spent-rocks",
+      "hull-scrap",
       "needle-channels",
       "needle-sky",
       "job-art",

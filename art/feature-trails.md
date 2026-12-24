@@ -111,3 +111,19 @@ the rest trail behind it. Dead drill pods sit on some of the large and medium ro
 On Cartwheel's `#BC9D90` (WCAG) the clay runs `#cbb0a4` 1.23:1, `#b8998b` 1.05, `#a68778`
 1.32, `#927466` 1.70, `#7d6155` 2.25 and `#66503f` 3.00; the bores `#5a463c` 3.52 and
 `#463630` 4.57; the pods `#aaa4b1` 1.03, `#857f8e` 1.54 and `#5f596a` 2.68.
+
+## Scrap scatter
+
+`hull-scrap-0` to `-11` in `public/art/sunflower/hull-scrap-sheet.svg`, from
+`art/tools/hull-scrap.ts`: twelve torn plates of round hull, ribbed inside, with one
+faded stripe outside. They lie around the salvagers' yard, with no trail and no
+lookalikes. Number and distance are [Gameplay's](../gameplay/rules.md).
+
+- Deal the twelve in a random order and reuse one only once all are placed. Centre each
+  on its pivot, upright, never turned or mirrored, so the light stays at the upper left.
+- Space the plates out: keep each at least 120 world units from the next, and
+  no two overlapping on screen.
+- They hold still. Like the trails they take no ink keyline, which sets them apart from
+  the wreck landmark, and lie below every play object.
+- Hull `#c3bca2` to `#656053`, stripe `#d0a055` to `#735329`, ribs `#a9b0ae` to
+  `#565d5e` and inside `#7a7364` to `#403c37`, five tones each, lit to shadow.

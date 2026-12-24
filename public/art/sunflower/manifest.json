@@ -1450,6 +1450,174 @@
         "y": 0.5
       },
       "svgSheet": true
+    },
+    {
+      "id": "hull-scrap-0",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 230,
+      "height": 247,
+      "displayWidth": 100.625,
+      "displayHeight": 108.0625,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-1",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 277,
+      "height": 168,
+      "displayWidth": 121.1875,
+      "displayHeight": 73.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-2",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 221,
+      "height": 211,
+      "displayWidth": 96.6875,
+      "displayHeight": 92.3125,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-3",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 228,
+      "height": 254,
+      "displayWidth": 99.75,
+      "displayHeight": 111.125,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-4",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 218,
+      "height": 161,
+      "displayWidth": 95.375,
+      "displayHeight": 70.4375,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-5",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 171,
+      "height": 107,
+      "displayWidth": 74.8125,
+      "displayHeight": 46.8125,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-6",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 170,
+      "height": 155,
+      "displayWidth": 74.375,
+      "displayHeight": 67.8125,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-7",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 176,
+      "height": 110,
+      "displayWidth": 77,
+      "displayHeight": 48.125,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-8",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 164,
+      "height": 127,
+      "displayWidth": 71.75,
+      "displayHeight": 55.5625,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-9",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 147,
+      "height": 84,
+      "displayWidth": 64.3125,
+      "displayHeight": 36.75,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-10",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 122,
+      "height": 41,
+      "displayWidth": 53.375,
+      "displayHeight": 17.9375,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "hull-scrap-11",
+      "path": "/art/sunflower/hull-scrap-sheet.svg",
+      "svgSheet": true,
+      "width": 57,
+      "height": 73,
+      "displayWidth": 24.9375,
+      "displayHeight": 31.9375,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
     }
   ],
   "backdrop": "/art/sunflower/backdrop-lattice.json",

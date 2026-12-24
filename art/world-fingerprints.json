@@ -1,13 +1,13 @@
 {
-  "contract": "1cec44a445647490b3fcc92cf862c282899b4f5d9d4c26ecfa940b0b5648b647",
+  "contract": "7e16e3e8f5f0ea5ccb90baf6a68cfcb6821720c856ec88286246e9234a564207",
   "derivedInputs": {
     "world": "1d69195e3193ee802f8578264cbbe72999ab56c04d83d0628c77e2972f62e5a9"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "98b1b32e7c2b793db310f803052f51ff0dbf9ff0d06f5a5e17f80ce3e187e5a5",
-    "art/build.ts": "69ca4f45c8c5ee789275f6bd7e339fd9daf45a6626d8515e10c2c8373f3e331b",
+    "art/build-paths.json": "48234133d2033636101446c48e21bda603a024cd226ceebc73b1dfa409806d4f",
+    "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
     "art/sources/whale-metadata.json": "7964461c2790534c4b6da8e1a3804d1f90ad3e1bc5693b3541054ad7c5afa1f2",
     "art/tools/aboard-title-ship.ts": "77e8a2cc1431d70002b36496dd1fd5574d9307c82c0e8d805d04f4bc0bba4851",
@@ -34,6 +34,7 @@
     "art/tools/heavies.ts": "706af7c3198da7b7f1aa05102f5306f3f3f1bd5fcf415e3989bf6e1b6f9e3c5c",
     "art/tools/heavy-restraint.ts": "0e59e98c6c377b6183d99cc48bf522ebabbd39797ddda4ef67f2c211a0c68f98",
     "art/tools/hull-roots.ts": "6da326b67e3c8a16fea5b31b8bf39e8fb7c93b85b8ce144d1e96704a68a873aa",
+    "art/tools/hull-scrap.ts": "571d04601b05c82ca220e6b7764b590a647422e944780bfd1479a17f7b1cc87a",
     "art/tools/job-art.ts": "30cbc7bc5d02b91b1c53e8044650d86345e6541d9fe8474c4dec615346c5f4f1",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/needle-channels.ts": "2b9ff8af7606db3333e33febf8cf678221bf72fc15df52654e8251cfe7d444bc",
@@ -61,7 +62,7 @@
     "art/tools/stations.ts": "fd6ae013a2d507cf481e3139be7640a701450a063157ded2d5284c1a2ace7274",
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "art/tools/whirlpool.ts": "ea09c71bc7677c7f29e8a291bd624f4e0f18232065f6d44f88c3e0e797a960b4",
-    "art/world-check.ts": "8443e4af2c34788f8439f9a4b895aa79ae9ce3473a644804bd980196d5b6c2ae",
+    "art/world-check.ts": "8a104db833295d317642f9ff8d7e1b674f7302ab9ee8cd89e7093441422cbdc5",
     "package-lock.json": "8ceece8006c880e75f8643a747e2183a0f735749aac63b8307f1cab21ab8ddd7",
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
@@ -101,7 +102,7 @@
     "public/art/ship-nose.json": "13e33cac416f2ae67c6707b99979376dcf13deaa0156d70cdbb1d6bcaef29a02",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/stardust.json": "351687028510cfe38a5656fa18d82bd2489bc2267c711c69091d921adc30b032",
-    "public/art/sunflower/manifest.json": "d52ee5bebd011fb1b55e0cbee7c5d46297220f81be55acdaad36c94a72345d5d",
+    "public/art/sunflower/manifest.json": "ed94be34714df89c01d11a5c700baa9ded4018704f41c0516076fa97bd0ebf0d",
     "public/art/title-screen.json": "8da6f1bfe198005be75cc30bb3f63400ac22c51cb63abb282301d394a74d704f",
     "public/art/whirlpool/manifest.json": "c8f9c7ffcff998c2e8aabdaff0960679ef05d4d47ec7443c234e426d16ac4fa7",
     "src/art/jetGeometry.ts": "efa66a5842b7a973b0d97a45188facd855c4a4e3dae78a4803c59b86dabb1ffe",
@@ -922,6 +923,6 @@
   },
   "schema": 1,
   "sets": {
-    "world": "69cb399fea715c2cc8d55e9448c9511a70029fccc4a485dde2b76a3a1d807b27"
+    "world": "7c0d1d765aaf41927af87b3ea56ad8de5db0db94e13b8cbf32f09f58526fc609"
   }
 }
