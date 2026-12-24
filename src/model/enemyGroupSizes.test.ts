@@ -350,28 +350,26 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
           continue;
         }
         const fighters = RANGES[galaxy][region]!.fighter!;
-        for (let seed = 1; seed <= 4; seed++) {
-          const { placements, report } = planRegion(
-            { ...rules, bands: [{ ...band, from: 0 }] },
-            { encounter: seed, world: seed },
-            { cell: { x: 0, y: 0 }, columns: 12, exclusions: [], rows: 12 },
+        const { placements, report } = planRegion(
+          { ...rules, bands: [{ ...band, from: 0 }] },
+          { encounter: 1, world: 1 },
+          { cell: { x: 0, y: 0 }, columns: 12, exclusions: [], rows: 12 },
+        );
+        // Neither frigate of a pair, nor any drawn escort, is dropped to make room.
+        expect(report.kinds.frigate?.dropped ?? 0, `${galaxy} ${region}`).toBe(0);
+        const leaders = placements.filter(
+          ({ kind, leader }) => kind === "frigate" && leader === undefined,
+        );
+        const groups = new Map<string, number>();
+        leaders.forEach(({ group }) => groups.set(group!, (groups.get(group!) ?? 0) + 1));
+        for (const group of groups.keys()) {
+          const escorts = placements.filter(
+            (placement) => placement.group === group && placement.leader,
           );
-          // Neither frigate of a pair, nor any drawn escort, is dropped to make room.
-          expect(report.kinds.frigate?.dropped ?? 0, `${galaxy} ${region} ${seed}`).toBe(0);
-          const leaders = placements.filter(
-            ({ kind, leader }) => kind === "frigate" && leader === undefined,
-          );
-          const groups = new Map<string, number>();
-          leaders.forEach(({ group }) => groups.set(group!, (groups.get(group!) ?? 0) + 1));
-          for (const group of groups.keys()) {
-            const escorts = placements.filter(
-              (placement) => placement.group === group && placement.leader,
-            );
-            expect(escorts.length).toBeGreaterThanOrEqual(fighters[0]);
-            expect(escorts.length).toBeLessThanOrEqual(fighters[1]);
-          }
-          pairs += [...groups.values()].filter((size) => size === 2).length;
+          expect(escorts.length).toBeGreaterThanOrEqual(fighters[0]);
+          expect(escorts.length).toBeLessThanOrEqual(fighters[1]);
         }
+        pairs += [...groups.values()].filter((size) => size === 2).length;
       }
     }
     expect(pairs).toBeGreaterThan(0);

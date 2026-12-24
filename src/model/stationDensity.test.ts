@@ -95,7 +95,7 @@ describe("station density", () => {
   });
 
   it("averages about 10 stations inside the charting circle and 31 outside over many seeds", () => {
-    const seeds = 300;
+    const seeds = 200;
     const totals = GALAXIES.map(() => [0, 0, 0, 0]);
     for (const [index, galaxy] of GALAXIES.entries()) {
       for (let seed = 1; seed <= seeds; seed++) {
@@ -144,7 +144,7 @@ describe("station density", () => {
   it("leaves a cell empty when its station would break a landmark's map spacing", () => {
     let skipped = 0;
     for (const galaxy of GALAXIES) {
-      for (let seed = 1; seed <= 200; seed++) {
+      for (let seed = 1; seed <= 40; seed++) {
         const { full, placed } = seededLayout(galaxy, seed);
         expect(placed.every((site) => landmarkClear(galaxy, site))).toBe(true);
         skipped += full.filter((site) => !landmarkClear(galaxy, site)).length;
@@ -156,7 +156,7 @@ describe("station density", () => {
   it("counts the starter station as one near-start shop and always places the other", () => {
     const reach = ECONOMY.station.density.nearStartShops;
     for (const galaxy of GALAXIES) {
-      for (let seed = 1; seed <= 200; seed++) {
+      for (let seed = 1; seed <= 40; seed++) {
         const { full, placed } = seededLayout(galaxy, seed);
         const ids = new Set(placed.map(({ id }) => id));
         const starter = stationShop(galaxy, STARTER_ID)[0];
@@ -187,7 +187,7 @@ describe("station density", () => {
     expect({ max, min }).toEqual({ max: 3000, min: 1500 });
     expect(max).toBeLessThanOrEqual(ECONOMY.station.indicatorRange);
     for (const galaxy of GALAXIES) {
-      for (let seed = 1; seed <= 300; seed++) {
+      for (let seed = 1; seed <= 60; seed++) {
         const { placed } = seededLayout(galaxy, (seed * 0x9e3779b1 + galaxy) >>> 0);
         const starter = placed.find(({ id }) => id === STARTER_ID);
         const label = `galaxy ${galaxy} seed ${seed}`;

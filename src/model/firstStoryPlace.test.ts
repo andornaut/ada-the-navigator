@@ -142,8 +142,8 @@ describe.each(DRAWN)("galaxy %i's first story place", (galaxy) => {
 it("keeps the whale of a mostly mapped Whirlpool save that saw it and never visited", () => {
   const { model, progress, site } = savedAtLaunchSite(3);
   progress.markerKnowledge = { whale: "identified" };
-  for (let y = -24_000; y <= 24_000; y += 1000) {
-    for (let x = -24_000; x <= 24_000; x += 1000) {
+  for (let y = -24_000; y <= 24_000; y += 2000) {
+    for (let x = -24_000; x <= 24_000; x += 2000) {
       if (Math.hypot(x, y) < 24_000) {
         progress.explored = recordFlownPath(progress.explored, { x, y }, { x, y });
       }

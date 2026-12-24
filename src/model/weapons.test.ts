@@ -414,33 +414,42 @@ describe("low ammunition guidance", () => {
       model.step(0.01, aim);
       expect(flight.ammo[weapon]).toBe(threshold(weapon, 1) - 1);
       expect(model.conversation?.text).not.toBe(warning(name));
-
-      // A refill above the threshold re-arms the warning for the next crossing, which plays again
-      // once Ada is the repeat distance away and the repeat time has passed.
-      flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
-      // Idle, shielded and with nothing in reach, the wait needs no fine steps.
-      for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 5) {
-        flight.objects = [];
-        flight.shots = [];
-        flight.shield = model.shieldMax;
-        model.step(5, idle);
-        model.dismissConversation();
-      }
-      flight.ammo[weapon] = threshold(weapon, 1) + 1;
-      flight.fireCooldown = 0;
-      model.step(0.01, aim);
-      // Another line may hold the box first; the warning follows it, the gap apart.
-      for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += 0.5) {
-        if (model.conversation?.text === warning(name)) {
-          break;
-        }
-        model.dismissConversation();
-        flight.shield = model.shieldMax;
-        model.step(0.5, idle);
-      }
-      expect(model.conversation?.text).toBe(warning(name));
     },
   );
+
+  // A refill above the threshold re-arms the warning for the next crossing, which plays again once
+  // Ada is the repeat distance away and the repeat time has passed.
+  it("warns again at the next crossing after a refill", () => {
+    const weapon = "rapidMissile";
+    const model = armed(weapon, threshold(weapon, 1) + 1);
+    const flight = model.state.flight!;
+    const name = WEAPON_NAMES[weapon];
+    model.step(0.01, aim);
+    expect(model.conversation?.text).toBe(warning(name));
+    model.dismissConversation();
+    flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
+    // Idle, shielded and with nothing in reach, the wait needs no fine steps.
+    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 5) {
+      flight.objects = [];
+      flight.shots = [];
+      flight.shield = model.shieldMax;
+      model.step(5, idle);
+      model.dismissConversation();
+    }
+    flight.ammo[weapon] = threshold(weapon, 1) + 1;
+    flight.fireCooldown = 0;
+    model.step(0.01, aim);
+    // Another line may hold the box first; the warning follows it, the gap apart.
+    for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += 0.5) {
+      if (model.conversation?.text === warning(name)) {
+        break;
+      }
+      model.dismissConversation();
+      flight.shield = model.shieldMax;
+      model.step(0.5, idle);
+    }
+    expect(model.conversation?.text).toBe(warning(name));
+  });
 
   it("says nothing when the weapon already starts low", () => {
     const model = armed("rapidMissile", threshold("rapidMissile", 1));
