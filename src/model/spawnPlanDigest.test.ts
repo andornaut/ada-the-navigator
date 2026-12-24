@@ -116,9 +116,9 @@ const PLANNED: Record<GalaxyNumber, string> = {
   6: "e5c614af2508f703",
 };
 const LAUNCHED: Record<GalaxyNumber, string> = {
-  1: "7760163bf24af8ad",
-  2: "30b36a692b760d6b",
-  3: "c8e970ae3fbe1d85",
+  1: "1b70a401be052afc",
+  2: "9769ed7e0b870ab1",
+  3: "7cbb314c436c834e",
   4: "90e2a423de879475",
   5: "1f90ce9cfc853a8b",
   6: "1edf574609df4317",
