@@ -22,6 +22,7 @@ import { ENEMY_DEFEAT } from "../data/enemyDefeat.ts";
 import type { Vec } from "../data/types.ts";
 import { type FlightEvent, rockFrame } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
+import { framePicture } from "./framePixels.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture, rockFrameTexture } from "./sceneAssets.ts";
 import { keylineReach, keylineSprite } from "./sceneHud.ts";
@@ -207,17 +208,8 @@ function startRiverBreak(
   if (!ink) {
     return;
   }
-  ink.drawImage(
-    frame.source.image as CanvasImageSource,
-    frame.cutX,
-    frame.cutY,
-    width,
-    height,
-    0,
-    0,
-    width,
-    height,
-  );
+  const picture = framePicture(scene, frame);
+  ink.drawImage(picture.image, picture.x, picture.y, width, height, 0, 0, width, height);
   const center = { x: width * live.originX, y: height * live.originY };
   const reach = 2 * Math.hypot(width, height);
   const sections = heavyDefeatSections(ink.getImageData(0, 0, width, height), center, 3);

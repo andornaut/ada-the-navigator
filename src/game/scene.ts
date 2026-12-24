@@ -198,12 +198,14 @@ import {
   loadSvg,
   materialShipHeading,
   paintInUse,
+  pixelsLost,
   queueCoralEnemyData,
   queueCoreSvgSheets,
   queueShipMaterialSources,
   queueSvg,
   rasterAgain,
   rasterDrawn,
+  releasePixels,
   startRockLoads,
 } from "./sceneAssets.ts";
 import {
@@ -213,6 +215,7 @@ import {
   paceInlineLoads,
 } from "./sceneAssets/pacedLoads.ts";
 import { splitSheetFiles } from "./sceneAssets/sheetFiles.ts";
+import { packInlineSvgs, pagePackPorts } from "./sceneAssets/svgPacks.ts";
 import {
   aboardField,
   drawBackdrop,
@@ -603,6 +606,13 @@ export class GameScene extends Scene {
     );
     this.events.once(Scenes.Events.SHUTDOWN, this.pace.stop);
     this.events.once(Scenes.Events.SHUTDOWN, splitSheetFiles(this.load));
+    this.events.once(
+      Scenes.Events.SHUTDOWN,
+      packInlineSvgs(this.load, {
+        ...pagePackPorts,
+        loaded: (key, pixels) => releasePixels(this, key, pixels),
+      }),
+    );
     // Each time the scene starts, before its files queue; scene shutdown disposes it.
     this.loads = watchLoader(
       {
@@ -860,6 +870,11 @@ export class GameScene extends Scene {
         ],
       },
       frames,
+    );
+    const restored = () => this.rasters.restore((key) => pixelsLost(this, key));
+    this.game.renderer.on(Renderer.Events.RESTORE_WEBGL, restored);
+    this.events.once(Scenes.Events.SHUTDOWN, () =>
+      this.game.renderer.off(Renderer.Events.RESTORE_WEBGL, restored),
     );
     let disposedRenderer = false;
     const disposeRenderer = () => {

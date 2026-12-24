@@ -86,6 +86,16 @@ export class SvgRasters {
     return true;
   }
 
+  // Makes every loaded SVG whose texture has `lost` its pixels stale, at any scale.
+  restore(lost: (key: string) => boolean): void {
+    for (const [key, entry] of this.entries) {
+      if (entry.loaded && lost(key)) {
+        entry.scale = 0;
+        this.stale.add(key);
+      }
+    }
+  }
+
   // Records that key was drawn this frame other than as a displayed texture, such as stamped
   // into a group.
   mark(key: string): void {

@@ -82,4 +82,16 @@ describe("SVG rasters", () => {
     rasters.request(ship);
     expect(rasters.loaded("ship")).toBeUndefined();
   });
+
+  it("draws again, at the same scale, only loaded SVGs that lost their pixels", () => {
+    const rasters = new SvgRasters(2);
+    for (const request of [ship, rock]) {
+      rasters.request(request);
+      rasters.loaded(request.key);
+    }
+    rasters.request({ ...rock, key: "loading" });
+    rasters.restore((key) => key !== "rock");
+    expect(rasters.due(() => true)).toEqual([ship]);
+    expect(rasters.pending).toBe(false);
+  });
 });

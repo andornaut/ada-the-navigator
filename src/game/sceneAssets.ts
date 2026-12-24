@@ -7,6 +7,7 @@ import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
 import { GameObjects, Loader, Scenes } from "phaser";
 
 import {
+  type AlphaPixels,
   BAND_AREA,
   composedArchetypes,
   type CoreManifest,
@@ -78,6 +79,7 @@ import {
   storyCraftSets,
   storyNoses,
   type SvgRequest,
+  TextureAlpha,
   type TextureFilter,
   vectorRaster,
   type VectorSheet,
@@ -1410,6 +1412,7 @@ export function queueSvg(scene: AssetsContext, request: SvgRequest): void {
 /** The fields of a loader's image file that rasterAgain uses. */
 interface RasterFile {
   addToCache: () => void;
+  alone?: boolean;
   readonly data: HTMLImageElement;
 }
 
@@ -1426,6 +1429,7 @@ export function rasterAgain(scene: AssetsContext, requests: readonly SvgRequest[
   const scale = scene.rasters.scale;
   for (const request of requests) {
     const added = (_key: string, _type: string, _loader: unknown, file: RasterFile): void => {
+      file.alone = true;
       file.addToCache = () => {
         if (scale === scene.rasters.scale && scene.textures.exists(request.key)) {
           replaceImage(scene, request.key, file.data);
@@ -1460,6 +1464,23 @@ export function rasterDrawn(scene: AssetsContext): void {
     scene,
     scene.rasters.due((key) => shown.has(key)),
   );
+}
+
+/** Gives up a loaded texture's pixels, which the GPU has, but for the alpha still read. */
+export function releasePixels(scene: AssetsContext, key: string, pixels: AlphaPixels): void {
+  const source = scene.textures.exists(key) ? scene.textures.get(key).source[0] : undefined;
+  if (!(source?.image instanceof ImageData) || !source.glTexture) {
+    return;
+  }
+  const alpha = new TextureAlpha(pixels);
+  Object.assign(source, { image: alpha, source: alpha });
+  source.glTexture.pixels = null;
+}
+
+/** Whether a restored WebGL context brought a texture back empty. */
+export function pixelsLost(scene: AssetsContext, key: string): boolean {
+  const image: unknown = scene.textures.exists(key) && scene.textures.get(key).source[0]?.image;
+  return image instanceof TextureAlpha;
 }
 
 /** Puts an image into texture key, keeping every user's display size. */

@@ -99,6 +99,7 @@ import {
   stardustPickupFrameSize,
 } from "../model/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
+import { framePicture } from "./framePixels.ts";
 import type { GameScene } from "./scene.ts";
 import {
   enemyArtKey,
@@ -1098,10 +1099,11 @@ function prepareHullSections(
     const texture = scene.textures.getFrame(frame.id);
     const width = frame.displayWidth!;
     const height = frame.displayHeight!;
+    const picture = framePicture(scene, texture);
     context.drawImage(
-      texture.source.image as CanvasImageSource,
-      texture.cutX,
-      texture.cutY,
+      picture.image,
+      picture.x,
+      picture.y,
       texture.cutWidth,
       texture.cutHeight,
       (offset.x - frame.pivot.x * width - bounds.left) * scale,

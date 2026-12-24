@@ -39,6 +39,7 @@ import {
 import type { FlightState } from "../model/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/index.ts";
 import { createUseCallout } from "./chrome/index.ts";
+import { frameAlpha } from "./framePixels.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture } from "./sceneAssets.ts";
 import { poiArtTops, recordTargetArtLayer } from "./sceneTargetMarkers.ts";
@@ -236,26 +237,11 @@ export function frameTop(
   if (known !== undefined) {
     return known;
   }
-  const width = Math.max(1, frame.cutWidth);
   const height = Math.max(1, frame.cutHeight);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const context = alphaContext();
   let row = height;
   if (context) {
-    context.drawImage(
-      frame.source.image as CanvasImageSource,
-      frame.cutX,
-      frame.cutY,
-      width,
-      height,
-      0,
-      0,
-      width,
-      height,
-    );
-    const data = context.getImageData(0, 0, width, height).data;
+    const { data, width } = frameAlpha(frame, context);
     row = alphaTopRow(data, width, height, threshold);
   }
   const fraction = row / height;
@@ -738,8 +724,13 @@ export function drawKeylines(
   );
 }
 
-// Scratch pixels are needed only while building one silhouette, before Phaser owns its texture.
-let silhouetteRaster: CanvasRenderingContext2D | null | undefined;
+// Scratch pixels are needed only while reading one frame.
+let alphaRaster: CanvasRenderingContext2D | null | undefined;
+
+function alphaContext(): CanvasRenderingContext2D | null {
+  alphaRaster ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  return alphaRaster;
+}
 
 /**
  * A sprite frame's keyline source: opaque ink where the frame's alpha is
@@ -769,27 +760,11 @@ export function keylineSilhouette(
   }
   const width = Math.max(1, frame.cutWidth);
   const height = Math.max(1, frame.cutHeight);
-  silhouetteRaster ??= document
-    .createElement("canvas")
-    .getContext("2d", { willReadFrequently: true });
-  const context = silhouetteRaster;
+  const context = alphaContext();
   if (!context) {
     return undefined;
   }
-  context.canvas.width = width;
-  context.canvas.height = height;
-  context.drawImage(
-    frame.source.image as CanvasImageSource,
-    frame.cutX,
-    frame.cutY,
-    width,
-    height,
-    0,
-    0,
-    width,
-    height,
-  );
-  const pixels = context.getImageData(0, 0, width, height);
+  const pixels = frameAlpha(frame, context);
   const bounds = thresholdSilhouette(LIGHT_FIELD.ink, KEYLINE_ALPHA, pixels);
   // Its texels upload from an array, so no silhouette holds a canvas: a phone limits canvas memory.
   const row = bounds.width * 4;

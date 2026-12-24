@@ -1,3 +1,5 @@
+import { fromFile } from "./textureAlpha.ts";
+
 type Frame = {
   readonly cutHeight: number;
   readonly cutWidth: number;
@@ -60,7 +62,7 @@ export class Silhouettes {
     const entry = this.held.get(key) ?? {
       bytes: Math.max(1, frame.cutWidth) * Math.max(1, frame.cutHeight) * 4,
       frame,
-      reusable: frame.source.image instanceof HTMLImageElement,
+      reusable: fromFile(frame.source.image),
       scale,
     };
     entry.scale = scale;

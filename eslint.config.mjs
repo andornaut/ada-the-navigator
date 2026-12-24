@@ -14,6 +14,7 @@ const PHASER_MODULES = [
   "game/camera/index",
   "game/chrome/index",
   "game/controls/index",
+  "game/framePixels",
   "game/index",
   "game/phantom/allyJump",
   "game/phantom/index",
