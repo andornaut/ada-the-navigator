@@ -23,13 +23,14 @@ export function testProjects(repoRoot: string) {
     const source = readFileSync(join(repoRoot, file), "utf8");
     return REPLACES.some((pattern) => pattern.test(source));
   });
-  const shared = files.filter((file) => !isolated.includes(file));
+  const shared = files.filter((file) => !isolated.includes(file)).toSorted();
+  const model = shared.filter((file) => !VIEWS.test(file));
+  // Memory grows with every file a worker runs, so the model's tests change workers halfway.
+  const half = Math.ceil(model.length / 2);
   return [
     { extends: true as const, test: { include: isolated, isolate: true, name: "isolated" } },
-    sharing(
-      "model",
-      shared.filter((file) => !VIEWS.test(file)),
-    ),
+    sharing("model-1", model.slice(0, half)),
+    sharing("model-2", model.slice(half)),
     sharing(
       "views",
       shared.filter((file) => VIEWS.test(file)),
