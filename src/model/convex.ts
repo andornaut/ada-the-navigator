@@ -467,7 +467,13 @@ export function grownPart(part: readonly Vec[], piece: readonly Vec[]): Vec[] {
 
 /** Pairs kept per generation of the `grown` cache. */
 export const GROWN_GENERATION = 512;
-type GrownGeneration = WeakMap<Parts, WeakMap<Parts, Parts>>;
+/** An obstacle outline grown by a body outline, each part built when first needed. */
+interface GrownPair {
+  readonly parts: (readonly Vec[] | undefined)[];
+  /** Every part, once one call needed them all. */
+  whole?: Parts;
+}
+type GrownGeneration = WeakMap<Parts, WeakMap<Parts, GrownPair>>;
 // Rock frames and enemy poses pair in far more ways than a flight meets at once, so the pairs
 // live in two generations: a pair met again moves to the current one, and a full current
 // generation retires the previous, whose pairs are then released. A retained pair keeps its
@@ -483,13 +489,12 @@ export function grownCacheSize(): number {
   return grownCache.size;
 }
 
-/** `grownParts` built once per obstacle and body outline while the pair stays in use. */
-export function grown(obstacle: Parts, body: Parts): Parts {
+function grownPair(obstacle: Parts, body: Parts): GrownPair {
   const known = grownCache.current.get(obstacle)?.get(body);
   if (known) {
     return known;
   }
-  const parts = grownCache.previous.get(obstacle)?.get(body) ?? grownParts(obstacle, body);
+  const pair = grownCache.previous.get(obstacle)?.get(body) ?? { parts: [] };
   if (grownCache.size >= GROWN_GENERATION) {
     grownCache.previous = grownCache.current;
     grownCache.current = new WeakMap();
@@ -500,9 +505,85 @@ export function grown(obstacle: Parts, body: Parts): Parts {
     byBody = new WeakMap();
     grownCache.current.set(obstacle, byBody);
   }
-  byBody.set(body, parts);
+  byBody.set(body, pair);
   grownCache.size++;
-  return parts;
+  return pair;
+}
+
+function wholePair(obstacle: Parts, body: Parts, pair: GrownPair): Parts {
+  pair.whole ??= obstacle.flatMap((part, outer) =>
+    body.map((piece, inner) => pair.parts[outer * body.length + inner] ?? grownPart(part, piece)),
+  );
+  return pair.whole;
+}
+
+/** `grownParts` built once per obstacle and body outline while the pair stays in use. */
+export function grown(obstacle: Parts, body: Parts): Parts {
+  return wholePair(obstacle, body, grownPair(obstacle, body));
+}
+
+/**
+ * A circle of `radius` at `center` against the obstacle grown by the body (grownParts). A grown
+ * part's bounds follow from its two parts' bounds, so a circle clear of them all builds nothing,
+ * and a point builds only the parts whose bounds hold it until one of them does.
+ */
+export function grownContact(
+  obstacle: Parts,
+  body: Parts,
+  center: Vec,
+  radius: number,
+): Contact | null {
+  const pair = grownPair(obstacle, body);
+  if (!pair.whole && !nearGrown(obstacle, body, center, radius, pair)) {
+    return null;
+  }
+  return unionContact(wholePair(obstacle, body, pair), center, radius);
+}
+
+/** Whether the obstacle grown by the body (grownParts) holds a point. */
+export function grownHolds(obstacle: Parts, body: Parts, point: Vec): boolean {
+  return nearGrown(obstacle, body, point, 0, grownPair(obstacle, body));
+}
+
+/** Whether a circle may touch the grown obstacle; for a point, whether a grown part holds it. */
+function nearGrown(
+  obstacle: Parts,
+  body: Parts,
+  center: Vec,
+  radius: number,
+  pair: GrownPair,
+): boolean {
+  const outer = outlineOf(obstacle).boxes;
+  const inner = outlineOf(body).boxes;
+  const { x, y } = center;
+  const grow = Math.max(0, radius);
+  const reach = grow + 1e-6 * (1 + grow + Math.abs(x) + Math.abs(y));
+  for (let part = 0; part < obstacle.length; part++) {
+    const left = outer[part * 4]! - reach;
+    const right = outer[part * 4 + 1]! + reach;
+    const top = outer[part * 4 + 2]! - reach;
+    const bottom = outer[part * 4 + 3]! + reach;
+    for (let piece = 0; piece < body.length; piece++) {
+      if (
+        x < left - inner[piece * 4 + 1]! ||
+        x > right - inner[piece * 4]! ||
+        y < top - inner[piece * 4 + 3]! ||
+        y > bottom - inner[piece * 4 + 2]!
+      ) {
+        continue;
+      }
+      if (radius > 0) {
+        return true;
+      }
+      const index = part * body.length + piece;
+      const sum =
+        pair.whole?.[index] ?? (pair.parts[index] ??= grownPart(obstacle[part]!, body[piece]!));
+      if (inside(sum, center)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /**
@@ -558,5 +639,5 @@ export function outlinesContact(
   if (Math.hypot(offset.x, offset.y) >= partsReach(shape) + partsReach(own) + margin) {
     return null;
   }
-  return unionContact(grown(shape, own), offset, margin);
+  return grownContact(shape, own, offset, margin);
 }

@@ -15,7 +15,7 @@ import { add, dot, fromScreen, hashUnit, scale, subtract, toScreen } from "../li
 import {
   closestOnSegment,
   type Contact,
-  grown,
+  grownContact,
   type Parts,
   partsReach,
   segmentNearParts,
@@ -336,11 +336,7 @@ export function sceneryBodyContact(
   if (Math.hypot(screen.x, screen.y) >= drawn.reach + partsReach(body) + margin) {
     return null;
   }
-  const contact = unionContact(
-    grown(drawn.frames[frame] ?? drawn.frames[0]!, body),
-    screen,
-    margin,
-  );
+  const contact = grownContact(drawn.frames[frame] ?? drawn.frames[0]!, body, screen, margin);
   if (!contact) {
     return null;
   }
