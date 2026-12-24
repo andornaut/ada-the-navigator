@@ -514,6 +514,9 @@ fit at the disk's site, use the first of these that works:
 3. Move the disk and its waypoint to the nearest site where the formation fits.
 4. Release the disk without a fight or a heavy reward.
 
+The formation can stand within the [calm radius](rules.md#ranges). There it stays
+idle until Ada approaches the disk or hits one of its ships.
+
 This also repairs a save whose waypoint has neither. If Ada is already at the
 site, the formation enters from outside her view.
 

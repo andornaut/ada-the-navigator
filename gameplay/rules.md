@@ -1974,25 +1974,25 @@ Each range below is one shared constant in source, checked by a test against
 this table. Distances are centre to centre, in world units, by the shortest
 wrapped displacement.
 
-| Range                      | Value | Used by                                                                       |
-| -------------------------- | ----: | ----------------------------------------------------------------------------- |
-| Talk range                 |   150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                   |
-| Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
-| Marlo's ring zone          |   228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo     |
-| Arrival clearance          |   150 | Keeps rocks off each launch and arrival point                                 |
-| Calm radius                |  2000 | No encounter is placed within it of a flight's start or any jump arrival      |
-| Discovery cache light      |   160 | A discovery cache lights within it                                            |
-| Station exclusion zone     |   320 | Placement and enemy movement around a station                                 |
-| Station discovery          |   320 | Discovering a station                                                         |
-| Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                    |
-| Pack alert                 |   600 | Pack members that wake together when one member spots Ada                     |
-| Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
-| Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                     |
-| Simulation radius          |  2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it |
-| Respawn                    |  2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies |
-| Enemy edge marker          |  2560 | Off-screen markers for every enemy, whatever its size                         |
-| Guard and boss edge marker |  3000 | Off-screen markers for required route guards and bosses                       |
-| Point of interest sensing  |  3000 | Penny's sensing and off-screen markers for points of interest                 |
+| Range                      | Value | Used by                                                                                        |
+| -------------------------- | ----: | ---------------------------------------------------------------------------------------------- |
+| Talk range                 |   150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                                    |
+| Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                                     |
+| Marlo's ring zone          |   228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo                      |
+| Arrival clearance          |   150 | Keeps rocks off each launch and arrival point                                                  |
+| Calm radius                |  2000 | No encounter but Captain Sounder's is placed within it of a flight's start or any jump arrival |
+| Discovery cache light      |   160 | A discovery cache lights within it                                                             |
+| Station exclusion zone     |   320 | Placement and enemy movement around a station                                                  |
+| Station discovery          |   320 | Discovering a station                                                                          |
+| Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                                     |
+| Pack alert                 |   600 | Pack members that wake together when one member spots Ada                                      |
+| Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                                   |
+| Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                                      |
+| Simulation radius          |  2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it                  |
+| Respawn                    |  2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies                  |
+| Enemy edge marker          |  2560 | Off-screen markers for every enemy, whatever its size                                          |
+| Guard and boss edge marker |  3000 | Off-screen markers for required route guards and bosses                                        |
+| Point of interest sensing  |  3000 | Penny's sensing and off-screen markers for points of interest                                  |
 
 ## Interactions and navigation
 
