@@ -801,9 +801,19 @@ describe("enemy SVGs", () => {
       0,
     );
     expect(heavies).toHaveLength(expected);
+    // Many assets share one sheet, so each file is read once.
+    const tags = new Map<string, string[]>();
+    const svgTags = (path: string) => {
+      let found = tags.get(path);
+      if (!found) {
+        const svg = readFileSync(new URL(`../../public${path}`, import.meta.url), "utf8");
+        found = Array.from(svg.matchAll(/<svg\b[^>]*>/gu), ([tag]) => tag);
+        tags.set(path, found);
+      }
+      return found;
+    };
     for (const asset of heavies) {
-      const svg = readFileSync(new URL(`../../public${asset.path}`, import.meta.url), "utf8");
-      const [outer, ...members] = Array.from(svg.matchAll(/<svg\b[^>]*>/gu), ([tag]) => tag);
+      const [outer, ...members] = svgTags(asset.path);
       const member = asset.svgSheetMember ?? asset.id;
       const roots = asset.svgSheet
         ? members.filter((tag) => /\sid="([^"]+)"/u.exec(tag)?.[1] === member)

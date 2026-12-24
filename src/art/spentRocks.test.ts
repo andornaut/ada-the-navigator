@@ -105,11 +105,14 @@ describe("spent rocks", () => {
       x: (first.x + last.x) / 2,
       y: (first.y + last.y) / 2,
     }));
+    let closest = Infinity;
     for (const [index, a] of circles.entries()) {
       for (const b of circles.slice(0, index)) {
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r);
+        closest = Math.min(closest, Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r);
       }
     }
+    expect(closest).toBeGreaterThanOrEqual(0);
+    expect(closest).toBeLessThan(Infinity);
   });
 
   it("lists every rock a view shows and few it does not, and each lookalike whole", () => {
