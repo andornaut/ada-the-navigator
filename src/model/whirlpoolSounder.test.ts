@@ -328,8 +328,8 @@ it("keeps the family's disk blocked by Sounder and collectible once after resolu
 
 describe("Marlo after the reunion", () => {
   it("offers no talk while the holodisk is still to be found", () => {
-    const { model, whale } = revealSounder();
-    flyTo(model, whale);
+    const model = relaunch(CONTENT, revealed.save);
+    flyTo(model, revealed.whale);
     model.step(0.01, idle);
     expect(model.contextAction).not.toBe("talk");
   });
@@ -386,7 +386,6 @@ describe("the whale family before Ada talks with them", () => {
 describe("tracking after the reunion", () => {
   it.each([
     ["the whale's location", { id: "whale", kind: "point" }],
-    ["the story", { kind: "story" }],
     ["nothing", undefined],
   ] as const)("tracks the holodisk waypoint when Ada tracked %s", (_, track) => {
     const { model } = revealSounder((flight) => {

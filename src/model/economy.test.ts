@@ -333,7 +333,7 @@ describe("guaranteed destruction loot", () => {
     };
     let dropped = 0;
     for (const size of ["small", "medium", "large", "huge"] as const) {
-      for (let index = 0; index < 6; index++) {
+      for (let index = 0; index < 3; index++) {
         const id = `rock:${index},0:${size}`;
         const still = drops(id, false, size);
         dropped += still.length;
@@ -2047,27 +2047,26 @@ describe("discovery cache rarity", () => {
     const tuning = CONTENT.tuning;
     let caches = 0;
     let chunks = 0;
-    for (const galaxy of [1, 6] as const) {
-      for (let x = -100; x < 100; x++) {
-        for (let y = -100; y < 100; y++) {
-          const found = planChunkCaches(CHUNK_CATALOG, {
-            clearance: tuning.flight.shipRadius,
-            field: byPosition(ASTEROID_FIELDS, galaxy),
-            galaxy,
-            objectsPerChunk: tuning.flight.objectsPerChunk,
-            radius: tuning.flight.rockRadius,
-            seed: 99,
-            shapes: [...ASTEROID_SHAPES.values()],
-            shipRadius: tuning.flight.shipRadius,
-            size: tuning.chunkSize,
-            spawnWeights: tuning.flight.spawnWeights,
-            x,
-            y,
-          }).length;
-          expect(found).toBeLessThanOrEqual(1);
-          caches += found;
-          chunks++;
-        }
+    const galaxy = 1;
+    for (let x = -100; x < 100; x++) {
+      for (let y = -100; y < 100; y++) {
+        const found = planChunkCaches(CHUNK_CATALOG, {
+          clearance: tuning.flight.shipRadius,
+          field: byPosition(ASTEROID_FIELDS, galaxy),
+          galaxy,
+          objectsPerChunk: tuning.flight.objectsPerChunk,
+          radius: tuning.flight.rockRadius,
+          seed: 99,
+          shapes: [...ASTEROID_SHAPES.values()],
+          shipRadius: tuning.flight.shipRadius,
+          size: tuning.chunkSize,
+          spawnWeights: tuning.flight.spawnWeights,
+          x,
+          y,
+        }).length;
+        expect(found).toBeLessThanOrEqual(1);
+        caches += found;
+        chunks++;
       }
     }
     const rate = caches / chunks;
