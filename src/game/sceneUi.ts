@@ -1289,6 +1289,7 @@ export function jumpThrough(
   let cancelDraw: (() => void) | undefined;
   let destinationDrawn = false;
   jump.disposeArrival = () => {
+    scene.arrivalAhead = false;
     jump.blockInput = false;
     if (liveWarp) {
       setJumpView(scene, 1, 0);
@@ -1298,6 +1299,7 @@ export function jumpThrough(
   jump.blockInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
   scene.jumping = true;
   prepare?.();
+  scene.arrivalAhead = Boolean(prepare);
   const arrivalReady = () =>
     destinationDrawn ||
     !destinationFlight ||
@@ -1334,6 +1336,7 @@ export function jumpThrough(
     },
     onPhase: (phase) => scene.feedbackSound.playWarp(phase),
     onSwitch: () => {
+      scene.arrivalAhead = false;
       if (
         scene.settingsOpen ||
         scene.model !== sourceModel ||

@@ -219,10 +219,10 @@ import { splitSheetFiles } from "./sceneAssets/sheetFiles.ts";
 import { packInlineSvgs, pagePackPorts } from "./sceneAssets/svgPacks.ts";
 import {
   aboardField,
-  bakeSkyAhead,
   drawBackdrop,
   drawBackdropLayer,
   drawBackdropLayers,
+  prepareArrival,
   watchCameraFill,
 } from "./sceneBackdrop.ts";
 import { drawEarlyEncounters } from "./sceneEarlyEncounters.ts";
@@ -504,6 +504,8 @@ export class GameScene extends Scene {
   }
   readonly emergencyReturn = new EmergencyReturn();
   private emergencyMotion: EmergencyMotion | "lead" = "deferred";
+  /** A jump into flight still shows its source. */
+  arrivalAhead = false;
   private holdSource = false;
   get holdingJumpSource(): boolean {
     return this.holdSource;
@@ -1222,8 +1224,8 @@ export class GameScene extends Scene {
         }
       }
     }
-    if (this.jumping) {
-      bakeSkyAhead(this);
+    if (this.arrivalAhead) {
+      prepareArrival(this);
     }
     // A storybook page that covers the game area hides the flight scene: it is neither drawn nor
     // rendered, so the canvas is not presented again until the page closes. The story clock above

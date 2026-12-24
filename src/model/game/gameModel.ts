@@ -2515,8 +2515,8 @@ export class GameModel {
   get canContinue(): boolean {
     return this.state.started || this.heldStory !== null;
   }
-  /** The saved galaxy only when Continue directly restores open flight. */
-  get continueFlightGalaxy(): GalaxyNumber | undefined {
+  /** The saved flight only when Continue directly restores open flight. */
+  get continueFlight(): FlightState | undefined {
     const held = this.heldFlight;
     if (
       this.screen === "start" &&
@@ -2526,9 +2526,12 @@ export class GameModel {
       !held.docked &&
       !held.dialogue
     ) {
-      return held.flight?.galaxy;
+      return held.flight ?? undefined;
     }
     return undefined;
+  }
+  get continueFlightGalaxy(): GalaxyNumber | undefined {
+    return this.continueFlight?.galaxy;
   }
   private get storySceneContext() {
     return {

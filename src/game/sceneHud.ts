@@ -593,6 +593,11 @@ function drawsAsOneQuad(
   );
 }
 
+export function keylineShader(scene: Pick<HudContext, "add">, texture = "__WHITE") {
+  const config = { fragmentSource: KEYLINE_FRAGMENT, name: "Keyline" };
+  return scene.add.shader(config, 0, 0, 1, 1, [texture]);
+}
+
 function drawKeylineQuad(
   scene: HudContext,
   view: GameObjects.Components.TransformMatrix,
@@ -614,10 +619,7 @@ function drawKeylineQuad(
     for (const copy of copies ?? []) {
       copy.destroy();
     }
-    shader = scene.add
-      .shader({ fragmentSource: KEYLINE_FRAGMENT, name: "Keyline" }, 0, 0, 1, 1, [silhouette])
-      .setOrigin(0, 0)
-      .setVertexRoundMode("off");
+    shader = keylineShader(scene, silhouette).setOrigin(0, 0).setVertexRoundMode("off");
     copies = [shader];
     scene.keylines.set(key, copies);
   }

@@ -35,7 +35,9 @@ import {
   SKY_AREA,
   streakEnds,
   viewDecorations,
+  type ViewFar,
   viewFar,
+  type ViewPlanet,
   viewPlanets,
   viewPlates,
   viewStars,
@@ -49,6 +51,7 @@ import { storyBackdropRect } from "../ui/layout/index.ts";
 import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
 import { bakeScale, bakeTexture, rockTexture } from "./sceneAssets.ts";
+import { keylineShader } from "./sceneHud.ts";
 
 /** The scene state and methods this module's functions use. */
 type BackdropContext = Pick<
@@ -329,25 +332,132 @@ function skyTexture(
   return key;
 }
 
+type WebGLRenderer = Renderer.WebGL.WebGLRenderer;
+type ProgramManager = Renderer.WebGL.ProgramManager;
+type QuadNode = Renderer.WebGL.RenderNodes.BatchHandlerQuad;
+
+/** The renderers whose keyline program is there: only a shader object can tell. */
+const keylineCompiled = new WeakSet<WebGLRenderer>();
+
+/** Compiles the program a node draws with as it is set up now, or reports that it is there. */
+function compile(renderer: WebGLRenderer, programs: ProgramManager): boolean {
+  const factory = renderer.shaderProgramFactory;
+  type Key = Parameters<typeof factory.getKey>;
+  const { additions, base, features } = programs.currentConfig as {
+    additions: Key[1];
+    base: Key[0];
+    features: Key[2];
+  };
+  if (factory.has(factory.getKey(base, additions, features))) {
+    return false;
+  }
+  programs.getCurrentProgramSuite();
+  return true;
+}
+
 /**
- * Bakes the sky and star discs of the galaxy a jump leads to, one texture a call, while the jump
- * still shows its source: its first frame there bakes only what is left.
+ * Compiles one program a flight draws with, and returns whether it did. Phaser has one for each
+ * count of textures in a batch and compiles it in the frame that first draws it. `singles` is the
+ * batch node of the backdrop's meshes, and `keyline` adds a shader object to take its program from.
  */
-export function bakeSkyAhead(scene: BackdropContext): void {
-  const galaxy = [...scene.galaxyLoads].at(-1);
-  const backdrop = galaxy === undefined ? undefined : scene.galaxyBackdrops.get(galaxy);
-  const stars = scene.backdropRules?.stars;
-  if (galaxy === undefined || !backdrop || !stars) {
+function warmProgram(
+  scene: BackdropContext,
+  singles: string,
+  keyline: () => { destroy(): void; renderNode: { programManager: ProgramManager } },
+): boolean {
+  const renderer = scene.game.renderer as WebGLRenderer;
+  const { renderNodes } = renderer;
+  for (const [name, counts] of [
+    ["BatchHandlerQuad", [2, 3, 4, 5]],
+    [singles, [1, 2, 3, 4]],
+  ] as const) {
+    const node = renderNodes.getNode(name) as QuadNode;
+    for (const count of counts) {
+      if (count <= node.maxTexturesPerBatch) {
+        node.finalizeTextureCount(count);
+        if (compile(renderer, node.programManager)) {
+          return true;
+        }
+      }
+    }
+  }
+  const shape = renderNodes.getNode("BatchHandlerShape") as QuadNode;
+  if (compile(renderer, shape.programManager)) {
+    return true;
+  }
+  if (keylineCompiled.has(renderer)) {
+    return false;
+  }
+  keylineCompiled.add(renderer);
+  const shader = keyline();
+  const compiled = compile(renderer, shader.renderNode.programManager);
+  shader.destroy();
+  return compiled;
+}
+
+/**
+ * Does one part of a jump's first frame of flight while the jump still shows its source, one a
+ * call: a shader program, the sky, a cluster or planet in view of the flight that Continue
+ * restores, a mesh or a star disc. The first frame does what is left.
+ */
+export function prepareArrival(scene: BackdropContext): void {
+  if (warmProgram(scene, meshNode(scene), () => keylineShader(scene))) {
     return;
   }
-  if (!scene.textures.exists(`backdrop-sky-${galaxy}`)) {
+  // The set keeps the order the galaxies were asked for in, and a jump asks for its own.
+  const galaxy = [...scene.galaxyLoads].at(-1);
+  const backdrop = galaxy === undefined ? undefined : scene.galaxyBackdrops.get(galaxy);
+  const rules = scene.backdropRules;
+  if (galaxy === undefined || !backdrop || !rules) {
+    return;
+  }
+  const has = (key: string) => scene.textures.exists(key);
+  if (!has(`backdrop-sky-${galaxy}`)) {
     skyTexture(scene, galaxy, backdrop);
     return;
   }
-  const radii = stars.layers.flatMap(({ radius }) => [radius, radius * stars.large.scale]);
-  const next = radii.find((r) => !scene.textures.exists(starKey(r)));
-  if (next !== undefined) {
-    starDisc(scene, next);
+  const flight = scene.model.continueFlight;
+  const camera = flight?.galaxy === galaxy ? ([flight.player.x, flight.player.y] as const) : null;
+  if (camera) {
+    const cluster = viewFar(rules, backdrop, camera).find(
+      (item) => item.recipe.look === "cluster" && !has(clusterKey(galaxy, item)),
+    );
+    if (cluster) {
+      clusterTexture(scene, rules, galaxy, backdrop, cluster);
+      return;
+    }
+    const planet = viewPlanets(rules, backdrop, camera).find(
+      (item) => !has(planetKey(galaxy, item)),
+    );
+    if (planet) {
+      planetTexture(scene, rules, galaxy, planet);
+      return;
+    }
+  }
+  const source = (asset: string) => scene.textures.get(asset).source[0]!;
+  // Without a flight to look from, any decoration may be in view.
+  const sprites = camera ? viewDecorations(backdrop, camera) : backdrop.decorations?.sprites;
+  const sprite = sprites?.find(
+    ({ asset, bodies }) => bodies && !decorationMeshes.has(bodies) && has(asset),
+  );
+  if (sprite?.bodies) {
+    cachedDecorationMesh(sprite.bodies, source(sprite.asset));
+    return;
+  }
+  const nebula = backdrop.far
+    .flatMap((far) => (far.look === "nebula" ? far.assets : []))
+    .find((asset) => has(asset) && !nebulaMeshes.has(source(asset).image!));
+  if (nebula) {
+    nebulaMesh(source(nebula));
+    return;
+  }
+  const radii = rules.stars.layers.flatMap(({ radius }) => [
+    radius,
+    radius * rules.stars.large.scale,
+  ]);
+  const star = radii.find((r) => !has(starKey(r)));
+  if (star !== undefined) {
+    starDisc(scene, star);
   }
 }
 
@@ -394,6 +504,38 @@ export function backdropItem(
   return image.setVisible(true);
 }
 
+const clusterKey = (galaxy: GalaxyNumber, { id }: ViewFar) => `backdrop-cluster-${galaxy}-${id}`;
+
+const planetKey = (galaxy: GalaxyNumber, { id }: ViewPlanet) => `backdrop-planet-${galaxy}-${id}`;
+
+function clusterTexture(
+  scene: BackdropContext,
+  rules: BackdropRules,
+  galaxy: GalaxyNumber,
+  backdrop: GalaxyBackdrop,
+  item: ViewFar,
+): string {
+  const key = clusterKey(galaxy, item);
+  const { recipe } = item;
+  if (recipe.look === "cluster") {
+    bakeTexture(scene, key, () =>
+      paintCluster(rules, backdrop.seed, item, recipe, bakeScale(scene)),
+    );
+  }
+  return key;
+}
+
+function planetTexture(
+  scene: BackdropContext,
+  rules: BackdropRules,
+  galaxy: GalaxyNumber,
+  planet: ViewPlanet,
+): string {
+  const key = planetKey(galaxy, planet);
+  bakeTexture(scene, key, () => paintPlanet(rules, planet, bakeScale(scene)));
+  return key;
+}
+
 /**
  * L2: the far items (nebula textures and baked star clusters) and the baked planets in view,
  * each released once it leaves.
@@ -407,7 +549,6 @@ export function drawFarItems(
   used: Set<string>,
   view?: readonly [number, number],
 ): void {
-  const scale = bakeScale(scene);
   for (const item of viewFar(rules, backdrop, camera, view)) {
     const { recipe } = item;
     if (recipe.look === "nebula") {
@@ -422,16 +563,14 @@ export function drawFarItems(
       }
       continue;
     }
-    const key = `backdrop-cluster-${galaxy}-${item.id}`;
-    bakeTexture(scene, key, () => paintCluster(rules, backdrop.seed, item, recipe, scale));
+    const key = clusterTexture(scene, rules, galaxy, backdrop, item);
     const [width, height] = clusterReach(rules);
     backdropItem(scene, key, key, BACKDROP_DEPTH.far, used)
       .setPosition(item.x, item.y)
       .setDisplaySize(2 * width, 2 * height);
   }
   for (const planet of viewPlanets(rules, backdrop, camera, view)) {
-    const key = `backdrop-planet-${galaxy}-${planet.id}`;
-    bakeTexture(scene, key, () => paintPlanet(rules, planet, scale));
+    const key = planetTexture(scene, rules, galaxy, planet);
     const size = 2 * planetReach(planet.r);
     backdropItem(scene, key, key, BACKDROP_DEPTH.planets, used)
       .setPosition(planet.x, planet.y)
@@ -458,26 +597,47 @@ function decorationItem(
   bodies: DecorationBodies,
 ): GameObjects.Mesh2D {
   return meshItem(scene, key, asset, BACKDROP_DEPTH.decorations, (source) =>
-    getOrInsertComputed(bodies, () => decorationMesh(bodies, source), decorationMeshes),
+    cachedDecorationMesh(bodies, source),
   );
 }
 
 /** The mesh drawing a nebula without the clear part of its quad, made on first use. */
 function nebulaItem(scene: BackdropContext, key: string, asset: string): GameObjects.Mesh2D {
-  return meshItem(scene, key, asset, BACKDROP_DEPTH.far, ({ height, image, width }) =>
-    getOrInsertComputed(
-      image,
-      () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const context = canvas.getContext("2d", { willReadFrequently: true })!;
-        context.drawImage(image as HTMLImageElement, 0, 0);
-        return alphaMesh(context.getImageData(0, 0, width, height));
-      },
-      nebulaMeshes,
-    ),
+  return meshItem(scene, key, asset, BACKDROP_DEPTH.far, nebulaMesh);
+}
+
+function cachedDecorationMesh(bodies: DecorationBodies, source: Textures.TextureSource): ArtMesh {
+  return getOrInsertComputed(bodies, () => decorationMesh(bodies, source), decorationMeshes);
+}
+
+function nebulaMesh({ height, image, width }: Textures.TextureSource): ArtMesh {
+  return getOrInsertComputed(
+    image,
+    () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { willReadFrequently: true })!;
+      context.drawImage(image as HTMLImageElement, 0, 0);
+      return alphaMesh(context.getImageData(0, 0, width, height));
+    },
+    nebulaMeshes,
   );
+}
+
+/** The batch node of the backdrop's meshes, added on first use. */
+function meshNode(scene: BackdropContext): string {
+  const { renderNodes } = scene.game.renderer as Renderer.WebGL.WebGLRenderer;
+  if (!renderNodes.hasNode(MESH_NODE)) {
+    renderNodes.addNode(
+      MESH_NODE,
+      new Renderer.WebGL.RenderNodes.BatchHandlerQuadSingle(renderNodes, {
+        instancesPerBatch: 512,
+        name: MESH_NODE,
+      }),
+    );
+  }
+  return MESH_NODE;
 }
 
 function meshItem(
@@ -491,23 +651,13 @@ function meshItem(
   if (made) {
     return made;
   }
-  const { renderNodes } = scene.game.renderer as Renderer.WebGL.WebGLRenderer;
-  if (!renderNodes.hasNode(MESH_NODE)) {
-    renderNodes.addNode(
-      MESH_NODE,
-      new Renderer.WebGL.RenderNodes.BatchHandlerQuadSingle(renderNodes, {
-        instancesPerBatch: 512,
-        name: MESH_NODE,
-      }),
-    );
-  }
   const { quads, vertices } = meshOf(scene.textures.get(asset).source[0]!);
   const mesh = scene.add
     .mesh2d(0, 0, asset, vertices, quads)
     .setUseOrderedIndices(true)
     .setDepth(depth)
     .setVertexRoundMode("off")
-    .setRenderNodeRole("BatchHandler", MESH_NODE);
+    .setRenderNodeRole("BatchHandler", meshNode(scene));
   mesh.indicesOrdered = quads;
   scene.backdropItems.set(key, mesh);
   return mesh;
