@@ -26,8 +26,9 @@ export interface DestinationData {
    */
   readonly drawn: boolean;
   /**
-   * Its name inside a sentence, with its article, as objectives and job titles use it
-   * (gameplay/quests.md "Repeatable activities"), or null for a place no sentence names.
+   * Its name inside a sentence, as objectives and job titles use it: with its article, or a
+   * character's own name (gameplay/quests.md "Repeatable activities"). Null for a place no
+   * sentence names.
    */
   readonly sentence: string | null;
 }
@@ -45,7 +46,7 @@ export const DESTINATIONS: Readonly<Record<string, DestinationData>> = {
   miner: { drawn: false, mapKind: "destination", sentence: null },
   salvagers: { drawn: true, mapKind: "salvagers", sentence: "the salvagers' yard" },
   visitors: { drawn: false, mapKind: "destination", sentence: null },
-  whale: { drawn: true, mapKind: "destination", sentence: "the whale" },
+  whale: { drawn: true, mapKind: "destination", sentence: "Marlo" },
   workshop: { drawn: true, mapKind: "workshop", sentence: "the workshop" },
 };
 

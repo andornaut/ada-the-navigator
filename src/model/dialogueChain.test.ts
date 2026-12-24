@@ -35,7 +35,7 @@ function walk(galaxy: GalaxyNumber, key: string): (readonly [string, string])[] 
 describe("space dialogue panels", () => {
   it("shows the whale's thanks, the narration of its leaving, then the family's holodisk lead", () => {
     expect(walk(3, "reunion")).toEqual([
-      ["Whale", "You found my family! Now I know where to go. Thank you for listening."],
+      ["Marlo", "You found my family! Now I know where to go. Thank you for listening."],
       [
         CONTENT.chapters[3]!.name,
         "The whale swims off, and soon the family is traveling together again.",

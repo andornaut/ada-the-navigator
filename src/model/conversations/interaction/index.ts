@@ -537,6 +537,7 @@ export function interactionCopy(
     "Regular visitor": panel.context === "approach" ? "Jasper" : "Opal",
     Salvager: "Patch",
     Station: "Quartz",
+    // Panels in earlier saves.
     Whale: "Marlo",
     Workshop: "Rivet",
   };

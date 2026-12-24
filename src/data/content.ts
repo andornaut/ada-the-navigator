@@ -215,7 +215,7 @@ export const CONTENT: GameContent = {
             "The young ones learn our routes from us. I like familiar voices and ",
             "finding places I haven't seen before.",
           ].join(""),
-          speaker: "Whale",
+          speaker: "Marlo",
           text: [
             "Thank you. The rocks closed in around me, and I couldn't swim out. ",
             "I don't know where my family went. Would you look for them? ",
@@ -233,7 +233,7 @@ export const CONTENT: GameContent = {
             "The young ones learn our routes from us. I like familiar voices and ",
             "finding places I haven't seen before.",
           ].join(""),
-          speaker: "Whale",
+          speaker: "Marlo",
           text: [
             "Yes, and thank you. The rocks closed in around me, and I couldn't swim out. ",
             "I don't know where my family went. Would you look for them? ",
@@ -251,7 +251,7 @@ export const CONTENT: GameContent = {
           text: "A shining disk drifts on the current ahead. Drones guard it. Follow our song.",
         },
         reunion: {
-          speaker: "Whale",
+          speaker: "Marlo",
           text: "You found my family! Now I know where to go. Thank you for listening.",
           then: "reunionDeparture",
         },
@@ -268,7 +268,7 @@ export const CONTENT: GameContent = {
             "We travel through space together. There are places we visit and ",
             "currents we follow.",
           ].join(""),
-          speaker: "Whale",
+          speaker: "Marlo",
           text: [
             "Can you hear me? I can't get through these rocks. Yes, I'm a whale, ",
             "and I can talk. Could you help clear a way?",

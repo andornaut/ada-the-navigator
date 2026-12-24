@@ -481,6 +481,7 @@ export const LABELS = {
   weaponPhaser: "Phaser",
   weaponRapidMissile: "Rapid Missile",
   weaponScattershot: "Scattershot",
+  whale: "Marlo",
 } satisfies Readonly<Record<string, string>>;
 
 /** A declared label name. */

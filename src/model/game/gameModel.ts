@@ -7160,7 +7160,10 @@ export class GameModel {
     if (action === "talk") {
       const contact = this.taskContact(flight.galaxy, target);
       if (contact.speaker !== "astra") {
-        return taskGuidance(task, "talk", target, { contact: contact.name, destination });
+        // A character's marker already carries the contact's name.
+        return contact.name === destination
+          ? taskGuidance(task, "visit", target, { destination })
+          : taskGuidance(task, "talk", target, { contact: contact.name, destination });
       }
     }
     // Interactions without a matching line (such as Deposit) retain their own authored copy.

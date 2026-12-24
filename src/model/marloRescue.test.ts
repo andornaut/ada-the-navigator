@@ -9,6 +9,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { ambientSecondThread } from "./poiDiscourse.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -392,5 +393,55 @@ describe("Marlo's rescue", () => {
     expect(ambientSecondThread(3, progressOf(model))).toBeUndefined();
     talk(model);
     expect(ambientSecondThread(3, progressOf(model))).toBe(false);
+  });
+
+  it("names Marlo wherever the player reads his place, once Ada knows it", () => {
+    const table = gameplayDoc("rules.md").match(/^\| Whirlpool \| Whale \(.+?\) +\| (\w+) /mu);
+    const name = table![1]!;
+    expect(gameplayDoc("rules.md")).toContain(`Marlo's marker and Map entry read "${name}".`);
+    const model = launch();
+    const flight = flightOf(model);
+    const marker = () => model.targetMarkers(GAME_AREA).find(({ id }) => id === "whale");
+    const entry = () => model.map!.places.find(({ id }) => id === "whale");
+    // Only sensed, he is an unknown place like any other.
+    delete flight.track;
+    place(model, RANGE + 300);
+    progressOf(model).markerKnowledge = { whale: "sensed" };
+    expect(marker()).toMatchObject({ identified: false });
+    const unknown = model.markerDetails(marker()!);
+    expect(unknown).toMatchObject({ kind: "point", point: { identified: false } });
+    expect(unknown?.point.label).toBeUndefined();
+    expect(JSON.stringify([marker(), entry() ?? null])).not.toContain(name);
+
+    const spoken: string[] = [];
+    const read = (distance: number) => {
+      place(model, distance);
+      for (const track of [{ kind: "story" }, { id: "whale", kind: "point" }] as const) {
+        flight.track = track;
+        step(model);
+        expect(marker()).toMatchObject({ identified: true, trackedLabel: name });
+        expect(model.markerDetails(marker()!)?.point.label).toBe(name);
+        expect(entry()).toMatchObject({ identified: true, label: name });
+        expect(
+          JSON.stringify([model.quests, model.map, model.targetMarkers(GAME_AREA)]),
+        ).not.toMatch(/\bWhale\b(?! family)|[Tt]he whale\b(?! family)/u);
+      }
+    };
+    talk(model);
+    expect(model.state.dialogue?.title).toBe(name);
+    model.choose("continue");
+    read(TALK);
+    read(RANGE);
+    place(model, TALK);
+    clear(model);
+    for (let time = 0; time < 25; time += 0.1) {
+      step(model, 0.1);
+      const text = model.conversation?.text;
+      if (text && text !== spoken.at(-1)) {
+        spoken.push(text);
+      }
+    }
+    expect(spoken).toContain(`Next stop, ${name}.`);
+    expect(spoken.join("\n")).not.toMatch(/whale/iu);
   });
 });
