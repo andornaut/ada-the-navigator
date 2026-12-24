@@ -165,13 +165,16 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 - The position stays the same across flights and reloads. Restart draws again.
   [Crowded Sunflower sites](#crowded-sunflower-sites) can move the growers while
   Ada has not discovered them.
+- The three galaxies' later story places keep their own start distance below.
+  They lie in the charting circle wherever a site there fits.
 - The hub's miner, visitors and approaches move with it.
-- A save that has the place on its local map, or has started its quest, keeps
-  the position it has.
+- A save that has the place on its local map, a `?` included, or has started its
+  quest, keeps the position it has. Any other save draws one on its next flight.
 
-| Value | Setting                                     | Used by                    |
-| ----: | ------------------------------------------- | -------------------------- |
-|  3000 | Start distance, world units (sensing range) | The growers, hub and Marlo |
+| Value | Setting                                           | Used by                    |
+| ----: | ------------------------------------------------- | -------------------------- |
+|  3000 | Start distance, world units (sensing range)       | The growers, hub and Marlo |
+|  5500 | Start distance of later story places, world units | Their other places         |
 
 ### Unfound story place
 
@@ -196,7 +199,7 @@ one line of the matching set plays at random:
 | The first story place          | Set          | On the local map                  |
 | ------------------------------ | ------------ | --------------------------------- |
 | Not on the map, or still a `?` | Not yet seen | Joins or stays as `?`, on the fog |
-| Seen on screen, not started    | Already seen | Keeps its real icon               |
+| Identified, quest not started  | Already seen | Keeps its real icon               |
 
 The line is actionable guidance: it keeps the conversation gap and its order of
 priority, and rechecks its conditions and its set before it shows. When its
@@ -1290,8 +1293,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   places its steps send Ada to, keep at least the table's story place distance
   from each other. Every leg a step makes Ada fly between two of them,
   including a return to an earlier place, is at most the table's maximum leg
-  length. The first place follows [First story place](#first-story-place), and
-  later places can lie outside the charting circle. Sites a place sets out as part of its own layout, such as a gate
+  length. In Sunflower, Cartwheel and Whirlpool the first place and the start
+  distances follow [First story place](#first-story-place). Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
   practice run stays beside Elder Loom. Andromeda's steps that end at the
   nearest settlers' station or settlement, and the dark beacon on its guide
@@ -2436,8 +2439,15 @@ A Sunflower launch before the galaxy's main quest is complete plans its undiscov
 sites at their saved positions. Positions that give every guard enough room are kept
 exactly. When a guard has no room, the launch plans all the undiscovered
 required sites again without their saved positions, and saves the new positions
-together. Discovered sites never move. If the new plan is blocked too, the
+together. It tries up to the number of positions for the growers in the table
+below. A site Astra's [line](#unfound-story-place) has shown moves only when no
+plan works with it in place. Discovered sites never move. If every plan is
+blocked, the
 launch fails with the blocked planning error and the save is unchanged.
+
+| Value | Setting                                  | Used by                 |
+| ----: | ---------------------------------------- | ----------------------- |
+|     8 | Positions tried for undiscovered growers | Crowded Sunflower sites |
 
 ### Spawn targets
 

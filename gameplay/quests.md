@@ -465,7 +465,10 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
 Captain Tally is an uncrewed drone commander in Sunflower. After the outposts
 complete their exchange circuit, the local map charts Hammer as an optional
 detour. Hammer's patrol stays clear of the required circuit, and the outposts'
-holodisk handover remains independent. Ada flies to the detour normally.
+holodisk handover remains independent. The patrol takes the first clear
+position on a search outward from the middle of the circuit's last leg, up to
+6000 world units away.
+Ada flies to the detour normally.
 
 While Hammer is engaged, the hull meter carries the "Captain Tally" badge.
 It clears on disengagement and restores the current hull on re-entry.
@@ -928,8 +931,10 @@ still produce one marker. Follow the work item for the overlap rule and evidence
 
 Every story quest place uses the story tint on the Map and on its markers, also
 before its quest starts. That includes a galaxy's
-[first story place](rules.md#first-story-place) as soon as it is on the Map.
-Station jobs keep the job tint.
+[first story place](rules.md#first-story-place) as soon as it is on the Map, and
+a story place Ada tracks herself. The tint stays until the galaxy's story is
+resolved, also on places the story has finished with. Station jobs keep the job
+tint. At a place a story step and a job share, the story tint wins.
 
 Bosses, including the Phantom flagship, use the story chip (story tint and
 waypoint glyph) on both the edge marker and the map. Every other identified
