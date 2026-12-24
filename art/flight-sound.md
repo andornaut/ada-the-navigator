@@ -277,14 +277,14 @@ Every part is pitched: no noise.
 | Phase | Starts                                                                                                                   | Ends                           |
 | ----- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
 | Swell | The warp transition starts                                                                                               | At the jump, with a 40 ms fade |
-| Jump  | The peak of the departure flash. Without one, the peak of the arrival flash. Without either, the destination is revealed | 3.8 s later                    |
+| Jump  | The peak of the departure flash. Without one, the peak of the arrival flash. Without either, the destination is revealed | 2.4 s later                    |
 
-| Phase | Part  | Pitch             | Gain   | Level over time                            | Fade in | Fade out | Duration       |
-| ----- | ----- | ----------------- | ------ | ------------------------------------------ | ------- | -------- | -------------- |
-| Swell | Wow   | 55 to 82.5 Hz     | 0.0044 | 0.25 + 0.75 x (time / 900 ms) to power 1.2 | 60 ms   | 40 ms    | Until the jump |
-| Jump  | Wow   | 110 to 41 Hz      | 0.0030 | Decays, time constant 1 s                  | 10 ms   | 500 ms   | 3.2 s          |
-| Jump  | Cable | 3800 toward 82 Hz | 0.0047 | Decays, time constant 320 ms               | 1 ms    | 100 ms   | 1.4 s          |
-| Jump  | Boom  | 130 toward 38 Hz  | 0.0092 | Decays, time constant 600 ms               | 4 ms    | 100 ms   | 2 s            |
+| Phase | Part  | Pitch             | Gain   | Level over time                           | Fade in | Fade out | Duration       |
+| ----- | ----- | ----------------- | ------ | ----------------------------------------- | ------- | -------- | -------------- |
+| Swell | Wow   | 58 to 104 Hz      | 0.0041 | 0.25 + 0.75 x (time / 1.2 s) to power 1.2 | 60 ms   | 40 ms    | Until the jump |
+| Jump  | Wow   | 110 to 41 Hz      | 0.0031 | Decays, time constant 600 ms              | 10 ms   | 350 ms   | 2 s            |
+| Jump  | Cable | 3800 toward 82 Hz | 0.0047 | Decays, time constant 240 ms              | 1 ms    | 100 ms   | 1 s            |
+| Jump  | Boom  | 130 toward 38 Hz  | 0.0094 | Decays, time constant 420 ms              | 4 ms    | 100 ms   | 1.3 s          |
 
 - Wow is two tones, the second at 1.007 times the pitch. Each is sines at 1 to 8
   times its pitch, each at 1 / its number of the gain. Both go through one
@@ -296,9 +296,11 @@ Every part is pitched: no noise.
 
 | Wow   | Pitch progress                          | Wobble rate   | Rate progress                   | Pitch wobble | Wobble starts at |
 | ----- | --------------------------------------- | ------------- | ------------------------------- | ------------ | ---------------- |
-| Swell | Smoothstep over 950 ms                  | 2.8 to 5.5 Hz | Smoothstep over 950 ms          | 2%           | Its low point    |
-| Jump  | Smoothstep over 2.6 s, to the power 0.7 | 5.5 to 1.8 Hz | (Time / 2.8 s) to the power 0.8 | 4.5%         | Its high point   |
+| Swell | (Time / 1.25 s) to the power 1.2        | 4 to 8 Hz     | Smoothstep over 1.25 s          | 2%           | Its low point    |
+| Jump  | Smoothstep over 1.6 s, to the power 0.7 | 5.5 to 2.2 Hz | (Time / 1.7 s) to the power 0.8 | 4.5%         | Its high point   |
 
+- The jump comes at least 1.25 s after the swell starts, except in reduced motion.
+  A shorter transition holds its covered tunnel until then.
 - Past the end of a move the value holds, so the swell keeps wobbling at full
   level until the jump, however long the destination takes to load.
 - Cable is sines at 1, 2.01 and 3.03 times the pitch, at 1, 0.5 and 0.25 of the
@@ -310,8 +312,8 @@ Every part is pitched: no noise.
 
 | Echo  | Repeats | Apart  | Level of the one before | Low-pass |
 | ----- | ------- | ------ | ----------------------- | -------- |
-| Wow   | 3       | 200 ms | 0.3                     | 1200 Hz  |
-| Cable | 4       | 240 ms | 0.45                    | 2500 Hz  |
+| Wow   | 2       | 180 ms | 0.3                     | 1200 Hz  |
+| Cable | 3       | 200 ms | 0.4                     | 2500 Hz  |
 
 - In reduced motion the swell starts with the still transition and the jump
   plays at 400 ms.
