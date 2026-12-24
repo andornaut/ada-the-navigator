@@ -504,6 +504,10 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
       scene.load.json(key, path);
     }
   }
+  // The backdrop draws once its rules are here, without waiting for the rest of the batch.
+  if (!scene.backdropRules) {
+    scene.load.once("filecomplete-json-backdrop-layers", () => readBackdrop(scene));
+  }
   const path = scene.galaxyManifestPaths[galaxy];
   if (scene.galaxyManifests.has(galaxy) || !path) {
     queueGalaxyArt(scene, galaxy);
@@ -901,9 +905,13 @@ function queueBand(
   scene.load.json(key, path);
 }
 
+function readBackdrop(scene: Pick<AssetsContext, "backdropRules" | "cache">): void {
+  scene.backdropRules ??= readBackdropRules(scene.cache.json.get("backdrop-layers"));
+}
+
 /** Reads the galaxy art whose textures and data have loaded. */
 export function readGalaxyArt(scene: AssetsContext): void {
-  scene.backdropRules ??= readBackdropRules(scene.cache.json.get("backdrop-layers"));
+  readBackdrop(scene);
   readEnemyArt(scene);
   const loaded = scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id));
   // Each loaded galaxy's own landmark frames join core's for the job art (art/landmarks.md).

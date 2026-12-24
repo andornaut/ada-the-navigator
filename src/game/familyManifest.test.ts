@@ -95,6 +95,7 @@ const names = new Set([
   "queueCoralEnemyData",
   "queueEagerSvgSheets",
   "queueEnemyPartSheets",
+  "readBackdrop",
   "queueEnemyJets",
   "queueFeatureSheets",
   "queuePhantomCraftJets",
