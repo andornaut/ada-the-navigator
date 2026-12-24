@@ -88,6 +88,9 @@ export function requiredWorldOccupantsPopulation(
   actors: readonly SpaceObject[],
 ): readonly SpaceObject[] {
   const actual = stationPopulationObjects(flight);
+  if (!actors.length) {
+    return actual;
+  }
   const ids = new Set(actual.map(({ id }) => id));
   return [
     ...actual,

@@ -24,6 +24,7 @@ import {
 import { enemyHullByFacing } from "../../enemyBody.ts";
 import type { SpaceObject } from "../../types.ts";
 import {
+  worldApart,
   type WorldContext,
   worldCoordinate,
   worldDistance,
@@ -35,6 +36,8 @@ import { navigationLookAhead } from "../prediction.ts";
 
 interface NavigationWorld extends WorldContext {
   readonly drawnOf: (object: SpaceObject) => Silhouette | null;
+  /** The widest reach `drawnOf` can return, which rules out far obstacles before it is asked. */
+  readonly drawnReach?: number;
   readonly frameOf: (object: SpaceObject) => number;
   /** A rock a miner traces: it is checked at `clearance` at most instead of the berths. */
   readonly traced?: { readonly clearance: number; readonly id: string };
@@ -298,13 +301,24 @@ export function worldNavigationQuery(
     const nearest = closestOnSegment(enemy.position, start, end);
     return Math.hypot(nearest.x - enemy.position.x, nearest.y - enemy.position.y);
   };
+  const berthReach = hullRadius + ENEMY_AVOIDANCE.clearance;
+  /** Whether an object is certainly out of reach over the look-ahead, whatever its silhouette. */
+  const far = (object: SpaceObject): boolean =>
+    context.drawnReach !== undefined &&
+    worldApart(
+      context,
+      enemy.position,
+      object,
+      reach +
+        (object.velocity ? Math.hypot(object.velocity.x, object.velocity.y) * lookAhead : 0) +
+        (Math.max(context.drawnReach, object.radius) + berthReach) * Math.SQRT2,
+    );
   const candidates = objects.filter(
     (object) =>
       object.hp > 0 &&
+      !far(object) &&
       ["rock", "debris"].includes(object.kind) &&
-      pathDistance(object) <=
-        reach +
-          sceneryBound(object, hullRadius + ENEMY_AVOIDANCE.clearance, context.drawnOf(object)),
+      pathDistance(object) <= reach + sceneryBound(object, berthReach, context.drawnOf(object)),
   );
   if (!candidates.length) {
     return undefined;
@@ -320,12 +334,24 @@ export function worldNavigationQuery(
       object,
       outline,
       projection: { centreX: NaN, centreY: NaN, distance: 0, poseX: NaN, poseY: NaN, x: 0, y: 0 },
-      reach: outline ? partsReach(worldParts(outline)) : 0,
+      reach: outline ? partsReach(worldParts(outline)) : object.radius,
       velocity:
         object.velocity && (object.velocity.x || object.velocity.y) ? object.velocity : null,
     };
   });
   type Obstacle = (typeof obstacles)[number];
+  const obstacleSpeed = Math.max(
+    0,
+    ...obstacles.map(({ velocity }) => (velocity ? Math.hypot(velocity.x, velocity.y) : 0)),
+  );
+  // The obstacles by how far the ship starts from each one's reach. A pose nearer its start than
+  // that, less the obstacles' own travel, meets neither this one nor those after it.
+  const nearest = obstacles
+    .map((obstacle) => ({
+      obstacle,
+      room: worldDistance(context, enemy.position, obstacle.object) - obstacle.reach,
+    }))
+    .sort((a, b) => a.room - b.room);
   /** The obstacle's centre at the pose's time; a stationary one stays where it is. */
   const centreAt = (pose: NavigationPose, { object, velocity }: Obstacle): Vec =>
     velocity && pose.time
@@ -382,16 +408,20 @@ export function worldNavigationQuery(
       bodyAt(pose);
       const poseX = pose.position.x;
       const poseY = pose.position.y;
-      // Every pose meets every obstacle, mostly out of reach, so this loop allocates nothing.
-      for (const obstacle of obstacles) {
+      const covered =
+        (Math.hypot(poseX - enemy.position.x, poseY - enemy.position.y) +
+          obstacleSpeed * pose.time +
+          bodyReach +
+          wanted) *
+          (1 + 1e-9) +
+        1e-6;
+      // Every pose meets the obstacles within its room, so this loop allocates nothing.
+      for (const { obstacle, room } of nearest) {
+        if (room > covered) {
+          break;
+        }
         const clearance = berth(wanted, obstacle);
         const { object, outline, projection, velocity } = obstacle;
-        if (!outline) {
-          if (contact(pose, clearance, obstacle) !== null) {
-            return false;
-          }
-          continue;
-        }
         // A predicted pose is checked at both contact and berth clearance. Reuse its
         // relative image only while both centres are unchanged. The centre is `centreAt`'s.
         const drifted = velocity && pose.time;
@@ -414,6 +444,12 @@ export function worldNavigationQuery(
           projection.distance = Math.hypot(projection.x, projection.y);
         }
         if (projection.distance >= obstacle.reach + bodyReach + clearance) {
+          continue;
+        }
+        if (!outline) {
+          if (contact(pose, clearance, obstacle) !== null) {
+            return false;
+          }
           continue;
         }
         const shape = worldParts(outline);
@@ -454,9 +490,6 @@ export function worldNavigationQuery(
       }
       return deepest?.normal ?? null;
     },
-    obstacleSpeed: Math.max(
-      0,
-      ...obstacles.map(({ velocity }) => (velocity ? Math.hypot(velocity.x, velocity.y) : 0)),
-    ),
+    obstacleSpeed,
   };
 }

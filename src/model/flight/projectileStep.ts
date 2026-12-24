@@ -19,6 +19,7 @@ import {
   projectileSceneryReach,
   shotRadius,
 } from "./projectileContact.ts";
+import { farScenery } from "./sceneryResolution.ts";
 
 interface ProjectileStepContext {
   readonly blast: Parameters<typeof strikeMines>[0]["blast"];
@@ -108,16 +109,13 @@ export function createProjectileStep({
       // An enemy shot meets only scenery within its travel this step; the flight's order holds.
       const travel = magnitude(shot.velocity) * travelTime;
       const reached = shotRadius(shot);
+      const world = flightWorldContext(flight);
       const nearby = shot.enemy
         ? flight.objects.filter(
             (object) =>
               SCENERY.includes(object.kind) &&
-              !worldApart(
-                flightWorldContext(flight),
-                shot,
-                object,
-                travel + reachOf(object, reached),
-              ),
+              !farScenery(projectileScenery, world, travel + reached, shot, object) &&
+              !worldApart(world, shot, object, travel + reachOf(object, reached)),
           )
         : [];
       for (let i = 0; i < steps && shot.life > 0; i++) {

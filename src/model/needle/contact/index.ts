@@ -77,7 +77,8 @@ export function needleChannelContains(
 
 /** Normal persistent debris uses the canonical descriptors and the existing removal ledger. */
 export function ensureNeedleDebris(content: GameContent, flight: FlightState): void {
-  const ids = new Set(flight.objects.map((object) => object.id));
+  // Few pieces come within reach in a step, so the loaded ids are listed at the first that does.
+  let ids: Set<string> | undefined;
   const reach = (ACTIVE_CHUNK_RADIUS + 1) * content.tuning.chunkSize;
   const world = flightWorldContext(flight);
   for (const course of activeNeedleCourses(flight)) {
@@ -94,11 +95,14 @@ export function ensureNeedleDebris(content: GameContent, flight: FlightState): v
       const { x, y } =
         course.kind === "activity" ? worldPoint(world, flight.player, drifted) : drifted;
       if (
-        ids.has(descriptor.id) ||
-        Object.hasOwn(flight.world.notables, descriptor.id) ||
         Math.abs(x - flight.player.x) > reach ||
-        Math.abs(y - flight.player.y) > reach
+        Math.abs(y - flight.player.y) > reach ||
+        Object.hasOwn(flight.world.notables, descriptor.id)
       ) {
+        continue;
+      }
+      ids ??= new Set(flight.objects.map((object) => object.id));
+      if (ids.has(descriptor.id)) {
         continue;
       }
       flight.objects.push({

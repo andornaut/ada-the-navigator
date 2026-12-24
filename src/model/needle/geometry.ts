@@ -247,6 +247,28 @@ export function stepNeedleCourse(
       course.gates.slice(count + 1).some((gate) => gateCrossing(context, gate) !== null));
   return { lit: count, missed, ...(outOfOrder ? { outOfOrder: true } : {}), passed };
 }
+interface PathBounds {
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+}
+const PATH_BOUNDS = new WeakMap<readonly Vec[], PathBounds>();
+function pathBounds(path: readonly Vec[]): PathBounds {
+  let bounds = PATH_BOUNDS.get(path);
+  if (!bounds) {
+    const xs = path.map(({ x }) => x);
+    const ys = path.map(({ y }) => y);
+    bounds = {
+      bottom: Math.max(...ys),
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+      top: Math.min(...ys),
+    };
+    PATH_BOUNDS.set(path, bounds);
+  }
+  return bounds;
+}
 /** Corridor query for central generation, enemy movement and shots. Include each body's radius. */
 export function inNeedleChannel(
   context: {
@@ -255,13 +277,22 @@ export function inNeedleChannel(
   course: NeedleCourse,
   position: Vec,
 ): boolean {
-  return course.path.slice(1).some((b, i) => {
-    const nearest = closestOnSegment(position, course.path[i]!, b);
-    return (
-      Math.hypot(position.x - nearest.x, position.y - nearest.y) <=
-      course.width / 2 + (context.radius ?? 0)
-    );
-  });
+  const { path } = course;
+  const reach = course.width / 2 + (context.radius ?? 0);
+  // Most bodies lie far from the corridor, outside its bounds. The added unit covers rounding.
+  const { bottom, left, right, top } = pathBounds(path);
+  const { x, y } = position;
+  const outer = reach + 1;
+  if (x < left - outer || x > right + outer || y < top - outer || y > bottom + outer) {
+    return false;
+  }
+  for (let index = 1; index < path.length; index++) {
+    const nearest = closestOnSegment(position, path[index - 1]!, path[index]!);
+    if (Math.hypot(x - nearest.x, y - nearest.y) <= reach) {
+      return true;
+    }
+  }
+  return false;
 }
 /** Gate rim rectangles are the authored world-plane collision footprint, not a solid hoop. */
 export function needleRimParts(gate: NeedleGate): readonly (readonly Vec[])[] {

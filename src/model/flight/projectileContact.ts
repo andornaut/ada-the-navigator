@@ -13,12 +13,14 @@ import { impactEntry, impactSurface } from "../projectileImpact.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightState, Shot, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldApart, worldPoint } from "../world/index.ts";
+import { farScenery } from "./sceneryResolution.ts";
 
 export const shotRadius = (shot: Pick<Shot, "projectile">) =>
   shot.projectile === "missile" ? MISSILE_HIT_RADIUS : 3;
 
 interface ProjectileScenery {
   readonly drawnOf: (flight: FlightState, object: SpaceObject) => Silhouette | null;
+  readonly drawnReach?: number;
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
@@ -44,6 +46,9 @@ export function projectileSceneryContact(
   radius: number,
 ) {
   const world = flightWorldContext(flight);
+  if (farScenery(scenery, world, radius, at, object)) {
+    return null;
+  }
   const drawn = scenery.drawnOf(flight, object);
   const missile = radius === MISSILE_HIT_RADIUS && drawn;
   // Most scenery is far from any one shot: neither contact below reaches past its bound.

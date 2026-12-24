@@ -453,6 +453,10 @@ export function enemies(
   const scenery = flight.objects.filter(
     (object) => object.hp > 0 && (object.kind === "rock" || object.kind === "debris"),
   );
+  // Only ships and exclusion zones block or turn a ship; the flight's order among them holds.
+  let bodies: readonly SpaceObject[] = [];
+  let bodiesOf: readonly SpaceObject[] | undefined;
+  let bodiesCount = 0;
   let slot = -1;
   for (const object of objects) {
     slot++;
@@ -532,6 +536,7 @@ export function enemies(
           {
             ...flightWorldContext(flight),
             drawnOf: (entry) => drawnOf(flight, entry),
+            drawnReach: sceneryResolution.drawnReach,
             frameOf: (entry) => frameOf(flight, entry),
             // A miner checks its traced rock at the edge gap instead of the avoidance berths.
             ...(minerOffset !== null && state.miner?.rock
@@ -731,10 +736,14 @@ export function enemies(
       ? 0
       : Math.max(1, Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4));
     object.enemy.velocity = { ...velocity };
-    // Only ships and exclusion zones block or turn a ship; the flight's order among them holds.
-    const bodies = flight.objects.filter(
-      (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,
-    );
+    // A wreck, drop or arrival during the loop changes the objects, so they are listed again.
+    if (bodiesOf !== flight.objects || bodiesCount !== flight.objects.length) {
+      bodiesOf = flight.objects;
+      bodiesCount = bodiesOf.length;
+      bodies = bodiesOf.filter(
+        (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,
+      );
+    }
     for (let i = 0; i < steps; i++) {
       if (powered) {
         velocity = keepClear(

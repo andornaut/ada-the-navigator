@@ -42,14 +42,22 @@ export type StationMaterialization =
 
 /** Both spawning and engagement consume the same authoritative hostile station identities. */
 export function hostileStationContext(flight: FlightState): SpawnerContext {
-  return {
-    ...flightWorldContext(flight),
-    hostileStationIds: new Set(
-      stationPopulationObjects(flight)
-        .filter((object) => object.enemy?.archetype === "hostileStation" && liveEnemy(object))
-        .map(({ id }) => id),
-    ),
+  const hostileStationIds = new Set<string>();
+  const note = (object: SpaceObject) => {
+    if (object.enemy?.archetype === "hostileStation" && liveEnemy(object)) {
+      hostileStationIds.add(object.id);
+    } else {
+      hostileStationIds.delete(object.id);
+    }
   };
+  for (const object of Object.values(flight.world.notables)) {
+    if (object) {
+      note(object);
+    }
+  }
+  // A loaded object stands for the retained one of its id, as in stationPopulationObjects.
+  flight.objects.forEach(note);
+  return { ...flightWorldContext(flight), hostileStationIds };
 }
 
 function validActor(actor: PlannedActor): boolean {

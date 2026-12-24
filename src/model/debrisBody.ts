@@ -126,6 +126,12 @@ for (const [galaxy, file] of [
   }
 }
 
+/** The widest screen reach of any traveling debris piece's silhouette. */
+export const DEBRIS_DRAWN_REACH = Math.max(
+  0,
+  ...[...OUTLINES.values()].flatMap(({ pieces }) => pieces.map(({ reach }) => reach)),
+);
+
 /**
  * The silhouette a traveling debris object is drawn with in its galaxy, its piece's; null for a
  * galaxy without debris art, which keeps the debris circle.

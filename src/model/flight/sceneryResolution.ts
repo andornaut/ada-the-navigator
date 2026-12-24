@@ -8,7 +8,32 @@ import { flightWorldContext, worldApart, type WorldContext, worldPoint } from ".
 export interface SceneryResolution {
   readonly kinds: readonly string[];
   readonly drawnOf: (flight: FlightState, object: SpaceObject) => Silhouette | null;
+  /** The widest reach `drawnOf` can return, which rules out far objects before it is asked. */
+  readonly drawnReach?: number;
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
+}
+
+/**
+ * Whether a scenery object is certainly too far from `point` for a body of `reach` there to touch
+ * it, whatever its silhouette: a screen reach spans at most sqrt(2) as much in the world. False
+ * decides nothing.
+ */
+export function farScenery(
+  scenery: Pick<SceneryResolution, "drawnReach">,
+  world: WorldContext,
+  reach: number,
+  point: Vec,
+  object: SpaceObject,
+): boolean {
+  return (
+    scenery.drawnReach !== undefined &&
+    worldApart(
+      world,
+      point,
+      object,
+      (Math.max(scenery.drawnReach, object.radius) + reach) * Math.SQRT2,
+    )
+  );
 }
 
 /**
@@ -27,8 +52,12 @@ export function sceneryBlocksFlightSegment(
     readonly excludedId?: string;
   },
 ): boolean {
+  const { from, to } = segment;
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  const reach = Math.hypot(to.x - from.x, to.y - from.y) / 2 + segment.clearance;
   return flight.objects.some(
     (object) =>
+      !farScenery(scenery, world, reach, middle, object) &&
       scenery.kinds.includes(object.kind) &&
       object.hp > 0 &&
       object.id !== segment.excludedId &&
@@ -95,7 +124,11 @@ export function resolveScenery(
   const escapes = new Map<SpaceObject, Vec[]>();
   let deepest: { contact: Contact; object: SpaceObject } | null = null;
   const consider = (bounded: boolean, object: SpaceObject): void => {
-    if (!scenery.kinds.includes(object.kind) || object.hp <= 0) {
+    if (
+      (bounded && reach !== undefined && farScenery(scenery, world, reach, position, object)) ||
+      !scenery.kinds.includes(object.kind) ||
+      object.hp <= 0
+    ) {
       return;
     }
     const drawn = scenery.drawnOf(flight, object);

@@ -114,8 +114,11 @@ export function ambientCapitalHull(
   identity: Pick<EnemyIdentity, "archetype" | "id">,
   galaxyId: string | undefined,
 ): CapitalHull | undefined {
-  const hulls = galaxyId === undefined ? [] : ambientCapitalHulls(galaxyId);
-  if (!ambientCapital(identity) || !hulls.length) {
+  if (galaxyId === undefined || !ambientCapital(identity)) {
+    return undefined;
+  }
+  const hulls = ambientCapitalHulls(galaxyId);
+  if (!hulls.length) {
     return undefined;
   }
   return randomPick(enemyRandom(`ambient-capital-hull:${identity.id}`), hulls);
