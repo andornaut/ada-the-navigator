@@ -133,7 +133,7 @@ import {
   publishCoreShards,
   readEnemyArt,
 } from "./sceneAssets.ts";
-import { coverShip, endJump, jumpCue, jumpScene, setJumpView } from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene, setJumpView, warpSound } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
 import {
   aboardShips,
@@ -1332,6 +1332,7 @@ export function jumpThrough(
         }
       }
     },
+    onPhase: (phase) => warpSound(scene, phase),
     onSwitch: () => {
       if (
         scene.settingsOpen ||
@@ -1355,7 +1356,6 @@ export function jumpThrough(
         }
       });
     },
-    onTransit: (phase) => jumpCue(scene, phase),
     reducedMotion: scene.reducedMotion,
     source: jumpScene(scene, cinematic),
     ...(title ? { title } : {}),
@@ -1650,6 +1650,8 @@ interface PageWiring {
 export function hideUi(scene: UiContext): void {
   pausedMapFrames.delete(scene);
   scene.feedbackSound.stopFlightSounds();
+  // A hidden page draws no frames, so nothing would end a power-up.
+  scene.feedbackSound.playWarp("cancel");
   observeMusic(scene, true);
   const scan = scanViews.get(scene);
   if (scan) {

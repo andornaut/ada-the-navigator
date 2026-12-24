@@ -13,12 +13,13 @@ vi.mock("./sceneRefresh.ts", async (original) => ({
 
 type Ui = Parameters<typeof hideUi>[0];
 
-it("stops Music as the page hides, when no further frame runs", () => {
+it("stops Music and a warp's sound as the page hides, when no further frame runs", () => {
+  const playWarp = vi.fn();
   const update = vi.fn<(view: MusicView) => void>();
   const flight = { galaxy: 1 };
   const scene = {
     controls: { reset: vi.fn() },
-    feedbackSound: { music: { update }, stopFlightSounds: vi.fn() },
+    feedbackSound: { music: { update }, playWarp, stopFlightSounds: vi.fn() },
     model: {
       bossFight: null,
       inDanger: false,
@@ -28,6 +29,7 @@ it("stops Music as the page hides, when no further frame runs", () => {
     settingsOpen: false,
   };
   hideUi(scene as unknown as Ui);
+  expect(playWarp).toHaveBeenCalledExactlyOnceWith("cancel");
   expect(update).toHaveBeenCalledExactlyOnceWith({
     boss: null,
     covered: false,

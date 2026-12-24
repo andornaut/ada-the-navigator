@@ -19,7 +19,7 @@ import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { cameraWorldView, playViewport, sceneFit } from "../game/camera/index.ts";
-import { jumpCue } from "../game/sceneJump.ts";
+import { warpSound } from "../game/sceneJump.ts";
 import { observeMusic } from "../game/sceneMusic.ts";
 import { observeFeedback } from "../game/sceneRefresh.ts";
 import { requiredReady } from "../loading/required.ts";
@@ -131,6 +131,7 @@ function setup(bare = false) {
       playFlight: vi.fn<(kinds: ReturnType<ModelFeedback["observe"]>, audio: FlightAudio) => void>(
         (kinds) => play(kinds),
       ),
+      playWarp: vi.fn(),
       stopDefeat: vi.fn(),
     },
     flightClock: 0,
@@ -196,7 +197,6 @@ function setup(bare = false) {
     hitFlashAlpha,
     hitFlashBands,
     holdStepClock,
-    jumpCue,
     jumpScene: () => ({ ...jumpSource, heading: null }),
     observeMusic,
     observeWeaponEquip: vi.fn(),
@@ -218,6 +218,7 @@ function setup(bare = false) {
     storyCoversScene,
     takeFlightAudio,
     viewShift,
+    warpSound,
     window: {},
   });
   Object.assign(context, { observeFeedback });
@@ -434,13 +435,11 @@ describe("emergency return presentation", () => {
       );
       const play = scene.quantum!.play.mock.calls[0]![0];
       expect(scene.feedbackSound.playCue).toHaveBeenCalledExactlyOnceWith("emergencyReturn");
-      play.onTransit!("departure");
-      play.onTransit!("arrival");
-      // Home has no flight, so the return has no arrival cue.
-      expect(scene.feedbackSound.playCue.mock.calls).toEqual([
-        ["emergencyReturn"],
-        ["jumpDeparture"],
-      ]);
+      for (const phase of ["powerUp", "boom", "windDown", "cancel"] as const) {
+        play.onPhase!(phase);
+      }
+      // Home has no flight, so the return has no wind-down.
+      expect(scene.feedbackSound.playWarp.mock.calls).toEqual([["powerUp"], ["boom"], ["cancel"]]);
       if (reducedMotion) {
         expect(play.onView).toBeUndefined();
       } else {

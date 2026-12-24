@@ -1,5 +1,7 @@
-// A biquad low-pass takes its Q in decibels: 0.707 is Butterworth.
-export const LOWPASS_Q = 20 * Math.log10(0.707);
+/** A biquad low-pass takes its Q in decibels. */
+export const lowpassQ = (ratio: number): number => 20 * Math.log10(ratio);
+/** Butterworth. */
+export const LOWPASS_Q = lowpassQ(0.707);
 
 export function lowpass(
   context: BaseAudioContext,

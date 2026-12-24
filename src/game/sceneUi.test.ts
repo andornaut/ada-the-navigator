@@ -755,7 +755,7 @@ it.each([false, true])(
       afterFlightDraw,
       emergencyReturn: { active: false },
       entryCurrent: () => true,
-      feedbackSound: { playCue: vi.fn() },
+      feedbackSound: { playWarp: vi.fn() },
       model,
       quantum: { play },
       reducedMotion,
@@ -796,9 +796,9 @@ it.each([false, true])(
     expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(play.mock.invocationCallOrder[0]!);
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
-    options.onTransit!("departure");
-    options.onTransit!("arrival");
-    expect(scene.feedbackSound.playCue.mock.calls).toEqual([["jumpDeparture"], ["jumpArrival"]]);
+    const phases = ["powerUp", "boom", "windDown", "cancel"] as const;
+    phases.forEach((phase) => options.onPhase!(phase));
+    expect(scene.feedbackSound.playWarp.mock.calls.flat()).toEqual(phases);
     expect(options.reducedMotion).toBe(reducedMotion);
     if (reducedMotion) {
       expect(options.onView).toBeUndefined();

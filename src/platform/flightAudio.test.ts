@@ -819,7 +819,7 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
 
 it("plays step cues beside the tone lane and gives a transaction the lane", () => {
   const { advance, bursts, sound, tones, unlock } = soundFixture();
-  sound.playCue("jumpDeparture");
+  sound.playCue("achievement");
   expect(tones).toEqual([]);
   unlock();
   sound.play(["upgrade", "teleport", "outOfAmmo"]);

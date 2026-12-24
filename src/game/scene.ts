@@ -254,10 +254,10 @@ import {
 import {
   coverShip,
   endJump,
-  jumpCue,
   jumpScene,
   setJumpView,
   spaceJumpScene,
+  warpSound,
 } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
@@ -1013,10 +1013,10 @@ export class GameScene extends Scene {
           this.finishEmergencyJump();
         }
       },
+      onPhase: (phase) => warpSound(this, phase),
       onSwitch: () => {
         this.holdSource = false;
       },
-      onTransit: (phase) => jumpCue(this, phase),
       ...(reducedMotion
         ? {}
         : { onView: (zoom, distortion) => setJumpView(this, zoom, distortion) }),

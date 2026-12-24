@@ -11,9 +11,12 @@ import type { FlightAudio } from "../model/flight/index.ts";
 import { Music } from "./music.ts";
 import { LOWPASS_Q } from "./musicNodes.ts";
 import { NoiseBuffers } from "./noiseBuffers.ts";
-import { FADE_OUT, STEPPED_NOISES, type SteppedVoice } from "./steppedNoise.ts";
+import { STEPPED_NOISES, type SteppedVoice } from "./steppedNoise.ts";
+import { decayingGain, EDGES, playTone, type Tone } from "./tones.ts";
+import { type WarpPhase, WarpVoice } from "./warpVoice.ts";
 
 export type { Music } from "./music.ts";
+export type { WarpPhase } from "./warpVoice.ts";
 
 type ToneKind = Exclude<FeedbackKind, EventCue | HitKind>;
 const tones: Record<ToneKind, [number, number]> = {
@@ -53,14 +56,6 @@ const cueVoices = {
     ["triangle", 150, 587, 554, 0.017, 120, 160],
     ["triangle", 330, 440, 415, 0.017, 120, 160],
     ["triangle", 510, 294, 220, 0.019, 240, 300],
-  ],
-  jumpArrival: [
-    ["triangle", 0, 880, 220, 0.013, 240, 300],
-    ["noise", 0, 900, 0.01, 200],
-  ],
-  jumpDeparture: [
-    ["triangle", 0, 220, 880, 0.017, 300, 360],
-    ["noise", 60, 1400, 0.01, 280],
   ],
   minePop: [
     ["noise", 0, 950, 0.126, 50],
@@ -109,18 +104,6 @@ const zaps = {
 const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
 // art/flight-sound.md "Collision voice", in Hz and seconds.
 const crunch = { bandpass: 530, decay: 0.04, duration: 0.14, gain: 0.098 };
-interface Tone {
-  /** The fade in, 1 ms unless set. */
-  readonly attack?: number;
-  readonly decay: number;
-  readonly duration: number;
-  readonly from: number;
-  readonly gain: number;
-  /** Each sine's multiple of the pitch and its share of the gain. */
-  readonly harmonics: readonly (readonly [number, number])[];
-  readonly pitchDecay: number;
-  readonly to: number;
-}
 const thudHarmonics = [
   [1, 1],
   [2, 0.35],
@@ -209,8 +192,6 @@ const rockVoices = {
 } as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
 // art/flight-sound.md "Missile voice".
 const missileGains = { enemy: 0.032, player: 0.049 };
-/** The fades that keep the crunch and falling tones from clicking. */
-const edges = { attack: 0.001, release: FADE_OUT };
 const soundInterval = 0.12;
 const damageInterval = 0.2;
 const refusalInterval = 0.25;
@@ -278,6 +259,7 @@ export class FeedbackSound {
   private cueBus: GainNode | undefined;
   /** Set with the context. */
   private noises: NoiseBuffers | undefined;
+  private readonly warp = new WarpVoice();
   private defeatingUntil = -Infinity;
   private lastDamage = -Infinity;
   private lastTargetHit = -Infinity;
@@ -376,7 +358,7 @@ export class FeedbackSound {
       this.playStepped(context, context.destination, noise[0], at, noise[1]);
     }
     for (const [start, tone] of tones) {
-      this.playTone(context, context.destination, at + start, tone);
+      playTone(context, context.destination, at + start, tone);
     }
   }
 
@@ -423,6 +405,16 @@ export class FeedbackSound {
     }
     this.cueBus ??= this.bus(context);
     this.playVoices(context, this.cueBus, cue, context.currentTime);
+  }
+
+  /** Phases that come while sound cannot play stay silent, and end what still sounds. */
+  playWarp(phase: WarpPhase): void {
+    const context = this.runningContext();
+    if (context) {
+      this.warp.play(context, () => this.noises!.get("white"), phase);
+    } else {
+      this.warp.silence();
+    }
   }
 
   /** Keeps the existing feedback lane separate from the bounded flight voices. */
@@ -553,7 +545,7 @@ export class FeedbackSound {
     for (const [offset, level, voice] of beats) {
       const start = at + offset;
       this.playStepped(context, group, voice, start, gain * level);
-      this.playTone(context, group, start, {
+      playTone(context, group, start, {
         ...shape,
         duration: Math.min(STEPPED_NOISES[voice].duration, longest),
         from: thud,
@@ -577,6 +569,7 @@ export class FeedbackSound {
 
   private stopSounds(): void {
     this.stopFlightSounds();
+    this.warp.silence();
     this.cueBus?.disconnect();
     this.cueBus = undefined;
   }
@@ -646,46 +639,16 @@ export class FeedbackSound {
     oscillator.stop(at + fade + 0.01);
   }
 
-  /**
-   * A gain that rises to its peak, decays toward a share of it by a time constant, then fades to
-   * silence once `hold` has passed.
-   */
-  private decay(
-    context: AudioContext,
-    output: AudioNode,
-    at: number,
-    peak: number,
-    {
-      attack,
-      decay,
-      floor = 0,
-      hold,
-      release,
-    }: { attack: number; decay: number; floor?: number; hold: number; release: number },
-  ): GainNode {
-    const node = context.createGain();
-    const { gain } = node;
-    gain.setValueAtTime(0, at);
-    gain.linearRampToValueAtTime(peak, at + attack);
-    gain.setTargetAtTime(peak * floor, at + attack, decay);
-    // The fade needs a set start: the level the decay has reached.
-    const reached = floor + (1 - floor) * Math.exp((attack - hold) / decay);
-    gain.setValueAtTime(peak * reached, at + hold);
-    gain.linearRampToValueAtTime(0, at + hold + release);
-    node.connect(output);
-    return node;
-  }
-
   private playCollision(context: AudioContext, output: AudioNode, at: number): void {
     const source = context.createBufferSource();
     source.buffer = this.noises!.get("white");
     const filter = context.createBiquadFilter();
     filter.type = "bandpass";
     filter.frequency.value = crunch.bandpass;
-    const crunchGain = this.decay(context, output, at, crunch.gain, {
-      ...edges,
+    const crunchGain = decayingGain(context, output, at, crunch.gain, {
+      ...EDGES,
       decay: crunch.decay,
-      hold: crunch.duration - edges.release,
+      hold: crunch.duration - EDGES.release,
     });
     source.connect(filter).connect(crunchGain);
     source.onended = () => {
@@ -695,37 +658,7 @@ export class FeedbackSound {
     };
     source.start(at, 0, crunch.duration);
 
-    this.playTone(context, output, at, hullThud);
-  }
-
-  /** A falling sine with its harmonics, so small speakers still carry a low one. */
-  private playTone(context: AudioContext, output: AudioNode, at: number, tone: Tone): void {
-    const envelope = this.decay(context, output, at, tone.gain, {
-      attack: tone.attack ?? edges.attack,
-      decay: tone.decay,
-      hold: tone.duration - edges.release,
-      release: edges.release,
-    });
-    const partials = tone.harmonics.map(([multiple, share]) => {
-      const oscillator = context.createOscillator();
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(tone.from * multiple, at);
-      oscillator.frequency.setTargetAtTime(tone.to * multiple, at, tone.pitchDecay);
-      const level = context.createGain();
-      level.gain.value = share;
-      oscillator.connect(level).connect(envelope);
-      oscillator.start(at);
-      oscillator.stop(at + tone.duration);
-      return { level, oscillator };
-    });
-    // The partials stop together, so the first one's end releases them all.
-    partials[0]!.oscillator.onended = () => {
-      for (const { level, oscillator } of partials) {
-        oscillator.disconnect();
-        level.disconnect();
-      }
-      envelope.disconnect();
-    };
+    playTone(context, output, at, hullThud);
   }
 
   private playStepped(
@@ -765,7 +698,7 @@ export class FeedbackSound {
     filter.type = "lowpass";
     filter.frequency.value = lowpass;
     filter.Q.value = LOWPASS_Q;
-    const envelope = this.decay(context, output, at, gain * level, {
+    const envelope = decayingGain(context, output, at, gain * level, {
       attack,
       decay,
       floor,

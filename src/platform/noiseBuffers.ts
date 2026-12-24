@@ -4,8 +4,8 @@ import { STEPPED_NOISES, steppedNoise, type SteppedVoice, whiteNoise } from "./s
 const CHUNK = 512;
 /** and ends after this many milliseconds, so it delays no frame on a phone. */
 const SLICE_MS = 2;
-/** One run of white noise, in seconds, serves every cue that filters it. */
-const WHITE_SECONDS = 0.3;
+/** One run of white noise, in seconds, serves every cue that filters it, and loops unheard. */
+const WHITE_SECONDS = 2;
 
 type NoiseVoice = SteppedVoice | "white";
 const VOICES: readonly NoiseVoice[] = ["white", ...(Object.keys(STEPPED_NOISES) as SteppedVoice[])];

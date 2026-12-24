@@ -685,18 +685,20 @@ it.each([true, false])(
       }
 
       // A same-pivot local transfer still brings the hull back at the second flash.
-      const onTransit = vi.fn();
-      overlay.play({ ...play, cinematic: true, onTransit });
+      const onPhase = vi.fn<(phase: string) => void>();
+      const phases = () => onPhase.mock.calls.flat();
+      overlay.play({ ...play, cinematic: true, onPhase });
+      expect(phases()).toEqual(["powerUp"]);
       render(COVER_MS);
-      expect(onTransit).not.toHaveBeenCalled();
       render(readyAt);
-      expect(onTransit.mock.calls).toEqual([["departure"]]);
+      render(readyAt + 129);
+      expect(phases()).toEqual(["powerUp"]);
       resetPaint();
+      // The boom meets the departure flash's peak.
       render(readyAt + 130);
+      expect(phases()).toEqual(["powerUp", "boom", "windDown"]);
       render(readyAt + 199);
-      expect(onTransit).toHaveBeenCalledOnce();
       render(readyAt + 210);
-      expect(onTransit.mock.calls).toEqual([["departure"], ["arrival"]]);
       expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
       resetPaint();
       render(readyAt + 330);
@@ -709,36 +711,56 @@ it.each([true, false])(
         180,
         TELEPORT_FLASH_RADIUS,
       );
-      expect(onTransit).toHaveBeenCalledTimes(2);
+      render(readyAt + 330 + 130 + COVER_MS);
+      // A jump that ends lets its sound ring.
+      expect(phases()).toEqual(["powerUp", "boom", "windDown"]);
 
-      // Without a departure flash the cue starts with the transition; a shipless end has none.
+      // Without a departure flash the boom meets the arrival flash, or else the reveal.
       const shipless = { ...source, heading: null };
-      onTransit.mockClear();
+      onPhase.mockClear();
+      overlay.play({ ...play, cinematic: true, onPhase, source: shipless });
+      render(COVER_MS);
+      render(readyAt);
+      render(readyAt + 129);
+      expect(phases()).toEqual(["powerUp"]);
+      render(readyAt + 130);
+      expect(phases()).toEqual(["powerUp", "boom", "windDown"]);
+      onPhase.mockClear();
       overlay.play({
         ...play,
         cinematic: true,
         destination: () => shipless,
-        onTransit,
+        onPhase,
         source: shipless,
       });
-      render(0);
-      expect(onTransit.mock.calls).toEqual([["departure"]]);
+      expect(phases()).toEqual(["cancel", "powerUp"]);
       render(COVER_MS);
+      expect(phases()).toEqual(["cancel", "powerUp"]);
       render(readyAt);
+      expect(phases()).toEqual(["cancel", "powerUp", "boom"]);
       render(readyAt + 400);
-      expect(onTransit).toHaveBeenCalledOnce();
+      expect(phases()).toEqual(["cancel", "powerUp", "boom"]);
 
-      onTransit.mockClear();
-      overlay.play({ ...play, onTransit, reducedMotion: true });
-      render(0);
-      expect(onTransit.mock.calls).toEqual([["departure"]]);
+      // Reduced motion booms at its still, before a slow destination, whose wind-down follows.
+      onPhase.mockClear();
+      overlay.play({ ...play, arrivalReady: () => false, onPhase, reducedMotion: true });
+      render(399);
+      expect(phases()).toEqual(["cancel", "powerUp"]);
       render(400);
+      expect(phases()).toEqual(["cancel", "powerUp", "boom"]);
       render(416);
-      render(549);
-      expect(onTransit).toHaveBeenCalledOnce();
-      render(560);
-      render(600);
-      expect(onTransit.mock.calls).toEqual([["departure"], ["arrival"]]);
+      expect(phases()).toEqual(["cancel", "powerUp", "boom", "windDown"]);
+      onPhase.mockClear();
+      // A frame that skips to the end still booms.
+      overlay.play({ ...play, onPhase, reducedMotion: true });
+      render(5000);
+      expect(phases()).toEqual(["cancel", "powerUp", "boom", "windDown"]);
+
+      onPhase.mockClear();
+      vi.stubGlobal("document", { ...document, hidden: true });
+      overlay.play({ ...play, cinematic: true, onPhase });
+      expect(phases()).toEqual([]);
+      vi.stubGlobal("document", { ...document, hidden: false });
 
       // A cinematic arrival that never reports ready lands once its cover has held 2,500 ms.
       onDone.mockClear();
@@ -746,13 +768,15 @@ it.each([true, false])(
       arrivalReady.mockClear();
       arrivalReady.mockReturnValue(false);
       const unready = vi.fn(play.destination);
-      overlay.play({ ...play, arrivalReady, cinematic: true, destination: unready });
+      overlay.play({ ...play, arrivalReady, cinematic: true, destination: unready, onPhase });
       render(0);
       render(COVER_MS);
       render(readyAt);
       expect(onSwitch).toHaveBeenCalledOnce();
       render(COVER_MS + 2499);
       expect(unready).not.toHaveBeenCalled();
+      // The power-up holds for it.
+      expect(phases()).toEqual(["powerUp"]);
       const landedAt = readyAt + 2500;
       render(landedAt);
       expect(unready).toHaveBeenCalledOnce();

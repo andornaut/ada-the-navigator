@@ -101,10 +101,10 @@ export interface JumpPlay {
   /** Called once, when the source is fully covered, to switch the game to the destination. */
   readonly onSwitch: () => void;
   /**
-   * Called once as the departure flash starts, or with the transition itself where it has none,
-   * and once as the arrival flash starts or the arriving ship's scene first shows.
+   * Called once for each phase of the warp's sound (art/flight-sound.md "Warp voice"), or with
+   * "cancel" if the jump stops before its end. "windDown" needs a ship at the destination.
    */
-  readonly onTransit?: (phase: "arrival" | "departure") => void;
+  readonly onPhase?: (phase: "boom" | "cancel" | "powerUp" | "windDown") => void;
   /** Compose the cinematic warp's view scale and distortion. */
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
@@ -333,7 +333,8 @@ export function createJumpOverlay(
         ignitionCovered?: true;
         readonly start: number;
         switched: boolean;
-        readonly transits: Set<"arrival" | "departure">;
+        arrived?: true;
+        boomed?: true;
       })
     | null = null;
   let sequence = 0;
@@ -368,7 +369,7 @@ export function createJumpOverlay(
     };
   };
 
-  const stop = () => {
+  const stop = (cancelled = true) => {
     const play = running;
     running = null;
     bentLayers?.field.remove();
@@ -379,6 +380,9 @@ export function createJumpOverlay(
     restoreTitle?.();
     canvas.remove();
     play?.onView?.(1, 0);
+    if (cancelled) {
+      play?.onPhase?.("cancel");
+    }
   };
 
   const raster = (image: HTMLImageElement, pixels: number, white: boolean): HTMLCanvasElement => {
@@ -756,10 +760,20 @@ export function createJumpOverlay(
     return drewShip;
   };
 
-  const transit = (play: NonNullable<typeof running>, phase: "arrival" | "departure"): void => {
-    if (!play.transits.has(phase)) {
-      play.transits.add(phase);
-      play.onTransit?.(phase);
+  /** The boom, then the wind-down once the game has switched to the destination. */
+  const soundBoom = (
+    play: NonNullable<typeof running>,
+    destination: () => JumpScene | undefined,
+  ): void => {
+    if (!play.boomed) {
+      play.boomed = true;
+      play.onPhase?.("boom");
+    }
+    if (play.switched && !play.arrived) {
+      play.arrived = true;
+      if (destination()?.heading != null) {
+        play.onPhase?.("windDown");
+      }
     }
   };
 
@@ -813,14 +827,16 @@ export function createJumpOverlay(
         frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
         play.burstShown = true;
       }
-      if (!hulls.source || play.arrivalStartedAt !== undefined) {
-        transit(play, "departure");
-      }
-      if (frame.pulse > 0 || frame.arrival) {
-        transit(play, "arrival");
+      // The first flash at its peak or, without one, the reveal.
+      const peaked = hulls.source ? play.departureFlashShown : play.burstShown;
+      if (
+        !play.arrived &&
+        (hulls.source || hulls.destination ? peaked : play.arrivalStartedAt !== undefined)
+      ) {
+        soundBoom(play, () => destination);
       }
       if (frame.reveal === 1) {
-        stop();
+        stop(false);
         play.onDone();
         return;
       }
@@ -924,7 +940,6 @@ export function createJumpOverlay(
       request = requestAnimationFrame(render);
       return;
     }
-    transit(play, "departure");
     const title = !play.emergency && play.title !== undefined;
     const titleIris = title && !play.reducedMotion;
     const sequence =
@@ -982,6 +997,9 @@ export function createJumpOverlay(
     if (play.arrivalStartedAt !== undefined) {
       visualMs = reopenAt + now - play.arrivalStartedAt;
     }
+    if (!play.arrived && visualMs >= (play.reducedMotion ? switchAt : reopenAt)) {
+      soundBoom(play, play.destination);
+    }
     const done = sequence
       ? visualMs >= (titleIris || play.earthArrival ? reopenAt + tunnelOpeningMs : WARP_DURATION_MS)
       : play.reducedMotion
@@ -990,7 +1008,7 @@ export function createJumpOverlay(
     // The opaque base covers authored assets that are still decoding.
     canvas.style.backgroundColor = holding ? COLOURS.baseField : "";
     if (done) {
-      stop();
+      stop(false);
       play.onDone();
       return;
     }
@@ -1002,9 +1020,6 @@ export function createJumpOverlay(
       return;
     }
     const scene = play.switched ? play.destination() : play.source;
-    if (play.switched && !holding && visualMs >= reopenAt && scene.heading !== null) {
-      transit(play, "arrival");
-    }
     if (tunnelLayer) {
       tunnelLayer.cover.hidden = true;
     }
@@ -1136,10 +1151,10 @@ export function createJumpOverlay(
           : {}),
         start,
         switched: false,
-        transits: new Set(),
       };
       canvas.style.backgroundColor = "";
       host.append(canvas);
+      play.onPhase?.("powerUp");
       request = requestAnimationFrame(render);
     },
     setPaint: (next) => {
