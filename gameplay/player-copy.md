@@ -536,9 +536,9 @@ Objectives, in order:
 
 1. Explore the galaxy
 2. Shoot the rocks trapping Marlo
-3. Talk with the freed whale
-4. Explore to find the whale's family
-5. Share the coordinates with the whale
+3. Talk with Marlo
+4. Explore to find Marlo's family
+5. Share the coordinates with Marlo
 6. Defeat the guard, then collect the holodisk
 7. Go home to Earth when ready
 

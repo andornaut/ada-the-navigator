@@ -601,7 +601,7 @@ Marlo's rescue works in either order, talk first or rocks first:
    need it.
 3. When the last rock breaks, Marlo thanks Ada at once (`3.rocksCleared`),
    whether or not they have talked. It replaces a call-out still showing, plays
-   once per save and makes "Talk with the freed whale" the objective.
+   once per save and makes "Talk with Marlo" the objective.
 4. The next Talk is `3.freed`. Marlo explains being trapped and asks for the
    family. If they have not talked before, it opens with Ada's surprise at a
    talking whale.
