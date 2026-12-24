@@ -195,6 +195,8 @@ A feature is scenery that belongs to a story place and leads Ada to it:
 - It is placed with its story place, from the start of every flight, and keeps
   its position as the place does. It stays after the quest.
 - With reduced motion it holds still.
+- It is built from small, separate pieces with hard, opaque edges and gaps
+  between them, never large soft layers, so phones can draw it cheaply.
 
 A trail is a feature with two arms on opposite sides of its place. Each arm
 curves gently and grows steadily denser towards the place, so any stretch in
@@ -214,14 +216,16 @@ on the next flight, and an undiscovered holodisk is placed again with it.
 
 All values are provisional tuning, in world units:
 
-| Value       | Setting                                                    | Used by        |
-| ----------- | ---------------------------------------------------------- | -------------- |
-| 8000        | Length of each arm from the place                          | Trails         |
-| 700         | Width of an arm                                            | Trails         |
-| 10          | Lookalikes in the charting circle                          | Trail galaxies |
-| 1200 by 500 | Largest size of a lookalike                                | Lookalikes     |
-| 2500        | Least distance from a lookalike to a trail or its place    | Lookalikes     |
-| 950 to 1200 | Distance from the family to the centre line of its current | Whale family   |
+| Value       | Setting                                                    | Used by          |
+| ----------- | ---------------------------------------------------------- | ---------------- |
+| 8000        | Length of each arm from the place                          | Trails           |
+| 700         | Width of an arm                                            | Trails           |
+| 10          | Lookalikes in the charting circle                          | Trail galaxies   |
+| 1200 by 500 | Largest size of a lookalike                                | Lookalikes       |
+| 2500        | Least distance from a lookalike to a trail or its place    | Lookalikes       |
+| a quarter   | Most of the screen a feature covers at its densest         | Painted features |
+| 1           | Most layers of a feature over any point                    | Painted features |
+| 950 to 1200 | Distance from the family to the centre line of its current | Whale family     |
 
 ### Unfound story place
 
