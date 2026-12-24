@@ -1193,10 +1193,50 @@ New destination mapped:
 - Astra: "Saved to the map. We can come back any time." Ada: "Good. I want to
   visit again." (happy)
 
-[Unfound story place](rules.md#unfound-story-place), once per galaxy:
+[Unfound story place](rules.md#unfound-story-place), once per galaxy, one of the
+galaxy's two at random. The lines hint at the place without naming it:
 
-- Astra: "A strange waypoint has appeared on our map. We should investigate!"
-  Ada: "Let's go and see!" (happy)
+Sunflower:
+
+- Astra: "A strange waypoint just appeared on our map. Something is growing
+  there, I think." Ada: "Growing? In space? Let's go and see!" (happy)
+- Astra: "I'm picking up starlight, all gathered in one spot. I don't know why."
+  Ada: "Then let's investigate!" (happy)
+
+Whirlpool:
+
+- Astra: "I hear one long, low note, over and over. I've marked where it
+  starts." Ada: "It sounds sad. Let's find out who it is."
+- Astra: "The currents carry a song from this spot. It never moves." Ada: "Maybe
+  someone's stuck. Let's go!"
+
+Needle:
+
+- Astra: "Someone out there is flying the same slow line, again and again. I've
+  marked it." Ada: "Like practicing a song. Let's go and watch!" (happy)
+- Astra: "A strange waypoint, Navigator. Everything near it moves very slowly
+  and carefully." Ada: "Then we'll go carefully, too."
+
+Andromeda:
+
+- Astra: "There's a dark gap where a light should be. I've put it on our map."
+  Ada: "Someone could get lost there. Let's look."
+- Astra: "Ships keep turning back near this spot. We should investigate." Ada:
+  "Maybe they can't see the way. Let's go!"
+
+Cartwheel:
+
+- Astra: "So many engines, all heading for one place. I've marked it for us."
+  Ada: "That many ships? It must be important!" (happy)
+- Astra: "I hear drills, engines and a lot of voices. It's all coming from
+  here." Ada: "Let's go and meet them!" (happy)
+
+Phantom:
+
+- Astra: "Drones are circling one spot and not leaving. I've marked it. Be
+  careful." Ada: "They're guarding something. Let's find out what."
+- Astra: "A faint call for help, Navigator. Something is blocking the rest of
+  it." Ada: "Then we'll go to them."
 
 First landmark chart of a save, once, after the mapped line:
 

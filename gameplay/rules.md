@@ -169,7 +169,8 @@ reloads. Restart draws again.
 The first story place is the one that starts the galaxy's space quest. In
 Phantom it is the nearest unbroken blockade's settlement.
 
-The [line](player-copy.md#in-flight-conversations) is actionable guidance: it
+Each galaxy has its own [lines](player-copy.md#in-flight-conversations), and one
+of them plays at random. It is actionable guidance: it
 keeps the conversation gap and its order of priority, and rechecks these
 conditions before it shows. When its first line shows:
 
