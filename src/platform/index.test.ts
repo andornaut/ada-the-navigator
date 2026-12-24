@@ -148,8 +148,8 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
   sound.play(["pickup"]);
   sound.playAction("useRefused");
   expect(sweeps).toEqual([
-    { from: 520, to: 780, volume: 0.025, wave: "sine" },
-    { from: 910, to: 1250, volume: 0.019, wave: "sine" },
+    { from: 520, to: 780, volume: 0.0097, wave: "sine" },
+    { from: 910, to: 1250, volume: 0.0101, wave: "sine" },
     { from: 560, to: 495, volume: 0.017, wave: "triangle" },
     { from: 415, to: 345, volume: 0.017, wave: "triangle" },
   ]);
@@ -167,7 +167,7 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
   sound.playAction("useRefused");
   sound.playAction("undock");
   expect(sweeps.slice(4)).toEqual([
-    { from: 520, to: 780, volume: 0.025, wave: "sine" },
+    { from: 520, to: 780, volume: 0.0097, wave: "sine" },
     { from: 560, to: 495, volume: 0.017, wave: "triangle" },
     { from: 415, to: 345, volume: 0.017, wave: "triangle" },
   ]);

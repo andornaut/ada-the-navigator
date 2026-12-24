@@ -14,6 +14,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 const SPEC = readFileSync(new URL("../../art/flight-sound.md", import.meta.url), "utf8");
 
+/** The gains of the tone and the click that Ada's other weapons share. */
+const phaserGains = () => {
+  const cues = tableRecords(markdownTable(markdownSection(SPEC, "## Cue set"), "Cue"));
+  const shape = cues.find(({ Cue }) => Cue === "Ada's other weapons")!["Audible shape"]!;
+  return Array.from(shape.matchAll(/gain (0\.\d+)/gu), ([, gain]) => Number(gain));
+};
+
 function soundFixture() {
   let now = 0;
   let state = "running";
@@ -198,7 +205,7 @@ it("admits a new wreck when either an active defeat or the whole flight mix is c
   expect(oldGroup.disconnect).toHaveBeenCalledOnce();
   advance(0.075);
   sound.playFlight([], { playerRelease: "scattershot" });
-  expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(0.015);
+  expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(phaserGains()[0]);
 
   advance(0.1);
   sound.playFlight([], { defeats: ["fighter"] });
@@ -274,7 +281,9 @@ it("plays the documented zap for lasers and enemies, and the triangle for other 
     expect([filter!.type, filter!.frequency.value]).toEqual(["lowpass", 1800]);
     expect(filter!.Q.value).toBeCloseTo(-3.01, 2);
     const level = (at: number) => context.level(source!, at) / gain;
-    expect([level(0), level(0.001), level(0.002)]).toEqual([0, 0.5, 1]);
+    expect(level(0)).toBe(0);
+    expect(level(0.001)).toBeCloseTo(0.5);
+    expect(level(0.002)).toBeCloseTo(1);
     expect(level(0.002 + decay / 2)).toBeCloseTo(0.13 + 0.87 * Math.exp(-0.5));
     const reached = 0.13 + 0.87 * Math.exp((0.002 - fall) / decay);
     expect(level(fall - 1e-9)).toBeCloseTo(reached, 6);
@@ -287,7 +296,12 @@ it("plays the documented zap for lasers and enemies, and the triangle for other 
     expect([source, filter].map((node) => node!.outputs)).toEqual([[], []]);
   }
   for (const playerRelease of ["phaser", "scattershot"] as const) {
-    const { sources } = played({ playerRelease });
+    const context = played({ playerRelease });
+    const { sources } = context;
+    // The tone peaks 8 ms after its start and the click 4 ms after.
+    expect([context.level(sources[0]!, 0.008), context.level(sources[1]!, 0.004)]).toEqual(
+      phaserGains(),
+    );
     expect(sources.map(({ frequency, kind, type }) => [kind, type, frequency.at(0)])).toEqual([
       ["wave", "triangle", 850],
       ["buffer", "sine", 350],
@@ -500,7 +514,7 @@ it("renders each rock size at its documented noise rate, length and level", () =
   }
 });
 
-it("plays the documented burn for a missile launch, Ada's louder than an enemy's", () => {
+it("plays the documented burn for a missile launch, Ada's and an enemy's at their own gains", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Missile voice"), "Missile"));
   const sampleRate = 48000;
   const seconds = (cell: string) => parseFloat(cell) / 1000;
@@ -637,7 +651,18 @@ it("limits player releases to one in 65 ms and enemy releases to one in 120 ms",
 });
 
 it("plays each hit's documented voices beside the tone lane, the gravest target hit alone", () => {
-  const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
+  const section = markdownSection(SPEC, "## Hit voices");
+  const enemyHit = tableRecords(markdownTable(section, "Part")).map((row) => ({
+    ...row,
+    Cue: "Enemy hit",
+    Part: row.Part === "Crunch" ? "Crunch noise" : row.Part!,
+    "Pitch or noise rate": row.Pitch!,
+    Start: "0",
+  }));
+  const rows: Record<string, string>[] = [
+    ...tableRecords(markdownTable(section, "Cue")),
+    ...enemyHit,
+  ];
   const seconds = (cell: string) => parseFloat(cell) / 1000;
   const isNoise = ({ Part }: Record<string, string>) => Part!.endsWith("noise");
   for (const [kinds, names] of [
@@ -676,7 +701,9 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
       const [attack, harmonics] =
         part.Part === "Low tone"
           ? ([0.012, { 1: 1, 2: 0.25 }] as const)
-          : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
+          : part.Part === "Knock"
+            ? ([0.001, { 1: 1, 2: 0.35, 3: 0.2 }] as const)
+            : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
       for (const [multiple, share] of Object.entries(harmonics).map(([key, value]) => [
         Number(key),
         value,
@@ -738,11 +765,54 @@ it("renders each hit noise at its documented rate and decay", () => {
   }
 });
 
+it("renders the enemy hit's crunch as stepped noise through the documented bandpass", () => {
+  const section = markdownSection(SPEC, "## Hit voices");
+  const [rate, centre, q] = /noise\) at (\d+) Hz[^;]*?at (\d+) Hz with a Q of ([\d.]+)/u
+    .exec(section.replaceAll("\n", " "))!
+    .slice(1)
+    .map(Number);
+  const [crunch] = tableRecords(markdownTable(section, "Part"));
+  const sampleRate = 48000;
+  const { bandpass, ...unfiltered } = STEPPED_NOISES.enemyHit;
+  const samples = new Float32Array((sampleRate * parseFloat(crunch!.Duration!)) / 1000);
+  renderSteppedNoise(samples, sampleRate, { ...unfiltered, fadeIn: 0 });
+  expectSteps(
+    Array.from(samples.slice(0, -sampleRate / 100)),
+    (at) => at * rate!,
+    (at) => Math.exp((-1000 * at) / parseFloat(crunch!["Decay time constant"]!)),
+  );
+
+  // One impulse gives the filter's own response.
+  const response = new Float32Array(4800);
+  renderSteppedNoise(response, sampleRate, {
+    bandpass,
+    duration: 1,
+    fadeIn: 0,
+    lowpass: [],
+    ticks: () => 0,
+    volume: (at) => (at === 0 ? 1 : 0),
+  });
+  const passed = (frequency: number) => {
+    const turn = (2 * Math.PI * frequency) / sampleRate;
+    const [real, imaginary] = [Math.cos, Math.sin].map((part) =>
+      response.reduce((sum, value, index) => sum + value * part(turn * index), 0),
+    );
+    return Math.hypot(real!, imaginary!);
+  };
+  expect(passed(centre!)).toBeCloseTo(1, 3);
+  // A bandpass is 3 dB down where its band ends.
+  const middle = Math.tan((Math.PI * centre!) / sampleRate);
+  for (const side of [-1, 1]) {
+    const edge = middle * (Math.sqrt(1 + 1 / (4 * q! ** 2)) + side / (2 * q!));
+    expect(passed((Math.atan(edge) * sampleRate) / Math.PI)).toBeCloseTo(Math.SQRT1_2, 3);
+  }
+});
+
 it("limits target hits to one in 120 ms and Ada's own to one in 200 ms", () => {
   const { advance, sound, tones, unlock } = soundFixture();
   const pitches = () => tones.splice(0).map(({ pitch }) => pitch);
   const [blip, ada] = [
-    [1500, 4500, 7500],
+    [260, 520, 780],
     [330, 990, 1650, 260, 780, 1300],
   ];
   unlock();
@@ -770,10 +840,14 @@ it("drops the hits that a bump or a wreck already sounds", () => {
   expect(pitches(bump, ["damage", "hit", "enemyHit"])).toEqual(thud);
   expect(pitches({ ...bump, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...thud]);
   expect(pitches({ defeats: ["fighter"] }, ["disabled"])).toEqual([190, 380, 570]);
-  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([
-    1500, 4500, 7500, 190, 380, 570,
-  ]);
+  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([260, 520, 780, 190, 380, 570]);
 });
+
+/** The gains of a cue's voices, in the order of the "Event cue voices" table. */
+const eventGains = (cue: string) =>
+  tableRecords(markdownTable(markdownSection(SPEC, "### Event cue voices"), "Cue", "Voice"))
+    .filter(({ Cue }) => Cue === cue)
+    .map(({ Gain }) => Number(Gain));
 
 const peakOf = (gain: { gain: { linearRampToValueAtTime: { mock: { calls: unknown[][] } } } }) =>
   gain.gain.linearRampToValueAtTime.mock.calls[0]?.[0] as number | undefined;
@@ -781,13 +855,15 @@ const peakOf = (gain: { gain: { linearRampToValueAtTime: { mock: { calls: unknow
 it("limits each rock break, blast and mine pop to 120 ms and keeps them at full level", () => {
   const { advance, bursts, gains, sound, unlock } = soundFixture();
   unlock();
+  const rocks = tableRecords(markdownTable(markdownSection(SPEC, "### Rock break voice"), "Size"));
+  const rockGain = (name: string) => Number(rocks.find(({ Size }) => Size === name)!.Gain);
   const small = { id: "one", size: "small" } as const;
   const rockPeaks = () =>
     gains
       .filter(({ gain }) => !gain.linearRampToValueAtTime.mock.calls.length)
       .flatMap(({ gain }) => gain.setValueAtTime.mock.calls.map(([peak]) => peak as number));
   sound.playFlight([], { rockBreaks: [small, { id: "two", size: "medium" }, small] });
-  expect(rockPeaks()).toEqual([0.03]);
+  expect(rockPeaks()).toEqual([rockGain("Medium")]);
 
   advance(0.119);
   sound.playFlight([], { blast: "player", minePop: true, rockBreaks: [small] });
@@ -795,10 +871,48 @@ it("limits each rock break, blast and mine pop to 120 ms and keeps them at full 
   expect(rockPeaks()).toHaveLength(1);
   advance(0.12);
   sound.playFlight([], { collision: true, rockBreaks: [small] });
-  expect(rockPeaks()).toEqual([0.03, 0.0336]);
+  expect(rockPeaks()).toEqual([rockGain("Medium"), rockGain("Small")]);
   advance(0.25);
   sound.playFlight(["damage"], { blast: "player", minePop: true, ordinaryDamage: true });
-  expect(gains.slice(-5).map(peakOf)).toEqual([0.137, 0.155, 0.064, 0.126, 0.089]);
+  expect(gains.slice(-5).map(peakOf)).toEqual([...eventGains("Blast"), ...eventGains("Mine pop")]);
+});
+
+it("plays an enemy missile's blast as the same voice at the documented share", () => {
+  const share = Number(/every gain times ([\d.]+)\./u.exec(SPEC)![1]);
+  const voices = (audio: FlightAudio) => {
+    const { gains, rows, sound, unlock } = soundFixture();
+    unlock();
+    // Damage lowers weapon cues, not blasts.
+    sound.playFlight(["damage"], { ...audio, ordinaryDamage: true });
+    return { peaks: gains.slice(-3).map(peakOf), rows: rows.map((row) => row.toSpliced(3, 1)) };
+  };
+  const [ada, enemy] = [voices({ blast: "player" }), voices({ blast: "enemy" })];
+  expect(ada.peaks).toEqual(eventGains("Blast"));
+  expect(enemy.peaks).toEqual(ada.peaks.map((peak) => peak! * share));
+  expect(enemy.rows).toEqual(ada.rows);
+});
+
+it("plays each tone and Scan at the documented pitch and gain", () => {
+  const rows = tableRecords(
+    markdownTable(markdownSection(SPEC, "## Loudness levels"), "Tone or action"),
+  );
+  const cues = {
+    Deposit: [(sound) => sound.play(["deposit"])],
+    "Pickup and credit": [(sound) => sound.play(["pickup"]), (sound) => sound.play(["credit"])],
+    Scan: [(sound) => sound.playAction("scan")],
+    Teleport: [(sound) => sound.play(["teleport"])],
+  } satisfies Record<string, ((sound: FeedbackSound) => void)[]>;
+  expect(rows.map((row) => row["Tone or action"]).sort()).toEqual(Object.keys(cues));
+  for (const row of rows) {
+    for (const play of cues[row["Tone or action"] as keyof typeof cues]) {
+      const { rows: voices, sound, unlock } = soundFixture();
+      unlock();
+      play(sound);
+      expect(voices).toEqual([
+        ["Sweep, sine", "0", row.Pitch, String(Number(row.Gain)), "90", "120"],
+      ]);
+    }
+  }
 });
 
 it("sounds critical shield beside damage and cancels it, not later cues, on emergency return", () => {

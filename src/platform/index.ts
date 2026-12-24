@@ -19,11 +19,12 @@ export type { Music } from "./music.ts";
 export type { WarpPhase } from "./warpVoice.ts";
 
 type ToneKind = Exclude<FeedbackKind, EventCue | HitKind>;
-const tones: Record<ToneKind, [number, number]> = {
-  credit: [520, 780],
-  deposit: [440, 660],
-  pickup: [520, 780],
-  teleport: [160, 640],
+// art/flight-sound.md "Loudness levels": each tone's start and end in Hz, and its gain.
+const tones: Record<ToneKind, readonly [number, number, number]> = {
+  credit: [520, 780, 0.0097],
+  deposit: [440, 660, 0.0109],
+  pickup: [520, 780, 0.0097],
+  teleport: [160, 640, 0.025],
 };
 
 // art/flight-sound.md "Event cue voices", in Hz and ms:
@@ -33,20 +34,20 @@ type Voice =
   | readonly ["sine" | "triangle", number, number, number, number, number, number];
 const cueVoices = {
   achievement: [
-    ["triangle", 0, 523, 523, 0.012, 50, 100],
-    ["triangle", 90, 659, 659, 0.012, 50, 100],
-    ["triangle", 180, 784, 784, 0.012, 50, 100],
-    ["triangle", 270, 1047, 1047, 0.012, 50, 280],
+    ["triangle", 0, 523, 523, 0.0077, 50, 100],
+    ["triangle", 90, 659, 659, 0.0077, 50, 100],
+    ["triangle", 180, 784, 784, 0.0077, 50, 100],
+    ["triangle", 270, 1047, 1047, 0.0077, 50, 280],
   ],
   blast: [
-    ["noise", 0, 1900, 0.137, 45],
-    ["noise", 30, 420, 0.155, 220],
-    ["triangle", 20, 260, 70, 0.064, 150, 180],
+    ["noise", 0, 1900, 0.0285, 45],
+    ["noise", 30, 420, 0.0323, 220],
+    ["triangle", 20, 260, 70, 0.0133, 150, 180],
   ],
   criticalShield: [
-    ["sine", 0, 392, 392, 0.037, 50, 90],
-    ["sine", 140, 392, 392, 0.037, 50, 90],
-    ["sine", 280, 392, 392, 0.037, 50, 90],
+    ["sine", 0, 392, 392, 0.0221, 50, 90],
+    ["sine", 140, 392, 392, 0.0221, 50, 90],
+    ["sine", 280, 392, 392, 0.0221, 50, 90],
   ],
   dock: [
     ["triangle", 0, 355, 180, 0.0226, 90, 120],
@@ -58,8 +59,8 @@ const cueVoices = {
     ["triangle", 510, 294, 220, 0.019, 240, 300],
   ],
   minePop: [
-    ["noise", 0, 950, 0.126, 50],
-    ["triangle", 0, 340, 120, 0.089, 60, 75],
+    ["noise", 0, 950, 0.0297, 50],
+    ["triangle", 0, 340, 120, 0.021, 60, 75],
   ],
   outOfAmmo: [
     ["noise", 0, 2400, 0.02, 18],
@@ -67,12 +68,12 @@ const cueVoices = {
     ["triangle", 140, 294, 277, 0.017, 60, 90],
   ],
   transaction: [
-    ["sine", 0, 660, 660, 0.013, 40, 70],
-    ["sine", 70, 990, 990, 0.013, 40, 130],
+    ["sine", 0, 660, 660, 0.0085, 40, 70],
+    ["sine", 70, 990, 990, 0.0085, 40, 130],
   ],
   upgrade: [
-    ["sine", 0, 520, 780, 0.018, 80, 100],
-    ["sine", 90, 780, 1170, 0.018, 120, 160],
+    ["sine", 0, 520, 780, 0.0087, 80, 100],
+    ["sine", 90, 780, 1170, 0.0087, 120, 160],
   ],
   weaponChange: [
     ["triangle", 0, 470, 470, 0.012, 20, 35],
@@ -92,18 +93,18 @@ const isEventCue = (kind: FeedbackKind): kind is Extract<FeedbackKind, EventCue>
   Object.hasOwn(cueVoices, kind);
 
 const actionTones = {
-  scan: [910, 1250, "sine"],
-  undock: [180, 355, "triangle"],
+  scan: [910, 1250, "sine", 0.0101],
+  undock: [180, 355, "triangle", 0.0226],
 } as const;
 type ActionCue = keyof typeof actionTones | "useRefused";
 // art/flight-sound.md "Laser voices", in Hz and seconds.
 const zaps = {
   enemy: { decay: 0.2, fall: 0.18, from: 830, gain: 0.0042, to: 630 },
-  player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0065, to: 110 },
+  player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0041, to: 110 },
 } as const;
 const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
 // art/flight-sound.md "Collision voice", in Hz and seconds.
-const crunch = { bandpass: 530, decay: 0.04, duration: 0.14, gain: 0.098 };
+const crunch = { bandpass: 530, decay: 0.04, duration: 0.14, gain: 0.0544 };
 const thudHarmonics = [
   [1, 1],
   [2, 0.35],
@@ -113,7 +114,7 @@ const hullThud: Tone = {
   decay: 0.12,
   duration: 0.42,
   from: 160,
-  gain: 0.044,
+  gain: 0.0244,
   harmonics: thudHarmonics,
   pitchDecay: 0.12,
   to: 48,
@@ -149,18 +150,34 @@ type HitKind = (typeof targetHits)[number] | "damage";
 const hitVoices: Record<HitKind, HitVoice> = {
   damage: {
     tones: [
-      [0, buzz([330, 110], 0.05, 0.0292, 0.06, 0.15)],
-      [0.13, buzz([260, 80], 0.06, 0.0292, 0.07, 0.2)],
+      [0, buzz([330, 110], 0.05, 0.0168, 0.06, 0.15)],
+      [0.13, buzz([260, 80], 0.06, 0.0168, 0.07, 0.2)],
     ],
   },
   disabled: {
-    noise: ["weaponDestroyed", 0.0128],
-    tones: [[0, buzz([900, 150], 0.08, 0.0107, 0.09, 0.3)]],
+    noise: ["weaponDestroyed", 0.0074],
+    tones: [[0, buzz([900, 150], 0.08, 0.0062, 0.09, 0.3)]],
   },
-  enemyHit: { tones: [[0, buzz([1500, 520], 0.025, 0.0146, 0.04, 0.1)]] },
+  enemyHit: {
+    noise: ["enemyHit", 0.0154],
+    tones: [
+      [
+        0,
+        {
+          decay: 0.045,
+          duration: 0.14,
+          from: 260,
+          gain: 0.0092,
+          harmonics: thudHarmonics,
+          pitchDecay: 0.025,
+          to: 95,
+        },
+      ],
+    ],
+  },
   hit: { noise: ["rockHit", 0.0166] },
   rockBlast: {
-    noise: ["rockBlast", 0.035],
+    noise: ["rockBlast", 0.0289],
     tones: [
       [
         0,
@@ -170,7 +187,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
           duration: 0.25,
           from: 150,
           // The fade in ends where a decay from the start has reached.
-          gain: 0.0288 * Math.exp(-0.012 / 0.06),
+          gain: 0.0238 * Math.exp(-0.012 / 0.06),
           harmonics: [
             [1, 1],
             [2, 0.25],
@@ -185,13 +202,18 @@ const hitVoices: Record<HitKind, HitVoice> = {
 const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
 // art/flight-sound.md "Rock break voice": each size's noise and gain.
 const rockVoices = {
-  huge: ["bigRock", 0.0309],
-  large: ["bigRock", 0.0309],
-  medium: ["mediumRock", 0.03],
-  small: ["smallRock", 0.0336],
+  huge: ["bigRock", 0.0151],
+  large: ["bigRock", 0.0151],
+  medium: ["mediumRock", 0.0163],
+  small: ["smallRock", 0.0206],
 } as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
 // art/flight-sound.md "Missile voice".
-const missileGains = { enemy: 0.032, player: 0.049 };
+const missileGains = {
+  heavyMissile: { enemy: 0.0573, player: 0.0406 },
+  rapidMissile: { enemy: 0.0807, player: 0.0571 },
+};
+// art/flight-sound.md "Event cue voices": the level of the blast of each side's missile.
+const blastLevels = { enemy: 1.413, player: 1 };
 const soundInterval = 0.12;
 const damageInterval = 0.2;
 const refusalInterval = 0.25;
@@ -206,7 +228,7 @@ const defeats = {
       [0.265, 0.78, "largeBeat"],
       [0.41, 1.2, "largeBlast"],
     ],
-    gain: 0.0197,
+    gain: 0.005,
     thud: 130,
     window: 0.68,
   },
@@ -215,11 +237,11 @@ const defeats = {
       [0, 0.6, "mediumBeat"],
       [0.11, 1, "mediumBlast"],
     ],
-    gain: 0.021,
+    gain: 0.0064,
     thud: 160,
     window: 0.265,
   },
-  small: { beats: [[0, 0.8, "smallBlast"]], gain: 0.0262, thud: 190, window: 0.105 },
+  small: { beats: [[0, 0.8, "smallBlast"]], gain: 0.0095, thud: 190, window: 0.105 },
 } as const;
 const defeatThud = { decay: 0.1, longest: 0.4, pitchDecay: 0.06, to: 45 };
 /** A new defeat fades the last one's tail out over this time. */
@@ -335,8 +357,8 @@ export class FeedbackSound {
       return;
     }
     this.lastSound = context.currentTime;
-    const [start, end] = tones[kind];
-    this.sweep(context, start, end, "sine", 0.025);
+    const [start, end, gain] = tones[kind];
+    this.sweep(context, start, end, "sine", gain);
   }
 
   /** Hits sound beside the tone lane: one on a target, and one on Ada. */
@@ -386,8 +408,8 @@ export class FeedbackSound {
       this.sweep(context, 415, 345, "triangle", 0.017, { ...refusalNote, at: at + 0.06 });
       return;
     }
-    const [start, end, wave] = actionTones[cue];
-    this.sweep(context, start, end, wave, cue === "undock" ? 0.0226 : 0.019);
+    const [start, end, wave, gain] = actionTones[cue];
+    this.sweep(context, start, end, wave, gain);
   }
 
   /** An event cue sounds beside every other cue. */
@@ -467,7 +489,8 @@ export class FeedbackSound {
             rockVoices[ASTEROID_SIZES.findLast((size) => broken.includes(size))!];
           this.playStepped(context, output, voice, at, gain);
         } else {
-          this.playVoices(context, output, cue, at);
+          const share = cue === "blast" ? blastLevels[audio.blast!] : 1;
+          this.playVoices(context, output, cue, at, share);
         }
       }
     }
@@ -481,15 +504,15 @@ export class FeedbackSound {
       if (weapon === "laser" || weapon === "multiLaser") {
         this.zap(context, output, at, zaps.player, level);
       } else if (weapon === "heavyMissile" || weapon === "rapidMissile") {
-        this.playStepped(context, output, weapon, at, missileGains.player * level);
+        this.playStepped(context, output, weapon, at, missileGains[weapon].player * level);
       } else {
-        this.sweep(context, 850, 380, "triangle", 0.015 * level, {
+        this.sweep(context, 850, 380, "triangle", 0.0117 * level, {
           at,
           fade: 0.065,
           glide: 0.065,
           output,
         });
-        this.noise(context, output, at, 1800, 0.009 * level, 0.02);
+        this.noise(context, output, at, 1800, 0.007 * level, 0.02);
       }
     }
     if (audio.enemyRelease && at - this.lastEnemyRelease >= 0.12) {
@@ -497,7 +520,8 @@ export class FeedbackSound {
       if (audio.enemyRelease === "other") {
         this.zap(context, output, at, zaps.enemy, level);
       } else {
-        this.playStepped(context, output, audio.enemyRelease, at, missileGains.enemy * level);
+        const missile = audio.enemyRelease;
+        this.playStepped(context, output, missile, at, missileGains[missile].enemy * level);
       }
     }
   }
@@ -508,15 +532,21 @@ export class FeedbackSound {
     return bus;
   }
 
-  private playVoices(context: AudioContext, output: GainNode, cue: Cue, at: number): void {
+  private playVoices(
+    context: AudioContext,
+    output: GainNode,
+    cue: Cue,
+    at: number,
+    level = 1,
+  ): void {
     for (const voice of cueVoices[cue] as readonly Voice[]) {
       const start = at + voice[1] / 1000;
       if (voice[0] === "noise") {
         const [, , frequency, gain, duration] = voice;
-        this.noise(context, output, start, frequency, gain, duration / 1000);
+        this.noise(context, output, start, frequency, gain * level, duration / 1000);
       } else {
         const [wave, , from, to, gain, glide, fade] = voice;
-        this.sweep(context, from, to, wave, gain, {
+        this.sweep(context, from, to, wave, gain * level, {
           at: start,
           fade: fade / 1000,
           glide: glide / 1000,
