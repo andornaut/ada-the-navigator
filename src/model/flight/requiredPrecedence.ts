@@ -7,7 +7,7 @@
  */
 import { ENEMY_NAVIGATION } from "../../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import { WIDEST_VIEW } from "../../data/screen.ts";
+import { DRAW_MARGIN, WIDEST_VIEW } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import type { Parts } from "../convex.ts";
@@ -38,6 +38,11 @@ interface RequiredFormation {
   readonly occupants: readonly SpaceObject[];
   /** The formation's encounter footprint for the local population limits. */
   readonly plan: EncounterPlan;
+  /**
+   * The formation enters outside Ada's widest view. It may stand inside an arrival's calm, so it
+   * leaves its spot only for one outside every calm.
+   */
+  readonly unseen?: boolean;
 }
 
 /** An idle patrol's ellipse through home reaches at most its diameter from home. */
@@ -51,12 +56,23 @@ const RING_STEP = GUARD_PATROL_REACH / PATROL_RINGS;
  */
 const WIDEST_RING = 200;
 
+/** Whether an object shows on the widest supported view round Ada, or within `margin` of it. */
+export function inWidestView(
+  world: ReturnType<typeof flightWorldContext>,
+  player: Vec,
+  object: SpaceObject,
+  margin = 0,
+): boolean {
+  const { x, y } = worldPoint(world, player, object);
+  return onScreen(WIDEST_VIEW, player, { radius: object.radius + margin, x, y });
+}
+
 /**
  * Ambient content yields to a required formation: unretained scenery and ambient ships that Ada
  * cannot see on the widest supported view and is not engaged with. Everything else stays, and the
  * formation enters beside it.
  */
-function yields(
+export function yields(
   flight: FlightState,
   leaderOf: (id: string) => SpaceObject | null | undefined,
   object: SpaceObject,
@@ -64,8 +80,7 @@ function yields(
   if (retainedObject(leaderOf, object)) {
     return false;
   }
-  const image = worldPoint(flightWorldContext(flight), flight.player, object);
-  if (onScreen(WIDEST_VIEW, flight.player, { radius: object.radius, x: image.x, y: image.y })) {
+  if (inWidestView(flightWorldContext(flight), flight.player, object)) {
     return false;
   }
   return (
@@ -194,15 +209,19 @@ export function admitRequiredFormation(
     });
     return {
       // Each actor alone, so only Ada can fail it.
-      ada: candidate.every((actor) =>
-        stationFormationClear({ ...placement, arrivals: [], ignoreIds: allPopulation }, [actor]),
+      ada: candidate.every(
+        (actor) =>
+          !(formation.unseen && inWidestView(world, flight.player, actor, DRAW_MARGIN)) &&
+          stationFormationClear({ ...placement, arrivals: [], ignoreIds: allPopulation }, [actor]),
       ),
       calm: stationFormationClear({ ...settled, arrivals, ignoreIds: allPopulation }, candidate),
-      gap: Math.min(
-        ...candidate.flatMap((actor) =>
-          arrivals.map((point) => worldDistance(world, point, actor)),
-        ),
-      ),
+      gap: formation.unseen
+        ? 0
+        : Math.min(
+            ...candidate.flatMap((actor) =>
+              arrivals.map((point) => worldDistance(world, point, actor)),
+            ),
+          ),
       staying: stationFormationClear({ ...settled, ignoreIds: ambientIds }, candidate),
     };
   };

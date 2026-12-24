@@ -29,7 +29,11 @@ export type CartwheelClaimProgress = CapitalBossProgress & {
 export type RequiredCapitalBossProgress =
   | { readonly phase: "hidden" | "revealed" | "active" }
   | { readonly actors: readonly SpaceObject[]; readonly phase: "away" }
-  | { readonly outcome: "defeated" | "disabled"; readonly phase: "resolved" };
+  | {
+      /** `released`: no formation fits near the site, so the pickup is free without a fight. */
+      readonly outcome: "defeated" | "disabled" | "released";
+      readonly phase: "resolved";
+    };
 
 type BossIdentity = Pick<CapitalBossHud, "captain" | "id" | "ship">;
 

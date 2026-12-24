@@ -9,6 +9,7 @@ import { type EnemyArchetype, enemyCatalog, LEAST_HEAVY_ESCORTS } from "../../da
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
+import { DRAW_MARGIN } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
@@ -73,13 +74,19 @@ import {
   planningRequiredWorld,
   spawnEnemy,
 } from "./placement.ts";
-import { admitRequiredFormation, reportRequiredConflict } from "./requiredPrecedence.ts";
+import {
+  admitRequiredFormation,
+  inWidestView,
+  reportRequiredConflict,
+} from "./requiredPrecedence.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { guardPack } from "./routeGuards.ts";
+import { rescueSounderFormation } from "./sounderRescue.ts";
 import {
   planSounderFormation,
   reserveWhirlpoolDiskSite,
   restoreWhirlpoolSounder as restoreSounder,
+  whirlpoolDisk,
 } from "./whirlpoolSounder.ts";
 import { generate } from "./worldGeneration.ts";
 
@@ -771,7 +778,7 @@ export function restoreWhirlpoolSounder(
   actors: readonly SpaceObject[],
   flight: FlightState,
 ): void {
-  restoreSounder(combat, content, actors, flight);
+  restoreSounder(combat, content, actors, flight, null);
 }
 
 /**
@@ -814,12 +821,17 @@ function placeBesideCurrent(
   return null;
 }
 
-/** Reserve the existing G3 route roles on a detached world before optional population. */
+/**
+ * Reserve the existing G3 route roles on a detached world before optional population. The
+ * holodisk has no plan only when no formation fits near its site. `inFlight` plans it among what is
+ * loaded, without generating its region: scenery that loads later keeps clear of the formation.
+ */
 export function planRequiredWhirlpoolRoutes(
   content: GameContent,
   progress: GalaxyProgress,
   flight: FlightState,
   siteIds: readonly string[],
+  inFlight = false,
 ): void {
   const projection = structuredClone(flight);
   planningRequiredWorld.add(projection);
@@ -862,18 +874,25 @@ export function planRequiredWhirlpoolRoutes(
     }
     if (siteIds.includes("holodisk") && !readRequiredRolePlan(flight, "holodisk")) {
       const saved = progress.requiredSites?.holodisk;
-      const site = saved
-        ? ensureDestinationAt(content, "holodisk", saved, projection)
+      const site: SpaceObject = saved
+        ? inFlight
+          ? whirlpoolDisk(saved)
+          : ensureDestinationAt(content, "holodisk", saved, projection)
         : ensureDestination(content, "holodisk", projection);
-      const sounder = planSounderFormation(
-        sounderFormation,
-        content,
-        projection,
-        site,
-        saved !== undefined,
-      );
-      if (sounder) {
-        plans.push(sounder);
+      const sounder = inFlight
+        ? null
+        : planSounderFormation(sounderFormation, content, projection, site, saved !== undefined);
+      const world = flightWorldContext(projection);
+      const plan =
+        sounder &&
+        !sounder.actors.some((actor) => inWidestView(world, projection.player, actor, DRAW_MARGIN))
+          ? sounder
+          : rescueSounderFormation(sounderFormation, content, projection, site);
+      if (plan) {
+        if (saved && (plan.site.x !== saved.x || plan.site.y !== saved.y)) {
+          delete progress.requiredSites!.holodisk;
+        }
+        plans.push(plan);
       }
     }
     for (const plan of plans) {
@@ -954,6 +973,7 @@ export function activateRequiredRolePlan(
         count: 1,
       },
       population,
+      unseen: plan.role === "whirlpool-sounder",
     },
     flight,
   );
@@ -961,7 +981,7 @@ export function activateRequiredRolePlan(
   const transferred = takeRequiredRolePlan(progress, flight, id)!;
   if (transferred.role === "whirlpool-sounder") {
     reserveWhirlpoolDiskSite(flight, transferred.site);
-    restoreWhirlpoolSounder(content, transferred.actors, flight);
+    restoreSounder(combat, content, transferred.actors, flight, transferred.actors);
     return;
   }
   for (const actor of [transferred.site, ...transferred.actors]) {

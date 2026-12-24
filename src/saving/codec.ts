@@ -900,7 +900,7 @@ function validSounderProgress(galaxy: GalaxyNumber, progress: Record<string, unk
   if (boss.phase === "resolved") {
     return (
       Object.keys(boss).length === 2 &&
-      (boss.outcome === "defeated" || boss.outcome === "disabled") &&
+      (boss.outcome === "defeated" || boss.outcome === "disabled" || boss.outcome === "released") &&
       isRecord(progress.requiredSites) &&
       vector(progress.requiredSites.holodisk)
     );
@@ -940,11 +940,12 @@ function sounderFlightConsistent(progress: GalaxyProgress, flight: FlightState):
   );
   if (boss?.phase === "active") {
     return (
-      !disk &&
-      actor != null &&
-      sounderActor(actor) &&
-      liveEnemy(actor) &&
-      progress.requiredSites?.holodisk !== undefined
+      // The next flight step places an absent boss again.
+      !actor ||
+      (!disk &&
+        sounderActor(actor) &&
+        liveEnemy(actor) &&
+        progress.requiredSites?.holodisk !== undefined)
     );
   }
   if (boss?.phase === "resolved") {
@@ -1680,12 +1681,6 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
     return false;
   }
   const whirlpool = progress[3];
-  if (
-    whirlpool.sounder?.phase === "active" &&
-    (value.selectedGalaxy !== 3 || value.flight === null)
-  ) {
-    return false;
-  }
   if (value.flight !== null) {
     const f = value.flight;
     if (

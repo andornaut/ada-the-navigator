@@ -207,7 +207,12 @@ export { carryPickup } from "./pickups.ts";
 export { activeRingEmissions, type RingEmission } from "./ringEmissions.ts";
 export { BUMP_DAMAGE } from "./shipContact.ts";
 export { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult };
-export { retireLegacyWhirlpoolDiskGuard, whirlpoolSounderActor } from "./whirlpoolSounder.ts";
+export {
+  clearWhirlpoolDiskSite,
+  retireLegacyWhirlpoolDiskGuard,
+  whirlpoolSounderActor,
+  whirlpoolSounderIdle,
+} from "./whirlpoolSounder.ts";
 export { reserveWhirlpoolDiskSite };
 export { engineThrust, inBattle, inDanger, movementSpeedFraction, shipSpeedFraction, towing };
 export {

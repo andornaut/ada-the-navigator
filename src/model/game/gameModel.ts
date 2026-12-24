@@ -5066,7 +5066,7 @@ export class GameModel {
     const cellOf = (point: Vec) => worldCellKey(grid, worldCellAt(grid, point));
     const pacingActive = f.topology && this.current.geography?.seed === f.seed;
     const flightTimeBeforeStep = f.time;
-    const admitEnemy = chapterEnemyAdmission(input, f);
+    const admitEnemy = chapterEnemyAdmission(input, f, this.current);
     const pointsOfInterest = drawnPointsOfInterest(this.scannableSites(f));
     const combatInput = {
       ...input,

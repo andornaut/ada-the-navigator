@@ -40,6 +40,11 @@ export type BossCueGalaxy = keyof typeof CUES;
 /** Read the authored cue for the encounter's phase. The caller admits visibility and queues it. */
 export function projectBossCue(progress: GalaxyProgress, galaxy: BossCueGalaxy) {
   const cues = CUES[galaxy];
-  const phase = progress[cues.progress]?.phase;
+  const boss = progress[cues.progress];
+  // No one held a disk that was released without a fight.
+  if (boss?.phase === "resolved" && boss.outcome === "released") {
+    return undefined;
+  }
+  const phase = boss?.phase;
   return phase === "active" || phase === "resolved" ? cues[phase] : undefined;
 }

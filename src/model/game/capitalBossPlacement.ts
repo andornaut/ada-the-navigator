@@ -21,6 +21,8 @@ import type { ChapterContext } from "../chapterProtocol.ts";
 import {
   activateRequiredRolePlan,
   admitRedactEncounter,
+  clearWhirlpoolDiskSite,
+  ensureDestination,
   ensureDestinationAt,
   holdCartwheelClaimField,
   placeCartwheelClaim,
@@ -36,9 +38,10 @@ import {
 } from "../flight/index.ts";
 import { worldSyncFlightRegion } from "../geography.ts";
 import { NEEDLE_CADENCE, needleCadenceSite } from "../needle/runtime/index.ts";
+import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { HUB_STATION } from "../stations/index.ts";
-import type { FlightEvent, FlightState, GalaxyProgress } from "../types.ts";
+import type { FlightEvent, FlightState, GalaxyProgress, SpaceObject } from "../types.ts";
 import {
   flightWorldContext,
   periodicWorldGrid,
@@ -185,7 +188,8 @@ export function prepareRedact(capital: CapitalBossPlacement, context: ChapterCon
 
 /**
  * Brings the Whirlpool holodisk's Sounder back, or plans and activates its route once the
- * quest is complete. `pendingPanel` reads the open or suspended dialogue's context, which only a
+ * quest is complete. From the lead on, the site holds a living boss or the collectible disk
+ * (gameplay/quests.md "Captain Sounder"). `pendingPanel` reads the open or suspended dialogue's context, which only a
  * legacy save without the reveal flag needs.
  */
 export function prepareWhirlpoolDisk(
@@ -209,29 +213,47 @@ export function prepareWhirlpoolDisk(
   if (site) {
     reserveWhirlpoolDiskSite(flight, site);
   }
-  if (progress.sounder.phase === "resolved") {
-    if (site) {
-      ensureDestinationAt(capital.content, "holodisk", site, flight);
-    }
+  const { sounder } = progress;
+  if (sounder.phase === "hidden") {
     return;
   }
-  if (progress.sounder.phase === "away") {
-    restoreWhirlpoolSounder(capital.content, progress.sounder.actors, flight);
+  if (sounder.phase === "resolved") {
+    placeWhirlpoolDisk(capital.content, progress, flight);
+    return;
+  }
+  const isBoss = ({ id }: SpaceObject) => id === WHIRLPOOL_CAPITAL_BOSS.id;
+  if (sounder.phase === "active" && capitalBossActor(flight, WHIRLPOOL_CAPITAL_BOSS.id)) {
+    return;
+  }
+  if (sounder.phase === "away" && sounder.actors.some(isBoss)) {
+    restoreWhirlpoolSounder(capital.content, sounder.actors, flight);
     progress.sounder = { phase: "active" };
     return;
   }
-  if (progress.sounder.phase !== "revealed") {
-    return;
-  }
-  if (!readRequiredRolePlan(flight, "holodisk")) {
-    if (!admitPlacementCell(capital, flight)) {
-      return;
-    }
-    planRequiredWhirlpoolRoutes(capital.content, progress, flight, ["holodisk"]);
-  }
-  if (readRequiredRolePlan(flight, "holodisk")?.role === "whirlpool-sounder") {
+  // The waypoint shows with neither boss nor disk, so this placement always ends with one of them.
+  clearWhirlpoolDiskSite(capital.content, progress, flight);
+  planRequiredWhirlpoolRoutes(capital.content, progress, flight, ["holodisk"], true);
+  if (readRequiredRolePlan(flight, "holodisk")) {
     activateRequiredRolePlan(capital.content, progress, flight, "holodisk");
     progress.sounder = { phase: "active" };
+  } else {
+    progress.sounder = { outcome: "released", phase: "resolved" };
+    placeWhirlpoolDisk(capital.content, progress, flight);
+  }
+}
+
+/** The collectible disk at its saved site, or at a new site when the save has none. */
+function placeWhirlpoolDisk(
+  content: GameContent,
+  progress: GalaxyProgress,
+  flight: FlightState,
+): void {
+  const site = progress.requiredSites?.holodisk;
+  if (site) {
+    ensureDestinationAt(content, "holodisk", site, flight);
+  } else {
+    const disk = ensureDestination(content, "holodisk", flight);
+    reserveWhirlpoolDiskSite(flight, rememberRequiredSite(progress, "holodisk", disk));
   }
 }
 

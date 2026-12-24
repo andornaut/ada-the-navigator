@@ -69,10 +69,13 @@ export function requiredRolePlanConsistent(
   if (
     (!sounder && plan.role !== "whirlpool-holodisk") ||
     plan.site.id !== "holodisk" ||
-    leader.enemy.archetype !== (sounder ? "capital" : HOLODISKS.guard.leader) ||
-    plan.actors.length !== 1 + WHIRLPOOL_CAPITAL_BOSS.escorts + HOLODISKS.guard.packSize
+    leader.enemy.archetype !== (sounder ? "capital" : HOLODISKS.guard.leader)
   ) {
     return false;
+  }
+  // Sounder may stand alone, or with both escorts and any part of its swarm.
+  if (sounder && plan.actors.length === 1) {
+    return true;
   }
   const peers = new Map(plan.actors.slice(1).map((actor) => [actor.id, actor]));
   for (let index = 0; index < WHIRLPOOL_CAPITAL_BOSS.escorts; index++) {
@@ -90,8 +93,13 @@ export function requiredRolePlanConsistent(
     }
   }
   const pack = sounder ? WHIRLPOOL_CAPITAL_BOSS.swarmPack : "route:holodisk:pack";
+  let packed = 0;
   for (let index = 0; index < HOLODISKS.guard.packSize; index++) {
     const actor = peers.get(`${pack}:${index}`);
+    if (sounder && !actor) {
+      continue;
+    }
+    packed++;
     if (
       !actor?.enemy ||
       actor.enemy.archetype !== HOLODISKS.guard.pack ||
@@ -103,7 +111,7 @@ export function requiredRolePlanConsistent(
       return false;
     }
   }
-  return true;
+  return plan.actors.length === 1 + WHIRLPOOL_CAPITAL_BOSS.escorts + packed;
 }
 
 export function readRequiredRolePlan(

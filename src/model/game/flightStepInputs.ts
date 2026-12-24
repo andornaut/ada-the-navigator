@@ -10,10 +10,11 @@ import {
   type ExplorationSiteRegion,
   OUTER_OPPORTUNITY_SECONDS,
 } from "../explorationPacing.ts";
+import { whirlpoolSounderActor, whirlpoolSounderIdle } from "../flight/index.ts";
 import type { LandmarkSite } from "../landmarks.ts";
 import { phantomBlockadeAdmits } from "../phantom/index.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
-import type { FlightInput, FlightState, GameState } from "../types.ts";
+import type { FlightInput, FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { visitedChunk } from "../visited.ts";
 import { explorationRoute } from "./routeUpkeep.ts";
 
@@ -25,12 +26,21 @@ export interface ExplorationTravel {
 
 /**
  * The chapter's enemy admission for the step: the Phantom blockade's phases and Andromeda's held
- * or ended courier admit no enemy; otherwise Ada's input decides. Undefined outside those chapters.
+ * or ended courier admit no enemy, and Whirlpool's idle Sounder keeps its own crew out; otherwise
+ * Ada's input decides. Undefined outside those chapters.
  */
 export function chapterEnemyAdmission(
   input: FlightInput,
   f: FlightState,
+  progress: Pick<GalaxyProgress, "requiredSites" | "sounder">,
 ): FlightInput["admitEnemy"] {
+  if (f.galaxy === 3) {
+    return progress.sounder?.phase === "active" &&
+      whirlpoolSounderIdle(progress.requiredSites?.holodisk, f)
+      ? (flight, enemy) =>
+          !whirlpoolSounderActor(enemy) && input.admitEnemy?.(flight, enemy) !== false
+      : undefined;
+  }
   return f.phantom?.blockadePhases || f.galaxy === 5
     ? (flight, enemy) => {
         if (flight.phantom?.blockadePhases && !phantomBlockadeAdmits(flight, enemy)) {
