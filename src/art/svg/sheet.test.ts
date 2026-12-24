@@ -175,6 +175,30 @@ it.each(["", "<!doctype html><p>Not found</p>", "<svg><svg id='a'>", "<svg></svg
   },
 );
 
+it("takes a plain frame's own text, without its place in the sheet, and parses no other", () => {
+  const parsed = recordParsedText();
+  const size = `width="20" height="7" viewBox="0 0 20 7"`;
+  const body = `<title>a &amp; b</title><path d="M0,0" x="3"/>`;
+  const sheet = (attributes: string, root = "") =>
+    vectorSheet(
+      `<svg xmlns="${svg}"${root}><svg id="a" x="4" y="0" ${attributes}>${body}</svg></svg>`,
+    );
+  const plain = { height: 7, id: "a", width: 20 };
+  const source = vectorSheetSource(sheet(`xmlns="${svg}" ${size}`), path, plain);
+  expect(atob(source.split(",")[1]!)).toBe(`<svg xmlns="${svg}" ${size}>${body}</svg>`);
+  expect(() =>
+    vectorSheetSource(sheet(`xmlns="${svg}" ${size}`), path, { ...plain, width: 21 }),
+  ).toThrow("Invalid frame a");
+  expect(parsed).toEqual([]);
+  for (const other of [
+    sheet(size),
+    sheet(`xmlns="${svg}" ${size} overflow="visible"`),
+    sheet(`xmlns="${svg}" ${size}`, ` xmlns:xlink="http://www.w3.org/1999/xlink"`),
+  ]) {
+    expect(other!.plain!("a")).toBeUndefined();
+  }
+});
+
 it("places each frame where its sheet holds it", () => {
   const sheet = vectorSheet(
     `<svg xmlns="${svg}" width="30" height="9"><svg id="a" width="10" height="9"/>` +

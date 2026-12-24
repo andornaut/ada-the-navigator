@@ -67,10 +67,19 @@ export interface SheetBox {
   readonly y: number;
 }
 
+/** A frame whose text stands alone: its opening tag holds only `PLAIN_ATTRIBUTES`. */
+export interface PlainFrame {
+  readonly attributes: ReadonlyMap<string, string>;
+  /** The frame as a document of its own, without its place in the sheet. */
+  readonly svg: string;
+}
+
 /** An SVG sheet: roots side by side in one parent, each a frame of its own. */
 export interface VectorSheet {
   /** The sheet's own children with this id: one in a valid sheet. */
   members(id: string): readonly Element[];
+  /** The one frame with this id from the sheet's text, unparsed, or undefined to parse it. */
+  plain?(id: string): PlainFrame | undefined;
   /** Where the sheet holds the frame with this id, or undefined when it holds no one such frame. */
   box(id: string): SheetBox | undefined;
   /** The sheet's own size. */
@@ -80,6 +89,33 @@ export interface VectorSheet {
 // An opening SVG tag, whose quoted values can hold any character, or a closing one.
 const SVG_TAG = /<svg(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>|<\/svg\s*>/gu;
 const TAG_ID = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/u;
+
+const PLAIN_ATTRIBUTES = [...PLACEMENT_ATTRIBUTES, "height", "viewBox", "width", "xmlns"];
+
+/** Reads a frame's text without parsing it, or undefined when its opening tag is not plain. */
+function plainFrame(span: string): PlainFrame | undefined {
+  const attributes = new Map<string, string>();
+  const attribute = /\s+([A-Za-z]+)="([^"<&]*)"/y;
+  let end = 4;
+  let kept = "";
+  for (;;) {
+    attribute.lastIndex = end;
+    const token = attribute.exec(span);
+    if (!token) {
+      break;
+    }
+    const [text, name, value] = token as unknown as [string, string, string];
+    if (attributes.has(name) || !PLAIN_ATTRIBUTES.includes(name)) {
+      return undefined;
+    }
+    attributes.set(name, value);
+    kept += PLACEMENT_ATTRIBUTES.includes(name) ? "" : text;
+    end = attribute.lastIndex;
+  }
+  return /^\s*\/?>/u.test(span.slice(end)) && attributes.get("xmlns") === SVG_NAMESPACE
+    ? { attributes, svg: `<svg${kept}${span.slice(end)}` }
+    : undefined;
+}
 
 /** A tag's numeric attribute, 0 when absent as SVG reads a place. */
 const tagNumber = (name: "height" | "width" | "x" | "y", tag: string): number =>
@@ -143,13 +179,18 @@ export function vectorSheet(text: string): VectorSheet | undefined {
         const root = parser.parseFromString(`${open}${span}</svg>`, "text/xml").documentElement;
         return Array.from(root.children).filter((child) => child.id === member);
       }),
+    plain: (member) => {
+      const [span, ...others] = spans.get(member) ?? [];
+      // A prefix the sheet's root declares would be lost with the root.
+      return span && others.length === 0 && !/\sxmlns:/u.test(open) ? plainFrame(span) : undefined;
+    },
     size: sized(open),
   };
 }
 
 /** Extract one independent SVG root at its original intrinsic size. */
 export function vectorSheetSource(
-  sheet: Pick<VectorSheet, "members"> | undefined,
+  sheet: Pick<VectorSheet, "members" | "plain"> | undefined,
   path: string,
   {
     height,
@@ -175,10 +216,11 @@ export function vectorSheetSource(
   if (!isNonEmptyString(member)) {
     throw new Error(`Invalid frame ${id} in vector sheet: ${path}`);
   }
-  const matches = sheet.members(member);
+  const plain = sheet.plain?.(member);
+  const matches = plain ? [] : sheet.members(member);
   const frame = matches[0];
-  const viewBox = frame
-    ?.getAttribute("viewBox")
+  const attribute = (name: string) => plain?.attributes.get(name) ?? frame?.getAttribute(name);
+  const viewBox = attribute("viewBox")
     ?.trim()
     .split(/[\s,]+/u)
     .map(Number);
@@ -186,15 +228,15 @@ export function vectorSheetSource(
   const expectedHeight = intrinsicHeight ?? height;
   // A display-sized root may instead be authored at its raw frame size, as the enemy fleet
   // producer writes every hull and part root.
-  const rootWidth = Number(frame?.getAttribute("width"));
-  const rootHeight = Number(frame?.getAttribute("height"));
+  const rootWidth = Number(attribute("width"));
+  const rootHeight = Number(attribute("height"));
   const sized =
     (rootWidth === expectedWidth && rootHeight === expectedHeight) ||
     (intrinsicWidth !== undefined && rootWidth === width && rootHeight === height);
+  const single =
+    matches.length === 1 && frame?.localName === "svg" && frame.namespaceURI === SVG_NAMESPACE;
   if (
-    matches.length !== 1 ||
-    frame?.localName !== "svg" ||
-    frame.namespaceURI !== SVG_NAMESPACE ||
+    !(plain || single) ||
     viewBox?.length !== 4 ||
     !Number.isFinite(viewBoxOrigin.x) ||
     !Number.isFinite(viewBoxOrigin.y) ||
@@ -206,6 +248,6 @@ export function vectorSheetSource(
   ) {
     throw new Error(`Invalid frame ${id} in vector sheet: ${path}`);
   }
-  const encoded = btoa(standaloneSvg(frame));
+  const encoded = btoa(plain ? plain.svg : standaloneSvg(frame!));
   return `data:image/svg+xml;base64,${encoded}`;
 }
