@@ -50,7 +50,6 @@ import { jetLength, layersAt, plumePolygon, type PlumeLayer } from "./ship-plume
 import { paintShip } from "./ship-raster.ts";
 
 const assets = new URL("../../public/art/", import.meta.url);
-const worldView = (degrees: number) => (degrees * SHIP_HEADINGS) / 360;
 const ALL = Array.from({ length: SHIP_HEADINGS }, (_, index) => index);
 
 /** Every fourth heading, for the checks that sample the canopy pixel by pixel. */
