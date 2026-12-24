@@ -84,13 +84,12 @@ function packFrame(file: PackedFile, fallback: () => void): PackFrame | undefine
   const { scale = 1 } = file.config;
   const width = file.config.width ?? Number.parseFloat(attribute(tag, "width") ?? "") * scale;
   const height = file.config.height ?? Number.parseFloat(attribute(tag, "height") ?? "") * scale;
+  // The whole texels the browser gives an image of this size, whose picture keeps its exact scale.
+  const texels = { height: Math.round(height), width: Math.round(width) };
   if (
-    !Number.isInteger(width) ||
-    !Number.isInteger(height) ||
-    width < 1 ||
-    height < 1 ||
-    width > PACK.width ||
-    width * height > PACK.texels
+    !(width >= 1 && height >= 1) ||
+    texels.width > PACK.width ||
+    texels.width * texels.height > PACK.texels
   ) {
     return undefined;
   }
@@ -98,9 +97,9 @@ function packFrame(file: PackedFile, fallback: () => void): PackFrame | undefine
     body: text.slice(tag.length),
     fallback,
     file,
-    height,
-    tag: tag.replace(SIZE_ATTRIBUTES, "").slice(0, -1),
-    width,
+    height: texels.height,
+    tag: `${tag.replace(SIZE_ATTRIBUTES, "").slice(0, -1)} width="${width}" height="${height}"`,
+    width: texels.width,
   };
 }
 
@@ -180,10 +179,7 @@ export function packInlineSvgs(loader: PackLoader, ports: PackPorts): () => void
       return;
     }
     const { height, placed, width } = placeFrames(frames);
-    const roots = placed.map(
-      ({ frame, x, y }) =>
-        `${frame.tag} x="${x}" y="${y}" width="${frame.width}" height="${frame.height}">${frame.body}`,
-    );
+    const roots = placed.map(({ frame, x, y }) => `${frame.tag} x="${x}" y="${y}">${frame.body}`);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${roots.join("")}</svg>`;
     ports.rasterise(svg, { height, width }, (picture) => {
       if (stopped) {
