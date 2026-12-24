@@ -1,12 +1,12 @@
-// The part of a decoration's texture that holds its art, as a mesh of rows. A decoration covers a
-// third to a half of its quad, and it is drawn over most of the view, so its clear texels cost as
-// much to fill as the rest of it.
+// The part of a decoration's or a nebula's texture that holds its art, as a mesh of rows. The art
+// covers a third to a half of its quad, and it is drawn over much of the view, so its clear texels
+// cost as much to fill as the rest of it.
 import type { DecorationBody } from "./rareDecorations.ts";
 
 type Span = readonly [from: number, to: number];
 
 /** A mesh over a texture: positions about its centre, as shares of its size. */
-export interface DecorationMesh {
+export interface ArtMesh {
   /** Quads as Phaser's Mesh2D orders them: p, q, r, page, q, r, s, page. */
   readonly quads: number[];
   /** x, y, u and v of each vertex. */
@@ -51,6 +51,11 @@ function rowSpans(
       }
     }
   }
+  return join(spans);
+}
+
+/** The spans from left to right, those that meet or nearly do as one. */
+function join(spans: Span[]): Span[] {
   const joined: [number, number][] = [];
   for (const [from, to] of spans.sort((a, b) => a[0] - b[0])) {
     const last = joined.at(-1);
@@ -63,19 +68,46 @@ function rowSpans(
   return joined;
 }
 
-/**
- * The mesh that draws the bodies' art and little else, from a texture of `size` texels. Rows meet
- * at the same vertices, those of either row, so no gap opens between them when the mesh turns.
- */
+/** The mesh that draws the bodies' art and little else, from a texture of `size` texels. */
 export function decorationMesh(
   bodies: readonly DecorationBody[],
   size: Readonly<{ height: number; width: number }>,
-): DecorationMesh {
+): ArtMesh {
   // An antialiased edge and its linear sample reach under two texels past the outline.
   const pad = { x: 2 / size.width, y: 2 / size.height };
-  const rows = Array.from({ length: ROWS }, (_, row) =>
-    rowSpans(bodies, [row / ROWS, (row + 1) / ROWS], pad),
-  );
+  return rowMesh((row) => rowSpans(bodies, [row / ROWS, (row + 1) / ROWS], pad));
+}
+
+/** The mesh that draws the texels with any alpha and little else, from a texture's RGBA bytes. */
+export function alphaMesh({
+  data,
+  height,
+  width,
+}: Readonly<{ data: ArrayLike<number>; height: number; width: number }>): ArtMesh {
+  return rowMesh((row) => {
+    // A linear sample reaches one texel past its own.
+    const top = Math.max(0, Math.floor((row * height) / ROWS) - 1);
+    const bottom = Math.min(height, Math.ceil(((row + 1) * height) / ROWS) + 1);
+    const spans: Span[] = [];
+    for (let x = 0; x < width; x++) {
+      let drawn = false;
+      for (let y = top; y < bottom && !drawn; y++) {
+        drawn = data[(y * width + x) * 4 + 3]! > 0;
+      }
+      if (drawn) {
+        spans.push([Math.max(0, x - 1) / width, Math.min(width, x + 2) / width]);
+      }
+    }
+    return join(spans);
+  });
+}
+
+/**
+ * The mesh of each row's spans. Rows meet at the same vertices, those of either row, so no gap
+ * opens between them when the mesh turns.
+ */
+function rowMesh(spansOf: (row: number) => readonly Span[]): ArtMesh {
+  const rows = Array.from({ length: ROWS }, (_, row) => spansOf(row));
   const vertices: number[] = [];
   /** Each line between two rows: its vertices' x and index, from left to right. */
   const lines = Array.from({ length: ROWS + 1 }, (_, line) => {

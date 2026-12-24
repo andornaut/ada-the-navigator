@@ -46,7 +46,7 @@ export {
   viewStars,
   viewStreaks,
 } from "./background/backdropLayers.ts";
-export { decorationMesh } from "./background/decorationMesh.ts";
+export { alphaMesh, type ArtMesh, decorationMesh } from "./background/decorationMesh.ts";
 export { decorationRasterSize, viewDecorations } from "./background/rareDecorations.ts";
 export { SPECK_RADIUS, speckField } from "./background/speckField.ts";
 export {

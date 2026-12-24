@@ -3,10 +3,20 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { canvasSize, MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
-import { BlendModes, type GameObjects, Geom, Renderer, Scenes, TintModes } from "phaser";
+import {
+  BlendModes,
+  type GameObjects,
+  Geom,
+  Renderer,
+  Scenes,
+  type Textures,
+  TintModes,
+} from "phaser";
 
 import {
   type AboardArt,
+  alphaMesh,
+  type ArtMesh,
   BACKDROP_DEPTH,
   type BackdropRock,
   backdropRock,
@@ -371,9 +381,12 @@ export function drawFarItems(
     if (recipe.look === "nebula") {
       const asset = recipe.assets[item.variant]!;
       if (scene.textures.exists(asset)) {
-        backdropItem(scene, `backdrop-nebula-${galaxy}-${item.id}`, asset, BACKDROP_DEPTH.far, used)
+        const key = `backdrop-nebula-${galaxy}-${item.id}`;
+        used.add(key);
+        nebulaItem(scene, key, asset)
           .setPosition(item.x, item.y)
-          .setDisplaySize(rules.nebula.display[0], rules.nebula.display[1]);
+          .setScale(rules.nebula.display[0], rules.nebula.display[1])
+          .setVisible(true);
       }
       continue;
     }
@@ -397,10 +410,13 @@ export function drawFarItems(
 type DecorationBodies = NonNullable<ReturnType<typeof viewDecorations>[number]["bodies"]>;
 
 /** Each decoration's mesh, by its bodies: its texture keeps one size. */
-const decorationMeshes = new WeakMap<DecorationBodies, ReturnType<typeof decorationMesh>>();
+const decorationMeshes = new WeakMap<DecorationBodies, ArtMesh>();
+
+/** Each nebula's mesh, by its texture's image. */
+const nebulaMeshes = new WeakMap<object, ArtMesh>();
 
 /** Draws a whole mesh of one texture in one batch, with the shader of the lone quads. */
-const MESH_NODE = "BatchHandlerDecorationMesh";
+const MESH_NODE = "BatchHandlerArtMesh";
 
 /** The mesh drawing a decoration's art without the clear part of its quad, made on first use. */
 function decorationItem(
@@ -408,6 +424,36 @@ function decorationItem(
   key: string,
   asset: string,
   bodies: DecorationBodies,
+): GameObjects.Mesh2D {
+  return meshItem(scene, key, asset, BACKDROP_DEPTH.decorations, (source) =>
+    getOrInsertComputed(bodies, () => decorationMesh(bodies, source), decorationMeshes),
+  );
+}
+
+/** The mesh drawing a nebula without the clear part of its quad, made on first use. */
+function nebulaItem(scene: BackdropContext, key: string, asset: string): GameObjects.Mesh2D {
+  return meshItem(scene, key, asset, BACKDROP_DEPTH.far, ({ height, image, width }) =>
+    getOrInsertComputed(
+      image,
+      () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d", { willReadFrequently: true })!;
+        context.drawImage(image as HTMLImageElement, 0, 0);
+        return alphaMesh(context.getImageData(0, 0, width, height));
+      },
+      nebulaMeshes,
+    ),
+  );
+}
+
+function meshItem(
+  scene: BackdropContext,
+  key: string,
+  asset: string,
+  depth: number,
+  meshOf: (source: Textures.TextureSource) => ArtMesh,
 ): GameObjects.Mesh2D {
   const made = scene.backdropItems.get(key) as GameObjects.Mesh2D | undefined;
   if (made) {
@@ -423,15 +469,11 @@ function decorationItem(
       }),
     );
   }
-  const { quads, vertices } = getOrInsertComputed(
-    bodies,
-    () => decorationMesh(bodies, scene.textures.get(asset).source[0]!),
-    decorationMeshes,
-  );
+  const { quads, vertices } = meshOf(scene.textures.get(asset).source[0]!);
   const mesh = scene.add
     .mesh2d(0, 0, asset, vertices, quads)
     .setUseOrderedIndices(true)
-    .setDepth(BACKDROP_DEPTH.decorations)
+    .setDepth(depth)
     .setVertexRoundMode("off")
     .setRenderNodeRole("BatchHandler", MESH_NODE);
   mesh.indicesOrdered = quads;

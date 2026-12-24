@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { decorationMesh } from "./decorationMesh.ts";
+import { alphaMesh, type ArtMesh, decorationMesh } from "./decorationMesh.ts";
 import { type DecorationBody, readDecorations } from "./rareDecorations.ts";
 
 const SIZE = { height: 768, width: 1024 };
@@ -12,8 +12,10 @@ const GALAXIES = ["sunflower", "cartwheel", "whirlpool", "needle", "andromeda", 
 type Corner = readonly [number, number];
 
 /** The mesh's triangles as shares of the texture, from its top left. */
-function triangles(bodies: readonly DecorationBody[]): Corner[][] {
-  const { quads, vertices } = decorationMesh(bodies, SIZE);
+const triangles = (bodies: readonly DecorationBody[]): Corner[][] =>
+  trianglesOf(decorationMesh(bodies, SIZE));
+
+function trianglesOf({ quads, vertices }: ArtMesh): Corner[][] {
   const at = (k: number): Corner => [vertices[k * 4 + 2]!, 1 - vertices[k * 4 + 3]!];
   return Array.from({ length: quads.length / 4 }, (_, k) =>
     quads.slice(k * 4, k * 4 + 3).map(at),
@@ -93,5 +95,32 @@ describe("a decoration's mesh", () => {
         expect(inside).toEqual([]);
       }
     }
+  });
+});
+
+describe("a nebula's mesh", () => {
+  it("holds every texel with alpha and its neighbours, and leaves clear texture out", () => {
+    const [width, height] = [48, 40];
+    const data = new Uint8ClampedArray(width * height * 4);
+    const drawn: Corner[] = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (Math.hypot(x - 14, y - 20) < 9 || (y > 28 && x > 30 && x < 44)) {
+          data[(y * width + x) * 4 + 3] = 12;
+          drawn.push([x, y]);
+        }
+      }
+    }
+    const mesh = trianglesOf(alphaMesh({ data, height, width }));
+    const missed = drawn.filter(([x, y]) =>
+      [-0.4, 0.5, 1.4].some((dx) =>
+        [-0.4, 0.5, 1.4].some((dy) => {
+          const point: Corner = [(x + dx) / width, Math.min(0.999, (y + dy) / height)];
+          return !mesh.some((corners) => holds(corners, point));
+        }),
+      ),
+    );
+    expect(missed).toEqual([]);
+    expect(covered(mesh)).toBeLessThan(0.45);
   });
 });
