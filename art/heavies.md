@@ -571,9 +571,8 @@ folder. The station has no engine or command parts. Runtime hull/part HP and
 selection remain Tech data.
 
 The glyph `map-hostile-station` is a 20 px whole-pixel ink mask in
-[hostile-station-icon.ts](tools/hostile-station-icon.ts): a 2 px hexagonal
-ring round a solid hexagonal core, with a 3 px square gun pod on each of the
-ring's four side corners. `node art/tools/map-icons.ts` writes it with the
+[hostile-station-icon.ts](tools/hostile-station-icon.ts): four
+crossed beams with a blunt pod on each end, round a hub with an open core. `node art/tools/map-icons.ts` writes it with the
 other [Map glyphs](map.md#glyphs), and
 `node art/tools/ui-icon-sheets.ts --out <scratch directory>` packs it into
 `public/art/ui/icons/icons-20x20.svg`, the set that the Map chip and the edge

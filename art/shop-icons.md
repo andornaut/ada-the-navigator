@@ -5,19 +5,19 @@ The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 `#262b44` item well. Shop rows and their confirm dialogs share
 `src/ui/station/stationItemIcon.ts`.
 
-| Item                      | Asset or treatment                                      | Size  |
-| ------------------------- | ------------------------------------------------------- | ----- |
-| Weapons                   | `weapon-<id>.svg`, shared with the HUD                  | 20x20 |
-| Ammunition                | `ammo-<kind>.svg`, upright stock glyph                  | 20x20 |
-| Weapon upgrade            | Weapon glyph with its upgrade badge                     | 24x24 |
-| Shield                    | `icon-shop-shield.svg`, a half-filled shield            | 20x20 |
-| Engine tuning             | `icon-shop-engine-tuning.svg`, a gauge                  | 20x20 |
-| Tractor beam              | `icon-shop-tractor-beam.svg`, a beam with a caught mote | 20x20 |
-| Ship paint equipment icon | `icon-shop-ship-paint.svg`, a paint roller              | 20x20 |
-| Shop paint swatch         | The paint scheme's idle frame 12                        | 32x32 |
-| Owned and In use          | `icon-shop-check.svg`                                   | 12x8  |
-| Repeatable                | `icon-repeat-12`, a mask                                | 12x12 |
-| Upgrade badge             | `icon-shop-upgrade-badge.svg`                           | 12x12 |
+| Item                      | Asset or treatment                                                | Size  |
+| ------------------------- | ----------------------------------------------------------------- | ----- |
+| Weapons                   | `weapon-<id>.svg`, shared with the HUD                            | 20x20 |
+| Ammunition                | `ammo-<kind>.svg`, upright stock glyph                            | 20x20 |
+| Weapon upgrade            | Weapon glyph with its upgrade badge                               | 24x24 |
+| Shield                    | `icon-shop-shield.svg`, a half-filled shield                      | 20x20 |
+| Engine tuning             | `icon-shop-engine-tuning.svg`, a gauge                            | 20x20 |
+| Tractor beam              | `icon-shop-tractor-beam.svg`, a saucer lifting a rock in its beam | 20x20 |
+| Ship paint equipment icon | `icon-shop-ship-paint.svg`, a paint roller                        | 20x20 |
+| Shop paint swatch         | The paint scheme's idle frame 12                                  | 32x32 |
+| Owned and In use          | `icon-shop-check.svg`                                             | 12x8  |
+| Repeatable                | `icon-repeat-12`, a mask                                          | 12x12 |
+| Upgrade badge             | `icon-shop-upgrade-badge.svg`                                     | 12x12 |
 
 [Weapon icons](weapon-icons.md) lists each weapon and ammunition mask.
 Shop ammunition uses the stock glyph by itself in the well. Ship uses the

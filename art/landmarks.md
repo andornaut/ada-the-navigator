@@ -55,7 +55,7 @@ display px of frame A, or of all layers together.
 | `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 376 x 152         | 164.5 x 66.5        | 163.6 x 64.8             | 1, two layers     |
 | `eddy`        | whirlpool | `landmark-eddy-a` to `-d`                                   | 360 x 224         | 157.5 x 98          | 140.6 x 90               | 4, 500 ms         |
 | `oldGate`     | needle    | `landmark-old-gate`                                         | 256 x 248         | 112 x 108.5         | 110 x 106.6              | 1                 |
-| `spire`       | needle    | `landmark-spire`                                            | 88 x 288          | 38.5 x 126          | 35.1 x 124               | 1                 |
+| `crystalWeb`  | needle    | `landmark-crystal-web`                                      | 232 x 232         | 101.5 x 101.5       | 98 x 98                  | 1                 |
 | `starNursery` | andromeda | `landmark-star-nursery-outer`, `-middle`, `-core`, `-stars` | 152 x 88 view box | 190 x 110           | Soft edge inside the box | 1, four layers    |
 | `rogueMoon`   | andromeda | `landmark-rogue-moon`                                       | 240 x 240         | 105 x 105           | 104 x 104                | 1                 |
 | `spentMine`   | cartwheel | `landmark-spent-mine`                                       | 280 x 256         | 122.5 x 112         | 120 x 110                | 1                 |
@@ -100,9 +100,10 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
   (`#8f8370`, `#6c6253`), one block slipped from its place, three carrying a
   lavender inlay. Its blocks and colour keep it apart from Needle's cream and
   navy ring gates.
-- Spire: one tall six-sided quartz crystal `#f6f1e6` (`#d4cab6`, `#a99d86`)
-  standing on a stone foot, its tip lavender with a glint point, two small
-  quartz crystals and one lavender crystal at its foot.
+- Crystal web: eight quartz points `#f6f1e6`, shaded `#d4cab6`, long and
+  short in turn, round a six-sided lavender hub. Three rings of lavender
+  thread `#dcc8e6` sag between the points like a spider's web. It floats and
+  faces the viewer.
 
 ### Andromeda
 
@@ -147,7 +148,7 @@ WCAG, on each galaxy's `background`.
 | Ice comet    | Ice 1.14 to 3.34:1, streaks 1.04 to 1.65      | 1.00 to 3.05:1      | 10.86:1, streaks none               |
 | Eddy         | 2.22:1                                        | 1.22:1              | 10.86:1                             |
 | Old gate     | 1.26:1                                        | 1.07:1              | 9.49:1                              |
-| Spire        | 1.69:1                                        | 1.07:1              | 9.49:1                              |
+| Crystal web  | Quartz 1.69 and 1.17:1, thread 1.22           | 1.07 to 2.66:1      | 9.49:1                              |
 | Star nursery | Masses 1.34, 1.89, 2.62:1; stars 2.32 to 2.85 | 1.40:1              | 6.33:1 round the stars, masses none |
 | Rogue moon   | 1.77:1                                        | 1.40:1              | 6.33:1                              |
 | Spent mine   | 1.45:1, beams 1.87                            | Glint 1.96:1        | 7.18:1                              |

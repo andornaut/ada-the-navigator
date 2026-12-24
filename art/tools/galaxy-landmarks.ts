@@ -65,6 +65,7 @@ const WHIRLPOOL = {
 const NEEDLE = {
   stone: mat("#b3a68c", "#8f8370", "#6c6253"),
   quartz: mat("#f6f1e6", "#d4cab6", "#a99d86"),
+  thread: flat("#dcc8e6"),
 };
 const ANDROMEDA = {
   moon: mat("#c9cbd9", "#9397b0", "#6f7390"),
@@ -563,37 +564,46 @@ function oldGate(): Mesh {
   return mesh;
 }
 
-// Spire: one tall thin six-sided crystal standing on a short point, its lit tip lavender, with
-// two small crystals at its foot.
-function spire(): Mesh {
+// Crystal web: eight quartz points, long and short in turn, round a lavender hub,
+// with three rings of lavender thread sagging between them. It faces the viewer.
+function crystalWeb(): Mesh {
   const mesh: Mesh = [];
-  const hex = (r: number, z: number, dx = 0, dy = 0) =>
-    Array.from({ length: 6 }, (_, i): Point => {
-      const [x, y] = polar(r, 15 + 60 * i);
-      return [dx + x, dy + y, z];
-    });
-  rock(
-    mesh,
-    [
-      [-22, 9, 8, 0, 0, 0],
-      [-14, 17, 15, 1, 1, 20],
-      [-6, 15, 13, 0, 2, 5],
-      [-1, 8, 7, -1, 1, 25],
-    ],
-    NEEDLE.stone,
-    8,
-  );
-  meshLoft(mesh, [hex(8.6, -8), hex(9, 0), hex(9, 78)], NEEDLE.quartz);
-  meshLoft(mesh, [hex(9, 78), hex(5.6, 94)], LAVENDER);
-  meshLoft(mesh, [hex(5.6, 94), hex(0.3, 108)], GLINT);
-  const small = (dx: number, dy: number, height: number, r: number, tilt: Point) => {
-    const base: Point = [dx, dy, -8];
-    const a = unit(tilt);
-    crystal(mesh, add(base, mul(a, height * 0.4)), a, r, height * 0.6, height * 0.4, NEEDLE.quartz);
+  const at = (radius: number, degrees: number, side: number, depth: number): Point => {
+    const [x, y] = polar(radius, degrees);
+    const [u, v] = polar(side, degrees + 90);
+    return add(add(mul(RIGHT, x + u), mul(SCREEN_UP, y + v)), mul(VIEW, depth));
   };
-  small(9, 5, 30, 4.6, [0.5, 0.3, 1]);
-  small(3, 11, 20, 3.8, [-0.2, 0.6, 1]);
-  crystal(mesh, [10, -4, -8], unit([0.7, -0.4, 1]), 3.2, 10, 3, LAVENDER);
+  const angle = (i: number) => 90 + i * 45;
+  const reach = (i: number) => (i % 2 === 0 ? 46 : 37);
+  const steps = 6;
+  for (const ring of [0.32, 0.55, 0.8]) {
+    for (let i = 0; i < 8; i++) {
+      // Each thread runs from point to point and sags toward the hub between them.
+      const place = (t: number, half: number) => {
+        const span = reach(i) + (reach(i + 1) - reach(i)) * t;
+        return at(span * ring * (1 - 0.7 * t * (1 - t)) + half, angle(i) + 45 * t, 0, 0);
+      };
+      for (let k = 0; k < steps; k++) {
+        const [a, b] = [k / steps, (k + 1) / steps];
+        meshFace(mesh, [place(a, 1), place(b, 1), place(b, -1), place(a, -1)], VIEW, NEEDLE.thread);
+      }
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const [turn, length] = [angle(i), reach(i)];
+    const [root, tip] = [at(3, turn, 0, 4), at(length + 3, turn, 0, 4)];
+    for (const side of [1, -1]) {
+      // The half turned toward the light at the upper left is lit.
+      const lit = Math.cos(rad(turn + side * 90 - 135)) > 0.01;
+      const tone = NEEDLE.quartz[lit ? 0 : 1];
+      meshFace(mesh, [root, at(length - 9, turn, side * 4.4, 3), tip], VIEW, flat(tone));
+    }
+  }
+  const hub = [LAVENDER[1], GLINT[0], GLINT[0], LAVENDER[0], LAVENDER[2], LAVENDER[2]] as const;
+  for (const [i, tone] of hub.entries()) {
+    const corners = [at(0, 0, 0, 9), at(9, 60 * i, 0, 6), at(9, 60 * i + 60, 0, 6)];
+    meshFace(mesh, corners, VIEW, flat(tone));
+  }
   return mesh;
 }
 
@@ -904,7 +914,13 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
       [110, 120],
       one("landmark-old-gate", "Old gate", oldGate()),
     ),
-    landmark("spire", "needle", "Spire", [56, 124], one("landmark-spire", "Spire", spire())),
+    landmark(
+      "crystalWeb",
+      "needle",
+      "Crystal web",
+      [98, 98],
+      one("landmark-crystal-web", "Crystal web", crystalWeb()),
+    ),
     landmark(
       "rogueMoon",
       "andromeda",

@@ -32,7 +32,7 @@ its instructions. Apple browsers use `icon-ios-share`. Other browsers use
   the measured title ink top in `src/ui/settings/settingsIcons.ts` and
   `src/ui/settings/settings.ts`.
 - Move uses a ring and paired chevrons. Aim uses a ring and centre dot. Use
-  uses two concentric rings. Sound uses a speaker with two waves, Music two
+  uses a tapping finger. Sound uses a speaker with two waves, Music two
   beamed notes, Reduced motion a wave over a straight line, and FPS counter
   a display with three bars.
 

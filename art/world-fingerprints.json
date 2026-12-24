@@ -1,7 +1,7 @@
 {
   "contract": "788cc8738844d2ca0787e062d69161adc92fd3b0094963a332737a0fa854e35a",
   "derivedInputs": {
-    "world": "9cf465e132339d92073c5fae6b7f61d718492bc327312559b8170db4fb8a5ba2"
+    "world": "1d69195e3193ee802f8578264cbbe72999ab56c04d83d0628c77e2972f62e5a9"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
@@ -29,7 +29,7 @@
     "art/tools/friendly-whale-models.ts": "5f0c12eacd1f9ae3040cca1760a8e5458a97fb416c56c936492da09a0b9a2e8e",
     "art/tools/friendly-whales.ts": "c50db368f2c7be7ad1201dcd6f67e7daa0d5ec591b7480c812e6ecab66e9ddeb",
     "art/tools/friendly.ts": "ba24a32a95b675b51a5b0656c4e60dcadef29030bd9a367ec1efd163fe804aa4",
-    "art/tools/galaxy-landmarks.ts": "df447459a67206ab2c73b8a07cfaac8d7debb94e4d166dfd7ec11e2ecf614f7d",
+    "art/tools/galaxy-landmarks.ts": "087c45e3ccf3d5af8766b01c03654759a0581e9e984caa0a1b713196c3a57360",
     "art/tools/heavies.ts": "706af7c3198da7b7f1aa05102f5306f3f3f1bd5fcf415e3989bf6e1b6f9e3c5c",
     "art/tools/heavy-restraint.ts": "0e59e98c6c377b6183d99cc48bf522ebabbd39797ddda4ef67f2c211a0c68f98",
     "art/tools/hull-roots.ts": "6da326b67e3c8a16fea5b31b8bf39e8fb7c93b85b8ce144d1e96704a68a873aa",
@@ -89,7 +89,7 @@
     "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7",
     "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
     "public/art/needle/band.json": "1da960531f3fd3f948e52fad9dc8e3656f1cdd5df34502a0d9cfbff7a293c324",
-    "public/art/needle/manifest.json": "ab658296f54e28d462c7380da67b85c78335c8c978caec55ed290d0d36b5f6d1",
+    "public/art/needle/manifest.json": "5a248ee42da2517c50e9b48fe92fc78310ecf0639d8de8f48b9f972d5ef87588",
     "public/art/ore-nugget.json": "654ac7fe4f6c1d3681f56468a430fdba4a430ff811832b817f79292dd04ab6d2",
     "public/art/phantom/manifest.json": "97ead294f2a16d7e1aa170dedcd4c661038042235ab30fc4d6885749bd5e019f",
     "public/art/quantum-jump.json": "45b36c6e3fa98a33c88646dbc334b1447d32a71ff5f8cf9096b0da6f2a38256e",
@@ -829,7 +829,7 @@
     "public/art/cartwheel/landmarks-sheet.svg": "74df95a26d8eb1285eaffb4e44eae9537e2edc1eda7fb51aece81946c62c6f1f",
     "public/art/cartwheel/wheel-hub-sheet.svg": "eb92e94851f6b0630c22970628ee1a1d3a17272393d86046291be0fbefb74089",
     "public/art/friendly-whales.json": "3093e429cbf4242abc71f629150b765f2f9a93f10156c181c764918b4ecea602",
-    "public/art/jobs.json": "1da5953e5c860a710c6ad6dfc565a7af87d720a590c330f7817b5c052d748c1d",
+    "public/art/jobs.json": "8b5721c8f1ecc9711eebb4c0cf11428d8f0184b77cab83d162904c22579d0fa0",
     "public/art/landmarks/landmarks-sheet.svg": "0bd1c42c8ea2258689b59d5ed7608f14c021cdc122caf1b069e20f926141e093",
     "public/art/landmarks/nebula-core.svg": "9ed7bc6ea6654345fd40c2d8c8ab172da26c7094f359da5cc5eed7a7c7287bf1",
     "public/art/landmarks/nebula-outer.svg": "2e71170d49d06e0fbdc39b76e6ec75510e36ab4825aaef435e453f21f777b997",
@@ -845,7 +845,7 @@
     "public/art/needle/friendly-stranded-glider-sheet.svg": "a91145197efad18da89c89b7e813aa9ce6fc52534d73a93171ef098128d9a3df",
     "public/art/needle/friendly-stranded-needle-pod-sheet.svg": "9465a5d5603cf94a023da3c446fa0ca3276092e31395df9931ac85ae12855785",
     "public/art/needle/friendly-tow.json": "42f97330e7d42c7916d7ae13f6642d9289c5d09cbd9cd30031149ce33ea1202d",
-    "public/art/needle/landmarks-sheet.svg": "2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36",
+    "public/art/needle/landmarks-sheet.svg": "40cecfd81aad40abb30d1dc4c8ccfb9bf33961358a0c50f8f14ef85f847b9fb0",
     "public/art/needle/ring-gates-sheet.svg": "07144b1168a56ff18a8296e6ca157355b50ee409bf464d005aeb7268c795e687",
     "public/art/needle/ring-gates.json": "57e343c65775b580c3712dcaca03112a84604613b339e36a0d2b2eb1b181b18d",
     "public/art/phantom/allies.json": "0b297f8092935bb302af4076ad144641e784411dc5abd318ff9c514635567b27",

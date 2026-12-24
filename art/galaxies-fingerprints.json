@@ -9,7 +9,7 @@
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build.ts": "f65935e75d8051e7b8c33a065f372e909442f0378b2c787f1b3f27f749882949",
     "art/check-galaxies.ts": "494f3e44ebd58575b728248f6147560f11bd3aba72fa4d5cad6051e1551fcf2a",
-    "art/tools/galaxies.ts": "819ad6ff44a539b79bf659408a9326997012229bb627ebf6dde3aadc14589876",
+    "art/tools/galaxies.ts": "0d60fdc3234147e2e48a40dabc74d6fa63f77892d7895db5e8fc02f44ea7aa17",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
@@ -18,15 +18,15 @@
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "b949bfbf0581d48f06227295f9be5f5b625d26c88e053df502d0a0d72ebe5d37",
     "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
-    "public/art/needle/manifest.json": "ab658296f54e28d462c7380da67b85c78335c8c978caec55ed290d0d36b5f6d1",
+    "public/art/needle/manifest.json": "5a248ee42da2517c50e9b48fe92fc78310ecf0639d8de8f48b9f972d5ef87588",
     "public/art/phantom/manifest.json": "97ead294f2a16d7e1aa170dedcd4c661038042235ab30fc4d6885749bd5e019f",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
-    "public/art/whirlpool/manifest.json": "a4479dabe5ac869476944644b542a58524fb51075528b30a52f3d66110599607",
+    "public/art/whirlpool/manifest.json": "c8f9c7ffcff998c2e8aabdaff0960679ef05d4d47ec7443c234e426d16ac4fa7",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
-    "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7"
+    "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b"
   },
   "schema": 1,
   "sets": {

@@ -21017,13 +21017,13 @@
       "facing": "fixed"
     },
     {
-      "id": "landmark-spire",
+      "id": "landmark-crystal-web",
       "path": "/art/needle/landmarks-sheet.svg",
       "svgSheet": true,
-      "width": 88,
-      "height": 288,
-      "displayWidth": 38.5,
-      "displayHeight": 126,
+      "width": 232,
+      "height": 232,
+      "displayWidth": 101.5,
+      "displayHeight": 101.5,
       "pivot": {
         "x": 0.5,
         "y": 0.5

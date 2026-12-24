@@ -1205,8 +1205,7 @@ from Deposit's line arrow into a square hopper. The ink edges carry each mark on
 field, Sunflower's light one included, as Chibi's do: no light-field outline is
 added.
 
-Inline in text, Use draws as `icon-use-control`: the ring and the generic Use
-symbol on whole pixels at 16x16; see
+Inline in text, Use draws as `icon-use-control`: a tapping finger at 16x16; see
 [inline controls](settings-icons.md#inline-controls).
 
 ## HUD disc strips

@@ -128,7 +128,7 @@ const LIGHT_FIELD = {
     "iceComet",
     "eddy",
     "oldGate",
-    "spire",
+    "crystalWeb",
     "starNursery",
     "rogueMoon",
     "spentMine",
