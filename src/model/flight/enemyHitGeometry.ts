@@ -3,7 +3,7 @@ import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { toScreen } from "../../lib/index.ts";
 import { hardpointOffset } from "../ai/index.ts";
 import { outlineContact, screenOutlineContact } from "../convex.ts";
-import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
+import { enemyDrawnReach, enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
@@ -53,6 +53,14 @@ export function enemyTouched(
 ): boolean {
   const localPoint = worldPoint(flightWorldContext(flight), object, point);
   const enemy = object.enemy;
+  const drawn = enemy ? enemyDrawnReach(position, enemy) : null;
+  // Most strikes are far from most ships, so the ship's outlines are found only for a near one.
+  if (
+    drawn !== null &&
+    Math.hypot(localPoint.x - object.x, localPoint.y - object.y) >= drawn + reach
+  ) {
+    return false;
+  }
   const hull = enemy && enemyHull(enemy, position);
   if (!enemy || !hull) {
     return worldDistance(flightWorldContext(flight), localPoint, object) <= object.radius + reach;

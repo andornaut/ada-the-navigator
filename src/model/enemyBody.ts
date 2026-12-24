@@ -26,7 +26,7 @@ import { ROUTE, type RoutePosition } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
 import type { EnemyState } from "./ai/index.ts";
-import type { Parts } from "./convex.ts";
+import { type Parts, partsReach, worldParts } from "./convex.ts";
 
 /** Art draws every enemy in 16 hull headings and 16 turret aims (art/enemies.md). */
 const HEADINGS = 16;
@@ -553,6 +553,46 @@ function reachAbove(
       }
     }
   });
+  return reach;
+}
+
+const DESIGN_REACHES = new WeakMap<EnemyOutline, number>();
+
+/** The farthest any drawn piece of a design lies from the ship's position, in world units. */
+function designReach(outline: EnemyOutline): number {
+  let reach = DESIGN_REACHES.get(outline);
+  if (reach === undefined) {
+    const far = (parts: Parts | undefined) => (parts ? partsReach(worldParts(parts)) : 0);
+    const tops = Math.max(0, ...[...outline.tops.values()].flat().map(far));
+    reach = Math.max(
+      ...outline.hulls.map(far),
+      ...[...outline.hardpoints.values()].flatMap(({ bases, pivots }) => [
+        ...bases.flatMap(({ capped, destroyed, intact }) => [capped, destroyed, intact].map(far)),
+        ...pivots.map((pivot) => (pivot ? far([[pivot]]) + tops : 0)),
+      ]),
+    );
+    DESIGN_REACHES.set(outline, reach);
+  }
+  return reach;
+}
+
+const STATE_REACHES = new WeakMap<object, { position: RoutePosition; reach: number | null }>();
+
+/**
+ * A distance from an enemy's position, in world units, that no drawn piece of it passes at any
+ * heading, aim or damage; null without Art's outline. Kept per enemy state.
+ */
+export function enemyDrawnReach(
+  position: RoutePosition,
+  enemy: Pick<EnemyState, "archetype" | "hullProfile" | "id">,
+): number | null {
+  const known = STATE_REACHES.get(enemy);
+  if (known?.position === position) {
+    return known.reach;
+  }
+  const outline = OUTLINES[enemyGeometryKey(enemy, position)];
+  const reach = outline ? designReach(outline) : null;
+  STATE_REACHES.set(enemy, { position, reach });
   return reach;
 }
 
