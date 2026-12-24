@@ -183,11 +183,11 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 
 A feature is scenery that belongs to a story place and leads Ada to it:
 
-| Galaxy    | Story place               | Feature                                                      |
-| --------- | ------------------------- | ------------------------------------------------------------ |
-| Sunflower | The growers               | Seed drift: golden seeds and spores, thicker by the outpost  |
-| Phantom   | The blockaded settlements | Smoke bank: violet smoke around the settlement, with a trail |
-| Whirlpool | The whale family          | A current that passes close by                               |
+| Galaxy    | Story place               | Feature                                                              |
+| --------- | ------------------------- | -------------------------------------------------------------------- |
+| Sunflower | The growers               | Seed drift: golden streams of seeds, thicker by the outpost          |
+| Phantom   | The blockaded settlements | Smoke bank: curling violet wisps around the settlement, with a trail |
+| Whirlpool | The whale family          | A current that passes close by                                       |
 
 - A feature is painted under every ship, shot, pickup, rock and marker. It hides
   and dims none of them. Ada, ships and shots pass over it unaffected.
