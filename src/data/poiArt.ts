@@ -25,7 +25,7 @@ export const POI_ART: {
     eddy: { bottom: 49, left: -78.75, right: 78.75, top: -49 },
     geode: { bottom: 29.75, left: -61.25, right: 61.25, top: -29.75 },
     ghostLight: { bottom: 43.75, left: -43.75, right: 43.75, top: -43.75 },
-    iceComet: { bottom: 52.5, left: -99.75, right: 99.75, top: -52.5 },
+    iceComet: { bottom: 33.25, left: -82.25, right: 82.25, top: -33.25 },
     nebula: { bottom: 112.5, left: -237.5, right: 237.5, top: -112.5 },
     oldGate: { bottom: 54.25, left: -56, right: 56, top: -54.25 },
     rogueMoon: { bottom: 52.5, left: -52.5, right: 52.5, top: -52.5 },
