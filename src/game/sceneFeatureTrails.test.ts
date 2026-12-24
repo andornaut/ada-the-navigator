@@ -3,12 +3,14 @@ import { expect, it, vi } from "vitest";
 import { readSeedDrift, readSmoke } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
+import type { GalaxyNumber } from "../data/types.ts";
 import { createEnemy } from "../model/ai/index.ts";
 import { GameModel } from "../model/game/index.ts";
 import { storyPlacePoint } from "../model/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { relaunch } from "../testing/launch.ts";
+import { readStory, relaunch } from "../testing/launch.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 import { drawFeatureTrail } from "./sceneFeatureTrails.ts";
 import { passingRockDepth, TRAIL_DEPTH } from "./sceneShared.ts";
@@ -131,6 +133,49 @@ it.each(FEATURES)("keeps galaxy %i's feature after Continue and saves nothing", 
   expect(resumed.featureTrail!.parts.map(({ origin }) => origin)).toEqual(
     scene.featureTrail!.parts.map(({ origin }) => origin),
   );
+});
+
+it.each(FEATURES)("keeps galaxy %i's feature after a return to Earth and a jump", (galaxy, id) => {
+  const model = launch(galaxy);
+  const { scene } = fixture(model);
+  /** The feature a fresh scene builds, and the one the flying scene keeps, at the place itself. */
+  const seen = () => {
+    flyTo(model, id);
+    const fresh = fixture(model).scene;
+    for (const each of [fresh, scene]) {
+      drawFeatureTrail(each, model.state.flight!);
+    }
+    const shapes = [fresh, scene].map(({ featureTrail }) =>
+      featureTrail!.parts.map(({ origin, vertices }) => [origin.x, origin.y, vertices.length]),
+    );
+    expect(shapes[1]).toEqual(shapes[0]);
+    const { x, y } = scene.featureTrail!.mesh;
+    return { shape: shapes[0], x, y };
+  };
+  const jumpTo = (to: GalaxyNumber) => {
+    model.viewGalaxy(ROUTE_POSITION[to]);
+    expect(model.jump()).toBe(true);
+    model.state.dialogue = null;
+    expect(model.state.flight!.galaxy).toBe(to);
+  };
+  const before = seen();
+  let flight = model.state.flight;
+  // Jump away in flight and back.
+  for (const to of [4, galaxy] as const) {
+    expect(model.openGalaxyMap()).toBe(true);
+    jumpTo(to);
+  }
+  expect(model.state.flight).not.toBe(flight);
+  expect(seen()).toEqual(before);
+  flight = model.state.flight;
+  // Earth, then back.
+  expect(model.openGalaxyMap()).toBe(true);
+  model.leaveCockpit();
+  expect(model.state.flight).toBeNull();
+  readStory(model);
+  jumpTo(galaxy);
+  expect(model.state.flight).not.toBe(flight);
+  expect(seen()).toEqual(before);
 });
 
 it("thins a settlement's smoke over 3 seconds once its blockade breaks, and keeps it thin", () => {
