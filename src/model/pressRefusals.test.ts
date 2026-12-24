@@ -22,6 +22,7 @@ import {
   routeBlocked,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { worldSyncFlightRegion } from "./geography.ts";
 import { landmarkSites } from "./landmarks.ts";
 import {
   flightStationContext,
@@ -30,6 +31,7 @@ import {
   worldStationById,
 } from "./stations/index.ts";
 import type { FlightInput, FlightState, HeldJob, SpaceObject } from "./types.ts";
+import { flightWorldContext } from "./world/index.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -74,7 +76,9 @@ function station(model: GameModel) {
 /** A known story outpost with its required route guard defeated. */
 function outpost(model: GameModel, id: string): SpaceObject {
   const flight = model.state.flight!;
-  ensureDestination(CONTENT, id, flight);
+  const site = ensureDestination(CONTENT, id, flight);
+  flight.player = { x: site.x + 100, y: site.y };
+  worldSyncFlightRegion(flightWorldContext(flight), CONTENT, flight);
   const encounter = activateRequiredRoute(CONTENT, id, flight);
   if (encounter.status === "created" || encounter.status === "existing") {
     hit(CONTENT, encounter.guard.enemy!.hp, null, encounter.guard, flight, []);

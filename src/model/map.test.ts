@@ -883,7 +883,8 @@ describe("galaxy map", () => {
     model.state.dialogue = null;
     activateCartwheelHubFixture(CONTENT, model);
     model.state.progress[2].known = ["hub"];
-    ensureDestination(CONTENT, "hub", model.state.flight!);
+    const at = ensureDestination(CONTENT, "hub", model.state.flight!);
+    model.state.progress[2].explored = recordFlownPath("", at, at);
     expect(model.map?.places.find(({ id }) => id === "hub")).toMatchObject({
       kind: "destination",
       symbol: DESTINATIONS.hub?.mapKind,

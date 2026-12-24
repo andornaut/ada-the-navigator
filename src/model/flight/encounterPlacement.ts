@@ -193,7 +193,13 @@ export function placeSunflowerCapitalBoss(
     [workshop, salvagers],
   ] as const;
   const nearby = stationPopulationObjects(flight);
-  for (const reach of [distance * 1.25, TARGET_MARKER_RANGE]) {
+  // The farther rings serve a circuit whose legs or stations cover the nearer ones.
+  for (const reach of [
+    distance * 1.25,
+    TARGET_MARKER_RANGE,
+    TARGET_MARKER_RANGE * 1.5,
+    TARGET_MARKER_RANGE * 2,
+  ]) {
     for (let index = 0; index < 8; index++) {
       const angle = heading + (index * Math.PI) / 4;
       const point = {

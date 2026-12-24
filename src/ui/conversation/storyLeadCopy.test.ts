@@ -15,7 +15,10 @@ it.each([BASE_VIEW, NOTCH_VIEW])("wraps Astra's leads in two lines at most on $n
   const { insets, view } = deviceLayout(device);
   const { width } = conversationBoxRect(insets, view);
   const { size, weight } = CONVERSATION_BOX.text;
-  const long = GALAXY_NUMBERS.flatMap((galaxy) => storyLeadPool(galaxy))
+  const long = GALAXY_NUMBERS.flatMap((galaxy) => [
+    ...storyLeadPool(galaxy, false),
+    ...storyLeadPool(galaxy, true),
+  ])
     .flatMap(({ lines }) => lines)
     .filter(({ speaker, text }) => {
       const column = conversationSpeakerLayout(true, SPEAKERS[speaker].side, width).text.width;

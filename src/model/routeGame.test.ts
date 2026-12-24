@@ -107,6 +107,7 @@ describe("required route approach encounters", () => {
         const continued = relaunch(CONTENT, resumed.save());
         expect(continued.state.dialogue).toBeNull();
         expect(continued.contextAction).toBe("talk");
+        continued.state.flight!.dangerFor = 0;
         continued.interact();
         expect(continued.state.dialogue).toMatchObject({
           context: "whale",

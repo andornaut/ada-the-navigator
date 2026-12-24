@@ -11,6 +11,7 @@ import {
   selectCartwheelClaimField,
 } from "./cartwheel/claim/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -41,7 +42,7 @@ function launchCartwheel(hubPoint?: { x: number; y: number }) {
   return { context, flight, model };
 }
 
-it("selects a seeded field that ordinary flight populates while leaving the required hub plan intact", () => {
+it("selects a seeded field that ordinary flight populates while leaving the hub guarded", () => {
   // A retained hub site with a real gap in the smaller chart's seeded ore grid.
   const { context, flight, model } = launchCartwheel({ x: -4975, y: -12010 });
   const before = model.save();
@@ -63,7 +64,7 @@ it("selects a seeded field that ordinary flight populates while leaving the requ
   expect(
     flight.objects.some(({ id, role }) => id.startsWith(`${field.id}:`) && role === ORE_FIELD_ROLE),
   ).toBe(true);
-  expect(readRequiredRolePlan(flight, "hub")?.actors[0]?.id).toBe("route:hub");
+  expect(stationPopulationObjects(flight).filter(({ id }) => id === "route:hub")).toHaveLength(1);
   expect(model.state.progress[2].known).not.toContain("hub");
 });
 

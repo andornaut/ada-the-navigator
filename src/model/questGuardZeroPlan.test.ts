@@ -25,6 +25,7 @@ function fixture(point?: Vec) {
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   if (point) {
     rememberRequiredSite(model.state.progress[1], "growers", point);
+    model.state.progress[1].markerKnowledge = { growers: "sensed" };
   }
   model.startGalaxy(1);
   model.state.dialogue = null;

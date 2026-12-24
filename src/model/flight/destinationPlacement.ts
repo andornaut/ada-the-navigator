@@ -1,4 +1,5 @@
 import { ECONOMY } from "../../data/economy.ts";
+import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
@@ -105,10 +106,12 @@ export function ensureDestination(
       break;
     }
   }
-  // A story place that would break its chapter's spacing moves to a seeded site that keeps it.
-  const site = storyPlaceSpaced(flight, id, point)
-    ? point
-    : (storyPlacement(content, flight, id) ?? point);
+  // A story place that would break its chapter's spacing, or follows a drawn first place, moves to
+  // a seeded site that keeps it.
+  const site =
+    !FIRST_STORY_PLACES[flight.galaxy] && storyPlaceSpaced(flight, id, point)
+      ? point
+      : (storyPlacement(content, flight, id) ?? point);
   return ensureDestinationAt(context, content, id, site, flight);
 }
 
@@ -143,10 +146,10 @@ export function storyPlaceSpaced(flight: FlightState, id: string, point: Vec): b
 }
 
 /**
- * A later story place's seeded site inside the charting circle, keeping its chapter's spacing
- * and the destination clearances (gameplay/rules.md). Null keeps the existing placement: for a
- * chapter's first place, a place with its own rules, before any earlier place is placed, or
- * when no candidate fits.
+ * A later story place's seeded site, inside the charting circle where one fits, keeping its
+ * chapter's spacing and the destination clearances (gameplay/rules.md). Null keeps the existing
+ * placement: for a chapter's first place, a place with its own rules, before any earlier place is
+ * placed, or when no candidate fits.
  */
 function storyPlacement(content: GameContent, flight: FlightState, id: string): Vec | null {
   const chapter = spacedStoryChapter(flight.galaxy, id);
@@ -159,21 +162,33 @@ function storyPlacement(content: GameContent, flight: FlightState, id: string): 
     return null;
   }
   const world = flightWorldContext(flight);
+  const least = FIRST_STORY_PLACES[flight.galaxy] ? LATER_START_DISTANCE : 0;
+  let outside: Vec | null = null;
   for (const point of storyPlaceCandidates(flight.seed, id, from)) {
     canonicalPosition(flight, point);
+    const inside = Math.hypot(point.x, point.y) <= CHARTING_RADIUS;
     if (
-      Math.hypot(point.x, point.y) <= CHARTING_RADIUS &&
+      (inside || !outside) &&
+      worldDistance(world, { x: 0, y: 0 }, point) >= least &&
       storyPlaceClear(world, chapter, placed, id, point) &&
       destinationClear(content, flight, point)
     ) {
-      return point;
+      if (inside) {
+        return point;
+      }
+      outside = point;
     }
   }
-  return null;
+  return outside;
 }
 
 const CANDIDATE_RINGS = 8;
 const CANDIDATE_STEP = CURRENTS.width[1] / 2;
+/**
+ * A later place measured from a drawn first one keeps this far from the flight start, so its
+ * guards, searched for up to DESTINATION_SEARCH_REACH away, stay clear of the arrival calm.
+ */
+const LATER_START_DISTANCE = 5500;
 /** How far the destination search moves a site from its target at most. */
 export const DESTINATION_SEARCH_REACH = CANDIDATE_RINGS * CANDIDATE_STEP;
 
@@ -192,7 +207,8 @@ export function* destinationCandidates(target: Vec): Iterable<Vec> {
   }
 }
 
-function destinationCrowded(content: GameContent, flight: FlightState, point: Vec): boolean {
+/** Whether a story place at `point` stands too near another, a station or a landmark. */
+export function destinationCrowded(content: GameContent, flight: FlightState, point: Vec): boolean {
   const world = flightWorldContext(flight);
   return (
     flight.objects.some(

@@ -1,7 +1,7 @@
 import type { Conversation, ConversationLine, Mood } from "./conversations.ts";
 import type { GalaxyNumber } from "./types.ts";
 
-/** Astra's lead to a story place Ada has not found (gameplay/rules.md "Unfound story place"). */
+/** Astra's lead to a story place whose quest Ada has not started (gameplay/rules.md "Unfound story place"). */
 export const STORY_LEAD_TUNING = {
   /** The mapped percentages a galaxy draws from, ends included. */
   mapped: { least: 40, most: 60 },
@@ -16,11 +16,13 @@ const exchange = (
   { speaker: "ada", text: ada, ...(mood ? { mood } : {}) },
 ];
 
-/** Each galaxy's exchanges (gameplay/player-copy.md "Unfound story place"); one plays. */
-const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLine[])[]>> = {
+type Exchanges = Readonly<Record<GalaxyNumber, readonly (readonly ConversationLine[])[]>>;
+
+/** Each galaxy's exchanges for a place Ada has not seen (gameplay/player-copy.md); one plays. */
+const unseen: Exchanges = {
   1: [
     exchange(
-      "A strange waypoint just appeared on our map. Something is growing there, I think.",
+      "There's a strange waypoint on our map. Something is growing there, I think.",
       "Growing? In space? Let's go and see!",
       "happy",
     ),
@@ -65,7 +67,7 @@ const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
   ],
   5: [
     exchange(
-      "There's a dark gap where a light should be. I've put it on our map.",
+      "There's a dark gap where a light should be. I've marked it on our map.",
       "Someone could get lost there. Let's look.",
     ),
     exchange(
@@ -85,17 +87,81 @@ const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
   ],
 };
 
+/** Each galaxy's exchanges for a place she has seen without starting its quest. */
+const seen: Exchanges = {
+  1: [
+    exchange(
+      "We flew past the Growers' Outpost without saying hello.",
+      "That's not very neighborly. Let's go back!",
+    ),
+    exchange(
+      "Something at the Growers' Outpost is rattling. It sounds broken.",
+      "Maybe we can help. Let's go and see!",
+    ),
+  ],
+  2: [
+    exchange(
+      "We flew right past the mining hub. It has plenty of room to dock.",
+      "Let's see who's there!",
+      "happy",
+    ),
+    exchange(
+      "The mining hub is still buzzing. We never stopped to say hello.",
+      "Then let's stop now!",
+      "happy",
+    ),
+  ],
+  3: [
+    exchange(
+      "That whale we passed hasn't moved at all. I'm a little worried.",
+      "Me too. Let's go back.",
+    ),
+    exchange(
+      "The whale we saw has rocks on every side, Navigator.",
+      "Then they can't get out! Let's help.",
+    ),
+  ],
+  4: [
+    exchange(
+      "The Avi we passed is still out there, waiting and watching.",
+      "Maybe for us! Let's say hello.",
+      "happy",
+    ),
+    exchange(
+      "Elder Loom teaches young pilots. We could ask for a lesson.",
+      "I'd like that. Let's go!",
+      "happy",
+    ),
+  ],
+  5: [
+    exchange(
+      "The beacon we passed should be lit. Ships steer by it.",
+      "Then let's find out what happened.",
+    ),
+    exchange("That beacon is still dark. I keep checking.", "Let's go and take a closer look."),
+  ],
+  6: [
+    exchange(
+      "The drones we passed are still circling that settlement.",
+      "Then someone's stuck in there. Let's go.",
+    ),
+    exchange("Nobody can visit that settlement. The drones see to that.", "We'll visit. Let's go."),
+  ],
+};
+
+/** The galaxy's one lead a save, whichever set its line comes from. */
 export const storyLeadId = (galaxy: GalaxyNumber): string => `guidance:storyLead:${galaxy}`;
 
-/** The galaxy's lead exchanges as one pool, heard once a save. */
-export function storyLeadPool(galaxy: GalaxyNumber): readonly Conversation[] {
-  const pool = storyLeadId(galaxy);
-  return exchanges[galaxy].map((lines, index) => ({
+/** The galaxy's lead exchanges for a place Ada has or has not seen, as one pool. */
+export function storyLeadPool(galaxy: GalaxyNumber, placeSeen: boolean): readonly Conversation[] {
+  const id = storyLeadId(galaxy);
+  const pool = `${id}:${placeSeen ? "seen" : "unseen"}`;
+  return (placeSeen ? seen : unseen)[galaxy].map((lines, index) => ({
     id: `${pool}:${index}`,
     lines,
     pool,
     priority: "lore",
     repeat: "never",
-    trigger: { galaxy, id: pool, kind: "chapter" },
+    trigger: { galaxy, id, kind: "chapter" },
   }));
 }

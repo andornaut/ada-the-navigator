@@ -110,7 +110,7 @@ describe("story place spacing", () => {
     },
   );
 
-  it("varies a later place with the seed and keeps the first place", () => {
+  it("varies every place with the seed", () => {
     const first = new Set<string>();
     const later = new Set<string>();
     for (let seed = 1; seed <= 8; seed++) {
@@ -118,7 +118,7 @@ describe("story place spacing", () => {
       first.add(JSON.stringify(places.get("growers")));
       later.add(JSON.stringify(places.get("workshop")));
     }
-    expect(first.size).toBe(1);
+    expect(first.size).toBe(8);
     expect(later.size).toBeGreaterThan(1);
   });
 

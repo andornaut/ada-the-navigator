@@ -828,19 +828,20 @@ export class ConversationDirector {
     });
   }
 
-  /** Actionable guidance drawn from its pool's variants, heard once a save. */
+  /** Actionable guidance drawn from its pool's variants, heard once a save as `instance`. */
   guidancePool(
+    instance: string,
     variants: readonly Conversation[],
     presentation: Required<Pick<Request, "onFirstShowing" | "relevant">>,
   ): void {
     const conversation = variants[0];
-    if (this.galaxy === null || !conversation?.pool) {
+    if (this.galaxy === null || !conversation) {
       return;
     }
     this.enqueue({
       conversation,
       holds: always,
-      instance: conversation.pool,
+      instance,
       optional: "guidance",
       variants,
       ...presentation,

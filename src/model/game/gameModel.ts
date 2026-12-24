@@ -77,7 +77,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { OVERNIGHT_SLEEP } from "../../data/storybook.ts";
-import { storyLeadPool } from "../../data/storyLeads.ts";
+import { storyLeadId, storyLeadPool } from "../../data/storyLeads.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import { TASK_GUIDANCE_COPY, TASK_REPEAT_ACKNOWLEDGEMENT } from "../../data/taskGuidance.ts";
@@ -158,9 +158,11 @@ import {
   carryPickup,
   createUnpopulatedFlight,
   dockFlight,
+  drawFirstStorySite,
   dronesNear,
   ensureDestination,
   ensureDestinationAt,
+  ensureRememberedDestination,
   ensureStation,
   holdCartwheelClaimField,
   inDockRange,
@@ -368,6 +370,7 @@ import type {
 } from "../types.ts";
 import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "../upgradeDrops.ts";
 import { type ShipTuning, shipTuning } from "../upgrades.ts";
+import { onScreen } from "../viewport.ts";
 import {
   collectWeapon,
   ensureOwnedWeapons,
@@ -463,7 +466,6 @@ import {
   ensureRequiredApproaches,
   ensureWhaleDebris,
   passSunflowerWaypoint,
-  placeOpener,
 } from "./routeUpkeep.ts";
 import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
@@ -816,6 +818,9 @@ export class GameModel {
   private shieldOreShortage: object | undefined;
   /** The explored record Astra's story lead was last checked for in this flight. */
   private storyLeadChecked: string | null = null;
+  private storyLeadDue = false;
+  /** The play view of the last step. */
+  private playView: { readonly height: number; readonly width: number } = SCREEN;
   private pickupFeedback: PickupFeedback[] = [];
   /** The game notice: its text, clock, rank and spoken form (notices.ts). */
   private readonly notices = new GameNotices({
@@ -2376,6 +2381,7 @@ export class GameModel {
   private beginConversations(): void {
     this.shieldOreShortage = undefined;
     this.storyLeadChecked = null;
+    this.storyLeadDue = false;
     this.seenCaches.clear();
     this.scannedLandmarks = [];
     this.chartedForSale = false;
@@ -4370,6 +4376,7 @@ export class GameModel {
       seed,
     );
     flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+    drawFirstStorySite(this.content, this.current, flight);
     if (flight.galaxy === 1 && !this.current.questComplete) {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));
       const planned = populateRequiredFlight(this.content, this.current, sites, flight);
@@ -4390,12 +4397,7 @@ export class GameModel {
     } else if (flight.galaxy === 1) {
       populateRequiredChapterFlight(this.content, this.current, flight, () => {
         for (const id of this.current.known) {
-          const site = this.current.requiredSites?.[id];
-          if (site) {
-            ensureDestinationAt(this.content, id, site, flight);
-          } else {
-            ensureDestination(this.content, id, flight);
-          }
+          ensureRememberedDestination(this.content, this.current, id, flight);
         }
         prepareSunflowerBoss(this.bossPlacement, this.current, flight);
       });
@@ -4408,7 +4410,7 @@ export class GameModel {
       populateRequiredChapterFlight(this.content, this.current, flight, () => {
         for (const id of this.current.known) {
           if (id !== "holodisk") {
-            ensureDestination(this.content, id, flight);
+            ensureRememberedDestination(this.content, this.current, id, flight);
           }
         }
         const pending = this.current.sounder?.phase;
@@ -5080,6 +5082,11 @@ export class GameModel {
     if (!achievementPresentationCovered) {
       this.achievementCelebrations.offer(this.talk);
     }
+    const view = {
+      height: input.viewportHeight ?? SCREEN.height,
+      width: input.viewportWidth ?? SCREEN.width,
+    };
+    this.playView = view;
     this.offerStoryLead(f);
     this.offerSearchGuidance(f);
     this.offerLowAmmoGuidance(f, armed);
@@ -5087,10 +5094,6 @@ export class GameModel {
     this.offerShieldOreGuidance(ship, events, f);
     this.offerTaskGuidance(f);
     this.offerChartSaleReminder(f, f.time - flightTimeBeforeStep);
-    const view = {
-      height: input.viewportHeight ?? SCREEN.height,
-      width: input.viewportWidth ?? SCREEN.width,
-    };
     const frigateInSight = (object: SpaceObject) =>
       liveFrigate(object) &&
       identifiedEnemyInSight(f, object, this.markerStore(f).get(object.id) === "identified", view);
@@ -7346,21 +7349,24 @@ export class GameModel {
     return id !== undefined && storyLeadPlaces(f.galaxy).includes(id) ? id : undefined;
   }
 
-  /**
-   * The first story place and its point while Ada has neither sensed nor identified it. A place in
-   * Penny's range counts as sensed before the step that records it.
-   */
-  private unfoundStoryPlace(f: FlightState): (Vec & { readonly id: string }) | undefined {
-    const progress = this.state.progress[f.galaxy];
+  /** The first story place off screen before its quest starts, and whether Ada has seen it. */
+  private leadPlace(f: FlightState): (Vec & { id: string; seen: boolean }) | undefined {
     const id = this.firstStoryPlace(f);
     const resolved = id === undefined ? undefined : this.targetObject(f, id);
-    return resolved?.state === "present" &&
-      !progress.known.includes(resolved.object.id) &&
-      this.markerStore(f).get(resolved.object.id) === undefined &&
-      worldDistance(flightWorldContext(f), f.player, resolved.object) >
-        CONVERSATION_TUNING.pennyRange
-      ? { id: resolved.object.id, x: resolved.object.x, y: resolved.object.y }
-      : undefined;
+    if (
+      resolved?.state !== "present" ||
+      onScreen(this.playView, f.player, {
+        ...worldPoint(flightWorldContext(f), f.player, resolved.object),
+        radius: resolved.object.radius,
+      })
+    ) {
+      return undefined;
+    }
+    const { id: place, x, y } = resolved.object;
+    const seen =
+      this.state.progress[f.galaxy].known.includes(place) ||
+      this.markerStore(f).get(place) === "identified";
+    return { id: place, seen, x, y };
   }
 
   /**
@@ -7377,34 +7383,35 @@ export class GameModel {
       : undefined;
   }
 
-  /** Astra's lead to the unfound first story place, checked only as the explored area grows. */
+  /**
+   * Astra's lead to the first story place, once the mapped share reaches the galaxy's draw. The
+   * share is measured only as the explored area grows.
+   */
   private offerStoryLead(f: FlightState): void {
     const progress = this.state.progress[f.galaxy];
-    if (progress.storyLead !== undefined || progress.explored === this.storyLeadChecked) {
+    if (progress.storyLead !== undefined) {
       return;
     }
-    this.storyLeadChecked = progress.explored;
-    if (
-      exploredPercent(progress.explored) < storyLeadPercent(f.galaxy, f.seed) ||
-      this.firstStoryPlace(f) === undefined
-    ) {
+    if (progress.explored !== this.storyLeadChecked) {
+      this.storyLeadChecked = progress.explored;
+      this.storyLeadDue = exploredPercent(progress.explored) >= storyLeadPercent(f.galaxy, f.seed);
+    }
+    const place = this.storyLeadDue ? this.leadPlace(f) : undefined;
+    if (!place) {
       return;
     }
-    placeOpener(this.content, progress, f);
-    if (!this.unfoundStoryPlace(f)) {
-      return;
-    }
-    this.talk.guidancePool(storyLeadPool(f.galaxy), {
+    this.talk.guidancePool(storyLeadId(f.galaxy), storyLeadPool(f.galaxy, place.seen), {
       onFirstShowing: () => this.revealStoryLead(f),
+      // Seen since it was queued, the place takes a line of the other set.
       relevant: () =>
         this.state.flight === f &&
-        (progress.storyLead !== undefined || this.unfoundStoryPlace(f) !== undefined),
+        (progress.storyLead !== undefined || this.leadPlace(f)?.seen === place.seen),
     });
   }
 
   /** Puts the place on the map where it stands, and tracks it over nothing or the story quest. */
   private revealStoryLead(f: FlightState): void {
-    const place = this.unfoundStoryPlace(f);
+    const place = this.leadPlace(f);
     if (!place) {
       return;
     }

@@ -30,16 +30,20 @@ const FIRST: Readonly<Record<GalaxyNumber, readonly string[]>> = {
   6: ["phantomSettlement1", "phantomSettlement2", "phantomSettlement3"],
 };
 
-/** A new flight, Ada beyond the reveal radius of the first places, which stand near the launch. */
+/** A new flight, Ada near the charting circle's edge beyond the reveal radius of the first places. */
 function flying(galaxy: GalaxyNumber): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.startGalaxy(galaxy);
   const flight = model.state.flight!;
-  flight.player = { x: 0, y: 23_000 };
-  for (const site of sites(model)) {
-    expect(worldDistance(flightWorldContext(flight), flight.player, site)).toBeGreaterThan(UNSEEN);
-  }
+  flight.player = Array.from({ length: 24 }, (_, index) => ({
+    x: Math.cos((index * Math.PI) / 12) * 23_000,
+    y: Math.sin((index * Math.PI) / 12) * 23_000,
+  })).find((point) =>
+    sites(model).every(
+      (site) => worldDistance(flightWorldContext(flight), point, site) > 2 * UNSEEN,
+    ),
+  )!;
   return model;
 }
 
@@ -86,6 +90,14 @@ const threshold = (model: GameModel) =>
 
 const leading = (model: GameModel) =>
   model.conversation?.key.startsWith(storyLeadId(model.state.flight!.galaxy)) ?? false;
+
+/** The set the showing lead's first line comes from. */
+const shownSet = (model: GameModel) =>
+  storyLeadPool(model.state.flight!.galaxy, true).some(
+    ({ lines }) => lines[0]!.text === model.conversation!.text,
+  )
+    ? "seen"
+    : "unseen";
 
 /** Idles in open space, reading every line, until Astra's lead shows. */
 function awaitLead(model: GameModel, seconds = 60): boolean {
@@ -167,10 +179,14 @@ describe("the drawn percentage", () => {
 });
 
 describe("Astra's lead copy", () => {
-  it("plays player-copy.md's two exchanges for each galaxy", () => {
-    const copy = gameplayDoc("player-copy.md").replace(/\s+/g, " ");
+  it.each([
+    [false, "Not yet seen. These", "Already seen, with"],
+    [true, "Already seen, with", "First landmark chart"],
+  ])("plays player-copy.md's two exchanges a galaxy with the place seen %s", (seen, from, to) => {
+    const doc = gameplayDoc("player-copy.md");
+    const copy = doc.slice(doc.indexOf(from), doc.indexOf(to)).replace(/\s+/g, " ");
     for (const galaxy of GALAXY_NUMBERS) {
-      const pool = storyLeadPool(galaxy);
+      const pool = storyLeadPool(galaxy, seen);
       expect(pool).toHaveLength(2);
       for (const { lines } of pool) {
         const [astra, ada] = lines;
@@ -186,7 +202,7 @@ describe("Astra's lead copy", () => {
       seedLaunches(seed);
       heard.add(led(4).conversation!.text);
     }
-    expect(heard).toEqual(new Set(storyLeadPool(4).map(({ lines }) => lines[0]!.text)));
+    expect(heard).toEqual(new Set(storyLeadPool(4, false).map(({ lines }) => lines[0]!.text)));
   });
 });
 
@@ -263,13 +279,12 @@ describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) =
   });
 });
 
-describe("a place found before the line shows", () => {
+describe("the line's set", () => {
   it.each([
-    [undefined, true],
-    ["sensed", false],
-    ["identified", false],
-    ["known", false],
-  ] as const)("found as %s, the waiting line plays: %s", (found, plays) => {
+    [undefined, "unseen"],
+    ["sensed", "unseen"],
+    ["identified", "seen"],
+  ] as const)("for a place %s since the line was queued is %s", (found, set) => {
     const model = flying(4);
     // Another line shows first, so Astra's lead waits its turn.
     model.step(0.1, IDLE);
@@ -278,13 +293,56 @@ describe("a place found before the line shows", () => {
     model.step(0.1, IDLE);
     expect(leading(model)).toBe(false);
     const progress = model.state.progress[4];
-    if (found === "known") {
-      progress.known.push("elderLoom");
-    } else if (found) {
+    if (found) {
       (progress.markerKnowledge ??= {}).elderLoom = found;
     }
-    expect(awaitLead(model, 30)).toBe(plays);
-    expect(progress.storyLead).toBe(plays ? "elderLoom" : undefined);
+    expect(awaitLead(model)).toBe(true);
+    expect(shownSet(model)).toBe(set);
+    expect(mapPlace(model)).toMatchObject({
+      identified: set === "seen",
+      taskCategory: "story",
+      tracked: "story",
+    });
+    model.dismissConversation();
+    progress.known.push("elderLoom");
+    expect(awaitLead(model, 20)).toBe(false);
+  });
+
+  it.each(GALAXY_NUMBERS)(
+    "is the seen one in galaxy %i for a place seen without a visit",
+    (galaxy) => {
+      const model = flying(galaxy);
+      const store = (model.state.progress[galaxy].markerKnowledge ??= {});
+      for (const id of FIRST[galaxy]) {
+        store[id] = "identified";
+      }
+      explore(model, threshold(model));
+      expect(awaitLead(model)).toBe(true);
+      expect(shownSet(model)).toBe("seen");
+      expect(mapPlace(model)).toMatchObject({ identified: true, taskCategory: "story" });
+    },
+  );
+
+  it("waits while the place is on screen", () => {
+    const model = flying(4);
+    explore(model, threshold(model));
+    const flight = model.state.flight!;
+    const [site] = sites(model);
+    const away = { ...flight.player };
+    flight.player = { x: site!.x + 300, y: site!.y };
+    expect(awaitLead(model, 20)).toBe(false);
+    model.markerTargetDisplayed("elderLoom");
+    flight.player = away;
+    expect(awaitLead(model)).toBe(true);
+    expect(shownSet(model)).toBe("seen");
+  });
+
+  it("does not play once the quest has started", () => {
+    const model = flying(3);
+    explore(model, threshold(model));
+    Object.assign(model.state.progress[3], { introduced: true, stage: 1 });
+    model.state.progress[3].known.push("whale");
+    expect(awaitLead(model, 20)).toBe(false);
   });
 });
 

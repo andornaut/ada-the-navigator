@@ -27,7 +27,6 @@ import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { NEEDLE_CADENCE } from "./needle/runtime/index.ts";
-import { readRequiredPlan } from "./requiredEncounterPlans.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { flightStationContext, type StationSite, worldStationInCell } from "./stations/index.ts";
 import type { FlightInput, FlightState, SpaceObject } from "./types.ts";
@@ -477,10 +476,10 @@ describe("guards fire back wherever Ada attacks from", () => {
     const flight = model.state.flight!;
     model.state.dialogue = null;
     outlastGrace(model);
-    const pending = readRequiredPlan(flight, "growers")!;
-    flight.freshDistance = content.tuning.introFreshDistance;
-    model.step(SIMULATION_STEP_SECONDS, idle);
-    const leader = flight.objects.find((actor) => actor.id === pending.leader.id)!;
+    const { x, y } = flight.objects.find(({ id }) => id === "growers")!;
+    flight.player = { x, y };
+    worldSyncFlightRegion(flightWorldContext(flight), content, flight);
+    const leader = flight.objects.find(({ id }) => id === "route:growers")!;
     expect(leader.enemy?.archetype).toBe("frigate");
     expect(routeBlocked("growers", flight)).toBe(true);
     flight.objects = flight.objects.filter(
@@ -581,7 +580,8 @@ describe("guards fire back wherever Ada attacks from", () => {
     expect(station).toMatchObject(site);
     // Isolate the firing lane after the real station's local chunks have loaded.
     const enemy = frigate(1, "ambient-frigate", { x: site.x + 420, y: site.y });
-    flight.objects = [station, enemy];
+    const places = flight.objects.filter(({ kind }) => kind === "destination");
+    flight.objects = [station, enemy, ...places];
     flight.shots = [];
     const { answered, hit } = answerTime(model, enemy, 8);
     expect(hit).toBe(true);

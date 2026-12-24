@@ -13,7 +13,7 @@ export const STORY_SPACING = {
 
 /** A chapter's story places: the places its steps send Ada to. */
 export interface ChapterStoryPlaces {
-  /** In step order. The first keeps its existing placement. */
+  /** In step order. The first has its own placement (gameplay/rules.md "First story place"). */
   readonly places: readonly string[];
   /** Places that keep their own placement rules; the others still keep their spacing. */
   readonly own: readonly string[];

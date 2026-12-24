@@ -126,6 +126,7 @@ describe("hidden required encounter storage", () => {
     const { flight, model, plan, progress } = fixture(1);
     storeRequiredPlan(progress, flight, plan);
     const seed = flightEncounterSeed(flight);
+    progress.markerKnowledge = { growers: "sensed" };
     flight.dangerFor = 0;
     model.returnHome();
     expect(model.state.mode).toBe("home");

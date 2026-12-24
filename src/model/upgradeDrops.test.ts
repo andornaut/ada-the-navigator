@@ -295,7 +295,7 @@ describe("ammo pack drops", () => {
     const before = gainSnapshot(model.state.economy.paints, model.ship);
     model.step(0.01, idle);
     const gains = itemGains(false, before, gainSnapshot(model.state.economy.paints, model.ship));
-    expect(model.state.flight!.objects).toHaveLength(0);
+    expect(model.state.flight!.objects.filter(({ kind }) => kind === "pickup")).toHaveLength(0);
     expect(model.state.flight!.ammo.multiLaser).toBe(5 + worldAmmoPack(ECONOMY, "multiLaser"));
     expect(model.state.economy.ammo.multiLaser).toBe(5 + worldAmmoPack(ECONOMY, "multiLaser"));
     expect(gains).toEqual([]);
@@ -354,7 +354,7 @@ describe("collecting an upgrade pickup", () => {
 
   it("gives the one level left to both the economy and the flight, an item notice's gain", () => {
     const { gains, model } = onlyLeft("shield");
-    expect(model.state.flight!.objects).toHaveLength(0);
+    expect(model.state.flight!.objects.filter(({ kind }) => kind === "pickup")).toHaveLength(0);
     expect(model.state.economy.levels.shield).toBe(2);
     expect(model.state.flight!.levels.shield).toBe(2);
     expect(gains).toEqual([{ kind: "level", level: 2, track: "shield" }]);

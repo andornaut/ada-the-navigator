@@ -92,6 +92,7 @@ import { reserveWhirlpoolDiskSite } from "./whirlpoolSounder.ts";
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
 export { type FlightAudio, takeFlightAudio } from "./flightAudio.ts";
 
+import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { magnitude } from "../../lib/index.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
@@ -107,6 +108,7 @@ import type {
 import { leveledValue, shipTuning } from "../upgrades.ts";
 import { markVisited } from "../visited.ts";
 import { enemies } from "./enemyStep.ts";
+import { firstStorySites } from "./firstStoryPlace.ts";
 import {
   arrivalPoints,
   combat,
@@ -193,6 +195,7 @@ export { pickupTouched } from "./adaContactQueries.ts";
 export { activeEnemyBeams } from "./beams/enemyBeams.ts";
 export { dockFlight, inDockRange, undockFlight } from "./berth.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
+export { drawFirstStorySite } from "./firstStoryPlace.ts";
 export {
   arrivalGraceActive,
   beginArrivalGrace,
@@ -693,6 +696,9 @@ export function populateRequiredFlight(
   return result;
 }
 
+/** First story places a blocked launch tries before it fails. */
+const REPLAN_DRAWS = 8;
+
 /**
  * Plans undiscovered sites again without their remembered positions, for a launch those
  * positions block. Only a plan that succeeds replaces them, all together; a blocked one changes
@@ -705,17 +711,31 @@ export function replanRequiredFlight(
   flight: FlightState,
   held?: string,
 ): RequiredRoutePlanningResult {
-  const replanned: GalaxyProgress = {
-    ...progress,
-    requiredSites: Object.fromEntries(
-      Object.entries(progress.requiredSites ?? {}).filter(
-        ([id]) => id === held || !siteIds.includes(id),
-      ),
+  const kept = Object.fromEntries(
+    Object.entries(progress.requiredSites ?? {}).filter(
+      ([id]) => id === held || !siteIds.includes(id),
     ),
-  };
-  const result = populateRequiredFlight(content, replanned, siteIds, flight);
-  if (result.status === "planned") {
-    progress.requiredSites = replanned.requiredSites!;
+  );
+  const first = FIRST_STORY_PLACES[flight.galaxy];
+  const draws =
+    first !== undefined && siteIds.includes(first) && first !== held
+      ? firstStorySites(content, flight)
+      : [null];
+  let result: RequiredRoutePlanningResult = { siteId: siteIds[0]!, status: "blocked" };
+  let tries = REPLAN_DRAWS;
+  for (const point of draws) {
+    const replanned: GalaxyProgress = {
+      ...progress,
+      requiredSites: { ...kept, ...(point ? { [first!]: point } : {}) },
+    };
+    result = populateRequiredFlight(content, replanned, siteIds, flight);
+    if (result.status === "planned") {
+      progress.requiredSites = replanned.requiredSites!;
+      break;
+    }
+    if (--tries === 0) {
+      break;
+    }
   }
   return result;
 }
