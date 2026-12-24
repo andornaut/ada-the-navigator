@@ -270,44 +270,52 @@ A step with both blasts plays the enemy's.
 
 ### Warp voice
 
-A low rumble builds as the tunnel opens, booms at the flash and winds down as
-Ada arrives. It replaces the former departure and arrival sweeps.
+Deep swells open and close as the tunnel builds. At the jump a struck cable
+twangs over a boom, then a slow, wobbling wow sinks away and its wobble slows.
+Every part is pitched: no noise.
 
-| Phase     | Starts                                                                                                                   | Ends                           |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| Power-up  | The warp transition starts                                                                                               | At the boom, with a 50 ms fade |
-| Boom      | The peak of the departure flash. Without one, the peak of the arrival flash. Without either, the destination is revealed | 1.9 s later                    |
-| Wind-down | 170 ms after the boom. None without a flight at the destination                                                          | 1.2 s later                    |
+| Phase | Starts                                                                                                                   | Ends                           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| Swell | The warp transition starts                                                                                               | At the jump, with a 40 ms fade |
+| Jump  | The peak of the departure flash. Without one, the peak of the arrival flash. Without either, the destination is revealed | 3.8 s later                    |
 
-| Phase     | Part            | Pitch or filter  | Moves over | Gain   |
-| --------- | --------------- | ---------------- | ---------- | ------ |
-| Power-up  | Rumble          | 44 to 74 Hz      | 850 ms     | 0.0048 |
-| Power-up  | Noise, low-pass | 140 to 1100 Hz   | 850 ms     | 0.0105 |
-| Power-up  | Triangle        | 160 to 640 Hz    | 850 ms     | 0.0013 |
-| Power-up  | Triangle        | 241 to 965 Hz    | 850 ms     | 0.0009 |
-| Boom      | Thud            | 130 toward 31 Hz |            | 0.0153 |
-| Boom      | Noise, low-pass | 2600 to 110 Hz   | 900 ms     | 0.0146 |
-| Wind-down | Noise, bandpass | 1500 to 220 Hz   | 1 s        | 0.0061 |
+| Phase | Part  | Pitch             | Gain   | Level over time                            | Fade in | Fade out | Duration       |
+| ----- | ----- | ----------------- | ------ | ------------------------------------------ | ------- | -------- | -------------- |
+| Swell | Wow   | 55 to 82.5 Hz     | 0.0044 | 0.25 + 0.75 x (time / 900 ms) to power 1.2 | 60 ms   | 40 ms    | Until the jump |
+| Jump  | Wow   | 110 to 41 Hz      | 0.0030 | Decays, time constant 1 s                  | 10 ms   | 500 ms   | 3.2 s          |
+| Jump  | Cable | 3800 toward 82 Hz | 0.0047 | Decays, time constant 320 ms               | 1 ms    | 100 ms   | 1.4 s          |
+| Jump  | Boom  | 130 toward 38 Hz  | 0.0092 | Decays, time constant 600 ms               | 4 ms    | 100 ms   | 2 s            |
 
-- Every move is exponential in frequency and follows a smoothstep in time.
-  The thud instead closes on 31 Hz with a 90 ms time constant.
-- The power-up's level rises as (time / 850 ms) to the power 1.7. The rumble
-  starts from 0.1 of its gain, the noise from 0.05 and the triangles from 0,
-  after a 30 ms fade-in. From 850 ms it holds at full level and pitch until the
-  boom, however long the destination takes to load.
-- Rumble is sines at 1, 2, 3, 4 and 6 times the pitch, at 1, 0.7, 0.5, 0.3 and
-  0.15 of the gain. Thud is sines at 1, 2, 3 and 4 times, at 1, 0.5, 0.3 and 0.15.
-- The thud fades in over 12 ms, decays with a 500 ms time constant and fades out
-  over its last 100 ms.
-- The boom's noise fades in over 8 ms, decays with a 340 ms time constant and
-  fades out over the last 300 ms of its 1.8 s.
-- The wind-down rises over 200 ms, decays with a 330 ms time constant and fades
-  out over its last 200 ms.
-- Noise is uniform between plus and minus the gain, before the filter. Q is 0.9
-  for the power-up, 0.75 for the boom and 1.2 for the wind-down, as plain ratios.
-  Its buffer is at least 2 s long so a repeat is not heard.
-- In reduced motion the power-up starts with the still transition, the boom plays
-  at 400 ms and the wind-down follows as above.
+- Wow is two tones, the second at 1.007 times the pitch. Each is sines at 1 to 8
+  times its pitch, each at 1 / its number of the gain. Both go through one
+  second-order low-pass filter with a Q of 1.6 as a plain ratio (4.1 dB for a Web
+  Audio filter).
+- A wobble moves both the wow's pitch and its filter. The filter runs from
+  130 Hz at the wobble's low point to 1050 Hz at its high point, exponentially.
+- Pitch, filter and wobble rate move exponentially between their two values.
+
+| Wow   | Pitch progress                          | Wobble rate   | Rate progress                   | Pitch wobble | Wobble starts at |
+| ----- | --------------------------------------- | ------------- | ------------------------------- | ------------ | ---------------- |
+| Swell | Smoothstep over 950 ms                  | 2.8 to 5.5 Hz | Smoothstep over 950 ms          | 2%           | Its low point    |
+| Jump  | Smoothstep over 2.6 s, to the power 0.7 | 5.5 to 1.8 Hz | (Time / 2.8 s) to the power 0.8 | 4.5%         | Its high point   |
+
+- Past the end of a move the value holds, so the swell keeps wobbling at full
+  level until the jump, however long the destination takes to load.
+- Cable is sines at 1, 2.01 and 3.03 times the pitch, at 1, 0.5 and 0.25 of the
+  gain. Its pitch is 82 + 3718 / (1 + time / 12 ms) to the power 1.15.
+- Boom is sines at 1, 2 and 3 times the pitch, at 1, 0.45 and 0.25 of the gain.
+  It closes on 38 Hz with a 100 ms time constant.
+- The jump's wow and cable echo. Each repeat is the one before through a
+  one-pole low-pass filter, at a fraction of its level.
+
+| Echo  | Repeats | Apart  | Level of the one before | Low-pass |
+| ----- | ------- | ------ | ----------------------- | -------- |
+| Wow   | 3       | 200 ms | 0.3                     | 1200 Hz  |
+| Cable | 4       | 240 ms | 0.45                    | 2500 Hz  |
+
+- In reduced motion the swell starts with the still transition and the jump
+  plays at 400 ms.
+- The jump plays out in full after Ada arrives, under the flight cues.
 - A warp that is cancelled fades its sound out over 100 ms.
 
 ### Rock break voice
