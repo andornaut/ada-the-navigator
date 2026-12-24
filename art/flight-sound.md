@@ -318,6 +318,8 @@ Every part is pitched: no noise.
 - In reduced motion the swell starts with the still transition and the jump
   plays at 400 ms.
 - The jump plays out in full after Ada arrives, under the flight cues.
+- When a second warp's jump sounds during the first one's, the first fades out
+  over 100 ms.
 - A warp that is cancelled fades its sound out over 100 ms.
 
 ### Rock break voice
