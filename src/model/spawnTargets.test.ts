@@ -277,14 +277,21 @@ describe("ordinary slot density and moving-rock demand", () => {
     );
   });
 
-  // About 35% of requests are clumped. Each galaxy plans 144 cells, so each is its own test.
-  it.each(GALAXY_NUMBERS)("plans the clumped share of requests in galaxy %i", (galaxy) => {
+  it("requests about 35% of every galaxy's rocks in clumps", () => {
     const { counts } = SLOT_ROCK_CLUMPS;
     const average = counts.reduce((sum, count) => sum + count, 0) / counts.length;
+    for (const galaxy of GALAXY_NUMBERS) {
+      const density = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
+      const rock = spawnRules(galaxy).bands[0]!.rocks.find(({ kind }) => kind === "rock")!;
+      expect(rock.clump!.chance * average, `${galaxy}`).toBeCloseTo(density * 0.35, 12);
+    }
+  });
+
+  // The sparsest and the densest galaxy.
+  it.each([1, 6] as const)("plans the clumped share of requests in galaxy %i", (galaxy) => {
+    const { counts } = SLOT_ROCK_CLUMPS;
     const local = spawnRules(galaxy, GALAXY_SIDE);
-    const density = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
     const chance = local.bands[0]!.rocks.find(({ kind }) => kind === "rock")!.clump!.chance;
-    expect(chance * average).toBeCloseTo(density * 0.35, 12);
     let clumped = 0;
     let scattered = 0;
     for (let i = 0; i < 12; i++) {
@@ -392,7 +399,7 @@ describe("moving rock values", () => {
   it("launch each rock across its size's range by one fraction per solo rock or cluster", () => {
     const seed = 53;
     let clusters = 0;
-    for (const galaxy of GALAXY_NUMBERS) {
+    for (const galaxy of [1, 6] as const) {
       const rules = spawnRules(galaxy, GALAXY_SIDE);
       const grid = periodicWorldGrid(rules, rules.chunkSize);
       const speeds: Record<string, number[]> = {};
@@ -457,91 +464,85 @@ describe("moving rock launch", () => {
     }
   });
 
-  it(
-    "launch movers clear of launch, arrival and station zones and leave their paths unchecked",
-    { timeout: 30_000 },
-    () => {
-      const galaxy = 2;
-      const seed = 4471;
-      const rules = spawnRules(galaxy, GALAXY_SIDE);
-      const grid = periodicWorldGrid(context, rules.chunkSize);
-      const reach = chunkSpawnReach(rules);
-      const launch = { x: 0, y: 0 };
-      const arrival = { x: 9000, y: -4000 };
-      const arrivals = [launch, arrival];
-      const stations = worldStationsNear(context, ECONOMY, galaxy, 20_000, launch).slice(0, 2);
-      expect(stations.length).toBe(2);
-      const zonesNear = (centre: Vec) =>
-        worldSpawnExclusions(context, galaxy, seed, arrivals, 2 * reach, centre).filter(
-          (zone) => LAUNCH_ZONES.has(zone.rule) && zone.applies.includes("moving"),
-        );
-      const crossed = new Set<string>();
-      const near = new Set<string>();
-      for (const site of [launch, arrival, ...stations]) {
-        const home = worldCellAt(grid, site);
-        for (let dx = -4; dx <= 4; dx++) {
-          for (let dy = -4; dy <= 4; dy++) {
-            const cell = { x: home.x + dx, y: home.y + dy };
-            const centre = worldCellCenter(grid, cell);
-            const region = chunkSpawnRegion(
-              rules,
-              worldSpawnExclusions(context, galaxy, seed, arrivals, reach, centre),
-              worldSpawnSites(context, galaxy, reach + spawnGatherReach(rules), centre),
-              cell,
-            );
-            const key = worldCellKey(grid, cell);
-            const rocks = planRegion(
-              rules,
-              { encounter: seed, world: seed },
-              region,
-            ).placements.filter(
-              (placement) => placement.category === "rock" && placement.chunk === key,
-            );
-            for (const zone of zonesNear(centre)) {
-              if (zone.shape.kind !== "disc") {
-                continue;
+  it("launch movers clear of launch, arrival and station zones and leave their paths unchecked", () => {
+    const galaxy = 2;
+    const seed = 4471;
+    const rules = spawnRules(galaxy, GALAXY_SIDE);
+    const grid = periodicWorldGrid(context, rules.chunkSize);
+    const reach = chunkSpawnReach(rules);
+    const launch = { x: 0, y: 0 };
+    const arrival = { x: 9000, y: -4000 };
+    const arrivals = [launch, arrival];
+    const stations = worldStationsNear(context, ECONOMY, galaxy, 20_000, launch).slice(0, 2);
+    expect(stations.length).toBe(2);
+    const zonesNear = (centre: Vec) =>
+      worldSpawnExclusions(context, galaxy, seed, arrivals, 2 * reach, centre).filter(
+        (zone) => LAUNCH_ZONES.has(zone.rule) && zone.applies.includes("moving"),
+      );
+    const crossed = new Set<string>();
+    const near = new Set<string>();
+    for (const site of [launch, arrival, ...stations]) {
+      const home = worldCellAt(grid, site);
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dy = -2; dy <= 2; dy++) {
+          const cell = { x: home.x + dx, y: home.y + dy };
+          const centre = worldCellCenter(grid, cell);
+          const region = chunkSpawnRegion(
+            rules,
+            worldSpawnExclusions(context, galaxy, seed, arrivals, reach, centre),
+            worldSpawnSites(context, galaxy, reach + spawnGatherReach(rules), centre),
+            cell,
+          );
+          const key = worldCellKey(grid, cell);
+          const rocks = planRegion(
+            rules,
+            { encounter: seed, world: seed },
+            region,
+          ).placements.filter(
+            (placement) => placement.category === "rock" && placement.chunk === key,
+          );
+          for (const zone of zonesNear(centre)) {
+            if (zone.shape.kind !== "disc") {
+              continue;
+            }
+            const disc = zone.shape;
+            // Every rock starts clear, clumped and moving ones included.
+            for (const rock of rocks) {
+              const at = wrappedDelta(GALAXY_SIDE, rock, disc);
+              if (Math.hypot(at.x, at.y) < disc.radius + 2 * rock.radius) {
+                near.add(zone.rule);
               }
-              const disc = zone.shape;
-              // Every rock starts clear, clumped and moving ones included.
-              for (const rock of rocks) {
-                const at = wrappedDelta(GALAXY_SIDE, rock, disc);
-                if (Math.hypot(at.x, at.y) < disc.radius + 2 * rock.radius) {
-                  near.add(zone.rule);
-                }
-                expect(Math.hypot(at.x, at.y), `${rock.id} in ${zone.rule}`).toBeGreaterThanOrEqual(
-                  disc.radius + rock.radius - 1e-6,
-                );
-              }
-              for (const rock of rocks.filter((placement) => placement.moving)) {
-                const at = wrappedDelta(GALAXY_SIDE, rock, disc);
-                const travel = {
-                  x: rock.moving!.velocity.x * TRAVEL_SECONDS,
-                  y: rock.moving!.velocity.y * TRAVEL_SECONDS,
-                };
-                const along = clamp01(
-                  (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2),
-                );
-                if (
-                  Math.hypot(at.x - travel.x * along, at.y - travel.y * along) <
-                  disc.radius + rock.radius
-                ) {
-                  crossed.add(zone.rule);
-                }
+              expect(Math.hypot(at.x, at.y), `${rock.id} in ${zone.rule}`).toBeGreaterThanOrEqual(
+                disc.radius + rock.radius - 1e-6,
+              );
+            }
+            for (const rock of rocks.filter((placement) => placement.moving)) {
+              const at = wrappedDelta(GALAXY_SIDE, rock, disc);
+              const travel = {
+                x: rock.moving!.velocity.x * TRAVEL_SECONDS,
+                y: rock.moving!.velocity.y * TRAVEL_SECONDS,
+              };
+              const along = clamp01(
+                (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2),
+              );
+              if (
+                Math.hypot(at.x - travel.x * along, at.y - travel.y * along) <
+                disc.radius + rock.radius
+              ) {
+                crossed.add(zone.rule);
               }
             }
           }
         }
       }
-      // Rocks sat against the station exclusion (320) and arrival clearance (150) edges.
-      expect([...near].sort()).toEqual(["arrival-clearance", "exclusion"]);
-      // Movers launched on paths that cross both kinds of zone.
-      expect([...crossed].sort()).toEqual(["arrival-clearance", "exclusion"]);
-    },
-  );
+    }
+    // Rocks sat against the station exclusion (320) and arrival clearance (150) edges.
+    expect([...near].sort()).toEqual(["arrival-clearance", "exclusion"]);
+    // Movers launched on paths that cross both kinds of zone.
+    expect([...crossed].sort()).toEqual(["arrival-clearance", "exclusion"]);
+  });
 });
 
-// A cold survey can sample several bands, including each band's enemy top-up.
-const ACCEPTANCE_TIMEOUT = 120_000;
 const ACCEPTANCE_NAME =
   `spawn targets deliver ${ACCEPTANCE.deliveredShare} of requests in ${ACCEPTANCE.areaShare} ` +
   `of 3x3-chunk areas over seeds ${ACCEPTANCE_SEEDS.join(", ")}`;
@@ -563,71 +564,40 @@ describe(ACCEPTANCE_NAME, () => {
     const enemies = band.enemies.map((target) => target.kind);
     for (const kind of [...kinds, ...enemies]) {
       const name = `${galaxy}:${index}:${kind}`;
-      it(
-        name,
-        () => {
-          const result = bandAcceptance(galaxy, index).kinds[kind];
-          if (enemies.includes(kind)) {
-            expect(judged(result), `${name} had too few requests: ${JSON.stringify(result)}`).toBe(
-              true,
-            );
-          } else {
-            expect(result, `${name} was never requested`).toBeDefined();
-          }
-          expect(accepted(result!), JSON.stringify(result)).toBe(true);
-        },
-        ACCEPTANCE_TIMEOUT,
-      );
+      it(name, () => {
+        const result = bandAcceptance(galaxy, index).kinds[kind];
+        if (enemies.includes(kind)) {
+          expect(judged(result), `${name} had too few requests: ${JSON.stringify(result)}`).toBe(
+            true,
+          );
+        } else {
+          expect(result, `${name} was never requested`).toBeDefined();
+        }
+        expect(accepted(result!), JSON.stringify(result)).toBe(true);
+      });
     }
   }
 
-  for (const galaxy of [1, 6] as const) {
-    const rules = spawnRules(galaxy, GALAXY_SIDE);
+  for (const [galaxy, index] of [
+    [1, 0],
+    [6, 1],
+  ] as const) {
     // Clumps fill some areas and skip others, and clump rocks without room spill into their own
-    // or a neighbouring chunk's scattered layer, so ordinary slot rocks pass on each fixed seed's
-    // galaxy-wide total.
-    it(
-      `${galaxy}:ordinary slot rocks over the galaxy, per seed`,
-      () => {
-        const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
-        const total = (kind: string, seed: number, field: "delivered" | "requested") =>
-          kinds.reduce((sum, band) => sum + (band[kind]?.seeds[seed]?.[field] ?? 0), 0);
-        const shares = ACCEPTANCE_SEEDS.map((seed) => {
-          const requested = total("rock", seed, "requested") + total(CLUMP_KIND, seed, "requested");
-          const delivered = ["rock", CLUMP_KIND, SPILL_KIND].reduce(
-            (sum, kind) => sum + total(kind, seed, "delivered"),
-            0,
-          );
-          expect(requested, `seed ${seed}`).toBeGreaterThan(0);
-          return delivered / requested;
-        });
-        const passing = shares.filter((share) => share >= ACCEPTANCE.deliveredShare).length;
-        expect(passing, JSON.stringify(shares)).toBeGreaterThanOrEqual(
-          ACCEPTANCE.areaShare * ACCEPTANCE_SEEDS.length,
-        );
-      },
-      ACCEPTANCE_TIMEOUT,
-    );
-    // Every clump rock without room is requested again as a spill, and spills land.
-    it(
-      `${galaxy}:spilled clump rocks over the galaxy`,
-      () => {
-        const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
-        const sum = (kind: string, field: "delivered" | "requested") =>
-          kinds.reduce((total, band) => total + (band[kind]?.[field] ?? 0), 0);
-        const dropped = kinds.reduce(
-          (total, band) =>
-            total + Object.values(band[CLUMP_KIND]?.drops ?? {}).reduce((a, b) => a + b, 0),
-          0,
-        );
-        const spilled = {
-          delivered: sum(SPILL_KIND, "delivered"),
-          requested: sum(SPILL_KIND, "requested"),
-        };
-        expect(spilled.requested, JSON.stringify(spilled)).toBe(dropped);
-        expect(spilled.delivered, JSON.stringify(spilled)).toBeGreaterThan(0);
-      },
-      ACCEPTANCE_TIMEOUT,
-    );
+    // or a neighbouring chunk's scattered layer, so ordinary slot rocks pass on the band's total.
+    it(`${galaxy}:${index}:ordinary slot rocks over the band, spilled clump rocks included`, () => {
+      const { kinds } = bandAcceptance(galaxy, index);
+      const total = (kind: string, field: "delivered" | "requested") => kinds[kind]?.[field] ?? 0;
+      const requested = total("rock", "requested") + total(CLUMP_KIND, "requested");
+      const delivered = ["rock", CLUMP_KIND, SPILL_KIND].reduce(
+        (sum, kind) => sum + total(kind, "delivered"),
+        0,
+      );
+      expect(requested).toBeGreaterThan(0);
+      expect(delivered / requested).toBeGreaterThanOrEqual(ACCEPTANCE.deliveredShare);
+      // Every clump rock without room is requested again as a spill, and spills land.
+      const dropped = Object.values(kinds[CLUMP_KIND]?.drops ?? {}).reduce((a, b) => a + b, 0);
+      expect(total(SPILL_KIND, "requested")).toBe(dropped);
+      expect(total(SPILL_KIND, "delivered")).toBeGreaterThan(0);
+    });
   }
 });

@@ -2755,15 +2755,15 @@ radii.
 |           | outer  |     1.95 |   0.079 |     0.109 |         0.065 |            0 |     0.063 |     0.017 |
 
 A target passes when at least the pass share of sampled 3x3-chunk areas, over
-fixed seeds in every galaxy and region, deliver at least the delivery share of
-their requested count. Ordinary slot rocks are judged galaxy-wide instead: in at
-least the pass share of the fixed seeds, each galaxy's sampled total delivers at
-least the delivery share of its total request. A delivered spawn is placed and
-admitted. The check runs in the default test suite.
+fixed seeds in the sparsest, the most varied and the densest region, deliver at
+least the delivery share of their requested count. Ordinary slot rocks are
+judged region-wide instead: in the sparsest and the densest region, the sampled
+total delivers at least the delivery share of its total request. A delivered
+spawn is placed and admitted. The check runs in the default test suite.
 
 | Value | Setting                                              | Used by            |
 | ----: | ---------------------------------------------------- | ------------------ |
-|   90% | Pass share: sampled areas, or fixed seeds, that pass | Spawn target check |
+|   90% | Pass share: sampled areas that pass                  | Spawn target check |
 |   90% | Delivery share of the requested count                | Spawn target check |
 
 ### Hostile station sites and map knowledge

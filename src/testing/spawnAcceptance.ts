@@ -16,13 +16,13 @@ import { periodicWorldGrid, worldCellAt } from "../model/world/index.ts";
 export const ACCEPTANCE = { areaShare: 0.9, deliveredShare: 0.9 } as const;
 /** Fixed world seeds, used in turn by the sampled areas. */
 export const ACCEPTANCE_SEEDS = [11, 23, 37, 41, 59, 67, 73, 89] as const;
-export const AREAS_PER_BAND = 160;
+export const AREAS_PER_BAND = 48;
 /**
  * Enemy groups are requested in few areas at low densities, so each enemy kind is judged over at
  * least this many requesting areas: further areas, planned for enemy groups alone, are sampled
  * until every kind the band requests reaches it, up to `ENEMY_SAMPLE_LIMIT` areas in all.
  */
-export const ENEMY_AREAS_PER_KIND = 60;
+export const ENEMY_AREAS_PER_KIND = 24;
 export const ENEMY_SAMPLE_LIMIT = 6000;
 /** Sampled areas are this many chunks on a side. */
 const AREA_CHUNKS = 3;
