@@ -503,6 +503,20 @@ Destroy the capital's hull to release the disk and resolve the
 swarm are separate threats. The disk is a separate pickup at the family's
 waypoint and can be collected only once.
 
+While the waypoint shows, the site always holds a living Manta Dreadnought or
+the collectible disk, so the quest can always go on. When the formation does not
+fit at the disk's site, use the first of these that works:
+
+1. Place it on another side of the site or farther out, close enough that Ada
+   meets it at the disk.
+2. Place Manta Dreadnought with fewer swarm ships, then with none, then without
+   its escorts.
+3. Move the disk and its waypoint to the nearest site where the formation fits.
+4. Release the disk without a fight or a heavy reward.
+
+This also repairs a save whose waypoint has neither. If Ada is already at the
+site, the formation enters from outside her view.
+
 Continue preserves the encounter, current flight damage and shown cues.
 Leaving Whirlpool during the unresolved encounter retains the surviving
 formation for re-entry. Once resolved, the boss stays resolved across
