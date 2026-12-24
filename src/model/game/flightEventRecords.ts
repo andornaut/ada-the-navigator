@@ -1,5 +1,5 @@
 /**
- * What a flight step's events record in progress and marker knowledge: guards a guard cue senses,
+ * What a flight step's events record in progress and marker knowledge: guards that block a place Ada reached,
  * which discoveries confirm a place, the Whirlpool whale freed of its debris, and Cartwheel's hub
  * counted among the discovered stations.
  */
@@ -8,6 +8,7 @@ import { liveEnemy } from "../geography.ts";
 import { HUB_STATION } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, SpaceObject } from "../types.ts";
+import { flightWorldContext, worldDistance } from "../world/index.ts";
 
 /**
  * Identifies each live, undisabled guard of route `routeId` that is not an escort, seen or not, so
@@ -27,6 +28,36 @@ export function identifyRouteGuards(
       store.get(guard.id) !== "identified"
     ) {
       store.set(guard.id, "identified");
+    }
+  }
+}
+
+/**
+ * Identifies every ship still holding the blockade of a Phantom settlement within `talkRange` of
+ * Ada. Those ships are admitted in turns, so no guard cue covers them.
+ */
+export function identifyBlockades(
+  store: TargetKnowledgeStore,
+  talkRange: number,
+  broken: readonly string[],
+  flight: FlightState,
+): void {
+  const phantom = flight.phantom;
+  if (!phantom) {
+    return;
+  }
+  for (const object of flight.objects) {
+    const ships = object.kind === "destination" ? phantom.blockades[object.id] : undefined;
+    if (
+      ships &&
+      !broken.includes(object.id) &&
+      worldDistance(flightWorldContext(flight), object, flight.player) <= talkRange
+    ) {
+      for (const id of ships) {
+        if (!phantom.resolvedIds.includes(id) && store.get(id) !== "identified") {
+          store.set(id, "identified");
+        }
+      }
     }
   }
 }

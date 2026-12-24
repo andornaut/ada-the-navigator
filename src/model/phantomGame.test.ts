@@ -8,7 +8,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
-import { activeEnemyBeams } from "./flight/index.ts";
+import { activeEnemyBeams, syncFlightRegion } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { ACTIVE_CHUNK_RADIUS } from "./geography.ts";
 import { validPhantomFlight, validPhantomProgress } from "./phantom/index.ts";
@@ -151,6 +151,25 @@ describe("Phantom GameModel initialization under test-only chapter admission", (
       expect(flight.time).toBe(0);
     });
   });
+
+  it.each(PHANTOM_DESTINATIONS)(
+    "identifies every ship of %s's blockade once Ada is within Talk range",
+    (id) => {
+      withPhantom((model) => {
+        const flight = model.state.flight!;
+        const settlement = represented(flight).find((object) => object.id === id)!;
+        flight.player = { x: settlement.x + 100, y: settlement.y };
+        endArrivalGrace(flight);
+        syncFlightRegion(CONTENT, flight);
+        model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+        const ships = flight.phantom!.blockades[id]!;
+        expect(ships.length).toBeGreaterThan(1);
+        expect(ships.map((ship) => flight.markerActors?.knowledge[ship])).toEqual(
+          ships.map(() => "identified"),
+        );
+      });
+    },
+  );
 
   it("preserves every actual blockade member and any retained notables across first-save Continue", () => {
     withPhantom((model) => {

@@ -420,6 +420,7 @@ import {
 } from "./explorationOffers.ts";
 import {
   discoveryConfirmation,
+  identifyBlockades,
   identifyRouteGuards,
   recordHubStation,
   whaleDebrisCleared,
@@ -5321,6 +5322,12 @@ export class GameModel {
           break;
       }
     }
+    identifyBlockades(
+      this.markerStore(f),
+      this.content.tuning.talkRange,
+      this.state.progress[6].phantom?.broken ?? [],
+      f,
+    );
     for (const event of events) {
       if (event.type === "earlyEncounterCue") {
         this.talk.encounterCue(
