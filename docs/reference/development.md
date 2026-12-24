@@ -51,7 +51,8 @@ tests/container/run exec env ADA_LAUNCH_SEED=<n> \
 ```
 
 Test files share each worker's loaded modules unless they replace a module, a
-global or the clock, which `src/build/testProjects.ts` reads from their source.
+global or the clock, which `src/build/testProjects.ts` reads from their source, or
+are on its list of large files.
 `src/testGlobals.ts` undoes a shared file's spies, freezes the game's data and
 fails a file that leaves a global, the clock or the environment changed. It
 cannot see a cache inside a module: a shared file calls a function that caches by
