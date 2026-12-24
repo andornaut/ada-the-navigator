@@ -209,8 +209,13 @@ view shows which way to go. Lookalikes are small patches of the same art
 elsewhere in the galaxy. Their density is even, so they point nowhere. Distances
 to and between lookalikes run from edge to edge.
 
-A blockaded settlement's smoke thins when Ada breaks its blockade, and stays
-thin. The smoke never hides a settlement, a blockade ship or Ada.
+When Ada breaks a settlement's blockade, the bank around it thins and stays
+thin. Its trail stays whole, so it still leads Ada there. The smoke never hides a
+settlement, a blockade ship or Ada.
+
+The settlements' trails keep a least distance between their middle lines, so no
+trail reaches another trail or its bank. Draw a trail's direction again until it
+does.
 
 Spent rocks read as drilled and worked out, so no one takes them for asteroids
 that hold ore or block the way.
@@ -237,8 +242,9 @@ All values are provisional tuning, in world units:
 | 1200 by 500 | Largest size of a lookalike                                                | Lookalikes                             |
 | 2500        | Least distance from a lookalike to a trail, its place or another lookalike | Lookalikes                             |
 | 1500        | Radius of the bank around a settlement                                     | Smoke banks                            |
-| 3 seconds   | Time the smoke takes to thin                                               | Smoke banks                            |
-| a quarter   | Share of the smoke left after it thins                                     | Smoke banks                            |
+| 1850        | Least distance between the middle lines of two trails                      | Smoke trails                           |
+| 3 seconds   | Time the bank takes to thin                                                | Smoke banks                            |
+| a quarter   | Share of the bank left after it thins                                      | Smoke banks                            |
 | 24          | Hull plates around the yard, denser near it                                | Scrap scatter                          |
 | 200 to 800  | Distance of a plate from the yard                                          | Scrap scatter                          |
 | a quarter   | Most of the screen a feature covers at its densest                         | Painted features except the seed drift |
