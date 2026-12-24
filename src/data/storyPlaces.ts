@@ -11,6 +11,9 @@ export const STORY_SPACING = {
   longestLeg: 12000,
 } as const;
 
+/** How far the whale family stands from its current's centre line (gameplay/rules.md). */
+export const FAMILY_CURRENT_DISTANCE = { least: 800, most: 1200 } as const;
+
 /** A chapter's story places: the places its steps send Ada to. */
 export interface ChapterStoryPlaces {
   /** In step order. The first has its own placement (gameplay/rules.md "First story place"). */

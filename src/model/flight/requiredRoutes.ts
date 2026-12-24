@@ -54,8 +54,10 @@ import {
   ensureDestinationAt as ensureFlightDestinationAt,
   isHeld,
   placeDestinationAhead as placeFlightDestinationAhead,
+  placedStoryPlaces,
   storyPlaceSpaced,
 } from "./destinationPlacement.ts";
+import { FAMILY, familyCurrentSites, familySiteOpen } from "./familyPlacement.ts";
 import {
   combat,
   FLIGHT_START,
@@ -769,6 +771,46 @@ export function restoreWhirlpoolSounder(
   restoreSounder(combat, content, actors, flight);
 }
 
+/**
+ * The whale family's site beside a current that leads back to Marlo, with its guard, or null to
+ * keep its saved site or the ordinary placement. A new site drops the saved ones that follow it.
+ */
+function placeBesideCurrent(
+  content: GameContent,
+  progress: GalaxyProgress,
+  projection: FlightState,
+  site: SpaceObject,
+  guard: SpaceObject,
+): ReturnType<typeof placeWhirlpoolFormation> {
+  const marlo = placedStoryPlaces(projection, ["whale"]).get("whale");
+  if (!familySiteOpen(progress, projection, marlo)) {
+    return null;
+  }
+  for (const point of familyCurrentSites(content, projection)) {
+    const from = worldDelta(flightWorldContext(projection), site, point);
+    const actor = structuredClone(guard);
+    for (const part of [actor, actor.enemy!.position, actor.enemy!.home]) {
+      part.x += from.x;
+      part.y += from.y;
+    }
+    const placed = placeWhirlpoolFormation(
+      content,
+      projection,
+      { ...site, ...point },
+      [actor],
+      true,
+    );
+    if (placed) {
+      delete progress.requiredSites?.[FAMILY];
+      if (!progress.known.includes("holodisk") && !progress.markerKnowledge?.holodisk) {
+        delete progress.requiredSites?.holodisk;
+      }
+      return placed;
+    }
+  }
+  return null;
+}
+
 /** Reserve the existing G3 route roles on a detached world before optional population. */
 export function planRequiredWhirlpoolRoutes(
   content: GameContent,
@@ -795,9 +837,13 @@ export function planRequiredWhirlpoolRoutes(
     for (const site of sites) {
       const leader = population.find((actor) => actor.id === `route:${site.id}`)!;
       const actors = [leader];
-      const placed = progress.requiredSites?.[site.id]
-        ? { actors, site }
-        : placeWhirlpoolFormation(content, projection, site, actors);
+      const beside =
+        site.id === FAMILY ? placeBesideCurrent(content, progress, projection, site, leader) : null;
+      const placed =
+        beside ??
+        (progress.requiredSites?.[site.id]
+          ? { actors, site }
+          : placeWhirlpoolFormation(content, projection, site, actors));
       if (!placed) {
         throw new RangeError(`No clear formation for required Whirlpool site ${site.id}`);
       }

@@ -116,7 +116,10 @@ export function ensureDestination(
 }
 
 /** A flight's placed story places, reserved sites included, by id. */
-function placedStoryPlaces(flight: FlightState, ids: readonly string[]): ReadonlyMap<string, Vec> {
+export function placedStoryPlaces(
+  flight: FlightState,
+  ids: readonly string[],
+): ReadonlyMap<string, Vec> {
   const placed = new Map<string, Vec>();
   for (const id of ids) {
     const site =
@@ -188,7 +191,7 @@ const CANDIDATE_STEP = CURRENTS.width[1] / 2;
  * A later place measured from a drawn first one keeps this far from the flight start, so its
  * guards, searched for up to DESTINATION_SEARCH_REACH away, stay clear of the arrival calm.
  */
-const LATER_START_DISTANCE = 5500;
+export const LATER_START_DISTANCE = 5500;
 /** How far the destination search moves a site from its target at most. */
 export const DESTINATION_SEARCH_REACH = CANDIDATE_RINGS * CANDIDATE_STEP;
 
