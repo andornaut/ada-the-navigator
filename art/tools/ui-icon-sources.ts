@@ -12,6 +12,7 @@ export const staticIcons = [
   "icon-aim-controls",
   "icon-browser-menu",
   "icon-cargo-20",
+  "icon-chart-20",
   "icon-fps-counter",
   "icon-holodisk",
   "icon-holodisk-20",

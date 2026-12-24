@@ -835,6 +835,7 @@ through 18 of its 20 px frame, zero-indexed. Its left and right bearings are
 | ------------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `icon-ore-20`                                    | A nugget and a pebble                                                     | Ore's palette ([ore nugget](cartwheel-props.md#ore-nugget)), rim lit `#e798cd`, shade `#d481b9`                                          |
 | `icon-cargo-20`                                  | A carry case with a handle and a latch, any item Ada carries or looks for | Lid in the Map's job orange `#feae34`, base `#c9781c`, handle `#ffd27a`, latch `#fff3d6`                                                 |
+| `icon-chart-20`                                  | A folded map with a trail and a cross, the charts Ada holds to sell       | Panels `#4fd0c0`, `#2b9d95` and `#43c0b2`, trail `#d6fff4`, cross `#fff3d6`                                                              |
 | `icon-tow-20`                                    | The tow hook on its line, a towed craft                                   | The tow line's core `#b8bfc9` and edge `#4f5462`                                                                                         |
 | `icon-cargo-20-disabled`, `icon-tow-20-disabled` | The same icons, unavailable                                               | The case, its handle and the hook core in the disabled mark `#9a96ad`, the case's base `#77738a`, its latch `#2f2d3d`, the ink edge kept |
 
@@ -843,9 +844,10 @@ through 18 of its 20 px frame, zero-indexed. Its left and right bearings are
 | Stardust body | `#f4d98a` |            12.16:1 |               10.44:1 |                  5.43:1 |         12.99:1 |
 | Ore rim shade | `#d481b9` |             6.15:1 |                5.27:1 |                  2.73:1 |          6.55:1 |
 | Cargo orange  | `#feae34` |             9.09:1 |                7.80:1 |                  4.06:1 |          9.71:1 |
+| Chart teal    | `#4fd0c0` |             8.93:1 |                7.66:1 |                  3.99:1 |          9.54:1 |
 | Tow steel     | `#b8bfc9` |             9.10:1 |                7.81:1 |                  4.07:1 |          9.72:1 |
 
-On the light fields the ore, cargo and tow icons read against their own ink edges,
+On the light fields the ore, cargo, chart and tow icons read against their own ink edges,
 as the shield icon does against its outline.
 
 `art/ui/icons/shield.svg`, packed as the view `shield` in

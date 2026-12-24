@@ -37,6 +37,14 @@ const cargo = (lid: string, base: string, handle: string, latch: string) => {
 writeIcon("cargo-20", cargo("#feae34", "#c9781c", "#ffd27a", "#fff3d6"));
 writeIcon("cargo-20-disabled", cargo(disabledMark, "#77738a", disabledMark, disabledFace));
 
+// The charts Ada holds to sell: a folded map in three panels, its trail ending at a cross.
+const chart =
+  `<path d="M2 4.9 7.2 2.8 12.4 4.9 18 2.8V15.1L12.4 17.2 7.2 15.1 2 17.2Z" fill="#4fd0c0" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>` +
+  `<path d="M7.2 2.8 12.4 4.9V17.2L7.2 15.1Z" fill="#2b9d95"/><path d="M12.4 4.9 18 2.8V15.1L12.4 17.2Z" fill="#43c0b2"/>` +
+  `<path d="M3.8 12.6 5.6 11M8.4 10.2 10.6 11.2" fill="none" stroke="#d6fff4" stroke-width="1.3" stroke-linecap="round"/>` +
+  `<path d="M13.9 8.3 16.6 11.2M16.6 8.3 13.9 11.2" fill="none" stroke="#fff3d6" stroke-width="1.6" stroke-linecap="round"/>`;
+writeIcon("chart-20", chart);
+
 const tow = "M13 7.2v6a3.5 3.5 0 0 1-7 0v-1l2 2m7-9a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z";
 writeIcon("tow-20", stroked(tow, ink, 4) + stroked(tow, "#b8bfc9", 1.8));
 writeIcon("tow-20-disabled", stroked(tow, ink, 4) + stroked(tow, disabledMark, 1.8));
