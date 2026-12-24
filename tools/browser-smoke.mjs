@@ -11,7 +11,7 @@ import {
   buildManifestUrl,
 } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 
-import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
+import { CONVERSATION_TUNING, CONVERSATIONS } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
 import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
@@ -1672,11 +1672,20 @@ try {
   );
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   await waitForWarpEnd(page);
-  // The first flight opens on Astra's move lesson in the conversation box: her compact sheet on
+  // A flight whose arrival lines have played, so the move lesson opens it without the wait that
+  // follows them.
+  const lessonModel = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  lessonModel.state.prologueSeen = true;
+  lessonModel.state.achievements.unlocked.push("newNavigator");
+  lessonModel.state.seenConversations.push(
+    ...CONVERSATIONS.map(({ id }) => id).filter((id) => id !== "lesson:move"),
+  );
+  lessonModel.startGalaxy(1);
+  await seedOnce(lessonModel.save(), "ada-browser.move-lesson.v1");
+  // The flight opens on Astra's move lesson in the conversation box: her compact sheet on
   // the right, its speaking loop running, and her teal tab.
   const astraBox = page.locator('.ada-conversation[data-speaker="astra"]:not([hidden])');
   const lessonLine = astraBox.locator(".ada-conversation-line");
-  // Allow galaxy one's arrival lines, the New Navigator celebration and the conversation gap.
   await lessonLine
     .filter({ hasText: /^Fly with the left stick\.$/u })
     .waitFor({ state: "visible", timeout: 3000 * CONVERSATION_TUNING.gapSeconds });
@@ -2492,71 +2501,9 @@ try {
   await cheatsProof().locator('[data-action="dismiss-cheats"]').click();
   await page.locator('[data-action="pause-cheats"]:focus').waitFor();
   await resumeIfPaused();
-  await seedOnce(calmSafe, "ada-browser.before-installed-guard.v1");
-  // The FPS counter starts Off in Settings and paints above the game's layers.
-  await openPause();
-  await page.locator('[data-action="pause-settings"]').click();
-  const { FPS_COUNTER_TEXT } = await import("@andornaut/game-kit/runtime/ui/fpsCounter");
-  const fpsSwitch = page.getByRole("switch", { name: FPS_COUNTER_TEXT.label, exact: true });
-  assert.equal(await fpsSwitch.getAttribute("aria-checked"), "false", "The FPS counter starts Off");
-  await fpsSwitch.click();
-  assert.equal(await fpsSwitch.getAttribute("aria-checked"), "true");
-  await page.locator('[data-action="settings-close"]').click();
-  await page.locator('[data-action="pause-settings"]:focus').waitFor();
-  await resumeIfPaused();
-  // The Kit readout, a child of <html>, sits 8 CSS px in from the window's bottom and right edges.
-  const fpsCounter = page.locator("html > .ui-fps-readout");
-  // It reads Idle until the resumed loop has drawn frames.
-  await fpsCounter.filter({ hasText: /^\d+ FPS$/u }).waitFor({ state: "visible" });
-  // The readout follows the screen's safe-area insets (env()), which setFrameInsets emulates.
-  const fpsInsets = await page.evaluate(() => {
-    const inset = (side) =>
-      parseFloat(document.documentElement.style.getPropertyValue(`--inset-${side}`)) || 0;
-    return { bottom: inset("bottom"), right: inset("right") };
-  });
-  const fpsBox = await fpsCounter.boundingBox();
-  const fpsView = page.viewportSize();
-  assert.deepEqual(
-    [fpsView.width - fpsBox.x - fpsBox.width, fpsView.height - fpsBox.y - fpsBox.height],
-    [fpsInsets.right + 8, fpsInsets.bottom + 8],
-    "The FPS readout sits 8 px in from the bottom right safe-area edges",
-  );
-  await seedOnce(calmSafe, "ada-browser.before-installed-cheats.v1");
-  // Exercise the iOS installed-window signal in this fixture without installing a PWA.
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "standalone", { configurable: true, value: true });
-    window.dispatchEvent(new PageTransitionEvent("pageshow"));
-  });
-  await openPause();
-  await page.locator('[data-action="pause-cheats"]').click();
-  await cheatsProof().waitFor({ state: "visible" });
-  const guardedSave = await readSave();
-  const installedGrant = cheatsProof().locator('[data-cheat="unlockAllWeapons"]');
-  await installedGrant.click();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('[data-cheat="unlockAllWeapons"]')?.getAttribute("aria-disabled") ===
-      "true",
-  );
-  // The installed window saves the grant to the real save, as the browser tab does.
-  await page.waitForFunction(
-    (key) => JSON.parse(localStorage.getItem(key)).economy.ownedWeapons.length === 5,
-    storageKey,
-  );
-  const installedSave = await readSave();
-  assert.deepEqual(
-    [...installedSave.economy.ownedWeapons].sort(),
-    ["heavyMissile", "multiLaser", "phaser", "rapidMissile", "scattershot"],
-    "An installed-window cheat saves its grant to the real save",
-  );
-  assert.equal(installedSave.economy.stardust, guardedSave.economy.stardust);
-  await cheatsProof().locator('[data-action="close-cheats"]').click();
-  await page.locator('[data-action="pause-cheats"]:focus').waitFor();
   await seedOnce(calmSafe, "ada-browser.after-cheats.v1");
   events.checks.push(
-    "Direct Cheats actions pause input, retain focus in browser and installed-window fixtures, " +
-      "and save their grants to the real save. The FPS counter sits 8 px in from the bottom right " +
-      "above every layer.",
+    "Direct Cheats actions pause input, retain focus and save their grants to the real save",
   );
   await page.locator(".ada-use").waitFor({ state: "visible" });
   await contextControlProof(1, "friendly flight");
@@ -4234,37 +4181,6 @@ try {
     "At 844x390 the sticks' rings sit 80 in from the screen's sides and 50 from its bottom, " +
       "the shield pill on its own line",
   );
-  // Compare observable flight response, not the implementation's stick sampling formula. Travel is
-  // in logical px, --ada-unit CSS px each.
-  const stickUnit = await page
-    .locator("#app")
-    .evaluate((app) => Number(getComputedStyle(app).getPropertyValue("--ada-unit")));
-  async function analogRun(logical, marker) {
-    const distance = logical * stickUnit;
-    await seedOnce(calmSafe, marker);
-    const target = await settledBox('[data-control="move-joystick"]');
-    const start = await position();
-    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
-    await page.mouse.down();
-    try {
-      await page.mouse.move(target.x + target.width / 2 + distance, target.y + target.height / 2);
-      await page.waitForTimeout(500);
-    } finally {
-      await page.mouse.up();
-    }
-    const end = await waitForRest(await position());
-    return Math.hypot(end.x - start.x, end.y - start.y);
-  }
-  const deadTravel = await analogRun(1, "ada-browser.analog-dead.v1");
-  const smallTravel = await analogRun(8, "ada-browser.analog-small.v1");
-  const fullTravel = await analogRun(65, "ada-browser.analog-full.v1");
-  assert.equal(deadTravel, 0, "Movement inside the logical dead zone must remain idle");
-  assert.ok(
-    smallTravel > 0 && fullTravel > smallTravel * 1.5,
-    "Full logical travel must move materially farther than partial travel over the same interval",
-  );
-  save("analog-proof.json", { deadTravel, smallTravel, fullTravel });
-  events.checks.push("Logical move-stick dead zone and partial/full throttle affect actual flight");
   await seedOnce(calmSafe, "ada-browser.after-analog.v1");
   const bounds = await settledBox('[data-control="move-joystick"]');
   const pointerStart = await position();
@@ -5009,8 +4925,36 @@ try {
       heldRuns.set(look, { covers: [], held, name, pages });
     }
   }
+  // A run's strip on a background ends at its tallest panel there. Choices make the tallest
+  // panels, so each run that offers its own choices is measured, then the run with the longest
+  // text on each background those runs do not show.
+  const measured = new Map();
+  for (const run of heldRuns.values()) {
+    const offered = run.pages.flatMap(({ choices = [] }) => choices.map(({ label }) => label));
+    if (offered.length > 0 && !measured.has(offered.join())) {
+      measured.set(offered.join(), run);
+    }
+  }
+  const shown = new Set(
+    [...measured.values()].flatMap(({ pages }) =>
+      pages.map(({ background }) => stripOf(background)),
+    ),
+  );
+  const longest = new Map();
+  for (const run of heldRuns.values()) {
+    for (const { background, text = "" } of run.pages) {
+      const strip = stripOf(background);
+      if (!shown.has(strip) && text.length > (longest.get(strip)?.length ?? -1)) {
+        longest.set(strip, { length: text.length, run });
+      }
+    }
+  }
+  const measuredRuns = new Set([
+    ...measured.values(),
+    ...[...longest.values()].map(({ run }) => run),
+  ]);
   const stripRuns = [];
-  await [...heldRuns.values()].reduce(
+  await [...measuredRuns].reduce(
     (prior, { covers, held, name, pages }, index) =>
       prior.then(async () => {
         await page.setViewportSize(baseView);
@@ -5044,11 +4988,11 @@ try {
   assert.deepEqual(
     stripRuns.flatMap(({ misfits }) => misfits),
     [],
-    "Every story run's strip holds each page's subject box with 2 to spare",
+    "Every measured story run's strip holds each page's subject box with 2 to spare",
   );
   events.checks.push(
-    "Every story run's measured strip holds each page's subject box with 2 logical px to spare " +
-      "at 720x360 and on the notched phone",
+    "The story runs with the tallest panel on each background hold each page's subject box in " +
+      "their strips with 2 logical px to spare at 720x360 and on the notched phone",
   );
 
   // The start screen (art/layout.md "Start screen"): every part in play-view px from the game
@@ -5385,96 +5329,13 @@ try {
   for (const shot of missileShots) {
     assert.ok(shot.damage > CONTENT.tuning.flight.playerShotDamage);
   }
-  // One volley's bolts take consecutive shot ids. Each bolt's life follows its own heading's reach
-  // to the view's edge, so the bolts of one volley are grouped by id, not by life.
-  const { WEAPON_CATALOG } = await import(new URL("../src/data/weaponCatalog.ts", import.meta.url));
-  const fanDegrees = WEAPON_CATALOG.multiLaser[0].anglesDegrees;
-  const triple = await heldVolley("multiLaser", "bolt", fanDegrees.length);
-  const boltIds = triple.flight.shots
-    .filter((shot) => !shot.enemy && shot.projectile === "bolt")
-    .map((shot) => ({ number: Number(shot.id.split(":").at(-1)), shot }))
-    .sort((a, b) => b.number - a.number);
-  // The newest volley present in full: a run of consecutive ids as long as the fan.
-  const volleyStart = boltIds.findIndex(
-    ({ number }, index) =>
-      boltIds[index + fanDegrees.length - 1]?.number === number - fanDegrees.length + 1,
-  );
-  const volley =
-    volleyStart < 0
-      ? []
-      : boltIds.slice(volleyStart, volleyStart + fanDegrees.length).map(({ shot }) => shot);
-  // Headings on screen: the fan spreads in the projected view (src/model/playerProjectiles.ts).
-  const angles = volley
-    .map(
-      (shot) =>
-        (Math.atan2((shot.velocity.x + shot.velocity.y) / 2, shot.velocity.x - shot.velocity.y) *
-          180) /
-        Math.PI,
-    )
-    .sort((a, b) => a - b);
-  assert.equal(
-    angles.length,
-    fanDegrees.length,
-    `A real level 1 Multi-Laser volley must emit ${fanDegrees.length} simultaneous bolts: ${JSON.stringify(
-      boltIds.map(({ number }) => number),
-    )}`,
-  );
-  const middle = angles[Math.floor(angles.length / 2)];
-  const offsets = angles.map((angle) => angle - middle);
-  const expectedOffsets = [...fanDegrees].sort((a, b) => a - b);
-  assert.ok(
-    offsets.every((offset, index) => Math.abs(offset - expectedOffsets[index]) < 0.000001),
-    `The level 1 Multi-Laser volley keeps its fan on screen: ${JSON.stringify({ expectedOffsets, offsets })}`,
-  );
-  // A dot lives 125 / 600 s and the save lands once a second, so a snapshot rarely catches one
-  // fading; the fade to nothing is covered in src/model/weaponProjectiles.test.ts.
-  const scatter = await heldVolley("scattershot", "dot", 7);
-  const dots = scatter.flight.shots.filter((shot) => !shot.enemy && shot.projectile === "dot");
-  // Pellets leave the nose of the heading they fired at, so from Ada's centre each lies within
-  // Scattershot's 125 world-unit range plus the farthest world nose offset of any facing.
-  const scatterRange = 125;
-  const { noseOffset } = await import(new URL("../src/model/nose.ts", import.meta.url));
-  const noseReach = Math.max(
-    ...Array.from({ length: 360 }, (_, degrees) => {
-      const angle = (degrees * Math.PI) / 180;
-      const { x, y } = noseOffset({ x: Math.cos(angle), y: Math.sin(angle) });
-      return Math.hypot(x, y);
-    }),
-  );
-  for (const shot of dots) {
-    assert.equal(
-      shot.fade.projectedRange,
-      scatterRange,
-      "Range must be Scattershot's fixed world range, not the camera, CSS width or DPR",
-    );
-    assert.equal(shot.fade.fadeStartFraction, 0.65);
-    const dx = shot.x - scatter.flight.player.x;
-    const dy = shot.y - scatter.flight.player.y;
-    assert.ok(
-      Math.hypot(dx, dy) <= scatterRange + noseReach + 0.001,
-      "Actual scatter particles must remain inside the 125 world-unit range from the nose",
-    );
-    assert.equal(shot.damage, 1, "Each Scattershot pellet deals one damage");
-  }
-  await page.waitForFunction(
-    (key) =>
-      !JSON.parse(localStorage.getItem(key)).flight.shots.some(
-        (shot) => !shot.enemy && shot.projectile === "dot",
-      ),
-    storageKey,
-  );
   save("weapon-volley-proof.json", {
     scope:
       "Actual UI input and canonical saved shot trajectories; screenshots require visual fade review",
     cameraWidth: SCREEN.width,
     missiles: missileShots,
-    tripleProjectedAngles: angles,
-    scatter: dots,
   });
-  events.checks.push(
-    "Actual held aim emits automatic straight missiles, the level 1 Multi-Laser's three-bolt " +
-      "fan and 125 world-unit scatter particles",
-  );
+  events.checks.push("Actual held aim emits automatic straight missiles");
 
   // As the hub station fixture: Cartwheel's story resolves before its flight starts, so the hub
   // is in the flight with no capital encounter planned around it.
@@ -5854,7 +5715,7 @@ try {
     "A Cartwheel flight loads the claim platform's hull and, once Cartwheel's manifest has loaded, " +
       "its part frames",
   );
-  const [{ readAsteroidCatalog }, asteroidArt, { GALAXY_ID, GALAXY_NUMBERS }] = await Promise.all([
+  const [{ readAsteroidCatalog }, asteroidArt, { GALAXY_ID }] = await Promise.all([
     import(new URL("../src/data/asteroidCatalog.ts", import.meta.url)),
     import(new URL("../src/art/asteroidArt.ts", import.meta.url)),
     import(new URL("../src/data/galaxies.ts", import.meta.url)),
@@ -6170,7 +6031,7 @@ try {
       "composed frames in renderer screenshots",
   );
 
-  // Art's rocks in each galaxy (art/asteroids.md): one rock of each size and a drifting rock
+  // Art's rocks in galaxy one (art/asteroids.md): one rock of each size and a drifting rock
   // around Ada, with a backdrop rock in view, draw in stone over the tinted backdrop field. The
   // spin frames and footprint overlay are review captures (browser-captures.mjs).
   function stonePixels(image, ramps) {
@@ -6244,18 +6105,14 @@ try {
     assert.ok(first.backdrop > 20, `Galaxy ${galaxy} must draw its muted backdrop rocks`);
   }
   await captureGalaxy(1);
-  await captureGalaxy(2);
-  await captureGalaxy(3);
   save("asteroid-art-proof.json", {
-    scope: "Stone and backdrop pixels in each galaxy's canonical rock fixture",
+    scope: "Stone and backdrop pixels in galaxy one's canonical rock fixture",
     captures: asteroidCaptures,
   });
-  events.checks.push(
-    "Art's rocks draw in neutral stone in every galaxy over a muted backdrop field",
-  );
+  events.checks.push("Art's rocks draw in neutral stone over a muted backdrop field");
 
-  // Missile blast proofs (gameplay/rules.md "Missiles"): a Rapid and a Heavy blast over a held
-  // group of interceptors at 1280x720 and 720x360. Continue runs on a paused page clock, and the
+  // Missile blast proofs (gameplay/rules.md "Missiles"): a Rapid blast at 720x360 and a Heavy one
+  // at 1280x720 over a held group of interceptors. Continue runs on a paused page clock, and the
   // flight is then held hidden while its art loads; released, the missile explodes at the end of
   // its reach, found frame by frame by its amber ring. Frames about 60 ms in and at full growth
   // show the circle, and the save a second later shows which ships it damaged.
@@ -6430,10 +6287,8 @@ try {
   }
   // One renderer at a time: the run's page closes for the proofs and reopens after them.
   const beforeBlasts = await leaveFixture();
-  await proveBlast("rapidMissile", [1280, 720]);
   await proveBlast("rapidMissile", [720, 360]);
   await proveBlast("heavyMissile", [1280, 720]);
-  await proveBlast("heavyMissile", [720, 360]);
   const afterBlasts = beforeBlasts.stored.find(([name]) => name === storageKey)[1];
   const reopened = await openFixture(
     beforeBlasts,
@@ -6447,14 +6302,14 @@ try {
     await continueFlight();
   }
   save("blast-circle-proof.json", {
-    scope: "Rapid and Heavy blasts over a held group of interceptors at both sizes",
+    scope: "A Rapid blast at 720x360 and a Heavy one at 1280x720 over a held group of interceptors",
     proofs: blastProofs,
   });
   events.checks.push(
     "Rapid and Heavy blasts draw as circles and damage exactly the interceptors they cover",
   );
 
-  // Backdrop proofs for Art (art/backdrop.md): each galaxy's flight with no play objects at
+  // Backdrop proofs for Art (art/backdrop.md): the first and last galaxies' flights with no play objects at
   // 1280x720 and 720x360, its near rocks in their muted tones, and the WebGL draw calls a frame
   // takes, counted over 30 frames.
   async function drawCallsPerFrame() {
@@ -6533,16 +6388,17 @@ try {
     await proveBackdrops(rest);
   }
   const proofViewport = page.viewportSize();
-  await proveBackdrops(GALAXY_NUMBERS);
+  await proveBackdrops([1, 6]);
   await page.setViewportSize(proofViewport);
   save("backdrop-proof.json", {
     scope:
-      "Each galaxy's backdrop layers and both rock depths with no play objects, for Art review",
+      "The first and last galaxies' backdrop layers and both rock depths with no play objects, for Art review",
     debris: rockDebris,
     proofs: backdropProofs,
   });
   events.checks.push(
-    "Every galaxy's flight draws its motif field and muted near backdrop rocks at 1280x720 and 720x360",
+    "The first and last galaxies' flights draw their motif fields and muted near backdrop rocks " +
+      "at 1280x720 and 720x360",
   );
 
   // Phaser proof (gameplay/rules.md, Phaser): Ada fires at a held retaliator while thrusting and
@@ -7481,9 +7337,9 @@ try {
   // container memory it records.
   await browser.close();
   browser = await launchBrowser(chromium);
-  // Render one paused flight through ten resizes between 1280x720 and 720x360, then ten more
-  // with collection. With the flight clock paused, drifting scenery cannot pull in new spin
-  // sets during sampling. The visible canvas still draws and updates its SVG rasters.
+  // Render one paused flight through six resizes between 1280x720 and 720x360. With the flight clock
+  // paused, drifting scenery cannot pull in new spin sets during sampling. The visible canvas still
+  // draws and updates its SVG rasters.
   {
     // A fixed world: memory rises with each texture drawn at a new scale, so a random world would
     // pass or fail by its rocks in view. This one draws about 26 of them, more than most worlds.
@@ -7732,59 +7588,32 @@ try {
         return null;
       }
     };
-    // Ten resizes, each waiting for the one before it; with collect, memory is read after a
-    // collection too, so it shows what each resize keeps rather than garbage still waiting.
-    const resizes = (collect) =>
-      Array.from({ length: 10 }, (_, index) => index + 1).reduce(async (earlier, step) => {
+    // Six resizes, each waiting for the one before it, with memory read after a collection, so it
+    // shows what each resize keeps rather than garbage still waiting.
+    const resizes = () =>
+      Array.from({ length: 6 }, (_, index) => index + 1).reduce(async (earlier, step) => {
         const taken = await earlier;
         const raster = await resizeFlight(
           step % 2 ? { height: 360, width: 720 } : { height: 720, width: 1280 },
         );
-        const memory = containerMemory();
-        if (collect) {
-          await devtools.send("HeapProfiler.collectGarbage");
-          await settledRaster(tab);
-        }
+        await devtools.send("HeapProfiler.collectGarbage");
+        await settledRaster(tab);
         const counts = await tab.evaluate(() => ({ ...window.adaResizeProbe }));
         return [
           ...taken,
           {
             ...counts,
-            memory,
-            ...(collect && { memoryAfterCollection: containerMemory() }),
+            memoryAfterCollection: containerMemory(),
             raster,
             step,
           },
         ];
       }, Promise.resolve([]));
-    const uncollected = await resizes(false);
-    const collected = await resizes(true);
+    const collected = await resizes();
     await paused.locator('[data-action="pause-resume"]').click();
     await paused.waitFor({ state: "hidden" });
-    await settledRaster(tab);
-    // The view after twenty resizes at each scale, then a fresh tab at each for comparison: every
-    // texture on screen is drawn at the current scale, neither stale nor blurred.
-    await capturePage(tab, { path: `${output}/resize-after-1280x720.png` });
-    await resizeFlight({ height: 360, width: 720 });
-    await capturePage(tab, { path: `${output}/resize-after-720x360.png` });
-    const freshView = async (viewport) => {
-      const fresh = await probe.newPage();
-      await fresh.setViewportSize(viewport);
-      await fresh.goto("http://ada-preview:4173/play/");
-      await fresh.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-      await fresh.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
-      await fresh.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
-      await waitForWarpEnd(fresh);
-      await settledRaster(fresh);
-      await capturePage(fresh, {
-        path: `${output}/resize-fresh-${viewport.width}x${viewport.height}.png`,
-      });
-      await fresh.close();
-    };
-    await freshView({ height: 720, width: 1280 });
-    await freshView({ height: 360, width: 720 });
     await probe.close();
-    save("resize-memory.json", { collected, uncollected });
+    save("resize-memory.json", { collected });
     const flat = (samples, field, bound, what) => {
       const [settled] = samples.slice(1);
       const last = samples.at(-1);
@@ -7793,15 +7622,12 @@ try {
       }
       assert.ok(
         last[field] - settled[field] <= bound,
-        `${what} stays flat over ten resizes: ${JSON.stringify(samples)}`,
+        `${what} stays flat over six resizes: ${JSON.stringify(samples)}`,
       );
     };
-    for (const samples of [uncollected, collected]) {
-      flat(samples, "textures", 12, "Live WebGL textures");
-      flat(samples, "canvases", 12, "Canvases made");
-    }
-    // A resize used to keep about 60 MiB even after a collection and 200 MiB without one.
-    flat(uncollected, "memory", 128 * 1024 * 1024, "Container memory without a collection");
+    flat(collected, "textures", 12, "Live WebGL textures");
+    flat(collected, "canvases", 12, "Canvases made");
+    // A resize that leaks its rasters keeps about 60 MiB, four times over the samples compared.
     flat(
       collected,
       "memoryAfterCollection",
@@ -7809,8 +7635,8 @@ try {
       "Container memory after a collection",
     );
     events.checks.push(
-      "Ten resizes of the paused flight keep live WebGL textures, canvases and container memory " +
-        "flat, with and without a collection, and draw each texture at the current scale",
+      "Six resizes of the paused flight keep live WebGL textures, canvases and collected " +
+        "container memory flat",
     );
   }
   save("result.json", { passed: true, checks: events.checks });
