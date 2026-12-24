@@ -8,7 +8,6 @@ import { SCREEN } from "../data/screen.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { isAboard } from "../data/storybook.ts";
 import { shipHeading } from "../model/index.ts";
-import type { WarpPhase } from "../platform/index.ts";
 import type { JumpScene } from "../ui/index.ts";
 import { PLAY_AREA, START_SCREEN } from "../ui/layout/index.ts";
 import { playViewport, sceneFit } from "./camera/index.ts";
@@ -84,17 +83,6 @@ export function coverShip(scene: JumpContext): void {
   scene.ship.setVisible(false);
   scene.forwardJetComposition?.hide();
   scene.galaxies.coverShip();
-}
-
-/** A warp that ends without a flight has no wind-down. */
-export function warpSound(
-  scene: Pick<GameScene, "feedbackSound" | "model">,
-  phase: WarpPhase,
-): void {
-  const { flight, mode } = scene.model.state;
-  if (phase !== "windDown" || (mode === "space" && flight)) {
-    scene.feedbackSound.playWarp(phase);
-  }
 }
 
 export function endJump(scene: JumpContext): void {

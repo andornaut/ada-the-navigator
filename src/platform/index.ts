@@ -302,6 +302,7 @@ export class FeedbackSound {
     this.soundEnabled = value;
     if (turnedOn) {
       this.keeper?.open();
+      this.warp.prepare();
       this.prepareNoises();
     }
     if (!value) {
@@ -336,6 +337,9 @@ export class FeedbackSound {
       },
       gestureTarget,
     );
+    if (this.enabled) {
+      this.warp.prepare();
+    }
   }
 
   /** Renders the cues' noise once audio runs, so that no flight frame has to. */
@@ -433,7 +437,7 @@ export class FeedbackSound {
   playWarp(phase: WarpPhase): void {
     const context = this.runningContext();
     if (context) {
-      this.warp.play(context, () => this.noises!.get("white"), phase);
+      this.warp.play(context, phase);
     } else {
       this.warp.silence();
     }
@@ -750,6 +754,7 @@ export class FeedbackSound {
     this.stopSounds();
     this.music.dispose();
     this.noises?.dispose();
+    this.warp.dispose();
     this.keeper?.dispose();
   }
 }

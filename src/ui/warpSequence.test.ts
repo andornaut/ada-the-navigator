@@ -688,15 +688,15 @@ it.each([true, false])(
       const onPhase = vi.fn<(phase: string) => void>();
       const phases = () => onPhase.mock.calls.flat();
       overlay.play({ ...play, cinematic: true, onPhase });
-      expect(phases()).toEqual(["powerUp"]);
+      expect(phases()).toEqual(["swell"]);
       render(COVER_MS);
       render(readyAt);
       render(readyAt + 129);
-      expect(phases()).toEqual(["powerUp"]);
+      expect(phases()).toEqual(["swell"]);
       resetPaint();
-      // The boom meets the departure flash's peak.
+      // The jump meets the departure flash's peak.
       render(readyAt + 130);
-      expect(phases()).toEqual(["powerUp", "boom", "windDown"]);
+      expect(phases()).toEqual(["swell", "jump"]);
       render(readyAt + 199);
       render(readyAt + 210);
       expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
@@ -713,18 +713,18 @@ it.each([true, false])(
       );
       render(readyAt + 330 + 130 + COVER_MS);
       // A jump that ends lets its sound ring.
-      expect(phases()).toEqual(["powerUp", "boom", "windDown"]);
+      expect(phases()).toEqual(["swell", "jump"]);
 
-      // Without a departure flash the boom meets the arrival flash, or else the reveal.
+      // Without a departure flash the jump meets the arrival flash, or else the reveal.
       const shipless = { ...source, heading: null };
       onPhase.mockClear();
       overlay.play({ ...play, cinematic: true, onPhase, source: shipless });
       render(COVER_MS);
       render(readyAt);
       render(readyAt + 129);
-      expect(phases()).toEqual(["powerUp"]);
+      expect(phases()).toEqual(["swell"]);
       render(readyAt + 130);
-      expect(phases()).toEqual(["powerUp", "boom", "windDown"]);
+      expect(phases()).toEqual(["swell", "jump"]);
       onPhase.mockClear();
       overlay.play({
         ...play,
@@ -733,28 +733,28 @@ it.each([true, false])(
         onPhase,
         source: shipless,
       });
-      expect(phases()).toEqual(["cancel", "powerUp"]);
+      expect(phases()).toEqual(["cancel", "swell"]);
       render(COVER_MS);
-      expect(phases()).toEqual(["cancel", "powerUp"]);
+      expect(phases()).toEqual(["cancel", "swell"]);
       render(readyAt);
-      expect(phases()).toEqual(["cancel", "powerUp", "boom"]);
+      expect(phases()).toEqual(["cancel", "swell", "jump"]);
       render(readyAt + 400);
-      expect(phases()).toEqual(["cancel", "powerUp", "boom"]);
+      expect(phases()).toEqual(["cancel", "swell", "jump"]);
 
-      // Reduced motion booms at its still, before a slow destination, whose wind-down follows.
+      // Reduced motion jumps at its still, before a slow destination.
       onPhase.mockClear();
       overlay.play({ ...play, arrivalReady: () => false, onPhase, reducedMotion: true });
       render(399);
-      expect(phases()).toEqual(["cancel", "powerUp"]);
+      expect(phases()).toEqual(["cancel", "swell"]);
       render(400);
-      expect(phases()).toEqual(["cancel", "powerUp", "boom"]);
+      expect(phases()).toEqual(["cancel", "swell", "jump"]);
       render(416);
-      expect(phases()).toEqual(["cancel", "powerUp", "boom", "windDown"]);
+      expect(phases()).toEqual(["cancel", "swell", "jump"]);
       onPhase.mockClear();
-      // A frame that skips to the end still booms.
+      // A frame that skips to the end still sounds the jump.
       overlay.play({ ...play, onPhase, reducedMotion: true });
       render(5000);
-      expect(phases()).toEqual(["cancel", "powerUp", "boom", "windDown"]);
+      expect(phases()).toEqual(["cancel", "swell", "jump"]);
 
       onPhase.mockClear();
       vi.stubGlobal("document", { ...document, hidden: true });
@@ -775,8 +775,8 @@ it.each([true, false])(
       expect(onSwitch).toHaveBeenCalledOnce();
       render(COVER_MS + 2499);
       expect(unready).not.toHaveBeenCalled();
-      // The power-up holds for it.
-      expect(phases()).toEqual(["powerUp"]);
+      // The swell holds for it.
+      expect(phases()).toEqual(["swell"]);
       const landedAt = readyAt + 2500;
       render(landedAt);
       expect(unready).toHaveBeenCalledOnce();

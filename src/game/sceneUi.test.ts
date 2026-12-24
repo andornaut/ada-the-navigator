@@ -796,7 +796,7 @@ it.each([false, true])(
     expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(play.mock.invocationCallOrder[0]!);
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
-    const phases = ["powerUp", "boom", "windDown", "cancel"] as const;
+    const phases = ["swell", "jump", "cancel"] as const;
     phases.forEach((phase) => options.onPhase!(phase));
     expect(scene.feedbackSound.playWarp.mock.calls.flat()).toEqual(phases);
     expect(options.reducedMotion).toBe(reducedMotion);

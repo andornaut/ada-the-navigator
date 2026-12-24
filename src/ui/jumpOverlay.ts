@@ -102,9 +102,9 @@ export interface JumpPlay {
   readonly onSwitch: () => void;
   /**
    * Called once for each phase of the warp's sound (art/flight-sound.md "Warp voice"), or with
-   * "cancel" if the jump stops before its end. "windDown" needs a ship at the destination.
+   * "cancel" if the jump stops before its end.
    */
-  readonly onPhase?: (phase: "boom" | "cancel" | "powerUp" | "windDown") => void;
+  readonly onPhase?: (phase: "cancel" | "jump" | "swell") => void;
   /** Compose the cinematic warp's view scale and distortion. */
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
@@ -333,8 +333,7 @@ export function createJumpOverlay(
         ignitionCovered?: true;
         readonly start: number;
         switched: boolean;
-        arrived?: true;
-        boomed?: true;
+        sounded?: true;
       })
     | null = null;
   let sequence = 0;
@@ -760,20 +759,10 @@ export function createJumpOverlay(
     return drewShip;
   };
 
-  /** The boom, then the wind-down once the game has switched to the destination. */
-  const soundBoom = (
-    play: NonNullable<typeof running>,
-    destination: () => JumpScene | undefined,
-  ): void => {
-    if (!play.boomed) {
-      play.boomed = true;
-      play.onPhase?.("boom");
-    }
-    if (play.switched && !play.arrived) {
-      play.arrived = true;
-      if (destination()?.heading != null) {
-        play.onPhase?.("windDown");
-      }
+  const soundJump = (play: NonNullable<typeof running>): void => {
+    if (!play.sounded) {
+      play.sounded = true;
+      play.onPhase?.("jump");
     }
   };
 
@@ -792,6 +781,7 @@ export function createJumpOverlay(
           return;
         }
       }
+      const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
       // The cover holds for a destination that is not ready, for at most MAX_ARRIVAL_HOLD_MS.
       const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
       if (
@@ -805,7 +795,6 @@ export function createJumpOverlay(
       const source = play.source.center;
       const destination = play.cinematicDestination;
       const end = destination?.center ?? source;
-      const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
       const target = destination?.heading ?? null;
       const hulls = {
         destination: target !== null,
@@ -829,11 +818,8 @@ export function createJumpOverlay(
       }
       // The first flash at its peak or, without one, the reveal.
       const peaked = hulls.source ? play.departureFlashShown : play.burstShown;
-      if (
-        !play.arrived &&
-        (hulls.source || hulls.destination ? peaked : play.arrivalStartedAt !== undefined)
-      ) {
-        soundBoom(play, () => destination);
+      if (hulls.source || hulls.destination ? peaked : play.arrivalStartedAt !== undefined) {
+        soundJump(play);
       }
       if (frame.reveal === 1) {
         stop(false);
@@ -997,8 +983,8 @@ export function createJumpOverlay(
     if (play.arrivalStartedAt !== undefined) {
       visualMs = reopenAt + now - play.arrivalStartedAt;
     }
-    if (!play.arrived && visualMs >= (play.reducedMotion ? switchAt : reopenAt)) {
-      soundBoom(play, play.destination);
+    if (visualMs >= (play.reducedMotion ? switchAt : reopenAt)) {
+      soundJump(play);
     }
     const done = sequence
       ? visualMs >= (titleIris || play.earthArrival ? reopenAt + tunnelOpeningMs : WARP_DURATION_MS)
@@ -1154,7 +1140,7 @@ export function createJumpOverlay(
       };
       canvas.style.backgroundColor = "";
       host.append(canvas);
-      play.onPhase?.("powerUp");
+      play.onPhase?.("swell");
       request = requestAnimationFrame(render);
     },
     setPaint: (next) => {

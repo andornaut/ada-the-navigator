@@ -19,7 +19,6 @@ import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { cameraWorldView, playViewport, sceneFit } from "../game/camera/index.ts";
-import { warpSound } from "../game/sceneJump.ts";
 import { observeMusic } from "../game/sceneMusic.ts";
 import { observeFeedback } from "../game/sceneRefresh.ts";
 import { requiredReady } from "../loading/required.ts";
@@ -218,7 +217,6 @@ function setup(bare = false) {
     storyCoversScene,
     takeFlightAudio,
     viewShift,
-    warpSound,
     window: {},
   });
   Object.assign(context, { observeFeedback });
@@ -439,11 +437,10 @@ describe("emergency return presentation", () => {
       );
       const play = scene.quantum!.play.mock.calls[0]![0];
       expect(scene.feedbackSound.playCue).toHaveBeenCalledExactlyOnceWith("emergencyReturn");
-      for (const phase of ["powerUp", "boom", "windDown", "cancel"] as const) {
+      for (const phase of ["swell", "jump", "cancel"] as const) {
         play.onPhase!(phase);
       }
-      // Home has no flight, so the return has no wind-down.
-      expect(scene.feedbackSound.playWarp.mock.calls).toEqual([["powerUp"], ["boom"], ["cancel"]]);
+      expect(scene.feedbackSound.playWarp.mock.calls).toEqual([["swell"], ["jump"], ["cancel"]]);
       if (reducedMotion) {
         expect(play.onView).toBeUndefined();
       } else {

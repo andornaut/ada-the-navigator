@@ -242,14 +242,7 @@ import {
   keylineEdges,
   keylineSprite,
 } from "./sceneHud.ts";
-import {
-  coverShip,
-  endJump,
-  jumpScene,
-  setJumpView,
-  spaceJumpScene,
-  warpSound,
-} from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene, setJumpView, spaceJumpScene } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
@@ -1004,7 +997,7 @@ export class GameScene extends Scene {
           this.finishEmergencyJump();
         }
       },
-      onPhase: (phase) => warpSound(this, phase),
+      onPhase: (phase) => this.feedbackSound.playWarp(phase),
       onSwitch: () => {
         this.holdSource = false;
       },
