@@ -183,9 +183,10 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 
 A feature is scenery that belongs to a story place and leads Ada to it:
 
-| Galaxy    | Story place      | Feature                        |
-| --------- | ---------------- | ------------------------------ |
-| Whirlpool | The whale family | A current that passes close by |
+| Galaxy    | Story place      | Feature                                                     |
+| --------- | ---------------- | ----------------------------------------------------------- |
+| Sunflower | The growers      | Seed drift: golden seeds and spores, thicker by the outpost |
+| Whirlpool | The whale family | A current that passes close by                              |
 
 - A feature is painted under every ship, shot, pickup, rock and marker. It hides
   and dims none of them. Ada, ships and shots pass over it unaffected.
@@ -213,9 +214,14 @@ on the next flight, and an undiscovered holodisk is placed again with it.
 
 All values are provisional tuning, in world units:
 
-| Value       | Setting                                                    | Used by      |
-| ----------- | ---------------------------------------------------------- | ------------ |
-| 950 to 1200 | Distance from the family to the centre line of its current | Whale family |
+| Value       | Setting                                                    | Used by        |
+| ----------- | ---------------------------------------------------------- | -------------- |
+| 8000        | Length of each arm from the place                          | Trails         |
+| 700         | Width of an arm                                            | Trails         |
+| 10          | Lookalikes in the charting circle                          | Trail galaxies |
+| 1200 by 500 | Largest size of a lookalike                                | Lookalikes     |
+| 2500        | Least distance from a lookalike to a trail or its place    | Lookalikes     |
+| 950 to 1200 | Distance from the family to the centre line of its current | Whale family   |
 
 ### Unfound story place
 
