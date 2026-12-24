@@ -1130,20 +1130,31 @@ around that bearing. Alternate the two firing sectors, to either side of the
 approach bearing. Each sector has a readable warning, a window in which
 existing weapons can start attacks, and a switch to the other side, with the
 angles and times in the table below. Preserve the lance's
-normal tracking and lock tell within its sector. Withhold any attack whose
-beam width or full pellet spread would leave the marked sector or enter the
-clear lane. Allow a shot
+normal tracking and lock tell within its sector. Allow a shot
 to start only when its tell and firing fit in its active window. The lane
 shows a gap in Crossbow's fire. The Eye and the disk route remain playable
 independently of it.
 
-| Value                    | Setting                                                  |
-| ------------------------ | -------------------------------------------------------- |
-| Clear lane               | Within 20 degrees on each side of the approach bearing   |
-| Firing sectors           | 20 to 110 degrees to either side of the approach bearing |
-| Warning per sector       | 1 second                                                 |
-| Attack window per sector | 3 seconds                                                |
-| Switch time              | 1 second                                                 |
+No attack leaves the marked sector or enters the clear lane:
+
+- Judge each path, beam width and blast included, from where it clears
+  Crossbow's drawn hull to its end. The mount can lie anywhere on the hull.
+- A fan drops only the bolts or pellets that would leave the sector and fires
+  the rest.
+- A mount whose attack is withheld stays ready and fires as soon as an attack
+  fits. It does not wait out another fire interval.
+- While Ada stays on the side being covered, at Crossbow's preferred range, an
+  attack is under way for at least the share of the fight below. An attack is a
+  tell, a beam or a shot in flight.
+
+| Value                    | Setting                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| Clear lane               | Within 20 degrees on each side of the approach bearing    |
+| Firing sectors           | 20 to 110 degrees to either side of the approach bearing  |
+| Warning per sector       | 1 second                                                  |
+| Attack window per sector | 3 seconds                                                 |
+| Switch time              | 1 second                                                  |
+| Attack share             | At least 40% of the fight, warnings and switches included |
 
 ### Andromeda: Pip's courier route
 
