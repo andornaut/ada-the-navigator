@@ -295,6 +295,18 @@ it("plays the documented zap for lasers and enemies, and the triangle for other 
   }
 });
 
+it("holds every decaying level at its peak, so one processed late is not at full scale", () => {
+  const { gains, sound, unlock } = soundFixture();
+  unlock();
+  sound.playFlight(["damage", "enemyHit"], { playerRelease: "laser" });
+  sound.playFlight([], { collision: true, defeats: ["fighter"], enemyRelease: "other" });
+  const decaying = gains.filter(({ gain }) => gain.setTargetAtTime.mock.calls.length > 0);
+  expect(decaying.length).toBeGreaterThan(5);
+  for (const { gain } of decaying) {
+    expect(gain.value).toBe(gain.linearRampToValueAtTime.mock.calls[0]![0]);
+  }
+});
+
 it("plays each defeat's beats as documented and fades its tail under the next defeat", () => {
   const section = markdownSection(SPEC, "## Defeat voice");
   const [timing, pitches] = [

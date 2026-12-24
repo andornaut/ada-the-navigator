@@ -37,6 +37,9 @@ export function decayingGain(
 ): GainNode {
   const node = context.createGain();
   const { gain } = node;
+  // WebKit starts a decay whose earlier events have passed from the parameter's own value, which
+  // is 1 unless set: a cue that starts a few milliseconds late would play at full scale.
+  gain.value = peak;
   gain.setValueAtTime(0, at);
   gain.linearRampToValueAtTime(peak, at + attack);
   gain.setTargetAtTime(peak * floor, at + attack, decay);
@@ -60,6 +63,8 @@ export function playTone(context: AudioContext, output: AudioNode, at: number, t
   const partials = tone.harmonics.map(([multiple, share]) => {
     const oscillator = context.createOscillator();
     oscillator.type = "sine";
+    // Set for the same reason as the envelope's own value.
+    oscillator.frequency.value = tone.from * multiple;
     oscillator.frequency.setValueAtTime(tone.from * multiple, at);
     oscillator.frequency.setTargetAtTime(tone.to * multiple, at, tone.pitchDecay);
     const level = context.createGain();
