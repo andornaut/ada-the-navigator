@@ -1,6 +1,10 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-import { FIRST_STORY_DISTANCE, FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
+import {
+  FIRST_STORY_DISTANCE,
+  FIRST_STORY_PLACES,
+  HOSTILE_STATION_CLEARANCE,
+} from "../../data/firstStoryPlace.ts";
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { STORY_PLACES } from "../../data/storyPlaces.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -10,6 +14,7 @@ import {
   worldCurrentsNear,
   worldNearestOnCurrent,
 } from "../currents.ts";
+import { hostileStationSites } from "../hostileStations/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
 import { canonicalPosition, flightWorldContext, worldDistance } from "../world/index.ts";
 import { destinationClear, destinationCrowded } from "./destinationPlacement.ts";
@@ -27,13 +32,28 @@ const inRange = (flight: FlightState, point: Vec): boolean => {
   return distance >= FIRST_STORY_DISTANCE.least && distance <= FIRST_STORY_DISTANCE.most;
 };
 
+/** Whether a hostile station's seeded site is near enough for its formation to attack Ada there. */
+function besideHostileStation(flight: FlightState, point: Vec): boolean {
+  const world = flightWorldContext(flight);
+  const side = 2 * HOSTILE_STATION_CLEARANCE;
+  return hostileStationSites(
+    { ...world, galaxy: flight.galaxy, geographySeed: flight.seed },
+    {
+      height: side,
+      width: side,
+      x: point.x - HOSTILE_STATION_CLEARANCE,
+      y: point.y - HOSTILE_STATION_CLEARANCE,
+    },
+  ).some((site) => worldDistance(world, site, point) < HOSTILE_STATION_CLEARANCE);
+}
+
 /** Whether the drawn first story place may stand at `point` (gameplay/rules.md). */
 export function firstStorySiteClear(
   content: GameContent,
   flight: FlightState,
   point: Vec,
 ): boolean {
-  if (!inRange(flight, point)) {
+  if (!inRange(flight, point) || besideHostileStation(flight, point)) {
     return false;
   }
   if (!CURRENTS.galaxies.includes(flight.galaxy)) {

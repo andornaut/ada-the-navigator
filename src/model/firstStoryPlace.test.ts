@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { FIRST_STORY_DISTANCE, FIRST_STORY_PLACES } from "../data/firstStoryPlace.ts";
+import { ENEMY_NAVIGATION } from "../data/enemyCatalog.ts";
+import {
+  FIRST_STORY_DISTANCE,
+  FIRST_STORY_PLACES,
+  HOSTILE_STATION_CLEARANCE,
+} from "../data/firstStoryPlace.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
+import { ENEMY_PERCEPTION, TALK_RANGE } from "../data/ranges.ts";
 import { STORY_PLACES } from "../data/storyPlaces.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
@@ -14,6 +20,8 @@ import { worldCurrentsNear, worldInCurrent, worldNearestOnCurrent } from "./curr
 import { recordFlownPath } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { hostileStationSites } from "./hostileStations/index.ts";
+import { planHostileStationFormation } from "./hostileStations/schedule.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -168,6 +176,41 @@ it.each([7, 36, 46])("leaves room for Hammer off the outposts' circuit on seed %
   model.state.flight!.player = { x: salvagers!.x, y: salvagers!.y + 200 };
   model.step(0.01, IDLE);
   expect(progress.capitalBoss?.phase).toBe("active");
+});
+
+describe("Cartwheel's hub and the hostile stations", () => {
+  it("keeps every station's defenders from seeing Ada at the hub and its ships", () => {
+    const site = { id: "station", x: 0, y: 0 };
+    const formation = planHostileStationFormation(
+      { galaxy: 2 },
+      { bodyId: "station", defenderIds: ["defender"] },
+      site,
+    )!;
+    const { x, y } = formation.defenders[0]!.point;
+    const patrol = 2 * ENEMY_NAVIGATION.patrolRadius[1];
+    const berths = Object.values(CARTWHEEL_STORY_SHIPS.destinations).map((at) =>
+      Math.hypot(at.x, at.y),
+    );
+    expect(HOSTILE_STATION_CLEARANCE).toBeGreaterThanOrEqual(
+      Math.hypot(x, y) + patrol + ENEMY_PERCEPTION + Math.max(...berths) + TALK_RANGE,
+    );
+  });
+
+  // Seeds whose first clear position is 201 to 1545 from a station's site.
+  it.each([291, 449, 520, 887, 1106, 1508, 1841])("stand apart on seed %i", (seed) => {
+    const model = launch(2, seed);
+    const at = place(model);
+    const flight = model.state.flight!;
+    const world = flightWorldContext(flight);
+    const reach = 3000;
+    const sites = hostileStationSites(
+      { ...world, galaxy: 2, geographySeed: flight.seed },
+      { height: 2 * reach, width: 2 * reach, x: at.x - reach, y: at.y - reach },
+    );
+    for (const site of sites) {
+      expect(worldDistance(world, site, at)).toBeGreaterThanOrEqual(HOSTILE_STATION_CLEARANCE);
+    }
+  });
 });
 
 it("moves Cartwheel's miner and visitors with the hub", () => {
