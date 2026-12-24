@@ -2761,10 +2761,10 @@ judged region-wide instead: in the sparsest and the densest region, the sampled
 total delivers at least the delivery share of its total request. A delivered
 spawn is placed and admitted. The check runs in the default test suite.
 
-| Value | Setting                                              | Used by            |
-| ----: | ---------------------------------------------------- | ------------------ |
-|   90% | Pass share: sampled areas that pass                  | Spawn target check |
-|   90% | Delivery share of the requested count                | Spawn target check |
+| Value | Setting                               | Used by            |
+| ----: | ------------------------------------- | ------------------ |
+|   90% | Pass share: sampled areas that pass   | Spawn target check |
+|   90% | Delivery share of the requested count | Spawn target check |
 
 ### Hostile station sites and map knowledge
 
