@@ -926,6 +926,11 @@ unknown target keeps its question-mark glyph. Its tint can indicate the task
 category without revealing the target's name or kind. Multiple contributions
 still produce one marker. Follow the work item for the overlap rule and evidence.
 
+Every story quest place uses the story tint on the Map and on its markers, also
+before its quest starts. That includes a galaxy's
+[first story place](rules.md#first-story-place) as soon as it is on the Map.
+Station jobs keep the job tint.
+
 Bosses, including the Phantom flagship, use the story chip (story tint and
 waypoint glyph) on both the edge marker and the map. Every other identified
 enemy marker is threat red. Heavies (frigates, capitals,

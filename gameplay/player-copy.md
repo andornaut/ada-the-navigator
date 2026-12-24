@@ -1193,13 +1193,15 @@ New destination mapped:
 - Astra: "Saved to the map. We can come back any time." Ada: "Good. I want to
   visit again." (happy)
 
-[Unfound story place](rules.md#unfound-story-place), once per galaxy, one of the
-galaxy's two at random. The lines hint at the place without naming it:
+[Unfound story place](rules.md#unfound-story-place), once per galaxy, one line
+at random from the galaxy's set for a place not yet seen or already seen.
+
+Not yet seen. These hint at the place without naming it:
 
 Sunflower:
 
-- Astra: "A strange waypoint just appeared on our map. Something is growing
-  there, I think." Ada: "Growing? In space? Let's go and see!" (happy)
+- Astra: "There's a strange waypoint on our map. Something is growing there, I
+  think." Ada: "Growing? In space? Let's go and see!" (happy)
 - Astra: "I'm picking up starlight, all gathered in one spot. I don't know why."
   Ada: "Then let's investigate!" (happy)
 
@@ -1219,7 +1221,7 @@ Needle:
 
 Andromeda:
 
-- Astra: "There's a dark gap where a light should be. I've put it on our map."
+- Astra: "There's a dark gap where a light should be. I've marked it on our map."
   Ada: "Someone could get lost there. Let's look."
 - Astra: "Ships keep turning back near this spot. We should investigate." Ada:
   "Maybe they can't see the way. Let's go!"
@@ -1237,6 +1239,50 @@ Phantom:
   careful." Ada: "They're guarding something. Let's find out what."
 - Astra: "A faint call for help, Navigator. Something is blocking the rest of
   it." Ada: "Then we'll go to them."
+
+Already seen, with the quest not started:
+
+Sunflower:
+
+- Astra: "We flew past the Growers' Outpost without saying hello." Ada: "That's
+  not very neighborly. Let's go back!"
+- Astra: "Something at the Growers' Outpost is rattling. It sounds broken." Ada:
+  "Maybe we can help. Let's go and see!"
+
+Whirlpool:
+
+- Astra: "That whale we passed hasn't moved at all. I'm a little worried." Ada:
+  "Me too. Let's go back."
+- Astra: "The whale we saw has rocks on every side, Navigator." Ada: "Then they
+  can't get out! Let's help."
+
+Needle:
+
+- Astra: "The Avi we passed is still out there, waiting and watching." Ada:
+  "Maybe for us! Let's say hello." (happy)
+- Astra: "Elder Loom teaches young pilots. We could ask for a lesson." Ada: "I'd
+  like that. Let's go!" (happy)
+
+Andromeda:
+
+- Astra: "The beacon we passed should be lit. Ships steer by it." Ada: "Then
+  let's find out what happened."
+- Astra: "That beacon is still dark. I keep checking." Ada: "Let's go and take a
+  closer look."
+
+Cartwheel:
+
+- Astra: "We flew right past the mining hub. It has plenty of room to dock."
+  Ada: "Let's see who's there!" (happy)
+- Astra: "The mining hub is still buzzing. We never stopped to say hello." Ada:
+  "Then let's stop now!" (happy)
+
+Phantom:
+
+- Astra: "The drones we passed are still circling that settlement." Ada: "Then
+  someone's stuck in there. Let's go."
+- Astra: "Nobody can visit that settlement. The drones see to that." Ada: "We'll
+  visit. Let's go."
 
 First landmark chart of a save, once, after the mapped line:
 

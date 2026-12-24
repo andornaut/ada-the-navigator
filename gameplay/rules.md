@@ -149,14 +149,37 @@ point. Record time per stage, map jumps, retries and optional detours so travel,
 combat and objective time can be compared. Use measured play to tune leg
 length or activity before adding more mandatory steps.
 
+### First story place
+
+The first story place starts a galaxy's space quest: the growers in Sunflower,
+the hub in Cartwheel, Marlo in Whirlpool, Elder Loom in Needle, the dark beacon
+in Andromeda and, in Phantom, the nearest unbroken blockade's settlement.
+
+The growers, the hub and Marlo each take a random position, drawn once per save:
+
+- The place is there from the start of every flight, however far Ada has flown.
+- Any position in the charting circle that meets the placement rules is equally
+  likely, at least the start distance below from where flights in the galaxy
+  start. Marlo also needs a [current](#galaxy-two-whirlpool-whale-family).
+- The position stays the same across flights and reloads. Restart draws again.
+  [Crowded Sunflower sites](#crowded-sunflower-sites) can move the growers while
+  Ada has not discovered them.
+- The hub's miner, visitors and approaches move with it.
+- A save that has the place on its local map, or has started its quest, keeps
+  the position it has.
+
+| Value | Setting                                     | Used by                    |
+| ----: | ------------------------------------------- | -------------------------- |
+|  3000 | Start distance, world units (sensing range) | The growers, hub and Marlo |
+
 ### Unfound story place
 
-Astra points Ada to a galaxy's story when exploring alone has not found it. The
-line plays when all of these hold:
+Astra points Ada to a galaxy's story when exploring alone has not started it.
+The line plays when all of these hold:
 
 - The local map shows at least the galaxy's lead percentage in the table below.
 - The galaxy's story objective is still its first, "Explore the galaxy".
-- The first story place is not on the local map, neither sensed nor identified.
+- The [first story place](#first-story-place) is not on screen.
 
 | Value      | Setting                                          | Used by           |
 | ---------- | ------------------------------------------------ | ----------------- |
@@ -166,24 +189,27 @@ Each galaxy draws its own lead percentage once per save: a whole number in the
 range, ends included, each equally likely. It stays the same across flights and
 reloads. Restart draws again.
 
-The first story place is the one that starts the galaxy's space quest. In
-Phantom it is the nearest unbroken blockade's settlement.
+Each galaxy has two sets of [lines](player-copy.md#in-flight-conversations), and
+one line of the matching set plays at random:
 
-Each galaxy has its own [lines](player-copy.md#in-flight-conversations), and one
-of them plays at random. It is actionable guidance: it
-keeps the conversation gap and its order of priority, and rechecks these
-conditions before it shows. When its first line shows:
+| The first story place          | Set          | On the local map                  |
+| ------------------------------ | ------------ | --------------------------------- |
+| Not on the map, or still a `?` | Not yet seen | Joins or stays as `?`, on the fog |
+| Seen on screen, not started    | Already seen | Keeps its real icon               |
 
-- The place joins the local map as `?` in the story tint, on the fog, and counts
-  as a [quest reveal](quests.md#marker-eligibility). Seeing it on screen shows
-  its real icon, as for any sensed place.
+The line is actionable guidance: it keeps the conversation gap and its order of
+priority, and rechecks its conditions and its set before it shows. When its
+first line shows:
+
+- The place counts as a [quest reveal](quests.md#marker-eligibility). Seeing a
+  `?` on screen shows its real icon, as for any sensed place.
 - Its position is fixed from then on.
 - Ada's track moves to it if she tracks nothing or that galaxy's story quest.
   Any other track stays.
 
-Dismissing the line keeps the reveal. The line plays once per galaxy in a save,
-and the reveal is saved. A save that already meets the conditions gets the line
-on its next flight in that galaxy.
+Dismissing the line keeps the reveal. One line plays per galaxy in a save,
+whichever set it comes from, and the reveal is saved. A save that already meets
+the conditions gets the line on its next flight in that galaxy.
 
 ### Dialogue navigation
 
@@ -479,7 +505,11 @@ them. All values are provisional tuning:
   open space in the table, never overlap or close into loops, and keep the table's
   clearance from stations, story destinations, landmarks and quantum jump
   arrivals. Asteroids
-  are not placed in currents, and chunk generation keeps them clear.
+  are not placed in currents, and chunk generation keeps them clear. Marlo and
+  the rocks around them are the one exception to both rules.
+- Marlo is trapped inside a current that carries no debris river, centred on its
+  centre line and clear of both end fades. Marlo and the rocks around them hold
+  still while the flow carries Ada past. Marlo stays there until the reunion.
 - Whirlpool currents carry Ada along the local flow even with her engines off.
   At peak flow, her drift is 56.25% of her current engine's normal top speed.
   Scale drift by the existing current strength across its width and ends.
@@ -500,7 +530,7 @@ them. All values are provisional tuning:
 - Currents never move pickups, including the holodisk and placed pickups; the
   tractor beam pulls them as usual.
 - Add the same local flow vector and engine-level scaling used for Ada's
-  drift to ordinary asteroids. Keep the drift separate from their own motion.
+  drift to ordinary asteroids, except the rocks around Marlo. Keep the drift separate from their own motion.
   It builds inside the current and fades after exit, settling about 95% of the
   change in one second. The flow carries a stationary asteroid, speeds up
   downstream motion, slows upstream motion and adds sideways drift to a
@@ -522,17 +552,17 @@ them. All values are provisional tuning:
 
 All values are provisional tuning:
 
-| Value         | Setting                                                                                       | Used by                     |
-| ------------- | --------------------------------------------------------------------------------------------- | --------------------------- |
-| 3000 to 8000  | Current length, world units                                                                   | Current path                |
-| 300 to 500    | Current width, world units                                                                    | Current path                |
-| 105           | Peak flow at the centre line, world units per second                                          | Flow; pushing against it    |
-| 600           | End fade length at each end, world units                                                      | Flow                        |
-| about a tenth | Share of open space covered by currents                                                       | Placement                   |
-| 800           | Clearance from stations, story destinations, landmarks and quantum jump arrivals, world units | Placement                   |
-| 56.25%        | Peak drift as a share of Ada’s current engine top speed                                       | Ada and ordinary asteroids  |
-| about 114     | Slowest top speed, towing included, world units per second                                    | Reference for the peak flow |
-| about a third | Share of currents that carry a debris river                                                   | Debris rivers               |
+| Value         | Setting                                                                                                    | Used by                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------- |
+| 3000 to 8000  | Current length, world units                                                                                | Current path                |
+| 300 to 500    | Current width, world units                                                                                 | Current path                |
+| 105           | Peak flow at the centre line, world units per second                                                       | Flow; pushing against it    |
+| 600           | End fade length at each end, world units                                                                   | Flow                        |
+| about a tenth | Share of open space covered by currents                                                                    | Placement                   |
+| 800           | Clearance from stations, story destinations except Marlo, landmarks and quantum jump arrivals, world units | Placement                   |
+| 56.25%        | Peak drift as a share of Ada’s current engine top speed                                                    | Ada and ordinary asteroids  |
+| about 114     | Slowest top speed, towing included, world units per second                                                 | Reference for the peak flow |
+| about a third | Share of currents that carry a debris river                                                                | Debris rivers               |
 
 ### Galaxy three, Needle: threading the needle
 
@@ -1259,8 +1289,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   places its steps send Ada to, keep at least the table's story place distance
   from each other. Every leg a step makes Ada fly between two of them,
   including a return to an earlier place, is at most the table's maximum leg
-  length. The first place's placement is
-  unchanged. Sites a place sets out as part of its own layout, such as a gate
+  length. The first place follows [First story place](#first-story-place), and
+  later places can lie outside the charting circle. Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
   practice run stays beside Elder Loom. Andromeda's steps that end at the
   nearest settlers' station or settlement, and the dark beacon on its guide
@@ -1878,7 +1908,8 @@ environmental wreck sites follows the [wreck Scan rules](quests.md#actionable-sc
 The Use target, callout, map and direction indicator refer to the same landmark
 and charted state.
 
-Required events and undiscovered quest destinations spawn ahead of Ada in chunks
+Required events and undiscovered quest destinations, except those with a
+[position drawn per save](#first-story-place), spawn ahead of Ada in chunks
 she approaches. Tune fresh-chunk exploration distance between encounters so continued
 exploration reliably encounters required events regardless of direction. Standing
 still, teleporting and revisiting chunks do not advance fresh-exploration pacing. Chunk generation must place
