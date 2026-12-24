@@ -16,7 +16,7 @@ import { hit } from "./flight/hitResolution.ts";
 import { routeBlocked, stepFlight, syncFlightRegion } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
-import type { SpaceObject } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const flightOf = (model: GameModel) => model.state.flight!;
@@ -62,7 +62,8 @@ function clearWhaleDebris(model: GameModel): void {
   expect(progressOf(model).stage).toBe(2);
 }
 
-function revealSounder() {
+/** Plays the chapter to the revealed holodisk; `beforeReunion` acts before the last whale talk. */
+function revealSounder(beforeReunion?: (flight: FlightState) => void) {
   const seeds = [173, 301];
   let model = new GameModel(CONTENT, () => seeds.shift()!, SAVE_RESTORE);
   model.state.unlocked = [1, 3];
@@ -102,6 +103,8 @@ function revealSounder() {
   expect(waypoint(model)).toBeUndefined();
 
   flyTo(model, whale);
+  beforeReunion?.(flightOf(model));
+  model.step(0.01, idle);
   model.interact();
   for (const context of ["reunion", "reunionDeparture", "holodiskLead"]) {
     expect(model.state.dialogue?.context).toBe(context);
@@ -309,4 +312,25 @@ it("keeps the family's disk blocked by Sounder and collectible once after resolu
   });
   expect(waypoint(model)).toBeUndefined();
   expect(flightOf(model).objects.some(({ id }) => id === "holodisk")).toBe(false);
+});
+
+describe("tracking after the reunion", () => {
+  it.each([
+    ["the whale's location", { id: "whale", kind: "point" }],
+    ["the story", { kind: "story" }],
+    ["nothing", undefined],
+  ] as const)("tracks the holodisk waypoint when Ada tracked %s", (_, track) => {
+    const { model } = revealSounder((flight) => {
+      delete flight.track;
+      Object.assign(flight, track && { track });
+    });
+    expect(flightOf(model).track).toEqual({ kind: "story" });
+    expect(waypoint(model)).toMatchObject({ objective: true });
+  });
+
+  it("keeps a track on another place", () => {
+    const track = { id: "station:0,0", kind: "point" } as const;
+    const { model } = revealSounder((flight) => Object.assign(flight, { track }));
+    expect(flightOf(model).track).toEqual(track);
+  });
 });

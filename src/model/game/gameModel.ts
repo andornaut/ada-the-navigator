@@ -5844,8 +5844,8 @@ export class GameModel {
         changed &&
         point !== undefined &&
         before.target === point &&
-        target !== undefined &&
-        this.targetObject(f, target).state !== "removed"
+        // The story's next stop can appear only later, such as after the dialogue that names it.
+        (target === undefined ? isStory : this.targetObject(f, target).state !== "removed")
       ) {
         advancedFromPoint.push(id);
       }
