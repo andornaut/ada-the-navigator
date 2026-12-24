@@ -1124,8 +1124,8 @@ export class GameScene extends Scene {
           }
           observeWeaponEquip(this, flight, previousWeapon);
           observeFeedback(this, shieldLost, takeFlightAudio(flight), this.model.flightEvents);
-          startRockBreaks(this, time);
-          startZips(this, time);
+          startRockBreaks(this, this.flightClock);
+          startZips(this, this.flightClock);
           return this.canStepFlight(flight);
         };
         for (let index = 0; index < steps; index++) {

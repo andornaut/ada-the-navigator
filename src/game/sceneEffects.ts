@@ -52,6 +52,7 @@ type EffectsContext = Scene &
     | "familyShards"
     | "feedback"
     | "frameTops"
+    | "flightClock"
     | "galaxyBackdrops"
     | "galaxyLoads"
     | "galaxyManifestPaths"
@@ -90,7 +91,6 @@ type EffectsContext = Scene &
     | "strandedCraft"
     | "streakSpec"
     | "textures"
-    | "time"
     | "towLine"
     | "useCallout"
     | "whaleArt"
@@ -141,7 +141,7 @@ export function drawZips(scene: EffectsContext): void {
       flight &&
       zipAt(
         CONTENT.tuning.flight.pickupZip,
-        (scene.time.now - zip.startedMs) / 1000,
+        (scene.flightClock - zip.startedMs) / 1000,
         zip.from,
         flight.player,
       );
@@ -333,7 +333,7 @@ export function startRockBreaks(scene: EffectsContext, nowMs: number): void {
 
 /** Drift along the inherited tangent, with a small separation between the cut faces. */
 function drawRiverBreak(scene: EffectsContext, rock: RiverBreak): boolean {
-  const age = Math.max(0, scene.time.now - rock.startedMs);
+  const age = Math.max(0, scene.flightClock - rock.startedMs);
   const progress = age / ENEMY_DEFEAT.small.durationMs;
   const flight = scene.model.state.flight;
   if (progress >= 1 || !flight) {
@@ -371,7 +371,8 @@ export function drawRockBreaks(scene: EffectsContext): void {
     if ("velocity" in rock) {
       return drawRiverBreak(scene, rock);
     }
-    const state = data && timing ? reducedAt(data, timing, scene.time.now - rock.startedMs) : null;
+    const state =
+      data && timing ? reducedAt(data, timing, scene.flightClock - rock.startedMs) : null;
     const source = rock.source;
     const pose =
       "texture" in source

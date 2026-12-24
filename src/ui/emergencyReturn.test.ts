@@ -5,7 +5,7 @@ import { frameSteps, holdStepClock } from "@andornaut/game-kit/runtime/clock/fix
 import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import ts from "typescript";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, type Mock, vi } from "vitest";
 
 import {
   HIT_FLASH_FILL,
@@ -254,6 +254,8 @@ function setup(bare = false) {
     setJumpView,
     setRendering,
     snapshotSource,
+    startRockBreaks: context.startRockBreaks as Mock,
+    startZips: context.startZips as Mock,
   };
 }
 it("feeds Music each frame's place, danger, boss, cover and page visibility", () => {
@@ -341,7 +343,7 @@ describe("emergency return presentation", () => {
   });
 
   it("runs flight slower than real time through late frames, with its clocks in step", () => {
-    const { flight, frame, scene } = setup();
+    const { flight, frame, scene, startRockBreaks, startZips } = setup();
     flight.shots = [];
     flight.shield = scene.model.shieldMax;
     const started = flight.time;
@@ -358,6 +360,8 @@ describe("emergency return presentation", () => {
     }
     expect(flight.time - started).toBeCloseTo(1);
     expect(scene.flightClock - clock).toBeCloseTo(1000);
+    expect(startRockBreaks).toHaveBeenLastCalledWith(scene, scene.flightClock);
+    expect(startZips).toHaveBeenLastCalledWith(scene, scene.flightClock);
   });
 
   it("snapshots specks only for the confirmed return, never during ordinary flight or its held presentation", () => {

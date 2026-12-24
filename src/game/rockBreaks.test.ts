@@ -59,12 +59,12 @@ function effectsFixture(events: readonly FlightEvent[]) {
     asteroidArt: ASTEROID_ART,
     destruction: { archetypes: { fighter: {} } },
     enemySprites: new Map(),
+    flightClock: 1050,
 
     model: { flightEvents: events, state: { flight: { seed: 314, time: 12.5 } } },
     project: ({ x, y }: { x: number; y: number }) => ({ x: x + 1, y: y + 2 }),
     reducedMotion: false,
     rockBreaks: [] as RockBreak[],
-    time: { now: 1050 },
   };
   return { context, image, rockFrameTexture, scene, sprite, state };
 }
