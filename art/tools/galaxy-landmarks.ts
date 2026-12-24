@@ -4,7 +4,7 @@
 // its galaxy's field tones with lavender pointOfInterest accents, into its galaxy's manifest.
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
-import { glow, mat, type FriendlyObject } from "./friendly-models.ts";
+import { mat, type FriendlyObject } from "./friendly-models.ts";
 import type { Point } from "./projection.ts";
 import {
   type Mesh,
@@ -50,8 +50,8 @@ const flat = (colour: string): Tones => [colour, colour, colour];
 const SUNFLOWER = {
   spore: mat("#f6c64a", "#d9a12c", "#ad7a1d"),
   mote: mat("#f4e2a6", "#e9d595", "#dcc887"),
-  stone: mat("#e7a35a", "#c27a3c", "#94592b"),
-  glow: glow("#fff0b0"),
+  // The sunstone from its core out to its shaded side.
+  sunRamp: ["#fff0b8", "#fbd878", "#f3b950", "#e09a3c", "#c27a3c", "#94592b"] as const,
 };
 const WHIRLPOOL = {
   // The comet's facets from the lit side to the shaded one.
@@ -279,31 +279,46 @@ function teardrop(mesh: Mesh, centre: Point, lead: Point, r: number, tones: Tone
   );
 }
 
-// Sunstone: a faceted warm boulder split by a glowing seam, with lavender crystals at its foot.
+// Sunstone: a sun of amber facets round a glowing core, with sixteen pointed rays, long and short in
+// turn. It faces the viewer, and each facet takes the tone of the way it turns on the screen.
 function sunstone(): Mesh {
   const mesh: Mesh = [];
-  rock(
-    mesh,
-    [
-      [-20, 20, 17, 0, 0, 10],
-      [-10, 30, 26, 1, -1, 25],
-      [4, 32, 28, 0, 1, 5],
-      [16, 26, 23, -2, 2, 30],
-      [26, 15, 13, -3, 1, 15],
-      [31, 5, 4, -3, 0, 0],
-    ],
-    SUNFLOWER.stone,
-    10,
-  );
-  // The glowing seam: two thick bands across the face toward the viewer.
-  const seam = (a: Point, b: Point, width: number) =>
-    meshTube(mesh, a, b, width, width, SUNFLOWER.glow, 8);
-  seam([24, 10, 14], [27, -3, 4], 2.2);
-  seam([27, -3, 4], [22, -16, -6], 2.2);
-  seam([16, 21, 10], [24, 10, 14], 1.8);
-  crystal(mesh, [-6, 4, 26], [-0.25, 0.1, 1], 4.2, 13, 3, LAVENDER);
-  crystal(mesh, [-1, 12, 24], [0.2, 0.5, 1], 3.2, 9, 3, LAVENDER, 20);
-  crystal(mesh, [-12, -2, 24], [-0.6, -0.2, 1], 2.8, 8, 3, LAVENDER, 35);
+  const ramp = SUNFLOWER.sunRamp;
+  const at = (radius: number, degrees: number, depth: number): Point => {
+    const [x, y] = polar(radius, degrees);
+    return add(add(mul(RIGHT, x), mul(SCREEN_UP, y)), mul(VIEW, depth));
+  };
+  // Degrees run anticlockwise from screen right; the light comes from the upper left.
+  const face = (points: readonly Point[], degrees: number, shift: number) => {
+    const tone = Math.round(3 - 1.7 * Math.cos(rad(degrees - 135)) + shift);
+    meshFace(mesh, points, VIEW, flat(ramp[Math.min(5, Math.max(1, tone))]!));
+  };
+  for (let i = 0; i < 16; i++) {
+    const middle = 90 + i * 22.5;
+    const [reach, half] = i % 2 === 0 ? [42, 9.5] : [33, 7.1];
+    const [root, tip] = [at(20, middle, 2), at(reach, middle, 0)];
+    face([at(20, middle + half, 0), root, tip], middle + 60, 0.2);
+    face([root, at(20, middle - half, 0), tip], middle - 60, 0.8);
+  }
+  // Two rings of facets, each turned half a facet from the last, up to the flat core.
+  const rings = [
+    { radius: 24, turn: 0, depth: 3 },
+    { radius: 17.3, turn: 15, depth: 6 },
+    { radius: 9.8, turn: 30, depth: 8 },
+  ];
+  for (const [k, outer] of rings.slice(0, 2).entries()) {
+    const inner = rings[k + 1]!;
+    const corner = (ring: typeof outer, i: number) =>
+      at(ring.radius, ring.turn + i * 30, ring.depth);
+    for (let i = 0; i < 12; i++) {
+      const middle = outer.turn + i * 30 + 15;
+      const shift = -0.3 - 0.9 * k;
+      face([corner(outer, i), corner(outer, i + 1), corner(inner, i)], middle, shift);
+      face([corner(inner, i), corner(outer, i + 1), corner(inner, i + 1)], middle + 15, shift);
+    }
+  }
+  const core = Array.from({ length: 12 }, (_, i) => at(9.8, 30 * i, 8.5));
+  meshFace(mesh, core, VIEW, flat(ramp[0]));
   return mesh;
 }
 
@@ -854,7 +869,7 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
       "sunstone",
       "sunflower",
       "Sunstone",
-      [96, 84],
+      [84, 84],
       one("landmark-sunstone", "Sunstone", sunstone()),
     ),
     {

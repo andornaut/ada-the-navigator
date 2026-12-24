@@ -30,12 +30,12 @@ and beacon ([Job art](jobs.md#landmarks)). Gameplay's kinds and looks are in
 - As the shared landmarks: `facing: fixed`, pivot `(0.5, 0.5)` at the centre
   of the drawn extents, no collision, one state (charting changes nothing),
   drawn above every rock and under the other play objects.
-- Bodies in the galaxy's field tones or its own materials; every kind carries
-  a lavender `pointOfInterest` accent (`#c4afcc`, shade `#9a86a6`, glint
+- Bodies in the galaxy's field tones or its own materials; every kind but
+  the sunstone, whose rays mark it out, carries a lavender `pointOfInterest` accent (`#c4afcc`, shade `#9a86a6`, glint
   `#f0ddf8`) so it reads as findable apart from rocks, enemies and stations.
 - Keyline: the game draws the 1 px ink `#181425` keyline under each frame on
   every field, Phantom's included ([Light fields](galaxies.md#light-fields)).
-  The field-toned fills sit at 1.0 to 2.9:1 on a light field; the keyline
+  The field-toned fills sit at 1.0 to 3.4:1 on a light field; the keyline
   carries the silhouette, as for the rocks.
 - Field paint: the seed cloud's motes, the ice comet's tail and the star
   nursery's masses take no keyline, as the nebula's masses: soft or fading
@@ -51,7 +51,7 @@ display px of frame A, or of all layers together.
 | Kind key      | Galaxy    | Manifest ids, bottom first                                  | Frame, px         | Display, logical px | Drawn                    | Frames, `frameMs` |
 | ------------- | --------- | ----------------------------------------------------------- | ----------------- | ------------------- | ------------------------ | ----------------- |
 | `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 336 x 144         | 147 x 63            | 144.4 x 60.5             | 1, two layers     |
-| `sunstone`    | sunflower | `landmark-sunstone`                                         | 200 x 200         | 87.5 x 87.5         | 83.3 x 84                | 1                 |
+| `sunstone`    | sunflower | `landmark-sunstone`                                         | 200 x 200         | 87.5 x 87.5         | 84 x 84                  | 1                 |
 | `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 376 x 152         | 164.5 x 66.5        | 163.6 x 64.8             | 1, two layers     |
 | `eddy`        | whirlpool | `landmark-eddy-a` to `-d`                                   | 360 x 224         | 157.5 x 98          | 140.6 x 90               | 4, 500 ms         |
 | `oldGate`     | needle    | `landmark-old-gate`                                         | 256 x 248         | 112 x 108.5         | 110 x 106.6              | 1                 |
@@ -74,8 +74,10 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
   direction, spacing varies without rows or overlaps, and reruns match. The
   seeds draw about 8 to 12 px long at 1x. The motes layer holds four faint
   motes `#f4e2a6` among them.
-- Sunstone: a faceted warm boulder `#e7a35a` (`#c27a3c`, `#94592b`) split by a
-  glowing seam `#fff0b0`, with three lavender crystals on its crown.
+- Sunstone: a sun facing the viewer. A round of amber facets, `#fbd878`,
+  `#f3b950`, `#e09a3c`, `#c27a3c` and `#94592b` from lit to shadow, rises to a
+  flat glowing core `#fff0b8`. Sixteen pointed rays surround it, long and short
+  in turn. It has no lavender.
 
 ### Whirlpool
 
@@ -141,7 +143,7 @@ WCAG, on each galaxy's `background`.
 | Kind         | Body top on field                             | Lavender accent     | Ink keyline                         |
 | ------------ | --------------------------------------------- | ------------------- | ----------------------------------- |
 | Seed cloud   | 1.03:1, motes 1.28                            | 1.23:1              | 10.90:1, motes none                 |
-| Sunstone     | 1.30:1, seam 1.44                             | 1.23:1              | 10.90:1                             |
+| Sunstone     | Facets 1.07 to 3.41:1, core 1.45              | None                | 10.90:1                             |
 | Ice comet    | Ice 1.14 to 3.34:1, streaks 1.04 to 1.65      | 1.00 to 3.05:1      | 10.86:1, streaks none               |
 | Eddy         | 2.22:1                                        | 1.22:1              | 10.86:1                             |
 | Old gate     | 1.26:1                                        | 1.07:1              | 9.49:1                              |

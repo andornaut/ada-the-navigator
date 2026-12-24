@@ -564,28 +564,29 @@ reaches 10.82, inside the face.
 tall, centred on the grid (side bearings 5 and 2), reaching 8.54.
 
 The twelve galaxy landmark kinds each have a glyph, distinct at 1x from each
-other and from every other chip glyph. Each reaches 11.18 or less, inside the
+other and from every other chip glyph. Each reaches 11.31 or less, inside the
 face and clear of the edge marker pointer's 12.78.
 
-| Glyph              | Galaxy    | Drawing                                                             | Reach |
-| ------------------ | --------- | ------------------------------------------------------------------- | ----- |
-| `map-seed-cloud`   | Sunflower | Drift of round spores in four sizes, 2 to 7 across                  | 11.18 |
-| `map-sunstone`     | Sunflower | Faceted boulder, a 1 px facet line knocked out, five 2 px glow rays | 9.90  |
-| `map-ice-comet`    | Whirlpool | Round head at the lower left, three parallel 2 px diagonal streaks  | 10.00 |
-| `map-eddy`         | Whirlpool | 2 px spiral of about one and a half turns, two 2 x 2 glints         | 10.00 |
-| `map-old-gate`     | Needle    | Ring of eight stone blocks, 1 px joints, hollow centre              | 9.49  |
-| `map-spire`        | Needle    | Tall pointed crystal, 1 px facet line, a low shard on each side     | 10.00 |
-| `map-star-nursery` | Andromeda | Wide three-lobed cloud, three plus stars knocked out, one beside it | 9.43  |
-| `map-rogue-moon`   | Andromeda | Solid disc with three craters knocked out                           | 7.81  |
-| `map-spent-mine`   | Cartwheel | Rock mound round a timber-framed tunnel mouth                       | 10.30 |
-| `map-geode`        | Cartwheel | Split half's bowl, three crystal points rising from it              | 9.49  |
-| `map-ghost-light`  | Phantom   | Orb in a 1 px halo open behind it, trailing two motes               | 10.63 |
-| `map-echo-shell`   | Phantom   | Ribbed scallop on its hinge                                         | 9.49  |
+| Glyph              | Galaxy    | Drawing                                                            | Reach |
+| ------------------ | --------- | ------------------------------------------------------------------ | ----- |
+| `map-seed-cloud`   | Sunflower | Drift of round spores in four sizes, 2 to 7 across                 | 11.18 |
+| `map-sunstone`     | Sunflower | Round sun, eight long 2 px rays clear of its disc                  | 11.31 |
+| `map-ice-comet`    | Whirlpool | Round head at the lower left, three parallel 2 px diagonal streaks | 10.00 |
+| `map-eddy`         | Whirlpool | 2 px spiral of about one and a half turns, two 2 x 2 glints        | 10.00 |
+| `map-old-gate`     | Needle    | Ring of eight stone blocks, 1 px joints, hollow centre             | 9.49  |
+| `map-spire`        | Needle    | Tall pointed crystal, 1 px facet line, a low shard on each side    | 10.00 |
+| `map-star-nursery` | Andromeda | Round of dark sky, four stars in three sizes knocked out           | 10.05 |
+| `map-rogue-moon`   | Andromeda | Solid disc with three craters knocked out                          | 7.81  |
+| `map-spent-mine`   | Cartwheel | Rock mound round a timber-framed tunnel mouth                      | 10.30 |
+| `map-geode`        | Cartwheel | Split half's bowl, three crystal points rising from it             | 9.49  |
+| `map-ghost-light`  | Phantom   | Orb in a 1 px halo open behind it, trailing two motes              | 10.63 |
+| `map-echo-shell`   | Phantom   | Ribbed scallop on its hinge                                        | 9.49  |
 
-The eddy's spiral has no head, unlike the repeat arrow's open circle; the
-old gate is hollow, unlike the growers' petals round a disc; the star
-nursery's stars are knocked out of its cloud, unlike the nebula's two dots
-above it.
+The eddy's spiral has no head, unlike the repeat arrow's open circle, and is
+one thin line, unlike the nebula's two bold arms round a solid core. The old
+gate is hollow, unlike the growers' petals round a disc; the sunstone's rays
+are long and thin, unlike those round petals. The star nursery's round holds
+pointed stars, unlike the rogue moon's round craters.
 
 `map-stardust` is the discovery cache's glyph: the four-point star of
 [`icon-stardust-20`](stardust.md#ui-icon) with its concave shoulders, as one
@@ -627,7 +628,7 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-salvagers.svg`       | Electromagnet: horseshoe with gapped pole tips                   | `349287b87d73a3abc8850ac6f80472614631e30d0607679ca88f19e734d78a67` |
 | `map-destination.svg`     | Swallowtail flag on a footed pole                                | `c08853609fb79bbd8b90a9412e68de255ea8950892b3b74eede63d1edec67a25` |
 | `map-holodisk.svg`        | Disc band around a spindle hole                                  | `a0af8690c6897e9fe24b0b647cc6fc9d270a74a7c664f2ff102a6374b0eac937` |
-| `map-nebula.svg`          | Cloud with two stars                                             | `17c2a676c16744df28415ebb8fce0efd91a79f3897fab95651bf3f7d963d943a` |
+| `map-nebula.svg`          | Galaxy swirl: two arms round a solid core                        | `2bbfe9863b0763c27f8f4c03213b8ec17bc46eb53f4c63a88427f56dd2377ac2` |
 | `map-wreck.svg`           | Hull split in two with debris                                    | `0fa939e4cfbb6ad474d28972101070547ed7e87bee94777f1f73cf41dbf5c8ec` |
 | `map-beacon.svg`          | Mast with a lamp and two pairs of signal arcs                    | `7b1ca89be87881ef4d8688f85af658f55cd5e8739a8319aadf2f074a6484ec75` |
 | `map-job-survey.svg`      | Folded chart, middle panel raised, X knockout                    | `81ba78498f06a6383717a203580d3595ea6d4f0c27dcc826bce93378c7dc13a3` |
@@ -642,12 +643,12 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-unknown.svg`         | Question mark: hooked stroke over a dot                          | `898894fe3eb124310d92b3bce0c3cc394b095be17a54488aca20bd65b8c59dcf` |
 | `map-stardust.svg`        | Four-point Stardust star with concave shoulders                  | `9f993eb556919d5076052293943304f8c841512f56ede8ebde48613a50efd530` |
 | `map-seed-cloud.svg`      | Drift of round spores in four sizes                              | `a35c7b43540d26044afdaa77b1e109d67a0ede0ee5a1ef7e39be169273ee8f44` |
-| `map-sunstone.svg`        | Faceted boulder under five glow rays                             | `05e22a4146d2b07a5fafc6d10e8eb9eab4261d58840f4f96d0f322ba3f823d01` |
+| `map-sunstone.svg`        | Round sun with eight rays                                        | `f06e46f7d263fbf6aff294cf10b72fe1ce24035c24414565712642613f5f223e` |
 | `map-ice-comet.svg`       | Round head trailing three parallel streaks                       | `f4de189f17c3cb7f52dca477461cde6bbc395bb548de5f78cafb60bbb162c269` |
 | `map-eddy.svg`            | Spiral of dust with two glints                                   | `d85937b53952015f68f520c4203ee30da0d867b85a868abf341589717ec8aeca` |
 | `map-old-gate.svg`        | Ring of eight carved stone blocks                                | `2727f1996e5d13f6a042a94befc2e85f53dda98b1c84c1e72ca25ba744550e2a` |
 | `map-spire.svg`           | Tall pointed crystal with two low shards                         | `ae0431e227803dcb02cec6e2d8b7a40f7ebb0fed4c62269741756114c381a34b` |
-| `map-star-nursery.svg`    | Cloud with young stars knocked out and one beside it             | `93794aa50d845fb0c2b913b7d65fbbecc8b5170a4b79a48e75435c4df8b0b308` |
+| `map-star-nursery.svg`    | Round of dark sky with four stars knocked out                    | `b16042d61cdc25a1ffadb139d21ad7faccf91477c47e9ebff7a93b783f727a3f` |
 | `map-rogue-moon.svg`      | Disc with three craters                                          | `ff13fe8e1e5c50f9b0b354c8a9aa1529f0dc56136a9c46d35c696b6915f035e3` |
 | `map-spent-mine.svg`      | Rock mound round a timber-framed tunnel mouth                    | `5f246b75c6a8a698190013b386aa305ab86589abbc1bcfdea94de6f41a0f6e06` |
 | `map-geode.svg`           | Split half's bowl with three crystal points                      | `04598f6e2ee058f9a03d45c071f0835e07f740d0578f0e78c38cbc39a1f0a937` |
