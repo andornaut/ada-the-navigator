@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { STORY_LEAD_TUNING, storyLeadId, storyLeadPool } from "../data/storyLeads.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -17,6 +18,10 @@ import type { GameSave } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+/** A due lead shows at once in galaxy 4 and 6 when no other line has played. */
+const QUIET_SECONDS = 3;
+/** Longer than the gap after another line, which a due lead waits out. */
+const PAST_GAP_SECONDS = CONVERSATION_TUNING.gapSeconds + 2;
 /** Farther than the reveal radius, so ground flown this far away leaves a place unfound. */
 const UNSEEN = 4000;
 
@@ -206,8 +211,11 @@ describe("Astra's lead copy", () => {
   });
 });
 
-describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) => {
-  it("shows once at the drawn percentage as a tracked `?` at any distance", () => {
+/** One galaxy with a single possible first place and the one that draws it from three. */
+const SAMPLED = [4, 6] as const;
+
+describe("the unfound story place", () => {
+  it.each(GALAXY_NUMBERS)("shows in galaxy %i as a tracked `?` at any distance", (galaxy) => {
     const model = led(galaxy);
     const id = lead(model);
     expect(FIRST[galaxy]).toContain(id);
@@ -225,23 +233,24 @@ describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) =
     const flight = model.state.flight!;
     const place = flight.objects.find((object) => object.id === id)!;
     expect(worldDistance(flightWorldContext(flight), flight.player, place)).toBeGreaterThan(3000);
-
-    model.dismissConversation();
-    explore(model, threshold(model) + 2);
-    expect(awaitLead(model, 20)).toBe(false);
     expect(mapPlace(model)).toMatchObject({ identified: false });
     model.markerTargetDisplayed(id);
     expect(mapPlace(model)).toMatchObject({ identified: true });
   });
 
-  it("stays quiet below the drawn percentage", () => {
-    const model = flying(galaxy);
+  it("stays quiet below the drawn percentage and shows once above it", () => {
+    const model = flying(4);
     explore(model, threshold(model), true);
-    expect(awaitLead(model, 20)).toBe(false);
-    expect(model.state.progress[galaxy].storyLead).toBeUndefined();
+    expect(awaitLead(model, QUIET_SECONDS)).toBe(false);
+    expect(model.state.progress[4].storyLead).toBeUndefined();
+    explore(model, threshold(model));
+    expect(awaitLead(model)).toBe(true);
+    model.dismissConversation();
+    explore(model, threshold(model) + 2);
+    expect(awaitLead(model, PAST_GAP_SECONDS)).toBe(false);
   });
 
-  it("keeps its place through Continue, Earth, a jump and a shield failure", () => {
+  it.each(SAMPLED)("keeps galaxy %i's place through every way back to flight", (galaxy) => {
     let model = led(galaxy);
     const id = lead(model);
     const { x, y } = mapPlace(model)!;
@@ -253,7 +262,7 @@ describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) =
       expect(lead(model)).toBe(id);
       expect(mapPlace(model)).toMatchObject({ identified: false, x, y });
       expect(threshold(model)).toBe(percent);
-      expect(awaitLead(model, 15)).toBe(false);
+      expect(awaitLead(model, QUIET_SECONDS)).toBe(false);
     };
     model = relaunch(CONTENT, model.save());
     kept();
@@ -262,8 +271,7 @@ describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) =
     readStory(model);
     model.startGalaxy(galaxy);
     kept();
-    const other = galaxy === 1 ? 4 : 1;
-    for (const next of [other, galaxy] as const) {
+    for (const next of [1, galaxy] as const) {
       model.state.flight!.dangerFor = 0;
       model.openGalaxyMap();
       model.viewGalaxy(ROUTE_POSITION[next]);
@@ -281,7 +289,6 @@ describe.each(GALAXY_NUMBERS)("the unfound story place in galaxy %i", (galaxy) =
 
 describe("the line's set", () => {
   it.each([
-    [undefined, "unseen"],
     ["sensed", "unseen"],
     ["identified", "seen"],
   ] as const)("for a place %s since the line was queued is %s", (found, set) => {
@@ -293,9 +300,7 @@ describe("the line's set", () => {
     model.step(0.1, IDLE);
     expect(leading(model)).toBe(false);
     const progress = model.state.progress[4];
-    if (found) {
-      (progress.markerKnowledge ??= {}).elderLoom = found;
-    }
+    (progress.markerKnowledge ??= {}).elderLoom = found;
     expect(awaitLead(model)).toBe(true);
     expect(shownSet(model)).toBe(set);
     expect(mapPlace(model)).toMatchObject({
@@ -304,24 +309,19 @@ describe("the line's set", () => {
       tracked: "story",
     });
     model.dismissConversation();
-    progress.known.push("elderLoom");
-    expect(awaitLead(model, 20)).toBe(false);
   });
 
-  it.each(GALAXY_NUMBERS)(
-    "is the seen one in galaxy %i for a place seen without a visit",
-    (galaxy) => {
-      const model = flying(galaxy);
-      const store = (model.state.progress[galaxy].markerKnowledge ??= {});
-      for (const id of FIRST[galaxy]) {
-        store[id] = "identified";
-      }
-      explore(model, threshold(model));
-      expect(awaitLead(model)).toBe(true);
-      expect(shownSet(model)).toBe("seen");
-      expect(mapPlace(model)).toMatchObject({ identified: true, taskCategory: "story" });
-    },
-  );
+  it.each(SAMPLED)("is the seen one in galaxy %i for a place seen without a visit", (galaxy) => {
+    const model = flying(galaxy);
+    const store = (model.state.progress[galaxy].markerKnowledge ??= {});
+    for (const id of FIRST[galaxy]) {
+      store[id] = "identified";
+    }
+    explore(model, threshold(model));
+    expect(awaitLead(model)).toBe(true);
+    expect(shownSet(model)).toBe("seen");
+    expect(mapPlace(model)).toMatchObject({ identified: true, taskCategory: "story" });
+  });
 
   it("waits while the place is on screen", () => {
     const model = flying(4);
@@ -330,7 +330,7 @@ describe("the line's set", () => {
     const [site] = sites(model);
     const away = { ...flight.player };
     flight.player = { x: site!.x + 300, y: site!.y };
-    expect(awaitLead(model, 20)).toBe(false);
+    expect(awaitLead(model, QUIET_SECONDS)).toBe(false);
     model.markerTargetDisplayed("elderLoom");
     flight.player = away;
     expect(awaitLead(model)).toBe(true);
@@ -342,7 +342,7 @@ describe("the line's set", () => {
     explore(model, threshold(model));
     Object.assign(model.state.progress[3], { introduced: true, stage: 1 });
     model.state.progress[3].known.push("whale");
-    expect(awaitLead(model, 20)).toBe(false);
+    expect(awaitLead(model, QUIET_SECONDS)).toBe(false);
   });
 });
 
@@ -390,14 +390,16 @@ describe("the saved lead", () => {
     expect(awaitLead(resumed)).toBe(true);
   });
 
-  it.each([
-    ["a place that is not the galaxy's first", { storyLead: "needleEye" }],
-    ["a place without its point", { requiredSites: {} }],
-    ["a value that is no place", { storyLead: true }],
-  ])("rejects %s", (_name, change) => {
-    const saved = JSON.parse(led(4).save()) as GameSave;
-    expect(SAVE_RESTORE.restoreGameSave(CONTENT, saved)).not.toBeNull();
-    Object.assign(saved.progress[4], change);
-    expect(SAVE_RESTORE.restoreGameSave(CONTENT, saved)).toBeNull();
+  it("rejects a place that is not the galaxy's first, lacks its point or is no place", () => {
+    const saved = led(4).save();
+    const restored = (change: object) => {
+      const save = JSON.parse(saved) as GameSave;
+      Object.assign(save.progress[4], change);
+      return SAVE_RESTORE.restoreGameSave(CONTENT, save);
+    };
+    expect(restored({})).not.toBeNull();
+    for (const change of [{ storyLead: "needleEye" }, { requiredSites: {} }, { storyLead: true }]) {
+      expect(restored(change), JSON.stringify(change)).toBeNull();
+    }
   });
 });

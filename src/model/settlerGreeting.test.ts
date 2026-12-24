@@ -22,7 +22,7 @@ const MEETING = "meeting:5:munix";
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const range = CONTENT.tuning.talkRange;
 /** Long enough for a line that waited out the gap behind another exchange to finish. */
-const PATIENCE = CONVERSATION_TUNING.gapSeconds * 3;
+const PATIENCE = CONVERSATION_TUNING.gapSeconds * 2;
 
 interface Heard {
   readonly key: string;
@@ -177,44 +177,23 @@ describe("the settlers' greeting", () => {
     expect(model.state.seenConversations.filter((id) => id.startsWith("greeting:"))).toEqual([]);
   });
 
-  it("greets once: a return to the same settlement is quiet", () => {
-    const model = launch();
-    const [site] = twoSettlements();
-    moveTo(model, site);
-    expect(greeted(hearGreeting(model, site.id))).toHaveLength(2);
-    moveTo(model, { x: site.x + range * 3, y: site.y });
-    listen(model, 1);
-    moveTo(model, site);
-    expect(greeted(listen(model))).toEqual([]);
-  });
-
-  it("greets at each settlement, each saved under its own place", () => {
-    const model = launch();
-    const [first, second] = twoSettlements();
-    moveTo(model, first);
-    expect(greeted(hearGreeting(model, first.id), first.id)).toHaveLength(2);
-    expect(model.state.seenConversations).not.toContain(settlerGreetingId(second.id));
-    moveTo(model, second);
-    const heard = greeted(hearGreeting(model, second.id));
-    expect(heard.map(({ key, text }) => [key, text])).toEqual(
-      SETTLER_GREETING.map((text, index) => [`${settlerGreetingId(second.id)}:${index}`, text]),
-    );
-    expect(model.state.seenConversations).toEqual(
-      expect.arrayContaining([settlerGreetingId(first.id), settlerGreetingId(second.id)]),
-    );
-  });
-
-  it("keeps a settlement's greeting seen through Continue, and still owes the others", () => {
+  it("greets once per settlement, through a return and Continue, and still owes the others", () => {
     const model = launch();
     const [first, second] = twoSettlements();
     moveTo(model, first);
     expect(greeted(hearGreeting(model, first.id))).toHaveLength(2);
+    expect(model.state.seenConversations).not.toContain(settlerGreetingId(second.id));
+    moveTo(model, { x: first.x + range * 3, y: first.y });
+    moveTo(model, first);
+    expect(greeted(listen(model))).toEqual([]);
     const continued = relaunch(CONTENT, model.save());
     expect(continued.state.seenConversations).toContain(settlerGreetingId(first.id));
     moveTo(continued, first);
     expect(greeted(listen(continued))).toEqual([]);
     moveTo(continued, second);
-    expect(greeted(hearGreeting(continued, second.id), second.id)).toHaveLength(2);
+    expect(greeted(hearGreeting(continued, second.id)).map(({ key }) => key)).toEqual(
+      [0, 1].map((line) => `${settlerGreetingId(second.id)}:${line}`),
+    );
   });
 
   it("greets again in the campaign that follows Restart", () => {

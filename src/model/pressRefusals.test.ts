@@ -9,6 +9,7 @@ import { REFUSAL_LINES, refusalVariant } from "../data/refusalLines.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -16,7 +17,6 @@ import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import {
   activateRequiredRoute,
-  arrivalGraceActive,
   ensureDestination,
   ensureStation,
   routeBlocked,
@@ -43,10 +43,7 @@ function sunflower(): GameModel {
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
   const flight = model.state.flight!;
-  for (let step = 0; step < 1000 && arrivalGraceActive(flight); step++) {
-    model.state.dialogue = null;
-    model.step(SIMULATION_STEP_SECONDS, idle);
-  }
+  endArrivalGrace(flight);
   model.state.dialogue = null;
   calm(flight);
   return model;
