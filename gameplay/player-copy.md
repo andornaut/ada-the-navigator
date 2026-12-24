@@ -445,6 +445,8 @@ If Ada and Marlo have not talked before, it opens with:
 - Ada: "A whale in space! And you can talk?"
 - Marlo: "Yes, and thank you. The rocks closed in around me, and I couldn't swim out."
 
+Ada's surprise has a panel of its own, so Marlo's answer always shows.
+
 If they have, it opens with:
 
 - Marlo: "Thank you. The rocks closed in around me, and I couldn't swim out."

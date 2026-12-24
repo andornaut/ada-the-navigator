@@ -607,7 +607,9 @@ Marlo's rescue works in either order, talk first or rocks first:
    talking whale.
 
 The call-out and the thanks are chapter story cues in the
-[in-flight box](#astra-and-penny-in-flight), so flight continues.
+[in-flight box](#astra-and-penny-in-flight), so flight continues. Thanks that
+have not shown when the flight ends are lost. The call-out leaves a track on
+something else alone. Marlo's marker and Map entry read "Marlo".
 
 Whirlpool's space is teal and full of swirling debris. Archie's hunter drones
 chase the whale family; the roster is in [Ships](ships.md#whirlpool-roster).
@@ -1976,6 +1978,7 @@ wrapped displacement.
 | -------------------------- | ----: | ----------------------------------------------------------------------------- |
 | Talk range                 |   150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                   |
 | Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
+| Marlo's ring zone          |   228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo     |
 | Arrival clearance          |   150 | Keeps rocks off each launch and arrival point                                 |
 | Calm radius                |  2000 | No encounter is placed within it of a flight's start or any jump arrival      |
 | Discovery cache light      |   160 | A discovery cache lights within it                                            |
