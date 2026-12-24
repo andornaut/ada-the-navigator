@@ -52,7 +52,7 @@
     "src/data/asteroidCatalog.ts": "04789d47c8eb85b04b20235f404d631cb89bc2e5a85bd8b9be9a0657321b150e",
     "src/data/asteroidLoot.ts": "76550276385ce21e9a4d5add46bf9c86dc1d5927b6ea771488223eb669894172",
     "src/data/authoredDialogue.ts": "ebe451f408e0570deef53b1d1bdf88bf133d28749c9bb023bd322f269812fc0a",
-    "src/data/capitalBosses.ts": "a78ee84cd9bc76dc6fd64225676918541985350278632fcadd46d5210f227e3c",
+    "src/data/capitalBosses.ts": "9951a4e50e00b8891599a530f186d963385c33b167ad0d94d6ec1374ffcc9786",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
     "src/data/cast.test.ts": "2419801a1a7382e1b7249b8e5727814c4bc4c98470ace52e79bcf685a22c3065",
     "src/data/cast.ts": "e891efb60d1944a39f516a79175deba0880a24088f9c1fe900eb72ac5daa507c",

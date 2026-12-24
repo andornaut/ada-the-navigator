@@ -48,7 +48,7 @@
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/sunflower/manifest.json": "ed94be34714df89c01d11a5c700baa9ded4018704f41c0516076fa97bd0ebf0d",
     "public/art/whirlpool/manifest.json": "c8f9c7ffcff998c2e8aabdaff0960679ef05d4d47ec7443c234e426d16ac4fa7",
-    "src/data/capitalBosses.ts": "a78ee84cd9bc76dc6fd64225676918541985350278632fcadd46d5210f227e3c",
+    "src/data/capitalBosses.ts": "9951a4e50e00b8891599a530f186d963385c33b167ad0d94d6ec1374ffcc9786",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
     "src/data/enemyDimensions.ts": "79cf5ed7fdaaeec493b3727b6f683b55fca0d881cd20466543555622cdcb0c16",
     "src/data/enemyIdentity.ts": "d82fe6eda073b9a24e272a09d6408ee4a307a0e5b8ecd4e1263e0f9030594244",
