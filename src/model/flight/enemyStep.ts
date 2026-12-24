@@ -715,7 +715,9 @@ export function enemies(
       events.push({ id: object.id, type: "enemyDestroyed" });
       continue;
     }
-    let velocity = intent.velocity;
+    // Neither scenery nor a peer moves a stationary hull, which holds its place.
+    const stationary = definition.behaviour.kind === "stationary";
+    let velocity = stationary ? { x: 0, y: 0 } : intent.velocity;
     // Only a ship under power slides along a peer or a limit; one coasting keeps to its physics.
     const powered =
       definition.navigation !== null && !intent.effects.disabled && !intent.effects.movementStopped;
@@ -725,10 +727,10 @@ export function enemies(
       velocity = bounce(sceneryRestitution, sceneryRecoil, normal, surface, velocity);
       object.enemy!.velocity = { ...velocity };
     };
-    const steps = Math.max(
-      1,
-      Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4),
-    );
+    const steps = stationary
+      ? 0
+      : Math.max(1, Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4));
+    object.enemy.velocity = { ...velocity };
     // Only ships and exclusion zones block or turn a ship; the flight's order among them holds.
     const bodies = flight.objects.filter(
       (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,

@@ -6,6 +6,7 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import { bounce, reflectDirection, worldSceneryBodyContact } from "../asteroids.ts";
 import { outlinesContact } from "../convex.ts";
 import { enemyHull } from "../enemyBody.ts";
+import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { isNeedleRim, needleRimContact, needleRims } from "../needle/contact/index.ts";
 import { sceneryImpact } from "../sceneryImpact.ts";
 import { SHIP_REACH, shipBody, shipCircleContact } from "../shipBody.ts";
@@ -27,7 +28,8 @@ import {
  * the ships were closing. Each
  * reflects against the other's velocity; Ada takes the share m_enemy / (m_ada + m_enemy) of
  * her reflected change and of the push-out, with mass as size ratio squared, and the enemy
- * the rest. Their relative motion then matches a scenery bounce, so they always separate.
+ * the rest. A stationary enemy holds its place, so Ada takes it all. Their relative motion then
+ * matches a scenery bounce, so they always separate.
  */
 function bounceShipContact(
   reflectAdaHeading: (flight: FlightState, normal: Vec) => void,
@@ -63,7 +65,8 @@ function bounceShipContact(
     (flight.velocity.y - enemy.velocity.y) * normal.y;
   const inward = { x: -normal.x, y: -normal.y };
   const mass = ENEMY_SIZE_RATIOS[enemy.archetype] ** 2;
-  const adaShare = mass / (1 + mass);
+  const stationary = enemyEquipmentDefinition(flight.galaxy, enemy).behaviour.kind === "stationary";
+  const adaShare = stationary ? 1 : mass / (1 + mass);
   const enemyShare = 1 - adaShare;
   const ada = bounce(sceneryRestitution, sceneryRecoil, normal, enemy.velocity, flight.velocity);
   const hull = bounce(sceneryRestitution, sceneryRecoil, inward, flight.velocity, enemy.velocity);
@@ -82,7 +85,7 @@ function bounceShipContact(
   object.y += inward.y * depth * enemyShare;
   enemy.position = { x: object.x, y: object.y };
   reflectAdaHeading(flight, normal);
-  if (enemy.heading) {
+  if (enemy.heading && !stationary) {
     enemy.heading = reflectDirection(inward, enemy.heading);
   }
   return approach < 0;
