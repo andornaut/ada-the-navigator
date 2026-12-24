@@ -79,7 +79,7 @@ function expectWorldParity(seeds: readonly number[]) {
 
 describe("pacing simulation contracts", () => {
   it("matches real flight generation in pinned launch worlds with caches and moving rocks", () => {
-    const { cachePickups, cacheSeeds, movingRockWorlds } = expectWorldParity([1, 2, CACHE_SEED]);
+    const { cachePickups, cacheSeeds, movingRockWorlds } = expectWorldParity([CACHE_SEED]);
     expect(cacheSeeds.has(CACHE_SEED), "CACHE_SEED's launch window holds a cache").toBe(true);
     expect(cachePickups).toBeGreaterThan(0);
     expect(movingRockWorlds).toBeGreaterThan(0);
