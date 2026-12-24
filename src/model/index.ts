@@ -64,6 +64,13 @@ export {
   recordFlownPath,
   validExploredRecord,
 } from "./explored.ts";
+export {
+  armDirection,
+  armPoint,
+  storyPlacePoint,
+  type TrailLayout,
+  trailLayout,
+} from "./featureTrails.ts";
 export { requiredFrigateEscortId } from "./frigateEscorts.ts";
 export { freshGalaxyGeography, validGalaxyGeography } from "./galaxyGeography.ts";
 export {
