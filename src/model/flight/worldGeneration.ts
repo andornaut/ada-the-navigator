@@ -364,12 +364,13 @@ function plannedRocks(
     return byChunk;
   }
   const { frame, home, margin, region, rules } = rockRegion(content, grid, cells, point, flight);
-  // A plan warmed for this very region left its layers in a copy of the memo, which takes the
-  // memo's place; any other warmed plan is dropped.
+  // The plan warmed ahead left its layers in a copy of the memo, which takes the memo's place:
+  // where a zone has changed since, or for another cell, the plan makes only the layers that
+  // depend on it again.
   const ahead = warmed.get(flight);
   warmed.delete(flight);
   let memo = spawnMemos.get(flight);
-  if (ahead && ahead.from === memo && ahead.region.memo!.warmedFor(region)) {
+  if (ahead && ahead.from === memo) {
     memo = ahead.region.memo;
   }
   memo ??= new SpawnMemo();
@@ -469,9 +470,8 @@ const warmed = new WeakMap<FlightState, Warmed>();
 
 /**
  * Plans ahead, a few layers a step, the rocks of the chunks that generate when Ada enters the
- * cell she is heading for, in a copy of the flight's spawn memo. Entering that cell with the
- * same chunks to generate and the same zones takes the copy and plans the same rocks from it,
- * at the same step; anything else plans as it would without the copy.
+ * cell she is heading for, in a copy of the flight's spawn memo. The next chunks to generate take
+ * the copy and plan the same rocks from it, at the same step, as they would without it.
  */
 function warmNextChunks(content: GameContent, grid: WorldGrid, point: Vec, flight: FlightState) {
   const from = spawnMemos.get(flight);
@@ -512,7 +512,11 @@ function warmNextChunks(content: GameContent, grid: WorldGrid, point: Vec, fligh
       from,
       key,
       recorded: false,
-      region: { ...region, memo: from?.clone() ?? new SpawnMemo() },
+      // A plan for another cell from the same memo goes on in its copy, with the layers it has.
+      region: {
+        ...region,
+        memo: (state?.from === from && state?.region.memo) || (from?.clone() ?? new SpawnMemo()),
+      },
     };
     warmed.set(flight, state);
     return;
