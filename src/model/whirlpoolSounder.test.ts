@@ -62,8 +62,14 @@ function clearWhaleDebris(model: GameModel): void {
   expect(progressOf(model).stage).toBe(2);
 }
 
-/** Plays the chapter to the revealed holodisk; `beforeReunion` acts before the last whale talk. */
-function revealSounder(beforeReunion?: (flight: FlightState) => void) {
+/**
+ * Plays the chapter to the revealed holodisk; `beforeReunion` acts before the last whale talk
+ * and `afterFreed` once Marlo is free.
+ */
+function revealSounder(
+  beforeReunion?: (flight: FlightState) => void,
+  afterFreed?: (model: GameModel) => void,
+) {
   const seeds = [173, 301];
   let model = new GameModel(CONTENT, () => seeds.shift()!, SAVE_RESTORE);
   model.state.unlocked = [1, 3];
@@ -95,10 +101,16 @@ function revealSounder(beforeReunion?: (flight: FlightState) => void) {
   model.interact();
   expect(model.state.dialogue?.context).toBe("freed");
   model.choose("continue");
+  // Marlo is free, so he never says again that rocks trap him.
+  model.interact();
+  expect(model.state.dialogue?.context).toBe("freed");
+  model.choose("continue");
+  afterFreed?.(model);
   reachGuardedSite(model, "family", introFreshDistance + 3 * encounterFreshDistance);
   model.interact();
   expect(model.state.dialogue?.context).toBe("family");
   model.choose("continue");
+  expect(model.contextAction).not.toBe("talk");
   expect(progressOf(model).sounder).toBeUndefined();
   expect(waypoint(model)).toBeUndefined();
 
@@ -312,6 +324,63 @@ it("keeps the family's disk blocked by Sounder and collectible once after resolu
   });
   expect(waypoint(model)).toBeUndefined();
   expect(flightOf(model).objects.some(({ id }) => id === "holodisk")).toBe(false);
+});
+
+describe("Marlo after the reunion", () => {
+  it("offers no talk while the holodisk is still to be found", () => {
+    const { model, whale } = revealSounder();
+    flyTo(model, whale);
+    model.step(0.01, idle);
+    expect(model.contextAction).not.toBe("talk");
+  });
+});
+
+describe("the whale family before Ada talks with them", () => {
+  const VIEW = { height: 402, width: 874, x: 0, y: 0 };
+  /** Marlo is free; Ada comes within sensing range of the family, sees it or not, and is sent home. */
+  function sentHome(seen: boolean): GameModel {
+    let next: GameModel | undefined;
+    revealSounder(undefined, (model) => {
+      const { encounterFreshDistance, introFreshDistance } = CONTENT.tuning;
+      const first = relaunch(CONTENT, model.save());
+      const site = progressOf(first).requiredSites!.family!;
+      flightOf(first).freshDistance = introFreshDistance + 3 * encounterFreshDistance;
+      flyTo(first, { x: site.x + 1200, y: site.y });
+      for (let frame = 0; frame < 20; frame++) {
+        flightOf(first).shield = first.shieldMax;
+        first.step(0.05, idle);
+      }
+      expect(progressOf(first).markerKnowledge?.family).toBe("sensed");
+      if (seen) {
+        first.markerTargetDisplayed("family");
+      }
+      flightOf(first).objects = flightOf(first).objects.filter(({ kind }) => kind !== "enemy");
+      first.returnHome();
+      expect(first.state.flight).toBeNull();
+      next = relaunch(CONTENT, first.save());
+      next.startGalaxy(3);
+      next.step(0.01, idle);
+    });
+    return next!;
+  }
+
+  it("stays the tracked waypoint on the next flight once Ada has seen it", () => {
+    const model = sentHome(true);
+    expect(flightOf(model).freshDistance).toBeLessThan(CONTENT.tuning.introFreshDistance);
+    expect(model.targetMarkers(VIEW).find(({ id }) => id === "family")).toMatchObject({
+      identified: true,
+      trackedLabel: "Whale family",
+    });
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+      target: "family",
+    });
+  });
+
+  it("stays where Ada sensed it, without a waypoint, until she sees it", () => {
+    const model = sentHome(false);
+    expect(flightOf(model).objects.some(({ id }) => id === "family")).toBe(true);
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({ target: null });
+  });
 });
 
 describe("tracking after the reunion", () => {

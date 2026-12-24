@@ -203,6 +203,8 @@ export function advanceRequiredRoute(
     id &&
     (f.freshDistance >=
       content.tuning.introFreshDistance + progress.stage * content.tuning.encounterFreshDistance ||
+      // A place Ada has seen stays where she saw it on every later flight.
+      progress.markerKnowledge?.[id] !== undefined ||
       // A step that names its destination places it at once, where the Map shows it.
       revealedPlaces(f).some((place) => place.id === id))
   ) {

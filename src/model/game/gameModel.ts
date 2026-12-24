@@ -1823,18 +1823,22 @@ export class GameModel {
 
   /**
    * The places the current quest steps name, at their places with their real icons
-   * (gameplay/quests.md "Marker eligibility"): the story step's destination unless the step
-   * explores or searches, and where the held job or activity sends Ada. A search reveals only its
-   * search area, which the map already rings; a stranded craft and the holodisk keep their own
-   * waypoints.
+   * (gameplay/quests.md "Marker eligibility"): the story step's destination, unless the step
+   * explores or searches for a place Ada has not seen, and where the held job or activity sends
+   * her. A search reveals only its search area, which the map already rings; a stranded craft and
+   * the holodisk keep their own waypoints.
    */
   private revealedPlaces(f: FlightState): RevealedMapPlace[] {
     const progress = this.state.progress[f.galaxy];
+    const objective = this.objectiveId(f.galaxy);
+    const seen =
+      objective !== null &&
+      (progress.known.includes(objective) || this.markerStore(f).get(objective) === "identified");
     const story =
       progress.introduced &&
       !progress.resolved &&
-      !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy))
-        ? [this.objectiveId(f.galaxy), questItemDestination(progress)]
+      (seen || !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy)))
+        ? [objective, questItemDestination(progress)]
         : [];
     const job = this.held?.type === "search" ? undefined : this.jobMapTarget(f)?.id;
     // A chart sale track's station before Ada discovers it (quests.md "Chart sales").
@@ -4163,7 +4167,7 @@ export class GameModel {
   }
   /** Plays a place's story card `key` if it is due there now (storyCardDue). */
   private storyCard(place: string, key: string): void {
-    if (storyCardDue(this.state, place)) {
+    if (storyCardDue(this.content, this.state, place)) {
       this.exchange(key);
     }
   }
@@ -4183,7 +4187,7 @@ export class GameModel {
     }
     return (
       Boolean(this.chapter.dialogue[dialogueKeys[place] ?? place]) &&
-      storyCardDue(this.state, place)
+      storyCardDue(this.content, this.state, place)
     );
   }
   private courierUnavailableDialogue(): DialogueState {
@@ -6314,7 +6318,8 @@ export class GameModel {
       }
     } else if (id === "whale" && p.stage === 1) {
       this.exchange("trapped");
-    } else if (id === "whale" && p.stage === 2) {
+    } else if (id === "whale" && (p.stage === 2 || p.stage === 3)) {
+      // Until Ada finds the family, Marlo asks for them again.
       p.stage = 3;
       this.exchange("freed");
     } else if (id === "family" && p.stage === 3) {

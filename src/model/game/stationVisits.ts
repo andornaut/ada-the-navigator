@@ -59,15 +59,28 @@ export function readyHubDockingScene(state: GameState): FlightState["storyScene"
 
 /**
  * Whether a place's story card plays on Talk: never once the galaxy's chapter is complete, its
- * quest done and holodisk recovered (gameplay/rules.md), and at Sunflower's outposts only at
- * its own stage.
+ * quest done and holodisk recovered (gameplay/rules.md), and in the first three galaxies only at
+ * its own stage, so no one repeats a scene the story has passed.
  */
-export function storyCardDue(state: GameState, place: string): boolean {
+export function storyCardDue(content: GameContent, state: GameState, place: string): boolean {
   const p = state.progress[state.selectedGalaxy];
   if (chapterComplete(p)) {
     return false;
   }
-  if (state.flight?.galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
+  const galaxy = state.flight?.galaxy;
+  if (galaxy === 2 && place === "miner") {
+    return p.stage === 2 && p.deposited >= content.tuning.miningMilestones[1];
+  }
+  if (galaxy === 2 && place === "visitors") {
+    return p.stage === 3;
+  }
+  if (galaxy === 3 && place === "whale") {
+    return p.stage <= 4;
+  }
+  if (galaxy === 3 && place === "family") {
+    return p.stage === 3;
+  }
+  if (galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
     return true;
   }
   switch (place) {
