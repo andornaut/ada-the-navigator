@@ -146,7 +146,7 @@
     "src/data/settingsCopy.ts": "dbca512fecced3ed1617941ccdd3a308e40d298641084ffb71c417a56d0852dd",
     "src/data/shieldDetails.ts": "a452038f9974d26b0812247c21700d556dbc78a99313e69c6044914d291d7530",
     "src/data/shipPhysics.ts": "e5bf9868afb0c061c91ae4677ebff184cb8c7688253fa80ce73a36cce90642bf",
-    "src/data/simulation.ts": "2f335a620ae30477147e7980fb21ef98cb321eba0244259db36331c49dbdac4b",
+    "src/data/simulation.ts": "d3a0cd13f0cea49f16a1d3939069a75110990ae653f4a620ae1ff669a7f37b3c",
     "src/data/spawnRosters.test.ts": "d8c04feba8e3e0b802abcdf7f4d5227aae6d8c2953607e30dbd8e910919fcd80",
     "src/data/spawnTargets.ts": "d7ec14341cbbdc4d74ad27b8b6b4258e4fabe65847fb6169ea4a190e395fc639",
     "src/data/spawnerCatalog.ts": "82fee64dc452414b55f516b2515963ddc8aaab93f0173f400de5e127a51fe486",
