@@ -1137,13 +1137,13 @@ independently of it.
 
 No attack leaves the marked sector or enters the clear lane:
 
-- Judge each path, beam width and blast included, from where it clears
-  Crossbow's drawn hull to its end. The mount can lie anywhere on the hull.
+- Judge each path from where its whole width, blast included, clears Crossbow's
+  drawn hull to its end. The mount can lie anywhere on the hull.
 - A fan drops only the bolts or pellets that would leave the sector and fires
   the rest.
 - A mount whose attack is withheld stays ready and fires as soon as an attack
   fits. It does not wait out another fire interval.
-- While Ada stays on the side being covered, at Crossbow's preferred range, an
+- While Ada stays on the side being covered, within the attack share distance, an
   attack is under way for at least the share of the fight below. An attack is a
   tell, a beam or a shot in flight.
 
@@ -1154,7 +1154,8 @@ No attack leaves the marked sector or enters the clear lane:
 | Warning per sector       | 1 second                                                  |
 | Attack window per sector | 3 seconds                                                 |
 | Switch time              | 1 second                                                  |
-| Attack share             | At least 40% of the fight, warnings and switches included |
+| Attack share             | At least 30% of the fight, warnings and switches included |
+| Attack share distance    | 170 to 270 world units from Ada to Crossbow               |
 
 ### Andromeda: Pip's courier route
 
