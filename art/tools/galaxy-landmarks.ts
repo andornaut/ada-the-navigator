@@ -10,7 +10,7 @@ import {
   type Mesh,
   meshBall,
   meshBlock,
-  meshExtrude,
+  meshFace,
   meshHoop,
   meshLoft,
   meshPlace,
@@ -54,10 +54,11 @@ const SUNFLOWER = {
   glow: glow("#fff0b0"),
 };
 const WHIRLPOOL = {
-  ice: mat("#f2f8f6", "#c9dedb", "#9dbcbc"),
-  // The tail's bands from the core out, lightening toward the field, and the coma's two discs.
-  tailBands: ["#3f8c8c", "#5ea9a5", "#84c3bc", "#a6d6ce"] as const,
-  coma: ["#d6efea", "#568986"] as const,
+  // The comet's facets from the lit side to the shaded one.
+  iceRamp: ["#ffffff", "#e3f3f6", "#b9dce4", "#86b9c8", "#5490a6", "#386f87"] as const,
+  lavenderRamp: ["#ffffff", "#f0ddf8", "#d6c2de", "#b19cbd", "#8a769a", "#7a6886"] as const,
+  // The comet's streaks from the core out, lightening toward the field.
+  streaks: ["#5ea9a5", "#84c3bc", "#a6d6ce"] as const,
   dust: mat("#5f8e88", "#4b7570", "#385a58"),
   eye: mat("#2a6676", "#1c4a57", "#123842"),
 };
@@ -308,85 +309,175 @@ function sunstone(): Mesh {
 
 // ------------------------------------------------------------------ Whirlpool
 
-// Ice comet: a compact ice nucleus in a short two-tone coma, and a long tail streaming away up and to
-// screen right in a layer of its own (field paint, no keyline): nested flat bands that widen and
-// lighten toward the field from a teal core, with three separated streaks beside them.
+// The broken comet's pieces, the largest leading: each one's place along and across the tail, its
+// size, and its corners as degrees and radius about that place, in frame px.
+const COMET_PIECES: readonly {
+  readonly at: readonly [along: number, across: number];
+  readonly corners: readonly (readonly [degrees: number, radius: number])[];
+  readonly lavender?: true;
+  readonly size: number;
+}[] = [
+  {
+    at: [0, 0],
+    size: 40,
+    corners: [
+      [356, 49.4],
+      [305, 36.3],
+      [262, 51.2],
+      [241, 32.5],
+      [165, 48.5],
+      [121, 29.7],
+      [91, 44.5],
+      [44, 33.4],
+    ],
+  },
+  {
+    at: [76, 26],
+    size: 24,
+    corners: [
+      [17, 26.5],
+      [322, 21.7],
+      [261, 26.2],
+      [215, 17.9],
+      [176, 26.0],
+      [152, 21.5],
+      [100, 26.5],
+      [29, 21.5],
+    ],
+  },
+  {
+    at: [84, -22],
+    size: 19,
+    lavender: true,
+    corners: [
+      [7, 24.5],
+      [299, 16.3],
+      [250, 24.4],
+      [174, 17.4],
+      [107, 21.4],
+      [65, 14.3],
+    ],
+  },
+  {
+    at: [142, 4],
+    size: 15,
+    corners: [
+      [12, 16.0],
+      [307, 12.6],
+      [257, 18.3],
+      [186, 11.7],
+      [109, 17.6],
+      [66, 12.2],
+    ],
+  },
+  {
+    at: [196, 24],
+    size: 11,
+    lavender: true,
+    corners: [
+      [353, 11.7],
+      [284, 8.0],
+      [232, 13.9],
+      [196, 9.7],
+      [125, 13.1],
+      [77, 8.0],
+    ],
+  },
+  {
+    at: [204, -16],
+    size: 8,
+    corners: [
+      [11, 10.3],
+      [310, 7.0],
+      [225, 10.3],
+      [185, 6.3],
+      [119, 10.0],
+      [73, 7.0],
+    ],
+  },
+  {
+    at: [262, 6],
+    size: 6,
+    corners: [
+      [350, 7.6],
+      [316, 5.5],
+      [254, 6.8],
+      [176, 5.4],
+      [125, 7.7],
+      [58, 4.7],
+    ],
+  },
+];
+
+// Ice comet: a comet breaking up. A train of rough ice pieces, two of them lavender, tumbles away
+// from the large one in front, and each sheds its own streak up and to screen right in a layer of
+// its own (field paint, no keyline).
 function iceComet(): { tail: Mesh; head: Mesh } {
   const [tail, head]: [Mesh, Mesh] = [[], []];
-  // Screen x and screen up of a point `d` along the tail and `s` across it.
   const turn = rad(14);
-  const along = (d: number, s: number): [number, number] => [
-    d * Math.cos(turn) - s * Math.sin(turn),
-    d * Math.sin(turn) + s * Math.cos(turn),
-  ];
-  const at = ([x, up]: readonly [number, number], depth: number) =>
-    add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
-  // A flat band facing the viewer, from `d0` to `length` along the tail: `width(t)` is its half
-  // width above the axis at share `t` of its length, `under` the share of it below, `lift` moves
-  // it across.
-  const band = (
-    d0: number,
+  // A point `d` along the tail and `s` across it, `depth` toward the viewer.
+  const at = (d: number, s: number, depth: number): Point =>
+    add(
+      add(
+        mul(RIGHT, d * Math.cos(turn) - s * Math.sin(turn)),
+        mul(SCREEN_UP, d * Math.sin(turn) + s * Math.cos(turn)),
+      ),
+      mul(VIEW, depth),
+    );
+  const streak = (
+    [d, s]: readonly [number, number],
     length: number,
-    width: (t: number) => number,
-    under: number,
-    lift: number,
+    half: number,
+    tip: number,
     depth: number,
     colour: string,
-  ) => {
-    const steps = 16;
-    const ts = Array.from({ length: steps + 1 }, (_, i) => i / steps);
-    const edge = (t: number, side: number) =>
-      at(along(d0 + (length - d0) * t, lift + side * width(t) * (side > 0 ? 1 : under)), depth);
-    meshExtrude(
+  ) =>
+    meshFace(
       tail,
-      [...ts.map((t) => edge(t, 1)), ...ts.toReversed().map((t) => edge(t, -1))],
-      mul(VIEW, 0.4),
+      [
+        at(d, s + half, depth),
+        at(d + length, s + tip, depth),
+        at(d + length, s - tip, depth),
+        at(d, s - half, depth),
+      ],
+      VIEW,
       flat(colour),
     );
-  };
-  // Widens from the head, then rounds off at its end.
-  const swell = (w0: number, w1: number) => (t: number) =>
-    (w0 + (w1 - w0) * Math.sqrt(t)) * Math.sqrt(Math.max(0, 1 - t ** 3));
-  band(0, 196, swell(13, 31), 0.85, 0, 0, WHIRLPOOL.tailBands[3]);
-  band(0, 150, swell(11, 21), 0.8, -1, 1, WHIRLPOOL.tailBands[2]);
-  band(0, 104, swell(9, 12), 0.75, -1.5, 2, WHIRLPOOL.tailBands[1]);
-  band(0, 62, swell(7, 6), 0.7, -1.5, 3, WHIRLPOOL.tailBands[0]);
-  // Streaks: thin wedges clear of the main tail, lightening outward.
-  const wedge = (w: number) => (t: number) => w * (1 - t) + 0.4;
-  band(44, 188, wedge(2.6), 1, 31, 0, WHIRLPOOL.tailBands[2]);
-  band(60, 214, wedge(2.2), 1, 40, 0, WHIRLPOOL.tailBands[3]);
-  band(52, 178, wedge(2.4), 1, -30, 0, WHIRLPOOL.tailBands[3]);
-  // The coma: two discs round the nucleus, drawn out a little toward the tail.
-  const disc = (radius: number, stretch: number, depth: number, colour: string) =>
-    meshExtrude(
-      head,
-      Array.from({ length: 28 }, (_, i) => {
-        const [c, s] = polar(radius, (360 * i) / 28);
-        return at(along(c > 0 ? c * stretch : c, s), depth);
-      }),
-      mul(VIEW, 0.4),
-      flat(colour),
+  const [inner, middle, outer] = WHIRLPOOL.streaks;
+  for (const [i, { at: place, corners, lavender, size }] of COMET_PIECES.entries()) {
+    const [d, s] = place;
+    streak(place, Math.min(size * 5.2 + 40, 370 - d), size * 0.8, size * 0.12, 0, outer);
+    streak(
+      place,
+      Math.min(size * 3.6 + 20, 330 - d),
+      size * 0.5,
+      0.1,
+      1,
+      size < 20 ? middle : inner,
     );
-  disc(19, 1.5, 4, WHIRLPOOL.coma[0]);
-  disc(13.5, 1.3, 5, WHIRLPOOL.coma[1]);
-  rock(
-    head,
-    [
-      [-8, 5, 4.5, 0, 0, 0],
-      [-4, 9, 8, 0.5, 0, 20],
-      [2, 10, 9, 0, 0.5, 40],
-      [7, 8, 7, -0.5, 0, 10],
-      [10, 3.5, 3.5, -0.5, 0.5, 30],
-    ].map(([z, rx, ry, dx, dy, t]) => [z!, rx!, ry!, dx!, dy!, t!] as const),
-    WHIRLPOOL.ice,
-    8,
-  );
-  // Lavender ice chips shed beside the coma.
-  for (const [d, s, r] of [
-    [10, -21, 3.2],
-    [26, 21, 2.6],
-  ] as const) {
-    crystal(head, at(along(d, s), 6), VIEW, r, r * 1.8, r * 1.8, GLINT, 15);
+    // Facets rise from the outline to a small face set off toward the front and the light, and
+    // each takes the tone of the way it turns on the screen.
+    const ramp = lavender ? WHIRLPOOL.lavenderRamp : WHIRLPOOL.iceRamp;
+    const edge = corners.map(([degrees, radius]) => polar(radius, degrees));
+    const base = edge.map(([x, y]) => at(d + x, s + y, 4 + i));
+    const face = edge.map(([x, y]) =>
+      at(d - size * 0.2 + x * 0.34, s + size * 0.2 + y * 0.34, 4 + i + size * 0.4),
+    );
+    for (const [k, [x0, y0]] of edge.entries()) {
+      const next = (k + 1) % edge.length;
+      const [x1, y1] = edge[next]!;
+      const across = rad(14) + Math.atan2((y0 + y1) / 2, (x0 + x1) / 2);
+      const lit = 0.55 * -Math.cos(across) + 0.83 * Math.sin(across);
+      const tone = Math.round(((1 - lit) / 2) * (ramp.length - 1));
+      const sides: readonly (readonly Point[])[] = [
+        [base[k]!, base[next]!, face[next]!],
+        [base[k]!, face[next]!, face[k]!],
+      ];
+      for (const side of sides) {
+        meshFace(head, side, VIEW, flat(ramp[tone]!));
+      }
+    }
+    meshFace(head, face, VIEW, flat(ramp[1]));
   }
   return { tail, head };
 }
@@ -771,7 +862,7 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
         "iceComet",
         "whirlpool",
         "Ice comet",
-        [196, 100],
+        [145, 100],
         [
           { id: "landmark-ice-comet-tail", title: "Ice comet tail", mesh: comet.tail },
           { id: "landmark-ice-comet-head", title: "Ice comet head", mesh: comet.head },

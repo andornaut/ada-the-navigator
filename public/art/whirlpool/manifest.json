@@ -18177,10 +18177,10 @@
       "id": "landmark-ice-comet-tail",
       "path": "/art/whirlpool/landmarks-sheet.svg",
       "svgSheet": true,
-      "width": 456,
-      "height": 240,
-      "displayWidth": 199.5,
-      "displayHeight": 105,
+      "width": 376,
+      "height": 152,
+      "displayWidth": 164.5,
+      "displayHeight": 66.5,
       "pivot": {
         "x": 0.5,
         "y": 0.5
@@ -18191,10 +18191,10 @@
       "id": "landmark-ice-comet-head",
       "path": "/art/whirlpool/landmarks-sheet.svg",
       "svgSheet": true,
-      "width": 456,
-      "height": 240,
-      "displayWidth": 199.5,
-      "displayHeight": 105,
+      "width": 376,
+      "height": 152,
+      "displayWidth": 164.5,
+      "displayHeight": 66.5,
       "pivot": {
         "x": 0.5,
         "y": 0.5

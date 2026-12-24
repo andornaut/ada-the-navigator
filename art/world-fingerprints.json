@@ -1,7 +1,7 @@
 {
   "contract": "788cc8738844d2ca0787e062d69161adc92fd3b0094963a332737a0fa854e35a",
   "derivedInputs": {
-    "world": "5ec1a36eae6052d5e47421e647ef3669e983f4755663d39a0b59898753332665"
+    "world": "9cf465e132339d92073c5fae6b7f61d718492bc327312559b8170db4fb8a5ba2"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
@@ -29,7 +29,7 @@
     "art/tools/friendly-whale-models.ts": "5f0c12eacd1f9ae3040cca1760a8e5458a97fb416c56c936492da09a0b9a2e8e",
     "art/tools/friendly-whales.ts": "c50db368f2c7be7ad1201dcd6f67e7daa0d5ec591b7480c812e6ecab66e9ddeb",
     "art/tools/friendly.ts": "ba24a32a95b675b51a5b0656c4e60dcadef29030bd9a367ec1efd163fe804aa4",
-    "art/tools/galaxy-landmarks.ts": "dd0b95709afef436acba0cc93dd51573bbfc8bcfaefe89278836e661fcb8a0df",
+    "art/tools/galaxy-landmarks.ts": "18102a1becdc6f40a0b12c0e9696a2d73719bbdf919ce881d4609a02987fc3ce",
     "art/tools/heavies.ts": "706af7c3198da7b7f1aa05102f5306f3f3f1bd5fcf415e3989bf6e1b6f9e3c5c",
     "art/tools/heavy-restraint.ts": "0e59e98c6c377b6183d99cc48bf522ebabbd39797ddda4ef67f2c211a0c68f98",
     "art/tools/hull-roots.ts": "6da326b67e3c8a16fea5b31b8bf39e8fb7c93b85b8ce144d1e96704a68a873aa",
@@ -100,7 +100,7 @@
     "public/art/stardust.json": "351687028510cfe38a5656fa18d82bd2489bc2267c711c69091d921adc30b032",
     "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
     "public/art/title-screen.json": "8da6f1bfe198005be75cc30bb3f63400ac22c51cb63abb282301d394a74d704f",
-    "public/art/whirlpool/manifest.json": "a4479dabe5ac869476944644b542a58524fb51075528b30a52f3d66110599607",
+    "public/art/whirlpool/manifest.json": "c8f9c7ffcff998c2e8aabdaff0960679ef05d4d47ec7443c234e426d16ac4fa7",
     "src/art/jetGeometry.ts": "efa66a5842b7a973b0d97a45188facd855c4a4e3dae78a4803c59b86dabb1ffe",
     "src/art/shipJets.ts": "b694a8a2ae84e4c3036d24ee88c7ae322a49783ed43da616ed48aeab52d9ba36",
     "src/data/achievements.ts": "0441776bf889be037397549c6b2766817b294b3cb7ba53ad71e6a4e235393472",
@@ -896,7 +896,7 @@
     "public/art/whirlpool/friendly-stranded-current-skimmer-sheet.svg": "4f52fce12f6819ac8146fb0a798fa8f5434793b92f3116852e26a8319e0e9e86",
     "public/art/whirlpool/friendly-stranded-whirlpool-pod-sheet.svg": "38e655a6a5950c3688e842bcfadddad5292b1661ea6ee6dd500436395c38b7e8",
     "public/art/whirlpool/friendly-tow.json": "f520e6dc2b47fa3e06c1fa9d5e3b9d22e1863cd944e0a6cd876abb14580527ab",
-    "public/art/whirlpool/landmarks-sheet.svg": "fdb164c23b5608f0e33fe0425ed2ae4b17f797162c660a75aa4cb7d9a8a4810a",
+    "public/art/whirlpool/landmarks-sheet.svg": "9b6b5959d874d9af9364114eb47c5937c0b1a86850f4e9400aae3f56064545df",
     "public/art/whirlpool/projects.json": "dae925d2dcc5320eedace94c1e381244d013b82868ac1706e85c385ece6a7859",
     "public/art/whirlpool/ramp-station-sheet.svg": "1535aa939cfab76d1ded0e91da46f1c96343edeb6de0d4cf80512156ebaa775d",
     "public/art/whirlpool/whirlpool-debris-girder-sheet.svg": "f5f3719079129fdb34bb0c58c07bd07dddb7a6e242211b04b2c11e673b6e5b2c",

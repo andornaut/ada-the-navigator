@@ -52,7 +52,7 @@ display px of frame A, or of all layers together.
 | ------------- | --------- | ----------------------------------------------------------- | ----------------- | ------------------- | ------------------------ | ----------------- |
 | `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 336 x 144         | 147 x 63            | 144.4 x 60.5             | 1, two layers     |
 | `sunstone`    | sunflower | `landmark-sunstone`                                         | 200 x 200         | 87.5 x 87.5         | 83.3 x 84                | 1                 |
-| `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 456 x 240         | 199.5 x 105         | 197 x 101                | 1, two layers     |
+| `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 376 x 152         | 164.5 x 66.5        | 163.6 x 64.8             | 1, two layers     |
 | `eddy`        | whirlpool | `landmark-eddy-a` to `-d`                                   | 360 x 224         | 157.5 x 98          | 140.6 x 90               | 4, 500 ms         |
 | `oldGate`     | needle    | `landmark-old-gate`                                         | 256 x 248         | 112 x 108.5         | 110 x 106.6              | 1                 |
 | `spire`       | needle    | `landmark-spire`                                            | 88 x 288          | 38.5 x 126          | 35.1 x 124               | 1                 |
@@ -79,14 +79,13 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 ### Whirlpool
 
-- Ice comet: the head layer is a compact faceted ice nucleus `#f2f8f6`
-  (`#c9dedb`, `#9dbcbc`) in a short coma of two flat discs, `#d6efea` and
-  `#568986`, drawn out a little toward the tail, with two lavender ice chips.
-  The tail layer streams 14 degrees above screen right: four nested flat
-  bands, each longer and wider than the one inside it, from the teal core
-  `#3f8c8c` through `#5ea9a5` and `#84c3bc` to `#a6d6ce`, so the tail widens
-  and lightens toward the field; three thin streaks, `#84c3bc` and
-  `#a6d6ce`, run clear of it above and below.
+- Ice comet: a comet breaking up. The head layer is a train of seven rough,
+  faceted pieces, the largest leading at the lower left and the rest shrinking
+  away behind it. Five are ice, six tones from `#ffffff` to `#386f87`, and two
+  are lavender, `#ffffff` to `#7a6886`. No halo or disc surrounds a piece. The
+  tail layer gives each piece its own streak, 14 degrees above screen right: an
+  outer wedge `#a6d6ce` round an inner one, `#5ea9a5` for the two largest pieces
+  and `#84c3bc` for the others.
 - Eddy: three arms of sage dust `#5f8e88` (`#4b7570`, `#385a58`) wind down a
   shallow funnel into a dark teal eye `#2a6676`, each carrying two glints and
   one lavender crystal. The four frames turn the vortex 0, 30, 60 and 90
@@ -139,20 +138,20 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 WCAG, on each galaxy's `background`.
 
-| Kind         | Body top on field                                    | Lavender accent     | Ink keyline                         |
-| ------------ | ---------------------------------------------------- | ------------------- | ----------------------------------- |
-| Seed cloud   | 1.03:1, motes 1.28                                   | 1.23:1              | 10.90:1, motes none                 |
-| Sunstone     | 1.30:1, seam 1.44                                    | 1.23:1              | 10.90:1                             |
-| Ice comet    | Nucleus 1.54:1, coma 1.37 to 1.53, tail 2.37 to 1.04 | Glint 1.30:1        | 10.86:1, tail none                  |
-| Eddy         | 2.22:1                                               | 1.22:1              | 10.86:1                             |
-| Old gate     | 1.26:1                                               | 1.07:1              | 9.49:1                              |
-| Spire        | 1.69:1                                               | 1.07:1              | 9.49:1                              |
-| Star nursery | Masses 1.34, 1.89, 2.62:1; stars 2.32 to 2.85        | 1.40:1              | 6.33:1 round the stars, masses none |
-| Rogue moon   | 1.77:1                                               | 1.40:1              | 6.33:1                              |
-| Spent mine   | 1.45:1, beams 1.87                                   | Glint 1.96:1        | 7.18:1                              |
-| Geode        | Rind 1.77:1                                          | 1.24:1              | 7.18:1                              |
-| Ghost light  | 7.90:1, B 3.12                                       | Halo 5.35:1, B 1.88 | 2.09:1                              |
-| Echo shell   | 6.97:1                                               | 4.25:1              | 2.09:1                              |
+| Kind         | Body top on field                             | Lavender accent     | Ink keyline                         |
+| ------------ | --------------------------------------------- | ------------------- | ----------------------------------- |
+| Seed cloud   | 1.03:1, motes 1.28                            | 1.23:1              | 10.90:1, motes none                 |
+| Sunstone     | 1.30:1, seam 1.44                             | 1.23:1              | 10.90:1                             |
+| Ice comet    | Ice 1.14 to 3.34:1, streaks 1.04 to 1.65      | 1.00 to 3.05:1      | 10.86:1, streaks none               |
+| Eddy         | 2.22:1                                        | 1.22:1              | 10.86:1                             |
+| Old gate     | 1.26:1                                        | 1.07:1              | 9.49:1                              |
+| Spire        | 1.69:1                                        | 1.07:1              | 9.49:1                              |
+| Star nursery | Masses 1.34, 1.89, 2.62:1; stars 2.32 to 2.85 | 1.40:1              | 6.33:1 round the stars, masses none |
+| Rogue moon   | 1.77:1                                        | 1.40:1              | 6.33:1                              |
+| Spent mine   | 1.45:1, beams 1.87                            | Glint 1.96:1        | 7.18:1                              |
+| Geode        | Rind 1.77:1                                   | 1.24:1              | 7.18:1                              |
+| Ghost light  | 7.90:1, B 3.12                                | Halo 5.35:1, B 1.88 | 2.09:1                              |
+| Echo shell   | 6.97:1                                        | 4.25:1              | 2.09:1                              |
 
 On the light fields the fills stay field paint under the keyline; on
 Phantom's dark field the pale bodies carry the read and the keyline is the
