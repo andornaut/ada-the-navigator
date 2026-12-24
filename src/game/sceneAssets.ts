@@ -585,8 +585,9 @@ function galaxyArtQueue(scene: AssetsContext, galaxy: GalaxyNumber): GalaxyArtQu
     scene.load.once("filecomplete-json-backdrop-layers", () => readBackdrop(scene));
   }
   const ready = (): void => {
-    const known = held && scene.galaxyManifests.get(galaxy);
+    const known = scene.galaxyManifests.get(galaxy);
     if (known) {
+      // Asked for when the manifest first came, but a file may have failed since.
       queueCoralEnemyData(scene, known.assets, known.sidecars);
     }
     queue.pieces = galaxyPieces(scene, undefined, galaxy);
@@ -689,6 +690,9 @@ function releaseOthersAhead(scene: AssetsContext, galaxy: GalaxyNumber): void {
   let released = false;
   for (const [other, queue] of queues ?? []) {
     if (other !== galaxy && !queue.entered) {
+      if (queue.failed) {
+        forgetFailed(scene, other, queue);
+      }
       queue.unwatch();
       queues!.delete(other);
       releaseGalaxyAhead(scene, other);
@@ -1485,8 +1489,8 @@ function ensureEnemySourceManifest(
   const first = !borrowed.has(borrowedKey(galaxy, subset));
   borrowed.add(borrowedKey(galaxy, subset));
   if (scene.galaxyManifests.has(galaxy)) {
-    if (first && galaxyArtQueues.get(scene)?.get(galaxy)?.entered === false) {
-      // Known from loading ahead, which may have stopped before this hull.
+    if (first && !galaxyArtQueues.get(scene)?.get(galaxy)?.entered) {
+      // Known from loading ahead, which may have stopped before this hull or released it.
       queueGalaxyAssets(scene, subset, galaxy);
       scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
       scene.load.start();

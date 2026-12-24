@@ -1306,6 +1306,35 @@ describe("a galaxy loaded ahead of its flight", () => {
       expect(f.textures.has("cloud")).toBe(false);
     });
 
+    it("loads a hull that a flight borrows after the release", () => {
+      const f = ahead();
+      f.loadAhead(f.scene, 2).next();
+      f.xml.mockClear();
+      f.loadRaster.mockClear();
+      f.scene.family = GALAXY_FAMILIES.find(({ family }) => family === "needle");
+      f.loadParts(f.scene, "capital");
+      const hulls = needle.assets.filter(
+        (asset) => galaxyLoadsAtOnce(asset as Asset) && asset.archetype === "capital",
+      );
+      expect(hulls.length).toBeGreaterThan(0);
+      for (const path of new Set(hulls.map(({ path }) => path))) {
+        expect(f.xml).toHaveBeenCalledWith(expect.stringContaining(path), path);
+      }
+    });
+
+    it("asks again for enemy data that failed before the release", () => {
+      const f = ahead();
+      f.events.emit("loaderror", { key: "any" });
+      f.scene.partLoads.add("needle:frigate");
+      f.loadAhead(f.scene, 2).next();
+      f.json.mockClear();
+      f.loadWorld(f.scene, 4);
+      const jets = requests(f).filter((request) => request.startsWith("json enemy-jet:"));
+      const all = direct().filter((request) => request.startsWith("json enemy-jet:"));
+      expect(new Set(jets)).toEqual(new Set(all));
+      expect(f.scene.partLoads.size).toBe(0);
+    });
+
     it("keeps the textures a galaxy flown shares, and reads the art again", () => {
       const f = ahead();
       f.scene.galaxyLoads.add(6);
