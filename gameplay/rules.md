@@ -126,9 +126,10 @@ a brief boarding line, then chooses a galaxy.
 
 ### Main quest pacing
 
-Target 6 to 8 minutes for a first play of each main space quest, from galaxy
-arrival to holodisk recovery. Count required flight, exploration, combat,
-objectives and dialogue. Record Earth opening and resolution separately.
+Target 6 to 8 minutes for a first play of each main space quest, from reaching
+its [first story place](#first-story-place) to holodisk recovery. Count required
+flight, exploration, combat, objectives and dialogue. Record the search for the
+first story place, the Earth opening and the resolution separately.
 Phantom may run longer with its blockades, fleet battle and flagship.
 
 Spend the time on the chapter's central activity. Keep existing story
