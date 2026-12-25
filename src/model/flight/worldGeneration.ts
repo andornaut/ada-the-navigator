@@ -154,9 +154,11 @@ export function generate(
   point: Vec,
   cartwheelHubKnown: boolean,
   flight: FlightState,
-  view?: { viewportHeight?: number; viewportWidth?: number },
+  // CLEANUP (added 2026-12-25): remove once flight/index.ts stops passing it.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _view?: unknown,
 ): void {
-  runPieces(generatePieces(content, point, cartwheelHubKnown, flight, view));
+  runPieces(generatePieces(content, point, cartwheelHubKnown, flight));
 }
 
 /** `generate` in pieces: a chunk or an encounter cell each. */
@@ -165,7 +167,6 @@ export function* generatePieces(
   point: Vec,
   cartwheelHubKnown: boolean,
   flight: FlightState,
-  view?: { viewportHeight?: number; viewportWidth?: number },
 ): Pieces {
   if (
     planningRequiredWorld.has(flight) ||
@@ -176,7 +177,7 @@ export function* generatePieces(
   }
   worldActivateFlightRegion(flightWorldContext(flight), content, point, flight);
   ensureStations(point, flight);
-  ensureDebrisRivers(canonicalObject, content, point, flight, view);
+  ensureDebrisRivers(canonicalObject, content, point, flight);
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
   ensureWreckGuards(content, flight);
