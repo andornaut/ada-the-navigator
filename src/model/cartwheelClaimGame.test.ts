@@ -221,7 +221,7 @@ it("keeps the boss's escorts and its released wave through a reload and a return
   actor.hp = actor.enemy!.hp = actor.hp * 0.6;
   model.step(0.01, idle);
   model.step(0.01, idle);
-  expect(escorts()).toHaveLength(initial + waves / 2);
+  expect(escorts()).toHaveLength(initial + waves[0]!.ships);
   const lost = escorts()[0]!;
   worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, lost, flight);
   flight.objects = flight.objects.filter((object) => object !== lost);

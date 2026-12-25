@@ -5,7 +5,6 @@ import {
   BOSS_ESCORT_KINDS,
   BOSS_ESCORTS,
   BOSS_WAVE_GRACE_SECONDS,
-  BOSS_WAVE_HULLS,
 } from "../../data/bossEscorts.ts";
 import {
   ANDROMEDA_REDACT,
@@ -41,7 +40,7 @@ const GALAXIES: Readonly<Record<string, GalaxyNumber>> = {
   [WHIRLPOOL_CAPITAL_BOSS.id]: 3,
 };
 const BOSSES = [...BOSS_ESCORTS].map(([id, sizes]) => ({ galaxy: GALAXIES[id]!, id, ...sizes }));
-const WITH_WAVES = BOSSES.filter(({ waves }) => waves > 0);
+const WITH_WAVES = BOSSES.filter(({ waves }) => waves.length > 0);
 
 /** Ada at the origin of an empty flight, fighting the boss `away` to her right. */
 function fight(id: string, away = 250, seed = 977) {
@@ -83,11 +82,16 @@ describe("a boss's escorts", () => {
     const [bosses, values] = markdownTables(
       markdownSection(gameplayDoc("ships.md"), "### Boss escorts"),
     );
-    expect(bosses!.rows.map((row) => row.slice(1).map(Number))).toEqual(
-      BOSSES.map(({ initial, waves }) => [initial, waves]),
+    expect(bosses!.rows.map((row) => row.slice(1))).toEqual(
+      BOSSES.map(({ initial, waves }) => [
+        String(initial),
+        ...[0, 1].map((index) => {
+          const wave = waves[index];
+          return wave ? `${wave.ships} at ${wave.hull * 100}%` : "None";
+        }),
+      ]),
     );
     expect(values!.rows.map(([value]) => value)).toEqual([
-      BOSS_WAVE_HULLS.map((share) => `${share * 100}%`).join(" and "),
       String(BOSS_ESCORT_INTERCEPTORS),
       `${BOSS_WAVE_GRACE_SECONDS} seconds`,
     ]);
@@ -128,31 +132,28 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight).map(({ id }) => id)).toEqual(rest.map(({ id }) => id));
   });
 
-  it.each(WITH_WAVES)("leave $id in two waves, one at a time", ({ id, waves }) => {
+  it.each(WITH_WAVES)("leave $id wave by wave, one at a time", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
-    const sizes = [Math.floor(waves / 2), Math.ceil(waves / 2)];
-    setHull(boss, full * 0.67);
+    setHull(boss, full * (waves[0]!.hull + 0.01));
     step(flight);
     expect(escortsOf(flight)).toEqual([]);
 
-    // Both thresholds are passed at once, so the second wave waits for the first.
+    // Every threshold is passed at once, so each wave waits for the one before.
     setHull(boss, full * 0.3);
-    step(flight);
-    const first = escortsOf(flight);
-    expect(first).toHaveLength(sizes[0]!);
-    step(flight);
-    expect(escortsOf(flight)).toHaveLength(sizes[0]!);
+    for (const { ships } of waves) {
+      step(flight);
+      const wave = escortsOf(flight);
+      expect(wave).toHaveLength(ships);
+      step(flight);
+      expect(escortsOf(flight)).toHaveLength(ships);
+      // One survivor still holds the next wave back.
+      flight.objects = [boss, wave[0]!];
+      step(flight);
+      expect(escortsOf(flight)).toHaveLength(1);
+      flight.objects = [boss];
+    }
 
-    // One survivor still holds the next wave back.
-    flight.objects = [boss, first[0]!];
-    step(flight);
-    expect(escortsOf(flight)).toHaveLength(1);
-    flight.objects = [boss];
-    step(flight);
-    expect(escortsOf(flight)).toHaveLength(sizes[1]!);
-
-    // Neither wave comes again, also after the hull recovers.
-    flight.objects = [boss];
+    // No wave comes again, also after the hull recovers.
     setHull(boss, full);
     step(flight);
     setHull(boss, full * 0.3);
@@ -162,41 +163,35 @@ describe("a boss's escorts", () => {
 
   it.each(WITH_WAVES)("send no wave of $id again once its hull has recovered", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
-    const next = Math.ceil(waves / 2);
-    setHull(boss, full * 0.6);
-    step(flight);
-    expect(escortsOf(flight)).toHaveLength(waves - next);
+    for (const { hull, ships } of waves) {
+      setHull(boss, full * (hull - 0.01));
+      step(flight);
+      expect(escortsOf(flight)).toHaveLength(ships);
 
-    // Its hull fills again on its own, 30 seconds after the last hit.
-    flight.objects = [boss];
-    flight.time += ENEMY_RECOVERY_DELAY + CONTENT.tuning.shieldFillSeconds;
-    step(flight);
-    expect(boss.enemy!.hp).toBe(full);
-    // The next step sees the full hull.
-    step(flight);
-    setHull(boss, full * 0.6);
-    step(flight);
-    expect(escortsOf(flight)).toEqual([]);
-
-    // The second wave still comes at its own threshold.
-    setHull(boss, full * 0.3);
-    step(flight);
-    expect(escortsOf(flight)).toHaveLength(next);
+      // Its hull fills again on its own, 30 seconds after the last hit.
+      flight.objects = [boss];
+      flight.time += ENEMY_RECOVERY_DELAY + CONTENT.tuning.shieldFillSeconds;
+      step(flight);
+      expect(boss.enemy!.hp).toBe(full);
+      // The next step sees the full hull.
+      step(flight);
+      setHull(boss, full * (hull - 0.01));
+      step(flight);
+      expect(escortsOf(flight)).toEqual([]);
+    }
   });
 
-  it("launch the first wave while the opening group still flies", () => {
-    const { boss, flight, full } = fight(NEEDLE_CADENCE.id);
+  it.each(WITH_WAVES)("launch $id's first wave past its opening group", ({ id, waves }) => {
+    const { boss, flight, full } = fight(id);
     const opening = openingEscorts(CONTENT, flight, boss);
     flight.objects.push(...opening);
-    setHull(boss, full * 0.6);
+    setHull(boss, full * 0.45);
     step(flight);
-    expect(escortsOf(flight)).toHaveLength(
-      opening.length + BOSS_ESCORTS.get(NEEDLE_CADENCE.id)!.waves / 2,
-    );
+    expect(escortsOf(flight)).toHaveLength(opening.length + waves[0]!.ships);
   });
 
   it.each(WITH_WAVES)(
-    "start $id's wave whole at its far edge, clear of rocks",
+    "start each wave of $id whole at its far edge, clear of rocks",
     ({ galaxy, id, waves }) => {
       const { boss, flight, full } = fight(id);
       const position = ROUTE_POSITION[galaxy];
@@ -211,14 +206,17 @@ describe("a boss's escorts", () => {
         x: boss.x + hull + 30,
         y: 0,
       };
-      setHull(boss, full * 0.6);
-      for (const rocks of [[], [rock]]) {
+      setHull(boss, full * 0.3);
+      for (const [released, rocks] of waves.flatMap((_, index) => [
+        [index, []] as const,
+        [index, [rock]] as const,
+      ])) {
         flight.objects = [boss, ...rocks];
-        delete boss.enemy!.wavesReleased;
+        boss.enemy!.wavesReleased = released;
         const at = { ...boss };
         launchBossWave(CONTENT, () => true, flight);
         const ships = escortsOf(flight);
-        expect(ships).toHaveLength(Math.floor(waves / 2));
+        expect(ships).toHaveLength(waves[released]!.ships);
         for (const [index, ship] of ships.entries()) {
           const reach = spacingRadius(position, ship.enemy!);
           expect(apart(ship, at)).toBeGreaterThan(hull + reach);
@@ -242,7 +240,7 @@ describe("a boss's escorts", () => {
   it("wait while the boss is off screen, turning home or beaten", () => {
     const launched = (away: number, change: (boss: SpaceObject) => void = () => {}) => {
       const { boss, flight, full } = fight(ANDROMEDA_REDACT.id, away);
-      setHull(boss, full * 0.6);
+      setHull(boss, full * 0.45);
       change(boss);
       step(flight);
       return escortsOf(flight).length > 0;
@@ -255,7 +253,7 @@ describe("a boss's escorts", () => {
 
   it.each(WITH_WAVES)("of $id hold fire for the launch grace, then fire", ({ id }) => {
     const { boss, flight, full } = fight(id);
-    setHull(boss, full * 0.6);
+    setHull(boss, full * 0.45);
     step(flight);
     expect(escortsOf(flight).length).toBeGreaterThan(0);
     const from = flight.time;
@@ -276,7 +274,7 @@ describe("a boss's escorts", () => {
 
   it("fight on after losses and use no admission budget", () => {
     const { boss, flight, full } = fight(CARTWHEEL_CLAIM.id);
-    setHull(boss, full * 0.6);
+    setHull(boss, full * 0.45);
     step(flight);
     const last = escortsOf(flight)[2]!;
     flight.objects = [boss, last];

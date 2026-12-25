@@ -519,12 +519,12 @@ other weapon and ship is unaffected.
 
 | Boss                      | Boss fire rate |
 | ------------------------- | -------------: |
-| Hammer                    | To be measured |
-| Manta Dreadnought         | To be measured |
-| Crossbow                  | To be measured |
-| Broad Wing                | To be measured |
-| Outrigger Carrier         | To be measured |
-| Admiral Archie's flagship | To be measured |
+| Hammer                    |              1 |
+| Manta Dreadnought         |              1 |
+| Crossbow                  |              1 |
+| Broad Wing                |              1 |
+| Outrigger Carrier         |              1 |
+| Admiral Archie's flagship |              1 |
 
 Turrets and front mounts use the established firing clocks and stagger order.
 A ship's active mines across all its Mine Layers never exceed the mine limit in
@@ -701,7 +701,7 @@ the optional ones included:
 ### Boss escorts
 
 Every boss has the small ships in the table below: an opening group that is with it
-from the start, and for the later bosses more that come in two waves.
+from the start, and for every boss but Hammer more that come in one or two waves.
 
 - **Draw:** each ship is drawn at random from its galaxy's `swarm`, `fighter` and
   `interceptor` rows, by the galaxy's roster weights. A kind missing from the roster is never
@@ -709,10 +709,8 @@ from the start, and for the later bosses more that come in two waves.
   limit below; at the limit, draw from the other kinds. The draw uses the
   flight's saved encounter seed, by boss and group, so another try at placing the
   boss keeps the same ships.
-- **Split:** the two waves share the total equally. When it is odd, the second wave
-  gets the extra ship.
 - **Trigger:** a wave that has not launched is due while the boss's hull is at or
-  below its hull threshold below. If the hull recovers above it first, the wave
+  below the wave's hull share in the table. If the hull recovers above it first, the wave
   waits until it drops again.
 - **One at a time:** a wave launches only when no ship of an earlier wave is left
   and the boss's hull is on Ada's screen. Otherwise it waits.
@@ -738,20 +736,22 @@ from the start, and for the later bosses more that come in two waves.
 - **Balance:** correct a fight they make too hard with the boss's fire rate
   ([Boss order](#boss-order)).
 
-| Boss                      | Opening group | Both waves in total |
-| ------------------------- | ------------: | ------------------: |
-| Hammer                    |             2 |                   0 |
-| Manta Dreadnought         |             3 |                   0 |
-| Crossbow                  |             3 |                   4 |
-| Broad Wing                |             3 |                   6 |
-| Outrigger Carrier         |             4 |                   6 |
-| Admiral Archie's flagship |             4 |                   8 |
+| Boss                      | Opening group | First wave | Second wave |
+| ------------------------- | ------------: | ---------: | ----------: |
+| Hammer                    |             3 |       None |        None |
+| Manta Dreadnought         |             3 |   2 at 50% |        None |
+| Crossbow                  |             3 |   3 at 50% |        None |
+| Broad Wing                |             3 |   2 at 66% |    2 at 33% |
+| Outrigger Carrier         |             3 |   3 at 66% |    3 at 33% |
+| Admiral Archie's flagship |             4 |   4 at 66% |    6 at 33% |
 
-| Value       | Setting                                                                         | Used by      |
-| ----------- | ------------------------------------------------------------------------------- | ------------ |
-| 66% and 33% | Hull thresholds of the first and second wave, as shares of the boss's full hull | Boss escorts |
-| 1           | Interceptors in one group, at most                                              | Boss escorts |
-| 1.5 seconds | Launch grace, without firing                                                    | Boss escorts |
+Each wave cell gives its ships and its hull share: the share of the boss's full hull
+at which it is due.
+
+| Value       | Setting                            | Used by      |
+| ----------- | ---------------------------------- | ------------ |
+| 1           | Interceptors in one group, at most | Boss escorts |
+| 1.5 seconds | Launch grace, without firing       | Boss escorts |
 
 ## Ambient admission
 

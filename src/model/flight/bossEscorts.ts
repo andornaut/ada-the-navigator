@@ -9,7 +9,6 @@ import {
   BOSS_ESCORT_KINDS,
   BOSS_ESCORTS,
   BOSS_WAVE_GRACE_SECONDS,
-  BOSS_WAVE_HULLS,
 } from "../../data/bossEscorts.ts";
 import { encounterTable } from "../../data/enemyCatalog.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
@@ -149,17 +148,15 @@ export function launchBossWave(
   const { enemy } = boss;
   const { initial, waves } = BOSS_ESCORTS.get(boss.id)!;
   const released = enemy.wavesReleased ?? 0;
-  const threshold = BOSS_WAVE_HULLS[released];
+  const wave = waves[released];
   if (
-    !waves ||
-    threshold === undefined ||
-    enemy.hp > threshold * enemyEquipmentDefinition(flight.galaxy, enemy).hp ||
+    !wave ||
+    enemy.hp > wave.hull * enemyEquipmentDefinition(flight.galaxy, enemy).hp ||
     !onScreen(enemy)
   ) {
     return;
   }
-  const half = Math.floor(waves / 2);
-  const first = initial + released * half;
+  const first = waves.slice(0, released).reduce((sum, { ships }) => sum + ships, initial);
   const before = new Set(
     Array.from({ length: first - initial }, (_, index) =>
       requiredFrigateEscortId(boss.id, initial + index),
@@ -173,7 +170,7 @@ export function launchBossWave(
   const { memberSpacing } = SPAWNER_POLICIES[flight.galaxy];
   const away = worldDelta(world, flight.player, boss);
   const bearing = Math.atan2(away.y, away.x);
-  const kinds = drawKinds(flight, boss.id, released + 1, released ? waves - half : half);
+  const kinds = drawKinds(flight, boss.id, released + 1, wave.ships);
   const launched = new Set<SpaceObject>();
   for (const [index, kind] of kinds.entries()) {
     const reach = spacingRadius(position, { archetype: kind });
