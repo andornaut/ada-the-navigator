@@ -132,15 +132,6 @@ export function resolveScenery(
       return;
     }
     const drawn = scenery.drawnOf(flight, object);
-    // A drawn object is met on the screen, whose offsets are at most sqrt(2) shorter than the
-    // world's; a body's screen reach is at most sqrt(2) shorter than its world reach.
-    if (
-      bounded &&
-      reach !== undefined &&
-      worldApart(world, position, object, ((drawn?.reach ?? object.radius) + reach) * Math.SQRT2)
-    ) {
-      return;
-    }
     const contact = contactOf(object, position, scenery.frameOf(flight, object), drawn);
     if (
       contact &&

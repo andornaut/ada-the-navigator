@@ -8,19 +8,13 @@ import { worldRecordObjectRemoval } from "../geography.ts";
 import { impactSurface } from "../projectileImpact.ts";
 import { coveredContact, rockPassing } from "../rockPassage.ts";
 import { shipBody } from "../shipBody.ts";
-import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
-import { canonicalPosition, flightWorldContext, worldApart } from "../world/index.ts";
+import type { FlightEvent, FlightState, Shot } from "../types.ts";
+import { canonicalPosition, flightWorldContext } from "../world/index.ts";
 import { blastCoversAda, touchesAda } from "./adaContactQueries.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { strikeMines } from "./mines.ts";
-import {
-  projectileContact,
-  projectileSceneryContact,
-  projectileSceneryReach,
-  shotRadius,
-} from "./projectileContact.ts";
-import { farScenery } from "./sceneryResolution.ts";
+import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
 
 interface ProjectileStepContext {
   readonly blast: Parameters<typeof strikeMines>[0]["blast"];
@@ -92,22 +86,6 @@ export function createProjectileStep({
       const ahead = 1 - Math.min(slices, Math.ceil((elapsed / dt) * slices - 1e-9)) / slices;
       return { x: adaEnd.x - adaTravel.x * ahead, y: adaEnd.y - adaTravel.y * ahead };
     };
-    // How far each scenery object reaches for a shot of each radius, found once per step: its
-    // shape and the shot's radius decide it.
-    const reaches = new Map<number, Map<SpaceObject, number>>();
-    const reachOf = (object: SpaceObject, radius: number): number => {
-      let known = reaches.get(radius);
-      if (!known) {
-        known = new Map();
-        reaches.set(radius, known);
-      }
-      let reach = known.get(object);
-      if (reach === undefined) {
-        reach = projectileSceneryReach(projectileScenery, flight, object, radius);
-        known.set(object, reach);
-      }
-      return reach;
-    };
     for (const shot of flight.shots) {
       const elapsed = Math.max(0, dt - (shotDelays.get(shot.id) ?? 0));
       if (elapsed === 0) {
@@ -115,18 +93,6 @@ export function createProjectileStep({
       }
       const travelTime = clamp(0, elapsed, shot.life);
       const steps = Math.max(1, Math.ceil((magnitude(shot.velocity) * travelTime) / 5));
-      // An enemy shot meets only scenery within its travel this step; the flight's order holds.
-      const travel = magnitude(shot.velocity) * travelTime;
-      const reached = shotRadius(shot);
-      const world = flightWorldContext(flight);
-      const nearby = shot.enemy
-        ? flight.objects.filter(
-            (object) =>
-              SCENERY.includes(object.kind) &&
-              !farScenery(projectileScenery, world, travel + reached, shot, object) &&
-              !worldApart(world, shot, object, travel + reachOf(object, reached)),
-          )
-        : [];
       for (let i = 0; i < steps && shot.life > 0; i++) {
         const from = { x: shot.x, y: shot.y };
         const radius = shotRadius(shot);
@@ -146,8 +112,9 @@ export function createProjectileStep({
             shot.life = 0;
             continue;
           }
-          const blocked = nearby.find(
+          const blocked = flight.objects.find(
             (object) =>
+              SCENERY.includes(object.kind) &&
               object.hp > 0 &&
               projectileSceneryContact(projectileScenery, flight, object, shot, radius) &&
               !(

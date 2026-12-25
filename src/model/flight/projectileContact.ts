@@ -1,18 +1,13 @@
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { Vec } from "../../data/types.ts";
 import { MISSILE_HIT_RADIUS } from "../../data/weaponCatalog.ts";
-import {
-  sceneryBound,
-  type Silhouette,
-  silhouetteWorldReach,
-  worldSceneryContact,
-} from "../asteroids.ts";
+import { type Silhouette, worldSceneryContact } from "../asteroids.ts";
 import { outlineContact } from "../convex.ts";
 import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { impactEntry, impactSurface } from "../projectileImpact.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightState, Shot, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldApart, worldPoint } from "../world/index.ts";
+import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { farScenery } from "./sceneryResolution.ts";
 
 export const shotRadius = (shot: Pick<Shot, "projectile">) =>
@@ -22,19 +17,6 @@ interface ProjectileScenery {
   readonly drawnOf: (flight: FlightState, object: SpaceObject) => Silhouette | null;
   readonly drawnReach?: number;
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
-}
-
-/** The farthest from a scenery object's position a shot of `radius` can touch it. */
-export function projectileSceneryReach(
-  scenery: ProjectileScenery,
-  flight: FlightState,
-  object: SpaceObject,
-  radius: number,
-): number {
-  const drawn = scenery.drawnOf(flight, object);
-  return radius === MISSILE_HIT_RADIUS && drawn
-    ? silhouetteWorldReach(drawn) + radius
-    : sceneryBound(object, radius, drawn);
 }
 
 /** Missile widths are world-space circles against the existing drawn scenery outlines. */
@@ -50,15 +32,7 @@ export function projectileSceneryContact(
     return null;
   }
   const drawn = scenery.drawnOf(flight, object);
-  const missile = radius === MISSILE_HIT_RADIUS && drawn;
-  // Most scenery is far from any one shot: neither contact below reaches past its bound.
-  const bound = missile
-    ? silhouetteWorldReach(drawn) + radius
-    : sceneryBound(object, radius, drawn);
-  if (worldApart(world, at, object, bound)) {
-    return null;
-  }
-  if (missile) {
+  if (radius === MISSILE_HIT_RADIUS && drawn) {
     const frame = scenery.frameOf(flight, object);
     const image = worldPoint(world, at, object);
     return outlineContact(drawn.frames[frame] ?? drawn.frames[0]!, image, at, radius);

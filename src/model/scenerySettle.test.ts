@@ -210,14 +210,15 @@ it("tests only flight objects a reach can touch, and every additional object", (
   const flight = flightWith(rock("near", 30));
   flight.objects.push(rock("far", 400));
   const rim = rock("rim", 900);
+  const bounded = { ...scenery, drawnReach: 50 };
   const tested: string[] = [];
   const contactOf: SceneryContactOf = (object) => {
     tested.push(object.id);
     return null;
   };
-  resolveScenery(scenery, flight, contactOf, () => undefined, { x: 0, y: 0 }, undefined, [rim], 12);
+  resolveScenery(bounded, flight, contactOf, () => undefined, { x: 0, y: 0 }, undefined, [rim], 12);
   expect(tested).toEqual(["near", "rim"]);
   tested.length = 0;
-  resolveScenery(scenery, flight, contactOf, () => undefined, { x: 0, y: 0 }, undefined, [rim]);
+  resolveScenery(bounded, flight, contactOf, () => undefined, { x: 0, y: 0 }, undefined, [rim]);
   expect(tested).toEqual(["near", "far", "rim"]);
 });
