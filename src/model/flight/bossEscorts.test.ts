@@ -16,6 +16,7 @@ import {
 } from "../../data/capitalBosses.ts";
 import { CONTENT } from "../../data/content.ts";
 import { encounterTable } from "../../data/enemyCatalog.ts";
+import { ENEMY_RECOVERY_DELAY } from "../../data/enemyNavigation.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
@@ -157,6 +158,30 @@ describe("a boss's escorts", () => {
     setHull(boss, full * 0.3);
     step(flight);
     expect(escortsOf(flight)).toEqual([]);
+  });
+
+  it.each(WITH_WAVES)("send no wave of $id again once its hull has recovered", ({ id, waves }) => {
+    const { boss, flight, full } = fight(id);
+    const next = Math.ceil(waves / 2);
+    setHull(boss, full * 0.6);
+    step(flight);
+    expect(escortsOf(flight)).toHaveLength(waves - next);
+
+    // Its hull fills again on its own, 30 seconds after the last hit.
+    flight.objects = [boss];
+    flight.time += ENEMY_RECOVERY_DELAY + CONTENT.tuning.shieldFillSeconds;
+    step(flight);
+    expect(boss.enemy!.hp).toBe(full);
+    // The next step sees the full hull.
+    step(flight);
+    setHull(boss, full * 0.6);
+    step(flight);
+    expect(escortsOf(flight)).toEqual([]);
+
+    // The second wave still comes at its own threshold.
+    setHull(boss, full * 0.3);
+    step(flight);
+    expect(escortsOf(flight)).toHaveLength(next);
   });
 
   it("launch the first wave while the opening group still flies", () => {

@@ -9,7 +9,7 @@ import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { asLaterFlight, endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { asLaterFlight } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { seedLaunches } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
