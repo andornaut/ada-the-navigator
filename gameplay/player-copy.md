@@ -1592,7 +1592,7 @@ Formation positions, firing warnings and route markers carry the timing.
 | Hammer            | First charged-lance tell             | "Wait for the aim line to stop moving. Then dodge."                      |
 | Manta Dreadnought | First escort crossing                | "The escorts are taking turns. Use the gap between passes."              |
 | Crossbow          | First sector warning                 | "Crossbow fires to one side at a time. Look for the marked lane."        |
-| Andromeda         | Courier ambush warning               | "Fighters on both sides. Keep going toward the settlement."              |
+| Andromeda         | Courier ambush warning               | "Fighters on both sides."                                                |
 | Cartwheel         | Mining approach warning              | "Patrol ahead. Use the rocks for cover or take the marked route around." |
 | Phantom           | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate waits ahead."        |
 

@@ -1305,8 +1305,8 @@ No attack leaves the marked sector or enters the clear lane:
 
 ### Andromeda: Pip's courier route
 
-Use the story leg from the second [lost ship](rules.md#lost-ships) to the parts
-settlement, after that ship's talk. Place one encounter for that leg, separate from the repeatable
+Use the story leg from the settlement to the dark beacon, while Ada carries the
+beacon parts. Place one encounter for that leg, separate from the repeatable
 courier run. Use one fighter allocation of four fighters in two pairs. Require
 room and budget for both pairs. Place the pair centres, space the members, keep
 the clear path and marked exit, start the warning and release the pairs as

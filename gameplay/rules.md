@@ -834,7 +834,7 @@ Pip owning up starts the search for two lost ships, one after the other:
 - Astra hears each ship's call when its turn comes, and it becomes the quest's
   destination on the map ([Marker eligibility](quests.md#marker-eligibility)). A ship
   is not in the galaxy before its turn.
-- Each ship takes a random position, drawn once per save. Any position in the charting
+- Each ship takes a random position, drawn once per save, when Pip owns up. Any position in the charting
   circle that meets the placement rules is equally likely. It keeps the start distance
   of later story places ([First story place](#first-story-place)) and the story place
   distance ([map table](#flight-and-combat)), but no maximum leg length.
