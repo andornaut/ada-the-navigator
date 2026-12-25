@@ -1723,7 +1723,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Thirty seconds after our last hit. Keep ore for recharge above ten percent.",
+            text: "Fifteen seconds after our last hit. Keep ore for recharge above ten percent.",
           },
         ],
         returnTo: "topics",
