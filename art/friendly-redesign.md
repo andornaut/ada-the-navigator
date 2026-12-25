@@ -217,9 +217,12 @@ part splits its two tones on the light as that heading sees it.
 - A lifeboat is one rounded capsule with one window band, one stern port, one
   lamp and one feature of its galaxy. Blink frame A lights the lamp and frame B
   darkens it; the two share one outline.
-- Needle's three slim hulls differ by one feature: the stranded glider's long
-  cabin with one window band, the student's lamp drum and lavender livery, and
-  Avi's blunt nose behind one bumper block.
+- Needle's two slim hulls differ by one feature: the student's lamp drum and
+  lavender livery, and Avi's blunt nose behind one bumper block.
+- The stranded glider is a flying saucer: a lavender lens-shaped disc, a large
+  glass dome on a navy collar, ten lights round the disc and a tow lug on the
+  bow rim. It has no engine block or jet ports. Its lavender hull and large
+  dome set it apart from Elder Loom's cream saucer.
 - The Blocker is a broad blunt chartreuse hull with an oversized engine tier
   and two white high beams.
 - Elder Loom's saucer keeps the id `craft-glider` and Reed's ring ship
@@ -240,7 +243,7 @@ part splits its two tones on the light as that heading sees it.
 | `stranded-current-skimmer` | whirlpool | Rose hull, a lilac fan sail each side     |   120 |                        44 x 28 |
 | `stranded-whirlpool-pod`   | whirlpool | Family drum on its back                   |    72 |                        24 x 24 |
 | `glider`                   | needle    | Saucer in three tiers, centred dome       |   112 |                        41 x 28 |
-| `stranded-glider`          | needle    | Long cabin with one window band           |   128 |                        45 x 29 |
+| `stranded-glider`          | needle    | Lavender flying saucer, big dome, lights  |   120 |                        46 x 29 |
 | `stranded-needle-pod`      | needle    | Blunt needle cone at each end             |    88 |                        29 x 20 |
 | `stranded-courier`         | andromeda | Slate livery, no lamp                     |   104 |                        37 x 24 |
 | `stranded-lamp-buoy`       | andromeda | Small guide beacon                        |    72 |                        20 x 28 |

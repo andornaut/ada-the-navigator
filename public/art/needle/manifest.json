@@ -15622,10 +15622,10 @@
     {
       "id": "craft-stranded-glider-0",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-0",
       "directionIndex": 0,
       "pivot": {
@@ -15638,10 +15638,10 @@
     {
       "id": "craft-stranded-glider-1",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-1",
       "directionIndex": 1,
       "pivot": {
@@ -15654,10 +15654,10 @@
     {
       "id": "craft-stranded-glider-2",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-2",
       "directionIndex": 2,
       "pivot": {
@@ -15670,10 +15670,10 @@
     {
       "id": "craft-stranded-glider-3",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-3",
       "directionIndex": 3,
       "pivot": {
@@ -15686,10 +15686,10 @@
     {
       "id": "craft-stranded-glider-4",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-4",
       "directionIndex": 4,
       "pivot": {
@@ -15702,10 +15702,10 @@
     {
       "id": "craft-stranded-glider-5",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-5",
       "directionIndex": 5,
       "pivot": {
@@ -15718,10 +15718,10 @@
     {
       "id": "craft-stranded-glider-6",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-6",
       "directionIndex": 6,
       "pivot": {
@@ -15734,10 +15734,10 @@
     {
       "id": "craft-stranded-glider-7",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-7",
       "directionIndex": 7,
       "pivot": {
@@ -15750,10 +15750,10 @@
     {
       "id": "craft-stranded-glider-8",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-8",
       "directionIndex": 8,
       "pivot": {
@@ -15766,10 +15766,10 @@
     {
       "id": "craft-stranded-glider-9",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-9",
       "directionIndex": 9,
       "pivot": {
@@ -15782,10 +15782,10 @@
     {
       "id": "craft-stranded-glider-10",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-10",
       "directionIndex": 10,
       "pivot": {
@@ -15798,10 +15798,10 @@
     {
       "id": "craft-stranded-glider-11",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-11",
       "directionIndex": 11,
       "pivot": {
@@ -15814,10 +15814,10 @@
     {
       "id": "craft-stranded-glider-12",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-12",
       "directionIndex": 12,
       "pivot": {
@@ -15830,10 +15830,10 @@
     {
       "id": "craft-stranded-glider-13",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-13",
       "directionIndex": 13,
       "pivot": {
@@ -15846,10 +15846,10 @@
     {
       "id": "craft-stranded-glider-14",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-14",
       "directionIndex": 14,
       "pivot": {
@@ -15862,10 +15862,10 @@
     {
       "id": "craft-stranded-glider-15",
       "path": "/art/needle/friendly-stranded-glider-sheet.svg",
-      "width": 128,
-      "height": 128,
-      "displayWidth": 56,
-      "displayHeight": 56,
+      "width": 120,
+      "height": 120,
+      "displayWidth": 52.5,
+      "displayHeight": 52.5,
       "facing": "world-15",
       "directionIndex": 15,
       "pivot": {

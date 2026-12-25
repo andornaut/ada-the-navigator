@@ -86,6 +86,7 @@ const SLATE_BLUE: Palette = {
   body: mat("#8d94c4", "#6c73a4", "#505682"),
   trim: mat("#f4ead3", "#cfc2a4", "#a99c80"),
 };
+const SAUCER_LIGHT = glow("#ffd977");
 const LAVENDER: Palette = { ...ND, body: mat("#d9cdee", "#b0a2cc", "#8a7ca8") };
 
 // One drive port: the centre of its mouth and its radius.
@@ -419,10 +420,10 @@ const barge =
     return m.built(k);
   };
 
-// Needle's slim yard hull, with one feature per craft: a long cabin with one window band, a
-// lamp drum on the roof, or a blunt nose behind one bumper block.
+// Needle's slim yard hull, with one feature per craft: a lamp drum on the roof, or a blunt nose
+// behind one bumper block.
 const glider =
-  (pal: Palette, k: number, feature: "cabin" | "lamp" | "bumper"): Model =>
+  (pal: Palette, k: number, feature: "lamp" | "bumper"): Model =>
   (light) => {
     const slim = { width: 8.5, height: 4.6, cabinWidth: 0.74, cabinHeight: 2.8 };
     const stern = { engine: 0.22, engineWidth: 1.3 };
@@ -444,24 +445,18 @@ const glider =
       );
       return m.built(k);
     }
-    const long = feature === "cabin";
     const m = yard(light, pal, {
       ...slim,
       ...stern,
       length: 33,
-      cabin: long ? [-0.34, 0.2] : [-0.26, 0.2],
-      glass: long ? 0.3 : 0.5,
+      cabin: [-0.26, 0.2],
       taper: 0.46,
       nose: 0.42,
     });
-    const [c0, glassStart, half] = m.cabin;
-    if (long) {
-      m.box(c0 + 1.5, glassStart - 0.5, -half - 0.35, half + 0.35, m.deck + 0.8, m.deck + 2, GLASS);
-    } else {
-      const l = (c0 + glassStart) / 2;
-      m.drum(l, 0, m.roof - 0.5, m.roof + 2.6, 2.4, pal.trim);
-      m.lamp(l, 0, m.roof + 2.6, 1.7, pal.lamp);
-    }
+    const [c0, glassStart] = m.cabin;
+    const l = (c0 + glassStart) / 2;
+    m.drum(l, 0, m.roof - 0.5, m.roof + 2.6, 2.4, pal.trim);
+    m.lamp(l, 0, m.roof + 2.6, 1.7, pal.lamp);
     return m.built(k);
   };
 
@@ -756,6 +751,27 @@ const saucer: Model = (light) => {
   return m.built(1.1);
 };
 
+// The stranded glider: a lavender flying saucer, a lens-shaped disc with a big glass dome on a
+// navy collar, a ring of lights and a tow lug on the bow rim.
+const SAUCER_LIGHTS = 10;
+const lensSaucer: Model = (light) => {
+  const pal = LAVENDER;
+  const m = new Yard(light);
+  const cone = (z0: number, z1: number, r0: number, r1: number, tones: Tones) =>
+    meshTube(m.mesh, [0, 0, z0], [0, 0, z1], r0, r1, tones, 24);
+  cone(0, 3.4, 6, 17, pal.trim);
+  cone(3.4, 4.8, 17, 17, pal.body);
+  cone(4.8, 8, 17, 8.6, pal.body);
+  cone(8, 9, 8.6, 8.6, pal.trim);
+  m.ball([0, 0, 9], [7.4, 7.4, 6.4], GLASS, 20, 8);
+  for (let i = 0; i < SAUCER_LIGHTS; i++) {
+    const a = ((i + 0.5) * 2 * Math.PI) / SAUCER_LIGHTS;
+    m.drum(13.2 * Math.cos(a), 13.2 * Math.sin(a), 5.2, 7.3, 1.3, SAUCER_LIGHT, 8);
+  }
+  m.box(15.5, 18.6, -1.3, 1.3, 3.2, 5, pal.trim);
+  return m.built(1.12);
+};
+
 // The stranded lamp buoy: a small guide beacon, drawn the same at every heading. Its model is
 // in view space, in the guide beacon's units; the producer fits it to `LAMP_BUOY_FIT`.
 export const LAMP_BUOY_FIT = [28, 28] as const;
@@ -860,7 +876,7 @@ export const friendlyCrafts = (): FriendlyCraft[] => [
     galaxy: "needle",
     model: saucer,
   },
-  stranded("glider", "glider", "needle", glider(ND, 1.3, "cabin")),
+  stranded("glider", "glider", "needle", lensSaucer),
   lifeboat("needle-pod", "needle pod", "needle", pod(ND, "needle")),
   stranded("courier", "courier", "andromeda", courier(SLATE_BLUE, 1.1, "none")),
   { ...lifeboat("lamp-buoy", "lamp buoy", "andromeda", lampBuoy), fixed: true },
