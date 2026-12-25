@@ -1,5 +1,7 @@
+import { CONTACT_VIEW_MARGIN } from "../data/screen.ts";
 import type { RockRicochet, Vec } from "../data/types.ts";
 import {
+  ASTEROID_SHAPES,
   cappedAsteroidVelocity,
   type SceneryContact,
   sceneryShape,
@@ -20,6 +22,11 @@ export const MOVING_ROCK_PREFIX = "moving:";
 const RICOCHET_PASSES = 8;
 /** World units a push-out carries past touching, as for Ada against scenery. */
 const SEPARATION = 0.01;
+
+/** Screen px past the view within which a rock can touch one near the view: across that rock. */
+const TOUCH_MARGIN =
+  CONTACT_VIEW_MARGIN +
+  2 * Math.max(...[...ASTEROID_SHAPES.values()].map(({ silhouette }) => silhouette.reach));
 
 export interface RicochetContext {
   readonly world: WorldContext;
@@ -171,10 +178,12 @@ export function ricochetRocks(
   tuning: RockRicochet,
   objects: readonly SpaceObject[],
 ): void {
-  const rocks = objects.filter(ricochetRock).sort((a, b) => (a.id < b.id ? -1 : 1));
-  const near = rocks.map((rock) =>
-    nearView(context.world, context.player, sceneryShape(rock)!.silhouette.reach, rock),
-  );
+  const within = (rock: SpaceObject, margin?: number): boolean =>
+    nearView(context.world, context.player, sceneryShape(rock)!.silhouette.reach, rock, margin);
+  const rocks = objects
+    .filter((object) => ricochetRock(object) && within(object, TOUCH_MARGIN))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  const near = rocks.map((rock) => within(rock));
   for (let pass = 0; pass < RICOCHET_PASSES; pass++) {
     let touched = false;
     for (let first = 0; first < rocks.length; first++) {
