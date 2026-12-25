@@ -947,11 +947,13 @@ export const ENEMY_AIM = {
   aimSpread: 0.1,
   /**
    * The six bosses' aim: the share of Ada's predicted movement they allow for, without the spread;
-   * the multiple of it an Overshoot volley aims at; and their volley modes, Lead 40% and Trend,
-   * Overshoot and Direct 20% each.
+   * their turrets' aimTurnSeconds at every engine level; the multiple of her predicted movement an
+   * Overshoot volley aims at; and their volley modes, Lead 40% and Trend, Overshoot and Direct 20%
+   * each.
    */
   boss: {
     aim: 1,
+    aimTurnSeconds: 0.2,
     modeWheel: ["lead", "trend", "lead", "overshoot", "direct"],
     overshoot: 1.3,
   },
@@ -975,7 +977,12 @@ export const ENEMY_AIM = {
 } as const satisfies {
   aim: Readonly<Record<RoutePosition, number>>;
   aimSpread: number;
-  boss: { aim: number; modeWheel: readonly AimMode[]; overshoot: number };
+  boss: {
+    aim: number;
+    aimTurnSeconds: number;
+    modeWheel: readonly AimMode[];
+    overshoot: number;
+  };
   driftPeriod: number;
   driftRadians: number;
   maxLeadSeconds: number;
@@ -1164,7 +1171,13 @@ export function mountedEnemyDefinition(
             : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
       perception: catalog.perception,
       // Every mobile ship flies at the galaxy's engine level; a stationary one keeps its own.
-      physics: enemyEnginePhysics(route, archetype),
+      physics:
+        boss || flagship
+          ? {
+              ...enemyEnginePhysics(route, archetype),
+              aimTurnSeconds: ENEMY_AIM.boss.aimTurnSeconds,
+            }
+          : enemyEnginePhysics(route, archetype),
       // A heavy design such as the Twin hull frigate keeps its own approved span.
       sizeRatio: ordinaryHeavy(archetype) ? hullSizeRatio(archetype, assetKey) : catalog.sizeRatio,
       ...(second

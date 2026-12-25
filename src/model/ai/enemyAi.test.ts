@@ -1458,7 +1458,7 @@ describe("enemy aim", () => {
     expect(new Set(missiles.map(({ mode }) => mode))).toEqual(new Set(["lead", "trend"]));
   });
 
-  it("aims by the boss rule for the six bosses only", () => {
+  it("aims by the boss rule, turrets turning in 0.2 s, for the six bosses only", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id],
       [2, CARTWHEEL_CLAIM.id],
@@ -1468,7 +1468,12 @@ describe("enemy aim", () => {
       [6, PHANTOM_FLAGSHIP_ID],
     ] as const;
     for (const [galaxy, id] of bosses) {
-      expect(enemyDefinition(galaxy, "capital", id).bossAim, id).toBe(true);
+      const { bossAim, physics } = enemyDefinition(galaxy, "capital", id);
+      expect(bossAim, id).toBe(true);
+      const ordinary = enemyDefinition(galaxy, "capital", "capital:0").physics;
+      expect(ordinary.aimTurnSeconds).toBeGreaterThan(0.4);
+      // Nothing else about how a boss moves differs.
+      expect(physics).toEqual({ ...ordinary, aimTurnSeconds: 0.2 });
       expect(enemyDefinition(galaxy, "capital", "capital:0").bossAim).toBeUndefined();
       expect(enemyDefinition(galaxy, "frigate", id).bossAim).toBeUndefined();
     }

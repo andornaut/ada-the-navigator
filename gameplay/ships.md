@@ -34,6 +34,7 @@ otherwise.
 | Rest threshold                 | 1% of maximum speed                  |
 | Turret ship `hullTurnSeconds`  | 0.08, shared by every turret ship    |
 | Turret ship front-gun nose arc | 20 degrees either side of the facing |
+| Boss turret `aimTurnSeconds`   | 0.20, in every galaxy                |
 
 Ada's ship faces its aim while aiming and its movement otherwise. Enemy facing
 depends on how a ship mounts its weapons:
@@ -61,7 +62,8 @@ depends on how a ship mounts its weapons:
   heading starts from the hull and turns with `turnSeconds`, velocity and hull
   swing round together, so a turret ship turns around to leave. Its turrets
   track Ada independently of the hull with `aimTurnSeconds` and fire in any
-  direction, astern included. Their fixed front guns fire only along the
+  direction, astern included. The turrets of the six bosses turn faster, with their
+  own value (table above) instead of the `capital` one, and no engine level scales it. Their fixed front guns fire only along the
   facing, while their aim point is within the front-gun nose arc (table above),
   so they never turn the hull toward Ada. Platforms and hostile stations never
   move and keep a fixed facing; their turrets track the same way.

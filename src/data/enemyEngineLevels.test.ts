@@ -100,7 +100,7 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
 
   it("raises named bosses, ambient capitals and the finale flagship with their galaxy", () => {
     const capital = (galaxy: GalaxyNumber, id: string) => physicsOf(galaxy, "capital", id);
-    expect(capital(1, SUNFLOWER_CAPITAL_BOSS.id)).toBe(SHIP_PHYSICS.capital);
+    expect(capital(1, SUNFLOWER_CAPITAL_BOSS.id).maxSpeed).toBe(SHIP_PHYSICS.capital.maxSpeed);
     expect(capital(4, NEEDLE_CADENCE.id).maxSpeed).toBeCloseTo(640 / 7, 9);
     expect(capital(5, `${AMBIENT_PACK_PREFIX}ambient:0`).maxSpeed).toBeCloseTo(640 / 7, 9);
     expect(capital(6, PHANTOM_FLAGSHIP_ID).maxSpeed).toBeCloseTo(640 / 7, 9);
