@@ -160,27 +160,28 @@ export function strikeRock(
 }
 
 /**
- * Rocks near the view that touch ricochet off each other, and both respond (gameplay/rules.md
- * "Space encounters and feedback"); every other rock passes through. Rocks are taken in id order,
- * so the result follows from the rocks and Ada's position alone. Passes repeat while any pair
- * still touches, up to RICOCHET_PASSES.
+ * Two rocks that touch ricochet off each other, and both respond (gameplay/rules.md "Space
+ * encounters and feedback"), while at least one is near the view: a rock near it can overlap one
+ * that is not, and they must part before Ada sees either. Rocks are taken in id order, so the
+ * result follows from the rocks and Ada's position alone. Passes repeat while any pair still
+ * touches, up to RICOCHET_PASSES.
  */
 export function ricochetRocks(
   context: RicochetContext,
   tuning: RockRicochet,
   objects: readonly SpaceObject[],
 ): void {
-  const rocks = objects
-    .filter(
-      (object) =>
-        ricochetRock(object) &&
-        nearView(context.world, context.player, sceneryShape(object)!.silhouette.reach, object),
-    )
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  const rocks = objects.filter(ricochetRock).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const near = rocks.map((rock) =>
+    nearView(context.world, context.player, sceneryShape(rock)!.silhouette.reach, rock),
+  );
   for (let pass = 0; pass < RICOCHET_PASSES; pass++) {
     let touched = false;
     for (let first = 0; first < rocks.length; first++) {
       for (let second = first + 1; second < rocks.length; second++) {
+        if (!near[first] && !near[second]) {
+          continue;
+        }
         const pair = [rocks[first]!, rocks[second]!] as const;
         // The contact's point is a corner of `a`, so `a` is the rock that moves.
         const [a, b] = pair[0].velocity ? pair : [pair[1], pair[0]];

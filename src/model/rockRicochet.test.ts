@@ -226,7 +226,7 @@ describe("rock ricochet", () => {
     }
   });
 
-  it("bounces a pair only while both its rocks are within the margin of the widest view", () => {
+  it("bounces a pair only while one of its rocks is within the margin of the widest view", () => {
     // Straight down the screen: a world offset of (d, d) draws d px lower.
     const edge = WIDEST_VIEW.height / 2 + CONTACT_VIEW_MARGIN;
     const reach = (shape: AsteroidShape) => shape.silhouette.reach;
@@ -237,8 +237,8 @@ describe("rock ricochet", () => {
       ricochetRocks(context, RULES, [still, moving]);
       return moving.velocity!.x !== -40;
     };
-    expect(meet(edge - reach(largest))).toBe(true);
-    expect(meet(edge + reach(largest) - 1)).toBe(false);
+    expect(meet(edge + reach(largest) - 1)).toBe(true);
+    expect(meet(edge + 3 * reach(largest))).toBe(false);
   });
 
   it("parts rocks that overlap as one comes near the view before either is drawn", () => {
@@ -280,6 +280,34 @@ describe("rock ricochet", () => {
     }
     expect(hidden).toBeGreaterThan(100);
     expect(visible).toBe(0);
+  });
+
+  it("parts a rock from one overlapping its far side before the nearer one is drawn", () => {
+    const { reach } = largest.silhouette;
+    for (const shape of shapes) {
+      for (let turn = 0; turn < 8; turn++) {
+        const angle = (turn * Math.PI) / 4;
+        const [x, y] = [Math.cos(angle), Math.sin(angle)];
+        const near = rock("near", largest, { x: 0, y: 0 });
+        const far = rock("far", shape, { x: 0, y: 0 });
+        // Slide the far rock away from Ada to the last place where the two still overlap.
+        for (let gap = 0; overlapping([near, far]).length; gap++) {
+          far.x = -x * gap;
+          far.y = -y * gap;
+        }
+        far.x += x * 2;
+        far.y += y * 2;
+        expect(overlapping([near, far])).not.toEqual([]);
+        for (let away = 1500; away >= 0; away -= 5) {
+          const player = { x: x * away, y: y * away };
+          ricochetRocks({ ...context, player }, RULES, [near, far]);
+          if (onScreen(WIDEST_VIEW, player, { ...near, radius: reach + DRAW_MARGIN })) {
+            break;
+          }
+        }
+        expect(overlapping([near, far])).toEqual([]);
+      }
+    }
   });
 
   it("ignores rocks outside the moving rocks' neighbourhood", () => {
