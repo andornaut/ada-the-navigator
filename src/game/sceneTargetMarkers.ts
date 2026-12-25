@@ -415,6 +415,17 @@ export function acknowledgePrimitiveTarget(
   }
 }
 
+/** A target that draws nothing is identified once its point is in view, and lifts no pin. */
+export function acknowledgePointTarget(
+  context: TargetVisibilityContext,
+  point: Vec,
+  id: string,
+): void {
+  if (targetDrawVisible(context) && distanceToViewSquared(point) === 0) {
+    context.model.markerTargetDisplayed(id);
+  }
+}
+
 /** A live cache qualifies for its discovery lore only through its placed frame. */
 export function acknowledgeCacheSprite(
   context: TargetVisibilityContext,

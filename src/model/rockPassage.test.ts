@@ -80,6 +80,10 @@ const frigate = (() => {
   return { ...at, enemy, hp: enemy.hp, id, kind: "enemy" as const, radius: 50 };
 })();
 const POINTS: Record<string, { objects: SpaceObject[]; sites: PassageSite[] }> = {
+  "course start": {
+    objects: [{ ...at, hp: 1, id: "needlePractice", kind: "destination", radius: 30 }],
+    sites: [],
+  },
   destination: {
     objects: [{ ...at, hp: 1, id: "holodisk", kind: "destination", radius: 30 }],
     sites: [],

@@ -76,6 +76,7 @@ import { type DefeatProfile, enemyDefeat } from "../data/enemyDefeat.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { hullPosition, wreckEnemyId } from "../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { isNeedleCourseStart } from "../data/needle.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex, toScreen } from "../lib/index.ts";
@@ -117,6 +118,7 @@ import { groupTexture, objectSprite } from "./sceneSprites.ts";
 import {
   acknowledgeCachePrimitive,
   acknowledgeCacheSprite,
+  acknowledgePointTarget,
   acknowledgePrimitiveTarget,
   recordPoiArtTop,
 } from "./sceneTargetMarkers.ts";
@@ -567,7 +569,8 @@ export function drawRevealGroup(
 
 /**
  * A destination: its authored art or an opaque, outlined placeholder; nothing for one its
- * data marks undrawn (data/destinations.ts), which its buoy and craft stand for.
+ * data marks undrawn (data/destinations.ts): its buoy and craft stand for it, or for a Needle
+ * course start its flag marker.
  */
 export function drawDestination(
   scene: ObjectsContext,
@@ -576,6 +579,9 @@ export function drawDestination(
   radius: number,
 ): void {
   if (!destinationDrawn(object.id)) {
+    if (isNeedleCourseStart(object.id)) {
+      acknowledgePointTarget(scene, point, object.id);
+    }
     return;
   }
   if (object.id === "hub" && scene.hubArt) {

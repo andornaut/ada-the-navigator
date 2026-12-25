@@ -1,4 +1,5 @@
 import type { LandmarkKind } from "./jobs.ts";
+import { isNeedleCourseStart } from "./needle.ts";
 
 /**
  * A place's map symbol (art/map.md "Symbols"): a station, galaxy one's three outposts by name,
@@ -22,7 +23,8 @@ export interface DestinationData {
   readonly mapKind: MapSymbol;
   /**
    * Whether the destination draws in flight. Cartwheel's miner and visitors do not: their buoy
-   * and moored craft stand for them.
+   * and moored craft stand for them. Needle's course starts have no entry and draw nothing
+   * either (destinationDrawn).
    */
   readonly drawn: boolean;
   /**
@@ -64,7 +66,10 @@ export function deliveryDestination(id: string): boolean {
   return kind !== undefined && DELIVERY_KINDS.includes(kind);
 }
 
-/** Whether a destination draws in flight; any destination without data draws. */
+/**
+ * Whether a destination draws in flight. Needle's course starts do not: their flag marker stands
+ * for them. Any other destination without data draws.
+ */
 export function destinationDrawn(id: string): boolean {
-  return DESTINATIONS[id]?.drawn ?? true;
+  return !isNeedleCourseStart(id) && (DESTINATIONS[id]?.drawn ?? true);
 }

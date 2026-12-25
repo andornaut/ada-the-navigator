@@ -15,9 +15,11 @@ import {
   playDepth,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
+import { destinationDrawn } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { enemyDefeat } from "../data/enemyDefeat.ts";
+import { isNeedleCourseStart, NEEDLE_CHAIN } from "../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -33,6 +35,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import {
   acknowledgeCachePrimitive,
   acknowledgeCacheSprite,
+  acknowledgePointTarget,
   acknowledgePrimitiveTarget,
   beginPoiArtFrame,
   poiArtTops,
@@ -119,6 +122,7 @@ function fixture() {
     SCREEN,
     acknowledgeCachePrimitive,
     acknowledgeCacheSprite,
+    acknowledgePointTarget,
     acknowledgePrimitiveTarget,
     clamp,
     destinationDrawn: () => true,
@@ -128,6 +132,7 @@ function fixture() {
     hasCompactHullHud,
     hullOffset,
     isDiscoveryCache,
+    isNeedleCourseStart,
     loadEnemyParts: vi.fn(),
     recordPoiArtTop,
     scenerySilhouette: () => undefined,
@@ -443,6 +448,24 @@ describe("emitted primitive marker geometry", () => {
     expect(f.ink.fillEllipse).not.toHaveBeenCalled();
     expect(f.displayed).not.toHaveBeenCalled();
   });
+  it.each(NEEDLE_CHAIN.map(({ place }) => place))(
+    "identifies the course start %s from its point in view and draws nothing",
+    (id) => {
+      const f = fixture();
+      const flight = f.model.state.flight!;
+      const code = production("./sceneObjects.ts", ["drawDestination"], {
+        ...f.globals,
+        destinationDrawn,
+      });
+      beginPoiArtFrame(f.scene, flight);
+      code.drawDestination(f.scene, { ...f.target, id }, { x: -1, y: 10 }, 20);
+      expect(f.displayed).not.toHaveBeenCalled();
+      code.drawDestination(f.scene, { ...f.target, id }, { x: 10, y: 10 }, 20);
+      expect(f.displayed).toHaveBeenCalledExactlyOnceWith(id);
+      expect(f.ink.fillEllipse).not.toHaveBeenCalled();
+      expect(poiArtTops(f.scene, flight)?.has(id)).toBe(false);
+    },
+  );
   it("acknowledges a cache's lore only after its fallback emits visible geometry, never a marker", () => {
     const f = fixture();
     const cache = vi.spyOn(f.model, "discoveryCacheDisplayed");

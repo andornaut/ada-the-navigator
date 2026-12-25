@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { deliveryDestination, destinationDrawn, DESTINATIONS } from "./destinations.ts";
+import { NEEDLE_CHAIN } from "./needle.ts";
 import { CARTWHEEL_STORY_SHIPS } from "./storyShips.ts";
 
 describe("story destination data", () => {
-  it("draws every destination but Cartwheel's buoy-held miner and visitors", () => {
+  it("draws no start of a Needle course", () => {
+    expect(NEEDLE_CHAIN.filter(({ place }) => destinationDrawn(place))).toEqual([]);
+    expect(destinationDrawn("elderLoom")).toBe(true);
+  });
+
+  it("draws every destination with data but Cartwheel's buoy-held miner and visitors", () => {
     const undrawn = Object.entries(DESTINATIONS)
       .filter(([, { drawn }]) => !drawn)
       .map(([id]) => id);

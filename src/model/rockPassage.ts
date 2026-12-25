@@ -1,5 +1,6 @@
 import { destinationDrawn } from "../data/destinations.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { isNeedleCourseStart } from "../data/needle.ts";
 import { type DrawnRect, POI_ART } from "../data/poiArt.ts";
 import type { Vec } from "../data/types.ts";
 import { placementRadius } from "./asteroids.ts";
@@ -46,7 +47,7 @@ function radiusRect(radius: number): DrawnRect {
 
 /**
  * The points of interest in flight and `sites`, each with its drawn outline: stations, drawn
- * destinations (outposts by their role, others by their radius), intact hostile stations and
+ * destinations and course starts (outposts by their role, others by their radius), intact hostile stations and
  * turret platforms, and landmarks and sites that draw above rocks.
  */
 function pointsOfInterest(flight: FlightState, sites: readonly PassageSite[]): PointOfInterest[] {
@@ -58,7 +59,8 @@ function pointsOfInterest(flight: FlightState, sites: readonly PassageSite[]): P
       return [{ at: object, outline: rectOutline(POI_ART.stations[flight.galaxy]) }];
     }
     if (object.kind === "destination") {
-      if (!destinationDrawn(object.id)) {
+      // A course start draws nothing, but a rock over it still passes so none blocks the channel.
+      if (!destinationDrawn(object.id) && !isNeedleCourseStart(object.id)) {
         return [];
       }
       const art =
