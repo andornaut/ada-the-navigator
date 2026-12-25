@@ -2691,7 +2691,9 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   ([Ships](ships.md#ambient-admission)).
 - The ordinary slot-rock request targets 65% scattered and 35% clumped rocks.
   Seeded clumps request three to eight rocks, most often four to six, within
-  350 world units of their centre. Rocks in the same clump keep at least
+  350 world units of their centre and inside the clump's own chunk: a clump
+  rock's footprint keeps at least half the placement gap from the chunk's edges.
+  Rocks in the same clump keep at least
   30 world units between footprints. Other placement clearances still apply.
   Clumps favour small rocks. Their target weights are 55% small, 33% medium,
   10% large and 2% huge, with at most two large rocks per clump. A clump
@@ -2700,9 +2702,9 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   ordinary size weights in the rock size table.
 - Clump rocks are exempt from the quadrant rule. A rock that cannot fit in
   its clump spills into the chunk's scattered layer at its drawn size, using
-  the slot and quadrant rules, then tries up to eight neighbouring chunks in
-  seeded order. The planner keeps the same total request and is independent
-  of chunk generation order.
+  the slot and quadrant rules. One that does not fit there either is dropped.
+  Every chunk's rocks depend only on the world seed, the chunk and its exclusion
+  zones, so the order in which chunks generate changes nothing.
 - Together, scattered and clumped slot rock requests use the size weights in
   the rock size table in every galaxy. Each chunk orders seeded draws by
   footprint, largest first.
