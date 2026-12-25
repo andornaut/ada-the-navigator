@@ -628,6 +628,7 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
     queueHeld();
   }
   // What loaded ahead of the flight shows from its first frame.
+  readEnemyArt(scene);
   readStoryArt(scene);
   scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
   if (!loaded) {
@@ -981,8 +982,9 @@ function* galaxyPieces(
     scene.load.once(Loader.Events.COMPLETE, () => {
       batchFinished = true;
     });
+    const flown = () => familySubset !== undefined || scene.galaxyLoads.has(galaxy);
     const queued = () => {
-      if (batchFinished && (familySubset || scene.galaxyLoads.has(galaxy))) {
+      if (batchFinished && flown()) {
         // A transport retry can deliver the sheet after the first galaxy read.
         batchFinished = false;
         scene.load.once(Loader.Events.COMPLETE, () => {
@@ -1000,9 +1002,7 @@ function* galaxyPieces(
     ]);
     for (const frames of sheets.values()) {
       yield;
-      if (frames.every(({ archetype }) => archetype === undefined)) {
-        readStorySheet(scene, galaxy, frames);
-      }
+      readSheet(scene, flown, frames);
       queueEagerSvgSheets(scene, current, (error) => console.warn(error), frames, queued);
     }
   }
@@ -1259,20 +1259,18 @@ export function readStoryArt(scene: AssetsContext): void {
 }
 
 /**
- * Reads a sheet's story art once its last picture is here, in the first batch or a retry, so it
- * shows while the rest of the galaxy's art still loads.
+ * Reads a sheet's story art or enemies once its last picture is here, in the first batch or a
+ * retry, so they show while the rest of the galaxy's art still loads. A galaxy loaded ahead waits
+ * for its flight, which `flown` tells.
  */
-function readStorySheet(
-  scene: AssetsContext,
-  galaxy: GalaxyNumber,
-  frames: readonly Asset[],
-): void {
+function readSheet(scene: AssetsContext, flown: () => boolean, frames: readonly Asset[]): void {
+  const read = frames.some(({ archetype }) => archetype) ? readEnemyArt : readStoryArt;
   let left = frames.length;
   for (const { id } of frames) {
     scene.load.once(`filecomplete-svg-${id}`, () => {
       left--;
-      if (left === 0 && scene.galaxyLoads.has(galaxy)) {
-        readStoryArt(scene);
+      if (left === 0 && flown()) {
+        read(scene);
       }
     });
   }

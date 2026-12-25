@@ -134,7 +134,7 @@ const names = new Set([
   "readEnemyArt",
   "readSceneryArt",
   "readStoryArt",
-  "readStorySheet",
+  "readSheet",
   "replaceImage",
   "rockTexture",
   "queueRockSvg",
@@ -172,6 +172,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
   const start = vi.fn();
   const backdrop = vi.fn();
   const readArt = vi.fn();
+  const readEnemies = vi.fn();
   const readFeatures = vi.fn();
   const scene = {
     asteroidArt: ASTEROID_ART,
@@ -303,7 +304,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
   });
   runInContext(ts.transpile(code), context);
   const publishArt = context.readEnemyArt as (value: typeof scene) => void;
-  context.readEnemyArt = readArt;
+  context.readEnemyArt = readEnemies;
   if (!useRealSvg) {
     context.loadSvg = svg;
   }
@@ -341,6 +342,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
       requests: readonly SvgRequest[],
     ) => void,
     readArt,
+    readEnemies,
     readFeatures,
     readScenery: context.readSceneryArt as (value: typeof scene) => void,
     rockTexture: context.rockTexture as (value: typeof scene, file: string) => boolean,
@@ -1001,7 +1003,7 @@ describe("deferred core capital sheets", () => {
     // The first batch can complete before the optional XML or an extracted SVG is retried.
     f.events.emit("complete");
     expect(f.scene.shipAssets).toEqual([]);
-    expect(f.readArt).not.toHaveBeenCalled();
+    expect(f.readEnemies).not.toHaveBeenCalled();
 
     f.documents.set(commandKey, retried);
     f.events.emit("filecomplete", commandKey, "xml");
@@ -1013,12 +1015,12 @@ describe("deferred core capital sheets", () => {
     ]);
     for (const asset of [first, second]) {
       f.events.emit("filecomplete", asset.id, "svg");
-      expect(f.readArt).not.toHaveBeenCalled();
+      expect(f.readEnemies).not.toHaveBeenCalled();
       f.textures.add(asset.id);
       f.events.emit("filecomplete", asset.id, "svg");
     }
     expect(f.scene.shipAssets).toEqual([first, second, top]);
-    expect(f.readArt).toHaveBeenCalledOnce();
+    expect(f.readEnemies).toHaveBeenCalledOnce();
     expect(f.events.listenerCount("filecomplete")).toBe(0);
     expect(f.life.listenerCount("shutdown")).toBe(0);
   });
@@ -1050,7 +1052,7 @@ describe("deferred core capital sheets", () => {
     f.textures.add(alias.id);
     f.events.emit("filecomplete", alias.id, "svg");
     expect(f.scene.shipAssets).toEqual([top, alias]);
-    expect(f.readArt).toHaveBeenCalledOnce();
+    expect(f.readEnemies).toHaveBeenCalledOnce();
   });
 
   it("reuses the extracted SVG and replaces the original linear texture in place on resize", () => {
@@ -1198,7 +1200,7 @@ it("streams the chosen galaxy and its queued descendants while another batch is 
   expect([...load.list].map(({ key }) => key)).toEqual(["unrelated", "backdrop-2"]);
 });
 
-describe("story art", () => {
+describe("a sheet's art", () => {
   const MANIFESTS = { 2: cartwheel, 4: needle, 6: phantom } as const;
   const frames = (galaxy: 2 | 4 | 6, prefix: string) =>
     (MANIFESTS[galaxy].assets as readonly Asset[]).filter(({ id }) => id.startsWith(prefix));
@@ -1251,6 +1253,18 @@ describe("story art", () => {
     assets.forEach(f.arrive);
     expect(f.scene.hubArt).toBeDefined();
     expect(f.readArt).not.toHaveBeenCalled();
+  });
+
+  it("reads an enemy's hull while the rest still loads", () => {
+    const assets = frames(4, "").filter(
+      (asset) => asset.archetype === "interceptor" && !enemyPartFrame(asset),
+    );
+    const f = sheetHere(4, assets);
+    const before = f.readEnemies.mock.calls.length;
+    assets.slice(1).forEach(f.arrive);
+    expect(f.readEnemies).toHaveBeenCalledTimes(before);
+    f.arrive(assets[0]!);
+    expect(f.readEnemies).toHaveBeenCalledTimes(before + 1);
   });
 
   it("reads what loaded ahead as the flight begins, and not before", () => {
