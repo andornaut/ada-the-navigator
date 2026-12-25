@@ -633,20 +633,18 @@ function topAim(aft: boolean, heading: number, aim: Vec): number {
   return aft ? (heading + ENEMY_HEADINGS / 2) % ENEMY_HEADINGS : aimIndex(aim);
 }
 
-/** Sixteen sized frames, one per index, each with its exact id and matching fields. */
+/** Sixteen sized frames of the assets by id, one per index, each with matching fields. */
 function partSet<T extends EnemyFrame>(
-  assets: readonly T[],
+  assets: ReadonlyMap<string, readonly T[]>,
   id: (index: number) => string,
   matches: (asset: T, index: number) => boolean,
 ): T[] | undefined {
   const frames = Array.from({ length: ENEMY_HEADINGS }, (_, index) =>
-    assets.find(
-      (asset) =>
-        asset.id === id(index) &&
-        matches(asset, index) &&
-        asset.displayWidth! > 0 &&
-        asset.displayHeight! > 0,
-    ),
+    assets
+      .get(id(index))
+      ?.find(
+        (asset) => matches(asset, index) && asset.displayWidth! > 0 && asset.displayHeight! > 0,
+      ),
   );
   return frames.every(Boolean) ? (frames as T[]) : undefined;
 }
@@ -662,7 +660,17 @@ function readPartArt<T extends EnemyFrame>(
   assets: readonly T[],
   prefix = CORAL,
 ): PartArt<T> | undefined {
-  const own = assets.filter((asset) => enemyFrameKey(asset) === archetype);
+  const own = new Map<string, T[]>();
+  for (const asset of assets) {
+    if (enemyFrameKey(asset) === archetype) {
+      const same = own.get(asset.id);
+      if (same) {
+        same.push(asset);
+      } else {
+        own.set(asset.id, [asset]);
+      }
+    }
+  }
   const bases = new Map<string, Map<string, T[]>>();
   for (const part of layout.hardpoints) {
     const states = new Map<string, T[]>();
