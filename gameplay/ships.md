@@ -1755,17 +1755,17 @@ pursuit limits, weapon intent and damage remain unchanged. Guard placement,
 station patrols, required routes and miner patrols keep the berths below instead
 of the steering buffer.
 
-| Value                     | Setting                                                |
-| ------------------------- | ------------------------------------------------------ |
-| Steering buffer           | 40 world units                                         |
-| Look-ahead multiplier     | 1.25, for time and query reach                         |
-| Prediction steps          | The ship's next step, then up to 8 equal steps         |
-| Steering grid             | 12 directions                                          |
-| Courses checked           | Up to 5: straight, and 30 or 60 degrees to either side |
-| Course-choice interval    | 1/15 second, 4 physics steps                           |
-| Preferred berth           | 80 world units, for placement, patrols and routes      |
-| Constrained-passage berth | 40 world units, for placement, patrols and routes      |
-| Quest guard home grid     | 16 directions                                          |
+| Value                     | Setting                                                    |
+| ------------------------- | ---------------------------------------------------------- |
+| Steering buffer           | 40 world units                                             |
+| Look-ahead multiplier     | 1.25, for time and query reach                             |
+| Prediction steps          | The ship's next step, then up to 8 equal steps             |
+| Steering grid             | 12 directions                                              |
+| Courses checked           | Up to 7: straight, and 30, 60 or 90 degrees to either side |
+| Course-choice interval    | 1/15 second, 4 physics steps                               |
+| Preferred berth           | 80 world units, for placement, patrols and routes          |
+| Constrained-passage berth | 40 world units, for placement, patrols and routes          |
+| Quest guard home grid     | 16 directions                                              |
 
 ### Finite pursuit
 
