@@ -836,11 +836,11 @@ describe("asteroids in flight", () => {
     expect(moving.velocity).toBeUndefined();
   });
 
-  it("bounces enemies off scenery by the same rule", () => {
+  it("bounces enemies near the view off scenery", () => {
     const flight = createFlight(CONTENT, 1, 173, progress);
     flight.objects = [];
     const definition = enemyCatalog.fighter;
-    const at = { x: flight.player.x + 600, y: flight.player.y };
+    const at = { x: flight.player.x + 500, y: flight.player.y };
     const enemy: SpaceObject = {
       ...at,
       enemy: createEnemy(
@@ -853,6 +853,7 @@ describe("asteroids in flight", () => {
       kind: "enemy",
       radius: definition.sizeRatio * tuning.shipRadius,
     };
+    enemy.enemy!.inView = true;
     enemy.enemy!.engaged = true;
     enemy.enemy!.velocity = { x: -120, y: 0 };
     const wall = rock("wall", { x: at.x - 40 - enemy.radius - 1, y: at.y });

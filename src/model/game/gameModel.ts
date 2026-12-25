@@ -167,6 +167,7 @@ import {
   holdCartwheelClaimField,
   inDockRange,
   type Loadout,
+  meetFirstView,
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
@@ -4630,6 +4631,7 @@ export class GameModel {
       syncFlightRegion(this.content, context.flight);
     }
     materializeGeneratedHostileStations(this.content, this.current, flight);
+    meetFirstView(this.content, flight);
     // Keep seeded launch placement on the original basis, then turn Ada for first presentation.
     flight.facing = rotate((START_SHIP_HEADING * 2 * Math.PI) / SHIP_HEADINGS, { x: 1, y: 0 });
     this.reopenInteraction();

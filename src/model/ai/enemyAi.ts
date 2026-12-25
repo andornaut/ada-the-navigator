@@ -129,6 +129,8 @@ export interface EnemyState {
    * when it chose its request. It holds until the ship next chooses (ENEMY_AVOIDANCE.courseSeconds).
    */
   avoidTurn?: number;
+  /** The ship is near the view, where it meets other objects; absent while it passes them. */
+  inView?: true;
   /** This retaliator's spawn group has already shown its visual cue. */
   provocationCued?: true;
   /** The ship's age at its last hit; absent until one lands. */
@@ -279,6 +281,8 @@ export interface EnemyContext extends WorldContext {
    * pursuit limits and holding its fire, until it is inside the current play view.
    */
   summoned?: boolean;
+  /** The ship is out of view, where it passes through everything, so it steers around nothing. */
+  passes?: boolean;
   /** An obstacle detour for summoned steering only; observations still use Ada's actual position. */
   summonTarget?: Point;
   targetable: boolean;
@@ -702,6 +706,9 @@ export function retaliating(state: EnemyState): boolean {
 /** Push away from nearby live peers, strongest when closest. */
 function separation(definition: EnemyDefinition, context: EnemyContext, state: EnemyState): Point {
   const push = { x: 0, y: 0 };
+  if (context.passes) {
+    return push;
+  }
   for (const peer of context.peers) {
     if (peer.id === state.id || peer.hp <= 0) {
       continue;
@@ -1851,6 +1858,7 @@ export function stepEnemy(
       speed,
       state,
       request,
+      context.summoned,
     );
     if (steered.turn) {
       next.avoidTurn = steered.turn;

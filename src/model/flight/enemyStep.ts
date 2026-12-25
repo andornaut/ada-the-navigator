@@ -38,7 +38,6 @@ import {
   windowVelocity,
 } from "../ai/index.ts";
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
-import { bounce, worldSceneryBodyContact, worldSceneryContact } from "../asteroids.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
 import {
@@ -47,7 +46,7 @@ import {
   mantaEscortMayFire,
 } from "../earlyEncounterPatterns.ts";
 import { EARLY_LANCE_MOUNT, earlyEncounterKind } from "../earlyEncounterRuntime.ts";
-import { enemyHull, enemyPhysicalBody } from "../enemyBody.ts";
+import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { stepHullRecovery } from "../enemyHullRecovery.ts";
 import { planEnemyProjectile } from "../enemyProjectiles.ts";
@@ -65,6 +64,7 @@ import { needleChannelContains } from "../needle/contact/index.ts";
 import { activePhantomSong, phantomSongSpeed } from "../phantom/allies/index.ts";
 import { questGuardAnchor, questGuardHomePorts } from "../questGuardPlacement.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
+import { strikeRock } from "../rockRicochet.ts";
 import { worldRegionalEngagementAdmissions } from "../spawn/encounters/index.ts";
 import type { FlightEvent, FlightInput, FlightState, Shot, SpaceObject } from "../types.ts";
 import { impactFamily } from "../weaponImpacts.ts";
@@ -101,6 +101,7 @@ import { layMine } from "./mines.ts";
 import { recordRingEmission } from "./ringEmissions.ts";
 import { enemySpacing } from "./routeGuardPlacement.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
+import { meetsView, shipMass, shipSceneryContact } from "./viewEntry.ts";
 
 /**
  * Ada's velocity history for enemy aim per flight, covering the longest mode window
@@ -270,6 +271,9 @@ function enemySees(flight: FlightState, perception: number, object: SpaceObject)
   state.lineOfSight = { age: state.age, clear };
   return clear;
 }
+
+/** The fastest a contact moves a ship out of scenery, in world units a second. */
+const CONTACT_PUSH_SPEED = 720;
 
 /** The widest detour the steering grid offers, in radians, with room for rounding. */
 const WIDEST_DETOUR =
@@ -472,6 +476,8 @@ export function enemies(
     }
     const dt = far ? OFFSCREEN_STEP_SECONDS : sliceDt;
     const state = object.enemy!;
+    // Out of view a ship passes through everything; it meets the world again as it comes near.
+    const near = meetsView(content, flight, objects, object);
     const wasEngaged = state.engaged;
     const base = enemyEquipmentDefinition(flight.galaxy, state);
     const blockade = phantomBlockade(flight.galaxy, object);
@@ -530,27 +536,29 @@ export function enemies(
     // the widest detour that is no reversal leaves a berth the ship lost, which each step checks.
     const turn = Math.abs(state.avoidTurn ?? 0);
     const courseHeld =
+      near &&
       !far &&
       (turn <= WIDEST_DETOUR || turn === Math.PI) &&
       !courseChoiceDue(flight, sliceDt, slot);
-    const navigationQuery = courseHeld
-      ? undefined
-      : worldNavigationQuery(
-          {
-            ...flightWorldContext(flight),
-            drawnOf: (entry) => drawnOf(flight, entry),
-            drawnReach: sceneryResolution.drawnReach,
-            frameOf: (entry) => frameOf(flight, entry),
-            // A miner checks its traced rock at the edge gap instead of the avoidance berths.
-            ...(minerOffset !== null && state.miner?.rock
-              ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
-              : {}),
-          },
-          scenery,
-          definition,
-          ROUTE_POSITION[flight.galaxy],
-          { ...state, position: before, radius: object.radius },
-        );
+    const navigationQuery =
+      courseHeld || !near
+        ? undefined
+        : worldNavigationQuery(
+            {
+              ...flightWorldContext(flight),
+              drawnOf: (entry) => drawnOf(flight, entry),
+              drawnReach: sceneryResolution.drawnReach,
+              frameOf: (entry) => frameOf(flight, entry),
+              // A miner checks its traced rock at the edge gap instead of the avoidance berths.
+              ...(minerOffset !== null && state.miner?.rock
+                ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
+                : {}),
+            },
+            scenery,
+            definition,
+            ROUTE_POSITION[flight.galaxy],
+            { ...state, position: before, radius: object.radius },
+          );
     const stationGuardAnchor = guardPatrolFrame(content, flight, object);
     const industrialBody = industrialVariant
       ? enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], state)
@@ -678,6 +686,7 @@ export function enemies(
         ...(minerFacts ? { miner: minerFacts } : {}),
         ...(navigationQuery ? { navigationQuery } : {}),
         ...(courseHeld ? { navigationHeld: true as const } : {}),
+        ...(near ? {} : { passes: true }),
         packSpacing: SPAWNER_POLICIES[flight.galaxy].memberSpacing,
         peers,
         player: flight.player,
@@ -728,15 +737,28 @@ export function enemies(
     // Only a ship under power slides along a peer or a limit; one coasting keeps to its physics.
     const powered =
       definition.navigation !== null && !intent.effects.disabled && !intent.effects.movementStopped;
-    // Enemies bounce off scenery by the same rule as Ada; exclusion zones and peers still block.
-    const { sceneryRecoil, sceneryRestitution } = content.tuning.flight;
-    const onContact = (normal: Vec, surface: Vec): void => {
-      velocity = bounce(sceneryRestitution, sceneryRecoil, normal, surface, velocity);
+    // A ship and a rock share a contact by their masses (gameplay/rules.md "Contact by mass"),
+    // which never leaves the ship faster than its top speed or its speed before.
+    const onContact = (normal: Vec, surface: Vec, rock: SpaceObject): void => {
+      const limit = Math.max(definition.physics.maxSpeed, magnitude(velocity));
+      const struck = strikeRock(
+        content.tuning.flight.rockRicochet,
+        shipMass(ROUTE_POSITION[flight.galaxy], object),
+        normal,
+        surface,
+        velocity,
+        rock,
+      );
+      const speed = magnitude(struck);
+      velocity =
+        speed > limit ? { x: (struck.x * limit) / speed, y: (struck.y * limit) / speed } : struck;
       object.enemy!.velocity = { ...velocity };
     };
     const steps = stationary
       ? 0
-      : Math.max(1, Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4));
+      : !near
+        ? 1
+        : Math.max(1, Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4));
     object.enemy.velocity = { ...velocity };
     // A wreck, drop or arrival during the loop changes the objects, so they are listed again.
     if (bodiesOf !== flight.objects || bodiesCount !== flight.objects.length) {
@@ -757,7 +779,7 @@ export function enemies(
           drift,
           dt / steps,
           object,
-          bodies,
+          near ? bodies : [],
         );
       }
       object.enemy.velocity = { ...velocity };
@@ -778,6 +800,7 @@ export function enemies(
       // A powered ship sliding along a contact moves on both axes at once, since one axis of a
       // slide alone closes on the peer.
       const sliding =
+        near &&
         powered &&
         !peerBlocks({
           x: object.x + ((velocity.x + drift.x) * dt) / steps,
@@ -795,62 +818,52 @@ export function enemies(
           }
         }
         const blocked =
-          needleChannelContains({ radius: object.radius }, flight, point) ||
-          bodies.some((other) => {
-            const zone = exclusionZoneRadius(content, other);
-            const reach = worldDistance(flightWorldContext(flight), other, point);
-            // A ship already inside a zone's edge, pushed there by scenery, may still move out.
-            return (
-              other !== object &&
-              zone !== null &&
-              reach < zone + object.radius &&
-              reach <= worldDistance(flightWorldContext(flight), other, object)
-            );
-          }) ||
-          (!sliding && peerBlocks(point));
+          near &&
+          (needleChannelContains({ radius: object.radius }, flight, point) ||
+            bodies.some((other) => {
+              const zone = exclusionZoneRadius(content, other);
+              const reach = worldDistance(flightWorldContext(flight), other, point);
+              // A ship already inside a zone's edge, pushed there by scenery, may still move out.
+              return (
+                other !== object &&
+                zone !== null &&
+                reach < zone + object.radius &&
+                reach <= worldDistance(flightWorldContext(flight), other, object)
+              );
+            }) ||
+            (!sliding && peerBlocks(point)));
         if (!blocked) {
           object[axis] = point[axis];
         } else {
           object.enemy.velocity[axis] = 0;
         }
       }
+      if (!near) {
+        continue;
+      }
       const point = { x: object.x, y: object.y };
-      const hull = enemyHull(object.enemy, ROUTE_POSITION[flight.galaxy]);
+      const { contactOf, reach } = shipSceneryContact(flight, object);
       resolveScenery(
         sceneryResolution,
         flight,
-        (obstacle, position, frame, drawn) =>
-          hull
-            ? worldSceneryBodyContact(
-                flightWorldContext(flight),
-                obstacle,
-                position,
-                hull,
-                frame,
-                0,
-                drawn,
-              )
-            : worldSceneryContact(
-                flightWorldContext(flight),
-                obstacle,
-                position,
-                object.radius,
-                frame,
-                drawn,
-              ),
+        contactOf,
         onContact,
         point,
         undefined,
         undefined,
-        hull ? partsReach(hull) : object.radius,
+        reach,
       );
-      object.x = point.x;
-      object.y = point.y;
+      // A ship wedged between rocks leaves them over several steps rather than jump in view.
+      const moved = { x: point.x - object.x, y: point.y - object.y };
+      const share = Math.min(1, (CONTACT_PUSH_SPEED * dt) / steps / (magnitude(moved) || 1));
+      object.x += moved.x * share;
+      object.y += moved.y * share;
     }
     canonicalPosition(flight, object);
     object.enemy.position = { x: object.x, y: object.y };
     // A closing hull impact damages both ships at most once per SHIP_IMPACT_SECONDS.
     if (
+      near &&
       bounceShips(content, flight, object) &&
       flight.time - (flight.lastShipImpact ?? -Infinity) >= SHIP_IMPACT_SECONDS - 1e-9
     ) {

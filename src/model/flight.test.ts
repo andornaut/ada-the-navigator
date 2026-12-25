@@ -221,6 +221,7 @@ describe("flight boundaries", () => {
           { archetype: "frigate", id: "foe", packId: null, phase: 0 },
           beside,
         );
+        enemy.inView = true;
         flight.objects.push({
           ...beside,
           enemy,

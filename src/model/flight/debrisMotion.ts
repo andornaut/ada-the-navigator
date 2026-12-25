@@ -12,6 +12,7 @@ import {
   silhouetteWorldReach,
   worldSceneryBodyContact,
 } from "../asteroids.ts";
+import { nearView } from "../contactView.ts";
 import {
   type Current,
   currentDriftBlend,
@@ -352,7 +353,7 @@ export function moveDebris(
     const reach = placementRadius(object);
     const crosses = ({ area, radius }: { area: Vec; radius: number }): boolean =>
       segmentDistance(object, next, worldPoint(world, object, area)) < radius + reach;
-    if (!rock && exclusionZones.some(crosses)) {
+    if (!rock && nearView(world, flight.player, reach, next) && exclusionZones.some(crosses)) {
       object.hp = 0;
       continue;
     }

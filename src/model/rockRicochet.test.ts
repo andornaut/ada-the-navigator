@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { DRAW_MARGIN, RICOCHET_VIEW_MARGIN, WIDEST_VIEW } from "../data/screen.ts";
+import { CONTACT_VIEW_MARGIN, DRAW_MARGIN, WIDEST_VIEW } from "../data/screen.ts";
 import type { RockRicochet, Vec } from "../data/types.ts";
 import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -229,7 +229,7 @@ describe("rock ricochet", () => {
 
   it("bounces a pair only while one of its rocks is within the margin of the widest view", () => {
     // Straight down the screen: a world offset of (d, d) draws d px lower.
-    const edge = WIDEST_VIEW.height / 2 + RICOCHET_VIEW_MARGIN;
+    const edge = WIDEST_VIEW.height / 2 + CONTACT_VIEW_MARGIN;
     const reach = (shape: AsteroidShape) => shape.silhouette.reach;
     const meet = (y: number) => {
       const still = rock("still", largest, { x: y, y });

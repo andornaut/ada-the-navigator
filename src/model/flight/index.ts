@@ -147,6 +147,7 @@ import {
   type RequiredRoutePlanningResult,
   routePlacementRandom,
 } from "./requiredRoutes.ts";
+import { meetFirstView } from "./viewEntry.ts";
 import { generate, generateChunks, generatePieces } from "./worldGeneration.ts";
 export {
   admitRedactEncounter,
@@ -208,6 +209,7 @@ export {
 export { carryPickup } from "./pickups.ts";
 export { activeRingEmissions, type RingEmission } from "./ringEmissions.ts";
 export { BUMP_DAMAGE } from "./shipContact.ts";
+export { meetFirstView } from "./viewEntry.ts";
 export { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult };
 export {
   clearWhirlpoolDiskSite,
@@ -873,6 +875,7 @@ export function teleport(content: GameContent, target: string | Vec, flight: Fli
   const key = flightChunkKey(content, flight, arrival);
   markVisited(flight.visited, key);
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
+  meetFirstView(content, flight);
   return true;
 }
 

@@ -1,4 +1,4 @@
-import { RICOCHET_VIEW_MARGIN, WIDEST_VIEW } from "../data/screen.ts";
+import { CONTACT_VIEW_MARGIN } from "../data/screen.ts";
 import type { RockRicochet, Vec } from "../data/types.ts";
 import {
   ASTEROID_SHAPES,
@@ -9,16 +9,15 @@ import {
   silhouetteWorldReach,
   worldSceneryBodyContact,
 } from "./asteroids.ts";
+import { nearView } from "./contactView.ts";
 import type { Contact } from "./convex.ts";
 import { coveredContact } from "./rockPassage.ts";
 import type { SpaceObject } from "./types.ts";
-import { onScreen } from "./viewport.ts";
 import {
   eachWorldCellNear,
   periodicWorldGrid,
   worldCellAt,
   type WorldContext,
-  worldDelta,
   worldDistance,
   wrapPoint,
 } from "./world/index.ts";
@@ -64,26 +63,12 @@ function reachOf(object: SpaceObject): number {
   return silhouetteWorldReach(sceneryShape(object)!.silhouette);
 }
 
-/** Whether an outline of `reach` screen px around a rock comes within `margin` of the widest view. */
-function nearView(
-  { player, world }: RicochetContext,
-  margin: number,
-  reach: number,
-  rock: SpaceObject,
-): boolean {
-  return onScreen(
-    WIDEST_VIEW,
-    { x: 0, y: 0 },
-    { ...worldDelta(world, player, rock), radius: reach + margin },
-  );
-}
-
 /**
  * Screen px past the ricochet margin within which a rock can touch one inside it: that rock's
  * reach, then a world offset of both reaches, which spans at most sqrt(2) as much on the screen.
  */
 const TOUCH_MARGIN =
-  RICOCHET_VIEW_MARGIN +
+  CONTACT_VIEW_MARGIN +
   Math.max(
     ...[...ASTEROID_SHAPES.values()].map((shape) => silhouetteWorldReach(shape.silhouette)),
   ) *
@@ -198,11 +183,40 @@ function ricochet(
 }
 
 /**
+ * A ship of `mass` moving at `velocity` meets a rock whose surface moves at `surface`, `normal`
+ * pointing at the ship: both respond as two rocks do, and the ship's new velocity is returned.
+ * Scenery that does not ricochet keeps its motion, so the ship takes the whole bounce.
+ */
+export function strikeRock(
+  tuning: RockRicochet,
+  mass: number,
+  normal: Vec,
+  surface: Vec,
+  velocity: Vec,
+  rock: SpaceObject,
+): Vec {
+  const closing = (velocity.x - surface.x) * normal.x + (velocity.y - surface.y) * normal.y;
+  if (closing >= 0) {
+    return velocity;
+  }
+  const inverseShip = 1 / mass;
+  const inverseRock = ricochetRock(rock) ? 1 / rockMass(rock) : 0;
+  const impulse = (-(1 + tuning.restitution) * closing) / (inverseShip + inverseRock);
+  if (inverseRock) {
+    const { x, y } = rock.velocity ?? { x: 0, y: 0 };
+    const push = impulse * inverseRock;
+    deflect(tuning, { x: x - normal.x * push, y: y - normal.y * push }, rock);
+  }
+  const push = impulse * inverseShip;
+  return { x: velocity.x + normal.x * push, y: velocity.y + normal.y * push };
+}
+
+/**
  * Every moving or arriving rock that touches another asteroid ricochets off it, and both respond
  * (gameplay/rules.md "Space encounters and feedback"). Rocks are taken in id order and found
  * through the chunk grid, so the result follows from the rocks and Ada's position alone, and a
  * step costs the moving rocks' neighbours, never every pair. Two rocks that both lie past
- * RICOCHET_VIEW_MARGIN from the widest view pass through each other. Passes repeat while any pair
+ * CONTACT_VIEW_MARGIN from the widest view pass through each other. Passes repeat while any pair
  * still touches, up to RICOCHET_PASSES.
  */
 export function ricochetRocks(
@@ -211,7 +225,8 @@ export function ricochetRocks(
   objects: readonly SpaceObject[],
 ): void {
   const candidates = objects.filter(
-    (object) => ricochetRock(object) && nearView(context, TOUCH_MARGIN, 0, object),
+    (object) =>
+      ricochetRock(object) && nearView(context.world, context.player, 0, object, TOUCH_MARGIN),
   );
   if (!candidates.length) {
     return;
@@ -223,8 +238,8 @@ export function ricochetRocks(
     const reach = reachOf(rock);
     maximumReach = Math.max(maximumReach, reach);
     const near = nearView(
-      context,
-      RICOCHET_VIEW_MARGIN,
+      context.world,
+      context.player,
       sceneryShape(rock)!.silhouette.reach,
       rock,
     );

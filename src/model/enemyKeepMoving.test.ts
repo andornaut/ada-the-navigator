@@ -352,6 +352,18 @@ describe("every movable enemy keeps moving", () => {
         y: 0,
       }),
     ).toEqual({ blocked: true, request: { x: -0.5, y: 0 }, turn: Math.PI });
+    // One that chases Ada keeps its heading instead.
+    expect(
+      steerAroundObstacles(
+        definition.physics,
+        wall,
+        dt,
+        definition.physics.maxSpeed,
+        state,
+        { x: 0.5, y: 0 },
+        true,
+      ),
+    ).toEqual({ blocked: true, request: { x: 0.5, y: 0 }, turn: 0 });
     const boxed = stepEnemy(definition, { ...observation([state]), navigationQuery: box }, state);
     expect(boxed.state.patrolFlip).toEqual({ at: dt, side: expect.any(Number) });
     expect(Math.hypot(boxed.velocity.x, boxed.velocity.y)).toBeGreaterThan(0);

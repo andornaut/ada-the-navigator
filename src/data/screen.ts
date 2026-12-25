@@ -14,8 +14,8 @@ export const WIDEST_VIEW = largestLogicalView("landscape", SCREEN);
 export const DRAW_MARGIN = 60;
 
 /**
- * Screen px past the edge of WIDEST_VIEW within which a rock's outline ricochets, on every device.
- * It covers DRAW_MARGIN and the widest move that parts two rocks overlapping as one enters, so
- * neither moves in view.
+ * Screen px past the edge of WIDEST_VIEW within which moving ships and rocks meet other objects, on
+ * every device. It covers DRAW_MARGIN and the widest move that parts two objects overlapping as
+ * one enters, so neither moves in view.
  */
-export const RICOCHET_VIEW_MARGIN = 220;
+export const CONTACT_VIEW_MARGIN = 220;

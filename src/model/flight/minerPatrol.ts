@@ -111,12 +111,16 @@ export function minerInput(
       x: centre.x + (away.x / distance) * loop,
       y: centre.y + (away.y / distance) * loop,
     };
-    return !sceneryBlocksFlightSegment(sceneryResolution, world, flight, {
-      clearance: ENEMY_AVOIDANCE.passageClearance + object.radius,
-      excludedId: rock.id,
-      from: object,
-      to: entry,
-    });
+    // Out of view the ship flies through whatever is on the way.
+    return (
+      !state.inView ||
+      !sceneryBlocksFlightSegment(sceneryResolution, world, flight, {
+        clearance: ENEMY_AVOIDANCE.passageClearance + object.radius,
+        excludedId: rock.id,
+        from: object,
+        to: entry,
+      })
+    );
   });
   return {
     candidates: candidates.map((rock) => ({ id: rock.id, position: rock.position })),

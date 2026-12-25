@@ -225,6 +225,20 @@ export function silhouetteWorldReach(drawn: Silhouette): number {
 }
 
 const AREA = new WeakMap<Silhouette, number>();
+/** The summed area of convex parts, counting the slivers where parts meet at a seam twice. */
+export function partsArea(parts: Parts): number {
+  let total = 0;
+  for (const part of parts) {
+    let twice = 0;
+    part.forEach((at, index) => {
+      const next = part[(index + 1) % part.length]!;
+      twice += at.x * next.y - next.x * at.y;
+    });
+    total += Math.abs(twice) / 2;
+  }
+  return total;
+}
+
 /**
  * A silhouette's drawn area in screen px, averaged over its frames: each frame's convex parts'
  * areas summed, counting the slivers where parts meet at a seam twice.
@@ -234,14 +248,7 @@ export function silhouetteArea(drawn: Silhouette): number {
   if (area === undefined) {
     let total = 0;
     for (const parts of drawn.frames) {
-      for (const part of parts) {
-        let twice = 0;
-        part.forEach((at, index) => {
-          const next = part[(index + 1) % part.length]!;
-          twice += at.x * next.y - next.x * at.y;
-        });
-        total += Math.abs(twice) / 2;
-      }
+      total += partsArea(parts);
     }
     area = total / drawn.frames.length;
     AREA.set(drawn, area);

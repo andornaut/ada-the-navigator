@@ -26,8 +26,9 @@ export function avoidObstacles(
 
 /**
  * The obstacle-steered request, its turn in radians from the request when it is not the request's
- * own course, whether no course was clear (then the ship reverses its request
- * instead of stopping, gameplay/ships.md "Keep moving") and the side of the detour it took, if any.
+ * own course, whether no course was clear and the side of the detour it took, if any. With no clear
+ * course the ship reverses its request instead of stopping (gameplay/ships.md "Keep moving"); one
+ * `chasing` Ada keeps its heading, or its request once that turns away from it.
  * A side taken within ENEMY_AVOIDANCE.sideHoldSeconds is tried at both berths before the other
  * side; else each berth takes the smallest detour, the ship's seeded side first.
  */
@@ -38,6 +39,7 @@ export function steerAroundObstacles(
   speed: number,
   state: EnemyState,
   request: Point,
+  chasing = false,
 ): { blocked: boolean; request: Point; side?: -1 | 1; turn?: number } {
   const share = Math.min(1, magnitude(request));
   if (!share || !speed) {
@@ -251,6 +253,18 @@ export function steerAroundObstacles(
         ? { blocked: false, request: steered, side: sign, turn }
         : { blocked: false, request: steered };
     }
+  }
+  if (chasing) {
+    const { heading } = state;
+    const ahead = heading && heading.x * desired.x + heading.y * desired.y > 0 ? heading : desired;
+    return {
+      blocked: true,
+      request: { x: ahead.x * share, y: ahead.y * share },
+      turn: Math.atan2(
+        desired.x * ahead.y - desired.y * ahead.x,
+        desired.x * ahead.x + desired.y * ahead.y,
+      ),
+    };
   }
   // With no clear course the ship reverses rather than waiting for a request that never changes
   // while it stands still.

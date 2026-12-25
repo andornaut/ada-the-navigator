@@ -85,7 +85,7 @@ const speed = (object: SpaceObject) =>
 describe("keep moving in flight", () => {
   it("slides two idle ships that meet head on past each other instead of locking", () => {
     const point = { x: 30000, y: 5000 };
-    const model = flightModel(1, { x: point.x, y: point.y + 900 });
+    const model = flightModel(1, { x: point.x, y: point.y + 500 });
     // One step generates the region around Ada first; its rocks and ships are cleared, so the
     // pair meet only each other.
     stepModel(model);
@@ -157,7 +157,7 @@ describe("keep moving in flight", () => {
 
   it("steers a powered ship out along the mean of two peer contacts", () => {
     const point = { x: 30000, y: 5000 };
-    const model = flightModel(1, { x: point.x, y: point.y + 900 });
+    const model = flightModel(1, { x: point.x, y: point.y + 500 });
     stepModel(model);
     const flight = model.state.flight!;
     flight.objects = flight.objects.filter(
