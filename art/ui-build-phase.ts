@@ -15,6 +15,7 @@ const uiInputs = [
   "art/tools/close-glyph.ts",
   "art/tools/control-glyphs-svg.ts",
   "art/tools/currency-svg.ts",
+  "art/tools/earth-disc.ts",
   "art/tools/exit-disc.ts",
   "art/tools/hostile-station-icon.ts",
   "art/tools/hud-discs.ts",

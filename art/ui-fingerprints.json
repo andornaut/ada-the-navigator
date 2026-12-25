@@ -1,20 +1,21 @@
 {
-  "contract": "a817ad0cb74e120197c3f039cf23e883f8252ad1dc2c4aab6fde1b9d95412123",
+  "contract": "29e69cef3898c9be2e9dc0a4856b59100ad1b65a1f162ba2e48703188b5d5702",
   "derivedInputs": {
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "48234133d2033636101446c48e21bda603a024cd226ceebc73b1dfa409806d4f",
+    "art/build-paths.json": "9c5e0d5b84c6bc4ddd10f38ed94475f07a5c430b6c62a3dbbc0ca80d50701667",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/ui-manifest-seed.json": "cb10c6ebd9dc7cd9a04651764e22fc143d2ab691fe31c267c35a993fae0f5e53",
     "art/tools/close-glyph.ts": "00aba9ea99c26aed6f9a3be7f454a81a46f97de32c6e6ab52af9ccab5bf4b250",
     "art/tools/control-glyphs-svg.ts": "7e2681a227c193804429084f75618d88d73d35b419f6c67f635be0cde336be77",
     "art/tools/currency-svg.ts": "cf85935d6881c408432880e09988c8e16624f43eb24bb5ba5f9a4f2cc0e849af",
+    "art/tools/earth-disc.ts": "5bc112c52d5b708a8eaf1ebce02552396d83b7bef899f00265a433df7a417ead",
     "art/tools/exit-disc.ts": "943a16a6667f797a2342daef985892bbba9eb8f0ee7692c78e6bec0fbf8e5a4e",
     "art/tools/hostile-station-icon.ts": "44117f2049036510c2d34fcb2f05d2155b02b7b382fc3f55c3f7e171c0900356",
-    "art/tools/hud-discs.ts": "efcad2ece2513362dd49517eb1d3f5f43dc368717a55aca5cd1fced850d388b4",
+    "art/tools/hud-discs.ts": "9d2cd6760c8d3700a93f2b6ddadf7b83ddade73ee05bfc7d7d6dd5ea3cda81f9",
     "art/tools/job-glyphs.ts": "47b794eb0dbdb0aa67f1c8ed0542de3ab53a02ab6bf7b1bc51eee96bc32b7e05",
     "art/tools/jobs-projects-svg.ts": "d1bc28d3cb6fc69c1ff149f4b8f35626c11b0e3bfe295bbb6742a672b40af4d4",
     "art/tools/map-icons.ts": "2462bfffac842d124eb057662a6075a0f0afe69f15923745f28d25ed8e7ffe45",
@@ -35,7 +36,7 @@
     "art/tools/ui-icon-sheets.ts": "518c06cda9b7db31f5af1f131e3f7478e357a216f0547ac80050e26dcefcbb03",
     "art/tools/ui-icon-sources.ts": "0841033a3a80c2522ab534e17c94f4febd5e60805dbb590cc2082f508049ee1b",
     "art/tools/weapon-icons.ts": "57e2e796c6a2408f079d43fb35ebe38c3ed6dd55aa0c89a5f72fe215ed68781d",
-    "art/ui-build-phase.ts": "fc230926cf6db6cefa372daac8bbcd207d22c390d99548091a76340a0e4d3839",
+    "art/ui-build-phase.ts": "5089b40127d100cc05b3d384ff33e84c83d938e14c7c03abe629065f2ff78bbc",
     "art/ui/icon-output.txt": "ab75ea27521871d0fba2a74783e83e6b9faad0a3b891087722cb3474da493b22",
     "art/ui/icons/icon-aim-controls.svg": "c35b99ee02da0f2e2fc5f3523b7160c612c9afa6ce0a87d71c0f4b6ddfce8c94",
     "art/ui/icons/icon-browser-menu.svg": "e27910d0b3b8afb6a74e001ab40145191352ace81212405eda9d2c96db871a2e",
@@ -110,7 +111,7 @@
     "src/ui/layout/pageDivider.ts": "eb0ea6d44e147d70ef29047bfa768e9a66514bdad5decb70168043916f84bf85",
     "src/ui/layout/pager.ts": "6583e1d0fb09efd4e7d2c10fa7f786296e106784a6ca842d0e73843bb0b8f044",
     "src/ui/layout/pennyMarkers.ts": "6d3fe7fe0281b567b427aa6973940becc1238511e65176bcb5382e4bcf8df9b0",
-    "src/ui/layout/questsScreen.ts": "5cf5f2294960dd203605b07e2d1a49a20a8819a0c810ac2fb35c28301914b8fa",
+    "src/ui/layout/questsScreen.ts": "1b152016b160e862f5fd648c799c7fe08c68b1714a94798d03fe89908b85d669",
     "src/ui/layout/scanFeedback.test.ts": "cf3db702db826a77463ba918b63de0c90082058d89f694f7d87c0728217eb3b9",
     "src/ui/layout/scanFeedback.ts": "968028016f93f9f48cfed0966c165109eb33be7e4b6f3d3d7d81b4b859fda083",
     "src/ui/layout/settings.test.ts": "48656156a405b09b0f45eaf2b73c3dcf919e0aebcf325977aaa06698d8af123d",
@@ -138,7 +139,7 @@
   },
   "outputs": {
     "art/polish-rows.json": "1ca758cc3b4abfe4414bafb8a1190a6512d56411e43a010546ef7ca1508caa3a",
-    "public/art/ui/hud-discs.json": "f1f68f225c98a7d42f59aa5c2ccfaa7342774652dfbecdfcfeb09ff02c302a50",
+    "public/art/ui/hud-discs.json": "4cce14371e16579ad6dea0779ffdce4d5f8f5ec782f1b1405f88b35f0e58676d",
     "public/art/ui/hud-discs/exit-pressed-strip.svg": "fa519fa0358eefe32745deb390876cc31e919322fca100a2a4901f1bd6eb7499",
     "public/art/ui/hud-discs/exit-rest.svg": "83e4a83e1910000a22a76ee63836926f28e431b845495b46522a6226fd738522",
     "public/art/ui/hud-discs/menu-disabled.svg": "4169d07e64a19721e6ae04e6c2cec264acd030fb6d678c6b2616b9f2b997c4e9",
@@ -156,6 +157,9 @@
     "public/art/ui/hud-discs/use-dock-pressed-strip.svg": "ed10c5d1dff2674123acf8f44826985083bea21400d127079de187d61bfa2990",
     "public/art/ui/hud-discs/use-dock-refused.svg": "8968abafe0cf6982e1ca8e1dddbfc378c5a3e4b2a9d065ff77f1242300d4bc3b",
     "public/art/ui/hud-discs/use-dock-rest.svg": "d12ab1b9f967876232fc7469c070d4d2695385862fe72da1c2f15baae5c01dc6",
+    "public/art/ui/hud-discs/use-home-pressed-strip.svg": "d00c55b58e57fa431bb59affb45527c135713d47525b2001f5f90c5e994401fb",
+    "public/art/ui/hud-discs/use-home-refused.svg": "7315f75b72b05dc287105ba9df92e8d968239505b8fd9d0a4e10c341c21461f1",
+    "public/art/ui/hud-discs/use-home-rest.svg": "4c10a4a62911d3bee918a0cc19f84da8770ac2e076b9b97ffd80d4b2654ffe94",
     "public/art/ui/hud-discs/use-salvage-pressed-strip.svg": "403d8ac03ff57761ed9818651961fbc04d6b56d7b78fc891773ffef8eb641a2d",
     "public/art/ui/hud-discs/use-salvage-refused.svg": "11f3ccdfdbe3e3b5e6d597f209e1f42e991713ebff23f5c538165f7ed0c324cd",
     "public/art/ui/hud-discs/use-salvage-rest.svg": "b67b50289bc057696f57c937dd9d7d5c94296dbac5986f950db8386c6ef9e706",
@@ -200,6 +204,6 @@
   },
   "schema": 1,
   "sets": {
-    "ui": "720a1462909474c1c79706313d1681894d00d592e3a2237aa2d07d7236f89996"
+    "ui": "2dae2ab25c3e85e9f07db874d1a29329ffecafbfc20bdff3e23334e474a40988"
   }
 }

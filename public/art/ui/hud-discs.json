@@ -85,6 +85,20 @@
       "refused": "/art/ui/hud-discs/use-dock-refused.svg",
       "opacity": 0.85
     },
+    "use-home": {
+      "rest": "/art/ui/hud-discs/use-home-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-home-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "refused": "/art/ui/hud-discs/use-home-refused.svg",
+      "opacity": 0.85
+    },
     "use-salvage": {
       "rest": "/art/ui/hud-discs/use-salvage-rest.svg",
       "pressedStrip": "/art/ui/hud-discs/use-salvage-pressed-strip.svg",

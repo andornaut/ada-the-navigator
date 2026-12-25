@@ -1195,6 +1195,13 @@ grows the ring by 1 px while the symbol stays in place.
 | Use     | A ring from radius 6 to 10 and a disc of radius 3, both at (37.5, 37.5)                                                                                                                                                                                                         | 0, 0   | 26.5, 26.5 to 48.5, 48.5 | 0, 0         |
 | Dock    | Stroke 3: the hangar arch (24, 51) up to (24, 34), the arc about (37.5, 34), radius 13.5, from 180 to 360 degrees through (37.5, 20.5), then down to (51, 51). The ship: a filled polygon (37.5, 29), (45, 47), (37.5, 42.5), (30, 47), its ink the polygon's outline stroked 2 | 0, -4  | 21.5, 18 to 53.5, 53.5   | 0, -1.75     |
 
+Go home has its own coloured symbol, Earth (`use-home`, drawn by
+`art/tools/earth-disc.ts`): a globe of radius 18 at (37.5, 37.5) with a 1 px
+ink edge, seen over the Americas. At rest the sea is `#0099db` and the land
+`#63c74d` inside the cream ring. Pressed and held draw the ring and sea white
+with ink land; refused draws them `#e4574e` with ink land. It has no Use
+callout, so it is not in `USE_SYMBOLS`.
+
 Arcs are 24 segments, angles clockwise from the +x axis with y down. Every
 symbol fits inside the ring's 31.5 inner edge with room to spare (the farthest
 bounds corner, at Dock's, is 25.22 from the centre). Dock, the station's
