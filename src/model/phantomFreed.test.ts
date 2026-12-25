@@ -143,6 +143,30 @@ describe("Phantom quest start", () => {
     }
   };
   const [first, second] = PHANTOM_DESTINATIONS;
+  /** Ada's position with the settlement on screen, short of Talk range. */
+  const see = (model: GameModel, id: string) => {
+    const { x, y } = ensureDestination(CONTENT, id, model.state.flight!);
+    travel(model, { x: x + 170, y });
+  };
+
+  it("starts with a blockaded settlement on screen and keeps the start through a save", () => {
+    const model = launch();
+    model.step(0.000001, idle);
+    expect(listed(model)).toBe(false);
+    see(model, second);
+    const started = (current: GameModel) => {
+      expect(current.quests.filter(({ id }) => id === quest).map(({ line }) => line.text)).toEqual([
+        "Break the drone blockades",
+      ]);
+      expect(current.trackedQuest).toBe(quest);
+      expect(current.state.progress[6]).toMatchObject({ introduced: true, known: [] });
+      expect(current.state.progress[6].phantom!.broken).toEqual([]);
+    };
+    started(model);
+    started(reload(model));
+    see(model, first);
+    started(model);
+  });
 
   it("lists the quest and tracks its next stop once Ada breaks a blockade", () => {
     const model = launch();
@@ -163,7 +187,7 @@ describe("Phantom quest start", () => {
   it("leaves another tracked place alone when the quest starts", () => {
     const model = launch();
     model.state.flight!.track = { id: second, kind: "point" };
-    breakBlockade(model, first);
+    see(model, first);
     expect(listed(model)).toBe(true);
     expect(model.state.flight!.track).toEqual({ id: second, kind: "point" });
   });

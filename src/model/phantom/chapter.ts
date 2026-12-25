@@ -704,9 +704,6 @@ export function afterStepPhantom(
       }
     }
   }
-  if (phantomQuestStarted(context.progress)) {
-    context.progress.introduced = true;
-  }
   if (state.phase === "waves" && finished(context, state.enemyIds, state.waypoint, T.battleReach)) {
     const flagship = state.wave === T.waves;
     if (activateNextPhantomEncounter(context) && flagship) {
@@ -749,13 +746,14 @@ export function phantomWaypoint(context: ChapterContext): Vec | null {
   return progressOf(context).flagshipKnown ? (stateOf(context)?.waypoint ?? null) : null;
 }
 /**
- * Whether Phantom's quest has started: Ada has discovered a settlement or broken a blockade
- * (gameplay/rules.md "First story place").
+ * Whether Phantom's quest has started (gameplay/rules.md "First story place"). `introduced`
+ * records a settlement coming on screen; the later facts cover a save that never recorded it.
  */
 export function phantomQuestStarted(
-  progress: Pick<GalaxyProgress, "holodisk" | "known" | "phantom" | "questComplete">,
+  progress: Pick<GalaxyProgress, "holodisk" | "introduced" | "known" | "phantom" | "questComplete">,
 ): boolean {
   return (
+    progress.introduced ||
     progress.questComplete ||
     progress.holodisk ||
     Boolean(progress.phantom?.broken.length) ||

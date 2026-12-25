@@ -5542,6 +5542,11 @@ export class GameModel {
     if (context && previousChapterPosition) {
       const eyeLit = this.current.needle?.eyeLit ?? 0;
       const arrival = runtime?.afterStep?.(context, dt, previousChapterPosition, events);
+      if (f.galaxy === 6 && !this.current.introduced) {
+        this.current.introduced =
+          phantomQuestStarted(this.current) ||
+          storyLeadPlaces(6).some((id) => this.placeOnScreen(f, id));
+      }
       const eyeComplete =
         f.galaxy === 4 &&
         eyeLit < NEEDLE.eyeGates &&
@@ -5970,7 +5975,10 @@ export class GameModel {
         ((f.galaxy !== 6 && !this.current.marloUnmet) ||
           !this.tracking(f) ||
           point === "whale" ||
-          (point !== undefined && this.current.phantom?.broken.includes(point) === true));
+          (point !== undefined &&
+            storyLeadPlaces(6).includes(point) &&
+            (this.current.phantom?.broken.includes(point) === true ||
+              this.placeOnScreen(f, point))));
       if ((takenOn || (changed && !this.tracking(f))) && this.trackedQuestTrack(f)?.id !== id) {
         this.setQuestTrack(f, id);
       }
@@ -7464,17 +7472,23 @@ export class GameModel {
     return id !== undefined && storyLeadPlaces(f.galaxy).includes(id) ? id : undefined;
   }
 
-  /** The first story place off screen before its quest starts, and whether Ada has seen it. */
-  private leadPlace(f: FlightState): (Vec & { id: string; seen: boolean }) | undefined {
-    const id = this.firstStoryPlace(f);
-    const resolved = id === undefined ? undefined : this.targetObject(f, id);
-    if (
-      resolved?.state !== "present" ||
+  /** Whether a place stands in the play view, by its hull. */
+  private placeOnScreen(f: FlightState, id: string): boolean {
+    const resolved = this.targetObject(f, id);
+    return (
+      resolved.state === "present" &&
       onScreen(this.playView, f.player, {
         ...worldPoint(flightWorldContext(f), f.player, resolved.object),
         radius: resolved.object.radius,
       })
-    ) {
+    );
+  }
+
+  /** The first story place off screen before its quest starts, and whether Ada has seen it. */
+  private leadPlace(f: FlightState): (Vec & { id: string; seen: boolean }) | undefined {
+    const id = this.firstStoryPlace(f);
+    const resolved = id === undefined ? undefined : this.targetObject(f, id);
+    if (resolved?.state !== "present" || this.placeOnScreen(f, resolved.object.id)) {
       return undefined;
     }
     const { id: place, x, y } = resolved.object;

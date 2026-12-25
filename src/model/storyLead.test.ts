@@ -287,6 +287,32 @@ describe("the unfound story place", () => {
   });
 });
 
+describe("Phantom's lead once another settlement starts the quest", () => {
+  /** Puts a settlement other than `id` on screen, its blockade unbroken. */
+  const seeAnother = (model: GameModel, id?: string) => {
+    const { x, y } = sites(model)[FIRST[6].findIndex((place) => place !== id)]!;
+    model.state.flight!.player = { x: x + 170, y };
+    model.step(0.000001, IDLE);
+    expect(model.quests.map((entry) => entry.id)).toContain("story:6:0");
+  };
+
+  it("keeps the led place tracked on the map, without the story's tint", () => {
+    const model = led(6);
+    seeAnother(model, lead(model));
+    expect(model.state.flight!.track).toEqual({ id: lead(model), kind: "point" });
+    expect(mapPlace(model)).toMatchObject({ identified: false, taskCategory: "generic" });
+  });
+
+  it("no longer comes", () => {
+    const model = flying(6);
+    const away = { ...model.state.flight!.player };
+    seeAnother(model);
+    model.state.flight!.player = away;
+    explore(model, threshold(model));
+    expect(awaitLead(model, PAST_GAP_SECONDS)).toBe(false);
+  });
+});
+
 describe("the line's set", () => {
   it.each([
     ["sensed", "unseen"],

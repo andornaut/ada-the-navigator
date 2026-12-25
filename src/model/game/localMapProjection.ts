@@ -92,10 +92,7 @@ export function currentStoryPlace(
   }
   // Sunflower's optional first leg comes before the place its parts go to.
   const carriedTo = sunflowerApproachWaypoint(progress) ?? questItemDestination(progress);
-  return (
-    ["holodisk", context.objectiveId(f.galaxy), carriedTo].includes(id) ||
-    (id === progress.storyLead && !progress.known.includes(id))
-  );
+  return ["holodisk", context.objectiveId(f.galaxy), carriedTo].includes(id);
 }
 
 /** An activity's current place while its target is not loaded: the cargo's, or its own. */
