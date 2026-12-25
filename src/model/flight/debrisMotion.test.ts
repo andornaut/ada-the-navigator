@@ -64,7 +64,6 @@ function fixture(distance: number, player: Vec) {
       dt,
       events,
       flight,
-      { viewportHeight: 360, viewportWidth: 783 },
       scale,
     );
   };

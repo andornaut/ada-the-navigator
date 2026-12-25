@@ -1028,7 +1028,7 @@ export function stepFlight(
     const shieldAtStart = flight.shield;
     flight.time += slice;
     flight.sinceDamage += slice;
-    generate(content, flight.player, input.cartwheelHubKnown === true, flight, input);
+    generate(content, flight.player, input.cartwheelHubKnown === true, flight);
     // A rock over a point of interest collides with nothing inside its footprint this slice
     // (gameplay/rules.md).
     updateRockPassage(
@@ -1037,7 +1037,7 @@ export function stepFlight(
       input.pointsOfInterest ?? [],
       flight,
     );
-    moveDebris(debrisMotion, content, slice, events, flight, input, currentScale);
+    moveDebris(debrisMotion, content, slice, events, flight, currentScale);
     const playerBeforeMove = movePilot(
       pilotScenery,
       content,

@@ -272,8 +272,6 @@ export function moveDebris(
   dt: number,
   events: FlightEvent[],
   flight: FlightState,
-  // CLEANUP (added 2026-12-25): remove once flight/index.ts stops passing it.
-  _view: unknown,
   currentScale: number,
 ): void {
   const world = flightWorldContext(flight);

@@ -154,9 +154,6 @@ export function generate(
   point: Vec,
   cartwheelHubKnown: boolean,
   flight: FlightState,
-  // CLEANUP (added 2026-12-25): remove once flight/index.ts stops passing it.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _view?: unknown,
 ): void {
   runPieces(generatePieces(content, point, cartwheelHubKnown, flight));
 }
