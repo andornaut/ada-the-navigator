@@ -17,7 +17,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { ORE_FIELD_ROLE, oreFieldInCell } from "./oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { planRegion, type SpawnPlacement } from "./spawn/planner/index.ts";
-import { spawnMargin, spawnRules } from "./spawn/targets/index.ts";
+import { spawnRules } from "./spawn/targets/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
@@ -36,26 +36,14 @@ const placedId = (id: string) =>
 /** Every rock the planner places in a square of chunks about the origin, moving rocks included. */
 function plannedRocks(galaxy: GalaxyNumber, seed: number, span: number): SpawnPlacement[] {
   const rules = spawnRules(galaxy);
-  const margin = spawnMargin(rules);
-  // One region plans each chunk as it plans the chunk alone, sharing the work between them.
   const region = {
-    cell: { x: -span - margin, y: -span - margin },
-    columns: 2 * (span + margin),
+    cell: { x: -span, y: -span },
+    columns: 2 * span,
     exclusions: [],
-    report: {
-      cell: { x: -span, y: -span },
-      columns: 2 * span,
-      neighbours: ["enemies" as const],
-      rows: 2 * span,
-    },
-    rows: 2 * (span + margin),
-  };
-  const counted = (chunk: string) => {
-    const [x, y] = chunk.split(",").map(Number) as [number, number];
-    return x >= -span && x < span && y >= -span && y < span;
+    rows: 2 * span,
   };
   return planRegion(rules, { encounter: seed, world: seed }, region).placements.filter(
-    (placement) => placement.category === "rock" && counted(placement.chunk),
+    ({ category }) => category === "rock",
   );
 }
 

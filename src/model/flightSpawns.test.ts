@@ -6,19 +6,13 @@ import { spacingRadius } from "../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import {
-  createUnpopulatedFlight,
-  flightSpawnMemoSize,
-  stepFlight,
-  useEncounterRandom,
-} from "./flight/index.ts";
+import { createUnpopulatedFlight, stepFlight, useEncounterRandom } from "./flight/index.ts";
 import { escortPackId } from "./geography.ts";
 import { planRegion, type SpawnSeeds } from "./spawn/planner/index.ts";
 import {
   chunkSpawnReach,
   chunkSpawnRegion,
   spawnGatherReach,
-  spawnMargin,
   spawnRules,
   worldSpawnExclusions,
   worldSpawnSites,
@@ -209,51 +203,6 @@ describe("flight spawns from the planner", () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  it("keeps the rock layers of chunks within planning reach of Ada and forgets the rest", () => {
-    const flight = createUnpopulatedFlight(CONTENT, GALAXY, WORLD_SEED, undefined, encounter);
-    flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
-    // Chunks generate within two chunk widths of Ada, and plan their rocks without enemy groups
-    // with a margin around them.
-    const rules = spawnRules(GALAXY, GALAXY_SIDE);
-    const reach =
-      3 + spawnMargin({ ...rules, bands: rules.bands.map((band) => ({ ...band, enemies: [] })) });
-    const sizes: number[] = [];
-    for (let x = ROUTE.from; x <= ROUTE.to; x += grid.pitch) {
-      flight.player = { x, y: ROUTE.y };
-      flight.shield = Infinity;
-      stepFlight(CONTENT, 1e-6, idle, flight);
-      sizes.push(flightSpawnMemoSize(flight));
-    }
-    expect(Math.min(...sizes)).toBeGreaterThan(0);
-    expect(Math.max(...sizes)).toBeLessThanOrEqual((2 * reach + 1) ** 2);
-  });
-
-  it("plans the chunks ahead of a drifting Ada and enters them with the same rocks", () => {
-    const origin = worldCellOrigin(grid, worldCellAt(grid, { x: ROUTE.from, y: ROUTE.y }));
-    const steps = 300;
-    // Ada waits beside her cell's east edge, drifting toward it or still, then crosses it.
-    const enter = (drifting: boolean) => {
-      const flight = createUnpopulatedFlight(CONTENT, GALAXY, WORLD_SEED, undefined, encounter);
-      flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
-      useEncounterRandom(flight, () => 0.999999);
-      for (let step = 0; step <= steps; step++) {
-        flight.player = { x: origin.x + grid.pitch + (step < steps ? -1 : 1), y: ROUTE.y };
-        flight.velocity = { x: drifting ? 1 : 0, y: 0 };
-        flight.shield = Infinity;
-        stepFlight(CONTENT, 1e-6, idle, flight);
-      }
-      return new Map(
-        flight.objects
-          .filter((object) => PLANNED.test(object.id) && !object.velocity)
-          .map(({ id, x, y }) => [id, { x, y }]),
-      );
-    };
-    const ahead = enter(true);
-    const column = worldCellAt(grid, { x: origin.x + grid.pitch + 1, y: ROUTE.y }).x + 2;
-    expect([...ahead.keys()].some((id) => chunkOf(id).startsWith(`${column},`))).toBe(true);
-    expect(ahead).toEqual(enter(false));
-  });
-
   it("loads the same chunk content whichever direction Ada approaches from", () => {
     const keys = inner(east);
     expect(inner(west)).toEqual(keys);
@@ -287,7 +236,6 @@ describe("flight spawns from the planner", () => {
       }
     }
     expect(clumped).toBeGreaterThan(0);
-    // Clump rocks reach across chunk edges and still keep the gap from every other rock.
     const overlaps: string[] = [];
     for (const [index, a] of statics.entries()) {
       for (const b of statics.slice(index + 1)) {

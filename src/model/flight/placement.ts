@@ -41,7 +41,7 @@ import {
   requiredWorldOccupantsPlacementClear,
   requiredWorldPlacementClear,
 } from "../requiredWorldReservations.ts";
-import { SpawnMemo, type SpawnRules } from "../spawn/planner/index.ts";
+import type { SpawnRules } from "../spawn/planner/index.ts";
 import { spawnRules } from "../spawn/targets/index.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
@@ -249,9 +249,6 @@ export function actorFootprint(flight: FlightState, actor: SpaceObject): number 
     ? spacingRadius(ROUTE_POSITION[flight.galaxy], actor.enemy)
     : placementRadius(actor);
 }
-
-/** Each flight's rock layers, kept between the steps that generate chunks and never saved. */
-export const spawnMemos = new WeakMap<FlightState, SpawnMemo>();
 
 export const claimedOreFields = new WeakMap<FlightState, string>();
 

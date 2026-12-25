@@ -136,7 +136,6 @@ import {
   pinnedEncounterRandoms,
   placeStation,
   spawnEnemy,
-  spawnMemos,
 } from "./placement.ts";
 import {
   ensureDestination,
@@ -286,11 +285,6 @@ export function useEncounterRandom(flight: FlightState, random: () => number): v
 /** Offers the game's entropy as a flight's encounter source, unless a source is pinned. */
 export function offerEncounterRandom(flight: FlightState, random: () => number): void {
   offeredEncounterRandoms.set(flight, random);
-}
-
-/** The chunks a flight's spawn memo holds. */
-export function flightSpawnMemoSize(flight: FlightState): number {
-  return spawnMemos.get(flight)?.size ?? 0;
 }
 
 /** Caller-supplied station plans have no implicit site, defender count, reward or replenishment. */

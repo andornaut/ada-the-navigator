@@ -107,20 +107,20 @@ function launched(galaxy: GalaxyNumber): unknown {
 // A deliberate change to the spawn rules, the world's seeded sites or the planner's draws
 // changes these digests: replace them with the received values in the same change.
 const PLANNED: Record<GalaxyNumber, string> = {
-  1: "248a0f1e89700a17",
-  2: "1f2e40f0f59795b9",
-  3: "3449552afa8396c6",
-  4: "d1f5d3a9cc7b4449",
-  5: "422fcbc5b5b0252a",
-  6: "3ac7da078db3e8da",
+  1: "4aaccb4e75b6ca98",
+  2: "48ea2cb5e6597285",
+  3: "9ed8adbaced4479d",
+  4: "5425f3b65c0f2960",
+  5: "34821788ff8e04ad",
+  6: "bb9d5eefeabf8507",
 };
 const LAUNCHED: Record<GalaxyNumber, string> = {
-  1: "1b70a401be052afc",
-  2: "9769ed7e0b870ab1",
-  3: "3c6d7576cb8bfd73",
-  4: "90e2a423de879475",
-  5: "1f90ce9cfc853a8b",
-  6: "1edf574609df4317",
+  1: "1be5501cad9861af",
+  2: "1150d399313bf094",
+  3: "dcb971e622038b62",
+  4: "e784f69c7dcec13e",
+  5: "fb9e4c1c1ea33094",
+  6: "cc7c07c52dd3adaf",
 };
 
 describe("seeded plans keep their exact placements", () => {

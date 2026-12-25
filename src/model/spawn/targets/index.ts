@@ -42,7 +42,6 @@ import { worldStationsNear } from "../../stations/index.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 import { SPAWN_GAP, worldFitsEncounter } from "../encounters/index.ts";
 import {
-  clumpDepth,
   enemyGroupReach,
   type EnemyTarget,
   type ExclusionZone,
@@ -364,24 +363,17 @@ export function worldSpawnSites(
   };
 }
 
-/**
- * Chunks around a planned chunk whose scattered and feature rocks its clump and spilled rocks
- * depend on, or whose enemy groups can reach its own.
- */
+/** Chunks around a planned chunk whose enemy groups can reach its own. */
 export function spawnMargin(rules: SpawnRules): number {
-  const groups = rules.bands.some((band) => band.enemies.length)
+  return rules.bands.some((band) => band.enemies.length)
     ? Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize)
     : 0;
-  return Math.max(groups, clumpDepth(rules));
 }
 
 /**
  * One chunk's planning region: the chunk itself, with the enemy groups of the margin around it,
- * which its own groups keep clear of. Rocks and moving rocks are planned in the
- * chunk alone. Every scattered and feature footprint stays inside its chunk's outside lanes,
- * including Huge rocks whose footprint needs the chunk's interior quadrant boundaries; clump rocks
- * may reach into neighbouring chunks and place around those chunks' scattered and feature rocks.
- * The region is a function of the chunk, its zones and sites, so a chunk plans the same
+ * which its own groups keep clear of. Rocks and moving rocks are planned in the chunk alone and stay
+ * inside it. The region is a function of the chunk, its zones and sites, so a chunk plans the same
  * content whichever neighbour loads it.
  */
 export function chunkSpawnRegion(
@@ -403,7 +395,7 @@ export function chunkSpawnRegion(
 
 /**
  * World units from a chunk's centre that its planning region, every group in it and every rock
- * of its clump reach, so a chunk's zones include every one a footprint can meet.
+ * of it reach, so a chunk's zones include every one a footprint can meet.
  */
 export function chunkSpawnReach(rules: SpawnRules): number {
   const rock = Math.max(
@@ -412,14 +404,9 @@ export function chunkSpawnReach(rules: SpawnRules): number {
       band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
     ),
   );
-  // A clump rock's centre lies up to the clump radius beyond its chunk.
-  const clump = Math.max(
-    0,
-    ...rules.bands.flatMap((band) => band.rocks.map((target) => target.clump?.radius ?? 0)),
-  );
   return Math.max(
     (spawnMargin(rules) + 0.5) * rules.chunkSize * Math.SQRT2 + enemyGroupReach(rules),
-    (rules.chunkSize * Math.SQRT2) / 2 + clump + rock,
+    (rules.chunkSize * Math.SQRT2) / 2 + rock,
   );
 }
 

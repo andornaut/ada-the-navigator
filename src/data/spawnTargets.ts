@@ -44,7 +44,6 @@ export const SLOT_ROCK_CLUMPS = {
   scattered: 0.65,
   sizes: { huge: 0.02, large: 0.1, medium: 0.33, small: 0.55 },
   spill: "rock-spill",
-  spillNeighbours: 8,
 } as const;
 /**
  * Moving rocks (gameplay/rules.md "Space encounters and feedback"): the share of chosen rocks

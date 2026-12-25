@@ -84,23 +84,6 @@ export function clumpRequests(
     .sort((a, b) => b.shape.radius - a.shape.radius);
 }
 
-/**
- * Chunks around a chunk whose scattered and feature rocks its own rocks can depend on: it
- * receives spills from its neighbours, which test their own neighbours for room, and each of
- * those places around the clumps that can reach it, which place around the rocks of the chunks
- * they can reach.
- */
-export function clumpDepth(rules: SpawnRules): number {
-  const rounds = Math.max(
-    0,
-    ...rules.bands.flatMap((band) =>
-      band.rocks.flatMap((target) => (target.clump ? [target.clump.spillNeighbours] : [])),
-    ),
-  );
-  const ring = clumpRing(rules);
-  return ring ? (rounds ? 2 : 0) + 2 * ring : 0;
-}
-
 /** The largest footprint radius any rock target places. */
 export function largestRock(rules: SpawnRules): number {
   return Math.max(
@@ -109,41 +92,6 @@ export function largestRock(rules: SpawnRules): number {
       band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
     ),
   );
-}
-
-/** The farthest a clump rock's footprint reaches beyond its own chunk. */
-export function clumpOverhang(rules: SpawnRules): number {
-  return Math.max(
-    0,
-    ...rules.bands.flatMap((band) =>
-      band.rocks.flatMap((target) =>
-        target.clump
-          ? [target.clump.radius + Math.max(0, ...target.shapes.map((shape) => shape.radius))]
-          : [],
-      ),
-    ),
-  );
-}
-
-/**
- * Chunks on each side of a clump's own chunk whose scattered and feature rocks it places around,
- * and whose clump centres share its space: two clump rocks' footprints, each within the clump
- * overhang of its own chunk, with the gap between them.
- */
-export function clumpRing(rules: SpawnRules): number {
-  const overhang = clumpOverhang(rules);
-  return overhang > 0 ? Math.ceil((2 * overhang + rules.gap) / rules.chunkSize) : 0;
-}
-
-/**
- * How far a point lies inside its clump's share of space beside a neighbouring clump's centre:
- * its distance from their perpendicular bisector, toward its own centre. Two rocks whose
- * footprints plus half the gap stay inside their own shares keep the gap from each other.
- */
-export function shareDepth(centre: Vec, rival: Vec, point: Vec): number {
-  const across = { x: rival.x - centre.x, y: rival.y - centre.y };
-  const length = Math.hypot(across.x, across.y);
-  return length / 2 - ((point.x - centre.x) * across.x + (point.y - centre.y) * across.y) / length;
 }
 
 /**

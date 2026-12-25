@@ -430,7 +430,6 @@ describe("Cartwheel mining patrol flight", () => {
     let along = 0;
     let steps = 0;
     const dt = 0.15;
-    // At this cruise speed Ada clears the far end before the seeded moving rock crosses the lane.
     const cruiseSpeed = 250;
     // Each stage flies on from where the previous stage stopped, up to step `limit` of 60. The
     // early steps pass the patrol and cost the most, so their stages are shorter.
@@ -447,6 +446,8 @@ describe("Cartwheel mining patrol flight", () => {
         world,
       } = lane;
       for (; steps < limit && along < distance; steps++) {
+        // Moving rocks may cross the lane; only what stays put keeps clear of it.
+        flight.objects = flight.objects.filter(({ id }) => !id.startsWith(MOVING_ROCK_PREFIX));
         const frame = stepFlight(
           CONTENT,
           dt,

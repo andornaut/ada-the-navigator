@@ -68,16 +68,12 @@ import {
 import {
   type ExclusionZone,
   planRegion,
-  SpawnMemo,
   type SpawnPlacement,
-  type SpawnRegion,
   type SpawnRules,
-  warmRegion,
 } from "../spawn/planner/index.ts";
 import {
   chunkSpawnReach,
   spawnGatherReach,
-  spawnMargin,
   worldSpawnExclusions,
   worldSpawnSites,
 } from "../spawn/targets/index.ts";
@@ -88,14 +84,11 @@ import {
   flightEncounterSeed,
   flightWorldContext,
   periodicWorldGrid,
-  worldCell,
   worldCellAt,
   worldCellCenter,
   type WorldCellContext,
   worldCellKey,
-  worldCellOrigin,
   worldCellsNear,
-  worldDelta,
   worldDistance,
   type WorldGrid,
   wrapPoint,
@@ -121,7 +114,6 @@ import {
   planningRequiredWorld,
   requiredOccupants,
   spawnEnemy,
-  spawnMemos,
 } from "./placement.ts";
 
 /**
@@ -158,6 +150,7 @@ function ensureStations(point: Vec, flight: FlightState): void {
 /** Chunks generate within this many chunk widths of Ada. */
 const GENERATED_CELLS = 2;
 
+/** The world around a point. */
 export function generate(
   content: GameContent,
   point: Vec,
@@ -165,44 +158,23 @@ export function generate(
   flight: FlightState,
   view?: { viewportHeight?: number; viewportWidth?: number },
 ): void {
-  if (!prepareGeneration(content, point, flight, view)) {
-    return;
-  }
-  const existing = generateChunks(content, point, flight);
-  // Encounter cells roll around Ada alone.
-  runPieces(rollEncounterCells(content, point, existing, cartwheelHubKnown, flight));
+  runPieces(generatePieces(content, point, cartwheelHubKnown, flight, view));
 }
 
-/** The world `generate` makes around a point, its rocks planned a few layers a piece. */
+/** `generate` in pieces: a chunk or an encounter cell each. */
 export function* generatePieces(
   content: GameContent,
   point: Vec,
   cartwheelHubKnown: boolean,
   flight: FlightState,
-): Pieces {
-  if (!prepareGeneration(content, point, flight)) {
-    return;
-  }
-  yield;
-  yield* warmChunks(content, point, flight);
-  const existing = generateChunks(content, point, flight);
-  yield;
-  yield* rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
-}
-
-/** Everything a point's chunks keep clear of, or false while the flight generates nothing. */
-function prepareGeneration(
-  content: GameContent,
-  point: Vec,
-  flight: FlightState,
   view?: { viewportHeight?: number; viewportWidth?: number },
-): boolean {
+): Pieces {
   if (
     planningRequiredWorld.has(flight) ||
     initializingRequiredChapter.has(flight) ||
     !nextPhantomBatchReserved(flight)
   ) {
-    return false;
+    return;
   }
   worldActivateFlightRegion(flightWorldContext(flight), content, point, flight);
   ensureStations(point, flight);
@@ -210,67 +182,53 @@ function prepareGeneration(
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
   ensureWreckGuards(content, flight);
-  return true;
-}
-
-/** The chunks within two of a point that the flight has not generated. */
-function freshChunks(grid: WorldGrid, point: Vec, flight: FlightState): Vec[] {
-  return [...worldCellsNear(grid, grid.pitch * GENERATED_CELLS, point)].filter(
-    (cell) => !flight.chunks.includes(worldCellKey(grid, cell)),
-  );
-}
-
-/**
- * Plans the rocks of a point's fresh chunks, a few layers a piece, for the `generateChunks` that
- * follows to take.
- */
-function* warmChunks(content: GameContent, point: Vec, flight: FlightState): Pieces {
-  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
-  const cells = freshChunks(grid, point, flight);
-  if (!cells.length) {
-    return;
-  }
-  const from = spawnMemos.get(flight);
-  const { region } = rockRegion(content, grid, cells, point, flight);
-  const state: Warmed = {
-    done: false,
-    from,
-    key: worldCellKey(grid, worldCellAt(grid, point)),
-    recorded: false,
-    region: { ...region, memo: from?.clone() ?? new SpawnMemo() },
-  };
-  warmed.set(flight, state);
-  while (!state.done) {
-    yield;
-    warmLayers(flight, state, LAUNCH_LAYERS);
-  }
   yield;
+  const existing = yield* chunkPieces(content, point, flight);
+  // Encounter cells roll around Ada alone.
+  yield* rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
 }
 
 /** Generates the chunks around a point and returns the ids then loaded. */
 export function generateChunks(content: GameContent, point: Vec, flight: FlightState): Set<string> {
-  const size = content.tuning.chunkSize;
+  return runPieces(chunkPieces(content, point, flight));
+}
+
+/** `generateChunks` in pieces, a chunk each. */
+function* chunkPieces(content: GameContent, point: Vec, flight: FlightState): Pieces<Set<string>> {
   const existing = new Set(flight.objects.map((object) => object.id));
-  const grid = periodicWorldGrid(flightWorldContext(flight), size);
+  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
   // Generated chunks may hold packs, whose sizes the combat record keeps.
   combat(flight);
   // Chunks within two of Ada's generate; a chunk's record lapses once any of it lies beyond the
   // simulation radius (geography.ts), so no content it held streams out while it is recorded.
-  const fresh = freshChunks(grid, point, flight);
-  // The new chunks' rocks are planned together, which shares the neighbourhood they depend on;
-  // each plans as it would alone.
-  const planned = plannedRocks(content, grid, fresh, point, flight);
+  const fresh = [...worldCellsNear(grid, grid.pitch * GENERATED_CELLS, point)].filter(
+    (cell) => !flight.chunks.includes(worldCellKey(grid, cell)),
+  );
   if (!fresh.length) {
-    warmNextChunks(content, grid, point, flight);
+    return existing;
   }
+  const rules = flightRockRules(flight);
+  const farthest = (GENERATED_CELLS + 0.5) * grid.pitch * Math.SQRT2;
+  const exclusions = flightSpawnExclusions(
+    content,
+    flight,
+    farthest + chunkSpawnReach(rules),
+    point,
+  );
   for (const cell of fresh) {
-    const key = worldCellKey(grid, cell);
-    flight.chunks.push(key);
-    for (const placement of planned.get(key) ?? []) {
-      placeRock(placement, existing, flight);
+    flight.chunks.push(worldCellKey(grid, cell));
+    // Rocks follow the galaxy's seed alone.
+    const { placements } = planRegion(
+      rules,
+      { encounter: flightEncounterSeed(flight), world: flight.seed },
+      { cell, columns: 1, exclusions, rows: 1 },
+    );
+    for (const placement of placements) {
+      placeRock(content, placement, existing, flight);
     }
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
+    yield;
   }
   return existing;
 }
@@ -382,211 +340,6 @@ function flightRockRules(flight: FlightState): SpawnRules {
     rockRules.set(rules, rocks);
   }
   return rocks;
-}
-
-/**
- * Ada's clearance for rocks. It moves with her, so it removes the rocks of the chunks being
- * generated where they touch it and never shapes the neighbourhood plans that later chunks share.
- */
-function playerClearance(content: GameContent, flight: FlightState): ExclusionZone {
-  return {
-    applies: ["rock", "moving"],
-    rule: "player-clearance",
-    shape: {
-      kind: "disc",
-      radius: content.tuning.exclusionRadius,
-      x: flight.player.x,
-      y: flight.player.y,
-    },
-  };
-}
-
-/**
- * The seeded rocks and moving rocks of `cells`, planned without enemy groups in one region around
- * them, as each chunk's placements by its key, in the chunk's own canonical frame. Rocks follow
- * the galaxy's seed alone. The region reuses the rock layers of earlier steps' regions, and the
- * memo forgets chunks beyond any region planned from here.
- */
-function plannedRocks(
-  content: GameContent,
-  grid: WorldGrid,
-  cells: readonly Vec[],
-  point: Vec,
-  flight: FlightState,
-): Map<string, SpawnPlacement[]> {
-  const byChunk = new Map<string, SpawnPlacement[]>();
-  if (!cells.length) {
-    return byChunk;
-  }
-  const { frame, home, margin, region, rules } = rockRegion(content, grid, cells, point, flight);
-  // The plan warmed ahead left its layers in a copy of the memo, which takes the memo's place:
-  // where a zone has changed since, or for another cell, the plan makes only the layers that
-  // depend on it again.
-  const ahead = warmed.get(flight);
-  warmed.delete(flight);
-  let memo = spawnMemos.get(flight);
-  if (ahead && ahead.from === memo) {
-    memo = ahead.region.memo;
-  }
-  memo ??= new SpawnMemo();
-  spawnMemos.set(flight, memo);
-  const { placements } = planRegion(
-    rules,
-    { encounter: flightEncounterSeed(flight), world: flight.seed },
-    { ...region, memo },
-  );
-  const farthest = Math.max(
-    ...frame.map(({ cell }) => Math.max(Math.abs(cell.x - home.x), Math.abs(cell.y - home.y))),
-  );
-  memo.retain(worldCell(grid, home), Math.max(farthest, GENERATED_CELLS + 1) + margin);
-  const shifts = new Map(
-    frame.map(({ canonical, cell }) => [
-      worldCellKey(grid, canonical),
-      {
-        x: (canonical.x - cell.x) * grid.pitch,
-        y: (canonical.y - cell.y) * grid.pitch,
-      },
-    ]),
-  );
-  for (const placement of placements) {
-    const shift = shifts.get(placement.chunk);
-    if (shift) {
-      const list = byChunk.get(placement.chunk) ?? [];
-      list.push({ ...placement, x: placement.x + shift.x, y: placement.y + shift.y });
-      byChunk.set(placement.chunk, list);
-    }
-  }
-  return byChunk;
-}
-
-/** The region that plans the rocks of `cells` for a flight whose Ada is at `point`. */
-function rockRegion(
-  content: GameContent,
-  grid: WorldGrid,
-  cells: readonly Vec[],
-  point: Vec,
-  flight: FlightState,
-) {
-  // Each cell in one frame beside the point's cell, so the region stays whole across a seam.
-  const home = worldCellAt(grid, point);
-  const period = grid.periodCells;
-  const unwrap = (value: number, from: number) =>
-    period === undefined
-      ? value
-      : from +
-        ((((value - from) % period) + period + Math.floor(period / 2)) % period) -
-        Math.floor(period / 2);
-  const frame = cells.map((cell) => ({
-    canonical: worldCell(grid, cell),
-    cell: { x: unwrap(cell.x, home.x), y: unwrap(cell.y, home.y) },
-  }));
-  const xs = frame.map(({ cell }) => cell.x);
-  const ys = frame.map(({ cell }) => cell.y);
-  const first = { x: Math.min(...xs), y: Math.min(...ys) };
-  const columns = Math.max(...xs) - first.x + 1;
-  const rows = Math.max(...ys) - first.y + 1;
-  const rules = flightRockRules(flight);
-  const margin = spawnMargin(rules);
-  const corner = worldCellOrigin(grid, first);
-  const centre = {
-    x: corner.x + (columns * grid.pitch) / 2,
-    y: corner.y + (rows * grid.pitch) / 2,
-  };
-  const reach = chunkSpawnReach(rules) + (Math.hypot(columns - 1, rows - 1) * grid.pitch) / 2;
-  const region: SpawnRegion = {
-    cell: { x: first.x - margin, y: first.y - margin },
-    columns: columns + 2 * margin,
-    exclusions: flightSpawnExclusions(content, flight, reach, centre),
-    report: { cell: first, columns, neighbours: ["enemies"], rows },
-    reportExclusions: [playerClearance(content, flight)],
-    rows: rows + 2 * margin,
-  };
-  return { frame, home, margin, region, rules };
-}
-
-/** Rock layers planned ahead in one step. */
-const WARM_LAYERS = 2;
-
-/** Rock layers planned in one piece of a launch. */
-const LAUNCH_LAYERS = 12;
-
-/** A flight's rock layers planned ahead of the chunks Ada is heading for. */
-interface Warmed {
-  /** Whether no layer remains to plan. */
-  done: boolean;
-  /** Whether the region is recorded in the memo copy, which comes before any layer. */
-  recorded: boolean;
-  /** The flight's memo when the plan began, which the plan leaves as it is. */
-  readonly from: SpawnMemo | undefined;
-  /** The cell whose entry the plan is for. */
-  readonly key: string;
-  /** The region planned when Ada enters the cell, with a copy of `from` as its memo. */
-  readonly region: SpawnRegion;
-}
-
-const warmed = new WeakMap<FlightState, Warmed>();
-
-/**
- * Plans ahead, a few layers a step, the rocks of the chunks that generate when Ada enters the
- * cell she is heading for, in a copy of the flight's spawn memo. The next chunks to generate take
- * the copy and plan the same rocks from it, at the same step, as they would without it.
- */
-function warmNextChunks(content: GameContent, grid: WorldGrid, point: Vec, flight: FlightState) {
-  const from = spawnMemos.get(flight);
-  const { x, y } = flight.velocity;
-  if (!x && !y) {
-    return;
-  }
-  const home = worldCellAt(grid, point);
-  const origin = worldCellOrigin(grid, home);
-  const local = worldDelta(flightWorldContext(flight), origin, point);
-  // Steps to the cell's edge on each axis; the sooner edge leads to the next cell.
-  const until = (offset: number, speed: number) =>
-    speed > 0 ? (grid.pitch - offset) / speed : speed < 0 ? offset / -speed : Infinity;
-  const next = worldCell(
-    grid,
-    until(local.x, x) <= until(local.y, y)
-      ? { x: home.x + Math.sign(x), y: home.y }
-      : { x: home.x, y: home.y + Math.sign(y) },
-  );
-  const key = worldCellKey(grid, next);
-  let state = warmed.get(flight);
-  if (state?.key !== key || state.from !== from) {
-    const centre = worldCellCenter(grid, next);
-    const cells = freshChunks(grid, centre, flight);
-    if (!cells.length) {
-      warmed.delete(flight);
-      return;
-    }
-    const { region } = rockRegion(content, grid, cells, centre, flight);
-    state = {
-      done: false,
-      from,
-      key,
-      recorded: false,
-      // A plan for another cell from the same memo goes on in its copy, with the layers it has.
-      region: {
-        ...region,
-        memo: (state?.from === from && state?.region.memo) || (from?.clone() ?? new SpawnMemo()),
-      },
-    };
-    warmed.set(flight, state);
-    return;
-  }
-  if (!state.done) {
-    warmLayers(flight, state, WARM_LAYERS);
-  }
-}
-
-/** Plans at most `layers` more; the copy, the record and the first layers each take their own step. */
-function warmLayers(flight: FlightState, state: Warmed, layers: number): void {
-  state.done = warmRegion(
-    flightRockRules(flight),
-    { encounter: flightEncounterSeed(flight), world: flight.seed },
-    state.region,
-    state.recorded ? layers : 0,
-  );
-  state.recorded = true;
 }
 
 /** The centre of encounter lattice cell `i,j` on a lattice of `size`. */
@@ -886,7 +639,12 @@ function cartwheelPatrolTerrain(
 }
 
 /** A planned rock as a static asteroid, or as moving debris with its planned velocity. */
-function placeRock(placement: SpawnPlacement, existing: Set<string>, flight: FlightState): void {
+function placeRock(
+  content: GameContent,
+  placement: SpawnPlacement,
+  existing: Set<string>,
+  flight: FlightState,
+): void {
   const shape = ASTEROID_SHAPES.get(placement.shape!)!;
   const id = placement.moving ? `${MOVING_ROCK_PREFIX}${placement.id}` : placement.id;
   if (existing.has(id) || Object.hasOwn(flight.world.notables, id)) {
@@ -903,6 +661,10 @@ function placeRock(placement: SpawnPlacement, existing: Set<string>, flight: Fli
     ...(placement.crystals ? { crystals: placement.crystals } : {}),
     ...(placement.moving ? { velocity: { ...placement.moving.velocity } } : {}),
   };
+  // Ada's clearance moves with her, so it removes rocks and never shapes a chunk's plan.
+  if (!clearOf(flight, content.tuning.exclusionRadius, flight.player, object)) {
+    return;
+  }
   canonicalObject(flight, object);
   flight.objects.push(object);
   existing.add(id);

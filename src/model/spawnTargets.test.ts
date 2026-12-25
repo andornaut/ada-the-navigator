@@ -456,10 +456,9 @@ describe("moving rock launch", () => {
           band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
         ),
       );
-      // A placed rock's centre lies within half a chunk diagonal of its chunk's centre, plus the
-      // clump radius for a clump rock.
+      // A placed rock's centre lies within half a chunk diagonal of its chunk's centre.
       expect(chunkSpawnReach(rules)).toBeGreaterThanOrEqual(
-        (rules.chunkSize * Math.SQRT2) / 2 + SLOT_ROCK_CLUMPS.radius + largest,
+        (rules.chunkSize * Math.SQRT2) / 2 + largest,
       );
     }
   });
@@ -582,8 +581,8 @@ describe(ACCEPTANCE_NAME, () => {
     [1, 0],
     [6, 1],
   ] as const) {
-    // Clumps fill some areas and skip others, and clump rocks without room spill into their own
-    // or a neighbouring chunk's scattered layer, so ordinary slot rocks pass on the band's total.
+    // Clumps fill some areas and skip others, and clump rocks without room spill into their
+    // chunk's lanes, so ordinary slot rocks pass on the band's total.
     it(`${galaxy}:${index}:ordinary slot rocks over the band, spilled clump rocks included`, () => {
       const { kinds } = bandAcceptance(galaxy, index);
       const total = (kind: string, field: "delivered" | "requested") => kinds[kind]?.[field] ?? 0;

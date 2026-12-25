@@ -21,8 +21,8 @@ export interface SpawnShape {
 
 /**
  * The clumped part of a rock target. A chunk scatters its own share and can hold one seeded
- * clump. Its count entries have equal weight. Its members keep a separate gap and can reach
- * into neighbouring chunks. Unplaced members keep their variant and spill under the slot rules.
+ * clump. Its count entries have equal weight. Its members keep a separate gap and
+ * stay inside the chunk. Unplaced members keep their variant and spill under the slot rules.
  */
 export interface ClumpTarget {
   readonly chance: number;
@@ -35,11 +35,6 @@ export interface ClumpTarget {
   readonly sizes: Readonly<Record<AsteroidSize, number>>;
   /** The report and id kind of spilled clump rocks. */
   readonly spill: string;
-  /**
-   * Neighbouring chunks a spilled rock with no room in its own chunk tries, in its own seeded
-   * order, before it is dropped.
-   */
-  readonly spillNeighbours: number;
 }
 
 /** Static rocks of one kind, as a mean count per chunk. */
@@ -263,7 +258,7 @@ export interface LatticeDraw {
 export const SPAWN_RULE = {
   admission: "admission",
   capacity: "capacity",
-  /** A clump rock leaves its clump's share of space beside a neighbouring clump's centre. */
+  /** A clump rock lies beyond its clump's radius. */
   clump: "clump",
   corridor: "corridor",
   noSourceRock: "no-source-rock",
