@@ -130,20 +130,21 @@ Target 6 to 8 minutes for a first play of each main space quest, from reaching
 its [first story place](#first-story-place) to holodisk recovery. Count required
 flight, exploration, combat, objectives and dialogue. Record the search for the
 first story place, the Earth opening and the resolution separately.
-Phantom may run longer with its blockades, fleet battle and flagship.
+Phantom may run longer with its blockades, fleet battle and flagship, and Needle
+with the flights between its courses.
 
 Spend the time on the chapter's central activity. Keep existing story
 consequences, progress and recoverable mistakes. Let players finish faster
 through skilled play. Normal map travel stays available under its own rules.
 
-| Chapter   | Pacing change                                                                                                                                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sunflower | Give the final spare-parts delivery a choice of approach with different navigation demands. Both paths end at the Workshop and retain its required guard and handoff.                                           |
-| Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                      |
-| Needle    | Keep practice at four rings. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Reduce the empty transfer between courses and preserve the last cleared ring on a mistake. |
-| Andromeda | Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover.                          |
-| Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                     |
-| Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                       |
+| Chapter   | Pacing change                                                                                                                                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Give the final spare-parts delivery a choice of approach with different navigation demands. Both paths end at the Workshop and retain its required guard and handoff.                                                                         |
+| Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                                                    |
+| Needle    | Keep practice at four rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake. |
+| Andromeda | Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover.                                                        |
+| Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                   |
+| Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                                                     |
 
 Check a normal first-play route in each galaxy with gear available at that
 point. Record time per stage, map jumps, retries and optional detours so travel,
@@ -700,8 +701,8 @@ Needle's space is a thin silver galaxy seen edge on. Its people, the Avi,
 fly the long narrow channels between its star clouds and teach young pilots to
 "thread the needle". Astra's holodisk has drifted to the far end of the Eye, a
 narrow channel of slow drifting debris. Ada's first try is too fast. Elder Loom,
-an old Avi pilot, teaches her at a short practice run, then sends her through
-the Eye. Elder Loom is an older Avi with silver feathers, a lavender
+an old Avi pilot, teaches her at a short practice run, then sends her through two
+longer courses, the Bobbin and the Braid, and at last the Eye. Elder Loom is an older Avi with silver feathers, a lavender
 tunic and pilot goggles, and has no pronoun: player text and these documents
 always use the name.
 
@@ -724,17 +725,33 @@ moves from the flag to the next uncleared ring. The flag has no Use action.
 Returning to it preserves cleared rings and can repeat the instruction on a
 new approach. See [Needle dialogue](player-copy.md#needle-copy-anchor-course-start-party-elder-loom).
 
-Debris in the channel drifts slowly and deals bump damage. The practice run
-has the table's gate count at the original practice spacing. The Eye has its
+The four courses form a chain, in the order practice run, Bobbin, Braid, Eye. Each opens when the
+last ring of the one before it is cleared. Elder Loom then names the next course in
+flight, without Ada flying back, and its green flag becomes the quest's destination
+on the map ([Marker eligibility](quests.md#marker-eligibility)). Until then its
+rings do not light.
+
+The Bobbin and the Braid each take a random position, drawn once per save:
+
+- Any position in the charting circle where the whole course fits and meets the
+  placement rules is equally likely. It keeps the start distance of later story
+  places ([First story place](#first-story-place)) and the story place distance
+  ([map table](#flight-and-combat)), but no maximum leg length.
+- The position stays the same across flights and reloads. Restart draws again.
+- A save without these positions that has already cleared the practice run skips both
+  courses and continues with the Eye. Any other save draws them on its next flight.
+
+Debris in the channel drifts slowly and deals bump damage. The practice run, the
+Bobbin and the Braid have the table's gate counts at the original practice spacing. The Eye has its
 own gate count, spaced the table's share farther apart than in its previous
 layout, with the holodisk beyond the last. No enemies
 enter a gate run. Archie's drones wait outside the Eye's exit, so Ada leaves
 with the holodisk and fights her way clear.
 
-Objectives: explore; meet Elder Loom; light the practice gates; light the Eye's
-gates; collect the holodisk; return to Earth.
+Objectives: explore; meet Elder Loom; light the practice gates; light the Bobbin's
+gates; light the Braid's gates; light the Eye's gates; collect the holodisk; return to Earth.
 
-If a visible Use press targets Practice Channel, the Eye, or the holodisk while
+If a visible Use press targets Practice Channel, the Bobbin, the Braid, the Eye, or the holodisk while
 its collection is locked, give the standard refusal cue and show the current
 authored objective once per press. Eligible holodisk collection keeps its
 usual interaction and quest requirements.
@@ -754,6 +771,8 @@ channel.
 | 50% to below 75% | Speed at which the next gate's rim shows yellow   | Gate rim      |
 | below 50%        | Speed at which the next gate's rim shows green    | Gate rim      |
 | 4                | Gates in the practice run                         | Practice run  |
+| 6                | Gates in the Bobbin                               | The Bobbin    |
+| 8                | Gates in the Braid                                | The Braid     |
 | 10               | Gates in the Eye                                  | The Eye       |
 | 30% farther      | Eye gate spacing relative to its previous layout  | The Eye       |
 | 210              | Channel width, world units                        | Channels      |
@@ -1417,7 +1436,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   length. In Sunflower, Cartwheel and Whirlpool the first place and the start
   distances follow [First story place](#first-story-place). Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
-  practice run stays beside Elder Loom. Andromeda's steps that end at the
+  practice run stays beside Elder Loom, and its Bobbin and Braid have no maximum leg
+  ([Needle](#galaxy-three-needle-threading-the-needle)). Andromeda's steps that end at the
   nearest settlers' station or settlement, and the dark beacon on its guide
   beacon line, keep their own placement rules.
   Nearby place chips can overlap. Within overlapping

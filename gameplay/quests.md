@@ -920,7 +920,7 @@ show the steady highlight immediately.
 
 After Elder Loom's briefing, highlight the Practice Channel's green-flag start.
 When Ada starts the course, move guidance to the next uncleared ring. Use the
-same handoff for the Eye once it becomes the current step.
+same handoff for the Bobbin, the Braid and the Eye once each becomes the current step.
 
 ### Track a point from the local map
 

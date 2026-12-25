@@ -597,7 +597,10 @@ Optional topics:
 
 - Elder Loom: "There. You learned it one gate at a time."
 - Ada: "The short channel helped."
-- Elder Loom: "The Eye is waiting."
+- Elder Loom, by the next course:
+  - The Bobbin: "Two longer channels come before the Eye. The Bobbin is first."
+  - The Braid: "The Braid is next. After that, the Eye."
+  - The Eye: "The Eye is waiting."
 - Ada: "I'll go slowly through each gate."
 
 Optional topics:
@@ -608,6 +611,12 @@ Optional topics:
 Automatic reactions remain short:
 
 - Elder Loom, in response to a gate passed too fast: "Slow down before the ring. Then try again."
+- Elder Loom, after the last practice ring: "There. You learned it one gate at a
+  time. The Bobbin is next. Six rings, far from here. I've marked it for you."
+- Elder Loom, after the Bobbin's last ring: "Six rings, and you never rushed. Now find
+  the Braid. It has eight."
+- Elder Loom, after the Braid's last ring: "Eight rings. You're ready, young pilot.
+  The Eye is waiting."
 - Ada, lighting the Eye's last gate: "Ten gates! I did it, one at a time."
 - Astra, at the Eye's exit: "Drones ahead, Navigator. They've been waiting for us."
 
@@ -639,9 +648,11 @@ Objectives, in order:
 1. Explore the galaxy
 2. Meet Elder Loom
 3. Clear the Practice Channel’s four rings
-4. Clear the Eye’s ten rings
-5. Collect the holodisk
-6. Go home to Earth when ready
+4. Clear the Bobbin’s six rings
+5. Clear the Braid’s eight rings
+6. Clear the Eye’s ten rings
+7. Collect the holodisk
+8. Go home to Earth when ready
 
 ### Captain Cadence and Crossbow
 
@@ -1451,7 +1462,7 @@ cue for sensing a point of interest.
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sunflower | Safe flight with the growers' food actually aboard, after Clover's handoff. Drop the quip when Ada delivers it or loses it.                                                                                                                                 |
 | Whirlpool | After the current lesson, Ada has ridden with the current for at least two seconds. Drop on exit or reversal. While guiding the calf, keep the guide's cues.                                                                                                |
-| Needle    | After Ada clears the four practice gates and flies out, before the Eye starts. Keep active course and repeatable race cues.                                                                                                                                 |
+| Needle    | After Ada clears the four practice gates and flies out, before the Bobbin starts. Keep active course and repeatable race cues.                                                                                                                              |
 | Andromeda | At or departing the repaired beacon after the repair commits, outside required story dialogue. Pip's returning-traffic line takes priority. Use the same pool on marked approaches after repair so the dark-beacon line cannot replay against a lit beacon. |
 | Cartwheel | After Quartz's welcome, Ada collects ore at an active ore field. Drop the quip if the load is deposited or a hub scene takes over.                                                                                                                          |
 | Phantom   | The first quiet stretch after the quest, disk and aftermath are complete. Allow any outstanding finale dialogue to finish first.                                                                                                                            |
