@@ -102,7 +102,8 @@ successive frames cyclically.
 The normal-motion sprite and tunnel sequence takes 1000 ms in seven phases. The game switches to the destination at 520 ms, the
 start of the `jump` phase, the only bright one. Each phase holds a list of
 steps (`steps`); each step holds for its `ms`, and nothing tweens between
-steps. The data's `frames` list holds the phases and their steps.
+steps. The step at the switch can last longer while the destination loads; the
+picture holds still for that time. The data's `frames` list holds the phases and their steps.
 
 | Phase  | Start  | Steps                  | Shows                                                                                                                                    |
 | ------ | ------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
