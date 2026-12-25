@@ -29,17 +29,12 @@
       "enemy-archie-stern-right-intact",
       "enemy-archie-stern-right-destroyed",
       "enemy-archie-stern-right-capped",
-      "enemy-archie-hopper-top",
       "enemy-archie-triple-top"
     ]
   },
   {
     "before": "enemy-capital-gun-top-0",
     "groups": ["enemy-archie-lance-top"]
-  },
-  {
-    "before": "enemy-retaliator-turret-intact-0",
-    "groups": ["enemy-archie-rail-top"]
   },
   {
     "before": null,

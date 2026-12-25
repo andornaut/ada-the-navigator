@@ -42,7 +42,7 @@ more canvas space. Damage and capped states inherit the intact transform.
 Weapon pools and platform/station fill orders and tiers consume
 `src/data/enemySignatures.ts`. Frigate tops are Heavy Missile and Laser;
 capital-class tops are charged Lance, Scatter and an aft Mine launcher;
-Archie's add Heavy Missile and Multi-Laser for his Phantom loadout.
+Archie's are charged Lance and Multi-Laser, his Phantom loadout.
 Platform tiers use `port`, `starboard`, `aft`, with two active at position 5
 and three at position 6. Every platform part is a weapon base; the `aft` base,
 which position 5 leaves unarmed, has a capped state. Runtime selection and
@@ -118,19 +118,21 @@ One top per weapon, the same design on every mount and class, so a turret reads
 its weapon and echoes the player weapon's glyph (`{a}-{t}-top-{i}`). Each class
 draws the tops of the weapons it can hold.
 
-| Weapon         | Top      | Frigate | Capital, Archie | Archie only |
-| -------------- | -------- | :-----: | :-------------: | :---------: |
-| `laser`        | `gun`    |   yes   |                 |             |
-| `heavyMissile` | `rail`   |   yes   |                 |     yes     |
-| `multiLaser`   | `triple` |         |                 |     yes     |
-| `scattershot`  | `spread` |         |       yes       |             |
-| `chargedLance` | `lance`  |         |       yes       |             |
-| `mineLayer`    | `hopper` |         |       yes       |             |
+| Weapon         | Top      | Frigate |           Capital            | Archie |
+| -------------- | -------- | :-----: | :--------------------------: | :----: |
+| `laser`        | `gun`    |   yes   |             yes              |        |
+| `heavyMissile` | `rail`   |   yes   |     Crossbow, Outrigger      |        |
+| `multiLaser`   | `triple` |   yes   | Manta, Broad wing, Outrigger |  yes   |
+| `phaser`       | `dish`   |         |     Crossbow, Broad wing     |        |
+| `rapidMissile` | `pod`    |         |        Hammer, Manta         |        |
+| `scattershot`  | `spread` |         |             yes              |        |
+| `chargedLance` | `lance`  |         |             yes              |  yes   |
+| `mineLayer`    | `hopper` |         |      positions 5 and 6       |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
-Charged Lance, Mine Layer, Multi-Laser (`claw-left`, `weapon-right`) and Heavy
-Missile. His Multi-Laser `triple` is three long thin amber barrels fanned from
-one origin on the turret head, with three shot origins per aim.
+two Charged Lances and six Multi-Lasers. His Multi-Laser `triple` is three long
+thin amber barrels fanned from one origin on the turret head, with three shot
+origins per aim.
 
 The Heavy Missile pairs a dark housing with a broad plate face. The Charged
 Lance has continuous bright rails and a dark centre. The Mine Layer has two
@@ -392,8 +394,8 @@ Draw a mouth only while that engine is intact.
 
 ## Archie
 
-Admiral Archie's own capital, Phantom's heavy: the capital class's mounts,
-tiers and tops on a more threatening hull, in the coral family palette.
+Admiral Archie's own capital, Phantom's heavy: the capital class's mounts and
+tiers on a more threatening hull, in the coral family palette.
 
 - Archetype `archie`: files `archie-*` in `public/art/enemies/`, manifest ids
   `enemy-archie-{k}`, `enemy-archie-{h}-{state}-{k}` and
