@@ -4,6 +4,7 @@ import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
  * One flight step for the loaded enemies: sensing Ada, steering, aiming and firing, keeping clear
  * of scenery and one another, off-screen stepping, guard patrols and alerting packs.
  */
+import { BOSS_SPACING } from "../../data/bossSpacing.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import {
   SHIP_IMPACT_HULL_DAMAGE,
@@ -100,7 +101,7 @@ import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { planMantaEscorts } from "./mantaEscorts.ts";
 import { minerInput } from "./minerPatrol.ts";
 import { layMine } from "./mines.ts";
-import { staggeredAdmission } from "./mountStagger.ts";
+import { mountOrder, spacedAdmission, staggerGaps } from "./mountStagger.ts";
 import { recordRingEmission } from "./ringEmissions.ts";
 import { enemySpacing } from "./routeGuardPlacement.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
@@ -651,14 +652,23 @@ export function enemies(
         : undefined;
     let firstTellDue = false;
     let lanceFailed = false;
+    // The flagship keeps only its mounts of each weapon apart.
+    const spacing =
+      flight.galaxy === 6 && object.id === PHANTOM_FLAGSHIP
+        ? { gaps: staggerGaps(definition) }
+        : BOSS_SPACING[object.id];
     const allowAttack =
       kind === "crossbow"
-        ? staggeredAdmission(definition, object, (attack) =>
-            crossbowAttack(
-              { content, flight, viewportWidth: viewport.viewportWidth },
-              object,
-              attack,
-            ),
+        ? spacedAdmission(
+            { ...spacing, gaps: [...(spacing?.gaps ?? []), ...staggerGaps(definition)] },
+            definition,
+            object,
+            (attack) =>
+              crossbowAttack(
+                { content, flight, viewportWidth: viewport.viewportWidth },
+                object,
+                attack,
+              ),
           )
         : early?.kind === "hammer" && early.phase !== "complete"
           ? (attack: EnemyAttackOpportunity) => {
@@ -677,9 +687,7 @@ export function enemies(
           : escort !== undefined && mantaState?.kind === "manta"
             ? (attack: EnemyAttackOpportunity) =>
                 mantaEscortMayFire(mantaState.elapsed + attack.delay, escort)
-            : flight.galaxy === 6 && object.id === PHANTOM_FLAGSHIP
-              ? staggeredAdmission(definition, object, () => true)
-              : undefined;
+            : spacing && spacedAdmission(spacing, definition, object, () => true);
     const fireAt = pack === null ? undefined : flight.combat?.ambientFireAt?.[encounterOf(pack)];
     const fireDelay =
       fireAt === null
@@ -694,6 +702,7 @@ export function enemies(
         adaWidth: content.tuning.flight.shipRadius * 2,
         aim: ENEMY_AIM.aim[ROUTE_POSITION[flight.galaxy]],
         ...(allowAttack ? { allowAttack } : {}),
+        ...(spacing ? { mountOrder: mountOrder(spacing, definition, object) } : {}),
         dormantPackMembers,
         dt,
         enemyDrift: drift,

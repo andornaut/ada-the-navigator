@@ -352,9 +352,9 @@ describe("Captain Cadence admission and outcome", () => {
           : worldSceneryBodyContact(world, object, flight.player, body, frame, 0, drawn) !== null;
       });
     };
-    const budget = 9 / SIMULATION_STEP_SECONDS;
+    const budget = 12 / SIMULATION_STEP_SECONDS;
     // Flies on from the last frame until a Phaser volley has fired on `sides` sides, or up to
-    // frame `last` within the scenario's 9-second budget.
+    // frame `last` within the scenario's 12-second budget.
     const fly = (sides: number, last = budget) => {
       for (; frames < Math.min(last, budget) && fired.size < sides; frames++) {
         const sector = activeCrossbowSector(flight)!;

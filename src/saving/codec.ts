@@ -409,6 +409,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
         isRecord(part) &&
         isNonnegative(part.hp) &&
         isNonnegative(part.cooldown) &&
+        (part.firedAt === undefined || isNonnegative(part.firedAt)) &&
         (part.burst === undefined ||
           (Number.isInteger(part.burst) && (part.burst as number) >= 0)) &&
         nullableVector(part.aim),

@@ -88,6 +88,8 @@ export interface HardpointState {
   /** Bolts already fired in the current burst, for a weapon that fires bursts. */
   burst?: number;
   cooldown: number;
+  /** The ship's age when this mount last started an attack, on a ship with a `mountOrder`. */
+  firedAt?: number;
   hp: number;
   id: string;
 }
@@ -233,6 +235,8 @@ export type EnemyAttackAdmission = boolean | "hold" | readonly number[];
 export interface EnemyContext extends WorldContext {
   /** An authored encounter's answer to a due attack. */
   allowAttack?: (opportunity: EnemyAttackOpportunity) => EnemyAttackAdmission;
+  /** The order in which a ship that keeps its attacks apart offers its mounts, by their ids. */
+  mountOrder?: (one: string, other: string) => number;
   /** Time from the start of this step before an arriving group may begin firing. */
   fireDelay?: number;
   /** A living escort follows its authored course with ordinary movement and avoidance. */
@@ -2087,7 +2091,7 @@ export function stepEnemy(
     cooldown: number,
     burst = 0,
     port?: string,
-  ): { burst: number; cooldown: number } => {
+  ): { burst: number; cooldown: number; firedAt?: number } => {
     const interval = firingInterval(profile);
     const count = Math.max(1, profile.burst?.count ?? 1);
     const gap = clamp(0, interval / count, profile.burst?.gap ?? 0);
@@ -2098,6 +2102,7 @@ export function stepEnemy(
     }
     let delay = Math.max(fireDelay, cooldown);
     let bolt = Math.min(burst, count - 1);
+    let started: { firedAt?: number } = {};
     while (delay < context.dt) {
       const volley = Math.floor((state.age + delay) / interval) * count + bolt;
       const from = spawn(origin, hardpointId, muzzleAim, volley, port);
@@ -2111,11 +2116,12 @@ export function stepEnemy(
           profile,
         }) ?? true;
       if (allowed === "hold") {
-        return { burst: bolt, cooldown: 0 };
+        return { burst: bolt, cooldown: 0, ...started };
       }
       if (allowed) {
         if (bolt === 0) {
           volleys++;
+          started = { firedAt: state.age + delay };
         }
         const shot = {
           damageRatio: fireDamageRatio(profile),
@@ -2161,7 +2167,7 @@ export function stepEnemy(
         bolt = 0;
       }
     }
-    return { burst: bolt, cooldown: delay - context.dt };
+    return { burst: bolt, cooldown: delay - context.dt, ...started };
   };
   // A fixed forward hull weapon aims along the facing; hardpoint weapons are turrets unless fixed.
   next.aim = forward
@@ -2191,7 +2197,11 @@ export function stepEnemy(
       definition.secondPort,
     ).cooldown;
   }
-  for (const { armed, origin, part } of mounts) {
+  const { mountOrder } = context;
+  const offered = mountOrder
+    ? mounts.toSorted((one, other) => mountOrder(one.part.id, other.part.id))
+    : mounts;
+  for (const { armed, origin, part } of offered) {
     const value = next.hardpoints.find((entry) => entry.id === part.id);
     if (value) {
       // A fixed front weapon aims along the facing.
@@ -2208,6 +2218,9 @@ export function stepEnemy(
         value.burst,
       );
       value.cooldown = fired.cooldown;
+      if (mountOrder && fired.firedAt !== undefined) {
+        value.firedAt = fired.firedAt;
+      }
       if (part.fire.burst) {
         value.burst = fired.burst;
       }
