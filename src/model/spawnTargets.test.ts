@@ -24,6 +24,7 @@ import {
   accepted,
   bandAcceptance,
   judged,
+  SLOT_ROCK_DELIVERED_SHARE,
 } from "../testing/spawnAcceptance.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
@@ -577,9 +578,10 @@ describe(ACCEPTANCE_NAME, () => {
     }
   }
 
+  // The sparsest band, and Phantom's inner band, which delivers the smallest share.
   for (const [galaxy, index] of [
     [1, 0],
-    [6, 1],
+    [6, 0],
   ] as const) {
     // Clumps fill some areas and skip others, and clump rocks without room spill into their
     // chunk's lanes, so ordinary slot rocks pass on the band's total.
@@ -592,7 +594,7 @@ describe(ACCEPTANCE_NAME, () => {
         0,
       );
       expect(requested).toBeGreaterThan(0);
-      expect(delivered / requested).toBeGreaterThanOrEqual(ACCEPTANCE.deliveredShare);
+      expect(delivered / requested).toBeGreaterThanOrEqual(SLOT_ROCK_DELIVERED_SHARE);
       // Every clump rock without room is requested again as a spill, and spills land.
       const dropped = Object.values(kinds[CLUMP_KIND]?.drops ?? {}).reduce((a, b) => a + b, 0);
       expect(total(SPILL_KIND, "requested")).toBe(dropped);

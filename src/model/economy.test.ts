@@ -2042,7 +2042,7 @@ describe("shop purchases", () => {
 });
 
 describe("discovery cache rarity", () => {
-  it("places at most one cache in about 0.7% of chunks, about 50 in the charting circle", () => {
+  it("places at most one cache in about 0.7% of chunks, about 55 in the charting circle", () => {
     const tuning = CONTENT.tuning;
     let caches = 0;
     let chunks = 0;

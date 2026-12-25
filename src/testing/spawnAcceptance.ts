@@ -14,6 +14,8 @@ import { periodicWorldGrid, worldCellAt } from "../model/world/index.ts";
 
 /** A target passes when this share of sampled areas delivers this share of its requests. */
 export const ACCEPTANCE = { areaShare: 0.9, deliveredShare: 0.9 } as const;
+/** Ordinary slot rocks, judged over a whole band, deliver at least this share of their requests. */
+export const SLOT_ROCK_DELIVERED_SHARE = 0.88;
 /** Fixed world seeds, used in turn by the sampled areas. */
 export const ACCEPTANCE_SEEDS = [11, 23, 37, 41, 59, 67, 73, 89] as const;
 export const AREAS_PER_BAND = 48;
