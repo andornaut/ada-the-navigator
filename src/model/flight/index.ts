@@ -147,7 +147,7 @@ import {
   type RequiredRoutePlanningResult,
   routePlacementRandom,
 } from "./requiredRoutes.ts";
-import { meetFirstView } from "./viewEntry.ts";
+import { meetFirstView, shipNearView } from "./viewEntry.ts";
 import { generate, generateChunks, generatePieces } from "./worldGeneration.ts";
 export {
   admitRedactEncounter,
@@ -417,16 +417,42 @@ export function spawnChapterEnemy(
   return object;
 }
 
-/** Move only capitals inside the gap of an earlier kept capital; paged-in capitals come last. */
-function settleResumedCapitals(content: GameContent, flight: FlightState): void {
-  const kept: SpaceObject[] = [];
+/** The capitals already settled since they loaded: one that flies near another later stays put. */
+const settledCapitals = new WeakSet<SpaceObject>();
+
+/**
+ * Whether a capital that has just loaded may move to keep its gap: an ambient one that Ada can
+ * neither see nor fight. A required guard or named boss keeps its home.
+ */
+function movableCapital(flight: FlightState, object: SpaceObject): boolean {
+  const enemy = object.enemy!;
+  return (
+    !settledCapitals.has(object) &&
+    object.persistent !== true &&
+    object.routeId === undefined &&
+    !enemy.engaged &&
+    !enemy.returning &&
+    enemy.lastSeen === null &&
+    !flight.summonedGuards?.includes(object.id) &&
+    !shipNearView(flight, object)
+  );
+}
+
+/** Moves each capital that has just loaded inside the gap of another, if it may move. */
+function settleLoadedCapitals(content: GameContent, flight: FlightState): void {
+  const capitals = flight.objects.filter(capital);
+  const loaded = capitals.filter((object) => movableCapital(flight, object));
+  const kept = capitals.filter((object) => !loaded.includes(object));
   const displaced: SpaceObject[] = [];
-  for (const object of flight.objects.filter(capital)) {
+  for (const object of loaded) {
     const crowded = kept.some(
       (other) =>
         worldDistance(flightWorldContext(flight), object, other) < enemySpacing(object, other),
     );
     (crowded ? displaced : kept).push(object);
+  }
+  for (const object of capitals) {
+    settledCapitals.add(object);
   }
   // Kept capitals are fixed obstacles, so each displaced capital fails reservation and searches.
   if (displaced.length) {
@@ -1011,8 +1037,7 @@ export function stepFlight(
   }
   startAwaitedGrace(content, input.move, flight);
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
-  // Settle capitals that the region sync just paged in from dormant chunks.
-  settleResumedCapitals(content, flight);
+  settleLoadedCapitals(content, flight);
   const admitEnemy: FlightInput["admitEnemy"] =
     flight.galaxy === 2 && (input.cartwheelHubKnown || flight.cartwheelMiningPatrol)
       ? (state, actor) =>

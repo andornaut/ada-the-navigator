@@ -1682,43 +1682,56 @@ describe("capital local-area separation", () => {
     }
   });
 
-  it("repairs close capitals in a resumed flight deterministically while retaining damage and route markers", () => {
+  it.each([
+    ["in view", { at: 300 }],
+    ["fighting Ada out of view", { at: 1500, engaged: true }],
+    ["returning home", { at: 1500, returning: true }],
+    ["guarding a route", { at: 1500, routeId: "required" }],
+    ["named", { at: 1500, persistent: true }],
+    ["summoned", { at: 1500, summoned: true }],
+  ])("never moves a capital %s off another one", (_, facts) => {
     const flight = empty();
-    const first = ship("capital", { x: 300, y: 0 });
-    const second = ship("capital", { x: 500, y: 0 });
-    first.id = first.enemy!.id = "resume-first";
-    second.id = second.enemy!.id = "resume-second";
-    first.routeId = "required-first";
-    second.routeId = "required-second";
-    legacyEngineDamage(first);
-    legacyEngineDamage(second);
-    silence(first);
-    silence(second);
-    first.enemy!.hardpoints[0]!.hp = 2;
+    const first = ship("capital", { x: facts.at, y: 0 });
+    const second = ship("capital", { x: facts.at + 200, y: 0 });
+    for (const [index, object] of [first, second].entries()) {
+      object.id = object.enemy!.id = `capital-${index}`;
+      legacyEngineDamage(object);
+      silence(object);
+      object.enemy!.engaged = "engaged" in facts;
+      object.enemy!.returning = "returning" in facts;
+      if ("persistent" in facts) {
+        object.persistent = true;
+      }
+      if ("routeId" in facts) {
+        object.routeId = `${facts.routeId}-${index}`;
+      }
+    }
+    if ("summoned" in facts) {
+      flight.summonedGuards = [first.id, second.id];
+    }
     flight.objects.push(first, second);
-    flight.combat = { initialPackSizes: {}, routeEncounters: [first.routeId, second.routeId] };
-    const hardpoints = structuredClone([first.enemy!.hardpoints, second.enemy!.hardpoints]);
-    const restored = JSON.parse(JSON.stringify(flight)) as FlightState;
-    stepFlight(CONTENT, 1 / 60, idle, flight);
-    stepFlight(CONTENT, 1 / 60, idle, restored);
-    expect(restored).toEqual(flight);
-    expect(Math.hypot(first.x - second.x, first.y - second.y)).toBeGreaterThanOrEqual(
-      first.radius + second.radius + capitalHullGap,
-    );
-    expect(first.enemy!.hardpoints.map((part) => part.hp)).toEqual(
-      hardpoints[0]!.map((part) => part.hp),
-    );
-    expect(second.enemy!.hardpoints.map((part) => part.hp)).toEqual(
-      hardpoints[1]!.map((part) => part.hp),
-    );
-    expect(flight.combat!.routeEncounters).toEqual([first.routeId, second.routeId]);
-    expect(routeBlocked(first.routeId, flight)).toBe(true);
-    expect(routeBlocked(second.routeId, flight)).toBe(true);
     const homes = [first, second].map((object) => ({ ...object.enemy!.home }));
     stepFlight(CONTENT, 1 / 60, idle, flight);
-    stepFlight(CONTENT, 1 / 60, idle, restored);
-    expect(restored).toEqual(flight);
     expect([first, second].map((object) => object.enemy!.home)).toEqual(homes);
+    expect(Math.abs(second.x - facts.at - 200)).toBeLessThan(5);
+  });
+
+  it("leaves a capital that comes near another after it has loaded", () => {
+    const flight = empty();
+    const first = ship("capital", { x: 1200, y: 0 });
+    const second = ship("capital", { x: -1200, y: 0 });
+    first.id = first.enemy!.id = "first";
+    second.id = second.enemy!.id = "second";
+    for (const object of [first, second]) {
+      legacyEngineDamage(object);
+      silence(object);
+    }
+    flight.objects.push(first, second);
+    stepFlight(CONTENT, 1 / 60, idle, flight);
+    second.x = second.enemy!.position.x = 1400;
+    stepFlight(CONTENT, 1 / 60, idle, flight);
+    expect(second.enemy!.home).toEqual({ x: -1200, y: 0 });
+    expect(Math.abs(second.x - 1400)).toBeLessThan(5);
   });
 
   it("settles a translated capital away from another capital without changing the existing valid guard", () => {
@@ -1773,7 +1786,7 @@ describe("capital local-area separation", () => {
 
   it("keeps frigates out of capital settlement and on hull-clearance placement", () => {
     const flight = empty();
-    const capitals = [ship("capital", { x: 300, y: 0 }), ship("capital", { x: 500, y: 0 })];
+    const capitals = [ship("capital", { x: 1500, y: 0 }), ship("capital", { x: 1700, y: 0 })];
     const frigates = [ship("frigate", { x: -1000, y: 600 }), ship("frigate", { x: -950, y: 600 })];
     for (const [index, object] of [...capitals, ...frigates].entries()) {
       object.id = object.enemy!.id = `settled-${index}`;
