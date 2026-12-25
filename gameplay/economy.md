@@ -111,7 +111,7 @@ Discovery caches are rare. The table gives their frequency.
 | Discovery cache frequency              |       Amount |
 | -------------------------------------- | -----------: |
 | Chance a chunk holds one               |   about 0.7% |
-| Caches inside the charting circle      |     about 50 |
+| Caches inside the charting circle      |     about 55 |
 | Caches within 3,000 world units of Ada | fewer than 1 |
 
 Resource-yield asteroids first roll a total using

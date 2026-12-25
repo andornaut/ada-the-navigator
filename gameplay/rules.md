@@ -2828,14 +2828,16 @@ radii.
 A target passes when at least the pass share of sampled 3x3-chunk areas, over
 fixed seeds in the sparsest, the most varied and the densest region, deliver at
 least the delivery share of their requested count. Ordinary slot rocks are
-judged region-wide instead: in the sparsest and the densest region, the sampled
-total delivers at least the delivery share of its total request. A delivered
+judged region-wide instead: in the sparsest region and in Phantom's inner region,
+which delivers the least, the sampled total delivers at least the slot-rock delivery
+share of its total request. A delivered
 spawn is placed and admitted. The check runs in the default test suite.
 
-| Value | Setting                               | Used by            |
-| ----: | ------------------------------------- | ------------------ |
-|   90% | Pass share: sampled areas that pass   | Spawn target check |
-|   90% | Delivery share of the requested count | Spawn target check |
+| Value | Setting                                         | Used by            |
+| ----: | ----------------------------------------------- | ------------------ |
+|   90% | Pass share: sampled areas that pass             | Spawn target check |
+|   90% | Delivery share of the requested count           | Spawn target check |
+|   88% | Slot-rock delivery share of the requested total | Spawn target check |
 
 ### Hostile station sites and map knowledge
 
