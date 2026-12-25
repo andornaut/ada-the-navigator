@@ -377,7 +377,7 @@ Every turret and every forward-gun ship's nose follow it:
   aiming difficulty setting. It scales how far Lead and Trend shots lead and
   sets the volley error from the galaxy's Aim, 5° × (1 − Aim) + 1° either side.
   Each enemy keeps its own Aim for its lead for its life: the galaxy's value
-  varied per ship by the amount below.
+  varied per ship by the amount below. Bosses lead by their own Aim instead.
 - **Modes:** each volley draws one mode by the shares below. Direct aims at
   Ada's current position. Lead aims at where she will be when the shot arrives,
   from her velocity over the short window, scaled by Aim. Trend does the same
@@ -387,6 +387,13 @@ Every turret and every forward-gun ship's nose follow it:
   different modes in rotation within each volley, so one volley covers both
   where Ada is and where she is heading. A weapon on its own interval draws its
   mode per shot.
+- **Bosses:** the six bosses aim better at an Ada who circles them. Their Lead and
+  Trend shots allow for her full movement, using the boss lead Aim below without
+  variation per ship. Only bosses use a fourth mode, Overshoot, which aims past
+  where she will be: it takes her predicted movement over the short window, after
+  the lead limit, times the overshoot factor below. Their volleys use the
+  boss mode shares below. Their volley error still comes from the galaxy's Aim.
+  Their escorts and every other ship aim as usual.
 - **Missiles:** Heavy and Rapid Missiles never use Direct; they rotate Lead,
   Trend, Lead, so neighbouring missile weapons can both lead.
 - **Error and drift:** each volley adds a random error up to the volley error
@@ -401,15 +408,18 @@ Every turret and every forward-gun ship's nose follow it:
   the facing, and it fires only while the aim point is inside its
   [nose arc](#nose-fire).
 
-| Value               | Setting                                         |
-| ------------------- | ----------------------------------------------- |
-| Mode shares         | Direct 40%, Lead 40%, Trend 20%                 |
-| Short window (Lead) | Ada's velocity over about the last 0.3 seconds  |
-| Long window (Trend) | Ada's velocity over about the last 1 second     |
-| Aim variation       | About 10% either way per ship                   |
-| Drift limit         | About 4 degrees either side of the line of fire |
-| Drift change time   | About a second or two                           |
-| Lead limit          | About 1 second of Ada's movement                |
+| Value               | Setting                                                       |
+| ------------------- | ------------------------------------------------------------- |
+| Mode shares         | Direct 40%, Lead 40%, Trend 20%                               |
+| Boss mode shares    | Direct 20%, Lead 40%, Trend 20%, Overshoot 20%                |
+| Boss lead Aim       | 1, full movement                                              |
+| Overshoot factor    | 130% of Ada's predicted movement                              |
+| Short window (Lead) | Ada's velocity over about the last 0.3 seconds                |
+| Long window (Trend) | Ada's velocity over about the last 1 second                   |
+| Aim variation       | About 10% either way per ship                                 |
+| Drift limit         | About 4 degrees either side of the line of fire               |
+| Drift change time   | About a second or two                                         |
+| Lead limit          | About 1 second of Ada's movement, before the overshoot factor |
 
 ### Enemy weapons
 
@@ -483,14 +493,14 @@ Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
 four-type limit counts the whole ship, including the front guns.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                       |
-| ------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile               |
-| Manta Dreadnought         | 180                                               | 1 Charged Lance, 3 Rapid Missile                              |
-| Crossbow                  | 210                                               | 1 Phaser, 3 Heavy Missile, 2 Scattershot                      |
-| Broad Wing                | 240                                               | 2 Phaser, 2 Multi-Laser, 2 Scattershot                        |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 4 Laser, 2 Scattershot                          |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Mine Layer, 2 Heavy Missile, 2 Charged Lance, 2 Multi-Laser |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                     |
+| ------------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
+| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile             |
+| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser             |
+| Crossbow                  | 210                                               | 1 Phaser, 1 Heavy Missile, 2 Multi-Laser, 2 Scattershot     |
+| Broad Wing                | 240                                               | 2 Phaser, 2 Multi-Laser, 2 Scattershot                      |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 2 Multi-Laser, 2 Scattershot         |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Mine Layer, 2 Charged Lance, 2 Scattershot, 2 Multi-Laser |
 
 Each boss fires at its boss fire rate below. Divide the interval of every weapon
 mount it carries by that number, front guns, lance cycle and mine drops included.
@@ -522,14 +532,14 @@ line along its facing, for the aim line time in the table below, before the beam
 fires along it. The aim line stays where it started, so Ada can move off it. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Projectile speed | Notes                                                             |
-| ------------- | ---------------: | ----------------------------------------------------------------- |
-| Laser         |  375 / 450 / 525 | By level                                                          |
-| Multi-Laser   |              300 | The equipped level's fan, centred on the facing                   |
-| Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                   |
-| Heavy Missile |              300 | Frigate only; equipped-level damage; its blast damages Ada        |
-| Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade |
-| Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing               |
+| Enemy weapon  | Projectile speed | Notes                                                                                      |
+| ------------- | ---------------: | ------------------------------------------------------------------------------------------ |
+| Laser         |  375 / 450 / 525 | By level                                                                                   |
+| Multi-Laser   |              300 | The equipped level's fan, centred on the facing                                            |
+| Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                                            |
+| Heavy Missile |              300 | Frigates, Crossbow and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade                          |
+| Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing                                        |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
@@ -1255,8 +1265,7 @@ No attack leaves the marked sector or enters the clear lane:
 | Warning per sector            | 1 second                                                 |
 | Attack window per sector      | 4 seconds                                                |
 | Pause before the next warning | 0.5 seconds                                              |
-| Heavy Missile stagger         | At least 1 second between two mounts                     |
-| Other weapons' stagger        | At least 0.5 seconds between two mounts                  |
+| Stagger                       | At least 0.5 seconds between two mounts                  |
 | Attack share                  | At least 30% of the fight, warnings and pauses included  |
 | Attack share distance         | 170 to 270 world units from Ada to Crossbow              |
 

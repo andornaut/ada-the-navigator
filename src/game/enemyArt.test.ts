@@ -544,8 +544,8 @@ const FLAGSHIP_LOADOUT = {
   "stern-left": "mineLayer",
   "stern-right": "mineLayer",
   "weapon-left": "chargedLance",
-  "weapon-rear-left": "heavyMissile",
-  "weapon-rear-right": "heavyMissile",
+  "weapon-rear-left": "scattershot",
+  "weapon-rear-right": "scattershot",
   "weapon-right": "multiLaser",
 };
 const pose = (
@@ -661,8 +661,8 @@ describe("composed heavies", () => {
         "stern-left": `enemy-archie-hopper-top-${(heading + 8) % 16}`,
         "stern-right": `enemy-archie-hopper-top-${(heading + 8) % 16}`,
         "weapon-left": "enemy-archie-lance-top-9",
-        "weapon-rear-left": "enemy-archie-rail-top-9",
-        "weapon-rear-right": "enemy-archie-rail-top-9",
+        "weapon-rear-left": "enemy-archie-spread-top-9",
+        "weapon-rear-right": "enemy-archie-spread-top-9",
         "weapon-right": "enemy-archie-triple-top-9",
       });
     }

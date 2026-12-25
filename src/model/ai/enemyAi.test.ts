@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ANDROMEDA_REDACT,
+  CARTWHEEL_CLAIM,
+  NEEDLE_CADENCE,
+  SUNFLOWER_CAPITAL_BOSS,
+  WHIRLPOOL_CAPITAL_BOSS,
+} from "../../data/capitalBosses.ts";
+import {
   ENEMY_AIM,
   ENEMY_ONLY_DAMAGE,
   type EnemyArchetype,
@@ -11,6 +18,7 @@ import {
   enemyFireInterval,
   fightingRange,
   fireDamageRatio,
+  PHANTOM_FLAGSHIP_ID,
   volleyErrorRadians,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
@@ -1428,7 +1436,7 @@ describe("enemy aim", () => {
   };
   const shares = (modes: readonly string[]) =>
     Object.fromEntries(
-      ["direct", "lead", "trend"].map((mode) => [
+      ["direct", "lead", "overshoot", "trend"].map((mode) => [
         mode,
         modes.filter((value) => value === mode).length / modes.length,
       ]),
@@ -1482,6 +1490,90 @@ describe("enemy aim", () => {
     expect(volleyAim(0.6, "ship:modes", "laser", 17, 1)).toEqual(
       volleyAim(0.6, "ship:modes", "laser", 17, 1),
     );
+  });
+
+  it("draws a boss's Lead 40% and Direct, Overshoot and Trend 20% each, neighbours apart", () => {
+    const slots = [0, 1, 2, 3, 4].map((slot) =>
+      rounds.map((round) => volleyAim(0.6, "ship:boss", "laser", round, slot, true).mode),
+    );
+    for (const [slot, modes] of slots.entries()) {
+      const drawn = shares(modes);
+      expect(drawn.lead).toBeCloseTo(0.4, 1);
+      expect(drawn.direct).toBeCloseTo(0.2, 1);
+      expect(drawn.overshoot).toBeCloseTo(0.2, 1);
+      expect(drawn.trend).toBeCloseTo(0.2, 1);
+      const next = slots[(slot + 1) % slots.length]!;
+      expect(modes.some((mode, round) => mode === next[round])).toBe(false);
+    }
+    const missiles = rounds.map((round) =>
+      volleyAim(0.6, "ship:boss", "heavyMissile", round, 0, true),
+    );
+    expect(new Set(missiles.map(({ mode }) => mode))).toEqual(new Set(["lead", "trend"]));
+  });
+
+  it("aims by the boss rule for the six bosses only", () => {
+    const bosses = [
+      [1, SUNFLOWER_CAPITAL_BOSS.id],
+      [2, CARTWHEEL_CLAIM.id],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id],
+      [4, NEEDLE_CADENCE.id],
+      [5, ANDROMEDA_REDACT.id],
+      [6, PHANTOM_FLAGSHIP_ID],
+    ] as const;
+    for (const [galaxy, id] of bosses) {
+      expect(enemyDefinition(galaxy, "capital", id).bossAim, id).toBe(true);
+      expect(enemyDefinition(galaxy, "capital", "capital:0").bossAim).toBeUndefined();
+      expect(enemyDefinition(galaxy, "frigate", id).bossAim).toBeUndefined();
+    }
+  });
+
+  it("allows for Ada's full movement as a boss and overshoots it by 30%, past the lead limit", () => {
+    const boss: EnemyDefinition = { ...turret, bossAim: true };
+    const playerVelocity = { x: 0, y: 120 };
+    const playerTrend = { x: 0, y: -60 };
+    const seen = new Set<string>();
+    // At 20 units per second no shot reaches her within the one second a shot may lead by.
+    for (const projectileSpeed of [20, 375]) {
+      const definition = { ...boss, fire: { ...boss.fire, projectileSpeed } };
+      for (let age = 0; age < 40; age += 0.37) {
+        const state = {
+          ...createEnemy(
+            definition,
+            { archetype: "retaliator", id: "mode:boss", packId: null, phase: 0 },
+            { x: 0, y: 0 },
+          ),
+          age,
+          aim: null,
+          engaged: true,
+        };
+        const context = { ...observation(state), aim: 0.6, playerTrend, playerVelocity };
+        const { aim } = stepEnemy(definition, context, state).state;
+        const volley = nextVolleyAim(context.aim, definition, null, state.primaryCooldown, state);
+        seen.add(volley.mode);
+        const { player } = context;
+        // Ada crosses at a right angle to the line of sight, so the arrival time has this form.
+        const arrival = (speed: number) =>
+          projectileSpeed > speed
+            ? Math.min(
+                1,
+                Math.hypot(player.x, player.y) / Math.sqrt(projectileSpeed ** 2 - speed ** 2),
+              )
+            : 1;
+        const led = {
+          direct: 0,
+          lead: 120 * arrival(120),
+          overshoot: 120 * arrival(120) * 1.3,
+          trend: -60 * arrival(60),
+        }[volley.mode];
+        expect(player.y).toBe(0);
+        const wanted = rotate(
+          { x: player.x / Math.hypot(player.x, led), y: led / Math.hypot(player.x, led) },
+          aimDrift(state.id, state.age) + volley.error,
+        );
+        expect(Math.abs(turnBetween(aim!, wanted)), volley.mode).toBeLessThan(1e-9);
+      }
+    }
+    expect(seen).toEqual(new Set(["direct", "lead", "overshoot", "trend"]));
   });
 
   it("never aims Heavy or Rapid Missiles direct, drawing Lead and Trend 2:1", () => {

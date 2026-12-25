@@ -422,7 +422,8 @@ export function nextVolleyAim(
     definition.fireClockPolicy === "staggered-and-paused" && index >= 0 ? index / order.length : 0;
   const round = volleyRound(interval, stagger, state.age + Math.max(0, cooldown));
   const clock = `${state.id}:${interval}`;
-  return { ...volleyAim(aim, clock, profile.weapon, round, slot), round, slot };
+  const drawn = volleyAim(aim, clock, profile.weapon, round, slot, definition.bossAim);
+  return { ...drawn, round, slot };
 }
 
 /** One volley's aim: its mode and its random error either side of its line, in radians. */
@@ -443,9 +444,9 @@ export function volleyRound(interval: number, stagger: number, time: number): nu
 /**
  * The aim of volley `round` on the weapon clock `clock` (a ship's weapons sharing one firing
  * interval) from its weapon at `slot` on its mode wheel (a missile's, for Heavy and Rapid
- * Missiles): one seeded draw per round picks a start on the wheel and each weapon takes the entry
- * `slot` places on, so a volley brackets Ada. Its error is a seeded share of the volley error at
- * the galaxy's `aim` either way.
+ * Missiles, or a boss's): one seeded draw per round picks a start on the wheel and each weapon
+ * takes the entry `slot` places on, so a volley brackets Ada. Its error is a seeded share of the
+ * volley error at the galaxy's `aim` either way.
  */
 export function volleyAim(
   aim: number,
@@ -453,10 +454,13 @@ export function volleyAim(
   weapon: FireProfile["weapon"],
   round: number,
   slot: number,
+  boss = false,
 ): VolleyAim {
   const wheel: readonly AimMode[] = MISSILES.has(weapon)
     ? ENEMY_AIM.missileWheel
-    : ENEMY_AIM.modeWheel;
+    : boss
+      ? ENEMY_AIM.boss.modeWheel
+      : ENEMY_AIM.modeWheel;
   const start = Math.floor(enemyRandom(`${clock}:volley:${round}`)() * wheel.length);
   const error =
     (enemyRandom(`${clock}:volley:${round}:${slot}`)() * 2 - 1) * volleyErrorRadians(aim);
@@ -1807,7 +1811,7 @@ export function stepEnemy(
         turnSeconds: Math.max(definition.physics.turnSeconds, definition.navigation!.turnSeconds),
       }
     : definition.physics;
-  const skill = aimSkill(context.aim, state.id);
+  const skill = definition.bossAim ? ENEMY_AIM.boss.aim : aimSkill(context.aim, state.id);
   const drift = aimDrift(state.id, state.age);
   const phasedHeavy = definition.fireClockPolicy === "staggered-and-paused";
   const nextVolley = (hardpointId: string | null, cooldown: number): VolleyAim =>
@@ -1815,8 +1819,8 @@ export function stepEnemy(
   /**
    * An aimed weapon's wanted line from `origin` for `volley`: a Direct volley aims at a seen Ada,
    * a Lead or Trend one leads her by the ship's Aim from her velocity over its mode's window at
-   * its shot's speed; then it turns by the drift and the volley's error. Null when the origin is
-   * on the target.
+   * its shot's speed, and an Overshoot one goes past the Lead point; then it turns by the drift and
+   * the volley's error. Null when the origin is on the target.
    */
   const lineOfFire = (origin: Point, profile: FireProfile, volley: VolleyAim): Point | null => {
     // A hitscan beam aims at Ada directly.
@@ -1824,16 +1828,16 @@ export function stepEnemy(
     const velocity =
       !observed || beam || volley.mode === "direct"
         ? { x: 0, y: 0 }
-        : volley.mode === "lead"
-          ? context.playerVelocity
-          : context.playerTrend;
-    const point = leadPoint(
-      origin,
-      worldPoint(context, origin, target),
-      velocity,
-      profile.projectileSpeed,
-      skill,
-    );
+        : volley.mode === "trend"
+          ? context.playerTrend
+          : context.playerVelocity;
+    const seen = worldPoint(context, origin, target);
+    const led = leadPoint(origin, seen, velocity, profile.projectileSpeed, skill);
+    const reach = volley.mode === "overshoot" ? ENEMY_AIM.boss.overshoot : 1;
+    const point = {
+      x: seen.x + (led.x - seen.x) * reach,
+      y: seen.y + (led.y - seen.y) * reach,
+    };
     const line = unit(worldDelta(context, origin, point));
     if (!magnitude(line)) {
       return null;

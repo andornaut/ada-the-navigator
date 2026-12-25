@@ -80,9 +80,9 @@ describe("hardpoint export for Art", () => {
     expect(archie.tiers).toEqual(art.capital.tiers);
     expect(archie.weaponTops).toEqual({
       chargedLance: { aim: "target", top: "lance" },
-      heavyMissile: { aim: "target", top: "rail" },
       mineLayer: { aim: "aft", top: "hopper" },
       multiLaser: { aim: "target", top: "triple" },
+      scattershot: { aim: "target", top: "spread" },
     });
   });
 });

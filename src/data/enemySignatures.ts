@@ -42,8 +42,8 @@ export const HEAVY_SIGNATURES = {
 } as const;
 
 /**
- * A named capital's fixed turrets and whether it also carries the Scattershots, which take its
- * front-most free mounts. Other active mounts carry Laser.
+ * A named capital's fixed turrets and whether Scattershots also take its front-most free mounts.
+ * Other active mounts carry Laser.
  */
 interface BossTurrets {
   /** Divides the interval of every weapon mount it carries (gameplay/ships.md "Boss order"). */
@@ -64,8 +64,8 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     scattershots: false,
     turrets: {
       "weapon-left": "chargedLance",
-      "weapon-rear-left": "rapidMissile",
-      "weapon-rear-right": "rapidMissile",
+      "weapon-rear-left": "multiLaser",
+      "weapon-rear-right": "multiLaser",
       "weapon-right": "rapidMissile",
     },
   },
@@ -73,9 +73,9 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     fireRate: 0.8,
     scattershots: true,
     turrets: {
-      "claw-left": "heavyMissile",
-      "claw-right": "heavyMissile",
       "weapon-left": "phaser",
+      "weapon-rear-left": "multiLaser",
+      "weapon-rear-right": "multiLaser",
       "weapon-right": "heavyMissile",
     },
   },
@@ -92,19 +92,25 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`5:${CARTWHEEL_CLAIM.id}`]: {
     fireRate: 0.7,
     scattershots: true,
-    turrets: { "stern-left": "mineLayer", "stern-right": "mineLayer" },
+    turrets: {
+      "stern-left": "mineLayer",
+      "stern-right": "mineLayer",
+      "weapon-left": "multiLaser",
+      "weapon-right": "multiLaser",
+    },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
     fireRate: 1.5,
     scattershots: false,
+    // The Charged Lances fire half a cycle apart by mount order.
     turrets: {
       "claw-left": "multiLaser",
       "claw-right": "chargedLance",
       "stern-left": "mineLayer",
       "stern-right": "mineLayer",
       "weapon-left": "chargedLance",
-      "weapon-rear-left": "heavyMissile",
-      "weapon-rear-right": "heavyMissile",
+      "weapon-rear-left": "scattershot",
+      "weapon-rear-right": "scattershot",
       "weapon-right": "multiLaser",
     },
   },

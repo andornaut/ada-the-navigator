@@ -178,6 +178,8 @@ export interface EnemyDefinition {
   readonly assetKey?: EnemyGeometryKey;
   aggression: "sight" | "retaliate";
   behaviour: Behaviour;
+  /** Aims by ENEMY_AIM.boss: the named capital bosses and the flagship. */
+  bossAim?: true;
   /** An escort's behaviour once its capital is gone or disabled (gameplay/ships.md "Behaviours"). */
   escortFallback: Extract<Behaviour, { kind: "hitAndRun" }>;
   fire: FireProfile;
@@ -930,8 +932,12 @@ export function fireDamageRatio(profile: Pick<FireProfile, "level" | "weapon">):
   return weaponAt(weapon, profile.level).damageRatio * ENEMY_SHARED_WEAPON_TUNING.damageMultiplier;
 }
 
-/** How a volley leads Ada: not at all, by her short-window velocity, or by her long-window one. */
-export type AimMode = "direct" | "lead" | "trend";
+/**
+ * How a volley leads Ada: not at all, by her short-window velocity, by her long-window one, or, for
+ * a boss, past where the short window puts her.
+ */
+export type AimMode = "direct" | "lead" | "overshoot" | "trend";
+type AimWindow = Extract<AimMode, "lead" | "trend">;
 
 /** Natural enemy aim for every aimed enemy weapon (gameplay/ships.md "Enemy aim"). */
 export const ENEMY_AIM = {
@@ -939,6 +945,16 @@ export const ENEMY_AIM = {
   aim: { 1: 0.5, 2: 0.55, 3: 0.6, 4: 0.65, 5: 0.7, 6: 0.75 },
   /** Each ship's Aim is the position's Aim times 1 plus up to this much either way. */
   aimSpread: 0.1,
+  /**
+   * The six bosses' aim: the share of Ada's predicted movement they allow for, without the spread;
+   * the multiple of it an Overshoot volley aims at; and their volley modes, Lead 40% and Trend,
+   * Overshoot and Direct 20% each.
+   */
+  boss: {
+    aim: 1,
+    modeWheel: ["lead", "trend", "lead", "overshoot", "direct"],
+    overshoot: 1.3,
+  },
   /** Seconds for the drift to swing through one cycle. */
   driftPeriod: 1.5,
   /** Peak sideways drift either side of the line of fire, in radians (4 degrees). */
@@ -959,12 +975,13 @@ export const ENEMY_AIM = {
 } as const satisfies {
   aim: Readonly<Record<RoutePosition, number>>;
   aimSpread: number;
+  boss: { aim: number; modeWheel: readonly AimMode[]; overshoot: number };
   driftPeriod: number;
   driftRadians: number;
   maxLeadSeconds: number;
-  missileWheel: readonly Exclude<AimMode, "direct">[];
+  missileWheel: readonly AimWindow[];
   modeWheel: readonly AimMode[];
-  modeWindowSeconds: Readonly<Record<Exclude<AimMode, "direct">, number>>;
+  modeWindowSeconds: Readonly<Record<AimWindow, number>>;
   volleyError: { floorRadians: number; scaleRadians: number };
 };
 
@@ -1131,6 +1148,7 @@ export function mountedEnemyDefinition(
       ...catalog,
       assetKey,
       behaviour: catalog.behaviour,
+      ...(boss || flagship ? { bossAim: true } : {}),
       escortFallback: catalog.escortFallback,
       fire: withCadence(catalog.fire),
       hardpoints: catalog.hardpoints.map((part) =>
