@@ -9,7 +9,7 @@ import {
 
 import type { AsteroidSize } from "../../../data/asteroidCatalog.ts";
 import type { Vec } from "../../../data/types.ts";
-import { EPSILON, type Footprint } from "./spatialIndex.ts";
+import { EPSILON, type Footprint } from "./footprints.ts";
 import {
   type Chunk,
   type ClumpTarget,

@@ -59,7 +59,6 @@ import {
   claimedOreFields,
   clearOf,
   clearOfExclusionZones,
-  generatedChunks,
   requiredFootprintClear,
   spawnEnemy,
 } from "./placement.ts";
@@ -86,7 +85,7 @@ export function openCartwheelClaimField(
   claimedOreFields.delete(flight);
   const world = flightWorldContext(flight);
   const grid = periodicWorldGrid(world, content.tuning.chunkSize);
-  if (!generatedChunks(flight).has(worldCellKey(grid, worldCellAt(grid, claim.fieldSite)))) {
+  if (!flight.chunks.includes(worldCellKey(grid, worldCellAt(grid, claim.fieldSite)))) {
     return;
   }
   const field = worldOreFieldsNear(world, flight.galaxy, 1, claim.fieldSite).find(
@@ -418,7 +417,7 @@ export function placeCartwheelClaim(
       const previouslyApproached = Array.from(
         worldCellsNear(grid, grid.pitch * 2, worldCellCenter(grid, owner)),
       ).some((cell) => visitedChunk(flight.visited, worldCellKey(grid, cell)));
-      if (generatedChunks(flight).has(worldCellKey(grid, owner)) || previouslyApproached) {
+      if (flight.chunks.includes(worldCellKey(grid, owner)) || previouslyApproached) {
         return false;
       }
       const offset = worldDelta(world, hub, candidate);

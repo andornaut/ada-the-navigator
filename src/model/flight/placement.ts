@@ -197,20 +197,6 @@ export function placeStation(site: Vec & { id: string }, flight: FlightState): S
   return station;
 }
 
-export const chunkIndexes = new WeakMap<
-  FlightState,
-  { keys: Set<string>; length: number; source: string[] }
->();
-
-export function generatedChunks(flight: FlightState): Set<string> {
-  let index = chunkIndexes.get(flight);
-  if (!index || index.source !== flight.chunks || index.length !== flight.chunks.length) {
-    index = { keys: new Set(flight.chunks), length: flight.chunks.length, source: flight.chunks };
-    chunkIndexes.set(flight, index);
-  }
-  return index.keys;
-}
-
 export const planningRequiredWorld = new WeakSet<FlightState>();
 
 export const initializingRequiredChapter = new WeakSet<FlightState>();

@@ -110,13 +110,11 @@ import {
 import {
   actorFootprint,
   canonicalObject,
-  chunkIndexes,
   claimedOreFields,
   clearOf,
   clearOfExclusionZones,
   encounterRandom,
   flightSpawnRules,
-  generatedChunks,
   initializingRequiredChapter,
   oreFieldClear,
   placeStation,
@@ -217,9 +215,8 @@ function prepareGeneration(
 
 /** The chunks within two of a point that the flight has not generated. */
 function freshChunks(grid: WorldGrid, point: Vec, flight: FlightState): Vec[] {
-  const generated = generatedChunks(flight);
   return [...worldCellsNear(grid, grid.pitch * GENERATED_CELLS, point)].filter(
-    (cell) => !generated.has(worldCellKey(grid, cell)),
+    (cell) => !flight.chunks.includes(worldCellKey(grid, cell)),
   );
 }
 
@@ -253,7 +250,6 @@ function* warmChunks(content: GameContent, point: Vec, flight: FlightState): Pie
 /** Generates the chunks around a point and returns the ids then loaded. */
 export function generateChunks(content: GameContent, point: Vec, flight: FlightState): Set<string> {
   const size = content.tuning.chunkSize;
-  const generated = generatedChunks(flight);
   const existing = new Set(flight.objects.map((object) => object.id));
   const grid = periodicWorldGrid(flightWorldContext(flight), size);
   // Generated chunks may hold packs, whose sizes the combat record keeps.
@@ -270,8 +266,6 @@ export function generateChunks(content: GameContent, point: Vec, flight: FlightS
   for (const cell of fresh) {
     const key = worldCellKey(grid, cell);
     flight.chunks.push(key);
-    generated.add(key);
-    chunkIndexes.get(flight)!.length = flight.chunks.length;
     for (const placement of planned.get(key) ?? []) {
       placeRock(placement, existing, flight);
     }
@@ -559,13 +553,7 @@ function warmNextChunks(content: GameContent, grid: WorldGrid, point: Vec, fligh
   let state = warmed.get(flight);
   if (state?.key !== key || state.from !== from) {
     const centre = worldCellCenter(grid, next);
-    const generated = generatedChunks(flight);
-    const cells: Vec[] = [];
-    for (const cell of worldCellsNear(grid, grid.pitch * GENERATED_CELLS, centre)) {
-      if (!generated.has(worldCellKey(grid, cell))) {
-        cells.push(cell);
-      }
-    }
+    const cells = freshChunks(grid, centre, flight);
     if (!cells.length) {
       warmed.delete(flight);
       return;
@@ -875,14 +863,13 @@ function cartwheelPatrolTerrain(
 ): CartwheelMiningRockPath[] {
   const rocks = cartwheelPatrolRockPaths(placementRadius, field, reach, flight);
   const grid = periodicWorldGrid(flightWorldContext(flight), flightSpawnRules(flight).chunkSize);
-  const generated = generatedChunks(flight);
   for (const ore of worldOreFieldsNear(
     grid,
     flight.galaxy,
     reach + ORE_FIELD_CLEAR_RADIUS,
     field,
   )) {
-    if (generated.has(worldCellKey(grid, worldCellAt(grid, ore)))) {
+    if (flight.chunks.includes(worldCellKey(grid, worldCellAt(grid, ore)))) {
       continue;
     }
     for (const [index, rock] of ore.rocks.entries()) {
