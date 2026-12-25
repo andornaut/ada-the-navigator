@@ -1,9 +1,9 @@
 import type { CapitalBossHud } from "../data/capitalBosses.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import type { Vec } from "../data/types.ts";
+import { bossMeterShows } from "./bossPursuit.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
-import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 /** The active flight owns its actor; between flights the progress record owns it. */
 export type CapitalBossProgress = {
@@ -56,15 +56,7 @@ export function encounterBossHud(
   const definition = enemyEquipmentDefinition(flight.galaxy, enemy);
   const surrendered =
     flight.galaxy === 6 && identity.id === PHANTOM_FLAGSHIP && enemy.surrendered === true;
-  if (
-    !surrendered &&
-    (enemy.disabled
-      ? !canSalvage(object)
-      : !enemy.engaged ||
-        enemy.returning ||
-        enemy.fleeing ||
-        worldDistance(flightWorldContext(flight), object, flight.player) > definition.perception)
-  ) {
+  if (!surrendered && (enemy.disabled ? !canSalvage(object) : !bossMeterShows(object))) {
     return null;
   }
   return {

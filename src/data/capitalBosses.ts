@@ -12,6 +12,12 @@ export interface CapitalBossHud {
   readonly surrendered?: true;
 }
 
+/**
+ * The longest a boss's hull meter shows with no enemy ship on screen or shot in flight, in
+ * seconds (gameplay/ships.md "Boss approach").
+ */
+export const BOSS_GAP_SECONDS = 10;
+
 export const SUNFLOWER_CAPITAL_BOSS = {
   cacheId: "boss:sunflower:repair-cache",
   cacheLabel: "Ore cache",

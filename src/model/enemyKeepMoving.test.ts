@@ -369,6 +369,23 @@ describe("every movable enemy keeps moving", () => {
     expect(Math.hypot(boxed.velocity.x, boxed.velocity.y)).toBeGreaterThan(0);
   });
 
+  it("keeps a summoned guard with no clear course flying toward Ada", () => {
+    const definition = enemyCatalog.frigate;
+    const guard = spawn("frigate", "summoned", { x: 0, y: 0 }, { facing: { x: 1, y: 0 } });
+    const { state, velocity } = stepEnemy(
+      definition,
+      observation([guard], {
+        navigationQuery: { clear: () => false, escape: () => null, obstacleSpeed: 0 },
+        player: { x: 1500, y: 0 },
+        summonTarget: { x: 1500, y: 0 },
+        summoned: true,
+      }),
+      guard,
+    );
+    expect(state.avoidTurn).toBeUndefined();
+    expect(velocity.x).toBeGreaterThan(0);
+  });
+
   it("holds its chosen turn between choices and drops it at a choice with no obstacle", () => {
     const definition = enemyCatalog.fighter;
     const state = spawn("fighter", "boxed", { x: 0, y: 0 }, { facing: { x: 1, y: 0 } });

@@ -216,7 +216,6 @@ export {
   retireLegacyWhirlpoolDiskGuard,
   whirlpoolSounderActor,
   whirlpoolSounderIdle,
-  whirlpoolSounderPursues,
 } from "./whirlpoolSounder.ts";
 export { reserveWhirlpoolDiskSite };
 export { engineThrust, inBattle, inDanger, movementSpeedFraction, shipSpeedFraction, towing };
@@ -1118,7 +1117,7 @@ export function stepFlight(
       slice,
       playerTravel,
       admitEnemy,
-      input.pursueUnseen,
+      input.bossPursuit,
       flight,
       events,
       shotDelays,

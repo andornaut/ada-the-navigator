@@ -28,6 +28,7 @@ import {
   createEnemy,
   type EnemyAttackOpportunity,
   enemyIntegrity,
+  hullOffScreen,
   recordVelocity,
   retaliating,
   type StationGuardAnchor,
@@ -38,6 +39,7 @@ import {
   windowVelocity,
 } from "../ai/index.ts";
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
+import { timeBossGap } from "../bossPursuit.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
 import {
@@ -342,7 +344,7 @@ export function enemies(
   sliceDt: number,
   playerDisplacement: Vec,
   admitEnemy: FlightInput["admitEnemy"],
-  pursueUnseen: FlightInput["pursueUnseen"],
+  bossPursuit: FlightInput["bossPursuit"],
   flight: FlightState,
   events: FlightEvent[],
   shotDelays: Map<string, number>,
@@ -422,6 +424,19 @@ export function enemies(
         ] as const,
     ),
   );
+  const screen = {
+    ...flightWorldContext(flight),
+    player: flight.player,
+    routePosition: ROUTE_POSITION[flight.galaxy],
+    view: gameArea,
+  };
+  timeBossGap(
+    { dt: sliceDt, shipOnScreen: () => peers.some((peer) => !hullOffScreen(screen, peer)) },
+    flight,
+  );
+  const pursuitOf = bossPursuit?.(flight);
+  // The exclusion zones, found once a step when a ship first needs a way round them.
+  let zones: { radius: number; x: number; y: number }[] | undefined;
   const targetableForRecovery = !adaProtected(flight);
   for (const object of objects) {
     stepHullRecovery(
@@ -490,9 +505,8 @@ export function enemies(
     const combatAllowed = !standDown && !withheld?.has(object);
     const targetable = combatAllowed && !adaProtected(flight);
     const visible = visibility.get(object.id)!;
-    const summoned =
-      (combatAllowed && flight.summonedGuards?.includes(object.id) === true) ||
-      (targetable && !visible && pursueUnseen?.(flight, object) === true);
+    const summoned = combatAllowed && flight.summonedGuards?.includes(object.id) === true;
+    const pursuit = targetable ? pursuitOf?.(object) : undefined;
     const before = { x: object.x, y: object.y };
     const pack = state.packId;
     if (
@@ -698,20 +712,22 @@ export function enemies(
         playerDisplacement,
         playerTrend: adaVelocity.trend,
         playerVelocity: adaVelocity.lead,
+        ...(pursuit ? { pursuit } : {}),
         ...(blockade ? { pursuitHomeRadius: PHANTOM_TUNING.blockadeReach } : {}),
         routePosition: ROUTE_POSITION[flight.galaxy],
         ...(industrialInput ? { retaliatorNavigation: industrialInput } : {}),
         ...(stationGuardAnchor ? { stationGuardAnchor } : {}),
         summoned,
-        ...(summoned
+        // The flagship keeps its siege speed and leash, so it does not close.
+        ...(summoned || (pursuit && !(pursuit === "knows" && state.archetype === "capital"))
           ? {
               summonTarget: guardApproach(
                 flightWorldContext(flight),
-                flight.objects.flatMap((other) => {
+                (zones ??= flight.objects.flatMap((other) => {
                   const radius = exclusionZoneRadius(content, other);
                   return radius === null ? [] : [{ radius, x: other.x, y: other.y }];
-                }),
-                approach,
+                })),
+                pursuit ? flight.player : approach,
                 object,
               ),
             }

@@ -283,7 +283,16 @@ export interface EnemyContext extends WorldContext {
   summoned?: boolean;
   /** The ship is out of view, where it passes through everything, so it steers around nothing. */
   passes?: boolean;
-  /** An obstacle detour for summoned steering only; observations still use Ada's actual position. */
+  /**
+   * The ship belongs to a boss fighting Ada, so it knows where she is without seeing her, and
+   * fires only on sight. `closes` is a boss that flies at its top speed while its hull is off
+   * screen, `ends` one that turns home because she has left its perception.
+   */
+  pursuit?: "closes" | "ends" | "knows";
+  /**
+   * Where a summoned or pursuing ship flies to round the exclusion zones between it and Ada;
+   * observations still use her actual position.
+   */
   summonTarget?: Point;
   targetable: boolean;
   /**
@@ -1047,6 +1056,12 @@ function escorted(context: EnemyContext, state: EnemyState): EnemyState | undefi
     : context.peers.find((peer) => peer.id === state.escortOf && peer.hp > 0 && !peer.disabled);
 }
 
+/** Whether an escort leaves an off-screen boss's side to come for Ada. */
+function comesAhead(context: EnemyContext, state: EnemyState): boolean {
+  const leader = context.pursuit && escorted(context, state);
+  return leader !== undefined && hullOffScreen(context, leader);
+}
+
 /**
  * The side a ship circles or passes Ada on, +1 or -1: the side it reversed to on losing sight of
  * her, else its side fixed by its phase.
@@ -1105,6 +1120,18 @@ export function viewEdgeDistance(view: ViewExtent, away: Point): number {
   const down =
     screen.y > 0 ? view.bottom / screen.y : screen.y < 0 ? view.top / -screen.y : Infinity;
   return Math.min(across, down);
+}
+
+/** Whether the hull of a ship at `position` is wholly outside the visible game area around Ada. */
+export function hullOffScreen(
+  context: Pick<EnemyContext, "player" | "routePosition" | "view" | "worldSide">,
+  ship: EnemyState,
+): boolean {
+  const away = worldDelta(context, context.player, ship.position);
+  return (
+    magnitude(away) - spacingRadius(context.routePosition, ship) >
+    viewEdgeDistance(context.view, away)
+  );
 }
 
 /**
@@ -1241,7 +1268,8 @@ function nextTactic(
 /**
  * Desired movement as a fraction of maximum speed: a unit vector, or shorter on arrival. `aim`
  * points at Ada, or at her last-seen position while she is unseen, `distance` away. `seen` is
- * whether the ship fights her: it sees her, or keeps its fight through a brief loss of sight.
+ * whether the ship fights her: it sees her, knows where she is, or keeps its fight through a brief
+ * loss of sight.
  * `range` is its preferred range this step (heldRange). A stationary ship never moves.
  */
 function steering(
@@ -1425,7 +1453,8 @@ function steering(
     // to it.
     const hull = spacingRadius(context.routePosition, leader);
     const reach = worldDistance(context, leader.position, context.player);
-    if (reach <= escortTuning.interceptRadius + hull) {
+    // While its boss is off screen, an escort that knows where Ada is comes for her.
+    if (reach <= escortTuning.interceptRadius + hull || comesAhead(context, state)) {
       return hold();
     }
     return escortRing(definition, context, maxSpeed, leader, state);
@@ -1491,7 +1520,9 @@ function steering(
       ? circling(context, point, (range.min + range.max) / 2, side, ahead, state)
       : null;
   const advance = circle ? unit({ x: circle.x + push.x, y: circle.y + push.y }) : toward(1);
-  return scale(behaviour.speedFraction, magnitude(advance) ? advance : along);
+  const pace =
+    context.pursuit === "closes" && hullOffScreen(context, state) ? 1 : behaviour.speedFraction;
+  return scale(pace, magnitude(advance) ? advance : along);
 }
 
 type WeaponHardpoint = HardpointDefinition & { kind: "weapon" };
@@ -1545,12 +1576,13 @@ export function stepEnemy(
   // except by a ship she hit within ENEMY_RETALIATION_SECONDS, which knows it as though it saw her.
   const sightable = context.targetable && context.visibility === "visible";
   const summoned = context.summoned === true;
+  const knows = context.targetable && context.pursuit !== undefined && context.pursuit !== "ends";
   const withinPerception =
     (sightable || summoned) &&
     worldDistance(context, state.position, context.player) <= definition.perception;
   const retaliation = context.targetable && retaliating(state);
   const observed = (sightable && withinPerception) || retaliation;
-  const tracking = observed || (summoned && withinPerception);
+  const tracking = observed || knows || (summoned && withinPerception);
   const target = tracking ? context.player : (state.lastSeen ?? state.position);
   const delta = worldDelta(context, state.position, target);
   const aim = unit(delta);
@@ -1579,7 +1611,8 @@ export function stepEnemy(
     ...state,
     age: state.age + context.dt,
     disabled: effects.disabled,
-    engaged: !effects.disabled && (state.engaged || summoned || sighted),
+    engaged:
+      !effects.disabled && (state.engaged || summoned || sighted || (knows && !state.returning)),
     fleeing: state.fleeing,
     hardpoints: state.hardpoints.map((part) => ({ ...part })),
   };
@@ -1624,7 +1657,8 @@ export function stepEnemy(
     (next.engaged || investigating || retreatActive(next)) && !fighting
       ? state.pursuitSeconds + context.dt
       : 0;
-  const playerHomeDistance = observed ? worldDistance(context, state.home, context.player) : 0;
+  const playerHomeDistance =
+    observed || knows ? worldDistance(context, state.home, context.player) : 0;
   const homeDistance = worldDistance(context, state.home, state.position);
   const pursuit = definition.pursuit;
   /** The ship is beyond its home radius, or sees Ada beyond it: a chase cannot go on. */
@@ -1641,7 +1675,7 @@ export function stepEnemy(
     // perception) also clears the latch without engaging.
     const rearm =
       !next.fleeing &&
-      perceived &&
+      (perceived || knows) &&
       (!recovering || admitted) &&
       returnSeconds >= pursuit.rearmSeconds &&
       !leashed;
@@ -1649,7 +1683,7 @@ export function stepEnemy(
       homeDistance <= ENEMY_STEERING.arrivalRadius &&
       context.targetable &&
       context.visibility !== "unknown" &&
-      !observed;
+      !tracking;
     if (rearm || settled) {
       next.returning = false;
       next.pursuitSeconds = 0;
@@ -1660,6 +1694,7 @@ export function stepEnemy(
   } else if (
     (next.engaged || investigating || retreatActive(next)) &&
     (next.pursuitSeconds >= pursuit.maxSeconds ||
+      (context.pursuit === "ends" && !observed) ||
       leashed ||
       next.lastSeenAge >= pursuit.unseenSeconds)
   ) {
@@ -1708,8 +1743,11 @@ export function stepEnemy(
     next.lastSeen !== null &&
     next.foughtAt !== undefined &&
     next.age - next.foughtAt <= ENEMY_SIGHT_LOSS.graceSeconds;
-  /** The ship fights Ada: it sees her, or keeps its fight through a brief loss of sight. */
-  const seen = observed || fresh;
+  /**
+   * The ship fights Ada: it sees her, knows where she is, or keeps its fight through a brief loss
+   * of sight.
+   */
+  const seen = observed || knows || fresh;
   // Losing sight of her while it fights, it reverses its circling side, so its strafe carries it
   // back out of the shadow it entered rather than on into it.
   if (
@@ -1747,13 +1785,22 @@ export function stepEnemy(
     next.miner = { ...next.miner, arrived: next.age };
   }
   // A disabled heavy stops steering and coasts to rest.
+  // Out of Ada's sight, a pursuing ship flies straight for her, around the zones it keeps out of.
+  const closing =
+    context.pursuit !== undefined &&
+    context.summonTarget !== undefined &&
+    !next.returning &&
+    !next.fleeing &&
+    hullOffScreen(context, state);
   let request = effects.disabled
     ? { x: 0, y: 0 }
     : summoned
       ? unit(worldDelta(context, state.position, context.summonTarget ?? target))
-      : context.escortTarget && !next.returning && !next.fleeing
+      : context.escortTarget && !next.returning && !next.fleeing && !comesAhead(context, state)
         ? follow(definition, context, speed, context.escortTarget, { x: 0, y: 0 }, state)
-        : steering(acting, context, speed, seen, range, aim, distance, next);
+        : closing
+          ? unit(worldDelta(context, state.position, context.summonTarget!))
+          : steering(acting, context, speed, seen, range, aim, distance, next);
   // A tracing miner turns with its own turnSeconds, so it holds the edge's curve.
   const tracing =
     mining(next) &&
@@ -1842,7 +1889,12 @@ export function stepEnemy(
   ) {
     request = keepMoving(state, request);
   }
-  const steers = !effects.disabled && !effects.movementStopped;
+  // Out of Ada's sight, a boss fighting her and its ships push through rocks: steering around them
+  // there can keep them off her screen.
+  const steers =
+    !effects.disabled &&
+    !effects.movementStopped &&
+    !(context.pursuit !== undefined && hullOffScreen(context, state));
   if (steers && context.navigationHeld) {
     if (state.avoidTurn !== undefined && magnitude(request)) {
       request = scale(Math.min(1, magnitude(request)), rotate(state.avoidTurn, direction(request)));
@@ -1858,7 +1910,7 @@ export function stepEnemy(
       speed,
       state,
       request,
-      context.summoned,
+      summoned || context.pursuit !== undefined,
     );
     if (steered.turn) {
       next.avoidTurn = steered.turn;

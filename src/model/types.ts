@@ -12,6 +12,7 @@ import type { AchievementState } from "./achievements.ts";
 import type { EnemyState } from "./ai/index.ts";
 import type { AndromedaRedactProgress } from "./andromeda/relay/index.ts";
 import type { AndromedaProgress } from "./andromeda/state/index.ts";
+import type { bossPursuit } from "./bossPursuit.ts";
 import type {
   CapitalBossProgress,
   CartwheelClaimProgress,
@@ -40,8 +41,8 @@ export type UseOffer = UseAction | "home";
 export interface FlightInput {
   /** Model-owned combat admission for authored phases. Withheld ships still move and collide. */
   admitEnemy?: (flight: FlightState, enemy: SpaceObject) => boolean;
-  /** Model-owned pursuit: enemies that know where Ada is without sight of her and come for her. */
-  pursueUnseen?: (flight: FlightState, enemy: SpaceObject) => boolean;
+  /** Model-owned: how a boss fighting Ada and its formation pursue her this step. */
+  bossPursuit?: (flight: FlightState) => ReturnType<typeof bossPursuit>;
   /** Cartwheel may reassign one new ordinary fighter allocation after Ada knows its hub. */
   cartwheelHubKnown?: boolean;
   /** Explicit fire request; absent preserves the legacy aim-to-fire control. */

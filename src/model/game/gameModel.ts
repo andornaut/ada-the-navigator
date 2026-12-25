@@ -120,6 +120,7 @@ import {
   takeAndromedaCourierWarning,
   useAndromeda,
 } from "../andromeda/index.ts";
+import { bossPursuit } from "../bossPursuit.ts";
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
@@ -425,7 +426,6 @@ import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
 import {
   chapterEnemyAdmission,
-  chapterEnemyPursuit,
   drawnPointsOfInterest,
   explorationPacer,
   type ExplorationTravel,
@@ -5127,12 +5127,11 @@ export class GameModel {
     const pacingActive = f.topology && this.current.geography?.seed === f.seed;
     const flightTimeBeforeStep = f.time;
     const admitEnemy = chapterEnemyAdmission(input, f, this.current);
-    const pursueUnseen = chapterEnemyPursuit(f, this.current);
     const pointsOfInterest = drawnPointsOfInterest(this.scannableSites(f));
     const combatInput = {
       ...input,
+      bossPursuit: (flight: FlightState) => bossPursuit(flight, this.current),
       pointsOfInterest,
-      ...(pursueUnseen ? { pursueUnseen } : {}),
       ...(f.galaxy === 2 && this.current.known.includes(HUB_STATION)
         ? { cartwheelHubKnown: true }
         : {}),
