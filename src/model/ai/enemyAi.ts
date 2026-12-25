@@ -8,6 +8,7 @@ import {
   type AimMode,
   ENEMY_AIM,
   type EnemyDefinition,
+  enemyOnly,
   enemyWeaponReach,
   escortTuning,
   fightingRange,
@@ -473,6 +474,8 @@ export function aimDrift(id: string, age: number): number {
  * Where a shot from `origin` at `speed` aims to meet a target moving at `velocity`: the target
  * led by `skill` of its movement until the shot arrives, never behind it and never more than
  * ENEMY_AIM.maxLeadSeconds of its movement. A shot that cannot catch the target takes the cap.
+ * `overshoot` multiplies that lead. The shot also drifts with `launch`, the velocity it takes from
+ * its ship, so the point allows for that drift.
  */
 export function leadPoint(
   origin: Point,
@@ -480,11 +483,13 @@ export function leadPoint(
   velocity: Point,
   speed: number,
   skill: number,
+  { launch = { x: 0, y: 0 }, overshoot = 1 }: { launch?: Point; overshoot?: number } = {},
 ): Point {
   const offset = { x: target.x - origin.x, y: target.y - origin.y };
-  // The arrival time t solves |offset + velocity t| = speed t.
-  const a = velocity.x ** 2 + velocity.y ** 2 - speed ** 2;
-  const b = 2 * (offset.x * velocity.x + offset.y * velocity.y);
+  const closing = { x: velocity.x - launch.x, y: velocity.y - launch.y };
+  // The arrival time t solves |offset + closing t| = speed t.
+  const a = closing.x ** 2 + closing.y ** 2 - speed ** 2;
+  const b = 2 * (offset.x * closing.x + offset.y * closing.y);
   const c = offset.x ** 2 + offset.y ** 2;
   let arrival: number = ENEMY_AIM.maxLeadSeconds;
   if (Math.abs(a) < 1e-9) {
@@ -496,8 +501,12 @@ export function leadPoint(
       arrival = Math.min(...times.filter((time) => time >= 0), arrival);
     }
   }
-  const lead = Math.min(clamp01(skill) * arrival, ENEMY_AIM.maxLeadSeconds);
-  return { x: target.x + velocity.x * lead, y: target.y + velocity.y * lead };
+  // The arrival time is within the lead limit, so the lead is before `overshoot` multiplies it.
+  const lead = clamp01(skill) * arrival * overshoot;
+  return {
+    x: target.x + velocity.x * lead - launch.x * arrival,
+    y: target.y + velocity.y * lead - launch.y * arrival,
+  };
 }
 
 /** Current speed as a fraction of the enemy's maximum speed, clamped to [0, 1], for jets. */
@@ -1824,13 +1833,20 @@ export function stepEnemy(
         : volley.mode === "trend"
           ? context.playerTrend
           : context.playerVelocity;
-    const seen = worldPoint(context, origin, target);
-    const led = leadPoint(origin, seen, velocity, profile.projectileSpeed, skill);
-    const reach = volley.mode === "overshoot" ? ENEMY_AIM.boss.overshoot : 1;
-    const point = {
-      x: seen.x + (led.x - seen.x) * reach,
-      y: seen.y + (led.y - seen.y) * reach,
-    };
+    const point = leadPoint(
+      origin,
+      worldPoint(context, origin, target),
+      velocity,
+      profile.projectileSpeed,
+      skill,
+      {
+        // Bosses allow for their own velocity, which only a shared weapon's traveling shot takes.
+        ...(definition.bossAim && observed && !beam && !enemyOnly(profile.weapon)
+          ? { launch: next.velocity }
+          : {}),
+        ...(volley.mode === "overshoot" ? { overshoot: ENEMY_AIM.boss.overshoot } : {}),
+      },
+    );
     const line = unit(worldDelta(context, origin, point));
     if (!magnitude(line)) {
       return null;

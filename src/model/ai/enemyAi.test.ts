@@ -18,6 +18,7 @@ import {
   enemyFireInterval,
   fightingRange,
   fireDamageRatio,
+  type FireProfile,
   PHANTOM_FLAGSHIP_ID,
   volleyErrorRadians,
 } from "../../data/enemyCatalog.ts";
@@ -1480,7 +1481,12 @@ describe("enemy aim", () => {
   });
 
   it("allows for Ada's full movement as a boss and overshoots it by 30%, past the lead limit", () => {
-    const boss: EnemyDefinition = { ...turret, bossAim: true };
+    // It stands still, so its shots take no velocity from it.
+    const boss: EnemyDefinition = {
+      ...turret,
+      bossAim: true,
+      physics: enemyCatalog.platform.physics,
+    };
     const playerVelocity = { x: 0, y: 120 };
     const playerTrend = { x: 0, y: -60 };
     const seen = new Set<string>();
@@ -1855,6 +1861,61 @@ describe("enemy aim", () => {
     const point = leadPoint({ x: 0, y: 0 }, { x: 300, y: 0 }, velocity, 340, 1);
     const time = Math.hypot(point.x, point.y) / 340;
     expect(point.y).toBeCloseTo(velocity.y * time, 9);
+  });
+
+  it("meets a target from a moving ship, whose velocity its shot takes", () => {
+    const target = { x: 300, y: 0 };
+    const launch = { x: -30, y: 90 };
+    for (const velocity of [
+      { x: 0, y: 0 },
+      { x: 20, y: 100 },
+    ]) {
+      const point = leadPoint({ x: 0, y: 0 }, target, velocity, 400, 1, { launch });
+      const time = Math.hypot(point.x, point.y) / 400;
+      expect(time).toBeLessThan(ENEMY_AIM.maxLeadSeconds);
+      // Along the line at the shot's speed, plus the ship's own drift, is where Ada is then.
+      expect(point.x + launch.x * time).toBeCloseTo(target.x + velocity.x * time, 9);
+      expect(point.y + launch.y * time).toBeCloseTo(target.y + velocity.y * time, 9);
+    }
+  });
+
+  it("allows for a boss's own velocity on a Direct shot, but not on a beam or a Ring burst", () => {
+    const aimOf = (fire: FireProfile, base: EnemyDefinition = { ...turret, bossAim: true }) => {
+      const definition: EnemyDefinition = { ...base, fire };
+      const direct = Array.from({ length: 200 }, (_, index) => index * 0.37).find((age) => {
+        const state = { age, id: "launch:turret" };
+        return nextVolleyAim(0.6, definition, null, 0, state).mode === "direct";
+      })!;
+      const state = {
+        ...createEnemy(
+          definition,
+          { archetype: "retaliator", id: "launch:turret", packId: null, phase: 0 },
+          { x: 0, y: 0 },
+        ),
+        age: direct,
+        aim: null,
+        engaged: true,
+        velocity: { x: 0, y: 90 },
+      };
+      const context = { ...observation(state), aim: 0.6 };
+      const result = stepEnemy(definition, context, state).state;
+      const swing =
+        fire.projectile === "beam"
+          ? 0
+          : aimDrift(state.id, state.age) +
+            nextVolleyAim(0.6, definition, null, state.primaryCooldown, state).error;
+      return { aim: rotate(result.aim!, -swing), velocity: result.velocity };
+    };
+    const laser = aimOf(enemyFire({ level: 1, weapon: "laser" }));
+    expect(laser.velocity.y).toBeGreaterThan(50);
+    // Ada stands still along x: the shot's own part across the line cancels the ship's.
+    const { projectileSpeed } = enemyFire({ level: 1, weapon: "laser" });
+    expect(laser.aim.y * projectileSpeed + laser.velocity.y).toBeCloseTo(0, 6);
+    // Other ships aim at Ada and let the shot drift.
+    expect(aimOf(enemyFire({ level: 1, weapon: "laser" }), turret).aim.y).toBeCloseTo(0, 9);
+    for (const weapon of ["phaser", "ringBurst"] as const) {
+      expect(aimOf(enemyFire({ level: 1, weapon })).aim.y, weapon).toBeCloseTo(0, 9);
+    }
   });
 });
 
