@@ -4,40 +4,27 @@ import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_LEARNING } from "../data/needleCopy.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import { BEAM, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
-import { enemyFireLine } from "./ai/index.ts";
-import { worldSceneryBlocksSegment, worldSceneryBodyContact } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { partsReach, worldParts } from "./convex.ts";
-import { crossbowContainsAttack } from "./earlyEncounterPatterns.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
-import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
-import {
-  activeCrossbowSector,
-  activeEnemyBeams,
-  ensureStation,
-  questGuardPlacementContext,
-} from "./flight/index.ts";
+import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "./needle/activity/index.ts";
-import { isNeedleRim, needleRimContact } from "./needle/contact/index.ts";
 import { inNeedleChannel, needleCourses, type NeedleGate } from "./needle/index.ts";
 import { NEEDLE_CADENCE, needleTrackedObjective } from "./needle/runtime/index.ts";
-import { shipBody } from "./shipBody.ts";
 import { stationsNear } from "./stations/index.ts";
 import {
   flightWorldContext,
@@ -307,226 +294,57 @@ describe("Needle contextual Use and automatic guidance", () => {
 });
 
 describe("Captain Cadence admission and outcome", () => {
-  describe("fires from the actual Crossbow and retains its clocks through Continue and a new flight", () => {
+  describe("fires from every side and retains its clocks through Continue and a new flight", () => {
     const stage = scenarioStages();
     const { id } = NEEDLE_CADENCE;
-    const into = (angle: number) => ({ x: Math.cos(angle), y: Math.sin(angle) });
-    type Boss = ReturnType<typeof nearCrossbow>;
-    type Phaser = Extract<
-      ReturnType<typeof enemyEquipmentDefinition>["hardpoints"][number],
-      { kind: "weapon" }
-    >;
     let model: GameModel;
     let flight: NonNullable<GameModel["state"]["flight"]>;
-    let boss: Boss;
-    let definition: ReturnType<typeof enemyEquipmentDefinition>;
-    let world: ReturnType<typeof flightWorldContext>;
-    let phaser: Phaser;
-    let placement: ReturnType<typeof questGuardPlacementContext>;
-    let clocks: NonNullable<Boss["enemy"]>["hardpoints"];
-    const tells = new Map<
-      number,
-      {
-        beam: ReturnType<typeof activeEnemyBeams>[number];
-        side: number;
-      }
-    >();
-    const fired = new Set<number>();
-    const warned = new Set<number>();
-    let frames = 0;
-    const place = (heading: number, radius: number) => {
-      const direction = into(heading);
-      flight.player = { x: boss.x + direction.x * radius, y: boss.y + direction.y * radius };
-      flight.velocity = { x: 0, y: 0 };
-    };
-    const berthBlocked = (requireSight: boolean) => {
-      const body = shipBody(flight.facing);
-      const target = worldPoint(world, boss, flight.player);
-      return flight.objects.some((object) => {
-        if (object.hp <= 0 || (object.kind !== "rock" && object.kind !== "debris")) {
-          return false;
-        }
-        const frame = placement.frameOf(object);
-        const drawn = placement.drawnOf(object);
-        if (
-          requireSight &&
-          worldSceneryBlocksSegment(world, object, boss, target, 0, frame, drawn)
-        ) {
-          return true;
-        }
-        return isNeedleRim(object)
-          ? needleRimContact({ body, position: flight.player, world }, object) !== null
-          : worldSceneryBodyContact(world, object, flight.player, body, frame, 0, drawn) !== null;
-      });
-    };
-    const budget = 12 / SIMULATION_STEP_SECONDS;
-    // Flies on from the last frame until a Phaser volley has fired on `sides` sides, or up to
-    // frame `last` within the scenario's 12-second budget.
-    const fly = (sides: number, last = budget) => {
-      for (; frames < Math.min(last, budget) && fired.size < sides; frames++) {
-        const sector = activeCrossbowSector(flight)!;
-        const side = Math.sign(sector.sector[0]);
-        if (sector.phase === "warning") {
-          warned.add(side);
-        }
-        const pending = activeEnemyBeams(flight).find(
-          (beam) => beam.ownerId === id && beam.kind === "phaser" && !beam.fired,
-        );
-        const heading = pending
-          ? sector.bearing
-          : sector.bearing + (sector.sector[0] + sector.sector[1]) / 2;
-        // Acquisition needs both a clear berth and sight through the live scenery.
-        // Once a tell locks, move into the safe lane and check only the berth.
-        const active = pending !== undefined || sector.phase === "active";
-        let clear = false;
-        if (active) {
-          const radius = side > 0 ? 245 : 185;
-          const berths = [0, -10, 10, -20, 20, -30, 30, -40, 40].map((offset) => radius + offset);
-          const headings = pending
-            ? [heading, heading - sector.laneHalfAngle / 2, heading + sector.laneHalfAngle / 2]
-            : [heading];
-          clear = headings.some((candidate) =>
-            [...berths, 165, 145, 125, ...(pending ? [310, 350, 390] : [])].some((distance) => {
-              place(candidate, distance);
-              return !berthBlocked(!pending);
-            }),
-          );
-        } else {
-          // The next warning covers the side Ada is on when it starts.
-          place(sector.phase === "pause" ? 2 * sector.bearing - heading : heading, 540);
-        }
-        if (!pending) {
-          const enemy = boss.enemy!;
-          const mount = enemy.hardpoints.find(({ id }) => id === phaser.id)!;
-          mount.aim = into(heading);
-          const volley = Math.floor((enemy.age + mount.cooldown) / phaser.fire.interval);
-          // Set up a legal drawn muzzle with enough room for the entire Phaser beam.
-          for (let slot = 0; slot < 24; slot++) {
-            const facing = into(heading + (slot * Math.PI) / 12);
-            const line = enemyFireLine(
-              definition,
-              CONTENT.tuning.flight.shipRadius * 2,
-              mount.id,
-              volley,
-              { ...enemy, facing },
-            );
-            if (!line) {
-              continue;
-            }
-            const range = WEAPON_REACH.enemy.phaser;
-            if (
-              crossbowContainsAttack(world, sector, {
-                from: line.origin,
-                screenRadius: BEAM.halfWidth,
-                travel: { x: line.aim.x * range, y: line.aim.y * range },
-              })
-            ) {
-              enemy.facing = facing;
-              break;
-            }
-          }
-        }
-        flight.shield = model.shieldMax;
-        model.step(SIMULATION_STEP_SECONDS, idle);
-        for (const beam of activeEnemyBeams(flight)) {
-          if (beam.kind !== "phaser" || beam.ownerId !== id) {
-            continue;
-          }
-          const tell = tells.get(beam.volley);
-          if (!tell) {
-            expect(clear).toBe(true);
-            expect(beam.fired).toBe(false);
-            expect(beam.age).toBeLessThan(PHASER_AIM_SECONDS);
-            expect(sector.phase).toBe("active");
-            expect(sector.fireRemaining).toBeGreaterThan(PHASER_AIM_SECONDS);
-            expect(beam.range).toBe(WEAPON_REACH.enemy.phaser);
-            expect(
-              crossbowContainsAttack(world, sector, {
-                from: beam.muzzle,
-                screenRadius: BEAM.halfWidth,
-                travel: { x: beam.direction.x * beam.range, y: beam.direction.y * beam.range },
-              }),
-            ).toBe(true);
-            tells.set(beam.volley, { beam: structuredClone(beam), side });
-            continue;
-          }
-          const { direction, end, muzzle, range } = tell.beam;
-          expect(beam).toMatchObject({ direction, end, muzzle, range });
-          if (beam.fired && pending?.volley === beam.volley) {
-            expect(clear).toBe(true);
-            expect(side).toBe(tell.side);
-            expect(sector.phase).toBe("active");
-            expect(beam.age).toBeGreaterThanOrEqual(PHASER_AIM_SECONDS);
-            const currentSector = activeCrossbowSector(flight)!;
-            const offset = worldDelta(world, currentSector.vertex, flight.player);
-            const lane = into(currentSector.bearing);
-            expect(offset.x * lane.x + offset.y * lane.y).toBeGreaterThan(
-              Math.hypot(offset.x, offset.y) * Math.cos(currentSector.laneHalfAngle),
-            );
-            expect(beam.impact).toBeUndefined();
-            fired.add(side);
-          }
-        }
-      }
-    };
-    const fireOn = (sides: number) => {
-      fly(sides);
-      expect(fired.size).toBeGreaterThanOrEqual(sides);
-    };
+    let clocks: NonNullable<ReturnType<typeof nearCrossbow>["enemy"]>["hardpoints"];
 
-    stage("admits Crossbow with Astra's warning before its first volley", () => {
+    stage("fires at Ada on each side of it, the side toward the Eye included", () => {
       model = completeEye(173);
       flight = model.state.flight!;
-      // Admit Crossbow beyond every mount's reach, so its first opportunity survives the warning.
-      boss = nearCrossbow(model, 540);
-      definition = enemyEquipmentDefinition(4, boss.enemy!);
-      world = flightWorldContext(flight);
-      const weapon = definition.hardpoints.find(
-        (part) => part.kind === "weapon" && part.fire.weapon === "phaser",
-      );
-      if (!weapon || weapon.kind !== "weapon") {
-        throw new Error("Crossbow must have a Phaser hardpoint");
+      const boss = nearCrossbow(model, 250);
+      const world = flightWorldContext(flight);
+      const exit = worldDelta(world, boss, needleCourses(flight)!.eye.path.at(-1)!);
+      const toward = Math.atan2(exit.y, exit.x);
+      for (const turn of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        const before = new Map(boss.enemy!.hardpoints.map(({ cooldown, id }) => [id, cooldown]));
+        let fired = false;
+        for (let step = 0; step < 6 / SIMULATION_STEP_SECONDS && !fired; step++) {
+          flight.player = {
+            x: boss.x + Math.cos(toward + turn) * 200,
+            y: boss.y + Math.sin(toward + turn) * 200,
+          };
+          flight.velocity = { x: 0, y: 0 };
+          flight.shield = model.shieldMax;
+          const phased = boss.enemy!.firePhasesInitialized;
+          model.step(SIMULATION_STEP_SECONDS, idle);
+          // Once the phases are set, a cooldown rises only when its mount fires.
+          for (const { cooldown, id } of boss.enemy!.hardpoints) {
+            fired ||= phased === true && cooldown > (before.get(id) ?? 0);
+            before.set(id, cooldown);
+          }
+        }
+        expect(fired, `${turn}`).toBe(true);
       }
-      phaser = weapon;
-      placement = questGuardPlacementContext(CONTENT, flight);
-      model.step(SIMULATION_STEP_SECONDS, idle);
-      expect(activeCrossbowSector(flight)?.phase).toBe("warning");
-      expect(boss.enemy?.firePhasesInitialized).toBeUndefined();
-      expect(model.conversation).toMatchObject({
-        speaker: "astra",
-        text: "Crossbow fires to one side at a time. Look for the marked lane.",
-      });
-    });
-    stage("fires a locked Phaser tell into the marked lane on the first side", () => fireOn(1));
-    // The other side's volley comes several seconds later; these stages hold every frame's tell
-    // and lane checks on the way.
-    stage("keeps the tell and lane checks toward the other side, through frame 200", () =>
-      fly(2, 200),
-    );
-    stage("keeps the tell and lane checks toward the other side, through frame 320", () =>
-      fly(2, 320),
-    );
-    stage("fires on the other side after warning each side, at full hull", () => {
-      fireOn(2);
-      expect(warned).toEqual(new Set([1, -1]));
-      expect(fired).toEqual(warned);
+      expect(boss.enemy!.earlyEncounter).toBeUndefined();
       expect(model.bossHud()).toMatchObject({
         captain: "Captain Cadence",
-        hull: definition.hp,
         id,
-        maxHull: definition.hp,
+        maxHull: 210,
         ship: "Crossbow",
       });
       clocks = structuredClone(boss.enemy!.hardpoints);
-      expect(clocks.find(({ id }) => id === phaser.id)!.cooldown).toBeGreaterThan(0);
     });
-    stage("starts the cycle again on a save that gives no side", () => {
+    stage("loads a save made while it fired by sectors", () => {
       const saved = model.saveDocument();
       const parked = saved.flight!.objects.find((object) => object.id === id)!.enemy!;
-      expect(Reflect.deleteProperty(parked.earlyEncounter!, "side")).toBe(true);
+      parked.earlyEncounter = { elapsed: 2, kind: "crossbow", side: 1 } as never;
       const resumed = relaunch(CONTENT, saved);
+      expect(capitalBossActor(resumed.state.flight!, id)?.enemy?.hardpoints).toEqual(clocks);
       resumed.step(SIMULATION_STEP_SECONDS, idle);
-      expect(activeCrossbowSector(resumed.state.flight!)?.phase).toBe("warning");
+      expect(resumed.bossHud()).toMatchObject({ id });
     });
     stage("retains the mount clocks through Continue, the disk and a new flight", () => {
       model = relaunch(CONTENT, model.save());

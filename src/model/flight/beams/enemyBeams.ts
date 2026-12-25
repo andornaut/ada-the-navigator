@@ -3,18 +3,8 @@ import type { GameContent, Vec } from "../../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS } from "../../../data/weaponCatalog.ts";
 import { magnitude } from "../../../lib/index.ts";
 import { enemyFireLine, type FireIntent } from "../../ai/index.ts";
-import {
-  advanceHammerTutorial,
-  authoredLanceAction,
-  crossbowAllowedPaths,
-  type CrossbowAttackPath,
-  type CrossbowSector,
-} from "../../earlyEncounterPatterns.ts";
-import {
-  EARLY_LANCE_MOUNT,
-  EARLY_LANCE_SECONDS,
-  pendingEarlyLance,
-} from "../../earlyEncounterRuntime.ts";
+import { advanceHammerTutorial, authoredLanceAction } from "../../earlyEncounterPatterns.ts";
+import { EARLY_LANCE_MOUNT, pendingEarlyLance } from "../../earlyEncounterRuntime.ts";
 import { BEAM_TIMING, type EnemyBeam } from "../../enemyBeamState.ts";
 import { enemyEquipmentDefinition } from "../../enemyEquipment.ts";
 import { shipBody } from "../../shipBody.ts";
@@ -34,16 +24,11 @@ export function rememberEarlyLance(
 ): void {
   const enemy = owner.enemy;
   const state = enemy?.earlyEncounter;
-  if (!enemy || (state?.kind !== "hammer" && state?.kind !== "crossbow")) {
+  if (!enemy || !state) {
     return;
   }
   if (kind === "fired" || kind === "cancelled") {
-    if (state.kind === "hammer") {
-      enemy.earlyEncounter = { ...advanceHammerTutorial(state, { kind }).state, kind: "hammer" };
-    } else {
-      const { elapsed, kind, side } = state;
-      enemy.earlyEncounter = { elapsed, kind, ...(side ? { side } : {}) };
-    }
+    enemy.earlyEncounter = { ...advanceHammerTutorial(state, { kind }).state, kind: "hammer" };
     return;
   }
   beam.authored = true;
@@ -55,10 +40,7 @@ export function rememberEarlyLance(
     offset: { ...beam.offset },
     volley: beam.volley,
   };
-  enemy.earlyEncounter =
-    state.kind === "hammer"
-      ? { ...advanceHammerTutorial(state, { kind, tell }).state, kind: "hammer" }
-      : { ...state, pendingLance: tell };
+  enemy.earlyEncounter = { ...advanceHammerTutorial(state, { kind, tell }).state, kind: "hammer" };
 }
 
 export function restoreEarlyLance(flight: FlightState, owner: SpaceObject | undefined): void {
@@ -89,16 +71,6 @@ export function activeEnemyBeams(flight: FlightState): readonly EnemyBeam[] {
 }
 
 interface EnemyBeamContact {
-  readonly crossbowFrame: (
-    flight: FlightState,
-    actor: SpaceObject,
-    elapsed: number,
-  ) => CrossbowSector | undefined;
-  readonly crossbowPath: (
-    flight: FlightState,
-    actor: SpaceObject,
-    path: CrossbowAttackPath,
-  ) => CrossbowAttackPath;
   readonly damage: (amount: number, flight: FlightState) => void;
   readonly obstacleStop: (
     flight: FlightState,
@@ -244,38 +216,15 @@ export function stepEnemyBeams(
       beam.range = viewportWidth / projectedLength(beam.direction);
       if (beam.authored) {
         const enemy = owner.enemy!;
-        const early = enemy.earlyEncounter;
-        // A due beam can fire before the end of this slice, even when the sector closes later in it.
-        const at = dt - Math.max(0, beam.age - EARLY_LANCE_SECONDS);
-        const sector =
-          early?.kind === "crossbow"
-            ? contact.crossbowFrame(flight, owner, early.elapsed + at)
-            : undefined;
-        const action = authoredLanceAction(
-          {
-            age: beam.age,
-            owner: {
-              disabled: enemy.disabled,
-              hp: owner.hp,
-              mountHp: enemy.hardpoints.some(({ id }) => id === beam.hardpointId) ? 1 : null,
-              salvaged: enemy.salvaged,
-            },
+        const action = authoredLanceAction({
+          age: beam.age,
+          owner: {
+            disabled: enemy.disabled,
+            hp: owner.hp,
+            mountHp: enemy.hardpoints.some(({ id }) => id === beam.hardpointId) ? 1 : null,
+            salvaged: enemy.salvaged,
           },
-          early?.kind === "crossbow" &&
-            !(
-              sector &&
-              crossbowAllowedPaths(flightWorldContext(flight), sector, {
-                fireBy: 0,
-                paths: [
-                  contact.crossbowPath(flight, owner, {
-                    from: beam.muzzle,
-                    screenRadius: LANCE_HIT_RADIUS,
-                    travel: { x: beam.direction.x * beam.range, y: beam.direction.y * beam.range },
-                  }),
-                ],
-              }).length
-            ),
-        );
+        });
         if (action === "cancel") {
           rememberEarlyLance(owner, beam, "cancelled");
           out.add(beam);

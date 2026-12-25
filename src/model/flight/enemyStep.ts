@@ -69,7 +69,6 @@ import {
 } from "../world/index.ts";
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
 import { launchBossWave } from "./bossEscorts.ts";
-import { crossbowAdmission, crossbowCycle } from "./crossbow.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
 import { enemyRelease } from "./flightAudio.ts";
 import {
@@ -577,19 +576,12 @@ export function enemies(
       ? { x: 0, y: 0 }
       : worldFlowAt(flightWorldContext(flight), flight.galaxy, object);
     const kind = earlyEncounterKind(flight.galaxy, object.id);
-    if (kind === "hammer" && !state.earlyEncounter) {
+    if (kind && !state.earlyEncounter) {
       state.earlyEncounter = { kind, phase: "ready" };
     }
-    if (
-      kind === "crossbow" &&
-      !state.earlyEncounter &&
-      (state.engaged || admissions.has(object.id))
-    ) {
-      state.earlyEncounter = crossbowCycle(flight, object, 0);
-    }
-    const early = state.earlyEncounter;
+    const early = kind && state.earlyEncounter;
     const lanceAvailable =
-      early?.kind === "hammer" &&
+      early !== undefined &&
       !state.disabled &&
       definition.hardpoints.some(
         (part) =>
@@ -598,33 +590,27 @@ export function enemies(
           part.fire.weapon === "chargedLance",
       ) &&
       state.hardpoints.some((part) => part.id === EARLY_LANCE_MOUNT);
-    if (early?.kind === "hammer" && early.phase === "ready" && !lanceAvailable) {
+    if (early?.phase === "ready" && !lanceAvailable) {
       state.earlyEncounter = { kind: "hammer", phase: "complete" };
     }
     let firstTellDue = false;
     let lanceFailed = false;
     const allowAttack =
-      kind === "crossbow"
-        ? crossbowAdmission(
-            { content, flight, viewportWidth: viewport.viewportWidth },
-            definition,
-            object,
-          )
-        : early?.kind === "hammer" && early.phase !== "complete"
-          ? (attack: EnemyAttackOpportunity) => {
-              const allowed =
-                !firstTellDue &&
-                hammerAllowsMount({ lanceAvailable, phase: early.phase }, attack.hardpointId);
-              if (allowed && lanceAvailable && attack.hardpointId === EARLY_LANCE_MOUNT) {
-                if (!magnitude(attack.aim)) {
-                  lanceFailed = true;
-                  return false;
-                }
-                firstTellDue = true;
+      early && early.phase !== "complete"
+        ? (attack: EnemyAttackOpportunity) => {
+            const allowed =
+              !firstTellDue &&
+              hammerAllowsMount({ lanceAvailable, phase: early.phase }, attack.hardpointId);
+            if (allowed && lanceAvailable && attack.hardpointId === EARLY_LANCE_MOUNT) {
+              if (!magnitude(attack.aim)) {
+                lanceFailed = true;
+                return false;
               }
-              return allowed;
+              firstTellDue = true;
             }
-          : undefined;
+            return allowed;
+          }
+        : undefined;
     const fireAt = pack === null ? undefined : flight.combat?.ambientFireAt?.[encounterOf(pack)];
     const fireDelay =
       fireAt === null
@@ -856,7 +842,7 @@ export function enemies(
           beam &&
           beam.kind === "lance" &&
           beam.hardpointId === EARLY_LANCE_MOUNT &&
-          (firstTellDue || early?.kind === "crossbow")
+          firstTellDue
         ) {
           rememberEarlyLance(object, beam, "started");
         }

@@ -45,7 +45,7 @@ function warningMark(origin: Vec, site: Vec): Segment[] {
 }
 
 /** Intersect a forward path with the viewport, optionally allowing room for its marks. */
-export function visibleDistances(
+function visibleDistances(
   inset: number,
   from: Vec,
   direction: Vec,

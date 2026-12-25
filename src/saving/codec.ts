@@ -276,27 +276,20 @@ function pendingEarlyLance(value: unknown): boolean {
   );
 }
 function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boolean {
-  // A save made while Manta's escorts took turns holds a state that nothing reads.
-  if (value === undefined || (isRecord(value) && value.kind === "manta")) {
+  // A save made while Manta's escorts took turns or Crossbow fired by sectors holds a state that
+  // nothing reads.
+  if (
+    value === undefined ||
+    (isRecord(value) && (value.kind === "manta" || value.kind === "crossbow"))
+  ) {
     return true;
   }
   if (!isRecord(value) || value.kind !== earlyEncounterKind(galaxy, id)) {
     return false;
   }
-  switch (value.kind) {
-    case "hammer":
-      return value.phase === "telling"
-        ? pendingEarlyLance(value.tell)
-        : (value.phase === "ready" || value.phase === "complete") && value.tell === undefined;
-    case "crossbow":
-      return (
-        isNonnegative(value.elapsed) &&
-        (value.side === undefined || value.side === 1 || value.side === -1) &&
-        (value.pendingLance === undefined || pendingEarlyLance(value.pendingLance))
-      );
-    default:
-      return false;
-  }
+  return value.phase === "telling"
+    ? pendingEarlyLance(value.tell)
+    : (value.phase === "ready" || value.phase === "complete") && value.tell === undefined;
 }
 function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
   if (

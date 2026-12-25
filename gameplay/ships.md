@@ -683,8 +683,6 @@ the optional ones included:
   it engages her again.
 - Archie's flagship keeps its siege speed and waypoint leash, so its escorts come
   for her. The longest gap applies to it while an escort lives.
-- Crossbow's clear lane and firing sectors turn with neither ship: they keep the
-  approach bearing and are centred on Crossbow wherever it moves.
 
 | Value | Setting                                                             | Used by       |
 | ----: | ------------------------------------------------------------------- | ------------- |
@@ -1207,8 +1205,8 @@ and restore with phase, actors, damage, casualties and shown cues through
 Continue. Re-entry follows each encounter's existing retention and reset rules.
 Directions and paths use shortest wrapped displacement. Telegraphs show the
 same geometry that constrains the attacks. Their meaning remains readable with
-reduced motion and without relying on colour alone. Each encounter's one-time
-Astra cue and its trigger are in
+reduced motion and without relying on colour alone. The one-time
+Astra cues and their triggers are in
 [Encounter timing cues](player-copy.md#encounter-timing-cues).
 
 ### Sunflower: Hammer tutorial
@@ -1231,43 +1229,9 @@ marker, release and pickup rules stay in force.
 
 ### Needle: Crossbow
 
-Keep Cadence's optional site outside the Eye and the disk route. Fix a central
-approach bearing from the capital's home to the Eye exit. Mark the clear lane
-around that bearing. A firing sector lies to either side of the
-approach bearing. Each warning covers the sector Ada is in as it starts, or the one
-nearer to her when she is in the clear lane. She escapes by crossing to the other
-side or into the lane. Each sector has a readable warning, a window in which
-existing weapons can start attacks, and a pause before the next warning, with the
-angles and times in the table below. Preserve the lance's
-normal tracking and lock tell within its sector. Allow a shot
-to start only when its tell and firing fit in its active window. The lane
-shows a gap in Crossbow's fire. The Eye and the disk route remain playable
-independently of it.
-
-No attack leaves the marked sector or enters the clear lane:
-
-- Judge each path from where its whole width, blast included, clears Crossbow's
-  drawn hull to its end. The mount can lie anywhere on the hull.
-- A fan drops only the bolts or pellets that would leave the sector and fires
-  the rest.
-- A mount whose attack is withheld stays ready and fires as soon as an attack
-  fits. It does not wait out another fire interval.
-- Mounts with the same weapon fire one after another, at least the stagger below
-  apart, so waiting mounts never fire together.
-- While Ada stays on the side being covered, within the attack share distance, an
-  attack is under way for at least the share of the fight below. An attack is a
-  tell, a beam or a shot in flight.
-
-| Value                         | Setting                                                  |
-| ----------------------------- | -------------------------------------------------------- |
-| Clear lane                    | Within 20 degrees on each side of the approach bearing   |
-| Firing sectors                | 20 to 180 degrees to either side of the approach bearing |
-| Warning per sector            | 1 second                                                 |
-| Attack window per sector      | 4 seconds                                                |
-| Pause before the next warning | 0.5 seconds                                              |
-| Stagger                       | At least 0.5 seconds between two mounts                  |
-| Attack share                  | At least 30% of the fight, warnings and pauses included  |
-| Attack share distance         | 170 to 270 world units from Ada to Crossbow              |
+Crossbow and its [escorts](#boss-escorts) use their usual attacks from every side.
+Keep Cadence's optional site outside the Eye and the disk route, which stay
+playable independently of it.
 
 ### Andromeda: Pip's courier route
 

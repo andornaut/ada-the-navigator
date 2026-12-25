@@ -26,7 +26,6 @@ import {
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
-import { NEEDLE_CADENCE } from "./needle/runtime/index.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { flightStationContext, type StationSite, worldStationInCell } from "./stations/index.ts";
 import type { FlightInput, FlightState, SpaceObject } from "./types.ts";
@@ -195,20 +194,6 @@ describe("arrival grace", () => {
       stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
     }
     expect(flight.shield).toBeLessThan(shieldMax);
-  });
-
-  it("starts no early encounter on sight while Ada is protected", () => {
-    const flight = createFlight(content, 4, 7, { known: [] });
-    flight.objects = [];
-    const boss = frigate(4, NEEDLE_CADENCE.id, { x: 200, y: 0 });
-    flight.objects.push(boss);
-    beginArrivalGrace(content, flight);
-    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
-    expect(arrivalGraceActive(flight)).toBe(true);
-    expect(boss.enemy!.earlyEncounter).toBeUndefined();
-    endArrivalGrace(flight);
-    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
-    expect(boss.enemy!.earlyEncounter).toMatchObject({ kind: "crossbow" });
   });
 
   it("keeps scenery bumps and hazards from damaging Ada during the grace", () => {

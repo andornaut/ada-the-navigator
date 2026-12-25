@@ -1,10 +1,6 @@
 import { isPositive } from "@andornaut/game-kit/runtime/json";
 
-import {
-  ANDROMEDA_REDACT,
-  NEEDLE_CADENCE,
-  SUNFLOWER_CAPITAL_BOSS,
-} from "../../data/capitalBosses.ts";
+import { ANDROMEDA_REDACT, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { type EnemyArchetype, STORY_FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING } from "../../data/phantom.ts";
@@ -53,7 +49,6 @@ import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beams/beamContact.ts";
 import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
 import { fireBeam } from "./beams/playerBeam.ts";
-import { crossbowCycle, crossbowFrame, crossbowPath } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
@@ -866,20 +861,8 @@ export function dronesNear(flight: FlightState): boolean {
 const offeredEarlyEncounterCue = new WeakSet<FlightState>();
 
 function earlyLeader(flight: FlightState): SpaceObject | undefined {
-  const id =
-    flight.galaxy === 1
-      ? SUNFLOWER_CAPITAL_BOSS.id
-      : flight.galaxy === 4
-        ? NEEDLE_CADENCE.id
-        : undefined;
-  return id ? flight.objects.find((object) => object.id === id) : undefined;
-}
-
-export function activeCrossbowSector(flight: FlightState) {
-  const owner = flight.galaxy === 4 ? earlyLeader(flight) : undefined;
-  const state = owner?.enemy?.earlyEncounter;
-  return owner && state?.kind === "crossbow" && !owner.enemy?.disabled
-    ? crossbowFrame(flight, owner, state.elapsed)
+  return flight.galaxy === 1
+    ? flight.objects.find((object) => object.id === SUNFLOWER_CAPITAL_BOSS.id)
     : undefined;
 }
 
@@ -910,7 +893,7 @@ function obstacleStop(
   return stop;
 }
 
-const enemyBeamContact = { crossbowFrame, crossbowPath, damage, obstacleStop, touchesAda };
+const enemyBeamContact = { damage, obstacleStop, touchesAda };
 
 /**
  * Fires Ada's weapon as often in a long slice as in short ones: its cooldown runs down in steps of
@@ -1078,10 +1061,6 @@ export function stepFlight(
         });
       }
       stepRingEmissions(slice, flight);
-    }
-    const earlyTiming = earlyOwner?.enemy?.earlyEncounter;
-    if (earlyOwner?.enemy && earlyTiming?.kind === "crossbow") {
-      earlyOwner.enemy.earlyEncounter = crossbowCycle(flight, earlyOwner, slice);
     }
     if (flight.phantom?.allies.length) {
       const allyMotion = {

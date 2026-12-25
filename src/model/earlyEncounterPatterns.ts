@@ -1,8 +1,6 @@
 import { LANCE_TELL } from "../data/enemyCatalog.ts";
 import { HEAVY_SIGNATURES } from "../data/enemySignatures.ts";
 import type { Vec } from "../data/types.ts";
-import { toScreen } from "../lib/index.ts";
-import { type WorldContext, worldDelta } from "./world/index.ts";
 
 type HammerTutorialPhase = "ready" | "telling" | "complete";
 
@@ -59,158 +57,6 @@ export function hammerAllowsMount(tutorial: HammerTutorial, hardpointId: string 
   );
 }
 
-export const CROSSBOW_WARNING = 1;
-const CROSSBOW_FIRE_END = CROSSBOW_WARNING + 4;
-/** Seconds between the attacks of two Crossbow mounts that carry the same weapon. */
-export const CROSSBOW_MOUNT_GAP = { heavyMissile: 1, other: 0.5 } as const;
-const CROSSBOW_CYCLE_SECONDS = CROSSBOW_FIRE_END + 0.5;
-const CROSSBOW_LANE_HALF_ANGLE = (20 * Math.PI) / 180;
-const CROSSBOW_OUTER_ANGLE = Math.PI;
-
-/** The side of the approach bearing a sector lies on, by the sign of its angles. */
-export type CrossbowSide = -1 | 1;
-
-interface CrossbowPattern {
-  /** World-space bearing from Crossbow's home toward the Eye exit. */
-  readonly bearing: number;
-  readonly laneHalfAngle: number;
-  readonly phase: "warning" | "active" | "pause";
-  /** Seconds remaining before the current sector stops accepting fire. */
-  readonly fireRemaining: number;
-  /** Ordered angle bounds relative to the bearing, shared with the warning view. */
-  readonly sector: readonly [min: number, max: number];
-}
-
-export function crossbowPattern(
-  world: WorldContext,
-  {
-    elapsed,
-    exit,
-    home,
-    side,
-  }: {
-    readonly elapsed: number;
-    readonly exit: Vec;
-    readonly home: Vec;
-    readonly side: CrossbowSide;
-  },
-): CrossbowPattern {
-  const time = elapsed % CROSSBOW_CYCLE_SECONDS;
-  const towardExit = worldDelta(world, home, exit);
-  return {
-    bearing: Math.atan2(towardExit.y, towardExit.x),
-    fireRemaining:
-      time >= CROSSBOW_WARNING && time < CROSSBOW_FIRE_END ? CROSSBOW_FIRE_END - time : 0,
-    laneHalfAngle: CROSSBOW_LANE_HALF_ANGLE,
-    phase: time < CROSSBOW_WARNING ? "warning" : time < CROSSBOW_FIRE_END ? "active" : "pause",
-    sector:
-      side > 0
-        ? [CROSSBOW_LANE_HALF_ANGLE, CROSSBOW_OUTER_ANGLE]
-        : [-CROSSBOW_OUTER_ANGLE, -CROSSBOW_LANE_HALF_ANGLE],
-  };
-}
-
-export interface CrossbowTimingState {
-  readonly elapsed: number;
-  readonly pendingLance?: PendingAuthoredLance;
-  /** The side this cycle covers. Absent on a save without one, whose cycle starts again. */
-  readonly side?: CrossbowSide;
-}
-
-interface CrossbowPlace {
-  readonly exit: Vec;
-  readonly home: Vec;
-  readonly player: Vec;
-  readonly vertex: Vec;
-}
-
-/** The side Ada is on, which in the clear lane is the side of the nearer sector. */
-export function crossbowSideOf(world: WorldContext, place: CrossbowPlace): CrossbowSide {
-  const bearing = worldDelta(world, place.home, place.exit);
-  return cross(bearing, worldDelta(world, place.vertex, place.player)) < 0 ? -1 : 1;
-}
-
-/** Runs the cycle on by `seconds`; each new warning covers the side Ada is on as it starts. */
-export function advanceCrossbow<State extends CrossbowTimingState>(
-  world: WorldContext,
-  seconds: number,
-  state: State,
-  place: CrossbowPlace,
-): State {
-  const elapsed = state.elapsed + seconds;
-  const cycle = (time: number) => Math.floor(time / CROSSBOW_CYCLE_SECONDS);
-  return cycle(elapsed) === cycle(state.elapsed)
-    ? { ...state, elapsed }
-    : { ...state, elapsed, side: crossbowSideOf(world, place) };
-}
-
-/** The same world-space vertex and angles are passed to the warning renderer. */
-export interface CrossbowSector extends CrossbowPattern {
-  readonly vertex: Readonly<Vec>;
-}
-
-export function crossbowSector(
-  world: WorldContext,
-  state: { readonly elapsed: number; readonly side: CrossbowSide },
-  frame: { readonly exit: Vec; readonly home: Vec; readonly vertex: Vec },
-): CrossbowSector {
-  return {
-    ...crossbowPattern(world, {
-      elapsed: state.elapsed,
-      exit: frame.exit,
-      home: frame.home,
-      side: state.side,
-    }),
-    vertex: frame.vertex,
-  };
-}
-
-export interface CrossbowAttackPath {
-  /** Where the attack clears Crossbow's drawn hull. */
-  readonly from: Readonly<Vec>;
-  /** Actual world displacement from there to the end of the attack, without wrapping its length. */
-  readonly travel: Readonly<Vec>;
-  /** The collision half-width or shot radius in rendered coordinates. */
-  readonly screenRadius: number;
-}
-
-function cross(first: Readonly<Vec>, second: Readonly<Vec>): number {
-  return first.x * second.y - first.y * second.x;
-}
-
-/** A projected convex sector contains a swept disc iff both ends clear both boundary lines. */
-export function crossbowContainsAttack(
-  world: WorldContext,
-  sector: CrossbowSector,
-  path: CrossbowAttackPath,
-): boolean {
-  const start = toScreen(worldDelta(world, sector.vertex, path.from));
-  const travel = toScreen(path.travel);
-  const end = { x: start.x + travel.x, y: start.y + travel.y };
-  const bounds = sector.sector.map((angle) => {
-    const heading = sector.bearing + angle;
-    return toScreen({ x: Math.cos(heading), y: Math.sin(heading) });
-  });
-  const lower = bounds[0]!;
-  const upper = bounds[1]!;
-  const lowerPad = path.screenRadius * Math.hypot(lower.x, lower.y);
-  const upperPad = path.screenRadius * Math.hypot(upper.x, upper.y);
-  return [start, end].every(
-    (point) => cross(lower, point) > lowerPad && cross(point, upper) > upperPad,
-  );
-}
-
-/** The indices of the paths that stay in the sector, or none when the attack misses the window. */
-export function crossbowAllowedPaths(
-  world: WorldContext,
-  sector: CrossbowSector,
-  { fireBy, paths }: { readonly fireBy: number; readonly paths: readonly CrossbowAttackPath[] },
-): readonly number[] {
-  return sector.phase === "active" && fireBy >= 0 && fireBy < sector.fireRemaining
-    ? paths.flatMap((path, index) => (crossbowContainsAttack(world, sector, path) ? [index] : []))
-    : [];
-}
-
 interface AuthoredLanceStatus {
   readonly age: number;
   /** Null covers an absent or paged-out owner; hp is the live hull, before this shot fires. */
@@ -224,22 +70,15 @@ interface AuthoredLanceStatus {
 
 type AuthoredLanceAction = "cancel" | "track" | "lock" | "fire";
 
-/**
- * Read after advancing beam age. Run again with the actual tracked line before showing or firing
- * Crossbow's tell. Omit the sector result for an ordinary Hammer tracking or lock update.
- */
-export function authoredLanceAction(
-  { age, owner }: AuthoredLanceStatus,
-  sectorBlocksLine = false,
-): AuthoredLanceAction {
+/** Read after advancing beam age. */
+export function authoredLanceAction({ age, owner }: AuthoredLanceStatus): AuthoredLanceAction {
   if (
     !owner ||
     owner.hp <= 0 ||
     owner.disabled ||
     owner.salvaged ||
     owner.mountHp === null ||
-    owner.mountHp <= 0 ||
-    sectorBlocksLine
+    owner.mountHp <= 0
   ) {
     return "cancel";
   }

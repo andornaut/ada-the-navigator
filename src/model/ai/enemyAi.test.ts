@@ -846,59 +846,6 @@ describe("enemy rules", () => {
     expect(resumed.fire).toEqual([]);
   });
 
-  it("keeps a held mount ready, and fires it on the next step that allows it", () => {
-    const definition = mixedMechanismDefinition();
-    const state = { ...spawn("capital", definition), firePhasesInitialized: true as const };
-    const unrestricted = stepEnemy(definition, observation(state), state);
-    const ofFan = (result: typeof unrestricted) =>
-      result.fire.filter(({ weapon }) => weapon === "multiLaser");
-    const mounts = new Set(ofFan(unrestricted).map(({ hardpointId }) => hardpointId));
-    expect(mounts.size).toBeGreaterThan(0);
-    let held = state as EnemyState;
-    for (let step = 0; step < 3; step++) {
-      const result = stepEnemy(
-        definition,
-        {
-          ...observation(held),
-          allowAttack: ({ profile }) => (profile.weapon === "multiLaser" ? "hold" : true),
-        },
-        held,
-      );
-      expect(ofFan(result)).toEqual([]);
-      held = result.state;
-      for (const part of held.hardpoints) {
-        if (mounts.has(part.id)) {
-          expect(part.cooldown).toBe(0);
-        }
-      }
-    }
-    const released = stepEnemy(definition, observation(held), held);
-    expect(new Set(ofFan(released).map(({ hardpointId }) => hardpointId))).toEqual(mounts);
-  });
-
-  it("fires only the allowed shots of a fan and spends its interval", () => {
-    const definition = mixedMechanismDefinition();
-    const state = { ...spawn("capital", definition), firePhasesInitialized: true as const };
-    const unrestricted = stepEnemy(definition, observation(state), state);
-    const partial = stepEnemy(
-      definition,
-      {
-        ...observation(state),
-        allowAttack: ({ profile }) => (profile.weapon === "multiLaser" ? [0] : true),
-      },
-      state,
-    );
-    const mounts = new Set<string | null>();
-    const expected = unrestricted.fire.filter(({ hardpointId, weapon }) => {
-      const first = !mounts.has(hardpointId);
-      mounts.add(hardpointId);
-      return weapon !== "multiLaser" || first;
-    });
-    expect(expected.length).toBeLessThan(unrestricted.fire.length);
-    expect(partial.fire).toEqual(expected);
-    expect(partial.state.hardpoints).toEqual(unrestricted.state.hardpoints);
-  });
-
   it.each(["capital"] as const)(
     "aims every %s bolt and missile from its own muzzle before applying spread",
     (archetype) => {
