@@ -268,7 +268,7 @@ Each galaxy's pool fills job titles with its own items.
 | --------- | ------------------------------------- | ------------------------------------ | ----------------------------------- |
 | Sunflower | seeds, spare parts, a message         | a seed pod, a scrap barge            | a toolbox, a watering can           |
 | Whirlpool | song shells, star maps, a message     | a current skimmer, a pod             | a music shell, a whale-call whistle |
-| Needle    | thread spools, glass beads, a message | a stuck glider, a pod                | a weaving shuttle, a silver bell    |
+| Needle    | thread spools, glass beads, a message | a stuck saucer, a pod                | a weaving shuttle, a silver bell    |
 | Andromeda | beacon parts, mail, a message         | a lost courier, a drifting lamp buoy | a courier's badge, a lantern        |
 | Cartwheel | ore samples, drill bits, a message    | an ore pod, a stuck hauler           | a lucky charm, a helmet             |
 | Phantom   | none                                  | a traveler's pod                     | none                                |
