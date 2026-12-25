@@ -7,7 +7,7 @@ import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import { ASTEROID_FIELDS } from "../data/chunkCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { Silhouette } from "./asteroids.ts";
+import { ASTEROID_SHAPES, type Silhouette } from "./asteroids.ts";
 import { partsReach } from "./convex.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -126,9 +126,9 @@ for (const [galaxy, file] of [
   }
 }
 
-/** The widest screen reach of any traveling debris piece's silhouette. */
-export const DEBRIS_DRAWN_REACH = Math.max(
-  0,
+/** The widest screen reach of any rock's or traveling debris piece's silhouette. */
+export const SCENERY_DRAWN_REACH = Math.max(
+  ...[...ASTEROID_SHAPES.values()].map(({ silhouette }) => silhouette.reach),
   ...[...OUTLINES.values()].flatMap(({ pieces }) => pieces.map(({ reach }) => reach)),
 );
 

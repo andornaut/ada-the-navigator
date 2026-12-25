@@ -135,6 +135,7 @@ describe("scenery push-out in a notch", () => {
       (_, at) => grooveContact(at),
       (normal) => normals.push(normal),
       position,
+      RADIUS,
     );
     expect(grooveContact(position)).toBeNull();
     // Up the groove's opening, the only way clear of both walls.
@@ -155,6 +156,7 @@ describe("scenery push-out in a notch", () => {
       rockContact,
       (normal) => normals.push(normal),
       position,
+      RADIUS,
       () => {
         returned = true;
       },
@@ -176,6 +178,7 @@ describe("scenery push-out in a notch", () => {
       contactOf,
       (normal) => normals.push(normal),
       position,
+      RADIUS,
       () => {
         position.x = 0;
         position.y = 60;
@@ -192,13 +195,13 @@ describe("scenery push-out in a notch", () => {
   it("leaves a stuck body where the passes end when no move start is given", () => {
     const { contactOf, flight } = notched(SLOT);
     const position = { x: 0, y: 0 };
-    resolveScenery(scenery, flight, contactOf, () => undefined, position);
+    resolveScenery(scenery, flight, contactOf, () => undefined, position, RADIUS);
     expect(position.y).toBe(0);
     expect(unionContact(SLOT, position, RADIUS)).not.toBeNull();
   });
 });
 
-it("tests only flight objects a reach can touch, and every additional object", () => {
+it("tests only the objects a reach can touch, additional ones too", () => {
   const rock = (id: string, x: number): SpaceObject => ({
     hp: 9,
     id,
@@ -209,16 +212,16 @@ it("tests only flight objects a reach can touch, and every additional object", (
   });
   const flight = flightWith(rock("near", 30));
   flight.objects.push(rock("far", 400));
-  const rim = rock("rim", 900);
-  const bounded = { ...scenery, drawnReach: 50 };
+  const rim = rock("rim", 40);
+  const farRim = rock("far-rim", 900);
   const tested: string[] = [];
   const contactOf: SceneryContactOf = (object) => {
     tested.push(object.id);
     return null;
   };
-  resolveScenery(bounded, flight, contactOf, () => undefined, { x: 0, y: 0 }, undefined, [rim], 12);
+  resolveScenery(scenery, flight, contactOf, () => undefined, { x: 0, y: 0 }, 12, undefined, [
+    rim,
+    farRim,
+  ]);
   expect(tested).toEqual(["near", "rim"]);
-  tested.length = 0;
-  resolveScenery(bounded, flight, contactOf, () => undefined, { x: 0, y: 0 }, undefined, [rim]);
-  expect(tested).toEqual(["near", "far", "rim"]);
 });

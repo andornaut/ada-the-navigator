@@ -563,7 +563,6 @@ export function enemies(
             {
               ...flightWorldContext(flight),
               drawnOf: (entry) => drawnOf(flight, entry),
-              drawnReach: sceneryResolution.drawnReach,
               frameOf: (entry) => frameOf(flight, entry),
               // A miner checks its traced rock at the edge gap instead of the avoidance berths.
               ...(minerOffset !== null && state.miner?.rock
@@ -873,16 +872,7 @@ export function enemies(
       }
       const point = { x: object.x, y: object.y };
       const { contactOf, reach } = shipSceneryContact(flight, object);
-      resolveScenery(
-        sceneryResolution,
-        flight,
-        contactOf,
-        onContact,
-        point,
-        undefined,
-        undefined,
-        reach,
-      );
+      resolveScenery(sceneryResolution, flight, contactOf, onContact, point, reach);
       // A ship wedged between rocks leaves them over several steps rather than jump in view.
       const moved = { x: point.x - object.x, y: point.y - object.y };
       const share = Math.min(1, (CONTACT_PUSH_SPEED * dt) / steps / (magnitude(moved) || 1));

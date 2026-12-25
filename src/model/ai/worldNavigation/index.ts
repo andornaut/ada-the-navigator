@@ -21,6 +21,7 @@ import {
   partsReach,
   worldParts,
 } from "../../convex.ts";
+import { SCENERY_DRAWN_REACH } from "../../debrisBody.ts";
 import { enemyHullByFacing } from "../../enemyBody.ts";
 import type { SpaceObject } from "../../types.ts";
 import {
@@ -36,8 +37,6 @@ import { navigationLookAhead } from "../prediction.ts";
 
 interface NavigationWorld extends WorldContext {
   readonly drawnOf: (object: SpaceObject) => Silhouette | null;
-  /** The widest reach `drawnOf` can return, which rules out far obstacles before it is asked. */
-  readonly drawnReach?: number;
   readonly frameOf: (object: SpaceObject) => number;
   /** A rock a miner traces: it is checked at `clearance` at most instead of the berths. */
   readonly traced?: { readonly clearance: number; readonly id: string };
@@ -321,14 +320,13 @@ export function worldNavigationQuery(
   const berthReach = hullRadius + ENEMY_AVOIDANCE.clearance;
   /** Whether an object is certainly out of reach over the look-ahead, whatever its silhouette. */
   const far = (object: SpaceObject): boolean =>
-    context.drawnReach !== undefined &&
     worldApart(
       context,
       enemy.position,
       object,
       reach +
         (object.velocity ? Math.hypot(object.velocity.x, object.velocity.y) * lookAhead : 0) +
-        (Math.max(context.drawnReach, object.radius) + berthReach) * Math.SQRT2,
+        (Math.max(SCENERY_DRAWN_REACH, object.radius) + berthReach) * Math.SQRT2,
     );
   const candidates = objects.filter(
     (object) =>

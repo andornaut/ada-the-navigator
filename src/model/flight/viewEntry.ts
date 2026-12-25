@@ -112,7 +112,7 @@ function overlaps(
       return (
         other.hp > 0 &&
         sceneryResolution.kinds.includes(other.kind) &&
-        !farScenery(sceneryResolution, world, reach, object, other) &&
+        !farScenery(world, reach, object, other) &&
         contactOf(
           other,
           object,

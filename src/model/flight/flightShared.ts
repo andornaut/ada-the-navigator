@@ -7,9 +7,9 @@ import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { ENEMY_PERCEPTION } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import type { EnemyState } from "../ai/index.ts";
-import { ASTEROID_SHAPES, scenerySilhouette, type Silhouette } from "../asteroids.ts";
+import { scenerySilhouette, type Silhouette } from "../asteroids.ts";
 import { partsReach, worldParts } from "../convex.ts";
-import { DEBRIS_DRAWN_REACH, debrisSilhouette } from "../debrisBody.ts";
+import { debrisSilhouette } from "../debrisBody.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { readPendingPhantomEncounter } from "../phantom/pending/index.ts";
 import { requiredPlanActors } from "../requiredEncounterPlans.ts";
@@ -46,13 +46,7 @@ export function frameOf(flight: FlightState, object: SpaceObject): number {
   return sceneryFrames.frame(flight, reducedMotions.get(flight) ?? false, object);
 }
 
-/** The widest screen reach `drawnOf` can return. */
-const DRAWN_REACH = Math.max(
-  DEBRIS_DRAWN_REACH,
-  ...[...ASTEROID_SHAPES.values()].map(({ silhouette }) => silhouette.reach),
-);
-
-export const projectileScenery = { drawnOf, drawnReach: DRAWN_REACH, frameOf };
+export const projectileScenery = { drawnOf, frameOf };
 
 /** Whether a point lies inside an existing friendly protected place. */
 export function pendingRequiredRoutes(flight: FlightState): readonly RequiredWorldReservation[] {

@@ -143,9 +143,9 @@ export function movePilot(
     contactOf,
     onContact,
     flight.player,
+    scenery.contactReach,
     undefined,
     needleRims(flight),
-    scenery.contactReach,
   );
   // A current's flow adds drift outside Ada's physics and speed cap.
   const drift = pilotCurrentDrift(flight, normalPhysics.maxSpeed, dt);
@@ -162,12 +162,12 @@ export function movePilot(
       contactOf,
       onContact,
       flight.player,
+      scenery.contactReach,
       () => {
         flight.player.x = before.x;
         flight.player.y = before.y;
       },
       needleRims(flight),
-      scenery.contactReach,
     );
     canonicalPosition(flight, flight.player);
     const afterKey = flightChunkKey(content, flight, flight.player);
@@ -200,12 +200,12 @@ export function movePilot(
       contactOf,
       onContact,
       flight.player,
+      scenery.contactReach,
       () => {
         settled();
         flight.facing = turnedFrom;
       },
       needleRims(flight),
-      scenery.contactReach,
     );
   }
   return start;

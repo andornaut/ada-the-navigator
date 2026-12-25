@@ -15,7 +15,6 @@ export const shotRadius = (shot: Pick<Shot, "projectile">) =>
 
 interface ProjectileScenery {
   readonly drawnOf: (flight: FlightState, object: SpaceObject) => Silhouette | null;
-  readonly drawnReach?: number;
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
@@ -28,7 +27,7 @@ export function projectileSceneryContact(
   radius: number,
 ) {
   const world = flightWorldContext(flight);
-  if (farScenery(scenery, world, radius, at, object)) {
+  if (farScenery(world, radius, at, object)) {
     return null;
   }
   const drawn = scenery.drawnOf(flight, object);

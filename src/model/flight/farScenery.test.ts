@@ -4,7 +4,6 @@ import { ASTEROID_SHAPES } from "../asteroids.ts";
 import { inNeedleChannel, type NeedleCourse } from "../needle/geometry.ts";
 import type { SpaceObject } from "../types.ts";
 import { worldDistance } from "../world/index.ts";
-import { sceneryResolution } from "./flightShared.ts";
 import { farScenery } from "./sceneryResolution.ts";
 
 const rock = (asteroid: string, x: number, y: number): SpaceObject => ({
@@ -33,7 +32,7 @@ describe("far scenery", () => {
             -1990 + Math.sin(angle) * distance,
           );
           const at = { x: 1990, y: -1990 };
-          if (farScenery(sceneryResolution, world, reach, at, object)) {
+          if (farScenery(world, reach, at, object)) {
             ruledOut++;
             expect(worldDistance(world, at, object)).toBeGreaterThan(bound);
           }

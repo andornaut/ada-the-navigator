@@ -186,8 +186,8 @@ export function settleAda(
     adaContact(flight),
     adaSceneryContact(content, null, flight),
     flight.player,
+    ADA_CONTACT_REACH,
     undefined,
     needleRims(flight),
-    ADA_CONTACT_REACH,
   );
 }
