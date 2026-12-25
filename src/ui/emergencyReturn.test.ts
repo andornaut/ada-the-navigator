@@ -94,6 +94,7 @@ function setup(bare = false) {
   const play = vi.fn();
   feedback.baseline(model.state);
   const scene = {
+    ahead: { frame: vi.fn() },
     cameras: {
       main: {
         height: 720,
@@ -179,6 +180,8 @@ function setup(bare = false) {
     SCREEN,
     SIMULATION_STEP_SECONDS,
     TELEPORT_DISTANCE,
+    aheadGalaxy: () => null,
+    aheadPage: () => ({ hidden: false, saveData: false }),
     cameraWorldView,
     coarsePointer: () => false,
     coverShip: vi.fn(),
