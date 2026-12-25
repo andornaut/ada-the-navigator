@@ -41,7 +41,7 @@ import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { mapScreenLabels } from "../ui/map/index.ts";
 import type { PauseState } from "../ui/pause/index.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
-import { loadGalaxyArt, preloadTravelArt } from "./sceneAssets.ts";
+import { loadGalaxyArt, preloadTravelArt, readSceneryArt } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import {
   exitOffered,
@@ -142,6 +142,7 @@ vi.mock("./sceneAssets.ts", async (original) => ({
   ...(await original<typeof import("./sceneAssets.ts")>()),
   loadGalaxyArt: vi.fn(),
   preloadTravelArt: vi.fn(),
+  readSceneryArt: vi.fn(),
 }));
 vi.mock("./sceneJump.ts", async (original) => {
   const actual = await original<typeof import("./sceneJump.ts")>();
@@ -669,7 +670,6 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     const model = { galaxyMapOpen: true, state, storyView: null as unknown };
     const scene = {
       afterFlightDraw: vi.fn(),
-      arrival: { begin: vi.fn(), end: vi.fn(), opensIn: vi.fn() },
       emergencyReturn: { active: false },
       entryCurrent: vi.fn(() => true),
       galaxies: { show: vi.fn() },
@@ -752,13 +752,13 @@ it.each([false, true])(
     const afterFlightDraw = vi
       .fn<(flight: typeof destination, ready: () => void) => () => void>()
       .mockReturnValue(cancelDraw);
-    const arrival = { begin: vi.fn(), end: vi.fn(), opensIn: vi.fn() };
+    const load = { isLoading: vi.fn(() => false) };
     const scene = {
       afterFlightDraw,
-      arrival,
       emergencyReturn: { active: false },
       entryCurrent: () => true,
       feedbackSound: { playWarp: vi.fn() },
+      load,
       model,
       quantum: { play },
       reducedMotion,
@@ -815,8 +815,6 @@ it.each([false, true])(
       destination,
       destination.player,
     );
-    // Only the cinematic warp covers the flight long enough to draw it part by part.
-    expect(arrival.begin).toHaveBeenCalledTimes(reducedMotion ? 0 : 1);
     expect(options.arrivalReady?.()).toBe(false);
     expect(options.arrivalReady?.()).toBe(false);
     expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
@@ -826,12 +824,13 @@ it.each([false, true])(
     const [, rendered] = afterFlightDraw.mock.calls[0]!;
     rendered();
     expect(options.arrivalReady?.()).toBe(true);
-    options.onArrival?.(460);
-    expect(arrival.opensIn).toHaveBeenCalledExactlyOnceWith(460);
-    expect(arrival.end).not.toHaveBeenCalled();
+    options.onArrival?.();
+    expect(readSceneryArt).not.toHaveBeenCalled();
+    load.isLoading.mockReturnValue(true);
+    options.onArrival?.();
+    expect(readSceneryArt).toHaveBeenCalledExactlyOnceWith(scene);
 
     options.onDone();
-    expect(arrival.end).toHaveBeenCalled();
     expect(blocked()).toBe(false);
     if (reducedMotion) {
       expect(setJumpView).not.toHaveBeenCalled();
@@ -1745,7 +1744,6 @@ function cheatScene(model: GameModel) {
   const storage = storageFixture({}, values);
   const port = Object.assign(storage, { write: vi.spyOn(storage, "write") });
   const scene = {
-    arrival: { begin: vi.fn(), end: vi.fn(), opensIn: vi.fn() },
     controls: { closePause: vi.fn(), closeSettings: vi.fn(), reset: vi.fn(), setGains: vi.fn() },
     emergencyReturn: { active: false },
     entropy: vi.fn(() => 173),

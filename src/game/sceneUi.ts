@@ -132,6 +132,7 @@ import {
   preloadTravelArt,
   publishCoreShards,
   readEnemyArt,
+  readSceneryArt,
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
@@ -1291,18 +1292,15 @@ export function jumpThrough(
   let cancelDraw: (() => void) | undefined;
   let destinationDrawn = false;
   jump.disposeArrival = () => {
-    scene.arrivalAhead = false;
     jump.blockInput = false;
     if (liveWarp) {
       setJumpView(scene, 1, 0);
     }
     cancelDraw?.();
-    scene.arrival.end();
   };
   jump.blockInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
   scene.jumping = true;
   prepare?.();
-  scene.arrivalAhead = Boolean(prepare);
   const arrivalReady = () =>
     destinationDrawn ||
     !destinationFlight ||
@@ -1324,7 +1322,12 @@ export function jumpThrough(
     destination: () => jumpScene(scene, cinematic, continuing),
     ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
     emergency: false,
-    onArrival: (coveredMs) => scene.arrival.opensIn(coveredMs),
+    onArrival: () => {
+      if (scene.load.isLoading()) {
+        // The rest of the galaxy's art may load on after the warp opens.
+        readSceneryArt(scene);
+      }
+    },
     onCover: () => coverShip(scene),
     onDone: () => {
       jump.disposeArrival?.();
@@ -1340,7 +1343,6 @@ export function jumpThrough(
     },
     onPhase: (phase) => scene.feedbackSound.playWarp(phase),
     onSwitch: () => {
-      scene.arrivalAhead = false;
       if (
         scene.settingsOpen ||
         scene.model !== sourceModel ||
@@ -1354,9 +1356,6 @@ export function jumpThrough(
           const flight = scene.model.state.flight;
           if (flight) {
             destinationFlight = flight;
-            if (cinematic) {
-              scene.arrival.begin();
-            }
             cancelDraw = scene.afterFlightDraw(flight, () => {
               destinationDrawn = true;
             });

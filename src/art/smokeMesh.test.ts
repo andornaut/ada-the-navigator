@@ -17,7 +17,7 @@ const LAYOUT = trailLayout(TRAIL_RULES, 11, PLACES);
 const build = () =>
   readSmoke(DATA)!
     .parts(LAYOUT, TRAIL_RULES)
-    .map(({ build: make }) => make(() => false)!);
+    .map(({ build: make }) => make());
 const ALL = { bottom: 1e5, left: -1e5, right: 1e5, top: -1e5 };
 
 interface Corner {
@@ -54,17 +54,6 @@ const enclosed = (ribbon: SmokeRibbon) => {
   }, 0);
   return Math.abs(twice) / 2;
 };
-
-it("builds the same part a piece at a time", () => {
-  const [plan] = readSmoke(DATA)!.parts(LAYOUT, TRAIL_RULES);
-  let calls = 1;
-  let part = plan!.build(() => true);
-  for (; !part; calls++) {
-    part = plan!.build(() => true);
-  }
-  expect(calls).toBeGreaterThan(ART.bank.wisps.length);
-  expect(part.vertices).toEqual(build()[0]!.vertices);
-});
 
 describe("readSmokeArt", () => {
   it("rejects data it cannot draw", () => {

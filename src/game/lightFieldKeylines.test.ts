@@ -337,10 +337,6 @@ describe("a silhouette's texture", () => {
           name,
         );
       }
-      const waits = () => false;
-      expect(
-        keylineSilhouette(scene as never, { frame: { ...frame, name: "third" } } as never, waits),
-      ).toBeUndefined();
       const [key, texels, width, height] = addUint8Array.mock.calls[0]!;
       expect([key, width, height]).toEqual(["first", 3, 4]);
       const alpha = Array.from({ length: 12 }, (_, index) => texels[index * 4 + 3]);

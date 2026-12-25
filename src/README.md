@@ -233,26 +233,19 @@ so it reads on every galaxy's field.
 
 Home and the galaxy map load the jump they offer ahead of it
 ([`src/game/sceneAhead.ts`](game/sceneAhead.ts)): the galaxy Continue opens,
-with the art around Ada and the parts of the flight's first frame, or the
-galaxy selected on the map. Loading starts once the choice has stayed the same
-for 300 ms with the page untouched and its own files in, takes at most 3 ms of
-a frame and nothing in a late one, and shows no bar. Another choice, or
-leaving, drops what has not started, and one galaxy loaded ahead but not flown
+with the art around Ada, or the galaxy selected on the map. Loading starts once
+the choice has stayed the same for 300 ms with the page untouched and its own
+files in, takes at most 3 ms of a frame and nothing in a late one, and shows no
+bar. Another choice, or leaving, drops what has not started, and one galaxy loaded ahead but not flown
 keeps its textures at most. The jump queues only what is left, so it is the
 same with none of the art here. Once a file fails, loading ahead stops until
 another choice or a touch, and the jump asks for the missing files again. A
 hidden page and a browser that asks to save data load nothing ahead.
 
-From the tap on Jump until the warp covers the map, each frame gives 6 ms to
-the new galaxy's world, and once that is done, to one part of its first frame.
-
-A jump's warp covers the new flight for its first frames, and those spread the
-work of drawing it ([`src/game/coveredArrival.ts`](game/coveredArrival.ts)):
-the flight, its backdrop and its outlines first draw one frame after another,
-and art made once is made one piece a frame. 60 ms before the warp opens the
-flight draws in full, whatever is left, with the landmarks, debris and trails
-whose art is here: they load before a galaxy's other sheets. Reduced motion
-covers too few frames for this, so its first frame draws everything.
+The first frame of a new flight draws all of it under the jump's cover, except
+the trails, whose parts are built one a frame. As the warp is about to open, the
+landmarks, debris and trails whose art is here are read: they load before a
+galaxy's other sheets.
 
 Both pages link `/manifest.webmanifest`, which installs the game at `/play/`.
 The build writes each icon in `src/build/pages/icons.ts` again under a content-hashed

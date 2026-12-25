@@ -16,7 +16,7 @@ const PLACE = { x: 4000, y: -9000 };
 const LAYOUT = trailLayout(TRAIL_RULES, 11, [{ id: "growers", place: PLACE }]);
 const { arms: ARMS } = LAYOUT.trails[0]!;
 const build = () =>
-  seedDriftParts(ART, ATLAS, LAYOUT, TRAIL_RULES).map(({ build: make }) => make(() => false)!);
+  seedDriftParts(ART, ATLAS, LAYOUT, TRAIL_RULES).map(({ build: make }) => make());
 const fill = (part: SeedDriftPart, seconds: number, view: FeatureView) =>
   part.fill({ ...view, cleared: 0, seconds });
 

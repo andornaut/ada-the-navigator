@@ -48,7 +48,6 @@ import { bakeScale, bakeTexture, rockTexture } from "./sceneAssets.ts";
 type BackdropContext = Pick<
   GameScene,
   | "add"
-  | "arrival"
   | "asteroidArt"
   | "backdropImage"
   | "backdropItems"
@@ -231,121 +230,6 @@ function skyTexture(
   return key;
 }
 
-type WebGLRenderer = Renderer.WebGL.WebGLRenderer;
-type ProgramManager = Renderer.WebGL.ProgramManager;
-type QuadNode = Renderer.WebGL.RenderNodes.BatchHandlerQuad;
-
-/** Compiles the program a node draws with as it is set up now, or reports that it is there. */
-function compile(renderer: WebGLRenderer, programs: ProgramManager): boolean {
-  const factory = renderer.shaderProgramFactory;
-  type Key = Parameters<typeof factory.getKey>;
-  const { additions, base, features } = programs.currentConfig as {
-    additions: Key[1];
-    base: Key[0];
-    features: Key[2];
-  };
-  if (factory.has(factory.getKey(base, additions, features))) {
-    return false;
-  }
-  programs.getCurrentProgramSuite();
-  return true;
-}
-
-/**
- * Compiles one program a flight draws with, and returns whether it did. Phaser has one for each
- * count of textures in a batch and compiles it in the frame that first draws it. `singles` is the
- * batch node of the backdrop's meshes.
- */
-function warmProgram(scene: BackdropContext, singles: string): boolean {
-  const renderer = scene.game.renderer as WebGLRenderer;
-  const { renderNodes } = renderer;
-  for (const [name, counts] of [
-    ["BatchHandlerQuad", [2, 3, 4, 5]],
-    [singles, [1, 2, 3, 4]],
-  ] as const) {
-    const node = renderNodes.getNode(name) as QuadNode;
-    for (const count of counts) {
-      if (count <= node.maxTexturesPerBatch) {
-        node.finalizeTextureCount(count);
-        if (compile(renderer, node.programManager)) {
-          return true;
-        }
-      }
-    }
-  }
-  const shape = renderNodes.getNode("BatchHandlerShape") as QuadNode;
-  return compile(renderer, shape.programManager);
-}
-
-/**
- * Does one part of a jump's first frame of flight while the jump still shows its source, one a
- * call: a shader program, the sky, a cluster or planet in view of the flight that Continue
- * restores, a mesh or a star disc. Returns whether it did one; the first frame does what is left.
- * `ahead` of the jump, for the galaxy it would go to, clusters and planets wait: one can take two
- * frames of the page.
- */
-export function prepareArrival(scene: BackdropContext, ahead?: GalaxyNumber): boolean {
-  if (warmProgram(scene, meshNode(scene))) {
-    return true;
-  }
-  // The set keeps the order the galaxies were asked for in, and a jump asks for its own.
-  const galaxy = ahead ?? [...scene.galaxyLoads].at(-1);
-  const backdrop = galaxy === undefined ? undefined : scene.galaxyBackdrops.get(galaxy);
-  const rules = scene.backdropRules;
-  if (galaxy === undefined || !backdrop || !rules) {
-    return false;
-  }
-  const has = (key: string) => scene.textures.exists(key);
-  if (!has(`backdrop-sky-${galaxy}`)) {
-    skyTexture(scene, galaxy, backdrop);
-    return true;
-  }
-  const flight = scene.model.continueFlight;
-  const camera = flight?.galaxy === galaxy ? ([flight.player.x, flight.player.y] as const) : null;
-  if (camera && ahead === undefined) {
-    const cluster = viewFar(rules, backdrop, camera).find(
-      (item) => item.recipe.look === "cluster" && !has(clusterKey(galaxy, item)),
-    );
-    if (cluster) {
-      clusterTexture(scene, rules, galaxy, backdrop, cluster);
-      return true;
-    }
-    const planet = viewPlanets(rules, backdrop, camera).find(
-      (item) => !has(planetKey(galaxy, item)),
-    );
-    if (planet) {
-      planetTexture(scene, rules, galaxy, planet);
-      return true;
-    }
-  }
-  const source = (asset: string) => scene.textures.get(asset).source[0]!;
-  // Without a flight to look from, any decoration may be in view.
-  const sprites = camera ? viewDecorations(backdrop, camera) : backdrop.decorations?.sprites;
-  const sprite = sprites?.find(
-    ({ asset, bodies }) => bodies && !decorationMeshes.has(bodies) && has(asset),
-  );
-  if (sprite?.bodies) {
-    cachedDecorationMesh(sprite.bodies, source(sprite.asset));
-    return true;
-  }
-  const nebula = backdrop.far
-    .flatMap((far) => (far.look === "nebula" ? far.assets : []))
-    .find((asset) => has(asset) && !nebulaMeshes.has(source(asset).image!));
-  if (nebula) {
-    nebulaMesh(source(nebula));
-    return true;
-  }
-  const radii = rules.stars.layers.flatMap(({ radius }) => [
-    radius,
-    radius * rules.stars.large.scale,
-  ]);
-  const star = radii.find((r) => !has(starKey(r)));
-  if (star !== undefined) {
-    starDisc(scene, star);
-  }
-  return star !== undefined;
-}
-
 /**
  * L0: the galaxy's sky, one quad over the view; on a zoomed field, over the whole canvas at the
  * field's zoom.
@@ -421,11 +305,6 @@ function planetTexture(
   return key;
 }
 
-/** Whether a baked texture is here or may be baked in this frame. */
-function mayBake(scene: BackdropContext, key: string): boolean {
-  return scene.textures.exists(key) || scene.arrival.makes();
-}
-
 /**
  * L2: the far items (nebula textures and baked star clusters) and the baked planets in view,
  * each released once it leaves.
@@ -443,10 +322,7 @@ export function drawFarItems(
     const { recipe } = item;
     if (recipe.look === "nebula") {
       const asset = recipe.assets[item.variant]!;
-      if (
-        scene.textures.exists(asset) &&
-        (nebulaMeshes.has(scene.textures.get(asset).source[0]!.image!) || scene.arrival.makes())
-      ) {
+      if (scene.textures.exists(asset)) {
         const key = `backdrop-nebula-${galaxy}-${item.id}`;
         used.add(key);
         nebulaItem(scene, key, asset)
@@ -456,9 +332,6 @@ export function drawFarItems(
       }
       continue;
     }
-    if (!mayBake(scene, clusterKey(galaxy, item))) {
-      continue;
-    }
     const key = clusterTexture(scene, rules, galaxy, backdrop, item);
     const [width, height] = clusterReach(rules);
     backdropItem(scene, key, key, BACKDROP_DEPTH.far, used)
@@ -466,9 +339,6 @@ export function drawFarItems(
       .setDisplaySize(2 * width, 2 * height);
   }
   for (const planet of viewPlanets(rules, backdrop, camera, view)) {
-    if (!mayBake(scene, planetKey(galaxy, planet))) {
-      continue;
-    }
     const key = planetTexture(scene, rules, galaxy, planet);
     const size = 2 * planetReach(planet.r);
     backdropItem(scene, key, key, BACKDROP_DEPTH.planets, used)
@@ -580,9 +450,6 @@ export function drawDecorations(
     }
     const key = `backdrop-decoration-${galaxy}-${item.id}`;
     if (item.bodies) {
-      if (!decorationMeshes.has(item.bodies) && !scene.arrival.makes()) {
-        continue;
-      }
       used.add(key);
       decorationItem(scene, key, item.asset, item.bodies)
         .setPosition(item.x, item.y)
@@ -682,9 +549,6 @@ export function drawStars(
     view,
   );
   for (const [index, star] of stars.entries()) {
-    if (!mayBake(scene, starKey(star.r))) {
-      continue;
-    }
     const disc = starDisc(scene, star.r);
     let image = scene.starImages[index];
     if (!image) {

@@ -298,24 +298,13 @@ function fillPart(
   endQuads(part);
 }
 
-/** Adds the wisps still missing to `drawn`, the bank round every settlement: a wisp a piece. */
-function* bankWisps(
-  { bank, shapes }: SmokeArt,
-  drawn: DrawnWisp[],
-): Generator<undefined, undefined> {
-  for (const wisp of bank.wisps.slice(drawn.length)) {
-    drawn.push(drawnWisp(true, wispPoints(shapes, wisp), wisp));
-    yield;
-  }
-}
-
-/** The bank round a settlement and the two arms that lead to it, a wisp a piece. */
-function* placePart(
+/** The bank round a settlement and the two arms that lead to it. */
+function placePart(
   art: SmokeArt,
   bank: readonly DrawnWisp[],
   rules: TrailRules,
   trail: TrailLayout["trails"][number],
-): Generator<undefined, FeaturePart> {
+): FeaturePart {
   const { radius } = art.bank;
   const { density, length, wisps } = art.trail;
   const placed = [...bank];
@@ -331,7 +320,6 @@ function* placePart(
     if (everyPoint(points, (x, y) => x * x + y * y >= radius * radius)) {
       placed.push(drawnWisp(false, points, mark));
     }
-    yield;
   }
   return buildPart(art, trail.place, placed, trail.id);
 }
@@ -346,25 +334,6 @@ function lookalikePart(art: SmokeArt, lookalike: TrailLayout["lookalikes"][numbe
   return buildPart(art, lookalike, placed);
 }
 
-/** Builds from pieces: each call does one at least, and more until its `spent` says so. */
-function inPieces<T>(
-  start: () => Generator<undefined, T>,
-): (spent: () => boolean) => T | undefined {
-  let pieces: Generator<undefined, T> | undefined;
-  return (spent) => {
-    pieces ??= start();
-    for (;;) {
-      const next = pieces.next();
-      if (next.done) {
-        return next.value;
-      }
-      if (spent()) {
-        return undefined;
-      }
-    }
-  };
-}
-
 /** The smoke from its data file, or undefined to draw none. */
 export function readSmoke(value: unknown): FeatureArt | undefined {
   const art = readSmokeArt(value);
@@ -374,13 +343,12 @@ export function readSmoke(value: unknown): FeatureArt | undefined {
   return {
     clearSeconds: art.bank.thinSeconds,
     parts: (layout, rules) => {
-      const bank: DrawnWisp[] = [];
+      const bank = art.bank.wisps.map((wisp) =>
+        drawnWisp(true, wispPoints(art.shapes, wisp), wisp),
+      );
       return [
         ...layout.trails.map((trail) => ({
-          build: inPieces(function* () {
-            yield* bankWisps(art, bank);
-            return yield* placePart(art, bank, rules, trail);
-          }),
+          build: () => placePart(art, bank, rules, trail),
           origin: trail.place,
         })),
         ...layout.lookalikes.map((lookalike) => ({

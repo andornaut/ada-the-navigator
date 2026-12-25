@@ -57,8 +57,7 @@ export interface FeaturePart extends QuadList {
 
 /** A part yet to be built, and where it stands. */
 export interface PartPlan<Part extends FeaturePart = FeaturePart> {
-  /** Builds the part. It may stop once `spent` says so and return none: the next call goes on. */
-  readonly build: (spent: () => boolean) => Part | undefined;
+  readonly build: () => Part;
   readonly origin: Vec;
 }
 

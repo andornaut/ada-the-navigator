@@ -32,7 +32,6 @@ import {
   cinematicFrame,
   IGNITION_RADIUS,
   JUMP_MIN_MS,
-  revealAfterMs,
   TELEPORT_FLASH_RADIUS,
   TELEPORT_SOURCE_PEAK_MS,
   traceWarpDisc,
@@ -98,10 +97,10 @@ export interface JumpPlay {
   /** Called once, as the warp ship first draws, so the scene hides its own ship until done. */
   readonly onCover: () => void;
   /**
-   * Called once the destination is ready, with the time in ms for which the cinematic warp still
-   * covers all of it. The other jumps do not call it.
+   * Called once the destination is ready, while the cinematic warp still covers all of it. The
+   * other jumps do not call it.
    */
-  readonly onArrival?: (coveredMs: number) => void;
+  readonly onArrival?: () => void;
   readonly onDone: () => void;
   /** Synchronize a transient source cue with the shared wide-view phase. */
   readonly onOpeningFrame?: (elapsedMs: number, opacity: number, zoom: number) => void;
@@ -816,12 +815,7 @@ export function createJumpOverlay(
         if (sourceHeading !== null || arriving.heading !== null || ms >= JUMP_MIN_MS) {
           play.arrivalStartedAt = ms;
           play.cinematicDestination = arriving;
-          play.onArrival?.(
-            revealAfterMs({
-              destination: arriving.heading !== null,
-              source: sourceHeading !== null,
-            }),
-          );
+          play.onArrival?.();
         }
       }
       const source = play.source.center;

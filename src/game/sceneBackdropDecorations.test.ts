@@ -30,7 +30,6 @@ function fixture() {
   };
   const scene = {
     add: { image: vi.fn(() => image) },
-    arrival: { draws: () => true, full: () => true, makes: vi.fn(() => true) },
     backdropItems: new Map(),
     backdropRules: {},
     cameras: { main: { backgroundColor: { alpha: 255 } } },
@@ -64,7 +63,6 @@ function fixture() {
   const context = createContext({
     BACKDROP_DEPTH,
     decorationItem,
-    decorationMeshes: new WeakMap(),
     drawFarItems: vi.fn(),
     drawPlates: vi.fn(),
     drawSky: vi.fn(),
@@ -115,9 +113,6 @@ describe("production rare decoration drawing", () => {
     const bodies = [{}];
     f.view.mockReturnValue([{ ...f.item, bodies }]);
     const used = new Set<string>();
-    f.scene.arrival.makes.mockReturnValueOnce(false);
-    f.draw(f.scene, 1, {}, [0, 0], used);
-    expect(f.decorationItem).not.toHaveBeenCalled();
     f.draw(f.scene, 1, {}, [0, 0], used);
     expect(f.decorationItem).toHaveBeenCalledWith(
       f.scene,

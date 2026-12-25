@@ -3,7 +3,6 @@ import { expect, it, vi } from "vitest";
 import { aheadGalaxy } from "./sceneAhead.ts";
 
 vi.mock("./sceneAssets.ts", () => ({ loadGalaxyAhead: vi.fn(), travelPieces: vi.fn() }));
-vi.mock("./sceneBackdrop.ts", () => ({ prepareArrival: vi.fn() }));
 
 const PAGE = { hidden: false, saveData: false };
 const HOME = {

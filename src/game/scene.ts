@@ -173,7 +173,6 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
-import { CoveredArrival } from "./coveredArrival.ts";
 import {
   createFrameDemand,
   type FrameDemand,
@@ -207,7 +206,6 @@ import {
   queueSvg,
   rasterAgain,
   rasterDrawn,
-  readSceneryArt,
   releasePixels,
   startRockLoads,
 } from "./sceneAssets.ts";
@@ -226,7 +224,6 @@ import {
   drawBackdrop,
   drawBackdropLayer,
   drawBackdropLayers,
-  prepareArrival,
 } from "./sceneBackdrop.ts";
 import { drawEarlyEncounters } from "./sceneEarlyEncounters.ts";
 import {
@@ -512,10 +509,6 @@ export class GameScene extends Scene {
   }
   readonly emergencyReturn = new EmergencyReturn();
   private emergencyMotion: EmergencyMotion | "lead" = "deferred";
-  /** A jump into flight still shows its source. */
-  arrivalAhead = false;
-  /** Spreads the first frames of a flight over the time its jump covers it. */
-  readonly arrival = new CoveredArrival(() => performance.now());
   private holdSource = false;
   get holdingJumpSource(): boolean {
     return this.holdSource;
@@ -1241,9 +1234,6 @@ export class GameScene extends Scene {
         }
       }
     }
-    if (this.arrivalAhead) {
-      prepareArrival(this);
-    }
     this.ahead.frame(aheadGalaxy(this, aheadPage()));
     // A storybook page that covers the game area hides the flight scene: it is neither drawn nor
     // rendered, so the canvas is not presented again until the page closes. The story clock above
@@ -1585,15 +1575,8 @@ export class GameScene extends Scene {
         : presentationGalaxy === null
           ? null
           : aboardField(this.aboardArt, this.model.state.flight, presentationGalaxy);
-    this.arrival.frame();
-    if (this.arrival.fills() && this.load.isLoading()) {
-      // The rest of the galaxy's art may load on after the warp opens.
-      readSceneryArt(this);
-    }
     drawBackdropLayer(this, field);
-    if (this.arrival.draws(2)) {
-      drawBackdropLayers(this, field);
-    }
+    drawBackdropLayers(this, field);
     if (!flight || this.model.state.mode !== "space") {
       this.needleRenderer?.clear();
       drawKeylines(this);
@@ -1809,9 +1792,7 @@ export class GameScene extends Scene {
       }
     }
 
-    if (this.arrival.draws(3)) {
-      drawKeylines(this);
-    }
+    drawKeylines(this);
     // Use the visible source sprite to draw Ada's hull keyline before the compositor replaces it.
     if (composed) {
       this.ship.setVisible(false);

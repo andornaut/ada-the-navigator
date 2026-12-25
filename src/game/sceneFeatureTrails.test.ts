@@ -19,7 +19,6 @@ import { storyPlacePoint } from "../model/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
-import { CoveredArrival } from "./coveredArrival.ts";
 import { drawFeatureTrails } from "./sceneFeatureTrails.ts";
 import { passingRockDepth, TRAIL_DEPTH } from "./sceneShared.ts";
 
@@ -86,7 +85,6 @@ function fixture(model: GameModel) {
         return mesh;
       },
     },
-    arrival: new CoveredArrival(() => 0),
     cameras: {
       main: { height: SCREEN.height, scrollX: 0, scrollY: 0, width: SCREEN.width, zoom: 1 },
     },
@@ -140,19 +138,6 @@ it("draws the drift at the growers under every play object, built once", () => {
   expect(drawnOf("seedDrift", scene)).toBe(trail);
   expect(trail.mesh.vertices).toBe(vertices);
   expect(meshes).toHaveLength(2);
-});
-
-it("lays a feature out one frame and builds its parts in the next ones under a jump's cover", () => {
-  const model = launch(6);
-  const { scene } = fixture(model);
-  const parts = () => {
-    drawFeatureTrails(scene, model.state.flight!);
-    scene.arrival.frame();
-    return scene.featureTrails.get("smoke")?.parts.length;
-  };
-  scene.arrival.begin();
-  scene.arrival.makes();
-  expect([parts(), parts(), parts(), parts()]).toEqual([undefined, 0, 1, 2]);
 });
 
 it("builds one part a frame, the one Ada is at first", () => {

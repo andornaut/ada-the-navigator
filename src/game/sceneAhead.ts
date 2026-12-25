@@ -3,7 +3,6 @@
 import type { GalaxyNumber } from "../data/types.ts";
 import type { GameScene } from "./scene.ts";
 import { loadGalaxyAhead, travelPieces } from "./sceneAssets.ts";
-import { prepareArrival } from "./sceneBackdrop.ts";
 
 /** The scene state this module's functions use. */
 type AheadContext = Pick<GameScene, "jumping" | "load" | "model" | "settingsOpen">;
@@ -46,14 +45,12 @@ export function heldFiles({ load }: Pick<GameScene, "load">): number {
 }
 
 /**
- * Everything a jump to the galaxy asks for, one piece a step: its art, the art around the flight
- * Continue restores and the parts of the first frame. Yields false when a step was the last its
- * frame has time for, and returns false once a file fails.
+ * Everything a jump to the galaxy asks for, one piece a step: its art and the art around the
+ * flight Continue restores. Yields false when a step was the last its frame has time for, and
+ * returns false once a file fails.
  */
 export function* aheadPieces(
-  scene: AheadContext &
-    Parameters<typeof loadGalaxyAhead>[0] &
-    Parameters<typeof prepareArrival>[0],
+  scene: AheadContext & Parameters<typeof loadGalaxyAhead>[0],
   galaxy: GalaxyNumber,
 ): Generator<boolean, boolean> {
   if (!(yield* loadGalaxyAhead(scene, galaxy))) {
@@ -67,9 +64,6 @@ export function* aheadPieces(
     }
   }
   while (heldFiles(scene) > 0) {
-    yield false;
-  }
-  while (prepareArrival(scene, galaxy)) {
     yield false;
   }
   return true;
