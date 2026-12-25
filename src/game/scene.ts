@@ -285,9 +285,6 @@ import {
 
 type EmergencyMotion = "warping" | "reduced" | "deferred";
 
-/** The time a frame gives to a jump's new world while the map still shows, in ms. */
-const JUMP_PREPARATION_MS = 6;
-
 export class GameScene extends Scene {
   // Read from the save once the launch's update check lets the first screen show (build).
   model!: GameModel;
@@ -1246,11 +1243,7 @@ export class GameScene extends Scene {
       }
     }
     if (this.arrivalAhead) {
-      // The new world first: what is left of it runs in the frame of the switch.
-      const until = performance.now() + JUMP_PREPARATION_MS;
-      if (!this.model.continueJumpPreparation(() => performance.now() >= until)) {
-        prepareArrival(this);
-      }
+      prepareArrival(this);
     }
     this.ahead.frame(aheadGalaxy(this, aheadPage()));
     // A storybook page that covers the game area hides the flight scene: it is neither drawn nor

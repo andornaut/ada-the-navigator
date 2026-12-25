@@ -1591,7 +1591,6 @@ export function galaxyMapJump(
     // The map is the jump's source: its panel and destination action go at once.
     if (scene.quantum) {
       scene.galaxies.jump();
-      scene.model.prepareJump();
     }
     leaveFlight(
       () => scene.model.galaxyMapSelection === selected && scene.model.jump(),

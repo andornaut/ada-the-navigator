@@ -1565,13 +1565,7 @@ describe("galaxy map UI navigation", () => {
     model.openGalaxyMap();
     model.viewGalaxy(ROUTE_POSITION[3]);
     const ui = navigation(model);
-    const prepared = vi.spyOn(model, "prepareJump");
     ui.onJump();
-    // The world is prepared from the tap on, before the warp's first frame.
-    expect(prepared).toHaveBeenCalledOnce();
-    expect(prepared.mock.invocationCallOrder[0]).toBeLessThan(
-      ui.jumpThen.mock.invocationCallOrder[0]!,
-    );
     expect(model.state.selectedGalaxy).toBe(3);
     expect(model.state.flight).not.toBe(originalFlight);
     expect(ui.localMapOpen()).toBe(false);

@@ -167,7 +167,6 @@ import {
   ensureStation,
   holdCartwheelClaimField,
   inDockRange,
-  type Loadout,
   meetFirstView,
   offerEncounterRandom,
   openCartwheelClaimField,
@@ -440,7 +439,7 @@ import {
   projectJobScenery,
 } from "./jobNavigation.ts";
 import { projectJobText } from "./jobText.ts";
-import { launchFlight, type LaunchInputs, LaunchPreparation } from "./launchPreparation.ts";
+import { launchFlight } from "./launchFlight.ts";
 import {
   currentStoryPlace,
   type LocalMapContext,
@@ -816,8 +815,6 @@ export class GameModel {
   private readonly content: GameContent;
   private readonly saveRestore: SaveRestore;
   private readonly entropy: Entropy;
-  /** The launch `prepareJump` began. */
-  private preparation: LaunchPreparation | undefined;
   private readonly talk: ConversationDirector;
   private shieldOreShortage: object | undefined;
   /** The explored record Astra's story lead was last checked for in this flight. */
@@ -3605,8 +3602,8 @@ export class GameModel {
     );
   }
   /** During a flight its loadout is authoritative; the economy mirrors it. */
-  private pullLoadout(economy = this.state.economy): void {
-    const flight = this.state.flight;
+  private pullLoadout(): void {
+    const { economy, flight } = this.state;
     if (!flight) {
       return;
     }
@@ -3624,8 +3621,9 @@ export class GameModel {
     }
   }
   /** The ore aboard an ending flight, kept for the next one or lost. */
-  private pullCargo(cargo: "keep" | "lose", economy = this.state.economy): void {
-    const aboard = this.state.flight?.cargo ?? 0;
+  private pullCargo(cargo: "keep" | "lose"): void {
+    const { economy, flight } = this.state;
+    const aboard = flight?.cargo ?? 0;
     if (cargo === "keep" && aboard > 0) {
       economy.cargo = aboard;
     } else {
@@ -4529,66 +4527,24 @@ export class GameModel {
       prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
     }
   }
-  private launchInputs(galaxy: GalaxyNumber, loadout: Loadout): LaunchInputs {
-    return {
-      bossPlacement: this.bossPlacement,
-      content: this.content,
-      draw: this.entropy,
-      // Only a save that has never launched has drawn no galaxy's map yet.
-      firstFlight:
-        !this.state.flight &&
-        Object.values(this.state.progress).every(
-          ({ explored, geography }) => (geography?.seed ?? null) === null && !explored,
-        ),
-      galaxy,
-      loadout,
-      pendingPanel: this.whirlpoolPendingPanel,
-      previousSeed: this.state.flight ? flightEncounterSeed(this.state.flight) : this.previousSeed,
-    };
-  }
-  /**
-   * Starts preparing the launch that `jump` makes for the galaxy map's selection, while a warp
-   * covers it. The game's state stays as it is until `jump`, which uses the preparation or
-   * launches at once without it.
-   */
-  prepareJump(): void {
-    this.preparation = undefined;
-    const galaxy = this.galaxyMapSelection;
-    if (
-      galaxy === null ||
-      !this.isUnlocked(galaxy) ||
-      this.galaxyMapStays ||
-      this.suspendedInteraction
-    ) {
-      return;
-    }
-    const loadout = structuredClone(this.state.economy);
-    if (this.state.flight) {
-      this.pullCargo("keep", loadout);
-      this.pullLoadout(loadout);
-    }
-    this.preparation = new LaunchPreparation(
-      this.launchInputs(galaxy, loadout),
-      this.state.progress[galaxy],
-    );
-  }
-  /**
-   * Does pieces of the prepared launch, at least one, until `spent` says the frame's share is
-   * used; false once none is left.
-   */
-  continueJumpPreparation(spent: () => boolean): boolean {
-    return this.preparation?.continueWhile(spent) ?? false;
-  }
   private launch(): void {
     this.pickupFeedback = [];
-    const galaxy = this.state.selectedGalaxy;
-    const prepared = this.preparation?.take(galaxy, this.current);
-    this.preparation = undefined;
-    if (prepared) {
-      this.state.progress[galaxy] = prepared.progress;
-    }
-    const flight =
-      prepared?.flight ?? launchFlight(this.launchInputs(galaxy, this.state.economy), this.current);
+    const flight = launchFlight(
+      {
+        bossPlacement: this.bossPlacement,
+        content: this.content,
+        draw: this.entropy,
+        // Only a save that has never launched has drawn no galaxy's map yet.
+        firstFlight: Object.values(this.state.progress).every(
+          ({ explored, geography }) => (geography?.seed ?? null) === null && !explored,
+        ),
+        galaxy: this.state.selectedGalaxy,
+        loadout: this.state.economy,
+        pendingPanel: this.whirlpoolPendingPanel,
+        previousSeed: this.previousSeed,
+      },
+      this.current,
+    );
     this.previousSeed = flightEncounterSeed(flight);
     beginArrivalGrace(this.content, flight);
     this.state.flight = flight;
@@ -5069,8 +5025,6 @@ export class GameModel {
     ) {
       return false;
     }
-    // The jump it was for did not happen.
-    this.preparation = undefined;
     this.dropStrandedInteraction();
     if (input.use && this.suspendedInteraction) {
       // Reopening the card is a Use action that opens it, which danger refuses.

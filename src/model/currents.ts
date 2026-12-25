@@ -176,18 +176,6 @@ export function worldCurrentAt(
   );
 }
 
-/** The current of each cell overlapping a square of half-side radius around a point, if it has one. */
-export function* worldCurrentsByCell(
-  context: WorldCellContext,
-  galaxy: GalaxyNumber,
-  radius: number,
-  point: Vec,
-): Iterable<Current | null> {
-  for (const cell of worldCellsNear(periodicWorldGrid(context, CURRENTS.cellSize), radius, point)) {
-    yield worldCurrentInCell(context, galaxy, cell);
-  }
-}
-
 /** Currents whose cells overlap a square of half-side radius around a point. */
 export function worldCurrentsNear(
   context: WorldCellContext,

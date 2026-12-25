@@ -56,7 +56,6 @@ import {
 } from "../oreFields.ts";
 import { nextPhantomBatchReserved } from "../phantom/reservations/index.ts";
 import { discoveryCacheReach } from "../pickupBody.ts";
-import { type Pieces, runPieces } from "../pieces.ts";
 import { requiredRouteGeometry } from "../requiredRouteGeometry.ts";
 import { requiredWorldPopulation } from "../requiredWorldReservations.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
@@ -155,16 +154,6 @@ export function generate(
   cartwheelHubKnown: boolean,
   flight: FlightState,
 ): void {
-  runPieces(generatePieces(content, point, cartwheelHubKnown, flight));
-}
-
-/** `generate` in pieces: a chunk or an encounter cell each. */
-export function* generatePieces(
-  content: GameContent,
-  point: Vec,
-  cartwheelHubKnown: boolean,
-  flight: FlightState,
-): Pieces {
   if (
     planningRequiredWorld.has(flight) ||
     initializingRequiredChapter.has(flight) ||
@@ -178,19 +167,13 @@ export function* generatePieces(
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
   ensureWreckGuards(content, flight);
-  yield;
-  const existing = yield* chunkPieces(content, point, flight);
+  const existing = generateChunks(content, point, flight);
   // Encounter cells roll around Ada alone.
-  yield* rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
+  rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
 }
 
 /** Generates the chunks around a point and returns the ids then loaded. */
 export function generateChunks(content: GameContent, point: Vec, flight: FlightState): Set<string> {
-  return runPieces(chunkPieces(content, point, flight));
-}
-
-/** `generateChunks` in pieces, a chunk each. */
-function* chunkPieces(content: GameContent, point: Vec, flight: FlightState): Pieces<Set<string>> {
   const existing = new Set(flight.objects.map((object) => object.id));
   const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
   // Generated chunks may hold packs, whose sizes the combat record keeps.
@@ -224,7 +207,6 @@ function* chunkPieces(content: GameContent, point: Vec, flight: FlightState): Pi
     }
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
-    yield;
   }
   return existing;
 }
@@ -360,13 +342,13 @@ function encounterLoaded(flight: FlightState, packId: string): boolean {
  * whether it holds a group, its kind and size and its anchor offset. A cell's record lapses once
  * its centre is beyond the simulation radius and none of its group is loaded.
  */
-function* rollEncounterCells(
+function rollEncounterCells(
   content: GameContent,
   point: Vec,
   existing: Set<string>,
   cartwheelHubKnown: boolean,
   flight: FlightState,
-): Pieces {
+): void {
   const rules = flightSpawnRules(flight);
   const lattice = rules.lattice;
   if (!lattice) {
@@ -406,7 +388,6 @@ function* rollEncounterCells(
       (flight.encounterCells ??= {})[key] = group.length
         ? placeAmbientGroup(content, key, group, existing, cartwheelHubKnown, flight)
         : null;
-      yield;
     }
   }
 }

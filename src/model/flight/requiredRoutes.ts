@@ -25,7 +25,6 @@ import {
 } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
-import { type Pieces, runPieces } from "../pieces.ts";
 import { questGuardFormationReach, questGuardHomePorts } from "../questGuardPlacement.ts";
 import { requiredPlanActors, takeRequiredPlan } from "../requiredEncounterPlans.ts";
 import {
@@ -782,22 +781,18 @@ export function restoreWhirlpoolSounder(
  * The whale family's site beside a current that leads back to Marlo, with its guard, or null to
  * keep its saved site or the ordinary placement. A new site drops the saved ones that follow it.
  */
-function* placeBesideCurrent(
+function placeBesideCurrent(
   content: GameContent,
   progress: GalaxyProgress,
   projection: FlightState,
   site: SpaceObject,
   guard: SpaceObject,
-): Pieces<ReturnType<typeof placeWhirlpoolFormation>> {
+): ReturnType<typeof placeWhirlpoolFormation> {
   const marlo = placedStoryPlaces(projection, ["whale"]).get("whale");
   if (!familySiteOpen(progress, projection, marlo)) {
     return null;
   }
   for (const point of familyCurrentSites(content, projection)) {
-    yield;
-    if (!point) {
-      continue;
-    }
     const from = worldDelta(flightWorldContext(projection), site, point);
     const actor = structuredClone(guard);
     for (const part of [actor, actor.enemy!.position, actor.enemy!.home]) {
@@ -834,17 +829,6 @@ export function planRequiredWhirlpoolRoutes(
   siteIds: readonly string[],
   inFlight = false,
 ): void {
-  runPieces(whirlpoolRoutePieces(content, progress, flight, siteIds, inFlight));
-}
-
-/** `planRequiredWhirlpoolRoutes` in pieces: a site, a guard or a candidate site each. */
-export function* whirlpoolRoutePieces(
-  content: GameContent,
-  progress: GalaxyProgress,
-  flight: FlightState,
-  siteIds: readonly string[],
-  inFlight = false,
-): Pieces {
   const projection = structuredClone(flight);
   planningRequiredWorld.add(projection);
   try {
@@ -852,12 +836,10 @@ export function* whirlpoolRoutePieces(
     for (const id of siteIds) {
       if (id !== "holodisk" && !readRequiredRolePlan(flight, id)) {
         sites.push(ensureRememberedDestination(content, progress, id, projection));
-        yield;
       }
     }
     for (const site of sites) {
       ensureRouteEncounter(content, site.id, projection);
-      yield;
     }
     const population = stationPopulationObjects(projection);
     const plans: RequiredRoleEncounterPlan[] = [];
@@ -865,9 +847,7 @@ export function* whirlpoolRoutePieces(
       const leader = population.find((actor) => actor.id === `route:${site.id}`)!;
       const actors = [leader];
       const beside =
-        site.id === FAMILY
-          ? yield* placeBesideCurrent(content, progress, projection, site, leader)
-          : null;
+        site.id === FAMILY ? placeBesideCurrent(content, progress, projection, site, leader) : null;
       const placed =
         beside ??
         (progress.requiredSites?.[site.id]
@@ -885,7 +865,6 @@ export function* whirlpoolRoutePieces(
         role: "whirlpool-capital",
         site,
       });
-      yield;
     }
     if (siteIds.includes("holodisk") && !readRequiredRolePlan(flight, "holodisk")) {
       const saved = progress.requiredSites?.holodisk;
