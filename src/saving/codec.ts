@@ -301,6 +301,7 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
     case "crossbow":
       return (
         isNonnegative(value.elapsed) &&
+        (value.side === undefined || value.side === 1 || value.side === -1) &&
         (value.pendingLance === undefined || pendingEarlyLance(value.pendingLance))
       );
     default:

@@ -13,6 +13,7 @@ import {
   enemyCatalog,
   enemyDefinition,
   enemyFire,
+  enemyFireInterval,
   enemyOnly,
   fightingRange,
   type FireProfile,
@@ -21,7 +22,12 @@ import {
   PHANTOM_FLAGSHIP_ID,
   type WeaponMounts,
 } from "./enemyCatalog.ts";
-import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enemySignatures.ts";
+import {
+  bossFireRate,
+  HEAVY_SIGNATURES,
+  PLATFORM_SIGNATURE,
+  SHARED_MOUNT_RATES,
+} from "./enemySignatures.ts";
 import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
@@ -224,6 +230,34 @@ describe("enemy shot speed, fire rate and reach", () => {
       }
     }
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
+  });
+
+  it("divides every mount's interval of the six bosses, and of no other ship, by one fire rate", () => {
+    const bosses = [
+      [1, SUNFLOWER_CAPITAL_BOSS.id],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id],
+      [4, NEEDLE_CADENCE.id],
+      [5, ANDROMEDA_REDACT.id],
+      [2, CARTWHEEL_CLAIM.id],
+      [6, PHANTOM_FLAGSHIP_ID],
+    ] as const;
+    const rates = bosses.map(([galaxy, id]) => {
+      const divided = (shipId: string) =>
+        enemyDefinition(galaxy, "capital", shipId).hardpoints.flatMap((part) =>
+          part.kind === "weapon" ? [enemyFireInterval(galaxy, part.fire) / part.fire.interval] : [],
+        );
+      expect(new Set(divided("other"))).toEqual(new Set([1]));
+      const rate = bossFireRate(ROUTE_POSITION[galaxy], "capital", id);
+      const mounts = divided(id);
+      expect(mounts.length).toBeGreaterThan(3);
+      for (const mount of mounts) {
+        expect(mount, id).toBeCloseTo(rate, 9);
+      }
+      return rate;
+    });
+    // Crossbow makes up for the sides it leaves alone.
+    expect(Math.max(...rates)).toBe(rates[2]);
+    expect(rates[2]).toBeGreaterThan(1);
   });
 
   it("gives every current enemy a fighting range of 400, its longest weapon reach", () => {

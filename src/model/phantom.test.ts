@@ -302,7 +302,7 @@ describe("Phantom chapter", () => {
       afterStepPhantom(context);
     }
     expect(state(context).phase).toBe("flagship");
-    expect(state(context).enemyIds).toHaveLength(9);
+    expect(state(context).enemyIds).toHaveLength(7);
     const flagship = object(context, PHANTOM_FLAGSHIP_ID)!;
     expect(usePhantom(context, PHANTOM_FLAGSHIP_ID)).toBeUndefined();
     context.flight.player = { x: flagship.x, y: flagship.y };

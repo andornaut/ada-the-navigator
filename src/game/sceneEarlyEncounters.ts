@@ -183,7 +183,7 @@ function drawCrossbow(scene: EncounterOverlay, flight: FlightState): void {
     ...rail(-mark.laneHalfAngle),
     ...rail(mark.laneHalfAngle),
   ]);
-  if (mark.phase === "switch") {
+  if (mark.phase === "pause") {
     return;
   }
   const [min, max] = mark.sector;

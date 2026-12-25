@@ -8,12 +8,13 @@ import { toScreen } from "../../lib/index.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { segmentNearParts } from "../convex.ts";
-import { CROSSBOW_MOUNT_GAP, type CrossbowSector } from "../earlyEncounterPatterns.ts";
+import type { CrossbowSector } from "../earlyEncounterPatterns.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { GameModel } from "../game/gameModel.ts";
 import { NEEDLE_CADENCE } from "../needle/runtime/index.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { activeCrossbowSector, activeEnemyBeams, spawnChapterEnemy } from "./index.ts";
+import { MOUNT_STAGGER } from "./mountStagger.ts";
 import { shotRadius } from "./projectileContact.ts";
 
 const STEP = 1 / 60;
@@ -30,7 +31,7 @@ function margin(sector: CrossbowSector, at: Vec): number {
   return Math.min(beyond(first!), -beyond(last!));
 }
 
-/** Four cycles of Crossbow alone with Ada, who stays still on the side it covers. */
+/** Forty seconds of Crossbow alone with Ada, who stays still on the side it covers. */
 function fight(seed: number) {
   const model = new GameModel(CONTENT, () => seed, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3, 4];
@@ -133,7 +134,7 @@ describe("Crossbow in a fight", () => {
   it("spaces the missiles of its three mounts by their stagger", () => {
     expect(missiles.length).toBeGreaterThan(5);
     for (const [index, at] of missiles.slice(1).entries()) {
-      expect(at - missiles[index]!).toBeGreaterThan(CROSSBOW_MOUNT_GAP.heavyMissile - 1.5 * STEP);
+      expect(at - missiles[index]!).toBeGreaterThan(MOUNT_STAGGER.heavyMissile - 1.5 * STEP);
     }
   });
 });

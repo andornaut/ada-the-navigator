@@ -62,22 +62,22 @@ it("keeps both Crossbow lane rails fixed while the warning and firing sector cha
   const boss = spawnChapterEnemy(CONTENT, "capital", NEEDLE_CADENCE.id, { x: 0, y: 0 }, flight)!;
   flight.objects = [boss];
   const { scene, segments } = surface();
-  const paint = (elapsed: number) => {
-    boss.enemy!.earlyEncounter = { elapsed, kind: "crossbow" };
+  const paint = (elapsed: number, side: -1 | 1 = 1) => {
+    boss.enemy!.earlyEncounter = { elapsed, kind: "crossbow", side };
     segments.length = 0;
     drawEarlyEncounters(scene, flight);
     return [...segments];
   };
   const warning = paint(0.5);
   const active = paint(2);
-  const crossing = paint(4.5);
-  const next = paint(5.5);
+  const crossing = paint(5.2);
+  const next = paint(6, -1);
   expect(crossing).toHaveLength(4);
   expect(warning.slice(0, 4)).toEqual(crossing);
   expect(active.slice(0, 4)).toEqual(crossing);
   expect(next.slice(0, 4)).toEqual(crossing);
   expect(warning.length).toBeGreaterThan(active.length);
-  expect(next[4]).not.toEqual(warning[4]);
+  expect(next.at(-1)).not.toEqual(warning.at(-1));
 });
 
 it("clips Manta's crossing with both endpoints offscreen and keeps the approach dash phase", () => {
@@ -117,7 +117,7 @@ it("clips forward Crossbow rails that enter the viewport and omits rails pointin
   const exit = needleCourses(flight)!.eye.path.at(-1)!;
   const boss = spawnChapterEnemy(CONTENT, "capital", NEEDLE_CADENCE.id, { x: 0, y: 0 }, flight)!;
   boss.enemy!.home = { x: exit.x - 100, y: exit.y + 100 };
-  boss.enemy!.earlyEncounter = { elapsed: 4.5, kind: "crossbow" };
+  boss.enemy!.earlyEncounter = { elapsed: 5.2, kind: "crossbow", side: 1 };
   flight.objects = [boss];
   const origin = { x: -80, y: 180 };
   const { scene, segments } = surface();

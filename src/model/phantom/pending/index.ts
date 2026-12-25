@@ -170,7 +170,7 @@ export function validPendingPhantomEncounter(
       state.phase !== "waves" ||
       state.wave !== T.waves ||
       !ids(value.enemyIds) ||
-      value.enemyIds.length !== T.escorts + 1 ||
+      value.enemyIds.length < 2 ||
       value.enemyIds[0] !== PHANTOM_FLAGSHIP
     ) {
       return false;
@@ -187,8 +187,8 @@ export function validPendingPhantomEncounter(
       return false;
     }
     primary.push(PHANTOM_FLAGSHIP);
-    // The authored flagship's eight fighters are independent of ambient fighter group sizes.
-    for (let index = 0; index < T.escorts; index++) {
+    // A saved batch keeps its own escort count, whatever T.escorts and ambient group sizes are.
+    for (let index = 0; index < value.enemyIds.length - 1; index++) {
       const id = `phantom:flagship:escorts:${index}`,
         actor = actors.get(id);
       if (

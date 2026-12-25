@@ -46,6 +46,8 @@ export const HEAVY_SIGNATURES = {
  * front-most free mounts. Other active mounts carry Laser.
  */
 interface BossTurrets {
+  /** Divides the interval of every weapon mount it carries (gameplay/ships.md "Boss order"). */
+  readonly fireRate: number;
   readonly scattershots: boolean;
   readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
 }
@@ -53,10 +55,12 @@ interface BossTurrets {
 /** Named capital turrets in route order. */
 const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
+    fireRate: 0.8,
     scattershots: true,
     turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
+    fireRate: 1,
     scattershots: false,
     turrets: {
       "weapon-left": "chargedLance",
@@ -66,6 +70,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
+    fireRate: 2,
     scattershots: true,
     turrets: {
       "claw-left": "heavyMissile",
@@ -75,6 +80,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
+    fireRate: 1.6,
     scattershots: true,
     turrets: {
       "claw-left": "multiLaser",
@@ -84,10 +90,12 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
+    fireRate: 1.3,
     scattershots: true,
     turrets: { "stern-left": "mineLayer", "stern-right": "mineLayer" },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
+    fireRate: 1,
     scattershots: false,
     turrets: {
       "claw-left": "multiLaser",
@@ -108,6 +116,11 @@ export const NAMED_BOSS_HULL_SHARE = 1.5;
 /** Whether ship `shipId` at a route position is a named capital boss other than the flagship. */
 export function namedCapitalBoss(position: RoutePosition, shipId: string): boolean {
   return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`);
+}
+
+/** The number a ship divides its mounts' intervals by: its boss fire rate, or 1 for other ships. */
+export function bossFireRate(position: RoutePosition, archetype: string, shipId: string): number {
+  return archetype === "capital" ? (BOSS_TURRETS[`${position}:${shipId}`]?.fireRate ?? 1) : 1;
 }
 
 /**

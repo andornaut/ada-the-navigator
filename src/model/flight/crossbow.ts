@@ -1,4 +1,4 @@
-import { type EnemyDefinition, enemyOnly } from "../../data/enemyCatalog.ts";
+import { enemyOnly } from "../../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { GameContent } from "../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS, WEAPON_REACH, weaponAt } from "../../data/weaponCatalog.ts";
@@ -6,10 +6,11 @@ import { toScreen } from "../../lib/index.ts";
 import type { EnemyAttackAdmission, EnemyAttackOpportunity } from "../ai/index.ts";
 import { partsExit } from "../convex.ts";
 import {
-  CROSSBOW_MOUNT_GAP,
+  advanceCrossbow,
   crossbowAllowedPaths,
   type CrossbowAttackPath,
   crossbowSector,
+  crossbowSideOf,
 } from "../earlyEncounterPatterns.ts";
 import { EARLY_LANCE_SECONDS } from "../earlyEncounterRuntime.ts";
 import { BEAM_TIMING } from "../enemyBeamState.ts";
@@ -23,15 +24,37 @@ import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { projectedLength } from "./beams/enemyBeams.ts";
 import { shotRadius } from "./projectileContact.ts";
 
+const crossbowExit = (flight: FlightState) => needleCourses(flight)?.eye.path.at(-1);
+
 export function crossbowFrame(flight: FlightState, actor: SpaceObject, elapsed: number) {
-  const exit = needleCourses(flight)?.eye.path.at(-1);
-  return exit && actor.enemy
+  const exit = crossbowExit(flight);
+  const state = actor.enemy?.earlyEncounter;
+  return exit && actor.enemy && state?.kind === "crossbow" && state.side
     ? crossbowSector(
         flightWorldContext(flight),
-        { elapsed },
+        { elapsed, side: state.side },
         { exit, home: actor.enemy.home, vertex: { x: actor.x, y: actor.y } },
       )
     : undefined;
+}
+
+/** Crossbow's cycle `seconds` later, or from the start when it has none or a save gives no side. */
+export function crossbowCycle(flight: FlightState, actor: SpaceObject, seconds: number) {
+  const exit = crossbowExit(flight);
+  const state = actor.enemy!.earlyEncounter;
+  if (!exit) {
+    return state ?? { elapsed: 0, kind: "crossbow" as const };
+  }
+  const world = flightWorldContext(flight);
+  const place = {
+    exit,
+    home: actor.enemy!.home,
+    player: flight.player,
+    vertex: { x: actor.x, y: actor.y },
+  };
+  return state?.kind === "crossbow" && state.side
+    ? advanceCrossbow(world, seconds, state, place)
+    : { elapsed: 0, kind: "crossbow" as const, side: crossbowSideOf(world, place) };
 }
 
 /** An attack's path from where its whole width clears Crossbow's drawn hull. */
@@ -55,44 +78,8 @@ export function crossbowPath(
   };
 }
 
-/**
- * One step's attack admission for Crossbow: an attack waits until it fits the active sector and
- * CROSSBOW_MOUNT_GAP has passed since another mount fired the same weapon.
- */
-export function crossbowAdmission(
-  context: Parameters<typeof crossbowAttack>[0],
-  definition: EnemyDefinition,
-  actor: SpaceObject,
-): (opportunity: EnemyAttackOpportunity) => EnemyAttackAdmission {
-  const firedNow = new Set<string>();
-  return (opportunity) => {
-    const { delay, hardpointId, profile } = opportunity;
-    const gap = CROSSBOW_MOUNT_GAP[profile.weapon === "heavyMissile" ? "heavyMissile" : "other"];
-    const recent = definition.hardpoints.some((part) => {
-      const mount = actor.enemy?.hardpoints.find(({ id }) => id === part.id);
-      return (
-        part.kind === "weapon" &&
-        part.id !== hardpointId &&
-        part.fire.weapon === profile.weapon &&
-        mount !== undefined &&
-        mount.hp > 0 &&
-        // A mount's cooldown starts at its interval when it fires.
-        part.fire.interval - mount.cooldown + delay < gap
-      );
-    });
-    if (recent || firedNow.has(profile.weapon)) {
-      return "hold";
-    }
-    const allowed = crossbowAttack(context, actor, opportunity);
-    if (allowed !== "hold") {
-      firedNow.add(profile.weapon);
-    }
-    return allowed;
-  };
-}
-
 /** The shots of a due attack that fit the active sector, or a hold until one does. */
-function crossbowAttack(
+export function crossbowAttack(
   context: {
     readonly content: GameContent;
     readonly flight: FlightState;

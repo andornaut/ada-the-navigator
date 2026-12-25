@@ -385,7 +385,8 @@ describe("Captain Cadence admission and outcome", () => {
             }),
           );
         } else {
-          place(heading, 540);
+          // The next warning covers the side Ada is on when it starts.
+          place(sector.phase === "pause" ? 2 * sector.bearing - heading : heading, 540);
         }
         if (!pending) {
           const enemy = boss.enemy!;
@@ -511,6 +512,14 @@ describe("Captain Cadence admission and outcome", () => {
       });
       clocks = structuredClone(boss.enemy!.hardpoints);
       expect(clocks.find(({ id }) => id === phaser.id)!.cooldown).toBeGreaterThan(0);
+    });
+    stage("starts the cycle again on a save that gives no side", () => {
+      const saved = model.saveDocument();
+      const parked = saved.flight!.objects.find((object) => object.id === id)!.enemy!;
+      expect(Reflect.deleteProperty(parked.earlyEncounter!, "side")).toBe(true);
+      const resumed = relaunch(CONTENT, saved);
+      resumed.step(SIMULATION_STEP_SECONDS, idle);
+      expect(activeCrossbowSector(resumed.state.flight!)?.phase).toBe("warning");
     });
     stage("retains the mount clocks through Continue, the disk and a new flight", () => {
       model = relaunch(CONTENT, model.save());

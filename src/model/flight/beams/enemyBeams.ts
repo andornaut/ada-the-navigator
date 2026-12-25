@@ -38,10 +38,12 @@ export function rememberEarlyLance(
     return;
   }
   if (kind === "fired" || kind === "cancelled") {
-    enemy.earlyEncounter =
-      state.kind === "hammer"
-        ? { ...advanceHammerTutorial(state, { kind }).state, kind: "hammer" }
-        : { elapsed: state.elapsed, kind: state.kind };
+    if (state.kind === "hammer") {
+      enemy.earlyEncounter = { ...advanceHammerTutorial(state, { kind }).state, kind: "hammer" };
+    } else {
+      const { elapsed, kind, side } = state;
+      enemy.earlyEncounter = { elapsed, kind, ...(side ? { side } : {}) };
+    }
     return;
   }
   beam.authored = true;

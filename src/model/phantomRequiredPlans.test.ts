@@ -190,6 +190,23 @@ describe("hidden next Phantom encounters", () => {
       expect(createUnpopulatedFlight(CONTENT, 6, 173, undefined, 198).phantom).toBeUndefined();
     },
   );
+  it("loads a stored flagship batch with more escorts than a new one has", () => {
+    const { flight, model, pending } = fixture("flagship");
+    if (pending.kind !== "flagship") {
+      throw Error("flagship fixture");
+    }
+    const pack = "phantom:flagship:escorts";
+    const extra = [T.escorts, T.escorts + 1].map((index) =>
+      actor(`${pack}:${index}`, "fighter", pack, undefined, PHANTOM_FLAGSHIP),
+    );
+    storePendingPhantomEncounter(flight, {
+      ...pending,
+      actors: [...pending.actors, ...extra],
+      enemyIds: [...pending.enemyIds, ...extra.map(({ id }) => id)],
+    });
+    const loaded = relaunch(CONTENT, model.save()).state.flight!;
+    expect(readPendingPhantomEncounter(loaded)?.actors).toHaveLength(T.escorts + 3);
+  });
   it("reserves only the next wave while preserving current wave history and casualties", () => {
     const { flight, model, pending, state } = fixture("wave");
     if (pending.kind !== "wave") {

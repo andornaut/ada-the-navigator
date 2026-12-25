@@ -6,6 +6,8 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
+import { bossFireRate } from "../data/enemySignatures.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { EnemyWeapon, GalaxyNumber, Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -42,12 +44,14 @@ it("materializes signature and boss weapons through admitted production actors",
         )
       : [definition.fire, ...(definition.secondFire ? [definition.secondFire] : [])];
     const weapons = new Set<EnemyWeapon>();
-    // Every shared-weapon mount, fixed front guns included, fires at the galaxy's one rate.
+    // Every shared-weapon mount, fixed front guns included, fires at the galaxy's one rate, times
+    // a boss's own.
+    const fireRate = bossFireRate(ROUTE_POSITION[galaxy], enemy.archetype, object.id);
     for (const { interval, level, weapon } of profiles) {
       const shared = weapon as Weapon;
       const rate = sharedRates[shared];
       if (rate !== undefined) {
-        expect(interval).toBeCloseTo(weaponAt(shared, level).intervalSeconds / rate, 12);
+        expect(interval).toBeCloseTo(weaponAt(shared, level).intervalSeconds / rate / fireRate, 12);
       }
       weapons.add(weapon);
       witnessed.add(weapon);

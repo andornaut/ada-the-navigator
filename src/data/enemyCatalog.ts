@@ -14,6 +14,7 @@ import {
 import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS, type ForwardGuns } from "./enemyNavigation.ts";
 import {
+  bossFireRate,
   enemySharedMountRate,
   HEAVY_SIGNATURES,
   HOSTILE_STATION_SIGNATURE,
@@ -1120,9 +1121,10 @@ export function mountedEnemyDefinition(
           ]
         : entry.hardpoints,
     };
+    const fireRate = bossFireRate(route, archetype, shipId);
     const withCadence = (fire: FireProfile): FireProfile => ({
       ...fire,
-      interval: enemyFireInterval(galaxy, fire),
+      interval: enemyFireInterval(galaxy, fire) / fireRate,
     });
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {

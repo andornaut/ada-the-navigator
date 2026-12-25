@@ -56,7 +56,7 @@ import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beams/beamContact.ts";
 import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
 import { fireBeam } from "./beams/playerBeam.ts";
-import { crossbowFrame, crossbowPath } from "./crossbow.ts";
+import { crossbowCycle, crossbowFrame, crossbowPath } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
@@ -1150,8 +1150,10 @@ export function stepFlight(
       stepRingEmissions(slice, flight);
     }
     const earlyTiming = earlyOwner?.enemy?.earlyEncounter;
-    if (earlyOwner?.enemy && (earlyTiming?.kind === "manta" || earlyTiming?.kind === "crossbow")) {
+    if (earlyOwner?.enemy && earlyTiming?.kind === "manta") {
       earlyOwner.enemy.earlyEncounter = { ...earlyTiming, elapsed: earlyTiming.elapsed + slice };
+    } else if (earlyOwner?.enemy && earlyTiming?.kind === "crossbow") {
+      earlyOwner.enemy.earlyEncounter = crossbowCycle(flight, earlyOwner, slice);
     }
     if (flight.phantom?.allies.length) {
       const allyMotion = {

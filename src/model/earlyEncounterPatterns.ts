@@ -133,18 +133,19 @@ export function mantaEscortMayFire(elapsed: number, escort: MantaEscortIndex): b
 }
 
 export const CROSSBOW_WARNING = 1;
-const CROSSBOW_FIRE_END = CROSSBOW_WARNING + 3;
-/** Seconds between the attacks of two Crossbow mounts that carry the same weapon. */
-export const CROSSBOW_MOUNT_GAP = { heavyMissile: 1, other: 0.5 } as const;
-const CROSSBOW_SIDE_SECONDS = CROSSBOW_FIRE_END + 1;
+const CROSSBOW_FIRE_END = CROSSBOW_WARNING + 4;
+const CROSSBOW_CYCLE_SECONDS = CROSSBOW_FIRE_END + 0.5;
 const CROSSBOW_LANE_HALF_ANGLE = (20 * Math.PI) / 180;
-const CROSSBOW_OUTER_ANGLE = (110 * Math.PI) / 180;
+const CROSSBOW_OUTER_ANGLE = Math.PI;
+
+/** The side of the approach bearing a sector lies on, by the sign of its angles. */
+export type CrossbowSide = -1 | 1;
 
 interface CrossbowPattern {
   /** World-space bearing from Crossbow's home toward the Eye exit. */
   readonly bearing: number;
   readonly laneHalfAngle: number;
-  readonly phase: "warning" | "active" | "switch";
+  readonly phase: "warning" | "active" | "pause";
   /** Seconds remaining before the current sector stops accepting fire. */
   readonly fireRemaining: number;
   /** Ordered angle bounds relative to the bearing, shared with the warning view. */
@@ -153,34 +154,65 @@ interface CrossbowPattern {
 
 export function crossbowPattern(
   world: WorldContext,
-  { elapsed, exit, home }: { readonly elapsed: number; readonly exit: Vec; readonly home: Vec },
+  {
+    elapsed,
+    exit,
+    home,
+    side,
+  }: {
+    readonly elapsed: number;
+    readonly exit: Vec;
+    readonly home: Vec;
+    readonly side: CrossbowSide;
+  },
 ): CrossbowPattern {
-  const time = elapsed % (2 * CROSSBOW_SIDE_SECONDS);
-  const first = time < CROSSBOW_SIDE_SECONDS;
-  const withinSide = time % CROSSBOW_SIDE_SECONDS;
+  const time = elapsed % CROSSBOW_CYCLE_SECONDS;
   const towardExit = worldDelta(world, home, exit);
   return {
     bearing: Math.atan2(towardExit.y, towardExit.x),
     fireRemaining:
-      withinSide >= CROSSBOW_WARNING && withinSide < CROSSBOW_FIRE_END
-        ? CROSSBOW_FIRE_END - withinSide
-        : 0,
+      time >= CROSSBOW_WARNING && time < CROSSBOW_FIRE_END ? CROSSBOW_FIRE_END - time : 0,
     laneHalfAngle: CROSSBOW_LANE_HALF_ANGLE,
-    phase:
-      withinSide < CROSSBOW_WARNING
-        ? "warning"
-        : withinSide < CROSSBOW_FIRE_END
-          ? "active"
-          : "switch",
-    sector: first
-      ? [CROSSBOW_LANE_HALF_ANGLE, CROSSBOW_OUTER_ANGLE]
-      : [-CROSSBOW_OUTER_ANGLE, -CROSSBOW_LANE_HALF_ANGLE],
+    phase: time < CROSSBOW_WARNING ? "warning" : time < CROSSBOW_FIRE_END ? "active" : "pause",
+    sector:
+      side > 0
+        ? [CROSSBOW_LANE_HALF_ANGLE, CROSSBOW_OUTER_ANGLE]
+        : [-CROSSBOW_OUTER_ANGLE, -CROSSBOW_LANE_HALF_ANGLE],
   };
 }
 
 export interface CrossbowTimingState {
   readonly elapsed: number;
   readonly pendingLance?: PendingAuthoredLance;
+  /** The side this cycle covers. Absent on a save without one, whose cycle starts again. */
+  readonly side?: CrossbowSide;
+}
+
+interface CrossbowPlace {
+  readonly exit: Vec;
+  readonly home: Vec;
+  readonly player: Vec;
+  readonly vertex: Vec;
+}
+
+/** The side Ada is on, which in the clear lane is the side of the nearer sector. */
+export function crossbowSideOf(world: WorldContext, place: CrossbowPlace): CrossbowSide {
+  const bearing = worldDelta(world, place.home, place.exit);
+  return cross(bearing, worldDelta(world, place.vertex, place.player)) < 0 ? -1 : 1;
+}
+
+/** Runs the cycle on by `seconds`; each new warning covers the side Ada is on as it starts. */
+export function advanceCrossbow<State extends CrossbowTimingState>(
+  world: WorldContext,
+  seconds: number,
+  state: State,
+  place: CrossbowPlace,
+): State {
+  const elapsed = state.elapsed + seconds;
+  const cycle = (time: number) => Math.floor(time / CROSSBOW_CYCLE_SECONDS);
+  return cycle(elapsed) === cycle(state.elapsed)
+    ? { ...state, elapsed }
+    : { ...state, elapsed, side: crossbowSideOf(world, place) };
 }
 
 /** The same world-space vertex and angles are passed to the warning renderer. */
@@ -190,11 +222,16 @@ export interface CrossbowSector extends CrossbowPattern {
 
 export function crossbowSector(
   world: WorldContext,
-  state: CrossbowTimingState,
+  state: { readonly elapsed: number; readonly side: CrossbowSide },
   frame: { readonly exit: Vec; readonly home: Vec; readonly vertex: Vec },
 ): CrossbowSector {
   return {
-    ...crossbowPattern(world, { elapsed: state.elapsed, exit: frame.exit, home: frame.home }),
+    ...crossbowPattern(world, {
+      elapsed: state.elapsed,
+      exit: frame.exit,
+      home: frame.home,
+      side: state.side,
+    }),
     vertex: frame.vertex,
   };
 }

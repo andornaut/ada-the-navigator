@@ -29,7 +29,7 @@ export const PHANTOM_TUNING = {
   battleReach: 1500,
   blockadeReach: 600,
   encountersPerWave: 2,
-  escorts: 8,
+  escorts: 6,
   flagshipDistance: 6000,
   formationGap: 60,
   legacySalvageStardust: 50,
