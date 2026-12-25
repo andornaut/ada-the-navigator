@@ -3344,13 +3344,13 @@ try {
     };
   });
   assert.match(jobPanel.jobText, /^Job: Deliver /u, "The job's target shows its Job line");
-  // Growers also serves galaxy one's story, and story quests take the task tint before station
-  // jobs (gameplay/quests.md "Marker eligibility").
+  // Ada already carries Growers' food on, so the story's place is the Workshop and Growers takes
+  // the job's tint (gameplay/quests.md "Task category colours").
   const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
   assert.equal(
     jobPanel.face,
-    TASK_COLORS.story,
-    "A held job's target that is also the story target takes the story tint",
+    TASK_COLORS.job,
+    "A held job's target that the story has finished with takes the job tint",
   );
   assert.ok(
     jobPanel.jobHeight > 1.5 * jobPanel.lineHeight,
@@ -3371,7 +3371,7 @@ try {
     `Selecting pans the chip clear of the wrapped panel: ${JSON.stringify(jobPanel)}`,
   );
   events.checks.push(
-    "A held job's target chip that also serves the story takes the story tint; its long Job " +
+    "A held job's target chip that the story has finished with takes the job tint; its long Job " +
       "line wraps in the place panel, left of the footer, and the selected target pans clear " +
       "of the panel's rendered height",
   );
