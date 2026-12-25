@@ -971,12 +971,20 @@ unknown target keeps its question-mark glyph. Its tint can indicate the task
 category without revealing the target's name or kind. Multiple contributions
 still produce one marker. Follow the work item for the overlap rule and evidence.
 
-Every story quest place uses the story tint on the Map and on its markers, also
-before its quest starts. That includes a galaxy's
-[first story place](rules.md#first-story-place) as soon as it is on the Map, and
-a story place Ada tracks herself. The tint stays until the galaxy's story is
-resolved, also on places the story has finished with. Station jobs keep the job
-tint. At a place a story step and a job share, the story tint wins.
+Only the place a quest or job sends Ada to now takes its tint, on the Map and on
+edge markers:
+
+- **Story quest:** the current objective's place. Before the quest starts, that is
+  the galaxy's [first story place](rules.md#first-story-place) once it is on the
+  Map. A step without a place in the galaxy, such as going home to Earth, tints
+  nothing.
+- **Station job or activity:** its current target. A rescue tints the stranded
+  craft, then the receiving place while towing. The issuing station takes the tint
+  only when the job sends Ada back there.
+
+Earlier, finished and later places stay on the Map as ordinary places in the
+generic colour, with their glyph, name and any repeat badge. The tint moves as soon
+as the step changes. At a place a story step and a job share, the story tint wins.
 
 Bosses, including the Phantom flagship, use the story chip (story tint and
 waypoint glyph) on both the edge marker and the map. Every other identified
