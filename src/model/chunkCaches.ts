@@ -1,29 +1,19 @@
 import { isNonnegative, isPositive } from "@andornaut/game-kit/runtime/json";
-import {
-  chance,
-  randomInt,
-  randomPick,
-  randomStream,
-  weightedPick,
-} from "@andornaut/game-kit/runtime/random";
+import { randomInt, randomStream, weightedPick } from "@andornaut/game-kit/runtime/random";
 
-import type { AsteroidField, ChunkCatalog, ChunkTemplateId } from "../data/chunkCatalog.ts";
+import type { ChunkCatalog, ChunkTemplateId } from "../data/chunkCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import type { AsteroidShape } from "./asteroids.ts";
-import { periodicWorldGrid, worldCell, worldCellOrigin, type WorldGrid } from "./world/index.ts";
+import { periodicWorldGrid, worldCell, worldCellOrigin } from "./world/index.ts";
 
 interface ChunkCacheOptions {
-  /** The galaxy's asteroid field and the asteroid variants its feature quadrant reads. */
-  readonly field: AsteroidField;
   readonly galaxy: GalaxyNumber;
   /** Ship-width clearance added to the ship radius on either side of each lane. */
   readonly clearance: number;
   readonly objectsPerChunk: number;
-  /** A cache's footprint radius for the lane and feature checks. */
+  /** A cache's footprint radius for the lane checks. */
   readonly radius: number;
   readonly seed: number;
-  readonly shapes: readonly AsteroidShape[];
   readonly shipRadius: number;
   readonly size: number;
   readonly spawnWeights: Readonly<Record<"enemy" | "pickup" | "rock", number>>;
@@ -80,7 +70,7 @@ const TEMPLATES: Readonly<Record<ChunkTemplateId, readonly (readonly [number, nu
   ],
 };
 
-/** One of the chunk's seeded streams: its template, its feature or its slots. */
+/** One of the chunk's seeded streams: its template or its slots. */
 const chunkStream = (options: ChunkCacheOptions, part: string) =>
   randomStream(options.seed, `chunk-${part}:${options.galaxy}:${options.x},${options.y}`);
 
@@ -124,49 +114,9 @@ function chunkTemplate(catalog: ChunkCatalog, options: ChunkCacheOptions): Chunk
 }
 
 /**
- * The template's feature quadrant: a disc at a quadrant centre with the radius of the seeded
- * feature size, or undefined when the template rolls none. Caches keep a ship-width gap from it.
- */
-function featureQuadrant(
-  options: ChunkCacheOptions,
-  grid: WorldGrid,
-  id: ChunkTemplateId,
-): (Vec & { readonly radius: number }) | undefined {
-  const { field } = options;
-  const random = chunkStream(options, "feature");
-  if (options.spawnWeights.rock <= 0 || !chance(random, field.featureChance[id] ?? 0)) {
-    return undefined;
-  }
-  const sizes = (Object.entries(field.featureSizes) as [string, number][]).filter(
-    ([, weight]) => weight > 0,
-  );
-  if (!sizes.length) {
-    return undefined;
-  }
-  const [size] = weightedPick(
-    random,
-    sizes,
-    sizes.map(([, weight]) => weight),
-  );
-  const variants = options.shapes.filter((shape) => shape.size === size);
-  const shape = variants.length ? randomPick(random, variants) : undefined;
-  const halfWidth = options.shipRadius + options.clearance;
-  if (!shape || shape.radius + halfWidth > options.size / 4) {
-    return undefined;
-  }
-  const quadrant = randomInt(random, 0, 4);
-  const origin = worldCellOrigin(grid, options);
-  return {
-    radius: shape.radius,
-    x: origin.x + (quadrant % 2 ? 0.75 : 0.25) * options.size,
-    y: origin.y + (quadrant < 2 ? 0.25 : 0.75) * options.size,
-  };
-}
-
-/**
  * A chunk's discovery cache, at most one: the first template slot whose seeded roll draws a cache,
- * clear of the lanes by the cache radius and the ship's half width, and a ship-width gap from the
- * template's feature quadrant. Caches are independent of the spawn planner's rocks.
+ * clear of the lanes by the cache radius and the ship's half width. Caches are independent of the
+ * spawn planner's rocks.
  */
 export function planChunkCaches(catalog: ChunkCatalog, raw: ChunkCacheOptions): ChunkCache[] {
   validate(raw);
@@ -178,7 +128,6 @@ export function planChunkCaches(catalog: ChunkCatalog, raw: ChunkCacheOptions): 
   const slots = TEMPLATES[id];
   const count = Math.min(options.objectsPerChunk, slots.length);
   const weights = options.spawnWeights;
-  const feature = featureQuadrant(options, grid, id);
   const boundary = options.radius + halfWidth;
   const caches: ChunkCache[] = [];
   const random = chunkStream(options, "slots");
@@ -195,21 +144,21 @@ export function planChunkCaches(catalog: ChunkCatalog, raw: ChunkCacheOptions): 
     const local = slots[(slot + offset) % slots.length]!;
     const x = local[0] * options.size;
     const y = local[1] * options.size;
-    const at = { x: origin.x + x, y: origin.y + y };
     if (
       x < boundary ||
       y < boundary ||
       x > options.size - boundary ||
       y > options.size - boundary ||
       Math.abs(x - options.size / 2) < boundary ||
-      Math.abs(y - options.size / 2) < boundary ||
-      (feature &&
-        Math.hypot(at.x - feature.x, at.y - feature.y) <
-          feature.radius + options.radius + 2 * halfWidth)
+      Math.abs(y - options.size / 2) < boundary
     ) {
       continue;
     }
-    caches.push({ id: `chunk:${options.x},${options.y}:${slot}`, ...at });
+    caches.push({
+      id: `chunk:${options.x},${options.y}:${slot}`,
+      x: origin.x + x,
+      y: origin.y + y,
+    });
     break;
   }
   return caches;

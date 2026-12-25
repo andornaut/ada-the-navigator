@@ -437,12 +437,10 @@ function planCell(options: WorldOptions, cell: { x: number; y: number }): CellPl
   return {
     caches: planChunkCaches(CHUNK_CATALOG, {
       clearance: flight.shipRadius,
-      field: byPosition(ASTEROID_FIELDS, galaxy),
       galaxy,
       objectsPerChunk: flight.objectsPerChunk,
       radius: flight.rockRadius,
       seed,
-      shapes: [...ASTEROID_SHAPES.values()],
       shipRadius: flight.shipRadius,
       size,
       spawnWeights: options.spawnWeights,

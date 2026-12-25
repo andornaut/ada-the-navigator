@@ -7,13 +7,8 @@ export type ChunkCatalog = Readonly<
   Partial<Record<RoutePosition, readonly { id: ChunkTemplateId; weight: number }[]>>
 >;
 
-/**
- * A galaxy's asteroid mix: planned slot rock size weights and HP by size, and the template
- * feature chance and sizes whose quadrant discovery caches keep clear of.
- */
+/** A galaxy's asteroid mix: planned slot rock size weights and HP by size. */
 export interface AsteroidField {
-  readonly featureChance: Readonly<Record<ChunkTemplateId, number>>;
-  readonly featureSizes: Readonly<Partial<Record<AsteroidSize, number>>>;
   /** Shot hit points by size class. */
   readonly hp: Readonly<Record<AsteroidSize, number>>;
   readonly slotSizes: Readonly<Partial<Record<AsteroidSize, number>>>;
@@ -21,8 +16,6 @@ export interface AsteroidField {
 
 // Provisional playtest field shared by every galaxy until galaxies are themed.
 const SHARED_ASTEROID_FIELD: AsteroidField = {
-  featureChance: { cluster: 0.35, passage: 0.2, poi: 0, quiet: 0.45 },
-  featureSizes: { huge: 0.35, large: 0.65 },
   hp: { huge: 16, large: 10, medium: 5, small: 3 },
   slotSizes: { huge: 0.05, large: 0.2, medium: 0.35, small: 0.4 },
 };

@@ -126,8 +126,6 @@ function clearOfLandmarks(object: SpaceObject, flight: FlightState): boolean {
   );
 }
 
-const ASTEROID_SHAPE_LIST = [...ASTEROID_SHAPES.values()];
-
 /** Station sites within the active region become persistent station objects. */
 function ensureStations(point: Vec, flight: FlightState): void {
   const reach = RESPAWN_RADIUS;
@@ -782,12 +780,10 @@ function placeCaches(
   const caches = planChunkCaches(CHUNK_CATALOG, {
     ...flightWorldContext(flight),
     clearance: tuning.shipRadius,
-    field: byPosition(ASTEROID_FIELDS, flight.galaxy),
     galaxy: flight.galaxy,
     objectsPerChunk: tuning.objectsPerChunk,
     radius: tuning.rockRadius,
     seed: flight.seed,
-    shapes: ASTEROID_SHAPE_LIST,
     shipRadius: tuning.shipRadius,
     size: content.tuning.chunkSize,
     spawnWeights: tuning.spawnWeights,

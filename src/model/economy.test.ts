@@ -12,11 +12,10 @@ import {
   ASTEROID_RESOURCE_FLOOR,
   CRYSTAL_MINIMUM_ORE,
 } from "../data/asteroidLoot.ts";
-import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../data/chunkCatalog.ts";
+import { CHUNK_CATALOG } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, UPGRADE_PRICE_FACTOR, type UpgradeWeapon } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
-import { byPosition } from "../data/galaxies.ts";
 import { isLabelKey } from "../data/labels.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -2052,12 +2051,10 @@ describe("discovery cache rarity", () => {
       for (let y = -100; y < 100; y++) {
         const found = planChunkCaches(CHUNK_CATALOG, {
           clearance: tuning.flight.shipRadius,
-          field: byPosition(ASTEROID_FIELDS, galaxy),
           galaxy,
           objectsPerChunk: tuning.flight.objectsPerChunk,
           radius: tuning.flight.rockRadius,
           seed: 99,
-          shapes: [...ASTEROID_SHAPES.values()],
           shipRadius: tuning.flight.shipRadius,
           size: tuning.chunkSize,
           spawnWeights: tuning.flight.spawnWeights,
