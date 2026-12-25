@@ -627,6 +627,8 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
   for (const queueHeld of queue.held.splice(0)) {
     queueHeld();
   }
+  // What loaded ahead of the flight shows from its first frame.
+  readStoryArt(scene);
   scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
   if (!loaded) {
     // Report the optional batch while it streams into the flight.
@@ -947,11 +949,17 @@ function* galaxyPieces(
       ["whirlpool-projects", manifest.links.whirlpoolProjects],
     ] as const) {
       if (path && !scene.cache.json.exists(key)) {
-        if (key === "seed-drift" || key === "smoke") {
-          // Painting one takes long, so a flight's jump covers it.
+        // Painting a feature takes long, so a flight's jump covers it.
+        const read =
+          key === "whales"
+            ? readStoryArt
+            : key === "seed-drift" || key === "smoke"
+              ? readFeatures
+              : undefined;
+        if (read) {
           scene.load.once(`filecomplete-json-${key}`, () => {
             if (scene.galaxyLoads.has(galaxy)) {
-              readFeatures(scene);
+              read(scene);
             }
           });
         }
@@ -992,6 +1000,9 @@ function* galaxyPieces(
     ]);
     for (const frames of sheets.values()) {
       yield;
+      if (frames.every(({ archetype }) => archetype === undefined)) {
+        readStorySheet(scene, galaxy, frames);
+      }
       queueEagerSvgSheets(scene, current, (error) => console.warn(error), frames, queued);
     }
   }
@@ -1203,6 +1214,18 @@ export function readSceneryArt(scene: AssetsContext): void {
 export function readGalaxyArt(scene: AssetsContext): void {
   readBackdrop(scene);
   readEnemyArt(scene);
+  scene.towLine = readTowLine(scene.cache.json.get("tow"));
+  readSceneryArt(scene);
+  readStoryArt(scene);
+  scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
+  scene.whirlpoolProjects = readWhirlpoolProjects(
+    scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id)),
+    scene.cache.json.get("whirlpool-projects"),
+  );
+}
+
+/** Reads the stations, the hub, its buoys, the story craft and the whales that have loaded. */
+export function readStoryArt(scene: AssetsContext): void {
   const loaded = scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id));
   for (const [galaxy, manifest] of scene.galaxyManifests) {
     const own = manifest.assets.filter((asset) => scene.textures.exists(asset.id));
@@ -1215,8 +1238,6 @@ export function readGalaxyArt(scene: AssetsContext): void {
       readStrandedCraft(scene.cache.json.get(galaxyTowKey(galaxy)), own),
     );
   }
-  scene.towLine = readTowLine(scene.cache.json.get("tow"));
-  readSceneryArt(scene);
   scene.hubArt = readHubArt(loaded);
   scene.buoyArt = readBuoyArt(loaded);
   // Each craft's frames from a galaxy manifest, else core's shared craft.
@@ -1229,17 +1250,32 @@ export function readGalaxyArt(scene: AssetsContext): void {
     ),
   );
   scene.storyNoses = storyNoses((craft) => scene.cache.json.get(`craft-jets-${craft}`));
-  scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
-  scene.whirlpoolProjects = readWhirlpoolProjects(
-    loaded,
-    scene.cache.json.get("whirlpool-projects"),
-  );
   const whaleData: unknown = scene.cache.json.get("whales");
   const whaleFrames = scene.manifest.assets.filter(whaleFrameAsset);
   const linkedPhantom = scene.galaxyManifests.get(6)?.links.whales;
   scene.whaleArt =
     readWhaleArt(whaleData, whaleFrames) ??
     (linkedPhantom ? readMarloArt(whaleData, whaleFrames) : undefined);
+}
+
+/**
+ * Reads a sheet's story art once its last picture is here, in the first batch or a retry, so it
+ * shows while the rest of the galaxy's art still loads.
+ */
+function readStorySheet(
+  scene: AssetsContext,
+  galaxy: GalaxyNumber,
+  frames: readonly Asset[],
+): void {
+  let left = frames.length;
+  for (const { id } of frames) {
+    scene.load.once(`filecomplete-svg-${id}`, () => {
+      left--;
+      if (left === 0 && scene.galaxyLoads.has(galaxy)) {
+        readStoryArt(scene);
+      }
+    });
+  }
 }
 
 /** Reads each feature's data once it has loaded, with its texture painted before it first draws. */

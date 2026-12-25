@@ -16,6 +16,7 @@ import phantom from "../../public/art/phantom/manifest.json";
 import sunflower from "../../public/art/sunflower/manifest.json";
 import {
   composedArchetypes,
+  craftArt,
   craftFrameSets,
   drawnFrameKey,
   ENEMY_HEADINGS,
@@ -38,16 +39,25 @@ import {
   galaxyTowKey,
   HAMMER_ART_KEY,
   mergeEnemyAssets,
+  readBuoyArt,
   readCraftNose,
   readGalaxyManifest,
+  readGalaxyStationArt,
+  readHubArt,
+  readMarloArt,
   readShardPalettePack,
   readShards,
   readShipJets,
   readSidecars,
+  readStrandedCraft,
+  readWhaleArt,
+  storyCraftSets,
+  storyNoses,
   SvgRasters,
   type SvgRequest,
   vectorRaster,
   vectorSheetKey,
+  whaleFrameAsset,
 } from "../art/index.ts";
 import { type JobArt, readJobArt } from "../art/jobArt.ts";
 import { PHANTOM_ALLIES_ART } from "../art/phantomAllyArt.ts";
@@ -123,6 +133,8 @@ const names = new Set([
   "rasterAgain",
   "readEnemyArt",
   "readSceneryArt",
+  "readStoryArt",
+  "readStorySheet",
   "replaceImage",
   "rockTexture",
   "queueRockSvg",
@@ -175,6 +187,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     },
     children: { list: [] as object[] },
     coreAssetIds: ["core"],
+    craftArt: new Map<string, unknown>(),
     destruction: { archetypes: { platform: {} } },
     enemyArt: new Map<string, unknown>(),
     family: family as EnemyFamily | undefined,
@@ -191,6 +204,8 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     galaxyManifests: new Map<number, Pick<GalaxyManifest<Asset>, "assets" | "links" | "sidecars">>([
       [6, { assets: [], links: {}, sidecars: new Map() }],
     ]),
+    galaxyStations: new Map<number, unknown>(),
+    hubArt: undefined as unknown,
     jobArt: undefined as JobArt<Asset> | undefined,
     load: {
       inflight: new Set(),
@@ -218,6 +233,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     rockRequests: new Set<string>(),
     shards: new Map(),
     shipAssets: [] as Asset[],
+    strandedCraft: new Map<number, unknown>(),
     textures: {
       exists: (key: string) => textures.has(key),
       getTextureKeys: () => [...textures],
@@ -238,6 +254,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     Scenes: PHASER_EVENTS.Scenes,
     ambientCapitalHull,
     composedArchetypes,
+    craftArt,
     craftFrameSets,
     drawnFrameKey,
     enemyArt,
@@ -261,19 +278,28 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     materialShipHeading: () => undefined,
     mergeEnemyAssets,
     queueBackdrop: backdrop,
+    readBuoyArt,
     readCraftNose,
     readDebrisArt: () => undefined,
     readFeatures,
     readGalaxyArt: readArt,
     readGalaxyManifest,
+    readGalaxyStationArt,
+    readHubArt,
     readJobArt,
+    readMarloArt,
     readShardPalettePack,
     readShards,
     readShipJets,
     readSidecars,
+    readStrandedCraft,
+    readWhaleArt,
+    storyCraftSets,
+    storyNoses,
     vectorRaster,
     vectorSheetKey,
     vectorSheetSource: extract,
+    whaleFrameAsset,
   });
   runInContext(ts.transpile(code), context);
   const publishArt = context.readEnemyArt as (value: typeof scene) => void;
@@ -1170,6 +1196,71 @@ it("streams the chosen galaxy and its queued descendants while another batch is 
   load.list.delete(manifest);
   f.events.emit(`filecomplete-json-${key}`);
   expect([...load.list].map(({ key }) => key)).toEqual(["unrelated", "backdrop-2"]);
+});
+
+describe("story art", () => {
+  const MANIFESTS = { 2: cartwheel, 4: needle, 6: phantom } as const;
+  const frames = (galaxy: 2 | 4 | 6, prefix: string) =>
+    (MANIFESTS[galaxy].assets as readonly Asset[]).filter(({ id }) => id.startsWith(prefix));
+  /** A galaxy's flight, or its load ahead, whose sheet of `assets` has just arrived. */
+  const sheetHere = (galaxy: 2 | 4 | 6, assets: readonly Asset[], ahead = false) => {
+    const f = fixture(undefined, true);
+    f.scene.galaxyManifests.clear();
+    f.cache.set("art-manifest", core);
+    f.cache.set(galaxyManifestKey(galaxy), MANIFESTS[galaxy]);
+    if (ahead) {
+      f.loader.busy = true;
+      const pieces = f.loadAhead(f.scene, galaxy);
+      while (pieces.next().value) {
+        // Queue every piece.
+      }
+    } else {
+      f.loadWorld(f.scene, galaxy);
+    }
+    for (const path of new Set(assets.map((asset) => asset.path))) {
+      f.documents.set(vectorSheetKey(path), {});
+      f.events.emit(`filecomplete-xml-${vectorSheetKey(path)}`);
+    }
+    const arrive = ({ id }: Asset) => {
+      f.textures.add(id);
+      f.events.emit(`filecomplete-svg-${id}`);
+    };
+    return { ...f, arrive };
+  };
+
+  it.each([
+    [4, "glider", "while the rest still loads"],
+    [4, "glider", "on a retry after the batch"],
+    [2, "blocker", "while the rest still loads"],
+    [6, "tug", "while the rest still loads"],
+  ] as const)("reads galaxy %i's %s once its last picture is here, %s", (galaxy, craft, when) => {
+    const assets = frames(galaxy, `craft-${craft}-`);
+    const f = sheetHere(galaxy, assets);
+    assets.slice(1).forEach(f.arrive);
+    if (when === "on a retry after the batch") {
+      f.events.emit("complete");
+    }
+    expect(f.scene.craftArt.has(craft)).toBe(false);
+    f.arrive(assets[0]!);
+    expect(f.scene.craftArt.has(craft)).toBe(true);
+  });
+
+  it("reads the hub while the rest still loads", () => {
+    const assets = frames(2, "").filter(({ destination }) => destination === "hub");
+    const f = sheetHere(2, assets);
+    assets.forEach(f.arrive);
+    expect(f.scene.hubArt).toBeDefined();
+    expect(f.readArt).not.toHaveBeenCalled();
+  });
+
+  it("reads what loaded ahead as the flight begins, and not before", () => {
+    const assets = frames(4, "craft-glider-");
+    const f = sheetHere(4, assets, true);
+    assets.forEach(f.arrive);
+    expect(f.scene.craftArt.has("glider")).toBe(false);
+    f.loadWorld(f.scene, 4);
+    expect(f.scene.craftArt.has("glider")).toBe(true);
+  });
 });
 
 describe("a galaxy loaded ahead of its flight", () => {
