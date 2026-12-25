@@ -1122,7 +1122,7 @@ outcome.
 Optional topics:
 
 - "Why keep ore?" Astra: "Above ten percent shield, recharge needs ore. Without ore, it won't charge higher."
-- "When does recharge start?" Astra: "Thirty seconds after our last hit. Keep ore for recharge above ten percent."
+- "When does recharge start?" Astra: "Fifteen seconds after our last hit. Keep ore for recharge above ten percent."
 
 Deposit keeps its existing cargo and milestone outcome. Its brief never speaks
 as Quartz. If a deposit triggers a named NPC scene, that scene follows with its
