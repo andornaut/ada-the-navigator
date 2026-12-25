@@ -73,7 +73,6 @@ export interface AsteroidShape {
   readonly radius: number;
   readonly frames: readonly Parts[];
   readonly silhouette: Silhouette;
-  readonly drift: AsteroidArt["drift"];
   readonly spin: AsteroidArt["spin"];
 }
 /**
@@ -95,7 +94,6 @@ export function silhouette(art: AsteroidArt): Silhouette {
 
 export function asteroidShape(art: AsteroidArt): AsteroidShape {
   return {
-    drift: art.drift,
     frames: art.frames.map((frame) => frame.footprint),
     id: art.id,
     radius: art.footprintRadius,

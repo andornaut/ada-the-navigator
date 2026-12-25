@@ -110,14 +110,6 @@ describe("asteroid footprints", () => {
     }
   });
 
-  it("drift only small and medium rocks", () => {
-    for (const shape of shapes) {
-      expect(shape.drift.eligible, shape.id).toBe(
-        shape.size === "small" || shape.size === "medium",
-      );
-    }
-  });
-
   it("turn spinning rocks through every frame at a seeded rate, in either direction", () => {
     const small = shapes.find((shape) => shape.size === "small")!;
     const still = shapes.find((shape) => shape.size === "huge")!;

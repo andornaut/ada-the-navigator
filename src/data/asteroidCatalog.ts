@@ -43,8 +43,6 @@ export interface AsteroidArt {
   readonly pivot: Vec;
   /** World units from the pivot to the farthest footprint point over all frames. */
   readonly footprintRadius: number;
-  /** Drift speed range in logical px per second for eligible rocks. */
-  readonly drift: { readonly eligible: boolean; readonly speed: readonly [number, number] };
   /** Spin range in degrees per second, or false for one still frame. */
   readonly spin: { readonly degPerSecond: readonly [number, number] } | false;
   readonly frames: readonly AsteroidArtFrame[];
@@ -175,7 +173,6 @@ function readAsteroid(value: unknown): AsteroidArt | undefined {
   const frame = size(entry?.frame);
   const display = size(entry?.display);
   const pivot = readPoint(entry?.pivot);
-  const drift = asRecord(entry?.drift);
   const spin = entry?.spin === false ? false : asRecord(entry?.spin);
   const frames = Array.isArray(entry?.frames) ? entry.frames.map(readFrame) : [];
   if (
@@ -186,9 +183,6 @@ function readAsteroid(value: unknown): AsteroidArt | undefined {
     !display ||
     !pivot ||
     !isPositive(entry.footprintRadius) ||
-    !drift ||
-    typeof drift.eligible !== "boolean" ||
-    !pair(drift.speed) ||
     spin === undefined ||
     (spin && !pair(spin.degPerSecond)) ||
     (entry.svgSheet !== undefined &&
@@ -204,7 +198,6 @@ function readAsteroid(value: unknown): AsteroidArt | undefined {
   }
   return {
     display,
-    drift: { eligible: drift.eligible, speed: [drift.speed[0], drift.speed[1]] },
     footprintRadius: entry.footprintRadius,
     frame,
     frames: frames as AsteroidArtFrame[],
