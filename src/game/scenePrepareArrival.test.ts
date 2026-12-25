@@ -23,9 +23,6 @@ function node(name: string) {
 
 vi.mock("phaser", () => ({ BlendModes: {}, Geom: {}, Scenes: { Events: {} }, TintModes: {} }));
 vi.mock("./sceneAssets.ts", () => ({ bakeTexture: vi.fn() }));
-vi.mock("./sceneHud.ts", () => ({
-  keylineShader: () => ({ destroy: vi.fn(), renderNode: node("Keyline") }),
-}));
 
 const RULES = { stars: { large: { scale: 2 }, layers: [{ radius: 0.5 }, { radius: 1 }] } };
 const BACKDROP = { far: [], planets: [], sky: {} };
@@ -69,7 +66,7 @@ function fixture() {
 
 it("compiles one program a frame, up to the textures a batch takes", () => {
   const { frames } = fixture();
-  expect(frames(8)).toEqual([1, 1, 1, 1, 1, 1, 1, 0]);
+  expect(frames(7)).toEqual([1, 1, 1, 1, 1, 1, 0]);
   expect([...programs]).toEqual([
     "BatchHandlerQuad-2",
     "BatchHandlerQuad-3",
@@ -77,13 +74,12 @@ it("compiles one program a frame, up to the textures a batch takes", () => {
     "BatchHandlerArtMesh-2",
     "BatchHandlerArtMesh-3",
     "BatchHandlerShape",
-    "Keyline",
   ]);
 });
 
 it("bakes the last galaxy asked for, one texture a frame, once its data and rules are here", () => {
   const { baked, frames, scene } = fixture();
-  frames(9);
+  frames(8);
   scene.backdropRules = RULES;
   frames(1);
   expect(baked).toEqual([]);

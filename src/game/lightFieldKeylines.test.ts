@@ -7,11 +7,8 @@ import {
   drawCraftJets,
   drawKeylines,
   fillJetKeyline,
-  keylineQuadGrid,
   keylineSilhouette,
-  keylineSpan,
   keylineSprite,
-  rasterised,
 } from "./sceneHud.ts";
 import { LANDMARK_DEPTH } from "./sceneShared.ts";
 import { drawLandmarkLayer } from "./sceneWorld.ts";
@@ -302,63 +299,6 @@ describe("light-field keyline kinds", () => {
       expect(source(file), file).toMatch(/drawCraftJets\(/u);
       expect(source(file), file).not.toMatch(/enemyJets\.fillTriangle/u);
     }
-  });
-});
-
-describe("a keyline drawn as one quad", () => {
-  it("covers every copy and gives each copy's place as shares of the quad", () => {
-    const copies: [number[], number[], number[]] = [[], [], []];
-    const axis = { at: 10, edge: -4, length: 8, scale: 1, viewAt: 100, viewScale: 2 };
-
-    expect(keylineSpan(axis, 1, (value) => value, copies, 0)).toEqual([110, 130]);
-    expect(copies).toEqual([
-      [0, 16 / 20],
-      [2 / 20, 16 / 20],
-      [4 / 20, 16 / 20],
-    ]);
-  });
-
-  it("places each copy before it takes the span around them", () => {
-    const copies: [number[], number[], number[]] = [[], [], []];
-    const axis = { at: 10.2, edge: -4, length: 8, scale: 1, viewAt: 0, viewScale: 1 };
-
-    expect(keylineSpan(axis, 0.5, Math.round, copies, 2)).toEqual([6, 15]);
-    expect(copies.map((copy) => copy[2]! * 9)).toEqual([0, 0, 1]);
-    expect(copies.map((copy) => copy[3]! * 9)).toEqual([8, 8, 8]);
-  });
-
-  it("keeps the eight copies on a context that cannot draw the quad as they draw", () => {
-    const context = (over: {
-      bits?: unknown;
-      compiles?: boolean;
-      lost?: boolean;
-      precision?: number;
-    }) =>
-      ({
-        compileShader: () => undefined,
-        createShader: () => ({}),
-        deleteShader: () => undefined,
-        getParameter: () => ("bits" in over ? over.bits : 8),
-        getShaderParameter: () => over.compiles ?? true,
-        getShaderPrecisionFormat: () => ({ precision: over.precision ?? 23 }),
-        isContextLost: () => over.lost ?? false,
-        shaderSource: () => undefined,
-      }) as unknown as WebGLRenderingContext;
-
-    expect(keylineQuadGrid(context({}))).toBe(256);
-    expect(keylineQuadGrid(context({ bits: 4 }))).toBe(16);
-    expect(keylineQuadGrid(context({ precision: 0 }))).toBe(0);
-    expect(keylineQuadGrid(context({ compiles: false }))).toBe(0);
-    expect(keylineQuadGrid(context({ bits: null }))).toBe(0);
-    expect(keylineQuadGrid(context({ bits: 0 }))).toBe(0);
-    expect(keylineQuadGrid(context({ lost: true }))).toBe(0);
-  });
-
-  it("puts a coordinate on the rasteriser's subpixel grid", () => {
-    expect(rasterised(100.03, 1748, 16, false)).toBe(100);
-    expect(rasterised(100.04, 1748, 16, false)).toBe(100.0625);
-    expect(rasterised(100.04, 804, 16, true)).toBe(100.0625);
-    expect(rasterised(100.04, 1748, 256, false)).toBeCloseTo(100.04, 2);
   });
 });
 

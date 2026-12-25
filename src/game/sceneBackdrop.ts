@@ -43,7 +43,6 @@ import { storyBackdropRect } from "../ui/layout/index.ts";
 import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
 import { bakeScale, bakeTexture, rockTexture } from "./sceneAssets.ts";
-import { keylineShader } from "./sceneHud.ts";
 
 /** The scene state and methods this module's functions use. */
 type BackdropContext = Pick<
@@ -236,9 +235,6 @@ type WebGLRenderer = Renderer.WebGL.WebGLRenderer;
 type ProgramManager = Renderer.WebGL.ProgramManager;
 type QuadNode = Renderer.WebGL.RenderNodes.BatchHandlerQuad;
 
-/** The renderers whose keyline program is there: only a shader object can tell. */
-const keylineCompiled = new WeakSet<WebGLRenderer>();
-
 /** Compiles the program a node draws with as it is set up now, or reports that it is there. */
 function compile(renderer: WebGLRenderer, programs: ProgramManager): boolean {
   const factory = renderer.shaderProgramFactory;
@@ -258,13 +254,9 @@ function compile(renderer: WebGLRenderer, programs: ProgramManager): boolean {
 /**
  * Compiles one program a flight draws with, and returns whether it did. Phaser has one for each
  * count of textures in a batch and compiles it in the frame that first draws it. `singles` is the
- * batch node of the backdrop's meshes, and `keyline` adds a shader object to take its program from.
+ * batch node of the backdrop's meshes.
  */
-function warmProgram(
-  scene: BackdropContext,
-  singles: string,
-  keyline: () => { destroy(): void; renderNode: { programManager: ProgramManager } },
-): boolean {
+function warmProgram(scene: BackdropContext, singles: string): boolean {
   const renderer = scene.game.renderer as WebGLRenderer;
   const { renderNodes } = renderer;
   for (const [name, counts] of [
@@ -282,17 +274,7 @@ function warmProgram(
     }
   }
   const shape = renderNodes.getNode("BatchHandlerShape") as QuadNode;
-  if (compile(renderer, shape.programManager)) {
-    return true;
-  }
-  if (keylineCompiled.has(renderer)) {
-    return false;
-  }
-  keylineCompiled.add(renderer);
-  const shader = keyline();
-  const compiled = compile(renderer, shader.renderNode.programManager);
-  shader.destroy();
-  return compiled;
+  return compile(renderer, shape.programManager);
 }
 
 /**
@@ -303,7 +285,7 @@ function warmProgram(
  * frames of the page.
  */
 export function prepareArrival(scene: BackdropContext, ahead?: GalaxyNumber): boolean {
-  if (warmProgram(scene, meshNode(scene), () => keylineShader(scene))) {
+  if (warmProgram(scene, meshNode(scene))) {
     return true;
   }
   // The set keeps the order the galaxies were asked for in, and a jump asks for its own.

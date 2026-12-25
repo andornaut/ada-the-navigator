@@ -360,7 +360,7 @@ export class GameScene extends Scene {
     sprite: GameObjects.Image;
     width: number;
   }[] = [];
-  keylines = new Map<string, (GameObjects.Image | GameObjects.Shader)[]>();
+  keylines = new Map<string, GameObjects.Image[]>();
   /** Craft whose jets join their keyline: each one's jets in its own depth slot, by key. */
   craftJets = new Map<string, GameObjects.Graphics>();
   craftJetsDrawn = new Set<string>();
