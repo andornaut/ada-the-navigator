@@ -647,7 +647,7 @@ function drawKeylineQuad(
  * destroyed.
  */
 export function drawKeylines(
-  scene: HudContext & Pick<GameScene, "craftJets" | "craftJetsDrawn">,
+  scene: HudContext & Pick<GameScene, "arrival" | "craftJets" | "craftJetsDrawn">,
 ): void {
   const used = new Set<string>();
   // The canvas draws through the camera's combined matrix.
@@ -660,7 +660,7 @@ export function drawKeylines(
       continue;
     }
     used.add(key);
-    const silhouette = keylineSilhouette(scene, sprite);
+    const silhouette = keylineSilhouette(scene, sprite, () => scene.arrival.makes());
     if (!silhouette) {
       // Only images keep a silhouette's texture from the sweep, so a quad goes with its texture.
       const held = scene.keylines.get(key)?.[0];
@@ -737,11 +737,13 @@ function alphaContext(): CanvasRenderingContext2D | null {
 
 /**
  * A sprite frame's keyline source: opaque ink where the frame's alpha is
- * at least KEYLINE_ALPHA, clear elsewhere, so the grown edge is crisp.
+ * at least KEYLINE_ALPHA, clear elsewhere, so the grown edge is crisp. None while one that is not
+ * here may not be made yet, which `makes` tells.
  */
 export function keylineSilhouette(
   scene: HudContext,
   sprite: { frame: Textures.Frame },
+  makes: () => boolean = () => true,
 ): string | undefined {
   const frame = sprite.frame;
   const key = scene.silhouettes.use(frame, scene.rasters.scale);
@@ -760,6 +762,9 @@ export function keylineSilhouette(
   }
   if (scene.textures.exists(key)) {
     return key;
+  }
+  if (!makes()) {
+    return undefined;
   }
   const width = Math.max(1, frame.cutWidth);
   const height = Math.max(1, frame.cutHeight);

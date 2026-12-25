@@ -93,6 +93,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> 
   Scene &
   Pick<
     GameScene,
+    | "arrival"
     | "arrivalAhead"
     | "aboardArt"
     | "add"

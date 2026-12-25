@@ -57,6 +57,7 @@ import { keylineShader } from "./sceneHud.ts";
 type BackdropContext = Pick<
   GameScene,
   | "add"
+  | "arrival"
   | "asteroidArt"
   | "backdropImage"
   | "backdropItems"
@@ -539,6 +540,11 @@ function planetTexture(
   return key;
 }
 
+/** Whether a baked texture is here or may be baked in this frame. */
+function mayBake(scene: BackdropContext, key: string): boolean {
+  return scene.textures.exists(key) || scene.arrival.makes();
+}
+
 /**
  * L2: the far items (nebula textures and baked star clusters) and the baked planets in view,
  * each released once it leaves.
@@ -556,7 +562,10 @@ export function drawFarItems(
     const { recipe } = item;
     if (recipe.look === "nebula") {
       const asset = recipe.assets[item.variant]!;
-      if (scene.textures.exists(asset)) {
+      if (
+        scene.textures.exists(asset) &&
+        (nebulaMeshes.has(scene.textures.get(asset).source[0]!.image!) || scene.arrival.makes())
+      ) {
         const key = `backdrop-nebula-${galaxy}-${item.id}`;
         used.add(key);
         nebulaItem(scene, key, asset)
@@ -566,6 +575,9 @@ export function drawFarItems(
       }
       continue;
     }
+    if (!mayBake(scene, clusterKey(galaxy, item))) {
+      continue;
+    }
     const key = clusterTexture(scene, rules, galaxy, backdrop, item);
     const [width, height] = clusterReach(rules);
     backdropItem(scene, key, key, BACKDROP_DEPTH.far, used)
@@ -573,6 +585,9 @@ export function drawFarItems(
       .setDisplaySize(2 * width, 2 * height);
   }
   for (const planet of viewPlanets(rules, backdrop, camera, view)) {
+    if (!mayBake(scene, planetKey(galaxy, planet))) {
+      continue;
+    }
     const key = planetTexture(scene, rules, galaxy, planet);
     const size = 2 * planetReach(planet.r);
     backdropItem(scene, key, key, BACKDROP_DEPTH.planets, used)
@@ -684,6 +699,9 @@ export function drawDecorations(
     }
     const key = `backdrop-decoration-${galaxy}-${item.id}`;
     if (item.bodies) {
+      if (!decorationMeshes.has(item.bodies) && !scene.arrival.makes()) {
+        continue;
+      }
       used.add(key);
       decorationItem(scene, key, item.asset, item.bodies)
         .setPosition(item.x, item.y)
@@ -783,6 +801,9 @@ export function drawStars(
     view,
   );
   for (const [index, star] of stars.entries()) {
+    if (!mayBake(scene, starKey(star.r))) {
+      continue;
+    }
     const disc = starDisc(scene, star.r);
     let image = scene.starImages[index];
     if (!image) {

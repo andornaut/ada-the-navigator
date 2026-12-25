@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { cinematicFrame, COVER_MS } from "./cinematicWarp.ts";
+import { cinematicFrame, COVER_MS, revealAfterMs } from "./cinematicWarp.ts";
 
 const both = { destination: true, source: true };
 
@@ -13,6 +13,7 @@ it("starts the reveal as soon as the last actual hull flash ends", () => {
     [true, true, 460],
   ] as const) {
     const hulls = { destination, source };
+    expect(revealAfterMs(hulls)).toBe(end);
     expect(cinematicFrame(ready, undefined, hulls).reveal).toBe(0);
     expect(cinematicFrame(ready + 130, ready, hulls).sourcePulse).toBe(Number(source));
     expect(cinematicFrame(ready + (source ? 330 : 130), ready, hulls).pulse).toBe(

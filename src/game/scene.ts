@@ -173,6 +173,7 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
+import { CoveredArrival } from "./coveredArrival.ts";
 import {
   createFrameDemand,
   type FrameDemand,
@@ -513,6 +514,8 @@ export class GameScene extends Scene {
   private emergencyMotion: EmergencyMotion | "lead" = "deferred";
   /** A jump into flight still shows its source. */
   arrivalAhead = false;
+  /** Spreads the first frames of a flight over the time its jump covers it. */
+  readonly arrival = new CoveredArrival(() => performance.now());
   private holdSource = false;
   get holdingJumpSource(): boolean {
     return this.holdSource;
@@ -1578,8 +1581,11 @@ export class GameScene extends Scene {
         : presentationGalaxy === null
           ? null
           : aboardField(this.aboardArt, this.model.state.flight, presentationGalaxy);
+    this.arrival.frame();
     drawBackdropLayer(this, field);
-    drawBackdropLayers(this, field);
+    if (this.arrival.draws(2)) {
+      drawBackdropLayers(this, field);
+    }
     watchCameraFill(this);
     if (!flight || this.model.state.mode !== "space") {
       this.needleRenderer?.clear();
@@ -1796,7 +1802,9 @@ export class GameScene extends Scene {
       }
     }
 
-    drawKeylines(this);
+    if (this.arrival.draws(3)) {
+      drawKeylines(this);
+    }
     // Use the visible source sprite to draw Ada's hull keyline before the compositor replaces it.
     if (composed) {
       this.ship.setVisible(false);

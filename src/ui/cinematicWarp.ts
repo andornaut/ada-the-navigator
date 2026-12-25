@@ -18,6 +18,16 @@ function teleportPulse(elapsed: number): number {
     : 0;
 }
 
+/** The destination's opaque time, from the arrival's start until the cover begins to open. */
+export function revealAfterMs(hulls: { source: boolean; destination: boolean }): number {
+  if (!hulls.source && !hulls.destination) {
+    return 0;
+  }
+  const lastPeak =
+    hulls.source && hulls.destination ? TELEPORT_DESTINATION_PEAK_MS : TELEPORT_SOURCE_PEAK_MS;
+  return lastPeak + TELEPORT_PULSE_MS / 2;
+}
+
 export function cinematicFrame(
   ms: number,
   readyMs: number | undefined,
@@ -25,8 +35,7 @@ export function cinematicFrame(
 ) {
   const sinceReady = readyMs === undefined ? 0 : Math.max(0, ms - readyMs);
   const destinationPeak = hulls.source ? TELEPORT_DESTINATION_PEAK_MS : TELEPORT_SOURCE_PEAK_MS;
-  const lastPeak = hulls.destination ? destinationPeak : TELEPORT_SOURCE_PEAK_MS;
-  const revealAt = hulls.source || hulls.destination ? lastPeak + TELEPORT_PULSE_MS / 2 : 0;
+  const revealAt = revealAfterMs(hulls);
   const arrival = hulls.destination && sinceReady >= destinationPeak;
   return {
     arrival,

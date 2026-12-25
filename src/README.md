@@ -243,6 +243,13 @@ same with none of the art here. Once a file fails, loading ahead stops until
 another choice or a touch, and the jump asks for the missing files again. A
 hidden page and a browser that asks to save data load nothing ahead.
 
+A jump's warp covers the new flight for its first frames, and those spread the
+work of drawing it ([`src/game/coveredArrival.ts`](game/coveredArrival.ts)):
+the flight, its backdrop and its outlines first draw one frame after another,
+and art made once is made one piece a frame. 60 ms before the warp opens the
+flight draws in full, whatever is left. Reduced motion covers too few frames
+for this, so its first frame draws everything.
+
 Both pages link `/manifest.webmanifest`, which installs the game at `/play/`.
 The build writes each icon in `src/build/pages/icons.ts` again under a content-hashed
 name in `/assets/` and points the built pages and manifest there, so a redrawn

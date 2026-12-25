@@ -1295,6 +1295,7 @@ export function jumpThrough(
       setJumpView(scene, 1, 0);
     }
     cancelDraw?.();
+    scene.arrival.end();
   };
   jump.blockInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
   scene.jumping = true;
@@ -1321,6 +1322,7 @@ export function jumpThrough(
     destination: () => jumpScene(scene, cinematic, continuing),
     ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
     emergency: false,
+    onArrival: (coveredMs) => scene.arrival.opensIn(coveredMs),
     onCover: () => coverShip(scene),
     onDone: () => {
       jump.disposeArrival?.();
@@ -1350,6 +1352,9 @@ export function jumpThrough(
           const flight = scene.model.state.flight;
           if (flight) {
             destinationFlight = flight;
+            if (cinematic) {
+              scene.arrival.begin();
+            }
             cancelDraw = scene.afterFlightDraw(flight, () => {
               destinationDrawn = true;
             });
