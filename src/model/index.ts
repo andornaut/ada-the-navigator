@@ -185,6 +185,7 @@ export {
   type SpaceObject,
   type UpgradeLevels,
   type UseAction,
+  type UseOffer,
 } from "./types.ts";
 export { applyUpgrade, chooseAmmoPack, chooseUpgrade, type UpgradeGift } from "./upgradeDrops.ts";
 export { newEconomy, shipTuning } from "./upgrades.ts";

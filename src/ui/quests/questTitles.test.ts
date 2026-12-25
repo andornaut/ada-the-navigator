@@ -146,6 +146,7 @@ const DESCRIPTIONS = [
   "questExploreDetail",
   "questFoodDetail",
   "questHomeDetail",
+  "questHomeUnlockDetail",
   "questRegularsDetail",
   "questSparePartsDetail",
   "questToolkitDetail",

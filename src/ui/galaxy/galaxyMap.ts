@@ -95,6 +95,8 @@ export interface GalaxyMapLabels {
   readonly jumpTo: string;
   readonly locked: string;
   readonly lockedAction: string;
+  /** The locked action when a visit home unlocks the galaxy. */
+  readonly lockedHomeAction: string;
   /** "Galaxy {number}". */
   readonly number: string;
   readonly quest: string;
@@ -112,6 +114,8 @@ export interface GalaxyMapEntry {
   /** Its marker's main hue (galaxies.json `marker`). */
   readonly hue: string;
   readonly name: string;
+  /** Whether only a visit home keeps it locked. */
+  readonly opensAfterHome: boolean;
   /** Its preview in its own field, and the locked greyscale; empty where none exists yet. */
   readonly preview: { readonly locked: string; readonly open: string };
   readonly unlocked: boolean;
@@ -122,6 +126,8 @@ export interface GalaxyMapView {
   readonly atEarth?: boolean;
   /** The actual flight position, independent of the chart ship that previews selection. */
   readonly currentFlightPosition?: RoutePosition;
+  /** Opens with Earth selected (Use's Go home). */
+  readonly earthFirst: boolean;
   readonly flight: RouteFlight | null;
   /** Every galaxy, in route order. */
   readonly galaxies: readonly GalaxyMapEntry[];
@@ -159,7 +165,10 @@ export interface GalaxyMapOptions {
 }
 
 export function destinationAction(
-  labels: Pick<GalaxyMapLabels, "jumpEarth" | "jumpTo" | "lockedAction" | "stayEarth" | "stayIn">,
+  labels: Pick<
+    GalaxyMapLabels,
+    "jumpEarth" | "jumpTo" | "lockedAction" | "lockedHomeAction" | "stayEarth" | "stayIn"
+  >,
   earth: boolean,
   view: GalaxyMapView,
 ): string {
@@ -168,7 +177,7 @@ export function destinationAction(
   }
   const galaxy = view.galaxies[view.panel - 1]!;
   if (!galaxy.unlocked) {
-    return labels.lockedAction;
+    return galaxy.opensAfterHome ? labels.lockedHomeAction : labels.lockedAction;
   }
   return (view.stay ? labels.stayIn : labels.jumpTo).replace("{galaxy}", galaxy.name);
 }
@@ -783,7 +792,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         ? { kind: "omitted" }
         : viewingEarth || view.galaxies[view.panel - 1]?.unlocked
           ? { kind: "available" }
-          : { kind: "unavailable", reason: labels.lockedAction },
+          : { kind: "unavailable", reason: destinationAction(labels, false, view) },
     }),
     onUnavailable: () => {
       refuse(jumpAction.element, reduced());
@@ -1408,6 +1417,9 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         delete screen.dataset.shipCovered;
         drawnLocked = new Set();
         return;
+      }
+      if (!previous) {
+        viewingEarth = view.earthFirst;
       }
       drawPanel();
       if (!previous) {

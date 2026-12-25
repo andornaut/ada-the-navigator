@@ -22,6 +22,10 @@ function recordingCards() {
       rendered.push("context");
       return true;
     },
+    openMap: () => {
+      open = true;
+      rendered.push("map");
+    },
     openMenu: () => {
       open = true;
       rendered.push("menu");
@@ -108,6 +112,7 @@ it("renders every frame's view while the cards are open", () => {
 it("renders the held view before each way the cards open from closed", () => {
   const ways: [string, (cards: PauseCards) => void][] = [
     ["context", (cards) => cards.openContextQuests({ quests: [], targetId: "station" } as never)],
+    ["map", (cards) => cards.openMap()],
     ["menu", (cards) => cards.openMenu()],
     ["quest", (cards) => cards.openQuest("job:1", "flight")],
     ["quests", (cards) => cards.openQuests("quests")],

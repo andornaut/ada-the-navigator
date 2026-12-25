@@ -1547,6 +1547,18 @@ describe("galaxy map UI navigation", () => {
     expect(ui.scene.galaxies.jump).not.toHaveBeenCalled();
   });
 
+  it("returns to the flight, not the Local Map, when Go home opened it", () => {
+    const model = flight();
+    const originalFlight = model.state.flight;
+    expect(model.openGalaxyMap(true)).toBe(true);
+    const ui = navigation(model);
+    backFromGalaxyMap(ui.scene as never, (action) => action());
+    expect(model.galaxyMapOpen).toBe(false);
+    expect(model.state.flight).toBe(originalFlight);
+    expect(ui.localMapOpen()).toBe(false);
+    expect(ui.controls.focusGalaxies).not.toHaveBeenCalled();
+  });
+
   it("Jump to another galaxy still leaves the local map and starts that flight", () => {
     const model = flight();
     const originalFlight = model.state.flight;

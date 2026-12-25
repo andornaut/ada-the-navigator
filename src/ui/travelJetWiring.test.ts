@@ -492,11 +492,13 @@ describe("warp material wiring", () => {
 
 function mapView(flight: GalaxyMapView["flight"]): GalaxyMapView {
   return {
+    earthFirst: false,
     flight,
     galaxies: Array.from({ length: 6 }, () => ({
       flavor: "",
       hue: "#ffffff",
       name: "",
+      opensAfterHome: false,
       preview: { locked: "", open: "" },
       unlocked: true,
     })),
@@ -516,6 +518,7 @@ function galaxyConstructionOptions(): Parameters<typeof createGalaxyMap>[1] {
       jump: "Jump",
       locked: "Locked",
       lockedAction: "Progress the story to unlock",
+      lockedHomeAction: "Go home to Earth to unlock",
       number: "{number}",
       quest: "Quest",
       stay: "Stay",
@@ -729,6 +732,7 @@ it("draws route thrust below the painted hull and hides it under reduced motion"
       jump: "Jump",
       locked: "",
       lockedAction: "Progress the story to unlock",
+      lockedHomeAction: "Go home to Earth to unlock",
       number: "{number}",
       quest: "Quest",
       stay: "",
@@ -804,6 +808,7 @@ it.each([false, true])(
         jump: "Jump",
         locked: "Locked",
         lockedAction: "Progress the story to unlock",
+        lockedHomeAction: "Go home to Earth to unlock",
         number: "{number}",
         quest: "Quest",
         stay: "Stay",
@@ -830,6 +835,22 @@ it.each([false, true])(
     map.dispose();
   },
 );
+
+it("opens with Earth as the destination when Go home opens it, then follows the galaxies", () => {
+  const fixture = dom();
+  const options = galaxyConstructionOptions();
+  const map = createGalaxyMap(fixture.host, options);
+  const view = { ...mapView(null), earthFirst: true, stay: true };
+  map.show(view);
+  const primary = fixture.nodes.find((node) => node.dataset.action === "galaxy-jump")!;
+  expect(primary.textContent).toBe("Jump to Earth");
+  primary.click();
+  expect(options.onEarth).toHaveBeenCalledOnce();
+  map.show(null);
+  map.show({ ...view, earthFirst: false });
+  expect(primary.textContent).not.toBe("Jump to Earth");
+  map.dispose();
+});
 
 it("describes only the available departure and keeps single-press activation", () => {
   const fixture = dom();
@@ -1000,6 +1021,7 @@ it("registers native route actions once and releases selection callbacks on disp
       jump: "Jump",
       locked: "...",
       lockedAction: "Progress the story to unlock",
+      lockedHomeAction: "Go home to Earth to unlock",
       number: "Galaxy {number}",
       quest: "Quest",
       stay: "Stay",

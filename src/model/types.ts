@@ -34,6 +34,9 @@ import type { FlightTopology } from "./world/index.ts";
 export type UseAction =
   "deliver" | "deposit" | "dock" | "salvage" | "scan" | "talk" | "tow" | "use";
 
+/** What Use can offer: an action, or Go home, which has no target and so no in-world Use icon. */
+export type UseOffer = UseAction | "home";
+
 export interface FlightInput {
   /** Model-owned combat admission for authored phases. Withheld ships still move and collide. */
   admitEnemy?: (flight: FlightState, enemy: SpaceObject) => boolean;

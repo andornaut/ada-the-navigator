@@ -916,6 +916,7 @@ export function buildScene(scene: UiContext): void {
       jumpTo: label("galaxyJumpTo"),
       locked: label("galaxyLocked"),
       lockedAction: label("galaxyLockedAction"),
+      lockedHomeAction: label("galaxyLockedHomeAction"),
       number: label("galaxyNumber"),
       quest: label("quest"),
       stay: label("stayHere"),
@@ -923,7 +924,7 @@ export function buildScene(scene: UiContext): void {
       stayIn: label("galaxyStayIn"),
     },
     now: clock,
-    // In flight, the local map it opened from; at boarding, the Welcome back page.
+    // In flight, the local map or the flight it opened from; at boarding, the Welcome back page.
     onClose: closeGalaxyMap,
     onEarth: () => galaxyMapEarth(scene, apply, leaveFlight),
     onFlightEnd: () => apply(() => scene.model.finishRouteFlight()),
@@ -990,6 +991,7 @@ export function buildScene(scene: UiContext): void {
         flavor: card.flavor,
         hue: markerHue(markers, galaxy),
         name: card.name,
+        opensAfterHome: scene.model.opensAfterHome(galaxy),
         preview: routePreviews(card),
         unlocked: scene.model.isUnlocked(galaxy),
       };
@@ -1397,11 +1399,14 @@ export function leaveFlightThrough(
 }
 
 // The galaxy map's back and Escape, and Stay, one step back: in flight the local map again, focus
-// back on its Galaxies; at boarding the Welcome back page, whose page focuses its Next.
+// back on its Galaxies, or the flight when Go home opened it; at boarding the Welcome back page,
+// whose page focuses its Next.
 export function backFromGalaxyMap(scene: UiContext, apply: Apply): void {
-  const inFlight = scene.model.galaxyMapShownInFlight;
+  const { galaxyMapGoesHome, galaxyMapShownInFlight } = scene.model;
   apply(() => scene.model.closeGalaxyMap());
-  if (inFlight) {
+  if (galaxyMapGoesHome) {
+    scene.controls.closePause();
+  } else if (galaxyMapShownInFlight) {
     scene.controls.focusGalaxies();
   }
 }

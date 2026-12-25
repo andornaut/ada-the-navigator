@@ -66,6 +66,8 @@ export interface QuestDetailContext {
   readonly placeLabel: (id: string) => string;
   readonly jobText: (job: Readonly<HeldJob>) => { readonly detail: string; readonly title: string };
   readonly miningMilestones: readonly number[];
+  /** Whether the galaxy after this one on the route is still locked. */
+  readonly nextGalaxyLocked: boolean;
 }
 
 export interface QuestDetailSnapshot {
@@ -263,7 +265,12 @@ export function questDetails(
   }
   if (!progress.resolved && progress.introduced && progress.questComplete && progress.holodisk) {
     // Every galaxy's last objective, "Go home to Earth when ready".
-    storyDetails = { ...storyDetails, description: context.label("questHomeDetail") };
+    storyDetails = {
+      ...storyDetails,
+      description: context.label(
+        context.nextGalaxyLocked ? "questHomeUnlockDetail" : "questHomeDetail",
+      ),
+    };
   }
   let jobDetails: RoutedQuestDetails | undefined;
   if (task) {

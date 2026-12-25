@@ -1159,6 +1159,10 @@ export class GameScene extends Scene {
           observeFeedback(this, shieldLost, takeFlightAudio(flight), this.model.flightEvents);
           startRockBreaks(this, this.flightClock);
           startZips(this, this.flightClock);
+          // Go home opened the galaxy map, which pauses play over the local map like Galaxies.
+          if (this.model.galaxyMapGoesHome) {
+            this.controls.openLocalMap();
+          }
           return this.canStepFlight(flight);
         };
         if (steps > 0 && !stepFlight()) {

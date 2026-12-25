@@ -755,6 +755,7 @@ export function refreshScene(
           ...(scene.model.galaxyMapShownInFlight && state.flight
             ? { currentFlightPosition: ROUTE_POSITION[state.flight.galaxy] }
             : {}),
+          earthFirst: scene.model.galaxyMapGoesHome,
           flight: scene.model.routeFlight,
           galaxies: scene.routeGalaxies(),
           panel,

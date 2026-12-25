@@ -82,6 +82,7 @@ const labels = {
   jumpEarth: CONTENT.labels.galaxyJumpEarth,
   jumpTo: CONTENT.labels.galaxyJumpTo,
   lockedAction: CONTENT.labels.galaxyLockedAction,
+  lockedHomeAction: CONTENT.labels.galaxyLockedHomeAction,
   stayEarth: CONTENT.labels.galaxyStayEarth,
   stayIn: CONTENT.labels.galaxyStayIn,
 };
@@ -91,7 +92,14 @@ it("names the selected destination and preserves current-location actions", asyn
   const galaxies = [
     { name: "Sunflower", unlocked: true },
   ] as unknown as import("./galaxyMap.ts").GalaxyMapView["galaxies"];
-  const view = { flight: null, galaxies, panel: 1, ship: 1, stay: false } as const;
+  const view = {
+    earthFirst: false,
+    flight: null,
+    galaxies,
+    panel: 1,
+    ship: 1,
+    stay: false,
+  } as const;
   expect(destinationAction(labels, true, view)).toBe("Jump to Earth");
   expect(destinationAction(labels, false, view)).toBe("Jump to Sunflower");
   expect(destinationAction(labels, false, { ...view, stay: true })).toBe("Stay in Sunflower");
@@ -100,6 +108,12 @@ it("names the selected destination and preserves current-location actions", asyn
   expect(
     destinationAction(labels, false, { ...view, galaxies: [{ ...galaxies[0]!, unlocked: false }] }),
   ).toBe("Progress the story to unlock");
+  expect(
+    destinationAction(labels, false, {
+      ...view,
+      galaxies: [{ ...galaxies[0]!, opensAfterHome: true, unlocked: false }],
+    }),
+  ).toBe(CONTENT.labels.galaxyLockedHomeAction);
   expect(CONTENT.labels.galaxyEarthDescription).toBe(
     "Ada’s life on Earth. Time here stands still while she’s aboard the ship.",
   );
@@ -116,6 +130,7 @@ it.each(["Sunflower", "Phantom"])(
         { name, unlocked: false },
       ] as unknown as import("./galaxyMap.ts").GalaxyMapView["galaxies"];
       const result = destinationAction(labels, false, {
+        earthFirst: false,
         flight: null,
         galaxies,
         panel: 1,

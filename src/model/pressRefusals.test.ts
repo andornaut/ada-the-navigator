@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
-import type { RoutePosition } from "../data/galaxies.ts";
+import { ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import { REFUSAL_LINES, refusalVariant } from "../data/refusalLines.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
@@ -379,6 +379,12 @@ describe("danger refusals", () => {
     model.refuseLockedJump();
     expect(model.state.notice).toBe(REFUSAL_LINES.locked[0]);
     expect(model.refusalLine).toMatchObject({ refusal: true, speaker: "astra" });
+    // With only the visit home left before it, the next galaxy's refusal sends her home.
+    const galaxy = model.state.flight!.galaxy;
+    Object.assign(model.state.progress[galaxy], { holodisk: true, questComplete: true });
+    model.viewGalaxy((ROUTE_POSITION[galaxy] + 1) as RoutePosition);
+    model.refuseLockedJump();
+    expect(model.state.notice).toBe(REFUSAL_LINES.lockedHome[0]);
   });
 });
 

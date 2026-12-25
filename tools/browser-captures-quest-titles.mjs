@@ -54,7 +54,7 @@ const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
 
 const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
 /** Story fixtures whose step has an authored description (gameplay/quests.md). */
-const DESCRIBED = ["go-home", "toolkit", "spare-parts", "regulars"];
+const DESCRIBED = ["go-home", "go-home-unlock", "toolkit", "spare-parts", "regulars"];
 /** Story fixtures: each chapter progress and the objective it makes current. */
 const STORIES = [
   {
@@ -62,6 +62,19 @@ const STORIES = [
     index: CONTENT.chapters[2].objectives.length - 1,
     name: "go-home",
     progress: { holodisk: true, introduced: true, questComplete: true, stage: 5 },
+  },
+  {
+    galaxy: 1,
+    index: CONTENT.chapters[1].objectives.length - 1,
+    name: "go-home-unlock",
+    progress: {
+      holodisk: true,
+      introduced: true,
+      known: SUNFLOWER_KNOWN,
+      questComplete: true,
+      stage: 4,
+    },
+    unlocked: [1],
   },
   {
     galaxy: 1,
@@ -116,8 +129,11 @@ function flightModel(galaxy) {
 }
 
 /** Galaxy `galaxy`'s flight with `progress` applied and the objective at `index` current. */
-function storyModel({ galaxy, index, progress }) {
+function storyModel({ galaxy, index, progress, unlocked }) {
   const model = flightModel(galaxy);
+  if (unlocked) {
+    model.state.unlocked = unlocked;
+  }
   const current = model.state.progress[galaxy];
   const { needle, ...rest } = progress;
   Object.assign(current, rest);

@@ -35,7 +35,7 @@ import {
   useDiscShown,
 } from "../../input/index.ts";
 import type { RequiredReady } from "../../loading/index.ts";
-import type { ContextQuestDetails, ItemGain, UseAction } from "../../model/index.ts";
+import type { ContextQuestDetails, ItemGain, UseOffer } from "../../model/index.ts";
 import type { UpdateOffer } from "../../pwa/index.ts";
 import {
   type AchievementEntry,
@@ -188,8 +188,8 @@ interface ControlsOptions {
 
 /** What Use does here, the symbol the Use disc draws and its accessible name. */
 interface UseContext {
-  readonly action: UseAction;
-  readonly glyph: UseAction;
+  readonly action: UseOffer;
+  readonly glyph: UseOffer;
   readonly label: string;
 }
 
@@ -246,6 +246,8 @@ export interface Controls {
   setExitButton(shown: boolean): void;
   setPause(state: PauseState): void;
   localMapOpen(): boolean;
+  // Pauses play and opens the local map.
+  openLocalMap(): void;
   navigationCovered(): boolean;
   // The status pill's shield and Stardust count.
   resetShieldOreSpent(total?: number): void;
@@ -1107,6 +1109,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       !document.hidden &&
       !navigationCovered() &&
       pause.openGalaxyQuest(id, restore),
+    openLocalMap: () => pause.openMap(),
     openMarkerDetails(details, origin, use) {
       if (!state.accepts() || modalOpen()) {
         return;

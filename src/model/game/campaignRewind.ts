@@ -1,5 +1,6 @@
 import { CONVERSATIONS } from "../../data/conversations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
+import { goHomeCueId } from "../../data/goHomeCopy.ts";
 import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/projects.ts";
 import type { GameContent } from "../../data/types.ts";
 import { reconcileCampaignAchievements } from "../achievements.ts";
@@ -8,14 +9,15 @@ import type { SaveRestore } from "../saveSchema.ts";
 import type { GalaxyProgress, GameSave } from "../types.ts";
 import { type Entropy, GameModel, newGameState } from "./gameModel.ts";
 
-// A rewound chapter locks its projects again, so their introductions play once more on unlock.
+// A rewound chapter locks its projects again, so their introductions play once more on unlock,
+// and its go home line plays once more at its end.
 const reopenedConversations = new Set([
   ...[...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS]
     .filter(({ trigger }) =>
       ["chapter", "encounter", "funded", "meeting", "projects"].includes(trigger.kind),
     )
     .map(({ id }) => id),
-  ...GALAXY_NUMBERS.map((galaxy) => projectsWelcomeKey(galaxy)),
+  ...GALAXY_NUMBERS.flatMap((galaxy) => [projectsWelcomeKey(galaxy), goHomeCueId(galaxy)]),
 ]);
 
 function rewindProgress(saved: GalaxyProgress): GalaxyProgress {

@@ -708,6 +708,18 @@ export class ConversationDirector {
     return false;
   }
 
+  /** Whether a story cue is in the box, other than the one with id `own`. */
+  storyCueShowing(own: string): boolean {
+    const active = this.active;
+    return (
+      active !== null &&
+      active.immediate === true &&
+      !active.notice &&
+      active.conversation.trigger.kind === "chapter" &&
+      active.instance !== own
+    );
+  }
+
   pending(id: string): boolean {
     this.revalidate();
     return (

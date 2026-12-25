@@ -44,12 +44,14 @@ import {
   GALAXY_COUNT,
   GALAXY_NUMBERS,
   galaxyAt,
+  nextGalaxyLocked,
   ROUTE,
   ROUTE_POSITION,
   type RoutePosition,
   unlockedBy,
 } from "../../data/galaxies.ts";
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
+import { GO_HOME_LINES, goHomeCueId } from "../../data/goHomeCopy.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
 import { CHART_SALE_REMINDER_SECONDS, JOB_TUNING } from "../../data/jobs.ts";
 import { SETTLER_GREETING, settlerGreetingId } from "../../data/keepers.ts";
@@ -359,6 +361,7 @@ import type {
   ShipState,
   SpaceObject,
   UseAction,
+  UseOffer,
 } from "../types.ts";
 import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "../upgradeDrops.ts";
 import { type ShipTuning, shipTuning } from "../upgrades.ts";
@@ -592,6 +595,7 @@ type ScanTarget = NonNullable<ReturnType<typeof landmarkScanTarget>>;
 type ContextOffer =
   | { readonly action?: undefined; readonly id?: undefined; readonly kind: "none" }
   | { readonly action: "use"; readonly id?: undefined; readonly kind: "reopen" }
+  | { readonly action: "home"; readonly id?: undefined; readonly kind: "home" }
   | {
       readonly action: "tow" | "deliver";
       readonly id: string | undefined;
@@ -618,6 +622,7 @@ type ContextOffer =
       readonly guidance: TaskGuidance;
     };
 const NO_OFFER: ContextOffer = { kind: "none" };
+const GO_HOME_OFFER: ContextOffer = { action: "home", kind: "home" };
 /**
  * Whether Use stops to talk, which danger refuses (rules.md "Flight and combat"): Dock, Talk,
  * Deliver or Deposit at a place, a hand-off, a delivery or a closed card reopened. A story
@@ -640,9 +645,9 @@ function opensConversation(offer: ContextOffer): boolean {
 
 /** What Use shows and runs now (GameModel.useView). */
 export interface UseView {
-  readonly action: UseAction;
+  readonly action: UseOffer;
   /** The Use symbol the disc and the in-world Use icon draw. */
-  readonly glyph: UseAction;
+  readonly glyph: UseOffer;
   /** The action's name, the accessible name of the disc and the in-world Use icon. */
   readonly label: string;
   /** The object the in-world Use icon stands over, when Use acts on one. */
@@ -895,6 +900,8 @@ export class GameModel {
   private boardedFrom: StoryPosition | null = null;
   // The galaxy map opened in flight from the local map's Galaxies, over the paused flight.
   private galaxyMapInFlight = false;
+  /** Whether Go home opened the galaxy map in flight, rather than the local map's Galaxies. */
+  private galaxyMapByGoHome = false;
   // The last unlock, flown on the route map at the next boarding: from the galaxy completed to
   // the farthest it opened, the opened positions still showing locked until then.
   private unlockFlight: RouteFlight | null = null;
@@ -2632,6 +2639,10 @@ export class GameModel {
   get galaxyMapShownInFlight(): boolean {
     return this.galaxyMapInFlight && this.state.mode === "space" && this.state.flight !== null;
   }
+  /** Whether Go home opened it: Earth is selected first, and closing it returns to the flight. */
+  get galaxyMapGoesHome(): boolean {
+    return this.galaxyMapShownInFlight && this.galaxyMapByGoHome;
+  }
   /**
    * Whether the galaxy map's default action is Stay here: in flight, with the panel on the galaxy
    * Ada is flying in.
@@ -3252,7 +3263,9 @@ export class GameModel {
       return guidance;
     }
     if (id === undefined) {
-      return offer;
+      return this.goHomeOffered(flight) && !this.inRangeQuestDetails(flight)
+        ? GO_HOME_OFFER
+        : offer;
     }
     if (this.rememberedScanSite(flight, id)) {
       return { action: "scan", id, kind: "hint" };
@@ -3260,7 +3273,49 @@ export class GameModel {
     return this.inRangeQuestDetails(flight, id) ? offer : { action: "use", id, kind: "hint" };
   }
 
-  get contextAction(): UseAction | undefined {
+  /** Whether only the home resolution of a galaxy's story is left. */
+  private goHomeDue(galaxy: GalaxyNumber): boolean {
+    const progress = this.state.progress[galaxy];
+    return chapterComplete(progress) && !progress.resolved;
+  }
+
+  /** Whether Use may offer Go home when it has nothing else to offer (rules.md "Go home"). */
+  private goHomeOffered(flight: FlightState): boolean {
+    return (
+      this.goHomeDue(flight.galaxy) &&
+      this.screen === "space" &&
+      !this.state.dialogue &&
+      !this.state.docked &&
+      !this.inDanger &&
+      !this.towing &&
+      !this.carrying &&
+      !this.hubSceneCoversFlightDialogue &&
+      !this.current.phantom?.surrenderAftermathDue &&
+      !this.talk.storyCueShowing(goHomeCueId(flight.galaxy))
+    );
+  }
+
+  /** Astra's line the first time Go home shows in a galaxy; until it shows, it is offered again. */
+  private cueGoHome(flight: FlightState): void {
+    const { galaxy } = flight;
+    const id = goHomeCueId(galaxy);
+    const heard = () => this.state.seenConversations.includes(id);
+    if (!this.goHomeDue(galaxy) || heard() || this.contextAction !== "home") {
+      return;
+    }
+    this.talk.authoredCue(
+      id,
+      { speaker: "astra", text: GO_HOME_LINES[galaxy] },
+      {
+        // Once it shows, passing a place does not cut it off.
+        relevant: () =>
+          this.state.flight === flight &&
+          (heard() ? this.goHomeDue(galaxy) : this.contextAction === "home"),
+      },
+    );
+  }
+
+  get contextAction(): UseOffer | undefined {
     return this.inUseRead(() => this.contextOffer().action);
   }
 
@@ -3315,7 +3370,7 @@ export class GameModel {
     this.talk.useAnswer(line, relevant);
   }
   /** The target Use acts on and its action, for the in-world Use icon above it. */
-  get useTarget(): { action: UseAction; id: string } | undefined {
+  get useTarget(): { action: UseOffer; id: string } | undefined {
     const view = this.useView;
     return view?.targetId === undefined ? undefined : { action: view.action, id: view.targetId };
   }
@@ -3458,7 +3513,7 @@ export class GameModel {
     return offer.action === undefined ? undefined : this.useLabel(offer);
   }
 
-  private useLabel(offer: ContextOffer & { readonly action: UseAction }): string {
+  private useLabel(offer: ContextOffer & { readonly action: UseOffer }): string {
     if (offer.kind === "guidance" && offer.action === "use") {
       return TASK_GUIDANCE_COPY.repeat;
     }
@@ -3470,6 +3525,9 @@ export class GameModel {
       this.current.stage === 5
     ) {
       return ANDROMEDA_CONVERSATIONS.repaired.topicExit.label;
+    }
+    if (offer.kind === "home") {
+      return this.label("goHome");
     }
     return offer.action === "scan" ? LANDMARK_SCAN_COPY.action : this.label(offer.action);
   }
@@ -5204,6 +5262,7 @@ export class GameModel {
     this.offerShieldOreGuidance(ship, events, f);
     this.offerTaskGuidance(f);
     this.offerChartSaleReminder(f, f.time - flightTimeBeforeStep);
+    this.cueGoHome(f);
     const frigateInSight = (object: SpaceObject) =>
       liveFrigate(object) &&
       identifiedEnemyInSight(f, object, this.markerStore(f).get(object.id) === "identified", view);
@@ -6211,6 +6270,9 @@ export class GameModel {
       case "hint":
         this.showUseHint(offer.id);
         return;
+      case "home":
+        this.openGalaxyMap(true);
+        return;
       case "none": {
         // Quest details through contextual Use, which the scene shows as its own Use.
         const id = this.nearest();
@@ -6829,6 +6891,7 @@ export class GameModel {
       {
         ...this.questText(galaxy),
         miningMilestones: this.content.tuning.miningMilestones,
+        nextGalaxyLocked: nextGalaxyLocked(galaxy, this.state.unlocked),
         storyObjective: () => this.objectiveFor(galaxy),
         storyObjectiveIndex: () => this.objectiveIndex(galaxy),
         taskObjective: () => this.taskObjective(galaxy),
@@ -8214,9 +8277,10 @@ export class GameModel {
   }
   /**
    * The local map's Galaxies: the galaxy map over the paused flight, its ship on the galaxy Ada is
-   * flying in. Refused in danger (galaxiesAvailable); towing never refuses it.
+   * flying in. Refused in danger (galaxiesAvailable); towing never refuses it. `goHome` when Use's
+   * Go home opens it.
    */
-  openGalaxyMap(): boolean {
+  openGalaxyMap(goHome = false): boolean {
     if (!this.inDanger && this.reopenInteraction()) {
       return false;
     }
@@ -8231,6 +8295,7 @@ export class GameModel {
     this.selection = ROUTE_POSITION[this.state.selectedGalaxy];
     this.viewing = null;
     this.galaxyMapInFlight = true;
+    this.galaxyMapByGoHome = goHome;
     return true;
   }
   /** Stay here, and the galaxy map's close X, back and Escape in flight: the local map again. */
@@ -8242,8 +8307,8 @@ export class GameModel {
     }
   }
   /**
-   * The galaxy map's close X, back and Escape, one step back: in flight, the local map it opened
-   * from; at boarding, the story page it opened from, "Welcome aboard, Navigator.", with its run's
+   * The galaxy map's close X, back and Escape, one step back: in flight, the local map or the
+   * flight it opened from; at boarding, the story page it opened from, "Welcome aboard, Navigator.", with its run's
    * Previous intact.
    */
   closeGalaxyMap(): void {
@@ -8277,11 +8342,18 @@ export class GameModel {
       this.unlockFlight = null;
     }
   }
+  /** Whether only the home resolution of the galaxy before it on the route keeps `galaxy` locked. */
+  opensAfterHome(galaxy: GalaxyNumber): boolean {
+    return (
+      !this.isUnlocked(galaxy) &&
+      GALAXY_NUMBERS.some((id) => unlockedBy(id).includes(galaxy) && this.goHomeDue(id))
+    );
+  }
   /** The galaxy map's refused Jump press on a locked galaxy: Astra answers it. */
   refuseLockedJump(): void {
     const galaxy = this.galaxyMapSelection;
     if (galaxy !== null && !this.isUnlocked(galaxy)) {
-      this.notices.refuseAs("locked");
+      this.notices.refuseAs(this.opensAfterHome(galaxy) ? "lockedHome" : "locked");
     }
   }
   /**

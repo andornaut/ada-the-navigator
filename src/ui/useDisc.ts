@@ -2,14 +2,14 @@ import type { HudDiscView } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc
 
 import { hudDiscFaces } from "../data/hudDiscs.ts";
 import { USE_DISC } from "../data/layout.ts";
-import type { UseAction } from "../model/index.ts";
+import type { UseOffer } from "../model/index.ts";
 import { adaActions } from "./actions/index.ts";
 import { mountKitHudDiscFaces } from "./hudDiscFaces.ts";
 
 const USE_SIZES = { use: { face: USE_DISC.frame, icon: USE_DISC.frame } };
 
 /** The disc whose faces Art draws for a Use symbol. */
-const useDiscId = (glyph: UseAction): string => `use-${glyph}`;
+const useDiscId = (glyph: UseOffer): string => `use-${glyph}`;
 
 /**
  * Mounts the Use disc in host, inside the action root that owns root: a Game Kit HUD disc with
@@ -95,8 +95,7 @@ export function createUseDisc(
     /** Shows the action's symbol faces and name, or the plain Use disc with no name. */
     setAction(
       next:
-        | { readonly action: UseAction; readonly glyph: UseAction; readonly label: string }
-        | undefined,
+        { readonly action: UseOffer; readonly glyph: UseOffer; readonly label: string } | undefined,
     ) {
       if (disposed || !button.isConnected || !host.contains(button)) {
         return;

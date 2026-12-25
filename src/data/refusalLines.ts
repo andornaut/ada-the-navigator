@@ -24,6 +24,8 @@ export const REFUSAL_LINES = {
   ],
   /** A locked galaxy on the galaxy map. */
   locked: ["My memory of that galaxy isn't back yet. Let's keep helping here."],
+  /** A locked galaxy that a visit home unlocks. */
+  lockedHome: ["My memory of that galaxy isn't back yet. Let's go home to Earth first."],
   /** Outside Talk range. */
   range: ["We're a bit far out. Let's fly closer.", "Closer, Ada. We're not in range yet."],
   /** Travel here while towing. */

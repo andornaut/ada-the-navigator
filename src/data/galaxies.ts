@@ -99,3 +99,8 @@ export function unlockedBy(galaxy: GalaxyNumber): GalaxyNumber[] {
   const next = ROUTE_POSITION[galaxy] + 1;
   return next <= ROUTE.length ? [galaxyAt(next as RoutePosition)] : [];
 }
+
+/** Whether the galaxy after `galaxy` on the route is still locked; false after the last. */
+export function nextGalaxyLocked(galaxy: GalaxyNumber, unlocked: readonly GalaxyNumber[]): boolean {
+  return unlockedBy(galaxy).some((next) => !unlocked.includes(next));
+}

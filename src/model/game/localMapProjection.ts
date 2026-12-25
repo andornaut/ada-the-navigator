@@ -3,6 +3,7 @@
  * lines and the task colour of each place, read from GameModel through a context.
  */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
+import { nextGalaxyLocked } from "../../data/galaxies.ts";
 import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
@@ -392,6 +393,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
           jobText: (job) => context.jobText(job),
           label: (key) => context.label(key),
           miningMilestones: context.content.tuning.miningMilestones,
+          nextGalaxyLocked: nextGalaxyLocked(f.galaxy, context.state().unlocked),
           placeLabel: (id) => context.placeLabel(id),
         },
         {

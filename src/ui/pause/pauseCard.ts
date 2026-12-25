@@ -808,6 +808,12 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       returnToGalaxy = restore;
       return quests.openContext({ quests: [entry], targetId: id }, questParentDismissal);
     },
+    /** Pauses play with the local map open. */
+    openMap(): void {
+      mapOpener = "map";
+      setOpen(true);
+      show("map");
+    },
     /** Opens the modal as Menu in the state's context; Close returns focus to opener. */
     openMenu(opener?: HTMLElement): void {
       if (opener) {

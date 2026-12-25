@@ -360,8 +360,9 @@ Jobs pane showing other than its board's first four rows, a box on the page
 that scrolls or a footer on more than one row. A set takes about a minute, so
 name one per run. `quest-titles` opens Quest details at 720x360 and on the
 notched phone for the widest story titles (Cartwheel's regulars and Needle's
-Practice Channel steps), Sunflower's tool kit and spare parts steps, Cartwheel's
-return home and an accepted posted lead. `quest-bodies` opens held jobs naming the widest known
+Practice Channel steps), Sunflower's tool kit and spare parts steps, the return
+home in Cartwheel and in Sunflower with the next galaxy still locked, and an
+accepted posted lead. `quest-bodies` opens held jobs naming the widest known
 stations at both views: deliveries in Sunflower and Andromeda, whose routes put
 To on a second row, and Sunflower's widest supply run. Each set saves
 `<set>-<view>-<fixture>.png` and `<set>.json`, with the scroll body's client and

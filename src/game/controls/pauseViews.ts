@@ -26,6 +26,10 @@ export function pauseWhenShown(cards: PauseCards): PauseCards {
       sync();
       return cards.openContextQuests(...args);
     },
+    openMap: () => {
+      sync();
+      cards.openMap();
+    },
     openMenu: (...args) => {
       sync();
       cards.openMenu(...args);

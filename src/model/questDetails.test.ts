@@ -49,6 +49,7 @@ const context = (galaxy: GalaxyNumber = 1): QuestDetailContext => ({
   jobText: () => ({ detail: "board-detail", title: "board-title" }),
   label,
   miningMilestones: CONTENT.tuning.miningMilestones,
+  nextGalaxyLocked: false,
   placeLabel: (id) => `known:${id}`,
 });
 function flight() {
@@ -165,13 +166,19 @@ describe("story quest facts", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const { objectives } = CONTENT.chapters[galaxy]!;
       expect(objectives.at(-1)).toBe("Go home to Earth when ready");
-      const details = (holodisk: boolean) =>
-        questDetails(context(galaxy), {
-          flight: { cargo: 0 },
-          objectiveIndex: objectives.length - 1,
-          progress: { ...newProgress(), holodisk, introduced: true, questComplete: true },
-        }).storyDetails;
+      const details = (holodisk: boolean, nextGalaxyLocked = false) =>
+        questDetails(
+          { ...context(galaxy), nextGalaxyLocked },
+          {
+            flight: { cargo: 0 },
+            objectiveIndex: objectives.length - 1,
+            progress: { ...newProgress(), holodisk, introduced: true, questComplete: true },
+          },
+        ).storyDetails;
       expect(details(true)).toMatchObject({ description: CONTENT.labels.questHomeDetail });
+      expect(details(true, true)).toMatchObject({
+        description: CONTENT.labels.questHomeUnlockDetail,
+      });
       expect(details(true)).not.toHaveProperty("destination");
       expect(details(false)).not.toHaveProperty("description");
     }
