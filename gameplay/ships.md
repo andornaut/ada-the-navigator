@@ -578,13 +578,13 @@ Friendly stations retain one HP.
 
 Each galaxy has one hostile station design: two six-sided decks in Andromeda, an
 eight-sided wheel over a deck in Cartwheel and four arms over four in Phantom.
-Each design has eight mount bases at its own positions. The armed counts (table
-below) and the `weapon-0` through `weapon-7` fill order are unchanged.
+Each design has eight mount bases at its own positions. All eight are armed in every
+galaxy, in the order `weapon-0` through `weapon-7`.
 
-| Value       | Setting                                      |
-| ----------- | -------------------------------------------- |
-| Size ratio  | 7                                            |
-| Armed count | 6 in Andromeda, 7 in Cartwheel, 8 in Phantom |
+| Value       | Setting |
+| ----------- | ------- |
+| Size ratio  | 7       |
+| Armed count | 8       |
 
 ## Hostile station defenders and encounter lifetime
 
@@ -953,7 +953,7 @@ included.
 Admiral Archie's flagship is a `capital` in his own design, the only crewed ship in
 his fleet.
 
-- **Hull and mounts:** command, two engines, two fixed front Lasers, and the
+- **Hull and mounts:** command, two engines, two fixed front Multi-Lasers, and the
   hull HP and weapon mounts in the table below. Keep its
   [position 6 loadout](#enemy-weapons).
 - **Surrender:** after the existing story gates and three waves, any damage
@@ -976,7 +976,7 @@ his fleet.
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
 | `escort` fighters    | 8                          |
-| Stardust on handover | 50                         |
+| Stardust on handover | 100                        |
 
 ## Finale allies
 

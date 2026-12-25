@@ -1853,13 +1853,13 @@ or replay rewards.
 - Active finale flagship's large hull HUD on surrender: Surrendered.
 - Status labels: Shield, Cargo, Stardust, Ore.
 - Weapon detail header: the existing compact weapon name, with no suffix at
-  level 1 and `[2]` or `[3]` at upgraded levels, beside its canonical glyph.
+  level 1 and `[2]`, `[3]` or `[4]` at upgraded levels, beside its canonical glyph.
   The body contains only its description. Below it, show the actual ammunition
   icon and current `{count}`; Laser instead shows its own canonical glyph and
   "Unlimited". An unowned shop weapon uses "Comes with 2 ammo packs." instead
   of a current count.
 - Shield pill detail header: the canonical shield icon and "Shield", with no
-  suffix at level 1 and `[2]` or `[3]` at upgraded levels. Show live current/max
+  suffix at level 1 and `[2]`, `[3]` or `[4]` at upgraded levels. Show live current/max
   HP using the existing numeric presentation. Description: "Recharges after
   {delay} seconds without damage. Ore fuels recharge above {freePercent}%. If
   depleted, Astra jumps you home and you lose all carried ore." Derive `{delay}`

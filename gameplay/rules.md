@@ -154,7 +154,8 @@ length or activity before adding more mandatory steps.
 
 The first story place starts a galaxy's space quest: the growers in Sunflower,
 the hub in Cartwheel, Marlo in Whirlpool, Elder Loom in Needle, the dark beacon
-in Andromeda and, in Phantom, the nearest unbroken blockade's settlement.
+in Andromeda and, in Phantom, the nearest unbroken blockade's settlement. Phantom's
+quest starts when Ada discovers her first settlement or breaks a blockade.
 
 The growers, the hub and Marlo each take a random position, drawn once per save:
 
@@ -1241,8 +1242,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   brakes. Under tow the fraction stays relative to the request, so full
   deflection shows a full engine. While flight is held (dialogue, pause, the
   start of a jump), the jets keep their last request; docking, undocking and
-  jump arrival clear it. Their colour follows engine tuning: pale blue at
-  base, blue at Engine level 2 and purple at level 3, on every paint scheme.
+  jump arrival clear it. Their colour follows engine level: blue at
+  level 1, red at level 2 and gold at levels 3 and 4, on every paint scheme.
 - Right joystick aims and fires continuously while deflected. The ship turns toward
   the aim with damping. Shots follow the ship's current facing and start
   immediately at the normal cadence.
@@ -1261,6 +1262,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   |            1 |                                   175 |
   |            2 |                                   200 |
   |            3 |                                   225 |
+  |            4 |                                   250 |
 
 - The space screen shows only essentials: the joysticks, weapon icons, the
   status pill (Stardust and what Ada carries), the shield bar and a pause
@@ -1531,7 +1533,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   including on Back to title or a visibility resume. Ada retains the [canonical newer-save recovery exception](https://github.com/andornaut/games-workspace/blob/main/docs/design/game-policies.md#updates).
   Start, incompatible save loading and all save writes stay fenced until the new
   document rechecks compatibility. The save remains untouched while recovery is
-  pending.
+  pending. This exception applies from version 1; before it, a newer save resets like any
+  other incompatible save ([Persistence](#persistence-and-regeneration)).
 - Modal cards form an explicit stack. Opening a card pushes it on top, and it
   takes focus; closing pops it, and focus returns to the card beneath. The
   "Update available" card always stays on top: a card opened while it shows
@@ -1691,7 +1694,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 13 / 5 / 2    | Pellets in rows one to three at level 4        | Scattershot |
   | ±30° and ±15° | Spread of the first and second rows            | Scattershot |
   | ±4°           | Spread of the third row at levels 3 and 4      | Scattershot |
-  | 100           | Pellet travel, weapon-relative world units     | Scattershot |
+  | 125           | Pellet travel, weapon-relative world units     | Scattershot |
   | 65%           | Share of that range after which a pellet fades | Scattershot |
 
 - Weapon intervals, speeds, damage, angles, reach and fade are provisional
@@ -1700,9 +1703,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Multi-Laser, Rapid Missile, Heavy Missile, Scattershot, Phaser, the order
   weapons take everywhere they are listed (shop weapon and ammunition rows and
   the Ship card); only owned
-  weapons show an icon. Each icon shows its weapon's level: at level 1 it looks
-  uses its base appearance. Level 2 has a blue ring. Levels 3 and 4 have
-  purple rings, with the number of pips under the icon distinguishing the tiers.
+  weapons show an icon. Each icon shows its weapon's level as pips beneath the glyph:
+  none at level 1, then two, three or four. The ring keeps the same colour at every level.
   Switching preserves
   ownership of the other weapons. In flight, Ada can immediately switch to Laser
   or any owned weapon with ammo, including in combat and between consecutive taps.
@@ -1777,7 +1779,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   ship while the shield recharges; the bar is the only recharge cue.
 - Tapping anywhere on the shield pill opens a shared-style shield detail card
   and pauses flight. Its header shows the canonical shield icon and "Shield",
-  with no suffix at level 1 and `[2]` or `[3]` at upgraded levels. Show live
+  with no suffix at level 1 and `[2]`, `[3]` or `[4]` at upgraded levels. Show live
   current and maximum shield HP and the recharge/depletion copy in
   [Player copy](player-copy.md). The delay comes from the current ship's
   `shieldRechargeDelay`; the free percentage comes from
@@ -2209,7 +2211,7 @@ a time, with a cooldown between ordinary conversations. Hints are always on.
 | Value                              | Setting                                           | Used by                         |
 | ---------------------------------- | ------------------------------------------------- | ------------------------------- |
 | 24 logical pixels                  | Minimum clear space above Ada's ship              | Speech box position             |
-| #181425 at 0.55 alpha              | Panel ink and alpha                               | Speech and notice panel         |
+| #181425 at 0.65 alpha              | Panel ink and alpha                               | Speech and notice panel         |
 | 3 seconds plus 50 ms per character | Display time of each speech line, or until tapped | All timed dialogue              |
 | 2                                  | Maximum wrapped lines per speech line             | Speech lines                    |
 | 1 to 3                             | Lines per conversation                            | Conversations                   |

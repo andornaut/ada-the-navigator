@@ -3,7 +3,7 @@
 Stardust is the game's one currency. It is shimmering dust released by destroyed
 ships and asteroids, and friendly stations trade in it. Hostile stations offer
 neither Dock nor shops. Identified hostile sites follow the usual Local Map
-Local Map travel rules. Stardust and purchases persist
+travel rules. Stardust and purchases persist
 across flights with story progress. All amounts, prices and rates are provisional
 tuning toward one typical income per route position, Stardust per minute
 without jobs as the pacing simulation measures it:
