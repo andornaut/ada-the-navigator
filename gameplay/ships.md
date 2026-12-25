@@ -1649,7 +1649,7 @@ enemies and keep their own waiting behaviour.
   blocks never stops: two ships meeting head-on both turn the same way round
   the contact and pass, and a ship wedged between peers leaves along the
   average contact direction. A
-  solo ship whose obstacle steering finds no clear course reverses its course,
+  solo ship whose [obstacle steering](#obstacle-clearance) tells it to turn back reverses its course,
   and a solo patroller flips its patrol direction, instead of stopping; pack
   members keep their pack's seeded direction. A position limit,
   such as a Phantom blockade's reach limit, never holds a ship still: at the
@@ -1672,13 +1672,11 @@ enemies and keep their own waiting behaviour.
 | Pack pair spacing            | Larger of the galaxy's member spacing and rA + rB + 20 (each r the larger of spacing and collision radius) |
 | Miner edge offset            | r + 20 from the drawn outline to the miner's centre, where r is the Freighter's spacing radius (30)        |
 | Miner tracing pace           | The minimum speed (30 world units per second at the Mining Freighter's class top speed of 120)             |
-| Miner clearance cap          | Half the 20-unit edge gap (10 world units)                                                                 |
 | Miner dwell                  | Seeded 6 to 12 seconds per rock, from arrival                                                              |
 | Miner recent picks           | The last 3 rocks are excluded from the next pick                                                           |
 | Miner leash                  | The existing 2000 industrial home radius                                                                   |
 | Sight-loss grace             | 1.5 seconds                                                                                                |
 | Circling reversal            | At most once every 3 seconds                                                                               |
-| Detour-side hold             | 1 second                                                                                                   |
 | Phantom blockade reach limit | 600 world units                                                                                            |
 
 These values are authored data.
@@ -1694,9 +1692,9 @@ asteroid edges:
 - **Edge:** it traces the rock's drawn outline on its seeded side at the miner
   tracing pace. The target distance from the outline to the Freighter's centre
   is the miner edge offset, where r is the Freighter's spacing radius
-  ([Hulls](#hulls)). The route aims to keep its hull clear of the rock. Obstacle
-  steering caps clearance for the selected rock at the miner clearance cap and
-  uses the usual avoidance berths for other obstacles.
+  ([Hulls](#hulls)). The route aims to keep its hull clear of the rock. Steering
+  leaves out the rock it traces and goes around every other rock as usual
+  ([Obstacle clearance](#obstacle-clearance)).
 - **Dwell:** counting from its arrival at the rock, it follows the edge for the
   miner dwell, seeded from its ship ID and pick count, then picks the next rock.
   It picks at once when the traced rock is destroyed or starts moving.
@@ -1704,7 +1702,7 @@ asteroid edges:
   among its recent picks. A rock qualifies when it is live and at rest, its
   traced loop lies within the miner leash of home and outside station and
   destination exclusion zones and the Needle channel, and, near the view, the
-  straight course to its loop clears other scenery at the passage berth. The Freighter travels at
+  straight course to its loop clears other scenery at the constrained-passage berth. The Freighter travels at
   its patrol pace to the nearest point of that loop, then traces it.
 - **No rock:** with no qualifying rock it patrols home on the standard ellipse
   and checks again after each seeded dwell.
@@ -1716,50 +1714,58 @@ resumes tracing once it reaches home.
 
 ### Obstacle clearance
 
-Ships steer around obstacles only near the view
+Ships steer around live rocks and traveling debris, and only near the view
 ([Movement off screen](rules.md#movement-off-screen)); off screen the navigation
-query does not run. The optional read-only navigation query steers around authored scenery using
-each ship's drawn hull in its galaxy, its mounts facing with the hull, and
-drawn obstacle outlines. `ENEMY_AVOIDANCE` in `src/data/enemyNavigation.ts`
-supplies the values in the table below. Before scaling, look-ahead is the
-greater of the turn and acceleration times plus the braking time. A ship stepped
-at every physics step chooses its course at the course-choice interval, ships
-taking turns so that each physics step carries only a share of them. Between
-choices it holds the chosen turn from its request and checks nothing. A ship
-leaving a berth it has lost chooses again at each step. A distant ship stepped less often chooses at each of its
-steps. At each
-clearance, avoidance checks up to the listed courses. Once a ship detours to one
-side, it tries that side first, at both berths, until the detour-side hold
-([Keep moving](#keep-moving)) after it last needed a detour; otherwise each
-berth takes the smallest detour, its seeded side first. Prediction integrates
-each course at the game's own physics step, up to the step limit over its
-horizon, and checks clearance at the listed poses. Near a berth it checks every
-integrated pose between them, unless they are at most the dense-check spacing
-apart relative to the obstacles. Moving
-rocks are obstacles at their predicted position at each checked pose. A moving
-rock is a candidate when its straight path over the look-ahead comes within the
-query reach. Each moving rock is predicted along a straight line from its
-current velocity, including debris-river rocks, whose curved path this
-approximates over the horizon.
-These steering clearances do not inflate physical collision geometry or introduce
-cover behavior. They do not guarantee the preferred berth in every passage: Cartwheel's
-Outrigger carrier capital, slow and wide, can fall back to the
-constrained-passage berth while detouring near rock.
-Without relevant obstacle candidates, the existing steering path remains active.
-Combat speed, pursuit limits, weapon intent and damage remain unchanged.
+query does not run. Steering ignores stations, wrecks and authored scenery.
+Exclusion zones have their own rules. `ENEMY_AVOIDANCE` in
+`src/data/enemyNavigation.ts` supplies the values in the table below.
 
-| Value                     | Setting                                                                     |
-| ------------------------- | --------------------------------------------------------------------------- |
-| Preferred berth           | 80 world units                                                              |
-| Constrained-passage berth | 40 world units                                                              |
-| Look-ahead multiplier     | 1.25, for time and query reach                                              |
-| Steering grid             | 12 directions                                                               |
-| Course-choice interval    | 1/15 second, 4 physics steps                                                |
-| Courses checked           | Up to 5: straight, and 30 or 60 degrees to either side                      |
-| Quest guard home grid     | 16 directions                                                               |
-| Prediction step limit     | At most 32 steps over the horizon                                           |
-| Clearance poses           | 12: the first physics step, then 11 evenly spaced to the end of the horizon |
-| Dense-check spacing       | 2 world units, relative to the obstacles                                    |
+- **Circles:** a rock's circle is centred on its position and reaches the farthest
+  point of its drawn outline over all its frames. A ship's circle is centred on the
+  ship and reaches the farthest point of its drawn hull, its mounts facing forward.
+  Anything without a drawn outline uses its collision radius. The gap is the
+  distance between the two circles, and ships keep it at least as wide as the steering buffer.
+- **Hits:** collisions and hits still use the drawn shapes. The circles
+  never change physical collision geometry or introduce cover behavior.
+- **Look-ahead:** before scaling, the greater of the turn and acceleration times
+  plus the braking time. Each course is predicted as the ship would fly it: its
+  next step, then up to the listed number of equal steps to the end of the
+  look-ahead, with the gap checked after each.
+- **Moving rocks:** each is an obstacle at its predicted position at every check,
+  along a straight line from its current velocity. That includes debris-river
+  rocks, whose curved path this approximates. A moving rock is considered when
+  that line comes within the query reach during the look-ahead.
+- **Order:** a ship tries straight ahead first, then the smallest detour, its
+  seeded side before the other. That side never changes.
+- **Choice:** it takes the first course that keeps or regains the buffer without
+  the circles touching. If there is none, the buffer yields and it takes the
+  course with the widest gap, as long as the circles stay apart.
+- **No course:** when every course would make circles touch, a ship already inside
+  a buffer flies straight away from the nearest rock. Any other ship turns
+  back, but one chasing Ada keeps its heading, or its request if that heading
+  points away from it.
+- **Timing:** a ship stepped at every physics step chooses its course at the
+  course-choice interval, ships taking turns so that each physics step carries
+  only a share of them. Between choices it holds the chosen turn from its request
+  and checks nothing. A ship flying straight out of a buffer chooses again at each
+  step. A distant ship stepped less often chooses at each of its steps.
+
+With no rock in reach, the existing steering path remains active. Combat speed,
+pursuit limits, weapon intent and damage remain unchanged. Guard placement,
+station patrols, required routes and miner patrols keep the berths below instead
+of the steering buffer.
+
+| Value                     | Setting                                                |
+| ------------------------- | ------------------------------------------------------ |
+| Steering buffer           | 40 world units                                         |
+| Look-ahead multiplier     | 1.25, for time and query reach                         |
+| Prediction steps          | The ship's next step, then up to 8 equal steps         |
+| Steering grid             | 12 directions                                          |
+| Courses checked           | Up to 5: straight, and 30 or 60 degrees to either side |
+| Course-choice interval    | 1/15 second, 4 physics steps                           |
+| Preferred berth           | 80 world units, for placement, patrols and routes      |
+| Constrained-passage berth | 40 world units, for placement, patrols and routes      |
+| Quest guard home grid     | 16 directions                                          |
 
 ### Finite pursuit
 
