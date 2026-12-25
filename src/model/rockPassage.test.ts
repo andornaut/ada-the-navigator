@@ -230,7 +230,6 @@ describe("rocks under points of interest", () => {
     flight.objects = [station, still, moving];
     updateRockPassage(GAP, RANGE, [], flight);
     const context = {
-      chunkSize: CONTENT.tuning.chunkSize,
       frameOf: () => 0,
       player: at,
       world: {},
@@ -357,7 +356,6 @@ describe("a rock partly beneath a point of interest", () => {
     flight.objects.push(moving);
     updateRockPassage(GAP, RANGE, [], flight);
     const context = {
-      chunkSize: CONTENT.tuning.chunkSize,
       frameOf: () => 0,
       player: at,
       world: {},

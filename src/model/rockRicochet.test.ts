@@ -18,7 +18,6 @@ import { worldDelta, wrapCoordinate } from "./world/index.ts";
 
 const RULES = CONTENT.tuning.flight.rockRicochet;
 const context: RicochetContext = {
-  chunkSize: CONTENT.tuning.chunkSize,
   frameOf: () => 0,
   player: { x: 0, y: 0 },
   world: {},
@@ -227,7 +226,7 @@ describe("rock ricochet", () => {
     }
   });
 
-  it("bounces a pair only while one of its rocks is within the margin of the widest view", () => {
+  it("bounces a pair only while both its rocks are within the margin of the widest view", () => {
     // Straight down the screen: a world offset of (d, d) draws d px lower.
     const edge = WIDEST_VIEW.height / 2 + CONTACT_VIEW_MARGIN;
     const reach = (shape: AsteroidShape) => shape.silhouette.reach;
@@ -238,8 +237,8 @@ describe("rock ricochet", () => {
       ricochetRocks(context, RULES, [still, moving]);
       return moving.velocity!.x !== -40;
     };
-    expect(meet(edge + reach(largest) - 1)).toBe(true);
-    expect(meet(edge + 3 * reach(largest))).toBe(false);
+    expect(meet(edge - reach(largest))).toBe(true);
+    expect(meet(edge + reach(largest) - 1)).toBe(false);
   });
 
   it("parts rocks that overlap as one comes near the view before either is drawn", () => {

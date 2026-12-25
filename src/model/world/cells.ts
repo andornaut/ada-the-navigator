@@ -106,48 +106,6 @@ export function worldCellCenter(grid: WorldGrid, cell: Vec): Vec {
   return { x: origin.x + grid.pitch / 2, y: origin.y + grid.pitch / 2 };
 }
 
-/** Visits the cells `worldCellsNear` yields, in its order, without allocating a cell for each. */
-export function eachWorldCellNear(
-  grid: WorldGrid,
-  radius: number,
-  point: Vec,
-  visit: (x: number, y: number) => void,
-): void {
-  if (!isNonnegative(radius)) {
-    throw new RangeError("Invalid placement query radius");
-  }
-  const at = grid.worldSide === undefined ? point : wrapPoint(grid.worldSide, point);
-  const firstX = cellIndex(grid, at.x - radius);
-  const firstY = cellIndex(grid, at.y - radius);
-  const lastX = cellIndex(grid, at.x + radius);
-  const lastY = cellIndex(grid, at.y + radius);
-  if (![firstX, firstY, lastX, lastY].every(Number.isSafeInteger)) {
-    throw new RangeError("Placement query exceeds safe cell bounds");
-  }
-  const period = grid.periodCells;
-  // canonicalCell's own axis rule.
-  const wrapped = (index: number): number => {
-    if (period === undefined) {
-      return index;
-    }
-    let cell = index % period;
-    if (cell < 0) {
-      cell += period;
-    }
-    if (cell >= Math.ceil(period / 2)) {
-      cell -= period;
-    }
-    return cell === 0 ? 0 : cell;
-  };
-  const width = Math.min(lastX - firstX + 1, period ?? Infinity);
-  const height = Math.min(lastY - firstY + 1, period ?? Infinity);
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) {
-      visit(wrapped(firstX + x), wrapped(firstY + y));
-    }
-  }
-}
-
 /** Lazy local candidates, with each canonical cell yielded once even across both seams. */
 export function* worldCellsNear(grid: WorldGrid, radius: number, point: Vec): Iterable<Vec> {
   if (!isNonnegative(radius)) {

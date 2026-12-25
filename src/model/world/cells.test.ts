@@ -5,7 +5,6 @@ import { ECONOMY } from "../../data/economy.ts";
 import { CURRENTS, ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import {
-  eachWorldCellNear,
   periodicWorldGrid,
   worldCell,
   worldCellAt,
@@ -91,23 +90,6 @@ describe("explicit world placement grids", () => {
       const expectedPerArea = (grid.periodCells! ** 2 * worldCellChance(grid, 0.4)) / side ** 2;
       expect(expectedPerArea).toBeCloseTo(0.4 / 3400 ** 2, 16);
     }
-  });
-
-  it("visits the cells near a point as it yields them, in the same order", () => {
-    for (const grid of [periodicWorldGrid({ worldSide: 400 }, 100), worldGrid({}, 100)]) {
-      for (const [radius, point] of [
-        [110, { x: 199, y: -199 }],
-        [1000, { x: 0, y: 0 }],
-        [0, { x: -150, y: 50 }],
-      ] as const) {
-        const visited: { x: number; y: number }[] = [];
-        eachWorldCellNear(grid, radius, point, (x, y) => visited.push({ x, y }));
-        expect(visited).toEqual([...worldCellsNear(grid, radius, point)]);
-      }
-    }
-    expect(() => eachWorldCellNear(worldGrid({}, 100), Infinity, { x: 0, y: 0 }, () => {})).toThrow(
-      RangeError,
-    );
   });
 
   it("deduplicates corner neighborhoods and returns one identity per cell for large queries", () => {

@@ -367,7 +367,6 @@ export function moveDebris(
   }
   ricochetRocks(
     {
-      chunkSize: content.tuning.chunkSize,
       frameOf: (rock) => motion.frameOf(flight, rock),
       player: flight.player,
       world,
