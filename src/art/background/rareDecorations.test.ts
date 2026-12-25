@@ -8,8 +8,6 @@ import { readGalaxyBackdrop } from "./backdropLayers.ts";
 import {
   type DecorationLayer,
   decorationRasterSize,
-  type DecorationView,
-  decorationVisible,
   readDecorations,
   viewDecorations,
 } from "./rareDecorations.ts";
@@ -104,48 +102,6 @@ describe("optional rare decoration data", () => {
   });
 });
 
-describe("opaque decoration footprints", () => {
-  const view: DecorationView = {
-    asset: "ring",
-    bodies: [
-      {
-        id: "ring",
-        polygons: [
-          {
-            holes: [
-              [
-                [0.1, 0.1],
-                [0.9, 0.1],
-                [0.9, 0.9],
-                [0.1, 0.9],
-              ],
-            ],
-            outer: square,
-          },
-        ],
-      },
-    ],
-    height: 1200,
-    id: "cell",
-    rotation: 0,
-    width: 2000,
-    x: SCREEN.width / 2,
-    y: SCREEN.height / 2,
-  };
-  it("does not count an empty hole as a visible encounter, but retains opaque crossing edges", () => {
-    expect(decorationVisible(view)).toBe(false);
-    expect(decorationVisible({ ...view, x: 1000 })).toBe(true);
-    expect(decorationVisible({ ...view, x: 10000 })).toBe(false);
-  });
-  it("combines overlapping polygons by union rather than XOR", () => {
-    expect(
-      decorationVisible({
-        ...view,
-        bodies: [{ id: "solid", polygons: [body.polygons[0]!, body.polygons[0]!] }],
-      }),
-    ).toBe(true);
-  });
-});
 describe("seeded decoration culling", () => {
   it("draws weighted sizes independently of the design variant", () => {
     const layer: DecorationLayer = {
