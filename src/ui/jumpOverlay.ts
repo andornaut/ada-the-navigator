@@ -375,7 +375,7 @@ export function createJumpOverlay(
     };
   };
 
-  const stop = (cancelled = true) => {
+  const stop = (cancelled = true, held = false) => {
     const play = running;
     running = null;
     bentLayers?.field.remove();
@@ -384,11 +384,24 @@ export function createJumpOverlay(
     tunnelLayer?.cover.remove();
     tunnelLayer = undefined;
     restoreTitle?.();
-    canvas.remove();
+    if (!held) {
+      canvas.remove();
+    }
     play?.onView?.(1, 0);
     if (cancelled) {
       play?.onPhase?.("cancel");
     }
+  };
+  /**
+   * Ends a jump that ran its length. The scene draws its own ship again from the next frame on, so
+   * a picture that drew the warp's ship stays until then.
+   */
+  const finish = (play: Pick<JumpPlay, "onDone"> & { readonly covered: boolean }) => {
+    stop(false, play.covered);
+    if (play.covered) {
+      request = requestAnimationFrame(() => canvas.remove());
+    }
+    play.onDone();
   };
 
   const raster = (image: HTMLImageElement, pixels: number, white: boolean): HTMLCanvasElement => {
@@ -841,8 +854,7 @@ export function createJumpOverlay(
         soundJump(play);
       }
       if (frame.reveal === 1) {
-        stop(false);
-        play.onDone();
+        finish(play);
         return;
       }
       const unit = readViewUnit(host);
@@ -1013,8 +1025,7 @@ export function createJumpOverlay(
     // The opaque base covers authored assets that are still decoding.
     canvas.style.backgroundColor = holding ? COLOURS.baseField : "";
     if (done) {
-      stop(false);
-      play.onDone();
+      finish(play);
       return;
     }
     const s = readViewUnit(host);

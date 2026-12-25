@@ -488,8 +488,14 @@ it.each([true, false])(
       render(2800);
       expectHullAtFlightCentre();
       expect(onView).not.toHaveBeenCalled();
+      canvas.remove.mockClear();
       render(2460 + COVER_MS);
       expect(onDone).toHaveBeenCalledOnce();
+      // The warp's ship stays until the frame in which the scene draws its own.
+      expect(overlay.active()).toBe(false);
+      expect(canvas.remove).not.toHaveBeenCalled();
+      render(2460 + COVER_MS + 17);
+      expect(canvas.remove).toHaveBeenCalledOnce();
       expect(destination).toHaveBeenCalledOnce();
 
       onSwitch.mockClear();
