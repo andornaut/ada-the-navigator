@@ -1844,8 +1844,7 @@ or replay rewards.
   phrase, such as "the seed pod". A Stardust reward shows its star icon and
   "+{amount} Stardust" with the actual awarded amount.
 - An unaffordable project still shows the remaining Stardust cost and its
-  description in the donation details. Donate looks unavailable, and a press
-  plays the refusal cue. Track and Untrack
+  description in the donation details. Donate is disabled. Track and Untrack
   remain available when the project has a known site.
 - Trade: Buy ore and Sell ore offer the immediate amounts in the exact
   values table below. No amount input or confirmation. Rates remain as in that

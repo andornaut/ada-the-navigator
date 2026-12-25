@@ -712,8 +712,7 @@ earning and donating Stardust.
 
 An unfunded project's row uses the unaffordable state when Ada has less Stardust
 than the remaining cost. Show the required amount. Ada can open the details to
-read the description. Donate looks unavailable but stays pressable; a press plays
-the refusal cue and donates nothing.
+read the description. Donate is disabled.
 Existing donations count toward the remaining cost.
 
 Activating an affordable row opens the project details with its name as the
