@@ -7,7 +7,7 @@
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierignore": "348d10f6b781d68b94e0cda6cc5336dfe7a125b2aaf125c9233497e394cc7be0",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "48234133d2033636101446c48e21bda603a024cd226ceebc73b1dfa409806d4f",
+    "art/build-paths.json": "9c5e0d5b84c6bc4ddd10f38ed94475f07a5c430b6c62a3dbbc0ca80d50701667",
     "art/fleet-check.ts": "7c9d829debe144199e7049ba72d00adc87b4b909de26da9f9dcab8a4a6330a70",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
     "art/tools/capital-tops.ts": "bf872d0acdfc9026eb09e6d52b8f98f44e70070cd1ecd62c8caa1ac46b2a178d",
@@ -50,7 +50,7 @@
     "src/data/enemyIdentity.ts": "d82fe6eda073b9a24e272a09d6408ee4a307a0e5b8ecd4e1263e0f9030594244",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
     "src/data/enemySignatures.ts": "02c0894b8955cc165fd9ecab1e8b7a2fc7ec3f29305a4ab13c60b75b97c55ec5",
-    "src/data/galaxies.ts": "4e5414062c0315c0ec61c75e28e73f594593cccdb657d5ada524119f651f80d7",
+    "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32",
     "tools/enemy-hardpoints.json": "f12a93ef9cba6e1f57fcfb6caab155b8c1e57cd5650700e4cd7a5ea82e12ef4a"

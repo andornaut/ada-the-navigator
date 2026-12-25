@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     "art/backdrop-check.ts": "c11189e4bb00612746927c69ef749ef378c5cce2a67519248557c3544e70fcca",
-    "art/build-paths.json": "48234133d2033636101446c48e21bda603a024cd226ceebc73b1dfa409806d4f",
+    "art/build-paths.json": "9c5e0d5b84c6bc4ddd10f38ed94475f07a5c430b6c62a3dbbc0ca80d50701667",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/archie-heavy-packing.json": "b98d4b728195c3798f6ac80166cc6a5321413986aab4fe4be47f663148b0df95",
     "art/tools/backdrop-decorations.ts": "6430f4ac61e43144ab20513e4ce7f9c3deec72868e4fd350bf9f9bb81e2326bf",
@@ -73,7 +73,7 @@
     "src/data/enemyIdentity.ts": "d82fe6eda073b9a24e272a09d6408ee4a307a0e5b8ecd4e1263e0f9030594244",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
     "src/data/enemySignatures.ts": "02c0894b8955cc165fd9ecab1e8b7a2fc7ec3f29305a4ab13c60b75b97c55ec5",
-    "src/data/galaxies.ts": "4e5414062c0315c0ec61c75e28e73f594593cccdb657d5ada524119f651f80d7",
+    "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },

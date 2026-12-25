@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "48234133d2033636101446c48e21bda603a024cd226ceebc73b1dfa409806d4f",
+    "art/build-paths.json": "9c5e0d5b84c6bc4ddd10f38ed94475f07a5c430b6c62a3dbbc0ca80d50701667",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/jump-check.ts": "5c8c66445f451d0137eb15cfa89dadfef274ae913c1f2baf15eca26b5e978236",
     "art/tools/cinematic-warp-current.ts": "d067c3805dde49b2f63afe3b6d727b6bc3f8eb5fc0ebb9f84dd165cb5819c8fd",
