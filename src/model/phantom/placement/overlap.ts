@@ -1,5 +1,5 @@
 import type { Vec } from "../../../data/types.ts";
-import { grownHolds, type Parts, partsReach, worldParts } from "../../convex.ts";
+import { grown, inside, type Parts, partsReach, worldParts } from "../../convex.ts";
 
 /** Zero-margin placement needs union membership, not a penetration depth or exit normal. */
 export function placementOutlinesOverlap(
@@ -14,5 +14,5 @@ export function placementOutlinesOverlap(
   if (Math.hypot(offset.x, offset.y) >= partsReach(shape) + partsReach(own)) {
     return false;
   }
-  return grownHolds(shape, own, offset);
+  return grown(shape, own).some((part) => inside(part, offset));
 }

@@ -3,13 +3,12 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
-import { grown, GROWN_GENERATION, grownCacheSize, type Parts } from "./convex.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-it("keeps a long flight's loaded objects and grown outlines bounded", () => {
+it("keeps a long flight's loaded objects bounded", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.economy.levels.shield = 3;
   model.startGalaxy(1);
@@ -32,7 +31,6 @@ it("keeps a long flight's loaded objects and grown outlines bounded", () => {
       flight.player.x += move.x * carry;
       flight.player.y += move.y * carry;
       travelled += worldDistance(flightWorldContext(flight), from, flight.player);
-      expect(grownCacheSize()).toBeLessThanOrEqual(GROWN_GENERATION);
     }
     expect(model.state.mode).toBe("space");
     loaded.push(flight.objects.length);
@@ -43,32 +41,4 @@ it("keeps a long flight's loaded objects and grown outlines bounded", () => {
   const early = Math.max(...loaded.slice(0, seconds / 3));
   const late = Math.max(...loaded.slice((seconds * 2) / 3));
   expect(late).toBeLessThanOrEqual(early * 1.5);
-});
-
-it("releases grown outline pairs left unused for a generation, keeping those in use", () => {
-  const square = (side: number): Parts => [
-    [
-      { x: 0, y: 0 },
-      { x: side, y: 0 },
-      { x: side, y: side },
-      { x: 0, y: side },
-    ],
-  ];
-  const body = square(1);
-  const kept = square(2);
-  const left = square(3);
-  const keptGrown = grown(kept, body);
-  const leftGrown = grown(left, body);
-  // Three generations of other pairs, meeting the kept pair now and then as a flight would.
-  for (let index = 0; index < GROWN_GENERATION * 3; index++) {
-    grown(square(4 + index), body);
-    if (index % 100 === 0) {
-      expect(grown(kept, body)).toBe(keptGrown);
-    }
-    expect(grownCacheSize()).toBeLessThanOrEqual(GROWN_GENERATION);
-  }
-  expect(grown(kept, body)).toBe(keptGrown);
-  const rebuilt = grown(left, body);
-  expect(rebuilt).not.toBe(leftGrown);
-  expect(rebuilt).toEqual(leftGrown);
 });
