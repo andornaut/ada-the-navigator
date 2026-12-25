@@ -25,7 +25,10 @@ function fixture() {
   return { doc, host, node, style };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 describe("actual marker avoidance footprints", () => {
   it("converts only occupied CSS rectangles into logical game-area coordinates", () => {
     const f = fixture();
@@ -49,6 +52,19 @@ describe("actual marker avoidance footprints", () => {
       },
     } as unknown as HTMLElement;
     expect(markerFootprints(f.doc, host)).toEqual([{ height: 10, width: 20, x: 34.5, y: 36 }]);
+  });
+  it("reads layout once in 100 ms, and gives each caller a list of its own", () => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    const f = fixture();
+    const read = vi.spyOn(f.node, "getBoundingClientRect");
+    const first = markerFootprints(f.doc, f.host);
+    first.push({ height: 1, width: 1, x: 0, y: 0 });
+    vi.advanceTimersByTime(99);
+    expect(markerFootprints(f.doc, f.host)).toHaveLength(1);
+    expect(read).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(1);
+    markerFootprints(f.doc, f.host);
+    expect(read).toHaveBeenCalledTimes(2);
   });
   it("avoids the rendered game notice box, #game-status", () => {
     const f = fixture();

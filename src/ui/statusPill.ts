@@ -39,7 +39,6 @@ import {
 } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 import { createLevelPips, setLevelPips } from "./levelPips.ts";
-import { trackFootprintMotion } from "./markerFootprints.ts";
 import { createShieldDrawing } from "./shieldDrawing.ts";
 
 // The HUD status pill (art/layout.md "Status pill", art/controls.md "Status pill"): one ink pill
@@ -644,8 +643,6 @@ function createCounter(
       ],
       { duration, fill: "forwards" },
     );
-    // The tick is a measured footprint that rises and fades.
-    trackFootprintMotion(animation);
     const current = { amount: total, animation, node };
     tick = current;
     void animation.finished
