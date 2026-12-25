@@ -2061,7 +2061,8 @@ not, Use offers Go home, with an Earth symbol:
   [go home line](player-copy.md#go-home-lines), once per save. The line is a
   chapter story cue, exempt from the conversation gap. If it is not shown, it
   waits for the next time Go home shows.
-- Phantom offers it too, though no galaxy follows.
+- Phantom offers it too, though no galaxy follows. There it waits until the scene
+  after the surrender has played.
 
 ### Encounter pacing and travel
 
