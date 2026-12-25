@@ -131,20 +131,20 @@ its [first story place](#first-story-place) to holodisk recovery. Count required
 flight, exploration, combat, objectives and dialogue. Record the search for the
 first story place, the Earth opening and the resolution separately.
 Phantom may run longer with its blockades, fleet battle and flagship, and Needle
-with the flights between its courses.
+and Andromeda with the flights between their random places.
 
 Spend the time on the chapter's central activity. Keep existing story
 consequences, progress and recoverable mistakes. Let players finish faster
 through skilled play. Normal map travel stays available under its own rules.
 
-| Chapter   | Pacing change                                                                                                                                                                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sunflower | Give the final spare-parts delivery a choice of approach with different navigation demands. Both paths end at the Workshop and retain its required guard and handoff.                                                                         |
-| Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                                                    |
-| Needle    | Keep practice at four rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake. |
-| Andromeda | Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover.                                                        |
-| Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                   |
-| Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                                                     |
+| Chapter   | Pacing change                                                                                                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Give the final spare-parts delivery a choice of approach with different navigation demands. Both paths end at the Workshop and retain its required guard and handoff.                                                                                   |
+| Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                                                              |
+| Needle    | Keep practice at four rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake.           |
+| Andromeda | After Pip owns up, send Ada across the galaxy to two lost ships. Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover. |
+| Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                             |
+| Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                                                               |
 
 Check a normal first-play route in each galaxy with gear available at that
 point. Record time per stage, map jumps, retries and optional detours so travel,
@@ -798,11 +798,11 @@ gone dark and ships keep getting lost. The frightened settlers blame Archie's dr
 clipped the beacon during a rushed delivery and was too scared to say. He also
 found a strange disc in the wreckage, Astra's holodisk, and has kept it as a
 treasure. Ada does not tell on him: she offers to go with him while he tells the
-settlers. He owns up, the settlers' fear eases, and Ada and Pip gather the
-parts to relight the beacon. Pip then hands Ada the holodisk himself.
+settlers. He owns up and the settlers' fear eases. Ada helps two ships that lost their
+way find home, then she and Pip gather the parts to relight the beacon. Pip then hands Ada the holodisk himself.
 
 Objectives: explore; find out why ships are getting lost; talk with Pip; go with
-Pip to the settlers; get beacon parts at the settlement with Pip; bring beacon parts to the dark beacon, where Pip hands
+Pip to the settlers; help the two lost ships get home; meet Pip at the settlement for beacon parts; bring beacon parts to the dark beacon, where Pip hands
 over the holodisk in the same conversation; return to Earth. Archie's drones are hunting here openly. Andromeda's drones patrol in larger
 groups with more frigates than Needle's; its roster is tuned like the others.
 
@@ -826,6 +826,29 @@ beacon is one of them, dented until Ada and Pip relight it.
 | Value | Setting                                          | Used by                               |
 | ----: | ------------------------------------------------ | ------------------------------------- |
 |  2000 | Guide beacon spacing, world units along the line | Lit guide beacons between settlements |
+
+#### Lost ships
+
+Pip owning up starts the search for two lost ships, one after the other:
+
+- Astra hears each ship's call when its turn comes, and it becomes the quest's
+  destination on the map ([Marker eligibility](quests.md#marker-eligibility)). A ship
+  is not in the galaxy before its turn.
+- Each ship takes a random position, drawn once per save. Any position in the charting
+  circle that meets the placement rules is equally likely. It keeps the start distance
+  of later story places ([First story place](#first-story-place)) and the story place
+  distance ([map table](#flight-and-combat)), but no maximum leg length.
+- A [required guard frigate](ships.md#required-guard-frigates-and-support-fighters)
+  with its fighters holds each ship. Talk opens once the guard is destroyed.
+- A lost ship is a story ship: it waits in place, shots pass through it and it
+  never fights. After its talk it flies off home and is gone for good.
+- Pip waits at the settlers' station meanwhile. After the second talk he calls Ada and
+  flies to the settlement, where she meets him for the parts.
+- The positions, and a ship already helped, stay the same across flights and reloads.
+  Restart draws again. A save in which Pip has already owned up, without these
+  positions, skips the lost ships and continues with the parts.
+
+#### Repaired lane
 
 After the Dark Beacon is relit, a noncombat courier flies its repaired lane
 between the beacon and the settlers' station. The traffic uses the existing
@@ -1438,7 +1461,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   distances follow [First story place](#first-story-place). Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
   practice run stays beside Elder Loom, and its Bobbin and Braid have no maximum leg
-  ([Needle](#galaxy-three-needle-threading-the-needle)). Andromeda's steps that end at the
+  ([Needle](#galaxy-three-needle-threading-the-needle)), nor have Andromeda's
+  [lost ships](#lost-ships). Andromeda's steps that end at the
   nearest settlers' station or settlement, and the dark beacon on its guide
   beacon line, keep their own placement rules.
   Nearby place chips can overlap. Within overlapping

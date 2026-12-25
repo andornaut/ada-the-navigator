@@ -731,12 +731,37 @@ Optional topics:
 
 - Pip: "I clipped the beacon. I was flying too fast."
 - Wick: "So it wasn't the drones at all. Thank you for telling us, Pip."
-- Wick: "Now, who can help us fix it?"
-- Pip: "I can help! Spare beacon parts are kept at the settlement. Let's go get them."
+- Wick: "Two ships are still lost out there. Can you find them?"
+- Ada: "We'll find them."
+- Pip: "They got lost because of me. Find them first. Then I'll help fix the beacon."
 
 Optional topics:
 
 - "What needs fixing?" Wick: "The dark guide beacon. Ships need its light."
+
+### Andromeda copy anchor: first lost ship: PARTY Lost pilot
+
+- Lost pilot: "The beacon went dark, and I lost my way. Then the drones came."
+- Ada: "They're gone now. Are you all right?"
+- Lost pilot: "I am now. Which way is home?"
+- Astra: "I've sent you the way to the settlers' station."
+
+### Andromeda copy anchor: second lost ship: PARTY Lost pilot
+
+- Lost pilot: "I've been flying in circles. Without the beacon, every star looks the same."
+- Ada: "We're going to fix it."
+- Lost pilot: "Did the drones break it?"
+- Ada: "No. It was an accident, and the pilot who did it told everyone."
+- Astra: "I've sent you the way home."
+
+Both pilots use the unnamed settler portrait. In-flight lines around the search:
+
+- Astra, after Pip owns up: "I can hear a ship calling for help. I've marked it on
+  the map."
+- Astra, after the first talk: "There's the other ship's call. I've marked it on the
+  map."
+- Pip, after the second talk: "You found them both! Meet me at the settlement. The
+  spare beacon parts are there."
 
 ### Andromeda copy anchor: beacon repaired: PARTY Wick
 
@@ -790,9 +815,10 @@ Objectives, in order:
 2. Find out why ships are getting lost
 3. Talk with Pip
 4. Follow Pip to the settlers’ station
-5. Follow Pip to collect beacon parts
-6. Bring beacon parts to the dark beacon
-7. Go home to Earth when ready
+5. Help the two lost ships get home
+6. Meet Pip to collect beacon parts
+7. Bring beacon parts to the dark beacon
+8. Go home to Earth when ready
 
 Within Talk range on a marked approach to Pip, Astra gives the guidance for the
 current stage:
@@ -806,6 +832,8 @@ answers in Pip's voice, one line per stage:
 
 - Stage 3, following Pip to the settlers' station: Pip: "This way! I'll fly
   slow this time, promise."
+- While Ada looks for the lost ships, at the settlers' station: Pip: "They're lost
+  because of me. Please find them."
 - Stage 4, following Pip to the outpost: Pip: "The parts are at the
   settlement. Stay close!"
 - Stage 5, bringing the beacon parts to the dark beacon: Pip: "The beacon's
