@@ -1587,17 +1587,16 @@ These one-time in-flight Astra cues accompany the
 [authored encounter patterns](ships.md#authored-encounter-difficulty).
 Formation positions, firing warnings and route markers carry the timing.
 
-| Encounter         | Trigger                              | Astra                                                                    |
-| ----------------- | ------------------------------------ | ------------------------------------------------------------------------ |
-| Hammer            | First charged-lance tell             | "Wait for the aim line to stop moving. Then dodge."                      |
-| Manta Dreadnought | First escort crossing                | "The escorts are taking turns. Use the gap between passes."              |
-| Crossbow          | First sector warning                 | "Crossbow fires to one side at a time. Look for the marked lane."        |
-| Andromeda         | Courier ambush warning               | "Fighters on both sides."                                                |
-| Cartwheel         | Mining approach warning              | "Patrol ahead. Use the rocks for cover or take the marked route around." |
-| Phantom           | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate waits ahead."        |
+| Encounter | Trigger                              | Astra                                                                    |
+| --------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| Hammer    | First charged-lance tell             | "Wait for the aim line to stop moving. Then dodge."                      |
+| Crossbow  | First sector warning                 | "Crossbow fires to one side at a time. Look for the marked lane."        |
+| Andromeda | Courier ambush warning               | "Fighters on both sides."                                                |
+| Cartwheel | Mining approach warning              | "Patrol ahead. Use the rocks for cover or take the marked route around." |
+| Phantom   | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate waits ahead."        |
 
 Each cue shows once in the small conversation box. Runtime strings are in
-`src/model/earlyEncounterRuntime.ts` (Hammer, Manta Dreadnought and Crossbow),
+`src/model/earlyEncounterRuntime.ts` (Hammer and Crossbow),
 `src/model/andromeda/runtime.ts` (Andromeda), `src/model/game/gameModel.ts` (Cartwheel)
 and `src/model/phantom/blockadeCue.ts` (Phantom).
 

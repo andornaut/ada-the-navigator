@@ -494,21 +494,21 @@ four-type limit counts the whole ship, including the front guns.
 
 Each boss fires at its boss fire rate below. Divide the interval of every weapon
 mount it carries by that number, front guns, lance cycle and mine drops included.
-Tells, aim lines and damage per hit stay the same. Its escorts and swarm keep
+Tells, aim lines and damage per hit stay the same. Its escorts keep
 their own rates.
 
 | Boss                      | Boss fire rate |
 | ------------------------- | -------------: |
-| Hammer                    |            0.8 |
+| Hammer                    |            0.7 |
 | Manta Dreadnought         |              1 |
-| Crossbow                  |              2 |
-| Broad Wing                |            1.6 |
-| Outrigger Carrier         |            1.3 |
-| Admiral Archie's flagship |              1 |
+| Crossbow                  |            1.7 |
+| Broad Wing                |            1.3 |
+| Outrigger Carrier         |            1.1 |
+| Admiral Archie's flagship |            0.7 |
 
 Four bosses change the damage per hit of some weapons, on every mount that carries
 them, front guns included. Multiply the weapon's damage by the share below. Their
-escorts and swarm, and every other ship, keep the ordinary damage.
+escorts, and every other ship, keep the ordinary damage.
 
 | Boss                      | Weapon        | Boss damage share |
 | ------------------------- | ------------- | ----------------: |
@@ -674,7 +674,7 @@ named bosses.
 Each galaxy's boss is harder than the one before it on the route, the optional
 bosses included. The measure is the shields lost in a fight: the damage a minute
 to a moving Ada, times the minutes to beat the boss, divided by her full shield.
-Measure the encounter as Ada meets it, with its escorts, swarm and allies, the
+Measure the encounter as Ada meets it, with its [escorts](#boss-escorts) and allies, the
 usual equipment below, and shots fired from 170 to 270 world units. Archie's
 flagship is beaten when it surrenders.
 
@@ -699,6 +699,8 @@ near. A stationary Ada weaves on one spot.
 - In the median fight, the worst single second takes at most the share of her
   full shield below for a careful Ada, and less than the share below for a
   stationary one, so a full shield outlasts that second.
+- For a careful Ada, the median time until a real shield, with its usual recharge,
+  is empty falls from one boss to the next by no more than the share below allows.
 - Allies are optional, so the flagship is measured with two quest allies and no
   project allies. With all five quest allies, the shields it costs never fall
   below those of Cartwheel's boss, in either way of flying.
@@ -719,6 +721,7 @@ fires only the Laser:
 | -------------- | ------------------------------------------------------------------------------- | ---------- |
 | At least 1.1   | Hull step: hull HP, as a multiple of the boss before                            | Boss order |
 | 1.2 to 1.6     | Careful Ada: shields lost, as a multiple of the boss before                     | Boss order |
+| 60%            | Careful Ada: least time to an empty shield, as a share of the boss before       | Boss order |
 | 45             | Fresh fights for each boss and way of flying, at least                          | Boss order |
 | 1.1            | Least measured step for a careful Ada                                           | Boss order |
 | 5 points       | Largest measured excess over a worst-second limit                               | Boss order |
@@ -731,7 +734,7 @@ fires only the Laser:
 A visible boss hull meter always means a fight. This applies to all six bosses,
 the optional ones included:
 
-- While its meter shows, a boss and its living escorts and swarm know where Ada
+- While its meter shows, a boss and its living escorts know where Ada
   is, even behind rocks, and fire only with a clear sight of her.
 - While its hull is off Ada's screen, each of them flies straight at her and does not
   steer around rocks. Away from the view it passes through them; near the view it
@@ -760,6 +763,61 @@ the optional ones included:
 | Value | Setting                                                             | Used by       |
 | ----: | ------------------------------------------------------------------- | ------------- |
 |    10 | Longest gap with no enemy ship on screen or shot in flight, seconds | Boss approach |
+
+### Boss escorts
+
+Every boss has the small ships in the table below: an opening group that is with it
+from the start, and for the later bosses more that come in two waves.
+
+- **Draw:** each ship is drawn at random from its galaxy's `swarm`, `fighter` and
+  `interceptor` rows, by the galaxy's roster weights. A kind missing from the roster is never
+  drawn. A group, meaning the opening or one wave, holds at most the interceptor
+  limit below; at the limit, draw from the other kinds. The draw uses the
+  flight's saved encounter seed, by boss and group, so another try at placing the
+  boss keeps the same ships.
+- **Split:** the two waves share the total equally. When it is odd, the second wave
+  gets the extra ship.
+- **Trigger:** a wave that has not launched is due while the boss's hull is at or
+  below its hull threshold below. If the hull recovers above it first, the wave
+  waits until it drops again.
+- **One at a time:** a wave launches only when no ship of an earlier wave is left
+  and the boss's hull is on Ada's screen. Otherwise it waits.
+- **Launch:** the ships of a wave leave together from the edge of the boss's hull
+  on the side away from Ada, at the galaxy's member spacing. They hold fire for the
+  launch grace below, and Ada can hit them at once.
+- **Room:** an opening group that does not fit shrinks to the ships that do, and
+  the missing ones do not come later. A wave always launches whole: a ship whose
+  place is blocked takes the nearest clear place along the hull's edge.
+- **In the fight:** they have their kind's hull HP, weapon and aim in that galaxy,
+  and its roster behaviour, also while the boss is on screen. Group losses never
+  make them flee, but a badly damaged ship can still retreat on its own. Until the
+  fight starts, they keep their escort stations.
+- **Formation:** they follow [Boss approach](#boss-approach), turn home with the
+  boss, and use the escort fallback when it is beaten. A wave still
+  waiting then never launches.
+- **Counts and drops:** they count for no quest, job or finale wave and use no
+  [admission](#ambient-admission) budget. They drop what an ordinary ship of their
+  kind drops.
+- **Kept:** released waves and lost escorts are saved with the boss and never come
+  back, also when its hull recovers. A finale that restarts in full brings them all
+  again.
+- **Balance:** correct a fight they make too hard with the boss's own weapons, never
+  with its hull HP ([Boss order](#boss-order)).
+
+| Boss                      | Opening group | Both waves in total |
+| ------------------------- | ------------: | ------------------: |
+| Hammer                    |             2 |                   0 |
+| Manta Dreadnought         |             3 |                   0 |
+| Crossbow                  |             3 |                   4 |
+| Broad Wing                |             3 |                   6 |
+| Outrigger Carrier         |             4 |                   6 |
+| Admiral Archie's flagship |             4 |                   8 |
+
+| Value       | Setting                                                                         | Used by      |
+| ----------- | ------------------------------------------------------------------------------- | ------------ |
+| 66% and 33% | Hull thresholds of the first and second wave, as shares of the boss's full hull | Boss escorts |
+| 1           | Interceptors in one group, at most                                              | Boss escorts |
+| 1.5 seconds | Launch grace, without firing                                                    | Boss escorts |
 
 ## Ambient admission
 
@@ -817,7 +875,8 @@ type's hull HP and weapons. A pair's escorts can follow the surviving heavy.
 Required guard support, hostile station defenders and Phantom platform drones
 draw their count from their escort type's range at the formation's location.
 Sunflower's ranges vary by region. Other platforms keep their single worker.
-Named bosses and story blockades keep their authored escorts.
+Named bosses and the flagship use [Boss escorts](#boss-escorts). Story blockades keep
+their authored escorts.
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
@@ -835,8 +894,8 @@ exclusion zones before optional rocks/ambient encounters, then place support.
 Support takes its drawn count where the geometry allows; when it cannot fit,
 it shrinks to what fits, never below one fighter while one fits. If not
 even one fits after precedence has made room, the guard enters alone: a
-required guard and its site are never left out. Whirlpool's Sounder keeps
-its authored escorts. At activation, ambient enemies that block a required
+required guard and its site are never left out. Whirlpool's Sounder
+uses [Boss escorts](#boss-escorts). At activation, ambient enemies that block a required
 guard's spot or budget are moved or removed; the guard and its required site
 enter the world together, never one without the other
 ([Rules](rules.md#space-encounters-and-feedback)). Never turn failed placement into an empty route plan,
@@ -944,8 +1003,8 @@ holodisk drifted. They chase rather than hit and run.
 | `retaliator` | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
 | `frigate`    | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                   |
 
-See [Captain Sounder](quests.md#captain-sounder) for the authored guards and the
-holodisk encounter. Hunting packs appear near whale destinations and along the
+See [Captain Sounder](quests.md#captain-sounder) for the holodisk encounter and its
+guards. Hunting packs appear near whale destinations and along the
 calf-guiding route. Hunters never target or damage whales. Their shots pass
 through them.
 Space currents push small craft and leave frigates and capitals unaffected (see
@@ -1100,8 +1159,8 @@ his fleet.
   noncombat and remains damage-immune.
 - **Movement:** `siege` at its siege speed, staying within the waypoint leash
   of the waypoint.
-- **Escorts:** the listed number of `escort` fighters, which hold back with it
-  until the third wave is gone.
+- **Escorts:** its [Boss escorts](#boss-escorts). The opening group holds back with
+  it until the finale's third wave is gone.
 - **Handover:** surrender triggers the [finale sequence](rules.md#galaxy-six-phantom-the-finale)
   and awards the last holodisk and the handover Stardust exactly once. Until
   then the flagship [recovers its hull](rules.md#flight-and-combat)
@@ -1114,7 +1173,6 @@ his fleet.
 | Surrender threshold  | 21 HP (5% of hull HP)      |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
-| `escort` fighters    | 6                          |
 | Stardust on handover | 100                        |
 
 ## Finale allies
@@ -1241,25 +1299,9 @@ schedule. No tutorial requirement gates the outposts or their holodisk.
 
 ### Whirlpool: Manta Dreadnought
 
-Use Sounder's two existing fighter escorts. Assign the stable first escort to
-the first pass and the other to the second. Use opposite sides of the capital,
-in the encounter's fixed approach frame. Bias the crossing direction with the
-existing current where it intersects a clear approach. Use the same pass roles
-in calm space. The ready escort moves in a readable crossing approach without
-firing, then can fire under its usual cadence on a firing pass. The other escort
-repositions on its side without firing. Both reposition between passes and
-after the second pass, for the times in the table below. Repeat with surviving
-escorts and keep an empty pass's opening
-when its escort is gone. Existing currents still carry small craft and Ada.
-Manta and its swarm keep their usual attacks. The openings are gaps in escort
-fire. The reunion, disk marker, release and pickup rules stay in force.
-
-| Value                            | Setting                  |
-| -------------------------------- | ------------------------ |
-| Crossing approach                | 1 second, without firing |
-| Firing pass                      | 2 seconds                |
-| Reposition between passes        | 1.5 seconds              |
-| Reposition after the second pass | 2 seconds                |
+Manta and its [escorts](#boss-escorts) use their usual attacks, with no scripted
+opening. Existing currents still carry small craft and Ada. The reunion, disk
+marker, release and pickup rules stay in force.
 
 ### Needle: Crossbow
 
@@ -1384,7 +1426,7 @@ separate three-wave finale, flagship surrender and emergency reset.
 ### Encounter verification
 
 Verify the cue and opening, route clearance, actor budget, saved phase
-and current re-entry behavior for all six encounters. Check damage and
+and current re-entry behavior for every encounter. Check damage and
 fight duration at base equipment and with earned upgrades, and compare
 frame time against the current fights under the same conditions. Keep each
 existing quest completable without optional fights.

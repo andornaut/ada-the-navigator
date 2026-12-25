@@ -493,15 +493,15 @@ song reveals the holodisk waypoint and opens the Sounder encounter. The
 waypoint is visible on the map. The physical holodisk
 becomes collectible only after the encounter resolves.
 
-Manta Dreadnought guards the disk site with two fighter escorts and four swarm
-ships. Currents carry Ada and the small ships around the capital. While
+Manta Dreadnought guards the disk site with its [escorts](ships.md#boss-escorts).
+Currents carry Ada and the small ships around the capital. While
 Manta Dreadnought is engaged, its hull meter carries the "Captain Sounder"
 badge. It clears on disengagement and returns with the current hull on
 re-entry. The approach and resolution use [Sounder's exchange](player-copy.md#captain-sounder-and-manta-dreadnought).
 
 Destroy the capital's hull to release the disk and resolve the
-[ordinary heavy reward](economy.md#earning-stardust) once. The escorts and
-swarm are separate threats. The disk is a separate pickup at the family's
+[ordinary heavy reward](economy.md#earning-stardust) once. The escorts
+are separate threats. The disk is a separate pickup at the family's
 waypoint and can be collected only once.
 
 While the waypoint shows, the site always holds a living Manta Dreadnought or
@@ -510,8 +510,7 @@ fit at the disk's site, use the first of these that works:
 
 1. Place it on another side of the site or farther out, close enough that Ada
    meets it at the disk.
-2. Place Manta Dreadnought with fewer swarm ships, then with none, then without
-   its escorts.
+2. Place Manta Dreadnought with fewer escorts, then with none.
 3. Move the disk and its waypoint to the nearest site where the formation fits.
 4. Release the disk without a fight, a heavy reward or a line.
 
