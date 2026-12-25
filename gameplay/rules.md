@@ -1725,14 +1725,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   [Economy](economy.md#earning-stardust). The active finale flagship surrenders
   at the surrender threshold in the
   [Phantom table](#galaxy-six-phantom-the-finale).
-- Surviving bosses and enemies with compact hull bars recover their single hull HP
-  pool after Ada fully disengages. The existing sight-loss grace must expire and
-  Ada must be outside the enemy's fighting range. Start Ada's shield recharge
-  delay at that boundary, then restore the same fraction of maximum HP per second,
-  up to full hull, without spending ore. Re-engaging stops recovery and the next
-  full disengagement starts a fresh delay. Teleporting out, including shield
-  depletion and deliberate travel, counts as disengagement. Defeated, surrendered
-  and salvaged enemies do not recover.
+- Every hostile enemy, bosses included, recovers its hull HP by the rule of Ada's
+  shield, but with a longer delay: once the hull recovery delay in the combat table
+  has passed since it last took damage, it regains the same share of
+  its full HP per second as her shield, up to full hull. Any damage restarts the
+  delay, whoever deals it. Nothing else matters: it also recovers in the middle of a
+  fight, in sight of Ada or far from her. Recovery costs no ore. Defeated, surrendered
+  and salvaged ships do not recover.
 - One rechargeable shield, with the capacity for its level in the shield table
   below. No hull resource.
 - At every shield level, recharge starts after the recharge delay in the shield
@@ -1911,6 +1910,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 0.5 seconds                                                   | Minimum time between scenery bumps                                                     | Scenery bumps        |
   | 2 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                        | Closing hull impacts |
   | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                        | Closing hull impacts |
+  | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                    | Enemy hull recovery  |
   | 0.75 times                                                    | Enemy projectile speed relative to Ada's for that weapon at the enemy's equipped level | Enemy projectiles    |
   | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                 | Battle and danger    |
   | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                          | Every pickup         |

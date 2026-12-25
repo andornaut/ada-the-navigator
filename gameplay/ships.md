@@ -1103,8 +1103,9 @@ his fleet.
 - **Escorts:** the listed number of `escort` fighters, which hold back with it
   until the third wave is gone.
 - **Handover:** surrender triggers the [finale sequence](rules.md#galaxy-six-phantom-the-finale)
-  and awards the last holodisk and the handover Stardust exactly once. The
-  flagship never regenerates.
+  and awards the last holodisk and the handover Stardust exactly once. Until
+  then the flagship [recovers its hull](rules.md#flight-and-combat)
+  like every enemy, and never after.
 
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
