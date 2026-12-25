@@ -704,6 +704,9 @@ export function afterStepPhantom(
       }
     }
   }
+  if (phantomQuestStarted(context.progress)) {
+    context.progress.introduced = true;
+  }
   if (state.phase === "waves" && finished(context, state.enemyIds, state.waypoint, T.battleReach)) {
     const flagship = state.wave === T.waves;
     if (activateNextPhantomEncounter(context) && flagship) {
@@ -745,18 +748,29 @@ export function phantomObjective(context: ChapterContext): string | null {
 export function phantomWaypoint(context: ChapterContext): Vec | null {
   return progressOf(context).flagshipKnown ? (stateOf(context)?.waypoint ?? null) : null;
 }
+/**
+ * Whether Phantom's quest has started: Ada has discovered a settlement or broken a blockade
+ * (gameplay/rules.md "First story place").
+ */
+export function phantomQuestStarted(
+  progress: Pick<GalaxyProgress, "holodisk" | "known" | "phantom" | "questComplete">,
+): boolean {
+  return (
+    progress.questComplete ||
+    progress.holodisk ||
+    Boolean(progress.phantom?.broken.length) ||
+    PHANTOM_DESTINATIONS.some((id) => progress.known.includes(id))
+  );
+}
 /** The chapter's approved objective text follows its actual blockade and battle state. */
 export function phantomObjectiveIndex(context: ChapterContext): number {
   if (context.progress.questComplete || context.progress.holodisk) {
     return 6;
   }
-  const progress = progressOf(context);
-  if (
-    !progress.broken.length &&
-    !PHANTOM_DESTINATIONS.some((id) => context.progress.known.includes(id))
-  ) {
+  if (!phantomQuestStarted(context.progress)) {
     return 0;
   }
+  const progress = progressOf(context);
   if (progress.broken.length < PHANTOM_DESTINATIONS.length) {
     return 1;
   }

@@ -105,6 +105,10 @@ function admitPriorChapters(initial: ReturnType<typeof newGameState>): void {
   }
 }
 
+/** Phantom's row on Quests: its one story line, or undefined while the quest is not listed. */
+const storyLine = (model: GameModel) =>
+  model.quests.find(({ galaxy, line }) => galaxy === 6 && line.kind === "story")?.line;
+
 function reachFlagship(initialModel: GameModel): GameModel {
   let model = initialModel;
   model.startGalaxy(6);
@@ -116,6 +120,10 @@ function reachFlagship(initialModel: GameModel): GameModel {
       defeat(model, guard);
     }
     expect(model.state.progress[6].phantom!.broken).toContain(id);
+    const last = id === PHANTOM_DESTINATIONS.at(-1);
+    expect(storyLine(model)?.text).toBe(
+      last ? "Talk with the freed Blurbs" : "Break the drone blockades",
+    );
     const destination = ensureDestination(CONTENT, id, model.state.flight!);
     travel(model, destination);
     // Ada has broken contact, so Talk opens the card (rules.md "Flight and combat").
@@ -126,6 +134,7 @@ function reachFlagship(initialModel: GameModel): GameModel {
     expect(model.state.progress[6].phantom!.freed).toContain(id);
     model = reload(model);
   }
+  expect(storyLine(model)?.text).toBe("Fly to Archie's flagship");
   const flagshipMarker = model.map!.places.find(({ id }) => id === PHANTOM_FLAGSHIP)!;
   expect(flagshipMarker.travel).toBe(false);
   model.state.flight!.dangerFor = 0;
@@ -286,12 +295,17 @@ describe("Phantom full route", () => {
     model.advanceGreeting();
     expect(model.stationGreeting?.index).toBe(2);
     model.undock();
+    expect(storyLine(model)).toMatchObject({
+      description: CONTENT.labels.questHomeDetail,
+      text: "Go home to Earth when ready",
+    });
     model.returnHome();
     const party = readStory(model);
     expect(party.some((page) => page.text.includes("I'd like to keep flying with you."))).toBe(
       true,
     );
     expect(model.state.progress[6].resolved).toBe(true);
+    expect(storyLine(model)).toBeUndefined();
     const final = restoreSave(model.save());
     expect(final?.progress[6]).toEqual(model.state.progress[6]);
 

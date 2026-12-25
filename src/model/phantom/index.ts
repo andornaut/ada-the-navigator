@@ -16,6 +16,7 @@ export {
   phantomObjective,
   phantomObjectiveIndex,
   type PhantomProgress,
+  phantomQuestStarted,
   phantomSalvageFollows,
   phantomWaypoint,
   settlePhantomSurrender,

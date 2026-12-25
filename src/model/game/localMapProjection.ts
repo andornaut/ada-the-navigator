@@ -76,8 +76,7 @@ export interface LocalMapContext
 
 /**
  * Whether the galaxy's story sends Ada to `id` now (gameplay/quests.md "Task category colours"):
- * the current objective's place, or a first story place before the quest starts. Phantom's story
- * has no such start: its objective names the nearest blockaded settlement from the arrival.
+ * the current objective's place, or a first story place before the quest starts.
  */
 export function currentStoryPlace(
   context: Pick<MarkerTaskContext, "objectiveId" | "state">,
@@ -88,7 +87,7 @@ export function currentStoryPlace(
   if (progress.resolved) {
     return false;
   }
-  if (!progress.introduced && f.galaxy !== 6) {
+  if (!progress.introduced) {
     return storyLeadPlaces(f.galaxy).includes(id);
   }
   // Sunflower's optional first leg comes before the place its parts go to.

@@ -248,6 +248,7 @@ import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts"
 import { campaignAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
   type PhantomContext,
+  phantomQuestStarted,
   phantomSalvageFollows,
   phantomWaypoint,
   queuePhantomBlockadeCue,
@@ -975,6 +976,11 @@ export class GameModel {
     this.saveRestore = saveRestore;
     const restored = saveRestore.restoreGameSave(content, saved);
     this.state = restored ?? newGameState();
+    const phantom = this.state.progress[6];
+    // An older save past the start of Phantom's quest never recorded it.
+    if (phantom.opened && phantomQuestStarted(phantom)) {
+      phantom.introduced = true;
+    }
     const navigation = restored as
       | (GameState & {
           pendingInteraction?: { dialogue?: DialogueState; galaxy?: GalaxyNumber; place?: unknown };
@@ -5957,11 +5963,14 @@ export class GameModel {
       ) {
         advancedFromPoint.push(id);
       }
-      // A quest that began in flight, before Ada talked with Marlo, leaves another track alone.
+      // A quest that began in flight, without a talk, leaves another track alone.
       const takenOn =
         before === undefined &&
         isStory &&
-        (!this.current.marloUnmet || !this.tracking(f) || point === "whale");
+        ((f.galaxy !== 6 && !this.current.marloUnmet) ||
+          !this.tracking(f) ||
+          point === "whale" ||
+          (point !== undefined && this.current.phantom?.broken.includes(point) === true));
       if ((takenOn || (changed && !this.tracking(f))) && this.trackedQuestTrack(f)?.id !== id) {
         this.setQuestTrack(f, id);
       }

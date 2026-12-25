@@ -134,6 +134,51 @@ const orders = [
   [2, 1, 0],
 ].map((order) => order.map((index) => PHANTOM_DESTINATIONS[index]!));
 
+describe("Phantom quest start", () => {
+  const quest = "story:6:0";
+  const listed = (model: GameModel) => model.quests.some(({ id }) => id === quest);
+  const breakBlockade = (model: GameModel, id: string) => {
+    for (const guard of [...model.state.flight!.phantom!.blockades[id]!]) {
+      defeat(model, guard);
+    }
+  };
+  const [first, second] = PHANTOM_DESTINATIONS;
+
+  it("lists the quest and tracks its next stop once Ada breaks a blockade", () => {
+    const model = launch();
+    model.step(0.000001, idle);
+    expect(listed(model)).toBe(false);
+    model.state.flight!.track = { id: second, kind: "point" };
+    breakBlockade(model, second);
+    expect(model.quests.find(({ id }) => id === quest)?.line.text).toBe(
+      "Break the drone blockades",
+    );
+    expect(model.trackedQuest).toBe(quest);
+    // Only the nearest blockaded settlement is where the story sends Ada now.
+    const sent = model.map!.places.filter(({ taskCategory }) => taskCategory === "story");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.id).not.toBe(second);
+  });
+
+  it("leaves another tracked place alone when the quest starts", () => {
+    const model = launch();
+    model.state.flight!.track = { id: second, kind: "point" };
+    breakBlockade(model, first);
+    expect(listed(model)).toBe(true);
+    expect(model.state.flight!.track).toEqual({ id: second, kind: "point" });
+  });
+
+  it.each([true, false])("counts an older save with a known settlement as started: %s", (known) => {
+    const model = launch();
+    const save = structuredClone(model.saveDocument());
+    save.progress[6]!.introduced = false;
+    save.progress[6]!.known = known ? [PHANTOM_DESTINATIONS[0]] : [];
+    const resumed = relaunch(CONTENT, save);
+    expect(restoreSave(resumed.save())?.progress[6].introduced).toBe(known);
+    expect(listed(resumed)).toBe(known);
+  });
+});
+
 describe("Phantom settlement liberation order through actual interactions", () => {
   it("keeps a known settlement's protected route out of Use until the blockade is cleared", () => {
     const model = launch();
