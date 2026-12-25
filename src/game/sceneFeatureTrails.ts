@@ -34,7 +34,7 @@ export interface FeatureTrail {
 
 type TrailContext = Pick<
   GameScene,
-  "add" | "cameras" | "featureTrails" | "model" | "reducedMotion" | "scale" | "trailArt"
+  "add" | "arrival" | "cameras" | "featureTrails" | "model" | "reducedMotion" | "scale" | "trailArt"
 >;
 
 const frame: FeatureFrame = { bottom: 0, cleared: 0, left: 0, right: 0, seconds: 0, top: 0 };
@@ -126,13 +126,17 @@ function currentTrail(
 /**
  * Draws the part of each of the galaxy's features in view: one feature's parts lie too far apart for
  * two to show at once. When the seed or a place changes the parts are built one a frame, the nearest
- * first; other frames allocate nothing.
+ * first; other frames allocate nothing. Under a jump's cover, laying them out takes a frame too.
  */
 export function drawFeatureTrails(scene: TrailContext, flight: FlightState): void {
   for (const { name, places } of GALAXY_FEATURES[flight.galaxy] ?? []) {
+    if (scene.trailArt.has(name) && !scene.featureTrails.has(name) && !scene.arrival.makes()) {
+      continue;
+    }
     const trail = currentTrail(scene, flight, places, name);
     if (trail) {
-      const next = trail.planned.pop();
+      const next =
+        trail.planned.length > 0 && scene.arrival.makes() ? trail.planned.pop() : undefined;
       if (next) {
         trail.parts.push(next.build());
       }

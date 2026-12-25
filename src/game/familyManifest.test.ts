@@ -49,6 +49,7 @@ import {
   vectorRaster,
   vectorSheetKey,
 } from "../art/index.ts";
+import { type JobArt, readJobArt } from "../art/jobArt.ts";
 import { PHANTOM_ALLIES_ART } from "../art/phantomAllyArt.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import {
@@ -87,6 +88,7 @@ const names = new Set([
   "ensureEnemyFamilyManifest",
   "ensureEnemySourceManifest",
   "galaxyNumber",
+  "isScenery",
   "loadEnemyParts",
   "galaxyArtQueue",
   "galaxyArtQueues",
@@ -120,6 +122,7 @@ const names = new Set([
   "queueSvg",
   "rasterAgain",
   "readEnemyArt",
+  "readSceneryArt",
   "replaceImage",
   "rockTexture",
   "queueRockSvg",
@@ -157,6 +160,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
   const start = vi.fn();
   const backdrop = vi.fn();
   const readArt = vi.fn();
+  const readFeatures = vi.fn();
   const scene = {
     asteroidArt: ASTEROID_ART,
     backdrops: new Map(),
@@ -187,6 +191,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     galaxyManifests: new Map<number, Pick<GalaxyManifest<Asset>, "assets" | "links" | "sidecars">>([
       [6, { assets: [], links: {}, sidecars: new Map() }],
     ]),
+    jobArt: undefined as JobArt<Asset> | undefined,
     load: {
       inflight: new Set(),
       isLoading: () => loader.busy,
@@ -257,8 +262,11 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     mergeEnemyAssets,
     queueBackdrop: backdrop,
     readCraftNose,
+    readDebrisArt: () => undefined,
+    readFeatures,
     readGalaxyArt: readArt,
     readGalaxyManifest,
+    readJobArt,
     readShardPalettePack,
     readShards,
     readShipJets,
@@ -307,6 +315,8 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
       requests: readonly SvgRequest[],
     ) => void,
     readArt,
+    readFeatures,
+    readScenery: context.readSceneryArt as (value: typeof scene) => void,
     rockTexture: context.rockTexture as (value: typeof scene, file: string) => boolean,
     scene,
     start,
@@ -1109,6 +1119,34 @@ describe("deferred core capital sheets", () => {
     expect(f.svg).not.toHaveBeenCalled();
     expect(f.readArt).not.toHaveBeenCalled();
   });
+});
+
+it("asks for a galaxy's landmarks first and reads them while the rest still loads", () => {
+  const f = fixture();
+  const key = galaxyManifestKey(6);
+  f.scene.galaxyManifests.clear();
+  f.cache.set(key, phantom);
+  f.cache.set("jobs", publicJson("/art/jobs.json"));
+  f.loadWorld(f.scene, 6);
+  f.events.emit(`filecomplete-json-${key}`);
+  const landmarks = (phantom.assets as readonly Asset[]).filter(({ id }) =>
+    id.startsWith("landmark-"),
+  );
+  expect(f.xml.mock.calls[0]?.[1]).toBe(landmarks[0]!.path);
+
+  // The smoke is painted once its data is here, without waiting for the rest.
+  f.events.emit("filecomplete-json-smoke");
+  expect(f.readFeatures).toHaveBeenCalledOnce();
+
+  f.readScenery(f.scene);
+  expect(f.scene.jobArt?.kinds).toBeUndefined();
+  for (const { id } of landmarks) {
+    f.textures.add(id);
+  }
+  f.readScenery(f.scene);
+  expect(Object.keys(f.scene.jobArt!.kinds!)).toEqual(
+    expect.arrayContaining(["echoShell", "ghostLight"]),
+  );
 });
 
 it("streams the chosen galaxy and its queued descendants while another batch is active", () => {

@@ -10,6 +10,8 @@ export class CoveredArrival {
   private frames = 0;
   /** This frame made no piece yet. */
   private free = true;
+  /** The flight has not drawn in full yet. */
+  private partial = false;
   /** When the flight draws in full, or undefined for a flight with no cover over it. */
   private until: number | undefined;
 
@@ -23,6 +25,7 @@ export class CoveredArrival {
   begin(): void {
     this.frames = 0;
     this.free = true;
+    this.partial = true;
     this.until = Infinity;
   }
 
@@ -45,6 +48,13 @@ export class CoveredArrival {
 
   private covered(): boolean {
     return this.until !== undefined && this.now() < this.until;
+  }
+
+  /** Whether the flight draws in full from now on: true once for each flight that began. */
+  fills(): boolean {
+    const fills = this.partial && !this.covered();
+    this.partial &&= !fills;
+    return fills;
   }
 
   /** Whether the part of the picture that first draws in the flight's frame `first` draws now. */

@@ -932,6 +932,35 @@ function* galaxyPieces(
           asset.family === familySubset.family && asset.archetype === familySubset.archetype,
       )
     : manifest.assets;
+  if (!familySubset) {
+    // First, with the feature sheets: what they draw can lie in the flight's first view.
+    // The galaxy's own data files, named by its manifest's links, and its stranded craft data.
+    for (const [key, path] of [
+      [galaxyTowKey(galaxy), manifest.tow],
+      ["cartwheel-debris", manifest.links.cartwheelDebris],
+      ["seed-drift", manifest.links.seedDrift],
+      ["smoke", manifest.links.smoke],
+      ["spent-rocks", manifest.links.spentRocks],
+      ["whales", manifest.links.whales],
+      ["whirlpool-currents", manifest.links.whirlpoolCurrents],
+      ["whirlpool-debris", manifest.links.whirlpoolDebris],
+      ["whirlpool-projects", manifest.links.whirlpoolProjects],
+    ] as const) {
+      if (path && !scene.cache.json.exists(key)) {
+        if (key === "seed-drift" || key === "smoke") {
+          // Painting one takes long, so a flight's jump covers it.
+          scene.load.once(`filecomplete-json-${key}`, () => {
+            if (scene.galaxyLoads.has(galaxy)) {
+              readFeatures(scene);
+            }
+          });
+        }
+        scene.load.json(key, path);
+      }
+    }
+    queueFeatureSheets(scene, assets);
+    yield;
+  }
   for (const asset of assets) {
     loadGalaxyAsset(scene, asset);
   }
@@ -956,7 +985,12 @@ function* galaxyPieces(
         });
       }
     };
-    for (const frames of svgSheets(packed).values()) {
+    // Scenery first: what lies near the start shows as soon as the warp opens.
+    const sheets = svgSheets([
+      ...packed.filter(({ id }) => isScenery(id)),
+      ...packed.filter(({ id }) => !isScenery(id)),
+    ]);
+    for (const frames of sheets.values()) {
       yield;
       queueEagerSvgSheets(scene, current, (error) => console.warn(error), frames, queued);
     }
@@ -1013,31 +1047,10 @@ function* galaxyPieces(
       }
     }
   }
-  if (familySubset) {
-    return;
+  if (!familySubset) {
+    yield;
+    queueBackdrop(scene, galaxy, manifest);
   }
-  yield;
-  queueBackdrop(scene, galaxy, manifest);
-  yield;
-  // The galaxy's own data files, named by its manifest's links, and its stranded craft data.
-  for (const [key, path] of [
-    [galaxyTowKey(galaxy), manifest.tow],
-    ["cartwheel-debris", manifest.links.cartwheelDebris],
-    ["seed-drift", manifest.links.seedDrift],
-    ["smoke", manifest.links.smoke],
-    ["spent-rocks", manifest.links.spentRocks],
-    ["whales", manifest.links.whales],
-    ["whirlpool-currents", manifest.links.whirlpoolCurrents],
-    ["whirlpool-debris", manifest.links.whirlpoolDebris],
-    ["whirlpool-projects", manifest.links.whirlpoolProjects],
-  ] as const) {
-    if (path && !scene.cache.json.exists(key)) {
-      scene.load.json(key, path);
-    }
-  }
-  yield;
-  // Last, so no ship or place waits for scenery.
-  queueFeatureSheets(scene, assets);
 }
 
 /**
@@ -1156,39 +1169,19 @@ function readBackdrop(scene: Pick<AssetsContext, "backdropRules" | "cache">): vo
   scene.backdropRules ??= readBackdropRules(scene.cache.json.get("backdrop-layers"));
 }
 
-/** Reads the galaxy art whose textures and data have loaded. */
-export function readGalaxyArt(scene: AssetsContext): void {
-  readBackdrop(scene);
-  readEnemyArt(scene);
-  const loaded = scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id));
-  // Each loaded galaxy's own landmark frames join core's for the job art (art/landmarks.md).
-  const landmarkAssets: Asset[] = [...scene.shipAssets];
-  for (const [galaxy, manifest] of scene.galaxyManifests) {
-    const own = manifest.assets.filter((asset) => scene.textures.exists(asset.id));
-    landmarkAssets.push(...own.filter(({ id }) => id.startsWith("landmark-")));
-    const stations = readGalaxyStationArt(own);
-    if (stations) {
-      scene.galaxyStations.set(galaxy, stations);
-    }
-    scene.strandedCraft.set(
-      galaxy,
-      readStrandedCraft(scene.cache.json.get(galaxyTowKey(galaxy)), own),
-    );
-  }
-  scene.towLine = readTowLine(scene.cache.json.get("tow"));
-  scene.jobArt = readJobArt(landmarkAssets, scene.cache.json.get("jobs"));
-  scene.hubArt = readHubArt(loaded);
-  scene.buoyArt = readBuoyArt(loaded);
-  // Each craft's frames from a galaxy manifest, else core's shared craft.
-  const core = new Set(scene.coreAssetIds);
-  scene.craftArt = craftArt(
-    (craft) => scene.cache.json.get(`craft-jets-${craft}`),
-    storyCraftSets(
-      loaded.filter(({ id }) => !core.has(id)),
-      loaded.filter(({ id }) => core.has(id)),
-    ),
+/** Whether an asset is debris or a landmark, which can lie in a flight's first view. */
+const isScenery = (id: string): boolean =>
+  /^(?:landmark-|(?:cartwheel|whirlpool)-debris)/u.test(id);
+
+/**
+ * Reads the landmarks, debris and feature trails whose textures and data have loaded: each loaded
+ * galaxy's own landmark frames join core's (art/landmarks.md).
+ */
+export function readSceneryArt(scene: AssetsContext): void {
+  const own = [...scene.galaxyManifests.values()].flatMap(({ assets }) =>
+    assets.filter(({ id }) => id.startsWith("landmark-") && scene.textures.exists(id)),
   );
-  scene.storyNoses = storyNoses((craft) => scene.cache.json.get(`craft-jets-${craft}`));
+  scene.jobArt = readJobArt([...scene.shipAssets, ...own], scene.cache.json.get("jobs"));
   const debris = new Map<GalaxyNumber, DebrisArt>();
   for (const [galaxy, key] of [
     [2, "cartwheel-debris"],
@@ -1203,8 +1196,40 @@ export function readGalaxyArt(scene: AssetsContext): void {
     }
   }
   scene.debrisArt = debris;
-  scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
   readFeatures(scene);
+}
+
+/** Reads the galaxy art whose textures and data have loaded. */
+export function readGalaxyArt(scene: AssetsContext): void {
+  readBackdrop(scene);
+  readEnemyArt(scene);
+  const loaded = scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id));
+  for (const [galaxy, manifest] of scene.galaxyManifests) {
+    const own = manifest.assets.filter((asset) => scene.textures.exists(asset.id));
+    const stations = readGalaxyStationArt(own);
+    if (stations) {
+      scene.galaxyStations.set(galaxy, stations);
+    }
+    scene.strandedCraft.set(
+      galaxy,
+      readStrandedCraft(scene.cache.json.get(galaxyTowKey(galaxy)), own),
+    );
+  }
+  scene.towLine = readTowLine(scene.cache.json.get("tow"));
+  readSceneryArt(scene);
+  scene.hubArt = readHubArt(loaded);
+  scene.buoyArt = readBuoyArt(loaded);
+  // Each craft's frames from a galaxy manifest, else core's shared craft.
+  const core = new Set(scene.coreAssetIds);
+  scene.craftArt = craftArt(
+    (craft) => scene.cache.json.get(`craft-jets-${craft}`),
+    storyCraftSets(
+      loaded.filter(({ id }) => !core.has(id)),
+      loaded.filter(({ id }) => core.has(id)),
+    ),
+  );
+  scene.storyNoses = storyNoses((craft) => scene.cache.json.get(`craft-jets-${craft}`));
+  scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
   scene.whirlpoolProjects = readWhirlpoolProjects(
     loaded,
     scene.cache.json.get("whirlpool-projects"),

@@ -37,6 +37,16 @@ it("draws in full just before the cover opens, whatever is left", () => {
   expect([arrival.makes(), arrival.makes()]).toEqual([true, true]);
 });
 
+it("tells once that a flight that began draws in full", () => {
+  const { arrival, clock } = fixture();
+  expect(arrival.fills()).toBe(false);
+  arrival.begin();
+  arrival.opensIn(460);
+  expect(arrival.fills()).toBe(false);
+  clock.now += 460;
+  expect([arrival.fills(), arrival.fills()]).toEqual([true, false]);
+});
+
 it("draws in full once the jump ends", () => {
   const { arrival } = fixture();
   arrival.begin();

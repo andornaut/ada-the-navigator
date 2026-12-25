@@ -207,6 +207,7 @@ import {
   queueSvg,
   rasterAgain,
   rasterDrawn,
+  readSceneryArt,
   releasePixels,
   startRockLoads,
 } from "./sceneAssets.ts";
@@ -1593,6 +1594,10 @@ export class GameScene extends Scene {
           ? null
           : aboardField(this.aboardArt, this.model.state.flight, presentationGalaxy);
     this.arrival.frame();
+    if (this.arrival.fills() && this.load.isLoading()) {
+      // The rest of the galaxy's art may load on after the warp opens.
+      readSceneryArt(this);
+    }
     drawBackdropLayer(this, field);
     if (this.arrival.draws(2)) {
       drawBackdropLayers(this, field);
