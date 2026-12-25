@@ -150,10 +150,15 @@ describe("Crossbow in a fight", () => {
     }
   });
 
-  it("keeps its Phasers and Heavy Missiles apart, neither shutting the other out", () => {
+  it("keeps its hardest hits apart, Phasers and Heavy Missiles neither shutting the other out", () => {
     const [phasers, heavies] = [attacks("phaser"), attacks("heavyMissile")];
     const waits = (from: readonly number[], to: readonly number[]) =>
       from.flatMap((one) => to.filter((other) => other >= one).map((other) => other - one));
+    const scattershots = attacks("scattershot").toSorted((one, other) => one - other);
+    expect(scattershots.length).toBeGreaterThan(5);
+    for (const [index, at] of scattershots.slice(1).entries()) {
+      expect(at - scattershots[index]!).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
     expect(phasers.length).toBeGreaterThan(5);
     expect(heavies.length).toBeGreaterThan(5);
     expect(Math.min(...waits(heavies, phasers))).toBeGreaterThanOrEqual(1.5 - 1e-9);

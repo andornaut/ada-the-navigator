@@ -25,7 +25,6 @@ import { enemyActorAvailable, isEnemyActorKind } from "../data/enemyActors.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import {
   AMBIENT_PACK_PREFIX,
-  FLAGSHIP_SURRENDER_HP,
   type HeavyHullProfile,
   isHeavyHullProfile,
   PHANTOM_FLAGSHIP_ID,
@@ -353,7 +352,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
         value.id === PHANTOM_FLAGSHIP_ID &&
         value.archetype === "capital" &&
         value.disabled === true &&
-        value.hp === FLAGSHIP_SURRENDER_HP
+        (value.hp as number) > 0
       )) ||
     !(value.patrolFlip === undefined || patrolFlip(value.age as number, value.patrolFlip)) ||
     !(value.circleFlip === undefined || patrolFlip(value.age as number, value.circleFlip)) ||

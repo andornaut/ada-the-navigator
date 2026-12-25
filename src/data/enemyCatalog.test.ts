@@ -16,9 +16,9 @@ import {
   enemyFireInterval,
   enemyOnly,
   fightingRange,
+  fireDamageRatio,
   type FireProfile,
   heavyLoadout,
-  namedBossHullHp,
   PHANTOM_FLAGSHIP_ID,
   type WeaponMounts,
 } from "./enemyCatalog.ts";
@@ -232,6 +232,35 @@ describe("enemy shot speed, fire rate and reach", () => {
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
   });
 
+  it("changes the damage per hit of some weapons on four bosses, and of no other ship", () => {
+    const changed = (galaxy: GalaxyNumber, id: string) => {
+      const { fire, hardpoints } = enemyDefinition(galaxy, "capital", id);
+      const fires = [
+        fire,
+        ...hardpoints.flatMap((part) => (part.kind === "weapon" ? part.fire : [])),
+      ];
+      const shares = fires.map((profile) => {
+        const { level, weapon } = profile;
+        return [weapon, fireDamageRatio(profile) / fireDamageRatio({ level, weapon })] as const;
+      });
+      // Every mount with the weapon deals the same share.
+      return [
+        ...new Set(
+          shares.filter(([, share]) => share !== 1).map(([w, s]) => `${w} ${s.toFixed(2)}`),
+        ),
+      ].toSorted();
+    };
+    expect(changed(1, SUNFLOWER_CAPITAL_BOSS.id)).toEqual(["scattershot 0.80"]);
+    expect(changed(3, WHIRLPOOL_CAPITAL_BOSS.id)).toEqual(["rapidMissile 0.60"]);
+    expect(changed(4, NEEDLE_CADENCE.id)).toEqual(["multiLaser 2.00", "scattershot 0.80"]);
+    expect(changed(5, ANDROMEDA_REDACT.id)).toEqual([]);
+    expect(changed(2, CARTWHEEL_CLAIM.id)).toEqual([]);
+    expect(changed(6, PHANTOM_FLAGSHIP_ID)).toEqual(["heavyMissile 0.85", "multiLaser 1.60"]);
+    for (const galaxy of [1, 3, 4, 6] as const) {
+      expect(changed(galaxy, "ship:0")).toEqual([]);
+    }
+  });
+
   it("divides every mount's interval of the six bosses, and of no other ship, by one fire rate", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id],
@@ -321,26 +350,40 @@ describe("approved enemy health and independent rewards", () => {
     }
   });
 
-  it("gives each named boss 1.5 times its galaxy's capital hull", () => {
-    const bosses = [
-      [1, SUNFLOWER_CAPITAL_BOSS.id, 150],
-      [3, WHIRLPOOL_CAPITAL_BOSS.id, 180],
-      [4, NEEDLE_CADENCE.id, 210],
-      [5, ANDROMEDA_REDACT.id, 240],
-      [2, CARTWHEEL_CLAIM.id, 270],
-    ] as const;
-    for (const [galaxy, id, hp] of bosses) {
-      expect(namedBossHullHp(galaxy)).toBe(hp);
-      expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);
-      // The ordinary capital in the same galaxy keeps the capital hull.
-      expect(enemyDefinition(galaxy, "capital", "ship:0").hp).toBe(hp / 1.5);
+  it("gives each boss on the route at least 1.1 times the hull of the one before", () => {
+    const hulls = (
+      [
+        [1, SUNFLOWER_CAPITAL_BOSS.id],
+        [3, WHIRLPOOL_CAPITAL_BOSS.id],
+        [4, NEEDLE_CADENCE.id],
+        [5, ANDROMEDA_REDACT.id],
+        [2, CARTWHEEL_CLAIM.id],
+        [6, PHANTOM_FLAGSHIP_ID],
+      ] as const
+    ).map(([galaxy, id]) => enemyDefinition(galaxy, "capital", id).hp);
+    for (const [index, hull] of hulls.slice(1).entries()) {
+      expect(hull / hulls[index]!).toBeGreaterThanOrEqual(1.1);
     }
   });
 
-  it("gives the flagship a 320 HP hull and retains the legacy 18 HP part fields", () => {
+  it("gives each named boss its own hull, more than its galaxy's capital hull", () => {
+    const bosses = [
+      [1, SUNFLOWER_CAPITAL_BOSS.id, 150],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id, 165],
+      [4, NEEDLE_CADENCE.id, 250],
+      [5, ANDROMEDA_REDACT.id, 275],
+      [2, CARTWHEEL_CLAIM.id, 303],
+    ] as const;
+    for (const [galaxy, id, hp] of bosses) {
+      expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);
+      expect(enemyDefinition(galaxy, "capital", "ship:0").hp).toBeLessThan(hp);
+    }
+  });
+
+  it("gives the flagship a 420 HP hull and retains the legacy 18 HP part fields", () => {
     const flagship = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID);
     expect(flagship.hardpoints.every((part) => part.hp === 18)).toBe(true);
-    expect(flagship.hp).toBe(320);
+    expect(flagship.hp).toBe(420);
     expect(flagship.hullFloor).toBeUndefined();
   });
 });

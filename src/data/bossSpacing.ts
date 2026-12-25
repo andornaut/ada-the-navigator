@@ -25,6 +25,7 @@ export const BOSS_SPACING: Readonly<Record<string, BossSpacing | undefined>> = {
     gaps: [
       { after: "heavyMissile", seconds: 1.5, weapon: "phaser" },
       { after: "phaser", seconds: 0.8, weapon: "heavyMissile" },
+      { after: "scattershot", seconds: 1, weapon: "scattershot" },
     ],
   },
   [ANDROMEDA_REDACT.id]: {

@@ -14,12 +14,13 @@ import {
 import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS, type ForwardGuns } from "./enemyNavigation.ts";
 import {
+  bossDamageShare,
   bossFireRate,
+  bossHullHp,
   enemySharedMountRate,
   HEAVY_SIGNATURES,
   HOSTILE_STATION_SIGNATURE,
   hostileStationWeapon,
-  NAMED_BOSS_HULL_SHARE,
   namedCapitalBoss,
   PLATFORM_SIGNATURE,
   platformSignatureTiers,
@@ -55,6 +56,8 @@ export interface FireProfile {
   pelletDelays?: readonly number[];
   /** Bolts per volley fired `gap` seconds apart; a volley starts every `interval`. */
   burst?: { count: number; gap: number };
+  /** The ship's share of the weapon's ordinary damage per hit; absent for all of it. */
+  damageShare?: number;
   interval: number;
   /** The weapon's level; an enemy-only weapon has only level 1. */
   level: WeaponLevel;
@@ -920,14 +923,21 @@ export const ENEMY_ONLY_DAMAGE: Readonly<Record<EnemyOnlyWeapon, number>> = {
 
 /**
  * A profile's damage per hit as a multiple of base shot damage: a shared weapon's at its level,
- * the same whoever fires it, or an enemy-only weapon's own.
+ * the same whoever fires it, or an enemy-only weapon's own, times the ship's share of it.
  */
-export function fireDamageRatio(profile: Pick<FireProfile, "level" | "weapon">): number {
+export function fireDamageRatio(
+  profile: Pick<FireProfile, "damageShare" | "level" | "weapon">,
+): number {
   const weapon = profile.weapon;
+  const share = profile.damageShare ?? 1;
   if (enemyOnly(weapon)) {
-    return ENEMY_ONLY_DAMAGE[weapon];
+    return ENEMY_ONLY_DAMAGE[weapon] * share;
   }
-  return weaponAt(weapon, profile.level).damageRatio * ENEMY_SHARED_WEAPON_TUNING.damageMultiplier;
+  return (
+    weaponAt(weapon, profile.level).damageRatio *
+    ENEMY_SHARED_WEAPON_TUNING.damageMultiplier *
+    share
+  );
 }
 
 /** How a volley leads Ada: not at all, by her short-window velocity, or by her long-window one. */
@@ -997,7 +1007,7 @@ export function encounterQuiet(galaxy: GalaxyNumber): { distance: number; second
 
 export { PHANTOM_FLAGSHIP_ID };
 /** Archie's flagship: its hull HP and every part's, its front guns included. */
-const FLAGSHIP_HULL_HP = 320;
+const FLAGSHIP_HULL_HP = 420;
 export const FLAGSHIP_PART_HP = 18;
 
 /**
@@ -1020,11 +1030,6 @@ export function enemyFireInterval(
     return ENEMY_FIRE.mineLayer.interval;
   }
   return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
-}
-
-/** A named capital's hull: NAMED_BOSS_HULL_SHARE of its galaxy's `capital` hull. */
-export function namedBossHullHp(galaxy: GalaxyNumber): number {
-  return Math.round(NAMED_BOSS_HULL_SHARE * unscaledHullHp(galaxy, "capital"));
 }
 
 const scaled = new WeakMap<FrontGunMounts, Map<string, EnemyDefinition>>();
@@ -1122,25 +1127,29 @@ export function mountedEnemyDefinition(
         : entry.hardpoints,
     };
     const fireRate = bossFireRate(route, archetype, shipId);
-    const withCadence = (fire: FireProfile): FireProfile => ({
-      ...fire,
-      interval: enemyFireInterval(galaxy, fire) / fireRate,
-    });
+    const fitted = (fire: FireProfile): FireProfile => {
+      const damageShare = bossDamageShare(route, archetype, shipId, fire.weapon);
+      return {
+        ...fire,
+        interval: enemyFireInterval(galaxy, fire) / fireRate,
+        ...(damageShare === 1 ? {} : { damageShare }),
+      };
+    };
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {
       ...catalog,
       assetKey,
       behaviour: catalog.behaviour,
       escortFallback: catalog.escortFallback,
-      fire: withCadence(catalog.fire),
+      fire: fitted(catalog.fire),
       hardpoints: catalog.hardpoints.map((part) =>
         part.kind === "weapon"
-          ? { ...part, fire: withCadence(part.fire), hp: hardpointHp }
+          ? { ...part, fire: fitted(part.fire), hp: hardpointHp }
           : { ...part, hp: hardpointHp },
       ),
       hp:
         (boss
-          ? namedBossHullHp(galaxy)
+          ? bossHullHp(route, shipId)
           : hullRoute === route
             ? unscaledHullHp(galaxy, archetype)
             : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
@@ -1151,7 +1160,7 @@ export function mountedEnemyDefinition(
       sizeRatio: ordinaryHeavy(archetype) ? hullSizeRatio(archetype, assetKey) : catalog.sizeRatio,
       ...(second
         ? {
-            secondFire: withCadence(enemyFire({ level: weaponLevel, weapon: second.weapon })),
+            secondFire: fitted(enemyFire({ level: weaponLevel, weapon: second.weapon })),
             secondPort: second.port,
           }
         : {}),

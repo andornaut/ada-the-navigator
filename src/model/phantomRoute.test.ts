@@ -224,12 +224,12 @@ describe("Phantom full route", () => {
     expect(model.flightEvents.filter(({ type }) => type === "enemySurrendered")).toEqual([
       { id: PHANTOM_FLAGSHIP, type: "enemySurrendered" },
     ]);
-    expect(flagship.enemy).toMatchObject({ hp: 16, surrendered: true });
+    expect(flagship.enemy).toMatchObject({ hp: 21, surrendered: true });
     const surrenderHud = {
       captain: "Admiral Archie",
-      hull: 16,
+      hull: 21,
       id: PHANTOM_FLAGSHIP,
-      maxHull: 320,
+      maxHull: 420,
       surrendered: true,
     };
     expect(model.bossHud()).toMatchObject(surrenderHud);
@@ -249,13 +249,27 @@ describe("Phantom full route", () => {
     hear("ada", "Archie, stand down. This is over.");
     expect(model.state.dialogue).toBeNull();
     expect(model.state.flight?.phantom?.chatter).toContain("flagshipSurrender");
+    // Saves load with the flagship's hull above its maximum or its surrender at another threshold.
+    for (const [hp, surrendered] of [
+      [definition.hp + 50, false],
+      [16, true],
+    ] as const) {
+      const saved = structuredClone(model.saveDocument());
+      const actor = saved.flight!.objects.find(({ id }) => id === PHANTOM_FLAGSHIP)!;
+      actor.hp = actor.enemy!.hp = hp;
+      if (!surrendered) {
+        actor.enemy!.disabled = false;
+        delete actor.enemy!.surrendered;
+      }
+      expect(represented(relaunch(CONTENT, saved), PHANTOM_FLAGSHIP)?.hp).toBe(hp);
+    }
     model = reload(model);
     const resumed = represented(model, PHANTOM_FLAGSHIP)!;
-    expect(resumed.enemy).toMatchObject({ hp: 16, surrendered: true });
+    expect(resumed.enemy).toMatchObject({ hp: 21, surrendered: true });
     expect(model.bossHud()).toMatchObject(surrenderHud);
     expect(model.state.economy.stardust).toBe(before + 100);
     hitEnemy(model, resumed, definition.hp * 2);
-    expect(resumed.hp).toBe(16);
+    expect(resumed.hp).toBe(21);
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
     hear("archie", "All right. Take the disk.");

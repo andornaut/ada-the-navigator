@@ -66,8 +66,8 @@ it("clamps only the active finale on a lethal contact and persists that one tran
   const { definition, flagship, flight, model } = encounter();
   const events: FlightEvent[] = [];
   const hardpoint = flagship.enemy!.hardpoints[0]!;
-  hit(CONTENT, 303, hardpoint.id, flagship, flight, events);
-  expect(flagship.hp).toBe(17);
+  hit(CONTENT, definition.hp - FLAGSHIP_SURRENDER_HP - 1, hardpoint.id, flagship, flight, events);
+  expect(flagship.hp).toBe(FLAGSHIP_SURRENDER_HP + 1);
   expect(flagship.enemy!.hardpoints[0]).toBe(hardpoint);
   hit(CONTENT, 999, hardpoint.id, flagship, flight, events);
   hit(CONTENT, 999, null, flagship, flight, events);
@@ -86,9 +86,13 @@ it("clamps only the active finale on a lethal contact and persists that one tran
   const retained =
     restored.objects.find(({ id }) => id === PHANTOM_FLAGSHIP_ID) ??
     restored.world.notables[PHANTOM_FLAGSHIP_ID]!;
-  expect(retained.enemy).toMatchObject({ disabled: true, hp: 16, surrendered: true });
+  expect(retained.enemy).toMatchObject({
+    disabled: true,
+    hp: FLAGSHIP_SURRENDER_HP,
+    surrendered: true,
+  });
   hit(CONTENT, 999, null, retained, restored, events);
-  expect(retained.hp).toBe(16);
+  expect(retained.hp).toBe(FLAGSHIP_SURRENDER_HP);
   expect(events).toHaveLength(1);
 });
 
@@ -143,7 +147,7 @@ it("reactivates old mount damage as hull-only combat without changing saved moun
     mount.cooldown = 0.42;
   }
   const next = damageEnemy(definition, { amount: 2, hardpointId: enemy.hardpoints[0]!.id }, enemy);
-  expect(next).toMatchObject({ disabled: false, hp: 318 });
+  expect(next).toMatchObject({ disabled: false, hp: definition.hp - 2 });
   expect(next.hardpoints).toEqual(enemy.hardpoints);
   expect(enemyEffects(definition, next)).toMatchObject({
     disabledHardpoints: [],
