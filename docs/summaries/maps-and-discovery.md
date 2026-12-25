@@ -29,8 +29,9 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
   [marker eligibility](../../gameplay/quests.md#marker-eligibility)).
 - Ada has one track. Tracking a quest, job or place replaces the one before
   ([tracked quest objective](../../gameplay/quests.md#tracked-quest-objective)).
-- The marker of an unidentified target can take the colour of its task, but it does not reveal the
-  target's name or kind (ada-0341, [task colours](../../gameplay/quests.md#task-category-colours)).
+- Of the places in a quest or job, only the one it sends Ada to now takes its colour. The marker of
+  an unidentified target can take that colour, but it does not reveal the target's name or kind
+  (ada-0341, [task colours](../../gameplay/quests.md#task-category-colours)).
 - Penny's line is narration. It does not create, extend or remove a marker
   ([Astra and Penny](../../gameplay/rules.md#astra-and-penny-in-flight)).
 - A locked galaxy hides its name and gives the reason it cannot be chosen (ada-0073).

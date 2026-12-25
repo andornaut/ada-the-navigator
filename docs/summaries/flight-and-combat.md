@@ -49,8 +49,9 @@ hold the values.
 ### Contact and damage
 
 - Hits and bumps use the drawn outline of the current frame; an enemy's is its convex outline plus
-  its hardpoints. Pickups are pulled and collected by one rule for every kind, within a set distance
-  of the drawn ship (ada-0069, [hulls](../../gameplay/ships.md#hulls)).
+  its hardpoints. The tractor beam pulls every kind of pickup by one rule, and Ada collects each
+  within the same margin of her drawn ship (ada-0069, [hulls](../../gameplay/ships.md#hulls),
+  [pickups](../../src/model/flight/pickups.ts)).
 - A bump against scenery damages Ada and a destructible rock once per interval. Traveling debris
   counts as a bump and adds no hazard hit. A Needle gate rim does no damage, and a bump during the
   arrival grace does not damage Ada (ada-0069,
@@ -84,7 +85,9 @@ hold the values.
 - Enemies hold a preferred range. A chase ends at the home radius, after losing sight or when the
   pursuit clock runs out (ada-0373, [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
 - A chasing enemy steers to where it last saw Ada, not to her hidden position (ada-0373,
-  [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
+  [finite pursuit](../../gameplay/ships.md#finite-pursuit)). Captain Sounder's woken formation is
+  the exception: near the disk's site it knows where she is without sight of her
+  ([Captain Sounder](../../gameplay/quests.md#captain-sounder)).
 - Swarm craft, fighters, interceptors and retaliators turn their nose to Ada while they fight her,
   and fire only from it. Frigates and capitals face their travel, even with their fixed front guns,
   and their turrets aim on their own (ada-0394, [physics](../../gameplay/ships.md#physics)).

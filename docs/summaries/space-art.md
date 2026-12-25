@@ -15,8 +15,9 @@ specifications.
 
 ### Loading
 
-- Entering a galaxy loads that galaxy's manifest (ada-0062,
-  [manifest](../../src/art/artManifest.ts), [scene assets](../../src/game/sceneAssets.ts)).
+- Entering a galaxy loads that galaxy's manifest and art. Home and the galaxy map load the offered
+  jump's art ahead, but the jump must work the same with none of it loaded (ada-0062,
+  [scene assets](../../src/game/sceneAssets.ts), [phone](../../src/README.md#phone)).
 - SVG art is rasterised at its size on screen, up to a cap. After a large resize, only the pictures
   in view are rasterised again (ada-0323, [rasters](../../src/art/svg/rasters.ts)).
 - The first screen appears only when its required fonts and pictures are ready. One that fails or

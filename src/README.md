@@ -199,7 +199,7 @@ failed download shows Loading failed, and Retry resumes from the files already
 stored. Where the browser refuses the router or storage is full, the install fails
 the same way, with Retry. The router downloads nothing: it serves each window its build from the
 cache. Later launches play at once and check the pointer in the background, at
-launch and on resume; an update fetches only the changed files and stages them
+launch, on resume and on entering or leaving the start screen; an update fetches only the changed files and stages them
 apart from the active build. A complete staged build activates silently at the
 next launch, before game construction or save access. When staging completes
 during a session, the Update now card shows on any screen and pauses play:
