@@ -90,6 +90,8 @@ it("admits the detour only after the last Eye gate and retries the other side wh
   };
   Object.assign(progress.needle!, {
     approach: "independent",
+    bobbinLit: 6,
+    braidLit: 8,
     briefed: true,
     eyeLit: NEEDLE.eyeGates - 1,
     met: true,

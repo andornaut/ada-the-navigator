@@ -6,6 +6,7 @@ import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
+import { NEEDLE_CHAIN } from "../data/needle.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
@@ -187,8 +188,8 @@ function finishNeedle(model: GameModel): void {
   model.choose("continue");
   expect(model.state.dialogue?.context).toBe("needle.learning");
   model.choose("independent");
-  for (const kind of ["practice", "eye"] as const) {
-    const course = needleCourses(model.state.flight!)![kind];
+  for (const { kind, lit } of NEEDLE_CHAIN) {
+    const course = needleCourses(model.state.flight!)![kind]!;
     for (const [index, gate] of course.gates.entries()) {
       const flight = model.state.flight!;
       // Ambient ships and rocks play no part in lighting a gate, so each crossing meets only the
@@ -202,13 +203,11 @@ function finishNeedle(model: GameModel): void {
       };
       flight.velocity = { x: gate.tangent.x * 20, y: gate.tangent.y * 20 };
       model.step(0.05, { ...idle, move: { x: gate.tangent.x * 0.25, y: gate.tangent.y * 0.25 } });
-      expect(model.state.progress[4].needle?.[kind === "practice" ? "practiceLit" : "eyeLit"]).toBe(
-        index + 1,
-      );
+      expect(model.state.progress[4].needle?.[lit]).toBe(index + 1);
     }
     if (kind === "practice") {
       visit("elderLoom");
-      expect(model.state.dialogue?.context).toBe("needle.practiceComplete");
+      expect(model.state.dialogue?.context).toBe("needle.practiceCompleteBobbin");
       model.choose("continue");
     }
   }

@@ -620,6 +620,13 @@ Automatic reactions remain short:
 - Ada, lighting the Eye's last gate: "Ten gates! I did it, one at a time."
 - Astra, at the Eye's exit: "Drones ahead, Navigator. They've been waiting for us."
 
+Ada's discovery lines for the two courses, one of the pair each time:
+
+- The Bobbin: "The Bobbin. That sounds like something from a sewing box."
+- The Bobbin: "I count six rings. I'll take them one at a time."
+- The Braid: "Eight rings, one after another. No rushing this one."
+- The Braid: "A braid is just one careful turn after another."
+
 Practice feedback responds to attempts. Independent mode has no unsolicited
 hints. A failed crossing does not automatically move Ada back to a gate.
 

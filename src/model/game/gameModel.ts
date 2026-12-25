@@ -1592,6 +1592,7 @@ export class GameModel {
       const qualified = () =>
         allowed() &&
         progress.needle?.practiceLit === NEEDLE.practiceGates &&
+        !progress.needle.bobbinLit &&
         progress.needle.eyeLit === 0 &&
         !flight.needle?.startedCourse &&
         heldActivity(4, this.state)?.id !== "threadNeedle";

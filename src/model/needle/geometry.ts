@@ -1,7 +1,13 @@
 import { randomPick, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { CONTENT } from "../../data/content.ts";
-import { NEEDLE } from "../../data/needle.ts";
+import {
+  NEEDLE,
+  NEEDLE_CHAIN,
+  NEEDLE_SHORT_COURSES,
+  NEEDLE_SHORT_WIDTH,
+  type NeedleStoryCourse,
+} from "../../data/needle.ts";
 import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import type { Vec } from "../../data/types.ts";
 import { add, dot, rotate, scale, subtract, toScreen } from "../../lib/index.ts";
@@ -15,7 +21,7 @@ export interface NeedleGate {
   readonly tangent: Vec;
 }
 export interface NeedleCourse {
-  readonly kind: "practice" | "eye" | "activity";
+  readonly kind: NeedleStoryCourse | "activity";
   readonly path: readonly Vec[];
   readonly gates: readonly NeedleGate[];
   readonly width: number;
@@ -65,8 +71,10 @@ function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
   };
 }
 /** Turn the entrance and its rings together. The exit keeps its authored alignment. */
-function bendEye(course: NeedleCourse): NeedleCourse {
-  const { degrees, pivotPathIndex } = NEEDLE.eyeBend;
+function bendCourse(
+  { degrees, pivotPathIndex }: { readonly degrees: number; readonly pivotPathIndex: number },
+  course: NeedleCourse,
+): NeedleCourse {
   const pivot = course.path[pivotPathIndex]!;
   const angle = (degrees * Math.PI) / 180;
   const pivotAlong = (pivotPathIndex * NEEDLE.eye.length) / (NEEDLE.eye.path.length - 1);
@@ -84,7 +92,39 @@ function bendEye(course: NeedleCourse): NeedleCourse {
   };
 }
 
-/** Practice and the repeatable activity retain their authored layout. */
+/** A course at the authored spacing, bent and turned, with its flag at `start`. */
+function shortCourse(start: Vec, kind: keyof typeof NEEDLE_SHORT_COURSES): NeedleCourse {
+  const { bends, end, gates, turn } = NEEDLE_SHORT_COURSES[kind];
+  const { eye } = NEEDLE;
+  const authored: NeedleCourse = {
+    gates: eye.gates
+      .slice(0, gates)
+      .map((gate) => ({ point: point(gate.point), tangent: unit(point(gate.tangent)) })),
+    holodisk: point(eye.holodisk),
+    kind,
+    pack: point(eye.pack),
+    path: eye.path
+      .filter((_, index) => (index / (eye.path.length - 1)) * eye.length <= end)
+      .map(point),
+    width: NEEDLE_SHORT_WIDTH,
+  };
+  const course = bends.reduce<NeedleCourse>((bent, bend) => bendCourse(bend, bent), authored);
+  const angle = (turn * Math.PI) / 180;
+  const flag = course.path[0]!;
+  const at = (position: Vec) => add(start, rotate(angle, subtract(position, flag)));
+  return {
+    ...course,
+    gates: course.gates.map((gate) => ({
+      point: at(gate.point),
+      tangent: rotate(angle, gate.tangent),
+    })),
+    holodisk: at(course.holodisk),
+    pack: at(course.pack),
+    path: course.path.map(at),
+  };
+}
+
+/** Lays a course out from its anchor: Elder Loom, or the flag of a course drawn elsewhere. */
 export function createNeedleCourse(
   context: {
     readonly anchor: Vec;
@@ -93,7 +133,12 @@ export function createNeedleCourse(
   },
   kind: NeedleCourse["kind"],
 ): NeedleCourse {
-  const practice = kind === "practice";
+  if (kind === "practice") {
+    return shortCourse(add(context.anchor, NEEDLE.practiceOffset), kind);
+  }
+  if (kind === "bobbin" || kind === "braid") {
+    return shortCourse(context.anchor, kind);
+  }
   const bent = kind === "eye" && !context.straightEye;
   const next = randomStream(context.seed ?? 0, "needle:activity");
   const translation =
@@ -102,39 +147,21 @@ export function createNeedleCourse(
           x: NEEDLE.activityOffset.x + next() * NEEDLE.activityJitter,
           y: NEEDLE.activityOffset.y + next() * NEEDLE.activityJitter,
         }
-      : practice
-        ? NEEDLE.practiceOffset
-        : bent
-          ? NEEDLE.eyeBend.offset
-          : NEEDLE.eyeOffset;
+      : bent
+        ? NEEDLE.eyeBend.offset
+        : NEEDLE.eyeOffset;
   const offset = add(context.anchor, translation);
-  if (kind !== "practice") {
-    const course = longCourse(offset, kind);
-    if (bent) {
-      return bendEye(course);
-    }
-    const arrival = CONTENT.tuning.flight.arrivalCalm;
-    const shoulder = NEEDLE.gate.rim.outer;
-    // Keep the race on the original side of Loom while leaving room outside the launch exclusion.
-    return kind === "activity" &&
-      inNeedleChannel({ radius: arrival + shoulder }, course, { x: 0, y: 0 })
-      ? longCourse({ x: offset.x, y: arrival + course.width / 2 + shoulder }, kind)
-      : course;
+  const course = longCourse(offset, kind);
+  if (bent) {
+    return bendCourse(NEEDLE.eyeBend, course);
   }
-  const path = NEEDLE.eye.path
-    .filter((_, i) => (i / (NEEDLE.eye.path.length - 1)) * NEEDLE.eye.length <= NEEDLE.practiceEnd)
-    .map((p) => add(offset, point(p)));
-  return {
-    gates: NEEDLE.eye.gates.slice(0, NEEDLE.practiceGates).map((g) => ({
-      point: add(offset, point(g.point)),
-      tangent: unit(point(g.tangent)),
-    })),
-    holodisk: add(offset, point(NEEDLE.eye.holodisk)),
-    kind,
-    pack: add(offset, point(NEEDLE.eye.pack)),
-    path,
-    width: NEEDLE.practiceWidth,
-  };
+  const arrival = CONTENT.tuning.flight.arrivalCalm;
+  const shoulder = NEEDLE.gate.rim.outer;
+  // Keep the race on the original side of Loom while leaving room outside the launch exclusion.
+  return kind === "activity" &&
+    inNeedleChannel({ radius: arrival + shoulder }, course, { x: 0, y: 0 })
+    ? longCourse({ x: offset.x, y: arrival + course.width / 2 + shoulder }, kind)
+    : course;
 }
 /**
  * The renderer chooses only authored gate frames: the one whose axis, as the game projects it
@@ -442,36 +469,42 @@ export function needleDebris(
 
 interface NeedleCourseSource {
   readonly seed: number;
-  readonly needle?: Readonly<Pick<NeedleFlight, "anchor" | "eyeBend">>;
+  readonly needle?: Readonly<Pick<NeedleFlight, "anchor" | "eyeBend" | "sites">>;
 }
-const courses = new WeakMap<
-  object,
-  {
-    practice: NeedleCourse;
-    eye: NeedleCourse;
-    activity: NeedleCourse;
-  }
->();
-/** Courses derive from one bounded saved anchor; geometry is not copied into every save. */
-export function needleCourses(flight: NeedleCourseSource): {
-  practice: NeedleCourse;
-  eye: NeedleCourse;
-  activity: NeedleCourse;
-} | null {
+export interface NeedleLayout {
+  readonly activity: NeedleCourse;
+  /** Absent with the braid from a flight whose save skips the two drawn courses. */
+  readonly bobbin?: NeedleCourse;
+  readonly braid?: NeedleCourse;
+  readonly eye: NeedleCourse;
+  readonly practice: NeedleCourse;
+}
+const layouts = new WeakMap<object, NeedleLayout>();
+/** Courses derive from bounded saved anchors; geometry is not copied into every save. */
+export function needleCourses(flight: NeedleCourseSource): NeedleLayout | null {
   const state = flight.needle;
   if (!state) {
     return null;
   }
-  let held = courses.get(state);
+  let held = layouts.get(state);
   if (!held) {
+    const { anchor, sites } = state;
     held = {
-      activity: createNeedleCourse({ anchor: state.anchor, seed: flight.seed }, "activity"),
-      eye: createNeedleCourse({ anchor: state.anchor, straightEye: state.eyeBend !== true }, "eye"),
-      practice: createNeedleCourse({ anchor: state.anchor }, "practice"),
+      activity: createNeedleCourse({ anchor, seed: flight.seed }, "activity"),
+      ...(sites && {
+        bobbin: createNeedleCourse({ anchor: sites.bobbin }, "bobbin"),
+        braid: createNeedleCourse({ anchor: sites.braid }, "braid"),
+      }),
+      eye: createNeedleCourse({ anchor, straightEye: state.eyeBend !== true }, "eye"),
+      practice: createNeedleCourse({ anchor }, "practice"),
     };
-    courses.set(state, held);
+    layouts.set(state, held);
   }
   return held;
+}
+/** The story courses a flight lays out, in the order Ada clears them. */
+export function needleChainCourses(layout: NeedleLayout): readonly NeedleCourse[] {
+  return NEEDLE_CHAIN.flatMap(({ kind }) => layout[kind] ?? []);
 }
 
 const heldActivities = new WeakSet<NeedleCourseSource>();
@@ -487,6 +520,6 @@ export function setNeedleActivity(flight: NeedleCourseSource, active: boolean): 
 export function activeNeedleCourses(flight: NeedleCourseSource): readonly NeedleCourse[] {
   const layout = needleCourses(flight);
   return layout
-    ? [layout.practice, layout.eye, ...(heldActivities.has(flight) ? [layout.activity] : [])]
+    ? [...needleChainCourses(layout), ...(heldActivities.has(flight) ? [layout.activity] : [])]
     : [];
 }

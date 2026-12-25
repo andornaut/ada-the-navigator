@@ -2,6 +2,7 @@ export {
   activeNeedleCourses,
   createNeedleCourse,
   inNeedleChannel,
+  needleChainCourses,
   type NeedleCourse,
   needleCourses,
   needleDebris,

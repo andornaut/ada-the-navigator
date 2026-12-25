@@ -728,15 +728,16 @@ new approach. See [Needle dialogue](player-copy.md#needle-copy-anchor-course-sta
 The four courses form a chain, in the order practice run, Bobbin, Braid, Eye. Each opens when the
 last ring of the one before it is cleared. Elder Loom then names the next course in
 flight, without Ada flying back, and its green flag becomes the quest's destination
-on the map ([Marker eligibility](quests.md#marker-eligibility)). Until then its
-rings do not light.
+on the map ([Marker eligibility](quests.md#marker-eligibility)). Until then Ada
+can find it like any other place, but its rings do not light.
 
 The Bobbin and the Braid each take a random position, drawn once per save:
 
 - Any position in the charting circle where the whole course fits and meets the
   placement rules is equally likely. It keeps the start distance of later story
   places ([First story place](#first-story-place)) and the story place distance
-  ([map table](#flight-and-combat)), but no maximum leg length.
+  ([map table](#flight-and-combat)), measured from green flag to green flag, but no
+  maximum leg length. Its channel never crosses another course.
 - The position stays the same across flights and reloads. Restart draws again.
 - A save without these positions that has already cleared the practice run skips both
   courses and continues with the Eye. Any other save draws them on its next flight.
@@ -1750,7 +1751,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   has passed since it last took damage, it regains the same share of
   its full HP per second as her shield, up to full hull. Any damage restarts the
   delay, whoever deals it. Nothing else matters: it also recovers in the middle of a
-  fight, in sight of Ada or far from her. Recovery costs no ore. Defeated, surrendered
+  fight, in sight of Ada or far from her. Recovery costs no ore. Defeated, disabled, surrendered
   and salvaged ships do not recover.
 - One rechargeable shield, with the capacity for its level in the shield table
   below. No hull resource.

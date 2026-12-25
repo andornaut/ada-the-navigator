@@ -6,11 +6,18 @@ import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../data/needleCopy.ts";
 import { STORY_SPACING } from "../data/storyPlaces.ts";
 import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
-import { createFlight, stepFlight } from "./flight/index.ts";
+import { CHARTING_RADIUS } from "./explored.ts";
+import {
+  createFlight,
+  createUnpopulatedFlight,
+  LATER_START_DISTANCE,
+  stepFlight,
+} from "./flight/index.ts";
 import {
   activeNeedleCourses,
   createNeedleCourse,
   inNeedleChannel,
+  needleChainCourses,
   type NeedleCourse,
   needleDebris,
   type NeedleGate,
@@ -40,6 +47,7 @@ import {
   readNeedleProgress,
   validNeedleFlight,
 } from "./needle/state/index.ts";
+import { newProgress } from "./progress.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
 const anchor = { x: 300, y: -800 };
 const course = (kind: NeedleCourse["kind"] = "eye") => createNeedleCourse({ anchor }, kind);
@@ -81,6 +89,24 @@ describe("Needle course geometry", () => {
       expect(inNeedleChannel({}, activity, gate.point)).toBe(true);
       expect(inNeedleChannel({}, course("practice"), gate.point)).toBe(false);
       expect(inNeedleChannel({}, course(), gate.point)).toBe(false);
+    }
+  });
+  it.each([
+    ["bobbin", 6],
+    ["braid", 8],
+  ] as const)("lays the %s's %i rings from its flag at the practice spacing", (kind, count) => {
+    const drawn = course(kind);
+    expect(drawn.path[0]).toEqual(anchor);
+    expect(drawn.gates).toHaveLength(count);
+    expect(drawn.width).toBe(course("practice").width);
+    for (const [index, gate] of drawn.gates.entries()) {
+      expect(inNeedleChannel({}, drawn, gate.point)).toBe(true);
+      const { point } = drawn.gates[index - 1] ?? { point: drawn.path[0]! };
+      const apart = Math.hypot(gate.point.x - point.x, gate.point.y - point.y);
+      expect(apart).toBeGreaterThan(230);
+      expect(apart).toBeLessThan(330);
+      // Each ring faces along the channel, so flying it in order lights every one.
+      expect(stepNeedleCourse(pass(gate, 60), drawn, index).lit).toBe(index + 1);
     }
   });
   it("describes bounded deterministic almond and channel debris using the authored drift and tumble ranges", () => {
@@ -302,6 +328,10 @@ describe("Needle saved practice choice and real guidance", () => {
       { eyeLit: 1, practiceLit: 0 },
       { eyeLit: 0, practiceLit: 1 },
       { approach: "skip", eyeLit: 0, practiceLit: 0 },
+      { approach: "show", bobbinLit: 0, eyeLit: 0, practiceLit: 4 },
+      { approach: "show", bobbinLit: 1, braidLit: 0, eyeLit: 0, practiceLit: 3 },
+      { approach: "show", bobbinLit: 5, braidLit: 1, eyeLit: 0, practiceLit: 4 },
+      { approach: "show", bobbinLit: 6, braidLit: 7, eyeLit: 1, practiceLit: 4 },
     ]) {
       expect(readNeedleProgress(value)).toBeNull();
     }
@@ -396,7 +426,7 @@ describe("Needle chapter runtime", () => {
     expect(needleTrackedObjective(context)).toBeNull();
     learn(context, "independent");
     const { flight } = context;
-    const { eye, practice } = needleCourses(flight)!;
+    const { bobbin, braid, eye, practice } = needleCourses(flight)!;
     expect(needleTrackedObjective(context)).toEqual({
       id: "needlePractice",
       point: practice.path[0],
@@ -430,8 +460,17 @@ describe("Needle chapter runtime", () => {
     visitStart(practice);
     expect(approachCount()).toBe(2);
     expect(cue()).toBe(NEEDLE_COURSE_COPY.approach);
-    for (const gate of practice.gates) {
-      cross(context, gate, 20);
+    for (const { gates, id, next, words } of [
+      { ...practice, id: "needleBobbin", next: bobbin!, words: "practice" },
+      { ...bobbin!, id: "needleBraid", next: braid!, words: "bobbin" },
+      { ...braid!, id: "needleEye", next: eye, words: "braid" },
+    ] as const) {
+      for (const gate of gates) {
+        cross(context, gate, 20);
+      }
+      // Elder Loom names the next course over the radio, and its flag is tracked at once.
+      expect(cue()).toBe(NEEDLE_LEARNING.courseComplete[words]);
+      expect(needleTrackedObjective(context)).toEqual({ id, point: next.path[0], step: "flag" });
     }
     expect(needleTrackedObjective(context)).toEqual({
       id: "needleEye",
@@ -520,14 +559,13 @@ describe("Needle chapter runtime", () => {
     const layout = needleCourses(context.flight)!;
     cross(context, layout.eye.gates[0]!, 20);
     expect(chapterProgress(context).eyeLit).toBe(0);
-    for (const gate of layout.practice.gates) {
-      cross(context, gate, 20);
+    for (const [index, { gates }] of needleChainCourses(layout).entries()) {
+      expect(needleObjectiveIndex(context)).toBe(2 + index);
+      for (const gate of gates) {
+        cross(context, gate, 20);
+      }
     }
-    expect(needleObjectiveIndex(context)).toBe(3);
-    for (const gate of layout.eye.gates) {
-      cross(context, gate, 20);
-    }
-    expect(needleObjectiveIndex(context)).toBe(4);
+    expect(needleObjectiveIndex(context)).toBe(6);
     expect(chapterProgress(context)).toMatchObject({ eyeLit: 10, practiceLit: 4 });
     expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
     context.flight.player = { ...layout.eye.holodisk };
@@ -547,7 +585,7 @@ describe("Needle chapter runtime", () => {
     expect(chooseNeedle(context, collect, "continue")).toEqual({ complete: true, holodisk: {} });
     context.progress.holodisk = true;
     context.progress.questComplete = true;
-    expect(needleObjectiveIndex(context)).toBe(5);
+    expect(needleObjectiveIndex(context)).toBe(7);
     expect(chooseNeedle(context, collect, "continue")).toEqual({});
     expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
     const before = structuredClone(chapterProgress(context));
@@ -639,7 +677,7 @@ describe("Needle repeat Talk and collection cards", () => {
     const context = chapter();
     learn(context, "independent");
     const layout = needleCourses(context.flight)!;
-    for (const gate of [...layout.practice.gates, ...layout.eye.gates]) {
+    for (const gate of needleChainCourses(layout).flatMap(({ gates }) => gates)) {
       cross(context, gate, 20);
     }
     context.flight.player = { ...layout.eye.holodisk };
@@ -668,25 +706,38 @@ describe("Needle repeat Talk and collection cards", () => {
     const context = chapter();
     expect(activeNeedleCourses(context.flight).map((course) => course.kind)).toEqual([
       "practice",
+      "bobbin",
+      "braid",
       "eye",
     ]);
     setNeedleActivity(context.flight, true);
     expect(activeNeedleCourses(context.flight).map((course) => course.kind)).toEqual([
       "practice",
+      "bobbin",
+      "braid",
       "eye",
       "activity",
     ]);
     const restored = JSON.parse(JSON.stringify(context.flight)) as FlightState;
-    expect(activeNeedleCourses(restored).map((course) => course.kind)).toEqual(["practice", "eye"]);
+    expect(activeNeedleCourses(restored).map((course) => course.kind)).toEqual([
+      "practice",
+      "bobbin",
+      "braid",
+      "eye",
+    ]);
     setNeedleActivity(restored, true);
     expect(activeNeedleCourses(restored).map((course) => course.kind)).toEqual([
       "practice",
+      "bobbin",
+      "braid",
       "eye",
       "activity",
     ]);
     setNeedleActivity(context.flight, false);
     expect(activeNeedleCourses(context.flight).map((course) => course.kind)).toEqual([
       "practice",
+      "bobbin",
+      "braid",
       "eye",
     ]);
   });
@@ -749,5 +800,77 @@ describe("Needle optional help on central activity cards", () => {
     };
     expect(chooseNeedle(context, card, "changeApproach")).toBeUndefined();
     expect(chapterProgress(context).approach).toBe("independent");
+  });
+});
+
+describe("Needle's drawn courses", () => {
+  const launch = (seed: number, progress = newProgress()) => {
+    const flight = createUnpopulatedFlight(CONTENT, 4, seed);
+    initNeedle({ content: CONTENT, flight, progress });
+    return { flight, progress };
+  };
+
+  it("keeps their rules in every galaxy and their positions across flights", () => {
+    const bobbins = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const { flight, progress } = launch(seed);
+      const layout = needleCourses(flight)!;
+      const chain = needleChainCourses(layout);
+      const { anchor: loom, sites } = flight.needle!;
+      bobbins.add(JSON.stringify(sites!.bobbin));
+      const flags = [loom, ...chain.map(({ path }) => path[0]!)];
+      for (const drawn of [layout.bobbin!, layout.braid!]) {
+        const flag = drawn.path[0]!;
+        expect(Math.hypot(flag.x, flag.y)).toBeGreaterThanOrEqual(LATER_START_DISTANCE);
+        for (const other of flags.filter((point) => point !== flag)) {
+          expect(Math.hypot(flag.x - other.x, flag.y - other.y)).toBeGreaterThanOrEqual(
+            STORY_SPACING.least,
+          );
+        }
+        for (const point of drawn.path) {
+          expect(Math.hypot(point.x, point.y)).toBeLessThanOrEqual(CHARTING_RADIUS);
+          for (const other of [...chain, layout.activity].filter((each) => each !== drawn)) {
+            expect(inNeedleChannel({ radius: drawn.width / 2 }, other, point)).toBe(false);
+          }
+        }
+      }
+      expect(launch(seed, structuredClone(progress)).flight.needle!.sites).toEqual(sites);
+    }
+    expect(bobbins.size).toBe(20);
+  });
+
+  it("goes from the practice run to the Eye in a save that cleared it without them", () => {
+    const progress = newProgress();
+    progress.needle = {
+      approach: "show",
+      briefed: true,
+      eyeLit: 0,
+      met: true,
+      practiceLit: NEEDLE.practiceGates,
+      practiceThanked: true,
+    };
+    const { flight } = launch(1, progress);
+    expect(flight.needle!.sites).toBeUndefined();
+    expect(activeNeedleCourses(flight).map(({ kind }) => kind)).toEqual(["practice", "eye"]);
+    const context = { content: CONTENT, flight, progress };
+    expect(needleTrackedObjective(context)?.id).toBe("needleEye");
+    expect(needleObjectiveIndex(context)).toBe(5);
+    expect(useNeedle(context, "elderLoom")!.dialogue!.context).toBe("needle.practiceComplete");
+  });
+
+  it("draws them on the next flight of a save that has not cleared the practice run", () => {
+    const progress = newProgress();
+    progress.needle = {
+      approach: "show",
+      briefed: true,
+      eyeLit: 0,
+      met: true,
+      practiceLit: 2,
+      practiceThanked: false,
+    };
+    const { flight } = launch(1, progress);
+    expect(flight.needle!.sites).toBeDefined();
+    expect(progress.needle).toMatchObject({ bobbinLit: 0, braidLit: 0, practiceLit: 2 });
+    expect(readNeedleChapterProgress(progress.needle)).toEqual(progress.needle);
   });
 });

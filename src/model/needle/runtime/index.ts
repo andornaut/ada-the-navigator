@@ -1,7 +1,13 @@
 import { NEEDLE_CADENCE } from "../../../data/capitalBosses.ts";
 import type { ConversationLine } from "../../../data/conversations.ts";
 import { ECONOMY } from "../../../data/economy.ts";
-import { isNeedleCourseStart, NEEDLE, NEEDLE_PLACES } from "../../../data/needle.ts";
+import {
+  isNeedleCourseStart,
+  NEEDLE,
+  NEEDLE_CHAIN,
+  NEEDLE_PLACES,
+  type NeedleStoryCourse,
+} from "../../../data/needle.ts";
 import { NEEDLE_COPY, NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../../data/needleCopy.ts";
 import type { Vec } from "../../../data/types.ts";
 import type { CapitalBossProgress } from "../../capitalBossEncounter.ts";
@@ -16,11 +22,13 @@ import type { DialogueChoice, DialogueState, UseAction } from "../../types.ts";
 import { shipTuning } from "../../upgrades.ts";
 import { flightWorldContext, worldDistance, worldPoint, wrapPoint } from "../../world/index.ts";
 import {
+  needleChainCourses,
   type NeedleCourse,
   needleCourses,
   needleLearningFeedback,
   stepNeedleCourse,
 } from "../geometry.ts";
+import { drawNeedleSites } from "../placement/index.ts";
 import {
   type NeedleCadencePlacement,
   planNeedleCadence,
@@ -30,7 +38,6 @@ import {
   type NeedleApproach,
   type NeedleChapterProgress,
   type NeedleFlight,
-  type StoryCourse,
   unfinishedNeedleCourse,
 } from "../state/index.ts";
 const progressOf = (context: ChapterContext): NeedleChapterProgress =>
@@ -41,11 +48,12 @@ const progressOf = (context: ChapterContext): NeedleChapterProgress =>
     practiceLit: 0,
     practiceThanked: false,
   });
+const chainCourse = (kind: NeedleStoryCourse) => NEEDLE_CHAIN.find((entry) => entry.kind === kind)!;
 const stateOf = (context: ChapterContext) => context.flight.needle;
-const nearbyStarts = new WeakMap<NeedleFlight, StoryCourse>();
+const nearbyStarts = new WeakMap<NeedleFlight, NeedleStoryCourse>();
 
 export type NeedleTrackedObjective = {
-  readonly id: "needlePractice" | "needleEye";
+  readonly id: (typeof NEEDLE_CHAIN)[number]["place"];
   readonly point: Readonly<Vec>;
 } & ({ readonly step: "flag" } | { readonly step: "ring"; readonly ringIndex: number });
 
@@ -62,11 +70,11 @@ export function needleTrackedObjective(context: ChapterContext): NeedleTrackedOb
   }
   const kind = unfinishedNeedleCourse(progress);
   const course = kind && needleCourses(context.flight)?.[kind];
-  if (!course) {
+  if (!kind || !course) {
     return null;
   }
-  const id = kind === "practice" ? "needlePractice" : "needleEye";
-  const ringIndex = kind === "practice" ? progress.practiceLit : progress.eyeLit;
+  const { lit, place: id } = chainCourse(kind);
+  const ringIndex = progress[lit] ?? 0;
   if (ringIndex > 0 || stateOf(context)?.startedCourse === kind) {
     return { id, point: { ...course.gates[ringIndex]!.point }, ringIndex, step: "ring" };
   }
@@ -147,17 +155,23 @@ export function initNeedle(context: ChapterContext): void {
       "elderLoom",
       context.flight,
     );
-    state = { anchor: { x: loom.x, y: loom.y }, chatter: [], exitPackPlaced: false, eyeBend: true };
+    const anchor = { x: loom.x, y: loom.y };
+    const sites = drawNeedleSites(context, anchor);
+    state = {
+      anchor,
+      chatter: [],
+      exitPackPlaced: false,
+      eyeBend: true,
+      ...(sites && { sites }),
+    };
     context.flight.needle = state;
   }
   const layout = needleCourses(context.flight)!;
   const world = flightWorldContext(context.flight);
-  for (const [id, course] of [
-    ["needlePractice", layout.practice],
-    ["needleEye", layout.eye],
-  ] as const) {
+  for (const course of needleChainCourses(layout)) {
+    const { place } = NEEDLE_CHAIN.find(({ kind }) => kind === course.kind)!;
     const start = course.path[0]!;
-    const flag = ensureDestinationAt(context.content, id, start, context.flight);
+    const flag = ensureDestinationAt(context.content, place, start, context.flight);
     // A restored flight's flag stands at its course's current entry.
     Object.assign(flag, world.worldSide === undefined ? start : wrapPoint(world.worldSide, start));
   }
@@ -217,6 +231,9 @@ export function stepNeedle(context: ChapterContext, _seconds: number, previous: 
     return;
   }
   const course = layout[kind];
+  if (!course) {
+    return;
+  }
   if (nearCourseStart(context, course)) {
     state.startedCourse = kind;
     if (nearbyStarts.get(state) !== kind) {
@@ -226,8 +243,8 @@ export function stepNeedle(context: ChapterContext, _seconds: number, previous: 
   } else {
     nearbyStarts.delete(state);
   }
-  const litKey = kind === "practice" ? "practiceLit" : "eyeLit";
-  const lit = progress[litKey];
+  const litKey = chainCourse(kind).lit;
+  const lit = progress[litKey] ?? 0;
   const from = worldPoint(world, course.path[0]!, previous);
   const attempt = stepNeedleCourse(
     {
@@ -249,8 +266,12 @@ export function stepNeedle(context: ChapterContext, _seconds: number, previous: 
   if (feedback) {
     state.chatter.push({ speaker: "loom", text: feedback });
   }
-  if (kind === "eye" && attempt.lit === NEEDLE.eyeGates && attempt.passed.length) {
-    state.chatter.push({ speaker: "ada", text: NEEDLE_LEARNING.eyeComplete });
+  if (attempt.lit === course.gates.length && attempt.passed.length) {
+    if (kind === "eye") {
+      state.chatter.push({ speaker: "ada", text: NEEDLE_LEARNING.eyeComplete });
+    } else if (layout.bobbin) {
+      state.chatter.push({ speaker: "loom", text: NEEDLE_LEARNING.courseComplete[kind] });
+    }
   }
 }
 function panel(key: keyof typeof NEEDLE_COPY): DialogueState {
@@ -283,7 +304,7 @@ export function useNeedle(context: ChapterContext, id: string): ChapterResult | 
       return { dialogue: panel("practice") };
     }
     const dialogue = panel(
-      progress.practiceLit === NEEDLE.practiceGates ? "practiceComplete" : "practice",
+      progress.practiceLit === NEEDLE.practiceGates ? practiceCompleteCopy(progress) : "practice",
     );
     dialogue.choices.push({ id: "changeApproach", label: NEEDLE_LEARNING.changeLabel });
     return { dialogue };
@@ -292,6 +313,14 @@ export function useNeedle(context: ChapterContext, id: string): ChapterResult | 
     return canCollect(context) ? { dialogue: panel("collect") } : { useRefused: true };
   }
   return undefined;
+}
+function practiceCompleteCopy(progress: NeedleChapterProgress): string {
+  const next = unfinishedNeedleCourse(progress);
+  return next === "bobbin"
+    ? "practiceCompleteBobbin"
+    : next === "braid"
+      ? "practiceCompleteBraid"
+      : "practiceComplete";
 }
 function canCollect(context: ChapterContext): boolean {
   if (context.progress.holodisk || context.progress.needle?.eyeLit !== NEEDLE.eyeGates) {
@@ -342,7 +371,7 @@ export function chooseNeedle(
   if (
     choice === "changeApproach" &&
     progress.briefed &&
-    ["needle.practice", "needle.practiceComplete"].includes(dialogue.context)
+    dialogue.context.startsWith("needle.practice")
   ) {
     return { dialogue: learningPanel(true) };
   }
@@ -376,32 +405,31 @@ export function chooseNeedle(
     return { dialogue: learningPanel() };
   }
   if (
-    dialogue.context === "needle.practiceComplete" &&
+    dialogue.context.startsWith("needle.practiceComplete") &&
     progress.practiceLit === NEEDLE.practiceGates
   ) {
     progress.practiceThanked = true;
   }
   return {};
 }
+/** The place each objective sends Ada to, in the order of the chapter's objectives. */
+const OBJECTIVE_PLACES = ["elderLoom", ...NEEDLE_PLACES, null] as const;
 export function needleObjectiveIndex(context: ChapterContext): number {
   const progress = progressOf(context);
   if (context.progress.holodisk || context.progress.questComplete) {
-    return 5;
+    return OBJECTIVE_PLACES.length - 1;
   }
   if (!progress.met) {
     return context.progress.known.includes("elderLoom") ? 1 : 0;
   }
-  if (progress.practiceLit < NEEDLE.practiceGates) {
+  if (!progress.approach) {
     return 2;
   }
-  return progress.eyeLit < NEEDLE.eyeGates ? 3 : 4;
+  const next = unfinishedNeedleCourse(progress);
+  return OBJECTIVE_PLACES.indexOf(next ? chainCourse(next).place : "holodisk");
 }
 export function needleObjective(context: ChapterContext): string | null {
-  return (
-    ["elderLoom", "elderLoom", "needlePractice", "needleEye", "holodisk", null][
-      needleObjectiveIndex(context)
-    ] ?? null
-  );
+  return OBJECTIVE_PLACES[needleObjectiveIndex(context)] ?? null;
 }
 /** Optional chapter help does not replace the central activity's Take, Drop or Continue actions. */
 export function needleActivityChoices(

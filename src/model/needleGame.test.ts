@@ -106,6 +106,8 @@ function completeEye(seed: number): GameModel {
   }
   Object.assign(progress.needle!, {
     approach: "independent",
+    bobbinLit: 6,
+    braidLit: 8,
     briefed: true,
     eyeLit: NEEDLE.eyeGates - 1,
     met: true,
@@ -154,6 +156,8 @@ describe("Needle contextual Use and automatic guidance", () => {
     const progress = model.state.progress[4];
     Object.assign(progress.needle!, {
       approach: "independent",
+      bobbinLit: 6,
+      braidLit: 8,
       briefed: true,
       eyeLit: NEEDLE.eyeGates - 1,
       met: true,
@@ -195,6 +199,7 @@ describe("Needle contextual Use and automatic guidance", () => {
       const progress = model.state.progress[4];
       Object.assign(progress.needle!, {
         approach: "independent",
+        ...(course === "eye" ? { bobbinLit: 6, braidLit: 8 } : {}),
         briefed: true,
         eyeLit,
         met: true,
@@ -243,6 +248,8 @@ describe("Needle contextual Use and automatic guidance", () => {
     let model = launch(173);
     Object.assign(model.state.progress[4].needle!, {
       approach: "independent",
+      bobbinLit: 6,
+      braidLit: 8,
       briefed: true,
       eyeLit: 4,
       met: true,
@@ -640,6 +647,15 @@ describe("mounted Needle interactions", () => {
     model.choose("independent");
     const flight = model.state.flight!;
     const disk = flight.objects.find(({ id }) => id === "holodisk")!;
+    // A save from before the drawn courses.
+    delete flight.needle!.sites;
+    delete model.state.progress[4].needle!.bobbinLit;
+    delete model.state.progress[4].needle!.braidLit;
+    delete model.state.progress[4].requiredSites!.needleBobbin;
+    delete model.state.progress[4].requiredSites!.needleBraid;
+    flight.objects = flight.objects.filter(
+      ({ id }) => id !== "needleBobbin" && id !== "needleBraid",
+    );
     Object.assign(disk, {
       x: flight.needle!.anchor.x + NEEDLE.eyeOffset.x + NEEDLE.eye.holodisk[0]!,
       y: flight.needle!.anchor.y + NEEDLE.eyeOffset.y + NEEDLE.eye.holodisk[1]!,
@@ -668,6 +684,8 @@ describe("mounted Needle interactions", () => {
       resolved: true,
     });
     Object.assign(model.state.progress[4].needle!, {
+      bobbinLit: 6,
+      braidLit: 8,
       eyeLit: 10,
       practiceLit: 4,
       practiceThanked: true,
@@ -899,6 +917,8 @@ describe("mounted Needle interactions", () => {
     model.interact();
     expect(model.state.progress[4].holodisk).toBe(false);
     Object.assign(model.state.progress[4].needle!, {
+      bobbinLit: 6,
+      braidLit: 8,
       eyeLit: 10,
       practiceLit: 4,
       practiceThanked: true,
@@ -938,6 +958,8 @@ describe("mounted Needle interactions", () => {
     model.choose("feedback");
     Object.assign(model.state.progress[4], { holodisk: true, questComplete: true });
     Object.assign(model.state.progress[4].needle!, {
+      bobbinLit: 6,
+      braidLit: 8,
       eyeLit: 10,
       practiceLit: 4,
       practiceThanked: true,
@@ -960,6 +982,8 @@ describe("mounted Needle interactions", () => {
     model.choose("feedback");
     Object.assign(model.state.progress[4], { holodisk: true, questComplete: true, resolved: true });
     Object.assign(model.state.progress[4].needle!, {
+      bobbinLit: 6,
+      braidLit: 8,
       eyeLit: 10,
       practiceLit: 4,
       practiceThanked: true,

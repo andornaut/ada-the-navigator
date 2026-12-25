@@ -294,6 +294,8 @@ export const LABELS = {
   moveControls: "Move controls",
   music: "Music",
   musicNote: "Plays background music.",
+  needleBobbin: "The Bobbin",
+  needleBraid: "The Braid",
   needleEye: "The Eye",
   needleGoal: "Clear the 10 rings of the long course",
   needlePractice: "Practice channel",

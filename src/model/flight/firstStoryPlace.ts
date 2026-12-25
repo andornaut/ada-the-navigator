@@ -33,7 +33,7 @@ const inRange = (flight: FlightState, point: Vec): boolean => {
 };
 
 /** Whether a hostile station's seeded site is near enough for its formation to attack Ada there. */
-function besideHostileStation(flight: FlightState, point: Vec): boolean {
+export function besideHostileStation(flight: FlightState, point: Vec): boolean {
   const world = flightWorldContext(flight);
   const side = 2 * HOSTILE_STATION_CLEARANCE;
   return hostileStationSites(

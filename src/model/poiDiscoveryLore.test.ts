@@ -147,7 +147,7 @@ it("binds all authored pools to the exact established identities and their two d
     }
     pools += sites.length + landmarkKinds(galaxy).length + story.size + 2;
   }
-  expect(pools).toBe(133);
+  expect(pools).toBe(135);
   expect(poiDiscoveryPool(1, { id: "family", kind: "storyPlace" })).toEqual([]);
   expect(poiDiscoveryPool(1, { id: "constructor", kind: "storyPlace" })).toEqual([]);
 });

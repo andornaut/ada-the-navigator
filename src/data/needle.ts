@@ -25,15 +25,64 @@ export const NEEDLE = {
   insideDebrisEvery: 10,
   insideDebrisOffset: 5,
   longSpacing: 1.3,
-  /** Practice keeps its original spacing and a runout after the fourth gate. */
-  practiceEnd: 1260,
   practiceGates: 4,
   practiceOffset: { x: 500, y: 500 },
-  practiceWidth: 210,
   speedFraction: 0.5,
 } as const;
-export const NEEDLE_PLACES = ["elderLoom", "needlePractice", "needleEye", "holodisk"] as const;
+
+/**
+ * The courses that follow the Eye's authored path at its original spacing. `end` is how far along
+ * it each runs, which leaves a runout after its last gate. `bends` turn everything before a path
+ * point about that point, and `turn` then turns the whole course; both in degrees.
+ */
+export const NEEDLE_SHORT_COURSES = {
+  bobbin: { bends: [{ degrees: -45, pivotPathIndex: 22 }], end: 1780, gates: 6, turn: 90 },
+  braid: {
+    bends: [
+      { degrees: 45, pivotPathIndex: 34 },
+      { degrees: -45, pivotPathIndex: 22 },
+    ],
+    end: 2300,
+    gates: 8,
+    turn: 180,
+  },
+  practice: { bends: [], end: 1260, gates: NEEDLE.practiceGates, turn: 0 },
+} as const;
+export const NEEDLE_SHORT_WIDTH = 210;
+
+/** The story courses in the order Ada clears them, each with the save's count of its lit rings. */
+export const NEEDLE_CHAIN = [
+  {
+    gates: NEEDLE_SHORT_COURSES.practice.gates,
+    kind: "practice",
+    lit: "practiceLit",
+    place: "needlePractice",
+  },
+  {
+    gates: NEEDLE_SHORT_COURSES.bobbin.gates,
+    kind: "bobbin",
+    lit: "bobbinLit",
+    place: "needleBobbin",
+  },
+  {
+    gates: NEEDLE_SHORT_COURSES.braid.gates,
+    kind: "braid",
+    lit: "braidLit",
+    place: "needleBraid",
+  },
+  { gates: NEEDLE.eyeGates, kind: "eye", lit: "eyeLit", place: "needleEye" },
+] as const;
+export type NeedleStoryCourse = (typeof NEEDLE_CHAIN)[number]["kind"];
+
+export const NEEDLE_PLACES = [
+  "elderLoom",
+  "needlePractice",
+  "needleBobbin",
+  "needleBraid",
+  "needleEye",
+  "holodisk",
+] as const;
 export function isNeedleCourseStart(id: string): boolean {
-  return id === "needlePractice" || id === "needleEye";
+  return NEEDLE_CHAIN.some(({ place }) => place === id);
 }
 export const NEEDLE_ACTIVITY_TARGET = "needle:activity:course";

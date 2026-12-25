@@ -2,7 +2,7 @@ import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
-import { NEEDLE, NEEDLE_ACTIVITY_TARGET } from "../data/needle.ts";
+import { NEEDLE, NEEDLE_ACTIVITY_TARGET, NEEDLE_CHAIN } from "../data/needle.ts";
 import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
@@ -242,12 +242,10 @@ export function needleRenderFrame(
     activeCourse: unfinishedNeedleCourse(context.progress),
     courses,
     debris,
-    lit: (course) =>
-      course.kind === "practice"
-        ? (context.progress?.practiceLit ?? 0)
-        : course.kind === "eye"
-          ? (context.progress?.eyeLit ?? 0)
-          : context.activityLit,
+    lit: (course) => {
+      const story = NEEDLE_CHAIN.find(({ kind }) => kind === course.kind);
+      return story ? (context.progress?.[story.lit] ?? 0) : context.activityLit;
+    },
     player: flight.player,
     playerDepth: context.playerDepth,
     playerSize: context.playerSize,

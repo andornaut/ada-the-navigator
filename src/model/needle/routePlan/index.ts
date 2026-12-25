@@ -6,7 +6,7 @@ import type { Vec } from "../../../data/types.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { rollEncounter } from "../../encounterRoll.ts";
 import { type WorldContext, worldDelta, worldDistance, worldPoint } from "../../world/index.ts";
-import { inNeedleChannel, type needleCourses } from "../geometry.ts";
+import { inNeedleChannel, needleChainCourses, type NeedleLayout } from "../geometry.ts";
 
 /** Authored spawn descriptors are neither active actors nor discovery/quest associations. */
 interface NeedleExitSpawn {
@@ -51,11 +51,11 @@ export interface NeedleCadencePlacement {
 /** Probe both sides of the exit with no mutations to the authored swarm or disk route. */
 export function planNeedleCadence(
   world: WorldContext,
-  courses: NonNullable<ReturnType<typeof needleCourses>>,
+  courses: NeedleLayout,
   talkRange: number,
   placement: NeedleCadencePlacement,
 ): Vec | null {
-  const { activity, eye, practice } = courses;
+  const { activity, eye } = courses;
   const { canPlace, hullReach, perception, pursuitRadius } = placement;
   const exit = eye.path.at(-1)!;
   const tangent = worldDelta(world, eye.path.at(-2)!, exit);
@@ -87,7 +87,7 @@ export function planNeedleCadence(
     if (
       !obstructsRoute &&
       worldDistance(world, site, eye.pack) > clearance + NEEDLE.exitPackRadius &&
-      [practice, eye, activity].every(
+      [...needleChainCourses(courses), activity].every(
         (course) =>
           !inNeedleChannel({ radius: hullReach }, course, worldPoint(world, course.path[0]!, site)),
       ) &&

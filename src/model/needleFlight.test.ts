@@ -24,6 +24,7 @@ import { MINE_PARTS, MINE_REACH } from "./mineShape.ts";
 import {
   activeNeedleCourses,
   inNeedleChannel,
+  needleChainCourses,
   needleCourses,
   needleDebris,
 } from "./needle/index.ts";
@@ -132,8 +133,8 @@ describe("mounted Needle flight physics", () => {
     const survey = (seeds: readonly number[]) => {
       for (const seed of seeds) {
         const { flight } = courseFlight(anchor, seed);
-        const { eye, practice } = needleCourses(flight)!;
-        for (const gate of [...practice.gates, ...eye.gates]) {
+        const layout = needleCourses(flight)!;
+        for (const gate of needleChainCourses(layout).flatMap(({ gates }) => gates)) {
           flight.player = { ...gate.point };
           stepFlight(CONTENT, 0.001, idle, flight);
           // Enemies play no part in rock planning, and stepping them dominates the cost.

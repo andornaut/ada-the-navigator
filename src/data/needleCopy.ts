@@ -12,6 +12,8 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Explore the galaxy",
     "Meet Elder Loom",
     "Clear the Practice Channel’s four rings",
+    "Clear the Bobbin’s six rings",
+    "Clear the Braid’s eight rings",
     "Clear the Eye’s ten rings",
     "Collect the holodisk",
     "Go home to Earth when ready",
@@ -34,6 +36,35 @@ export const NEEDLE_CHAPTER: ChapterContent = {
   resolutionChoices: ["Practice the hard part every day.", "Ask her teacher for help."],
   resolutionRejoin: [{ speaker: "dad", text: "Hey, that bit sounded smoother today." }],
 };
+
+/** Elder Loom's talk after the practice run, naming the next course. */
+function practiceComplete(next: string): InteractionCopy {
+  return {
+    lines: [
+      { speaker: "loom", text: "There. You learned it one gate at a time." },
+      { id: "short-channel-helped", speaker: "ada", text: "The short channel helped." },
+      { speaker: "loom", text: next },
+      { speaker: "ada", text: "I'll go slowly through each gate." },
+    ],
+    party: "loom",
+    topicExit: { label: "Talk about the Eye", target: "short-channel-helped" },
+    topics: [
+      {
+        id: "disk-location",
+        label: "Where is the disk?",
+        lines: [{ speaker: "loom", text: "In the Eye, our narrowest channel." }],
+        returnTo: "topics",
+      },
+      {
+        id: "safe-pace",
+        label: "Should I hurry now?",
+        lines: [{ speaker: "loom", text: "No. The channels cannot be rushed." }],
+        returnTo: "topics",
+      },
+    ],
+  };
+}
+
 export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
   arrival: {
     lines: [
@@ -120,30 +151,11 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
     ],
   },
-  practiceComplete: {
-    lines: [
-      { speaker: "loom", text: "There. You learned it one gate at a time." },
-      { id: "short-channel-helped", speaker: "ada", text: "The short channel helped." },
-      { speaker: "loom", text: "The Eye is waiting." },
-      { speaker: "ada", text: "I'll go slowly through each gate." },
-    ],
-    party: "loom",
-    topicExit: { label: "Talk about the Eye", target: "short-channel-helped" },
-    topics: [
-      {
-        id: "disk-location",
-        label: "Where is the disk?",
-        lines: [{ speaker: "loom", text: "In the Eye, our narrowest channel." }],
-        returnTo: "topics",
-      },
-      {
-        id: "safe-pace",
-        label: "Should I hurry now?",
-        lines: [{ speaker: "loom", text: "No. The channels cannot be rushed." }],
-        returnTo: "topics",
-      },
-    ],
-  },
+  practiceComplete: practiceComplete("The Eye is waiting."),
+  practiceCompleteBobbin: practiceComplete(
+    "Two longer channels come before the Eye. The Bobbin is first.",
+  ),
+  practiceCompleteBraid: practiceComplete("The Braid is next. After that, the Eye."),
 };
 export const NEEDLE_COURSE_COPY = {
   approach: "Ease off before the ring. When it turns green, glide through.",
@@ -153,6 +165,14 @@ export const NEEDLE_COURSE_COPY = {
 /** Approved practice approaches. These change guidance, never the gate or reward rules. */
 export const NEEDLE_LEARNING = {
   changeLabel: "Change practice approach",
+  /** Elder Loom's words over the radio after each course's last ring, naming the next one. */
+  courseComplete: {
+    bobbin: "Six rings, and you never rushed. Now find the Braid. It has eight.",
+    braid: "Eight rings. You're ready, young pilot. The Eye is waiting.",
+    practice:
+      "There. You learned it one gate at a time. The Bobbin is next. Six rings, far from here. " +
+      "I've marked it for you.",
+  },
   drones: "Drones ahead, Navigator. They've been waiting for us.",
   eyeComplete: "Ten gates! I did it, one at a time.",
   feedback: {
@@ -163,7 +183,6 @@ export const NEEDLE_LEARNING = {
     label: "Let me try on my own.",
     response: "All right. You can ask me for help whenever you like.",
   },
-  practiceComplete: "There. You learned it one gate at a time.",
   prompt: "How would you like to practice?",
   show: {
     label: "Show me first.",

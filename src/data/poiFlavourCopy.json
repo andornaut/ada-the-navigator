@@ -991,6 +991,26 @@
           "text": "The route makes more sense now that I can see where it starts."
         }
       ],
+      "needleBobbin": [
+        {
+          "speaker": "ada",
+          "text": "The Bobbin. That sounds like something from a sewing box."
+        },
+        {
+          "speaker": "ada",
+          "text": "I count six rings. I'll take them one at a time."
+        }
+      ],
+      "needleBraid": [
+        {
+          "speaker": "ada",
+          "text": "Eight rings, one after another. No rushing this one."
+        },
+        {
+          "speaker": "ada",
+          "text": "A braid is just one careful turn after another."
+        }
+      ],
       "needleEye": [
         {
           "speaker": "ada",
