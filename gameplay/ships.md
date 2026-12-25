@@ -310,8 +310,9 @@ better-armed heavies, and more aggressive behaviour. Each galaxy's roster sets i
 behaviours. Everything in this section follows route position, so a galaxy moved
 along the route keeps its roster and takes its new position's difficulty. Ada keeps
 pace by buying shield, weapon and engine upgrades, and by flying better. The
-target is that a fully upgraded Ada at position 6 meets about the same pressure as
-a new Ada at position 1.
+target is that a fully upgraded Ada at position 6 meets about the same pressure from
+ordinary encounters as a new Ada at position 1. Bosses follow
+[Boss order](#boss-order) instead.
 
 One tuning value, `difficultyScale`, multiplies every enemy hit point and the
 encounter rate at every position. Weapon cadence uses the explicit intervals
@@ -449,10 +450,10 @@ and reach is the enemy reach in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
-| Value            | Setting                                                                     |
-| ---------------- | --------------------------------------------------------------------------- |
-| Damage           | 100% of the player's damage at the equipped level                           |
-| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level |
+| Value            | Setting                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| Damage           | 100% of the player's damage at the equipped level, except the boss damage shares below |
+| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level            |
 
 Weapon signature by archetype:
 
@@ -477,21 +478,66 @@ front-most free turret mounts, so they cover Ada when she closes head-on.
 Between equally forward mounts, a Scattershot takes the side opposite the other
 Scattershot.
 
-Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
-(hull HP column below). Archie's flagship keeps its own hull. Named bosses use
+Named bosses are capitals with their own hull HP, more than their galaxy's
+`capital` hull (hull HP column below), in the [boss order](#boss-order). Archie's flagship keeps its own hull. Named bosses use
 these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
 four-type limit counts the whole ship, including the front guns.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                       |
+| Boss                      | Hull HP                                           | Turrets                                                       |
 | ------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
 | Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile               |
-| Manta Dreadnought         | 180                                               | 1 Charged Lance, 3 Rapid Missile                              |
-| Crossbow                  | 210                                               | 1 Phaser, 3 Heavy Missile, 2 Scattershot                      |
-| Broad Wing                | 240                                               | 2 Phaser, 2 Multi-Laser, 2 Scattershot                        |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 4 Laser, 2 Scattershot                          |
+| Manta Dreadnought         | 165                                               | 1 Charged Lance, 3 Rapid Missile                              |
+| Crossbow                  | 250                                               | 1 Phaser, 3 Heavy Missile, 2 Scattershot                      |
+| Broad Wing                | 275                                               | 2 Phaser, 2 Multi-Laser, 2 Scattershot                        |
+| Outrigger Carrier         | 303                                               | 2 Mine Layer, 4 Laser, 2 Scattershot                          |
 | Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Mine Layer, 2 Heavy Missile, 2 Charged Lance, 2 Multi-Laser |
 
-Turrets and front mounts use the established firing clocks and stagger order.
+Each boss fires at its boss fire rate below. Divide the interval of every weapon
+mount it carries by that number, front guns, lance cycle and mine drops included.
+Tells, aim lines and damage per hit stay the same. Its escorts and swarm keep
+their own rates.
+
+| Boss                      | Boss fire rate |
+| ------------------------- | -------------: |
+| Hammer                    |            0.8 |
+| Manta Dreadnought         |              1 |
+| Crossbow                  |              2 |
+| Broad Wing                |            1.6 |
+| Outrigger Carrier         |            1.3 |
+| Admiral Archie's flagship |              1 |
+
+Four bosses change the damage per hit of some weapons, on every mount that carries
+them, front guns included. Multiply the weapon's damage by the share below. Their
+escorts and swarm, and every other ship, keep the ordinary damage.
+
+| Boss                      | Weapon        | Boss damage share |
+| ------------------------- | ------------- | ----------------: |
+| Hammer                    | Scattershot   |               80% |
+| Manta Dreadnought         | Rapid Missile |               60% |
+| Crossbow                  | Multi-Laser   |              200% |
+| Crossbow                  | Scattershot   |               80% |
+| Admiral Archie's flagship | Heavy Missile |               85% |
+| Admiral Archie's flagship | Multi-Laser   |              160% |
+
+Three bosses also keep their hardest hits apart, by the times below and
+[Crossbow's stagger](#needle-crossbow). The times
+are fixed and do not change with the boss fire rate. A mount that is held stays
+ready and fires as soon as it can; when several mounts of one weapon are ready, the one that has
+waited longest goes first. A Phaser's attack starts with its aim line.
+
+| Boss              | Weapons kept apart                | Rule                                                             |
+| ----------------- | --------------------------------- | ---------------------------------------------------------------- |
+| Crossbow          | Phaser after a Heavy Missile      | At least 1.5 seconds; when both are ready, the Phaser goes first |
+| Crossbow          | Heavy Missile after a Phaser      | At least 0.8 seconds                                             |
+| Broad Wing        | Its two Phasers                   | At least 1.25 seconds                                            |
+| Broad Wing        | Its two Scattershots              | At least 1 second                                                |
+| Broad Wing        | Multi-Lasers, front guns included | Hold while one of its Phaser aim lines shows                     |
+| Outrigger Carrier | Its two Scattershots              | At least 1.25 seconds                                            |
+| Outrigger Carrier | Lasers after a Scattershot        | Hold for 0.75 seconds                                            |
+
+Turrets and front mounts use the established firing clocks and stagger order. The
+flagship's mounts with the same weapon also keep [Crossbow's stagger](#needle-crossbow)
+between them.
 A ship's active mines across all its Mine Layers never exceed the mine limit in
 the enemy-only weapon table below.
 
@@ -622,6 +668,98 @@ by this contract.
 
 Required capital route guards are also authored, with separate roles from the
 named bosses.
+
+### Boss order
+
+Each galaxy's boss is harder than the one before it on the route, the optional
+bosses included. The measure is the shields lost in a fight: the damage a minute
+to a moving Ada, times the minutes to beat the boss, divided by her full shield.
+Measure the encounter as Ada meets it, with its escorts, swarm and allies, the
+usual equipment below, and shots fired from 170 to 270 world units. Archie's
+flagship is beaten when it surrenders.
+
+Measure two ways of flying. A careful Ada backs off when a ship or shot comes
+near. A stationary Ada weaves on one spot.
+
+- Hull HP rises from each boss to the next by at least the hull step below, the
+  flagship included. Correct a fight that is too hard or too easy with damage or
+  weapon spacing, never by breaking this order.
+- For a careful Ada, shields lost rise from each boss to the next by the step
+  below.
+- For a careful Ada, damage a minute as a share of her full shield never falls
+  from one boss to the next, so a longer fight alone does not make a boss harder.
+- For a stationary Ada, shields lost never fall from one boss to the next.
+- "Never falls" allows for chance in the test fights: a figure passes at the
+  share of the boss before given below.
+- Judge the final values on fresh fights, not the ones used to choose them, at
+  least the number below for each boss and way of flying. A figure misses when its
+  95% range lies wholly outside its limit. A careful step also misses when its
+  measured value is below the least measured step, and a worst second when its
+  measured value is over its limit by more than the margin below.
+- In the median fight, the worst single second takes at most the share of her
+  full shield below for a careful Ada, and less than the share below for a
+  stationary one, so a full shield outlasts that second.
+- Allies are optional, so the flagship is measured with two quest allies and no
+  project allies. With all five quest allies, the shields it costs never fall
+  below those of Cartwheel's boss, in either way of flying.
+
+Ada's usual equipment has Laser, Shield and Engine at the same level, and she
+fires only the Laser:
+
+| Galaxy    | Level | Full shield |
+| --------- | ----: | ----------: |
+| Sunflower |     1 |          10 |
+| Whirlpool |     2 |          15 |
+| Needle    |     2 |          15 |
+| Andromeda |     3 |          20 |
+| Cartwheel |     3 |          20 |
+| Phantom   |     4 |          25 |
+
+| Value          | Setting                                                                         | Used by    |
+| -------------- | ------------------------------------------------------------------------------- | ---------- |
+| At least 1.1   | Hull step: hull HP, as a multiple of the boss before                            | Boss order |
+| 1.2 to 1.6     | Careful Ada: shields lost, as a multiple of the boss before                     | Boss order |
+| 45             | Fresh fights for each boss and way of flying, at least                          | Boss order |
+| 1.1            | Least measured step for a careful Ada                                           | Boss order |
+| 5 points       | Largest measured excess over a worst-second limit                               | Boss order |
+| 95%            | Least share of the boss before that counts as not falling                       | Boss order |
+| 80%            | Careful Ada: damage in the worst second, as a share of her full shield, at most | Boss order |
+| Less than 100% | Stationary Ada: damage in the worst second, as a share of her full shield       | Boss order |
+
+### Boss approach
+
+A visible boss hull meter always means a fight. This applies to all six bosses,
+the optional ones included:
+
+- While its meter shows, a boss and its living escorts and swarm know where Ada
+  is, even behind rocks, and fire only with a clear sight of her.
+- While its hull is off Ada's screen, each of them flies straight at her and does not
+  steer around rocks. Away from the view it passes through them; near the view it
+  pushes through them by [contact by mass](rules.md#contact-by-mass). It goes around
+  rocks only once its hull is on her screen.
+- Off her screen, each flies round exclusion zones to reach her. While she is inside
+  one, it makes for the zone's edge nearest her.
+- A boss whose hull is off screen closes at its top speed. Once on screen it
+  returns to its siege speed and its [preferred range](#behaviours).
+- While the meter shows, the time with no enemy ship on screen and no enemy shot
+  in flight stays below the longest gap below, wherever Ada is within the
+  boss's [perception](rules.md#ranges), measured from the boss itself. Only Ada
+  flying away without pause can outrun it.
+- Whenever that time reaches the longest gap, the meter hides while the boss keeps
+  chasing, and returns once an enemy ship is on screen. A gap that long while she
+  waits, weaves or fights is still a defect.
+- The boss gives up when Ada leaves its perception, or by its home radius or
+  pursuit clock ([Finite pursuit](#finite-pursuit)). Losing sight of her alone
+  does not end the chase. The meter goes as the boss turns home, and returns when
+  it engages her again.
+- Archie's flagship keeps its siege speed and waypoint leash, so its escorts come
+  for her. The longest gap applies to it while an escort lives.
+- Crossbow's clear lane and firing sectors turn with neither ship: they keep the
+  approach bearing and are centred on Crossbow wherever it moves.
+
+| Value | Setting                                                             | Used by       |
+| ----: | ------------------------------------------------------------------- | ------------- |
+|    10 | Longest gap with no enemy ship on screen or shot in flight, seconds | Boss approach |
 
 ## Ambient admission
 
@@ -970,12 +1108,12 @@ his fleet.
 
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
-| Hull HP              | 320                        |
+| Hull HP              | 420                        |
 | Weapon mounts        | 8                          |
-| Surrender threshold  | 16 HP (5% of hull HP)      |
+| Surrender threshold  | 21 HP (5% of hull HP)      |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
-| `escort` fighters    | 8                          |
+| `escort` fighters    | 6                          |
 | Stardust on handover | 100                        |
 
 ## Finale allies
@@ -1126,9 +1264,11 @@ fire. The reunion, disk marker, release and pickup rules stay in force.
 
 Keep Cadence's optional site outside the Eye and the disk route. Fix a central
 approach bearing from the capital's home to the Eye exit. Mark the clear lane
-around that bearing. Alternate the two firing sectors, to either side of the
-approach bearing. Each sector has a readable warning, a window in which
-existing weapons can start attacks, and a switch to the other side, with the
+around that bearing. A firing sector lies to either side of the
+approach bearing. Each warning covers the sector Ada is in as it starts, or the one
+nearer to her when she is in the clear lane. She escapes by crossing to the other
+side or into the lane. Each sector has a readable warning, a window in which
+existing weapons can start attacks, and a pause before the next warning, with the
 angles and times in the table below. Preserve the lance's
 normal tracking and lock tell within its sector. Allow a shot
 to start only when its tell and firing fit in its active window. The lane
@@ -1149,17 +1289,18 @@ No attack leaves the marked sector or enters the clear lane:
   attack is under way for at least the share of the fight below. An attack is a
   tell, a beam or a shot in flight.
 
-| Value                    | Setting                                                   |
-| ------------------------ | --------------------------------------------------------- |
-| Clear lane               | Within 20 degrees on each side of the approach bearing    |
-| Firing sectors           | 20 to 110 degrees to either side of the approach bearing  |
-| Warning per sector       | 1 second                                                  |
-| Attack window per sector | 3 seconds                                                 |
-| Switch time              | 1 second                                                  |
-| Heavy Missile stagger    | At least 1 second between two mounts                      |
-| Other weapons' stagger   | At least 0.5 seconds between two mounts                   |
-| Attack share             | At least 30% of the fight, warnings and switches included |
-| Attack share distance    | 170 to 270 world units from Ada to Crossbow               |
+| Value                         | Setting                                                  |
+| ----------------------------- | -------------------------------------------------------- |
+| Clear lane                    | Within 20 degrees on each side of the approach bearing   |
+| Firing sectors                | 20 to 180 degrees to either side of the approach bearing |
+| Warning per sector            | 1 second                                                 |
+| Attack window per sector      | 4 seconds                                                |
+| Pause before the next warning | 0.5 seconds                                              |
+| Scattershot stagger           | At least 1 second between two mounts                     |
+| Heavy Missile stagger         | At least 1 second between two mounts                     |
+| Other weapons' stagger        | At least 0.5 seconds between two mounts                  |
+| Attack share                  | At least 30% of the fight, warnings and pauses included  |
+| Attack share distance         | 170 to 270 world units from Ada to Crossbow              |
 
 ### Andromeda: Pip's courier route
 

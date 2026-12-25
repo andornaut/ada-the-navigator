@@ -520,10 +520,10 @@ idle until Ada comes within the wake distance of the disk or hits one of its
 ships. A site too near an arrival moves, so that Ada does not wake the formation
 as she arrives.
 
-Once woken, or in a fight, Manta Dreadnought and its crew know where Ada is, even
-behind rocks, while she stays within Manta's [perception](rules.md#ranges) of the
-disk's site. They come for her around the rocks and fire only with a clear sight
-of her. One of them reaches her and attacks within the arrival time.
+Once woken, or in a fight, Manta Dreadnought and its crew know where Ada is and
+come for her by the [boss approach](ships.md#boss-approach), while she stays within
+[perception](rules.md#ranges) of Manta itself. One of them reaches her and attacks
+within the arrival time.
 
 This also repairs a save whose waypoint has neither. If Ada is already at the
 site, the formation enters from outside her view.
