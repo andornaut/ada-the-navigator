@@ -509,6 +509,14 @@ mount it carries by that number, front guns, lance cycle and mine drops included
 Tells, aim lines and damage per hit stay the same. Its escorts keep
 their own rates.
 
+Heavy Missile turrets on the six bosses fire at the share of their normal rate
+below, on top of the boss fire rate: divide their interval by both numbers. Every
+other weapon and ship is unaffected.
+
+| Value                         | Setting |
+| ----------------------------- | ------: |
+| Boss Heavy Missile rate share |     0.5 |
+
 | Boss                      | Boss fire rate |
 | ------------------------- | -------------: |
 | Hammer                    | To be measured |

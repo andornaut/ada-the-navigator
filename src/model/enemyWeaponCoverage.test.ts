@@ -46,11 +46,11 @@ it("materializes signature and boss weapons through admitted production actors",
     const weapons = new Set<EnemyWeapon>();
     // Every shared-weapon mount, fixed front guns included, fires at the galaxy's one rate, times
     // a boss's own.
-    const fireRate = bossFireRate(ROUTE_POSITION[galaxy], enemy.archetype, object.id);
     for (const { interval, level, weapon } of profiles) {
       const shared = weapon as Weapon;
       const rate = sharedRates[shared];
       if (rate !== undefined) {
+        const fireRate = bossFireRate(ROUTE_POSITION[galaxy], enemy.archetype, object.id, weapon);
         expect(interval).toBeCloseTo(weaponAt(shared, level).intervalSeconds / rate / fireRate, 12);
       }
       weapons.add(weapon);

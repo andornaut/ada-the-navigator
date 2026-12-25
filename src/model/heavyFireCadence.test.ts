@@ -67,7 +67,7 @@ describe("heavy fire clocks", () => {
     const cooldown = (hardpoint: string) =>
       next.state.hardpoints.find(({ id }) => id === hardpoint)!.cooldown;
     // One second at a fire rate of 1, less the step.
-    const gap = 1 / bossFireRate(6, "capital", PHANTOM_FLAGSHIP_ID);
+    const gap = 1 / bossFireRate(6, "capital", PHANTOM_FLAGSHIP_ID, "chargedLance");
     expect(cooldown("claw-right")).toBeCloseTo(gap - 0.01, 9);
     expect(cooldown("weapon-left") - cooldown("claw-right")).toBeCloseTo(gap, 9);
   });

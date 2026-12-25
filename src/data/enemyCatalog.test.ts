@@ -232,7 +232,7 @@ describe("enemy shot speed, fire rate and reach", () => {
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
   });
 
-  it("divides every mount's interval of the six bosses, and of no other ship, by one fire rate", () => {
+  it("divides every mount's interval of the six bosses, and of no other ship, by its fire rate", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id],
       [3, WHIRLPOOL_CAPITAL_BOSS.id],
@@ -244,16 +244,28 @@ describe("enemy shot speed, fire rate and reach", () => {
     for (const [galaxy, id] of bosses) {
       const divided = (shipId: string) =>
         enemyDefinition(galaxy, "capital", shipId).hardpoints.flatMap((part) =>
-          part.kind === "weapon" ? [enemyFireInterval(galaxy, part.fire) / part.fire.interval] : [],
+          part.kind === "weapon"
+            ? [
+                {
+                  rate: enemyFireInterval(galaxy, part.fire) / part.fire.interval,
+                  weapon: part.fire.weapon,
+                },
+              ]
+            : [],
         );
-      expect(new Set(divided("other"))).toEqual(new Set([1]));
-      const rate = bossFireRate(ROUTE_POSITION[galaxy], "capital", id);
+      expect(new Set(divided("other").map(({ rate }) => rate))).toEqual(new Set([1]));
+      const own = bossFireRate(ROUTE_POSITION[galaxy], "capital", id, "laser");
       const mounts = divided(id);
       expect(mounts.length).toBeGreaterThan(3);
-      for (const mount of mounts) {
-        expect(mount, id).toBeCloseTo(rate, 9);
+      // A boss's Heavy Missiles fire half as often; its Rapid Missiles do not.
+      for (const { rate, weapon } of mounts) {
+        expect(rate, `${id} ${weapon}`).toBeCloseTo(own * (weapon === "heavyMissile" ? 0.5 : 1), 9);
       }
+      const heavy = mounts.filter(({ weapon }) => weapon === "heavyMissile");
+      const carries = id === NEEDLE_CADENCE.id || id === CARTWHEEL_CLAIM.id;
+      expect(heavy, id).toHaveLength(carries ? 2 : 0);
     }
+    expect(bossFireRate(ROUTE_POSITION[2], "frigate", CARTWHEEL_CLAIM.id, "heavyMissile")).toBe(1);
   });
 
   it("gives every current enemy a fighting range of 400, its longest weapon reach", () => {

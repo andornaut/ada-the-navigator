@@ -1145,10 +1145,10 @@ export function mountedEnemyDefinition(
           ]
         : entry.hardpoints,
     };
-    const fireRate = bossFireRate(route, archetype, shipId);
     const withCadence = (fire: FireProfile): FireProfile => ({
       ...fire,
-      interval: enemyFireInterval(galaxy, fire) / fireRate,
+      interval:
+        enemyFireInterval(galaxy, fire) / bossFireRate(route, archetype, shipId, fire.weapon),
     });
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {
