@@ -336,16 +336,11 @@ describe("every movable enemy keeps moving", () => {
   it("reverses a request with no clear course and flips a patrol", () => {
     const definition = enemyCatalog.fighter;
     const state = spawn("fighter", "boxed", { x: 0, y: 0 }, { facing: { x: 1, y: 0 } });
-    const wall = {
-      clear: (pose: { position: Vec }) => pose.position.x <= 0,
-      escape: () => null,
-      obstacleSpeed: 0,
-    };
-    const box = {
-      clear: (pose: { position: Vec }) => pose.position.x === 0 && pose.position.y === 0,
-      escape: () => null,
-      obstacleSpeed: 0,
-    };
+    const beside = { away: { x: -1, y: 0 }, gap: 100 };
+    const wall = ({ position }: { position: Vec }) =>
+      position.x <= 0 ? beside : { ...beside, gap: -1 };
+    const box = ({ position }: { position: Vec }) =>
+      position.x === 0 && position.y === 0 ? beside : { ...beside, gap: -1 };
     expect(
       steerAroundObstacles(definition.physics, wall, dt, definition.physics.maxSpeed, state, {
         x: 0.5,
@@ -375,7 +370,10 @@ describe("every movable enemy keeps moving", () => {
     const { state, velocity } = stepEnemy(
       definition,
       observation([guard], {
-        navigationQuery: { clear: () => false, escape: () => null, obstacleSpeed: 0 },
+        navigationQuery: ({ position }) => ({
+          away: { x: -1, y: 0 },
+          gap: position.x === 0 && position.y === 0 ? 100 : -1,
+        }),
         player: { x: 1500, y: 0 },
         summonTarget: { x: 1500, y: 0 },
         summoned: true,
@@ -389,11 +387,10 @@ describe("every movable enemy keeps moving", () => {
   it("holds its chosen turn between choices and drops it at a choice with no obstacle", () => {
     const definition = enemyCatalog.fighter;
     const state = spawn("fighter", "boxed", { x: 0, y: 0 }, { facing: { x: 1, y: 0 } });
-    const box = {
-      clear: (pose: { position: Vec }) => pose.position.x === 0 && pose.position.y === 0,
-      escape: () => null,
-      obstacleSpeed: 0,
-    };
+    const box = ({ position }: { position: Vec }) => ({
+      away: { x: -1, y: 0 },
+      gap: position.x === 0 && position.y === 0 ? 100 : -1,
+    });
     const chosen = stepEnemy(definition, { ...observation([state]), navigationQuery: box }, state);
     expect(chosen.state.avoidTurn).toBe(Math.PI);
     // A held step asks nothing and flies the same turn from its request.

@@ -191,13 +191,9 @@ describe("a boss that Ada's rocks hide her from", () => {
 
   it("asks for a way around rocks only once its hull is on screen", () => {
     let asked = 0;
-    const navigationQuery = {
-      clear: () => {
-        asked++;
-        return false;
-      },
-      escape: () => null,
-      obstacleSpeed: 0,
+    const navigationQuery = () => {
+      asked++;
+      return { away: { x: -1, y: 0 }, gap: 100 };
     };
     const far = hidden({ x: 900, y: 0 });
     let state = far.step({ navigationQuery, pursuit: "closes" });

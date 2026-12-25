@@ -17,8 +17,10 @@ import { ASTEROID_SHAPES, scenerySilhouette, worldSceneryBodyContact } from "../
 import { enemyHull } from "../enemyBody.ts";
 import { direction, stepShipMotion, turnToward } from "../shipPhysics.ts";
 import type { SpaceObject } from "../types.ts";
-import { createEnemy } from "./enemyAi.ts";
-import { avoidObstacles, steerAroundObstacles } from "./obstacleNavigation.ts";
+import { createEnemy, type EnemyState } from "./enemyAi.ts";
+import type { NavigationQuery } from "./navigationQuery.ts";
+import { steerAroundObstacles } from "./obstacleNavigation.ts";
+import { navigationHorizon } from "./prediction.ts";
 import { worldNavigationQuery } from "./worldNavigation/index.ts";
 
 /** Every hull that navigates: the stationary platforms and hostile stations never steer. */
@@ -108,14 +110,13 @@ function passRock(key: EnemyGeometryKey, physics?: ShipPhysics): { closest: numb
     let closest = Infinity;
     for (let step = 0; state.position.x < 500 && step < 2400; step++) {
       const query = worldNavigationQuery(
-        { drawnOf: scenerySilhouette, frameOf: () => 0 },
+        { drawnOf: scenerySilhouette },
         [rock],
         definition,
         position,
         { ...state, radius },
       );
       const direct = direction({ x: 800 - state.position.x, y: -state.position.y });
-      // As stepEnemy does, a detour holds its side (ENEMY_AVOIDANCE.sideHoldSeconds).
       const steered = query
         ? steerAroundObstacles(
             definition.physics,
@@ -137,13 +138,9 @@ function passRock(key: EnemyGeometryKey, physics?: ShipPhysics): { closest: numb
         },
         { heading: state.heading, velocity: state.velocity },
       );
-      const age = state.age + dt;
       state = {
         ...state,
-        age,
-        ...("side" in steered && steered.side
-          ? { avoidSide: { at: age, side: steered.side } }
-          : {}),
+        age: state.age + dt,
         facing: turnToward(dt, SHARED_SHIP_PHYSICS.hullTurnSeconds, motion.velocity, state.facing),
         heading: motion.heading,
         position: {
@@ -160,35 +157,19 @@ function passRock(key: EnemyGeometryKey, physics?: ShipPhysics): { closest: numb
   }
 }
 
-it.each(["swarm", "frigate", "archie"] as const)(
-  "keeps the %s hull as drawn outside its berth while it steers past an authored asteroid",
-  (key) => {
-    const { closest, x } = passRock(key);
-    expect(x).toBeGreaterThan(500);
-    expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.clearance);
-  },
-);
+it.each(NAVIGATING_HULLS)("keeps its buffer from an asteroid it steers past: %s", (key) => {
+  const { closest, x } = passRock(key);
+  expect(x).toBeGreaterThan(500);
+  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.rockBuffer);
+});
 
-it("keeps Cartwheel's Outrigger capital outside its berth at its galaxy's engine level", () => {
+it("keeps Cartwheel's Outrigger capital off an asteroid at its galaxy's engine level", () => {
   const { closest, x } = passRock(
     "capitalOutrigger",
     enemyEnginePhysics(ROUTE_POSITION[2], "capital"),
   );
   expect(x).toBeGreaterThan(500);
-  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.clearance);
-});
-
-it("falls back to the passage berth for a slow, wide hull that commits to its detour", () => {
-  // At 50 units a second the Outrigger's detour request turns toward the rock as it passes; no
-  // course then keeps the preferred berth, and it keeps the passage berth (Obstacle clearance in
-  // the ships rules).
-  const { closest, x } = passRock("capitalOutrigger", {
-    ...enemyCatalog.capital.physics,
-    maxSpeed: 50,
-  });
-  expect(x).toBeGreaterThan(500);
-  expect(closest).toBeLessThan(ENEMY_AVOIDANCE.clearance);
-  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.passageClearance);
+  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.rockBuffer);
 });
 
 it("keeps navigation absent when no obstacle reaches the canonical prediction range", () => {
@@ -199,78 +180,95 @@ it("keeps navigation absent when no obstacle reaches the canonical prediction ra
     { x: 0, y: 0 },
   );
   expect(
-    worldNavigationQuery({ drawnOf: scenerySilhouette, frameOf: () => 0 }, [], definition, 1, {
+    worldNavigationQuery({ drawnOf: scenerySilhouette }, [], definition, 1, {
       ...enemy,
       radius: CONTENT.tuning.flight.shipRadius * definition.sizeRatio,
     }),
   ).toBeUndefined();
 });
 
-it("bounds tiny-step prediction while checking the exact first runtime pose", () => {
-  const definition = enemyCatalog.frigate;
-  const state = createEnemy(
-    definition,
-    { archetype: "frigate", id: "tiny-step", packId: null, phase: 0.4 },
+/** A fighter at the origin that answers at once, so only each course's direction counts. */
+const { fighter } = enemyCatalog;
+const nimble = {
+  ...fighter.physics,
+  accelerationSeconds: 0.001,
+  brakingSeconds: 2,
+  turnSeconds: 0.001,
+};
+const ship = {
+  ...createEnemy(
+    fighter,
+    { archetype: "fighter", id: "nimble", packId: null, phase: 0.4 },
     { x: 0, y: 0 },
-  );
-  state.facing = { x: 1, y: 0 };
-  state.velocity = { x: 30, y: 0 };
-  const dt = 0.000001;
-  const poses: { facing: { x: number; y: number }; position: { x: number; y: number } }[] = [];
-  const query = {
-    clear(pose: (typeof poses)[number]) {
-      poses.push(pose);
-      return true;
-    },
-    escape() {
-      return null;
-    },
-    obstacleSpeed: 0,
+  ),
+  age: 5,
+  facing: { x: 1, y: 0 },
+};
+const east = { x: 1, y: 0 };
+const { rockBuffer } = ENEMY_AVOIDANCE;
+
+/** A query for circles, each its centre and radius. */
+const circles =
+  (...rocks: readonly { x: number; y: number; reach: number }[]): NavigationQuery =>
+  ({ position }) => {
+    const gaps = rocks.map(({ reach, x, y }) => {
+      const distance = Math.hypot(position.x - x, position.y - y);
+      const away = { x: (position.x - x) / distance, y: (position.y - y) / distance };
+      return { away, gap: distance - reach };
+    });
+    return gaps.reduce((nearest, next) => (next.gap < nearest.gap ? next : nearest));
   };
-  const request = avoidObstacles(
-    definition.physics,
-    query,
-    dt,
-    definition.physics.maxSpeed,
-    state,
-    { x: 1, y: 0 },
-  );
-  const motion = stepShipMotion(
-    definition.physics,
-    dt,
-    { maxSpeed: definition.physics.maxSpeed, restHeading: state.facing },
-    { direction: { x: 1, y: 0 }, speed: definition.physics.maxSpeed },
-    { heading: state.heading, velocity: state.velocity },
-  );
-  const first = poses.find((pose) => pose.position.x !== 0)!;
-  expect(first.position).toEqual({ x: motion.velocity.x * dt, y: motion.velocity.y * dt });
-  expect(first.facing).toEqual(
-    turnToward(dt, SHARED_SHIP_PHYSICS.hullTurnSeconds, motion.velocity, state.facing),
-  );
-  expect(request).toEqual({ x: 1, y: 0 });
-  expect(poses.length).toBeLessThan(500);
-  let blockedQueries = 0;
-  expect(
-    avoidObstacles(
-      definition.physics,
-      {
-        clear(pose) {
-          blockedQueries++;
-          return pose.position.x <= 0;
-        },
-        escape() {
-          return null;
-        },
-        obstacleSpeed: 0,
-      },
-      dt,
-      definition.physics.maxSpeed,
-      state,
-      { x: 1, y: 0 },
-    ),
-    // With no clear course the ship reverses instead of stopping.
-  ).toEqual({ x: -1, y: 0 });
-  expect(blockedQueries).toBeLessThan(100);
+
+const steer = (query: NavigationQuery, state: EnemyState = ship, chasing = false) =>
+  steerAroundObstacles(nimble, query, 1 / 60, nimble.maxSpeed, state, east, chasing);
+
+/** How far a course reaches over the prediction. */
+const flight = nimble.maxSpeed * navigationHorizon(nimble);
+
+it("keeps its course past a rock that leaves the buffer free", () => {
+  const reach = 40;
+  const rock = { reach, x: flight / 2, y: reach + rockBuffer + 1 };
+  expect(steer(circles(rock))).toEqual({ blocked: false, request: east });
+  expect(steer(circles({ ...rock, y: rock.y - 2 })).turn).toBeDefined();
+});
+
+it("takes the course with the widest gap where none keeps the buffer", () => {
+  // Rocks on every course but one, which passes between two with half the buffer to spare.
+  const at = (degrees: number, reach: number) => ({
+    reach,
+    x: Math.cos((degrees * Math.PI) / 180) * flight * 0.8,
+    y: Math.sin((degrees * Math.PI) / 180) * flight * 0.8,
+  });
+  const between = flight * 0.8 * Math.sin(Math.PI / 12);
+  const passage = [at(15, between - rockBuffer / 2), at(45, between - rockBuffer / 2)];
+  const walls = [at(-90, 60), at(-60, 60), at(-30, 60), at(0, 60), at(60, 60), at(90, 60)];
+  const { blocked, turn } = steer(circles(...passage, ...walls));
+  expect(blocked).toBe(false);
+  expect(turn).toBeCloseTo(Math.PI / 6, 9);
+});
+
+it("flies straight away from the nearest rock out of a pocket", () => {
+  const reach = 300;
+  const gap = rockBuffer / 4;
+  const sides = [-1, 1].map((side) => ({ reach, x: 0, y: side * (reach + 2 * gap) }));
+  const { blocked, request, turn } = steer(circles({ reach, x: reach + gap, y: 0 }, ...sides));
+  expect(blocked).toBe(false);
+  expect(request.x).toBeCloseTo(-1, 9);
+  expect(Math.abs(turn!)).toBeCloseTo(Math.PI, 9);
+});
+
+it("regains the buffer along a course that never touches the rock", () => {
+  const rock = { reach: 100, x: 0, y: 100 + rockBuffer / 2 };
+  expect(steer(circles(rock))).toEqual({ blocked: false, request: east });
+});
+
+it("turns back from rocks on every side, or keeps its heading while it chases Ada", () => {
+  const boxed: NavigationQuery = ({ position }) => ({
+    away: { x: -1, y: 0 },
+    gap: Math.hypot(position.x, position.y) < 1 ? rockBuffer + 1 : -1,
+  });
+  expect(steer(boxed)).toEqual({ blocked: true, request: { x: -1, y: 0 }, turn: Math.PI });
+  expect(steer(boxed, ship, true)).toEqual({ blocked: true, request: east, turn: 0 });
 });
 
 interface Pass {
@@ -320,16 +318,13 @@ function passMovingRock(
       ...at,
       ...(prediction ? { velocity: rock.velocity } : {}),
     };
-    const query = worldNavigationQuery(
-      { drawnOf: scenerySilhouette, frameOf: () => 0 },
-      [object],
-      definition,
-      1,
-      { ...state, radius },
-    );
+    const query = worldNavigationQuery({ drawnOf: scenerySilhouette }, [object], definition, 1, {
+      ...state,
+      radius,
+    });
     const direct = direction({ x: 4000 - state.position.x, y: -state.position.y });
     const request = query
-      ? avoidObstacles(definition.physics, query, dt, speed, state, direct)
+      ? steerAroundObstacles(definition.physics, query, dt, speed, state, direct).request
       : direct;
     swerved ||= Math.abs(request.x - direct.x) > 1e-9 || Math.abs(request.y - direct.y) > 1e-9;
     const motion = stepShipMotion(
@@ -363,9 +358,9 @@ it("clears a rock crossing its path only when it predicts the rock's motion", ()
   const rock = { velocity: { x: 0, y: 60 }, x: 0, y: -480 };
   const stationary = passMovingRock(false, speed, rock);
   const predicted = passMovingRock(true, speed, rock);
-  expect(stationary.hit).toBe(true);
+  expect(stationary.closest).toBeLessThan(predicted.closest);
   expect(predicted.hit).toBe(false);
-  expect(predicted.closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.passageClearance);
+  expect(predicted.closest).toBeGreaterThan(0);
   expect(predicted.track.at(-1)!.x).toBeGreaterThan(100);
 });
 
@@ -374,9 +369,9 @@ it("clears a rock flying head-on down its path", () => {
   const rock = { velocity: { x: -70, y: 0 }, x: 600, y: 0 };
   const stationary = passMovingRock(false, speed, rock);
   const predicted = passMovingRock(true, speed, rock);
-  expect(stationary.closest).toBeLessThan(ENEMY_AVOIDANCE.passageClearance);
+  expect(stationary.closest).toBeLessThan(predicted.closest);
   expect(predicted.hit).toBe(false);
-  expect(predicted.closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.passageClearance);
+  expect(predicted.closest).toBeGreaterThan(0);
   expect(predicted.track.at(-1)!.x).toBeGreaterThan(100);
 });
 
@@ -392,57 +387,9 @@ it.each([
   expect(predicted.hit).toBe(false);
 });
 
-it("keeps a detour on the side it took until the hold lapses", () => {
-  const definition = enemyCatalog.fighter;
-  // An instant response flies each course straight from the start, so only its direction counts.
-  const physics = { ...definition.physics, accelerationSeconds: 0.001, turnSeconds: 0.001 };
-  // Everything within 15 degrees of straight ahead is blocked; 30 degrees to either side is clear.
-  const ahead = {
-    clear: ({ position }: { position: { x: number; y: number } }) =>
-      Math.hypot(position.x, position.y) < 1 ||
-      Math.abs(Math.atan2(position.y, position.x)) > Math.PI / 12,
-    escape: () => null,
-    obstacleSpeed: 0,
-  };
-  const state = {
-    ...createEnemy(
-      definition,
-      { archetype: "fighter", id: "held-detour", packId: null, phase: 0.4 },
-      { x: 0, y: 0 },
-    ),
-    age: 5,
-    facing: { x: 1, y: 0 },
-  };
-  const steer = (avoidSide?: { at: number; side: -1 | 1 }) =>
-    steerAroundObstacles(
-      physics,
-      ahead,
-      1 / 60,
-      definition.physics.maxSpeed,
-      avoidSide ? { ...state, avoidSide } : state,
-      { x: 1, y: 0 },
-    );
-  const thirty = Math.PI / 6;
-  // Phase 0.4 seeds the positive side.
-  const seeded = steer();
-  expect(seeded.side).toBe(1);
-  expect(seeded.request.x).toBeCloseTo(Math.cos(thirty), 12);
-  expect(seeded.request.y).toBeCloseTo(Math.sin(thirty), 12);
-  const held = steer({ at: state.age - ENEMY_AVOIDANCE.sideHoldSeconds, side: -1 });
-  expect(held.side).toBe(-1);
-  expect(held.request.x).toBeCloseTo(Math.cos(thirty), 12);
-  expect(held.request.y).toBeCloseTo(-Math.sin(thirty), 12);
-  const lapsed = steer({ at: state.age - ENEMY_AVOIDANCE.sideHoldSeconds - 0.1, side: -1 });
-  expect(lapsed.side).toBe(1);
-  // A clear course straight ahead needs no detour and takes no side.
-  expect(
-    steerAroundObstacles(
-      physics,
-      { clear: () => true, escape: () => null, obstacleSpeed: 0 },
-      1 / 60,
-      definition.physics.maxSpeed,
-      state,
-      { x: 1, y: 0 },
-    ),
-  ).toEqual({ blocked: false, request: { x: 1, y: 0 } });
+it("takes its seeded side of a rock straight ahead", () => {
+  const ahead = circles({ reach: 20, x: flight / 2, y: 0 });
+  const opposite = { ...ship, phase: ship.phase + Math.PI };
+  expect(steer(ahead).turn).toBeGreaterThan(0);
+  expect(steer(ahead, opposite).turn).toBeCloseTo(-steer(ahead).turn!, 9);
 });

@@ -88,7 +88,6 @@ import {
   drawnOf,
   enemyRadiusForFlight,
   FLIGHT_START,
-  frameOf,
   OFFSCREEN_STEP_DISTANCE,
   OFFSCREEN_STEP_SECONDS,
   questGuardPlacementContext,
@@ -279,10 +278,7 @@ function enemySees(flight: FlightState, perception: number, object: SpaceObject)
 const CONTACT_PUSH_SPEED = 720;
 
 /** The widest detour the steering grid offers, in radians, with room for rounding. */
-const WIDEST_DETOUR =
-  ((Math.ceil(ENEMY_AVOIDANCE.steeringDirections / 4) - 1) * Math.PI * 2) /
-    ENEMY_AVOIDANCE.steeringDirections +
-  1e-9;
+const WIDEST_DETOUR = Math.PI / 2 + 1e-9;
 
 /**
  * Whether the ship in `slot` of the stepped order chooses its obstacle course in the slice that
@@ -542,7 +538,7 @@ export function enemies(
         ? spacingRadius(ROUTE_POSITION[flight.galaxy], state) + ENEMY_KEEP_MOVING.edgeGap
         : null;
     // A ship near Ada holds its obstacle course between its turns to choose one. A turn beyond
-    // the widest detour that is no reversal leaves a berth the ship lost, which each step checks.
+    // the widest detour that is no reversal flies out of a rock buffer, which each step checks.
     const turn = Math.abs(state.avoidTurn ?? 0);
     const courseHeld =
       near &&
@@ -556,11 +552,7 @@ export function enemies(
             {
               ...flightWorldContext(flight),
               drawnOf: (entry) => drawnOf(flight, entry),
-              frameOf: (entry) => frameOf(flight, entry),
-              // A miner checks its traced rock at the edge gap instead of the avoidance berths.
-              ...(minerOffset !== null && state.miner?.rock
-                ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
-                : {}),
+              ...(minerOffset !== null && state.miner?.rock ? { tracedId: state.miner.rock } : {}),
             },
             scenery,
             definition,

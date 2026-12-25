@@ -214,7 +214,12 @@ describe("keep moving in flight", () => {
 
   it("stands Phantom's drones down to a home patrol without fire once the flagship is salvaged", () => {
     const model = flightModel(6, { x: 9000, y: 0 });
+    // The region's own rocks and ships are cleared, so nothing pushes the drone into Ada.
+    stepModel(model);
     const flight = model.state.flight!;
+    flight.objects = flight.objects.filter(
+      (object) => object.kind !== "rock" && object.kind !== "enemy",
+    );
     flight.phantom = {
       allies: [],
       allyTurn: 0,

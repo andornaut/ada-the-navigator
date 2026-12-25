@@ -15,26 +15,23 @@ export const ENEMY_STRAFE = {
 } as const;
 
 /**
- * Navigation-only world-space hull clearance and bounded prediction resolution. A ship near Ada
- * chooses its course every `courseSeconds`, ships taking turns, and holds the chosen turn from its
- * request between choices; one leaving a berth it has lost chooses at each step. A detour side, once
- * taken, is tried first until `sideHoldSeconds` after the ship last needed it, so a ship passing a
- * rock keeps to one side of it. Prediction integrates each course at the runtime step, at most
- * `integrationSteps` steps over its horizon, and checks clearance at `predictionSamples` poses;
- * near a berth it checks every integrated pose between them, unless they are at most
- * `sweepResolution` world units apart relative to the obstacles.
+ * Navigation-only world-space clearances. Guards, patrols and planned routes keep `clearance` or
+ * `passageClearance` from what they pass, in `directions` around it. Steering keeps the circle
+ * around a ship `rockBuffer` from the circle around a rock, each at its farthest drawn reach, where
+ * some course does. A ship near Ada chooses its course every `courseSeconds`, ships taking turns,
+ * and holds the chosen turn from its request between choices; one flying straight out of a buffer
+ * chooses at each step. Prediction flies each course in the next runtime step and up to
+ * `integrationSteps` equal steps over the rest of its horizon, and checks the gap after each.
  */
 export const ENEMY_AVOIDANCE = {
   clearance: 80,
   courseSeconds: 1 / 15,
   directions: 16,
-  integrationSteps: 32,
+  integrationSteps: 8,
   lookAheadScale: 1.25,
   passageClearance: 40,
-  predictionSamples: 12,
-  sideHoldSeconds: 1,
+  rockBuffer: 40,
   steeringDirections: 12,
-  sweepResolution: 2,
 } as const;
 
 /** Existing steering thresholds and frequency, independent of catalog speed and amplitude. */

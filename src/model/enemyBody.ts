@@ -347,10 +347,9 @@ const SHIP_HULL_LIMIT = 1024;
 
 /**
  * An enemy's hull as drawn (enemyHull) for any facing, resolving its geometry once per ship, route
- * position and turret aim, for the many poses one ship's navigation checks. A mount without an aim
- * faces with the hull.
+ * position and turret aim. A mount without an aim faces with the hull.
  */
-export function enemyHullByFacing(
+function enemyHullByFacing(
   enemy: Pick<EnemyState, "archetype"> & Partial<Pick<EnemyState, "id" | "aim" | "hullProfile">>,
   position?: RoutePosition,
 ): (facing: Vec) => Parts | null {

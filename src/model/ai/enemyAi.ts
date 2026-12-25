@@ -122,11 +122,6 @@ export interface EnemyState {
   aim: Point | null;
   archetype: EnemyActorKind;
   /**
-   * The side of the last obstacle detour the ship took and the age it took it at; within
-   * ENEMY_AVOIDANCE.sideHoldSeconds that side is tried first (steerAroundObstacles).
-   */
-  avoidSide?: { at: number; side: -1 | 1 };
-  /**
    * The turn, in radians, from the ship's request to the obstacle course it last chose; absent
    * when it chose its request. It holds until the ship next chooses (ENEMY_AVOIDANCE.courseSeconds).
    */
@@ -1921,9 +1916,6 @@ export function stepEnemy(
       next.avoidTurn = steered.turn;
     }
     request = steered.request;
-    if (steered.side) {
-      next.avoidSide = { at: next.age, side: steered.side };
-    }
     // A patroller with no clear course flips its patrol direction instead of stopping.
     if (
       steered.blocked &&

@@ -356,7 +356,6 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
       )) ||
     !(value.patrolFlip === undefined || patrolFlip(value.age as number, value.patrolFlip)) ||
     !(value.circleFlip === undefined || patrolFlip(value.age as number, value.circleFlip)) ||
-    !(value.avoidSide === undefined || patrolFlip(value.age as number, value.avoidSide)) ||
     !(value.inView === undefined || value.inView === true) ||
     // A held obstacle course is a turn of at most half a circle either way.
     !(

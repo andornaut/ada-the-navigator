@@ -129,7 +129,7 @@ const STAGES: readonly (readonly [string, string])[] = [
   ["locked jump refused", "5ebc317067c08af0"],
   ["first flight", "2a33b1b645fd24ea"],
   ["Sunflower flown", "23ebba9dbc01264c"],
-  ["Sunflower complete", "d2c1dfee49cc5700"],
+  ["Sunflower complete", "2055fdb44f65988f"],
   ["Sunflower station", "68145833327989c0"],
   ["galaxy 2 flown", "dff036e41d2d5133"],
   ["galaxy 2 station", "8084263f41860cee"],
