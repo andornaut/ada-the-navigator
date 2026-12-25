@@ -473,13 +473,13 @@ parts.
 
 | Craft                 | Job subject    | Manifest ids                          | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | --------------------- | -------------- | ------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-glider`     | a stuck glider | `craft-stranded-glider-{k}`           |   120 |    52.5 | one                      |  `#b0a2cc` 1.24:1 |  9.49:1 |
+| `stranded-glider`     | a stuck saucer | `craft-stranded-glider-{k}`           |   120 |    52.5 | one                      |  `#b0a2cc` 1.24:1 |  9.49:1 |
 | `stranded-needle-pod` | a pod          | `craft-stranded-needle-pod-{k}-{a,b}` |    88 |    38.5 | `a` lit, `b` dim, 700 ms |  `#e9e3da` 1.49:1 |  9.49:1 |
 
 Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
 9.49:1 on the field, which carries its silhouette.
 
-- Stuck glider: a flying saucer, a lavender lens-shaped disc with a large glass
+- Stuck saucer: a flying saucer, a lavender lens-shaped disc with a large glass
   dome on a navy collar, ten yellow lights round the disc and a navy tow lug on
   the bow rim. No engines or wings; it reads apart from
   [Elder Loom's saucer](#elder-looms-saucer) by its lavender hull, larger dome

@@ -191,7 +191,7 @@ in `lightField.keylined`). The other galaxies' craft:
 | --------- | ------------------------------------------------------------------ |
 | Sunflower | [Seed pod and scrap barge](outposts.md#stranded-craft)             |
 | Whirlpool | [Current skimmer and shell pod](whirlpool.md#stranded-craft)       |
-| Needle    | [Stuck glider and spool pod](needle.md#stranded-craft)             |
+| Needle    | [Stuck saucer and spool pod](needle.md#stranded-craft)             |
 | Andromeda | [Lost courier and drifting lamp buoy](andromeda.md#stranded-craft) |
 | Phantom   | [Traveler's pod](phantom.md#stranded-craft)                        |
 
