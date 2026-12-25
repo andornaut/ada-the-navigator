@@ -2593,7 +2593,7 @@ Ada, the same on every device; otherwise it is off screen.
   debris pass through rocks, stations, platforms, wrecks and each other. Ships fly
   straight to where they are going, with no obstacle steering or peer separation,
   and exclusion zones and the Needle channel do not stop them.
-- Two objects collide while at least one of them is near the view. A ship near the
+- Objects that can collide do so while at least one of them is near the view. A ship near the
   view steers around obstacles and peers and keeps out of exclusion zones and the
   channel as usual.
 - A ship or moving rock that comes near the view while it overlaps another object,
@@ -2609,13 +2609,13 @@ Ada, the same on every device; otherwise it is off screen.
 
 ### Contact by mass
 
-When an enemy, ally or story craft that can move meets a rock or another such
-craft, both respond as two rocks do: each side's mass is its drawn area, and the
+When an enemy ship that can move meets a rock, both respond as two rocks do: each side's mass is its drawn area, and the
 pair keeps the [ricochet](#space-encounters-and-feedback) share of its closing speed. A capital barely gives way to a
 small rock, and the rock takes most of the bounce. A static rock struck by a ship
 drifts and settles as a struck rock does. No contact raises a ship above its own top speed or a
 rock above its size's speed. Ada's own bounces and [closing hull impacts](#flight-and-combat)
-keep their rules, and nothing moves a hostile station or turret platform.
+keep their rules, and nothing moves a hostile station or turret platform. Enemy
+ships that meet slide past each other. Allies and story craft pass through rocks.
 
 ### Crowded Sunflower sites
 
