@@ -13,7 +13,7 @@ import { nearView } from "./contactView.ts";
 import type { Contact } from "./convex.ts";
 import { coveredContact } from "./rockPassage.ts";
 import type { SpaceObject } from "./types.ts";
-import { type WorldContext, worldDistance, wrapPoint } from "./world/index.ts";
+import { worldApart, type WorldContext, worldDistance, wrapPoint } from "./world/index.ts";
 
 /** Flight ids of planned moving rocks, which arrival disks also absorb. */
 export const MOVING_ROCK_PREFIX = "moving:";
@@ -184,11 +184,21 @@ export function ricochetRocks(
     .filter((object) => ricochetRock(object) && within(object, TOUCH_MARGIN))
     .sort((a, b) => (a.id < b.id ? -1 : 1));
   const near = rocks.map((rock) => within(rock));
+  // Most pairs are far apart, so each rock's reach is found once and rules those out first.
+  const reaches = rocks.map(reachOf);
   for (let pass = 0; pass < RICOCHET_PASSES; pass++) {
     let touched = false;
     for (let first = 0; first < rocks.length; first++) {
       for (let second = first + 1; second < rocks.length; second++) {
-        if (!near[first] && !near[second]) {
+        if (
+          (!near[first] && !near[second]) ||
+          worldApart(
+            context.world,
+            rocks[first]!,
+            rocks[second]!,
+            reaches[first]! + reaches[second]!,
+          )
+        ) {
           continue;
         }
         const pair = [rocks[first]!, rocks[second]!] as const;
