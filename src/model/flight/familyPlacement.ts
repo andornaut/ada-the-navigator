@@ -5,6 +5,7 @@ import { CHARTING_RADIUS } from "../../data/world.ts";
 import {
   type Current,
   pointOnCurrent,
+  worldCurrentsByCell,
   worldCurrentsNear,
   worldNearestOnCurrent,
 } from "../currents.ts";
@@ -65,9 +66,13 @@ export function familyLead(world: WorldContext, marlo: Vec, point: Vec): number 
 /**
  * The family's sites beside a current that leads back to Marlo, the longest lead first. Each
  * keeps the story place distances and the destination clearances (gameplay/rules.md "Features at
- * story places"); its formation is still to be fitted.
+ * story places"); its formation is still to be fitted. An undefined entry ends a piece of the
+ * search with no site.
  */
-export function* familyCurrentSites(content: GameContent, flight: FlightState): Iterable<Vec> {
+export function* familyCurrentSites(
+  content: GameContent,
+  flight: FlightState,
+): Iterable<Vec | undefined> {
   const chapter = STORY_PLACES[GALAXY]!;
   const placed = new Map(placedStoryPlaces(flight, chapter.places));
   placed.delete(FAMILY);
@@ -78,7 +83,12 @@ export function* familyCurrentSites(content: GameContent, flight: FlightState): 
   const world = flightWorldContext(flight);
   const { least, most } = FAMILY_CURRENT_DISTANCE;
   const sites: { lead: number; point: Vec }[] = [];
-  for (const current of worldCurrentsNear(world, GALAXY, STORY_SPACING.longestLeg + most, marlo)) {
+  const reach = STORY_SPACING.longestLeg + most;
+  for (const current of worldCurrentsByCell(world, GALAXY, reach, marlo)) {
+    yield undefined;
+    if (!current) {
+      continue;
+    }
     const inner = Math.max(least, current.width / 2 + CURRENTS.clearance) + INSET;
     const outer = most - INSET;
     for (let arc = 0; arc <= current.length; arc += ARC_STEP) {
@@ -109,6 +119,8 @@ export function* familyCurrentSites(content: GameContent, flight: FlightState): 
   for (const { point } of sites) {
     if (destinationClear(content, others, point)) {
       yield point;
+    } else {
+      yield undefined;
     }
   }
 }

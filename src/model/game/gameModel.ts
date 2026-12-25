@@ -157,28 +157,20 @@ import { exploredPercent, FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
   beginArrivalGrace,
   carryPickup,
-  createUnpopulatedFlight,
   dockFlight,
-  drawFirstStorySite,
   dronesNear,
   ensureDestination,
   ensureDestinationAt,
-  ensureRememberedDestination,
   ensureStation,
   holdCartwheelClaimField,
   inDockRange,
+  type Loadout,
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
   placeHuntingPack,
-  planRequiredCartwheelRoute,
-  planRequiredWhirlpoolRoutes,
-  populateFlight,
-  populateRequiredChapterFlight,
-  populateRequiredFlight,
   questGuardPlacementContext,
   recoverExplorationWreck,
-  replanRequiredFlight,
   reserveAndromedaRelaySite,
   routeBlocked,
   stepFlight,
@@ -187,7 +179,6 @@ import {
   undockFlight,
   whirlpoolSounderActor,
 } from "../flight/index.ts";
-import { initializeGalaxyGeography } from "../galaxyGeography.ts";
 import { liveEnemy } from "../geography.ts";
 import {
   acknowledgeHostileStationIdentification,
@@ -382,7 +373,6 @@ import {
   type WeaponChoice,
 } from "../weapons.ts";
 import {
-  CURRENT_FLIGHT_TOPOLOGY,
   flightEncounterSeed,
   flightWorldContext,
   periodicWorldGrid,
@@ -446,6 +436,12 @@ import {
   projectJobScenery,
 } from "./jobNavigation.ts";
 import { projectJobText } from "./jobText.ts";
+import {
+  LaunchDraws,
+  launchFlight,
+  type LaunchInputs,
+  LaunchPreparation,
+} from "./launchPreparation.ts";
 import {
   currentStoryPlace,
   type LocalMapContext,
@@ -819,6 +815,9 @@ export class GameModel {
   private readonly content: GameContent;
   private readonly saveRestore: SaveRestore;
   private readonly entropy: Entropy;
+  private readonly draws: LaunchDraws;
+  /** The launch `prepareJump` began. */
+  private preparation: LaunchPreparation | undefined;
   private readonly talk: ConversationDirector;
   private shieldOreShortage: object | undefined;
   /** The explored record Astra's story lead was last checked for in this flight. */
@@ -972,7 +971,8 @@ export class GameModel {
       targetObject: (flight, id) => this.targetObject(flight, id),
       trackedTargets: this.trackedTargets,
     };
-    this.entropy = entropy;
+    this.draws = new LaunchDraws(entropy);
+    this.entropy = this.draws.draw;
     this.saveRestore = saveRestore;
     const restored = saveRestore.restoreGameSave(content, saved);
     this.state = restored ?? newGameState();
@@ -3553,12 +3553,11 @@ export class GameModel {
     );
   }
   /** During a flight its loadout is authoritative; the economy mirrors it. */
-  private pullLoadout(): void {
+  private pullLoadout(economy = this.state.economy): void {
     const flight = this.state.flight;
     if (!flight) {
       return;
     }
-    const economy = this.state.economy;
     economy.ownedWeapons = [...ensureOwnedWeapons(flight)];
     economy.weapon = flight.weapon;
     economy.levels = structuredClone(flight.levels);
@@ -3570,6 +3569,15 @@ export class GameModel {
     }
     for (const weapon of UPGRADE_WEAPONS) {
       economy.ammo[weapon] = flight.ammo[weapon];
+    }
+  }
+  /** The ore aboard an ending flight, kept for the next one or lost. */
+  private pullCargo(cargo: "keep" | "lose", economy = this.state.economy): void {
+    const aboard = this.state.flight?.cargo ?? 0;
+    if (cargo === "keep" && aboard > 0) {
+      economy.cargo = aboard;
+    } else {
+      delete economy.cargo;
     }
   }
   private grantPickupAmmo(weapon: UpgradeWeapon): void {
@@ -4469,88 +4477,75 @@ export class GameModel {
       prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
     }
   }
+  private launchInputs(galaxy: GalaxyNumber, loadout: Loadout): Omit<LaunchInputs, "draw"> {
+    return {
+      bossPlacement: this.bossPlacement,
+      content: this.content,
+      // Only a save that has never launched has drawn no galaxy's map yet.
+      firstFlight:
+        !this.state.flight &&
+        Object.values(this.state.progress).every(
+          ({ explored, geography }) => (geography?.seed ?? null) === null && !explored,
+        ),
+      galaxy,
+      loadout,
+      pendingPanel: this.whirlpoolPendingPanel,
+      previousSeed: this.state.flight ? flightEncounterSeed(this.state.flight) : this.previousSeed,
+    };
+  }
+  /**
+   * Starts preparing the launch that `jump` makes for the galaxy map's selection, while a warp
+   * covers it. The game's state stays as it is until `jump`, which uses the preparation or
+   * launches at once without it.
+   */
+  prepareJump(): void {
+    this.dropPreparation();
+    const galaxy = this.galaxyMapSelection;
+    if (
+      galaxy === null ||
+      !this.isUnlocked(galaxy) ||
+      this.galaxyMapStays ||
+      this.suspendedInteraction
+    ) {
+      return;
+    }
+    const loadout = structuredClone(this.state.economy);
+    if (this.state.flight) {
+      this.pullCargo("keep", loadout);
+      this.pullLoadout(loadout);
+    }
+    this.preparation = new LaunchPreparation(
+      this.launchInputs(galaxy, loadout),
+      this.state.progress[galaxy],
+      this.draws,
+    );
+  }
+  /**
+   * Does pieces of the prepared launch, at least one, until `spent` says the frame's share is
+   * used; false once none is left.
+   */
+  continueJumpPreparation(spent: () => boolean): boolean {
+    return this.preparation?.continueWhile(spent) ?? false;
+  }
+  private dropPreparation(): void {
+    this.preparation?.drop();
+    this.preparation = undefined;
+  }
   private launch(): void {
     this.pickupFeedback = [];
-    // Only a save that has never launched has drawn no galaxy's map yet.
-    const firstFlight = Object.values(this.state.progress).every(
-      ({ explored, geography }) => (geography?.seed ?? null) === null && !explored,
-    );
-    const geography = initializeGalaxyGeography(this.entropy, this.current);
-    const randomSeed = this.entropy();
-    const seed = randomSeed === this.previousSeed ? (randomSeed + 1) >>> 0 : randomSeed;
-    this.previousSeed = seed;
-    const flight = createUnpopulatedFlight(
-      this.content,
-      this.state.selectedGalaxy,
-      geography.seed,
-      this.state.economy,
-      seed,
-    );
-    flight.topology = CURRENT_FLIGHT_TOPOLOGY;
-    if (firstFlight) {
-      flight.awaitsSteering = true;
+    const galaxy = this.state.selectedGalaxy;
+    const prepared = this.preparation?.take(galaxy, this.current);
+    this.preparation = undefined;
+    if (prepared) {
+      this.state.progress[galaxy] = prepared.progress;
     }
-    drawFirstStorySite(this.content, this.current, flight);
-    if (flight.galaxy === 1 && !this.current.questComplete) {
-      const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));
-      const planned = populateRequiredFlight(this.content, this.current, sites, flight);
-      // Remembered positions that leave a guard no room give way to new ones; these sites are
-      // all undiscovered. The one Astra's lead shows gives way last.
-      if (
-        planned.status === "blocked" &&
-        (!this.current.storyLead ||
-          replanRequiredFlight(this.content, this.current, sites, flight, this.current.storyLead)
-            .status === "blocked") &&
-        replanRequiredFlight(this.content, this.current, sites, flight).status === "blocked"
-      ) {
-        // Uncaught, this reaches the crash screen, which stops saving: the last save resumes.
-        throw new RangeError(
-          `No clear guard formation for required Sunflower site ${planned.siteId}`,
-        );
-      }
-    } else if (flight.galaxy === 1) {
-      populateRequiredChapterFlight(this.content, this.current, flight, () => {
-        for (const id of this.current.known) {
-          ensureRememberedDestination(this.content, this.current, id, flight);
-        }
-        prepareSunflowerBoss(this.bossPlacement, this.current, flight);
-      });
-    } else if (flight.galaxy === 2) {
-      populateRequiredChapterFlight(this.content, this.current, flight, () => {
-        planRequiredCartwheelRoute(this.content, this.current, flight);
-        prepareCartwheelClaim(this.bossPlacement, this.current, flight);
-      });
-    } else if (flight.galaxy === 3) {
-      populateRequiredChapterFlight(this.content, this.current, flight, () => {
-        for (const id of this.current.known) {
-          if (id !== "holodisk") {
-            ensureRememberedDestination(this.content, this.current, id, flight);
-          }
-        }
-        const pending = this.current.sounder?.phase;
-        planRequiredWhirlpoolRoutes(this.content, this.current, flight, [
-          ...(this.current.questComplete
-            ? []
-            : galaxyRoute(3).filter((id) => !this.current.known.includes(id))),
-          ...(!this.current.holodisk && pending !== "away" && pending !== "resolved"
-            ? ["holodisk"]
-            : []),
-        ]);
-        prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
-      });
-    } else if (flight.galaxy === 4 || flight.galaxy === 5 || flight.galaxy === 6) {
-      populateRequiredChapterFlight(this.content, this.current, flight, () => {
-        const context = { content: this.content, flight, progress: this.current };
-        chapterRuntime(flight.galaxy)?.init?.(context);
-        if (flight.galaxy === 4) {
-          prepareNeedleBoss(this.bossPlacement, context);
-        } else if (flight.galaxy === 5) {
-          prepareRedact(this.bossPlacement, context);
-        }
-      });
-    } else {
-      populateFlight(this.content, this.current, flight);
-    }
+    const flight =
+      prepared?.flight ??
+      launchFlight(
+        { ...this.launchInputs(galaxy, this.state.economy), draw: this.entropy },
+        this.current,
+      );
+    this.previousSeed = flightEncounterSeed(flight);
     beginArrivalGrace(this.content, flight);
     this.state.flight = flight;
     delete this.state.economy.cargo;
@@ -4727,11 +4722,7 @@ export class GameModel {
           this.current.claim = { ...claim, actor, phase: "away" };
         }
       }
-      if (cargo === "keep" && flight.cargo > 0) {
-        this.state.economy.cargo = flight.cargo;
-      } else {
-        delete this.state.economy.cargo;
-      }
+      this.pullCargo(cargo);
     }
     this.resetActivity(this.state.selectedGalaxy);
     // A story scene still due its line replays at the hub on the next flight.
@@ -5033,6 +5024,8 @@ export class GameModel {
     ) {
       return false;
     }
+    // The jump it was for did not happen.
+    this.dropPreparation();
     this.dropStrandedInteraction();
     if (input.use && this.suspendedInteraction) {
       // Reopening the card is a Use action that opens it, which danger refuses.

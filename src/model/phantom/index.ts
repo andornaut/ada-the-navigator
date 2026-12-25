@@ -5,6 +5,7 @@ export {
   beforeStepPhantom,
   choosePhantom,
   initPhantom,
+  initPhantomPieces,
   phantomAction,
   phantomBlockadeAdmits,
   phantomBlockadeSignal,

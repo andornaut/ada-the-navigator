@@ -30,6 +30,7 @@ import {
   syncFlightRegion,
 } from "../flight/index.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
+import { type Pieces, runPieces } from "../pieces.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import type {
   DialogueState,
@@ -225,13 +226,21 @@ function spawnGroup(
 }
 /** Initializes only a new flight; saved flight battle state is not restarted on Continue. */
 export function initPhantom(context: PhantomContext): void {
+  runPieces(initPhantomPieces(context));
+}
+/** `initPhantom` in pieces: a settlement or an enemy group each. */
+export function* initPhantomPieces(context: PhantomContext): Pieces {
   if (context.flight.galaxy !== 6 || stateOf(context)) {
     return;
   }
   const progress = progressOf(context);
-  const settlements = PHANTOM_DESTINATIONS.map((id) =>
-    ensureRememberedDestination(context.content, context.progress, id, context.flight),
-  );
+  const settlements: SpaceObject[] = [];
+  for (const id of PHANTOM_DESTINATIONS) {
+    settlements.push(
+      ensureRememberedDestination(context.content, context.progress, id, context.flight),
+    );
+    yield;
+  }
   const state: PhantomFlight = {
     allies: [],
     allyTurn: 0,
@@ -296,6 +305,7 @@ export function initPhantom(context: PhantomContext): void {
           settlement.id,
         ),
       );
+      yield;
     }
     state.blockades[settlement.id] = ids;
   }

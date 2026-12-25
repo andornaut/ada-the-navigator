@@ -11,10 +11,12 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import {
   type Current,
   pointOnCurrent,
+  worldCurrentsByCell,
   worldCurrentsNear,
   worldNearestOnCurrent,
 } from "../currents.ts";
 import { hostileStationSites } from "../hostileStations/index.ts";
+import type { Pieces } from "../pieces.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
 import { canonicalPosition, flightWorldContext, worldDistance } from "../world/index.ts";
 import { destinationClear, destinationCrowded } from "./destinationPlacement.ts";
@@ -76,16 +78,25 @@ export function firstStorySiteClear(
 
 /**
  * The save's ordered sites for the galaxy's drawn first story place: every clear position in
- * range is equally likely, on a current's centre line in a galaxy with currents.
+ * range is equally likely, on a current's centre line in a galaxy with currents. An undefined
+ * entry ends a piece of the search with no site.
  */
-export function* firstStorySites(content: GameContent, flight: FlightState): Iterable<Vec> {
+export function* firstStorySites(
+  content: GameContent,
+  flight: FlightState,
+): Iterable<Vec | undefined> {
   const next = randomStream(flight.seed, `first-story-place:${flight.galaxy}`);
   const { least, most } = FIRST_STORY_DISTANCE;
-  const currents = CURRENTS.galaxies.includes(flight.galaxy)
-    ? worldCurrentsNear(flightWorldContext(flight), flight.galaxy, most, { x: 0, y: 0 }).filter(
-        traps,
-      )
-    : null;
+  const currents: Current[] | null = CURRENTS.galaxies.includes(flight.galaxy) ? [] : null;
+  if (currents) {
+    const world = flightWorldContext(flight);
+    for (const current of worldCurrentsByCell(world, flight.galaxy, most, { x: 0, y: 0 })) {
+      if (current && traps(current)) {
+        currents.push(current);
+      }
+      yield undefined;
+    }
+  }
   const open = (current: Current) => current.length - 2 * CURRENTS.fade;
   const total = currents?.reduce((sum, current) => sum + open(current), 0) ?? 0;
   if (currents && total <= 0) {
@@ -114,6 +125,8 @@ export function* firstStorySites(content: GameContent, flight: FlightState): Ite
     canonicalPosition(flight, point);
     if (firstStorySiteClear(content, flight, point)) {
       yield point;
+    } else {
+      yield undefined;
     }
   }
 }
@@ -134,11 +147,11 @@ function held(progress: GalaxyProgress, id: string): boolean {
  * holds a position keeps it. Any other site that breaks the rules gives way to a drawn one, and the
  * later places Ada has not found, measured from it, are planned again.
  */
-export function drawFirstStorySite(
+export function* drawFirstStorySite(
   content: GameContent,
   progress: GalaxyProgress,
   flight: FlightState,
-): void {
+): Pieces {
   const id = FIRST_STORY_PLACES[flight.galaxy];
   if (id === undefined || held(progress, id)) {
     return;
@@ -147,7 +160,13 @@ export function drawFirstStorySite(
   if (saved && firstStorySiteClear(content, flight, saved)) {
     return;
   }
-  const [point] = firstStorySites(content, flight);
+  let point: Vec | undefined;
+  for (point of firstStorySites(content, flight)) {
+    if (point) {
+      break;
+    }
+    yield;
+  }
   if (!point) {
     throw new RangeError(`No clear site for first story place ${id}`);
   }

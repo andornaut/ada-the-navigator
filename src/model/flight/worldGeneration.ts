@@ -56,6 +56,7 @@ import {
 } from "../oreFields.ts";
 import { nextPhantomBatchReserved } from "../phantom/reservations/index.ts";
 import { discoveryCacheReach } from "../pickupBody.ts";
+import { type Pieces, runPieces } from "../pieces.ts";
 import { requiredRouteGeometry } from "../requiredRouteGeometry.ts";
 import { requiredWorldPopulation } from "../requiredWorldReservations.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
@@ -167,12 +168,44 @@ export function generate(
   flight: FlightState,
   view?: { viewportHeight?: number; viewportWidth?: number },
 ): void {
+  if (!prepareGeneration(content, point, flight, view)) {
+    return;
+  }
+  const existing = generateChunks(content, point, flight);
+  // Encounter cells roll around Ada alone.
+  runPieces(rollEncounterCells(content, point, existing, cartwheelHubKnown, flight));
+}
+
+/** The world `generate` makes around a point, its rocks planned a few layers a piece. */
+export function* generatePieces(
+  content: GameContent,
+  point: Vec,
+  cartwheelHubKnown: boolean,
+  flight: FlightState,
+): Pieces {
+  if (!prepareGeneration(content, point, flight)) {
+    return;
+  }
+  yield;
+  yield* warmChunks(content, point, flight);
+  const existing = generateChunks(content, point, flight);
+  yield;
+  yield* rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
+}
+
+/** Everything a point's chunks keep clear of, or false while the flight generates nothing. */
+function prepareGeneration(
+  content: GameContent,
+  point: Vec,
+  flight: FlightState,
+  view?: { viewportHeight?: number; viewportWidth?: number },
+): boolean {
   if (
     planningRequiredWorld.has(flight) ||
     initializingRequiredChapter.has(flight) ||
     !nextPhantomBatchReserved(flight)
   ) {
-    return;
+    return false;
   }
   worldActivateFlightRegion(flightWorldContext(flight), content, point, flight);
   ensureStations(point, flight);
@@ -180,9 +213,42 @@ export function generate(
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
   ensureWreckGuards(content, flight);
-  const existing = generateChunks(content, point, flight);
-  // Encounter cells roll around Ada alone.
-  rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
+  return true;
+}
+
+/** The chunks within two of a point that the flight has not generated. */
+function freshChunks(grid: WorldGrid, point: Vec, flight: FlightState): Vec[] {
+  const generated = generatedChunks(flight);
+  return [...worldCellsNear(grid, grid.pitch * GENERATED_CELLS, point)].filter(
+    (cell) => !generated.has(worldCellKey(grid, cell)),
+  );
+}
+
+/**
+ * Plans the rocks of a point's fresh chunks, a few layers a piece, for the `generateChunks` that
+ * follows to take.
+ */
+function* warmChunks(content: GameContent, point: Vec, flight: FlightState): Pieces {
+  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
+  const cells = freshChunks(grid, point, flight);
+  if (!cells.length) {
+    return;
+  }
+  const from = spawnMemos.get(flight);
+  const { region } = rockRegion(content, grid, cells, point, flight);
+  const state: Warmed = {
+    done: false,
+    from,
+    key: worldCellKey(grid, worldCellAt(grid, point)),
+    recorded: false,
+    region: { ...region, memo: from?.clone() ?? new SpawnMemo() },
+  };
+  warmed.set(flight, state);
+  while (!state.done) {
+    yield;
+    warmLayers(flight, state, LAUNCH_LAYERS);
+  }
+  yield;
 }
 
 /** Generates the chunks around a point and returns the ids then loaded. */
@@ -195,13 +261,7 @@ export function generateChunks(content: GameContent, point: Vec, flight: FlightS
   combat(flight);
   // Chunks within two of Ada's generate; a chunk's record lapses once any of it lies beyond the
   // simulation radius (geography.ts), so no content it held streams out while it is recorded.
-  const fresh: Vec[] = [];
-  for (const cell of worldCellsNear(grid, grid.pitch * GENERATED_CELLS, point)) {
-    const key = worldCellKey(grid, cell);
-    if (!generated.has(key)) {
-      fresh.push(cell);
-    }
-  }
+  const fresh = freshChunks(grid, point, flight);
   // The new chunks' rocks are planned together, which shares the neighbourhood they depend on;
   // each plans as it would alone.
   const planned = plannedRocks(content, grid, fresh, point, flight);
@@ -452,6 +512,9 @@ function rockRegion(
 /** Rock layers planned ahead in one step. */
 const WARM_LAYERS = 2;
 
+/** Rock layers planned in one piece of a launch. */
+const LAUNCH_LAYERS = 12;
+
 /** A flight's rock layers planned ahead of the chunks Ada is heading for. */
 interface Warmed {
   /** Whether no layer remains to plan. */
@@ -521,15 +584,18 @@ function warmNextChunks(content: GameContent, grid: WorldGrid, point: Vec, fligh
     warmed.set(flight, state);
     return;
   }
-  if (state.done) {
-    return;
+  if (!state.done) {
+    warmLayers(flight, state, WARM_LAYERS);
   }
-  // The copy, the record and the first layers each take their own step.
+}
+
+/** Plans at most `layers` more; the copy, the record and the first layers each take their own step. */
+function warmLayers(flight: FlightState, state: Warmed, layers: number): void {
   state.done = warmRegion(
     flightRockRules(flight),
     { encounter: flightEncounterSeed(flight), world: flight.seed },
     state.region,
-    state.recorded ? WARM_LAYERS : 0,
+    state.recorded ? layers : 0,
   );
   state.recorded = true;
 }
@@ -591,13 +657,13 @@ function encounterLoaded(flight: FlightState, packId: string): boolean {
  * whether it holds a group, its kind and size and its anchor offset. A cell's record lapses once
  * its centre is beyond the simulation radius and none of its group is loaded.
  */
-function rollEncounterCells(
+function* rollEncounterCells(
   content: GameContent,
   point: Vec,
   existing: Set<string>,
   cartwheelHubKnown: boolean,
   flight: FlightState,
-): void {
+): Pieces {
   const rules = flightSpawnRules(flight);
   const lattice = rules.lattice;
   if (!lattice) {
@@ -637,6 +703,7 @@ function rollEncounterCells(
       (flight.encounterCells ??= {})[key] = group.length
         ? placeAmbientGroup(content, key, group, existing, cartwheelHubKnown, flight)
         : null;
+      yield;
     }
   }
 }

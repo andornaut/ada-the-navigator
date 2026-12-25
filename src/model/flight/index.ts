@@ -40,6 +40,7 @@ import {
 } from "../hostileStations/placement/index.ts";
 import { stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
+import type { Pieces } from "../pieces.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
 import { updateRockPassage } from "../rockPassage.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
@@ -146,7 +147,7 @@ import {
   type RequiredRoutePlanningResult,
   routePlacementRandom,
 } from "./requiredRoutes.ts";
-import { generate, generateChunks } from "./worldGeneration.ts";
+import { generate, generateChunks, generatePieces } from "./worldGeneration.ts";
 export {
   admitRedactEncounter,
   holdCartwheelClaimField,
@@ -186,6 +187,7 @@ export {
   type RequiredRoutePlanningResult,
   restoreWhirlpoolSounder,
   spawnQuestFrigateAt,
+  whirlpoolRoutePieces,
 } from "./requiredRoutes.ts";
 export { PLATFORM_FACING, platformEscortIds, sitePlatformId } from "./worldGeneration.ts";
 
@@ -658,6 +660,30 @@ export function populateFlight(
   flight: FlightState,
 ): void {
   generate(content, flight.player, flight.galaxy === 2 && progress.known.includes("hub"), flight);
+  placeKnownDestinations(content, progress, flight);
+}
+
+/** `populateFlight` in pieces. */
+export function* populateFlightPieces(
+  content: GameContent,
+  progress: Pick<GalaxyProgress, "known" | "requiredSites">,
+  flight: FlightState,
+): Pieces {
+  yield* generatePieces(
+    content,
+    flight.player,
+    flight.galaxy === 2 && progress.known.includes("hub"),
+    flight,
+  );
+  yield;
+  placeKnownDestinations(content, progress, flight);
+}
+
+function placeKnownDestinations(
+  content: GameContent,
+  progress: Pick<GalaxyProgress, "known" | "requiredSites">,
+  flight: FlightState,
+): void {
   for (const id of progress.known) {
     const point = progress.requiredSites?.[id];
     if (point) {
@@ -685,7 +711,52 @@ export function populateRequiredChapterFlight(
   populateFlight(content, progress, flight);
 }
 
+/** `populateRequiredChapterFlight` in pieces. */
+export function* populateRequiredChapterPieces(
+  content: GameContent,
+  progress: GalaxyProgress,
+  flight: FlightState,
+  initialize: Pieces,
+): Pieces {
+  initializingRequiredChapter.add(flight);
+  try {
+    yield* initialize;
+  } finally {
+    initializingRequiredChapter.delete(flight);
+  }
+  yield;
+  yield* populateFlightPieces(content, progress, flight);
+}
+
 export function populateRequiredFlight(
+  content: GameContent,
+  progress: GalaxyProgress,
+  siteIds: readonly string[],
+  flight: FlightState,
+): RequiredRoutePlanningResult {
+  const result = reserveRequiredFlight(content, progress, siteIds, flight);
+  if (result.status === "planned") {
+    populateFlight(content, progress, flight);
+  }
+  return result;
+}
+
+/** `populateRequiredFlight` in pieces. */
+export function* populateRequiredFlightPieces(
+  content: GameContent,
+  progress: GalaxyProgress,
+  siteIds: readonly string[],
+  flight: FlightState,
+): Pieces<RequiredRoutePlanningResult> {
+  const result = reserveRequiredFlight(content, progress, siteIds, flight);
+  if (result.status === "planned") {
+    yield;
+    yield* populateFlightPieces(content, progress, flight);
+  }
+  return result;
+}
+
+function reserveRequiredFlight(
   content: GameContent,
   progress: GalaxyProgress,
   siteIds: readonly string[],
@@ -699,7 +770,6 @@ export function populateRequiredFlight(
     const site = result.sites.find((candidate) => candidate.id === plan.siteId)!;
     storeRequiredPlan(progress, flight, { leader: plan.leader, site, support: [...plan.support] });
   }
-  populateFlight(content, progress, flight);
   return result;
 }
 
@@ -731,6 +801,9 @@ export function replanRequiredFlight(
   let result: RequiredRoutePlanningResult = { siteId: siteIds[0]!, status: "blocked" };
   let tries = REPLAN_DRAWS;
   for (const point of draws) {
+    if (point === undefined) {
+      continue;
+    }
     const replanned: GalaxyProgress = {
       ...progress,
       requiredSites: { ...kept, ...(point ? { [first!]: point } : {}) },
