@@ -1085,6 +1085,20 @@ of that part.” She follows with the current instruction in the same dialogue.
 A hooked craft offers no Use reminder. Astra still gives the initial tow
 confirmation and handoff guidance.
 
+## Go home lines
+
+Astra says one of these the first time [Go home](rules.md#go-home) shows in each
+galaxy, in the in-flight box:
+
+| Galaxy    | Astra                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| Sunflower | The outposts have each other now. Let's go home, Ada. Press {useIcon} when you're ready.              |
+| Whirlpool | Marlo's family is together again. Let's go home to yours. Press {useIcon} when you're ready.          |
+| Needle    | The Eye is lit, and we have the disk. Let's go home, Ada. Press {useIcon} when you're ready.          |
+| Andromeda | The beacon is guiding everyone again. Let's find our own way home. Press {useIcon} when you're ready. |
+| Cartwheel | Mica has friends at the hub now. Let's go home and see yours. Press {useIcon} when you're ready.      |
+| Phantom   | We found every last disk. Let's go home, Ada. Press {useIcon} when you're ready.                      |
+
 ## Repeated mechanical Use briefs
 
 PARTY is Astra when the interaction has no person to address. Show Astra's
@@ -1919,7 +1933,8 @@ or replay rewards.
 - Galaxy map: Galaxy {number}; Earth (marker label); one destination action
   reading Jump to {galaxy}, Stay in {galaxy} (on the galaxy Ada is flying in),
   Jump to Earth, or Stay on Earth (at boarding). A locked selection action reads
-  "Progress the story to unlock" exactly. A locked galaxy's name and text: ...
+  "Progress the story to unlock" exactly, or "Go home to Earth to unlock" when only the
+  home resolution of the galaxy before it is left. A locked galaxy's name and text: ...
 - Earth panel: kicker Home, title Earth, text "Ada’s life on Earth. Time here
   stands still while she’s aboard the ship."
 - Galaxy names and flavor text, in route order:
@@ -2007,6 +2022,7 @@ kilometer scale unchanged.
 | `jobNamed`               | Job: {label}                              | Accessible name of the local map's Job button when it links to a job                         |
 | `track`                  | Track                                     | Tracking button when the target is not tracked                                               |
 | `untrack`                | Untrack                                   | Tracking button when the target is tracked                                                   |
+| `goHome`                 | Go home                                   | Accessible name of Use when it offers [Go home](rules.md#go-home)                            |
 | `objectives`             | Objectives                                | Accessible name of the objective list in Quest details                                       |
 | `flightLog`              | Flight log                                | Quests button, page title and accessible name of the scrolling log                           |
 | `exchangeAmountOre`      | Spend {cost} Stardust to get {amount} ore | Accessible name and tooltip of a Buy ore amount                                              |
@@ -2087,25 +2103,27 @@ with the shared refusal feedback ([Rules](rules.md#flight-and-combat)). Each
 line says what to do, not what is refused. With several variants, each refusal
 draws one other than the last shown.
 
-| Case                                          | Astra's lines                                                                                                                                                                                                                  | Replaces                               |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's clear these attackers before we stop." / "Break away from the fight first. Then we can stop." | `travelUnavailable`, `dockCombat`      |
-| Required guards still near the place          | "Those guards won't let us near. Let's clear them first." / "The guards are still out there. Let's deal with them, then dock."                                                                                                 | `dockGuarded`                          |
-| Outside Talk range                            | "We're a bit far out. Let's fly closer." / "Closer, Ada. We're not in range yet."                                                                                                                                              | `dockRange`                            |
-| Another interaction already open              | "One thing at a time. Let's finish this first."                                                                                                                                                                                | `dockUnavailable`                      |
-| Travel here while towing                      | "Let's get this craft to safety first." / "A jump would leave this craft behind. Let's tow it home first."                                                                                                                     | `towTravel`                            |
-| Travel here while carrying a delivery         | "Let's deliver this first, then we can jump." / "Someone's waiting for this cargo. Let's drop it off first."                                                                                                                   | `carryTravel`                          |
-| A locked galaxy on the galaxy map             | "My memory of that galaxy isn't back yet. Let's keep helping here."                                                                                                                                                            | `galaxyLockedAction` as a press answer |
+| Case                                          | Astra's lines                                                                                                                                                                                                                  | Replaces                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's clear these attackers before we stop." / "Break away from the fight first. Then we can stop." | `travelUnavailable`, `dockCombat`          |
+| Required guards still near the place          | "Those guards won't let us near. Let's clear them first." / "The guards are still out there. Let's deal with them, then dock."                                                                                                 | `dockGuarded`                              |
+| Outside Talk range                            | "We're a bit far out. Let's fly closer." / "Closer, Ada. We're not in range yet."                                                                                                                                              | `dockRange`                                |
+| Another interaction already open              | "One thing at a time. Let's finish this first."                                                                                                                                                                                | `dockUnavailable`                          |
+| Travel here while towing                      | "Let's get this craft to safety first." / "A jump would leave this craft behind. Let's tow it home first."                                                                                                                     | `towTravel`                                |
+| Travel here while carrying a delivery         | "Let's deliver this first, then we can jump." / "Someone's waiting for this cargo. Let's drop it off first."                                                                                                                   | `carryTravel`                              |
+| A locked galaxy on the galaxy map             | "My memory of that galaxy isn't back yet. Let's keep helping here."                                                                                                                                                            | `galaxyLockedAction` as a press answer     |
+| A locked galaxy that a visit home unlocks     | "My memory of that galaxy isn't back yet. Let's go home to Earth first."                                                                                                                                                       | `galaxyLockedHomeAction` as a press answer |
 
 The maps keep a short disabled label on the refused row, reworded to say what
 to do:
 
-| Case          | Map label                       |
-| ------------- | ------------------------------- |
-| In danger     | "Get clear of the fight first"  |
-| Towing        | "Tow the craft to safety first" |
-| Carrying      | "Deliver your cargo first"      |
-| Locked galaxy | "Progress the story to unlock"  |
+| Case                                    | Map label                       |
+| --------------------------------------- | ------------------------------- |
+| In danger                               | "Get clear of the fight first"  |
+| Towing                                  | "Tow the craft to safety first" |
+| Carrying                                | "Deliver your cargo first"      |
+| Locked galaxy                           | "Progress the story to unlock"  |
+| Locked galaxy, only the visit home left | "Go home to Earth to unlock"    |
 
 An offered Local Map Travel action shows “Not enough Stardust” when Ada
 cannot pay the displayed price and no other Travel reason applies.

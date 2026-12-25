@@ -458,7 +458,8 @@ it sits on Sunflower, the only open galaxy, with "Jump to Sunflower" as the
 action. Tab focuses every galaxy marker in route order, then Earth and the
 destination action, with the close X last. Tapping, or focusing with Tab, a locked marker shows its
 panel while the ship stays on its open galaxy; the action then reads "Progress
-the story to unlock", is unavailable and refuses with the shared refusal
+the story to unlock", or "Go home to Earth to unlock" when only the home resolution
+of the galaxy before it on the route is left. It is unavailable and refuses with the shared refusal
 feedback. Left or Right returns the panel to the ship's galaxy. A panel under
 the chart shows the selected galaxy's "Galaxy {number}", its name, a small
 screenshot and one line of flavor text. Earth is a selectable marker centered
@@ -1303,7 +1304,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Astra gives a brief hint about the place or the current objective. Hints
   come only from that press, never from approach alone. A hint reveals nothing
   undiscovered and leaves quest progress unchanged.
-- Use shows only within interaction range of a target. A closed conversation
+- Use shows only within interaction range of a target, except
+  [Go home](#go-home). A closed conversation
   card stays reopenable through Use only while Ada is within Talk range of the
   place where it opened. Leaving that range drops the card and its saved
   pending state, and the place offers its normal action on the next visit. A
@@ -2036,6 +2038,30 @@ reward. An already charted landmark cannot pay again. Existing loot at
 environmental wreck sites follows the [wreck Scan rules](quests.md#actionable-scan-results).
 The Use target, callout, map and direction indicator refer to the same landmark
 and charted state.
+
+### Go home
+
+Once a galaxy's holodisk and space quest are done and its home resolution is
+not, Use offers Go home, with an Earth symbol:
+
+- It is the last choice. It shows only when Use has nothing else to offer: no
+  action, repeat Scan, Quest details, answer or hint for a place in range. It has
+  no target, so no in-world Use icon shows with it.
+- It hides in danger, while Ada tows a craft or carries a job or activity item,
+  and while a conversation card, story scene or cue plays.
+- A press opens the galaxy map with Earth selected and "Jump to Earth" as the
+  action. The press alone never ends the flight. Close X, back and Escape return
+  to the flight.
+- It stays through Continue and later flights in that galaxy until the home
+  resolution ends, which also unlocks the next galaxy. Landing on Earth does not
+  remove it by itself, and it never returns for that galaxy.
+- The first time it shows in each galaxy, Astra says that galaxy's
+  [go home line](player-copy.md#go-home-lines), once per save. The line is a
+  chapter story cue, exempt from the conversation gap. If it is not shown, it
+  waits for the next time Go home shows.
+- Phantom offers it too, though no galaxy follows.
+
+### Encounter pacing and travel
 
 Required events and undiscovered quest destinations, except those with a
 [position drawn per save](#first-story-place), spawn ahead of Ada in chunks
