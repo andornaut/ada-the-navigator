@@ -62,7 +62,6 @@ export function createUnpopulatedFlight(
     visited: {},
     // An empty saved selection starts the flight on Laser.
     weapon: shotsLeft(loadout.weapon, loadout) === 0 ? "laser" : loadout.weapon,
-    weaponSwitchFor: 0,
     world: { notables: {}, version: 1 },
   };
   markVisited(flight.visited, "0,0");

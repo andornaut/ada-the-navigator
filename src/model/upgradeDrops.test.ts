@@ -329,7 +329,6 @@ describe("collecting an upgrade pickup", () => {
     }
     flight.ownedWeapons = [...full.ownedWeapons];
     flight.levels = structuredClone(full.levels);
-    flight.weaponSwitchFor = 0;
     model.state.economy.paints = [...ECONOMY.paintOrder];
     flight.objects = [
       { ...flight.player, hp: 1, id: "drop:1", kind: "pickup", radius: 10, upgrade: true },

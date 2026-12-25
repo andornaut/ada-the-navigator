@@ -1718,7 +1718,6 @@ describe("ammo pickup scene drain", () => {
     const active = model.state.flight!;
     active.ownedWeapons = ["multiLaser"];
     active.weapon = "multiLaser";
-    active.weaponSwitchFor = 0;
     active.ammo.multiLaser = 5;
     active.objects = [
       { ...active.player, ammoPack: true, hp: 1, id: "drop:1", kind: "pickup", radius: 10 },

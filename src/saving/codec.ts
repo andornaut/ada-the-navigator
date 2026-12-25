@@ -1715,7 +1715,6 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
         "fireCooldown",
         "freshDistance",
         "nextId",
-        "weaponSwitchFor",
       ].every((k) => isNonnegative(f[k])) ||
       !rechargeState(f) ||
       (f.awaitsSteering !== undefined && f.awaitsSteering !== true) ||

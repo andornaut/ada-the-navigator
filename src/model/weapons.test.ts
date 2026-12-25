@@ -105,7 +105,6 @@ describe("owned upgrade weapons", () => {
   it("does not duplicate ownership when collecting the same upgrade repeatedly", () => {
     const model = launched();
     pickup(model, "rapidMissile");
-    model.state.flight!.weaponSwitchFor = 0;
     expect(model.selectWeapon("laser")).toBe(true);
     pickup(model, "rapidMissile");
     pickup(model, "rapidMissile");
@@ -127,7 +126,6 @@ describe("owned upgrade weapons", () => {
   it("jumps home on laser depletion despite reserves, preserving story and upgrades for a fresh flight", () => {
     const model = launched();
     pickup(model, "multiLaser");
-    model.state.flight!.weaponSwitchFor = 0;
     expect(model.selectWeapon("laser")).toBe(true);
     const flight = model.state.flight!;
     const seed = flight.seed;
@@ -179,10 +177,8 @@ describe("owned upgrade weapons", () => {
     expect(model.save()).toBe(saved);
     expect(model.selectWeapon("laser")).toBe(true);
     expect(model.state.flight!.ownedWeapons).toEqual(["scattershot"]);
-    model.state.flight!.weaponSwitchFor = 0.75;
     model.state.flight!.fireCooldown = 0.18;
     const resumed = relaunch(CONTENT, model.save());
-    expect(resumed.state.flight!.weaponSwitchFor).toBe(0.75);
     expect(resumed.selectWeapon("scattershot")).toBe(true);
     expect(resumed.state.flight!.fireCooldown).toBe(0.18);
     expect(restoreSave(resumed.save())).toEqual(resumed.state);
@@ -280,9 +276,7 @@ describe("ammunition", () => {
     const model = launched();
     pickup(model, "multiLaser");
     const flight = model.state.flight!;
-    flight.weaponSwitchFor = 0;
     expect(model.selectWeapon("laser")).toBe(true);
-    flight.weaponSwitchFor = 0;
     flight.ammo.multiLaser = 0;
     expect(model.weapons()).toContainEqual({
       ammo: 0,

@@ -15,7 +15,6 @@ function pickup(upgrade = false) {
   const flight = model.state.flight!;
   flight.ownedWeapons = ["multiLaser"];
   flight.weapon = "multiLaser";
-  flight.weaponSwitchFor = 0;
   flight.ammo.multiLaser = 5;
   flight.objects = [
     {

@@ -706,7 +706,7 @@ describe("shop through the model", () => {
 });
 
 describe("economy save", () => {
-  it("round-trips Stardust, purchases, levels, stations and the ignored legacy switch timer", () => {
+  it("round-trips Stardust, purchases, levels and stations", () => {
     const model = launched();
     const economy = model.state.economy;
     economy.stardust = 321;
@@ -716,7 +716,6 @@ describe("economy save", () => {
     flight.ownedWeapons = ["scattershot"];
     flight.levels = { ...noLevels(), engine: 2, tractor: 1 };
     flight.levels.weapons.scattershot = 3;
-    flight.weaponSwitchFor = 0.5;
     const site = anyStation();
     model.state.progress[1].stations = [site.id];
     const restored = relaunch(CONTENT, model.save());
@@ -739,7 +738,6 @@ describe("economy save", () => {
     ["a paint not owned", (save: GameState) => (save.economy.paint = "iris")],
     ["an unowned weapon", (save: GameState) => (save.economy.weapon = "rapidMissile")],
     ["an unknown station", (save: GameState) => save.progress[1].stations.push("station:bad")],
-    ["a negative legacy switch timer", (save: GameState) => (save.flight!.weaponSwitchFor = -1)],
     ["negative ammunition", (save: GameState) => (save.economy.ammo.phaser = -1)],
     ["fractional ammunition", (save: GameState) => (save.flight!.ammo.phaser = 0.5)],
     [

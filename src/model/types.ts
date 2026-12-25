@@ -323,8 +323,6 @@ export interface FlightState {
   levels: UpgradeLevels;
   /** Shots left per upgrade weapon, mirrored from the economy; granted weapons keep their own. */
   ammo: AmmoCounts;
-  /** Legacy save field. Weapon selection ignores it. */
-  weaponSwitchFor: number;
   /** The towed craft's position while a rescue job's tow line is attached. */
   tow?: Vec;
   /** Guide a calf's calf in this flight, once placed at its start (model/calf.ts). */
