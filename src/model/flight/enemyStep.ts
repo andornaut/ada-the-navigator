@@ -4,7 +4,6 @@ import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
  * One flight step for the loaded enemies: sensing Ada, steering, aiming and firing, keeping clear
  * of scenery and one another, off-screen stepping, guard patrols and alerting packs.
  */
-import { BOSS_SPACING } from "../../data/bossSpacing.ts";
 import {
   SHIP_IMPACT_HULL_DAMAGE,
   SHIP_IMPACT_SECONDS,
@@ -17,7 +16,7 @@ import { AMBIENT_PACK_PREFIX, ordinaryHeavy, retaliatorVariant } from "../../dat
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
+import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
 import { PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
@@ -70,7 +69,7 @@ import {
 } from "../world/index.ts";
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
 import { launchBossWave } from "./bossEscorts.ts";
-import { crossbowAttack, crossbowCycle } from "./crossbow.ts";
+import { crossbowAdmission, crossbowCycle } from "./crossbow.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
 import { enemyRelease } from "./flightAudio.ts";
 import {
@@ -89,7 +88,6 @@ import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { minerInput } from "./minerPatrol.ts";
 import { layMine } from "./mines.ts";
-import { mountOrder, spacedAdmission, staggerGaps } from "./mountStagger.ts";
 import { recordRingEmission } from "./ringEmissions.ts";
 import { enemySpacing } from "./routeGuardPlacement.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
@@ -605,23 +603,12 @@ export function enemies(
     }
     let firstTellDue = false;
     let lanceFailed = false;
-    // The flagship keeps only its mounts of each weapon apart.
-    const spacing =
-      flight.galaxy === 6 && object.id === PHANTOM_FLAGSHIP
-        ? { gaps: staggerGaps(definition) }
-        : BOSS_SPACING[object.id];
     const allowAttack =
       kind === "crossbow"
-        ? spacedAdmission(
-            { ...spacing, gaps: [...(spacing?.gaps ?? []), ...staggerGaps(definition)] },
+        ? crossbowAdmission(
+            { content, flight, viewportWidth: viewport.viewportWidth },
             definition,
             object,
-            (attack) =>
-              crossbowAttack(
-                { content, flight, viewportWidth: viewport.viewportWidth },
-                object,
-                attack,
-              ),
           )
         : early?.kind === "hammer" && early.phase !== "complete"
           ? (attack: EnemyAttackOpportunity) => {
@@ -637,7 +624,7 @@ export function enemies(
               }
               return allowed;
             }
-          : spacing && spacedAdmission(spacing, definition, object, () => true);
+          : undefined;
     const fireAt = pack === null ? undefined : flight.combat?.ambientFireAt?.[encounterOf(pack)];
     const fireDelay =
       fireAt === null
@@ -652,7 +639,6 @@ export function enemies(
         adaWidth: content.tuning.flight.shipRadius * 2,
         aim: ENEMY_AIM.aim[ROUTE_POSITION[flight.galaxy]],
         ...(allowAttack ? { allowAttack } : {}),
-        ...(spacing ? { mountOrder: mountOrder(spacing, definition, object) } : {}),
         dormantPackMembers,
         dt,
         enemyDrift: drift,

@@ -1209,8 +1209,8 @@ space story runs in three acts:
 | 600          | Blockade hold radius around a settlement, world units          | Act 1 blockades    |
 | 6000         | Minimum waypoint distance from every settlement, world units   | Flagship waypoint  |
 | 1500         | Distance from the waypoint that starts the battle, world units | Act 2 fleet battle |
-| 21           | Hull HP at which the active flagship is pinned and surrenders  | Act 3 flagship     |
-| 420          | Flagship full hull HP                                          | Act 3 flagship     |
+| 16           | Hull HP at which the active flagship is pinned and surrenders  | Act 3 flagship     |
+| 320          | Flagship full hull HP                                          | Act 3 flagship     |
 | 100 Stardust | Surrender reward, awarded once with the last holodisk          | Act 3 flagship     |
 
 If the shield fails during the fleet battle or the flagship fight, the emergency

@@ -61,6 +61,8 @@ export function hammerAllowsMount(tutorial: HammerTutorial, hardpointId: string 
 
 export const CROSSBOW_WARNING = 1;
 const CROSSBOW_FIRE_END = CROSSBOW_WARNING + 4;
+/** Seconds between the attacks of two Crossbow mounts that carry the same weapon. */
+export const CROSSBOW_MOUNT_GAP = { heavyMissile: 1, other: 0.5 } as const;
 const CROSSBOW_CYCLE_SECONDS = CROSSBOW_FIRE_END + 0.5;
 const CROSSBOW_LANE_HALF_ANGLE = (20 * Math.PI) / 180;
 const CROSSBOW_OUTER_ANGLE = Math.PI;

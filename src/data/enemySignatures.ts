@@ -46,12 +46,8 @@ export const HEAVY_SIGNATURES = {
  * front-most free mounts. Other active mounts carry Laser.
  */
 interface BossTurrets {
-  /** Multiplies the damage per hit of a weapon on every mount it carries, front guns included. */
-  readonly damage?: Readonly<Partial<Record<EnemyWeapon, number>>>;
   /** Divides the interval of every weapon mount it carries (gameplay/ships.md "Boss order"). */
   readonly fireRate: number;
-  /** Its hull HP; the flagship's is FLAGSHIP_HULL_HP. */
-  readonly hull?: number;
   readonly scattershots: boolean;
   readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
 }
@@ -59,16 +55,12 @@ interface BossTurrets {
 /** Named capital turrets in route order. */
 const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
-    damage: { scattershot: 0.8 },
-    fireRate: 0.7,
-    hull: 150,
+    fireRate: 0.8,
     scattershots: true,
     turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
-    damage: { rapidMissile: 0.6 },
     fireRate: 1,
-    hull: 165,
     scattershots: false,
     turrets: {
       "weapon-left": "chargedLance",
@@ -78,9 +70,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
-    damage: { multiLaser: 2, scattershot: 0.8 },
-    fireRate: 1.7,
-    hull: 250,
+    fireRate: 0.8,
     scattershots: true,
     turrets: {
       "claw-left": "heavyMissile",
@@ -90,8 +80,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    fireRate: 1.3,
-    hull: 275,
+    fireRate: 1.1,
     scattershots: true,
     turrets: {
       "claw-left": "multiLaser",
@@ -101,14 +90,12 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    fireRate: 1.1,
-    hull: 303,
+    fireRate: 0.7,
     scattershots: true,
     turrets: { "stern-left": "mineLayer", "stern-right": "mineLayer" },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
-    damage: { heavyMissile: 0.85, multiLaser: 1.6 },
-    fireRate: 0.7,
+    fireRate: 1.5,
     scattershots: false,
     turrets: {
       "claw-left": "multiLaser",
@@ -123,31 +110,17 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   },
 };
 
+/** Named capitals carry this multiple of their galaxy's `capital` hull; the flagship keeps its own. */
+export const NAMED_BOSS_HULL_SHARE = 1.5;
+
 /** Whether ship `shipId` at a route position is a named capital boss other than the flagship. */
 export function namedCapitalBoss(position: RoutePosition, shipId: string): boolean {
   return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`);
 }
 
-/** A named capital boss's hull HP. */
-export function bossHullHp(position: RoutePosition, shipId: string): number {
-  return BOSS_TURRETS[`${position}:${shipId}`]!.hull!;
-}
-
 /** The number a ship divides its mounts' intervals by: its boss fire rate, or 1 for other ships. */
 export function bossFireRate(position: RoutePosition, archetype: string, shipId: string): number {
   return archetype === "capital" ? (BOSS_TURRETS[`${position}:${shipId}`]?.fireRate ?? 1) : 1;
-}
-
-/** A ship's share of `weapon`'s ordinary damage per hit: its boss damage share, or 1. */
-export function bossDamageShare(
-  position: RoutePosition,
-  archetype: string,
-  shipId: string,
-  weapon: EnemyWeapon,
-): number {
-  return archetype === "capital"
-    ? (BOSS_TURRETS[`${position}:${shipId}`]?.damage?.[weapon] ?? 1)
-    : 1;
 }
 
 /**

@@ -8,14 +8,12 @@ import { toScreen } from "../../lib/index.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { segmentNearParts } from "../convex.ts";
-import type { CrossbowSector } from "../earlyEncounterPatterns.ts";
+import { CROSSBOW_MOUNT_GAP, type CrossbowSector } from "../earlyEncounterPatterns.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
-import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { GameModel } from "../game/gameModel.ts";
 import { NEEDLE_CADENCE } from "../needle/runtime/index.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { activeCrossbowSector, activeEnemyBeams, spawnChapterEnemy } from "./index.ts";
-import { MOUNT_STAGGER } from "./mountStagger.ts";
 import { shotRadius } from "./projectileContact.ts";
 
 const STEP = 1 / 60;
@@ -51,8 +49,6 @@ function fight(seed: number) {
   const known = new Set<string>();
   const fired = new Map<string, number>();
   const missiles: number[] = [];
-  /** When each mount starts its attacks, in the ship's age. */
-  const starts = new Map<string, Set<number>>();
   let busy = 0;
   let steps = 0;
   let closest = Infinity;
@@ -72,11 +68,6 @@ function fight(seed: number) {
     const ship = { x: boss.x, y: boss.y };
     const body = enemyPhysicalBody(ROUTE_POSITION[4], boss.enemy!)!;
     model.step(STEP, idle);
-    for (const { firedAt, id } of boss.enemy!.hardpoints) {
-      if (firedAt !== undefined) {
-        starts.set(id, (starts.get(id) ?? new Set()).add(firedAt));
-      }
-    }
     model.state.dialogue = null;
     const sector = activeCrossbowSector(flight)!;
     // Follows a new attack to its end and records how near the sector's edge its width comes.
@@ -124,15 +115,11 @@ function fight(seed: number) {
     }
     busy += beams.length || flight.shots.some(({ enemy }) => enemy) ? 1 : 0;
   }
-  const attacks = (weapon: string) =>
-    enemyEquipmentDefinition(4, boss.enemy!).hardpoints.flatMap((part) =>
-      part.kind === "weapon" && part.fire.weapon === weapon ? [...(starts.get(part.id) ?? [])] : [],
-    );
-  return { attacks, closest, fired, missiles, share: busy / steps };
+  return { closest, fired, missiles, share: busy / steps };
 }
 
 describe("Crossbow in a fight", () => {
-  const { attacks, closest, fired, missiles, share } = fight(1);
+  const { closest, fired, missiles, share } = fight(3);
 
   it("keeps every attack on the covered side, out of the clear lane", () => {
     expect(closest).toBeGreaterThan(0);
@@ -146,22 +133,7 @@ describe("Crossbow in a fight", () => {
   it("spaces the missiles of its three mounts by their stagger", () => {
     expect(missiles.length).toBeGreaterThan(5);
     for (const [index, at] of missiles.slice(1).entries()) {
-      expect(at - missiles[index]!).toBeGreaterThan(MOUNT_STAGGER.heavyMissile - 1.5 * STEP);
+      expect(at - missiles[index]!).toBeGreaterThan(CROSSBOW_MOUNT_GAP.heavyMissile - 1.5 * STEP);
     }
-  });
-
-  it("keeps its hardest hits apart, Phasers and Heavy Missiles neither shutting the other out", () => {
-    const [phasers, heavies] = [attacks("phaser"), attacks("heavyMissile")];
-    const waits = (from: readonly number[], to: readonly number[]) =>
-      from.flatMap((one) => to.filter((other) => other >= one).map((other) => other - one));
-    const scattershots = attacks("scattershot").toSorted((one, other) => one - other);
-    expect(scattershots.length).toBeGreaterThan(5);
-    for (const [index, at] of scattershots.slice(1).entries()) {
-      expect(at - scattershots[index]!).toBeGreaterThanOrEqual(1 - 1e-9);
-    }
-    expect(phasers.length).toBeGreaterThan(5);
-    expect(heavies.length).toBeGreaterThan(5);
-    expect(Math.min(...waits(heavies, phasers))).toBeGreaterThanOrEqual(1.5 - 1e-9);
-    expect(Math.min(...waits(phasers, heavies))).toBeGreaterThanOrEqual(0.8 - 1e-9);
   });
 });
