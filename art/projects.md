@@ -72,8 +72,8 @@ Donation amount with the Stardust icon and equivalent spoken text. Omit
 the projected balance and the amount that would remain unfunded.
 
 Back is on the left and Donate is on the right. The quoted amount appears in
-the body and the accessible Donate label. An unavailable donation keeps its reason and the
-[refusal cue](controls.md#refusal-cue).
+the body and the accessible Donate label. When Ada cannot donate, the
+reason shows, and Donate is disabled and does not answer a press.
 
 An eligible contribution pays as much of the remaining cost as Ada's
 Stardust covers. After a partial contribution, the detail closes and
