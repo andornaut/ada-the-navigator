@@ -86,7 +86,7 @@
     "src/data/enemyHullBars.ts": "f08a2dd463149b42871c54aa9e215da87c26b23ca965ff8d3d19c8e9cc331f6f",
     "src/data/enemyIdentity.ts": "bce05c393cc21aa1e7ae0ee9365c64acadb5e672632e006b2873d8758cf009d0",
     "src/data/enemyMuzzles.ts": "a4c75462ba59c5cc92747f7b19f72a0508c06ed54623283f0508883320c6b796",
-    "src/data/enemyNavigation.ts": "ac580a12cfd4c00e67905356fe8067bda0cf6cd3e0e31d57f8d4214f1da78129",
+    "src/data/enemyNavigation.ts": "99a2565b722c60904b5e60067aadd7c5e6def14ae763f7b15d1d1c92765ec320",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
     "src/data/enemySharedTuning.test.ts": "e12dc415b964717ba4e41f05a01e47bb621750ce80f1c4853a0df13d64b84edd",
     "src/data/enemySignatures.test.ts": "4ce4910f1a234d2ad8c42078dd55d2bca6c0cf74ab4c74345026966a6418c30f",
