@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 
+import { ANDROMEDA_LOST_SHIPS } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import {
@@ -131,6 +132,9 @@ it("reads only the sites bound by Pip's actual owns-up choice and leaves deliver
   const ownsUp = useAndromeda(context, station.id)?.dialogue;
   expect(ownsUp?.context).toBe("andromeda:ownsUp");
   chooseAndromeda(context, ownsUp!, "continue");
+  for (const id of ANDROMEDA_LOST_SHIPS) {
+    chooseAndromeda(context, useAndromeda(context, id)!.dialogue!, "continue");
+  }
   const actual = courierAmbushLeg(flight, progress);
   expect(actual?.station.id).toBe(progress.andromeda.station);
   expect(actual?.settlement.id).toBe(progress.andromeda.settlement);

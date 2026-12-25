@@ -8,7 +8,7 @@ import {
 } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
-import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import { ANDROMEDA_LOST_SHIPS, ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
 import {
   ANDROMEDA_REDACT,
@@ -227,7 +227,7 @@ const destinationIds: Record<number, readonly string[]> = {
   2: ["hub", "miner", "visitors"],
   3: ["whale", "family", "holodisk"],
   4: NEEDLE_PLACES,
-  5: [ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip],
+  5: [ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip, ...ANDROMEDA_LOST_SHIPS],
   6: PHANTOM_DESTINATIONS,
 };
 function validCartwheelPatrol(value: unknown, time: unknown): boolean {

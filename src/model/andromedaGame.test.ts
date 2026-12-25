@@ -13,6 +13,7 @@ import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { helpLostShips } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
@@ -139,6 +140,7 @@ function acceptCourierLeg(
 
 function repairBeacon(initial: GameModel): GameModel {
   let model = acceptCourierLeg(initial);
+  helpLostShips(model);
   const { settlement, station } = model.state.progress[5].andromeda!;
   expect(settlement).toMatch(/^settlement:/u);
   expect(settlement).not.toBe(station);
@@ -150,7 +152,7 @@ function repairBeacon(initial: GameModel): GameModel {
   });
   expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
     target: settlement,
-    text: CONTENT.chapters[5]!.objectives[4],
+    text: CONTENT.chapters[5]!.objectives[5],
   });
   model.interact();
   expect(model.state.progress[5]).toMatchObject({ questItem: null, stage: 4 });
@@ -159,7 +161,11 @@ function repairBeacon(initial: GameModel): GameModel {
   const saved = model.save();
   expect(restoreSave(saved)).not.toBeNull();
   model = relaunch(CONTENT, saved);
-  expect(model.state.progress[5].andromeda).toEqual({ settlement, station });
+  expect(model.state.progress[5].andromeda).toEqual({
+    lostShipsHelped: 2,
+    settlement,
+    station,
+  });
   model.interact();
   expect(model.state.dialogue).toEqual(partsPanel);
   continuePanel(model, "andromeda:parts");
@@ -794,6 +800,7 @@ function collectCourierParts(model: GameModel): GameModel {
   const progress = model.state.progress[5];
   expect(progress).toMatchObject({ questItem: null, stage: 4 });
   expect(andromedaCourierAttempt(progress)).toBeUndefined();
+  helpLostShips(model);
   visit(model, progress.andromeda!.settlement!);
   model.interact();
   continuePanel(model, "andromeda:parts");

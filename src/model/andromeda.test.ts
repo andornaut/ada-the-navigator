@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { ANDROMEDA_CHAPTER, ANDROMEDA_CONVERSATIONS, ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import {
+  ANDROMEDA_CHAPTER,
+  ANDROMEDA_CONVERSATIONS,
+  ANDROMEDA_LOST_SHIPS,
+  ANDROMEDA_PLACES,
+} from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { carriedItemName } from "../data/itemNames.ts";
@@ -43,6 +48,13 @@ function confession(context: ChapterContext): string {
   const station = nearestSettlerStation(ECONOMY, context.flight.player);
   finish(context, useAndromeda(context, ANDROMEDA_PLACES.pip));
   return station.id;
+}
+
+/** Pip owns up at `station`, then Ada helps both lost ships. */
+function ownUpAndSearch(context: ChapterContext, station: string): void {
+  for (const place of [station, ...ANDROMEDA_LOST_SHIPS]) {
+    finish(context, useAndromeda(context, place));
+  }
 }
 
 describe("Andromeda chapter runtime", () => {
@@ -144,7 +156,7 @@ describe("Andromeda chapter runtime", () => {
     confession(context);
     const stationId = andromedaObjective(context)!;
     expect(andromedaAction(context, stationId)).toBe("talk");
-    finish(context, useAndromeda(context, stationId));
+    ownUpAndSearch(context, stationId);
     const settlement = andromedaObjective(context)!;
     before = JSON.stringify(context);
     expect(andromedaAction(context, settlement)).toBe("talk");
@@ -165,7 +177,7 @@ describe("Andromeda chapter runtime", () => {
     const station = nearestSettlerStation(ECONOMY, context.flight.player);
     const settlement = nearestSettlement(ECONOMY, station);
     expect(useAndromeda(context, "station:100,100")).toBeUndefined();
-    finish(context, useAndromeda(context, stationId));
+    ownUpAndSearch(context, stationId);
     expect(context.progress.stage).toBe(4);
     expect(andromedaObjective(context)).toBe(settlement.id);
     expect(context.flight.objects.find((object) => object.id === settlement.id)?.role).toBe(
@@ -189,7 +201,7 @@ describe("Andromeda chapter runtime", () => {
     expect(chooseAndromeda(context, initial.dialogue!, "continue")).toBeUndefined();
     Object.assign(context.progress, { holodisk: true, questComplete: true });
     expect(andromedaObjective(context)).toBeNull();
-    expect(andromedaObjectiveIndex(context.progress)).toBe(6);
+    expect(andromedaObjectiveIndex(context.progress)).toBe(7);
     // The repair's named action continues into Pip's handover, whose Continue shows the memory.
     const handover = finish(context, initial);
     expect(handover.dialogue).toMatchObject({ context: "andromeda:holodisk", title: "Pip" });
@@ -201,14 +213,14 @@ describe("Andromeda chapter runtime", () => {
   it("shows the mechanical parts card before granting once on Continue, with no NPC speech", () => {
     const context = introduced();
     const station = confession(context);
-    finish(context, useAndromeda(context, station));
+    ownUpAndSearch(context, station);
     const target = andromedaObjective(context)!;
     const before = JSON.stringify(context.progress);
     const pickup = useAndromeda(context, target)!.dialogue!;
     expect(pickup.context).toBe("andromeda:parts");
     expect(pickup.title).toBe("Astra");
     // The card's line is the delivery objective as a sentence.
-    const deliveryObjective = ANDROMEDA_CHAPTER.objectives[5];
+    const deliveryObjective = ANDROMEDA_CHAPTER.objectives[6];
     expect(pickup.text).toBe(
       [carriedItemName("beacon parts"), `${deliveryObjective}.`].join("\n\n"),
     );
@@ -239,7 +251,7 @@ describe("Andromeda chapter runtime", () => {
   it("rebinds saved trip targets in a fresh flight without changing objectives on read", () => {
     const original = introduced();
     const station = confession(original);
-    finish(original, useAndromeda(original, station));
+    ownUpAndSearch(original, station);
     const progress = JSON.parse(JSON.stringify(original.progress));
     expect(validAndromedaProgress(progress.andromeda)).toBe(true);
     const context: ChapterContext = {

@@ -1,4 +1,4 @@
-import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import { ANDROMEDA_LOST_SHIPS, ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import type { LabelKey } from "../data/labels.ts";
 import { NEEDLE_PLACES } from "../data/needle.ts";
@@ -15,7 +15,7 @@ const outpostNames: Readonly<Partial<Record<string, string>>> = {
 
 const placeLabelKeys: Readonly<Partial<Record<GalaxyNumber, readonly LabelKey[]>>> = {
   4: NEEDLE_PLACES,
-  5: [ANDROMEDA_PLACES.beacon],
+  5: [ANDROMEDA_PLACES.beacon, ...ANDROMEDA_LOST_SHIPS],
   6: [...PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP],
 };
 

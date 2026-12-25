@@ -55,7 +55,7 @@ import {
 } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
-import { drawAndromedaLaneCourier } from "./sceneAndromeda.ts";
+import { drawAndromedaLaneCourier, drawDepartingLostShip } from "./sceneAndromeda.ts";
 import {
   drawCraftJets,
   drawPulse,
@@ -170,6 +170,7 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
 export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
   if (flight.galaxy === 5) {
     drawAndromedaLaneCourier(scene, flight);
+    drawDepartingLostShip(scene, flight);
     return;
   }
   const hub =

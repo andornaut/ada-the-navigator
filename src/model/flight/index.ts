@@ -172,6 +172,7 @@ export {
   ensureDestinationAt,
   ensureRememberedDestination,
   ensureRouteEncounter,
+  placedDestination,
   placeDestinationAhead,
   planRequiredCartwheelRoute,
   planRequiredFrigate,
@@ -179,6 +180,7 @@ export {
   planRequiredWhirlpoolRoutes,
   planRequiredWorld,
   questFrigateHome,
+  removeDestination,
   type RequiredFrigatePlan,
   requiredGuardSupport,
   type RequiredRouteActivation,
@@ -204,6 +206,7 @@ export {
   type Loadout,
 } from "./lifecycle.ts";
 export { carryPickup } from "./pickups.ts";
+export { drawRandomPlace, randomPlaceOpen, randomPlaceSpaced } from "./randomPlaces.ts";
 export { activeRingEmissions, type RingEmission } from "./ringEmissions.ts";
 export { BUMP_DAMAGE } from "./shipContact.ts";
 export { meetFirstView } from "./viewEntry.ts";
@@ -706,7 +709,8 @@ export function populateRequiredChapterFlight(
   populateFlight(content, progress, flight);
 }
 
-export function populateRequiredFlight(
+/** Plans the sites with their guards and holds the plans until each site is placed. */
+export function reserveRequiredSites(
   content: GameContent,
   progress: GalaxyProgress,
   siteIds: readonly string[],
@@ -720,7 +724,19 @@ export function populateRequiredFlight(
     const site = result.sites.find((candidate) => candidate.id === plan.siteId)!;
     storeRequiredPlan(progress, flight, { leader: plan.leader, site, support: [...plan.support] });
   }
-  populateFlight(content, progress, flight);
+  return result;
+}
+
+export function populateRequiredFlight(
+  content: GameContent,
+  progress: GalaxyProgress,
+  siteIds: readonly string[],
+  flight: FlightState,
+): RequiredRoutePlanningResult {
+  const result = reserveRequiredSites(content, progress, siteIds, flight);
+  if (result.status === "planned") {
+    populateFlight(content, progress, flight);
+  }
   return result;
 }
 

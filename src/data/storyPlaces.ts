@@ -30,8 +30,9 @@ const [settlement1, settlement2, settlement3] = PHANTOM_DESTINATIONS;
 /**
  * Cartwheel's miner and visitors wait beside the hub and Needle's holodisk lies in the Eye's
  * layout, so neither is listed. Needle's Bobbin and Braid may lie any distance away, so they have
- * no leg. Andromeda's settlers' station and settlement are the nearest
- * seeded outposts, which keep their own rules; the dark beacon stands on its guide line. Phantom
+ * no leg; the same holds for Andromeda's lost ships. Andromeda's settlers' station and settlement
+ * are the nearest seeded outposts, which keep their own rules; the dark beacon stands on its guide
+ * line. Phantom
  * frees its settlements in any order, so every pair is a leg, and each can precede the flagship.
  */
 export const STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, ChapterStoryPlaces>>> = {

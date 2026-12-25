@@ -24,7 +24,8 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Find out why ships are getting lost",
     "Talk with Pip",
     "Follow Pip to the settlers’ station",
-    "Follow Pip to collect beacon parts",
+    "Help the two lost ships get home",
+    "Meet Pip to collect beacon parts",
     authoredDialogue(...BEACON_PARTS_STEP).text,
     "Go home to Earth when ready",
   ],
@@ -152,6 +153,18 @@ export const ANDROMEDA_CONVERSATIONS = {
     ],
     party: "Astra",
   },
+  firstLostShip: {
+    lines: [
+      {
+        speaker: "Lost pilot",
+        text: "The beacon went dark, and I lost my way. Then the drones came.",
+      },
+      { speaker: "Ada", text: "They're gone now. Are you all right?" },
+      { speaker: "Lost pilot", text: "I am now. Which way is home?" },
+      { speaker: "Astra", text: "I've sent you the way to the settlers' station." },
+    ],
+    party: "Lost pilot",
+  },
   holodisk: {
     lines: [
       { speaker: "Pip", text: "This belongs to your ship, doesn't it?" },
@@ -186,14 +199,11 @@ export const ANDROMEDA_CONVERSATIONS = {
         speaker: "Wick",
         text: "So it wasn't the drones at all. Thank you for telling us, Pip.",
       },
-      { speaker: "Wick", text: "Now, who can help us fix it?" },
+      { speaker: "Wick", text: "Two ships are still lost out there. Can you find them?" },
+      { speaker: "Ada", text: "We'll find them." },
       {
         speaker: "Pip",
-        ...authoredDialogue(
-          "I can help! ",
-          { icon: "cargo", text: "Spare beacon parts" },
-          " are kept at the settlement. Let's go get them.",
-        ),
+        text: "They got lost because of me. Find them first. Then I'll help fix the beacon.",
       },
     ],
     party: "Wick",
@@ -246,6 +256,22 @@ export const ANDROMEDA_CONVERSATIONS = {
     ],
     topicExit: { label: "Fix beacon", target: "fix-beacon" },
   },
+  secondLostShip: {
+    lines: [
+      {
+        speaker: "Lost pilot",
+        text: "I've been flying in circles. Without the beacon, every star looks the same.",
+      },
+      { speaker: "Ada", text: "We're going to fix it." },
+      { speaker: "Lost pilot", text: "Did the drones break it?" },
+      {
+        speaker: "Ada",
+        text: "No. It was an accident, and the pilot who did it told everyone.",
+      },
+      { speaker: "Astra", text: "I've sent you the way home." },
+    ],
+    party: "Lost pilot",
+  },
 } as const satisfies Readonly<Record<string, AndromedaConversation>>;
 
 /** Pip can explain the damage before Ada inspects it. */
@@ -265,6 +291,34 @@ export const ANDROMEDA_LANE_COURIER = {
   id: "andromeda:lane-courier",
   line: { speaker: "pip", text: "Look. They're using the lane again." },
   sighting: "andromeda:lane-courier:sighted",
+} as const;
+
+/** The lost ships in the order Ada finds them; each id also names its conversation. */
+export const ANDROMEDA_LOST_SHIPS = ["firstLostShip", "secondLostShip"] as const;
+/** The sprite of a helped lost ship on its way home. */
+export const DEPARTING_LOST_SHIP = "andromeda:departing-lost-ship";
+export type AndromedaLostShip = (typeof ANDROMEDA_LOST_SHIPS)[number];
+
+/** The radio lines around the search, by the conversation they follow. */
+export const ANDROMEDA_SEARCH_LINES = {
+  firstLostShip: {
+    speaker: "astra",
+    text: "There's the other ship's call. I've marked it on the map.",
+  },
+  ownsUp: {
+    speaker: "astra",
+    text: "I can hear a ship calling for help. I've marked it on the map.",
+  },
+  secondLostShip: {
+    speaker: "pip",
+    text: "You found them both! Meet me at the settlement. The spare beacon parts are there.",
+  },
+} as const;
+
+/** Pip's answer to Use while Ada looks for the lost ships. */
+export const ANDROMEDA_PIP_SEARCH_LINE = {
+  speaker: "pip",
+  text: "They're lost because of me. Please find them.",
 } as const;
 
 /** Pip's answer to an explicit Use at him with no conversation due, on each follow leg's stage. */

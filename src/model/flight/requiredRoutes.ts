@@ -21,6 +21,7 @@ import {
   escortPackId,
   persistentObject,
   worldActivateFlightRegion,
+  worldDiscardNotable,
   worldSyncFlightRegion,
 } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
@@ -448,6 +449,7 @@ export function activateRequiredRoute(
     const destination = transferred.site;
     canonicalObject(flight, destination);
     flight.objects.push(destination);
+    clearDestinationLayout(content, flight, destination);
   }
   actors.forEach((actor) => canonicalObject(flight, actor));
   flight.objects.push(...actors);
@@ -676,6 +678,23 @@ export function ensureRememberedDestination(
   return point
     ? ensureDestinationAt(content, id, point, flight)
     : ensureDestination(content, id, flight);
+}
+
+/** A placed destination, loaded or not. */
+export function placedDestination(flight: FlightState, id: string): SpaceObject | undefined {
+  return (
+    flight.objects.find((object) => object.kind === "destination" && object.id === id) ??
+    flight.world.notables[id] ??
+    undefined
+  );
+}
+
+/** Takes a destination out of the galaxy, with no record that would keep it from returning. */
+export function removeDestination(content: GameContent, id: string, flight: FlightState): void {
+  flight.objects = flight.objects.filter(
+    (object) => object.kind !== "destination" || object.id !== id,
+  );
+  worldDiscardNotable(flightWorldContext(flight), content, id, flight);
 }
 
 /** Reposition an undiscovered encounter only while its old location is outside the generated near field. */

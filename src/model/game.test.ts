@@ -11,6 +11,7 @@ import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { helpLostShips } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
   completeCartwheelHubIntroductionFixture,
@@ -260,6 +261,7 @@ function finishAndromeda(model: GameModel): void {
   expect(ownsUp?.choices.map(({ id }) => id)).toEqual(["continue"]);
   model.chooseStationTalk(ownsUp!, "continue");
   model.undock();
+  helpLostShips(model);
   visit(model.state.progress[5].andromeda!.settlement!);
   model.interact();
   continuePanel("parts");

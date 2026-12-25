@@ -2,6 +2,9 @@ import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 
 import {
   boundsOnScreen,
+  craftFrame,
+  craftHeading,
+  ENEMY_HEADINGS,
   frameBounds,
   partKey,
   playDepth,
@@ -10,10 +13,18 @@ import {
   type StationArt,
   stationFrame,
 } from "../art/index.ts";
-import { ANDROMEDA_LANE_COURIER, ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import {
+  ANDROMEDA_LANE_COURIER,
+  ANDROMEDA_LOST_SHIPS,
+  ANDROMEDA_PLACES,
+  DEPARTING_LOST_SHIP,
+} from "../data/andromeda.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
+import type { Vec } from "../data/types.ts";
+import { headingIndex } from "../lib/index.ts";
+import { departingLostShip } from "../model/andromeda/index.ts";
 import { andromedaLaneCourier } from "../model/andromeda/lane/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
 import { keylineSprite } from "./sceneHud.ts";
@@ -21,6 +32,9 @@ import { drawOutpost, type ObjectsContext, placeStationFrame } from "./sceneObje
 import type { Asset } from "./sceneShared.ts";
 import { objectSprite } from "./sceneSprites.ts";
 import type { WorldContext } from "./sceneWorld.ts";
+
+/** Art's craft for both lost ships (art/andromeda.md "Stranded craft"). */
+const LOST_SHIP_CRAFT = "stranded-courier";
 
 /** A passing courier is scenery and acknowledges sight only from a visible, textured frame. */
 export function drawAndromedaLaneCourier(scene: WorldContext, flight: FlightState): void {
@@ -51,6 +65,43 @@ export function drawAndromedaLaneCourier(scene: WorldContext, flight: FlightStat
   keylineSprite(scene, "storyCraft", id, sprite, undefined, null);
   if (scene.flightLive && !scene.warpCover) {
     model.andromedaCourierDisplayed(flight);
+  }
+}
+
+/** The lost courier craft at a lost ship. A null `target` is scenery, which lifts no pin. */
+function drawLostShip(
+  scene: ObjectsContext | WorldContext,
+  key: string,
+  at: Vec,
+  heading: number,
+  target?: null,
+): boolean {
+  const art = scene.strandedCraft.get(5)?.get(LOST_SHIP_CRAFT);
+  const frame = art && craftFrame(art, heading, scene.reducedMotion, scene.time.now);
+  if (!frame || !scene.textures.exists(frame.id)) {
+    return false;
+  }
+  const point = scene.project(at);
+  const sprite = objectSprite(scene, key, frame.id)
+    .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
+    .setOrigin(frame.pivot.x, frame.pivot.y)
+    .setPosition(point.x, point.y)
+    .setDepth(playDepth(point.y));
+  keylineSprite(scene, "strandedCraft", key, sprite, undefined, target);
+  return true;
+}
+
+/** A helped lost ship flies home as scenery. */
+export function drawDepartingLostShip(scene: WorldContext, flight: FlightState): void {
+  const ship = departingLostShip(CONTENT, flight);
+  if (ship) {
+    drawLostShip(
+      scene,
+      DEPARTING_LOST_SHIP,
+      ship,
+      headingIndex(ENEMY_HEADINGS, ship.heading),
+      null,
+    );
   }
 }
 
@@ -117,6 +168,9 @@ export function drawAndromeda(scene: ObjectsContext, object: SpaceObject): boole
       .setDepth(playDepth(point.y));
     keylineSprite(scene, "storyCraft", object.id, sprite);
     return true;
+  }
+  if (ANDROMEDA_LOST_SHIPS.some((id) => id === object.id)) {
+    return drawLostShip(scene, object.id, object, craftHeading(object, flight.player));
   }
   const relay = object.id === ANDROMEDA_REDACT.relayId;
   const progress = scene.model.state.progress[5];

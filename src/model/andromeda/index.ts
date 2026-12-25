@@ -6,6 +6,7 @@ export {
   positionCourier,
   stepCourierRun,
 } from "./courierRun.ts";
+export { departingLostShip, lostShipDue } from "./lostShips/index.ts";
 export {
   ANDROMEDA_REDACT,
   ANDROMEDA_REDACT_CUES,
@@ -24,5 +25,6 @@ export {
   andromedaStationTopic,
   chooseAndromeda,
   takeAndromedaCourierWarning,
+  takeAndromedaSearchLine,
   useAndromeda,
 } from "./runtime.ts";

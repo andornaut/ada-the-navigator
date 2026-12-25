@@ -119,6 +119,7 @@ export const SPEAKER_CAST: Readonly<Partial<Record<Speaker, CastKey>>> = {
 export const STORY_CAST: Readonly<Record<string, CastKey>> = {
   "Elder Loom": "loom",
   Grandma: "grandma",
+  "Lost pilot": "settler-greeter",
   Pip: "pip",
   Wick: "settler",
 };

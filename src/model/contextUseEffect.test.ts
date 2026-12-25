@@ -5,6 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { helpLostShips } from "../testing/andromedaStory.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ensureStation } from "./flight/index.ts";
@@ -141,6 +142,7 @@ describe("a shown Use action always has an effect", () => {
     press(model.state.progress[5].andromeda!.station!);
     advance();
     check();
+    helpLostShips(model);
     press(model.state.progress[5].andromeda!.settlement!);
     advance();
     check();

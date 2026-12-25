@@ -8,6 +8,8 @@ import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CONVERSATIONS,
   ANDROMEDA_LANE_COURIER,
+  ANDROMEDA_LOST_SHIPS,
+  ANDROMEDA_PIP_SEARCH_LINE,
   ANDROMEDA_PIP_USE_LINES,
   ANDROMEDA_PLACES,
 } from "../../data/andromeda.ts";
@@ -114,10 +116,12 @@ import {
   chooseAndromeda,
   clearCourierPatrol,
   courierRendezvous,
+  lostShipDue,
   positionCourier,
   resolveAndromedaRedact,
   stepCourierRun,
   takeAndromedaCourierWarning,
+  takeAndromedaSearchLine,
   useAndromeda,
 } from "../andromeda/index.ts";
 import { bossPursuit } from "../bossPursuit.ts";
@@ -523,7 +527,7 @@ export type { JobRow } from "./jobBoard.ts";
 /** Story characters Ada meets in flight, not places: no map line, and their cards have no place. */
 const STORY_CHARACTERS: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
   3: ["whale", "family"],
-  5: [ANDROMEDA_PLACES.pip],
+  5: [ANDROMEDA_PLACES.pip, ...ANDROMEDA_LOST_SHIPS],
 };
 const storyCharacter = (galaxy: GalaxyNumber, id: string): boolean =>
   STORY_CHARACTERS[galaxy]?.includes(id) ?? false;
@@ -1397,6 +1401,10 @@ export class GameModel {
     const { id } = confirmation.cue;
     if (id === undefined) {
       return confirmation;
+    }
+    // A lost ship leaves once helped, so it is no new place on the map.
+    if (ANDROMEDA_LOST_SHIPS.some((ship) => ship === id)) {
+      return null;
     }
     const presentation = this.poiVisitPresentation(flight, id, confirmation.relevant);
     if (presentation && flight.galaxy === 5 && id === ANDROMEDA_PLACES.pip) {
@@ -3348,7 +3356,11 @@ export class GameModel {
   private answerAtPip(): void {
     const progress = this.state.progress[5];
     const stage = progress.stage as keyof typeof ANDROMEDA_PIP_USE_LINES;
-    const line = progress.questComplete ? undefined : ANDROMEDA_PIP_USE_LINES[stage];
+    const line = progress.questComplete
+      ? undefined
+      : lostShipDue(progress)
+        ? ANDROMEDA_PIP_SEARCH_LINE
+        : ANDROMEDA_PIP_USE_LINES[stage];
     this.sayUseAnswer(
       line ?? { speaker: "astra", text: this.pipGuidance() ?? ANDROMEDA_STATION_HINT },
     );
@@ -5559,6 +5571,10 @@ export class GameModel {
         });
       }
       if (f.galaxy === 5) {
+        const line = takeAndromedaSearchLine(f);
+        if (line) {
+          this.talk.chapterCue(line);
+        }
         const warning = takeAndromedaCourierWarning(f);
         if (warning) {
           const stage = this.current.stage;

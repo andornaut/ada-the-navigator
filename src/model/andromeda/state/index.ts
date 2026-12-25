@@ -1,5 +1,6 @@
 import { hasFiniteFields, isRecord } from "@andornaut/game-kit/runtime/json";
 
+import { ANDROMEDA_LOST_SHIPS } from "../../../data/andromeda.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
 import { namesSavedStation, settlementById } from "../../stations/index.ts";
@@ -38,6 +39,8 @@ export interface AndromedaProgress {
   station?: string;
   settlement?: string;
   courierAmbush?: CourierAmbushAttempt;
+  /** Absent from a save in which Pip owned up without the lost ships. */
+  lostShipsHelped?: number;
 }
 
 /** Only real seeded destination ids enter saved story targets. */
@@ -48,8 +51,16 @@ export function validAndromedaProgress(value: unknown): value is AndromedaProgre
   const state = value;
   return (
     Object.keys(state).every(
-      (key) => key === "station" || key === "settlement" || key === "courierAmbush",
+      (key) =>
+        key === "station" ||
+        key === "settlement" ||
+        key === "courierAmbush" ||
+        key === "lostShipsHelped",
     ) &&
+    (state.lostShipsHelped === undefined ||
+      (Number.isInteger(state.lostShipsHelped) &&
+        Number(state.lostShipsHelped) >= 0 &&
+        Number(state.lostShipsHelped) <= ANDROMEDA_LOST_SHIPS.length)) &&
     (state.courierAmbush === undefined ||
       (validCourierAmbushAttempt(state.courierAmbush) &&
         state.courierAmbush.station === state.station &&

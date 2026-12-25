@@ -112,6 +112,7 @@ import {
   type WhaleArt,
   type WhirlpoolProjects,
 } from "../art/index.ts";
+import { DEPARTING_LOST_SHIP } from "../data/andromeda.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -126,6 +127,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
 import { requiredReady, waitedProgress } from "../loading/index.ts";
+import { departingLostShip } from "../model/andromeda/index.ts";
 import {
   activeBeamFlashes,
   activeWeaponImpacts,
@@ -1769,6 +1771,9 @@ export class GameScene extends Scene {
     const activeIds = new Set([...flight.objects.map((object) => object.id), ...guideLights]);
     if (this.model.guidedCalf) {
       activeIds.add("activity:calf");
+    }
+    if (departingLostShip(CONTENT, flight)) {
+      activeIds.add(DEPARTING_LOST_SHIP);
     }
     for (const ally of flight.phantom?.allies ?? []) {
       activeIds.add(`phantomAlly:${ally.id}`);
