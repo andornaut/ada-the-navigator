@@ -53,7 +53,7 @@ describe("claim jumper art loading", () => {
 
   it("resolves every composed claim body's exact parts once Cartwheel's manifest is known", () => {
     const expectedCounts = {
-      capital: 560,
+      capital: 576,
       frigate: 272,
       hostileStation: 320,
       platform: 144,

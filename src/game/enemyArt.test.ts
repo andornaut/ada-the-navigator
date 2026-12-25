@@ -541,11 +541,11 @@ const LOADOUT: Readonly<Record<string, string>> = {
 const FLAGSHIP_LOADOUT = {
   "claw-left": "multiLaser",
   "claw-right": "chargedLance",
-  "stern-left": "mineLayer",
-  "stern-right": "mineLayer",
+  "stern-left": "multiLaser",
+  "stern-right": "multiLaser",
   "weapon-left": "chargedLance",
-  "weapon-rear-left": "scattershot",
-  "weapon-rear-right": "scattershot",
+  "weapon-rear-left": "multiLaser",
+  "weapon-rear-right": "multiLaser",
   "weapon-right": "multiLaser",
 };
 const pose = (
@@ -645,12 +645,20 @@ describe("composed heavies", () => {
     }
   });
 
-  it("draws each tier's tops, the mine layer's hopper held aft of the hull heading", () => {
-    const flagship = galaxy("archie");
+  it("draws the flagship's tops, a top with the aft aim held aft of the hull heading", () => {
+    // The flagship's own art, with its Multi-Laser top also drawn for a Mine Layer.
+    const layout = {
+      ...archieHardpoints,
+      weaponTops: { ...archieHardpoints.weaponTops, mineLayer: { aim: "aft", top: "triple" } },
+    };
+    const flagship = build(assets, (name) => (name === "archie" ? layout : layouts[name])).get(
+      "archie",
+    )!;
+    const loadout = { ...FLAGSHIP_LOADOUT, "stern-left": "mineLayer" };
     for (const heading of [0, 5, 12]) {
       const sprites = composeEnemy(
         flagship,
-        pose([], world(22.5 * 9), 6, FLAGSHIP_LOADOUT),
+        pose([], world(22.5 * 9), 6, loadout),
         flagship.frames[heading]!,
       );
       const top = (id: string) =>
@@ -658,11 +666,11 @@ describe("composed heavies", () => {
       expect(Object.fromEntries(archieHardpoints.fill.map((id) => [id, top(id)]))).toEqual({
         "claw-left": "enemy-archie-triple-top-9",
         "claw-right": "enemy-archie-lance-top-9",
-        "stern-left": `enemy-archie-hopper-top-${(heading + 8) % 16}`,
-        "stern-right": `enemy-archie-hopper-top-${(heading + 8) % 16}`,
+        "stern-left": `enemy-archie-triple-top-${(heading + 8) % 16}`,
+        "stern-right": "enemy-archie-triple-top-9",
         "weapon-left": "enemy-archie-lance-top-9",
-        "weapon-rear-left": "enemy-archie-spread-top-9",
-        "weapon-rear-right": "enemy-archie-spread-top-9",
+        "weapon-rear-left": "enemy-archie-triple-top-9",
+        "weapon-rear-right": "enemy-archie-triple-top-9",
         "weapon-right": "enemy-archie-triple-top-9",
       });
     }
@@ -701,17 +709,17 @@ describe("composed heavies", () => {
     );
     expect(turretMuzzles(capital, pose(["weapon-right"]), hull, "weapon-right")).toEqual([]);
     expect(turretMuzzles(capital, pose(), hull, "command")).toEqual([]);
-    // Tier tops: the claw's capped plate has none, the rear mount's pod has its own.
+    // The claw's capped plate has no top, and the flagship's stern mount has its own.
     expect(turretMuzzles(capital, pose(), hull, "claw-left")).toEqual([]);
     const flagship = galaxy("archie");
-    const hopper = archieHardpoints.tops.hopper[10]!.muzzles;
+    const triples = archieHardpoints.tops.triple[3]!.muzzles;
     const rear = turretMuzzles(
       flagship,
       pose([], world(22.5 * 3), 6, FLAGSHIP_LOADOUT),
       flagship.frames[2]!,
       "stern-right",
     );
-    expect(rear).toHaveLength(hopper.length);
+    expect(rear).toHaveLength(triples.length);
   });
 
   it("draws each jet mouth only while its engine is intact", () => {

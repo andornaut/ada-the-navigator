@@ -101,8 +101,8 @@ it("materializes signature and boss weapons through admitted production actors",
   admitRedactEncounter(CONTENT, andromeda, { x: 1000, y: 0 }, { x: 2000, y: 0 });
   const redact = capitalBossActor(andromeda, ANDROMEDA_REDACT.id);
   expect(redact?.enemy?.archetype).toBe("capital");
-  expect(observe(5, redact!, { multiLaser: 0.45, phaser: 0.45, scattershot: 0.45 })).toEqual(
-    new Set(["scattershot", "multiLaser", "phaser"]),
+  expect(observe(5, redact!, { multiLaser: 0.45, phaser: 0.45 })).toEqual(
+    new Set(["multiLaser", "phaser"]),
   );
 
   const seeds = [173, 301];
@@ -116,8 +116,8 @@ it("materializes signature and boss weapons through admitted production actors",
   expect(placeCartwheelClaim(CONTENT, cartwheel, hub)).not.toBeNull();
   const claim = capitalBossActor(cartwheel, CARTWHEEL_CLAIM.id);
   expect(claim?.enemy?.archetype).toBe("capital");
-  expect(observe(2, claim!, { laser: 0.5, multiLaser: 0.5, scattershot: 0.5 })).toEqual(
-    new Set(["laser", "multiLaser", "scattershot", "mineLayer"]),
+  expect(observe(2, claim!, { heavyMissile: 0.5, laser: 0.5, multiLaser: 0.5 })).toEqual(
+    new Set(["heavyMissile", "laser", "multiLaser", "mineLayer"]),
   );
 
   // An explicit accepted plan proves station capability, not a default site distribution.

@@ -495,14 +495,14 @@ Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
 four-type limit counts the whole ship, including the front guns.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                     |
-| ------------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
-| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile             |
-| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser             |
-| Crossbow                  | 210                                               | 1 Phaser, 1 Heavy Missile, 2 Multi-Laser, 2 Scattershot     |
-| Broad Wing                | 240                                               | 2 Phaser, 2 Multi-Laser, 2 Scattershot                      |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 2 Multi-Laser, 2 Scattershot         |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Mine Layer, 2 Charged Lance, 2 Scattershot, 2 Multi-Laser |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                               |
+| ------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
+| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile       |
+| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser       |
+| Crossbow                  | 210                                               | 2 Phaser, 2 Heavy Missile, 2 Scattershot              |
+| Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                               |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 2 Multi-Laser, 2 Heavy Missile |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                        |
 
 Each boss fires at its boss fire rate below. Divide the interval of every weapon
 mount it carries by that number, front guns, lance cycle and mine drops included.
@@ -534,14 +534,14 @@ line along its facing, for the aim line time in the table below, before the beam
 fires along it. The aim line stays where it started, so Ada can move off it. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Projectile speed | Notes                                                                                      |
-| ------------- | ---------------: | ------------------------------------------------------------------------------------------ |
-| Laser         |  375 / 450 / 525 | By level                                                                                   |
-| Multi-Laser   |              300 | The equipped level's fan, centred on the facing                                            |
-| Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                                            |
-| Heavy Missile |              300 | Frigates, Crossbow and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade                          |
-| Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing                                        |
+| Enemy weapon  | Projectile speed | Notes                                                                                                         |
+| ------------- | ---------------: | ------------------------------------------------------------------------------------------------------------- |
+| Laser         |  375 / 450 / 525 | By level                                                                                                      |
+| Multi-Laser   |              300 | The equipped level's fan, centred on the facing                                                               |
+| Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                                                               |
+| Heavy Missile |              300 | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade                                             |
+| Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing                                                           |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:

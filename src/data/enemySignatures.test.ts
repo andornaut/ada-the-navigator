@@ -58,10 +58,10 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
 it.each([
   [1, SUNFLOWER_CAPITAL_BOSS.id, { chargedLance: 1, rapidMissile: 1, scattershot: 2 }],
   [3, WHIRLPOOL_CAPITAL_BOSS.id, { chargedLance: 1, multiLaser: 2, rapidMissile: 1 }],
-  [4, NEEDLE_CADENCE.id, { heavyMissile: 1, multiLaser: 2, phaser: 1, scattershot: 2 }],
-  [5, ANDROMEDA_REDACT.id, { multiLaser: 2, phaser: 2, scattershot: 2 }],
-  [2, CARTWHEEL_CLAIM.id, { laser: 2, mineLayer: 2, multiLaser: 2, scattershot: 2 }],
-  [6, PHANTOM_FLAGSHIP_ID, { chargedLance: 2, mineLayer: 2, multiLaser: 2, scattershot: 2 }],
+  [4, NEEDLE_CADENCE.id, { heavyMissile: 2, phaser: 2, scattershot: 2 }],
+  [5, ANDROMEDA_REDACT.id, { multiLaser: 4, phaser: 2 }],
+  [2, CARTWHEEL_CLAIM.id, { heavyMissile: 2, laser: 2, mineLayer: 2, multiLaser: 2 }],
+  [6, PHANTOM_FLAGSHIP_ID, { chargedLance: 2, multiLaser: 6 }],
 ] as const)(
   "arms the authored capital in galaxy %i with its reviewed loadout",
   (galaxy, id, turrets) => {
@@ -158,11 +158,11 @@ it("puts every capital's Scattershots on its front-most free turret mounts", () 
     (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
   );
   expect(claws.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
-  // Outrigger Carrier's stern Mine Layers leave the claws front-most.
-  const outrigger = enemyDefinition(2, "capital", CARTWHEEL_CLAIM.id).hardpoints.filter(
+  // Crossbow's Phasers and Heavy Missiles leave the claws front-most.
+  const crossbow = enemyDefinition(4, "capital", NEEDLE_CADENCE.id).hardpoints.filter(
     (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
   );
-  expect(outrigger.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
+  expect(crossbow.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
 });
 
 it("uses explicit station hull HP without early station tiers", () => {

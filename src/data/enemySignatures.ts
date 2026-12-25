@@ -55,7 +55,7 @@ interface BossTurrets {
 /** Named capital turrets in route order. */
 const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
-    fireRate: 0.8,
+    fireRate: 1,
     scattershots: true,
     turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
   },
@@ -70,29 +70,33 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
-    fireRate: 0.8,
+    fireRate: 1,
     scattershots: true,
     turrets: {
       "weapon-left": "phaser",
-      "weapon-rear-left": "multiLaser",
-      "weapon-rear-right": "multiLaser",
-      "weapon-right": "heavyMissile",
+      "weapon-rear-left": "heavyMissile",
+      "weapon-rear-right": "heavyMissile",
+      "weapon-right": "phaser",
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    fireRate: 1.1,
-    scattershots: true,
+    fireRate: 1,
+    scattershots: false,
     turrets: {
       "claw-left": "multiLaser",
       "claw-right": "phaser",
       "weapon-left": "phaser",
+      "weapon-rear-left": "multiLaser",
+      "weapon-rear-right": "multiLaser",
       "weapon-right": "multiLaser",
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    fireRate: 0.7,
-    scattershots: true,
+    fireRate: 1,
+    scattershots: false,
     turrets: {
+      "claw-left": "heavyMissile",
+      "claw-right": "heavyMissile",
       "stern-left": "mineLayer",
       "stern-right": "mineLayer",
       "weapon-left": "multiLaser",
@@ -100,17 +104,17 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
-    fireRate: 1.5,
+    fireRate: 1,
     scattershots: false,
     // The Charged Lances fire half a cycle apart by mount order.
     turrets: {
       "claw-left": "multiLaser",
       "claw-right": "chargedLance",
-      "stern-left": "mineLayer",
-      "stern-right": "mineLayer",
+      "stern-left": "multiLaser",
+      "stern-right": "multiLaser",
       "weapon-left": "chargedLance",
-      "weapon-rear-left": "scattershot",
-      "weapon-rear-right": "scattershot",
+      "weapon-rear-left": "multiLaser",
+      "weapon-rear-right": "multiLaser",
       "weapon-right": "multiLaser",
     },
   },
