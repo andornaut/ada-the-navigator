@@ -16,7 +16,7 @@ See [State and presentation](quests.md#marker-state-and-presentation).
 
 ## Phased implementation
 
-See [Phased implementation](../docs/work/ada-0253.md).
+See [Phased implementation](../docs/summaries/maps-and-discovery.md).
 
 ## Acceptance matrix
 

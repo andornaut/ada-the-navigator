@@ -738,7 +738,7 @@ Each galaxy's own landmark kinds use these four canonical names, in order:
 The shared ranges are in the table below ([Ranges](rules.md#ranges)). Tech
 implements the registry in
 `src/model/targetMarkers.ts` and edge placement in `src/ui/layout/targetMarkers.ts`.
-See [the marker work item](../docs/work/ada-0253.md) for implementation evidence.
+See [the marker work item](../docs/summaries/maps-and-discovery.md) for implementation evidence.
 Full all-edge rendered acceptance remains unverified here.
 
 | Parameter                                                        | Value                 |
@@ -966,7 +966,7 @@ name, icon and disclosure state when tracking changes.
 
 ### Task category colours
 
-[Shared task colours](../docs/work/ada-0341.md) are approved work. An eligible
+[Shared task colours](../docs/summaries/maps-and-discovery.md) are approved work. An eligible
 unknown target keeps its question-mark glyph. Its tint can indicate the task
 category without revealing the target's name or kind. Multiple contributions
 still produce one marker. Follow the work item for the overlap rule and evidence.
@@ -1001,7 +1001,7 @@ outline of scaled known and unknown glyphs. Exercise identification, range
 exit and re-entry, view transitions, wrapped seams, Continue, disposal versus
 removal, multiple contributors and distinct targets on overlapping bearings.
 Check quest-revealed destinations, undisclosed search items and the activation and termination of distant
-boss exceptions. Follow the [marker work item](../docs/work/ada-0253.md) for
+boss exceptions. Follow the [marker work item](../docs/summaries/maps-and-discovery.md) for
 results.
 
 ## Scan feedback
@@ -1010,8 +1010,8 @@ results.
 
 `ScanOutcome` drives a visual notice and [Astra's receipt](player-copy.md#canonical-astra-outcome-copy).
 The model submits the outcome and the scene drains it into the view. See
-[scan timing](../docs/work/ada-0309.md), [notice placement](../docs/work/ada-0401.md)
-for the scoped checks. The [earlier placement checks](../docs/work/ada-0321.md)
+[scan timing](../docs/summaries/story-and-conversations.md), notice placement (ada-0401)
+for the scoped checks. The earlier placement checks (ada-0321)
 cover a superseded layout. Ordinary scans, remembered credit and contextual Use
 remain subject to their own flow verification. No scan mock-first or sequencing
 hold applies.

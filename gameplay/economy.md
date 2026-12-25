@@ -327,7 +327,7 @@ See [Quests](quests.md#rewards) for job payouts and the rules for saved tasks.
 ## Stations
 
 The stock and service decisions are recorded in
-[Station, Shop and Exchange](../docs/work/ada-0339.md).
+Station, Shop and Exchange (ada-0339).
 
 Stations are common near the galactic center and grow sparser outward. The
 galaxy is a grid of station cells (see the table below). A cell whose centre is

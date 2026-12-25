@@ -4,7 +4,8 @@ The public GameKit release pinned in [package.json](../../../package.json) suppl
 typed tree and DOM reconciler. The local adapter supplies `card`, `button` and `text`
 component ports; it does not interpret expressions or implement another renderer. Tree
 data carries action IDs only. Callers supply the action callbacks, current availability,
-modal lifecycle and return context.
+modal lifecycle and return context. The [interface summary](../../summaries/interface.md) states the
+decisions that apply across screens.
 
 The card port builds its card on the Game Kit modal frame
 ([src/ui/kitCard.ts](../../../src/ui/kitCard.ts)): the Kit header with a centred

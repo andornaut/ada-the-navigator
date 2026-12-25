@@ -1,0 +1,70 @@
+---
+title: Space art
+read-when: You change how flight, ships, jets, backdrops or story pictures are drawn or loaded
+updated: 2026-12-25
+---
+
+## Current state
+
+Art's files ship from `public/art/`. A core manifest loads at startup, and each galaxy's own
+manifest loads its ships, stations and backdrop. The scene draws layered backdrops, then play
+objects in screen order, then Ada, then shots and markers. [Art](../../art/README.md) links the
+specifications.
+
+## Decisions
+
+### Loading
+
+- Entering a galaxy loads that galaxy's manifest (ada-0062,
+  [manifest](../../src/art/artManifest.ts), [scene assets](../../src/game/sceneAssets.ts)).
+- SVG art is rasterised at its size on screen, up to a cap. After a large resize, only the pictures
+  in view are rasterised again (ada-0323, [rasters](../../src/art/svg/rasters.ts)).
+- The first screen appears only when its required fonts and pictures are ready. One that fails or
+  times out shows Loading failed with Retry (ada-0125, [boot reveal](../../src/ui/bootReveal.ts)).
+- Mark a drawn outline's texture in every frame that uses it. The sweep after each frame removes
+  those that are neither marked nor on display, or keeps them idle within a memory limit (ada-0322,
+  [silhouettes](../../src/art/silhouettes.ts)).
+- While a storybook page covers the game and shows no galaxy, the flight is not drawn, except during
+  a jump. The story timer and saving go on (ada-0315, [scene](../../src/game/scene.ts)).
+
+### Drawing
+
+- The canvas fills the screen while the interface and the story content keep to the game area
+  (ada-0106, [scope](../../gameplay/rules.md#scope-and-presentation)).
+- Ada's ship snaps to the nearest of 64 drawn headings, while aim and movement stay continuous
+  (ada-0097, [ship art](../../src/art/shipArt.ts)).
+- The play objects listed in Art's galaxy data sit in an ink outline on a galaxy's field. The
+  outline follows the parts of the picture that are at least half opaque, so its edge is crisp
+  (ada-0054, [light field](../../src/art/lightField.ts), [galaxies](../../art/galaxies.md)).
+- Ada is drawn above every play object, under the shots and markers (ada-0069,
+  [draw order](../../src/art/drawOrder.ts)).
+- Reverse jets follow the requested movement, not the ship's drift
+  ([flight and combat](../../gameplay/rules.md#flight-and-combat),
+  [handling](../../src/model/flight/handling.ts)).
+- Under reduced motion, ship destruction, backdrop twinkle and missile blasts use still or steady
+  versions, and the hit flash and screen shake are skipped. Look up any other effect in its Art
+  specification (ada-0027, ada-0054, ada-0308,
+  [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
+
+### Colour
+
+- The build fails when a light field gives the ink outline too little contrast, or when a backdrop
+  layer passes its contrast cap. Phantom's dark field has no outline floor
+  ([galaxies](../../art/galaxies.md), [backdrop](../../art/backdrop.md#contrast-caps)).
+- Level pips and item notices use the same tier colours: blue at level 2, purple at 3 and 4. The
+  number of pips, or the notice's text, gives the level, so it does not rely on colour alone. Ada's
+  jets have their own colours (ada-0198, [weapon level](../../art/controls.md#weapon-level),
+  [ship](../../art/ship.md)).
+- The look of an impact depends on the weapon that fired, not on its level, damage or radius. A
+  missile's explosion scales with its blast (ada-0200,
+  [hit animation families](../../art/weapons.md#hit-animation-families)).
+
+### Story pictures
+
+- Story backgrounds are drawn without people or animals. A figure is a separate layer that the
+  storybook document lists; the galaxy map also shows Ada and Penny (ada-0193,
+  [storybook](../../art/storybook.md)).
+- Pages aboard show Ada's ship from outside; there is no cockpit view, and the text says where Ada
+  and Penny are (ada-0048, [aboard](../../gameplay/rules.md#aboard-and-the-galaxy-map)).
+- Ada's room keeps one framing and the light of its scene through a story run (ada-0092,
+  [bedroom](../../src/ui/story/bedroom.ts)).

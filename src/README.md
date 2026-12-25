@@ -1,5 +1,9 @@
 # Architecture and Development
 
+Summaries of the decisions behind this page:
+[source and content ownership](../docs/summaries/source-and-content-ownership.md) and
+[saves and sessions](../docs/summaries/saves-and-sessions.md).
+
 ## Platform
 
 - **Stack:** Phaser 4, TypeScript and Vite.

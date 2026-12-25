@@ -4,6 +4,9 @@ Each tracked proposal or approved item has its own `docs/work/<id>.md` file for 
 decisions and milestones. The coordination store records live ownership, blocks,
 verification, delivery and acceptance separately.
 
+Read the [summaries](../summaries/README.md) first: they state what still holds from closed work
+files that were removed. A work file that remains here wins over them.
+
 | Front matter | Content                                                                                                                                                                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`         | `ada-` and a zero-padded sequence (`ada-0001`), allocated in chronological order.                                                                                                                                                                                           |
@@ -28,6 +31,6 @@ decided or delivered, and why, in a line or two each.
   conversation, only short approval references.
 - On an ordinary change confined to `docs/`, CI runs attribution and lint and skips the test and
   build job. See [the CI reference](../reference/development.md#container-profile-and-ci) and
-  [the docs-only check decision](ada-0005.md).
+  [the docs-only check decision](../summaries/checks-and-delivery.md).
 - The game never serves or deploys `docs/`: the build reads `pages/` and `public/`, and
-  deployment uploads only `dist/`.
+  deployment uploads only `.cloudflare/output/v1/`.

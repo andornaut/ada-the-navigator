@@ -10,6 +10,13 @@
 | [Character voices](voices.md) | Cast inventory and dialogue guidance              |
 | [Player copy](player-copy.md) | Dialogue, objectives and interface text           |
 
+Summaries of the decisions behind these rules:
+[world and encounters](../docs/summaries/world-and-encounters.md),
+[flight and combat](../docs/summaries/flight-and-combat.md),
+[maps and discovery](../docs/summaries/maps-and-discovery.md),
+[stations and economy](../docs/summaries/stations-and-economy.md) and
+[story and conversations](../docs/summaries/story-and-conversations.md).
+
 [Ideas](ideas.md) collects future candidates. [Cheats](../docs/design/cheats.md)
 lists the cheats, which act on the real save.
 

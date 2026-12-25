@@ -1,7 +1,10 @@
 # Art
 
 Art owns `art/` and `public/art/`. Tech owns adapters and runtime integration.
-Gameplay supplies semantic requirements.
+Gameplay supplies semantic requirements. Summaries of the decisions that still hold:
+[art production](../docs/summaries/art-production.md),
+[space art](../docs/summaries/space-art.md) and
+[interface](../docs/summaries/interface.md).
 
 ## UI
 

@@ -11,6 +11,8 @@
 
 ## Design and implementation
 
+- [Summaries](summaries/README.md) state the decisions and limits that still hold, by topic. Read
+  them before the work records.
 - [Design](design/README.md) describes Ada's design areas and UI contracts, with links to
   related work.
 - [Work](work/README.md) explains how the per-item records track scope, decisions, and milestones.

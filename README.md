@@ -26,4 +26,5 @@ for local development and `make check` for the isolated project gate.
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Decision summaries](docs/summaries/README.md)
 - [Art specifications and assets](art/README.md)

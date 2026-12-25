@@ -2,7 +2,8 @@
 
 Commands, checks, the container profile, CI and browser checks. Use the
 [development guide](../guides/development.md) to start a local checkout and [delivery](delivery.md)
-for the gate, the hosted workflow and deployment.
+for the gate, the hosted workflow and deployment. The
+[summary](../summaries/checks-and-delivery.md) gives the reasons behind the checks.
 
 ## Native commands and Make
 
