@@ -1,6 +1,6 @@
 // The loader's XML files are vector sheets, hundreds of frames in up to two megabytes, and it
-// parses each whole file in one task. Here a sheet is only split into its frames' texts, each
-// parsed when it is cut (art/svg/sheet.ts).
+// parses each whole file in one task. Here a sheet is only split into its frames' texts
+// (art/svg/sheet.ts).
 import { vectorSheet } from "../../art/index.ts";
 
 /** The loader events and file fields this module uses. */

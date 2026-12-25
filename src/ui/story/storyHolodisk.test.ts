@@ -131,46 +131,19 @@ it.each([false, true])(
     const title = readPublic(manifest.titleScreen);
     const namespaceURI = "http://www.w3.org/2000/svg";
     // Each root's viewBox starts at its `at` in the ship's frame.
-    const spec = { height: "24", viewBox: "36 29 43 24", width: "43", x: "12", y: "24" };
-    const children = (missing ? ids.slice(0, -1) : ids).map((id) => ({
-      attributes: [],
-      getAttribute: (key: keyof typeof spec) => spec[key] ?? null,
-      id,
-      localName: "svg",
-      namespaceURI,
-      prefix: null,
-    }));
+    const size = `height="24" viewBox="36 29 43 24" width="43"`;
+    const sheet = (missing ? ids.slice(0, -1) : ids).map(
+      (id) => `<svg id="${id}" x="12" y="24" ${size}><g id="content-${id}"/></svg>`,
+    );
     const fetch = vi.fn(async (url: string) =>
       url === path
         ? {
             ok: true,
-            text: async () =>
-              `<svg>${children.map(({ id }) => `<svg id="${id}"/>`).join("")}</svg>`,
+            text: async () => `<svg xmlns="${namespaceURI}">${sheet.join("")}</svg>`,
           }
         : { json: async () => (url === manifest.titleScreen ? title : placed), ok: true },
     );
-    // Each frame is parsed alone, from its own text.
-    const parseFromString = vi.fn((text: string) => ({
-      documentElement: { children: children.filter(({ id }) => text.includes(`"${id}"`)) },
-    }));
     vi.stubGlobal("fetch", fetch);
-    vi.stubGlobal(
-      "DOMParser",
-      class {
-        parseFromString = parseFromString;
-      },
-    );
-    vi.stubGlobal(
-      "XMLSerializer",
-      class {
-        serializeToString({ id }: { id: string }) {
-          const attributes = Object.entries(spec)
-            .map(([key, value]) => `${key}="${value}"`)
-            .join(" ");
-          return `<svg xmlns="${namespaceURI}" id="${id}" ${attributes}><g id="content-${id}"/></svg>`;
-        }
-      },
-    );
     try {
       const [first, concurrent] = await Promise.all([loadStoryArt(packed), loadStoryArt(packed)]);
       expect(concurrent).toEqual(first);
@@ -186,8 +159,7 @@ it.each([false, true])(
         for (const overlay of first.holodisk!.overlays) {
           expect(overlay.box).toEqual(onCanvas(at.x, at.y, 43, 24));
           expect(atob(overlay.url.split(",")[1]!)).toBe(
-            `<svg xmlns="${namespaceURI}" height="24" viewBox="36 29 43 24" width="43">` +
-              `<g id="content-${overlay.id}"/></svg>`,
+            `<svg xmlns="${namespaceURI}" ${size}><g id="content-${overlay.id}"/></svg>`,
           );
         }
         for (const reduced of [false, true]) {
