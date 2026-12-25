@@ -232,7 +232,7 @@ describe("enemy shot speed, fire rate and reach", () => {
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
   });
 
-  it("divides every mount's interval of the six bosses, and of no other ship, by its fire rate", () => {
+  it("halves the fire rate of the six bosses' Heavy Missiles and of no other mount", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id],
       [3, WHIRLPOOL_CAPITAL_BOSS.id],
@@ -254,12 +254,10 @@ describe("enemy shot speed, fire rate and reach", () => {
             : [],
         );
       expect(new Set(divided("other").map(({ rate }) => rate))).toEqual(new Set([1]));
-      const own = bossFireRate(ROUTE_POSITION[galaxy], "capital", id, "laser");
       const mounts = divided(id);
       expect(mounts.length).toBeGreaterThan(3);
-      // A boss's Heavy Missiles fire half as often; its Rapid Missiles do not.
       for (const { rate, weapon } of mounts) {
-        expect(rate, `${id} ${weapon}`).toBeCloseTo(own * (weapon === "heavyMissile" ? 0.5 : 1), 9);
+        expect(rate, `${id} ${weapon}`).toBeCloseTo(weapon === "heavyMissile" ? 0.5 : 1, 9);
       }
       const heavy = mounts.filter(({ weapon }) => weapon === "heavyMissile");
       const carries = id === NEEDLE_CADENCE.id || id === CARTWHEEL_CLAIM.id;

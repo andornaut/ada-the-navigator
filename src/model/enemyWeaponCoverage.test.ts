@@ -44,8 +44,8 @@ it("materializes signature and boss weapons through admitted production actors",
         )
       : [definition.fire, ...(definition.secondFire ? [definition.secondFire] : [])];
     const weapons = new Set<EnemyWeapon>();
-    // Every shared-weapon mount, fixed front guns included, fires at the galaxy's one rate, times
-    // a boss's own.
+    // Every shared-weapon mount, fixed front guns included, fires at the galaxy's one rate, a
+    // boss's Heavy Missiles at half of it.
     for (const { interval, level, weapon } of profiles) {
       const shared = weapon as Weapon;
       const rate = sharedRates[shared];

@@ -7,7 +7,7 @@ import {
   fightingRange,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
-import { bossFireRate, hostileStationWeapon } from "../data/enemySignatures.ts";
+import { hostileStationWeapon } from "../data/enemySignatures.ts";
 import type { Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -66,10 +66,9 @@ describe("heavy fire clocks", () => {
     expect(lances.map(({ hardpointId }) => hardpointId)).toEqual(["weapon-left"]);
     const cooldown = (hardpoint: string) =>
       next.state.hardpoints.find(({ id }) => id === hardpoint)!.cooldown;
-    // One second at a fire rate of 1, less the step.
-    const gap = 1 / bossFireRate(6, "capital", PHANTOM_FLAGSHIP_ID, "chargedLance");
-    expect(cooldown("claw-right")).toBeCloseTo(gap - 0.01, 9);
-    expect(cooldown("weapon-left") - cooldown("claw-right")).toBeCloseTo(gap, 9);
+    // One second apart, less the step.
+    expect(cooldown("claw-right")).toBeCloseTo(0.99, 9);
+    expect(cooldown("weapon-left") - cooldown("claw-right")).toBeCloseTo(1, 9);
   });
 
   it.each(["frigate", "capital", "flagship"] as const)(

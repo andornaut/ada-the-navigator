@@ -504,27 +504,13 @@ four-type limit counts the whole ship, including the front guns.
 | Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 2 Multi-Laser, 2 Heavy Missile |
 | Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                        |
 
-Each boss fires at its boss fire rate below. Divide the interval of every weapon
-mount it carries by that number, front guns, lance cycle and mine drops included.
-Tells, aim lines and damage per hit stay the same. Its escorts keep
-their own rates.
-
-Heavy Missile turrets on the six bosses fire at the share of their normal rate
-below, on top of the boss fire rate: divide their interval by both numbers. Every
-other weapon and ship is unaffected.
+Bosses fire at the same rates as every other enemy in their galaxy, except that
+their Heavy Missile turrets fire at the share of the normal rate below: divide
+the interval by it. Their escorts keep the normal rate.
 
 | Value                         | Setting |
 | ----------------------------- | ------: |
 | Boss Heavy Missile rate share |     0.5 |
-
-| Boss                      | Boss fire rate |
-| ------------------------- | -------------: |
-| Hammer                    |              1 |
-| Manta Dreadnought         |              1 |
-| Crossbow                  |              1 |
-| Broad Wing                |              1 |
-| Outrigger Carrier         |              1 |
-| Admiral Archie's flagship |              1 |
 
 Turrets and front mounts use the established firing clocks and stagger order.
 A ship's active mines across all its Mine Layers never exceed the mine limit in
@@ -661,9 +647,11 @@ named bosses.
 ### Boss order
 
 Each galaxy's boss is harder than the one before it on the route, the optional
-bosses included: a careful Ada, who backs off when a ship or shot comes near,
-loses more shields to it. Hull HP rises from each boss to the next. The
-[boss fire rate](#enemy-weapons) is the only setting that adjusts how hard a boss is.
+bosses included. The measure is a careful Ada, who backs off when a ship or shot
+comes near. Up to Outrigger Carrier, she loses more shields in each fight than in
+the one before. Archie's flagship costs her about as many as Outrigger Carrier, but
+in a shorter fight, so it takes them faster than any other boss. Hull HP rises from
+each boss to the next.
 
 ### Boss approach
 
@@ -733,8 +721,6 @@ from the start, and for every boss but Hammer more that come in one or two waves
 - **Kept:** released waves and lost escorts are saved with the boss and never come
   back, also when its hull recovers. A finale that restarts in full brings them all
   again.
-- **Balance:** correct a fight they make too hard with the boss's fire rate
-  ([Boss order](#boss-order)).
 
 | Boss                      | Opening group | First wave | Second wave |
 | ------------------------- | ------------: | ---------: | ----------: |

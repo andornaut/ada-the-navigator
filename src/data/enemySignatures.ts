@@ -46,11 +46,6 @@ export const HEAVY_SIGNATURES = {
  * Other active mounts carry Laser.
  */
 interface BossTurrets {
-  /**
-   * Divides the interval of every weapon mount it carries, a Heavy Missile's also by
-   * BOSS_HEAVY_MISSILE_RATE (gameplay/ships.md "Boss order").
-   */
-  readonly fireRate: number;
   readonly scattershots: boolean;
   readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
 }
@@ -58,12 +53,10 @@ interface BossTurrets {
 /** Named capital turrets in route order. */
 const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
-    fireRate: 1,
     scattershots: true,
     turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
-    fireRate: 1,
     scattershots: false,
     turrets: {
       "weapon-left": "chargedLance",
@@ -73,7 +66,6 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
-    fireRate: 1,
     scattershots: true,
     turrets: {
       "weapon-left": "phaser",
@@ -83,7 +75,6 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    fireRate: 1,
     scattershots: false,
     turrets: {
       "claw-left": "multiLaser",
@@ -95,7 +86,6 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    fireRate: 1,
     scattershots: false,
     turrets: {
       "claw-left": "heavyMissile",
@@ -107,7 +97,6 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
-    fireRate: 1,
     scattershots: false,
     // The Charged Lances fire half a cycle apart by mount order.
     turrets: {
@@ -131,7 +120,7 @@ export function namedCapitalBoss(position: RoutePosition, shipId: string): boole
   return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`);
 }
 
-/** The six bosses' Heavy Missiles fire at this share of the rate of their other mounts. */
+/** The six bosses' Heavy Missiles fire at this share of an ordinary ship's rate. */
 const BOSS_HEAVY_MISSILE_RATE = 0.5;
 
 /** The number a ship divides the interval of a mount with `weapon` by, or 1 for other ships. */
@@ -141,8 +130,11 @@ export function bossFireRate(
   shipId: string,
   weapon: EnemyWeapon,
 ): number {
-  const boss = archetype === "capital" ? BOSS_TURRETS[`${position}:${shipId}`] : undefined;
-  return boss ? boss.fireRate * (weapon === "heavyMissile" ? BOSS_HEAVY_MISSILE_RATE : 1) : 1;
+  return archetype === "capital" &&
+    weapon === "heavyMissile" &&
+    Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`)
+    ? BOSS_HEAVY_MISSILE_RATE
+    : 1;
 }
 
 /**
