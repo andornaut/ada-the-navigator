@@ -9,6 +9,7 @@ import {
   advanceCrossbow,
   crossbowAllowedPaths,
   type CrossbowAttackPath,
+  crossbowContainsAttack,
   crossbowSector,
   crossbowSideOf,
 } from "../earlyEncounterPatterns.ts";
@@ -100,10 +101,16 @@ export function crossbowAttack(
     return "hold";
   }
   const admit = (fireBy: number, paths: readonly CrossbowAttackPath[]): EnemyAttackAdmission => {
-    const allowed = crossbowAllowedPaths(flightWorldContext(flight), sector, {
-      fireBy,
-      paths: paths.map((path) => crossbowPath(flight, actor, path)),
-    });
+    const world = flightWorldContext(flight);
+    // The hull moves only a path's start, so only the paths that end in the sector are tested on it.
+    const ends = paths.map(({ from, screenRadius, travel }) => ({
+      from: { x: from.x + travel.x, y: from.y + travel.y },
+      screenRadius,
+      travel: { x: 0, y: 0 },
+    }));
+    const allowed = crossbowAllowedPaths(world, sector, { fireBy, paths: ends }).filter((index) =>
+      crossbowContainsAttack(world, sector, crossbowPath(flight, actor, paths[index]!)),
+    );
     return allowed.length ? allowed : "hold";
   };
   if (profile.weapon === "chargedLance") {
