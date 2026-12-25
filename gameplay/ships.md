@@ -1200,8 +1200,7 @@ look-ahead below to choose the covered approach and a clear bypass. When a chunk
 first
 generates, ordinary static rocks and new moving rocks start outside the
 reserved bypass; a moving rock may cross it.
-Forecast future ambient rock starting positions around the actors' homes
-separately, solely to check home clearance. Keep the bypass usable during
+The fighters may start on a rock. Keep the bypass usable during
 the fight. If no field can fit both approaches within the existing placement
 budgets, leave mining as usual. This does not advance or block deposits,
 the docking story or the disk purchase.

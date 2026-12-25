@@ -2640,7 +2640,8 @@ One planner places environmental wrecks, ambient enemy groups, static
 rocks and moving rocks, after the required sites and guards above. It plans wrecks
 first, then enemy groups, then static rocks (features, then slot rocks), then
 moving rocks, which it chooses only from placed slot and feature rocks.
-All placements share one spatial index. The planner reads its targets from one
+Rocks and enemy groups are placed separately and never check each other. Both
+keep clear of environmental wrecks and required hulls. The planner reads its targets from one
 catalog. The ambient admission budgets, archetype limits and capital allowance
 in [Ships](ships.md#ambient-admission) apply to the planner's output.
 
@@ -2649,8 +2650,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   environmental wrecks are placed footprints of their spacing radius r, so rocks
   keep r plus the placement gap from their centres. Hostile stations are
   footprints of their r too. A mobile ship has no footprint against rocks,
-  except a required guard's or named boss's own hull, which keeps rocks clear of its
-  home: enemy groups are never dropped, moved or shrunk because of a rock, and rocks
+  except the own hull of a required guard, a named boss or the flagship, which
+  keeps rocks clear of its home: enemy groups are never dropped, moved or shrunk because of a rock, and rocks
   are never dropped because of a group. A slot or feature rock gets the table's seeded
   position count; a rock
   with no clear position is dropped.
