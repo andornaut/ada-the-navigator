@@ -163,7 +163,7 @@ patches, rigging, markings, interiors or animation.
 | `cache[0]`                                   | Stardust! I can line up for that.                                      |
 | `cache[1]`                                   | A little Stardust. Slow and steady, like a practice gate.              |
 | `generatedLandmark.wreck[0]`                 | I wonder if a learner ever flew that ship.                             |
-| `generatedLandmark.wreck[1]`                 | A retired flight craft makes a useful point to practise a turn around. |
+| `generatedLandmark.wreck[1]`                 | A retired flight craft makes a useful point to practice a turn around. |
 | `generatedLandmark.beacon[1]`                | One bright point is plenty to line up a turn.                          |
 | `generatedLandmark.oldGate[0]`               | An old gate. I wonder who first learned to fly through here.           |
 | `generatedLandmark.crystalWeb[0]`            | A crystal web. Every thread helps hold up another.                     |

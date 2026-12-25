@@ -680,7 +680,7 @@ with each galaxy that offers projects.
 | Nursery beacon     | Whirlpool |   450 | Whale family | "The young ones can rest by its light. Thank you for looking after them."              | A soft-light beacon by the whale family, with calves resting | Another whale, widening Marlo's song by half |
 | Current-map buoys  | Whirlpool |   375 | Whale family | "The buoys hum the currents back to us. No one will drift off course now."             | A chain of buoys along the whales' current                   | A buoy tender using `escort`                 |
 | Quiet crossing     | Whirlpool |   300 | Whale family | "The ships wait here now. The little ones can cross without hurrying."                 | Waiting lights outside the whale family route                | Voron guide craft using `escort`             |
-| Channel lights     | Needle    |   525 | Elder Loom   | "Young pilots can practise even in the dark now. Patience needs light."                | Soft lamps along the practice channel                        | A young Avi pilot's glider using `escort`    |
+| Channel lights     | Needle    |   525 | Elder Loom   | "Young pilots can practice even in the dark now. Patience needs light."                | Soft lamps along the practice channel                        | A young Avi pilot's glider using `escort`    |
 | Loom hall          | Needle    |   375 | Avi          | "A hall for teaching. Every pilot here started with a wobbly first gate."              | A new hall on the Avi station                                | A loom ship using `chase` against turrets    |
 | Practice berth     | Needle    |   350 | Elder Loom   | "A young pilot sat here all morning. By afternoon, they were ready to try again."      | Observation berth beside the practice-channel entrance       | Avi practice glider using `escort`           |
 | Courier school     | Andromeda |   525 | Pip          | "Now every new courier learns to slow down and speak up. Thanks, Ada."                 | A small training dock beside the settlers' station           | A courier ship using `escort`                |
@@ -746,7 +746,7 @@ channel the same way, alternating their two looks.
 | Nursery beacon     | `nurseryBeacon`  | A light for resting calves     | A soft light where whale calves can rest.                                 |
 | Current-map buoys  | `currentBuoys`   | Marks the currents             | Humming buoys that map the whales' current.                               |
 | Quiet crossing     | `quietCrossing`  | Give the whales room to pass   | Waiting lights give pilots a place to pause while families pass.          |
-| Channel lights     | `channelLights`  | Lights the practice channel    | Soft lamps so young pilots can practise any time.                         |
+| Channel lights     | `channelLights`  | Lights the practice channel    | Soft lamps so young pilots can practice any time.                         |
 | Loom hall          | `loomHall`       | A place to teach pilots        | A teaching hall for young Avi pilots.                                     |
 | Practice berth     | `practiceBerth`  | A place to watch and try again | Learners can rest and watch how another pilot takes the first turn.       |
 | Courier school     | `courierSchool`  | Trains careful couriers        | A training dock where new couriers learn to fly safely.                   |

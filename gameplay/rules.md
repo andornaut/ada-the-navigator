@@ -12,7 +12,7 @@ belongs in [Ideas](ideas.md). The route runs:
 | -------: | --------- | ---------------------------------- |
 |        1 | Sunflower | Cooperation: the community garden  |
 |        2 | Whirlpool | Caring for Penny                   |
-|        3 | Needle    | Patience: practising a hard skill  |
+|        3 | Needle    | Patience: practicing a hard skill  |
 |        4 | Andromeda | Honesty: owning up to a mistake    |
 |        5 | Cartwheel | Inclusion: standing up to bullying |
 |        6 | Phantom   | The finale: letting go of control  |
@@ -692,7 +692,7 @@ All values are provisional tuning:
 Ada learns patience: sticking with a hard skill through practice.
 
 Ada is learning the recorder for the school concert, and her song keeps
-squeaking. She wants to quit. After the space story she practises a little every
+squeaking. She wants to quit. After the space story she practices a little every
 day, one hard part at a time, and plays the whole song at the concert. It is not
 perfect, and she is proud of it.
 
