@@ -440,12 +440,7 @@ import {
   projectJobScenery,
 } from "./jobNavigation.ts";
 import { projectJobText } from "./jobText.ts";
-import {
-  LaunchDraws,
-  launchFlight,
-  type LaunchInputs,
-  LaunchPreparation,
-} from "./launchPreparation.ts";
+import { launchFlight, type LaunchInputs, LaunchPreparation } from "./launchPreparation.ts";
 import {
   currentStoryPlace,
   type LocalMapContext,
@@ -821,7 +816,6 @@ export class GameModel {
   private readonly content: GameContent;
   private readonly saveRestore: SaveRestore;
   private readonly entropy: Entropy;
-  private readonly draws: LaunchDraws;
   /** The launch `prepareJump` began. */
   private preparation: LaunchPreparation | undefined;
   private readonly talk: ConversationDirector;
@@ -979,8 +973,7 @@ export class GameModel {
       targetObject: (flight, id) => this.targetObject(flight, id),
       trackedTargets: this.trackedTargets,
     };
-    this.draws = new LaunchDraws(entropy);
-    this.entropy = this.draws.draw;
+    this.entropy = entropy;
     this.saveRestore = saveRestore;
     const restored = saveRestore.restoreGameSave(content, saved);
     this.state = restored ?? newGameState();
@@ -4536,10 +4529,11 @@ export class GameModel {
       prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
     }
   }
-  private launchInputs(galaxy: GalaxyNumber, loadout: Loadout): Omit<LaunchInputs, "draw"> {
+  private launchInputs(galaxy: GalaxyNumber, loadout: Loadout): LaunchInputs {
     return {
       bossPlacement: this.bossPlacement,
       content: this.content,
+      draw: this.entropy,
       // Only a save that has never launched has drawn no galaxy's map yet.
       firstFlight:
         !this.state.flight &&
@@ -4558,7 +4552,7 @@ export class GameModel {
    * launches at once without it.
    */
   prepareJump(): void {
-    this.dropPreparation();
+    this.preparation = undefined;
     const galaxy = this.galaxyMapSelection;
     if (
       galaxy === null ||
@@ -4576,7 +4570,6 @@ export class GameModel {
     this.preparation = new LaunchPreparation(
       this.launchInputs(galaxy, loadout),
       this.state.progress[galaxy],
-      this.draws,
     );
   }
   /**
@@ -4585,10 +4578,6 @@ export class GameModel {
    */
   continueJumpPreparation(spent: () => boolean): boolean {
     return this.preparation?.continueWhile(spent) ?? false;
-  }
-  private dropPreparation(): void {
-    this.preparation?.drop();
-    this.preparation = undefined;
   }
   private launch(): void {
     this.pickupFeedback = [];
@@ -4599,11 +4588,7 @@ export class GameModel {
       this.state.progress[galaxy] = prepared.progress;
     }
     const flight =
-      prepared?.flight ??
-      launchFlight(
-        { ...this.launchInputs(galaxy, this.state.economy), draw: this.entropy },
-        this.current,
-      );
+      prepared?.flight ?? launchFlight(this.launchInputs(galaxy, this.state.economy), this.current);
     this.previousSeed = flightEncounterSeed(flight);
     beginArrivalGrace(this.content, flight);
     this.state.flight = flight;
@@ -5085,7 +5070,7 @@ export class GameModel {
       return false;
     }
     // The jump it was for did not happen.
-    this.dropPreparation();
+    this.preparation = undefined;
     this.dropStrandedInteraction();
     if (input.use && this.suspendedInteraction) {
       // Reopening the card is a Use action that opens it, which danger refuses.

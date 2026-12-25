@@ -151,61 +151,24 @@ export function launchFlight(inputs: LaunchInputs, progress: GalaxyProgress): Fl
 }
 
 /**
- * The game's random source. A dropped preparation gives its values back, so the draws after it
- * are the ones a launch without it would make.
- */
-export class LaunchDraws {
-  private readonly returned: number[] = [];
-  private readonly source: () => number;
-  /** How many values have been drawn for use. */
-  count = 0;
-
-  constructor(source: () => number) {
-    this.source = source;
-  }
-
-  readonly draw = (): number => {
-    this.count++;
-    return this.returned.shift() ?? this.source();
-  };
-
-  /** Puts `values`, the latest drawn, back in front. */
-  giveBack(values: readonly number[]): void {
-    this.count -= values.length;
-    this.returned.unshift(...values);
-  }
-}
-
-/**
  * A launch prepared while the warp plays, on a copy of the galaxy's progress. Nothing it does
  * shows in the game's state until `take`.
  */
 export class LaunchPreparation {
   private readonly copy: GalaxyProgress;
-  private readonly drawn: number[] = [];
-  private readonly draws: LaunchDraws;
-  private readonly drawsBefore: number;
-  private flight: FlightState | undefined;
   private failed = false;
-  readonly galaxy: GalaxyNumber;
-  private readonly pieces: Pieces<FlightState>;
+  private flight: FlightState | undefined;
   /** The galaxy's progress as the preparation copied it. */
   private readonly from: string;
+  private readonly galaxy: GalaxyNumber;
+  private readonly pieces: Pieces<FlightState>;
 
-  constructor(inputs: Omit<LaunchInputs, "draw">, progress: GalaxyProgress, draws: LaunchDraws) {
+  constructor(inputs: LaunchInputs, progress: GalaxyProgress) {
     this.copy = structuredClone(progress);
-    this.draws = draws;
-    this.drawsBefore = draws.count;
-    this.galaxy = inputs.galaxy;
     this.from = JSON.stringify(progress);
-    this.pieces = launchPieces({ ...inputs, draw: this.draw }, this.copy);
+    this.galaxy = inputs.galaxy;
+    this.pieces = launchPieces(inputs, this.copy);
   }
-
-  private readonly draw = (): number => {
-    const value = this.draws.draw();
-    this.drawn.push(value);
-    return value;
-  };
 
   /** Does pieces until `spent` says the frame's share is used, at least one; false once none is left. */
   continueWhile(spent: () => boolean): boolean {
@@ -235,32 +198,19 @@ export class LaunchPreparation {
   }
 
   /**
-   * The finished launch, doing what is left, or null, leaving no trace, when it is for another
-   * galaxy, or its progress changed or other values were drawn since.
+   * The finished launch, doing what is left, or null when it is for another galaxy, failed, or its
+   * progress changed since.
    */
   take(
     galaxy: GalaxyNumber,
     progress: GalaxyProgress,
   ): { flight: FlightState; progress: GalaxyProgress } | null {
-    if (
-      galaxy === this.galaxy &&
-      this.draws.count === this.drawsBefore + this.drawn.length &&
-      JSON.stringify(progress) === this.from
-    ) {
-      while (this.continue()) {
-        // The pieces the warp had no frames for.
-      }
-      if (this.flight) {
-        return { flight: this.flight, progress: this.copy };
-      }
+    if (galaxy !== this.galaxy || JSON.stringify(progress) !== this.from) {
+      return null;
     }
-    this.drop();
-    return null;
-  }
-
-  /** Gives up the launch and its draws. */
-  drop(): void {
-    this.failed = true;
-    this.draws.giveBack(this.drawn.splice(0));
+    while (this.continue()) {
+      // The pieces the warp had no frames for.
+    }
+    return this.flight ? { flight: this.flight, progress: this.copy } : null;
   }
 }

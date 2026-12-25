@@ -40,7 +40,7 @@ import {
 } from "../hostileStations/placement/index.ts";
 import { stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
-import type { Pieces } from "../pieces.ts";
+import { type Pieces, runPieces } from "../pieces.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
 import { updateRockPassage } from "../rockPassage.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
@@ -680,8 +680,7 @@ export function populateFlight(
   progress: Pick<GalaxyProgress, "known" | "requiredSites">,
   flight: FlightState,
 ): void {
-  generate(content, flight.player, flight.galaxy === 2 && progress.known.includes("hub"), flight);
-  placeKnownDestinations(content, progress, flight);
+  runPieces(populateFlightPieces(content, progress, flight));
 }
 
 /** `populateFlight` in pieces. */
@@ -697,14 +696,6 @@ export function* populateFlightPieces(
     flight,
   );
   yield;
-  placeKnownDestinations(content, progress, flight);
-}
-
-function placeKnownDestinations(
-  content: GameContent,
-  progress: Pick<GalaxyProgress, "known" | "requiredSites">,
-  flight: FlightState,
-): void {
   for (const id of progress.known) {
     const point = progress.requiredSites?.[id];
     if (point) {
@@ -723,13 +714,11 @@ export function populateRequiredChapterFlight(
   flight: FlightState,
   initialize: () => void,
 ): void {
-  initializingRequiredChapter.add(flight);
-  try {
+  const whole = (function* (): Pieces {
     initialize();
-  } finally {
-    initializingRequiredChapter.delete(flight);
-  }
-  populateFlight(content, progress, flight);
+    yield;
+  })();
+  runPieces(populateRequiredChapterPieces(content, progress, flight, whole));
 }
 
 /** `populateRequiredChapterFlight` in pieces. */
@@ -755,11 +744,7 @@ export function populateRequiredFlight(
   siteIds: readonly string[],
   flight: FlightState,
 ): RequiredRoutePlanningResult {
-  const result = reserveRequiredFlight(content, progress, siteIds, flight);
-  if (result.status === "planned") {
-    populateFlight(content, progress, flight);
-  }
-  return result;
+  return runPieces(populateRequiredFlightPieces(content, progress, siteIds, flight));
 }
 
 /** `populateRequiredFlight` in pieces. */
@@ -769,20 +754,6 @@ export function* populateRequiredFlightPieces(
   siteIds: readonly string[],
   flight: FlightState,
 ): Pieces<RequiredRoutePlanningResult> {
-  const result = reserveRequiredFlight(content, progress, siteIds, flight);
-  if (result.status === "planned") {
-    yield;
-    yield* populateFlightPieces(content, progress, flight);
-  }
-  return result;
-}
-
-function reserveRequiredFlight(
-  content: GameContent,
-  progress: GalaxyProgress,
-  siteIds: readonly string[],
-  flight: FlightState,
-): RequiredRoutePlanningResult {
   const result = planRequiredWorld(content, flight, siteIds, progress.requiredSites);
   if (result.status !== "planned") {
     return result;
@@ -791,6 +762,8 @@ function reserveRequiredFlight(
     const site = result.sites.find((candidate) => candidate.id === plan.siteId)!;
     storeRequiredPlan(progress, flight, { leader: plan.leader, site, support: [...plan.support] });
   }
+  yield;
+  yield* populateFlightPieces(content, progress, flight);
   return result;
 }
 

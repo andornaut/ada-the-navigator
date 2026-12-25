@@ -10,17 +10,12 @@ const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const EVERY_PIECE = () => false;
 const ONE_PIECE = () => true;
 
-/** A flight with the galaxy map open on `to`, and the values the model has drawn. */
+/** A flight with the galaxy map open on `to`. */
 function mapOpen(to: GalaxyNumber, seed = 977) {
   let value = seed;
-  let drawn = 0;
   const model = new GameModel(
     CONTENT,
-    () => {
-      drawn++;
-      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-      return value;
-    },
+    () => (value = (Math.imul(value, 1664525) + 1013904223) >>> 0),
     SAVE_RESTORE,
   );
   model.state.unlocked = [1, 2, 3, 4, 5, 6];
@@ -30,17 +25,17 @@ function mapOpen(to: GalaxyNumber, seed = 977) {
   model.state.flight!.cargo = 7;
   expect(model.openGalaxyMap()).toBe(true);
   model.viewGalaxy(ROUTE_POSITION[to]);
-  return { drawn: () => drawn, model };
+  return { model };
 }
 
-/** The save and the number of values drawn after the jump and a second of flight. */
-function jumped({ drawn, model }: ReturnType<typeof mapOpen>) {
+/** The save at the jump and after a second of flight. */
+function jumped({ model }: ReturnType<typeof mapOpen>) {
   expect(model.jump()).toBe(true);
   const launched = model.save();
   for (let i = 0; i < 20; i++) {
     model.step(0.05, { ...IDLE, move: { x: 1, y: 0 } });
   }
-  return { drawn: drawn(), flown: model.save(), launched };
+  return { flown: model.save(), launched };
 }
 
 describe("a launch prepared while the warp plays", () => {
@@ -63,42 +58,33 @@ describe("a launch prepared while the warp plays", () => {
     expect(jumped(part)).toEqual(expected);
   });
 
-  it("leaves no trace when the jump goes elsewhere", () => {
-    const expected = jumped(mapOpen(4));
-    const other = mapOpen(3);
-    other.model.prepareJump();
-    other.model.continueJumpPreparation(ONE_PIECE);
-    other.model.viewGalaxy(ROUTE_POSITION[4]);
-    expect(jumped(other)).toEqual(expected);
+  it("launches the galaxy the jump goes to when it goes elsewhere", () => {
+    const { model } = mapOpen(3);
+    const before = model.save();
+    model.prepareJump();
+    model.continueJumpPreparation(EVERY_PIECE);
+    expect(model.save()).toBe(before);
+    model.viewGalaxy(ROUTE_POSITION[4]);
+    expect(model.jump()).toBe(true);
+    expect(model.state.flight!.galaxy).toBe(4);
+    expect(model.state.progress[3]).toEqual(JSON.parse(before).progress[3]);
   });
 
   it("launches from the progress of the switch when it changed since", () => {
-    const change = (model: GameModel) => {
-      model.state.progress[3].questComplete = true;
-    };
-    const plain = mapOpen(3);
-    change(plain.model);
-    const late = mapOpen(3);
-    late.model.prepareJump();
-    late.model.continueJumpPreparation(EVERY_PIECE);
-    change(late.model);
-    expect(jumped(late)).toEqual(jumped(plain));
+    const { model } = mapOpen(3);
+    model.prepareJump();
+    model.continueJumpPreparation(EVERY_PIECE);
+    model.state.progress[3].questComplete = true;
+    expect(model.jump()).toBe(true);
+    expect(model.state.progress[3].questComplete).toBe(true);
   });
 
   it("is dropped once the flight goes on", () => {
-    const fly = ({ model }: ReturnType<typeof mapOpen>) => {
-      model.closeGalaxyMap();
-      model.step(0.05, IDLE);
-      expect(model.openGalaxyMap()).toBe(true);
-      model.viewGalaxy(ROUTE_POSITION[3]);
-    };
-    const plain = mapOpen(3);
-    fly(plain);
-    const stayed = mapOpen(3);
-    stayed.model.prepareJump();
-    stayed.model.continueJumpPreparation(ONE_PIECE);
-    fly(stayed);
-    expect(stayed.model.continueJumpPreparation(ONE_PIECE)).toBe(false);
-    expect(jumped(stayed)).toEqual(jumped(plain));
+    const { model } = mapOpen(3);
+    model.prepareJump();
+    expect(model.continueJumpPreparation(ONE_PIECE)).toBe(true);
+    model.closeGalaxyMap();
+    model.step(0.05, IDLE);
+    expect(model.continueJumpPreparation(ONE_PIECE)).toBe(false);
   });
 });
