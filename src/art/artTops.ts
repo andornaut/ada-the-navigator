@@ -25,7 +25,7 @@ export const LOOP_TOPS: Readonly<Record<string, number>> = {
   "craft-salvager": 0.1169,
   "craft-stranded-courier": 0.2375,
   "craft-stranded-current-skimmer": 0.165,
-  "craft-stranded-glider": 0.2234,
+  "craft-stranded-glider": 0.2783,
   "craft-stranded-hauler": 0.1695,
   "craft-stranded-needle-pod": 0.2238,
   "craft-stranded-ore-pod": 0.1055,

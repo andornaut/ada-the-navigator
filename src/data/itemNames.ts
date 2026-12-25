@@ -19,8 +19,10 @@ const CARRIED_ITEM_NAMES: Readonly<Record<string, string>> = {
   "a pod": "Pod",
   "a scrap barge": "Scrap barge",
   "a seed pod": "Seed pod",
-  "a stuck glider": "Stuck glider",
+  // CLEANUP (added 2026-12-25): the saucer's earlier name; remove once saves holding it reset.
+  "a stuck glider": "Stuck saucer",
   "a stuck hauler": "Stuck hauler",
+  "a stuck saucer": "Stuck saucer",
   "a traveler's pod": "Traveler's pod",
   "an ore pod": "Ore pod",
   "beacon parts": STORY_ITEM_NAMES.beaconParts!,

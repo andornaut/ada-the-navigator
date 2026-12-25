@@ -19,7 +19,12 @@ export const STRANDED_CRAFT: Readonly<
   1: { "a scrap barge": "stranded-scrap-barge", "a seed pod": "stranded-seed-pod" },
   2: { "a stuck hauler": "stranded-hauler", "an ore pod": "stranded-ore-pod" },
   3: { "a current skimmer": "stranded-current-skimmer", "a pod": "stranded-whirlpool-pod" },
-  4: { "a pod": "stranded-needle-pod", "a stuck glider": "stranded-glider" },
+  4: {
+    "a pod": "stranded-needle-pod",
+    // CLEANUP (added 2026-12-25): the saucer's earlier name; remove once saves holding it reset.
+    "a stuck glider": "stranded-glider",
+    "a stuck saucer": "stranded-glider",
+  },
   5: { "a drifting lamp buoy": "stranded-lamp-buoy", "a lost courier": "stranded-courier" },
   6: { "a traveler's pod": "stranded-traveler-pod" },
 };

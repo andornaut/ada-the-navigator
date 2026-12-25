@@ -17,6 +17,7 @@ import {
   type TowFrame,
   towOffset,
 } from "../art/index.ts";
+import { carriedItemName } from "../data/itemNames.ts";
 import { JOB_POOL, JOB_TUNING } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { ART_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
@@ -47,8 +48,8 @@ const BLINKERS = [
 describe("tow art", () => {
   it("names a stranded craft for each galaxy's rescue items", () => {
     for (const { galaxy, items } of POOL) {
-      expect(Object.keys(STRANDED_CRAFT[galaxy] ?? {}).sort(), `galaxy ${galaxy}`).toEqual(
-        [...items].sort(),
+      expect(Object.keys(STRANDED_CRAFT[galaxy] ?? {}), `galaxy ${galaxy}`).toEqual(
+        expect.arrayContaining([...items]),
       );
     }
     expect(strandedCraftId(1, "an ore pod")).toBeUndefined();
@@ -65,6 +66,11 @@ describe("tow art", () => {
         expect(art!.tow).toHaveLength(16);
       }
     }
+  });
+
+  it("shows the saucer for a job saved under its earlier name", () => {
+    expect(strandedCraftId(4, "a stuck glider")).toBe(strandedCraftId(4, "a stuck saucer"));
+    expect(carriedItemName("a stuck glider")).toBe("Stuck saucer");
   });
 
   it("resolves a pod to Whirlpool's shell pod and Needle's spool pod", () => {

@@ -117,7 +117,7 @@ export const JOB_POOL: Readonly<
     lost: ["music shell", "whale-call whistle"],
   },
   4: {
-    craft: ["a stuck glider", "a pod"],
+    craft: ["a stuck saucer", "a pod"],
     delivery: ["thread spools", "glass beads", "a message"],
     lost: ["weaving shuttle", "silver bell"],
   },
