@@ -1,7 +1,7 @@
 {
   "contract": "771fa8ca9e3a385c07418993aee2b87e20059fd0af5ced50e97a5abda42589d2",
   "derivedInputs": {
-    "portraits": "cebb1a09275cf1eff53c016891358f29bf13f08d6e59c525ed09beb6a657f762"
+    "portraits": "ab064ecb1f811951c4b3213eab75c54e189489011b2e5aa3bd8583e6c221012a"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
@@ -37,7 +37,7 @@
     "public/art/andromeda/portraits/settler-greeter.png": "0bcf1d71a187dd51f15e00c1c8ccbb86b9526574c3c4d964868bc246f1f0e21a",
     "public/art/cartwheel/manifest.json": "6d2ae581b9647ab9fcc1c0d59a1d6db010146716f59a515d63e5960f3dbc9690",
     "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
-    "public/art/needle/manifest.json": "5a248ee42da2517c50e9b48fe92fc78310ecf0639d8de8f48b9f972d5ef87588",
+    "public/art/needle/manifest.json": "887dc4e9d38ff9cfa21241eba485da516e23b8ec54baa1ff2f69992d1bdba8f9",
     "public/art/phantom/manifest.json": "bf9f4cf38a61af982d10f8f7d91c1fdb1c42e0c25cb38e62dc5f15f708b3a372",
     "public/art/portraits/ada.png": "46633962fb8d3d4757954009b614a940d0e918dccb90e350b4b7e60d2f9deaa3",
     "public/art/portraits/casey.png": "d7d4761d5c8f72dc41c881dfa4d4328663309bad8ddbc878edc9f643983508bb",
