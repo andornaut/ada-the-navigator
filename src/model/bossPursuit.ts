@@ -29,7 +29,7 @@ const BOSSES: Readonly<Record<GalaxyNumber, string>> = {
 export type EnemyPursuit = "closes" | "ends" | "knows";
 
 /** Whether a living boss fights Ada: engaged, until it turns home or flees. */
-const bossFights = ({ enemy }: SpaceObject): boolean =>
+export const bossFights = ({ enemy }: SpaceObject): boolean =>
   enemy!.engaged && !enemy!.returning && !enemy!.fleeing;
 
 /** Seconds each boss has fought with no enemy ship on screen or shot in flight, never saved. */
@@ -61,11 +61,9 @@ export function timeBossGap(
   }
 }
 
-/** Whether a ship is a boss or one of its escorts or swarm. */
-const inFormation = (boss: string, { enemy, id }: SpaceObject): boolean =>
-  id === boss ||
-  enemy?.escortOf === boss ||
-  (boss === WHIRLPOOL_CAPITAL_BOSS.id && enemy?.packId === WHIRLPOOL_CAPITAL_BOSS.swarmPack);
+/** Whether a ship is a boss or one of its escorts. */
+export const inFormation = (boss: string, { enemy, id }: SpaceObject): boolean =>
+  id === boss || enemy?.escortOf === boss;
 
 /**
  * How the galaxy's boss and its formation pursue Ada this step (gameplay/ships.md "Boss

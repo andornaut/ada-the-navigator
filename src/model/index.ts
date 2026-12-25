@@ -30,7 +30,6 @@ export {
   rollSalvageDrop,
   splitResourcePickup,
 } from "./drops.ts";
-export { mantaEscortPhase } from "./earlyEncounterPatterns.ts";
 export { EARLY_LANCE_SECONDS, earlyEncounterKind } from "./earlyEncounterRuntime.ts";
 export {
   type EdgeMarker,

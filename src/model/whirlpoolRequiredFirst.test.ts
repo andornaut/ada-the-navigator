@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
@@ -70,7 +71,7 @@ it("materializes the authored eligible holodisk frigate, swarm and support befor
   expect(flight.chunks.length).toBeGreaterThan(0);
 });
 
-it("preserves eligible reentry roles, knowledge and strict Continue including a swarm casualty", () => {
+it("preserves eligible reentry roles, knowledge and strict Continue including an escort casualty", () => {
   const model = launch(true);
   const flight = model.state.flight!;
   const actors = stationPopulationObjects(flight);
@@ -86,9 +87,7 @@ it("preserves eligible reentry roles, knowledge and strict Continue including a 
   void model.quests;
   void model.contextQuestDetails;
   expect(model.state).toEqual(beforeQueries);
-  const casualty = actors.find(
-    (actor) => actor.enemy?.packId === WHIRLPOOL_CAPITAL_BOSS.swarmPack,
-  )!;
+  const casualty = actors.find((actor) => actor.enemy?.escortOf === WHIRLPOOL_CAPITAL_BOSS.id)!;
   worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, casualty, flight);
   flight.objects = flight.objects.filter(({ id }) => id !== casualty.id);
   const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
@@ -175,10 +174,9 @@ it.each(["pending", "active", "dormant", "defeated", "unplanned"] as const)(
     });
     expect(resumed.state.progress[3].sounder).toEqual({ phase: "active" });
     const live = stationPopulationObjects(active);
-    expect(live.filter((actor) => actor.enemy?.escortOf === replacement!.id)).toHaveLength(2);
-    expect(
-      live.filter((actor) => actor.enemy?.packId === WHIRLPOOL_CAPITAL_BOSS.swarmPack),
-    ).toHaveLength(4);
+    expect(live.filter((actor) => actor.enemy?.escortOf === replacement!.id)).toHaveLength(
+      BOSS_ESCORTS.get(replacement!.id)!.initial,
+    );
     expect(live.some((actor) => actor.id === "route:holodisk" || actor.id === "holodisk")).toBe(
       false,
     );

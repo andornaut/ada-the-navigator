@@ -68,7 +68,6 @@ export function validPendingPhantomEncounter(
     pack: string,
     archetype?: string,
     routeId?: string,
-    escortOf: string | null = null,
   ): boolean => {
     const first = actors.get(members[0] ?? "");
     const kind = archetype ?? first?.enemy?.archetype;
@@ -90,7 +89,7 @@ export function validPendingPhantomEncounter(
         !actor?.enemy ||
         actor.enemy.archetype !== kind ||
         actor.enemy.packId !== pack ||
-        actor.enemy.escortOf !== escortOf ||
+        actor.enemy.escortOf !== null ||
         actor.routeId !== routeId
       ) {
         return false;
@@ -165,44 +164,26 @@ export function validPendingPhantomEncounter(
       return false;
     }
   } else if (value.kind === "flagship") {
+    const [leader, ...escorts] = value.actors;
     if (
       Object.keys(value).length !== 3 ||
       state.phase !== "waves" ||
       state.wave !== T.waves ||
       !ids(value.enemyIds) ||
-      value.enemyIds.length < 2 ||
-      value.enemyIds[0] !== PHANTOM_FLAGSHIP
-    ) {
-      return false;
-    }
-    const leader = actors.get(PHANTOM_FLAGSHIP);
-    if (
-      value.actors.map(({ id }) => id).join() !== value.enemyIds.join() ||
-      !leader?.enemy ||
-      leader.enemy.archetype !== "capital" ||
+      value.enemyIds[0] !== PHANTOM_FLAGSHIP ||
+      !value.enemyIds.every((id) => actors.has(id)) ||
+      leader?.id !== PHANTOM_FLAGSHIP ||
+      leader.enemy?.archetype !== "capital" ||
       leader.enemy.packId !== null ||
       leader.enemy.escortOf !== null ||
-      leader.routeId !== undefined
+      leader.routeId !== undefined ||
+      !escorts.every(
+        ({ enemy, routeId }) => enemy?.escortOf === PHANTOM_FLAGSHIP && routeId === undefined,
+      )
     ) {
       return false;
     }
-    primary.push(PHANTOM_FLAGSHIP);
-    // A saved batch keeps its own escort count, whatever T.escorts and ambient group sizes are.
-    for (let index = 0; index < value.enemyIds.length - 1; index++) {
-      const id = `phantom:flagship:escorts:${index}`,
-        actor = actors.get(id);
-      if (
-        value.enemyIds[index + 1] !== id ||
-        !actor?.enemy ||
-        actor.enemy.archetype !== "fighter" ||
-        actor.enemy.packId !== "phantom:flagship:escorts" ||
-        actor.enemy.escortOf !== PHANTOM_FLAGSHIP ||
-        actor.routeId !== undefined
-      ) {
-        return false;
-      }
-      primary.push(id);
-    }
+    primary.push(...actors.keys());
   } else {
     return false;
   }

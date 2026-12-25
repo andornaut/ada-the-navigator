@@ -5,7 +5,6 @@ import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
  * of scenery and one another, off-screen stepping, guard patrols and alerting packs.
  */
 import { BOSS_SPACING } from "../../data/bossSpacing.ts";
-import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import {
   SHIP_IMPACT_HULL_DAMAGE,
   SHIP_IMPACT_SECONDS,
@@ -42,22 +41,14 @@ import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import { timeBossGap } from "../bossPursuit.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
-import {
-  hammerAllowsMount,
-  mantaEscortCommand,
-  mantaEscortMayFire,
-} from "../earlyEncounterPatterns.ts";
+import { hammerAllowsMount } from "../earlyEncounterPatterns.ts";
 import { EARLY_LANCE_MOUNT, earlyEncounterKind } from "../earlyEncounterRuntime.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { recoverHull } from "../enemyHullRecovery.ts";
 import { planEnemyProjectile } from "../enemyProjectiles.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
-import {
-  FRIGATE_ESCORT_ROLE,
-  frigateEscortStation,
-  requiredFrigateEscortId,
-} from "../frigateEscorts.ts";
+import { FRIGATE_ESCORT_ROLE, frigateEscortStation } from "../frigateEscorts.ts";
 import { encounterOf, worldRetainedPackMembers } from "../geography.ts";
 import { guardApproach } from "../guardApproach.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
@@ -78,6 +69,7 @@ import {
   worldPoint,
 } from "../world/index.ts";
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
+import { launchBossWave } from "./bossEscorts.ts";
 import { crossbowAttack, crossbowCycle } from "./crossbow.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
 import { enemyRelease } from "./flightAudio.ts";
@@ -87,7 +79,6 @@ import {
   damage,
   drawnOf,
   enemyRadiusForFlight,
-  FLIGHT_START,
   OFFSCREEN_STEP_DISTANCE,
   OFFSCREEN_STEP_SECONDS,
   questGuardPlacementContext,
@@ -96,7 +87,6 @@ import {
 } from "./flightShared.ts";
 import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
-import { planMantaEscorts } from "./mantaEscorts.ts";
 import { minerInput } from "./minerPatrol.ts";
 import { layMine } from "./mines.ts";
 import { mountOrder, spacedAdmission, staggerGaps } from "./mountStagger.ts";
@@ -430,6 +420,7 @@ export function enemies(
     { dt: sliceDt, shipOnScreen: () => peers.some((peer) => !hullOffScreen(screen, peer)) },
     flight,
   );
+  launchBossWave(content, (boss) => !hullOffScreen(screen, boss), flight);
   const pursuitOf = bossPursuit?.(flight);
   // The exclusion zones, found once a step when a ship first needs a way round them.
   let zones: { radius: number; x: number; y: number }[] | undefined;
@@ -612,28 +603,6 @@ export function enemies(
     if (early?.kind === "hammer" && early.phase === "ready" && !lanceAvailable) {
       state.earlyEncounter = { kind: "hammer", phase: "complete" };
     }
-    const manta = escortLeader?.id === WHIRLPOOL_CAPITAL_BOSS.id ? escortLeader : undefined;
-    if (
-      manta?.enemy &&
-      !manta.enemy.earlyEncounter &&
-      (manta.enemy.engaged || admissions.has(manta.id))
-    ) {
-      const escortPlan = planMantaEscorts(sceneryResolution, FLIGHT_START, flight, manta);
-      if (escortPlan) {
-        manta.enemy.earlyEncounter = { ...escortPlan, kind: "manta" };
-      }
-    }
-    const mantaState = manta?.enemy?.earlyEncounter;
-    const escort =
-      manta && state.id === requiredFrigateEscortId(manta.id, 0)
-        ? 0
-        : manta && state.id === requiredFrigateEscortId(manta.id, 1)
-          ? 1
-          : undefined;
-    const command =
-      escort !== undefined && mantaState?.kind === "manta"
-        ? mantaEscortCommand(mantaState, { escort, leader: manta! })
-        : undefined;
     let firstTellDue = false;
     let lanceFailed = false;
     // The flagship keeps only its mounts of each weapon apart.
@@ -668,10 +637,7 @@ export function enemies(
               }
               return allowed;
             }
-          : escort !== undefined && mantaState?.kind === "manta"
-            ? (attack: EnemyAttackOpportunity) =>
-                mantaEscortMayFire(mantaState.elapsed + attack.delay, escort)
-            : spacing && spacedAdmission(spacing, definition, object, () => true);
+          : spacing && spacedAdmission(spacing, definition, object, () => true);
     const fireAt = pack === null ? undefined : flight.combat?.ambientFireAt?.[encounterOf(pack)];
     const fireDelay =
       fireAt === null
@@ -692,7 +658,6 @@ export function enemies(
         enemyDrift: drift,
         engagementHeld: !admissions.has(object.id),
         fireDelay,
-        ...(command ? { escortTarget: command.target } : {}),
         initialPackSizes: combat(flight).initialPackSizes,
         loadedPackMembers,
         ...(minerFacts ? { miner: minerFacts } : {}),

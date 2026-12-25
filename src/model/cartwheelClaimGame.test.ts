@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { CARTWHEEL_CLAIM, CARTWHEEL_CLAIM_CUES } from "../data/capitalBosses.ts";
 import { CONTENT as GAME_CONTENT } from "../data/content.ts";
 import { type ConversationLine, CONVERSATIONS } from "../data/conversations.ts";
@@ -24,7 +25,8 @@ import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { ensureStation, openCartwheelClaimField } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { worldSyncFlightRegion } from "./geography.ts";
+import { liveEnemy, worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
+import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -200,6 +202,42 @@ it("keeps both Mine Layers intact and firing after a real hull hit", () => {
     expect(actor.enemy!.hardpoints.find((part) => part.id === id)?.cooldown).toBeGreaterThan(1);
   }
   expect(flight.mines.filter(({ id }) => !existing.has(id))).toHaveLength(2);
+});
+
+it("keeps the boss's escorts and its released wave through a reload and a return home", () => {
+  let model = beginClaim();
+  const escorts = () =>
+    stationPopulationObjects(model.state.flight!).filter(
+      (ship) => ship.enemy?.escortOf === id && liveEnemy(ship),
+    );
+  const kinds = () => escorts().map((ship) => [ship.id, ship.enemy!.archetype]);
+  const { initial, waves } = BOSS_ESCORTS.get(id)!;
+  expect(escorts()).toHaveLength(initial);
+  const flight = model.state.flight!;
+  const actor = capitalBossActor(flight, id)!;
+  flyTo(model, { x: actor.x + 300, y: actor.y });
+  endArrivalGrace(flight);
+  model.step(0.01, idle);
+  actor.hp = actor.enemy!.hp = actor.hp * 0.6;
+  model.step(0.01, idle);
+  model.step(0.01, idle);
+  expect(escorts()).toHaveLength(initial + waves / 2);
+  const lost = escorts()[0]!;
+  worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, lost, flight);
+  flight.objects = flight.objects.filter((object) => object !== lost);
+
+  const saved = kinds();
+  model = relaunch(CONTENT, model.save());
+  expect(kinds()).toEqual(saved);
+
+  model.state.flight!.dangerFor = 0;
+  model.returnHome();
+  model = new GameModel(CONTENT, () => 503, SAVE_RESTORE, model.save());
+  expect(model.state.progress[2].claim?.phase).toBe("away");
+  model.startGalaxy(2);
+  expect(new Map(kinds() as [string, string][])).toEqual(new Map(saved as [string, string][]));
+  expect(capitalBossActor(model.state.flight!, id)?.enemy?.wavesReleased).toBe(1);
+  expect(restoreSave(model.save())).not.toBeNull();
 });
 
 it.each(["defeated", "salvaged"] as const)(

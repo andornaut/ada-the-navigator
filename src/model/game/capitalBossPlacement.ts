@@ -24,6 +24,7 @@ import {
   clearWhirlpoolDiskSite,
   ensureDestination,
   ensureDestinationAt,
+  enterFlight,
   holdCartwheelClaimField,
   placeCartwheelClaim,
   placeNeedleCadence,
@@ -93,13 +94,11 @@ export function prepareCartwheelClaim(
     return;
   }
   const claim = progress.claim;
-  const world = flightWorldContext(flight);
   if (claim?.phase === "away") {
-    const { actor, ...saved } = claim;
+    const { actor, escorts = [], ...saved } = claim;
     holdCartwheelClaimField(flight, claim.fieldId);
-    flight.objects.push(actor);
+    enterFlight(capital.content, [actor, ...escorts], flight);
     progress.claim = { ...saved, phase: "active" };
-    worldSyncFlightRegion(world, capital.content, flight);
     return;
   }
   if (claim) {
@@ -124,12 +123,10 @@ export function prepareCartwheelClaim(
 export function prepareNeedleBoss(capital: CapitalBossPlacement, context: ChapterContext): void {
   const { flight, progress } = context;
   const boss = progress.capitalBoss;
-  const world = flightWorldContext(flight);
   if (boss?.phase === "away") {
-    const { actor, ...saved } = boss;
-    flight.objects.push(actor);
+    const { actor, escorts = [], ...saved } = boss;
+    enterFlight(capital.content, [actor, ...escorts], flight);
     progress.capitalBoss = { ...saved, phase: "active" };
-    worldSyncFlightRegion(world, capital.content, flight);
     return;
   }
   if (boss || progress.needle?.eyeLit !== NEEDLE.eyeGates) {
@@ -153,14 +150,12 @@ export function prepareRedact(capital: CapitalBossPlacement, context: ChapterCon
     return;
   }
   const boss = progress.redact;
-  const world = flightWorldContext(flight);
   if (boss) {
     reserveAndromedaRelaySite(flight, boss.relay);
     if (boss.phase === "away") {
-      const { actor, ...saved } = boss;
-      flight.objects.push(actor);
+      const { actor, escorts = [], ...saved } = boss;
+      enterFlight(capital.content, [actor, ...escorts], flight);
       progress.redact = { ...saved, phase: "active" };
-      worldSyncFlightRegion(world, capital.content, flight);
     } else {
       const relay = andromedaRelayWaypoint(boss);
       if (relay) {
@@ -268,8 +263,7 @@ export function prepareSunflowerBoss(
   }
   const saved = progress.capitalBoss;
   if (saved?.phase === "away") {
-    flight.objects.push(saved.actor);
-    worldSyncFlightRegion(flightWorldContext(flight), capital.content, flight);
+    enterFlight(capital.content, [saved.actor, ...(saved.escorts ?? [])], flight);
     progress.capitalBoss = { phase: "active", site: saved.site };
     return;
   }

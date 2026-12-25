@@ -51,6 +51,7 @@ import {
   worldDistance,
   worldPoint,
 } from "../world/index.ts";
+import { enterBoss } from "./bossEscorts.ts";
 import { destinationClear } from "./destinationPlacement.ts";
 import { FLIGHT_START, questGuardPlacementContext } from "./flightShared.ts";
 import {
@@ -244,8 +245,7 @@ export function placeSunflowerCapitalBoss(
         continue;
       }
       actor.persistent = true;
-      flight.objects.push(actor);
-      worldSyncFlightRegion(world, content, flight);
+      enterBoss(content, actor, flight);
       return site;
     }
   }
@@ -293,8 +293,7 @@ export function placeNeedleCadence(
   if (!site) {
     return null;
   }
-  flight.objects.push(actor);
-  worldSyncFlightRegion(world, content, flight);
+  enterBoss(content, actor, flight);
   return { x: actor.x, y: actor.y };
 }
 
@@ -390,8 +389,7 @@ export function admitRedactEncounter(
   const actor = spawnEnemy(content, flight, "capital", ANDROMEDA_REDACT.id, site);
   actor.persistent = true;
   reserveAndromedaRelaySite(flight, relay);
-  flight.objects.push(actor);
-  worldSyncFlightRegion(flightWorldContext(flight), content, flight);
+  enterBoss(content, actor, flight);
 }
 
 /** Select an untouched canonical field and admit one carrier outside its rock layout. */
@@ -460,8 +458,7 @@ export function placeCartwheelClaim(
   actor.enemy!.home = { ...site };
   actor.enemy!.position = { ...site };
   holdCartwheelClaimField(flight, field.id);
-  flight.objects.push(actor);
-  worldSyncFlightRegion(world, content, flight);
+  enterBoss(content, actor, flight);
   return { fieldId: field.id, fieldSite: { x: field.x, y: field.y }, site };
 }
 

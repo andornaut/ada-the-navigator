@@ -1,17 +1,12 @@
 import { LIGHT_FIELD } from "../art/index.ts";
-import { SUNFLOWER_CAPITAL_BOSS, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
+import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { add, toScreen } from "../lib/index.ts";
 import { andromedaCourierMarkers } from "../model/andromeda/index.ts";
 import { CARTWHEEL_MINING_PATROL } from "../model/cartwheel/patrol/index.ts";
 import { activeCrossbowSector, activeEnemyBeams } from "../model/flight/index.ts";
-import {
-  enemyPartOutline,
-  type FlightState,
-  mantaEscortPhase,
-  requiredFrigateEscortId,
-} from "../model/index.ts";
+import { enemyPartOutline, type FlightState } from "../model/index.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../model/world/index.ts";
 import {
   drawEncounterRoute,
@@ -116,46 +111,6 @@ function drawHammer(scene: EncounterOverlay, flight: FlightState): void {
   }
 }
 
-function drawManta(scene: EncounterOverlay, flight: FlightState): void {
-  const leader = flight.objects.find(({ id }) => id === WHIRLPOOL_CAPITAL_BOSS.id);
-  const state = leader?.enemy?.earlyEncounter;
-  if (!leader || state?.kind !== "manta" || leader.enemy?.disabled || leader.hp <= 0) {
-    return;
-  }
-  const phase = mantaEscortPhase(state.elapsed);
-  if (phase.escort === null) {
-    return;
-  }
-  const escortId = requiredFrigateEscortId(leader.id, phase.escort);
-  const escort = flight.objects.find(({ id }) => id === escortId);
-  if (!escort?.enemy || escort.hp <= 0 || escort.enemy.returning || escort.enemy.fleeing) {
-    return;
-  }
-  const course = state.courses[phase.escort];
-  const origin = scene.project(leader);
-  const from = add(origin, toScreen(course.entry));
-  const to = add(origin, toScreen(course.exit));
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const span = Math.hypot(dx, dy);
-  if (!span) {
-    return;
-  }
-  const arrow = [-1, 1].map((side) => ({
-    from: {
-      x: to.x + (-dx * 8 - dy * 4 * side) / span,
-      y: to.y + (-dy * 8 + dx * 4 * side) / span,
-    },
-    to,
-  }));
-  const direction = { x: dx / span, y: dy / span };
-  const body =
-    phase.kind === "approach"
-      ? dashes(from, direction, visibleDistances(0, from, direction, span))
-      : visibleSegment({ from, to });
-  stroke(scene, scene.palette.threat, 1.5, 0.85, [...body, ...arrow.flatMap(visibleSegment)]);
-}
-
 const ray = (angle: number): Vec => toScreen({ x: Math.cos(angle), y: Math.sin(angle) });
 
 function drawCrossbow(scene: EncounterOverlay, flight: FlightState): void {
@@ -240,9 +195,6 @@ export function drawEarlyEncounters(scene: EncounterOverlay, flight: FlightState
       break;
     case 2:
       drawCartwheel(scene, flight);
-      break;
-    case 3:
-      drawManta(scene, flight);
       break;
     case 4:
       drawCrossbow(scene, flight);

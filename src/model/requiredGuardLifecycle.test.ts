@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 
+import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
-import { HOLODISKS } from "../data/holodisks.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -11,7 +11,7 @@ import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { routeBlocked } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { escortPackId, worldSyncFlightRegion } from "./geography.ts";
+import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { readRequiredPlan } from "./requiredEncounterPlans.ts";
 import { flightWorldContext } from "./world/index.ts";
@@ -140,25 +140,10 @@ it("keeps Sounder and the disk formation outside Sunflower required-site plannin
   const population = stationPopulationObjects(flight);
   const leader = population.find((actor) => actor.routeId === "holodisk");
   expect(leader).toMatchObject({ enemy: { archetype: "capital" }, id: WHIRLPOOL_CAPITAL_BOSS.id });
-  const { id, swarmPack } = WHIRLPOOL_CAPITAL_BOSS;
-  const escortPack = escortPackId(id);
+  const { id } = WHIRLPOOL_CAPITAL_BOSS;
   const escorts = population.filter((actor) => actor.enemy?.escortOf === id);
-  expect(escorts).toHaveLength(WHIRLPOOL_CAPITAL_BOSS.escorts);
-  expect(
-    escorts.every(
-      (actor) =>
-        actor.enemy?.archetype === "fighter" &&
-        actor.enemy.packId === escortPack &&
-        actor.persistent,
-    ),
-  ).toBe(true);
-  const pack = population.filter((actor) => actor.enemy?.packId === swarmPack);
-  expect(pack).toHaveLength(HOLODISKS.guard.packSize);
-  expect(
-    pack.every((actor) => actor.enemy?.archetype === HOLODISKS.guard.pack && actor.persistent),
-  ).toBe(true);
-  expect(flight.combat?.initialPackSizes[swarmPack]).toBe(HOLODISKS.guard.packSize);
-  expect(flight.combat?.initialPackSizes[escortPack]).toBe(WHIRLPOOL_CAPITAL_BOSS.escorts);
+  expect(escorts).toHaveLength(BOSS_ESCORTS.get(id)!.initial);
+  expect(escorts.every((actor) => actor.persistent && actor.enemy?.packId === null)).toBe(true);
   flight.player = { x: site.x + 20000, y: site.y };
   worldSyncFlightRegion(flightWorldContext(flight), CONTENT, flight);
   expect(flight.objects.some((actor) => actor.id === id)).toBe(false);

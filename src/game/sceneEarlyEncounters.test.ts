@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { FALLBACK_SPACE_PALETTE } from "../art/index.ts";
-import { NEEDLE_CADENCE, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
+import { NEEDLE_CADENCE } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -23,38 +23,6 @@ function surface(player: Vec = { x: 0, y: 0 }) {
   };
   return { scene: { overlay, palette: FALLBACK_SPACE_PALETTE, project }, segments };
 }
-
-it("draws Manta's admitted active crossing and leaves a gap for reposition or a missing escort", () => {
-  const flight = createUnpopulatedFlight(CONTENT, 3, 173);
-  const at = { x: 0, y: 0 };
-  const leader = spawnChapterEnemy(CONTENT, "capital", WHIRLPOOL_CAPITAL_BOSS.id, at, flight)!;
-  const escort = spawnChapterEnemy(CONTENT, "fighter", `${leader.id}:escort:0`, at, flight)!;
-  const plan = {
-    courses: [
-      { entry: { x: 0, y: 10 }, exit: { x: 40, y: 10 }, station: { x: 0, y: 10 } },
-      { entry: { x: 40, y: -10 }, exit: { x: 0, y: -10 }, station: { x: 40, y: -10 } },
-    ],
-    elapsed: 1.5,
-    kind: "manta",
-  } as const;
-  leader.enemy!.earlyEncounter = plan;
-  flight.objects = [leader, escort];
-  const { scene, segments } = surface();
-  drawEarlyEncounters(scene, flight);
-  expect(segments).toContainEqual([350, 185, 390, 205]);
-  segments.length = 0;
-  leader.enemy!.earlyEncounter = { ...plan, elapsed: 3.5 };
-  drawEarlyEncounters(scene, flight);
-  expect(segments).toEqual([]);
-  leader.enemy!.earlyEncounter = plan;
-  flight.objects = [leader];
-  drawEarlyEncounters(scene, flight);
-  expect(segments).toEqual([]);
-  delete leader.enemy!.earlyEncounter;
-  flight.objects = [leader, escort];
-  drawEarlyEncounters(scene, flight);
-  expect(segments).toEqual([]);
-});
 
 it("keeps both Crossbow lane rails fixed while the warning and firing sector change shape", () => {
   const flight = createUnpopulatedFlight(CONTENT, 4, 173);
@@ -78,37 +46,6 @@ it("keeps both Crossbow lane rails fixed while the warning and firing sector cha
   expect(next.slice(0, 4)).toEqual(crossing);
   expect(warning.length).toBeGreaterThan(active.length);
   expect(next.at(-1)).not.toEqual(warning.at(-1));
-});
-
-it("clips Manta's crossing with both endpoints offscreen and keeps the approach dash phase", () => {
-  const flight = createUnpopulatedFlight(CONTENT, 3, 173);
-  const point = { x: 0, y: 0 };
-  const leader = spawnChapterEnemy(CONTENT, "capital", WHIRLPOOL_CAPITAL_BOSS.id, point, flight)!;
-  const escort = spawnChapterEnemy(CONTENT, "fighter", `${leader.id}:escort:0`, point, flight)!;
-  const course = { entry: { x: -300, y: 300 }, exit: { x: 300, y: -300 }, station: point };
-  const paintAt = { x: 355, y: 180 };
-  const { scene, segments } = surface();
-  scene.project = () => paintAt;
-  flight.objects = [leader, escort];
-
-  leader.enemy!.earlyEncounter = { courses: [course, course], elapsed: 1.5, kind: "manta" };
-  drawEarlyEncounters(scene, flight);
-  expect(segments).toEqual([
-    [0, 180, SCREEN.width, 180],
-    [0, 180, SCREEN.width, 180],
-  ]);
-
-  segments.length = 0;
-  leader.enemy!.earlyEncounter = { courses: [course, course], elapsed: 0.5, kind: "manta" };
-  drawEarlyEncounters(scene, flight);
-  expect(segments[0]).toEqual([0, 180, 7, 180]);
-  expect(segments[1]).toEqual([15, 180, 27, 180]);
-  expect(segments.every(([x1, , x2]) => x1! >= 0 && x2! <= SCREEN.width)).toBe(true);
-
-  segments.length = 0;
-  paintAt.y = -40;
-  drawEarlyEncounters(scene, flight);
-  expect(segments).toEqual([]);
 });
 
 it("clips forward Crossbow rails that enter the viewport and omits rails pointing away", () => {

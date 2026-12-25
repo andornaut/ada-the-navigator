@@ -22,6 +22,7 @@ import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
   activateRouteEncounter,
   ensureRememberedDestination,
+  openingEscorts,
   questGuardPlacementContext,
   rollEncounter,
   salvage,
@@ -198,7 +199,6 @@ function spawnGroup(
   center: Vec,
   home: Vec,
   routeId?: string,
-  escortOf?: string,
   actors?: SpaceObject[],
 ): string[] {
   const ids: string[] = [];
@@ -208,7 +208,6 @@ function spawnGroup(
     const ring = count > 1 ? Math.max(110, 110 / (2 * Math.sin(Math.PI / count))) : 0;
     const point = { x: center.x + Math.cos(angle) * ring, y: center.y + Math.sin(angle) * ring };
     const spawned = spawnChapterEnemy(context.content, archetype, id, point, context.flight, {
-      ...(escortOf === undefined ? {} : { escortOf }),
       home,
       packId: pack,
       ...(routeId === undefined ? {} : { routeId }),
@@ -530,7 +529,6 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
           center,
           state.waypoint,
           undefined,
-          undefined,
           actors,
         ),
       );
@@ -551,21 +549,10 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
     }
     actors.push(leader);
     groups.push([leader]);
-    enemyIds.push(
-      PHANTOM_FLAGSHIP,
-      ...spawnGroup(
-        projected,
-        "fighter",
-        T.escorts,
-        "phantom:flagship:escorts",
-        { x: state.waypoint.x, y: state.waypoint.y + 200 },
-        state.waypoint,
-        undefined,
-        PHANTOM_FLAGSHIP,
-        actors,
-      ),
-    );
-    groups.push(actors.slice(1));
+    enemyIds.push(PHANTOM_FLAGSHIP);
+    const escorts = openingEscorts(context.content, projection, leader);
+    actors.push(...escorts);
+    groups.push(escorts);
     pending = { actors, enemyIds, kind: "flagship" };
   } else {
     return;

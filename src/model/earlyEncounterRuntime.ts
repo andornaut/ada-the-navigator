@@ -1,8 +1,4 @@
-import {
-  NEEDLE_CADENCE,
-  SUNFLOWER_CAPITAL_BOSS,
-  WHIRLPOOL_CAPITAL_BOSS,
-} from "../data/capitalBosses.ts";
+import { NEEDLE_CADENCE, SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { LANCE_TELL } from "../data/enemyCatalog.ts";
 import { HEAVY_SIGNATURES } from "../data/enemySignatures.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -10,14 +6,11 @@ import {
   CROSSBOW_WARNING,
   type CrossbowTimingState,
   type HammerTutorialState,
-  MANTA_FIRST_APPROACH_SECONDS,
-  type MantaEscortState,
   type PendingAuthoredLance,
 } from "./earlyEncounterPatterns.ts";
 
 export type EarlyEncounterState =
   | ({ readonly kind: "hammer" } & HammerTutorialState)
-  | ({ readonly kind: "manta" } & MantaEscortState)
   | ({ readonly kind: "crossbow" } & CrossbowTimingState);
 
 export const EARLY_ENCOUNTER_CUES = {
@@ -28,10 +21,6 @@ export const EARLY_ENCOUNTER_CUES = {
   hammer: {
     speaker: "astra",
     text: "Wait for the aim line to stop moving. Then dodge.",
-  },
-  manta: {
-    speaker: "astra",
-    text: "The escorts are taking turns. Use the gap between passes.",
   },
 } as const satisfies Record<EarlyEncounterState["kind"], { speaker: "astra"; text: string }>;
 
@@ -45,9 +34,6 @@ export function earlyEncounterKind(
   if (galaxy === 1 && id === SUNFLOWER_CAPITAL_BOSS.id) {
     return "hammer";
   }
-  if (galaxy === 3 && id === WHIRLPOOL_CAPITAL_BOSS.id) {
-    return "manta";
-  }
   if (galaxy === 4 && id === NEEDLE_CADENCE.id) {
     return "crossbow";
   }
@@ -56,11 +42,7 @@ export function earlyEncounterKind(
 
 /** Continue can resume a still-open first warning that never reached the box. */
 export function earlyEncounterCueDue(state: EarlyEncounterState): boolean {
-  if (state.kind === "hammer") {
-    return state.phase === "telling";
-  }
-  const stop = state.kind === "manta" ? MANTA_FIRST_APPROACH_SECONDS : CROSSBOW_WARNING;
-  return state.elapsed < stop;
+  return state.kind === "hammer" ? state.phase === "telling" : state.elapsed < CROSSBOW_WARNING;
 }
 
 export function pendingEarlyLance(

@@ -11,14 +11,10 @@ import { asLaterFlight, endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
 import { relaunch } from "../testing/launch.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
+import { inFormation } from "./bossPursuit.ts";
 import { capitalBossActor, type RequiredCapitalBossProgress } from "./capitalBossEncounter.ts";
 import { hit } from "./flight/hitResolution.ts";
-import {
-  clearWhirlpoolDiskSite,
-  ensureStation,
-  syncFlightRegion,
-  whirlpoolSounderActor,
-} from "./flight/index.ts";
+import { clearWhirlpoolDiskSite, ensureStation, syncFlightRegion } from "./flight/index.ts";
 import { projectBossCue } from "./game/bossCues.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { liveEnemy } from "./geography.ts";
@@ -37,7 +33,7 @@ const flightOf = (model: GameModel) => model.state.flight!;
 const siteOf = (model: GameModel) => progressOf(model).requiredSites!.holodisk!;
 const mantaOf = (model: GameModel) => capitalBossActor(flightOf(model), MANTA);
 const crewOf = (model: GameModel) =>
-  stationPopulationObjects(flightOf(model)).filter(whirlpoolSounderActor);
+  stationPopulationObjects(flightOf(model)).filter((ship) => inFormation(MANTA, ship));
 
 /** A flight after the whale family's lead, its disk site saved at `site` when given. */
 function launched(seed: number, site?: Vec): GameModel {
@@ -275,9 +271,9 @@ it("releases the disk with no boss, cue or reward when nothing fits", () => {
   expect(resumed.conversation?.text).not.toBe(WHIRLPOOL_BOSS_CUES.resolved.text);
 });
 
-it("accepts a formation without its swarm or alone, but not with one escort", () => {
+it("accepts Manta with any of its escorts, but with no other ship", () => {
   const model = launched(977);
-  const [boss, first, second, ...swarm] = crewOf(model);
+  const [boss, ...escorts] = crewOf(model);
   const site = {
     ...siteOf(model),
     hp: 1,
@@ -288,10 +284,35 @@ it("accepts a formation without its swarm or alone, but not with one escort", ()
   const consistent = (actors: ReturnType<typeof crewOf>) =>
     requiredRolePlanConsistent(3, { actors, role: "whirlpool-sounder", site });
   expect(consistent([boss!])).toBe(true);
-  expect(consistent([boss!, first!, second!])).toBe(true);
-  expect(consistent([boss!, first!, second!, swarm[1]!])).toBe(true);
-  expect(consistent([boss!, first!])).toBe(false);
-  expect(consistent([boss!, swarm[0]!])).toBe(false);
+  expect(consistent([boss!, escorts[1]!])).toBe(true);
+  expect(consistent([boss!, ...escorts])).toBe(true);
+  const stranger = structuredClone(escorts[0]!);
+  stranger.enemy!.escortOf = null;
+  expect(consistent([boss!, stranger])).toBe(false);
+});
+
+it("loads a fight saved while Manta had a swarm and its escorts took turns", () => {
+  const model = launched(977);
+  const saved = model.saveDocument();
+  const ships = stationPopulationObjects(saved.flight!);
+  const boss = ships.find(({ id }) => id === MANTA)!;
+  boss.enemy!.earlyEncounter = { courses: [], elapsed: 1, kind: "manta" } as never;
+  const drone = ships.find(({ enemy }) => enemy?.escortOf === MANTA)!;
+  const pack = `${MANTA}:pack`;
+  delete saved.flight!.world.notables[drone.id];
+  saved.flight!.objects = saved.flight!.objects.filter((ship) => ship !== drone);
+  saved.flight!.objects.push({
+    ...drone,
+    enemy: { ...drone.enemy!, escortOf: null, id: `${pack}:0`, packId: pack },
+    id: `${pack}:0`,
+  });
+  saved.flight!.combat!.initialPackSizes[pack] = 4;
+  const loaded = new GameModel(CONTENT, () => 977, SAVE_RESTORE, saved);
+  loaded.continueGame();
+  loaded.step(0.01, IDLE);
+  expect(held(loaded)).toBe("manta");
+  loaded.returnHome();
+  expect(progressOf(loaded).sounder?.phase).toBe("away");
 });
 
 describe("the woken crew's pursuit", () => {
@@ -375,7 +396,7 @@ describe("the woken crew's pursuit", () => {
   it.each(["the same flight", "a Continue"])(
     "comes for Ada standing still among rocks that block its sight, in %s",
     (how) => {
-      const { model, site } = besideArrival(977, 2300);
+      const { model, site } = besideArrival(503, 2300);
       const still = { x: site.x + 100, y: site.y };
       flyTo(model, still);
       for (let i = 0; i < 7; i++) {
@@ -389,7 +410,7 @@ describe("the woken crew's pursuit", () => {
           y: still.y + Math.sin(at) * 160,
         });
       }
-      const played = how === "a Continue" ? resumed(977, model.save()) : model;
+      const played = how === "a Continue" ? resumed(503, model.save()) : model;
       expect(secondsToMeet(() => still, played)).toBeLessThanOrEqual(MEETING_SECONDS);
     },
   );

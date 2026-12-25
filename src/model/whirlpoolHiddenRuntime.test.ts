@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 
+import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
-import { HOLODISKS } from "../data/holodisks.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -32,11 +32,8 @@ it("reserves authored G3 capitals and holodisk fullstates before optional popula
   expect(family.actors.map((actor) => actor.enemy!.archetype)).toEqual(["capital"]);
   expect(disk.actors[0]!.enemy!.archetype).toBe("capital");
   expect(
-    disk.actors.filter((actor) => actor.enemy?.packId === WHIRLPOOL_CAPITAL_BOSS.swarmPack),
-  ).toHaveLength(HOLODISKS.guard.packSize);
-  expect(
     disk.actors.filter((actor) => actor.enemy?.escortOf === WHIRLPOOL_CAPITAL_BOSS.id),
-  ).toHaveLength(2);
+  ).toHaveLength(BOSS_ESCORTS.get(WHIRLPOOL_CAPITAL_BOSS.id)!.initial);
   expect(
     stationPopulationObjects(flight).some(
       (actor) => ["whale", "family", "holodisk"].includes(actor.id) || actor.routeId,

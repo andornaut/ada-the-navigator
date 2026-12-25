@@ -276,7 +276,8 @@ function pendingEarlyLance(value: unknown): boolean {
   );
 }
 function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boolean {
-  if (value === undefined) {
+  // A save made while Manta's escorts took turns holds a state that nothing reads.
+  if (value === undefined || (isRecord(value) && value.kind === "manta")) {
     return true;
   }
   if (!isRecord(value) || value.kind !== earlyEncounterKind(galaxy, id)) {
@@ -287,16 +288,6 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
       return value.phase === "telling"
         ? pendingEarlyLance(value.tell)
         : (value.phase === "ready" || value.phase === "complete") && value.tell === undefined;
-    case "manta":
-      return (
-        isNonnegative(value.elapsed) &&
-        Array.isArray(value.courses) &&
-        value.courses.length === 2 &&
-        Array.from(value.courses).every(
-          (course) =>
-            isRecord(course) && ["entry", "exit", "station"].every((key) => vector(course[key])),
-        )
-      );
     case "crossbow":
       return (
         isNonnegative(value.elapsed) &&
@@ -323,6 +314,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     (value.platformWeapon !== undefined &&
       !(value.archetype === "platform" && isPlatformWeapon(value.platformWeapon))) ||
     !(value.secondCooldown === undefined || isNonnegative(value.secondCooldown)) ||
+    !(value.wavesReleased === undefined || isNonnegativeSafeInteger(value.wavesReleased)) ||
     (value.provocationCued !== undefined &&
       !(value.archetype === "retaliator" && value.provocationCued === true)) ||
     !(value.packId === null || typeof value.packId === "string") ||
@@ -657,6 +649,21 @@ function optionalBossActor(galaxy: 1 | 2 | 4 | 5, value: unknown): value is Spac
   );
 }
 
+/** An away boss and its surviving escorts, which an older save leaves out. */
+function awayBoss(galaxy: 1 | 2 | 4 | 5, boss: Record<string, unknown>): boolean {
+  const { actor, escorts = [] } = boss;
+  return (
+    optionalBossActor(galaxy, actor) &&
+    actor.enemy?.salvaged === false &&
+    Array.isArray(escorts) &&
+    escorts.every(
+      (ship) =>
+        spaceObject(galaxy, [], ship) && ship.enemy?.escortOf === actor.id && liveEnemy(ship),
+    ) &&
+    new Set(escorts.map(({ id }) => id)).size === escorts.length
+  );
+}
+
 function validBossProgress(galaxy: GalaxyNumber, progress: Record<string, unknown>): boolean {
   const boss = progress.capitalBoss;
   if (boss === undefined) {
@@ -676,15 +683,12 @@ function validBossProgress(galaxy: GalaxyNumber, progress: Record<string, unknow
     return false;
   }
   const milestone = Number(boss.firstHardpointLost === true);
+  const escorts = Number(boss.escorts !== undefined);
   switch (boss.phase) {
     case "active":
       return Object.keys(boss).length === 2 + milestone;
     case "away":
-      return (
-        Object.keys(boss).length === 3 + milestone &&
-        optionalBossActor(galaxy, boss.actor) &&
-        boss.actor.enemy?.salvaged === false
-      );
+      return Object.keys(boss).length === 3 + milestone + escorts && awayBoss(galaxy, boss);
     case "resolved":
       return (
         milestone === 0 &&
@@ -769,9 +773,7 @@ function validClaimProgress(galaxy: GalaxyNumber, progress: Record<string, unkno
     case "active":
       return entries === 4;
     case "away":
-      return (
-        entries === 5 && optionalBossActor(2, claim.actor) && claim.actor.enemy?.salvaged === false
-      );
+      return entries === 5 + Number(claim.escorts !== undefined) && awayBoss(2, claim);
     case "resolved":
       return entries === 5 && (claim.outcome === "defeated" || claim.outcome === "salvaged");
     default:
@@ -827,12 +829,7 @@ function validRedactProgress(galaxy: GalaxyNumber, progress: Record<string, unkn
     case "active":
       return entries === 3 && known === 0;
     case "away":
-      return (
-        entries === 4 &&
-        known === 0 &&
-        optionalBossActor(5, boss.actor) &&
-        boss.actor.enemy?.salvaged === false
-      );
+      return entries === 4 + Number(boss.escorts !== undefined) && known === 0 && awayBoss(5, boss);
     case "resolved":
       return (
         entries === 4 && known === 1 && (boss.outcome === "defeated" || boss.outcome === "salvaged")
@@ -868,7 +865,7 @@ function redactFlightConsistent(boss: GalaxyProgress["redact"], flight: FlightSt
 
 function sounderActor(value: SpaceObject): boolean {
   const enemy = value.enemy;
-  const { id, swarmPack } = WHIRLPOOL_CAPITAL_BOSS;
+  const { id } = WHIRLPOOL_CAPITAL_BOSS;
   return (
     value.kind === "enemy" &&
     value.persistent === true &&
@@ -878,9 +875,7 @@ function sounderActor(value: SpaceObject): boolean {
         enemy.archetype === "capital" &&
         enemy.packId === null &&
         enemy.escortOf === null
-      : value.routeId === undefined &&
-        ((enemy.archetype === "fighter" && enemy.escortOf === id) ||
-          (enemy.archetype === "swarm" && enemy.packId === swarmPack && enemy.escortOf === null)))
+      : value.routeId === undefined && value.id.startsWith(`${id}:`))
   );
 }
 

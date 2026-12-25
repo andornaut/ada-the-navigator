@@ -60,7 +60,7 @@ interface BossTurrets {
 const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
     damage: { scattershot: 0.8 },
-    fireRate: 0.8,
+    fireRate: 0.7,
     hull: 150,
     scattershots: true,
     turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
@@ -79,7 +79,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
     damage: { multiLaser: 2, scattershot: 0.8 },
-    fireRate: 2,
+    fireRate: 1.7,
     hull: 250,
     scattershots: true,
     turrets: {
@@ -90,7 +90,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    fireRate: 1.6,
+    fireRate: 1.3,
     hull: 275,
     scattershots: true,
     turrets: {
@@ -101,14 +101,14 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    fireRate: 1.3,
+    fireRate: 1.1,
     hull: 303,
     scattershots: true,
     turrets: { "stern-left": "mineLayer", "stern-right": "mineLayer" },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
     damage: { heavyMissile: 0.85, multiLaser: 1.6 },
-    fireRate: 1,
+    fireRate: 0.7,
     scattershots: false,
     turrets: {
       "claw-left": "multiLaser",

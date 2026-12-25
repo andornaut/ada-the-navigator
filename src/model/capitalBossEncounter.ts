@@ -11,7 +11,12 @@ export type CapitalBossProgress = {
   readonly site: Vec;
 } & (
   | { readonly phase: "active" }
-  | { readonly actor: SpaceObject; readonly phase: "away" }
+  | {
+      readonly actor: SpaceObject;
+      /** Its surviving escorts; absent in a save made before bosses kept them. */
+      readonly escorts?: readonly SpaceObject[];
+      readonly phase: "away";
+    }
   | {
       cacheClaimed?: boolean;
       readonly outcome: "defeated" | "salvaged";

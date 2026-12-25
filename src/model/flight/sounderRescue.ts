@@ -1,6 +1,6 @@
 /**
  * Places Captain Sounder where the usual formation does not fit at the disk's site
- * (gameplay/quests.md "Captain Sounder"): elsewhere round the site, then with fewer ships, then at
+ * (gameplay/quests.md "Captain Sounder"): elsewhere round the site, then with fewer escorts, then at
  * the nearest site that takes the whole formation.
  */
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
@@ -189,8 +189,6 @@ export function rescueSounderFormation(
     };
   };
   const all = [...template.keys()];
-  const escorts = all.slice(1, 1 + WHIRLPOOL_CAPITAL_BOSS.escorts);
-  const swarm = all.slice(1 + WHIRLPOOL_CAPITAL_BOSS.escorts);
   const bearing = (at: Vec) => sounderBearing(projection, at, context.flightStart);
 
   const near = located(site, surroundings(site));
@@ -201,9 +199,7 @@ export function rescueSounderFormation(
       if (!fits(0, centre, near)) {
         continue;
       }
-      const ships = escorts.every((index) => fits(index, centre, near))
-        ? [0, ...escorts, ...swarm.filter((index) => fits(index, centre, near))]
-        : [0];
+      const ships = all.filter((index) => index === 0 || fits(index, centre, near));
       if (ships.length === all.length) {
         return planned(site, centre, ships);
       }

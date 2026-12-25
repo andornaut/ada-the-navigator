@@ -4,7 +4,6 @@ import {
   ANDROMEDA_REDACT,
   NEEDLE_CADENCE,
   SUNFLOWER_CAPITAL_BOSS,
-  WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { type EnemyArchetype, STORY_FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
@@ -196,6 +195,7 @@ export { explorationWreckId, explorationWreckSite } from "../explorationWrecks.t
 export { pickupTouched } from "./adaContactQueries.ts";
 export { activeEnemyBeams } from "./beams/enemyBeams.ts";
 export { dockFlight, inDockRange, undockFlight } from "./berth.ts";
+export { enterFlight, leavingFormation, openingEscorts } from "./bossEscorts.ts";
 export { destinationClear, LATER_START_DISTANCE } from "./destinationPlacement.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
 export { besideHostileStation, drawFirstStorySite } from "./firstStoryPlace.ts";
@@ -214,7 +214,6 @@ export { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult };
 export {
   clearWhirlpoolDiskSite,
   retireLegacyWhirlpoolDiskGuard,
-  whirlpoolSounderActor,
   whirlpoolSounderIdle,
 } from "./whirlpoolSounder.ts";
 export { reserveWhirlpoolDiskSite };
@@ -870,11 +869,9 @@ function earlyLeader(flight: FlightState): SpaceObject | undefined {
   const id =
     flight.galaxy === 1
       ? SUNFLOWER_CAPITAL_BOSS.id
-      : flight.galaxy === 3
-        ? WHIRLPOOL_CAPITAL_BOSS.id
-        : flight.galaxy === 4
-          ? NEEDLE_CADENCE.id
-          : undefined;
+      : flight.galaxy === 4
+        ? NEEDLE_CADENCE.id
+        : undefined;
   return id ? flight.objects.find((object) => object.id === id) : undefined;
 }
 
@@ -1083,9 +1080,7 @@ export function stepFlight(
       stepRingEmissions(slice, flight);
     }
     const earlyTiming = earlyOwner?.enemy?.earlyEncounter;
-    if (earlyOwner?.enemy && earlyTiming?.kind === "manta") {
-      earlyOwner.enemy.earlyEncounter = { ...earlyTiming, elapsed: earlyTiming.elapsed + slice };
-    } else if (earlyOwner?.enemy && earlyTiming?.kind === "crossbow") {
+    if (earlyOwner?.enemy && earlyTiming?.kind === "crossbow") {
       earlyOwner.enemy.earlyEncounter = crossbowCycle(flight, earlyOwner, slice);
     }
     if (flight.phantom?.allies.length) {

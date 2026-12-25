@@ -75,11 +75,8 @@ export const WHIRLPOOL_CAPITAL_BOSS = {
   /** Ada within this of the disk's site wakes a formation idle inside the calm radius. */
   approach: 300,
   captain: CAPITAL_CAPTAINS.captainSounder.name,
-  /** Sounder's two authored fighter escorts, one per pass. */
-  escorts: 2,
   id: "route:holodisk:sounder",
   ship: "Manta Dreadnought",
-  swarmPack: "route:holodisk:sounder:pack",
 } as const;
 
 export const WHIRLPOOL_BOSS_CUES = {

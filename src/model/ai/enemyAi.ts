@@ -209,6 +209,8 @@ export interface EnemyState {
   surrendered?: true;
   tactic: TacticState;
   velocity: Point;
+  /** How many escort waves this boss has launched; absent for none. */
+  wavesReleased?: number;
   /** Equipped level resolved at spawn; legacy absence is interpreted by the loadout owner. */
   weaponLevel?: WeaponLevel;
 }
@@ -235,8 +237,6 @@ export interface EnemyContext extends WorldContext {
   mountOrder?: (one: string, other: string) => number;
   /** Time from the start of this step before an arriving group may begin firing. */
   fireDelay?: number;
-  /** A living escort follows its authored course with ordinary movement and avoidance. */
-  escortTarget?: Point;
   /** Validated exact route-site frame for local guard home patrol and return only. */
   stationGuardAnchor?: StationGuardAnchor;
   /** The industrial body's physical reach, present for industrial idle routes only. */
@@ -1056,12 +1056,6 @@ function escorted(context: EnemyContext, state: EnemyState): EnemyState | undefi
     : context.peers.find((peer) => peer.id === state.escortOf && peer.hp > 0 && !peer.disabled);
 }
 
-/** Whether an escort leaves an off-screen boss's side to come for Ada. */
-function comesAhead(context: EnemyContext, state: EnemyState): boolean {
-  const leader = context.pursuit && escorted(context, state);
-  return leader !== undefined && hullOffScreen(context, leader);
-}
-
 /**
  * The side a ship circles or passes Ada on, +1 or -1: the side it reversed to on losing sight of
  * her, else its side fixed by its phase.
@@ -1448,13 +1442,12 @@ function steering(
     const course = unit({ x: held.x + push.x, y: held.y + push.y });
     return magnitude(course) ? course : along;
   };
-  if (leader) {
+  if (leader && !context.pursuit) {
     // Escorts circle their leader on its station ring and intercept Ada when she comes close
-    // to it.
+    // to it. A fighting boss's escorts fly their own behaviour.
     const hull = spacingRadius(context.routePosition, leader);
     const reach = worldDistance(context, leader.position, context.player);
-    // While its boss is off screen, an escort that knows where Ada is comes for her.
-    if (reach <= escortTuning.interceptRadius + hull || comesAhead(context, state)) {
+    if (reach <= escortTuning.interceptRadius + hull) {
       return hold();
     }
     return escortRing(definition, context, maxSpeed, leader, state);
@@ -1796,11 +1789,9 @@ export function stepEnemy(
     ? { x: 0, y: 0 }
     : summoned
       ? unit(worldDelta(context, state.position, context.summonTarget ?? target))
-      : context.escortTarget && !next.returning && !next.fleeing && !comesAhead(context, state)
-        ? follow(definition, context, speed, context.escortTarget, { x: 0, y: 0 }, state)
-        : closing
-          ? unit(worldDelta(context, state.position, context.summonTarget!))
-          : steering(acting, context, speed, seen, range, aim, distance, next);
+      : closing
+        ? unit(worldDelta(context, state.position, context.summonTarget!))
+        : steering(acting, context, speed, seen, range, aim, distance, next);
   // A tracing miner turns with its own turnSeconds, so it holds the edge's curve.
   const tracing =
     mining(next) &&

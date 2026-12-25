@@ -65,13 +65,13 @@ function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
 }
 
 /**
- * The live ships population limits count. Escorts, defenders and drones fly in their body's escort
- * pack; they consume no budget slot and count toward no archetype limit.
+ * The live ships population limits count. Escorts, defenders and drones follow a leader or fly in
+ * their body's escort pack; they consume no budget slot and count toward no archetype limit.
  */
 function budgetOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
   return liveOccupants(objects).filter(({ enemy }) => {
     const pack = enemy?.packId;
-    return !pack || encounterOf(pack) === pack;
+    return enemy?.escortOf == null && (!pack || encounterOf(pack) === pack);
   });
 }
 

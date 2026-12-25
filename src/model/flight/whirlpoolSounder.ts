@@ -1,14 +1,11 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
-import { HOLODISKS } from "../../data/holodisks.ts";
 import { CALM_RADIUS } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { createFrigateEscorts, requiredFrigateEscortId } from "../frigateEscorts.ts";
+import { inFormation } from "../bossPursuit.ts";
 import {
-  escortPackId,
   worldDiscardNotable,
   worldPrunePackState,
   worldRecordObjectRemoval,
-  worldSyncFlightRegion,
 } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
@@ -22,11 +19,15 @@ import type {
 import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
 import { wreckId } from "./destruction.ts";
 import { arrivalPoints } from "./flightShared.ts";
-import { guardPack } from "./routeGuards.ts";
 
-export type SounderFormationContext = Parameters<typeof guardPack>[0] & {
+export interface SounderFormationContext {
   readonly actorFootprint: (flight: FlightState, actor: SpaceObject) => number;
   readonly flightStart: Vec;
+  readonly openingEscorts: (
+    content: GameContent,
+    projection: FlightState,
+    boss: SpaceObject,
+  ) => SpaceObject[];
   readonly placeWhirlpoolFormation: (
     content: GameContent,
     projection: FlightState,
@@ -41,7 +42,7 @@ export type SounderFormationContext = Parameters<typeof guardPack>[0] & {
     id: string,
     point: Vec,
   ) => SpaceObject;
-};
+}
 
 const whirlpoolProtectedDisks = new WeakMap<FlightState, readonly SpaceObject[]>();
 
@@ -67,7 +68,7 @@ export function reserveWhirlpoolDiskSite(flight: FlightState, at: Vec): void {
   }
 }
 
-/** Manta Dreadnought, its escorts and its swarm, in that order, `angle` round `site`. */
+/** Manta Dreadnought and then its escorts, `angle` round `site`. */
 export function sounderFormationAt(
   context: SounderFormationContext,
   content: GameContent,
@@ -75,8 +76,13 @@ export function sounderFormationAt(
   site: SpaceObject,
   angle: number,
 ): SpaceObject[] {
-  const { id, swarmPack } = WHIRLPOOL_CAPITAL_BOSS;
-  const leader = context.spawnEnemy(content, projection, "capital", id, site);
+  const leader = context.spawnEnemy(
+    content,
+    projection,
+    "capital",
+    WHIRLPOOL_CAPITAL_BOSS.id,
+    site,
+  );
   const offset = content.tuning.exclusionRadius + context.actorFootprint(projection, leader) + 240;
   leader.x += Math.cos(angle) * offset;
   leader.y += Math.sin(angle) * offset;
@@ -84,27 +90,7 @@ export function sounderFormationAt(
   leader.enemy!.position = { x: leader.x, y: leader.y };
   leader.routeId = site.id;
   leader.persistent = true;
-  const escorts = createFrigateEscorts(
-    {
-      count: WHIRLPOOL_CAPITAL_BOSS.escorts,
-      galaxy: projection.galaxy,
-      id: (index) => requiredFrigateEscortId(id, index),
-      packId: escortPackId(id),
-      persistent: true,
-      shipRadius: content.tuning.flight.shipRadius,
-    },
-    leader,
-  );
-  const draft: FlightState = {
-    ...projection,
-    combat: { initialPackSizes: {}, routeEncounters: [] },
-    objects: [],
-  };
-  // Use the existing swarm with enough space for the larger hull and its two escorts.
-  const world = flightWorldContext(projection);
-  const spread = Math.max(...escorts.map((escort) => worldDistance(world, leader, escort))) + 90;
-  guardPack(context, content, leader, draft, swarmPack, spread);
-  return [leader, ...escorts, ...draft.objects];
+  return [leader, ...context.openingEscorts(content, projection, leader)];
 }
 
 /** The bearing from the disk's site back to the flight start, which the search tries first. */
@@ -206,39 +192,6 @@ export function retireLegacyWhirlpoolDiskGuard(
   }
 }
 
-export function whirlpoolSounderActor(object: SpaceObject): boolean {
-  const { id, swarmPack } = WHIRLPOOL_CAPITAL_BOSS;
-  return object.id === id || object.enemy?.escortOf === id || object.enemy?.packId === swarmPack;
-}
-
-/**
- * Brings the formation into the flight. `placed` is a new formation, which may have fewer ships
- * than a full one; null restores the survivors of a full one.
- */
-export function restoreWhirlpoolSounder(
-  combat: Parameters<typeof guardPack>[0]["combat"],
-  content: GameContent,
-  actors: readonly SpaceObject[],
-  flight: FlightState,
-  placed: readonly SpaceObject[] | null,
-): void {
-  flight.objects.push(...actors);
-  const state = combat(flight);
-  if (!state.routeEncounters.includes("holodisk")) {
-    state.routeEncounters.push("holodisk");
-  }
-  const sizeOf = (pack: string, full: number) =>
-    placed ? placed.filter(({ enemy }) => enemy?.packId === pack).length : full;
-  const escortPack = escortPackId(WHIRLPOOL_CAPITAL_BOSS.id);
-  const { swarmPack } = WHIRLPOOL_CAPITAL_BOSS;
-  Object.assign(state.initialPackSizes, {
-    [escortPack]: sizeOf(escortPack, WHIRLPOOL_CAPITAL_BOSS.escorts),
-    [swarmPack]: sizeOf(swarmPack, HOLODISKS.guard.packSize),
-  });
-  worldSyncFlightRegion(flightWorldContext(flight), content, flight);
-  worldPrunePackState(flightWorldContext(flight), flight);
-}
-
 /**
  * Whether the formation holds its fire: it stands within the calm radius of an arrival, Ada is not
  * at the disk's site and she has neither hit one of its ships nor met it in a fight.
@@ -255,7 +208,7 @@ export function whirlpoolSounderIdle(site: Vec | undefined, flight: FlightState)
     arrivalPoints(flight).some((point) => worldDistance(world, point, home) < CALM_RADIUS) &&
     !flight.objects.some(
       (object) =>
-        whirlpoolSounderActor(object) &&
+        inFormation(id, object) &&
         (object.enemy!.engaged ||
           object.enemy!.hitAt !== undefined ||
           object.enemy!.foughtAt !== undefined),

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
@@ -80,7 +79,7 @@ function fixture(id: "whale" | "family" | "holodisk" | "hub") {
     actors.push(
       ...createFrigateEscorts(
         {
-          count: WHIRLPOOL_CAPITAL_BOSS.escorts,
+          count: 2,
           galaxy: 3,
           id: (index) => requiredFrigateEscortId(leaderId, index),
           packId: escortPackId(leaderId),
@@ -165,9 +164,6 @@ describe("G3 hidden authored encounter storage", () => {
     const edits = [
       (p: RequiredRoleEncounterPlan) => {
         p.role = "whirlpool-capital";
-      },
-      (p: RequiredRoleEncounterPlan) => {
-        p.actors = p.actors.slice(0, -1);
       },
       (p: RequiredRoleEncounterPlan) => {
         p.actors[1]!.enemy!.packId = "hunt:whale";

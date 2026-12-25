@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ModelFeedback } from "../art/index.ts";
+import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -469,14 +470,9 @@ describe("galaxy three's holodisk", () => {
     const leader = population.find((o) => o.routeId === "holodisk")!;
     expect(leader).toBeDefined();
     expect(leader.enemy?.archetype).toBe("capital");
-    const pack = population.filter((o) => o.enemy?.packId === WHIRLPOOL_CAPITAL_BOSS.swarmPack);
-    expect(pack.map((o) => o.enemy?.archetype)).toEqual(
-      Array(HOLODISKS.guard.packSize).fill(HOLODISKS.guard.pack),
-    );
-    expect(pack.every((o) => o.persistent)).toBe(true);
-    expect(f.combat?.initialPackSizes[WHIRLPOOL_CAPITAL_BOSS.swarmPack]).toBe(
-      HOLODISKS.guard.packSize,
-    );
+    const escorts = population.filter((o) => o.enemy?.escortOf === leader.id);
+    expect(escorts).toHaveLength(BOSS_ESCORTS.get(leader.id)!.initial);
+    expect(escorts.every((o) => o.persistent)).toBe(true);
     expect(routeBlocked("holodisk", f)).toBe(true);
     expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
     // The waypoint guides flight to the encounter while collection remains gated.
@@ -489,7 +485,7 @@ describe("galaxy three's holodisk", () => {
     expect(model.state.economy.stardust).toBe(50);
     expect(teleportFlight(CONTENT, site, f)).toBe(true);
     expect(f.objects).toContain(leader);
-    expect(pack.every((member) => f.objects.includes(member))).toBe(true);
+    expect(escorts.every((member) => f.objects.includes(member))).toBe(true);
     model.step(0.01, idle);
     expect(model.state.progress[3].holodisk).toBe(false);
     // Winning the fight against the leader opens the way.

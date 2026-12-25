@@ -155,6 +155,9 @@ it("keeps the drawn support beside an occupied budget, and reports a full one wi
     },
     anchor,
   );
+  for (const { enemy } of neighbours) {
+    enemy!.escortOf = null;
+  }
   // One neighbour leaves room for the leader, and its support takes none.
   flight.objects.push(neighbours[0]!);
   expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)?.support).toHaveLength(

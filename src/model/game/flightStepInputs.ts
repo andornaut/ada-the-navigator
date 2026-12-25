@@ -2,15 +2,17 @@
  * What each flight step hands the flight simulation besides Ada's input: which enemies a chapter
  * admits, the drawn points of interest rocks pass beneath, and the exploration pacing callback.
  */
+import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import type { Vec } from "../../data/types.ts";
 import { andromedaCourierActor } from "../andromeda/index.ts";
+import { inFormation } from "../bossPursuit.ts";
 import {
   advanceExplorationPacing,
   EMPTY_EXPLORATION_PACING,
   type ExplorationSiteRegion,
   OUTER_OPPORTUNITY_SECONDS,
 } from "../explorationPacing.ts";
-import { whirlpoolSounderActor, whirlpoolSounderIdle } from "../flight/index.ts";
+import { whirlpoolSounderIdle } from "../flight/index.ts";
 import type { LandmarkSite } from "../landmarks.ts";
 import { phantomBlockadeAdmits } from "../phantom/index.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
@@ -38,7 +40,8 @@ export function chapterEnemyAdmission(
     return progress.sounder?.phase === "active" &&
       whirlpoolSounderIdle(progress.requiredSites?.holodisk, f)
       ? (flight, enemy) =>
-          !whirlpoolSounderActor(enemy) && input.admitEnemy?.(flight, enemy) !== false
+          !inFormation(WHIRLPOOL_CAPITAL_BOSS.id, enemy) &&
+          input.admitEnemy?.(flight, enemy) !== false
       : undefined;
   }
   return f.phantom?.blockadePhases || f.galaxy === 5

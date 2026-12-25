@@ -1,7 +1,5 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
-import { FRIGATE_ESCORT_ROLE, requiredFrigateEscortId } from "./frigateEscorts.ts";
-import { escortPackId } from "./geography.ts";
 import { rememberRequiredSite, requiredPlanObjects } from "./requiredEncounterPlans.ts";
 import type {
   FlightState,
@@ -73,45 +71,14 @@ export function requiredRolePlanConsistent(
   ) {
     return false;
   }
-  // Sounder may stand alone, or with both escorts and any part of its swarm.
-  if (sounder && plan.actors.length === 1) {
-    return true;
-  }
-  const peers = new Map(plan.actors.slice(1).map((actor) => [actor.id, actor]));
-  for (let index = 0; index < WHIRLPOOL_CAPITAL_BOSS.escorts; index++) {
-    const actor = peers.get(requiredFrigateEscortId(leader.id, index));
-    if (
-      !actor?.enemy ||
-      actor.enemy.archetype !== "fighter" ||
-      actor.enemy.escortOf !== leader.id ||
-      actor.enemy.packId !== escortPackId(leader.id) ||
-      actor.routeId !== undefined ||
-      actor.role !== FRIGATE_ESCORT_ROLE ||
-      actor.persistent !== true
-    ) {
-      return false;
-    }
-  }
-  const pack = sounder ? WHIRLPOOL_CAPITAL_BOSS.swarmPack : "route:holodisk:pack";
-  let packed = 0;
-  for (let index = 0; index < HOLODISKS.guard.packSize; index++) {
-    const actor = peers.get(`${pack}:${index}`);
-    if (sounder && !actor) {
-      continue;
-    }
-    packed++;
-    if (
-      !actor?.enemy ||
-      actor.enemy.archetype !== HOLODISKS.guard.pack ||
-      actor.enemy.packId !== pack ||
-      actor.enemy.escortOf !== null ||
-      actor.routeId !== undefined ||
-      actor.persistent !== true
-    ) {
-      return false;
-    }
-  }
-  return plan.actors.length === 1 + WHIRLPOOL_CAPITAL_BOSS.escorts + packed;
+  return plan.actors
+    .slice(1)
+    .every(
+      (actor) =>
+        (actor.enemy?.escortOf === leaderId || actor.enemy?.packId === `${leaderId}:pack`) &&
+        actor.routeId === undefined &&
+        actor.persistent === true,
+    );
 }
 
 export function readRequiredRolePlan(

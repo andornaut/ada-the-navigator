@@ -451,6 +451,18 @@ describe("Captain Tally in Sunflower", () => {
 
   it("holds Hammer's mounts during a real tell and restores its lock before firing once", () => {
     let model = traded();
+    // Hammer's escorts fire at will, so only its own mounts are left to watch.
+    for (const ship of stationPopulationObjects(flightOf(model))) {
+      if (ship.enemy?.escortOf === id) {
+        worldRecordObjectRemoval(
+          flightWorldContext(flightOf(model)),
+          CONTENT,
+          ship,
+          flightOf(model),
+        );
+        flightOf(model).objects = flightOf(model).objects.filter((object) => object !== ship);
+      }
+    }
     approach(model);
     const beam = () =>
       activeEnemyBeams(flightOf(model)).find(({ authored, ownerId }) => ownerId === id && authored);

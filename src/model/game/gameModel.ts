@@ -150,7 +150,6 @@ import { worldInCurrent } from "../currents.ts";
 import { carriesStardust, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
-import { rebaseHullRecovery } from "../enemyHullRecovery.ts";
 import type {
   ExchangeOrder,
   ExchangePreview,
@@ -171,6 +170,7 @@ import {
   ensureStation,
   holdCartwheelClaimField,
   inDockRange,
+  leavingFormation,
   meetFirstView,
   offerEncounterRandom,
   openCartwheelClaimField,
@@ -184,13 +184,8 @@ import {
   syncFlightRegion,
   teleport as teleportFlight,
   undockFlight,
-  whirlpoolSounderActor,
 } from "../flight/index.ts";
-import { liveEnemy } from "../geography.ts";
-import {
-  acknowledgeHostileStationIdentification,
-  stationPopulationObjects,
-} from "../hostileStations/index.ts";
+import { acknowledgeHostileStationIdentification } from "../hostileStations/index.ts";
 import { materializeGeneratedHostileStations } from "../hostileStations/materialization/index.ts";
 import { type IndicatorTarget, objectiveDestination, questItemDestination } from "../indicators.ts";
 import type { ItemGain } from "../itemGains.ts";
@@ -4703,37 +4698,29 @@ export class GameModel {
       const boss = this.current.capitalBoss;
       if ((flight.galaxy === 1 || flight.galaxy === 4) && boss?.phase === "active") {
         const identity = flight.galaxy === 4 ? NEEDLE_CADENCE : SUNFLOWER_CAPITAL_BOSS;
-        const actor = capitalBossActor(flight, identity.id);
-        if (actor) {
-          rebaseHullRecovery(this.content, flight, actor);
-          this.current.capitalBoss = { ...boss, actor, phase: "away" };
+        const leaving = leavingFormation(this.content, flight, identity.id);
+        if (leaving) {
+          this.current.capitalBoss = { ...boss, ...leaving, phase: "away" };
         }
       }
       if (flight.galaxy === 3 && this.current.sounder?.phase === "active") {
-        const actors = stationPopulationObjects(flight).filter(
-          (actor) => whirlpoolSounderActor(actor) && liveEnemy(actor),
-        );
-        for (const actor of actors) {
-          rebaseHullRecovery(this.content, flight, actor);
-        }
-        this.current.sounder = actors.some(({ id }) => id === WHIRLPOOL_CAPITAL_BOSS.id)
-          ? { actors, phase: "away" }
+        const leaving = leavingFormation(this.content, flight, WHIRLPOOL_CAPITAL_BOSS.id);
+        this.current.sounder = leaving
+          ? { actors: [leaving.actor, ...leaving.escorts], phase: "away" }
           : { phase: "revealed" };
       }
       const redact = this.current.redact;
       if (flight.galaxy === 5 && redact?.phase === "active") {
-        const actor = capitalBossActor(flight, ANDROMEDA_REDACT.id);
-        if (actor) {
-          rebaseHullRecovery(this.content, flight, actor);
-          this.current.redact = { ...redact, actor, phase: "away" };
+        const leaving = leavingFormation(this.content, flight, ANDROMEDA_REDACT.id);
+        if (leaving) {
+          this.current.redact = { ...redact, ...leaving, phase: "away" };
         }
       }
       const claim = this.current.claim;
       if (flight.galaxy === 2 && claim?.phase === "active") {
-        const actor = capitalBossActor(flight, CARTWHEEL_CLAIM.id);
-        if (actor) {
-          rebaseHullRecovery(this.content, flight, actor);
-          this.current.claim = { ...claim, actor, phase: "away" };
+        const leaving = leavingFormation(this.content, flight, CARTWHEEL_CLAIM.id);
+        if (leaving) {
+          this.current.claim = { ...claim, ...leaving, phase: "away" };
         }
       }
       this.pullCargo(cargo);

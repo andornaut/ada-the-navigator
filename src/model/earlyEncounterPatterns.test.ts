@@ -10,10 +10,6 @@ import {
   crossbowPattern,
   crossbowSector,
   hammerAllowsMount,
-  mantaEscortCommand,
-  mantaEscortCourse,
-  mantaEscortMayFire,
-  mantaEscortPhase,
 } from "./earlyEncounterPatterns.ts";
 
 it("gives Hammer's first tell to the existing lance mount and releases the hold on loss or completion", () => {
@@ -25,19 +21,6 @@ it("gives Hammer's first tell to the existing lance mount and releases the hold 
   expect(hammerAllowsMount({ lanceAvailable: true, phase: "telling" }, other)).toBe(false);
   expect(hammerAllowsMount({ lanceAvailable: false, phase: "telling" }, other)).toBe(true);
   expect(hammerAllowsMount({ lanceAvailable: true, phase: "complete" }, other)).toBe(true);
-});
-
-it("gives Manta's original escorts distinct approach, attack and reposition windows", () => {
-  expect(mantaEscortPhase(0)).toMatchObject({ escort: 0, kind: "approach" });
-  expect(mantaEscortPhase(1)).toMatchObject({ escort: 0, kind: "pass" });
-  expect(mantaEscortPhase(2.99)).toMatchObject({ escort: 0, kind: "pass" });
-  expect(mantaEscortPhase(3)).toMatchObject({ escort: null, kind: "reposition" });
-  expect(mantaEscortPhase(4.5)).toMatchObject({ escort: 1, kind: "approach" });
-  expect(mantaEscortPhase(5.5)).toMatchObject({ escort: 1, kind: "pass" });
-  expect(mantaEscortPhase(7.49)).toMatchObject({ escort: 1, kind: "pass" });
-  expect(mantaEscortPhase(7.5)).toMatchObject({ escort: null, kind: "reposition" });
-  expect(mantaEscortPhase(9.49)).toMatchObject({ escort: null, kind: "reposition" });
-  expect(mantaEscortPhase(9.5)).toEqual(mantaEscortPhase(0));
 });
 
 it("repeats Crossbow's warning, window and pause around the wrapped home-to-exit bearing", () => {
@@ -128,31 +111,6 @@ it("tracks, locks and fires the ordinary lance, cancelling for owner, mount or s
   for (const age of [0.4, 0.8, 1]) {
     expect(authoredLanceAction({ age, owner }, true)).toBe("cancel");
   }
-});
-
-it("keeps each escort's fixed offset and changes crossing direction only on a clear current route", () => {
-  const calm = { entry: { x: -3, y: 10 }, exit: { x: 3, y: 10 }, station: { x: 0, y: 12 } };
-  const other = { entry: { x: 3, y: -10 }, exit: { x: -3, y: -10 }, station: { x: 0, y: -12 } };
-  const opposed = { x: -2, y: 1 };
-  expect(mantaEscortCourse({ current: { x: 0, y: 0 }, reverseIsClear: true }, calm)).toBe(calm);
-  expect(mantaEscortCourse({ current: opposed, reverseIsClear: false }, calm)).toBe(calm);
-  const biased = mantaEscortCourse({ current: opposed, reverseIsClear: true }, calm);
-  expect(biased).toEqual({ ...calm, entry: calm.exit, exit: calm.entry });
-  const courses = [biased, other] as const;
-  const escorts = (elapsed: number, escort: 0 | 1) =>
-    mantaEscortCommand({ courses, elapsed }, { escort, leader: { x: 30, y: 40 } });
-
-  expect(escorts(0, 0)).toEqual({ kind: "approach", target: { x: 33, y: 50 } });
-  expect(escorts(1, 0)).toEqual({ kind: "pass", target: { x: 27, y: 50 } });
-  expect(escorts(1, 1)).toEqual({ kind: "reposition", target: { x: 30, y: 28 } });
-  expect(escorts(4.5, 1)).toEqual({ kind: "approach", target: { x: 33, y: 30 } });
-  expect(escorts(5.5, 1)).toEqual({ kind: "pass", target: { x: 27, y: 30 } });
-  expect(mantaEscortMayFire(1, 0)).toBe(true);
-  expect(mantaEscortMayFire(1, 1)).toBe(false); // The second escort cannot fill an empty first pass.
-  expect(mantaEscortMayFire(3, 0)).toBe(false);
-  expect(mantaEscortMayFire(5.499, 1)).toBe(false);
-  expect(mantaEscortMayFire(5.5, 1)).toBe(true);
-  expect(mantaEscortMayFire(7.5, 1)).toBe(false);
 });
 
 it("drops only the paths that leave Crossbow's sector, and all of them outside its window", () => {

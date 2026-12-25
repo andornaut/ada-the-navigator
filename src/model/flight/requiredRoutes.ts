@@ -22,7 +22,6 @@ import {
   persistentObject,
   worldActivateFlightRegion,
   worldDiscardNotable,
-  worldSyncFlightRegion,
 } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
@@ -49,6 +48,7 @@ import type {
   SpaceObject,
 } from "../types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
+import { enterFlight, openingEscorts } from "./bossEscorts.ts";
 import {
   DESTINATION_SEARCH_REACH,
   destinationCandidates,
@@ -86,7 +86,6 @@ import { rescueSounderFormation } from "./sounderRescue.ts";
 import {
   planSounderFormation,
   reserveWhirlpoolDiskSite,
-  restoreWhirlpoolSounder as restoreSounder,
   whirlpoolDisk,
 } from "./whirlpoolSounder.ts";
 import { generate } from "./worldGeneration.ts";
@@ -782,18 +781,24 @@ function placeWhirlpoolFormation(
 }
 
 const sounderFormation = {
-  ...routeGuardPackContext,
   actorFootprint,
   flightStart: FLIGHT_START,
+  openingEscorts,
   placeWhirlpoolFormation,
+  spawnEnemy,
 };
 
+/** Brings Manta Dreadnought and its escorts into the flight. */
 export function restoreWhirlpoolSounder(
   content: GameContent,
   actors: readonly SpaceObject[],
   flight: FlightState,
 ): void {
-  restoreSounder(combat, content, actors, flight, null);
+  const { routeEncounters } = combat(flight);
+  if (!routeEncounters.includes("holodisk")) {
+    routeEncounters.push("holodisk");
+  }
+  enterFlight(content, actors, flight);
 }
 
 /**
@@ -994,20 +999,13 @@ export function activateRequiredRolePlan(
   const transferred = takeRequiredRolePlan(progress, flight, id)!;
   if (transferred.role === "whirlpool-sounder") {
     reserveWhirlpoolDiskSite(flight, transferred.site);
-    restoreSounder(combat, content, transferred.actors, flight, transferred.actors);
+    restoreWhirlpoolSounder(content, transferred.actors, flight);
     return;
   }
-  for (const actor of [transferred.site, ...transferred.actors]) {
+  const entering = [transferred.site, ...transferred.actors];
+  for (const actor of entering) {
     canonicalObject(flight, actor);
-    flight.objects.push(actor);
   }
-  const state = combat(flight);
-  state.routeEncounters.push(id);
-  for (const actor of transferred.actors) {
-    const pack = actor.enemy?.packId;
-    if (pack) {
-      state.initialPackSizes[pack] = (state.initialPackSizes[pack] ?? 0) + 1;
-    }
-  }
-  worldSyncFlightRegion(flightWorldContext(flight), content, flight);
+  combat(flight).routeEncounters.push(id);
+  enterFlight(content, entering, flight);
 }

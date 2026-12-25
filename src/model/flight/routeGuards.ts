@@ -44,9 +44,9 @@ export function guardPack(
   content: GameContent,
   leader: Vec,
   flight: FlightState,
-  packId = "route:holodisk:pack",
-  spread = 90,
 ): void {
+  const packId = "route:holodisk:pack";
+  const spread = 90;
   const { pack, packSize } = HOLODISKS.guard;
   for (let i = 0; i < packSize; i++) {
     const angle = (i * Math.PI * 2) / packSize;
