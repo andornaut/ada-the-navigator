@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "9c5e0d5b84c6bc4ddd10f38ed94475f07a5c430b6c62a3dbbc0ca80d50701667",
+    "art/build-paths.json": "8718900bc84278dccc9c9af1ee5a38f78d1ef8ef9f667245a0e2d1228878a5fc",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/ui-manifest-seed.json": "cb10c6ebd9dc7cd9a04651764e22fc143d2ab691fe31c267c35a993fae0f5e53",
     "art/tools/close-glyph.ts": "00aba9ea99c26aed6f9a3be7f454a81a46f97de32c6e6ab52af9ccab5bf4b250",
