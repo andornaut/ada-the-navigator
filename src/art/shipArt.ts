@@ -66,43 +66,25 @@ export function skipShipPreload(asset: { readonly id: string; readonly paint?: s
   return asset.paint !== undefined || THRUST.test(asset.id);
 }
 
-/** The idle frames of one asset list by heading: Classic's, and each paint scheme's. */
-interface ShipFrames<T> {
-  readonly classic: ReadonlyMap<number, T>;
-  readonly complete: boolean;
-  readonly painted: ReadonlyMap<string, ReadonlyMap<number, T>>;
-}
+// An asset list is replaced, never changed, so its idle frames are indexed once, by paint and
+// heading: the flight asks for a frame every frame, from a list that holds every loaded asset.
+const shipFrames = new WeakMap<readonly ShipAsset[], ReadonlyMap<string, ShipAsset>>();
 
-// An asset list is replaced, never changed, so its frames are indexed once: the flight asks for
-// a frame every frame, from a list that also holds every other loaded asset.
-const shipFrames = new WeakMap<readonly ShipAsset[], ShipFrames<ShipAsset>>();
+const frameKey = (paint: string | null | undefined, index: number) => `${paint ?? ""}:${index}`;
 
-function framesOf<T extends ShipAsset>(assets: readonly T[]): ShipFrames<T> {
-  let frames = shipFrames.get(assets) as ShipFrames<T> | undefined;
+/** The list's idle frames, none while Classic lacks a heading. */
+function framesOf<T extends ShipAsset>(assets: readonly T[]): ReadonlyMap<string, T> {
+  let frames = shipFrames.get(assets) as Map<string, T> | undefined;
   if (!frames) {
-    const classic = new Map<number, T>();
-    const painted = new Map<string, Map<number, T>>();
-    for (const asset of assets) {
-      const index = asset.directionIndex;
-      if (index === undefined) {
-        continue;
-      }
-      let byHeading: Map<number, T> | undefined = classic;
-      if (asset.paint !== undefined) {
-        byHeading = painted.get(asset.paint);
-        if (!byHeading) {
-          byHeading = new Map();
-          painted.set(asset.paint, byHeading);
-        }
-      } else if (!IDLE.test(asset.id)) {
-        continue;
-      }
-      // The first frame listed for a heading is the one in use.
-      if (!byHeading.has(index)) {
-        byHeading.set(index, asset);
+    frames = new Map();
+    for (const asset of hasShipHeadings(assets) ? assets : []) {
+      const { directionIndex, id, paint } = asset;
+      if (directionIndex !== undefined && (paint !== undefined || IDLE.test(id))) {
+        const key = frameKey(paint, directionIndex);
+        // The first frame listed for a heading is the one in use.
+        frames.set(key, frames.get(key) ?? asset);
       }
     }
-    frames = { classic, complete: hasShipHeadings(assets), painted };
     shipFrames.set(assets, frames);
   }
   return frames;
@@ -118,12 +100,6 @@ export function selectPaintedShipAsset<T extends ShipAsset>(
   facing: Vec,
 ): T | undefined {
   const frames = framesOf(assets);
-  if (!frames.complete) {
-    return undefined;
-  }
   const direction = headingIndex(SHIP_HEADINGS, facing);
-  return (
-    (paint === null ? undefined : frames.painted.get(paint)?.get(direction)) ??
-    frames.classic.get(direction)
-  );
+  return frames.get(frameKey(paint, direction)) ?? frames.get(frameKey(null, direction));
 }
