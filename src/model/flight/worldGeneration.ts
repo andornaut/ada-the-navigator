@@ -98,7 +98,6 @@ import {
   worldDelta,
   worldDistance,
   type WorldGrid,
-  worldPoint,
   wrapPoint,
 } from "../world/index.ts";
 import { ensureDebrisRivers } from "./debrisMotion.ts";
@@ -273,7 +272,9 @@ export function generateChunks(content: GameContent, point: Vec, flight: FlightS
     flight.chunks.push(key);
     generated.add(key);
     chunkIndexes.get(flight)!.length = flight.chunks.length;
-    placeRocks(grid, worldCell(grid, cell), planned.get(key) ?? [], existing, flight);
+    for (const placement of planned.get(key) ?? []) {
+      placeRock(placement, existing, flight);
+    }
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
   }
@@ -600,41 +601,6 @@ function warmLayers(flight: FlightState, state: Warmed, layers: number): void {
   state.recorded = true;
 }
 
-/**
- * Adds one chunk's planned rocks and moving rocks that are not already present or recorded as
- * removed. A rolled ambient group already loaded keeps its footprint: a rock that would meet it
- * is left out while the chunk is loaded, as the seeded planner kept rocks off its seeded groups.
- */
-function placeRocks(
-  grid: WorldGrid,
-  cell: Vec,
-  planned: readonly SpawnPlacement[],
-  existing: Set<string>,
-  flight: FlightState,
-): void {
-  const world = flightWorldContext(flight);
-  const { gap } = flightSpawnRules(flight);
-  const centre = worldCellCenter(grid, cell);
-  const groups = flight.objects.flatMap((object) =>
-    object.enemy?.packId?.startsWith(AMBIENT_PACK) &&
-    worldDistance(world, object.enemy.home, centre) <= grid.pitch * 2
-      ? [{ ...object.enemy.home, radius: actorFootprint(flight, object) }]
-      : [],
-  );
-  for (const placement of planned) {
-    if (
-      groups.every(
-        (member) =>
-          worldDistance(world, member, placement) >= member.radius + placement.radius + gap,
-      )
-    ) {
-      placeRock(placement, existing, flight);
-    }
-  }
-}
-
-const AMBIENT_PACK = ambientPackId("");
-
 /** The centre of encounter lattice cell `i,j` on a lattice of `size`. */
 function latticeCentre(size: number, key: string): Vec {
   const [i, j] = key.split(",").map(Number) as [number, number];
@@ -709,8 +675,8 @@ function* rollEncounterCells(
 }
 
 /**
- * One encounter lattice cell's group, drawn from the unseeded encounter source among the loaded
- * scenery, and never within Ada's two-chunk generation reach.
+ * One encounter lattice cell's group, drawn from the unseeded encounter source, and never within
+ * Ada's two-chunk generation reach.
  */
 function rollEncounterCell(
   content: GameContent,
@@ -734,23 +700,6 @@ function rollEncounterCell(
   };
   const centre = latticeCentre(lattice.cell, `${cell.x},${cell.y}`);
   const radius = Math.hypot(lattice.cell, lattice.cell) / 2 + reach;
-  // Loaded scenery blocks the group; rocks of chunks still to load give way to it (placeRocks).
-  const placed: SpawnPlacement[] = flight.objects.flatMap((object, index) =>
-    (object.kind === "rock" || object.kind === "debris") &&
-    object.hp > 0 &&
-    worldDistance(world, object, centre) <= radius
-      ? [
-          {
-            category: "rock" as const,
-            chunk: "",
-            id: `loaded:${index}`,
-            kind: object.kind,
-            radius: placementRadius(object),
-            ...worldPoint(world, centre, object),
-          },
-        ]
-      : [],
-  );
   const { placements } = planRegion(
     rules,
     { encounter: flightEncounterSeed(flight), world: flight.seed },
@@ -771,7 +720,6 @@ function rollEncounterCell(
     {
       cell,
       memberKey: `${cell.x},${cell.y}#${flight.nextId}`,
-      placed,
       random: encounterRandom(flight),
     },
   );
@@ -914,68 +862,24 @@ function planAmbientCartwheelPatrol(
       ),
     fields,
     hubKnown: true,
-    rocksNear: (field, radii) => cartwheelPatrolTerrain(content, field, radii, flight),
+    rocksNear: (field, reach) => cartwheelPatrolTerrain(field, reach, flight),
   });
   return result.status === "planned" ? result.plan : undefined;
 }
 
 /** Check seeded terrain beyond the active chunks before placing a patrol. */
 function cartwheelPatrolTerrain(
-  content: GameContent,
   field: Vec,
-  radii: Readonly<{ homes: number; route: number }>,
+  reach: number,
   flight: FlightState,
 ): CartwheelMiningRockPath[] {
-  const rocks = cartwheelPatrolRockPaths(placementRadius, field, radii.route, flight);
-  const rules = flightRockRules(flight);
-  const grid = periodicWorldGrid(flightWorldContext(flight), rules.chunkSize);
-  const cell = worldCellAt(grid, field);
-  const chunkReach = chunkSpawnReach(rules);
-  // The reserved bypass excludes future ambient rocks when their chunks generate.
-  // The pending rocks only need to leave the fighters' possible starting footprints clear.
-  const span = Math.ceil((radii.homes + chunkReach) / grid.pitch);
-  const radius = (span + 1) * grid.pitch * Math.SQRT2 + chunkReach;
+  const rocks = cartwheelPatrolRockPaths(placementRadius, field, reach, flight);
+  const grid = periodicWorldGrid(flightWorldContext(flight), flightSpawnRules(flight).chunkSize);
   const generated = generatedChunks(flight);
-  const { placements } = planRegion(
-    rules,
-    { encounter: flightEncounterSeed(flight), world: flight.seed },
-    {
-      cell: { x: cell.x - span, y: cell.y - span },
-      columns: span * 2 + 1,
-      // A prediction of chunks not yet generated, with Ada's clearance where she is now.
-      exclusions: [
-        ...flightSpawnExclusions(content, flight, radius, field),
-        playerClearance(content, flight),
-      ],
-      rows: span * 2 + 1,
-      sites: worldSpawnSites(grid, flight.galaxy, radius + spawnGatherReach(rules), field),
-    },
-  );
-  for (const placement of placements) {
-    if (placement.category !== "rock" || generated.has(placement.chunk)) {
-      continue;
-    }
-    const asteroid = ASTEROID_SHAPES.get(placement.shape!)!;
-    const movement = placement.moving?.velocity;
-    const footprint = placementRadius({
-      asteroid: asteroid.id,
-      kind: movement ? "debris" : "rock",
-      radius: asteroid.radius,
-    });
-    if (worldDistance(grid, field, placement) > radii.homes + footprint) {
-      continue;
-    }
-    rocks.push({
-      id: movement ? MOVING_ROCK_PREFIX + placement.id : placement.id,
-      radius: footprint,
-      start: { x: placement.x, y: placement.y },
-      unspawned: "ambient",
-    });
-  }
   for (const ore of worldOreFieldsNear(
     grid,
     flight.galaxy,
-    radii.route + ORE_FIELD_CLEAR_RADIUS,
+    reach + ORE_FIELD_CLEAR_RADIUS,
     field,
   )) {
     if (generated.has(worldCellKey(grid, worldCellAt(grid, ore)))) {
@@ -987,7 +891,7 @@ function cartwheelPatrolTerrain(
         id: `${ore.id}:${index}`,
         radius: placementRadius({ asteroid: shape.id, kind: "rock", radius: shape.radius }),
         start: rock,
-        unspawned: "fixed",
+        unspawned: true,
       });
     }
   }

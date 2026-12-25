@@ -2,15 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { type EnemyArchetype, enemyCatalog } from "../../data/enemyCatalog.ts";
+import { WIDEST_VIEW } from "../../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { createEnemy } from "../ai/index.ts";
 import { ASTEROID_SHAPES } from "../asteroids.ts";
 import { nearView } from "../contactView.ts";
 import { GameModel } from "../game/gameModel.ts";
-import type { SpaceObject } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
+import { onScreen } from "../viewport.ts";
+import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { sceneryResolution } from "./flightShared.ts";
-import { createUnpopulatedFlight, stepFlight, teleport } from "./index.ts";
+import { createUnpopulatedFlight, spawnChapterEnemy, stepFlight, teleport } from "./index.ts";
 import { enterView, meetFirstView, shipSceneryContact } from "./viewEntry.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -195,4 +198,72 @@ describe("the first frame", () => {
     resumed.step(1 / 60, IDLE);
     expect(Math.hypot(after().x - settled.x, after().y - settled.y)).toBeLessThan(3);
   });
+
+  it.each([1, 2, 3, 4, 5, 6] as const)(
+    "shows no ship inside a rock in a flight resumed in galaxy %i",
+    (galaxy) => {
+      const saved = new GameModel(CONTENT, () => 977 + galaxy, SAVE_RESTORE);
+      saved.state.prologueSeen = true;
+      saved.state.unlocked = [1, 2, 3, 4, 5, 6];
+      for (const progress of Object.values(saved.state.progress)) {
+        Object.assign(progress, { introduced: true, opened: true });
+      }
+      saved.startGalaxy(galaxy);
+      const flight = saved.state.flight!;
+      const range = (object: SpaceObject) =>
+        Math.hypot(object.x - flight.player.x, object.y - flight.player.y);
+      // A ship out of view inside each of the nearest rocks there.
+      const rocks = flight.objects
+        .filter((object) => object.kind === "rock" && range(object) > 900)
+        .sort((a, b) => range(a) - range(b))
+        .slice(0, 12);
+      rocks.forEach((wall, index) => {
+        const archetype = (["fighter", "frigate", "capital"] as const)[index % 3]!;
+        const at = { x: wall.x, y: wall.y };
+        spawnChapterEnemy(CONTENT, archetype, `test:${index}`, at, flight, { admit: () => true });
+      });
+      let seen = 0;
+      let wedged = 0;
+      const inspect = (shown: FlightState) => {
+        for (const object of shown.objects) {
+          if (object.kind !== "enemy" || !object.enemy || object.hp <= 0) {
+            continue;
+          }
+          const { contactOf, reach } = shipSceneryContact(shown, object);
+          const inside = shown.objects.some((wall) => {
+            const contact =
+              wall.kind === "rock" &&
+              contactOf(
+                wall,
+                object,
+                sceneryResolution.frameOf(shown, wall),
+                sceneryResolution.drawnOf(shown, wall),
+              );
+            return contact && contact.depth > 1;
+          });
+          const away = worldDelta(flightWorldContext(shown), shown.player, object);
+          if (onScreen(WIDEST_VIEW, { x: 0, y: 0 }, { ...away, radius: reach })) {
+            seen++;
+            expect(inside, object.id).toBe(false);
+          } else if (inside) {
+            wedged++;
+          }
+        }
+      };
+      for (const wall of rocks) {
+        // Ada stops just short of a rock that hides a ship, and the flight is saved there.
+        flight.player = { x: wall.x - 330, y: wall.y };
+        flight.shield = 1000;
+        saved.step(1 / 60, IDLE);
+        saved.state.dialogue = null;
+        const resumed = new GameModel(CONTENT, () => 977, SAVE_RESTORE, saved.save());
+        resumed.continueGame();
+        inspect(resumed.state.flight!);
+        resumed.step(1 / 60, IDLE);
+        inspect(resumed.state.flight!);
+      }
+      expect(seen).toBeGreaterThan(0);
+      expect(wedged).toBeGreaterThan(0);
+    },
+  );
 });

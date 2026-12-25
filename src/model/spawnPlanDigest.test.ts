@@ -60,7 +60,6 @@ function plans(galaxy: GalaxyNumber): SpawnPlan[] {
   const lattice = rules.lattice!;
   const chunk = (value: number) => Math.floor((value - grid.phase) / grid.pitch);
   const radius = Math.hypot(lattice.cell, lattice.cell) / 2 + reach;
-  const placed = planned[1]!.placements.filter(({ category }) => category === "rock");
   const drawn = [-1, 0, 1].flatMap((dx) =>
     [-1, 0, 1].map((dy) => {
       const at = {
@@ -83,7 +82,7 @@ function plans(galaxy: GalaxyNumber): SpawnPlan[] {
           rows: last.y - first.y + 1,
           sites: worldSpawnSites(context, galaxy, radius + spawnGatherReach(rules), middle),
         },
-        { cell: at, placed, random: randomStream(seed, `digest:${dx},${dy}`) },
+        { cell: at, random: randomStream(seed, `digest:${dx},${dy}`) },
       );
     }),
   );
@@ -109,11 +108,11 @@ function launched(galaxy: GalaxyNumber): unknown {
 // changes these digests: replace them with the received values in the same change.
 const PLANNED: Record<GalaxyNumber, string> = {
   1: "248a0f1e89700a17",
-  2: "13e450fda4cbcbd9",
-  3: "a462d98caa3fa5ec",
-  4: "c4c56db4b761ca33",
-  5: "9555fede4f4f03e3",
-  6: "e5c614af2508f703",
+  2: "1f2e40f0f59795b9",
+  3: "3449552afa8396c6",
+  4: "d1f5d3a9cc7b4449",
+  5: "422fcbc5b5b0252a",
+  6: "3ac7da078db3e8da",
 };
 const LAUNCHED: Record<GalaxyNumber, string> = {
   1: "1b70a401be052afc",

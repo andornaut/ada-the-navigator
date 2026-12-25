@@ -250,14 +250,12 @@ export interface SpawnSeeds {
 
 /**
  * One encounter lattice cell's group, drawn afresh: `random` supplies the cell's draws in place
- * of its seeded stream, and `placed` footprints, such as the region's seeded rocks, block it.
- * Only that cell's enemies are planned.
+ * of its seeded stream. Only that cell's enemies are planned.
  */
 export interface LatticeDraw {
   readonly cell: Vec;
   /** Identity key used for the live group's member footprints. */
   readonly memberKey?: string;
-  readonly placed: readonly SpawnPlacement[];
   readonly random: Random;
 }
 

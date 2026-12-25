@@ -38,8 +38,8 @@ export interface CartwheelMiningRockPath {
   readonly id: string;
   readonly radius: number;
   readonly start: Vec;
-  /** Predicted scenery cannot provide cover. Only ambient spawns can honour a reserved bypass. */
-  readonly unspawned?: "ambient" | "fixed";
+  /** A seeded ore rock whose chunk has yet to load, which cannot provide cover. */
+  readonly unspawned?: true;
 }
 
 /** A seeded ore field and whether a platform currently guards it. */
@@ -146,14 +146,14 @@ export interface CartwheelMiningPatrolContext extends WorldContext {
   readonly fieldIsClear: (field: CartwheelMiningField) => boolean;
   readonly fields: readonly CartwheelMiningField[];
   readonly hubKnown: boolean;
-  /** Live and fixed terrain for the route, plus future ambient footprints around actor homes. */
+  /** Live and fixed terrain within `reach` of the field, for the route. */
   readonly rocksNear: (
     field: CartwheelMiningField,
-    radii: Readonly<{ homes: number; route: number }>,
+    reach: number,
   ) => readonly CartwheelMiningRockPath[];
 }
 
-type Rejection = "guarded" | "required-site" | "cover" | "occupied" | "bypass" | "admission";
+type Rejection = "guarded" | "required-site" | "cover" | "bypass" | "admission";
 type CartwheelMiningPatrolResult =
   | { readonly plan: CartwheelMiningPatrolPlan; readonly status: "planned" }
   | { readonly status: "hub-unknown" | "no-allocation" }
@@ -238,13 +238,8 @@ export function planCartwheelMiningPatrol(
     MIN_BYPASS_DISTANCE + halfWidth,
     Math.max(...threats) + halfWidth + SPAWN_GAP - homeProjection,
   );
-  const homeRadius =
-    Math.hypot(ORE_FIELD_CLEAR_RADIUS + 2 * MIN_MEMBER_SPACING + spacing / 2, flank) +
-    maxRadius +
-    SPAWN_GAP;
   const sampleRadius = Math.max(
     reach,
-    homeRadius,
     Math.hypot(maxBypass + 4 * fieldRadius, 2 * fieldRadius) + halfWidth,
   );
   const rejected: { fieldId: string; reason: Rejection }[] = [];
@@ -261,7 +256,7 @@ export function planCartwheelMiningPatrol(
       continue;
     }
     const rocks = context
-      .rocksNear(field, { homes: homeRadius, route: sampleRadius })
+      .rocksNear(field, sampleRadius)
       .map(({ end, id, radius, start, unspawned }) => {
         const from = worldDelta(context, field, start);
         const to = end ? add(from, worldDelta(context, start, end)) : from;
@@ -300,42 +295,25 @@ export function planCartwheelMiningPatrol(
         continue;
       }
       // Keep the same approach while trying every clear staggered formation.
-      const formations = [0, MIN_MEMBER_SPACING, 2 * MIN_MEMBER_SPACING]
-        .map((offset) => {
-          const centre = add(anchor, scale(offset, axis));
-          return {
-            centre,
-            homes: fighters.map((_, member) =>
-              add(
-                add(centre, scale((member - (fighters.length - 1) / 2) * spacing, across)),
-                scale(((member % 2) * spacing) / 2, axis),
-              ),
+      const formations = [0, MIN_MEMBER_SPACING, 2 * MIN_MEMBER_SPACING].map((offset) => {
+        const centre = add(anchor, scale(offset, axis));
+        return {
+          centre,
+          homes: fighters.map((_, member) =>
+            add(
+              add(centre, scale((member - (fighters.length - 1) / 2) * spacing, across)),
+              scale(((member % 2) * spacing) / 2, axis),
             ),
-          };
-        })
-        .filter(
-          ({ homes }) =>
-            !homes.some((home, member) =>
-              rocks.some(
-                ({ path, radius }) =>
-                  distance(home, path[0]) < radius + fighters[member]!.radius + SPAWN_GAP,
-              ),
-            ),
-        );
-      if (formations.length === 0) {
-        reasons.add("occupied");
-        continue;
-      }
+          ),
+        };
+      });
       for (const { centre, homes } of formations) {
         for (const bypass of bypassCandidates(angle, homes, threats, fieldRadius, halfWidth)) {
           if (
             homes.some(
               (home, member) => fromSegment(home, bypass) < threats[member]! + halfWidth,
             ) ||
-            rocks.some(
-              ({ path, radius, unspawned }) =>
-                unspawned !== "ambient" && pathsWithin(bypass, path, halfWidth + radius),
-            )
+            rocks.some(({ path, radius }) => pathsWithin(bypass, path, halfWidth + radius))
           ) {
             reasons.add("bypass");
             continue;

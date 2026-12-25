@@ -458,7 +458,7 @@ export function activateRequiredRoute(
   return { guard: actors.find((actor) => actor.id === leader.guard.id)!, status: "created" };
 }
 
-/** A frigate leader's `count` fighter escorts, clearing their layout footprints. */
+/** A frigate leader's `count` fighter escorts. */
 export function installFrigateEscorts(
   content: GameContent,
   flight: FlightState,
@@ -481,10 +481,6 @@ export function installFrigateEscorts(
     leader,
   );
   for (const follower of followers) {
-    clearLayoutObjects(
-      (other) => other.kind === "destination" || clearOf(flight, follower.radius, follower, other),
-      flight,
-    );
     canonicalObject(flight, follower);
     flight.objects.push(follower);
   }

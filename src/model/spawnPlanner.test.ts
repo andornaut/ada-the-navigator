@@ -273,17 +273,23 @@ describe("planRegion", () => {
     }
   });
 
-  it("keeps every footprint plus the gap clear of every other", () => {
+  it("keeps rocks and groups the gap apart among themselves, never from each other", () => {
+    let shared = 0;
     for (const seed of SEEDS) {
       const { placements } = planRegion(rules, seeds(seed), region);
       expect(placements.length).toBeGreaterThan(40);
       for (const [a, b] of pairs(placements)) {
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(
-          // Formation spacings land on exactly two radii plus the gap, up to rounding.
-          a.radius + b.radius + rules.gap - 1e-9,
-        );
+        // Formation spacings land on exactly two radii plus the gap, up to rounding.
+        const least = a.radius + b.radius + rules.gap - 1e-9;
+        const apart = Math.hypot(a.x - b.x, a.y - b.y);
+        if (a.category === b.category) {
+          expect(apart).toBeGreaterThanOrEqual(least);
+        } else if (apart < least) {
+          shared++;
+        }
       }
     }
+    expect(shared).toBeGreaterThan(0);
   });
 
   it("keeps static rocks out of the chunk lanes", () => {
@@ -698,31 +704,25 @@ describe("planRegion", () => {
     expect(retried).toBeGreaterThan(0);
   });
 
-  it("plans passes in the rules' order, so earlier passes claim space first", () => {
+  it("never drops or moves a rock for a group, or a group for a rock", () => {
+    const of = (plan: SpawnPlan, category: "enemy" | "rock") =>
+      plan.placements.filter((placement) => placement.category === category);
     const without = (omit: "enemies" | "rocks") => ({
       ...rules,
       bands: [{ ...band, moving: [], [omit]: [] }],
     });
-    const ofCategory = (plan: SpawnPlan, category: "enemy" | "rock") =>
-      plan.placements.filter((placement) => placement.category === category);
-    const rocksFirst = { ...rules, order: ["rocks", "moving", "enemies"] as const };
-    let shortfall = 0;
+    const both = { ...rules, bands: [{ ...band, moving: [] }] };
     for (const seed of SEEDS) {
-      const enemiesFirst = planRegion(rules, seeds(seed), region);
-      expect(ofCategory(enemiesFirst, "enemy")).toEqual(
-        ofCategory(planRegion(without("rocks"), seeds(seed), region), "enemy"),
-      );
-      const rocks = planRegion(rocksFirst, seeds(seed), region);
-      expect(ofCategory(rocks, "rock").map(({ id, x, y }) => [id, x, y])).toEqual(
-        ofCategory(
-          planRegion({ ...without("enemies"), order: rocksFirst.order }, seeds(seed), region),
-          "rock",
-        ).map(({ id, x, y }) => [id, x, y]),
-      );
-      shortfall += rocks.report.kinds.small!.delivered - enemiesFirst.report.kinds.small!.delivered;
+      for (const order of [rules.order, ["rocks", "moving", "enemies"] as const]) {
+        const plan = planRegion({ ...both, order }, seeds(seed), region);
+        expect(of(plan, "enemy")).toEqual(
+          of(planRegion(without("rocks"), seeds(seed), region), "enemy"),
+        );
+        expect(of(plan, "rock")).toEqual(
+          of(planRegion(without("enemies"), seeds(seed), region), "rock"),
+        );
+      }
     }
-    // Static rocks placed after the enemy groups lose room to them.
-    expect(shortfall).toBeGreaterThan(0);
   });
 
   describe("blends target densities across band boundaries", () => {

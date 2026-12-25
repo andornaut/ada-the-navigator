@@ -112,7 +112,7 @@ export interface SpawnRegion {
   };
   /**
    * Rock layers kept from earlier regions planned with the same rules and seeds, reused where
-   * the zones and enemy footprints they depend on are unchanged.
+   * the zones they depend on are unchanged.
    */
   readonly memo?: SpawnMemo;
   /**
@@ -222,8 +222,6 @@ interface KeptLayer {
 interface MemoRecord {
   /** The chunk's canonical cell. */
   readonly cell: Vec;
-  /** The enemy footprints the chunk's own rocks meet. */
-  readonly env: string;
   readonly layers: Map<string, KeptLayer>;
 }
 
@@ -250,9 +248,9 @@ function cellDistance(periodCells: number | undefined, a: Vec, b: Vec): number {
 
 /**
  * Rock layers kept between regions planned with the same rules and seeds, by canonical chunk.
- * A layer depends on the zones its tried rocks meet, the enemy footprints near it and the layers
- * it is planned from, so a region reuses it while those stay the same and plans the rest again;
- * the result equals planning without it.
+ * A layer depends on the zones its tried rocks meet and the layers it is planned from, so a region
+ * reuses it while those stay the same and plans the rest again; the result equals planning without
+ * it.
  */
 export class SpawnMemo {
   private key:
@@ -675,18 +673,18 @@ function launchVelocity(heading: number, fraction: number, range: SpeedRange): V
 }
 
 /**
- * Plans one region's asteroids and enemies from a seed, pass by pass in `rules.order`: whole
- * enemy groups, static rocks, and moving rocks chosen from the placed static rocks, all sharing
- * one spatial index. A rock, or every member and
- * escort of a group, is accepted only where each footprint plus `gap` is clear of every placed
- * footprint and of the others in its group and touches no applicable exclusion zone, within
- * its target's `tries` positions or group anchors; otherwise it is dropped whole and reported. Every count
- * and position comes from named streams per kind and chunk, so a kind's requests never shift
- * with another kind's draws. Rock and moving-rock streams use the world seed and enemy streams
- * the encounter seed. Stations and points of interest are not inputs and never block.
+ * Plans one region's asteroids and enemies from a seed, pass by pass in `rules.order`: whole enemy
+ * groups, static rocks, and moving rocks chosen from the placed static rocks. A rock, or every
+ * member and escort of a group, is accepted only where each footprint plus `gap` is clear of every
+ * other rock's or group's and touches no applicable exclusion zone, within its target's `tries`
+ * positions or group anchors; otherwise it is dropped whole and reported. Rocks and groups never
+ * block each other. Every count and position comes from named streams per kind and chunk, so a
+ * kind's requests never shift with another kind's draws. Rock and moving-rock streams use the
+ * world seed and enemy streams the encounter seed. Stations and points of interest are not inputs
+ * and never block.
  *
  * Scattered and feature rocks stay inside their chunk's lanes and depend only on the chunk, its
- * zones and enemy footprints. A clump, which may reach into neighbouring chunks, places around
+ * zones. A clump, which may reach into neighbouring chunks, places around
  * them: its chunk plans the scattered and feature rocks of every chunk it can reach, and each
  * clump rock keeps its footprint plus half the gap on its own side of the perpendicular
  * bisector between its clump's seeded centre and each neighbouring clump's. Clump centres follow
@@ -734,7 +732,7 @@ function planned(
   validate(rules, region);
   const grid = periodicWorldGrid(rules, rules.chunkSize);
   const size = grid.pitch;
-  let records = region.memo?.recordsFor(rules, seeds, grid.periodCells);
+  const records = region.memo?.recordsFor(rules, seeds, grid.periodCells);
   // The rock layers by chunk. A warming plan leaves them in the memo, where its later calls and
   // the region's next plan read them as planned, before the memo stores them by chunk origin.
   // They also read the region's chunks and their insets, which the memo has recorded.
@@ -751,9 +749,6 @@ function planned(
   ) as readonly Chunk[];
   const regionChunks = area;
   const index = new SpatialIndex(Math.max(64, size / 4));
-  for (const placed of draw?.placed ?? []) {
-    index.add(placed);
-  }
   const reported = new Tally();
   // Spawns in chunks the report leaves out are planned but not counted.
   const ignored = new Tally();
@@ -779,8 +774,6 @@ function planned(
   const blocked = (category: SpawnCategory, at: Footprint): string | undefined =>
     excludedBy(rules, region.exclusions, category, at) ??
     (index.overlap(rules.gap, at) ? SPAWN_RULE.overlap : undefined);
-  // Enemy footprints alone, which every chunk's rocks keep clear of.
-  const enemyIndex = new SpatialIndex(Math.max(64, size / 4));
 
   // Chunks by their cell in the region's frame, the region's own or a neighbour's.
   const byCell = new Map(area.map((chunk) => [`${chunk.cell.x},${chunk.cell.y}`, chunk]));
@@ -865,9 +858,9 @@ function planned(
     return zones;
   };
 
-  // With a memo, every chunk whose nearby enemy groups the region plans records the zones and
-  // enemy footprints its own rocks meet. A layer depends on the chunks within its radius alone:
-  // it is reused, and kept, only where all of them are recorded in this region.
+  // With a memo, every chunk records the zones its own rocks meet. A layer depends on the chunks
+  // within its radius alone: it is reused, and kept, only where all of them are recorded in this
+  // region.
   const ring = clumpRing(rules);
   const radii = {
     base: 2 * ring,
@@ -896,24 +889,6 @@ function planned(
     }
     return signature;
   };
-  const enemySignature = (enemy: Footprint) => {
-    let signature = signatures.get(enemy);
-    if (signature === undefined) {
-      signature = `${(enemy as SpawnPlacement).id}:${number(enemy.radius)}:${at(enemy)}`;
-      signatures.set(enemy, signature);
-    }
-    return signature;
-  };
-  const envOf = (chunk: Chunk) =>
-    enemyIndex
-      .within(0, {
-        radius: reaches.slot + rules.gap,
-        x: chunk.origin.x + size / 2,
-        y: chunk.origin.y + size / 2,
-      })
-      .map(enemySignature)
-      .sort()
-      .join(";");
   // Layers planned and kept in the memo.
   let plans = 0;
   // Ends a warming plan at its share of layers, once the layer planned since `before` is in place.
@@ -932,33 +907,18 @@ function planned(
       return;
     }
     layers.set("recorded", true);
-    const enemyRing = Math.ceil((enemyGroupReach(rules) + rules.gap) / size);
-    const envs = new Map<string, string>();
     for (const chunk of regionChunks) {
-      const inset =
+      insets.set(
+        cellName(chunk),
         Math.min(
           chunk.cell.x - region.cell.x,
           chunk.cell.y - region.cell.y,
           region.cell.x + region.columns - 1 - chunk.cell.x,
           region.cell.y + region.rows - 1 - chunk.cell.y,
-        ) - enemyRing;
-      if (inset < 0) {
-        continue;
-      }
-      const env = envOf(chunk);
-      // A region wider than the world meets a chunk twice; it plans without the memo when the
-      // two meet different neighbours.
-      if (envs.has(chunk.key) && envs.get(chunk.key) !== env) {
-        records.clear();
-        region.memo!.exchangeZones(undefined);
-        records = undefined;
-        layers.delete("recorded");
-        return;
-      }
-      envs.set(chunk.key, env);
-      insets.set(cellName(chunk), inset);
-      if (records.get(chunk.key)?.env !== env) {
-        records.set(chunk.key, { cell: worldCell(grid, chunk.cell), env, layers: new Map() });
+        ),
+      );
+      if (!records.has(chunk.key)) {
+        records.set(chunk.key, { cell: worldCell(grid, chunk.cell), layers: new Map() });
       }
     }
     // A zone that applies to rocks and joins or leaves the region's zones changes the layers that
@@ -1101,8 +1061,8 @@ function planned(
   const placesOf = (placed: readonly SpawnPlacement[]) =>
     placed.map(({ radius, x, y }) => [x, y, radius]);
 
-  // Places one kind's scattered or feature requests in a chunk, keeping clear of zones, enemy
-  // footprints and the chunk's own earlier rocks in `own`, which holds the admitted rocks after.
+  // Places one kind's scattered or feature requests in a chunk, keeping clear of zones and
+  // the chunk's own earlier rocks in `own`, which holds the admitted rocks after.
   const arrangeKind = (chunk: Chunk, kind: string, target: RockTarget, own: SpatialIndex) => {
     const count = chanceRound(
       stream(seeds.world, kind, chunk, "count"),
@@ -1141,7 +1101,7 @@ function planned(
       if (rule) {
         return { rule };
       }
-      const obstacle = enemyIndex.overlap(rules.gap, at) ?? own.overlap(rules.gap, at);
+      const obstacle = own.overlap(rules.gap, at);
       return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
     };
     // Places the chunk's requests in one order from a fresh placement stream, adding each
@@ -1243,7 +1203,7 @@ function planned(
     return best;
   };
   // Each chunk's scattered and feature rocks, kind by kind. They depend only on the chunk, its
-  // zones and enemy footprints, never on clumps, so a neighbour's clump can place around them.
+  // zones, never on clumps, so a neighbour's clump can place around them.
   const statics = layer<ReadonlyMap<string, Arranged>>("statics");
   const staticsOf = (chunk: Chunk) => {
     const name = cellName(chunk);
@@ -1298,7 +1258,7 @@ function planned(
   // A chunk's clump around the scattered and feature rocks of every chunk it can reach, or
   // undefined without one. Each rock takes the first of its tries, uniform in the clump's disc,
   // that keeps its footprint plus half the gap inside the clump's share of space beside every
-  // neighbouring clump's centre and clears the clump's earlier rocks, zones and enemy footprints.
+  // neighbouring clump's centre and clears the clump's earlier rocks and zones.
   // It depends on no spill, so a neighbour's spill can place around it.
   // A chunk's clump centre in the region's frame, or undefined without a clump.
   const centres = layer<Vec | undefined>("centres");
@@ -1368,9 +1328,7 @@ function planned(
         )
           ? SPAWN_RULE.clump
           : (zoneRule(chunk, "clump", at) ??
-            ((own.overlap(clump.gap, at) ??
-            nearby.overlap(rules.gap, at) ??
-            enemyIndex.overlap(rules.gap, at))
+            ((own.overlap(clump.gap, at) ?? nearby.overlap(rules.gap, at))
               ? SPAWN_RULE.overlap
               : undefined));
         if (rule) {
@@ -1456,7 +1414,7 @@ function planned(
         if (rule) {
           return { rule };
         }
-        let obstacle = enemyIndex.overlap(rules.gap, at);
+        let obstacle: Footprint | undefined;
         for (const index of indexes) {
           obstacle ??= index.overlap(rules.gap, at);
         }
@@ -1726,7 +1684,6 @@ function planned(
           tally.drop(kind, rule);
           continue;
         }
-        index.add(placement);
         slots.push(placements.length);
         placements.push(placement);
         tally.deliver(kind);
@@ -1921,7 +1878,6 @@ function planned(
     }
     for (const placement of formation) {
       index.add(placement);
-      enemyIndex.add(placement);
       placements.push(placement);
     }
     tally.deliver(kind);

@@ -365,17 +365,19 @@ export function worldSpawnSites(
 }
 
 /**
- * Chunks around a planned chunk whose enemy groups are planned with it, uncounted: every group
- * whose footprint plus the gap can reach the chunk, or any chunk whose scattered and feature rocks
- * the chunk's clump and spilled rocks depend on, anchors within them.
+ * Chunks around a planned chunk whose scattered and feature rocks its clump and spilled rocks
+ * depend on, or whose enemy groups can reach its own.
  */
 export function spawnMargin(rules: SpawnRules): number {
-  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize) + clumpDepth(rules);
+  const groups = rules.bands.some((band) => band.enemies.length)
+    ? Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize)
+    : 0;
+  return Math.max(groups, clumpDepth(rules));
 }
 
 /**
- * One chunk's planning region: the chunk itself, with the enemy groups of the margin around it
- * planned first, so its rocks leave their space. Rocks and moving rocks are planned in the
+ * One chunk's planning region: the chunk itself, with the enemy groups of the margin around it,
+ * which its own groups keep clear of. Rocks and moving rocks are planned in the
  * chunk alone. Every scattered and feature footprint stays inside its chunk's outside lanes,
  * including Huge rocks whose footprint needs the chunk's interior quadrant boundaries; clump rocks
  * may reach into neighbouring chunks and place around those chunks' scattered and feature rocks.
