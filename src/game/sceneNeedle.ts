@@ -181,6 +181,8 @@ export interface NeedleRenderFrame {
   readonly lit: (course: NeedleCourse) => number;
   readonly player: Vec;
   readonly playerDepth: number;
+  /** The longer side of Ada's drawn ship, in display pixels. */
+  readonly playerSize: number;
   readonly readiness: ReturnType<typeof needleGateReadiness>;
   readonly reducedMotion: boolean;
   readonly seed: number;
@@ -200,6 +202,7 @@ export function needleRenderFrame(
   context: {
     readonly activityLit: number;
     readonly playerDepth: number;
+    readonly playerSize: number;
     readonly progress: Readonly<NeedleProgress> | undefined;
     readonly reducedMotion: boolean;
     readonly topSpeed: number;
@@ -247,6 +250,7 @@ export function needleRenderFrame(
           : context.activityLit,
     player: flight.player,
     playerDepth: context.playerDepth,
+    playerSize: context.playerSize,
     readiness: needleGateReadiness({ topSpeed: context.topSpeed, velocity: flight.velocity }),
     reducedMotion: context.reducedMotion,
     seed: flight.seed,
@@ -347,11 +351,11 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
           }
         }
       }
+      const ship = context.project(frame.player);
       for (const course of frame.courses) {
         const lit = frame.lit(course);
         course.gates.forEach((gate, index) => {
-          const point = coursePoint(course, gate.point);
-          const at = context.project(point);
+          const at = context.project(coursePoint(course, gate.point));
           const size = NEEDLE.gate.frame * NEEDLE.gate.displayScale;
           if (!visible(at, size / 2)) {
             return;
@@ -359,8 +363,10 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
           const orientation = NEEDLE.gate.orientations.find(
             (o) => o.index === needleGateOrientation(gate),
           )!;
+          // Her drawn ship can overlap the gate's drawn frame.
           const threading =
-            Math.hypot(frame.player.x - point.x, frame.player.y - point.y) <= NEEDLE.gate.rim.outer;
+            Math.max(Math.abs(ship.x - at.x), Math.abs(ship.y - at.y)) <=
+            (size + frame.playerSize) / 2;
           const next =
             index === lit && (course.kind === frame.activeCourse || course.kind === "activity");
           const { dark, lit: litPair } = orientation.files;

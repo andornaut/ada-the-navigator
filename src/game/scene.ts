@@ -1628,6 +1628,7 @@ export class GameScene extends Scene {
             {
               activityLit: activity?.id === "threadNeedle" ? (activity.lit ?? 0) : 0,
               playerDepth: this.ship.depth,
+              playerSize: Math.max(this.ship.displayWidth, this.ship.displayHeight),
               progress: this.model.state.progress[4].needle,
               reducedMotion: this.reducedMotion,
               topSpeed: shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed,

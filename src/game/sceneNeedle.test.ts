@@ -30,6 +30,7 @@ describe("production Needle frame", () => {
   const context = {
     activityLit: 4,
     playerDepth: 2.002,
+    playerSize: 42,
     progress: { approach: "independent" as const, eyeLit: 2, practiceLit: 4 },
     reducedMotion: false,
     topSpeed: 100,
@@ -196,6 +197,7 @@ function fixture() {
     lit: () => 0,
     player: first,
     playerDepth: 2.002,
+    playerSize: 42,
     readiness: "red",
     reducedMotion: false,
     seed: 123,
@@ -205,6 +207,7 @@ function fixture() {
     context,
     course,
     fills,
+    first,
     frame,
     images,
     lines,
@@ -258,6 +261,23 @@ describe("Needle renderer lifecycle and published gate art", () => {
     ]);
     expect(f.lines.length).toBeGreaterThan(0);
     expect(f.lines.slice(f.lines.length / 2)).toEqual(f.lines.slice(0, f.lines.length / 2));
+  });
+
+  it.each([
+    ["over the top edge", { x: 0, y: -71 }, true],
+    ["at a corner", { x: 83, y: 83 }, true],
+    ["clear of the frame", { x: 0, y: -85 }, false],
+  ])("layers the gate around a ship %s", (_, offset, around) => {
+    const f = fixture();
+    const { first } = f;
+    f.renderer.draw({
+      ...f.frame,
+      player: { x: first.x + offset.x, y: first.y + offset.y },
+    });
+    const gate = f.images.filter((i) => i.x === 360 && i.y === 180);
+    const depth = (layer: string) => gate.find((i) => i.texture.endsWith(layer))!.depth;
+    expect(depth("back")).toBeLessThan(f.frame.playerDepth);
+    expect(depth("front") > f.frame.playerDepth).toBe(around);
   });
 
   it("draws the first visible signal immediately and changes it without advancing flight time", () => {
