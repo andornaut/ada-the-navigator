@@ -1,10 +1,10 @@
 import { FLAGSHIP_SURRENDER_HP } from "../../data/enemyIdentity.ts";
+import { ENEMY_RECOVERY_DELAY } from "../../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { damageEnemy, enemyDefeated, type EnemyState, provokeEnemy } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
-import { interruptHullRecovery } from "../enemyHullRecovery.ts";
 import { liveEnemy } from "../geography.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { coveredContact } from "../rockPassage.ts";
@@ -130,7 +130,7 @@ export function hit(
     }
     object.enemy = after;
     object.hp = enemyDefeated(after) ? 0 : Math.max(1, after.hp);
-    interruptHullRecovery(flight.time, object);
+    after.hullRecoversAt = flight.time + ENEMY_RECOVERY_DELAY;
     if (source === "attack") {
       const peers = retaliatorPeers(flight, object, before);
       cueRetaliatorGroup(flight, object, before, peers);

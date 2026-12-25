@@ -31,7 +31,6 @@ import {
   enemyIntegrity,
   hullOffScreen,
   recordVelocity,
-  retaliating,
   type StationGuardAnchor,
   stepEnemy,
   type VelocitySample,
@@ -51,7 +50,7 @@ import {
 import { EARLY_LANCE_MOUNT, earlyEncounterKind } from "../earlyEncounterRuntime.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
-import { stepHullRecovery } from "../enemyHullRecovery.ts";
+import { recoverHull } from "../enemyHullRecovery.ts";
 import { planEnemyProjectile } from "../enemyProjectiles.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
@@ -438,14 +437,8 @@ export function enemies(
   const pursuitOf = bossPursuit?.(flight);
   // The exclusion zones, found once a step when a ship first needs a way round them.
   let zones: { radius: number; x: number; y: number }[] | undefined;
-  const targetableForRecovery = !adaProtected(flight);
   for (const object of objects) {
-    stepHullRecovery(
-      content,
-      flight,
-      targetableForRecovery && (visibility.get(object.id) === true || retaliating(object.enemy!)),
-      object,
-    );
+    recoverHull(content, flight, object);
   }
   const eligible = new Set(
     objects

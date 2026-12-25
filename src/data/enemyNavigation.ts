@@ -112,5 +112,8 @@ export const ENEMY_SIGHT_LOSS: EnemySightLoss = {
  */
 export const ENEMY_RETALIATION_SECONDS = 10;
 
+/** Seconds after an enemy's last damage before its hull recovers, at the rate of Ada's shield. */
+export const ENEMY_RECOVERY_DELAY = 30;
+
 /** The industrial retaliator bodies that mine: the Mining Freighter traces asteroid edges. */
 export const MINING_HULLS: readonly IndustrialBodyKey[] = ["retaliatorMiningFreighter"];

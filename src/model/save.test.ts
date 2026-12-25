@@ -349,13 +349,12 @@ describe("combat save boundary", () => {
     }
   });
 
-  it("restores enemy hull recharge timing and rejects a malformed clock", () => {
+  it("restores the time an enemy hull recovers from and rejects a malformed clock", () => {
     const snapshot = combatSnapshot();
     const enemy = snapshot.flight.objects[0]!.enemy!;
-    enemy.hullRecovery = { readyAt: 30, updatedAt: 15 };
-    enemy.hullGraceUntil = 15;
+    enemy.hullRecoversAt = 30;
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
-    enemy.hullRecovery.updatedAt = -1;
+    enemy.hullRecoversAt = -1;
     expect(restoreSave(JSON.stringify(snapshot))).toBeNull();
   });
 
@@ -383,8 +382,6 @@ describe("combat save boundary", () => {
     { returnSeconds: -1 },
     { hardpoints: [] },
     { packId: 0 },
-    { hullGraceUntil: -1 },
-    { hullRecovery: { readyAt: -1, updatedAt: 0 } },
     { lineOfSight: { age: 9.5, clear: true } },
     { patrolFlip: { at: 8.5, side: 0 } },
     { provocationCued: true },

@@ -159,10 +159,11 @@ export interface EnemyState {
    * it first does. Within ENEMY_SIGHT_LOSS.graceSeconds of it the ship keeps that fight.
    */
   foughtAt?: number;
-  /** Fight grace on the flight clock, independent of steering commitments. */
-  hullGraceUntil?: number;
-  /** Flight-clock recharge boundary and last accounted time, including while paged out. */
-  hullRecovery?: { readyAt: number; updatedAt: number };
+  /**
+   * The flight time from which the hull still has to heal: ENEMY_RECOVERY_DELAY after its last
+   * damage, then the time it last healed. Absent until it is damaged.
+   */
+  hullRecoversAt?: number;
   hardpoints: HardpointState[];
   /** Heavy mount phases have started; existing cooldowns and burst positions are authoritative. */
   firePhasesInitialized?: true;
@@ -712,7 +713,7 @@ export function provokeEnemy(from: Point, state: EnemyState): EnemyState {
 }
 
 /** Within ENEMY_RETALIATION_SECONDS of its last hit, a ship knows where Ada is as though it sees her. */
-export function retaliating(state: EnemyState): boolean {
+function retaliating(state: EnemyState): boolean {
   return state.hitAt !== undefined && state.age - state.hitAt <= ENEMY_RETALIATION_SECONDS;
 }
 

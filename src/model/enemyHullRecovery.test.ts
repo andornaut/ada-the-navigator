@@ -2,107 +2,108 @@ import { expect, it } from "vitest";
 
 import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
-import { fightingRange } from "../data/enemyCatalog.ts";
-import { ENEMY_SIGHT_LOSS } from "../data/enemyNavigation.ts";
+import { ENEMY_RECOVERY_DELAY } from "../data/enemyNavigation.ts";
+import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import type { GalaxyNumber } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
-import {
-  disengageHull,
-  rebaseHullRecovery,
-  recoverHull,
-  stepHullRecovery,
-} from "./enemyHullRecovery.ts";
-import { createUnpopulatedFlight, ensureDestination, teleport } from "./flight/index.ts";
+import { rebaseHullRecovery, recoverHull } from "./enemyHullRecovery.ts";
+import { hit } from "./flight/hitResolution.ts";
+import { createUnpopulatedFlight, stepFlight, syncFlightRegion } from "./flight/index.ts";
 import type { SpaceObject } from "./types.ts";
 
-function fixture(archetype: "capital" | "fighter" | "frigate", id = "fixture") {
-  const flight = createUnpopulatedFlight(CONTENT, 1, 12);
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+
+function fixture(
+  archetype: "capital" | "fighter" | "frigate",
+  id = "fixture",
+  galaxy: GalaxyNumber = 1,
+) {
+  const flight = createUnpopulatedFlight(CONTENT, galaxy, 12);
   const identity = { archetype, id, packId: null, phase: 0 };
-  const definition = enemyEquipmentDefinition(1, identity);
-  const enemy = createEnemy(definition, identity, flight.player);
-  enemy.hp = definition.hp / 2;
+  const definition = enemyEquipmentDefinition(galaxy, identity);
   const object: SpaceObject = {
     ...flight.player,
-    enemy,
-    hp: enemy.hp,
+    enemy: createEnemy(definition, identity, flight.player),
+    hp: definition.hp,
     id,
     kind: "enemy",
     radius: 20,
   };
-  const range = fightingRange(definition);
-  const near = { x: object.x + range - 1, y: object.y };
-  const far = { x: object.x + range + 1, y: object.y };
-  const step = (time: number, outside: boolean, hidden = false) => {
+  const damage = (share: number, source: "attack" | "collision" = "attack") =>
+    hit(CONTENT, definition.hp * share, null, object, flight, [], source);
+  const recoverAt = (time: number) => {
     flight.time = time;
-    flight.player = outside ? far : near;
-    stepHullRecovery(CONTENT, flight, !hidden, object);
+    recoverHull(CONTENT, flight, object);
+    expect(object.enemy!.hp).toBe(object.hp);
+    return object.hp / definition.hp;
   };
-  return { definition, enemy, flight, object, step };
+  return { damage, definition, flight, object, recoverAt };
 }
 
-it("requires both grace expiry and range, then heals at Ada's rate and restarts on re-entry", () => {
-  const { definition, enemy, object, step } = fixture("frigate");
-  const { graceSeconds } = ENEMY_SIGHT_LOSS;
-  const { shieldRechargeDelay: delay } = CONTENT.tuning;
-  step(1, false);
-  step(1.1, true);
-  step(1 + graceSeconds + delay, true);
-  expect(object.hp).toBe(definition.hp / 2);
-  step(2 + graceSeconds + delay, true);
-  expect(object.hp).toBeCloseTo(definition.hp * 0.55);
-  expect(enemy.hp).toBe(object.hp);
+it.each([
+  ["a small ship", "fighter", "fixture", 1],
+  ["the finale flagship", "capital", PHANTOM_FLAGSHIP, 6],
+] as const)("heals %s beside Ada 30 seconds after its last damage", (_, archetype, id, galaxy) => {
+  const { damage, object, recoverAt } = fixture(archetype, id, galaxy);
+  damage(0.25);
+  expect(recoverAt(20)).toBeCloseTo(0.75);
+  damage(0.25, "collision");
+  expect(recoverAt(20 + ENEMY_RECOVERY_DELAY)).toBeCloseTo(0.5);
+  expect(recoverAt(21 + ENEMY_RECOVERY_DELAY)).toBeCloseTo(0.55);
+  expect(recoverAt(23 + ENEMY_RECOVERY_DELAY)).toBeCloseTo(0.65);
 
-  step(20, false);
-  step(40, false, true);
-  const damaged = object.hp;
-  step(41, true);
-  step(41 + delay, true);
-  expect(object.hp).toBe(damaged);
-  step(61 + delay, true);
-  expect(object.hp).toBe(definition.hp);
-  expect(enemy.hullRecovery).toBeUndefined();
+  object.enemy!.surrendered = true;
+  expect(recoverAt(24 + ENEMY_RECOVERY_DELAY)).toBeCloseTo(0.65);
+  delete object.enemy!.surrendered;
+  expect(recoverAt(100)).toBe(1);
 });
 
-it("starts the delay at once when Ada travels away, without waiting out the sight-loss grace", () => {
-  const { enemy, flight, object, step } = fixture("frigate");
-  step(1, false);
-  expect(enemy.hullGraceUntil).toBe(1 + ENEMY_SIGHT_LOSS.graceSeconds);
+it("heals a stored ship for the time it was away", () => {
+  const { damage, definition, flight, object } = fixture("frigate");
+  damage(0.5);
+  // Clear of Ada's ship, whose contact would damage it.
+  object.x = object.enemy!.home.x += 300;
+  object.enemy!.position.x += 300;
   flight.objects.push(object);
-  const growers = ensureDestination(CONTENT, "growers", flight);
-  expect(teleport(CONTENT, growers.id, flight)).toBe(true);
-  expect(enemy.hullGraceUntil).toBeUndefined();
-  expect(enemy.hullRecovery?.readyAt).toBe(flight.time + CONTENT.tuning.shieldRechargeDelay);
+  const home = { ...flight.player };
+  flight.player = { x: home.x + 12000, y: home.y };
+  syncFlightRegion(CONTENT, flight);
+  expect(flight.world.notables[object.id]).toBe(object);
+  flight.time = ENEMY_RECOVERY_DELAY + 2;
+  flight.player = home;
+  stepFlight(CONTENT, 0.001, idle, flight);
+  expect(flight.objects).toContain(object);
+  expect(object.hp / definition.hp).toBeCloseTo(0.6, 3);
 });
 
-it("credits paged time and rebases a named boss's remaining delay on a fresh flight", () => {
-  const { definition, flight, object, step } = fixture("capital", SUNFLOWER_CAPITAL_BOSS.id);
-  step(10, false);
-  disengageHull(CONTENT, flight, object, true);
-  flight.time = 15;
+it("keeps the elapsed time of a carried boss on the next flight's clock", () => {
+  const { damage, flight, object, recoverAt } = fixture("capital", SUNFLOWER_CAPITAL_BOSS.id);
+  flight.time = 50;
+  damage(0.5);
+  flight.time = 60;
   rebaseHullRecovery(CONTENT, flight, object);
-  const resumed = structuredClone(object);
-  flight.time = 10;
-  recoverHull(CONTENT, flight, resumed);
-  expect(resumed.hp).toBe(definition.hp / 2);
-  flight.time = 11;
-  recoverHull(CONTENT, flight, resumed);
-  expect(resumed.hp).toBeCloseTo(definition.hp * 0.55);
-  expect(resumed.enemy!.hp).toBe(resumed.hp);
+  expect(recoverAt(ENEMY_RECOVERY_DELAY - 10)).toBeCloseTo(0.5);
+  expect(recoverAt(ENEMY_RECOVERY_DELAY - 9)).toBeCloseTo(0.55);
 });
 
-it.each(["fighter", "defeated", "surrendered", "salvaged"] as const)(
-  "leaves the %s hull ineligible",
-  (kind) => {
-    const { enemy, object, step } = fixture(kind === "fighter" ? "fighter" : "frigate");
-    if (kind === "defeated") {
-      object.hp = enemy.hp = 0;
-    } else if (kind !== "fighter") {
-      enemy[kind] = true;
+it("counts a damaged ship without a time as hit when it is loaded", () => {
+  const { damage, object, recoverAt } = fixture("frigate");
+  damage(0.5);
+  delete object.enemy!.hullRecoversAt;
+  expect(recoverAt(100)).toBeCloseTo(0.5);
+  expect(recoverAt(101 + ENEMY_RECOVERY_DELAY)).toBeCloseTo(0.55);
+});
+
+it.each(["defeated", "disabled", "surrendered", "salvaged"] as const)(
+  "leaves the %s hull as it is",
+  (state) => {
+    const { damage, object, recoverAt } = fixture("frigate");
+    damage(state === "defeated" ? 1 : 0.5);
+    if (state !== "defeated") {
+      object.enemy![state] = true;
     }
-    const hp = object.hp;
-    step(10, true);
-    step(50, true);
-    expect(enemy.hullRecovery).toBeUndefined();
-    expect(object.hp).toBe(hp);
+    const share = recoverAt(0);
+    expect(recoverAt(100)).toBe(share);
   },
 );

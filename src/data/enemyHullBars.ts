@@ -21,7 +21,3 @@ const NAMED_BOSSES = new Set<string>([
 export function hasCompactHullBar(id: string, archetype: EnemyActorKind): boolean {
   return COMPACT_HULLS.has(archetype) && !NAMED_BOSSES.has(id);
 }
-
-export function hasRecoverableHull(id: string, archetype: EnemyActorKind): boolean {
-  return NAMED_BOSSES.has(id) || COMPACT_HULLS.has(archetype);
-}

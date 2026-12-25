@@ -197,21 +197,6 @@ describe("arrival grace", () => {
     expect(flight.shield).toBeLessThan(shieldMax);
   });
 
-  it("leaves a damaged enemy's hull grace alone while it cannot target Ada", () => {
-    const flight = createFlight(content, 2, 7, { known: [] });
-    flight.objects = [];
-    const enemy = frigate(2, "grace-frigate", { x: 200, y: 0 });
-    enemy.hp = enemy.enemy!.hp -= 1;
-    flight.objects.push(enemy);
-    beginArrivalGrace(content, flight);
-    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
-    expect(arrivalGraceActive(flight)).toBe(true);
-    expect(enemy.enemy!.hullGraceUntil).toBeUndefined();
-    endArrivalGrace(flight);
-    stepFlight(content, SIMULATION_STEP_SECONDS, idle, flight);
-    expect(enemy.enemy!.hullGraceUntil).toBeGreaterThan(flight.time);
-  });
-
   it("starts no early encounter on sight while Ada is protected", () => {
     const flight = createFlight(content, 4, 7, { known: [] });
     flight.objects = [];

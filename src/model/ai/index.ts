@@ -33,7 +33,6 @@ export {
   nextVolleyAim,
   provokeEnemy,
   recordVelocity,
-  retaliating,
   type RetreatState,
   stepDebris,
   stepEnemy,

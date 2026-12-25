@@ -19,7 +19,6 @@ import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/
 import { currentSpeedScale } from "../currents.ts";
 import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
-import { disengageHull } from "../enemyHullRecovery.ts";
 import { onScreen } from "../viewport.ts";
 
 export { rollEncounter } from "../encounterRoll.ts";
@@ -795,9 +794,6 @@ export function teleport(content: GameContent, target: string | Vec, flight: Fli
     return false;
   }
   beginFlightStep(flight);
-  for (const object of flight.objects) {
-    disengageHull(content, flight, object, true);
-  }
   const arrival = { x: point.x, y: point.y };
   // Destinations and stations keep their calm arrival zones. A map waypoint can be the
   // centre of a pending encounter, so it gets arrival grace without changing the site's roster.
