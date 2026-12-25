@@ -944,13 +944,13 @@
         },
         {
           "speaker": "astra",
-          "text": "A retired flight craft makes a useful point to practise a turn around."
+          "text": "A retired flight craft makes a useful point to practice a turn around."
         }
       ],
       "beacon": [
         {
           "speaker": "astra",
-          "text": "I can see why pilots use a point like that to practise a turn."
+          "text": "I can see why pilots use a point like that to practice a turn."
         },
         {
           "speaker": "astra",
@@ -1019,7 +1019,7 @@
       },
       {
         "speaker": "ada",
-        "text": "I wonder how many pilots practised their first dock here."
+        "text": "I wonder how many pilots practiced their first dock here."
       }
     ],
     "cache": [

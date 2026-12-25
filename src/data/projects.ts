@@ -145,7 +145,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       name: "Channel lights",
       site: "needlePractice",
       speaker: "elderLoom",
-      thanks: "Young pilots can practise even in the dark now. Patience needs light.",
+      thanks: "Young pilots can practice even in the dark now. Patience needs light.",
     },
     {
       ally: "chase",

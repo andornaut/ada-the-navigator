@@ -164,7 +164,7 @@ export const NEEDLE_LEARNING = {
     response: "All right. You can ask me for help whenever you like.",
   },
   practiceComplete: "There. You learned it one gate at a time.",
-  prompt: "How would you like to practise?",
+  prompt: "How would you like to practice?",
   show: {
     label: "Show me first.",
     response: "Watch the approach. Slow down before the ring, then keep your course.",

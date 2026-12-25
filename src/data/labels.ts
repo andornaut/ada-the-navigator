@@ -319,7 +319,7 @@ export const LABELS = {
   pip: "Pip",
   previous: "Previous",
   projectAboutBeacons: "Bright beacons so lost things are easy to find.",
-  projectAboutChannelLights: "Soft lamps so young pilots can practise any time.",
+  projectAboutChannelLights: "Soft lamps so young pilots can practice any time.",
   projectAboutCourierSchool: "A training dock where new couriers learn to fly safely.",
   projectAboutCrane: "A big gantry crane for the workshop.",
   projectAboutCurrentBuoys: "Humming buoys that map the whales' current.",
