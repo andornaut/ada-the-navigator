@@ -62,6 +62,12 @@ export class CoveredArrival {
     return !this.covered() || this.frames >= first;
   }
 
+  /** Whether work that starts now has used its share of `ms` in this frame: never without a cover. */
+  spends(ms: number): () => boolean {
+    const until = this.covered() ? this.now() + ms : Infinity;
+    return () => this.now() >= until;
+  }
+
   /** Whether art made once may be made now. */
   makes(): boolean {
     if (!this.covered()) {

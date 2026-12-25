@@ -47,6 +47,20 @@ it("tells once that a flight that began draws in full", () => {
   expect([arrival.fills(), arrival.fills()]).toEqual([true, false]);
 });
 
+it("limits a frame's share of work only under the cover", () => {
+  const { arrival, clock } = fixture();
+  arrival.begin();
+  const covered = arrival.spends(8);
+  clock.now += 7;
+  expect(covered()).toBe(false);
+  clock.now += 1;
+  expect(covered()).toBe(true);
+  arrival.end();
+  const open = arrival.spends(8);
+  clock.now += 100;
+  expect(open()).toBe(false);
+});
+
 it("draws in full once the jump ends", () => {
   const { arrival } = fixture();
   arrival.begin();
