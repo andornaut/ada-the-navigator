@@ -220,22 +220,6 @@ export function worldNearestOnCurrent(
   return nearestOnCurrent(current, nearestImage(context.worldSide, centre, point).point);
 }
 
-const SEGMENT_LENGTHS = new WeakMap<readonly Vec[], Float64Array>();
-/** The length of each path segment by its end point's index, found once per immutable path. */
-function segmentLengths({ points }: Pick<Current, "points">): Float64Array {
-  let lengths = SEGMENT_LENGTHS.get(points);
-  if (!lengths) {
-    lengths = new Float64Array(points.length);
-    for (let index = 1; index < points.length; index++) {
-      const a = points[index - 1]!;
-      const b = points[index]!;
-      lengths[index] = Math.hypot(b.x - a.x, b.y - a.y);
-    }
-    SEGMENT_LENGTHS.set(points, lengths);
-  }
-  return lengths;
-}
-
 /** The nearest point on a current's path: its distance, arc position and unit tangent. */
 export function nearestOnCurrent(
   current: Current,
@@ -246,13 +230,12 @@ export function nearestOnCurrent(
   let nearest = Infinity;
   let tangentX = 1;
   let tangentY = 0;
-  const lengths = segmentLengths(current);
   for (let index = 1; index < current.points.length; index++) {
     const a = current.points[index - 1]!;
     const b = current.points[index]!;
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const segment = lengths[index]!;
+    const segment = current.stations[index]! - current.stations[index - 1]!;
     if (segment === 0) {
       continue;
     }
