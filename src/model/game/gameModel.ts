@@ -324,7 +324,6 @@ import {
 } from "../storybook.ts";
 import { readStoryCursor, type StorySceneReference } from "../storyCursor.ts";
 import { storyLeadPercent, storyLeadPlaces } from "../storyLead.ts";
-import { isStoryPlace } from "../storyPlaces.ts";
 import {
   canReplayEarthChapter,
   resolveStoryScene,
@@ -447,6 +446,7 @@ import {
 } from "./jobNavigation.ts";
 import { projectJobText } from "./jobText.ts";
 import {
+  currentStoryPlace,
   type LocalMapContext,
   mapTrackingWaypoint,
   projectLocalMap,
@@ -5876,8 +5876,7 @@ export class GameModel {
               : this.destinationLabel(id))));
     const waypoint = named ?? mapped;
     return {
-      category:
-        !this.state.progress[f.galaxy].resolved && isStoryPlace(f.galaxy, id) ? "story" : "generic",
+      category: currentStoryPlace(this.localMap, f, id) ? "story" : "generic",
       id,
       label,
       manual: true,

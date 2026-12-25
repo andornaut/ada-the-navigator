@@ -104,10 +104,10 @@ describe("canonical quest object associations", () => {
   });
 
   it("uses project only for an explicit eligible contributor after story and job", () => {
-    expect(taskMarkerCategory([], true, true, true)).toBe("story");
-    expect(taskMarkerCategory([], false, true, true)).toBe("job");
-    expect(taskMarkerCategory([], false, false, true)).toBe("project");
-    expect(taskMarkerCategory([], false, false)).toBe("generic");
+    expect(taskMarkerCategory(true, true, true)).toBe("story");
+    expect(taskMarkerCategory(false, true, true)).toBe("job");
+    expect(taskMarkerCategory(false, false, true)).toBe("project");
+    expect(taskMarkerCategory(false, false)).toBe("generic");
   });
 
   it("does not infer associations from a known label or coordinates", () => {

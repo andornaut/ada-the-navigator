@@ -100,7 +100,7 @@ describe("quest tracking", () => {
     // A point replaces the quest, and a quest the point.
     flight.track = { id: growers.id, kind: "point" };
     expect(model.trackedQuest).toBeNull();
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
     expect(model.trackQuest("story:1:1")).toBe(true);
     expect(flight.track).toEqual({ kind: "story" });
     expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
@@ -566,11 +566,11 @@ describe("Map tracking", () => {
         identified: false,
         onScreen: false,
         symbol: "destination",
-        taskCategory: "story",
+        taskCategory: "generic",
         trackedLabel: "Unknown signal",
       }),
     );
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
 
     // Identified as the job's pickup, it stays a point track.
     model.markerTargetDisplayed(growers.id);
@@ -579,7 +579,7 @@ describe("Map tracking", () => {
     expect(identified.questLinks?.map(({ id }) => id)).toEqual(["job:1:delivery"]);
     expect(model.mapTracking(identified)).toEqual({ kind: "other", tracked: true });
     expect(model.toggleMapTracking(unknown)).toBe(false);
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
 
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
     expect(flight.track).toEqual({ kind: "story" });
@@ -591,7 +591,7 @@ describe("Map tracking", () => {
     });
     expect(model.toggleMapTracking(mapPlace(model, growers.id))).toBe(true);
     expect(flight.track).toMatchObject({ id: growers.id, kind: "point" });
-    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "story" }]);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
     expect(model.state.tasks[1]).toMatchObject({ id: "delivery" });
   });
 

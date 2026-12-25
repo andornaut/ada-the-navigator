@@ -231,7 +231,6 @@ export function projectTargetMarkers(
     const indicator = indicators.get(id);
     const category = tasks.category(
       id,
-      links,
       indicator === "objective" || indicator === "questItem" || indicator === "holodisk",
       indicator === "job",
     );

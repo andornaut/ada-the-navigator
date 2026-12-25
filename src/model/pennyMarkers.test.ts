@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { isNeedleCourseStart, NEEDLE } from "../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
@@ -16,6 +17,7 @@ import { createFlight, ensureDestinationAt, spawnChapterEnemy } from "./flight/i
 import { GameModel } from "./game/gameModel.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { needleCourses } from "./needle/index.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed, wrapPoint } from "./world/index.ts";
 
@@ -654,6 +656,61 @@ describe("production unified marker facade", () => {
     expect(model.map!.places.filter(({ identified }) => identified).map(({ id }) => id)).toEqual([
       "workshop",
     ]);
+  });
+
+  it("tints only the place the story sends Ada to now", () => {
+    const { flight, model, progress } = fixture(3);
+    const place = (id: string, x: number) =>
+      ({ hp: 1, id, kind: "destination", radius: 10, x, y: 0 }) as const;
+    flight.objects = [place("whale", 1500), place("family", 2000)];
+    const tints = () =>
+      Object.fromEntries(
+        model.targetMarkers(GAME_AREA).map(({ id, taskCategory }) => {
+          expect(model.map!.places.find((entry) => entry.id === id)?.taskCategory).toBe(
+            taskCategory,
+          );
+          return [id, taskCategory];
+        }),
+      );
+    progress.known = ["whale", "family"];
+    // Before the quest, the first story place alone.
+    expect(tints()).toEqual({ family: "generic", whale: "story" });
+    Object.assign(progress, { introduced: true, stage: 3 });
+    expect(tints()).toEqual({ family: "story", whale: "generic" });
+    // Only the way home to Earth is left.
+    Object.assign(progress, { holodisk: true, questComplete: true, stage: 5 });
+    expect(tints()).toEqual({ family: "generic", whale: "generic" });
+    flight.track = { id: "whale", kind: "point" };
+    expect(tints()).toEqual({ family: "generic", whale: "generic" });
+  });
+
+  it("tints a rescue's stranded craft and not the station that issued it", () => {
+    const { flight, model, progress } = fixture(3);
+    const site = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      3,
+      40_000,
+      flight.player,
+    )[0]!;
+    progress.stations.push(site.id);
+    flight.player = { x: site.x, y: site.y };
+    exploreAround(progress, [flight.player]);
+    model.state.tasks[3] = {
+      id: "held-rescue",
+      item: "shuttle",
+      kind: "job",
+      reward: 17,
+      rewardIsFinal: true,
+      station: site.id,
+      target: { id: "", x: site.x + 1500, y: site.y },
+      type: "rescue",
+    };
+    const places = model.map!.places;
+    expect(places.find(({ id }) => id === site.id)).toMatchObject({ taskCategory: "generic" });
+    expect(places.find(({ id }) => id === "job:held-rescue")).toMatchObject({
+      taskCategory: "job",
+    });
   });
 
   it("draws each galaxy's boss as the story chip and an ordinary heavy as its threat disc", () => {

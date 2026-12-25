@@ -50,16 +50,11 @@ export function questsForObject<Entry extends QuestObjectLink>(
 }
 
 /** Classify an admitted target without granting knowledge or adding a physical target. */
-export function taskMarkerCategory(
-  links: readonly QuestObjectLink[],
-  story: boolean,
-  job: boolean,
-  project = false,
-): TaskCategory {
-  if (story || links.some(({ line }) => line.kind === "story")) {
+export function taskMarkerCategory(story: boolean, job: boolean, project = false): TaskCategory {
+  if (story) {
     return "story";
   }
-  if (job || links.some(({ line }) => line.kind === "job")) {
+  if (job) {
     return "job";
   }
   return project ? "project" : "generic";

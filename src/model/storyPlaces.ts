@@ -8,11 +8,6 @@ const RING_STEP = 500;
 /** Candidate bearings per distance. */
 const SPOKES = 24;
 
-/** Whether `id` is one of the galaxy's story places. */
-export function isStoryPlace(galaxy: GalaxyNumber, id: string): boolean {
-  return STORY_PLACES[galaxy]?.places.includes(id) ?? false;
-}
-
 /**
  * The chapter whose spacing places `id`: a listed story place after its chapter's first that
  * keeps no placement rules of its own; null otherwise.

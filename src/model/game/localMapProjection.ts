@@ -10,7 +10,7 @@ import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import { exploredStations } from "../exploredStations.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
-import { questItemDestination } from "../indicators.ts";
+import { questItemDestination, sunflowerApproachWaypoint } from "../indicators.ts";
 import { type LandmarkSite, landmarkSites } from "../landmarks.ts";
 import {
   type AreaMapPlace,
@@ -30,9 +30,9 @@ import type { ProceduralPoi } from "../proceduralPois.ts";
 import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
 import { flightStationContext } from "../stations/index.ts";
-import { isStoryPlace } from "../storyPlaces.ts";
+import { storyLeadPlaces } from "../storyLead.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
-import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.ts";
+import type { FlightState, GalaxyProgress, GameState, JobOffer, OptionalTask } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { canTravelToStation, stationSite } from "./stationVisits.ts";
@@ -40,6 +40,7 @@ import type { TrackedTargetContext } from "./trackedTargets.ts";
 
 /** What a marker's task colouring reads from GameModel. */
 export interface MarkerTaskContext {
+  readonly jobMapTarget: (flight: FlightState) => MapContext["job"];
   readonly objectiveId: (galaxy: GalaxyNumber) => string | null;
   readonly questLines: (galaxy: GalaxyNumber) => Omit<QuestEntry, "locations">[];
   readonly state: () => GameState;
@@ -54,7 +55,6 @@ export interface LocalMapContext
   readonly current: () => GalaxyProgress;
   readonly destinationLabel: (id: string) => string;
   readonly destinations: () => readonly { readonly id: string; readonly label: string }[];
-  readonly jobMapTarget: (flight: FlightState) => MapContext["job"];
   readonly jobObjective: () => string | null;
   readonly jobText: (job: JobOffer) => { readonly detail: string; readonly title: string };
   readonly keeperStationName: (galaxy: GalaxyNumber, id: string) => string;
@@ -72,6 +72,40 @@ export interface LocalMapContext
   /** The story place Astra's lead shows, until Ada finds it and starts the quest. */
   readonly storyLead: (flight: FlightState) => string | undefined;
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
+}
+
+/**
+ * Whether the galaxy's story sends Ada to `id` now (gameplay/quests.md "Task category colours"):
+ * the current objective's place, or a first story place before the quest starts. Phantom's story
+ * has no such start: its objective names the nearest blockaded settlement from the arrival.
+ */
+export function currentStoryPlace(
+  context: Pick<MarkerTaskContext, "objectiveId" | "state">,
+  f: FlightState,
+  id: string,
+): boolean {
+  const progress = context.state().progress[f.galaxy];
+  if (progress.resolved) {
+    return false;
+  }
+  if (!progress.introduced && f.galaxy !== 6) {
+    return storyLeadPlaces(f.galaxy).includes(id);
+  }
+  // Sunflower's optional first leg comes before the place its parts go to.
+  const carriedTo = sunflowerApproachWaypoint(progress) ?? questItemDestination(progress);
+  return (
+    ["holodisk", context.objectiveId(f.galaxy), carriedTo].includes(id) ||
+    (id === progress.storyLead && !progress.known.includes(id))
+  );
+}
+
+/** An activity's current place while its target is not loaded: the cargo's, or its own. */
+function activityPlace(task: Readonly<OptionalTask>): string | undefined {
+  return task.kind === "activity"
+    ? task.carrying && task.target
+      ? task.target.id
+      : task.place
+    : undefined;
 }
 
 /** Colour existing task associations without admitting or identifying another target. */
@@ -96,23 +130,13 @@ export function markerTaskContext(
     storyTargets,
     ...(task ? { task } : {}),
   };
+  const jobPlace = context.jobMapTarget(f)?.id ?? (task && activityPlace(task));
   return {
-    category: (
-      id: string,
-      links: readonly QuestObjectLink[],
-      currentStory: boolean,
-      currentJob: boolean,
-    ) => {
-      const category = taskMarkerCategory(
-        links,
-        story && (currentStory || storyTargets.includes(id)),
-        Boolean(task && (currentJob || (task.kind === "job" && id === `job:${task.id}`))),
-      );
-      // A story place takes the story tint before its quest starts too; a job there keeps its own.
-      return category === "generic" && !progress.resolved && isStoryPlace(f.galaxy, id)
-        ? "story"
-        : category;
-    },
+    category: (id: string, currentStory: boolean, currentJob: boolean) =>
+      taskMarkerCategory(
+        currentStoryPlace(context, f, id) || (story && currentStory),
+        currentJob || id === jobPlace,
+      ),
     links: (id: string) => questsForObject(questContext, id),
     storyTargets,
   };
@@ -419,7 +443,6 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       });
       const category = tasks.category(
         place.id,
-        links,
         place.objective || place.kind === "holodisk",
         place.job,
       );
