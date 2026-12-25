@@ -155,7 +155,8 @@ length or activity before adding more mandatory steps.
 The first story place starts a galaxy's space quest: the growers in Sunflower,
 the hub in Cartwheel, Marlo in Whirlpool, Elder Loom in Needle, the dark beacon
 in Andromeda and, in Phantom, the nearest unbroken blockade's settlement. Phantom's
-quest starts when Ada discovers her first settlement or breaks a blockade.
+quest starts when a settlement first comes on screen, blockaded or not, so Quests
+lists "Break the drone blockades" before the first blockade breaks.
 
 The growers, the hub and Marlo each take a random position, drawn once per save:
 
