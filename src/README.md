@@ -243,6 +243,9 @@ same with none of the art here. Once a file fails, loading ahead stops until
 another choice or a touch, and the jump asks for the missing files again. A
 hidden page and a browser that asks to save data load nothing ahead.
 
+From the tap on Jump until the warp covers the map, each frame gives 6 ms to
+the new galaxy's world, and once that is done, to one part of its first frame.
+
 A jump's warp covers the new flight for its first frames, and those spread the
 work of drawing it ([`src/game/coveredArrival.ts`](game/coveredArrival.ts)):
 the flight, its backdrop and its outlines first draw one frame after another,
