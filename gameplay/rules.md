@@ -1717,7 +1717,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   solo ships, packs, frigates and capital ships. Sunflower's roster is in
   [Ships](ships.md).
 - [Enemy obstacle clearance](ships.md#obstacle-clearance) sets the steering
-  and prediction rules. Physical contact uses the existing collision rules.
+  and prediction rules. Physical contact follows
+  [Movement off screen](#movement-off-screen) and [Contact by mass](#contact-by-mass).
 - Admiral Archie's uncrewed drone fleet is the recurring hostile faction in every
   galaxy, searching for the same holodisks.
 - Ordinary enemy ships are destroyed at 0 hull HP. Loot follows
@@ -1956,7 +1957,7 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
 - Everywhere else normal combat applies, near stations and destinations and in
   Needle's channels included. Enemies chase and fire up to the edge of a
   station's or destination's exclusion zone, and their shots cross it. Enemies
-  never enter Needle's channels, but they fire into them, and channel debris
+  never enter Needle's channels in or near the view, but they fire into them, and channel debris
   bumps deal damage like all scenery.
 - Friendly stations and destinations do not shoot and have no defenders; they
   change nothing in combat. A hostile station and its `swarm` defenders
@@ -1965,7 +1966,8 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
 - Exclusion zones remain placement and movement rules and grant no protection.
   A station's and a friendly destination's exclusion zones reach the distances in
   [Ranges](#ranges) from their centres. No rock or enemy group is
-  placed in either, and enemy ships steer and move outside them. The
+  placed in either, and enemy ships near the view steer and move outside them
+  ([Movement off screen](#movement-off-screen)). The
   arrival clearance in [Ranges](#ranges) keeps rocks off each launch and arrival
   point, and the calm radius above keeps encounters off it.
   Environmental wrecks keep their own exclusion zone ([Spawn targets](#spawn-targets)).
@@ -2491,24 +2493,21 @@ before applying each rock's size cap. A moving rock keeps its own new velocity.
 A struck static rock drifts, slows to rest within the table's rest time and stays
 where it settles.
 
-Two rocks ricochet only while the outline of at least one lies within the table's
-view margin of the widest supported view around Ada, the same on every device.
-Two rocks that both lie outside it pass through each other. Rocks that overlap
-when one comes within the margin part at once, before either is drawn.
+Rocks ricochet only [near the view](#movement-off-screen).
 
-| Value           | Setting                                                    | Used by        |
-| --------------- | ---------------------------------------------------------- | -------------- |
-| 75%             | Share of initial resource units that is ore                | Asteroid yield |
-| 25%             | Share of initial resource units that is Stardust           | Asteroid yield |
-| 25%             | Expected ore quantity reduction, every size                | Asteroid yield |
-| 0.8             | Scaling for rock ore and Stardust, each                    | Asteroid yield |
-| 5               | Units per ore chunk                                        | Asteroid yield |
-| 50%             | Seeded chance a moving rock leads a cluster                | Moving rocks   |
-| 1 to 3          | Followers a cluster leader pulls, equal weight             | Moving rocks   |
-| 300             | Cluster pull radius within the leader's chunk, world units | Moving rocks   |
-| 0.4             | Share of closing speed kept along the contact normal       | Ricochet       |
-| about 4 seconds | Time for a struck static rock to slow to rest              | Ricochet       |
-| 220             | Margin past the widest view, screen pixels                 | Ricochet       |
+| Value           | Setting                                                    | Used by                   |
+| --------------- | ---------------------------------------------------------- | ------------------------- |
+| 75%             | Share of initial resource units that is ore                | Asteroid yield            |
+| 25%             | Share of initial resource units that is Stardust           | Asteroid yield            |
+| 25%             | Expected ore quantity reduction, every size                | Asteroid yield            |
+| 0.8             | Scaling for rock ore and Stardust, each                    | Asteroid yield            |
+| 5               | Units per ore chunk                                        | Asteroid yield            |
+| 50%             | Seeded chance a moving rock leads a cluster                | Moving rocks              |
+| 1 to 3          | Followers a cluster leader pulls, equal weight             | Moving rocks              |
+| 300             | Cluster pull radius within the leader's chunk, world units | Moving rocks              |
+| 0.4             | Share of closing speed kept along the contact normal       | Ricochet, contact by mass |
+| about 4 seconds | Time for a struck static rock to slow to rest              | Ricochet                  |
+| 220             | Margin past the widest view, screen pixels                 | Movement off screen       |
 
 | Size   | Resource-yield cap | Slot request weight | Moving speed, world units per second |
 | ------ | -----------------: | ------------------: | ------------------------------------ |
@@ -2583,6 +2582,41 @@ Talk-range cue above is not a remote summons. Existing
 approved marker eligibility remains separate. Factory/world reservation interfaces are present at the inspected source;
 production lifecycle checks and acceptance are not established by this rule.
 
+### Movement off screen
+
+Nothing that moves collides off screen. An object is near the view while its
+outline lies within the view margin in the
+[ricochet table](#space-encounters-and-feedback) of the widest supported view around
+Ada, the same on every device; otherwise it is off screen.
+
+- Off screen, enemies, escorts, allies, story and rescued craft, moving rocks and
+  debris pass through rocks, stations, platforms, wrecks and each other. Ships fly
+  straight to where they are going, with no obstacle steering or peer separation,
+  and exclusion zones and the Needle channel do not stop them.
+- Two objects collide while at least one of them is near the view. A ship near the
+  view steers around obstacles and peers and keeps out of exclusion zones and the
+  channel as usual.
+- A ship or moving rock that comes near the view while it overlaps another object,
+  or a ship in a zone it must keep out of, moves at once to the nearest clear
+  position outside the widest view, so Ada never sees it move there. Static objects
+  stay where they are, and a rock over a station or point of interest still draws
+  beneath it ([Spawn targets](#spawn-targets)). At a launch, jump or Travel arrival,
+  overlaps part before the first frame shows.
+- Home leashes, blockade limits, patrol routes, escort stations and pack spacing
+  along a route still set where a ship is going.
+- Sight, firing, weapon hits, pickups, currents and all of Ada's own contacts
+  are the same everywhere.
+
+### Contact by mass
+
+When an enemy, ally or story craft that can move meets a rock or another such
+craft, both respond as two rocks do: each side's mass is its drawn area, and the
+pair keeps the [ricochet](#space-encounters-and-feedback) share of its closing speed. A capital barely gives way to a
+small rock, and the rock takes most of the bounce. A static rock struck by a ship
+drifts and settles as a struck rock does. No contact raises a ship above its own top speed or a
+rock above its size's speed. Ada's own bounces and [closing hull impacts](#flight-and-combat)
+keep their rules, and nothing moves a hostile station or turret platform.
+
 ### Crowded Sunflower sites
 
 A Sunflower launch before the galaxy's main quest is complete plans its undiscovered required
@@ -2613,7 +2647,10 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   below (Ada's diameter) from every placed footprint. Required hulls and
   environmental wrecks are placed footprints of their spacing radius r, so rocks
   keep r plus the placement gap from their centres. Hostile stations are
-  footprints of their r too. A slot or feature rock gets the table's seeded
+  footprints of their r too. A mobile ship has no footprint against rocks,
+  except a required guard's or named boss's own hull, which keeps rocks clear of its
+  home: enemy groups are never dropped, moved or shrunk because of a rock, and rocks
+  are never dropped because of a group. A slot or feature rock gets the table's seeded
   position count; a rock
   with no clear position is dropped.
 - An enemy group, with all its members and escorts, is placed whole or not at
@@ -2688,7 +2725,7 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   stations, destinations present in flight, the flight start, Travel arrivals
   and the Needle channel. Its path is not checked: a moving rock may cross any
   of them.
-- Once moving, a rock may hit any object and ricochets off eligible asteroids,
+- Once moving, a rock may hit any object near the view and ricochets off eligible asteroids,
   including ore-field rocks. Legacy orbiting rocks become eligible as static
   rocks when their orbit is cleared. Debris-river rocks and whale quest debris
   keep their authored behaviour and do not ricochet.

@@ -1355,7 +1355,7 @@ peers. Smooth seeded variation gives each mobile ship a stable patrol shape
 without erratic jitter or query-dependent RNG.
 Flee direction is away from the observed or last-seen player position. Movement
 into a station's or destination's exclusion zone or the Needle channel is still
-rejected. There is no pathfinder or reachability oracle.
+rejected near the view ([Movement off screen](rules.md#movement-off-screen)). There is no pathfinder or reachability oracle.
 
 Every flight frame runs whole slices only. Time under one slice carries to
 the next frame. A late frame takes its two or three slices as one longer slice,
@@ -1501,7 +1501,9 @@ enemies and keep their own waiting behaviour.
   fits. An engaged pack that loses sight of Ada searches on the same shared route
   through her last-seen position. Escorts with a live leader follow the escort
   rule instead.
-- **Peers and obstacles:** patrol, investigation and the holds above apply the
+- **Peers and obstacles:** these apply only near the view; off screen a ship flies
+  straight through both ([Movement off screen](rules.md#movement-off-screen)).
+  Patrol, investigation and the holds above apply the
   existing peer separation, as engaged steering does. A ship that a peer still
   blocks never stops: two ships meeting head-on both turn the same way round
   the contact and pass, and a ship wedged between peers leaves along the
@@ -1560,8 +1562,8 @@ asteroid edges:
 - **Next rock:** the nearest qualifying rock to its current position that is not
   among its recent picks. A rock qualifies when it is live and at rest, its
   traced loop lies within the miner leash of home and outside station and
-  destination exclusion zones and the Needle channel, and the straight course to
-  its loop clears other scenery at the passage berth. The Freighter travels at
+  destination exclusion zones and the Needle channel, and, near the view, the
+  straight course to its loop clears other scenery at the passage berth. The Freighter travels at
   its patrol pace to the nearest point of that loop, then traces it.
 - **No rock:** with no qualifying rock it patrols home on the standard ellipse
   and checks again after each seeded dwell.
@@ -1573,7 +1575,9 @@ resumes tracing once it reaches home.
 
 ### Obstacle clearance
 
-The optional read-only navigation query steers around authored scenery using
+Ships steer around obstacles only near the view
+([Movement off screen](rules.md#movement-off-screen)); off screen the navigation
+query does not run. The optional read-only navigation query steers around authored scenery using
 each ship's drawn hull in its galaxy, its mounts facing with the hull, and
 drawn obstacle outlines. `ENEMY_AVOIDANCE` in `src/data/enemyNavigation.ts`
 supplies the values in the table below. Before scaling, look-ahead is the
