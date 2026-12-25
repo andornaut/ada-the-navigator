@@ -1007,8 +1007,8 @@ The Start screen and Ada's room open the Menu card. Its stack starts with
 Achievements, Cheats and Settings, then Back to title away from the Start
 screen, then primary Close.
 Ship has one centred primary Back, returning to Paused with the same action
-as its X, Escape and back. Quests list Close restores its actual opener; detail Back returns to
-the list, while a directly opened HUD detail Close returns to gameplay. The X,
+as its X, Escape and back. The Quests list's Back returns to its opener, Paused
+or the map, and a detail's Back returns to the list. A detail opened from the HUD has Close, which returns to flight. The X,
 Escape and back match the primary footer action.
 
 ### Settings card
@@ -2074,12 +2074,12 @@ else: it never reaches a control or the field under the box.
 - The tab draws over the panel's top edge. Its 10 inside the panel sit above
   the text block's top line box, so it never covers text.
 - The box is one press area, the panel and the name tab together. Each line
-  shows for 5 s or until tapped; a tap shows the next line, and the last tap
-  closes the conversation (Gameplay's rule). The box holds no other controls.
+  shows for its reading time or until tapped; a tap closes the whole
+  conversation ([Gameplay's rule](../gameplay/rules.md#astra-and-penny-in-flight)). The box holds no other controls.
   It shows only during flight; one box shows at a time, and the next line
   replaces the current one in place.
-- Slot priority (Gameplay's rule), highest first: warning (including the
-  General's broadcasts), notice, lesson, Penny, lore, save status. A
+- Slot priority (Gameplay's rule), highest first: refusal, warning (including
+  the Admiral's broadcasts), notice, lesson, Penny, lore, save status. A
   higher-priority item takes the slot at once; a notice over an ordinary line
   shows at once, and the line resumes after it.
 - Save status is persistent and lowest: it yields the slot to every other item

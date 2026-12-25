@@ -517,7 +517,8 @@ focusable and shows the [focus ring](#focus-ring) over the look below, with
 no colour change. Both keep the look below at rest,
 and an attempted activation plays the [refusal cue](#refusal-cue), which tints
 the label and glyph red `#e4574e` for its 320ms and then returns them to the
-disabled colours.
+disabled colours. An unaffordable, busy or locked tile row is the exception: it
+opens its details, where the unavailable Buy or Accept plays the cue.
 
 | Family                                                                | Face                                                             | Frame or border                                                                                                                 | Text                                                                    | Icon or mark                                                          | Text and icon on face                                   | Enabled, for comparison      |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- |
@@ -542,8 +543,7 @@ disabled colours.
   ground `#302e42` is 1.02:1 against `#2f2d3d`, so the flat face would not
   show there.
 - A locked ammunition row (Requires {weapon}) takes the disabled row face,
-  stays focusable and plays the [refusal cue](#refusal-cue) on press, as an
-  unaffordable row does.
+  stays focusable and opens its details on press, as an unaffordable row does.
 - Owned and Funded rows that cannot activate are status rows. They keep the
   enabled tile face and text, without press displacement.
 - A disabled weapon disc draws its glyph and band in Disc disabled `#75748c`
@@ -1008,10 +1008,8 @@ including the automatic fallback to Laser.
 | `#b8b3c9` |      8.86:1 |    6.83:1 |          7.20:1 |         8.36:1 |         7.17:1 |         7.12:1 |
 | `#75748c` |      3.97:1 |    3.07:1 |          3.23:1 |         3.75:1 |         3.22:1 |         3.19:1 |
 
-- Weapons switch at any time, with a 1 s wait between switches (Gameplay).
-  During the wait a tap on another weapon disc plays the
-  [refusal cue](#refusal-cue) with the glyph as its label (the Refused state);
-  the selected weapon keeps its selected look throughout.
+- Weapons switch at any time, with no wait between switches
+  ([Weapon switching](../gameplay/economy.md#weapon-switching)).
 - Keyboard focus within the weapon group draws the circular
   [focus ring](#focus-ring) around the disc, r16.5 to 20.5, and changes no
   face, annulus or glyph colour. A press, selected or not, fills the face
@@ -1023,9 +1021,9 @@ including the automatic fallback to Laser.
   the ring as a full-depth `Highlight` outline.
 - Empty applies to a non-Laser weapon with no ammunition left. It is never
   selected: when the selected weapon fires its last shot, Laser is selected in
-  the same frame, ignoring the switch wait, and the empty disc takes the Empty
-  look. A tap on an empty weapon plays the refusal cue with the glyph as its
-  label until ammunition is bought. The empty glyph stays more muted than
+  the same frame, and the empty disc takes the Empty
+  look. A tap on an empty weapon plays the
+  [refusal cue](#refusal-cue) with the glyph as its label (the Refused state) until ammunition is bought. The empty glyph stays more muted than
   an idle glyph.
 
 ### Weapon level

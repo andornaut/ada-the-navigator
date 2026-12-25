@@ -92,7 +92,8 @@ is above 1.
   its ship art as a mask in Disabled mark `#9a96ad` (`GrayText` in forced
   colours), with no fade, so greyed paints share one grey outline and the
   name tells them apart. The row stays focusable and
-  activation plays the [refusal cue](controls.md#refusal-cue).
+  activation opens the item's details, which give the reason. Buy there is
+  unavailable and plays the [refusal cue](controls.md#refusal-cue).
 - **Keyboard focus.** The stock scroller clips its overflow, so the
   [focus ring](controls.md#focus-ring) draws its three bands inside the
   tile's edge, over its current frame. Face, text, glyph and price keep the
@@ -122,10 +123,9 @@ prices on the ink pill are 12.44:1 and 7.27:1 respectively.
 Ammo uses its kind's mask (`ammo-missile.svg`, `ammo-energy.svg` or
 `ammo-shell.svg`) alone in the well, with the well's state colour. The upright
 stock glyph sits next to the weapon-specific name and pack count. If Ada
-lacks the required weapon, the row keeps its pack count and requirement
-beneath the name and omits the price. The locked row takes the unaffordable
-face, stays focusable and plays the [refusal cue](controls.md#refusal-cue) on
-press. Once unlocked, an unaffordable pack uses the same refusal state.
+lacks the required weapon, the row keeps its pack count, requirement and
+price. The locked row takes the unaffordable face, stays focusable and opens
+its details on press, as an unaffordable pack does.
 
 ## Jobs and Projects
 
