@@ -227,7 +227,6 @@ import {
   drawBackdropLayer,
   drawBackdropLayers,
   prepareArrival,
-  watchCameraFill,
 } from "./sceneBackdrop.ts";
 import { drawEarlyEncounters } from "./sceneEarlyEncounters.ts";
 import {
@@ -1595,7 +1594,6 @@ export class GameScene extends Scene {
     if (this.arrival.draws(2)) {
       drawBackdropLayers(this, field);
     }
-    watchCameraFill(this);
     if (!flight || this.model.state.mode !== "space") {
       this.needleRenderer?.clear();
       drawKeylines(this);

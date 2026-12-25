@@ -33,6 +33,7 @@ function fixture() {
     arrival: { draws: () => true, full: () => true, makes: vi.fn(() => true) },
     backdropItems: new Map(),
     backdropRules: {},
+    cameras: { main: { backgroundColor: { alpha: 255 } } },
     galaxyBackdrops: new Map(),
     model: { galaxyMapShownInFlight: false },
     shell: { setBackdropPlates: vi.fn() },
@@ -139,6 +140,16 @@ describe("production rare decoration drawing", () => {
     f.scene.textures.exists.mockReturnValue(false);
     f.draw(f.scene, 1, {}, [0, 0], new Set());
     expect(f.scene.add.image).not.toHaveBeenCalled();
+  });
+  it("fills the camera only while no sky shows", () => {
+    const f = fixture();
+    const fill = f.scene.cameras.main.backgroundColor;
+    const scene = { ...f.scene, skyImage: { setVisible: vi.fn(), visible: true } };
+    f.layers(scene, null);
+    expect(fill.alpha).toBe(0);
+    scene.skyImage.visible = false;
+    f.layers(scene, null);
+    expect(fill.alpha).toBe(255);
   });
   it("releases stale instances on leaving space without deleting shared asset textures", () => {
     const f = fixture();

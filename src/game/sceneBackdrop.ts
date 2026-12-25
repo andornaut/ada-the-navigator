@@ -3,15 +3,7 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { canvasSize, MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
-import {
-  BlendModes,
-  type GameObjects,
-  Geom,
-  Renderer,
-  Scenes,
-  type Textures,
-  TintModes,
-} from "phaser";
+import { BlendModes, type GameObjects, Geom, Renderer, type Textures, TintModes } from "phaser";
 
 import {
   type AboardArt,
@@ -213,6 +205,9 @@ export function drawBackdropLayers(scene: BackdropContext, field: BackdropField 
     drawStars(scene, rules, backdrop, camera, view);
     drawStreaks(scene, rules, backdrop, camera, view);
   }
+  // The sky reaches past all the camera sees, a hit's shake included, so only a view without one
+  // needs the camera's own fill.
+  scene.cameras.main.backgroundColor.alpha = scene.skyImage?.visible ? 0 : 255;
   scene.shell.setBackdropPlates(plateTriangles);
   for (const [key, image] of scene.backdropItems) {
     if (!used.has(key)) {
@@ -224,102 +219,6 @@ export function drawBackdropLayers(scene: BackdropContext, field: BackdropField 
       }
     }
   }
-}
-
-/** A rect, as an image or a camera's view gives it. */
-interface Cover {
-  readonly height: number;
-  readonly width: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-/**
- * Whether the sky hides the camera's own fill everywhere: the sky is opaque, so it does where it
- * is shown in full and covers all the camera sees. A turned or shaking camera sees past its
- * resting view, so it keeps its fill.
- */
-export function skyCoversCamera(
-  camera: {
-    readonly height: number;
-    readonly originX: number;
-    readonly originY: number;
-    readonly rotation: number;
-    readonly scrollX: number;
-    readonly scrollY: number;
-    readonly shaking: boolean;
-    readonly width: number;
-    readonly zoomX: number;
-    readonly zoomY: number;
-  },
-  sky: (Cover & { readonly alpha: number; readonly visible: boolean }) | undefined,
-): boolean {
-  if (!sky?.visible || sky.alpha !== 1 || camera.rotation !== 0 || camera.shaking) {
-    return false;
-  }
-  // The camera zooms about its origin, a share of its size from its corner.
-  const pivotX = camera.width * camera.originX;
-  const pivotY = camera.height * camera.originY;
-  const left = camera.scrollX + pivotX - pivotX / camera.zoomX;
-  const top = camera.scrollY + pivotY - pivotY / camera.zoomY;
-  return (
-    sky.x <= left &&
-    sky.y <= top &&
-    sky.x + sky.width >= left + camera.width / camera.zoomX &&
-    sky.y + sky.height >= top + camera.height / camera.zoomY
-  );
-}
-
-const fillWatched = new WeakSet<object>();
-
-/**
- * Leaves out the main camera's fill on each frame the sky hides it everywhere, decided just
- * before the frame renders, when the camera and the sky have their places for that frame.
- */
-export function watchCameraFill(scene: BackdropContext): void {
-  if (fillWatched.has(scene) || !scene.cameras?.main) {
-    return;
-  }
-  fillWatched.add(scene);
-  const decide = () => {
-    const camera = scene.cameras.main;
-    const sky = scene.skyImage;
-    const covered = skyCoversCamera(
-      {
-        height: camera.height,
-        originX: camera.originX,
-        originY: camera.originY,
-        // Phaser's types leave out the camera's turn.
-        rotation: (camera as unknown as { rotation: number }).rotation,
-        scrollX: camera.scrollX,
-        scrollY: camera.scrollY,
-        shaking: camera.shakeEffect.isRunning,
-        width: camera.width,
-        zoomX: camera.zoomX,
-        zoomY: camera.zoomY,
-      },
-      sky
-        ? {
-            alpha: sky.alpha,
-            height: sky.displayHeight,
-            visible: sky.visible,
-            width: sky.displayWidth,
-            x: sky.x,
-            y: sky.y,
-          }
-        : undefined,
-    );
-    const alpha = covered ? 0 : 255;
-    if (camera.backgroundColor.alpha !== alpha) {
-      camera.backgroundColor.alpha = alpha;
-      camera.transparent = covered;
-    }
-  };
-  scene.events.on(Scenes.Events.PRE_RENDER, decide);
-  scene.events.once(Scenes.Events.SHUTDOWN, () => {
-    scene.events.off(Scenes.Events.PRE_RENDER, decide);
-    fillWatched.delete(scene);
-  });
 }
 
 /** The galaxy's sky as a texture, baked once at a quarter texel per px. */
