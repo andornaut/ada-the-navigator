@@ -4,7 +4,6 @@
  * required world's pending population, and shield damage.
  */
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import { ENEMY_PERCEPTION } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import type { EnemyState } from "../ai/index.ts";
 import { scenerySilhouette, type Silhouette } from "../asteroids.ts";
@@ -119,15 +118,13 @@ export function damage(amount: number, flight: FlightState): void {
 }
 
 /**
- * Loaded enemies not engaged with Ada and beyond every enemy's perception, outside the view and
- * out of reach of Ada's weapons, step at 10 Hz: once per OFFSCREEN_STEP_SECONDS of flight time, at a phase their id
- * staggers, each step covering that interval. They cannot see Ada, so they fire nothing, and
- * their motion still moves in collision substeps of at most 4 world units, so nothing tunnels.
- * Within this distance every enemy steps each slice. The schedule reads only flight time, so a
- * saved flight continues exactly.
+ * Loaded enemies not engaged with Ada and beyond the galaxy's enemy perception (enemyPerception),
+ * outside the view and out of reach of Ada's weapons, step at 10 Hz: once per this many seconds of
+ * flight time, at a phase their id staggers, each step covering that interval. They cannot see Ada,
+ * so they fire nothing, and their motion still moves in collision substeps of at most 4 world
+ * units, so nothing tunnels. Within that distance every enemy steps each slice. The schedule reads
+ * only flight time, so a saved flight continues exactly.
  */
-export const OFFSCREEN_STEP_DISTANCE = ENEMY_PERCEPTION;
-
 export const OFFSCREEN_STEP_SECONDS = 0.1;
 
 export const shots = createProjectileStep({ blast, damage, scenery: sceneryResolution, strike });

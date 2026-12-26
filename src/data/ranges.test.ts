@@ -2,19 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import { EXPLORED_RADIUS } from "../model/explored.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../model/geography.ts";
+import { gameplayDoc, markdownTable } from "../testing/markdownTable.ts";
 import { CONTENT } from "./content.ts";
 import { CONVERSATION_TUNING } from "./conversations.ts";
 import { ECONOMY } from "./economy.ts";
 import { EDGE_MARKERS } from "./edgeMarkers.ts";
 import { enemyCatalog, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatalog.ts";
-import { GALAXY_NUMBERS, ROUTE } from "./galaxies.ts";
+import { GALAXY_ID, GALAXY_NUMBERS, ROUTE } from "./galaxies.ts";
 import { JOB_TUNING } from "./jobs.ts";
 import {
   APPROACH_RADIUS,
   CALM_RADIUS,
   DESTINATION_EXCLUSION_RADIUS,
   ENEMY_HOME_RADIUS,
-  ENEMY_PERCEPTION,
+  enemyPerception,
   PREFERRED_RANGES,
   SIMULATION_RADIUS,
   STATION_DISCOVERY_RADIUS,
@@ -24,6 +25,17 @@ import {
 } from "./ranges.ts";
 
 describe("shared ranges", () => {
+  it("takes each galaxy's enemy perception from ships.md", () => {
+    const table = markdownTable(
+      gameplayDoc("ships.md"),
+      "Galaxy",
+      "Perception radius (world units)",
+    );
+    expect(table.rows.map(([name, value]) => [name!.toLowerCase(), value])).toEqual(
+      ROUTE.map((galaxy) => [GALAXY_ID[galaxy], String(enemyPerception(galaxy))]),
+    );
+  });
+
   it("are the values every consumer reads", () => {
     expect(CONTENT.tuning.talkRange).toBe(TALK_RANGE);
     expect(JOB_TUNING.tow.attach).toBe(TALK_RANGE);
@@ -41,7 +53,7 @@ describe("shared ranges", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       for (const archetype of Object.keys(enemyCatalog) as (keyof typeof enemyCatalog)[]) {
         const definition = enemyDefinition(galaxy, archetype);
-        expect(definition.perception, `${galaxy} ${archetype}`).toBe(ENEMY_PERCEPTION);
+        expect(definition.perception, `${galaxy} ${archetype}`).toBe(enemyPerception(galaxy));
         expect(definition.pursuit.homeRadius, `${galaxy} ${archetype}`).toBe(ENEMY_HOME_RADIUS);
         expect(definition.preferredRange, `${galaxy} ${archetype}`).toEqual(
           archetype === "platform" ? undefined : PREFERRED_RANGES[archetype],
@@ -54,6 +66,7 @@ describe("shared ranges", () => {
     );
     for (const galaxy of ROUTE.slice(3)) {
       const station = enemyDefinition(galaxy, "hostileStation");
+      expect(station.perception, `${galaxy}`).toBe(enemyPerception(galaxy));
       expect(station.preferredRange, `${galaxy}`).toBeUndefined();
       expect(station.behaviour, `${galaxy}`).toEqual({ kind: "stationary" });
     }

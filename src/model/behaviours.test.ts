@@ -668,12 +668,6 @@ describe("preferred range", () => {
 });
 
 describe("galaxy difficulty", () => {
-  it.each([1, 4, 6] as const)("keeps perception at 1000 in galaxy %i", (galaxy) => {
-    for (const archetype of Object.keys(enemyCatalog) as EnemyArchetype[]) {
-      expect(enemyDefinition(galaxy, archetype).perception).toBe(1000);
-    }
-  });
-
   it("gives every route position Gameplay's hull and hardpoint HP and retreat time", () => {
     const archetypes = [
       "swarm",

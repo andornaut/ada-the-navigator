@@ -5,7 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { type EnemyArchetype, enemyDefinition } from "../data/enemyCatalog.ts";
 import {
   DESTINATION_EXCLUSION_RADIUS,
-  ENEMY_PERCEPTION,
+  enemyPerception,
   PACK_ALERT_RADIUS,
   RESPAWN_RADIUS,
   SIMULATION_RADIUS,
@@ -13,7 +13,7 @@ import {
 } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
-import type { Vec } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -23,7 +23,6 @@ import { exclusionZoneRadius } from "./exclusionZones.ts";
 import {
   createFlight,
   ensureDestinationAt,
-  OFFSCREEN_STEP_DISTANCE,
   OFFSCREEN_STEP_SECONDS,
   spawnChapterEnemy,
   stepFlight,
@@ -49,9 +48,9 @@ import {
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-/** An emptied galaxy one flight with no scenery to block sight. */
-function emptyFlight(player: Vec = { x: 0, y: 0 }): FlightState {
-  const flight = createFlight(CONTENT, 1, 7, { known: [] });
+/** An emptied flight, in Sunflower unless named, with no scenery to block sight. */
+function emptyFlight(player: Vec = { x: 0, y: 0 }, galaxy: GalaxyNumber = 1): FlightState {
+  const flight = createFlight(CONTENT, galaxy, 7, { known: [] });
   flight.objects = [];
   flight.world = { notables: {}, version: 1 };
   flight.player = player;
@@ -392,7 +391,7 @@ describe("sight, packs and off-screen stepping", () => {
     // Beyond its own perception, but near the spotter.
     const near = ambient(flight, "pack:d:1", { x: x + PACK_ALERT_RADIUS - 20, y: 0 }, "pack:d");
     const far = ambient(flight, "pack:d:2", { x, y: PACK_ALERT_RADIUS + 50 }, "pack:d");
-    expect(worldDistance({}, near, flight.player)).toBeGreaterThan(ENEMY_PERCEPTION);
+    expect(worldDistance({}, near, flight.player)).toBeGreaterThan(enemyPerception(1));
     stepFlight(CONTENT, 1 / 60, idle, flight);
     expect(spotter.enemy!.engaged).toBe(true);
     expect(near.enemy!.engaged).toBe(true);
@@ -401,8 +400,27 @@ describe("sight, packs and off-screen stepping", () => {
     expect(far.enemy!.lastSeen).toBeNull();
   });
 
+  it("lets a Cartwheel enemy see Ada, stepping each slice, from where a Sunflower enemy cannot", () => {
+    const watch = (galaxy: GalaxyNumber) => {
+      const flight = emptyFlight({ x: 0, y: 0 }, galaxy);
+      const watcher = ambient(flight, "watcher", { x: 1350, y: 0 });
+      const ages: number[] = [];
+      for (let frame = 0; frame < 12; frame++) {
+        stepFlight(CONTENT, 1 / 60, idle, flight);
+        ages.push(watcher.enemy!.age);
+      }
+      return {
+        engaged: watcher.enemy!.engaged,
+        steps: new Set(ages.filter((age) => age > 0)).size,
+      };
+    };
+    expect(watch(2)).toEqual({ engaged: true, steps: 12 });
+    const sunflower = watch(1);
+    expect(sunflower.engaged).toBe(false);
+    expect(sunflower.steps).toBeLessThanOrEqual(2);
+  });
+
   it("steps enemies beyond perception at 10 Hz with the time they owe", () => {
-    expect(OFFSCREEN_STEP_DISTANCE).toBe(ENEMY_PERCEPTION);
     expect(OFFSCREEN_STEP_SECONDS).toBe(0.1);
     const flight = emptyFlight();
     const remote = ambient(flight, "remote", { x: 1800, y: 0 });

@@ -10,6 +10,7 @@ import {
   hostileStationWeapon,
 } from "./enemySignatures.ts";
 import { ROUTE_POSITION } from "./galaxies.ts";
+import { enemyPerception } from "./ranges.ts";
 import type { EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
 
 const profiles = new Map<string, EnemyDefinition>();
@@ -88,6 +89,7 @@ export function hostileStationDefinition(
     ),
     hp: hp * context.hullScale,
     mounts,
+    perception: enemyPerception(galaxy),
     sizeRatio,
   };
   profiles.set(key, definition);

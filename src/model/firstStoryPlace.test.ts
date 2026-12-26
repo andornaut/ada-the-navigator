@@ -9,7 +9,7 @@ import {
 } from "../data/firstStoryPlace.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
-import { ENEMY_PERCEPTION, TALK_RANGE } from "../data/ranges.ts";
+import { enemyPerception, TALK_RANGE } from "../data/ranges.ts";
 import { STORY_PLACES } from "../data/storyPlaces.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
@@ -192,7 +192,7 @@ describe("Cartwheel's hub and the hostile stations", () => {
       Math.hypot(at.x, at.y),
     );
     expect(HOSTILE_STATION_CLEARANCE).toBeGreaterThanOrEqual(
-      Math.hypot(x, y) + patrol + ENEMY_PERCEPTION + Math.max(...berths) + TALK_RANGE,
+      Math.hypot(x, y) + patrol + enemyPerception(2) + Math.max(...berths) + TALK_RANGE,
     );
   });
 

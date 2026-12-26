@@ -17,7 +17,7 @@ import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/ene
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
-import { PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
+import { enemyPerception, PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
@@ -77,7 +77,6 @@ import {
   damage,
   drawnOf,
   enemyRadiusForFlight,
-  OFFSCREEN_STEP_DISTANCE,
   OFFSCREEN_STEP_SECONDS,
   questGuardPlacementContext,
   requiredPopulation,
@@ -469,10 +468,11 @@ export function enemies(
   let bodiesOf: readonly SpaceObject[] | undefined;
   let bodiesCount = 0;
   let slot = -1;
+  const perception = enemyPerception(flight.galaxy);
   for (const object of objects) {
     slot++;
     const far =
-      worldDistance(flightWorldContext(flight), object, flight.player) > OFFSCREEN_STEP_DISTANCE &&
+      worldDistance(flightWorldContext(flight), object, flight.player) > perception &&
       !object.enemy?.engaged &&
       earlyEncounterKind(flight.galaxy, object.id) === undefined &&
       object.enemy?.escortOf === null &&

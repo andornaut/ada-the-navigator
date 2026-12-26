@@ -1120,11 +1120,11 @@ describe("galaxy encounters", () => {
   );
 
   it.each([
-    // Perception is 1000 at every route position.
+    // Whirlpool is the second galaxy on the route.
     [1, 990, true],
     [1, 1010, false],
-    [3, 990, true],
-    [3, 1010, false],
+    [3, 1090, true],
+    [3, 1110, false],
   ] as const)("in galaxy %i, notices Ada %i units away: %s", (galaxy, away, engaged) => {
     const flight = empty();
     flight.galaxy = galaxy;

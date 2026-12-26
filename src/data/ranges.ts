@@ -1,3 +1,6 @@
+import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
+import type { GalaxyNumber } from "./types.ts";
+
 // Shared ranges in world units, centre to centre by the shortest wrapped displacement
 // (gameplay/rules.md "Ranges"). Each range has one constant that every user reads.
 
@@ -16,8 +19,19 @@ export const CALM_RADIUS = 2000;
  * scene.
  */
 export const APPROACH_RADIUS = 160;
-/** Every enemy's sight: no enemy sees or tracks Ada beyond it. */
-export const ENEMY_PERCEPTION = 1000;
+/** Every enemy's sight by route position, bosses included. */
+const ENEMY_PERCEPTION: Readonly<Record<RoutePosition, number>> = {
+  1: 1000,
+  2: 1100,
+  3: 1200,
+  4: 1300,
+  5: 1400,
+  6: 1500,
+};
+/** How far a galaxy's enemies see: none sees or tracks Ada beyond it. */
+export function enemyPerception(galaxy: GalaxyNumber): number {
+  return ENEMY_PERCEPTION[ROUTE_POSITION[galaxy]];
+}
 /** Pack members within this distance of the member that spots Ada wake with it. */
 export const PACK_ALERT_RADIUS = 600;
 /** Every mobile enemy's pursuit leash from home. */

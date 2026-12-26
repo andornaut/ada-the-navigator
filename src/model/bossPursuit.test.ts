@@ -11,6 +11,7 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import { enemyPerception } from "../data/ranges.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/enemyAi.ts";
 import { bossPursuit } from "./bossPursuit.ts";
@@ -72,8 +73,8 @@ describe("a boss's formation", () => {
   });
 
   it.each(BOSS_IDS)("shows the meter in galaxy %i until the boss turns home", (galaxy, id) => {
-    const { boss, escort, flight } = fight(galaxy, id, perception + 50);
-    const sites = { requiredSites: { holodisk: { x: 3 * perception, y: 0 } } };
+    const { boss, escort, flight } = fight(galaxy, id, enemyPerception(galaxy) + 50);
+    const sites = { requiredSites: { holodisk: { x: 3 * enemyPerception(galaxy), y: 0 } } };
     // It has not turned home yet, so it still fights; its step then ends the chase.
     expect(meter(id, flight)).toBe(true);
     expect([boss, escort].map(bossPursuit(flight, sites)!)).toEqual(["ends", undefined]);

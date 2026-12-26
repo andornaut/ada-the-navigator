@@ -1,11 +1,11 @@
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { enemyPerception } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import {
-  OFFSCREEN_STEP_DISTANCE,
   OFFSCREEN_STEP_SECONDS,
   questGuardPlacementContext,
   spawnChapterEnemy,
@@ -136,8 +136,8 @@ it("allows a recovered remote guard to move physically toward its canonical home
     stepFlight(CONTENT, 1 / 60, idle, flight);
     const current = flight.objects.find((actor) => actor.id === guard.id);
     expect(current).toBeDefined();
-    // Beyond Ada's perception it steps at 10 Hz, each step covering a tenth of a second.
-    const far = worldDistance({}, previous, flight.player) > OFFSCREEN_STEP_DISTANCE;
+    // Beyond its perception it steps at 10 Hz, each step covering a tenth of a second.
+    const far = worldDistance({}, previous, flight.player) > enemyPerception(flight.galaxy);
     const slice = far ? OFFSCREEN_STEP_SECONDS : 1 / 60;
     expect(worldDistance({}, previous, current!)).toBeLessThanOrEqual(maxSpeed * slice + 1e-6);
     closest = Math.min(closest, worldDistance({}, current!, current!.enemy!.home));

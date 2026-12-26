@@ -17,4 +17,4 @@ export const FIRST_STORY_DISTANCE = { least: TARGET_MARKER_RANGE, most: CHARTING
  * formation sees Ada there: the defenders' distance from the station, their patrol reach and
  * their sight, then Ada's farthest point while she meets a ship moored at the hub.
  */
-export const HOSTILE_STATION_CLEARANCE = 1850;
+export const HOSTILE_STATION_CLEARANCE = 2250;

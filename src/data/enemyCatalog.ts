@@ -37,7 +37,7 @@ import { byPosition, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
 import {
   ENEMY_HOME_RADIUS,
-  ENEMY_PERCEPTION,
+  enemyPerception,
   PREFERRED_RANGES,
   type PreferredRange,
 } from "./ranges.ts";
@@ -608,7 +608,7 @@ const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   hp: 4,
   morale: { individualHpRatio: 0.3, packLossRatio: 0.5 },
   navigation: ENEMY_NAVIGATION,
-  perception: ENEMY_PERCEPTION,
+  perception: enemyPerception(1),
   pursuit: {
     homeRadius: ENEMY_HOME_RADIUS,
     maxSeconds: 30,
@@ -1172,7 +1172,7 @@ export function mountedEnemyDefinition(
           : hullRoute === route
             ? unscaledHullHp(galaxy, archetype)
             : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
-      perception: catalog.perception,
+      perception: enemyPerception(galaxy),
       // Every mobile ship flies at the galaxy's engine level; a stationary one keeps its own.
       physics:
         boss || flagship
