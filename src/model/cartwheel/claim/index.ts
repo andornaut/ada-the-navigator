@@ -8,8 +8,11 @@ import { type StationPlacementContext, worldStationsNear } from "../../stations/
 import { worldDistance, worldPoint } from "../../world/index.ts";
 import { cartwheelRequiredSites } from "../sites/index.ts";
 
-/** How far from the hub the claim's field is sought: 3000 and one ore-grid cell more. */
-export const CARTWHEEL_CLAIM_SEARCH_RADIUS = 3000 + ORE_FIELDS.cellSize;
+/**
+ * How far from the hub the claim's field is sought (gameplay/rules.md "Captain Claim"), the second
+ * search distance: the nearest field that fits is also the first search's when that holds one.
+ */
+export const CARTWHEEL_CLAIM_SEARCH_RADIUS = 12_000;
 
 interface CartwheelClaimFieldContext extends StationPlacementContext {
   readonly arrivals: readonly Vec[];

@@ -88,6 +88,14 @@ it("skips fields that fail formation fit or are too close to a jump arrival", ()
   expect(selectCartwheelClaimField({ ...context, canPlace: () => false })).toBeNull();
 });
 
+it("takes a field between 7500 and 12000 from the hub when no nearer one fits", () => {
+  const { context } = launchCartwheel();
+  const away = (field: { x: number; y: number }) => worldDistance(context, context.hub, field);
+  const field = selectCartwheelClaimField({ ...context, canPlace: (near) => away(near) > 7500 })!;
+  expect(field).not.toBeNull();
+  expect(away(field)).toBeLessThanOrEqual(12_000);
+});
+
 it("refuses selection when every field in the search range overlaps the required approach clearance", () => {
   const { context } = launchCartwheel();
   const canPlace = () => {
