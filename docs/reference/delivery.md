@@ -36,7 +36,7 @@ The Delivery Kit runner at the Games Workspace root gates and pushes the exact l
 `main` commit on scheduled and user-authorized ad hoc deliveries. Its
 [runner reference](https://github.com/andornaut/delivery-kit/blob/main/docs/reference/runner.md#deliveries)
 covers the CI wait, superseded commits and deployment. The game coordinator submits approved
-ad hoc deliveries with `delivery-kit delivery ship ada-the-navigator --key KEY`.
+ad hoc deliveries with `delivery-kit delivery ship ada-the-navigator`.
 
 `delivery-kit.json` schedules hourly deliveries with `cron` `0 * * * *` in the
 system time zone and sets `deploy.mode` to `cloudflare`. It names no app and sets no
@@ -62,9 +62,9 @@ owns admission, artifact retention, CI verification and the protected upload.
 `make build` builds the exact checkout with frozen dependencies and exports
 the Cloudflare Build Output to `.cloudflare/output/v1`, the fixed path the
 shared workflow reads, with the site, including `.game-kit/`, in
-`workers/default/assets/`. `worker_name` is `ada-the-navigator`, the name
-[`cloudflare.config.ts`](../../cloudflare.config.ts) declares for the
-assets-only Worker, which has no entrypoint. The deploy job validates the
+`workers/default/assets/`. The Worker name defaults to the repository name,
+`ada-the-navigator`, which [`cloudflare.config.ts`](../../cloudflare.config.ts)
+declares for the assets-only Worker, which has no entrypoint. The deploy job validates the
 Build Output and deploys it with the shared workflow's own `cf` lock.
 
 The shared workflow's [reference](https://github.com/andornaut/delivery-kit/blob/main/docs/reference/cloudflare-delivery.md)

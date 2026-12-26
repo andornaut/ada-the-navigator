@@ -12,10 +12,8 @@ jobs:
       contents: read
       actions: read
       checks: read
-    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@6ab0eceb8ccbf8caa26ff88d43bb9a95ed4b92ce
+    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@f9ae0271598d0c5fcb3443bba657d43b6cdd5a53
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     with:
-      admission_actor_id: ${{ fromJSON(vars.DELIVERY_ADMISSION_ACTOR_ID) }}
       build_command: make build
-      worker_name: ada-the-navigator
