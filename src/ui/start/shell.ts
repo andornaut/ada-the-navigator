@@ -1,4 +1,5 @@
 import type { RequiredUpdateState } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
+import { writeData } from "@andornaut/game-kit/runtime/web/ui/dom/domWrite";
 import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { CONTENT } from "../../data/content.ts";
@@ -8,7 +9,6 @@ import type { Screen } from "../../model/game/index.ts";
 import type { GameState } from "../../model/index.ts";
 import { adaActions, ownDismissTouch } from "../actions/index.ts";
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
-import { writeData } from "../domWrite.ts";
 import { createStartScreen } from "./startScreen.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
 
@@ -69,9 +69,9 @@ export class StoryShell {
     inlineText?: DialogueText,
   ): void {
     const { flight } = state;
-    writeData(this.status, "mode", state.mode);
-    writeData(this.status, "x", String(flight?.player.x ?? 0));
-    writeData(this.status, "y", String(flight?.player.y ?? 0));
+    writeData("mode", state.mode, this.status);
+    writeData("x", String(flight?.player.x ?? 0), this.status);
+    writeData("y", String(flight?.player.y ?? 0), this.status);
     const content = matchingDialogueText(state.notice, inlineText);
     const noticeInline = typeof content === "string" ? undefined : content;
     const noticeChanged =

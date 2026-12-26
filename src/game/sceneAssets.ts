@@ -1850,7 +1850,7 @@ export function filterTexture(
   key: string,
   filter: TextureFilter,
 ): void {
-  setTextureFilters({ inPlace: true, textures: scene.textures }, new Map([[key, filter]]));
+  setTextureFilters(scene.textures, new Map([[key, filter]]));
 }
 
 /**

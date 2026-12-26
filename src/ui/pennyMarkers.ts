@@ -2,6 +2,11 @@ import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap, type Size } from "@andornaut/game-kit/runtime/rect";
 import { frameGridOrigin, pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+import {
+  writeAttribute,
+  writeData,
+  writeHidden,
+} from "@andornaut/game-kit/runtime/web/ui/dom/domWrite";
 import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -11,7 +16,6 @@ import type { Vec } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { gameAreaPoint, type PennyMarker } from "../model/index.ts";
 import { adaActions } from "./actions/index.ts";
-import { writeAttribute, writeData, writeHidden } from "./domWrite.ts";
 import {
   chipBadgeExtent,
   clearWorldMarkerUse,
@@ -566,24 +570,24 @@ export function createPennyMarkerLayer(
         }
         entry.marker = marker;
         const node = entry.element;
-        writeData(node, "identified", String(marker.identified));
-        writeData(node, "light", String(style.light));
+        writeData("identified", String(marker.identified), node);
+        writeData("light", String(style.light), node);
         if (threatDisc(marker)) {
-          writeData(node, "threat", marker.symbol);
+          writeData("threat", marker.symbol, node);
         } else if (node.dataset.threat !== undefined) {
           delete node.dataset.threat;
         }
         const rotation = `rotate(${(markerBearing(player, marker) * 180) / Math.PI})`;
         for (const turn of turns.get(node) ?? []) {
-          writeAttribute(turn, "transform", rotation);
+          writeAttribute("transform", rotation, turn);
         }
         const badge = badges.get(node);
         if (badge) {
-          writeHidden(badge, !chipBadges(marker).repeat);
+          writeHidden(!chipBadges(marker).repeat, badge);
         }
         if (marker.identified) {
-          writeData(node, "target", marker.id);
-          writeData(node, "symbol", marker.symbol);
+          writeData("target", marker.id, node);
+          writeData("symbol", marker.symbol, node);
         } else if (node.dataset.target !== undefined || node.dataset.symbol !== undefined) {
           delete node.dataset.target;
           delete node.dataset.symbol;
@@ -602,7 +606,7 @@ export function createPennyMarkerLayer(
             ? marker.trackedLabel
             : undefined;
         if (label) {
-          writeData(node, "tracked", "true");
+          writeData("tracked", "true", node);
           tracked.push({ face, id: marker.id, label, node });
         } else if (node.dataset.tracked !== undefined) {
           delete node.dataset.tracked;
@@ -749,7 +753,7 @@ export function createPennyMarkerLayer(
       for (const { at, crowded, target } of placements) {
         const { element: node } = nodes.get(target.id)!;
         const callout = target.id === use?.id ? use.bounds : undefined;
-        writeData(node, "crowded", String(crowded));
+        writeData("crowded", String(crowded), node);
         node.toggleAttribute("data-use-callout", callout !== undefined);
         if (callout) {
           node.style.left = pixels(areaLeft + callout.x * unit);
@@ -814,7 +818,7 @@ export function createPennyMarkerLayer(
           });
         }
         if (inWorld && !lowered) {
-          writeData(pill, "world", "");
+          writeData("world", "", pill);
           // The button follows Use ink, while the pill stays at the world pin's anchor.
           pill.style.left = callout && target.identified ? pixels((at.x - callout.x) * unit) : "";
           pill.style.top = callout
@@ -858,7 +862,7 @@ export function createPennyMarkerLayer(
       for (const { id, origin } of edgeLabels) {
         const { pill } = trackedLabels.get(id)!;
         const placed = placedLabels.get(id);
-        writeHidden(pill, placed === undefined);
+        writeHidden(placed === undefined, pill);
         if (placed) {
           pill.style.left = pixels((placed.x - origin.x) * unit);
           pill.style.top = pixels((placed.y - origin.y) * unit);

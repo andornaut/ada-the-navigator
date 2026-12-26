@@ -52,30 +52,30 @@ it("shows rounded FPS, preserves an active interval, and removes the readout on 
   vi.useFakeTimers();
   const f = fixture();
   const sample = vi.fn(() => 59.6);
-  const { dispose, set } = createFpsCounter(sample, f.document as unknown as Document);
+  const { dispose, setVisible } = createFpsCounter(sample, f.document as unknown as Document);
   expect(f.element.hidden).toBe(true);
   vi.advanceTimersByTime(500);
   expect(sample).not.toHaveBeenCalled();
 
-  set(true);
+  setVisible(true);
   expect(f.element.hidden).toBe(false);
   expect(f.element.textContent).toBe("60 FPS");
   vi.advanceTimersByTime(250);
-  set(true);
+  setVisible(true);
   expect(sample).toHaveBeenCalledOnce();
   sample.mockReturnValue(47.4);
   vi.advanceTimersByTime(250);
   expect(sample).toHaveBeenCalledTimes(2);
   expect(f.element.textContent).toBe("47 FPS");
 
-  set(false);
+  setVisible(false);
   expect(f.element.hidden).toBe(true);
   vi.advanceTimersByTime(500);
   expect(sample).toHaveBeenCalledTimes(2);
-  set(true);
+  setVisible(true);
   expect(sample).toHaveBeenCalledTimes(3);
   dispose();
-  set(true);
+  setVisible(true);
   vi.advanceTimersByTime(500);
   expect(sample).toHaveBeenCalledTimes(3);
   expect(f.element.hidden).toBe(true);
@@ -87,10 +87,10 @@ it("shows Idle at once while the loop sleeps and the rate again on waking", () =
   const f = fixture();
   const sample = vi.fn(() => 60);
   const counter = createFpsCounter(sample, f.document as unknown as Document);
-  counter.set(true);
+  counter.setVisible(true);
   expect(sample).toHaveBeenCalledOnce();
 
-  counter.setState("idle");
+  counter.setLoopState("idle");
   expect(f.element.hidden).toBe(false);
   expect(f.element.textContent).toBe(FPS_IDLE_TEXT);
   sample.mockReturnValue(1);
@@ -98,7 +98,7 @@ it("shows Idle at once while the loop sleeps and the rate again on waking", () =
   expect(f.element.textContent).toBe(FPS_IDLE_TEXT);
   expect(sample).toHaveBeenCalledOnce();
 
-  counter.setState("running");
+  counter.setLoopState("running");
   expect(f.element.textContent).toBe("1 FPS");
   expect(sample).toHaveBeenCalledTimes(2);
   counter.dispose();
@@ -109,8 +109,8 @@ it("keeps its last rate while the page is hidden", () => {
   const f = fixture();
   const sample = vi.fn(() => 58);
   const counter = createFpsCounter(sample, f.document as unknown as Document);
-  counter.set(true);
-  counter.setState("hidden");
+  counter.setVisible(true);
+  counter.setLoopState("hidden");
   sample.mockReturnValue(3);
   vi.advanceTimersByTime(5_000);
   expect(f.element.textContent).toBe("58 FPS");
@@ -123,9 +123,9 @@ it("shows Idle when first shown on a sleeping loop", () => {
   const f = fixture();
   const sample = vi.fn(() => 42);
   const counter = createFpsCounter(sample, f.document as unknown as Document);
-  counter.setState("idle");
+  counter.setLoopState("idle");
   expect(f.element.hidden).toBe(true);
-  counter.set(true);
+  counter.setVisible(true);
   expect(f.element.textContent).toBe(FPS_IDLE_TEXT);
   counter.dispose();
 });

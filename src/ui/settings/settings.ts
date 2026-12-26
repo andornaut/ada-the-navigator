@@ -103,7 +103,7 @@ export interface SettingsOptions {
   readonly actions: (root: HTMLElement) => ActionRoot;
   // The build's version and commit (src/buildLabel.ts).
   readonly build: string;
-  readonly fpsCounter: { readonly set: (on: boolean) => void };
+  readonly fpsCounter: { readonly setVisible: (visible: boolean) => void };
   /** Read the active context on demand so restoration replaces a lost context. */
   readonly graphicsContext?: () => GraphicsContext | undefined;
   // The Install row's install functions and each menu browser's steps; without them no row.
@@ -471,7 +471,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
                 writeSetting(storage, setting, settings[setting]);
                 fitSettings();
                 if (setting === "fpsCounter") {
-                  options.fpsCounter.set(settings.fpsCounter);
+                  options.fpsCounter.setVisible(settings.fpsCounter);
                 } else if (setting === "aim" || setting === "move") {
                   options.onVisibilityChange(visibility());
                 } else {
@@ -1005,7 +1005,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     actionRoot.assertBound(cardFrame);
     actionRoot.assertBound(stepsFrame);
     parent.append(root);
-    options.fpsCounter.set(settings.fpsCounter);
+    options.fpsCounter.setVisible(settings.fpsCounter);
   } catch (error) {
     dispose();
     throw error;

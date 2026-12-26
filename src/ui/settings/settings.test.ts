@@ -327,7 +327,7 @@ function fixtureParent(): HTMLElement {
 }
 
 function fpsReadout() {
-  return { set: vi.fn<(value: boolean) => void>() };
+  return { setVisible: vi.fn<(value: boolean) => void>() };
 }
 
 function setup(copy: SettingsLabels = labels, detached = false) {
@@ -485,14 +485,14 @@ describe("Settings current-state labels", () => {
     expect(state(row).textContent).toBe("Hidden");
     expect(row.children[0]!.children[0]!.dataset.icon).toBe("icon-fps-counter");
     expect(settings.isOpen()).toBe(false);
-    expect(fpsCounter.set).toHaveBeenCalledExactlyOnceWith(false);
+    expect(fpsCounter.setVisible).toHaveBeenCalledExactlyOnceWith(false);
     expect(stored.has(key)).toBe(false);
     const priorStored = new Map(stored);
     const priorFeedbackCalls = onFeedbackChange.mock.calls.length;
     const priorVisibilityCalls = onVisibilityChange.mock.calls.length;
     settings.open();
     row.click();
-    expect(fpsCounter.set).toHaveBeenLastCalledWith(true);
+    expect(fpsCounter.setVisible).toHaveBeenLastCalledWith(true);
     expect([...stored]).toEqual([...priorStored, [key, "on"]]);
     expect(row.attributes.get("aria-checked")).toBe("true");
     expect(state(row).textContent).toBe("Shown");
@@ -503,18 +503,18 @@ describe("Settings current-state labels", () => {
     const reopened = setup();
     const restored = reopened.rows.find((node) => node.dataset.setting === "fpsCounter")!;
     expect(reopened.settings.isOpen()).toBe(false);
-    expect(reopened.fpsCounter.set).toHaveBeenCalledExactlyOnceWith(true);
+    expect(reopened.fpsCounter.setVisible).toHaveBeenCalledExactlyOnceWith(true);
     expect(state(restored).textContent).toBe("Shown");
     reopened.settings.open();
     restored.click();
-    expect(reopened.fpsCounter.set).toHaveBeenLastCalledWith(false);
+    expect(reopened.fpsCounter.setVisible).toHaveBeenLastCalledWith(false);
     expect(restored.attributes.get("aria-checked")).toBe("false");
     expect(state(restored).textContent).toBe("Hidden");
     expect([...stored]).toEqual([...priorStored, [key, "off"]]);
     reopened.settings.dispose();
 
     const disabled = setup();
-    expect(disabled.fpsCounter.set).toHaveBeenCalledExactlyOnceWith(false);
+    expect(disabled.fpsCounter.setVisible).toHaveBeenCalledExactlyOnceWith(false);
     expect(
       state(disabled.rows.find((node) => node.dataset.setting === "fpsCounter")!).textContent,
     ).toBe("Hidden");
@@ -545,7 +545,7 @@ describe("Settings current-state labels", () => {
       ]),
     );
     expect(checked).toEqual(Object.fromEntries(choices));
-    expect(restored.fpsCounter.set).toHaveBeenCalledExactlyOnceWith(true);
+    expect(restored.fpsCounter.setVisible).toHaveBeenCalledExactlyOnceWith(true);
     expect(restored.onVisibilityChange).toHaveBeenCalledExactlyOnceWith({
       aim: false,
       move: false,

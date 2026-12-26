@@ -8,8 +8,15 @@ import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
+import { filterWithoutUpload } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
+import {
+  createFrameDemand,
+  type FrameDemand,
+  WAKE_WINDOW_EVENTS,
+  wakeOn,
+} from "@andornaut/game-kit/runtime/web/pwa/dom/frameDemand";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { GameObjects, Loader, Renderer, Scale, Scene, Scenes, Textures } from "phaser";
 
@@ -175,13 +182,7 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
-import {
-  createFrameDemand,
-  type FrameDemand,
-  idleFrame,
-  WAKE_WINDOW_EVENTS,
-  wakeOn,
-} from "./frameDemand.ts";
+import { idleFrame } from "./frameDemand.ts";
 import { JumpSignal } from "./heldOffer.ts";
 import {
   clearPhantomJump,
@@ -211,7 +212,6 @@ import {
   releasePixels,
   startRockLoads,
 } from "./sceneAssets.ts";
-import { filterWithoutUpload } from "./sceneAssets/filterOnce.ts";
 import { LoadAhead } from "./sceneAssets/loadAhead.ts";
 import {
   flightSliceMs,
@@ -539,7 +539,7 @@ export class GameScene extends Scene {
   useRefusals = 0;
   private durable = "";
   private savedAt = 0;
-  // The game loop's frame demand while the entry is current (frameDemand.ts).
+  // The game loop's frame demand while the entry is current.
   private frames: FrameDemand | undefined;
   feedback = new ModelFeedback();
   feedbackSound = new FeedbackSound();
@@ -609,10 +609,7 @@ export class GameScene extends Scene {
   }
 
   private preloadEntry(): void {
-    const { renderer } = this.game;
-    if ("gl" in renderer) {
-      filterWithoutUpload<Renderer.WebGL.Wrappers.WebGLTextureWrapper>(renderer);
-    }
+    filterWithoutUpload(this.game.renderer);
     // A sheet's frames start a few each frame; fewer once the flight shows, so it keeps its pace.
     this.pace = paceInlineLoads(this.load, (elapsed) =>
       this.flightShows()
@@ -866,7 +863,7 @@ export class GameScene extends Scene {
     resetFlightFrameClock();
     const frames = createFrameDemand(
       { document, window },
-      (state) => this.fpsCounter.setState(state),
+      (state) => this.fpsCounter.setLoopState(state),
       this.game.loop,
     );
     this.frames = frames;

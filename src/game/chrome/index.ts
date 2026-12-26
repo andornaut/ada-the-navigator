@@ -179,7 +179,7 @@ function createChromeTexture(
   };
   texture.customData = { chrome: paint };
   paintChrome(texture, paint, scale);
-  setTextureFilters({ inPlace: true, textures: scene.textures }, new Map([[key, "linear"]]));
+  setTextureFilters(scene.textures, new Map([[key, "linear"]]));
 }
 
 // A joystick part drawn from its sheet's frames and tags, painted at scale texels per logical px,

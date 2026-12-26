@@ -7,6 +7,11 @@ import {
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
+import {
+  writeAttribute,
+  writeData,
+  writeHidden,
+} from "@andornaut/game-kit/runtime/web/ui/dom/domWrite";
 
 import type { Weapon } from "../data/types.ts";
 import { UNLISTED_COLOURS } from "../data/uiColours.ts";
@@ -14,7 +19,6 @@ import { WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { adaActions, invalidatePressScope } from "./actions/index.ts";
 import { AmmoFeedbackQueue } from "./ammoFeedback.ts";
-import { writeAttribute, writeData, writeHidden } from "./domWrite.ts";
 import {
   COLOURS,
   EXPANDED_RAPID_DISC_INK_OFFSET,
@@ -473,7 +477,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
       return;
     }
     rendered = facts;
-    writeHidden(root, !(shown ?? enabled) || choices.length === 0);
+    writeHidden(!(shown ?? enabled) || choices.length === 0, root);
     const ids = new Set(choices.map((choice) => choice.id));
     let layoutChanged = false;
     for (const [id, entry] of buttons) {
@@ -577,9 +581,9 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
           count.textContent = ammo;
         }
       }
-      writeAttribute(entry, "aria-label", weaponButtonLabel(options.labels, choice));
-      writeAttribute(entry, "aria-pressed", String(choice.selected));
-      writeData(entry, "state", weaponButtonState(choice));
+      writeAttribute("aria-label", weaponButtonLabel(options.labels, choice), entry);
+      writeAttribute("aria-pressed", String(choice.selected), entry);
+      writeData("state", weaponButtonState(choice), entry);
       const level = String(clamp(1, WEAPON_LEVEL_COUNT, Math.round(choice.level)));
       if (entry.dataset.level !== level) {
         entry.dataset.level = level;
@@ -665,7 +669,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
     /** Controls paint independently of the existing input gate. */
     setShown(value: boolean): void {
       shown = value;
-      writeHidden(root, !value || choices.length === 0);
+      writeHidden(!value || choices.length === 0, root);
     },
     setWeapons(value: readonly WeaponChoice[]): void {
       choices = value;
@@ -686,7 +690,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
           continue;
         }
         const frame = frames.get(weapon);
-        writeHidden(gain, !running || frame === undefined);
+        writeHidden(!running || frame === undefined, gain);
         if (frame) {
           const text = `+${groupedCount(frame.added)}`;
           if (gain.textContent !== text) {

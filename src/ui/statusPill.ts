@@ -9,6 +9,7 @@ import {
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { frameGridOrigin } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+import { writeAttribute, writeHidden } from "@andornaut/game-kit/runtime/web/ui/dom/domWrite";
 import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -17,7 +18,6 @@ import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
 import { HUD_GAIN_TICK_TIMING, HUD_SPEND_TICK_TIMING } from "../data/noticeTiming.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { adaActions } from "./actions/index.ts";
-import { writeAttribute, writeHidden } from "./domWrite.ts";
 import {
   COLOURS,
   countSlot,
@@ -929,7 +929,7 @@ export function createStatusPill(
     }
     placed.set(node, span);
     const offset = SHIELD_PILL.bar.inset;
-    writeHidden(node, to <= from);
+    writeHidden(to <= from, node);
     node.style.left = units(offset + from);
     node.style.width = units(Math.max(0, to - from));
   };
@@ -964,8 +964,8 @@ export function createStatusPill(
       if (shieldRoot.hidden === shown) {
         invalidateRaster();
       }
-      writeHidden(root, !shown);
-      writeHidden(shieldRoot, !shown);
+      writeHidden(!shown, root);
+      writeHidden(!shown, shieldRoot);
     },
     setStatus(view: StatusView, nowMs: number): void {
       const bar = shieldBar.update(view, nowMs, options.reducedMotion());
@@ -997,7 +997,7 @@ export function createStatusPill(
       paintInsideFill(bar.fill, bar.delay, delay);
       paintInsideFill(bar.fill, bar.flash, flash);
       place(edge, Math.max(0, bar.fill - SHIELD_PILL.edge), bar.edge ? bar.fill : 0);
-      writeHidden(rechargeTrack, bar.recharge === null);
+      writeHidden(bar.recharge === null, rechargeTrack);
       const density = renderScale(Infinity, globalThis.devicePixelRatio);
       if (!raster || rasterLevel !== level || rasterDensity !== density) {
         raster = shieldRasterGeometry(
@@ -1027,30 +1027,30 @@ export function createStatusPill(
       }
       recharge.style.width = pixels((raster.timer.width * (bar.recharge ?? 0)) / density);
       drawing.update(raster, bar.fill / shieldFillWidth(Number(level)), bar);
-      writeAttribute(meter, "aria-valuemax", String(view.capacity));
-      writeAttribute(meter, "aria-valuenow", String(Math.max(0, Math.round(view.shield))));
+      writeAttribute("aria-valuemax", String(view.capacity), meter);
+      writeAttribute("aria-valuenow", String(Math.max(0, Math.round(view.shield))), meter);
       stardust.set(view.stardust, view.stardustLabel, nowMs);
       ore.set(view.ore, null, nowMs);
       ore.spend(shieldOre.update(view.shieldOreSpent, view.recharging), nowMs);
       const segments = statusSegments(view);
       const hasOre = segments.includes("ore") || ore.spending();
-      writeHidden(oreDivider, !hasOre);
-      writeHidden(oreIcon, !hasOre);
-      writeHidden(ore.slot, !hasOre);
+      writeHidden(!hasOre, oreDivider);
+      writeHidden(!hasOre, oreIcon);
+      writeHidden(!hasOre, ore.slot);
       if (resources) {
-        writeHidden(resources.ore, !hasOre);
+        writeHidden(!hasOre, resources.ore);
       }
       if (oreIcon.getAttribute("aria-label") !== view.oreLabel) {
         oreIcon.setAttribute("aria-label", view.oreLabel);
       }
       const charts = view.charts;
-      writeHidden(chartsDivider, !charts);
-      writeHidden(chartsIcon, !charts);
-      writeHidden(chartsSlot, !charts);
+      writeHidden(!charts, chartsDivider);
+      writeHidden(!charts, chartsIcon);
+      writeHidden(!charts, chartsSlot);
       if (resources) {
-        writeHidden(resources.charts, !charts);
+        writeHidden(!charts, resources.charts);
         if (charts) {
-          writeAttribute(resources.charts, "aria-label", charts.label);
+          writeAttribute("aria-label", charts.label, resources.charts);
         }
       }
       if (charts) {
@@ -1061,10 +1061,10 @@ export function createStatusPill(
         }
       }
       const aboard = view.aboard;
-      writeHidden(aboardDivider, !aboard);
-      writeHidden(aboardIcon, !aboard);
+      writeHidden(!aboard, aboardDivider);
+      writeHidden(!aboard, aboardIcon);
       if (resources) {
-        writeHidden(resources.aboard, !aboard);
+        writeHidden(!aboard, resources.aboard);
       }
       if (aboard) {
         if (aboardIcon.dataset.kind !== aboard.kind) {
