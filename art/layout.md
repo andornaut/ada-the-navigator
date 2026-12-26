@@ -1108,37 +1108,46 @@ shows its actual speaker and portrait. The speaker tab stays on one line.
 Narration has no portrait or tab. The close X is the only Close control. Mom and Dad keep their authored family
 addresses in text; their tabs and portraits identify Trista and Bini.
 
-| Page                 | Choice column                                                         |
-| -------------------- | --------------------------------------------------------------------- |
-| Linear line or brief | Next as the primary page control, with Previous when history exists   |
-| Optional topic list  | Selectable topics and the named action that resumes the main dialogue |
-| Authored fork        | The authored choices, with Previous when history exists               |
+| Page                  | Choice column                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| Linear line or brief  | Next as the primary page control, with Previous when history exists                     |
+| Last page of a thread | Done as the primary page control, with Previous                                         |
+| Topic list            | Selectable topics and the story option, the named action that resumes the main dialogue |
+| Authored fork         | The authored choices, with Previous when history exists                                 |
 
 Previous retraces the pages visited in the open dialogue. Topic lists and
-forks use authored options in place of Next. Finishing an optional thread
-returns to its selectable topic list. A topic read through to its end gets a
-checkmark and the accessible cue "Topic completed". It stays selectable. The
-check persists through page turns and station screens during the visit and
-clears on undock or when a standalone conversation closes. Marked quest
-choices use the existing 16 logical px `map-destination` icon and the
-accessible cue "Advances the quest".
+forks use authored options in place of Next. Finishing any thread, the story
+option's included, returns to its topic list, as Gameplay's
+[Returning to the topic list](../gameplay/rules.md#returning-to-the-topic-list)
+sets. The thread's last page, a topic answer's too, shows Done in Next's place and
+face.
+
+A finished topic or story option gets a checkmark and the accessible cue "Topic
+completed", and stays selectable. A finished story option takes the secondary face
+and shows no quest icon. The checks persist through page turns and station
+screens. They clear on undock or when a standalone conversation closes, except in
+the finished story conversation that a station's Talk tab keeps. Marked quest
+choices use the existing 16 logical px `map-destination` icon and the accessible
+cue "Advances the quest". The checkmark and the quest icon take the same 16 wide
+slot, `SPACING.markGap` (6) after the label.
 
 Every choice on the route to the conversation's quest outcome takes the
 [story face](controls.md#story-face), here and in Station Talk.
 [Gameplay](../gameplay/rules.md) sets the route; the quest icon stays on the
 choice that advances the quest.
 
-| Control                                                                             | Face                                        |
-| ----------------------------------------------------------------------------------- | ------------------------------------------- |
-| Choice on the route to the quest outcome                                            | Story `ui-button-story`                     |
-| A topic list's named action that resumes the main dialogue toward the quest outcome | Story `ui-button-story`                     |
-| Optional topic                                                                      | Secondary `ui-button`                       |
-| Other choice off the route                                                          | Secondary `ui-button`, unchanged            |
-| Named action or sole choice off the route                                           | Primary `ui-button-primary`, unchanged      |
-| Previous                                                                            | Secondary `ui-button`, unchanged            |
-| Next                                                                                | Primary `ui-button-primary`, unchanged      |
-| Undock, in the Station footer                                                       | Primary `ui-button-primary`, unchanged      |
-| Disabled or unavailable choice                                                      | Disabled face `#2f2d3d`, whatever its route |
+| Control                                                                    | Face                                        |
+| -------------------------------------------------------------------------- | ------------------------------------------- |
+| Choice on the route to the quest outcome                                   | Story `ui-button-story`                     |
+| A topic list's story option toward the quest outcome, until it is finished | Story `ui-button-story`                     |
+| A finished story option                                                    | Secondary `ui-button`                       |
+| Optional topic                                                             | Secondary `ui-button`                       |
+| Other choice off the route                                                 | Secondary `ui-button`, unchanged            |
+| Named action or sole choice off the route                                  | Primary `ui-button-primary`, unchanged      |
+| Previous                                                                   | Secondary `ui-button`, unchanged            |
+| Next or Done                                                               | Primary `ui-button-primary`, unchanged      |
+| Undock, in the Station footer                                              | Primary `ui-button-primary`, unchanged      |
+| Disabled or unavailable choice                                             | Disabled face `#2f2d3d`, whatever its route |
 
 Choices, named actions, Previous and Next are standard 48 text actions, as on
 the [storybook page](#storybook-page). The panel is the Game Kit hosted
@@ -2013,22 +2022,21 @@ share (12, the 1 column rule, 12), floored to a whole unit.
 
 Columns in logical px at the widest current choice on each surface. Faces are
 the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold) plus 2 x 16
-insets, measured at 720x360; the paging row counts Previous (108.03) and the
-page's Next where both show.
+insets, and 22 more for the mark a finished choice or a quest choice shows, at
+720x360; the paging row counts Previous (108.03) and the page's Next where both
+show.
 
-| Surface           | View    | Inner width | Cap | Widest choice face                           | Paging row | Choice column | Text column |
-| ----------------- | ------- | ----------: | --: | -------------------------------------------- | ---------: | ------------: | ----------: |
-| Station Talk      | 720x360 |         656 | 315 | 303.27: “What's happening to the ships?”     |        196 |           304 |         327 |
-| Station Talk      | 874x402 |         639 | 307 | 303.27: “What's happening to the ships?”     |        196 |           304 |         310 |
-| Conversation card | 720x360 |         656 | 315 | 143.05: “Keep activity”                      |       None |           144 |         487 |
-| Conversation card | 874x402 |         639 | 307 | 143.05: “Keep activity”                      |       None |           144 |         470 |
-| Storybook page    | 720x360 |         688 | 331 | 348.05: “Think about what Penny can choose.” |        109 |           331 |         332 |
-| Storybook page    | 874x402 |         640 | 307 | 348.05: “Think about what Penny can choose.” |        109 |           307 |         308 |
+| Surface           | View    | Inner width | Cap | Widest choice face                              | Paging row | Choice column | Text column |
+| ----------------- | ------- | ----------: | --: | ----------------------------------------------- | ---------: | ------------: | ----------: |
+| Station Talk      | 720x360 |         656 | 315 | 297.03: “Talk about fixing the beacon”, checked |        196 |           298 |         333 |
+| Station Talk      | 874x402 |         639 | 307 | 297.03: “Talk about fixing the beacon”, checked |        196 |           298 |         316 |
+| Conversation card | 720x360 |         656 | 315 | 303.04: “Ask Astra about the holodisk”, checked |        109 |           304 |         327 |
+| Conversation card | 874x402 |         639 | 307 | 303.04: “Ask Astra about the holodisk”, checked |        109 |           304 |         310 |
+| Storybook page    | 720x360 |         688 | 331 | 348.05: “Think about what Penny can choose.”    |        109 |           331 |         332 |
+| Storybook page    | 874x402 |         640 | 307 | 348.05: “Think about what Penny can choose.”    |        109 |           307 |         308 |
 
-The conversation card rows are Clover's active supply run (Drop and Keep
-activity, no paging). No current Station Talk or conversation card choice is
-wider than the 307 cap, so none wraps. On the storybook page the choices
-wider than the cap wrap to two lines:
+No current Station Talk or conversation card choice is wider than the 307 cap, so
+none wraps. On the storybook page the choices wider than the cap wrap to two lines:
 
 | Choice                             |   Face | Wraps at 720x360 | Wraps at 874x402 |
 | ---------------------------------- | -----: | ---------------- | ---------------- |
