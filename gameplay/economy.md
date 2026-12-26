@@ -367,7 +367,7 @@ landmark; a cell whose station cannot is left empty.
 | Dock (Talk) range from the station's centre         | 150 world units                                       |
 | Arrival grace after undocking                       | 3 seconds                                             |
 | Near-start shop distance from the flight start      | 1.5 station cells                                     |
-| Starter station distance from the flight start      | 1,500 to 3,000 world units                            |
+| Starter station distance from the flight start      | 1,500 to 2,500 world units                            |
 
 The starter station and Cartwheel's mining hub are placed first and count
 toward their area's average. Named story
@@ -447,7 +447,7 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 | Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.              | See below         |
 | Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                             | See below         |
 | Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                                   | See below         |
-| Radar          | Adds 350 units of enemy range and 750 units of points of interest range. See [Radar](rules.md#radar). | See below         |
+| Radar          | Adds 350 units of enemy range and 500 units of points of interest range. See [Radar](rules.md#radar). | See below         |
 | Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                          | By purchase order |
 
 Every upgrade level costs twice the level before it, for every weapon and
@@ -459,18 +459,18 @@ unowned weapon's purchase price equals its level 2 upgrade price.
 | ---------------------------- | -----: |
 | Price factor per later level |     ×2 |
 
-| Upgrade          | Level 2 | Level 3 | Level 4 |
-| ---------------- | ------: | ------: | ------: |
-| Laser            |     400 |     800 |    1600 |
-| Multi-Laser      |     400 |     800 |    1600 |
-| Rapid Missile    |     500 |    1000 |    2000 |
-| Heavy Missile    |     600 |    1200 |    2400 |
-| Scattershot      |     800 |    1600 |    3200 |
-| Phaser           |    1000 |    2000 |    4000 |
-| Shield           |     450 |     900 |    1800 |
-| Engine tuning    |     350 |     700 |    1400 |
-| Tractor beam     |     250 |     500 |    1000 |
-| Radar (proposed) |     300 |     600 |    1200 |
+| Upgrade       | Level 2 | Level 3 | Level 4 |
+| ------------- | ------: | ------: | ------: |
+| Laser         |     400 |     800 |    1600 |
+| Multi-Laser   |     400 |     800 |    1600 |
+| Rapid Missile |     500 |    1000 |    2000 |
+| Heavy Missile |     600 |    1200 |    2400 |
+| Scattershot   |     800 |    1600 |    3200 |
+| Phaser        |    1000 |    2000 |    4000 |
+| Shield        |     450 |     900 |    1800 |
+| Engine tuning |     350 |     700 |    1400 |
+| Tractor beam  |     250 |     500 |    1000 |
+| Radar         |     300 |     600 |    1200 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same

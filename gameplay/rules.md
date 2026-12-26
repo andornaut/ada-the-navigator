@@ -178,7 +178,7 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 
 | Value | Setting                                                            | Used by                    |
 | ----: | ------------------------------------------------------------------ | -------------------------- |
-|  3000 | Start distance, world units (level 1 radar)                        | The growers, hub and Marlo |
+|  3000 | Start distance, world units                                        | The growers, hub and Marlo |
 |  5500 | Start distance of later story places, world units                  | Their other places         |
 |  1850 | Distance from the hub to every hostile station's site, world units | The hub                    |
 
@@ -2077,24 +2077,21 @@ wrapped displacement.
 | Summons release            |                   2500 | A cued guard's release distance from Ada to the cue point                                                                                                |
 | Simulation radius          |                   2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it                                                                            |
 | Respawn                    |                   2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies                                                                            |
-| Radar, enemies             | 1400 to 2450, by level | Off-screen markers for every enemy, whatever its size, seen or not ([Radar](#radar))                                                                     |
-| Radar, points of interest  | 3000 to 5250, by level | Penny's sensing, the map's reveal and off-screen markers for points of interest, and for required route guards and bosses Ada has seen ([Radar](#radar)) |
+| Radar, enemies             | 1500 to 2550, by level | Off-screen markers for every enemy, whatever its size, seen or not ([Radar](#radar))                                                                     |
+| Radar, points of interest  | 2500 to 4000, by level | Penny's sensing, the map's reveal and off-screen markers for points of interest, and for required route guards and bosses Ada has seen ([Radar](#radar)) |
 
 ## Radar
 
-Proposed; the ranges below and the [prices](economy.md#prices) await the user's
-approval.
-
-Radar is an equipment upgrade with four levels. Ada starts with level 1. Each
-level sets two ranges and raises both by the same step, 25% of their level 1
-range:
+Radar is an equipment upgrade with four levels ([prices](economy.md#prices)).
+Ada starts with level 1. Each level sets two ranges and raises each by its own
+flat step, 350 for enemies and 500 for points of interest:
 
 | Radar level | Enemies (world units) | Points of interest (world units) |
 | ----------: | --------------------: | -------------------------------: |
-|           1 |                  1400 |                             3000 |
-|           2 |                  1750 |                             3750 |
-|           3 |                  2100 |                             4500 |
-|           4 |                  2450 |                             5250 |
+|           1 |                  1500 |                             2500 |
+|           2 |                  1850 |                             3000 |
+|           3 |                  2200 |                             3500 |
+|           4 |                  2550 |                             4000 |
 
 - **Enemies:** every off-screen enemy within the enemy range has an edge marker,
   whether or not Ada has seen it. The level 4 range stays below the
