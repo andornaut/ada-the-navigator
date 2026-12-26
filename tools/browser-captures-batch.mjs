@@ -5949,7 +5949,10 @@ export function batchCaptures(ctx) {
       };
       const app = document.querySelector("#app");
       const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
-      const buttons = [...node.querySelectorAll(".ui-modal-footer button")].filter(shown);
+      // The current page's button has the card's own face, so its edges cannot be read.
+      const buttons = [
+        ...node.querySelectorAll('.ui-modal-footer button:not([aria-current="page"])'),
+      ].filter(shown);
       return {
         buttons: buttons.map((button) => ({ action: button.dataset.action, ...rect(button) })),
         card: rect(node),
