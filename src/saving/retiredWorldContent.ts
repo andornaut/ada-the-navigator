@@ -2,38 +2,30 @@ import { isRecord } from "@andornaut/game-kit/runtime/json";
 
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
-import { stationShop } from "../model/stations/commerce/index.ts";
 
 const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;
 
+/** The Weapons and Equipment panes' stock slots, which Gear replaces. */
+const RETIRED_STOCK_SLOT = /^(?:weapons|equipment):/u;
+
 /**
- * Drops each saved restock slot in a category its station's shop no longer sells, and a
- * station's record once none remains (gameplay/economy.md "Stations"). Slots in a category the
- * shop still sells keep their stock index, which depends only on the station's identity.
+ * Drops each saved slot of the retired stock panes, and a station's record once none remains. What
+ * Ada bought from them stays hers.
  */
-function dropUnsoldStock(value: Record<string, unknown>): void {
-  const restock = isRecord(value.stationRestock) ? value.stationRestock.stations : undefined;
-  if (!isRecord(restock)) {
+function dropRetiredStock(value: Record<string, unknown>): void {
+  const stations = isRecord(value.stationRestock) ? value.stationRestock.stations : undefined;
+  if (!isRecord(stations)) {
     return;
   }
-  for (const [key, slots] of Object.entries(restock)) {
-    let identity: unknown;
-    try {
-      identity = JSON.parse(key);
-    } catch {
-      continue; // A malformed key fails restock validation.
-    }
-    if (!Array.isArray(identity) || typeof identity[1] !== "string" || !isRecord(slots)) {
+  for (const [station, slots] of Object.entries(stations)) {
+    if (!isRecord(slots)) {
       continue;
     }
-    const sold: readonly string[] = stationShop(Number(identity[0]), identity[1]);
-    for (const slot of Object.keys(slots)) {
-      if (!sold.includes(slot.split(":")[0]!)) {
-        delete slots[slot];
-      }
+    for (const slot of Object.keys(slots).filter((key) => RETIRED_STOCK_SLOT.test(key))) {
+      delete slots[slot];
     }
     if (!Object.keys(slots).length) {
-      delete restock[key];
+      delete stations[station];
     }
   }
 }
@@ -159,5 +151,5 @@ function dropRemovedLandmarks(value: Record<string, unknown>): void {
 export function dropRetiredWorldContent(value: Record<string, unknown>): void {
   dropRetiredStations(value);
   dropRemovedLandmarks(value);
-  dropUnsoldStock(value);
+  dropRetiredStock(value);
 }

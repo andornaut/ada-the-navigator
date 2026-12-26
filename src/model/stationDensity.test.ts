@@ -12,7 +12,6 @@ import { CHARTING_RADIUS } from "./explored.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { stationShop } from "./stations/commerce/index.ts";
 import { densityStationContext } from "./stations/density.ts";
 import {
   flightStationContext,
@@ -79,6 +78,12 @@ const landmarkClear = (galaxy: GalaxyNumber, site: StationSite) =>
     (landmark) =>
       wrappedDistance(GALAXY_SIDE, landmark, site) >= ECONOMY.station.density.landmarkSpacing,
   );
+
+/** Whether a station's cell has the starter cell's colour on the cells' checkerboard. */
+function onStarterColour({ id }: StationSite): boolean {
+  const [x, y] = id.slice("station:".length).split(",").map(Number);
+  return (x! + y!) % 2 === 0;
+}
 
 describe("station density", () => {
   it("holds the density constants in the economy catalog", () => {
@@ -154,28 +159,20 @@ describe("station density", () => {
     expect(skipped).toBeGreaterThan(0);
   });
 
-  it("counts the starter station as one near-start shop and always places the other", () => {
+  it("places the start's nearest station on each colour of the cells' checkerboard, the starter's included", () => {
     const reach = ECONOMY.station.density.nearStartShops;
     for (const galaxy of GALAXIES) {
       for (let seed = 1; seed <= 40; seed++) {
         const { full, placed } = seededLayout(galaxy, seed);
         const ids = new Set(placed.map(({ id }) => id));
-        const starter = stationShop(galaxy, STARTER_ID)[0];
         expect(ids.has(STARTER_ID)).toBe(true);
-        for (const outfit of ["weapons", "equipment"] as const) {
-          if (outfit === starter) {
-            continue;
-          }
-          const nearest = full
-            .filter(
-              (site) => stationShop(galaxy, site.id)[0] === outfit && landmarkClear(galaxy, site),
-            )
-            .map((site) => ({ distance: wrappedDistance(GALAXY_SIDE, CENTER, site), site }))
-            .filter(({ distance }) => distance <= reach)
-            .sort((a, b) => a.distance - b.distance)[0];
-          if (nearest) {
-            expect(ids.has(nearest.site.id), `galaxy ${galaxy} seed ${seed} ${outfit}`).toBe(true);
-          }
+        const [nearest] = full
+          .filter((site) => !onStarterColour(site) && landmarkClear(galaxy, site))
+          .map((site) => ({ distance: wrappedDistance(GALAXY_SIDE, CENTER, site), site }))
+          .filter(({ distance }) => distance <= reach)
+          .sort((a, b) => a.distance - b.distance);
+        if (nearest) {
+          expect(ids.has(nearest.site.id), `galaxy ${galaxy} seed ${seed}`).toBe(true);
         }
       }
     }

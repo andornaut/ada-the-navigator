@@ -63,9 +63,9 @@ describe("cheats", () => {
     expect(flight.weapon).toBe(weapon);
     expect(UPGRADE_WEAPONS.every((id) => flight.ammo[id] > 0)).toBe(true);
     expect(model.cheat("maxWeaponLevels")).toBe(true);
-    expect(Object.values(flight.levels.weapons).every((level) => level === 3)).toBe(true);
+    expect(Object.values(flight.levels.weapons).every((level) => level === 2)).toBe(true);
     expect(model.cheat("unlockAllEquipment")).toBe(true);
-    expect(flight.levels).toMatchObject({ engine: 3, shield: 3, tractor: 3 });
+    expect(flight.levels).toMatchObject({ engine: 2, shield: 2, tractor: 2 });
   });
 
   it("re-enables the cheat as soon as shots spend ammo and keeps the refill on Continue", () => {
@@ -92,22 +92,26 @@ describe("cheats", () => {
     expect(resumed.cheatAvailable("unlockAllWeapons")).toBe(false);
   });
 
-  it("raises equipment to level 3 and owns every paint, keeping the selected paint", () => {
+  it("raises equipment to the highest level sold where Ada is and owns every paint, keeping the selected paint", () => {
     const model = home();
     const economy = model.state.economy;
     const paint = economy.paint;
     expect(model.cheatAvailable("unlockAllEquipment")).toBe(true);
     model.cheat("unlockAllEquipment");
-    expect(economy.levels).toMatchObject({ engine: 3, shield: 3, tractor: 3 });
+    expect(economy.levels).toMatchObject({ engine: 2, shield: 2, tractor: 2 });
     expect([...economy.paints].sort()).toEqual([...ECONOMY.paintOrder].sort());
     expect(economy.paint).toBe(paint);
     expect(model.cheatAvailable("unlockAllEquipment")).toBe(false);
     // A level short, or one paint missing, enables it again.
-    economy.levels.tractor = 2;
+    economy.levels.tractor = 1;
     expect(model.cheatAvailable("unlockAllEquipment")).toBe(true);
-    economy.levels.tractor = 3;
+    economy.levels.tractor = 2;
     economy.paints.pop();
     expect(model.cheatAvailable("unlockAllEquipment")).toBe(true);
+    model.cheat("unlockAllEquipment");
+    model.state.selectedGalaxy = 2;
+    expect(model.cheat("unlockAllEquipment")).toBe(true);
+    expect(economy.levels).toMatchObject({ engine: 4, shield: 4, tractor: 4 });
   });
 
   it("maxes Laser and the owned weapons only", () => {
@@ -115,7 +119,7 @@ describe("cheats", () => {
     const economy = model.state.economy;
     economy.ownedWeapons = ["scattershot"];
     model.cheat("maxWeaponLevels");
-    expect(economy.levels.weapons).toMatchObject({ laser: 3, multiLaser: 1, scattershot: 3 });
+    expect(economy.levels.weapons).toMatchObject({ laser: 2, multiLaser: 1, scattershot: 2 });
     expect(model.cheatAvailable("maxWeaponLevels")).toBe(false);
     economy.ownedWeapons.push("phaser");
     expect(model.cheatAvailable("maxWeaponLevels")).toBe(true);

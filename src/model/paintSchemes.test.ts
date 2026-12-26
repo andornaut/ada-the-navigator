@@ -5,7 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { buy, requestPurchase, selectPaint, shopRow, shopRows } from "./shop.ts";
+import { buy, requestPurchase, selectPaint, shopRow } from "./shop.ts";
 import { newEconomy } from "./upgrades.ts";
 
 const ORDER = ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"];
@@ -18,7 +18,9 @@ describe("six ship paint schemes", () => {
     expect(ECONOMY.paintPrices).toEqual(PRICES);
     expect(CONTENT.labels[ECONOMY.paints.amber!.label]).toBe("Amber paint");
     const economy = newEconomy(ECONOMY);
-    const rows = shopRows(ECONOMY, economy, 1, "ship").filter(({ item }) => item.kind === "paint");
+    const rows = ECONOMY.paintOrder.map((scheme) =>
+      shopRow(ECONOMY, economy, { kind: "paint", scheme }),
+    );
     expect(rows).toHaveLength(6);
     expect(rows.map(({ price }) => price)).toEqual([null, 1500, 1500, 1500, 1500, 1500]);
   });

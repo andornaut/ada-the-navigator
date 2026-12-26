@@ -12,7 +12,6 @@ const labels = CONTENT.labels;
 const requirement = (weapon: NonNullable<ShopRow["requiresWeapon"]>) =>
   weaponRequirement(labels, weapon);
 const ammo: ShopRow = {
-  inUse: false,
   item: { kind: "ammo", weapon: "rapidMissile" },
   level: null,
   owned: false,

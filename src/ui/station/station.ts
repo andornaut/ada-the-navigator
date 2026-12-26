@@ -82,7 +82,6 @@ export interface StationLabels {
   readonly close: string;
   readonly communityProjects: string;
   readonly confirmBuy: string;
-  readonly inUse: string;
   readonly jobAccept: string;
   readonly jobActive: string;
   readonly jobBoard: string;
@@ -101,8 +100,6 @@ export interface StationLabels {
   readonly repeatable: string;
   readonly shipPaint: string;
   readonly shop: string;
-  readonly shopShip: string;
-  readonly shopWeapons: string;
   readonly station: string;
   readonly stationWelcome: string;
   readonly undock: string;
@@ -152,7 +149,7 @@ interface StationDetail {
 }
 
 export interface StationShopGroup {
-  readonly category: "weapons" | "equipment" | "ammo";
+  readonly category: "gear" | "ammo";
   readonly label: string;
   readonly offers: readonly StationRow[];
 }
@@ -195,7 +192,7 @@ export interface StationJob {
 /**
  * Shop rows open details unless the row applies an owned paint at once.
  */
-export type StationRowState = "forSale" | "unaffordable" | "selectable" | "owned" | "inUse";
+export type StationRowState = "forSale" | "unaffordable" | "owned";
 
 /** One shop row as shown; `key` names the item to the caller. */
 export interface StationRow {
@@ -287,7 +284,6 @@ export interface StationOptions {
   readonly reducedMotion: () => boolean;
   readonly request: (key: string) => StationRequest;
   readonly rows: (catalog: "projects") => readonly StationRow[];
-  readonly select: (key: string) => void;
   readonly services: () => StationServices | null;
   /** Approved groups in display order, including any independently eligible story offer in its pane. */
   /** The docked station’s ordered Shop panes, or undefined when it offers no Shop. */
@@ -350,7 +346,7 @@ function prose(className: string, text: DialogueText, lead?: string): HTMLParagr
 
 /**
  * The docked station card, its shop and the buy confirm, following Archie's Pet shop on
- * the shared card builder: tabs, Owned and In use rows, a confirm naming the item and the
+ * the shared card builder: Gear and Ammo panes, Owned rows, a confirm naming the item and the
  * balance left after, and the shared refusal for an item Ada cannot afford. Back (the X,
  * an outside tap or Escape) cancels the confirm, leaves the shop, and on the station card
  * undocks.
@@ -922,14 +918,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       }
       if (liveRow.project) {
         openProject(liveRow, node);
-        return;
-      }
-      if (liveRow.state === "selectable") {
-        options.select(row.key);
-        render();
-        if (view === "shop") {
-          focusShop(row.key);
-        }
         return;
       }
       const request = options.request(row.key);

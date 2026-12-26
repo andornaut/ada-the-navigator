@@ -1141,10 +1141,7 @@ The model supplies `StationGreeting.displayName` separately from
 `GameModel.stationServices` is null off dock, or a readonly `StationServices`
 value with `exchange: true`, `jobs: true`, `shop: StationShop` and boolean
 `projects` and `heldTask` fields. `StationShop` is
-`readonly [StationOutfit, "ammo"]`, where `StationOutfit` is `"weapons"` or
-`"equipment"`, the left and right stock panes in order;
-`stationShop(galaxy, id)` in `src/model/stations/commerce/services.ts` derives
-it. The UI consumes these facts and the formatted greeting; it never derives
+`readonly ["gear", "ammo"]`, the left and right stock panes in order. The UI consumes these facts and the formatted greeting; it never derives
 service availability from dialogue. Projects preserve their existing
 availability. Active task details and Drop remain available at any station
 through `heldTask`.
@@ -1163,8 +1160,7 @@ Keeper dialogue uses local references such as here unless the station name
 helps identify a destination.
 
 On the first ordinary docking, the Station welcome joins the common intro,
-the galaxy’s flavor and one specialty line, chosen from what the station's shop
-sells, in a single paragraph. Later dockings cycle
+the galaxy’s flavor and the specialty line, in a single paragraph. Later dockings cycle
 through the three shared return lines in order, tracked per station. The
 approved copy is in [Greeters](player-copy.md#greeters).
 
@@ -1654,7 +1650,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Laser is the starter weapon. The other weapons are Multi-Laser, Rapid
   Missile, Heavy Missile, Scattershot and Phaser, bought at station shops or found as rare drops, one
   more unlocked in each galaxy along the route; see
-  [Economy](economy.md#weapon-unlocks). The shared upgrade pickup, presented like Chibi's
+  [Economy](economy.md#shop-stock). The shared upgrade pickup, presented like Chibi's
   power-ups, gives its upgrade on collection (see
   [Economy](economy.md#earning-stardust)). A new weapon from it is equipped at
   once. Ada keeps her other owned weapons.

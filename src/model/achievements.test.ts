@@ -629,7 +629,7 @@ describe("earned loadout and combat milestones", () => {
       model.state.dialogue = null;
       model.state.economy.stardust = 100_000;
       const flight = model.state.flight!;
-      flight.levels.weapons.laser = galaxy === 1 ? 2 : 3;
+      flight.levels.weapons.laser = galaxy === 1 ? 1 : 3;
       for (const site of worldStationsNear(
         flightStationContext(flight),
         ECONOMY,
@@ -643,10 +643,10 @@ describe("earned loadout and combat milestones", () => {
         }
       }
       expect(model.buy(laser).kind).toBe("bought");
-      expect(model.state.achievements.earnedWeaponLevels?.laser).toBe(galaxy === 1 ? 3 : 4);
+      expect(model.state.achievements.earnedWeaponLevels?.laser).toBe(galaxy === 1 ? 2 : 4);
       const early = galaxy === 1;
       expect(view(model, "Fully Armed")).toMatchObject(
-        early ? { progress: { have: 3, need: 4 }, unlocked: false } : { unlocked: true },
+        early ? { progress: { have: 2, need: 4 }, unlocked: false } : { unlocked: true },
       );
       expect(model.cheat("unlockAllWeapons")).toBe(true);
       expect(model.cheat("maxWeaponLevels")).toBe(true);
@@ -657,9 +657,9 @@ describe("earned loadout and combat milestones", () => {
       expect(restoreSave(old)).not.toBeNull();
       const continued = relaunch(CONTENT, old);
       expect(view(continued, "Fully Armed").unlocked).toBe(!early);
-      expect(continued.state.achievements.earnedWeaponLevels).toEqual({ laser: early ? 3 : 4 });
+      expect(continued.state.achievements.earnedWeaponLevels).toEqual({ laser: early ? 2 : 4 });
       expect(continued.achievementNotice).toBeUndefined();
-      expect(rewindCampaign(old).achievements.earnedWeaponLevels).toEqual({ laser: early ? 3 : 4 });
+      expect(rewindCampaign(old).achievements.earnedWeaponLevels).toEqual({ laser: early ? 2 : 4 });
       expect(view(continued, "Complete Arsenal").progress).toEqual({
         have: early ? 0 : 1,
         need: 6,

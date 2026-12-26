@@ -5,6 +5,7 @@ import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -21,6 +22,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { shipTouches } from "./shipBody.ts";
+import { stationStock } from "./shop.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";
 import { flightWorldContext } from "./world/index.ts";
@@ -374,9 +376,9 @@ describe("unlocking the next galaxy", () => {
 });
 
 describe("galaxy two's holodisk", () => {
-  const ship = (model: GameModel) => model.shopRows("ship");
+  const gear = (model: GameModel) => model.shopGroups()![0].rows;
 
-  it("reserves an Equipment slot at the hub once the space quest is complete", () => {
+  it("takes the hub's last Gear slot once the space quest is complete", () => {
     expect(HOLODISKS.hubPrice).toBe(500);
     const model = questDone(2, ["hub", "miner", "visitors"]);
     expect(model.objective).toBe("Buy the holodisk in the Mining Hub’s Shop");
@@ -396,19 +398,15 @@ describe("galaxy two's holodisk", () => {
     model.interact();
     expect(model.state.docked).toBe("hub");
     const groups = model.shopGroups()!;
-    expect(new Set(groups.map(({ category }) => category)).size).toBe(2);
-    expect(
-      groups.find(({ category }) => category === "equipment")?.rows.length,
-    ).toBeLessThanOrEqual(4);
-    expect(ship(model)[0]).toEqual({
-      inUse: false,
+    expect(groups.map(({ category }) => category)).toEqual(["gear", "ammo"]);
+    const stock = stationStock(ECONOMY, ROUTE_POSITION[2], "hub").gear;
+    expect(gear(model).slice(0, -1)).toHaveLength(stock.length - 1);
+    expect(gear(model).at(-1)).toEqual({
       item: { kind: "holodisk" },
       level: null,
       owned: false,
       price: 500,
     });
-    // The holodisk is confined to Equipment.
-    expect(model.shopRows("weapons").some(({ item }) => item.kind === "holodisk")).toBe(false);
   });
 
   it("refuses while Ada is short of the price", () => {
@@ -447,7 +445,11 @@ describe("galaxy two's holodisk", () => {
     expect(model.state.progress[2].holodisk).toBe(true);
     expect(model.objective).toBe("Go home to Earth when ready");
     model.interact();
-    expect(ship(model)[0]).toMatchObject({ item: { kind: "holodisk" }, owned: true, price: null });
+    expect(gear(model).at(-1)).toMatchObject({
+      item: { kind: "holodisk" },
+      owned: true,
+      price: null,
+    });
     expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "refused", reason: "notForSale" });
     model.undock();
     resolveAtHome(model);

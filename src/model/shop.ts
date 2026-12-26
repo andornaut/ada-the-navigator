@@ -11,6 +11,7 @@ import {
 import { ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import type { LabelKey, Labels } from "../data/labels.ts";
 import type { Weapon } from "../data/types.ts";
+import { hashUnit } from "../lib/index.ts";
 import {
   readStationStockEntry,
   setStationStockEntry,
@@ -23,7 +24,7 @@ import {
   type StationStockSlot,
 } from "./stations/commerce/index.ts";
 import type { EconomyState } from "./types.ts";
-import { addPacks, addWeaponGrant, UPGRADE_WEAPONS } from "./weapons.ts";
+import { addPacks, addWeaponGrant } from "./weapons.ts";
 
 export type ShopItem =
   | { kind: "weapon"; weapon: UpgradeWeapon }
@@ -34,7 +35,6 @@ export type ShopItem =
   | { kind: "paint"; scheme: string }
   /** The galaxy's holodisk in the mining hub's shop (gameplay/economy.md). */
   | { kind: "holodisk" };
-export type ShopTab = "weapons" | "ship";
 export const SHIP_TRACKS: readonly UpgradeTrack[] = ["shield", "engine", "tractor", "radar"];
 
 export interface ShopRow {
@@ -43,8 +43,6 @@ export interface ShopRow {
   item: ShopItem;
   /** Owned weapons and paints, and fully upgraded tracks, are no longer for sale. */
   owned: boolean;
-  /** The paint scheme on Ada's ship; it shows In use instead of Owned. */
-  inUse: boolean;
   /** Ammunition already at capacity: the pack stays listed, greyed, and a purchase refuses. */
   full?: true;
   /** The next purchase's price, or null when not for sale. */
@@ -102,7 +100,6 @@ export function shopRow(
     const maxed = current >= max;
     const forSale = item.kind !== "weaponUpgrade" || weaponOwned(economy, item.weapon);
     return {
-      inUse: false,
       item,
       level: { current, max },
       owned: maxed,
@@ -112,7 +109,6 @@ export function shopRow(
   if (item.kind === "weapon") {
     const owned = economy.ownedWeapons.includes(item.weapon);
     return {
-      inUse: false,
       item,
       level: null,
       owned,
@@ -123,7 +119,6 @@ export function shopRow(
     // Only an owned weapon's ammunition is for sale, and it never sells out.
     const owned = economy.ownedWeapons.includes(item.weapon);
     return {
-      inUse: false,
       item,
       level: null,
       owned: false,
@@ -138,21 +133,19 @@ export function shopRow(
       (id) => id !== catalog.defaultPaint && economy.paints.includes(id),
     ).length;
     return {
-      inUse: economy.paint === item.scheme,
       item,
       level: null,
       owned,
       price: owned || !scheme ? null : (catalog.paintPrices[purchased] ?? null),
     };
   }
-  return { inUse: false, item, level: null, owned: false, price: null };
+  return { item, level: null, owned: false, price: null };
 }
 
-export type ShopRowState = "forSale" | "unaffordable" | "selectable" | "owned" | "inUse";
+export type ShopRowState = "forSale" | "unaffordable" | "owned";
 
 /**
- * How a row answers a tap: an owned paint scheme not in use is applied at once, an
- * item for sale opens the purchase confirmation, and unavailable offers draw greyed out.
+ * How a row shows: for sale, owned, or greyed out while Ada cannot buy it.
  */
 export function shopRowState(stardust: number, row: ShopRow): ShopRowState {
   if (row.purchased) {
@@ -161,128 +154,119 @@ export function shopRowState(stardust: number, row: ShopRow): ShopRowState {
   if (row.requiresWeapon || row.full) {
     return "unaffordable";
   }
-  if (row.inUse) {
-    return "inUse";
-  }
-  if (row.owned) {
-    return row.item.kind === "paint" ? "selectable" : "owned";
-  }
-  if (row.price === null) {
+  if (row.owned || row.price === null) {
     return "owned";
   }
   return row.price <= stardust ? "forSale" : "unaffordable";
 }
 
-/**
- * Whether the galaxy at route `position` sells an item (gameplay/economy.md "Weapon unlocks"): a
- * weapon, its levels or its ammunition once the route unlocks it there, Laser's levels
- * everywhere, and the Ship tab's items in every shop.
- */
-export function onSale(position: RoutePosition, item: ShopItem): boolean {
-  if (item.kind !== "ammo" && item.kind !== "weapon" && item.kind !== "weaponUpgrade") {
-    return true;
-  }
-  return item.weapon === "laser" || unlockedWeapons(position).includes(item.weapon);
-}
+/** An item of Gear: a weapon stands for itself and its later levels. */
+export type GearOffer = Exclude<StationOffer, { kind: "ammo" }>;
+type UpgradeOffer = Exclude<GearOffer, { kind: "paint" }>;
 
 /**
- * A tab's rows in the galaxy at route `position`. Weapons lists an ammunition row for each owned
- * upgrade weapon the galaxy has unlocked, then the upgrade weapons unlocked there, then an
- * upgrade row for Laser and each owned weapon unlocked there. Ship lists the upgrade tracks, then
- * the paint schemes.
+ * The weapons and equipment that the galaxy at route `position` sells and drops
+ * (gameplay/economy.md "Shop stock"). Its shops sell one paint besides.
  */
-export function shopRows(
+function upgradeBasket(position: RoutePosition): UpgradeOffer[] {
+  return [
+    { kind: "weaponUpgrade", weapon: "laser" },
+    ...unlockedWeapons(position).map((weapon) => ({ kind: "weapon", weapon }) as const),
+    ...SHIP_TRACKS.map((track) => ({ kind: "track", track }) as const),
+  ];
+}
+
+/** The galaxy's weapons and equipment with a step left for Ada, each as her next one. */
+export function upgradesLeft(
   catalog: EconomyCatalog,
   economy: EconomyState,
   position: RoutePosition,
-  tab: ShopTab,
-): ShopRow[] {
-  const items: ShopItem[] =
-    tab === "weapons"
-      ? [
-          ...UPGRADE_WEAPONS.filter((weapon) => weaponOwned(economy, weapon))
-            .map((weapon): ShopItem => ({ kind: "ammo", weapon }))
-            .filter((item) => onSale(position, item)),
-          ...UPGRADE_WEAPONS.map((weapon): ShopItem => ({ kind: "weapon", weapon })).filter(
-            (item) => onSale(position, item),
-          ),
-          ...(["laser", ...UPGRADE_WEAPONS] as const)
-            .filter((weapon) => weaponOwned(economy, weapon))
-            .map((weapon): ShopItem => ({ kind: "weaponUpgrade", weapon }))
-            .filter((item) => onSale(position, item)),
-        ]
-      : [
-          ...SHIP_TRACKS.map((track): ShopItem => ({ kind: "track", track })),
-          ...catalog.paintOrder.map((scheme): ShopItem => ({ kind: "paint", scheme })),
-        ];
-  return items.map((item) => shopRow(catalog, economy, item, position));
+): UpgradeOffer[] {
+  return upgradeBasket(position)
+    .map((item) => currentOffer(economy, item))
+    .filter((item) => shopRow(catalog, economy, item, position).price !== null);
+}
+
+/** Whether the galaxy at route `position` ever sells an item. */
+export function onSale(position: RoutePosition, item: StationOffer): boolean {
+  switch (item.kind) {
+    case "ammo":
+      return unlockedWeapons(position).includes(item.weapon);
+    case "paint":
+      return true;
+    default:
+      return upgradeBasket(position).some((offer) => offerIdentity(offer) === offerIdentity(item));
+  }
 }
 
 export interface StationStock {
   readonly ammo: readonly UpgradeWeapon[];
-  readonly equipment: readonly Extract<ShopItem, { kind: "track" | "paint" }>[];
-  readonly weapons: readonly Weapon[];
+  readonly gear: readonly GearOffer[];
 }
 
-/** Canonical catalogue order and route position select stock without consuming random draws. */
-function stockSlice<T>(items: readonly T[], position: RoutePosition, seed: number): T[] {
-  const count = 2 + (seed % 3);
+/**
+ * Chosen so that the ordinary stations inside each galaxy's charting circle stock its whole basket
+ * between them.
+ */
+const GEAR_SEED = 220;
+
+const paidPaints = (catalog: EconomyCatalog) =>
+  catalog.paintOrder.filter((scheme) => scheme !== catalog.defaultPaint);
+
+/**
+ * The galaxy's whole basket in a stable random order for `key`, each order equally likely: its
+ * weapons and equipment, and one paint in a random one of `schemes`, if there is any.
+ */
+function gearDraw(position: RoutePosition, schemes: readonly string[], key: string): GearOffer[] {
+  const scheme = schemes[Math.floor(schemes.length * hashUnit(GEAR_SEED, key, "colour"))];
+  const rank = (item: GearOffer) => hashUnit(GEAR_SEED, key, offerIdentity(item));
+  return [
+    ...upgradeBasket(position),
+    ...(scheme === undefined ? [] : [{ kind: "paint", scheme } as const]),
+  ].sort((a, b) => rank(a) - rank(b));
+}
+
+/** Two to four of the unlocked weapons, or all of them if fewer, by position and station. */
+function ammoStock(position: RoutePosition, stationId: string): UpgradeWeapon[] {
+  const weapons = unlockedWeapons(position);
+  const seed = stationShopSeed(`${stationId}:ammo`);
   return Array.from(
-    { length: Math.min(count, items.length) },
-    (_, index) => items[(position - 1 + (seed >>> 2) + index) % items.length]!,
+    { length: Math.min(2 + (seed % 3), weapons.length) },
+    (_, index) => weapons[(position - 1 + (seed >>> 2) + index) % weapons.length]!,
   );
 }
+
+/**
+ * What a station stocks before any purchase, whatever Ada owns: two to four basket items, each
+ * count equally likely, and its ammunition.
+ */
 export function stationStock(
   catalog: EconomyCatalog,
   position: RoutePosition,
   stationId: string,
 ): StationStock {
-  const eligible = unlockedWeapons(position);
+  const key = `${position}:${stationId}`;
+  const count = 2 + Math.floor(3 * hashUnit(GEAR_SEED, key, "count"));
   return {
-    ammo: stockSlice(eligible, position, stationShopSeed(`${stationId}:ammo`)),
-    equipment: stockSlice(
-      equipmentOffers(catalog),
-      position,
-      stationShopSeed(`${stationId}:equipment`),
-    ),
-    weapons: stockSlice<Weapon>(
-      ["laser", ...eligible],
-      position,
-      stationShopSeed(`${stationId}:weapons`),
-    ),
+    ammo: ammoStock(position, stationId),
+    gear: gearDraw(position, paidPaints(catalog), key).slice(0, count),
   };
 }
 
-function equipmentOffers(catalog: EconomyCatalog): StationStock["equipment"] {
-  return [
-    ...SHIP_TRACKS.map((track) => ({ kind: "track", track }) as const),
-    ...catalog.paintOrder
-      .filter((scheme) => scheme !== catalog.defaultPaint)
-      .map((scheme) => ({ kind: "paint", scheme }) as const),
-  ];
-}
-
-function weaponOffer(weapon: Weapon): StationOffer {
-  return weapon === "laser" ? { kind: "weaponUpgrade", weapon } : { kind: "weapon", weapon };
-}
-
-function currentOffer(economy: EconomyState, item: StationOffer): StationOffer {
+function currentOffer<Offer extends StationOffer>(
+  economy: EconomyState,
+  item: Offer,
+): Offer | Extract<ShopItem, { kind: "weaponUpgrade" }> {
   return item.kind === "weapon" && weaponOwned(economy, item.weapon)
     ? { kind: "weaponUpgrade", weapon: item.weapon }
     : item;
 }
 
 function stockOffers(stock: StationStock, category: StationStockCategory): readonly StationOffer[] {
-  switch (category) {
-    case "ammo":
-      return stock.ammo.map((weapon) => ({ kind: "ammo", weapon }));
-    case "equipment":
-      return stock.equipment;
-    default:
-      return stock.weapons.map(weaponOffer);
-  }
+  return category === "ammo" ? stock.ammo.map((weapon) => ({ kind: "ammo", weapon })) : stock.gear;
 }
 
+/** The basket item an offer stands for, whatever its level or colour. */
 function offerIdentity(item: StationOffer): string {
   switch (item.kind) {
     case "weapon":
@@ -293,7 +277,7 @@ function offerIdentity(item: StationOffer): string {
     case "track":
       return `track:${item.track}`;
     default:
-      return `paint:${item.scheme}`;
+      return "paint";
   }
 }
 
@@ -323,7 +307,6 @@ export function stationShopRows(
   return stockEntries(stock, category, visit).map(({ entry: { item, purchased } }) => {
     if (purchased) {
       return {
-        inUse: false,
         item,
         level: purchased.level,
         owned: true,
@@ -338,9 +321,11 @@ export function stationShopRows(
   });
 }
 
-const STOCK_CATEGORIES = ["ammo", "equipment", "weapons"] as const;
-
-/** Rotate only on docking, in stable slot and catalogue order. */
+/**
+ * On docking, replaces each bought Gear slot whose restock time has passed with a random basket
+ * item that Ada can buy and the shop does not show. The item just bought returns only when nothing
+ * else is left. The purchase seeds the draw.
+ */
 export function restockStationShop(
   catalog: EconomyCatalog,
   economy: EconomyState,
@@ -348,29 +333,27 @@ export function restockStationShop(
   stock: StationStock,
   visit: StationRestockVisit,
 ): void {
-  const weapons = unlockedWeapons(position);
-  const candidates = {
-    ammo: weapons.map((weapon): StationOffer => ({ kind: "ammo", weapon })),
-    equipment: equipmentOffers(catalog),
-    weapons: (["laser", ...weapons] as const).map(weaponOffer),
-  };
-  for (const category of STOCK_CATEGORIES) {
-    const entries = stockEntries(stock, category, visit);
-    const displayed = new Set(entries.map(({ entry }) => offerIdentity(entry.item)));
-    for (const { entry, slot } of entries) {
-      if (!entry.purchased || entry.purchased.availableAfter > visit.state.flightSeconds) {
-        continue;
-      }
-      const replacement = candidates[category].find(
-        (item) =>
-          !displayed.has(offerIdentity(item)) &&
-          shopRow(catalog, economy, currentOffer(economy, item), position).price !== null,
-      );
-      if (replacement) {
-        displayed.delete(offerIdentity(entry.item));
-        displayed.add(offerIdentity(replacement));
-        setStationStockEntry(visit, slot, { item: replacement });
-      }
+  const entries = stockEntries(stock, "gear", visit);
+  const displayed = new Set(entries.map(({ entry }) => offerIdentity(entry.item)));
+  for (const { entry, slot } of entries) {
+    const { item: bought, purchased } = entry;
+    if (!purchased || purchased.availableAfter > visit.state.flightSeconds) {
+      continue;
+    }
+    const order = gearDraw(
+      position,
+      paidPaints(catalog).filter((scheme) => !economy.paints.includes(scheme)),
+      `${position}:${visit.stationId}:${slot}:${offerIdentity(bought)}:${purchased.availableAfter}`,
+    )
+      .map((item) => currentOffer(economy, item))
+      .filter((item) => shopRow(catalog, economy, item, position).price !== null);
+    const replacement =
+      order.find((item) => !displayed.has(offerIdentity(item))) ??
+      order.find((item) => offerIdentity(item) === offerIdentity(bought));
+    if (replacement) {
+      displayed.delete(offerIdentity(bought));
+      displayed.add(offerIdentity(replacement));
+      setStationStockEntry(visit, slot, { item: replacement });
     }
   }
 }
@@ -387,14 +370,10 @@ export function stationStocks(
 }
 
 function findStockSlot(stock: StationStock, item: StationOffer, visit?: StationRestockVisit) {
-  const category =
-    item.kind === "ammo"
-      ? "ammo"
-      : item.kind === "track" || item.kind === "paint"
-        ? "equipment"
-        : "weapons";
-  return stockEntries(stock, category, visit).find(
-    ({ entry }) => offerIdentity(entry.item) === offerIdentity(item),
+  return stockEntries(stock, item.kind === "ammo" ? "ammo" : "gear", visit).find(
+    ({ entry }) =>
+      offerIdentity(entry.item) === offerIdentity(item) &&
+      (item.kind !== "paint" || (entry.item.kind === "paint" && entry.item.scheme === item.scheme)),
   );
 }
 

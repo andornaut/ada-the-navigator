@@ -3813,7 +3813,7 @@ try {
   await tapUse(CONTENT.labels.dock);
   await page.locator('[data-action="open-shop"]').waitFor({ state: "visible" });
   await page.locator('[data-action="open-shop"]').click();
-  // The Shop has no tabs: the hub reserves an Equipment slot for the holodisk.
+  // The Shop has no tabs: the holodisk takes the last slot of the hub's Gear.
   await page.getByText(CONTENT.labels.holodiskAbout, { exact: true }).waitFor({ state: "visible" });
   const hubSaved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   assert.equal(hubSaved.docked, "hub", "Dock at the hub opens its station card");
@@ -3844,14 +3844,14 @@ try {
   await tapPurchase("in the docked Shop");
   await closePurchase();
   // The hub's Shop offers the Shield upgrade, the row the update captures tap. A slot keeps a
-  // saved entry only once rotated or bought, so the save seeds the Shield into a shown Equipment
+  // saved entry only once rotated or bought, so the save seeds the Shield into a shown Gear
   // slot when the hub's own stock does not show it.
   const shieldItem = JSON.stringify({ kind: "track", track: "shield" });
   const hubSave = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), storageKey));
   if (!(await page.locator(`[data-shop-stock] [data-item='${shieldItem}']`).count())) {
     hubSave.stationRestock ??= { flightSeconds: 0, stations: {} };
     const hubStock = (hubSave.stationRestock.stations[JSON.stringify([2, "hub"])] ??= {});
-    hubStock["equipment:1"] = { item: JSON.parse(shieldItem) };
+    hubStock["gear:1"] = { item: JSON.parse(shieldItem) };
   }
   const hubDocked = JSON.stringify(hubSave);
   const hubViewport = page.viewportSize();

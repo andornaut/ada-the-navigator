@@ -222,7 +222,8 @@ Upgrades are sold at stations and are also rare drops, at the same rates in
 every galaxy. Destroyed small ships and ordinary heavies use the upgrade chances
 in the enemy table above, and heavies' upgrade drops are exclusive. Rocks never
 drop an upgrade. An upgrade drop gives one level, as buying the next level does,
-and only something Ada can still use. The game picks a category, then an item
+and only an item and level in the galaxy's [basket](#shop-stock) that Ada can still
+use. The game picks a category, then an item
 within it. Weapons, Shield, Engine tuning, Tractor beam and Radar have equal relative
 weight. Paint is shop-only and never enters the upgrade pool. Removing only
 Paint renormalizes the remaining category weights without changing their ratios;
@@ -231,8 +232,7 @@ this does not select new absolute weight values:
 - Weapons: one weapon's next step, the weapon itself with its starting
   ammunition if Ada does not own it, otherwise its next level. Each weapon is
   half as likely as the one before it, with the weights in the table below.
-  Only the weapons unlocked in the galaxy Ada is in take part (see
-  [Weapon unlocks](#weapon-unlocks)).
+  Only the weapons in the basket of the galaxy Ada is in take part.
 - Shield: its next level.
 - Engine tuning: its next level.
 - Tractor beam: its next level.
@@ -393,18 +393,11 @@ normal docking opens the Station welcome with the keeper's paragraph and the
 available service actions (see [Species and
 greeters](rules.md#species-and-greeters)). Every station offers Jobs (with its
 Projects pane once unlocked), Trade and a Shop. Every shop has two stock
-panes, without tabs, scrolling or pagination: Weapons or Equipment on the left
-and Ammo, which every shop sells, on the right. An ordinary station's left pane
-alternates by station cell like a checkerboard: Weapons when the cell's x + y +
-galaxy number is even, Equipment when it is odd. Named story stations sell
-Equipment. Each galaxy has a shop selling Weapons and one selling Equipment
-within the near-start shop distance of its flight start. Equipment includes ship
-upgrades and paint. Select initial offer identities from stable station identity
-and the galaxy catalogue, independently of balance, ownership and ammunition
-counts. Each pane shows two to four distinct eligible offers, or all eligible
-offers if fewer than two exist. Sunflower's Ammo pane only offers Multi-Laser
-ammunition. The Cartwheel mining hub reserves one Equipment slot for its
-mandatory holodisk whenever the story allows that purchase. Every station has an
+panes, without tabs, scrolling or pagination: Gear on the left and Ammo on the
+right. Gear follows [Shop stock](#shop-stock). The Ammo pane shows two to four of
+the weapons unlocked in the galaxy, or all of them if fewer than two are, fixed
+by stable station identity. At least two shops lie within the near-start shop
+distance of each galaxy's flight start. Every station has an
 individual keeper identity and galaxy-specific welcome variants. The card's
 close X, an outside tap, back and Escape all undock.
 
@@ -413,26 +406,47 @@ close X, an outside tap, back and Escape all undock.
 Shop, Jobs and Projects are Station pages in a Large modal. Donation confirmations use a Small
 card over Projects.
 
-### Weapon unlocks
+### Shop stock
 
-Weapons unlock along the route, one per galaxy. The galaxy Ada is in sets what
-its shops sell and what its upgrade drops give: the weapons unlocked there and
-their available upgrades in shops that sell Weapons, and their ammunition in
-shops that sell Ammo. Laser upgrades are eligible in every galaxy up to the
-local level cap for new upgrades. Level 4 weapon and equipment upgrades become
-available in Cartwheel and remain available in Phantom. The same local gate
-applies to purchases and upgrade pickups. Ada keeps and can use a level 4
-upgrade when she returns to an earlier galaxy. Ammo packs drop for
-every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
+Each galaxy has one basket of items, which sets what its shops sell and what its
+upgrade drops give. It holds the weapons and levels in the table below, and in
+every galaxy Engine, Shield, Tractor beam, Radar and Paint.
 
-| Position | Galaxy    | Unlocks       |
-| -------: | --------- | ------------- |
-|        1 | Sunflower | Multi-Laser   |
-|        2 | Whirlpool | Rapid Missile |
-|        3 | Needle    | Heavy Missile |
-|        4 | Andromeda | Scattershot   |
-|        5 | Cartwheel | Phaser        |
-|        6 | Phantom   | Nothing new   |
+| Position | Galaxy    | Weapons               | Highest level sold or dropped |
+| -------: | --------- | --------------------- | ----------------------------: |
+|        1 | Sunflower | Laser, Multi-Laser    |                             2 |
+|        2 | Whirlpool | Adds Rapid Missile    |                             2 |
+|        3 | Needle    | Adds Heavy Missile    |                             3 |
+|        4 | Andromeda | Adds Scattershot      |                             3 |
+|        5 | Cartwheel | Adds Phaser           |                             4 |
+|        6 | Phantom   | The same as Cartwheel |                             4 |
+
+- **Items:** a shop's Gear pane offers a random number of different items from
+  its galaxy's basket, in the table below. Every basket item has the same chance.
+  The pick is fixed per station and ignores Ada's
+  balance and what she owns.
+- **Weapons and equipment:** one basket item is one weapon or one equipment
+  track. A weapon Ada does not own is sold itself; an owned weapon or a track is
+  sold as its next level, up to the galaxy's highest level.
+- **Paint:** one basket item, whatever its colour. Its colour is a random one of
+  the five paid schemes, whatever Ada owns, and stays the same until the slot
+  restocks. A scheme she owns shows “Owned”, like any other item.
+- **Restock:** a bought slot later offers another random item from the basket
+  that Ada can buy, different from the shop's other items. It offers the item just bought again only when nothing else is
+  left. The draw is saved, so reloading does not change it.
+- **Coverage:** at least one shop in each galaxy sells each item in its basket,
+  before any purchase.
+- **Mining hub:** while the story allows the holodisk's purchase, the holodisk
+  takes the last slot of the Cartwheel hub's Gear pane.
+- **Earlier galaxies:** Ada keeps and uses everything she owns in every galaxy,
+  above its highest level too. [Ammo packs](#ammunition) drop for every weapon she
+  owns, in any galaxy.
+
+| Items in a Gear pane | Chance |
+| -------------------: | -----: |
+|                    2 |    1/3 |
+|                    3 |    1/3 |
+|                    4 |    1/3 |
 
 ### Prices
 
@@ -474,8 +488,8 @@ unowned weapon's purchase price equals its level 2 upgrade price.
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
-slot marked “Owned.” After the restock interval, docking can replace it with
-a distinct eligible offer in the same category. If none is eligible, the slot
+slot marked “Owned.” After the restock interval, docking replaces it by
+[Shop stock](#shop-stock). If nothing is eligible, the slot
 stays “Owned” and tries again on a later docking. Time paused, docked, hidden
 or offline does not count. Each galaxy, station and slot tracks its own
 rotation. Ammunition never sells out or starts a slot rotation.
@@ -484,7 +498,7 @@ rotation. Ammunition never sells out or starts a slot rotation.
 | ---------------------------- | ----------: |
 | Restock time (active flight) | 300 seconds |
 
-Ownership, shop categories, prices and the one-time story
+Ownership, prices and the one-time story
 holodisk follow their existing rules. Restocking never buys gear for Ada.
 Names, prices and unlocks follow the canonical catalogue.
 
@@ -508,9 +522,7 @@ restock. The purchase detail describes the offered level. The Cartwheel hub's
 story offer uses “Holodisk” and “Restores part of Astra's memory.” while available.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
-Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. Selecting
-an owned scheme from selectable Shop stock applies it directly. The equipped
-scheme in live stock shows “In use”. A purchased slot shows “Owned” until
+Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. A purchased slot shows “Owned” until
 restock. The five paid schemes cost by purchase order (table below), whichever
 scheme Ada chooses next. Classic stays free and does not advance that order.
 In Paused → Ship → Equipment, the paint button shows the current swatch and name
@@ -639,6 +651,13 @@ upgrade. At maximum level, keep the item description and show `detailMaxed`
 | Engine tuning | "Each level raises top speed and improves acceleration and turning."   |
 | Tractor beam  | "Each level pulls pickups from farther away and draws them in faster." |
 | Radar         | "Each level spots ships and places from farther away."                 |
+
+| Equipment     | Description                                                       |
+| ------------- | ----------------------------------------------------------------- |
+| Shield        | "Absorbs damage and recharges after a quiet stretch."             |
+| Engine tuning | "Raises your top speed and helps you accelerate and turn faster." |
+| Tractor beam  | "Pulls nearby pickups toward your ship."                          |
+| Radar         | "Spots ships and places around you."                              |
 
 ## Donations
 

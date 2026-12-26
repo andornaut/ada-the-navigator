@@ -594,9 +594,7 @@ export function buildScene(scene: UiContext): void {
     rows,
   }: NonNullable<ReturnType<GameModel["shopGroups"]>>[number]) => ({
     category,
-    label: label(
-      ({ ammo: "ammo", equipment: "equipment", weapons: "shopWeapons" } as const)[category],
-    ),
+    label: label(category === "gear" ? "shopGear" : "ammo"),
     offers: rows.map(stationOfferRow),
   });
   // The conversation box never pauses play; a tap dismisses it.
@@ -680,7 +678,6 @@ export function buildScene(scene: UiContext): void {
       communityProjects: label("communityProjects"),
       confirmBuy: label("confirmBuy"),
       continue: label("continue"),
-      inUse: label("inUse"),
       jobAccept: label("jobAccept"),
       jobActive: label("jobActive"),
       jobBoard: label("jobBoard"),
@@ -695,8 +692,6 @@ export function buildScene(scene: UiContext): void {
       repeatable: label("repeatable"),
       shipPaint: label("shipPaint"),
       shop: label("shop"),
-      shopShip: label("shopShip"),
-      shopWeapons: label("shopWeapons"),
       station: label("station"),
       stationWelcome: label("stationWelcome"),
       undock: label("undock"),
@@ -780,12 +775,6 @@ export function buildScene(scene: UiContext): void {
             ? "forSale"
             : "unaffordable",
       })),
-    select: (key) => {
-      const chosen = item(key);
-      if (chosen.kind === "paint") {
-        apply(() => scene.model.selectPaint(chosen.scheme));
-      }
-    },
     services: () => stationServices(scene),
     shopGroups: () => {
       const groups = scene.model.shopGroups();

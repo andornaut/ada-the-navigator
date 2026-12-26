@@ -118,9 +118,9 @@ import { pendingPhantomEncounterUnshared } from "../model/phantom/pending/index.
 import { validPhantomFlight, validPhantomProgress } from "../model/phantom/state/index.ts";
 import {
   STATION_RESTOCK_SECONDS,
+  STATION_SHOP,
   type StationOffer,
   type StationRestockState,
-  stationShop,
 } from "../model/stations/commerce/index.ts";
 import { HUB_STATION, namesSavedStation } from "../model/stations/index.ts";
 import {
@@ -1259,7 +1259,7 @@ function purchasedStock(
   return (
     isRecord(level) &&
     Object.keys(level).length === 2 &&
-    (level.max === 3 || level.max === localMax) &&
+    level.max === localMax &&
     isFiniteNumber(level.current) &&
     Number.isInteger(level.current) &&
     level.current >= 2 &&
@@ -1302,7 +1302,6 @@ function validStationRestock(
     ) {
       return false;
     }
-    const categories = stationShop(galaxy, id);
     const position = ROUTE_POSITION[galaxy];
     const stock = stationStock(ECONOMY, position, id);
     for (const [slot, entry] of Object.entries(slots)) {
@@ -1310,15 +1309,9 @@ function validStationRestock(
         return false;
       }
       const { item } = entry;
-      const category =
-        item.kind === "ammo"
-          ? "ammo"
-          : item.kind === "paint" || item.kind === "track"
-            ? "equipment"
-            : "weapons";
+      const category = item.kind === "ammo" ? "ammo" : "gear";
       const index = Number(slot.split(":")[1]);
       if (
-        !categories.includes(category) ||
         !Number.isInteger(index) ||
         index < 0 ||
         index >= stock[category].length ||
@@ -1331,14 +1324,14 @@ function validStationRestock(
     const visit = { galaxy, state: value as unknown as StationRestockState, stationId: id };
     const visibleStock =
       galaxy === 2 && id === HUB_STATION && progress[galaxy].questComplete
-        ? { ...stock, equipment: stock.equipment.slice(0, 3) }
+        ? { ...stock, gear: stock.gear.slice(0, -1) }
         : stock;
-    for (const category of categories) {
+    for (const category of STATION_SHOP) {
       const rows = stationShopRows(ECONOMY, economy, visibleStock, category, visit);
       const identities = rows.map(({ item }) =>
         item.kind === "weapon" || item.kind === "weaponUpgrade"
           ? item.weapon
-          : JSON.stringify(item, ["kind", "scheme", "track", "weapon"]),
+          : JSON.stringify(item, ["kind", "track", "weapon"]),
       );
       if (new Set(identities).size !== rows.length) {
         return false;

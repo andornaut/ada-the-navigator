@@ -16,6 +16,7 @@ import { CHUNK_CATALOG } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, UPGRADE_PRICE_FACTOR, type UpgradeWeapon } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { isLabelKey } from "../data/labels.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -45,11 +46,13 @@ import {
   packCount,
   requestPurchase,
   selectPaint,
+  type ShopItem,
   shopRow,
-  shopRows,
   shopRowState,
+  type StationShopVisit,
   weaponName,
 } from "./shop.ts";
+import { newStationRestock } from "./stations/commerce/index.ts";
 import type { EconomyState, FlightEvent, FlightInput, FlightState, SpaceObject } from "./types.ts";
 import { newEconomy, noLevels, shipTuning } from "./upgrades.ts";
 import { collectWeapon, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
@@ -1658,66 +1661,34 @@ describe("shop purchases", () => {
   /** Phantom's route position, where every weapon is unlocked. */
   const PHANTOM = 6;
 
-  it("lists weapons, an upgrade row for Laser and each owned weapon, and owned ammunition", () => {
+  it("prices each weapon, Laser's next level and an owned weapon's, and its starting ammo", () => {
     const economy = rich();
-    expect(shopRows(ECONOMY, economy, PHANTOM, "weapons")).toEqual([
-      {
-        inUse: false,
-        item: { kind: "weapon", weapon: "multiLaser" },
+    const row = (item: ShopItem) => shopRow(ECONOMY, economy, item, PHANTOM);
+    expect(UPGRADE_WEAPONS.map((weapon) => row({ kind: "weapon", weapon }))).toEqual(
+      [400, 500, 600, 800, 1000].map((price, index) => ({
+        item: { kind: "weapon", weapon: UPGRADE_WEAPONS[index] },
         level: null,
         owned: false,
-        price: 400,
-      },
-      {
-        inUse: false,
-        item: { kind: "weapon", weapon: "rapidMissile" },
-        level: null,
-        owned: false,
-        price: 500,
-      },
-      {
-        inUse: false,
-        item: { kind: "weapon", weapon: "heavyMissile" },
-        level: null,
-        owned: false,
-        price: 600,
-      },
-      {
-        inUse: false,
-        item: { kind: "weapon", weapon: "scattershot" },
-        level: null,
-        owned: false,
-        price: 800,
-      },
-      {
-        inUse: false,
-        item: { kind: "weapon", weapon: "phaser" },
-        level: null,
-        owned: false,
-        price: 1000,
-      },
-      {
-        inUse: false,
-        item: { kind: "weaponUpgrade", weapon: "laser" },
-        level: { current: 1, max: 4 },
-        owned: false,
-        price: 400,
-      },
-    ]);
+        price,
+      })),
+    );
+    expect(row({ kind: "weaponUpgrade", weapon: "laser" })).toEqual({
+      item: { kind: "weaponUpgrade", weapon: "laser" },
+      level: { current: 1, max: 4 },
+      owned: false,
+      price: 400,
+    });
     expect(buy(ECONOMY, { kind: "weapon", weapon: "multiLaser" }, economy)).toEqual({
       kind: "bought",
       price: 400,
     });
-    const rows = shopRows(ECONOMY, economy, PHANTOM, "weapons");
-    // The owned weapon's ammunition row leads the tab, before the weapon rows.
-    expect(rows[1]).toMatchObject({ owned: true, price: null });
-    expect(rows.at(-1)).toMatchObject({ item: { kind: "weaponUpgrade", weapon: "multiLaser" } });
-    expect(rows[0]).toEqual({
-      inUse: false,
-      item: { kind: "ammo", weapon: "multiLaser" },
-      level: null,
+    expect(row({ kind: "weapon", weapon: "multiLaser" })).toMatchObject({
+      owned: true,
+      price: null,
+    });
+    expect(row({ kind: "weaponUpgrade", weapon: "multiLaser" })).toMatchObject({
+      level: { current: 1, max: 4 },
       owned: false,
-      price: ECONOMY.ammo.packPrice,
     });
     expect(economy.stardust).toBe(4600);
     expect(economy.ownedWeapons).toEqual(["multiLaser"]);
@@ -1758,35 +1729,36 @@ describe("shop purchases", () => {
     [{ kind: "track", track: "engine" }, [350, 700]],
     [{ kind: "track", track: "tractor" }, [250, 500]],
   ] as const)(
-    "prices levels 2 and 3 of %j and stops at level 3 in early galaxies",
+    "prices levels 2 and 3 of %j and stops at level 3 in Needle and Andromeda",
     (item, prices) => {
       const economy = rich();
+      const at = (): StationShopVisit => ({
+        galaxy: 4,
+        state: newStationRestock(),
+        stationId: "station:1,2",
+        stock: { ammo: [], gear: [item] },
+      });
       let spent = 0;
-      const tab = item.kind === "track" ? "ship" : "weapons";
       prices.forEach((price, index) => {
-        expect(shopRows(ECONOMY, economy, 1, tab)).toContainEqual({
-          inUse: false,
+        expect(shopRow(ECONOMY, economy, item, ROUTE_POSITION[4])).toEqual({
           item,
           level: { current: index + 1, max: 3 },
           owned: false,
           price,
         });
-        expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price });
+        expect(buy(ECONOMY, item, economy, at())).toEqual({ kind: "bought", price });
         spent += price;
       });
-      expect(shopRows(ECONOMY, economy, 1, tab)).toContainEqual({
-        inUse: false,
+      expect(shopRow(ECONOMY, economy, item, ROUTE_POSITION[4])).toEqual({
         item,
         level: { current: 3, max: 3 },
         owned: true,
         price: null,
       });
       expect(economy.stardust).toBe(5000 - spent);
-      expect(requestPurchase(ECONOMY, economy, item)).toEqual({
-        kind: "refused",
-        reason: "notForSale",
-      });
-      expect(buy(ECONOMY, item, economy)).toEqual({ kind: "refused", reason: "notForSale" });
+      const refused = { kind: "refused", reason: "notForSale" };
+      expect(requestPurchase(ECONOMY, economy, item, at())).toEqual(refused);
+      expect(buy(ECONOMY, item, economy, at())).toEqual(refused);
     },
   );
 
@@ -1826,17 +1798,17 @@ describe("shop purchases", () => {
     ).toEqual({ kind: "refused", reason: "notForSale" });
   });
 
-  it("starts every paid paint at 1500 and keeps Classic free, owned and in use", () => {
+  it("starts every paid paint at 1500 and keeps Classic free and owned", () => {
     const economy = rich(1535);
     const paints = () =>
-      shopRows(ECONOMY, economy, PHANTOM, "ship").filter((row) => row.item.kind === "paint");
-    expect(paints().map((row) => [row.item, row.owned, row.inUse, row.price])).toEqual([
-      [{ kind: "paint", scheme: "classic" }, true, true, null],
-      [{ kind: "paint", scheme: "cobalt" }, false, false, 1500],
-      [{ kind: "paint", scheme: "seafoam" }, false, false, 1500],
-      [{ kind: "paint", scheme: "graphite" }, false, false, 1500],
-      [{ kind: "paint", scheme: "iris" }, false, false, 1500],
-      [{ kind: "paint", scheme: "amber" }, false, false, 1500],
+      ECONOMY.paintOrder.map((scheme) => shopRow(ECONOMY, economy, { kind: "paint", scheme }));
+    expect(paints().map((row) => [row.item, row.owned, row.price])).toEqual([
+      [{ kind: "paint", scheme: "classic" }, true, null],
+      [{ kind: "paint", scheme: "cobalt" }, false, 1500],
+      [{ kind: "paint", scheme: "seafoam" }, false, 1500],
+      [{ kind: "paint", scheme: "graphite" }, false, 1500],
+      [{ kind: "paint", scheme: "iris" }, false, 1500],
+      [{ kind: "paint", scheme: "amber" }, false, 1500],
     ]);
     expect(selectPaint(ECONOMY, "cobalt", economy)).toBe(false);
     expect(buy(ECONOMY, { kind: "paint", scheme: "cobalt" }, economy)).toEqual({
@@ -1844,8 +1816,8 @@ describe("shop purchases", () => {
       price: 1500,
     });
     expect(economy).toMatchObject({ paint: "cobalt", paints: ["classic", "cobalt"], stardust: 35 });
-    expect(paints()[0]).toMatchObject({ inUse: false, owned: true });
-    expect(paints()[1]).toMatchObject({ inUse: true, owned: true, price: null });
+    expect(paints()[0]).toMatchObject({ owned: true });
+    expect(paints()[1]).toMatchObject({ owned: true, price: null });
     // An owned scheme goes into use at once, with no purchase.
     expect(selectPaint(ECONOMY, "classic", economy)).toBe(true);
     expect(economy).toMatchObject({ paint: "classic", stardust: 35 });
@@ -1881,8 +1853,8 @@ describe("shop purchases", () => {
     }
     expect(model.state.economy.stardust).toBe(0);
     expect(
-      shopRows(ECONOMY, model.state.economy, PHANTOM, "ship")
-        .filter(({ item }) => item.kind === "paint")
+      ECONOMY.paintOrder
+        .map((scheme) => shopRow(ECONOMY, model.state.economy, { kind: "paint", scheme }))
         .every(({ owned, price }) => owned && price === null),
     ).toBe(true);
   });
@@ -1909,45 +1881,25 @@ describe("shop purchases", () => {
     });
   });
 
-  it("sets each row's tap behaviour from ownership, use and the balance", () => {
+  it("sets each row's state from ownership, the level cap and the balance", () => {
     const economy = rich(400);
     economy.paints.push("iris");
-    const states = (tab: "weapons" | "ship") =>
-      shopRows(ECONOMY, economy, PHANTOM, tab).map((row) => shopRowState(economy.stardust, row));
-    // Multi-Laser, Rapid Missile, Heavy Missile, Scattershot, Phaser, then the Laser upgrade.
-    expect(states("weapons")).toEqual([
-      "forSale",
-      "unaffordable",
-      "unaffordable",
-      "unaffordable",
-      "unaffordable",
-      "forSale",
-    ]);
-    // Shield, engine, tractor, radar; then Classic, Cobalt, Obsidian, Crimson, Iris and Amber.
-    expect(states("ship")).toEqual([
-      "unaffordable",
-      "forSale",
-      "forSale",
-      "forSale",
-      "inUse",
-      "unaffordable",
-      "unaffordable",
-      "unaffordable",
-      "selectable",
-      "unaffordable",
-    ]);
+    const state = (item: ShopItem) =>
+      shopRowState(economy.stardust, shopRow(ECONOMY, economy, item, PHANTOM));
+    expect(state({ kind: "weapon", weapon: "multiLaser" })).toBe("forSale");
+    expect(state({ kind: "weapon", weapon: "rapidMissile" })).toBe("unaffordable");
+    expect(state({ kind: "weaponUpgrade", weapon: "laser" })).toBe("forSale");
+    expect(state({ kind: "track", track: "shield" })).toBe("unaffordable");
+    expect(state({ kind: "track", track: "tractor" })).toBe("forSale");
+    expect(state({ kind: "paint", scheme: "cobalt" })).toBe("unaffordable");
+    // An owned paint shows Owned, on Ada's ship or not.
+    expect(state({ kind: "paint", scheme: "classic" })).toBe("owned");
+    expect(state({ kind: "paint", scheme: "iris" })).toBe("owned");
     economy.stardust = 40;
-    expect(states("ship").slice(5)).toEqual([
-      "unaffordable",
-      "unaffordable",
-      "unaffordable",
-      "selectable",
-      "unaffordable",
-    ]);
     economy.levels.tractor = 3;
-    expect(states("ship")[2]).toBe("unaffordable");
+    expect(state({ kind: "track", track: "tractor" })).toBe("unaffordable");
     economy.levels.tractor = 4;
-    expect(states("ship")[2]).toBe("owned");
+    expect(state({ kind: "track", track: "tractor" })).toBe("owned");
   });
 
   it("shows a weapon's one-line description or a pack's size in the buy confirm", () => {

@@ -66,9 +66,7 @@ function dock(model: GameModel): void {
 
 /** Buys the first shop row on sale and returns its price. */
 function buyFirst(model: GameModel): number {
-  const row = [...model.shopRows("weapons"), ...model.shopRows("ship")].find(
-    ({ item }) => model.requestPurchase(item).kind === "confirm",
-  );
+  const row = model.shopRows().find(({ item }) => model.requestPurchase(item).kind === "confirm");
   const result = model.buy(row!.item);
   expect(result.kind).toBe("bought");
   return result.kind === "bought" ? result.price : 0;

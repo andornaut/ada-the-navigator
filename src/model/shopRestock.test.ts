@@ -28,11 +28,12 @@ function shop() {
     stationId: "station:1,2",
     stock: {
       ammo: ["multiLaser"],
-      equipment: [
+      gear: [
+        { kind: "weapon", weapon: "multiLaser" },
+        { kind: "weaponUpgrade", weapon: "laser" },
         { kind: "track", track: "engine" },
         { kind: "track", track: "shield" },
       ],
-      weapons: ["multiLaser", "laser"],
     },
   };
   return { economy, visit };
@@ -57,7 +58,7 @@ describe("shop stock purchases", () => {
 
     // A subsequent upgrade elsewhere cannot change this station's purchased level.
     economy.levels.weapons.laser++;
-    const [weaponRow, laserRow] = stationShopRows(ECONOMY, economy, visit.stock, "weapons", visit);
+    const [weaponRow, laserRow] = stationShopRows(ECONOMY, economy, visit.stock, "gear", visit);
     expect(weaponRow).toMatchObject({ item: weapon, level: null, owned: true, price: null });
     expect(shopRowState(economy.stardust, weaponRow!)).toBe("owned");
     expect(laserRow).toMatchObject({
@@ -68,7 +69,7 @@ describe("shop stock purchases", () => {
     });
   });
 
-  it("blocks a level-four offer before Cartwheel and freezes the purchased level in Cartwheel", () => {
+  it("blocks a level-four offer in Sunflower and freezes the purchased level in Cartwheel", () => {
     const { economy, visit } = shop();
     const laser = { kind: "weaponUpgrade", weapon: "laser" } as const;
     economy.levels.weapons.laser = 3;
@@ -83,12 +84,12 @@ describe("shop stock purchases", () => {
       price: 1600,
     });
     expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({ kind: "bought", price: 1600 });
-    expect(stationShopRows(ECONOMY, economy, visit.stock, "weapons", cartwheel)[1]).toMatchObject({
+    expect(stationShopRows(ECONOMY, economy, visit.stock, "gear", cartwheel)[1]).toMatchObject({
       item: laser,
       level: { current: 4, max: 4 },
       purchased: true,
     });
-    expect(stationShopRows(ECONOMY, economy, visit.stock, "weapons", visit)[1]).toMatchObject({
+    expect(stationShopRows(ECONOMY, economy, visit.stock, "gear", visit)[1]).toMatchObject({
       item: laser,
       level: { current: 4, max: 4 },
       owned: true,
@@ -100,31 +101,69 @@ describe("shop stock purchases", () => {
     });
   });
 
-  it("rotates a persisted slot at 300 flight seconds only when docking, without duplicating stock", () => {
+  it("restocks a persisted slot at 300 flight seconds only when docking, from the save's draw", () => {
     const { economy, visit } = shop();
     const engine = { kind: "track", track: "engine" } as const;
-    const tractor = { kind: "track", track: "tractor" } as const;
-    const shield = { kind: "track", track: "shield" } as const;
     expect(buy(ECONOMY, engine, economy, visit).kind).toBe("bought");
     advanceStationRestock(visit.state, 125);
 
     const saved: StationRestockState = JSON.parse(JSON.stringify(visit.state));
     const continued = { ...visit, state: saved };
-    const rows = () => stationShopRows(ECONOMY, economy, continued.stock, "equipment", continued);
+    const rows = () => stationShopRows(ECONOMY, economy, continued.stock, "gear", continued);
+    const items = () => rows().map(({ item }) => item);
+    const before = items();
     advanceStationRestock(saved, 174.75);
     restockStationShop(ECONOMY, economy, 1, continued.stock, continued);
-    expect(rows().map(({ item }) => item)).toEqual([engine, shield]);
-    expect(shopRowState(economy.stardust, rows()[0]!)).toBe("owned");
+    expect(items()).toEqual(before);
+    expect(shopRowState(economy.stardust, rows()[2]!)).toBe("owned");
 
     advanceStationRestock(saved, 0.25);
-    expect(rows().map(({ item }) => item)).toEqual([engine, shield]);
+    expect(items()).toEqual(before);
+    const again: StationRestockState = JSON.parse(JSON.stringify(saved));
     restockStationShop(ECONOMY, economy, 1, continued.stock, continued);
-    expect(rows().map(({ item }) => item)).toEqual([tractor, shield]);
-    expect(rows()[0]?.price).toBe(ECONOMY.trackPrices.tractor[0]);
-    expect(stationStocks(continued.stock, tractor, continued)).toBe(true);
+    const restocked = rows()[2]!;
+    expect(items()).toEqual(before.map((item, index) => (index === 2 ? restocked.item : item)));
+    expect(before).not.toContainEqual(restocked.item);
+    expect(restocked.price).not.toBeNull();
+    // The same save restocks the same item.
+    restockStationShop(ECONOMY, economy, 1, continued.stock, { ...continued, state: again });
+    expect(again).toEqual(saved);
+    expect(stationStocks(continued.stock, restocked.item, continued)).toBe(true);
     expect(requestPurchase(ECONOMY, economy, engine, continued).kind).toBe("refused");
-    expect(buy(ECONOMY, tractor, economy, continued).kind).toBe("bought");
-    expect(economy.levels.engine).toBe(2);
+    expect(buy(ECONOMY, restocked.item, economy, continued).kind).toBe("bought");
+  });
+
+  it("restocks only what Ada can buy, the item just bought only when nothing else is left", () => {
+    const { economy, visit: initial } = shop();
+    const shield = { kind: "track", track: "shield" } as const;
+    const visit = { ...initial, galaxy: 4 as const, stock: { ammo: [], gear: [shield] } };
+    economy.stardust = 1_000_000;
+    economy.ownedWeapons = ["multiLaser", "rapidMissile", "heavyMissile"];
+    for (const weapon of ["laser", ...economy.ownedWeapons] as const) {
+      economy.levels.weapons[weapon] = 3;
+    }
+    Object.assign(economy.levels, { engine: 3, tractor: 3 });
+    economy.paints = ECONOMY.paintOrder.filter((scheme) => scheme !== "iris");
+    const restocked = () => {
+      const [row] = stationShopRows(ECONOMY, economy, visit.stock, "gear", visit);
+      expect(buy(ECONOMY, row!.item, economy, visit).kind).toBe("bought");
+      advanceStationRestock(visit.state, STATION_RESTOCK_SECONDS);
+      restockStationShop(ECONOMY, economy, 3, visit.stock, visit);
+      return stationShopRows(ECONOMY, economy, visit.stock, "gear", visit)[0]!;
+    };
+    const radar = restocked();
+    // The Radar and the one colour Ada lacks are left beside the Shield just bought.
+    expect([
+      { kind: "track", track: "radar" },
+      { kind: "paint", scheme: "iris" },
+    ]).toContainEqual(radar.item);
+    economy.levels.radar = 3;
+    economy.paints = [...ECONOMY.paintOrder];
+    setStationStockEntry(visit, "gear:0", { item: shield });
+    economy.levels.shield = 1;
+    expect(restocked()).toMatchObject({ item: shield, level: { current: 2, max: 3 }, price: 900 });
+    // Nothing is left once the last level is bought: the slot stays Owned.
+    expect(restocked()).toMatchObject({ item: shield, owned: true, purchased: true });
   });
 
   it("keeps an ammo row buyable after every purchase and never rotates it", () => {
@@ -144,7 +183,6 @@ describe("shop stock purchases", () => {
       });
       expect(economy.ammo.multiLaser).toBe(count * ECONOMY.ammo.pack.multiLaser);
       expect(rows()[0]).toEqual({
-        inUse: false,
         item: ammo,
         level: null,
         owned: false,
@@ -190,24 +228,30 @@ describe("shop stock purchases", () => {
       reason: "notForSale",
     });
   });
-  it("keeps a purchased paint owned after replacing its stock slot", () => {
+  it("shows a paint Owned once Ada has its colour, and sells only the colour shown", () => {
     const { economy, visit: initial } = shop();
     const paint = { kind: "paint", scheme: "cobalt" } as const;
     const visit: StationShopVisit = {
       ...initial,
-      stock: { ...initial.stock, equipment: [paint, ...initial.stock.equipment] },
+      stock: { ...initial.stock, gear: [paint, ...initial.stock.gear.slice(1)] },
     };
-    expect(buy(ECONOMY, paint, economy, visit).kind).toBe("bought");
-    const rows = () => stationShopRows(ECONOMY, economy, visit.stock, "equipment", visit);
-    expect(rows()[0]).toMatchObject({ item: paint, owned: true, price: null });
-    expect(shopRowState(economy.stardust, rows()[0]!)).toBe("owned");
+    const row = () => stationShopRows(ECONOMY, economy, visit.stock, "gear", visit)[0]!;
+    expect(requestPurchase(ECONOMY, economy, { kind: "paint", scheme: "iris" }, visit)).toEqual({
+      kind: "refused",
+      reason: "notForSale",
+    });
+    economy.paints.push("cobalt");
+    expect(row()).toMatchObject({ item: paint, owned: true, price: null });
+    expect(shopRowState(economy.stardust, row())).toBe("owned");
+    economy.paints.pop();
 
-    advanceStationRestock(visit.state, 300);
+    expect(buy(ECONOMY, paint, economy, visit).kind).toBe("bought");
+    expect(shopRowState(economy.stardust, row())).toBe("owned");
+    advanceStationRestock(visit.state, STATION_RESTOCK_SECONDS);
     restockStationShop(ECONOMY, economy, 1, visit.stock, visit);
-    expect(rows().some(({ item }) => item.kind === "paint" && item.scheme === "cobalt")).toBe(
-      false,
-    );
+    expect(row().item).not.toEqual(paint);
+    expect(row().price).not.toBeNull();
+    expect(economy).toMatchObject({ paint: "cobalt" });
     expect(economy.paints).toContain("cobalt");
-    expect(economy.paint).toBe("cobalt");
   });
 });

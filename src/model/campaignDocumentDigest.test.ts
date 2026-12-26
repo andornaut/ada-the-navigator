@@ -17,12 +17,10 @@ import {
 import { completeSunflowerChapter } from "../testing/sunflowerStory.fixture.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/index.ts";
-import type { ShopTab } from "./shop.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 const GALAXIES: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
 const SEED = 4471;
-const TABS: readonly ShopTab[] = ["weapons", "ship"];
 const IDLE = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
 
 const digest = (model: GameModel): string =>
@@ -95,8 +93,8 @@ function visitStation(model: GameModel, drop: boolean): void {
   model.cheat("addStardust");
   model.cheat("addOre");
   model.depositAtStation();
-  for (const tab of TABS) {
-    for (const row of model.shopRows(tab).slice(0, 2)) {
+  for (const { rows } of model.shopGroups() ?? []) {
+    for (const row of rows.slice(0, 2)) {
       if (model.requestPurchase(row.item).kind === "confirm") {
         model.buy(row.item);
       }
@@ -130,24 +128,24 @@ const STAGES: readonly (readonly [string, string])[] = [
   ["first flight", "17f3f5c72f784ac5"],
   ["Sunflower flown", "f56e22a0a707fa18"],
   ["Sunflower complete", "370aad196a5e30f4"],
-  ["Sunflower station", "5373bbf816581e86"],
-  ["galaxy 2 flown", "a99612ccc049072f"],
-  ["galaxy 2 station", "4a3fb9957dbc19aa"],
-  ["galaxy 3 flown", "6ae877f1b9ab6097"],
-  ["galaxy 3 station", "8ce8557369bfa894"],
-  ["reloaded in flight", "0c9b8dcbabdea482"],
-  ["galaxy 4 flown", "a852cb616e34ebc9"],
-  ["galaxy 4 station", "85d5d6ac34375126"],
-  ["galaxy 5 flown", "d8ba99b46841d265"],
-  ["galaxy 5 station", "c393740b591dea20"],
-  ["galaxy 6 flown", "84c84dcb045ba24b"],
-  ["galaxy 6 station", "0dc4549c87c4f29f"],
-  ["galaxy map in flight", "6f4826b579f06e72"],
-  ["back to title", "6f4826b579f06e72"],
-  ["continued", "a41595b8526d321e"],
-  ["restarted", "48f6b1e897d1317d"],
-  ["second campaign", "0edac74b10f7c0b9"],
-  ["second campaign reloaded", "4a238fb64a685fa3"],
+  ["Sunflower station", "d6f7aee913b146ad"],
+  ["galaxy 2 flown", "8cdfc9895b0d3887"],
+  ["galaxy 2 station", "268d4bbf73055871"],
+  ["galaxy 3 flown", "0cd2c881f1360bb2"],
+  ["galaxy 3 station", "25034fe4119f16ec"],
+  ["reloaded in flight", "d388b4ecc6a24952"],
+  ["galaxy 4 flown", "d057cca40067be96"],
+  ["galaxy 4 station", "b3a6a56c309b3115"],
+  ["galaxy 5 flown", "bf9875c21fde2028"],
+  ["galaxy 5 station", "db415849a646d9b5"],
+  ["galaxy 6 flown", "a16a202cbed88550"],
+  ["galaxy 6 station", "d52a37c81e900f6c"],
+  ["galaxy map in flight", "4a6fb5c7829f003a"],
+  ["back to title", "4a6fb5c7829f003a"],
+  ["continued", "3d50781e1c4dc04e"],
+  ["restarted", "ef93003fb6c4fdd6"],
+  ["second campaign", "c637a6cd96682b23"],
+  ["second campaign reloaded", "78cabe4e4cd00900"],
 ];
 
 it("saves the same documents through a scripted campaign on a fixed seed", () => {

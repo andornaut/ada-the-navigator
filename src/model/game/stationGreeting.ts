@@ -11,7 +11,7 @@ import {
   worldStationKeeper,
 } from "../keepers.ts";
 import { projectViews } from "../projects.ts";
-import { type StationServices, stationShop, stationShopSeed } from "../stations/commerce/index.ts";
+import { type StationServices, stationShopSeed } from "../stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { GameState } from "../types.ts";
 
@@ -123,7 +123,7 @@ function welcomeLines(
   const optional =
     first && hub && !recognition.length
       ? hubLines.slice(1)
-      : [pick(topic)!, ...(first && !hub ? [copy.shop[stationShop(galaxy, id)[0]]] : [])];
+      : [pick(topic)!, ...(first && !hub ? [copy.shop] : [])];
   return [salutation, ...[...news, ...optional].slice(0, 2)];
 }
 

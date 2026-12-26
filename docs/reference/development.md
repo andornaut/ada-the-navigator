@@ -562,8 +562,8 @@ the footer offers them, and save each station's footer actions
 and each pane page's body height, row clearance above the footer separator,
 inner width and panes in logical px, with every box that scrolls, in a fixture
 file. They fail if a station lacks Shop or Jobs, a pane page
-scrolls, a row overlaps the separator, a Shop's panes are not Weapons or
-Equipment then Ammo, or a pane departs from art/layout.md "Shop panes", with
+scrolls, a row overlaps the separator, a Shop's panes are not Gear
+then Ammo, or a pane departs from art/layout.md "Shop panes", with
 the inner width checked against its table.
 `ada-0494-projects-intro` docks by Use at Sunflower's nearest station at
 720x360 before its projects unlock and on the first docking after, saving the
@@ -574,20 +574,20 @@ after, if the Jobs tab and page do not read "Jobs" or the Projects tab and page
 do not read "Projects" and "Community projects", if the keeper's projects line
 shows before unlock or is missing after, or if a relayed line does not show.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and on the notched
-phone, with the Shop's Equipment pane holding four rows. On the
+phone, with the Shop's Gear pane holding four rows. On the
 welcome, Talk, Jobs, Trade and Shop it reads the drawn pixels
 between the separator and each footer button's top, and between the button's
 bottom and the card frame, and every box in the body that scrolls, then reads
 the Ship card's footer for comparison. It saves the figures in a fixture file
 and fails if a Station page's two gaps differ by more than 1 logical px,
-anything in its body scrolls, or the Equipment pane does not show its four rows
+anything in its body scrolls, or the Gear pane does not show its four rows
 whole. `station-welcome-fit` (the notched phone) and
 `station-welcome-fit-1280` (1280x720) dock at each galaxy's nearest station
 and Cartwheel's hub, whose title wraps to two lines, take the welcome and Talk,
 and fail if anything in either body scrolls.
 `shop-row-centring` docks at Cartwheel's hub on the notched phone, and crops
-each control: the Shop's Equipment rows
-Owned, priced, held pressed, focused, In use and unaffordable, an ammo row, a
+each control: the Shop's Gear rows
+Owned, priced, held pressed, focused and unaffordable, an ammo row, a
 job row, the footer's Talk and Undock, Undock pressed and disabled, the Paused
 card's Map, Resume and Resume disabled, and, at 720x360, a story page's compact
 Skip, shown over the choice that hides it. It reads each face from the drawn rows and each

@@ -11,10 +11,8 @@ export {
   type StationStockSlot,
 } from "./restock.ts";
 export {
-  type StationOutfit,
+  STATION_SHOP,
   type StationServices,
-  type StationShop,
-  stationShop,
   stationShopSeed,
   type StationStockCategory,
 } from "./services.ts";

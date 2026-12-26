@@ -31,19 +31,17 @@ import {
 } from "../projects.ts";
 import {
   buy,
-  onSale,
   type PurchaseRequest,
   type PurchaseResult,
   requestPurchase,
   selectPaint,
   type ShopItem,
   type ShopRow,
-  type ShopTab,
 } from "../shop.ts";
 import {
   newStationRestock,
+  STATION_SHOP,
   type StationServices,
-  stationShop,
 } from "../stations/commerce/index.ts";
 import type { GameState } from "../types.ts";
 import type { AchievementCelebrations } from "./achievementCelebrations.ts";
@@ -108,7 +106,7 @@ export class DockedServices {
       heldTask: Boolean(this.state.tasks[flight.galaxy]),
       jobs: true,
       projects: this.projects !== null,
-      shop: stationShop(flight.galaxy, id),
+      shop: STATION_SHOP,
     };
   }
   shopSupply() {
@@ -122,12 +120,8 @@ export class DockedServices {
     this.pullLoadout();
     return dockedShopGroups(this.state.economy, supply);
   }
-  shopRows(tab: ShopTab): ShopRow[] {
-    return (
-      this.shopGroups()?.flatMap(({ category, rows }) =>
-        (category === "equipment") === (tab === "ship") ? rows : [],
-      ) ?? []
-    );
+  shopRows(): ShopRow[] {
+    return this.shopGroups()?.flatMap(({ rows }) => rows) ?? [];
   }
   /** The route position of the galaxy whose shop Ada is at, which sets what it sells. */
   get shopPosition(): RoutePosition {
@@ -147,9 +141,6 @@ export class DockedServices {
         : row.price > stardust
           ? { kind: "refused", reason: "cantAfford" }
           : { kind: "confirm", left: stardust - row.price, price: row.price };
-    }
-    if (!onSale(this.shopPosition, item)) {
-      return { kind: "refused", reason: "notForSale" };
     }
     return requestPurchase(ECONOMY, this.state.economy, item, supply.visit, supply.position);
   }
@@ -174,9 +165,6 @@ export class DockedServices {
       return { kind: "bought", price: request.price };
     }
     this.pullLoadout();
-    if (!onSale(this.shopPosition, item)) {
-      return { kind: "refused", reason: "notForSale" };
-    }
     const visit = supply.visit ?? {
       ...supply.station,
       state: newStationRestock(),

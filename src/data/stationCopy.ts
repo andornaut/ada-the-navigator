@@ -214,11 +214,8 @@ export const STATION_KEEPER_COPY = {
    */
   projects: "We're building again! Our community projects are posted beside the job board.",
   returning: ["Good to see you again.", "Back to trade?", "How was the flight in?"],
-  /** The first welcome's specialty line, from what the shop sells beside Ammo. */
-  shop: {
-    equipment: "Need anything for your ship?",
-    weapons: "Need a new weapon?",
-  },
+  /** The first welcome's specialty line, after the galaxy's flavor. */
+  shop: "Need anything for your ship?",
   story: {
     1: [
       "Good to see you, Ada. The outposts trade every day now.",

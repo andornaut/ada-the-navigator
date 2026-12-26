@@ -1,5 +1,6 @@
 import type { CheatId } from "../data/cheatCopy.ts";
 import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
+import type { RoutePosition } from "../data/galaxies.ts";
 import type { Weapon } from "../data/types.ts";
 import { SHIP_TRACKS, shopRow } from "./shop.ts";
 import type { EconomyState, GameState } from "./types.ts";
@@ -8,12 +9,12 @@ import { UPGRADE_WEAPONS } from "./weapons.ts";
 /** What Add 1,000 ore and Add 1,000 Stardust add on every press. */
 export const CHEAT_AMOUNT = 1000;
 
-function trackMax(economy: EconomyState, track: UpgradeTrack): number {
-  return shopRow(ECONOMY, economy, { kind: "track", track }).level!.max;
+function trackMax(economy: EconomyState, track: UpgradeTrack, position: RoutePosition): number {
+  return shopRow(ECONOMY, economy, { kind: "track", track }, position).level!.max;
 }
 
-function weaponMax(economy: EconomyState, weapon: Weapon): number {
-  return shopRow(ECONOMY, economy, { kind: "weaponUpgrade", weapon }).level!.max;
+function weaponMax(economy: EconomyState, weapon: Weapon, position: RoutePosition): number {
+  return shopRow(ECONOMY, economy, { kind: "weaponUpgrade", weapon }, position).level!.max;
 }
 
 function leveledWeapons(economy: EconomyState): Weapon[] {
@@ -27,6 +28,7 @@ function leveledWeapons(economy: EconomyState): Weapon[] {
 export function economyCheatAvailable(
   id: Exclude<CheatId, "unlockAllGalaxies">,
   economy: EconomyState,
+  position: RoutePosition,
 ): boolean {
   if (id === "unlockAllWeapons") {
     return UPGRADE_WEAPONS.some(
@@ -36,13 +38,13 @@ export function economyCheatAvailable(
   }
   if (id === "unlockAllEquipment") {
     return (
-      SHIP_TRACKS.some((track) => economy.levels[track] < trackMax(economy, track)) ||
+      SHIP_TRACKS.some((track) => economy.levels[track] < trackMax(economy, track, position)) ||
       ECONOMY.paintOrder.some((paint) => !economy.paints.includes(paint))
     );
   }
   if (id === "maxWeaponLevels") {
     return leveledWeapons(economy).some(
-      (weapon) => economy.levels.weapons[weapon] < weaponMax(economy, weapon),
+      (weapon) => economy.levels.weapons[weapon] < weaponMax(economy, weapon, position),
     );
   }
   return true;
@@ -55,6 +57,7 @@ export function economyCheatAvailable(
 export function applyEconomyCheat(
   id: Exclude<CheatId, "unlockAllGalaxies">,
   state: GameState,
+  position: RoutePosition,
 ): void {
   const economy = state.economy;
   switch (id) {
@@ -68,7 +71,7 @@ export function applyEconomyCheat(
       return;
     case "unlockAllEquipment":
       for (const track of SHIP_TRACKS) {
-        economy.levels[track] = Math.max(economy.levels[track], trackMax(economy, track));
+        economy.levels[track] = Math.max(economy.levels[track], trackMax(economy, track, position));
       }
       for (const paint of ECONOMY.paintOrder) {
         if (!economy.paints.includes(paint)) {
@@ -80,7 +83,7 @@ export function applyEconomyCheat(
       for (const weapon of leveledWeapons(economy)) {
         economy.levels.weapons[weapon] = Math.max(
           economy.levels.weapons[weapon],
-          weaponMax(economy, weapon),
+          weaponMax(economy, weapon, position),
         );
       }
       return;

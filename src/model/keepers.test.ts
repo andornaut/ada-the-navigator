@@ -14,7 +14,6 @@ import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { resolveStationGreeting } from "./game/stationGreeting.ts";
 import { greetingLines, stationKeeper, stationRank, worldStationKeeper } from "./keepers.ts";
-import { stationShop } from "./stations/commerce/index.ts";
 import {
   flightStationContext,
   HUB_STATION,
@@ -173,18 +172,12 @@ describe("a keeper's greeting at the station card", () => {
     const services = model.stationServices!;
     expect(services.exchange).toBe(true);
     expect(services.jobs).toBe(true);
-    expect(services.shop[1]).toBe("ammo");
+    expect(services.shop).toEqual(["gear", "ammo"]);
     expect(model.shopGroups()?.map(({ category }) => category)).toEqual(services.shop);
     const before = model.save();
-    if (!services.shop.includes("equipment")) {
-      expect(model.shopRows("ship")).toEqual([]);
-      expect(model.buy({ kind: "track", track: "shield" })).toEqual({
-        kind: "refused",
-        reason: "notForSale",
-      });
-    }
-    if (!services.shop.includes("ammo")) {
-      expect(model.buy({ kind: "ammo", weapon: "rapidMissile" })).toEqual({
+    // Sunflower never sells the Phaser or its ammunition.
+    for (const kind of ["weapon", "ammo"] as const) {
+      expect(model.buy({ kind, weapon: "phaser" })).toEqual({
         kind: "refused",
         reason: "notForSale",
       });
@@ -209,10 +202,7 @@ describe("a keeper's greeting at the station card", () => {
     expect([STATION_KEEPER_COPY.flavor[1], ...STATION_KEEPER_COPY.flavorAlternates[1]]).toContain(
       lines[1],
     );
-    const shop = stationShop(1, station.id);
-    expect(lines[2]).toBe(
-      { equipment: "Need anything for your ship?", weapons: "Need a new weapon?" }[shop[0]],
-    );
+    expect(lines[2]).toBe("Need anything for your ship?");
     expect(model.stationGreeting).toEqual({
       count: 3,
       displayName: model.stationGreeting!.displayName,

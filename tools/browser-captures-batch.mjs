@@ -85,7 +85,6 @@ const [
   { PLATFORM_SIGNATURE },
   { exploreAround },
   { STATION_KEEPER_COPY },
-  { stationShop },
   { stationStock },
   { REFUSAL_LINES },
 ] = await Promise.all([
@@ -128,7 +127,6 @@ const [
   import(new URL("../src/data/enemySignatures.ts", import.meta.url)),
   import(new URL("../src/testing/explored.ts", import.meta.url)),
   import(new URL("../src/data/stationCopy.ts", import.meta.url)),
-  import(new URL("../src/model/stations/commerce/index.ts", import.meta.url)),
   import(new URL("../src/model/shop.ts", import.meta.url)),
   import(new URL("../src/data/refusalLines.ts", import.meta.url)),
 ]);
@@ -6016,10 +6014,10 @@ export function batchCaptures(ctx) {
     };
   }
 
-  // The Shop's Equipment rows, each with whether it shows whole inside every box that clips it.
-  const equipmentRows = (page) =>
+  // The Shop's Gear rows, each with whether it shows whole inside every box that clips it.
+  const gearRows = (page) =>
     page.evaluate(() => {
-      const section = document.querySelector('[data-shop-stock] [data-stock-group="equipment"]');
+      const section = document.querySelector('[data-shop-stock] [data-stock-group="gear"]');
       return [...section.querySelectorAll(".ada-shop-row")].map((row) => {
         const { bottom, top } = row.getBoundingClientRect();
         let clipBottom = Infinity;
@@ -6060,7 +6058,7 @@ export function batchCaptures(ctx) {
   // (footerGaps), with every box in its body that scrolls. The Ship card, a footer card without
   // a separator, is read the same way for comparison. The set saves the figures, then fails if a
   // Station page misses its separator or frame clearance, anything in its body scrolls, or the
-  // Equipment pane does not show its four rows whole.
+  // Gear pane does not show its four rows whole.
   async function stationFooterGap() {
     const figures = {};
     await inTurn(
@@ -6097,7 +6095,7 @@ export function batchCaptures(ctx) {
         );
         await openStockedShop(page, shot);
         await measure("shop");
-        const equipment = await equipmentRows(page);
+        const gear = await gearRows(page);
         await page.locator('[data-station] [data-action="undock"] >> visible=true').click();
         await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-ship"]').click();
@@ -6106,16 +6104,16 @@ export function batchCaptures(ctx) {
         await page.waitForTimeout(300);
         await ctx.pageShot(`${shot}-ship.png`);
         const shipGaps = await footerGaps(page, ship);
-        figures[size] = { equipment, pages, ship: shipGaps };
+        figures[size] = { gear, pages, ship: shipGaps };
       },
     );
     ctx.fixtureFile(
       "station-footer-gap",
-      "Drawn Station footer gaps in logical px, scrolling body boxes and the Equipment rows",
+      "Drawn Station footer gaps in logical px, scrolling body boxes and the Gear rows",
       JSON.stringify(figures),
     );
     const detail = JSON.stringify(figures);
-    for (const [size, { equipment, pages }] of Object.entries(figures)) {
+    for (const [size, { gear, pages }] of Object.entries(figures)) {
       for (const [name, { buttons, overflow }] of Object.entries(pages)) {
         for (const { above, action, below } of buttons) {
           assert.ok(
@@ -6126,11 +6124,11 @@ export function batchCaptures(ctx) {
         }
         assert.deepEqual(overflow, [], `${size} ${name}: nothing in the body scrolls`);
       }
-      assert.equal(equipment.length, 4, `${size}: the Equipment pane holds four rows`);
+      assert.equal(gear.length, 4, `${size}: the Gear pane holds four rows`);
       assert.deepEqual(
-        equipment.filter(({ visible }) => !visible).map(({ item }) => item),
+        gear.filter(({ visible }) => !visible).map(({ item }) => item),
         [],
-        `${size}: every Equipment row shows whole: ${detail}`,
+        `${size}: every Gear row shows whole: ${detail}`,
       );
     }
   }
@@ -6903,11 +6901,9 @@ export function batchCaptures(ctx) {
           `${label}: the lowest row reaches the separator clearance`,
         );
         if (view === "shop") {
-          // Weapons or Equipment on the left, Ammo on the right.
+          // Gear on the left, Ammo on the right.
           const groups = panes.panes.map(({ group }) => group);
-          assert.equal(groups.length, 2, `${label} has two panes`);
-          assert.ok(["weapons", "equipment"].includes(groups[0]), `${label} left pane`);
-          assert.equal(groups[1], "ammo", `${label} right pane`);
+          assert.deepEqual(groups, ["gear", "ammo"], `${label} panes`);
         }
         if (panes.panes.length === 2) {
           const [left, right] = panes.panes;
@@ -7159,7 +7155,7 @@ export function batchCaptures(ctx) {
 
   // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub on the notched phone, at its
   // 3 device px per CSS px. Each control is cropped and read (controlCentres): the
-  // Equipment rows Owned, with a price, held pressed, with keyboard focus, In use and, at 300
+  // Gear rows Owned, with a price, held pressed, with keyboard focus and, at 300
   // Stardust, unaffordable; an ammo row with its price; a job row; the footer's Talk and Undock,
   // Undock held pressed and disabled; the Paused card's Map and Resume; and, at 720x360, a story
   // page's compact Skip where it shows. The set
@@ -7249,8 +7245,7 @@ export function batchCaptures(ctx) {
       const rich = await open(2000);
       await read(rich, "row-owned", row(rich, '"engine"'));
       await read(rich, "row-price", row(rich, '"shield"'));
-      await read(rich, "row-in-use", row(rich, '"cobalt"'));
-      await read(rich, "row-ammo", row(rich, '"multiLaser"'));
+      await read(rich, "row-ammo", row(rich, '"ammo","weapon":"multiLaser"'));
       await held(rich, "row-pressed", row(rich, '"shield"'));
       await rich.keyboard.press("Shift");
       await row(rich, '"shield"').focus();
@@ -7350,8 +7345,8 @@ export function batchCaptures(ctx) {
     assert.ok(figures["compact-skip"], "The compact Skip is read");
   }
 
-  // Cartwheel's hub docked with the Shop stock of the shop-rows set: Equipment holds a maxed
-  // track, the Shield upgrade, the paint In use and Iris last; Ammo an owned weapon's pack, a full
+  // Cartwheel's hub docked with the Shop stock of the shop-rows set: Gear holds a maxed
+  // track, the Shield upgrade, an owned weapon's next level and Iris last; Ammo an owned weapon's pack, a full
   // pack and a pack that Requires its weapon.
   function shopStockHub(stardust) {
     const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -7387,10 +7382,10 @@ export function batchCaptures(ctx) {
           "ammo:0": slot({ kind: "ammo", weapon: "multiLaser" }),
           "ammo:1": slot({ kind: "ammo", weapon: "rapidMissile" }),
           "ammo:2": slot({ kind: "ammo", weapon: "phaser" }),
-          "equipment:0": slot({ kind: "track", track: "engine" }),
-          "equipment:1": slot({ kind: "track", track: "shield" }),
-          "equipment:2": slot({ kind: "paint", scheme: "cobalt" }),
-          "equipment:3": slot({ kind: "paint", scheme: "iris" }),
+          "gear:0": slot({ kind: "track", track: "engine" }),
+          "gear:1": slot({ kind: "track", track: "shield" }),
+          "gear:2": slot({ kind: "weaponUpgrade", weapon: "multiLaser" }),
+          "gear:3": slot({ kind: "paint", scheme: "iris" }),
         },
       },
     };
@@ -7424,8 +7419,8 @@ export function batchCaptures(ctx) {
     assert.ok(await swatched(), `Every paint swatch draws (${shot})`);
   }
 
-  // Ada-0476 Shop rows: docked at Cartwheel's hub with its Equipment slots holding a maxed track
-  // (Owned), the Shield upgrade offer, the paint In use and an unowned paint, and its Ammo slots
+  // Ada-0476 Shop rows: docked at Cartwheel's hub with its Gear slots holding a maxed track
+  // (Owned), the Shield upgrade offer, a weapon upgrade and an unowned paint, and its Ammo slots
   // an owned weapon's pack, a pack at 9,999 and a pack that Requires its weapon. 300 Stardust
   // leaves the upgrade and the paint unaffordable; 2000 affords both. Each balance at 1280x720
   // and on the notched phone, in normal and forced colours. A pane that scrolls also shows its
@@ -7603,7 +7598,7 @@ export function batchCaptures(ctx) {
       }),
     );
 
-    // Named stations sell Equipment. Visit a normal Weapons station for the two weapon tiers.
+    // A station that stocks both weapons whose tiers the set shows.
     const model = flightModel(2);
     const { economy, flight } = model.state;
     const station = worldStationsNear(
@@ -7613,14 +7608,12 @@ export function batchCaptures(ctx) {
       40000,
       flight.player,
     ).find((site) => {
-      const { weapons } = stationStock(ECONOMY, ROUTE_POSITION[2], site.id);
-      return (
-        stationShop(2, site.id)[0] === "weapons" &&
-        weapons.includes("laser") &&
-        weapons.includes("rapidMissile")
+      const { gear } = stationStock(ECONOMY, ROUTE_POSITION[2], site.id);
+      return ["laser", "rapidMissile"].every((weapon) =>
+        gear.some((item) => item.weapon === weapon),
       );
     });
-    assert.ok(station, "Find a Weapons station stocking both upgrades");
+    assert.ok(station, "Find a station stocking both upgrades");
     model.state.progress[2].stations = [station.id];
     const loaded = ensureStation(CONTENT, station.id, flight);
     assert.ok(loaded, "Materialize the discovered station");

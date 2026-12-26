@@ -8,12 +8,12 @@ import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { stocksGear } from "../testing/stationStock.ts";
 import { bedroomBackground } from "../ui/story/bedroom.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { shipHeading } from "./nose.ts";
-import { stationStock } from "./shop.ts";
-import { type StationShop, stationShop } from "./stations/commerce/index.ts";
-import { stationsNear } from "./stations/index.ts";
+import type { ShopItem } from "./shop.ts";
+import { flightStationContext, stationsNear, worldStationsNear } from "./stations/index.ts";
 import type { FlightInput, FlightState, GameState } from "./types.ts";
 import { noLevels } from "./upgrades.ts";
 import { collectWeapon, grantedAmmo } from "./weapons.ts";
@@ -575,18 +575,21 @@ describe("quantum jump home", () => {
 });
 
 describe("shop through the model", () => {
-  function docked(shop: StationShop = ["equipment", "ammo"]): GameModel {
+  const shopsOf = ({ state: { flight } }: GameModel) =>
+    worldStationsNear(flightStationContext(flight!), ECONOMY, flight!.galaxy, 40000, {
+      x: 0,
+      y: 0,
+    });
+  const sellsWeapon = ({ kind }: ShopItem) => kind === "weapon";
+  function docked(wanted: (station: string) => boolean): GameModel {
     const model = launched();
-    const site = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find(
-      (site) => stationShop(1, site.id).join() === shop.join(),
-    )!;
+    const site = shopsOf(model).find(({ id }) => wanted(id))!;
     model.state.docked = site.id;
     return model;
   }
 
   it("adds a bought weapon to the flight's roster and keeps it on later flights", () => {
-    const model = docked(["weapons", "ammo"]);
-    expect(model.stationServices?.shop).toEqual(["weapons", "ammo"]);
+    const model = docked((id) => stocksGear(1, id, sellsWeapon));
     model.state.economy.stardust = 400;
     expect(model.requestPurchase({ kind: "weapon", weapon: "multiLaser" })).toEqual({
       kind: "confirm",
@@ -605,10 +608,9 @@ describe("shop through the model", () => {
     expect(model.state.economy.stardust).toBe(0);
   });
 
-  it("refuses weapon confirmation and purchase at a station selling Equipment and Ammo", () => {
-    const model = docked(["equipment", "ammo"]);
+  it("refuses weapon confirmation and purchase at a station that does not stock the weapon", () => {
+    const model = docked((id) => !stocksGear(1, id, sellsWeapon));
     model.state.economy.stardust = 400;
-    expect(model.stationServices?.shop).toEqual(["equipment", "ammo"]);
     const economy = structuredClone(model.state.economy);
     const ammo = structuredClone(model.state.flight!.ammo);
     const roster = model.weapons();
@@ -627,12 +629,8 @@ describe("shop through the model", () => {
 
   it("raises the shield capacity and current charge when a shield level is bought", () => {
     const model = launched();
-    model.state.docked = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find(
-      (site) =>
-        stationShop(1, site.id).includes("equipment") &&
-        stationStock(ECONOMY, ROUTE_POSITION[1], site.id).equipment.some(
-          (item) => item.kind === "track" && item.track === "shield",
-        ),
+    model.state.docked = shopsOf(model).find(({ id }) =>
+      stocksGear(1, id, (item) => item.kind === "track" && item.track === "shield"),
     )!.id;
     model.state.economy.stardust = 450;
     model.state.flight!.shield = 5;
@@ -647,15 +645,11 @@ describe("shop through the model", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [...GALAXY_NUMBERS];
     model.startGalaxy(galaxy);
-    const site = stationsNear(ECONOMY, galaxy, 40000, model.state.flight!.player).find(
-      (site) =>
-        stationShop(galaxy, site.id).includes("equipment") &&
-        stationStock(ECONOMY, ROUTE_POSITION[galaxy], site.id).equipment.some(
-          (item) => item.kind === "paint" && item.scheme === "iris",
-        ),
+    const site = shopsOf(model).find(({ id }) =>
+      stocksGear(galaxy, id, (item) => item.kind === "paint" && item.scheme === "iris"),
     )!;
     model.state.docked = site.id;
-    expect(model.shopRows("ship").map(({ item }) => item)).toContainEqual({
+    expect(model.shopRows().map(({ item }) => item)).toContainEqual({
       kind: "paint",
       scheme: "iris",
     });

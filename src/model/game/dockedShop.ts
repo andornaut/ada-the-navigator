@@ -24,25 +24,16 @@ export function dockedShopSupply(
 ) {
   const { docked: id, flight } = docked;
   const galaxy = flight?.galaxy;
-  const categories = services?.shop;
-  if (!id || !galaxy || !categories) {
+  if (!id || !galaxy || !services) {
     return undefined;
   }
   const holodisk = holodiskRow(docked);
   const eligible = stationStock(ECONOMY, position, id);
-  const stock = {
-    ammo: categories.includes("ammo") ? eligible.ammo : [],
-    equipment: categories.includes("equipment")
-      ? holodisk
-        ? eligible.equipment.slice(0, 3)
-        : eligible.equipment
-      : [],
-    weapons: categories.includes("weapons") ? eligible.weapons : [],
-  };
+  const stock = holodisk ? { ...eligible, gear: eligible.gear.slice(0, -1) } : eligible;
   const station = { galaxy, stationId: id };
   const state = docked.stationRestock;
   const visit = state && { ...station, state, stock };
-  return { categories, holodisk, position, station, stock, visit };
+  return { holodisk, position, station, stock, visit };
 }
 
 type DockedShopSupply = NonNullable<ReturnType<typeof dockedShopSupply>>;
@@ -54,19 +45,17 @@ export function dockedShopOffers(supply: DockedShopSupply, item: ShopItem): bool
 }
 
 export function dockedShopGroups(economy: EconomyState, supply: DockedShopSupply) {
-  const { categories, holodisk, position, stock, visit } = supply;
-  const group = (category: StationStockCategory) => {
-    const rows = stationShopRows(ECONOMY, economy, stock, category, visit, position);
-    if (category === "equipment" && holodisk) {
-      rows.unshift(holodisk);
-    }
-    return { category, rows };
-  };
-  return [group(categories[0]), group(categories[1])] as const;
+  const { holodisk, position, stock, visit } = supply;
+  const rows = (category: StationStockCategory) =>
+    stationShopRows(ECONOMY, economy, stock, category, visit, position);
+  return [
+    { category: "gear", rows: [...rows("gear"), ...(holodisk ? [holodisk] : [])] },
+    { category: "ammo", rows: rows("ammo") },
+  ] as const;
 }
 
 /**
- * The hub's holodisk row, first in Equipment once Cartwheel's space quest is complete:
+ * The hub's holodisk row, last in Gear once Cartwheel's space quest is complete:
  * Owned once bought (gameplay/economy.md). Null at any other station or before then.
  */
 function holodiskRow(state: DockedShopState): ShopRow | null {
@@ -79,7 +68,6 @@ function holodiskRow(state: DockedShopState): ShopRow | null {
     return null;
   }
   return {
-    inUse: false,
     item: { kind: "holodisk" },
     level: null,
     owned: progress.holodisk,

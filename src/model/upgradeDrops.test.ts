@@ -136,6 +136,37 @@ describe("upgrade drop selection", () => {
     expect([...weapons(3)].sort()).toEqual(["heavyMissile", "laser", "multiLaser", "rapidMissile"]);
   });
 
+  it("gives only weapons, equipment and levels that the galaxy's shops sell", () => {
+    for (const [position, cap] of [
+      [1, 2],
+      [2, 2],
+      [3, 3],
+      [4, 3],
+      [5, 4],
+      [6, 4],
+    ] as const) {
+      const economy = newEconomy(ECONOMY);
+      let level = 1;
+      for (let index = 0; ; index++) {
+        const gift = chooseUpgrade(ECONOMY, economy, position, randomStream(11, `s:${index}`));
+        if (!gift || gift.kind === "ammo" || gift.kind === "paint") {
+          expect(gift?.kind).toBe("ammo");
+          break;
+        }
+        const item =
+          gift.kind === "track"
+            ? ({ kind: "track", track: gift.track } as const)
+            : gift.weapon === "laser"
+              ? ({ kind: "weaponUpgrade", weapon: "laser" } as const)
+              : ({ kind: "weapon", weapon: gift.weapon } as const);
+        expect(onSale(position, item)).toBe(true);
+        level = Math.max(level, gift.kind === "weapon" ? 1 : gift.level);
+        applyUpgrade(ECONOMY, gift, economy);
+      }
+      expect(level, `position ${position}`).toBe(cap);
+    }
+  });
+
   it("drops what has nothing left from the pool and keeps the others' relative weights", () => {
     const economy = newEconomy(ECONOMY);
     economy.levels.shield = 4;

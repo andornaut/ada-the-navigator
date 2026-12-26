@@ -2,7 +2,7 @@ import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyActorKind } from "./enemyActors.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import { type DefeatProfile, ENEMY_DEFEAT } from "./enemyDefeat.ts";
-import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
+import type { RoutePosition } from "./galaxies.ts";
 import type { LabelKey } from "./labels.ts";
 import { STATION_DISCOVERY_RADIUS, STATION_EXCLUSION_RADIUS } from "./ranges.ts";
 import { adaBrakingSeconds, type ShipPhysics } from "./shipPhysics.ts";
@@ -76,8 +76,8 @@ export interface StationDensity {
   /** The chance the falloff scales beyond the charting circle: one per 14,000 by 14,000 square. */
   outerChance: number;
   /**
-   * The flight start's nearest Weapons station and nearest Equipment station within this
-   * distance always stand, whatever their cells' chance. The starter station is one of them.
+   * The flight start's nearest station on each colour of the cells' checkerboard within
+   * this distance always stand, whatever their cells' chance. The starter station is one of them.
    */
   nearStartShops: number;
   /**
@@ -210,9 +210,11 @@ export function unlockedWeapons(position: RoutePosition): UpgradeWeapon[] {
     .flatMap((at) => WEAPON_UNLOCKS[at] ?? []);
 }
 
-/** The highest new weapon or equipment level offered at a route position. */
-export function upgradeLevelCap(position: RoutePosition): 3 | 4 {
-  return position >= ROUTE_POSITION[2] ? 4 : 3;
+const UPGRADE_LEVEL_CAPS = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4 } as const;
+
+/** The highest weapon or equipment level sold or dropped at a route position. */
+export function upgradeLevelCap(position: RoutePosition): 2 | 3 | 4 {
+  return UPGRADE_LEVEL_CAPS[position];
 }
 
 /** Each upgrade level costs this multiple of the level before it. */

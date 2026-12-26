@@ -1639,7 +1639,7 @@ services. The ordinary welcome has no Next or Previous. See
 ### Ordinary station welcome
 
 On first docking, start with “Come on in.” and use one line of galaxy flavor.
-When space permits, add the station's specialty line from what its shop sells.
+When space permits, add the specialty line, “Need anything for your ship?”
 The galaxy flavor can also appear on later visits.
 
 | Galaxy    | Flavor                                      | Alternate                                              | Alternate                                            |
@@ -1651,10 +1651,7 @@ The galaxy flavor can also appear on later visits.
 | Cartwheel | Mind the dust. It gets into everything.     | Miners can tell where a ship’s been by the dust on it. | We hear about new ore seams before the charts do.    |
 | Phantom   | It’s quiet here. You can catch your breath. | The haze makes the dock lights easy to pick out.       | Take a minute before you head back into the shadows. |
 
-| Shop sells      | Line                         |
-| --------------- | ---------------------------- |
-| Ammo, Weapons   | Need a new weapon?           |
-| Ammo, Equipment | Need anything for your ship? |
+The shop's pane titles are “Gear” and “Ammo”.
 
 Later dockings cycle through one line per visit in this order, per station.
 

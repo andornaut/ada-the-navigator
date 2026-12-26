@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
-import { type ShopRow, shopRow, shopRows } from "../model/shop.ts";
+import { SHIP_TRACKS, type ShopRow, shopRow } from "../model/shop.ts";
 import { newEconomy } from "../model/upgrades.ts";
 import { SHIPPED_SHIP_SOURCES } from "../testing/shippedShipSources.ts";
 import { itemDetailName } from "./itemDetailContent.ts";
@@ -94,7 +94,6 @@ describe("shop rows on the station view", () => {
   it("uses the offered tier for upgrades and keeps ammo pack counts", () => {
     const labels = CONTENT.labels;
     const shield = {
-      inUse: false,
       item: { kind: "track", track: "shield" },
       level: { current: 2, max: 3 },
       owned: false,
@@ -123,7 +122,7 @@ describe("shop rows on the station view", () => {
     expect(stationRow(ECONOMY, labels, 900, ammo).tier).toBeUndefined();
   });
 
-  it("greys every offer Ada cannot buy now and keeps Owned and In use rows normal", () => {
+  it("greys every offer Ada cannot buy now and keeps Owned rows normal", () => {
     const labels = CONTENT.labels;
     const economy = {
       ...newEconomy(ECONOMY),
@@ -154,11 +153,11 @@ describe("shop rows on the station view", () => {
     // The same paint is affordable once Ada has the Stardust.
     expect(state(row({ kind: "paint", scheme: "iris" }))).toBe("forSale");
 
-    // Owned and In use rows keep their normal states, even with no Stardust.
+    // Owned rows keep their normal state, even with no Stardust.
     economy.stardust = 0;
     expect(state(row({ kind: "track", track: "engine" }))).toBe("owned");
-    expect(state(row({ kind: "paint", scheme: "cobalt" }))).toBe("inUse");
-    expect(state(row({ kind: "paint", scheme: "classic" }))).toBe("selectable");
+    expect(state(row({ kind: "paint", scheme: "cobalt" }))).toBe("owned");
+    expect(state(row({ kind: "paint", scheme: "classic" }))).toBe("owned");
     const shield = row({ kind: "track", track: "shield" });
     expect(state({ ...shield, owned: true, price: null, purchased: true })).toBe("owned");
   });
@@ -269,8 +268,11 @@ describe("shop rows on the station view", () => {
 
   it("puts paint rows in their own group with levels and prices for the rest", () => {
     const economy = { ...newEconomy(ECONOMY), stardust: 300 };
-    const rows = shopRows(ECONOMY, economy, 1, "ship").map((row) =>
-      stationRow(ECONOMY, CONTENT.labels, economy.stardust, row),
+    const rows = [
+      ...SHIP_TRACKS.map((track) => ({ kind: "track", track }) as const),
+      ...ECONOMY.paintOrder.map((scheme) => ({ kind: "paint", scheme }) as const),
+    ].map((item) =>
+      stationRow(ECONOMY, CONTENT.labels, economy.stardust, shopRow(ECONOMY, economy, item)),
     );
     expect(rows[0]).toMatchObject({
       glyph: { key: "icon-shop-shield", kind: "stateVector" },
@@ -290,7 +292,7 @@ describe("shop rows on the station view", () => {
       state: "forSale",
     });
     expect(rows.slice(4).map((row) => [row.group, row.name, row.state])).toEqual([
-      ["paint", "Classic paint", "inUse"],
+      ["paint", "Classic paint", "owned"],
       ["paint", "Cobalt paint", "unaffordable"],
       ["paint", "Obsidian paint", "unaffordable"],
       ["paint", "Crimson paint", "unaffordable"],
@@ -303,7 +305,6 @@ describe("shop rows on the station view", () => {
 it("retains selected unsupported ammunition with caller-supplied requirement text", () => {
   const economy = newEconomy(ECONOMY);
   const row = {
-    inUse: false,
     item: { kind: "ammo" as const, weapon: "rapidMissile" as const },
     level: null,
     owned: false,

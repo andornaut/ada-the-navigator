@@ -287,7 +287,6 @@ import {
   restockStationShop,
   type ShopItem,
   type ShopRow,
-  type ShopTab,
   weaponName,
 } from "../shop.ts";
 import { advanceStationRestock, type StationServices } from "../stations/commerce/index.ts";
@@ -3895,8 +3894,8 @@ export class GameModel {
   shopGroups() {
     return this.dockedServices.shopGroups();
   }
-  shopRows(tab: ShopTab): ShopRow[] {
-    return this.dockedServices.shopRows(tab);
+  shopRows(): ShopRow[] {
+    return this.dockedServices.shopRows();
   }
   requestPurchase(item: ShopItem): PurchaseRequest {
     return this.dockedServices.requestPurchase(item);
@@ -4675,7 +4674,7 @@ export class GameModel {
       return GALAXY_NUMBERS.some((galaxy) => !this.state.unlocked.includes(galaxy));
     }
     this.pullLoadout();
-    return economyCheatAvailable(id, this.state.economy);
+    return economyCheatAvailable(id, this.state.economy, this.dockedServices.shopPosition);
   }
   /**
    * Applies a cheat to the current play, in flight or not; false when it has nothing left to
@@ -4718,7 +4717,7 @@ export class GameModel {
       };
       return true;
     }
-    applyEconomyCheat(id, this.state);
+    applyEconomyCheat(id, this.state, this.dockedServices.shopPosition);
     this.pushLoadout();
     return true;
   }

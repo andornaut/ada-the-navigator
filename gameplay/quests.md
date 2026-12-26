@@ -1488,7 +1488,7 @@ visited station IDs across Continue and campaign rewind. Backfill silently
 from saved positive keeper visit counts that prove a prior docking.
 
 The upgrade achievements use the final catalog level, currently Level 4,
-even when earlier galaxies cap their shop offers at Level 3. The weapon
+which only Cartwheel and Phantom sell or drop. The weapon
 roster includes Laser, Multi-Laser, Rapid Missile, Heavy Missile, Scattershot
 and Phaser. The equipment tracks are Engine, Shield, Tractor beam and Radar. Paint
 has its own collection achievement. Count earned maxima by distinct weapon

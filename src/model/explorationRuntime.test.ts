@@ -20,7 +20,6 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { jobHostiles, postExplorationLead, rerollBoards } from "./jobs.ts";
 import { proceduralPoisNear } from "./proceduralPois.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
-import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, type StationSite, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import {
@@ -888,24 +887,15 @@ describe("a posted lead's issuer", () => {
     expect(progress.explorationSites[site.id]).toEqual({ kind: "rescue", scanned: true });
     return { board: model.state.jobs.boards[1] ?? {}, lead: `lead:${site.id}`, site, stations };
   }
-  const shops: readonly StationShop[] = [
-    ["weapons", "ammo"],
-    ["equipment", "ammo"],
-  ];
-  const nearestOf = (nearby: readonly StationSite[], shop: StationShop) =>
-    nearby.find(({ id }) => stationShop(1, id).join() === shop.join())!;
-
-  it.each(shops)("is a discovered station selling %s when it is the only one", (...shop) => {
-    const { board, lead, stations } = scanned((nearby) => [nearestOf(nearby, shop)]);
+  it("is a discovered station when it is the only one", () => {
+    const { board, lead, stations } = scanned((nearby) => [nearby[1]!]);
     const issuer = stations[0]!.id;
     expect(Object.keys(board)).toEqual([issuer]);
     expect(board[issuer]).toMatchObject([{ id: lead, station: issuer, type: "rescue" }]);
   });
 
-  it("is the nearest discovered station whatever its shop sells", () => {
-    const { board, lead, site, stations } = scanned((nearby) =>
-      shops.map((shop) => nearestOf(nearby, shop)),
-    );
+  it("is the nearest discovered station", () => {
+    const { board, lead, site, stations } = scanned((nearby) => [nearby[1]!, nearby[0]!]);
     const [nearest] = [...stations].sort(
       (a, b) => worldDistance(world, a, site) - worldDistance(world, b, site),
     );

@@ -20,7 +20,6 @@ import {
   revealWorldChange,
   worldChanges,
 } from "./projects.ts";
-import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, worldStationsNear } from "./stations/index.ts";
 import { hubBay, hubWorn } from "./storyShips.ts";
 
@@ -387,7 +386,7 @@ describe("donating at a station", () => {
       1,
       30_000,
       flight.player,
-    ).find(({ id }) => stationShop(1, id).includes("equipment"))!;
+    )[0]!;
     expect(ensureStation(CONTENT, site.id, flight)).not.toBeNull();
     model.state.docked = site.id;
     expect(model.stationServices).toMatchObject({ heldTask: false, jobs: true, projects: true });

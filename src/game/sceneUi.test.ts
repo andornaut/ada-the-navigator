@@ -1332,7 +1332,7 @@ describe("station service caller", () => {
       heldTask: false,
       jobs: true as const,
       projects: false,
-      shop: ["equipment", "ammo"] as const,
+      shop: ["gear", "ammo"] as const,
     };
     let actual: typeof services | null = services;
     const model = {

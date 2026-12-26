@@ -12,7 +12,6 @@ import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fi
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { beginArrivalGrace, ensureDestination, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 import { noLevels } from "./upgrades.ts";
@@ -312,9 +311,7 @@ describe("ammunition", () => {
     // Sunflower unlocks only Multi-Laser: a found Phaser keeps its ammunition, with none sold.
     const model = launched();
     pickup(model, "phaser");
-    model.state.docked = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find((site) =>
-      stationShop(1, site.id).includes("ammo"),
-    )!.id;
+    model.state.docked = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 })[0]!.id;
     expect(model.stationServices?.shop).toContain("ammo");
     model.state.economy.stardust = 10;
     expect(model.buy({ kind: "ammo", weapon: "phaser" })).toEqual({

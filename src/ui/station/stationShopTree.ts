@@ -2,12 +2,6 @@ import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { StationLabels, StationRow } from "./station.ts";
 
-type StationShopSchema = {
-  group: {
-    props: { readonly indices: readonly number[]; readonly heading: string | null };
-    slots: never;
-  };
-};
 export type StationShopRowSchema = {
   row: {
     props: {
@@ -26,21 +20,19 @@ export type StationShopRowSchema = {
   trailing: { props: { readonly className: string; readonly text: string }; slots: never };
 };
 export function stationShopRowTree(
-  labels: Pick<StationLabels, "inUse" | "projectFunded" | "owned"> & {
+  labels: Pick<StationLabels, "projectFunded" | "owned"> & {
     readonly projectContribution: string;
     readonly stardust: string;
   },
   row: StationRow,
 ): Extract<ComponentNode<StationShopRowSchema>, { component: "row" }> {
-  const owned = row.state === "owned" || row.state === "selectable" || row.state === "inUse";
+  const owned = row.state === "owned";
   const price = row.price === null ? "" : String(row.price);
   const donation = !owned && row.project && price !== "";
   const text = owned
-    ? row.state === "inUse"
-      ? labels.inUse
-      : row.project
-        ? labels.projectFunded
-        : labels.owned
+    ? row.project
+      ? labels.projectFunded
+      : labels.owned
     : donation
       ? `−${price}`
       : price;
@@ -88,25 +80,4 @@ export function stationShopRowTree(
       ],
     },
   };
-}
-export function stationShopTree(
-  context: { readonly columns: number; readonly paintHeading: string },
-  rows: readonly StationRow[],
-): readonly Extract<ComponentNode<StationShopSchema>, { component: "group" }>[] {
-  const chunks: Extract<ComponentNode<StationShopSchema>, { component: "group" }>[] = [];
-  for (const kind of ["ammo", "items", "paint"] as const) {
-    const indices = rows.flatMap((row, index) => (row.group === kind ? [index] : []));
-    for (let index = 0; index < indices.length; index += context.columns) {
-      chunks.push({
-        component: "group",
-        key: `${kind}:${index}`,
-        kind: "component",
-        props: {
-          heading: kind === "paint" && index === 0 ? context.paintHeading : null,
-          indices: indices.slice(index, index + context.columns),
-        },
-      });
-    }
-  }
-  return chunks;
 }

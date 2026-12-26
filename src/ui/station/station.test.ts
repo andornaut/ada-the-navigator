@@ -88,7 +88,7 @@ describe("Jobs pane rows", () => {
     heldTask: true,
     jobs: true,
     projects: true,
-    shop: ["weapons", "ammo"],
+    shop: ["gear", "ammo"],
   };
   const offer = (id: string): JobOffer => ({
     id,
@@ -198,7 +198,7 @@ describe("canonical station service presentation", () => {
       heldTask: true,
       jobs: true,
       projects: true,
-      shop: ["equipment", "ammo"],
+      shop: ["gear", "ammo"],
     };
     expect(stationJobsShown(hub)).toBe(true);
     expect(stationJobsShown(null)).toBe(false);
@@ -873,7 +873,6 @@ function constructedStation(
       "back",
       "close",
       "confirmBuy",
-      "inUse",
       "jobAccept",
       "jobActive",
       "jobBoard",
@@ -890,8 +889,6 @@ function constructedStation(
       "communityProjects",
       "shipPaint",
       "shop",
-      "shopShip",
-      "shopWeapons",
       "station",
       "stationWelcome",
       "undock",
@@ -927,7 +924,6 @@ function constructedStation(
       price: 10,
       title: "Item",
     })),
-    select = vi.fn(),
     undock = vi.fn(),
     acceptJob = vi.fn((id: string) => {
       jobs = jobs.map((job) => (job.id === id ? { ...job, state: "held" } : job));
@@ -971,7 +967,6 @@ function constructedStation(
         state: balance().stardust >= 10 ? "forSale" : "unaffordable",
       },
     ],
-    select,
     services:
       services ??
       (() => ({
@@ -979,13 +974,13 @@ function constructedStation(
         heldTask: false,
         jobs: true,
         projects,
-        shop: ["weapons", "ammo"],
+        shop: ["gear", "ammo"],
       })),
     shopGroups:
       shopGroups ??
       (() => [
-        { category: "weapons", label: "Weapons", offers: rows.slice(0, 4) },
-        { category: "equipment", label: "Equipment", offers: rows.slice(4) },
+        { category: "gear", label: "Gear", offers: rows.slice(0, 4) },
+        { category: "ammo", label: "Ammo", offers: rows.slice(4) },
       ]),
     stationTitle: () => "Actual Station",
     ...(talk && { talk }),
@@ -1109,7 +1104,6 @@ function constructedStation(
     pointer: f.pointer,
     request,
     rows,
-    select,
     state,
     station,
     toggleJobTracking,
@@ -1365,8 +1359,8 @@ function shopWithLockedAmmo(): stationSource.StationShopGroups {
   };
   return [
     {
-      category: "weapons",
-      label: "Weapons",
+      category: "gear",
+      label: "Gear",
       offers: [row, { ...row, key: "item-1", name: "Item 1" }],
     },
     {
@@ -2273,7 +2267,7 @@ it("fills four Jobs rows apart from unfunded projects and shows the next offer a
       heldTask: true,
       jobs: true,
       projects: true,
-      shop: ["equipment", "ammo"],
+      shop: ["gear", "ammo"],
     }),
     () => board,
   );
@@ -2446,8 +2440,8 @@ const approvedGroups = (
   left: readonly stationSource.StationRow[],
   right: readonly stationSource.StationRow[],
 ): stationSource.StationShopGroups => [
-  { category: "ammo", label: "Ammo", offers: left },
-  { category: "equipment", label: "Equipment", offers: right },
+  { category: "gear", label: "Gear", offers: left },
+  { category: "ammo", label: "Ammo", offers: right },
 ];
 
 it("renders all eight ordered fixed Shop offers, using the same guarded Buy and focus path", () => {
@@ -2549,7 +2543,7 @@ it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () 
   const ammo = { ...stockOffer("ammo"), group: "ammo" as const, price: ECONOMY.ammo.packPrice };
   const weapon = { ...stockOffer("weapon"), price: ECONOMY.weaponPrices.rapidMissile };
   const f = stockFixture(() => [
-    { category: "weapons", label: "Weapons", offers: [weapon] },
+    { category: "gear", label: "Gear", offers: [weapon] },
     { category: "ammo", label: "Ammo", offers: [ammo] },
   ]);
   f.station.setOpen(true);

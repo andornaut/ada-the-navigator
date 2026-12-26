@@ -10,7 +10,6 @@ import {
   worldCellKey,
   worldCellsNear,
 } from "../world/index.ts";
-import { stationShop } from "./commerce/index.ts";
 import {
   type PrimaryStationContext,
   seededStationInCell,
@@ -131,7 +130,7 @@ function areaFactors(
     context.worldSide === undefined ? landmarkCells(world, catalog, galaxy, seed) : cells.skipped;
   const fixedCells =
     context.worldSide === undefined
-      ? nearStartCells(world, catalog, galaxy, seed, null, skipped)
+      ? nearStartCells(world, catalog, seed, null, skipped)
       : cells.nearStart;
   const side = world.worldSide!;
   const grid = periodicWorldGrid(world, catalog.station.cellSize);
@@ -159,14 +158,13 @@ function areaFactors(
 }
 
 /**
- * The cells of the flight start's nearest Weapons station and nearest Equipment station in the
+ * The cells of the flight start's nearest station on each colour of the cells' checkerboard in the
  * full layout with the starter station, within the catalog's near-start reach, passing over the
- * skipped cells. The starter station is always the nearest of its shop.
+ * skipped cells. The starter station is always the nearest of its colour.
  */
 function nearStartCells(
   context: PrimaryStationContext,
   catalog: EconomyCatalog,
-  galaxy: GalaxyNumber,
   seed: number,
   starter: StationSite | null,
   skipped: ReadonlySet<string>,
@@ -176,7 +174,7 @@ function nearStartCells(
   const withStarter: PrimaryStationContext = starter
     ? { ...context, starterStation: starter }
     : context;
-  const nearest = new Map<string, { distance: number; id: string; key: string }>();
+  const nearest = new Map<number, { distance: number; id: string; key: string }>();
   for (const cell of worldCellsNear(grid, reach, CENTER)) {
     if (skipped.has(worldCellKey(grid, cell))) {
       continue;
@@ -186,10 +184,10 @@ function nearStartCells(
     if (!site || distance > reach) {
       continue;
     }
-    const outfit = stationShop(galaxy, site.id)[0];
-    const best = nearest.get(outfit);
+    const colour = Math.abs(cell.x + cell.y) % 2;
+    const best = nearest.get(colour);
     if (!best || distance < best.distance || (distance === best.distance && site.id < best.id)) {
-      nearest.set(outfit, { distance, id: site.id, key: worldCellKey(grid, cell) });
+      nearest.set(colour, { distance, id: site.id, key: worldCellKey(grid, cell) });
     }
   }
   return new Set([...nearest.values()].map(({ key }) => key));
@@ -223,7 +221,7 @@ export function densityStationContext(
   if (!occupancy) {
     const skipped = landmarkCells(full, catalog, galaxy, seed);
     const starter = starterStation(full, catalog, galaxy, seed);
-    const nearStart = nearStartCells(full, catalog, galaxy, seed, starter, skipped);
+    const nearStart = nearStartCells(full, catalog, seed, starter, skipped);
     const cells = { nearStart, skipped, starter };
     occupancy = { ...cells, factors: areaFactors(full, catalog, galaxy, seed, cells) };
     byKey.set(key, occupancy);

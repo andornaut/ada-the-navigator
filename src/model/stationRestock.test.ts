@@ -17,15 +17,15 @@ describe("station restock state", () => {
       item: { kind: "weaponUpgrade", weapon: "multiLaser" },
       purchased: { availableAfter: 300, level: { current: 2, max: 5 } },
     } as const;
-    setStationStockEntry(first, "weapons:0", entry);
-    expect(readStationStockEntry(first, "weapons:1")).toBeUndefined();
-    expect(readStationStockEntry(otherStation, "weapons:0")).toBeUndefined();
-    expect(readStationStockEntry(otherGalaxy, "weapons:0")).toBeUndefined();
+    setStationStockEntry(first, "gear:0", entry);
+    expect(readStationStockEntry(first, "gear:1")).toBeUndefined();
+    expect(readStationStockEntry(otherStation, "gear:0")).toBeUndefined();
+    expect(readStationStockEntry(otherGalaxy, "gear:0")).toBeUndefined();
 
     advanceStationRestock(first.state, 125);
     const saved: StationRestockState = JSON.parse(JSON.stringify(first.state));
     advanceStationRestock(saved, 175);
     expect(saved.flightSeconds).toBe(300);
-    expect(readStationStockEntry({ ...first, state: saved }, "weapons:0")).toEqual(entry);
+    expect(readStationStockEntry({ ...first, state: saved }, "gear:0")).toEqual(entry);
   });
 });
