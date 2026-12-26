@@ -1040,6 +1040,8 @@ Optional topics:
 - Dollop: "Past the dark nebula."
 - Dollop: "We'll send word to everyone you've helped."
 
+Topic list exit, before Ada's first line: "Ask about the flagship"
+
 Optional topics:
 
 - "Where should I look?" Dollop: "Past the dark nebula. His flagship waits there."
