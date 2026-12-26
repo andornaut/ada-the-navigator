@@ -1546,18 +1546,18 @@ describe("upgrade effects", () => {
     expect(tuning.physics.brakingSeconds).toBe(braking);
   });
 
-  it.each([1, 4])("fires Ada's level 1 Laser at 500 at engine level %i", (level) => {
+  it.each([1, 4])("fires Ada's level 1 Laser at 450 at engine level %i", (level) => {
     const value = flight();
     value.levels.engine = level;
     stepFlight(CONTENT, 1 / 60, { ...idle, aim: { x: 1, y: 0 } }, value);
     const { velocity } = value.shots[0]!;
-    expect(Math.hypot(velocity.x, velocity.y)).toBeCloseTo(500, 6);
+    expect(Math.hypot(velocity.x, velocity.y)).toBeCloseTo(450, 6);
   });
 
   it.each([
-    ["laser", 1, 500, 300],
-    ["laser", 2, 600, 300],
-    ["laser", 3, 700, 300],
+    ["laser", 1, 450, 300],
+    ["laser", 2, 500, 300],
+    ["laser", 3, 550, 300],
     ["multiLaser", 1, 400, 300],
     ["multiLaser", 2, 400, 300],
     ["multiLaser", 3, 400, 300],

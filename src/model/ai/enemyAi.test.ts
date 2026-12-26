@@ -810,9 +810,9 @@ describe("enemy rules", () => {
     };
     const second = stepEnemy(definition, { ...observation(ready), player: near.player }, ready);
     expect(second.fire.map((shot) => shot.hardpointId)).toEqual([mountOf("laser")]);
-    // Enemy projectiles fly 0.75 of Ada's speed at their level: level 1 Laser 375, Heavy 300.
+    // Enemy projectiles fly 0.75 of Ada's speed at their level: level 1 Laser 337.5, Heavy 300.
     const speedOf = (weapon: string) => first.fire.find((shot) => shot.weapon === weapon)!.speed;
-    expect(speedOf("laser")).toBeCloseTo(375, 9);
+    expect(speedOf("laser")).toBeCloseTo(337.5, 9);
     expect(speedOf("heavyMissile")).toBeCloseTo(300, 9);
   });
 
@@ -1491,7 +1491,7 @@ describe("enemy aim", () => {
     const playerTrend = { x: 0, y: -60 };
     const seen = new Set<string>();
     // At 20 units per second no shot reaches her within the one second a shot may lead by.
-    for (const projectileSpeed of [20, 375]) {
+    for (const projectileSpeed of [20, 337.5]) {
       const definition = { ...boss, fire: { ...boss.fire, projectileSpeed } };
       for (let age = 0; age < 40; age += 0.37) {
         const state = {
