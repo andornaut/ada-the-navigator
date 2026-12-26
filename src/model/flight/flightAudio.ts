@@ -1,6 +1,7 @@
 import type { AsteroidSize } from "../../data/asteroidCatalog.ts";
 import type { EnemyArchetype } from "../../data/enemyCatalog.ts";
 import type { EnemyWeapon, Vec, Weapon } from "../../data/types.ts";
+import { type Missile, missileOfBlast } from "../../data/weaponCatalog.ts";
 import { viewEdgeDistance, type ViewExtent } from "../ai/index.ts";
 import { asteroidSize } from "../asteroids.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
@@ -10,26 +11,29 @@ import { flightWorldContext, worldDelta } from "../world/index.ts";
 const ENEMY_RELEASE_CUES = ["other", "rapidMissile", "heavyMissile"] as const;
 type EnemyReleaseCue = (typeof ENEMY_RELEASE_CUES)[number];
 
-/** Whose missile a blast is. */
-export type BlastOwner = "enemy" | "player";
+/** Whose missile exploded. */
+export type MissileOwner = "enemy" | "player";
+
+export interface MissileExplosion {
+  readonly missile: Missile;
+  readonly owner: MissileOwner;
+}
 
 export interface FlightAudio {
-  /** The missile blast that sounds this step: an enemy's over Ada's. */
-  blast?: BlastOwner;
   collision?: true;
   collisionDamage?: true;
   criticalShield?: true;
   defeats?: EnemyArchetype[];
   /** The enemy release that sounds this step. */
   enemyRelease?: EnemyReleaseCue;
+  /** The missile explosion that sounds this step: an enemy's over Ada's, then Heavy over Rapid. */
+  explosion?: MissileExplosion;
   minePop?: true;
   /** The rocks and other objects that Ada's missiles damaged, in view or not. */
   missileHits?: string[];
   ordinaryDamage?: true;
   /** The weapon whose volley or beam Ada released. */
   playerRelease?: Weapon;
-  /** Ada's missile struck a rock or other object, and its blast touched no enemy and no mine. */
-  rockBlast?: true;
   /** The rocks that broke in view. */
   rockBreaks?: { readonly id: string; readonly size: AsteroidSize }[];
 }
@@ -68,21 +72,23 @@ function audible(flight: FlightState, point: Vec): boolean {
   return view !== undefined && inView(view, flight, point);
 }
 
-/** `rock` is what a missile struck when its blast touched no enemy and no mine. */
-export function blastCue(
+const explosionRank = ({ missile, owner }: MissileExplosion) =>
+  (owner === "enemy" ? 2 : 0) + (missile === "heavyMissile" ? 1 : 0);
+
+/** A missile exploded at `point` with this blast radius. */
+export function explosionCue(
   flight: FlightState,
-  owner: BlastOwner,
+  owner: MissileOwner,
+  radius: number,
   point: Vec,
-  rock?: SpaceObject,
 ): void {
   if (!audible(flight, point)) {
     return;
   }
   const audio = flightAudio(flight);
-  if (!rock) {
-    audio.blast = audio.blast === "enemy" ? "enemy" : owner;
-  } else if (!audio.rockBreaks?.some(({ id }) => id === rock.id)) {
-    audio.rockBlast = true;
+  const explosion = { missile: missileOfBlast(radius), owner };
+  if (!audio.explosion || explosionRank(explosion) > explosionRank(audio.explosion)) {
+    audio.explosion = explosion;
   }
 }
 
@@ -91,7 +97,7 @@ export function missileHit(flight: FlightState, object: SpaceObject): void {
   (flightAudio(flight).missileHits ??= []).push(object.id);
 }
 
-/** A pop that a missile causes has the blast cue instead. */
+/** A pop that a missile causes has the explosion cue instead. */
 export function minePopCue(flight: FlightState, point: Vec): void {
   if (audible(flight, point)) {
     flightAudio(flight).minePop = true;

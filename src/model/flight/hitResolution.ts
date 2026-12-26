@@ -274,14 +274,12 @@ export function createHitResolution(
     flight: FlightState,
     events: FlightEvent[],
   ): void {
-    let rock = struck && struck.kind !== "enemy" ? struck : undefined;
-    if (rock) {
-      missileHit(flight, rock);
+    if (struck && struck.kind !== "enemy") {
+      missileHit(flight, struck);
     }
     for (const mine of flight.mines) {
       if (armed(mine) && screenGap(flight, at, mine) <= radius) {
         mine.end = { age: 0, kind: "pop" };
-        rock = undefined;
       }
     }
     for (const object of [...flight.objects]) {
@@ -310,14 +308,13 @@ export function createHitResolution(
       if (covered === null) {
         continue;
       }
-      rock = undefined;
       hit(content, amount, covered.part, object, flight, events);
       markBlasted(object, flight);
     }
     if (struck) {
       markBlasted(struck, flight);
     }
-    recordBlastFlash(flight, "player", { age: 0, radius, x: at.x, y: at.y }, rock);
+    recordBlastFlash(flight, "player", { age: 0, radius, x: at.x, y: at.y });
   }
 
   return { blast, strike };

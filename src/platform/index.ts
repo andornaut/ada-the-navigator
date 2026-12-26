@@ -7,7 +7,8 @@ import type { VisibilitySource } from "@andornaut/game-kit/runtime/web/pwa/dom/v
 import type { FeedbackKind } from "../art/index.ts";
 import { ASTEROID_SIZES, type AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
-import type { FlightAudio } from "../model/flight/index.ts";
+import type { Missile } from "../data/weaponCatalog.ts";
+import type { FlightAudio, MissileExplosion } from "../model/flight/index.ts";
 import { Music } from "./music.ts";
 import { LOWPASS_Q } from "./musicNodes.ts";
 import { NoiseBuffers } from "./noiseBuffers.ts";
@@ -39,11 +40,6 @@ const cueVoices = {
     ["triangle", 90, 659, 659, 0.0077, 50, 100],
     ["triangle", 180, 784, 784, 0.0077, 50, 100],
     ["triangle", 270, 1047, 1047, 0.0077, 50, 280],
-  ],
-  blast: [
-    ["noise", 0, 1900, 0.0269, 45],
-    ["noise", 30, 420, 0.0305, 220],
-    ["triangle", 20, 260, 70, 0.0126, 150, 180],
   ],
   criticalShield: [
     ["sine", 0, 392, 392, 0.0221, 50, 90],
@@ -83,7 +79,7 @@ const cueVoices = {
 } as const satisfies Record<string, readonly Voice[]>;
 type Cue = keyof typeof cueVoices;
 /** The explosions that share the flight mix's repeat limit. */
-const combatCues = ["blast", "minePop", "rockBreak"] as const;
+const combatCues = ["explosion", "minePop", "rockBreak"] as const;
 type CombatCue = (typeof combatCues)[number];
 type EventCue = Exclude<Cue, CombatCue | "criticalShield">;
 
@@ -146,7 +142,7 @@ interface HitVoice {
   readonly tones?: readonly (readonly [number, Tone])[];
 }
 /** The hits on a target, in the order an earlier one plays over a later. */
-const targetHits = ["disabled", "enemyHit", "rockBlast", "hit"] as const;
+const targetHits = ["disabled", "enemyHit", "hit"] as const;
 type HitKind = (typeof targetHits)[number] | "damage";
 const hitVoices: Record<HitKind, HitVoice> = {
   damage: {
@@ -177,28 +173,6 @@ const hitVoices: Record<HitKind, HitVoice> = {
     ],
   },
   hit: { noise: ["rockHit", 0.0166] },
-  rockBlast: {
-    noise: ["rockBlast", 0.0326],
-    tones: [
-      [
-        0,
-        {
-          attack: 0.012,
-          decay: 0.06,
-          duration: 0.25,
-          from: 150,
-          // The fade in ends where a decay from the start has reached.
-          gain: 0.0268 * Math.exp(-0.012 / 0.06),
-          harmonics: [
-            [1, 1],
-            [2, 0.25],
-          ],
-          pitchDecay: 0.03,
-          to: 70,
-        },
-      ],
-    ],
-  },
 };
 const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
 // art/flight-sound.md "Rock break voice": each size's noise and gain.
@@ -213,8 +187,36 @@ const missileGains = {
   heavyMissile: { enemy: 0.0573, player: 0.0406 },
   rapidMissile: { enemy: 0.0807, player: 0.0571 },
 };
-// art/flight-sound.md "Event cue voices": the level of the blast of each side's missile.
-const blastLevels = { enemy: 1.413, player: 1 };
+// art/flight-sound.md "Missile explosion voice", in Hz and seconds: each missile's noise and gain,
+// its low tone, and the level of each side's.
+const explosionTone = (from: number, gain: number, decay: number, duration: number): Tone => {
+  const attack = 0.012;
+  return {
+    attack,
+    decay,
+    duration,
+    from,
+    // The fade in ends where a decay from the start has reached.
+    gain: gain * Math.exp(-attack / decay),
+    harmonics: [
+      [1, 1],
+      [2, 0.25],
+    ],
+    pitchDecay: 0.03,
+    to: 70,
+  };
+};
+const explosionVoices = {
+  heavyMissile: {
+    noise: ["heavyExplosion", 0.0171],
+    tone: explosionTone(150, 0.0127, 0.06, 0.25),
+  },
+  rapidMissile: {
+    noise: ["rapidExplosion", 0.0199],
+    tone: explosionTone(185, 0.0148, 0.04, 0.17),
+  },
+} as const satisfies Record<Missile, { noise: readonly [SteppedVoice, number]; tone: Tone }>;
+const explosionLevels = { enemy: 1.413, player: 1 };
 const soundInterval = 0.12;
 const damageInterval = 0.2;
 const refusalInterval = 0.25;
@@ -289,7 +291,7 @@ export class FeedbackSound {
   private lastPlayerRelease = -Infinity;
   private lastEnemyRelease = -Infinity;
   private readonly lastCombatCue: Record<CombatCue, number> = {
-    blast: -Infinity,
+    explosion: -Infinity,
     minePop: -Infinity,
     rockBreak: -Infinity,
   };
@@ -482,7 +484,7 @@ export class FeedbackSound {
     if (audio.defeats && at >= this.defeatingUntil) {
       this.playDefeat(context, output, audio.defeats, at);
     }
-    // Weapons alone give way to combat: hits and explosions always play in full.
+    // Weapons and their explosions give way to combat: every other cue plays in full.
     const level =
       kinds.includes("damage") || audio.collision || at < this.defeatingUntil ? 0.55 : 1;
     if (audio.collision) {
@@ -497,9 +499,10 @@ export class FeedbackSound {
           const [voice, gain] =
             rockVoices[ASTEROID_SIZES.findLast((size) => broken.includes(size))!];
           this.playStepped(context, output, voice, at, gain);
+        } else if (cue === "explosion") {
+          this.playExplosion(context, output, at, audio.explosion!, level);
         } else {
-          const share = cue === "blast" ? blastLevels[audio.blast!] : 1;
-          this.playVoices(context, output, cue, at, share);
+          this.playVoices(context, output, cue, at);
         }
       }
     }
@@ -540,21 +543,15 @@ export class FeedbackSound {
     return (this.cueBus ??= outputBus(context));
   }
 
-  private playVoices(
-    context: AudioContext,
-    output: GainNode,
-    cue: Cue,
-    at: number,
-    level = 1,
-  ): void {
+  private playVoices(context: AudioContext, output: GainNode, cue: Cue, at: number): void {
     for (const voice of cueVoices[cue] as readonly Voice[]) {
       const start = at + voice[1] / 1000;
       if (voice[0] === "noise") {
         const [, , frequency, gain, duration] = voice;
-        this.noise(context, output, start, frequency, gain * level, duration / 1000);
+        this.noise(context, output, start, frequency, gain, duration / 1000);
       } else {
         const [wave, , from, to, gain, glide, fade] = voice;
-        this.sweep(context, from, to, wave, gain * level, {
+        this.sweep(context, from, to, wave, gain, {
           at: start,
           fade: fade / 1000,
           glide: glide / 1000,
@@ -562,6 +559,19 @@ export class FeedbackSound {
         });
       }
     }
+  }
+
+  private playExplosion(
+    context: AudioContext,
+    output: GainNode,
+    at: number,
+    { missile, owner }: MissileExplosion,
+    level: number,
+  ): void {
+    const { noise, tone } = explosionVoices[missile];
+    const share = explosionLevels[owner] * level;
+    this.playStepped(context, output, noise[0], at, noise[1] * share);
+    playTone(context, output, at, { ...tone, gain: tone.gain * share });
   }
 
   private playDefeat(

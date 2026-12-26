@@ -13,6 +13,7 @@ import { STEPPED_NOISES, steppedNoise } from "./steppedNoise.ts";
 afterEach(() => vi.unstubAllGlobals());
 
 const SPEC = readFileSync(new URL("../../art/flight-sound.md", import.meta.url), "utf8");
+const ADA_HEAVY = { missile: "heavyMissile", owner: "player" } as const;
 
 /** The gains of the tone and the click that Ada's other weapons share. */
 const phaserGains = () => {
@@ -637,7 +638,7 @@ it("renders every noise in short slices between frames once audio runs, and none
     expect(buffers.some(({ samples }) => samples.every((value, at) => value === whole[at]))).toBe(
       true,
     );
-    sound.playFlight(["hit"], { blast: "player", playerRelease: "heavyMissile" });
+    sound.playFlight(["hit"], { explosion: ADA_HEAVY, playerRelease: "heavyMissile" });
     expect(buffers).toHaveLength(Object.keys(STEPPED_NOISES).length + 1);
 
     sound.dispose();
@@ -682,8 +683,7 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
   const isNoise = ({ Part }: Record<string, string>) => Part!.endsWith("noise");
   for (const [kinds, names] of [
     [["hit"], ["Rock hit"]],
-    [["hit", "rockBlast"], ["Rock blast"]],
-    [["hit", "rockBlast", "enemyHit"], ["Enemy hit"]],
+    [["hit", "enemyHit"], ["Enemy hit"]],
     [["hit", "enemyHit", "disabled"], ["Weapon destroyed"]],
     [
       ["damage", "enemyHit"],
@@ -714,11 +714,9 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
       const fall = seconds(part["Fall time constant"]!);
       const decay = seconds(part["Decay time constant"]!);
       const [attack, harmonics] =
-        part.Part === "Low tone"
-          ? ([0.012, { 1: 1, 2: 0.25 }] as const)
-          : part.Part === "Knock"
-            ? ([0.001, { 1: 1, 2: 0.35, 3: 0.2 }] as const)
-            : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
+        part.Part === "Knock"
+          ? ([0.001, { 1: 1, 2: 0.35, 3: 0.2 }] as const)
+          : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
       for (const [multiple, share] of Object.entries(harmonics).map(([key, value]) => [
         Number(key),
         value,
@@ -751,7 +749,6 @@ it("renders each hit noise at its documented rate and decay", () => {
   const sampleRate = 48000;
   for (const [name, voice, lowpass, fadeIn] of [
     ["Rock hit", "rockHit", [600, 600], 0.005],
-    ["Rock blast", "rockBlast", [260, 260], 0.012],
     ["Weapon destroyed", "weaponDestroyed", [1500], 0.001],
   ] as const) {
     const row = rows.find(({ Cue, Part }) => Cue === name && Part!.endsWith("noise"))!;
@@ -867,7 +864,7 @@ const eventGains = (cue: string) =>
 const peakOf = (gain: { gain: { linearRampToValueAtTime: { mock: { calls: unknown[][] } } } }) =>
   gain.gain.linearRampToValueAtTime.mock.calls[0]?.[0] as number | undefined;
 
-it("limits each rock break, blast and mine pop to 120 ms and keeps them at full level", () => {
+it("limits each rock break, explosion and mine pop to 120 ms and keeps breaks and pops at full level", () => {
   const { advance, bursts, gains, sound, unlock } = soundFixture();
   unlock();
   const rocks = tableRecords(markdownTable(markdownSection(SPEC, "### Rock break voice"), "Size"));
@@ -881,30 +878,81 @@ it("limits each rock break, blast and mine pop to 120 ms and keeps them at full 
   expect(rockPeaks()).toEqual([rockGain("Medium")]);
 
   advance(0.119);
-  sound.playFlight([], { blast: "player", minePop: true, rockBreaks: [small] });
-  expect(bursts.map(({ pitch }) => pitch)).toEqual([1900, 420, 950]);
-  expect(rockPeaks()).toHaveLength(1);
+  sound.playFlight([], { explosion: ADA_HEAVY, minePop: true, rockBreaks: [small] });
+  expect(bursts.map(({ pitch }) => pitch)).toEqual([950]);
+  expect(rockPeaks()).toHaveLength(2);
   advance(0.12);
   sound.playFlight([], { collision: true, rockBreaks: [small] });
-  expect(rockPeaks()).toEqual([rockGain("Medium"), rockGain("Small")]);
+  expect(rockPeaks().at(-1)).toBe(rockGain("Small"));
+  expect(rockPeaks()).toHaveLength(3);
+  sound.playFlight([], { explosion: ADA_HEAVY });
+  expect(rockPeaks()).toHaveLength(3);
   advance(0.25);
-  sound.playFlight(["damage"], { blast: "player", minePop: true, ordinaryDamage: true });
-  expect(gains.slice(-5).map(peakOf)).toEqual([...eventGains("Blast"), ...eventGains("Mine pop")]);
+  sound.playFlight(["damage"], { minePop: true, ordinaryDamage: true });
+  expect(gains.slice(-2).map(peakOf)).toEqual(eventGains("Mine pop"));
 });
 
-it("plays an enemy missile's blast as the same voice at the documented share", () => {
-  const share = Number(/every gain times ([\d.]+)\./u.exec(SPEC)![1]);
-  const voices = (audio: FlightAudio) => {
-    const { gains, rows, sound, unlock } = soundFixture();
-    unlock();
-    // Damage lowers weapon cues, not blasts.
-    sound.playFlight(["damage"], { ...audio, ordinaryDamage: true });
-    return { peaks: gains.slice(-3).map(peakOf), rows: rows.map((row) => row.toSpliced(3, 1)) };
-  };
-  const [ada, enemy] = [voices({ blast: "player" }), voices({ blast: "enemy" })];
-  expect(ada.peaks).toEqual(eventGains("Blast"));
-  expect(enemy.peaks).toEqual(ada.peaks.map((peak) => peak! * share));
-  expect(enemy.rows).toEqual(ada.rows);
+it("plays each missile's documented explosion, an enemy's louder and both lower in combat", () => {
+  const section = markdownSection(SPEC, "## Missile explosion voice");
+  const rows = tableRecords(markdownTable(section, "Missile"));
+  const share = Number(/every gain times ([\d.]+)\./u.exec(section)![1]);
+  const seconds = (cell: string) => parseFloat(cell) / 1000;
+  const sampleRate = 48000;
+  for (const [missile, name, voice] of [
+    ["heavyMissile", "Heavy", "heavyExplosion"],
+    ["rapidMissile", "Rapid", "rapidExplosion"],
+  ] as const) {
+    const [noise, tone] = ["Noise", "Low tone"].map((part) => {
+      const row = rows.find(({ Missile, Part }) => Missile === name && Part === part)!;
+      return {
+        decay: seconds(row["Decay time constant"]!),
+        duration: seconds(row.Duration!),
+        gain: Number(row.Gain),
+        pitch: row.Pitch!.split(" to ").map(parseFloat),
+      };
+    });
+    for (const [owner, kinds, level] of [
+      ["player", [], 1],
+      ["enemy", [], share],
+      ["player", ["damage"], 0.55],
+      ["enemy", ["damage"], share * 0.55],
+    ] as const) {
+      const context = played({ explosion: { missile, owner } }, [...kinds]);
+      const [burst, ...partials] = context.sources.slice(-3);
+      expect(burst!.buffer).toMatchObject({ length: context.sampleRate * noise!.duration });
+      expect(context.level(burst!, 0)).toBeCloseTo(noise!.gain * level, 8);
+      const { decay, duration, gain, pitch } = tone!;
+      partials.forEach((partial, index) => {
+        const reached = (at: number) =>
+          context.level(partial, at) / (gain * level * [1, 0.25][index]!);
+        expect(partial.stopAt).toBeCloseTo(duration);
+        expect(partial.frequency.at(0)).toBe(pitch[0]! * (index + 1));
+        expect(partial.frequency.at(0.03)).toBeCloseTo(
+          (pitch[1]! + (pitch[0]! - pitch[1]!) * Math.exp(-1)) * (index + 1),
+        );
+        // The decay runs from the start, under the 12 ms fade in.
+        expect(reached(0.006)).toBeCloseTo(Math.exp(-0.012 / decay) / 2);
+        expect(reached(0.012 + decay)).toBeCloseTo(Math.exp(-0.012 / decay - 1));
+        expect(reached(duration)).toBeCloseTo(0, 6);
+      });
+    }
+    const samples = new Float32Array(sampleRate * noise!.duration);
+    renderSteppedNoise(samples, sampleRate, { ...STEPPED_NOISES[voice], fadeIn: 0 });
+    let entered = Array.from(samples);
+    for (const frequency of [300, 300]) {
+      const smoothing = 1 - Math.exp((-2 * Math.PI * frequency) / sampleRate);
+      entered = entered.map((value, index) => {
+        const last = index ? entered[index - 1]! : 0;
+        return (value - last) / smoothing + last;
+      });
+    }
+    expectSteps(
+      entered.slice(0, -sampleRate / 100),
+      (at) => at * 3000,
+      (at) => Math.exp(-at / noise!.decay),
+    );
+    expect(STEPPED_NOISES[voice].fadeIn).toBe(0.012);
+  }
 });
 
 it("plays each tone and Scan at the documented pitch and gain", () => {
@@ -954,7 +1002,7 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
   sound.enabled = true;
   setState("suspended");
   sound.playCue("achievement");
-  sound.playFlight([], { blast: "player", criticalShield: true });
+  sound.playFlight([], { criticalShield: true, explosion: ADA_HEAVY });
   expect(tones).toHaveLength(12);
 });
 
@@ -991,7 +1039,6 @@ it("plays every voice in the event cue table at its documented values", () => {
       return [cue, voice, start, pitch, String(Number(gain)), ...times];
     });
   const flight = {
-    Blast: { blast: "player" },
     "Critical shield": { criticalShield: true },
     "Mine pop": { minePop: true },
   } satisfies Record<string, FlightAudio>;

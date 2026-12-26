@@ -3,7 +3,7 @@ import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { BEAM, missileOfBlast } from "../data/weaponCatalog.ts";
 import { headingIndex, toScreen } from "../lib/index.ts";
 import type { WeaponImpact } from "../model/index.ts";
 
@@ -196,21 +196,21 @@ export function clipBehind(
 /** Ada's bolt slug in (u, v) logical px back from the head (art/weapons.md "Bolt, pellet and fan"). */
 const SLUG = [
   [0, 0],
-  [-1.62, -1.275],
-  [-8.4, -1.275],
-  [-9.3, 0],
-  [-8.4, 1.275],
-  [-1.62, 1.275],
+  [-1.86, -1.785],
+  [-9.66, -1.785],
+  [-10.7, 0],
+  [-9.66, 1.785],
+  [-1.86, 1.785],
 ] as const;
 const SLUG_CORE = [
-  [-0.9, 0],
-  [-1.98, -0.675],
-  [-5.208, -0.675],
-  [-5.208, 0.675],
-  [-1.98, 0.675],
+  [-1.04, 0],
+  [-2.28, -0.945],
+  [-5.99, -0.945],
+  [-5.99, 0.945],
+  [-2.28, 0.945],
 ] as const;
-/** The Laser bolt's tail step: 1.275 px wide from 8.4 to 16.2 px behind the head. */
-const SLUG_TAIL = { from: 8.4, to: 16.2, width: 1.275 } as const;
+/** The Laser bolt's tail step: 1.785 px wide from 9.66 to 18.63 px behind the head. */
+const SLUG_TAIL = { from: 9.66, to: 18.63, width: 1.785 } as const;
 /** A far Multi-Laser bolt: the slug scaled to 1.87 px wide with its shoulder 6 px behind the head. */
 const FAN_SLUG = { shoulder: 6, width: 1.87 } as const;
 
@@ -389,12 +389,9 @@ export function pellet(at: Vec, alpha = 1): DiscShape[] {
 // ---------------------------------------------------------------------------------------------
 // Missiles and mine frames
 
-// The Rapid Missile's blast radius at every level tells its shots and blasts from the Heavy's.
-const RAPID_BLASTS = new Set(WEAPON_CATALOG.rapidMissile.map(({ blastRadius }) => blastRadius));
-
 /** Which missile a blast radius belongs to. */
 export function missileKind(blast: number): "heavy" | "rapid" {
-  return RAPID_BLASTS.has(blast) ? "rapid" : "heavy";
+  return missileOfBlast(blast) === "rapidMissile" ? "rapid" : "heavy";
 }
 
 /** Missile flicker: two frames looping, Rapid 50 ms and Heavy 90 ms each; reduced motion holds 0. */

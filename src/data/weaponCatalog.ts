@@ -182,6 +182,16 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
 };
 
+// Rapid Missile's blast radii tell its missiles and explosions from Heavy Missile's.
+const RAPID_BLASTS = new Set(WEAPON_CATALOG.rapidMissile.map(({ blastRadius }) => blastRadius));
+
+export type Missile = Extract<Weapon, "heavyMissile" | "rapidMissile">;
+
+/** Which missile a blast radius belongs to, Ada's or an enemy's. */
+export function missileOfBlast(radius: number): Missile {
+  return RAPID_BLASTS.has(radius) ? "rapidMissile" : "heavyMissile";
+}
+
 /** A weapon's projectile speed in world units per second at a level; 0 for the hitscan beam. */
 export function weaponSpeed(weapon: Weapon, level: number): number {
   const definition = weaponAt(weapon, level);

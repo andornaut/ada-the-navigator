@@ -84,7 +84,7 @@ import { firePlayerWeapon, releaseFriendlyVolley, releasePendingPellets } from "
 import { reserveWhirlpoolDiskSite } from "./whirlpoolSounder.ts";
 
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
-export { type FlightAudio, takeFlightAudio } from "./flightAudio.ts";
+export { type FlightAudio, type MissileExplosion, takeFlightAudio } from "./flightAudio.ts";
 
 import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { magnitude } from "../../lib/index.ts";

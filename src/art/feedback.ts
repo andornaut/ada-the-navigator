@@ -18,8 +18,6 @@ export const TELEPORT_DISTANCE = 20;
 export type FeedbackKind =
   /** A shot other than a missile landed on something other than an enemy. */
   | "hit"
-  /** A missile's blast on something other than an enemy. */
-  | "rockBlast"
   | "enemyHit"
   /** An enemy lost a weapon, or its life. */
   | "disabled"
@@ -34,10 +32,7 @@ export type FeedbackKind =
 export interface FeedbackPulse extends Vec {
   /** A static presentation cue after the model has committed an emergency return. */
   compromised?: true;
-  kind: Exclude<
-    FeedbackKind,
-    "credit" | "dock" | "enemyHit" | "outOfAmmo" | "rockBlast" | "upgrade"
-  >;
+  kind: Exclude<FeedbackKind, "credit" | "dock" | "enemyHit" | "outOfAmmo" | "upgrade">;
   age: number;
 }
 interface Snapshot {
@@ -81,7 +76,7 @@ export class ModelFeedback {
     teleportDistance: number,
     state: GameState,
     stepEvents?: readonly FlightEvent[],
-    audio: Pick<FlightAudio, "missileHits" | "rockBlast" | "rockBreaks"> = {},
+    audio: Pick<FlightAudio, "missileHits" | "rockBreaks"> = {},
   ): FeedbackKind[] {
     const flight = state.flight;
     const previous = this.previous;
@@ -100,9 +95,6 @@ export class ModelFeedback {
     const events = new Set<FeedbackKind>();
     if (fresh.some((event) => event.type === "outOfAmmo")) {
       events.add("outOfAmmo");
-    }
-    if (audio.rockBlast) {
-      events.add("rockBlast");
     }
     if (collected) {
       events.add(fresh.some((event) => event.type === "upgradeCollected") ? "upgrade" : "pickup");
@@ -161,7 +153,7 @@ export class ModelFeedback {
       if (enemy) {
         events.add(kind === "hit" ? "enemyHit" : "disabled");
       } else if (
-        // A rock break or a missile's blast replaces the hit cue, not its marker.
+        // A rock break or a missile's explosion replaces the hit cue, not its marker.
         !audio.missileHits?.includes(id) &&
         !audio.rockBreaks?.some((rock) => rock.id === id)
       ) {

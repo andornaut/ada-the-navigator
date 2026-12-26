@@ -47,11 +47,11 @@ function fixture() {
 }
 
 const EVERY_FLIGHT_SOUND: FlightAudio = {
-  blast: "player",
   collision: true,
   criticalShield: true,
   defeats: ["frigate"],
   enemyRelease: "other",
+  explosion: { missile: "heavyMissile", owner: "player" },
   minePop: true,
   playerRelease: "scattershot",
   rockBreaks: [{ id: "rock", size: "large" }],

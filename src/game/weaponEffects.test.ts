@@ -93,16 +93,16 @@ describe("bolt, pellet and fan", () => {
       EFFECT_COLOURS.amber,
       EFFECT_COLOURS.cream,
     ]);
-    expect(Math.min(...xs(tail!))).toBeCloseTo(-16.2, 9);
-    expect(Math.max(...xs(tail!))).toBeCloseTo(-8.4, 9);
-    expect(Math.max(...tail!.points.map(({ y }) => y))).toBeCloseTo(0.6375, 9);
+    expect(Math.min(...xs(tail!))).toBeCloseTo(-18.63, 9);
+    expect(Math.max(...xs(tail!))).toBeCloseTo(-9.66, 9);
+    expect(Math.max(...tail!.points.map(({ y }) => y))).toBeCloseTo(0.8925, 9);
     expect(slug!.points[0]).toEqual({ x: 0, y: 0 });
-    expect(Math.min(...xs(slug!))).toBeCloseTo(-9.3, 9);
-    expect(Math.max(...slug!.points.map(({ y }) => y))).toBeCloseTo(1.275, 9);
-    expect(Math.min(...xs(core!))).toBeCloseTo(-5.208, 9);
-    expect(Math.max(...core!.points.map(({ y }) => y))).toBeCloseTo(0.675, 9);
+    expect(Math.min(...xs(slug!))).toBeCloseTo(-10.7, 9);
+    expect(Math.max(...slug!.points.map(({ y }) => y))).toBeCloseTo(1.785, 9);
+    expect(Math.min(...xs(core!))).toBeCloseTo(-5.99, 9);
+    expect(Math.max(...core!.points.map(({ y }) => y))).toBeCloseTo(0.945, 9);
     // Turned to its heading: straight down points the slug's tail up.
-    expect(laserBolt(origin, Math.PI / 2)[1]!.points[3]!.y).toBeCloseTo(-9.3, 9);
+    expect(laserBolt(origin, Math.PI / 2)[1]!.points[3]!.y).toBeCloseTo(-10.7, 9);
     expect(laserBolt(origin, 0, 0.4).every(({ alpha }) => alpha === 0.4)).toBe(true);
   });
 
