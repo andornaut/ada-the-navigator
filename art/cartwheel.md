@@ -133,12 +133,12 @@ through them, so they have no hit circle.
 - Groups draw far to near, and a group resting on the hull or cab top draws
   after every group below that level.
 
-| Craft      | Length, span (model units) | Shape                                                                                                        |
-| ---------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `miner`    | 93, 49.9                   | Tri-hull ore hauler: drill-nosed sand keel with a forward cab between two outrigger hulls with open ore bins |
-| `visitor1` | 43.5, 22.6                 | Sage loaf shuttle: rounded passenger body, warm window band, roof cupola, corner engines, no wings           |
-| `visitor2` | 43.5, 22.6                 | The same shuttle in periwinkle                                                                               |
-| `blocker`  | 53, 38.6                   | Chartreuse wedge, oversized graphite engine pods, a wide ram bar, high beams                                 |
+| Craft      | Length, span (model units) | Shape                                                                               |
+| ---------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `miner`    | 93, 49.9                   | White ore hauler: a rounded cab hull with an ore bin and drill cone on each side    |
+| `visitor1` | 43.5, 22.6                 | Sage tour ship: a wide glass bridge across the bow, a narrow neck and a stern block |
+| `visitor2` | 31, 22.6                   | Periwinkle coach with one long glass roof                                           |
+| `blocker`  | 53, 38.6                   | Chartreuse wedge: side intakes, a high rear spoiler and two white high beams        |
 
 Ada's wingspan is 42.88 model units. The blocking pilot reads as pushy (a loud
 hot rod with a ram bar and white high beams) without Admiral Archie's coral,
@@ -148,8 +148,7 @@ holodisk magenta `#E868C8`, the coral drones and the
 
 ### Speed jets
 
-`{craft}-jets.json` beside the frames (`visitor2` uses `visitor1-jets.json`,
-the same shuttle's) uses the [enemy speed jets](enemies.md#speed-jets)
+`friendly-{craft}-jets.json` beside the frames uses the [enemy speed jets](enemies.md#speed-jets)
 schema (version 1, outer and core layers, no halo, length
 `(6 + 24 f²) * sqrt(frame / 96)`) in one civil palette for every story craft:
 outer `#c9a978` to `#ffe9b8` and core `#efe4cf` to `#ffffff`.

@@ -36,60 +36,37 @@ Every new craft is a non-hostile story craft in the
   shots pass through them.
 - Groups draw far to near; a group resting on the hull or cab top draws after
   every group below that level.
-- Built at 1.2 times the size of their approved mock-ups, times a per-craft
-  factor that keeps each near Ada's 42 px ship: 1.25 for the crane and the
-  student, 1.2 for the salvager and the trainee, 1.35 for the beacon tender,
-  1.1 for the tug and 1.15 for Reed.
-- No two of the new craft share an archetype; the trainee takes Pip's on purpose.
 - None is coral, threat red or Ada's white and blue, and none carries pincers,
   a dark visor or Admiral Archie's insignia. Each takes its home galaxy's
   family: Sunflower's outposts, Whirlpool's whale tones and buoys, Needle's
   Weavers, Andromeda's settlers and Cartwheel's hub.
 
-| Craft          | Ally                       | Frame | Display | Hull top  | On `#514955` | Shape                                                                                        |
-| -------------- | -------------------------- | ----: | ------: | --------- | -----------: | -------------------------------------------------------------------------------------------- |
-| `grower`       | Greenhouse ring            |    64 |      28 | `#9ccc5a` |       4.60:1 | Round leaf-green float under a stepped glass dome, bloom lamp, planter pods                  |
-| `crane`        | Workshop crane             |    96 |      42 | `#f2d15a` |       5.77:1 | Open-frame gantry: square yellow frame, tall bridge with trolley, crate on a hook, cream cab |
-| `salvager`     | Salvage beacons            |    96 |      42 | `#b8bfc9` |       4.66:1 | Pod cluster: olive, steel and rust tanks round a hex core, a magnet arm                      |
-| `buoytender`   | Current-map buoys          |    96 |      42 | `#aaa5e6` |       3.79:1 | Submarine hull: lilac cigar, cream sail, two song buoys in deck cradles, a davit             |
-| `student`      | Channel lights             |    80 |      35 | `#c4afcc` |       4.25:1 | Ring ship: lavender needle hull through a ring banded in rose thread                         |
-| `loomship`     | Loom hall                  |    80 |      35 | `#e9e3da` |       6.76:1 | Twin pearl pontoons carrying a low, deep loom frame, warp threads and woven cloth            |
-| `trainee`      | Courier school             |    80 |      35 | `#8d94c4` |       2.94:1 | Pip's pod scooter reversed: slate-blue cab pod, cream pannier pods, tandem pod               |
-| `beacontender` | Spare beacon               |    96 |      42 | `#efe4cf` |       6.85:1 | Lander: cream descent stage on four legs carrying the upright spare beacon                   |
-| `driller`      | Second docking bay         |    96 |      42 | `#9aaccb` |       3.75:1 | Drill mole: round slate body behind a stepped steel drill cone, cab, ore bin                 |
-| `tug`          | Hub repairs                |    80 |      35 | `#b3a68a` |       3.59:1 | Drum tug: octagonal stone drum, curved push ring, four-bell engine bank                      |
-| `barge`        | Clover's barge (Sunflower) |   112 |      49 | `#efe4cf` |       6.85:1 | Modular hauler: truss spine, three planter modules, bloom-roofed cab module                  |
-| `reed`         | Reed's glider (Needle)     |    80 |      35 | `#b9cfae` |       5.18:1 | Dumbbell: sage command ball and engine ball on a spine, rose thread bands                    |
+| Craft          | Ally                       |
+| -------------- | -------------------------- |
+| `grower`       | Greenhouse ring            |
+| `crane`        | Workshop crane             |
+| `salvager`     | Salvage beacons            |
+| `buoytender`   | Current-map buoys          |
+| `student`      | Channel lights             |
+| `loomship`     | Loom hall                  |
+| `trainee`      | Courier school             |
+| `beacontender` | Spare beacon               |
+| `driller`      | Second docking bay         |
+| `tug`          | Hub repairs                |
+| `barge`        | Clover's barge (Sunflower) |
+| `reed`         | Reed's glider (Needle)     |
 
-Contrast is WCAG against Phantom's `#514955`. The trainee's slate-blue hull,
-the lowest at 2.94:1, draws over the ink keyline. The student's ring reads
-apart from [Elder Loom's saucer](needle.md#elder-looms-saucer) and from Reed's
-two sage balls; the courier trainee reverses Pip's cream and periwinkle and
-adds a tandem pod.
+Shapes, frames and drawn sizes: [Friendly object redesign](friendly-redesign.md).
 
 ### Speed jets and nose
 
-`story-craft-jets.json` holds one complete record per craft name. Each record uses the
+`friendly-craft-jets.json` holds one complete record per craft name. Each record uses the
 [enemy speed jets](enemies.md#speed-jets) schema (version 1, outer and core
 layers, no halo, length `(6 + 24 f²) * sqrt(frame / 96)`) in the story craft's
 civil palette: outer `#c9a978` to `#ffe9b8`, core `#efe4cf` to `#ffffff`. It
 also carries `nose`, 16 entries from [art/tools/nose.ts](tools/nose.ts), as for
-the story craft. Mouths sit at the engine faces; values are at the built size.
-
-| Craft          | Mouths | Mouth width | Mouth (u, v, z), u forward                        |
-| -------------- | -----: | ----------: | ------------------------------------------------- |
-| `grower`       |      2 |         4.8 | `(-20.4, ±3.6, 5.7)`                              |
-| `crane`        |      2 |         5.4 | `(-27.9, ±10.5, 7.5)`                             |
-| `salvager`     |      2 |        5.18 | `(-22.32, ±10.8, 7.92)`                           |
-| `buoytender`   |      2 |        4.32 | `(-27.84, ±2.64, 7.92)`                           |
-| `student`      |      2 |         3.9 | `(-17.13, ±3, 7.5)`                               |
-| `loomship`     |      2 |         3.6 | `(-24.6, ±13.8, 5.1)`                             |
-| `trainee`      |      2 |        3.74 | `(-25.34, ±3.74, 7.78)`                           |
-| `beacontender` |      2 |        5.18 | `(-18.47, ±5.51, 8.1)`                            |
-| `driller`      |      2 |        4.32 | `(-22.32, ±4.32, 7.92)`                           |
-| `tug`          |      4 |        4.49 | `(-20.33, ±3.96, 7.13)`, `(-20.33, ±11.88, 7.13)` |
-| `barge`        |      2 |         4.8 | `(-36.6, ±4.8, 5.4)`                              |
-| `reed`         |      2 |        3.31 | `(-24.29, ±3.31, 8.56)`                           |
+the story craft. Mouths sit at the
+engine faces, at the built size.
 
 ## Roster
 
@@ -106,7 +83,7 @@ keyed by Gameplay's project id and `quests` by galaxy id.
 | Clover's barge     | `quests.sunflower` | `barge`                                      |
 | Marlo              | `quests.whirlpool` | `whale`, the trapped whale                   |
 | Reed's glider      | `quests.needle`    | `reed`                                       |
-| Pip's courier ship | `quests.andromeda` | `pip`, Pip's mail scooter                    |
+| Pip's courier ship | `quests.andromeda` | `pip`, Pip's courier                         |
 | Mica's mining ship | `quests.cartwheel` | `miner`, Cartwheel's miner                   |
 
 The nursery whale is the family's smaller adult: its centre row of single and

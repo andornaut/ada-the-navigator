@@ -544,10 +544,10 @@
     {
       "id": "craft-stranded-seed-pod-0-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-0",
       "directionIndex": 0,
       "pivot": {
@@ -562,10 +562,10 @@
     {
       "id": "craft-stranded-seed-pod-0-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-0",
       "directionIndex": 0,
       "pivot": {
@@ -580,10 +580,10 @@
     {
       "id": "craft-stranded-seed-pod-1-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-1",
       "directionIndex": 1,
       "pivot": {
@@ -598,10 +598,10 @@
     {
       "id": "craft-stranded-seed-pod-1-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-1",
       "directionIndex": 1,
       "pivot": {
@@ -616,10 +616,10 @@
     {
       "id": "craft-stranded-seed-pod-2-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-2",
       "directionIndex": 2,
       "pivot": {
@@ -634,10 +634,10 @@
     {
       "id": "craft-stranded-seed-pod-2-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-2",
       "directionIndex": 2,
       "pivot": {
@@ -652,10 +652,10 @@
     {
       "id": "craft-stranded-seed-pod-3-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-3",
       "directionIndex": 3,
       "pivot": {
@@ -670,10 +670,10 @@
     {
       "id": "craft-stranded-seed-pod-3-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-3",
       "directionIndex": 3,
       "pivot": {
@@ -688,10 +688,10 @@
     {
       "id": "craft-stranded-seed-pod-4-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-4",
       "directionIndex": 4,
       "pivot": {
@@ -706,10 +706,10 @@
     {
       "id": "craft-stranded-seed-pod-4-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-4",
       "directionIndex": 4,
       "pivot": {
@@ -724,10 +724,10 @@
     {
       "id": "craft-stranded-seed-pod-5-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-5",
       "directionIndex": 5,
       "pivot": {
@@ -742,10 +742,10 @@
     {
       "id": "craft-stranded-seed-pod-5-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-5",
       "directionIndex": 5,
       "pivot": {
@@ -760,10 +760,10 @@
     {
       "id": "craft-stranded-seed-pod-6-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-6",
       "directionIndex": 6,
       "pivot": {
@@ -778,10 +778,10 @@
     {
       "id": "craft-stranded-seed-pod-6-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-6",
       "directionIndex": 6,
       "pivot": {
@@ -796,10 +796,10 @@
     {
       "id": "craft-stranded-seed-pod-7-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-7",
       "directionIndex": 7,
       "pivot": {
@@ -814,10 +814,10 @@
     {
       "id": "craft-stranded-seed-pod-7-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-7",
       "directionIndex": 7,
       "pivot": {
@@ -832,10 +832,10 @@
     {
       "id": "craft-stranded-seed-pod-8-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-8",
       "directionIndex": 8,
       "pivot": {
@@ -850,10 +850,10 @@
     {
       "id": "craft-stranded-seed-pod-8-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-8",
       "directionIndex": 8,
       "pivot": {
@@ -868,10 +868,10 @@
     {
       "id": "craft-stranded-seed-pod-9-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-9",
       "directionIndex": 9,
       "pivot": {
@@ -886,10 +886,10 @@
     {
       "id": "craft-stranded-seed-pod-9-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-9",
       "directionIndex": 9,
       "pivot": {
@@ -904,10 +904,10 @@
     {
       "id": "craft-stranded-seed-pod-10-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-10",
       "directionIndex": 10,
       "pivot": {
@@ -922,10 +922,10 @@
     {
       "id": "craft-stranded-seed-pod-10-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-10",
       "directionIndex": 10,
       "pivot": {
@@ -940,10 +940,10 @@
     {
       "id": "craft-stranded-seed-pod-11-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-11",
       "directionIndex": 11,
       "pivot": {
@@ -958,10 +958,10 @@
     {
       "id": "craft-stranded-seed-pod-11-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-11",
       "directionIndex": 11,
       "pivot": {
@@ -976,10 +976,10 @@
     {
       "id": "craft-stranded-seed-pod-12-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-12",
       "directionIndex": 12,
       "pivot": {
@@ -994,10 +994,10 @@
     {
       "id": "craft-stranded-seed-pod-12-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-12",
       "directionIndex": 12,
       "pivot": {
@@ -1012,10 +1012,10 @@
     {
       "id": "craft-stranded-seed-pod-13-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-13",
       "directionIndex": 13,
       "pivot": {
@@ -1030,10 +1030,10 @@
     {
       "id": "craft-stranded-seed-pod-13-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-13",
       "directionIndex": 13,
       "pivot": {
@@ -1048,10 +1048,10 @@
     {
       "id": "craft-stranded-seed-pod-14-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-14",
       "directionIndex": 14,
       "pivot": {
@@ -1066,10 +1066,10 @@
     {
       "id": "craft-stranded-seed-pod-14-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-14",
       "directionIndex": 14,
       "pivot": {
@@ -1084,10 +1084,10 @@
     {
       "id": "craft-stranded-seed-pod-15-a",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-15",
       "directionIndex": 15,
       "pivot": {
@@ -1102,10 +1102,10 @@
     {
       "id": "craft-stranded-seed-pod-15-b",
       "path": "/art/sunflower/friendly-stranded-seed-pod-sheet.svg",
-      "width": 80,
-      "height": 80,
-      "displayWidth": 35,
-      "displayHeight": 35,
+      "width": 72,
+      "height": 72,
+      "displayWidth": 31.5,
+      "displayHeight": 31.5,
       "facing": "world-15",
       "directionIndex": 15,
       "pivot": {

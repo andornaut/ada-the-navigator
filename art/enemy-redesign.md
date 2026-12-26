@@ -274,7 +274,7 @@ whose `frigate` is the Shoulder frigate, so the coral Twin hull is the new frame
 | Craft             | Key                     | Galaxy    | Family | Frame | Display | Hull length | Radius | Command frame | Engine frame |
 | ----------------- | ----------------------- | --------- | ------ | ----: | ------: | ----------: | -----: | ------------: | -----------: |
 | Hammer            | `fleetCapital`          | Sunflower | coral  |   528 |     231 |       363.3 | 181.65 |            56 |           80 |
-| Manta dreadnought | `fleetCapitalManta`     | Whirlpool | coral  |   472 |   206.5 |      349.59 | 174.79 |            56 |           56 |
+| Manta dreadnought | `fleetCapitalManta`     | Whirlpool | coral  |   512 |     224 |      388.43 | 194.22 |            56 |           56 |
 | Outrigger carrier | `fleetCapitalOutrigger` | Cartwheel | claim  |   488 |   213.5 |       347.3 | 173.65 |            56 |           80 |
 | Broad wing        | `fleetCapitalBroad`     | Andromeda | garnet |   456 |   199.5 |      319.89 | 159.94 |            56 |          160 |
 | Crossbow          | `fleetCapitalCrossbow`  | Needle    | needle |   480 |     210 |      379.29 | 189.65 |            48 |           72 |

@@ -311,13 +311,14 @@ parts.
 
 | Craft                      | Job subject       | Manifest ids                             | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | -------------------------- | ----------------- | ---------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-current-skimmer` | a current skimmer | `craft-stranded-current-skimmer-{k}`     |   120 |    52.5 | one                      |  `#e8a3b4` 1.23:1 | 10.86:1 |
+| `stranded-current-skimmer` | a current skimmer | `craft-stranded-current-skimmer-{k}`     |   128 |      56 | one                      |  `#e8a3b4` 1.23:1 | 10.86:1 |
 | `stranded-whirlpool-pod`   | a pod             | `craft-stranded-whirlpool-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#aaa5e6` 1.37:1 | 10.86:1 |
 
 - Current skimmer: a flat rounded rose hull (`#e8a3b4`, `#c47e90`, `#9c5f70`)
   with a dark canopy, a plum stern drum and a steady cream lamp `#fff2c4`. A
   ribbed lilac fan sail (`#cbb8ee`, `#a794cc`, `#8472a8`) spreads low off each
-  side like a fish's fin, rising outboard, with four plum ribs.
+  side like a fish's fin, rising outboard, with four plum ribs, and a lilac
+  crescent tail sweeps back round the stern.
 - Shell pod: a low lilac rescue capsule in a serrated stabilizer collar.
   Its glow lamp blinks over the dark canopy; reduced motion holds frame A.
 - Each tow point is the bow lug's face.

@@ -135,6 +135,8 @@ export const stagedIcons = [
   "icon-tow-20-disabled",
   "menu-disabled",
   "pause-disabled",
+  "icon-shop-radar",
+  "icon-shop-radar-disabled",
 ];
 
 const sheetIds = new Set([...staticIcons, ...jobsAndProjects, ...stagedIcons]);

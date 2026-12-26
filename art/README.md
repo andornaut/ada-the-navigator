@@ -46,7 +46,7 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
   place.
 - [Whirlpool](whirlpool.md) covers current streaks, river debris and project
   world changes. [Andromeda](andromeda.md) covers the settlers' station,
-  settlements, guide beacons, Pip's mail scooter, project world changes and
+  settlements, guide beacons, Pip's courier, project world changes and
   Munix portraits.
 - [Needle](needle.md) covers the Weavers' station, ring gates, channels, the
   Eye, Elder Loom's saucer and portrait, and the crimson drones. [Phantom](phantom.md)
@@ -141,7 +141,7 @@ Sunflower, Whirlpool and Cartwheel each also hold their cast's portraits;
 Admiral Archie's and Grandma's are in core. The station, discovery cache, coral
 family, ore nugget, `tow`, the landmarks, the lost item's glint and `jobs` serve every
 galaxy and stay in core, as do the
-miner, the whale, the smaller adult and Pip's mail scooter, which the Phantom
+miner, the whale, the smaller adult and Pip's courier, which the Phantom
 finale also draws. Core entries keep their files' paths, so a galaxy's art
 stays in its folder wherever its entries are listed. Every galaxy's manifest
 also links its own `backdrop` and its stranded craft's `tow` data (Cartwheel's `tow`
@@ -190,7 +190,6 @@ Shared files are:
   industrial stem `hardpoints`: `/art/enemies/{craft}-hardpoints.json`, the
   cargo hauler's being `retaliator-hardpoints.json`. Only the claim platform's
   layout is its family's own.
-- Cartwheel's `visitor2` jets: `/art/cartwheel/friendly-visitor1-jets.json`.
 
 ### Generator code
 

@@ -1,11 +1,11 @@
 {
   "contract": "771fa8ca9e3a385c07418993aee2b87e20059fd0af5ced50e97a5abda42589d2",
   "derivedInputs": {
-    "portraits": "ab064ecb1f811951c4b3213eab75c54e189489011b2e5aa3bd8583e6c221012a"
+    "portraits": "7ba289f3e5fc636e5cd9fe7baa98b81a98e175d2318690a440dea8c8c6310466"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build-paths.json": "8718900bc84278dccc9c9af1ee5a38f78d1ef8ef9f667245a0e2d1228878a5fc",
+    "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/portraits-check.ts": "67428b9b57d375c4043d22adf7c7bf446b5d8f7ba6107189c8d80b7ff4753ff4",
     "art/sources/admiral-archie-neutral.png": "cccdc6efeeeb954c57958eaf4856dc7c187ba0b0317abc0aa84f18275d6b70d1",
@@ -35,16 +35,16 @@
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/andromeda/portraits/settler-greeter-compact.png": "ca310d600a69f8c1452c5518ad1185ecbc30b5f59a084cc53621da4af51ea357",
     "public/art/andromeda/portraits/settler-greeter.png": "0bcf1d71a187dd51f15e00c1c8ccbb86b9526574c3c4d964868bc246f1f0e21a",
-    "public/art/cartwheel/manifest.json": "2eebb91844f234ad4fb230017dc1163c7bb791d28fe3459bdc6ca2883c3c105e",
-    "public/art/manifest.json": "d4f78bd2ee2c51fb87cd6df5e4d29958e57a248a0b11580d8788a916af83d67f",
+    "public/art/cartwheel/manifest.json": "a5c845afff2c0d458d9c249cbeccf8e855f037e9f8ba170adcbc20c4706dd87c",
+    "public/art/manifest.json": "d102225aaad1d0c15f0ba8b38ced500c7c93b623a07a72cd7d0c452de09a1258",
     "public/art/needle/manifest.json": "887dc4e9d38ff9cfa21241eba485da516e23b8ec54baa1ff2f69992d1bdba8f9",
-    "public/art/phantom/manifest.json": "bf9f4cf38a61af982d10f8f7d91c1fdb1c42e0c25cb38e62dc5f15f708b3a372",
+    "public/art/phantom/manifest.json": "109c15686cac7b2647a618adb7feae9cb6d0b180ff665be88414e1c4dd3ecbf5",
     "public/art/portraits/ada.png": "46633962fb8d3d4757954009b614a940d0e918dccb90e350b4b7e60d2f9deaa3",
     "public/art/portraits/casey.png": "d7d4761d5c8f72dc41c881dfa4d4328663309bad8ddbc878edc9f643983508bb",
     "public/art/portraits/mr-b.png": "3f2d78aac50e5dac51077a9069c85bf95a0bb6705437d8528098401b9b94f51c",
     "public/art/portraits/trista.png": "bf8f6344b56ee5bcca4f66bfa01c188e4d3a8481a3f87b385936f4f1d8b361d0",
-    "public/art/sunflower/manifest.json": "ed94be34714df89c01d11a5c700baa9ded4018704f41c0516076fa97bd0ebf0d",
-    "public/art/whirlpool/manifest.json": "317135d4a5ab381625c72bf65d5c1e7ed66b6ad2adb2dd3c3c83aa20f78e4ae4",
+    "public/art/sunflower/manifest.json": "57b28a9fdbcd1f33c3a5c2b0efb316d83f67c7b095e5be70659b69a59f274fd3",
+    "public/art/whirlpool/manifest.json": "5e3594bb0194d9e98865f3f37fad375410e54cf6f1534e993238082824c9bb02",
     "src/data/achievements.ts": "0441776bf889be037397549c6b2766817b294b3cb7ba53ad71e6a4e235393472",
     "src/data/activities.ts": "ab68cb317c106a3d5959215fd3a861a5256f65b3405b2a6b95d67dbdb370f986",
     "src/data/andromeda.ts": "ac9eac3bee4560ba193b1d4ae53ff36744d45cadcc9e44d104da4b6efd05566c",

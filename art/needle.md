@@ -319,7 +319,7 @@ white and blue, and no Admiral Archie insignia.
   `#c9a978` to `#ffe9b8`, core `#efe4cf` to `#ffffff`. Two mouths 3.6 wide at
   the nacelle tails, `(u, v, z)` `(-25.92, ±15.6, 5.76)`.
 - The same file carries `nose`, 16 entries, as the story craft do, from
-  [art/tools/nose.ts](tools/nose.ts), shared with Pip's mail scooter. `nose[k]`
+  [art/tools/nose.ts](tools/nose.ts), shared with Pip's courier. `nose[k]`
   gives `distance`, the world units from the pivot to the point under the nose
   on the centre line (the rim band's bow, reach 25.5), and `tip`, the drawn tip
   in frame px; the build fails unless each tip lies within 0.5 frame px of a

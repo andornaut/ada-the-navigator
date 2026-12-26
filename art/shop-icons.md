@@ -13,6 +13,7 @@ The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 | Shield                    | `icon-shop-shield.svg`, a half-filled shield                      | 20x20 |
 | Engine tuning             | `icon-shop-engine-tuning.svg`, a gauge                            | 20x20 |
 | Tractor beam              | `icon-shop-tractor-beam.svg`, a saucer lifting a rock in its beam | 20x20 |
+| Radar                     | `icon-shop-radar.svg`, a dot between two pairs of signal arcs     | 20x20 |
 | Ship paint equipment icon | `icon-shop-ship-paint.svg`, a paint roller                        | 20x20 |
 | Shop paint swatch         | The paint scheme's idle frame 12                                  | 32x32 |
 | Owned and In use          | `icon-shop-check.svg`                                             | 12x8  |

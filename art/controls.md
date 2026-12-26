@@ -866,7 +866,7 @@ and vanishes. Geometry, motion and timing are `ITEM_NOTICE` in
 The chip is opaque ink with a 1 px rim in the gain's accent colour, its icon
 and Gameplay's label: "+ {item}", "+ {weapon}", "+ {weapon} ammo",
 "+ {weapon} level {n}", "+ Shield level {n}", "+ Engine level {n}",
-"+ Tractor beam level {n}", "+ {paint}" (the paint label carries the word paint) or "+ Holodisk", with "×N"
+"+ Tractor beam level {n}", "+ Radar level {n}", "+ {paint}" (the paint label carries the word paint) or "+ Holodisk", with "×N"
 after a merged label. The label is `TYPE.label`,
 cream, with the "+" in the rim's accent colour.
 
@@ -880,14 +880,15 @@ cream, with the "+" in the rim's accent colour.
 | Shield level                   | `icon-shop-shield.svg`                    | The level's tier                                 | The shield pill's shield icon |
 | Engine level                   | `icon-shop-engine-tuning.svg`             | The level's tier                                 | Nothing: it fades in place    |
 | Tractor beam level             | `icon-shop-tractor-beam.svg`              | The level's tier                                 | Nothing: it fades in place    |
+| Radar level                    | `icon-shop-radar.svg`                     | The level's tier                                 | Nothing: it fades in place    |
 | Paint scheme                   | The scheme's shop ship swatch at 20 by 20 | The scheme's `top` (`ship-paint.json`)           | Nothing: it fades in place    |
 
 The accents are the job orange and tow steel of the cargo icons, the primary
 face gold and the holodisk's pink. A level reached by an upgrade drop
 takes its upgrade tier's colour, the one the level pips show at that level
 (Ada's jets have [their own colours](ship.md#speed-jets)): blue `#4c8cff` at level 2 and
-purple `#a66bff` at level 3, for a weapon, the Shield, the Engine or the
-Tractor beam alike, so a level always reads in one colour. A newly gained
+purple `#a66bff` at level 3, for a weapon, the Shield, the Engine, the
+Tractor beam or the Radar alike, so a level always reads in one colour. A newly gained
 weapon keeps the gold; its ammunition is unchanged. A paint scheme takes its
 own top colour, and its icon is the ship in that scheme, the same heading-48
 swatch the shop row shows, so the wing-tip accent appears on the ship itself. Equipment notices draw their normal 20 by 20 SVGs with

@@ -202,7 +202,7 @@ function wing(
 
 // A pair of thick tapering wings from a one-side planform of (l, w): underside at zb, top at
 // zr on the root and zt on the tip. Returns the top's height at breadth w.
-function wedge(
+export function wedge(
   mesh: Mesh,
   plan: readonly (readonly [number, number])[],
   zb: number,
@@ -1530,8 +1530,8 @@ function hammer(p: Paint): FleetCraft {
   });
 }
 
-// Manta dreadnought: a tall spine body rising aft, thick swept wedge wings and two thick tapered
-// tail housings carrying the engines. `weapon` stands forward on the wings, `weapon-rear`
+// Manta dreadnought: a tall spine body rising aft, thick curved wedge wings, a horn on each side of
+// the prow, a long tail and two thick tapered housings beside it carrying the engines. `weapon` stands forward on the wings, `weapon-rear`
 // outboard, `claw` on the wing roots at the bow and `stern` on the body's stern.
 function mantaDreadnought(p: Paint): FleetCraft {
   // The wing deck height by breadth, set as the body is built.
@@ -1557,15 +1557,39 @@ function mantaDreadnought(p: Paint): FleetCraft {
       p.capital,
     );
     band(m, p, [-21, 14.7, -0.1, 34.65, 6.1, 3.1], [-27, 14.9, -0.1, 35.2, 6.1, 3.1]);
+    // The two horns at the prow and the tail between the drives.
+    for (const side of [1, -1])
+      hull(
+        m,
+        [
+          [80, 2.6, 4, 10, 1.6, 1.4],
+          [70, 5, 1, 15, 3, 2.4],
+          [48, 5.5, 0, 20, 4, 3],
+        ],
+        p.keel,
+        side * 13,
+      );
+    hull(
+      m,
+      [
+        [-40, 6, 14, 30, 4, 3],
+        [-66, 4, 15, 25, 3, 2],
+        [-90, 1.8, 16.6, 21.6, 1, 0.8],
+      ],
+      p.capital,
+    );
     top = wedge(
       m,
       [
-        [50, 9],
-        [34, 26],
-        [2, 56.3],
-        [-12, 54],
-        [-18, 32],
-        [-40, 20],
+        [54, 9],
+        [47, 21],
+        [34, 33],
+        [14, 45],
+        [-16, 56.3],
+        [-24, 54],
+        [-14, 41],
+        [-17, 31],
+        [-40, 21],
         [-40, 10],
       ],
       1,

@@ -15,6 +15,20 @@
       "height": 20
     },
     {
+      "id": "icon-shop-radar",
+      "sheet": "/art/ui/icons/icons-20x20-disabled.svg",
+      "fragment": "icon-shop-radar",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "id": "icon-shop-radar-disabled",
+      "sheet": "/art/ui/icons/icons-20x20-disabled.svg",
+      "fragment": "icon-shop-radar-disabled",
+      "width": 20,
+      "height": 20
+    },
+    {
       "id": "menu-disabled",
       "sheet": "/art/ui/icons/icons-35x35-disabled.svg",
       "fragment": "menu-disabled",

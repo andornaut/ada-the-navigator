@@ -1,6 +1,7 @@
 // Friendly craft models (art/friendly-redesign.md): the 32 craft as connected solids in mesh
 // space (forward +x, port +y, up +z) in display px. A model is built per heading, because a
 // rounded part splits its two tones on the light as that heading sees it.
+import { wedge } from "./fleet-models.ts";
 import type { FriendlyManifest } from "./friendly-models.ts";
 import { glow, guideBeacon, mat } from "./friendly-models.ts";
 import type { Point } from "./projection.ts";
@@ -295,96 +296,6 @@ function yard(light: Point, pal: Palette, shape: YardShape = {}): Yard {
 
 type Model = (light: Point, lit: boolean) => CraftBuild;
 
-// Courier: the yard hull, short and broad, with one roof lamp, or a second canopy for two.
-const courier =
-  (pal: Palette, k: number, feature: "lamp" | "none" | "tandem" = "lamp"): Model =>
-  (light) => {
-    const tandem = feature === "tandem";
-    const m = yard(light, pal, {
-      glass: tandem ? 0.42 : 0.5,
-      cabin: tandem ? [-0.34, 0.24] : [-0.3, 0.24],
-    });
-    const [c0, glassStart, half] = m.cabin;
-    if (tandem) {
-      m.hull(
-        [
-          [c0 + 1.2, half * 0.72, m.roof - 1, m.roof + 1.6, 1.2],
-          [glassStart - 1.5, half * 0.72, m.roof - 1, m.roof + 1.6, 1.2],
-        ],
-        GLASS,
-      );
-    } else if (feature === "lamp") {
-      m.lamp((c0 + glassStart) / 2, 0, m.roof, 1.8, pal.lamp, pal.trim);
-    }
-    return m.built(k);
-  };
-
-// Passenger shuttle: a long cabin tier with one window band.
-const visitor =
-  (pal: Palette): Model =>
-  (light) => {
-    const m = yard(light, pal, {
-      length: 31,
-      cabin: [-0.36, 0.3],
-      cabinHeight: 4.2,
-      glass: 0.3,
-      taper: 0.26,
-      nose: 0.62,
-    });
-    const [c0, glassStart, half] = m.cabin;
-    m.box(c0 + 2, glassStart - 1, -half - 0.4, half + 0.4, m.deck + 1.2, m.deck + 3, GLASS);
-    return m.built(1);
-  };
-
-// The Blocker: a broad blunt hull, an oversized engine tier and two white high beams.
-const blocker: Model = (light) => {
-  const pal = CHARTREUSE;
-  const m = yard(light, pal, {
-    length: 30,
-    width: 18,
-    height: 6.5,
-    cabin: [-0.2, 0.2],
-    cabinWidth: 0.6,
-    cabinHeight: 3.6,
-    taper: 0.2,
-    nose: 0.82,
-    engine: 0.36,
-    engineWidth: 1.18,
-  });
-  for (const side of [1, -1]) m.lamp(11.5, side * 5.6, m.deck - 0.4, 2, pal.lamp, pal.trim);
-  return m.built(0.95);
-};
-
-// Ore hauler: an engine block, two open side bins on a keel, a cab, and one blunt drill cone on
-// a collar.
-const hauler =
-  (drill: boolean): Model =>
-  (light) => {
-    const pal = CART;
-    const m = new Yard(light);
-    const a = -23;
-    m.hull(
-      [
-        [a, 9.5, 1, 10, 2.2],
-        [a + 9, 9.5, 1, 10, 2.2],
-      ],
-      pal.trim,
-    );
-    for (const side of [1, -1]) m.port(a - 1.6, a + 3, side * 4.6, 5.5, 3.2, pal.trim);
-    m.box(a + 8, 6, -3.2, 3.2, 2.5, 7.5, pal.trim);
-    for (const side of [1, -1]) {
-      m.box(a + 10.5, 4, side * 3, side * 11.5, 1.5, 8.5, pal.body);
-      m.box(a + 12, 2.5, side * 4.5, side * 10, 8, 9, pal.acc);
-    }
-    m.loaf(5, 17, 6.5, 1.5, 9.5, pal.body, 2, 0.4, 0.8);
-    m.canopy(6.5, 13.5, 4.4, 8.6, 11);
-    if (drill) {
-      m.pod(16, 23, 0, 4.8, 5, pal.trim, { r1: 2.2, sides: 10 });
-      m.pod(15, 16.8, 0, 4.8, 5.8, pal.lamp, { sides: 10 });
-    }
-    return m.built(1);
-  };
-
 // Freighter: one long cargo hold in two stepped tiers, a cab at the bow and an engine block at
 // the stern. The short one carries a single tier.
 const barge =
@@ -420,46 +331,6 @@ const barge =
     return m.built(k);
   };
 
-// Needle's slim yard hull, with one feature per craft: a lamp drum on the roof, or a blunt nose
-// behind one bumper block.
-const glider =
-  (pal: Palette, k: number, feature: "lamp" | "bumper"): Model =>
-  (light) => {
-    const slim = { width: 8.5, height: 4.6, cabinWidth: 0.74, cabinHeight: 2.8 };
-    const stern = { engine: 0.22, engineWidth: 1.3 };
-    if (feature === "bumper") {
-      const m = yard(light, pal, {
-        ...slim,
-        ...stern,
-        length: 30,
-        cabin: [-0.26, 0.2],
-        taper: 0.12,
-        nose: 0.9,
-      });
-      m.hull(
-        [
-          [14, 5.6, 0.4, 6.4, 2],
-          [17.5, 5.6, 0.4, 6.4, 2],
-        ],
-        pal.trim,
-      );
-      return m.built(k);
-    }
-    const m = yard(light, pal, {
-      ...slim,
-      ...stern,
-      length: 33,
-      cabin: [-0.26, 0.2],
-      taper: 0.46,
-      nose: 0.42,
-    });
-    const [c0, glassStart] = m.cabin;
-    const l = (c0 + glassStart) / 2;
-    m.drum(l, 0, m.roof - 0.5, m.roof + 2.6, 2.4, pal.trim);
-    m.lamp(l, 0, m.roof + 2.6, 1.7, pal.lamp);
-    return m.built(k);
-  };
-
 // A flat plate through `points`, `thick` deep along its normal.
 function plate(m: Yard, points: readonly Point[], tones: Tones, thick: number): void {
   const [a, b, c] = points as [Point, Point, Point];
@@ -477,8 +348,28 @@ function plate(m: Yard, points: readonly Point[], tones: Tones, thick: number): 
 const spar = (m: Yard, a: Point, b: Point, r: number, tones: Tones) =>
   plate(m, [a, b, [b[0], b[1], b[2] + r], [a[0], a[1], a[2] + r]], tones, r);
 
+// Crescent tail: swept back to a point each side of the stern, like a tuna's.
+const crescent = (m: Yard, tones: Tones) =>
+  wedge(
+    m.mesh,
+    [
+      [-10.5, 0],
+      [-12.5, 4.4],
+      [-16.5, 8],
+      [-22.5, 10.8],
+      [-19.4, 5.8],
+      [-17, 2.6],
+      [-16.6, 0],
+    ],
+    3,
+    7,
+    4.6,
+    tones,
+  );
+
 // Stranded current skimmer: the skimmer hull in rose with a dark canopy, and a ribbed lilac fan
-// sail spread low off each side, like a fish's fins, with a steady lamp on the canopy.
+// sail spread low off each side, like a fish's fins, a crescent tail and a steady lamp on the
+// canopy.
 const FAN_RIBS = 6;
 const FAN_RADIUS = 12;
 const sailSkimmer: Model = (light) => {
@@ -504,6 +395,7 @@ const sailSkimmer: Model = (light) => {
   );
   m.pod(-16, -9, 0, 4.4, 3.6, pal.trim, { aft: JET });
   m.mouths.push({ at: [-16, 0, 4.4], radius: 3.6 });
+  crescent(m, pal.acc);
   for (const s of [-1, 1]) {
     // The fan's root on the hull side; its rim sweeps from aft to forward, rising outboard.
     const root: Point = [-1, s * 7, 4.6];
@@ -531,37 +423,34 @@ const sailSkimmer: Model = (light) => {
   return m.built(1.05);
 };
 
-// Current skimmer: a flat rounded hull, a canopy and one stern drum, with buoys on deck for the
-// tender.
-const skimmer =
-  (k: number, cargo = 0): Model =>
+// Sightseeing coach: a broad rounded hull under one long glass roof, a drive pod on each side.
+const coach =
+  (pal: Palette): Model =>
   (light) => {
-    const pal = WH;
     const m = new Yard(light);
     m.body(
       [
-        [-13, 4.5, 2.2, 4],
-        [-7, 7.5, 3.2, 4],
-        [3, 7.5, 3.2, 4],
-        [11, 4.5, 2.4, 4],
-        [14.5, 2.2, 1.4, 4],
+        [-13, 5, 2.6, 4.4],
+        [-8, 8, 3.8, 4.4],
+        [6, 8, 3.8, 4.4],
+        [12, 5.4, 2.8, 4.2],
+        [14.5, 2.8, 1.6, 4],
       ],
       pal.body,
+      12,
     );
-    m.canopy(0, 10, 3.6, 6.2, 8.6);
-    m.pod(-16, -9, 0, 4.4, 3.6, pal.trim, { aft: JET });
-    m.mouths.push({ at: [-16, 0, 4.4], radius: 3.6 });
-    for (const w of [-3.6, 3.6].slice(0, cargo)) {
-      m.drum(-6.5, w, 6.4, 9.4, 2.6, pal.trim);
-      m.lamp(-6.5, w, 9.4, 1.7, pal.lamp);
+    m.ball([0, 0, 6.6], [10.5, 5.4, 4.8], GLASS);
+    for (const s of [1, -1]) {
+      m.port(-15, -1, s * 8.6, 3.6, 2.7, pal.trim);
+      m.pod(-1, 2, s * 8.6, 3.6, 2.7, pal.trim, { r1: 1.2, sides: 10 });
     }
-    return m.built(k);
+    return m.built(1);
   };
 
-type PodFeature = "petals" | "wheel" | "drum" | "needle" | "y" | "dome";
+type PodFeature = "wheel" | "drum" | "needle" | "y";
 
 // Lifeboat: one rounded capsule, one window band, a stern port, a distress lamp and one feature
-// of its galaxy. The Grower's carries a garden dome in place of the lamp.
+// of its galaxy.
 const pod =
   (pal: Palette, feature: PodFeature): Model =>
   (light, lit) => {
@@ -586,10 +475,7 @@ const pod =
     m.pod(-10.2, -8, 0, 5, 2.8, pal.trim, { sides: 10, aft: JET });
     let mouth: CraftMouth = { at: [-10.2, 0, 5], radius: 2.8 };
     let lamp = -2.4;
-    if (feature === "petals") {
-      // Sunflower: a six-sided gold petal cup round the stern.
-      m.pod(-9.2, -5.2, 0, 5, 7.6, pal.acc, { r1: 5.2, sides: 6 });
-    } else if (feature === "wheel") {
+    if (feature === "wheel") {
       // Cartwheel: one white wheel rim round the waist.
       meshHoop(m.mesh, [-3.6, 0, 5], [1, 0, 0], 7.6, 5, 2.4, pal.body, 20);
       lamp = 5.2;
@@ -620,102 +506,13 @@ const pod =
       lamp = 5;
     }
     m.mouths.push(mouth);
-    if (feature === "dome") {
-      m.ball([-2.4, 0, 9.2], [3.8, 3.8, 3.4], GLASS, 20, 10);
-    } else if (feature === "drum") {
+    if (feature === "drum") {
       m.lamp(-3.4, 0, 12.9, 1.8, lit ? pal.lamp : pal.trim);
     } else {
       m.lamp(lamp, 0, lamp > 0 ? 8.6 : 9.8, 1.8, lit ? pal.lamp : pal.trim, pal.trim);
     }
     return m.built(1.15);
   };
-
-// Crane: the yard hull with one thick jib tier along the roof, ending in a hook block above the
-// bow deck.
-const crane: Model = (light) => {
-  const pal = SUN;
-  const m = yard(light, pal, { length: 30, cabin: [-0.36, -0.04], taper: 0.22, nose: 0.7 });
-  m.box(-9, 9.5, -2.2, 2.2, m.roof - 0.6, m.roof + 2.6, pal.acc);
-  m.box(6.5, 10.5, -2.8, 2.8, m.deck - 0.5, m.roof + 0.4, pal.trim);
-  return m.built(1.15);
-};
-
-// Salvager: the yard hull with a blunt bow carrying one magnet drum flush on its face.
-const salvager: Model = (light) => {
-  const pal = SUN;
-  const m = yard(light, pal, { cabin: [-0.28, 0.16], taper: 0.1, nose: 0.9 });
-  m.pod(13, 16.5, 0, 4.2, 5.4, pal.acc, { sides: 14 });
-  return m.built(1.15);
-};
-
-// Beacon tender: the yard hull stretched, its cabin forward, one upright guide beacon on the
-// aft deck.
-const tender: Model = (light) => {
-  const pal = AN;
-  const m = yard(light, pal, { length: 33, width: 14, cabin: [0, 0.3], glass: 0.6 });
-  meshTube(m.mesh, [-7.5, 0, m.deck - 1], [-7.5, 0, m.deck + 8], 3.6, 2.6, pal.body, 12);
-  m.drum(-7.5, 0, m.deck + 8, m.deck + 11, 3, pal.lamp);
-  m.drum(-7.5, 0, m.deck + 11, m.deck + 12.2, 3.6, pal.trim);
-  return m.built(1.1);
-};
-
-// Driller: the yard hull with a square bow behind one large blunt drill cone on a collar.
-const driller: Model = (light) => {
-  const pal = CART;
-  const m = yard(light, pal, {
-    length: 24,
-    width: 14,
-    height: 8,
-    cabin: [-0.3, 0.2],
-    cabinHeight: 3,
-    taper: 0.02,
-    nose: 1,
-  });
-  m.pod(11.5, 14, 0, 5, 6.6, pal.lamp);
-  m.pod(14, 22, 0, 5, 5.8, pal.trim, { r1: 2.2 });
-  return m.built(1.1);
-};
-
-// Tug: the yard hull cut short and wide, with a full-height push block across the bow.
-const tug: Model = (light) => {
-  const pal = CART;
-  const m = yard(light, pal, {
-    length: 22,
-    width: 15,
-    height: 7.5,
-    cabin: [-0.3, 0.22],
-    cabinHeight: 3.2,
-    taper: 0.02,
-    nose: 1,
-    engine: 0.3,
-  });
-  m.hull(
-    [
-      [10.5, 9.5, 0, 10, 2.6],
-      [13.5, 9.5, 0, 10, 2.6],
-    ],
-    pal.trim,
-  );
-  return m.built(1.1);
-};
-
-// Loom ship: a wide low yard hull, its cabin forward, a cloth bed and one beam drum across the
-// stern deck.
-const loomship: Model = (light) => {
-  const pal = ND;
-  const m = yard(light, pal, {
-    length: 29,
-    width: 14,
-    height: 4.8,
-    cabin: [0.04, 0.3],
-    glass: 0.62,
-    taper: 0.3,
-    nose: 0.6,
-  });
-  m.box(-9.5, 0.5, -5, 5, m.deck - 0.5, m.deck + 1.2, pal.lamp);
-  meshTube(m.mesh, [-10.5, -7.6, m.deck + 1.6], [-10.5, 7.6, m.deck + 1.6], 2.5, 2.5, pal.trim, 12);
-  return m.built(1.1);
-};
 
 // Reed's ring ship: a stout spindle hull through a thick eye ring on two broad pylons.
 const reed: Model = (light) => {
@@ -772,6 +569,567 @@ const lensSaucer: Model = (light) => {
   return m.built(1.12);
 };
 
+// A one-side planform of (l, w).
+type Planform = readonly (readonly [number, number])[];
+// A pair of thick tapering wings: underside at `zb`, top at `zr` on the root and `zt` on the tip.
+const thick = (m: Yard, plan: Planform, zb: number, zr: number, zt: number, t: Tones) =>
+  wedge(m.mesh, plan, zb, zr, zt, t);
+// Side hull at breadth `w`.
+const side = (m: Yard, w: number, st: readonly Station[], t: Tones) =>
+  meshLoft(
+    m.mesh,
+    st.map((q) => section(q).map(([l, y, z]): Point => [l, y + w, z])),
+    t,
+  );
+// Clover's container freighter: a spine between cab and engine block, three gold containers down each side.
+const clover: Model = (light) => {
+  const pal = SUN,
+    m = new Yard(light);
+  m.box(-16, 13, -2.2, 2.2, 3, 7.6, pal.trim);
+  for (const s of [1, -1])
+    for (const l of [-13.4, -4.6, 4.2]) m.box(l, l + 7.6, s * 2.6, s * 10.6, 1, 9.4, pal.acc);
+  m.hull(
+    [
+      [12, 6, 0.8, 9, 2],
+      [17, 6, 0.8, 9, 2],
+      [22, 3.6, 1.6, 6, 1.4],
+    ],
+    pal.body,
+  );
+  m.canopy(13, 20.4, 4.6, 8.6, 12, 0.6, 1.6);
+  m.hull(
+    [
+      [-22, 8.4, 0.4, 10.4, 2.2],
+      [-15, 8.4, 0.4, 10.4, 2.2],
+    ],
+    pal.body,
+  );
+  for (const s of [1, -1]) m.port(-25, -20, s * 4.2, 5.4, 3.2, pal.trim);
+  return m.built(1);
+};
+// Salvager: a blunt hull with two grabber arms reaching ahead of the bow, the cab on its left.
+const salvager: Model = (light) => {
+  const pal = SUN,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-13, 8, 1, 8.4, 2.4],
+      [-3, 9.4, 0.6, 9, 2.4],
+      [5, 8.4, 0.8, 8, 2.2],
+    ],
+    pal.body,
+  );
+  for (const s of [1, -1]) {
+    m.box(1, 15, s * 6.6, s * 10.4, 2, 6.4, pal.acc);
+    m.box(12, 16.4, s * 3.4, s * 10.4, 2.4, 6, pal.trim);
+    m.port(-16.5, -11, s * 4.4, 4.8, 3, pal.trim);
+  }
+  m.pod(4, 8, 0, 4.2, 3.2, pal.trim);
+  m.hull(
+    [
+      [-6, 3, 8, 12.4, 1],
+      [0, 3, 8, 12.4, 1],
+    ],
+    pal.body,
+  );
+  m.canopy(-1.4, 6, 2.9, 8.2, 12.2, 0.6, 1);
+  m.drum(-8, 5.2, 8, 10.4, 2.8, pal.acc);
+  return m.built(1.08);
+};
+// Seed pod: a round capsule with four gold tanks clustered round its stern.
+const seedPod: Model = (light, lit) => {
+  const pal = SUN,
+    m = new Yard(light);
+  for (const [w, z] of [
+    [5, 2.6],
+    [-5, 2.6],
+    [4.6, 8.4],
+    [-4.6, 8.4],
+  ] as const)
+    m.ball([-6.4, w, z], [4, 3.6, 3.6], pal.acc, 8, 4);
+  m.pod(-13, -5, 0, 5.4, 2.6, pal.trim, { sides: 10, aft: JET });
+  m.mouths.push({ at: [-13, 0, 5.4], radius: 2.6 });
+  m.ball([2, 0, 5.6], [6.8, 6.4, 5.8], pal.body, 12, 6);
+  m.body(
+    [
+      [4.2, 6.35, 5.7, 5.6],
+      [6.6, 5.3, 4.7, 5.6],
+    ],
+    GLASS,
+    16,
+  );
+  m.lamp(0, 0, 11, 1.8, lit ? pal.lamp : pal.trim, pal.trim);
+  return m.built(1.1);
+};
+// Crane: two long side hulls joined by a gantry beam, the cab hung between them at the bow.
+// Crane: two long side hulls joined by a gantry beam, the cab hung between them at the bow.
+const crane: Model = (light) => {
+  const pal = SUN,
+    m = new Yard(light);
+  for (const s of [1, -1]) {
+    side(
+      m,
+      s * 10.4,
+      [
+        [-14, 3.4, 0.6, 7, 1.4],
+        [7, 3.4, 0.6, 7, 1.4],
+        [14, 1.8, 1.6, 4.6, 0.8],
+      ],
+      pal.body,
+    );
+    m.box(-7.6, -3.4, s * 8.8, s * 12, 6, 12.6, pal.trim);
+    m.port(-17, -12, s * 10.4, 4, 2.6, pal.trim);
+  }
+  m.box(-8.4, -2.6, -14, 14, 12, 15, pal.acc);
+  m.box(-6.8, -4.2, -1.6, 1.6, 7, 12.6, pal.trim);
+  m.box(1, 6, -9, 9, 2.4, 5.4, pal.acc);
+  m.hull(
+    [
+      [0, 4, 1.6, 8, 1.4],
+      [6, 4, 1.6, 8, 1.4],
+      [11, 2.4, 2.4, 5.4, 1],
+    ],
+    pal.body,
+  );
+  m.canopy(1.4, 9.6, 3.2, 7, 10.6, 0.6, 1.2);
+  return m.built(1.05);
+};
+// First visitor: a wide glazed bridge across the bow, a slim neck and a stern block of three ports.
+const visitorOne: Model = (light) => {
+  const pal = SAGE,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-9, 3, 2, 7.4, 1.4],
+      [8, 3, 2, 7.4, 1.4],
+    ],
+    pal.body,
+  );
+  m.hull(
+    [
+      [-15, 7, 0.8, 8.8, 2],
+      [-7, 7, 0.8, 8.8, 2],
+      [-4, 3.4, 2, 7.6, 1.4],
+    ],
+    pal.body,
+  );
+  m.hull(
+    [
+      [4, 7, 1.6, 8, 1.6],
+      [7, 11.4, 1.2, 8.6, 1.8],
+      [12, 11.4, 1.2, 8.6, 1.8],
+      [14.6, 9.4, 2, 6.4, 1.4],
+    ],
+    pal.body,
+  );
+  m.hull(
+    [
+      [10.4, 9.8, 5, 9.6, 1.2],
+      [14.8, 9, 4, 6.8, 1],
+    ],
+    GLASS,
+  );
+  for (const w of [-4.4, 0, 4.4]) m.port(-17.6, -13, w, 4.6, 1.9, pal.trim);
+  m.drum(-11, 0, 8.4, 10.8, 3, pal.trim);
+  return m.built(0.98);
+};
+// Driller: one large blunt drill cone on a collar, a drive pod tight on each side.
+const driller: Model = (light) => {
+  const pal = CART,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-13, 6, 0.8, 9.4, 2.2],
+      [4, 6.6, 0.6, 10, 2.4],
+    ],
+    pal.body,
+  );
+  m.pod(3.4, 7, 0, 5.3, 7, pal.lamp, { sides: 16 });
+  m.pod(7, 13, 0, 5.3, 6.4, pal.trim, { r1: 4, sides: 16 });
+  m.pod(13, 19, 0, 5.3, 4, pal.trim, { r1: 0.9, sides: 16 });
+  m.canopy(-5, 3.4, 4.4, 9.4, 13.4, 0.5, 1.5);
+  for (const s of [1, -1]) {
+    m.box(-9, -3, s * 5, s * 9, 3, 6.4, pal.trim);
+    m.pod(-13, 0, s * 10.6, 4.8, 3.7, pal.body);
+    m.pod(0, 3, s * 10.6, 4.8, 3.7, pal.trim, { r1: 1.8 });
+    m.port(-15.4, -12, s * 10.6, 4.8, 3, pal.trim);
+  }
+  return m.built(0.98);
+};
+// Student: a round cockpit ball held by a short frame, a drive pod on an arm each side.
+const student: Model = (light) => {
+  const pal = LAVENDER,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-9, 4.4, 2, 8.4, 1.8],
+      [3, 4.4, 2, 8.4, 1.8],
+    ],
+    pal.trim,
+  );
+  m.ball([5, 0, 6.2], [7, 6.8, 6], pal.body, 20, 10);
+  m.ball([7.4, 0, 7.8], [5.2, 5, 4.8], GLASS, 20, 10);
+  for (const s of [1, -1]) {
+    m.box(-8.4, -3.4, s * 3, s * 10, 3.6, 6.4, pal.trim);
+    m.pod(-11, 0, s * 11.4, 5, 3.4, pal.body);
+    m.pod(0, 3, s * 11.4, 5, 3.4, pal.trim, { r1: 1.8 });
+    m.port(-13.6, -10, s * 11.4, 5, 2.7, pal.trim);
+  }
+  m.lamp(-6, 0, 8.4, 1.7, pal.lamp, pal.trim);
+  return m.built(1.08);
+};
+// Practice pod: a short capsule inside one thick bumper ring.
+const practicePod: Model = (light) => {
+  const pal = ND,
+    m = new Yard(light);
+  m.body(
+    [
+      [-9, 4, 3.6, 5.4],
+      [-4, 5.6, 4.8, 5.4],
+      [4, 5.6, 4.8, 5.4],
+      [9, 3.4, 3, 5],
+    ],
+    pal.body,
+    12,
+  );
+  meshHoop(m.mesh, [5, 0, 5.4], [1, 0, 0], 8, 5.4, 3, pal.trim, 20);
+  m.ball([1, 0, 8.6], [4.6, 3.6, 3.4], GLASS, 16, 8);
+  for (const s of [1, -1]) m.port(-12, -7, s * 2.9, 5, 2.1, pal.trim);
+  return m.built(1.2);
+};
+// Loom ship: one great cloth beam wound in stripes across the hull, the cab ahead of it.
+const loomship: Model = (light) => {
+  const pal = ND,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-14, 5, 1, 7.4, 1.8],
+      [4, 5, 1, 7.4, 1.8],
+      [14, 2.8, 2, 5.4, 1.2],
+    ],
+    pal.body,
+  );
+  m.canopy(4, 12, 3.8, 6.8, 10.2, 0.6, 1.4);
+  const cuts = [-13, -8, -3, 3, 8, 13];
+  for (let i = 0; i < 5; i++)
+    meshTube(
+      m.mesh,
+      [-4, cuts[i]!, 7],
+      [-4, cuts[i + 1]!, 7],
+      5.4,
+      5.4,
+      i % 2 ? pal.body : pal.lamp,
+      16,
+    );
+  for (const s of [1, -1]) {
+    meshTube(m.mesh, [-4, s * 13, 7], [-4, s * 15, 7], 7, 7, pal.trim, 16);
+    m.port(-16.6, -12, s * 2.7, 4.2, 2.1, pal.trim);
+  }
+  return m.built(1);
+};
+// A pair of flat wings `t` thick, a little thinner at the tips.
+const slabWing = (m: Yard, plan: Planform, z: number, t: number, tones: Tones) =>
+  thick(m, plan, z, z + t, z + t * 0.8, tones);
+// Grower: a short hull under a round garden dome, with a solar panel on a strut each side.
+const grower: Model = (light) => {
+  const pal = SUN,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-11, 5, 1, 7, 1.8],
+      [-6, 6.2, 0.6, 8, 2],
+      [5, 6.2, 0.6, 8, 2],
+      [12, 3.2, 1.4, 5, 1.2],
+    ],
+    pal.body,
+  );
+  m.drum(-1.5, 0, 7.4, 9.2, 5, pal.trim, 16);
+  m.ball([-1.5, 0, 9.2], [4.4, 4.4, 4], GLASS, 20, 10);
+  slabWing(
+    m,
+    [
+      [1, 5.6],
+      [1, 9],
+      [-3, 9],
+      [-3, 5.6],
+    ],
+    4,
+    2,
+    pal.trim,
+  );
+  slabWing(
+    m,
+    [
+      [5, 8.6],
+      [5, 19],
+      [-7, 19],
+      [-7, 8.6],
+    ],
+    4,
+    1.8,
+    pal.acc,
+  );
+  slabWing(
+    m,
+    [
+      [-0.2, 8.6],
+      [-0.2, 19.3],
+      [-1.8, 19.3],
+      [-1.8, 8.6],
+    ],
+    3.9,
+    2.3,
+    pal.trim,
+  );
+  for (const s of [1, -1]) m.port(-12.6, -9, s * 2.6, 3.8, 1.9, pal.trim);
+  return m.built(1.05);
+};
+// Ore hauler: a rounded cab hull with an ore bin at each wing tip. The miner's bins carry drill
+// cones; the stranded hauler has a signal dish.
+const hauler =
+  (drill: boolean): Model =>
+  (light) => {
+    const pal = CART,
+      m = new Yard(light);
+    m.hull(
+      [
+        [-16, 6, 1, 9.4, 2],
+        [-8, 7.4, 1, 10, 2.2],
+        [6, 6.6, 1, 9.6, 2.2],
+        [13, 4.8, 1.8, 7, 1.6],
+      ],
+      pal.body,
+    );
+    thick(
+      m,
+      [
+        [5, 6],
+        [1, 15],
+        [-9, 15],
+        [-12, 6],
+      ],
+      2.6,
+      7.6,
+      6,
+      pal.trim,
+    );
+    for (const s of [1, -1]) {
+      m.hull(
+        [
+          [-14, 4.2, 0.6, 9.4, 1.8],
+          [2, 4.2, 0.6, 9.4, 1.8],
+          [7, 2.8, 1.4, 7, 1.4],
+        ],
+        pal.trim,
+      );
+      m.box(-12.5, 3.5, s * 12.4, s * 20.4, 1, 9, pal.body);
+      m.box(-11, 2, s * 14, s * 18.8, 8.4, 9.6, pal.acc);
+      if (drill) m.pod(3.5, 11, s * 16.4, 5, 3.9, pal.trim, { r1: 1.5, sides: 10 });
+      m.port(-15.5, -12, s * 16.4, 5, 2.7, pal.trim);
+    }
+    m.canopy(2, 11, 4.4, 8.6, 11.8);
+    if (!drill) {
+      m.drum(-8, 0, 9, 11.4, 1.4, pal.trim);
+      meshTube(m.mesh, [-8, 0, 11.4], [-8, 0, 13.6], 1.6, 4.4, pal.acc, 14);
+    } else m.lamp(-6, 0, 10, 2, pal.lamp, pal.trim);
+    return m.built(1);
+  };
+// The Blocker: a broad wedge of a hull with side intakes, a high rear spoiler and two high beams.
+const blocker: Model = (light) => {
+  const pal = CHARTREUSE,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-14, 9.4, 1, 9, 2.4],
+      [-3, 9.4, 1, 9, 2.4],
+      [2, 8.6, 1, 7.6, 2],
+      [13, 8, 1, 6.2, 1.6],
+    ],
+    pal.body,
+  );
+  for (const s of [1, -1]) {
+    m.box(-12, 1, s * 9, s * 12.6, 1.2, 7.6, pal.trim);
+    m.port(-17, -12.5, s * 5, 4.8, 3, pal.trim);
+    m.box(-15, -11.5, s * 6.6, s * 8.4, 8, 14, pal.trim);
+    m.lamp(11, s * 5.6, 5.8, 2.2, pal.lamp, pal.trim);
+  }
+  m.box(-17.5, -10.5, -14, 14, 13, 14.8, pal.body);
+  m.box(4, 11, -2.6, 2.6, 5.6, 8.6, pal.trim);
+  m.canopy(-8, 3, 5, 8.4, 11.8, 0.6, 1.6);
+  return m.built(0.95);
+};
+// Tug: a short hull behind a full-height push block, with a ducted lift fan on each side.
+const tug: Model = (light) => {
+  const pal = CART,
+    m = yard(light, pal, {
+      length: 22,
+      width: 11,
+      height: 7,
+      cabin: [-0.24, 0.26],
+      cabinHeight: 3.4,
+      taper: 0.02,
+      nose: 1,
+      engine: 0.2,
+    });
+  m.hull(
+    [
+      [10.5, 11, 0, 9.4, 2.6],
+      [13.5, 11, 0, 9.4, 2.6],
+    ],
+    pal.trim,
+  );
+  thick(
+    m,
+    [
+      [4, 5],
+      [3, 10],
+      [-7, 10],
+      [-8, 5],
+    ],
+    3,
+    6.4,
+    5.6,
+    pal.trim,
+  );
+  for (const s of [1, -1]) {
+    meshRing(m.mesh, [-2, s * 14.4], 4.6, 6.8, 2.6, 7, pal.body, 24);
+    m.drum(-2, s * 14.4, 3, 5.4, 4.7, JET, 20);
+    m.drum(-2, s * 14.4, 5, 7.2, 1.6, pal.lamp);
+  }
+  return m.built(1.05);
+};
+// Courier: a slim pointed hull through one large engine ring at the stern.
+const courier =
+  (pal: Palette, k: number, lamp = true): Model =>
+  (light) => {
+    const m = new Yard(light);
+    m.hull(
+      [
+        [-11, 3, 3, 8.4, 1.4],
+        [-3, 4.8, 1.8, 9.2, 2],
+        [6, 4.8, 1.8, 9, 2],
+        [18, 1.6, 3, 5.4, 0.7],
+      ],
+      pal.body,
+    );
+    meshHoop(m.mesh, [-8, 0, 5.8], [1, 0, 0], 10.4, 7.4, 5, pal.trim, 20);
+    m.box(-9.6, -6.4, -8, 8, 4.8, 6.8, pal.trim);
+    m.canopy(0, 11, 3.6, 8.4, 11.6, 0.6, 1.5);
+    m.port(-14, -10, 0, 5.8, 2.7, pal.trim);
+    if (lamp) m.lamp(-3, 0, 9.2, 1.7, pal.lamp, pal.trim);
+    return m.built(k);
+  };
+// Trainee: an arrowhead hull under one long canopy with two seats, three engines in a Y at the stern.
+const trainee: Model = (light) => {
+  const pal = SLATE_BLUE,
+    m = new Yard(light);
+  m.hull(
+    [
+      [-9, 5, 1.6, 9, 2],
+      [4, 5, 1.6, 9, 2],
+      [16, 2, 2.6, 5.4, 0.9],
+    ],
+    pal.body,
+  );
+  m.canopy(-5, 11, 3.9, 8, 12, 0.5, 1.5);
+  m.box(0.4, 2.4, -4.3, 4.3, 7.6, 12.6, pal.trim);
+  for (const [w, z] of [
+    [8.6, 3.2],
+    [-8.6, 3.2],
+    [0, 12],
+  ] as const) {
+    m.box(
+      -10,
+      -6,
+      Math.min(w, 0) - (w ? 0 : 1.4),
+      Math.max(w, 0) + (w ? 0 : 1.4),
+      Math.min(z, 6) - 1,
+      Math.max(z, 4) + 0.6,
+      pal.body,
+    );
+    m.pod(-13, -4, w, z, 3.3, pal.trim);
+    m.pod(-4, -1, w, z, 3.3, pal.trim, { r1: 1.4 });
+    m.port(-15.4, -12, w, z, 2.6, pal.body);
+  }
+  return m.built(1.08);
+};
+// A guide beacon standing on the deck at (l, z).
+const beacon = (m: Yard, pal: Palette, l: number, z: number) => {
+  meshTube(m.mesh, [l, 0, z], [l, 0, z + 8.4], 4, 2.6, pal.body, 12);
+  m.drum(l, 0, z + 8.4, z + 11.8, 3, pal.lamp);
+  m.drum(l, 0, z + 11.8, z + 13.2, 3.7, pal.trim);
+};
+// Beacon tender: two side hulls carry the cab and an upright guide beacon between them.
+const tender: Model = (light) => {
+  const pal = AN,
+    m = new Yard(light);
+  for (const s of [1, -1]) {
+    side(
+      m,
+      s * 9.4,
+      [
+        [-13, 3.4, 0.8, 7.4, 1.4],
+        [6, 3.4, 0.8, 7.4, 1.4],
+        [13, 1.9, 1.6, 4.8, 0.8],
+      ],
+      pal.trim,
+    );
+    m.port(-16, -11, s * 9.4, 4.2, 2.6, pal.body);
+  }
+  m.box(-11, 0, -7, 7, 1.8, 4.6, pal.body);
+  m.hull(
+    [
+      [1, 6.4, 1.6, 8.6, 1.8],
+      [7, 6.4, 1.6, 8.6, 1.8],
+      [12, 4.4, 2.2, 5.6, 1.2],
+    ],
+    pal.body,
+  );
+  m.canopy(3, 11, 5, 7.4, 10.8, 0.6, 1.5);
+  beacon(m, pal, -5.4, 4.2);
+  return m.built(1.04);
+};
+// Current skimmer: a flat rounded hull with a canopy, broad swept fins and a crescent tail round
+// one stern port, with buoys on deck for the tender.
+const skimmer =
+  (k: number, cargo = 0): Model =>
+  (light) => {
+    const pal = WH,
+      m = new Yard(light);
+    m.body(
+      [
+        [-14, 2.2, 1.6, 4.4],
+        [-7, 5.4, 3, 4.2],
+        [3, 6.4, 3.4, 4],
+        [11, 4, 2.6, 4],
+        [14.5, 2, 1.4, 4],
+      ],
+      pal.body,
+    );
+    thick(
+      m,
+      [
+        [8, 5],
+        [4, 12],
+        [-4, 19.5],
+        [-7, 19],
+        [-5, 11],
+        [-8, 5],
+      ],
+      2.2,
+      5.6,
+      3.4,
+      pal.trim,
+    );
+    crescent(m, pal.trim);
+    m.canopy(0, 10, 3.4, 6.2, 9);
+    m.port(-19, -13, 0, 4.4, 2.2, pal.trim, 1.8);
+    for (const w of [-3, 3].slice(0, cargo)) {
+      m.drum(-5, w, 6, 9.2, 2.4, pal.trim);
+      m.lamp(-5, w, 9.2, 1.7, pal.lamp);
+    }
+    return m.built(k);
+  };
 // The stranded lamp buoy: a small guide beacon, drawn the same at every heading. Its model is
 // in view space, in the guide beacon's units; the producer fits it to `LAMP_BUOY_FIT`.
 export const LAMP_BUOY_FIT = [28, 28] as const;
@@ -839,14 +1197,14 @@ export const friendlyCrafts = (): FriendlyCraft[] => [
     model: courier(AN, 1.1),
   },
   stranded("scrap-barge", "scrap barge", "sunflower", barge(SCRAP, 1, true)),
-  lifeboat("seed-pod", "seed pod", "sunflower", pod(SUN, "petals")),
+  lifeboat("seed-pod", "seed pod", "sunflower", seedPod),
   {
     name: "visitor1",
     title: "Visitor 1",
     manifest: "cartwheel",
     folder: "cartwheel",
     galaxy: "cartwheel",
-    model: visitor(SAGE),
+    model: visitorOne,
   },
   {
     name: "visitor2",
@@ -854,7 +1212,7 @@ export const friendlyCrafts = (): FriendlyCraft[] => [
     manifest: "cartwheel",
     folder: "cartwheel",
     galaxy: "cartwheel",
-    model: visitor(PERIWINKLE),
+    model: coach(PERIWINKLE),
   },
   {
     name: "blocker",
@@ -878,22 +1236,22 @@ export const friendlyCrafts = (): FriendlyCraft[] => [
   },
   stranded("glider", "glider", "needle", lensSaucer),
   lifeboat("needle-pod", "needle pod", "needle", pod(ND, "needle")),
-  stranded("courier", "courier", "andromeda", courier(SLATE_BLUE, 1.1, "none")),
+  stranded("courier", "courier", "andromeda", courier(SLATE_BLUE, 1.1, false)),
   { ...lifeboat("lamp-buoy", "lamp buoy", "andromeda", lampBuoy), fixed: true },
   lifeboat("traveler-pod", "traveler pod", "phantom", pod(PH, "y")),
-  ally("barge", "Clover's barge", "sunflower", barge(SUN, 0.95)),
-  ally("grower", "Grower", "sunflower", pod(SUN, "dome")),
+  ally("barge", "Clover's barge", "sunflower", clover),
+  ally("grower", "Grower", "sunflower", grower),
   ally("crane", "Crane", "sunflower", crane),
   ally("salvager", "Salvager", "sunflower", salvager),
   ally("driller", "Driller", "cartwheel", driller),
   ally("tug", "Tug", "cartwheel", tug),
-  ally("buoytender", "Buoy tender", "whirlpool", skimmer(1.25, 2)),
+  ally("buoytender", "Buoy tender", "whirlpool", skimmer(1.15, 2)),
   ally("voronguide", "Voron guide", "whirlpool", skimmer(0.85)),
   ally("reed", "Reed's ring ship", "needle", reed),
-  ally("student", "Student", "needle", glider(LAVENDER, 0.95, "lamp")),
+  ally("student", "Student", "needle", student),
   ally("loomship", "Loom ship", "needle", loomship),
-  ally("avipracticeglider", "Avi practice glider", "needle", glider(ND, 0.8, "bumper")),
-  ally("trainee", "Trainee", "andromeda", courier(SLATE_BLUE, 1.1, "tandem")),
+  ally("avipracticeglider", "Avi practice glider", "needle", practicePod),
+  ally("trainee", "Trainee", "andromeda", trainee),
   ally("beacontender", "Beacon tender", "andromeda", tender),
-  ally("courierrunner", "Courier runner", "andromeda", courier(AN, 0.85)),
+  ally("courierrunner", "Courier runner", "andromeda", courier(AN, 0.86)),
 ];

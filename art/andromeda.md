@@ -1,7 +1,7 @@
 # Andromeda
 
 Andromeda's art: the settlers' station, the settlements, the guide beacons,
-Pip's mail scooter, the two project world changes, the garnet drones and the
+Pip's courier, the two project world changes, the garnet drones and the
 portraits of Pip and the settlers.
 
 - `node art/tools/stations.ts` draws the settlers' station, the settlements and
@@ -34,15 +34,15 @@ fraction; each SVG's intrinsic `width` and `height` are its display size
 and `height` are the frame, so pivots and docks are frame px; `displayWidth`
 and `displayHeight` equal the SVG's intrinsic size.
 
-| Asset              | Ids                                                                         | Frame px | Display          | Pivot           |
-| ------------------ | --------------------------------------------------------------------------- | -------- | ---------------- | --------------- |
-| Settlers' station  | `station-settlers-a`, `station-settlers-b`                                  | 304, 240 | 199.5 by 157.5   | `(0.5, 0.5125)` |
-| Hamlet             | `outpost-hamlet-a`, `outpost-hamlet-b`                                      | 80, 80   | 76.125 by 76.125 | `(0.5, 0.4375)` |
-| Lamp house         | `outpost-lamphouse-a`, `outpost-lamphouse-b`                                | 64, 80   | 60.9 by 76.125   | `(0.5, 0.6)`    |
-| Guide beacon       | `beacon-guide-lit-{a,b}`, `beacon-guide-dented`, `beacon-guide-relit-{a,b}` | 48, 64   | 47.25 by 63      | `(0.5, 0.75)`   |
-| Pip's mail scooter | `craft-pip-{0..15}`                                                         | 80       | 35               | `(0.5, 0.5)`    |
-| Courier school     | `station-settlers-school-a`, `-b`                                           | 64, 96   | 42 by 63         | `(0.5, 0.3125)` |
-| Spare beacon       | `beacon-guide-spare-a`, `-b`                                                | 48, 64   | 47.25 by 63      | `(0.5, 0.625)`  |
+| Asset             | Ids                                                                         | Frame px | Display          | Pivot           |
+| ----------------- | --------------------------------------------------------------------------- | -------- | ---------------- | --------------- |
+| Settlers' station | `station-settlers-a`, `station-settlers-b`                                  | 304, 240 | 199.5 by 157.5   | `(0.5, 0.5125)` |
+| Hamlet            | `outpost-hamlet-a`, `outpost-hamlet-b`                                      | 80, 80   | 76.125 by 76.125 | `(0.5, 0.4375)` |
+| Lamp house        | `outpost-lamphouse-a`, `outpost-lamphouse-b`                                | 64, 80   | 60.9 by 76.125   | `(0.5, 0.6)`    |
+| Guide beacon      | `beacon-guide-lit-{a,b}`, `beacon-guide-dented`, `beacon-guide-relit-{a,b}` | 48, 64   | 47.25 by 63      | `(0.5, 0.75)`   |
+| Pip's courier     | `craft-pip-{0..15}`                                                         | 80       | 35               | `(0.5, 0.5)`    |
+| Courier school    | `station-settlers-school-a`, `-b`                                           | 64, 96   | 42 by 63         | `(0.5, 0.3125)` |
+| Spare beacon      | `beacon-guide-spare-a`, `-b`                                                | 48, 64   | 47.25 by 63      | `(0.5, 0.625)`  |
 
 ## Settlers' station
 
@@ -112,7 +112,7 @@ swaps the sprite in place.
   straight again with a cream patch plate over the crease, blinking as `lit`.
 - Reduced motion shows frame A of a blinking beacon.
 
-## Pip's mail scooter
+## Pip's courier
 
 Pip's courier ship: a non-hostile story craft in the
 [Cartwheel story craft](cartwheel.md#story-craft) contract. Shots pass through
@@ -124,13 +124,9 @@ it, drones ignore it and it has no hit circle.
   the selected frame with rotation zero. No blink and no thrust frames.
 - Entries carry `craft` `pip`, `directionIndex` and `facing` `world-{k}`; ids
   are `craft-pip-{k}`.
-- A pod scooter: a round cream cab pod (`#efe4cf`, sides `#bfae94`, cap
-  `#f7f0e2`) with two warm bow panes and two warm headlights, between two round
-  periwinkle mail pannier pods `#8f9cf0` (sides `#6f78b8`, caps and flaps
-  `#a9b3f4`) on short cream struts, twin small graphite engines `#6e7482`
-  astern and the marker courier lamp `#b8c1ff` on a mast over the cab. No fin
-  or wings. Modelled in design units and built at 1.5 times: 29.8 by 42 model
-  units, 0.69 by 0.98 Ada wingspans, and nothing like Ada's white triangle.
+- A slim pointed cream hull with a blue canopy and one amber roof lamp, through
+  one large navy engine ring at the stern
+  ([Friendly object redesign](friendly-redesign.md)).
 - Groups draw far to near; a group resting on the cab top (19.5) draws after
   every group below that level.
 
@@ -319,7 +315,7 @@ Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
   cream and periwinkle mail crates on its back, one crate drifted loose; dark
   bow panes, a dead courier lamp on its mast and two dark engine bells; listing
   12 degrees to starboard and 5 nose down. It reads apart from
-  [Pip's pod scooter](#pips-mail-scooter) by its single capsule.
+  [Pip's courier](#pips-courier) by its single capsule.
 - Drifting lamp buoy: a communications relay with opposed solar vanes and a
   blinking lamp in an open antenna yoke.
 - Each tow point is the bow lug's or mooring eye's face.

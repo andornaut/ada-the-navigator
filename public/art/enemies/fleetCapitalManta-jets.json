@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "frame": 472,
+  "frame": 512,
   "length": {
-    "base": 13.304,
-    "scale": 53.217,
+    "base": 13.856,
+    "scale": 55.426,
     "exponent": 2
   },
   "layers": [
@@ -25,13 +25,13 @@
       "index": 0,
       "mouths": [
         {
-          "anchor": [105.4, 103.476],
+          "anchor": [125.4, 123.476],
           "axis": [-0.866, -0.5],
           "half": [9.795, -5.655],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [46.037, 137.749],
+          "anchor": [66.037, 157.749],
           "axis": [-0.866, -0.5],
           "half": [9.795, -5.655],
           "hardpoint": "engine-right"
@@ -42,13 +42,13 @@
       "index": 1,
       "mouths": [
         {
-          "anchor": [188.037, 82.969],
+          "anchor": [208.037, 102.969],
           "axis": [-0.469, -0.653],
           "half": [12.798, -3.061],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [110.475, 101.518],
+          "anchor": [130.475, 121.518],
           "axis": [-0.469, -0.653],
           "half": [12.798, -3.061],
           "hardpoint": "engine-right"
@@ -59,13 +59,13 @@
       "index": 2,
       "mouths": [
         {
-          "anchor": [277.976, 82.282],
+          "anchor": [297.976, 102.282],
           "axis": [0, -0.707],
           "half": [13.852, 0],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [194.024, 82.282],
+          "anchor": [214.024, 102.282],
           "axis": [0, -0.707],
           "half": [13.852, 0],
           "hardpoint": "engine-right"
@@ -76,13 +76,13 @@
       "index": 3,
       "mouths": [
         {
-          "anchor": [361.525, 101.518],
+          "anchor": [381.525, 121.518],
           "axis": [0.469, -0.653],
           "half": [12.798, 3.061],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [283.963, 82.969],
+          "anchor": [303.963, 102.969],
           "axis": [0.469, -0.653],
           "half": [12.798, 3.061],
           "hardpoint": "engine-right"
@@ -93,13 +93,13 @@
       "index": 4,
       "mouths": [
         {
-          "anchor": [425.963, 137.749],
+          "anchor": [445.963, 157.749],
           "axis": [0.866, -0.5],
           "half": [9.795, 5.655],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [366.6, 103.476],
+          "anchor": [386.6, 123.476],
           "axis": [0.866, -0.5],
           "half": [9.795, 5.655],
           "hardpoint": "engine-right"
@@ -110,13 +110,13 @@
       "index": 5,
       "mouths": [
         {
-          "anchor": [461.481, 185.46],
+          "anchor": [481.481, 205.46],
           "axis": [1.132, -0.271],
           "half": [5.301, 7.389],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [429.354, 140.679],
+          "anchor": [449.354, 160.679],
           "axis": [1.132, -0.271],
           "half": [5.301, 7.389],
           "hardpoint": "engine-right"
@@ -127,13 +127,13 @@
       "index": 6,
       "mouths": [
         {
-          "anchor": [462.672, 237.386],
+          "anchor": [482.672, 257.386],
           "axis": [1.225, 0],
           "half": [0, 7.998],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [462.672, 188.916],
+          "anchor": [482.672, 208.916],
           "axis": [1.225, 0],
           "half": [0, 7.998],
           "hardpoint": "engine-right"
@@ -144,13 +144,13 @@
       "index": 7,
       "mouths": [
         {
-          "anchor": [429.354, 285.623],
+          "anchor": [449.354, 305.623],
           "axis": [1.132, 0.271],
           "half": [-5.301, 7.389],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [461.481, 240.842],
+          "anchor": [481.481, 260.842],
           "axis": [1.132, 0.271],
           "half": [-5.301, 7.389],
           "hardpoint": "engine-right"
@@ -161,13 +161,13 @@
       "index": 8,
       "mouths": [
         {
-          "anchor": [366.6, 322.826],
+          "anchor": [386.6, 342.826],
           "axis": [0.866, 0.5],
           "half": [-9.795, 5.655],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [425.963, 288.553],
+          "anchor": [445.963, 308.553],
           "axis": [0.866, 0.5],
           "half": [-9.795, 5.655],
           "hardpoint": "engine-right"
@@ -178,13 +178,13 @@
       "index": 9,
       "mouths": [
         {
-          "anchor": [283.963, 343.333],
+          "anchor": [303.963, 363.333],
           "axis": [0.469, 0.653],
           "half": [-12.798, 3.061],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [361.525, 324.784],
+          "anchor": [381.525, 344.784],
           "axis": [0.469, 0.653],
           "half": [-12.798, 3.061],
           "hardpoint": "engine-right"
@@ -195,13 +195,13 @@
       "index": 10,
       "mouths": [
         {
-          "anchor": [194.024, 344.02],
+          "anchor": [214.024, 364.02],
           "axis": [0, 0.707],
           "half": [-13.852, 0],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [277.976, 344.02],
+          "anchor": [297.976, 364.02],
           "axis": [0, 0.707],
           "half": [-13.852, 0],
           "hardpoint": "engine-right"
@@ -212,13 +212,13 @@
       "index": 11,
       "mouths": [
         {
-          "anchor": [110.475, 324.784],
+          "anchor": [130.475, 344.784],
           "axis": [-0.469, 0.653],
           "half": [-12.798, -3.061],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [188.037, 343.333],
+          "anchor": [208.037, 363.333],
           "axis": [-0.469, 0.653],
           "half": [-12.798, -3.061],
           "hardpoint": "engine-right"
@@ -229,13 +229,13 @@
       "index": 12,
       "mouths": [
         {
-          "anchor": [46.037, 288.553],
+          "anchor": [66.037, 308.553],
           "axis": [-0.866, 0.5],
           "half": [-9.795, -5.655],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [105.4, 322.826],
+          "anchor": [125.4, 342.826],
           "axis": [-0.866, 0.5],
           "half": [-9.795, -5.655],
           "hardpoint": "engine-right"
@@ -246,13 +246,13 @@
       "index": 13,
       "mouths": [
         {
-          "anchor": [10.519, 240.842],
+          "anchor": [30.519, 260.842],
           "axis": [-1.132, 0.271],
           "half": [-5.301, -7.389],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [42.646, 285.623],
+          "anchor": [62.646, 305.623],
           "axis": [-1.132, 0.271],
           "half": [-5.301, -7.389],
           "hardpoint": "engine-right"
@@ -263,13 +263,13 @@
       "index": 14,
       "mouths": [
         {
-          "anchor": [9.328, 188.916],
+          "anchor": [29.328, 208.916],
           "axis": [-1.225, 0],
           "half": [0, -7.998],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [9.328, 237.386],
+          "anchor": [29.328, 257.386],
           "axis": [-1.225, 0],
           "half": [0, -7.998],
           "hardpoint": "engine-right"
@@ -280,13 +280,13 @@
       "index": 15,
       "mouths": [
         {
-          "anchor": [42.646, 140.679],
+          "anchor": [62.646, 160.679],
           "axis": [-1.132, -0.271],
           "half": [5.301, -7.389],
           "hardpoint": "engine-left"
         },
         {
-          "anchor": [10.519, 185.46],
+          "anchor": [30.519, 205.46],
           "axis": [-1.132, -0.271],
           "half": [5.301, -7.389],
           "hardpoint": "engine-right"
@@ -309,8 +309,8 @@
     ]
   },
   "hull": {
-    "length": 349.59,
+    "length": 388.433,
     "width": 257.28,
-    "radius": 174.795
+    "radius": 194.217
   }
 }

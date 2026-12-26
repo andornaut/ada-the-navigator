@@ -211,58 +211,62 @@ in display px and [friendly-craft.ts](tools/friendly-craft.ts) draws them. A
 craft is modelled forward along +x and built once per heading, so each rounded
 part splits its two tones on the light as that heading sees it.
 
+- Hull layout, engines or load set each craft's silhouette. Only two groups share
+  one: Andromeda's couriers, and Whirlpool's Voron guide and buoy tender.
+- Whirlpool's ships are shaped like sea animals, with broad fins and crescent
+  tails. The other galaxies' ships are spacecraft without wings or tails: drive
+  pods, containers, tanks, twin hulls and rings.
 - The yard hull has three tiers: a lower hull with a sloped nose, a full-width
   stern engine block with two jet ports, and a cabin tier with a canopy front.
-  Each role adds one feature.
+  The scrap barge and the tug are built on it.
 - A lifeboat is one rounded capsule with one window band, one stern port, one
   lamp and one feature of its galaxy. Blink frame A lights the lamp and frame B
   darkens it; the two share one outline.
-- Needle's two slim hulls differ by one feature: the student's lamp drum and
-  lavender livery, and Avi's blunt nose behind one bumper block.
 - The stranded glider is a flying saucer: a lavender lens-shaped disc, a large
   glass dome on a navy collar, ten lights round the disc and a tow lug on the
   bow rim. It has no engine block or jet ports. Its lavender hull and large
   dome set it apart from Elder Loom's cream saucer.
-- The Blocker is a broad blunt chartreuse hull with an oversized engine tier
+- The Blocker is a broad chartreuse wedge with side intakes, a high rear spoiler
   and two white high beams.
 - Elder Loom's saucer keeps the id `craft-glider` and Reed's ring ship
   `craft-reed`.
 - The stranded lamp buoy is a small guide beacon, drawn the same at all 16
   headings; only its tow point turns.
 
-| Craft                      | Manifest  | Feature                                   | Frame | Drawn at heading 0, display px |
-| -------------------------- | --------- | ----------------------------------------- | ----: | -----------------------------: |
-| `miner`                    | core      | Two side bins, one drill cone on a collar |   144 |                        50 x 35 |
-| `pip`                      | core      | One roof lamp                             |   104 |                        37 x 24 |
-| `stranded-scrap-barge`     | sunflower | One short scrap hold                      |   112 |                        39 x 26 |
-| `stranded-seed-pod`        | sunflower | Petal cup at the stern                    |    80 |                        28 x 24 |
-| `visitor1`, `visitor2`     | cartwheel | Long cabin with one window band           |   104 |                        37 x 26 |
-| `blocker`                  | cartwheel | Two white high beams                      |    96 |                        39 x 26 |
-| `stranded-hauler`          | cartwheel | Two side bins, no drill                   |   128 |                        47 x 33 |
-| `stranded-ore-pod`         | cartwheel | White wheel rim at the waist              |    72 |                        24 x 21 |
-| `stranded-current-skimmer` | whirlpool | Rose hull, a lilac fan sail each side     |   120 |                        44 x 28 |
-| `stranded-whirlpool-pod`   | whirlpool | Family drum on its back                   |    72 |                        24 x 24 |
-| `glider`                   | needle    | Saucer in three tiers, centred dome       |   112 |                        41 x 28 |
-| `stranded-glider`          | needle    | Lavender flying saucer, big dome, lights  |   120 |                        46 x 29 |
-| `stranded-needle-pod`      | needle    | Blunt needle cone at each end             |    88 |                        29 x 20 |
-| `stranded-courier`         | andromeda | Slate livery, no lamp                     |   104 |                        37 x 24 |
-| `stranded-lamp-buoy`       | andromeda | Small guide beacon                        |    72 |                        20 x 28 |
-| `stranded-traveler-pod`    | phantom   | Three arms in a Y at the stern            |    80 |                        28 x 25 |
-| `barge`                    | phantom   | Cargo hold in two stepped tiers           |   136 |                        47 x 30 |
-| `grower`                   | phantom   | Garden dome                               |    72 |                        24 x 20 |
-| `crane`                    | phantom   | Jib tier along the roof                   |   112 |                        42 x 30 |
-| `salvager`                 | phantom   | Magnet drum on a blunt bow                |   112 |                        43 x 29 |
-| `driller`                  | phantom   | Blunt drill cone on a collar              |   120 |                        42 x 29 |
-| `tug`                      | phantom   | Push block across the bow                 |   104 |                        41 x 30 |
-| `buoytender`               | phantom   | Two buoys on deck                         |   112 |                        39 x 28 |
-| `voronguide`               | phantom   | Small skimmer                             |    80 |                        27 x 18 |
-| `reed`                     | phantom   | Spindle hull through an eye ring          |    88 |                        32 x 21 |
-| `student`                  | phantom   | Lamp drum on the roof, lavender livery    |    96 |                        33 x 22 |
-| `loomship`                 | phantom   | Cloth bed and beam drum                   |   104 |                        39 x 29 |
-| `avipracticeglider`        | phantom   | Blunt nose behind one bumper block        |    88 |                        30 x 20 |
-| `trainee`                  | phantom   | Second canopy                             |   104 |                        37 x 26 |
-| `beacontender`             | phantom   | Upright guide beacon on the aft deck      |   120 |                        42 x 36 |
-| `courierrunner`            | phantom   | Small courier with one roof lamp          |    80 |                        28 x 19 |
+| Craft                      | Manifest  | Feature                                              | Frame | Drawn at heading 0, display px |
+| -------------------------- | --------- | ---------------------------------------------------- | ----: | -----------------------------: |
+| `miner`                    | core      | Ore bin and drill cone at each wing tip              |   136 |                        55 x 36 |
+| `pip`                      | core      | Pointed hull through one large engine ring, one lamp |   104 |                        39 x 32 |
+| `stranded-scrap-barge`     | sunflower | One short scrap hold                                 |   112 |                        39 x 26 |
+| `stranded-seed-pod`        | sunflower | Round capsule, four gold fuel tanks at the stern     |    72 |                        27 x 24 |
+| `visitor1`                 | cartwheel | Wide glass bridge, narrow neck, three stern ports    |   104 |                        41 x 28 |
+| `visitor2`                 | cartwheel | Rounded coach, one long glass roof                   |   112 |                        38 x 24 |
+| `blocker`                  | cartwheel | High rear spoiler, two white high beams              |   120 |                        43 x 38 |
+| `stranded-hauler`          | cartwheel | Ore bin on each side, signal dish                    |   136 |                        51 x 36 |
+| `stranded-ore-pod`         | cartwheel | White wheel rim at the waist                         |    72 |                        24 x 21 |
+| `stranded-current-skimmer` | whirlpool | Rose hull, a lilac fan sail each side, crescent tail |   128 |                        51 x 28 |
+| `stranded-whirlpool-pod`   | whirlpool | Family drum on its back                              |    72 |                        24 x 24 |
+| `glider`                   | needle    | Saucer in three tiers, centred dome                  |   112 |                        41 x 28 |
+| `stranded-glider`          | needle    | Lavender flying saucer, big dome, lights             |   120 |                        46 x 29 |
+| `stranded-needle-pod`      | needle    | Blunt needle cone at each end                        |    88 |                        29 x 20 |
+| `stranded-courier`         | andromeda | Pip's hull in slate livery, no lamp                  |   104 |                        39 x 32 |
+| `stranded-lamp-buoy`       | andromeda | Small guide beacon                                   |    72 |                        20 x 28 |
+| `stranded-traveler-pod`    | phantom   | Three arms in a Y at the stern                       |    80 |                        28 x 25 |
+| `barge`                    | phantom   | Six gold containers between cab and engine block     |   144 |                        50 x 35 |
+| `grower`                   | phantom   | Round garden dome, a solar panel each side           |   128 |                        45 x 28 |
+| `crane`                    | phantom   | Two side hulls under a gantry beam                   |   128 |                        51 x 39 |
+| `salvager`                 | phantom   | Two grabber arms ahead of the bow                    |   120 |                        47 x 32 |
+| `driller`                  | phantom   | Blunt drill cone, drive pod on each side             |   128 |                        41 x 27 |
+| `tug`                      | phantom   | Push block across the bow, two ducted lift fans      |   128 |                        46 x 33 |
+| `buoytender`               | phantom   | Broad fins, crescent tail, two buoys on deck         |   144 |                        49 x 31 |
+| `voronguide`               | phantom   | Broad fins and crescent tail                         |   104 |                        37 x 23 |
+| `reed`                     | phantom   | Spindle hull through an eye ring                     |    88 |                        32 x 21 |
+| `student`                  | phantom   | Round cockpit ball between two drive pods            |   120 |                        41 x 27 |
+| `loomship`                 | phantom   | Striped cloth roll across the hull                   |   104 |                        38 x 31 |
+| `avipracticeglider`        | phantom   | Short capsule in a bumper ring                       |    88 |                        33 x 26 |
+| `trainee`                  | phantom   | Two-seat canopy, three drive pods in a Y             |   120 |                        42 x 31 |
+| `beacontender`             | phantom   | Two side hulls, upright guide beacon between them    |   112 |                        47 x 34 |
+| `courierrunner`            | phantom   | Pip's hull at a smaller size                         |    80 |                        30 x 25 |
 
 Frames and ids:
 

@@ -111,8 +111,9 @@ prices on the ink pill are 12.44:1 and 7.27:1 respectively.
 - A weapon upgrade adds a 12x12 `icon-shop-upgrade-badge.svg` at (12, 0) over
   the 20x20 weapon mask at (0, 4). An unaffordable row uses muted mask ink
   and `icon-shop-upgrade-badge-disabled.svg`.
-- Engine tuning, Shield and Tractor beam use `icon-shop-engine-tuning`,
-  `icon-shop-shield` and `icon-shop-tractor-beam` from `/art/ui/icons/`.
+- Engine tuning, Shield, Tractor beam and Radar use `icon-shop-engine-tuning`,
+  `icon-shop-shield`, `icon-shop-tractor-beam` and `icon-shop-radar` from
+  `/art/ui/icons/`.
   The row and confirm share the smooth SVG caller in
   `src/ui/station/stationItemIcon.ts`. Each has a normal `.svg` and a
   `-disabled.svg`, authored by `art/tools/shop-equipment-svg.ts`.
