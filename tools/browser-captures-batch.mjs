@@ -6407,8 +6407,8 @@ export function batchCaptures(ctx) {
   }
   async function twoButtonCentre() {
     const figures = {};
-    // The start screen of a saved game: Restart asks first, as do Rewind and Exit on the same
-    // layout-tree card.
+    // The start screen of a saved game: Restart asks first, as do Reset this
+    // galaxy and Exit on the same layout-tree card.
     await pairFooter(figures, "two-button-centre-restart", {
       open: (page) => page.locator('.ada-start [data-action="restart"]').click(),
       primary: "restart-confirm",
@@ -8678,7 +8678,7 @@ export function batchCaptures(ctx) {
   }
 
   // The start screen, a first launch's storybook pages, and the Menu's cards from the start
-  // screen of a saved game: Restart, Menu, Settings, Cheats with its Rewind confirmation, and
+  // screen of a saved game: Restart, Menu, Settings, Cheats with its galaxy reset confirmation, and
   // Achievements with its pager.
   async function focusOrderHome() {
     const run = focusOrderRun("focus-order");
@@ -8737,13 +8737,13 @@ export function batchCaptures(ctx) {
         groups: columnGroups("[data-focus-order-scope] .ui-modal-content > .ui-layout-columns"),
         scope: "[data-focus-order-scope]",
       });
-      await cheats.locator('[data-cheat="selectiveReset"]').click();
-      const rewind = '[data-dialog="rewind-quests"]';
-      await page.locator(rewind).waitFor({ state: "visible" });
+      await cheats.locator('[data-cheat="resetGalaxy"]').click();
+      const reset = '[data-dialog="reset-galaxy"]';
+      await page.locator(reset).waitFor({ state: "visible" });
       await page.waitForTimeout(300);
-      await run.check(page, "rewind", { scope: rewind });
-      await visibleAction(page, "rewind-quests-cancel").click();
-      await page.locator(rewind).waitFor({ state: "hidden" });
+      await run.check(page, "reset-galaxy", { scope: reset });
+      await visibleAction(page, "reset-galaxy-cancel").click();
+      await page.locator(reset).waitFor({ state: "hidden" });
       await cheats.evaluate((node) => node.removeAttribute("data-focus-order-scope"));
       await visibleAction(page, "dismiss-cheats").click();
       await page.locator(menu).waitFor({ state: "visible" });
@@ -9046,7 +9046,7 @@ export function batchCaptures(ctx) {
 
   // In flight with two delivery jobs and Scattershot, at each size: Escape opens Pause; then
   // Paused, the Ship card and a detail card, Quests, the Map and Galaxies, Achievements, Settings
-  // with a switch, Cheats with its Rewind confirmation, Escape resuming from Pause, Back to
+  // with a switch, Cheats with its galaxy reset confirmation, Escape resuming from Pause, Back to
   // title, and the start screen's Menu with its Settings.
   async function pauseKeyboard() {
     const run = pauseKeyboardRun("pause-keyboard");
@@ -9158,13 +9158,13 @@ export function batchCaptures(ctx) {
         groups: columnGroups("[data-focus-order-scope] .ui-modal-content > .ui-layout-columns"),
         scope: "[data-focus-order-scope]",
       });
-      const rewind = '[data-dialog="rewind-quests"]';
-      await run.step(view, "rewind-enter", () =>
-        keyOpen(page, '[data-cheat="selectiveReset"]', "Enter", rewind),
+      const reset = '[data-dialog="reset-galaxy"]';
+      await run.step(view, "reset-galaxy-enter", () =>
+        keyOpen(page, '[data-cheat="resetGalaxy"]', "Enter", reset),
       );
-      await run.arrows(page, view, "rewind", { scope: rewind });
-      await run.step(view, "rewind-escape", async () => {
-        await escapeTo(page, "[data-focus-order-scope]", '[data-cheat="selectiveReset"]');
+      await run.arrows(page, view, "reset-galaxy", { scope: reset });
+      await run.step(view, "reset-galaxy-escape", async () => {
+        await escapeTo(page, "[data-focus-order-scope]", '[data-cheat="resetGalaxy"]');
         await cheats.evaluate((node) => node.removeAttribute("data-focus-order-scope"));
         await escapeTo(page, pause, action("pause-cheats"));
       });

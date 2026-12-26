@@ -3,8 +3,8 @@ import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import type { AdaLayoutSchema } from "../layoutTree.ts";
 import type { RestartLabels } from "./restartCard.ts";
 
-/** Start confirmations and the selective campaign rewind in Cheats. */
-type ConfirmKind = "restart" | "rewind-quests" | "exit-prompt";
+/** Start confirmations and the galaxy reset in Cheats. */
+type ConfirmKind = "restart" | "reset-galaxy" | "exit-prompt";
 
 export type ConfirmAction<K extends ConfirmKind = ConfirmKind> =
   `close-${K}` | `${K}-cancel` | `${K}-confirm`;

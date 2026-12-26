@@ -92,7 +92,7 @@ preserves already paid or claimed outcomes.
 
 The active finale flagship (`PHANTOM_FLAGSHIP`, object ID `phantomFlagship`)
 awards the last holodisk and its flagship payout once per completed surrender,
-outside the ordinary heavy roll. A campaign rewind restores the encounter and
+outside the ordinary heavy roll. A galaxy reset restores the encounter and
 allows the next completed surrender to pay again. Existing environmental
 wrecks yield their site's existing
 loot once through [Scan](quests.md#actionable-scan-results). A discovery cache
@@ -678,8 +678,8 @@ it.
 Two messages introduce a galaxy's projects, each once per save. On Ada's first
 flight in the galaxy after they unlock, Astra relays a message from the
 chapter's character. On her first docking there after they unlock, the keeper
-adds the projects line to the Station welcome. A campaign rewind that relocks
-the projects reopens both, as it does the funded thank-you lines. The copy is in
+adds the projects line to the Station welcome. A galaxy reset, which locks
+the projects, reopens both, as it does the funded thank-you lines. The copy is in
 [Projects introduction](player-copy.md#projects-introduction). Jobs and
 held-task access follow their existing rules. A funded project visibly changes
 the galaxy, plays its thank-you line, counts toward achievements and makes one

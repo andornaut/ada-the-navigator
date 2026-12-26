@@ -8624,7 +8624,7 @@ export class GameModel {
           position.page === "holodisk:memory" &&
           this.state.selectedGalaxy === 4 &&
           this.current.holodisk &&
-          holodisksHeld(this.state.progress) === ARCHIE_NAMED.holodisks
+          holodisksHeld(this.state.progress) >= ARCHIE_NAMED.holodisks
         ) {
           this.current.needleMemoryRead = true;
         }

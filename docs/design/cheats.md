@@ -6,7 +6,7 @@ The user approved this list on 2026-11-18.
 Choose **Cheats** directly from Menu or Pause in a browser tab or installed
 app. The modal has two unlabeled columns with three aligned rows each. The
 left column has the three unlock controls. The right column has Stardust and Ore
-side by side, Maximize weapon levels, then Reset jobs, projects & quests.
+side by side, Maximize weapon levels, then Reset this galaxy.
 The centered primary **Back** button and top-right X return to the invoking
 Menu or Pause and restore focus to **Cheats**.
 
@@ -52,11 +52,25 @@ what it clears and keeps.
 
 ## Other actions
 
-- **Reset jobs, projects & quests** asks for confirmation before rewinding the
-  stored campaign to the Earth opening of Sunflower and relocking later galaxies.
-  It clears jobs, project funding and reveals, story progress, and holodisks.
-  Ada keeps her ship, equipment, resources, map discoveries, and achievements.
-  Past contributions stay spent. Already-earned one-time rewards stay recorded,
-  and new repeatable jobs and activities still pay their usual rewards.
-  Cancel or X returns to Cheats. A failed write leaves the save and current view
-  in place.
+- **Reset this galaxy** asks for confirmation, naming the galaxy Ada is flying in,
+  or the last one she flew in from the start screen, then starts that galaxy over as
+  in a new game. Its jobs, activity, quests, story progress, holodisk, bosses,
+  project funding and reveals, station stock and greetings, explored area,
+  discovered stations, charted landmarks and conversations are cleared. A new
+  geography seed draws its story places, points of interest, wrecks, hostile
+  stations and enemies again; stations and landmarks stay where they were.
+  - Contributions are not refunded. Its projects unlock again when its story is
+    resolved again, at the current prices.
+  - Ada keeps her ship, equipment, ammo, currency, the ore aboard and her
+    achievements with their counts. Every other galaxy and every unlocked galaxy
+    stays.
+  - Rewards the galaxy offers again, such as chart sales and the Phantom
+    finale's, pay again. Achievements do not unlock again.
+  - In flight, Ada starts a new flight at the galaxy's start. From the start screen,
+    Continue starts it. The galaxy's Earth opening does not play again. A held
+    Earth page is dropped, and a scene of another galaxy still waiting plays on
+    the next visit home.
+  - Disabled before Ada's first flight, and while a conversation, dock, jump or
+    galaxy map is open.
+  - Cancel or X returns to Cheats. A failed write leaves the save and current view
+    in place.

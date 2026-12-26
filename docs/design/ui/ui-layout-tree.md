@@ -12,7 +12,7 @@ The card port builds its card on the Game Kit modal frame
 title and the footer pinned below the scrolling body.
 
 `restartTree` in [src/ui/restart/restartTree.ts](../../../src/ui/restart/restartTree.ts) supplies the
-Restart, exit and quest rewind confirmations through the adapter's card, text and button
+Restart, exit and galaxy reset confirmations through the adapter's card, text and button
 ports. The small card keeps its secondary Cancel and primary confirm actions. A
 footer-only card sets `footerOnly: true` to omit the empty content slot. The caller,
 `createRestartCard` in [src/ui/restart/restartCard.ts](../../../src/ui/restart/restartCard.ts),

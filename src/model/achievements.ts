@@ -263,7 +263,7 @@ export function recordMappedCoverage(
   return mapped === 100;
 }
 
-/** Backfills facts retained by old saves before a Continue or campaign rewind. */
+/** Backfills facts retained by old saves before a Continue, Restart or galaxy reset. */
 export function recordSavedAchievementFacts(
   revealRadius: number,
   achievements: AchievementState,

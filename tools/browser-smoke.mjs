@@ -2292,7 +2292,7 @@ try {
       assert.equal(layout.columnHeadingCount, 0);
       const [left, right] = layout.columns;
       assert.deepEqual(left.ids, ["unlockAllEquipment", "unlockAllGalaxies", "unlockAllWeapons"]);
-      assert.deepEqual(right.ids, ["addStardust", "addOre", "maxWeaponLevels", "selectiveReset"]);
+      assert.deepEqual(right.ids, ["addStardust", "addOre", "maxWeaponLevels", "resetGalaxy"]);
       assert.equal(left.rows.length, 3, name);
       assert.equal(right.rows.length, 3, name);
       for (const [index, row] of left.rows.entries()) {
@@ -2337,8 +2337,8 @@ try {
         name,
       );
       assert.equal(
-        await cheatDialog.locator('[data-cheat="selectiveReset"]').textContent(),
-        CHEAT_COPY.selectiveReset,
+        await cheatDialog.locator('[data-cheat="resetGalaxy"]').textContent(),
+        CHEAT_COPY.resetGalaxy,
       );
     };
     await proofsAt("cheats", async (insets, view, name) => {
@@ -2448,8 +2448,8 @@ try {
   }
   await waitForRest(await position());
   const cheatsProof = () => page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
-  // Selective rewind confirmation closes back to Cheats on Cancel and Escape.
-  await seedOnce(calmSafe, "ada-browser.cheats-rewind-proof.v1");
+  // The galaxy reset confirmation closes back to Cheats on Cancel and Escape.
+  await seedOnce(calmSafe, "ada-browser.cheats-reset-proof.v1");
   await openPause();
   await page.locator('[data-action="pause-cheats"]').click();
   await cheatsProof().waitFor({ state: "visible" });
@@ -2459,15 +2459,19 @@ try {
       .count(),
     0,
   );
-  await cheatsProof().locator('[data-cheat="selectiveReset"]').click();
-  const rewindConfirm = page.locator('[data-dialog="rewind-quests"]');
-  await rewindConfirm.waitFor({ state: "visible" });
-  await proofsAt("cheats-rewind-confirm");
+  await cheatsProof().locator('[data-cheat="resetGalaxy"]').click();
+  const resetConfirm = page.locator('[data-dialog="reset-galaxy"]');
+  await resetConfirm.waitFor({ state: "visible" });
+  assert.match(
+    await resetConfirm.textContent(),
+    /Sunflower's quests, jobs, projects and map start over\./u,
+  );
+  await proofsAt("cheats-reset-confirm");
   // What takes a press at Cancel's centre once the proofs restore the view, recorded for review.
   save(
-    "cheats-rewind-hit.json",
+    "cheats-reset-hit.json",
     await page.evaluate(() => {
-      const cancel = document.querySelector('[data-action="rewind-quests-cancel"]');
+      const cancel = document.querySelector('[data-action="reset-galaxy-cancel"]');
       const rect = cancel.getBoundingClientRect();
       const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
       const chain = [];
@@ -2490,17 +2494,30 @@ try {
   );
   // A click on Cancel cancels the confirm back to Cheats, the confirm on top of the shared modal
   // layer with Cheats inert under it; Escape cancels it too, as back does.
-  await page.locator('[data-action="rewind-quests-cancel"]').click();
-  await rewindConfirm.waitFor({ state: "hidden" });
+  await page.locator('[data-action="reset-galaxy-cancel"]').click();
+  await resetConfirm.waitFor({ state: "hidden" });
   await cheatsProof().waitFor({ state: "visible" });
-  await cheatsProof().locator('[data-cheat="selectiveReset"]').click();
-  await rewindConfirm.waitFor({ state: "visible" });
+  await cheatsProof().locator('[data-cheat="resetGalaxy"]').click();
+  await resetConfirm.waitFor({ state: "visible" });
   await page.keyboard.press("Escape");
-  await rewindConfirm.waitFor({ state: "hidden" });
+  await resetConfirm.waitFor({ state: "hidden" });
   await cheatsProof().waitFor({ state: "visible" });
-  await cheatsProof().locator('[data-action="dismiss-cheats"]').click();
-  await page.locator('[data-action="pause-cheats"]:focus').waitFor();
-  await resumeIfPaused();
+  // Reset starts the galaxy over on a new flight, saved before the cards close.
+  const beforeReset = await readSave();
+  await cheatsProof().locator('[data-cheat="resetGalaxy"]').click();
+  await resetConfirm.waitFor({ state: "visible" });
+  await page.locator('[data-action="reset-galaxy-confirm"]').click();
+  await resetConfirm.waitFor({ state: "hidden" });
+  await cheatsProof().waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () => document.querySelector("#game-status")?.dataset.mode === "space",
+  );
+  const afterReset = await readSave();
+  assert.equal(afterReset.mode, "space");
+  assert.equal(afterReset.flight.galaxy, beforeReset.flight.galaxy);
+  assert.notEqual(afterReset.progress[1].geography.seed, beforeReset.progress[1].geography.seed);
+  assert.equal(afterReset.progress[1].opened, true);
+  assert.equal(afterReset.economy.stardust, beforeReset.economy.stardust);
   await seedOnce(calmSafe, "ada-browser.after-cheats.v1");
   events.checks.push(
     "Direct Cheats actions pause input, retain focus and save their grants to the real save",

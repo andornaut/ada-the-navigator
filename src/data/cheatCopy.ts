@@ -20,11 +20,11 @@ export const CHEAT_COPY = {
   close: "Close",
   maxWeaponLevels: "Maximize weapon levels",
   reset: "Reset",
-  selectiveReset: "Reset jobs, projects & quests",
-  selectiveResetBody:
-    "Start the story again in Sunflower. This clears your jobs, project funding and quest progress. " +
-    "You keep your ship, currency, and map discoveries.",
-  selectiveResetTitle: "Reset jobs, projects & quests?",
+  resetGalaxy: "Reset this galaxy",
+  resetGalaxyBody:
+    "{galaxy}'s quests, jobs, projects and map start over. " +
+    "You keep your ship, currency and achievements.",
+  resetGalaxyTitle: "Reset this galaxy?",
   title: "Cheats",
   unlockAllEquipment: "Unlock all equipment",
   unlockAllGalaxies: "Unlock all galaxies",

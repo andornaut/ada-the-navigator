@@ -17,12 +17,12 @@ export interface RestartLabels {
 
 // A confirm covers the start screen's panel, which sits above the controls layer.
 export const RESTART_STYLE =
-  ".ada-controls.ada-restart-open,.ada-controls.ada-rewind-quests-open,.ada-controls.ada-exit-prompt-open{z-index:30}";
+  ".ada-controls.ada-restart-open,.ada-controls.ada-reset-galaxy-open,.ada-controls.ada-exit-prompt-open{z-index:30}";
 
 let nextWarningId = 0;
 
 /**
- * Start and campaign rewind confirmations put Cancel on the left and the primary action on
+ * Start and galaxy reset confirmations put Cancel on the left and the primary action on
  * the right. The close X, an outside tap, Back and Escape cancel.
  */
 export function createRestartCard(
@@ -43,7 +43,7 @@ export function createRestartCard(
         readonly commit?: never;
       }
     | {
-        readonly kind: "rewind-quests";
+        readonly kind: "reset-galaxy";
         readonly commit: (current: () => boolean) => Promise<((present: boolean) => void) | null>;
         readonly onRestart?: never;
       }

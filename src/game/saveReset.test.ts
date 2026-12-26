@@ -308,7 +308,7 @@ it("refuses a changed revision when participating saves return to the exact auth
   expect(f.port.write).toHaveBeenCalledTimes(2);
 });
 
-it("fences only pre-rewind models and binds the new generation on real handoff or reload", async () => {
+it("fences only models from before a reset and binds the new generation on real handoff or reload", async () => {
   const initial = { ...newGameState(), started: true };
   const f = fixture(JSON.stringify(initial));
   const campaign = { lock: async <T>(operation: () => T | Promise<T>) => operation() };
@@ -459,7 +459,7 @@ describe("a lone tab keeps saving", () => {
     expect(await f.store.save(withStardust(5))).toEqual(anotherTab);
   });
 
-  it("after a rewind when its stored save was removed", async () => {
+  it("after a galaxy reset when its stored save was removed", async () => {
     const f = lone(JSON.stringify(withStardust(1)));
     await f.store.load();
     const source = (await f.store.readCampaign())!;
@@ -470,7 +470,7 @@ describe("a lone tab keeps saving", () => {
     expect(await f.store.save(withStardust(4))).toEqual(saved);
   });
 
-  it("after it adopts a campaign rewind", async () => {
+  it("after it adopts a galaxy reset", async () => {
     const f = lone(JSON.stringify(withStardust(1)));
     await f.store.load();
     const source = (await f.store.readCampaign())!;

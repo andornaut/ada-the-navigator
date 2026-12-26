@@ -1892,6 +1892,9 @@ or replay rewards.
 - Cheats opens from Menu or Pause in a browser tab or installed app. See
   [Cheats](../docs/design/cheats.md) for action labels. Back returns to the
   invoking menu.
+- Galaxy reset card: "Reset this galaxy?" with Reset and Cancel. Body: "{galaxy}'s
+  quests, jobs, projects and map start over. You keep your ship, currency and
+  achievements."
 - Galaxy map Earth button: Earth.
 - Earth with nothing new: Narration: "Penny thumps her tail. She looks ready to go again." then Pick up the rock.
 - Use actions, each the disc's accessible name: Talk, Deliver, Deposit, Tow,

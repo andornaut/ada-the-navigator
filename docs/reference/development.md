@@ -626,7 +626,7 @@ a fixture that never draws Art's frames; Art reviews the images.
 
 `pause-keyboard` drives the keyboard alone at 1280x720 and 720x360, in flight
 with two delivery jobs: Escape opens Pause, then on the Paused card, the Ship
-card, Quests, the Map, Galaxies, Achievements, Settings, Cheats and its Rewind
+card, Quests, the Map, Galaxies, Achievements, Settings, Cheats and its reset
 confirmation and the start screen's Menu, ArrowDown and ArrowUp (and on Paused
 ArrowRight and ArrowLeft) must reach every control in the order Tab takes,
 wrapping at either end. Galaxies leaves Left and Right to its chart. Enter or

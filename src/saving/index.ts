@@ -154,7 +154,8 @@ export function createAdaSaves(
         }
         const save = inspected.save as GameSave & { adaSaveStamp?: unknown };
         delete save.adaSaveStamp;
-        return save.started || save.pendingStory || save.prologueSeen ? { raw, save } : null;
+        // Before the first flight there is no galaxy to reset.
+        return save.started ? { raw, save } : null;
       });
     } catch {
       return null;
@@ -192,7 +193,7 @@ export function createAdaSaves(
               throw new Error(encoded.reason);
             }
             if (inspected.status === "issue") {
-              // The original read and both repair writes use the same lock as rewind.
+              // The original read and both repair writes use the same lock as a galaxy reset.
               checkWriteFence();
               await storage.write(SAVE_KEYS.backup, raw!);
               const generation =
@@ -233,7 +234,7 @@ export function createAdaSaves(
           // exists to protect, so neither fence applies.
           const present = raw !== null;
           if (present && (stamp?.generation ?? null) !== admittedGeneration) {
-            throw new Error("The campaign was rewound in another tab. Reload to resume saving.");
+            throw new Error("A galaxy was reset in another tab. Reload to resume saving.");
           }
           if (stored) {
             delete stored.adaSaveStamp;
@@ -326,7 +327,7 @@ export function createAdaSaves(
 
 const browserStorage = localSaveStorage();
 
-/** Serialize Ada's writes with the rewind compare-and-replace across this origin's tabs. */
+/** Serialize Ada's writes with the galaxy reset's compare-and-replace across this origin's tabs. */
 async function withSaveLock<T>(write: () => T | Promise<T>): Promise<T> {
   return navigator.locks ? navigator.locks.request(SAVE_KEYS.save, write) : write();
 }

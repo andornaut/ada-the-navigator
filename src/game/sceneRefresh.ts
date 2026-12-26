@@ -79,8 +79,8 @@ export const aboardShips = new WeakMap<
   Readonly<Record<AboardBackground, TitleScreenArt>>
 >();
 
-export const openCampaignRewinds = new WeakMap<UiContext, () => boolean>();
-export const writingCampaignRewinds = new WeakSet<UiContext>();
+export const openGalaxyResets = new WeakMap<UiContext, () => boolean>();
+export const writingGalaxyResets = new WeakSet<UiContext>();
 
 export const pausedMapFrames = new WeakMap<
   UiContext,
@@ -861,8 +861,8 @@ export function mapField(scene: UiContext): MapField | null {
 /** The one save write, so every save path shares its admission. */
 export async function flushScene(scene: UiContext): Promise<void> {
   if (
-    writingCampaignRewinds.has(scene) ||
-    openCampaignRewinds.get(scene)?.() ||
+    writingGalaxyResets.has(scene) ||
+    openGalaxyResets.get(scene)?.() ||
     !requiredReady() ||
     !scene.entryCurrent()
   ) {

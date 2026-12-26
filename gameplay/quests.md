@@ -1364,8 +1364,8 @@ Cheats. None depends on a missable dialogue choice.
 
 Restart from the Start screen creates a fresh campaign and preserves all
 achievement unlocks and lifetime progress, including partial counters,
-distinct credited IDs and highest values reached. Reset jobs, projects &
-quests preserves that same achievement record. Preserve achievement facts
+distinct credited IDs and highest values reached. Reset this
+galaxy preserves that same achievement record. Preserve achievement facts
 when clearing the campaign state that supplied them. In older saves, credit
 verified prior facts once without recounting progress on subsequent loads or
 resets. The campaign inventory, quests and map still follow their own reset
@@ -1433,7 +1433,7 @@ encounters and do not count.
 
 Clear Skies uses the same roster and counts four distinct optional captain
 victories across the campaign. Repeat victories over the same captain count
-once. Keep earned victories through Continue and campaign rewind. Backfill
+once. Keep earned victories through Continue and galaxy reset. Backfill
 verified combat victories from existing saves silently where the encounter
 outcome is recorded.
 
@@ -1442,7 +1442,7 @@ distinct seeded sites across Andromeda, Cartwheel and Phantom. Record the
 stable geographic site ID at the authoritative defeat, including when loot
 replaces a Stardust payout. Defenders, friendly stations, discovering or
 unloading a site and destroying another encounter at a site already credited
-do not add progress. Keep credited sites through Continue and campaign rewind.
+do not add progress. Keep credited sites through Continue and galaxy reset.
 Backfill only recorded authoritative defeats.
 
 Reliable Hand counts 10 successful station-job turn-ins across any galaxies,
@@ -1453,7 +1453,7 @@ Back for More counts three distinct repeatable activity IDs. A route or
 payload variation on the same activity still counts once. For example, Thread
 the needle, a Mining contract and a Dock repair run satisfy it. Count actual
 completions and keep their IDs as lifetime progress through Continue and
-campaign rewind. Backfill from a saved first-completion flag when the galaxy
+galaxy reset. Backfill from a saved first-completion flag when the galaxy
 identifies the activity. An aggregate repeatable activity count alone cannot
 identify which activities were completed.
 
@@ -1463,7 +1463,7 @@ project unlock IDs stay earned in save history and are omitted from the card.
 
 Chart Collector counts distinct landmarks whose Scan creates a saleable chart.
 Keep the credited galaxy and landmark IDs for Ada's lifetime, including after
-sale, survey withdrawal or campaign rewind. Backfill from existing unsold
+sale, survey withdrawal or galaxy reset. Backfill from existing unsold
 charts and any authoritative record of earlier saleable chart acquisition.
 A survey completion alone does not count.
 
@@ -1478,13 +1478,13 @@ galaxy map. Separate campaign maps do not add their percentages together.
 Six Full Circles counts how many galaxies have reached 100%, out of six. Record each
 qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
-campaign rewinds.
+galaxy resets.
 
 Port of Call counts successful dockings at twenty distinct friendly stations
 across any galaxies. Identify a station by its galaxy and stable station ID.
 Count each station once. Map discovery, a jump to the station without
 docking, and an unsuccessful Dock attempt contribute nothing. Preserve
-visited station IDs across Continue and campaign rewind. Backfill silently
+visited station IDs across Continue and galaxy reset. Backfill silently
 from saved positive keeper visit counts that prove a prior docking.
 
 The upgrade achievements use the final catalog level, currently Level 4,
@@ -1503,7 +1503,7 @@ galaxies. Start from the sum of existing saved enemy destruction counts and
 add actual new defeats, including Archie’s surrender once in its encounter.
 Count an actor only once per encounter. Despawn, unloading, asteroid
 breakage and story advances alone contribute nothing. Keep counts through
-Save and Continue and campaign rewind. Repeated defeats of newly spawned
+Save and Continue and galaxy reset. Repeated defeats of newly spawned
 enemies count.
 
 Second Wind starts when Ada survives damage with 10% or less of her current
@@ -1515,14 +1515,14 @@ launching or changing equipment does not complete it.
 Still Flying counts one emergency return when shield depletion ends Ada’s
 flight. Voluntary returns to Earth, low shields and resuming the emergency
 scene do not add to the count. Keep the lifetime total through Continue and
-campaign rewind. Start from zero when an older save has no recorded count.
+galaxy reset. Start from zero when an older save has no recorded count.
 The 25th emergency return earns the badge. Play its Astra line and rose
 notice when Ada next resumes flight, after the emergency story has finished.
 
 Master Miner counts the amount credited from ore pickups in flight. A
 five-ore chunk adds five. Bought ore, cheat grants and transfers of already
 held ore do not count. Spending, depositing or losing ore leaves the lifetime
-total intact. Preserve the total through Continue and campaign rewind. An
+total intact. Preserve the total through Continue and galaxy reset. An
 older save without a pickup total starts at zero.
 
 ### Unlock feedback

@@ -71,7 +71,7 @@ const TITLES: readonly (readonly [string, string])[] = [
     .flat()
     .map((project) => title(`project ${project.id}`, project.name)),
   title("cheats title", CHEAT_COPY.title),
-  title("cheats reset title", CHEAT_COPY.selectiveResetTitle),
+  title("cheats reset title", CHEAT_COPY.resetGalaxyTitle),
   title("exchange title", EXCHANGE_COPY.title),
   title("update title", CONTENT.update.title),
 ];

@@ -261,7 +261,7 @@ below.
 - Families: every modal takes one family's width, never a content-fitted
   width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests,
   Map Quests and the Station pages. Medium: Settings in one column. Small:
-  Paused, Menu, install steps, Restart, the Cheats selective reset
+  Paused, Menu, install steps, Restart, the Cheats galaxy reset
   confirmation, Update offer, resource and weapon details and Station decision
   dialogs. A
   card created without a family is Medium. Settings is Large when its rows fit
@@ -1059,11 +1059,11 @@ primary **Back** dismiss
 one layer, restore focus to Cheats in the invoking Menu or Pause, and preserve
 the parent's pause state. Escape, back and backdrop dismissal follow that path.
 
-| Row    | Left                 | Right                         |
-| ------ | -------------------- | ----------------------------- |
-| Top    | Unlock all equipment | Stardust and Ore grants       |
-| Middle | Unlock all galaxies  | Maximize weapon levels        |
-| Bottom | Unlock all weapons   | Reset jobs, projects & quests |
+| Row    | Left                 | Right                   |
+| ------ | -------------------- | ----------------------- |
+| Top    | Unlock all equipment | Stardust and Ore grants |
+| Middle | Unlock all galaxies  | Maximize weapon levels  |
+| Bottom | Unlock all weapons   | Reset this galaxy       |
 
 `cheatsTree` in `src/ui/cheats/cheatsTree.ts` sets the order and `createCheats`
 in `src/ui/cheats/cheats.ts` mounts the card. The equal-width +1,000 grants put
@@ -1077,23 +1077,19 @@ and “Add 1,000 ore”.
 | Ordinary action | `TEXT_BUTTON` at 48 high, with a 44 face between the 2 px top edge and the 2 px lip. Preserve action availability and the disabled face when a cheat has nothing left to grant. |
 | Back            | The footer's sole action, centred: label width plus `2 * TEXT_BUTTON.inset`, rounded up to a whole logical px.                                                                  |
 
-**Reset jobs, projects & quests** opens a Small “Reset jobs, projects &
-quests?” confirmation with an explanatory body, top-right X, secondary
+**Reset this galaxy** opens a Small “Reset this galaxy?” confirmation with a
+body that names the galaxy, top-right X, secondary
 **Cancel** on the left and primary **Reset** on the right. X, back, Escape and backdrop use Cancel's one-layer
 path where allowed. On cancellation, restore focus to the invoking action or
 a logical control in Cheats. Keep the dismissal guard during the write.
 
-The reset rewinds the stored campaign to Earth's opening in Sunflower,
-relocks later galaxies and clears jobs, project funding and reveals,
-holodisks and story progress. Ada keeps her ship, equipment, resources,
-map discoveries and achievements. Past contributions stay spent and earned
-one-time rewards stay recorded. Repeatable jobs and activities still pay
-their usual rewards. Preserve the save and current view when the write
-fails, and keep the live action and save guards.
+The reset starts the galaxy over as in a new game and puts Ada on a new flight
+at its start, which waits for Continue on the start screen. Preserve the save
+and current view when the write fails, and keep the live action and save guards.
 
 [Gameplay's Cheats guide](../gameplay/cheats.md) covers cheat effects.
-[Reset and save details](../docs/design/cheats.md#other-actions) cover the
-stored campaign and reward rules.
+[Reset and save details](../docs/design/cheats.md#other-actions) cover
+what the reset clears and keeps.
 
 The Start screen owns the full-save **Restart** action. Its Small “Restart?”
 confirmation keeps secondary **Cancel** on the left and primary **Restart**

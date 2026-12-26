@@ -7,13 +7,13 @@ import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { readStory, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { ensureDestination, ensureStation, salvage, stepFlight } from "./flight/index.ts";
-import { rewindCampaign } from "./game/campaignRewind.ts";
+import { openResetGalaxy } from "./game/galaxyReset.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { activateFlightRegion } from "./geography.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -347,23 +347,19 @@ describe("Phantom full route", () => {
     expect(model.state.progress[6].holodisk).toBe(true);
     expect(model.state.economy.stardust).toBe(before + 100);
 
-    const rewound = rewindCampaign(final!);
-    expect(rewound.economy.stardust).toBe(before + 100);
-    expect(rewound.progress[6].holodisk).toBe(false);
-    expect(rewound.unlocked).toEqual([1]);
-    // As above, stage only the five earlier chapters and play the fresh Phantom route.
-    admitPriorChapters(rewound);
-    let next = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, rewound);
-    next.continueGame();
-    readStory(next);
+    // A reset Phantom plays its whole route again, on a seed whose waves need no wait for room.
+    seedLaunches(7919);
+    let next = openResetGalaxy(CONTENT, supportEntropy, SAVE_RESTORE, final!);
+    expect(next.state.economy.stardust).toBe(before + 100);
+    expect(next.state.progress[6].holodisk).toBe(false);
     next = reachFlagship(next);
     const nextFlagship = represented(next, PHANTOM_FLAGSHIP)!;
     travel(next, { x: nextFlagship.x + 300, y: nextFlagship.y });
     clearPhantomTraffic(next.state.flight!);
-    const beforeRewoundSurrender = next.state.economy.stardust;
+    const beforeSecondSurrender = next.state.economy.stardust;
     hitEnemy(next, nextFlagship, definition.hp * 2);
     expect(next.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
-    expect(next.state.economy.stardust).toBe(beforeRewoundSurrender + 100);
-    expect(reload(next).state.economy.stardust).toBe(beforeRewoundSurrender + 100);
+    expect(next.state.economy.stardust).toBe(beforeSecondSurrender + 100);
+    expect(reload(next).state.economy.stardust).toBe(beforeSecondSurrender + 100);
   });
 });

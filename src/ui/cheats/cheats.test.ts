@@ -335,7 +335,7 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
   const unlock = action("unlockAllEquipment", 1);
   const ore = { ...action("addOre"), label: "Add 1,000 ore" };
   const dust = { ...action("addStardust", 1), label: "Add 1,000 Stardust" };
-  const selective = action("selectiveReset", 1);
+  const selective = action("resetGalaxy", 1);
   const f = setup([
     ore,
     action("unlockAllWeapons"),
@@ -343,7 +343,7 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
     action("unlockAllGalaxies"),
     action("maxWeaponLevels"),
     unlock,
-    { ...selective, label: CHEAT_COPY.selectiveReset },
+    { ...selective, label: CHEAT_COPY.resetGalaxy },
   ]);
   const nodes = descendants(f.root);
   // The Kit's intrinsic columns preserve the separate grant row and the labelled action stacks.
@@ -361,7 +361,7 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
     "addStardust",
     "addOre",
     "maxWeaponLevels",
-    "selectiveReset",
+    "resetGalaxy",
   ]);
   const [grants, tools] = right!.children;
   expect(tools!.matches(".ui-layout-stack")).toBe(true);
@@ -390,7 +390,7 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
   expect(maximizeButton!.dataset.cheat).toBe("maxWeaponLevels");
   expect(selectiveButton!.tagName).toBe("BUTTON");
   expect(selectiveButton!.matches(".ui-standard-button")).toBe(true);
-  expect(selectiveButton!.textContent).toBe(CHEAT_COPY.selectiveReset);
+  expect(selectiveButton!.textContent).toBe(CHEAT_COPY.resetGalaxy);
   const footer = nodes.find((node) => node.dataset.footerAction === "back")!;
   expect(footer).toBe(kit.card!.footer);
   expect(list.parent).toBe(kit.card!.body);
@@ -503,8 +503,8 @@ it("rechecks a button that became busy since the last refresh before running its
   const run = vi.fn();
   let busy = false;
   const available = vi.fn(() => !busy);
-  const id = "selectiveReset";
-  const f = setup([{ available, id, label: CHEAT_COPY.selectiveReset, run }]);
+  const id = "resetGalaxy";
+  const f = setup([{ available, id, label: CHEAT_COPY.resetGalaxy, run }]);
   const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
   f.cheats.open();
   const held = adaActions(f.root as unknown as HTMLElement).resolveHold(button)!;
@@ -526,8 +526,8 @@ it("rechecks a button that became busy since the last refresh before running its
 it("reads availability only while the card shows, and again as it opens", () => {
   let busy = false;
   const available = vi.fn(() => !busy);
-  const id = "selectiveReset";
-  const f = setup([{ available, id, label: CHEAT_COPY.selectiveReset, run: vi.fn() }]);
+  const id = "resetGalaxy";
+  const f = setup([{ available, id, label: CHEAT_COPY.resetGalaxy, run: vi.fn() }]);
   const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
   available.mockClear();
   f.cheats.refresh();

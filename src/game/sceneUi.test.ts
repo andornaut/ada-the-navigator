@@ -49,7 +49,7 @@ import {
   noticeGains,
   observeFeedback,
   observeWeaponEquip,
-  openCampaignRewinds,
+  openGalaxyResets,
   pauseEntry,
   pauseState,
   pennyLayers,
@@ -69,14 +69,14 @@ import {
   aboardResource,
   aboardZoom,
   applyAction,
-  authorizeRewind,
+  authorizeGalaxyReset,
   backFromGalaxyMap,
   backToTitle,
   blockTransitionInput,
   buyAtStation,
   canJump,
   cheatAction,
-  commitCampaignRewind,
+  commitGalaxyReset,
   continueFromTitle,
   depositAtStation,
   followPage,
@@ -1828,11 +1828,11 @@ it("commits the stored campaign with its cheat grants and only then hands off", 
   await f.settle();
   const source = (await f.saves.readCampaign())!;
   expect(source.save.economy.stardust).toBe(95 + CHEAT_AMOUNT);
-  const commit = () => commitCampaignRewind(ui(f.scene), source, () => true);
+  const commit = () => commitGalaxyReset(ui(f.scene), source, () => true);
   f.port.write.mockRejectedValueOnce(new Error("storage unavailable"));
   expect(await commit()).toBeNull();
   expect(f.scene.model.screen).toBe("space");
-  expect(f.stored().pendingStory).toBeUndefined();
+  expect(f.stored().progress[1].geography).toEqual(source.save.progress[1].geography);
   emergency.active = true;
   expect(await commit()).toBeNull();
   emergency.active = false;
@@ -1841,10 +1841,10 @@ it("commits the stored campaign with its cheat grants and only then hands off", 
   expect(f.stored()).toMatchObject({
     economy: { stardust: 95 + CHEAT_AMOUNT },
     selectedGalaxy: 1,
-    unlocked: [1],
+    unlocked: [1, 3],
   });
-  expect(f.stored().pendingStory).toBeDefined();
-  expect(f.scene.model.screen).toBe("space");
+  expect(f.stored().progress[1].geography?.seed).toBe(173);
+  expect(f.scene.model.state.flight).toEqual(source.save.flight);
   // Closing the real navigation layer notifies onPauseChange, which attempts an autosave.
   const writes = f.port.write.mock.calls.length;
   f.scene.controls.closeSettings.mockImplementation(() => void f.flush());
@@ -1852,13 +1852,23 @@ it("commits the stored campaign with its cheat grants and only then hands off", 
   await f.settle();
   expect(f.port.write).toHaveBeenCalledTimes(writes);
   expect(f.stored().economy.stardust).toBe(95 + CHEAT_AMOUNT);
-  expect(f.scene.model.screen).toBe("story");
+  expect(f.scene.model.screen).toBe("space");
+  expect(f.scene.model.state.flight).toEqual(f.stored().flight);
   expect(f.scene.model.state.economy.stardust).toBe(95 + CHEAT_AMOUNT);
   expect(f.values.get("ada-the-navigator.sound")).toBe("off");
-  // The retained geography needs only one draw, from the scene's source, on launch.
-  f.scene.model.startGalaxy(1);
-  expect(f.scene.entropy).toHaveBeenCalledExactlyOnceWith();
-  expect(f.scene.model.state.flight?.encounterSeed).toBe(173);
+});
+
+it("resets a galaxy from the start screen and waits there for Continue", async () => {
+  const played = flight();
+  const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, played.save()));
+  await f.flush();
+  const source = (await f.saves.readCampaign())!;
+  const handoff = await commitGalaxyReset(ui(f.scene), source, () => true);
+  handoff!(true);
+  expect(f.scene.model.screen).toBe("start");
+  f.scene.model.continueGame();
+  expect(f.scene.model.screen).toBe("space");
+  expect(f.scene.model.state.progress[1].geography?.seed).toBe(173);
 });
 
 it("checks for updates when Continue leaves Start and when play returns to it", async () => {
@@ -1946,12 +1956,12 @@ it.each([false, true])(
 it("asks for a frame once opening Cheats has read the save, so its reset turns available", async () => {
   const f = cheatScene(flight());
   await f.flush();
-  const rewind: Parameters<typeof authorizeRewind>[1] = { request: 0, source: null };
+  const reset: Parameters<typeof authorizeGalaxyReset>[1] = { request: 0, source: null };
   const requestFrame = vi.fn(() => {
-    expect(rewind.source).not.toBeNull();
+    expect(reset.source).not.toBeNull();
   });
   Object.assign(f.scene, { requestFrame });
-  const authorize = (open: boolean) => authorizeRewind(ui(f.scene), rewind, () => true, open);
+  const authorize = (open: boolean) => authorizeGalaxyReset(ui(f.scene), reset, () => true, open);
   authorize(true);
   expect(requestFrame).not.toHaveBeenCalled();
   await f.settle();
@@ -1961,7 +1971,7 @@ it("asks for a frame once opening Cheats has read the save, so its reset turns a
   authorize(false);
   await f.settle();
   expect(requestFrame).toHaveBeenCalledOnce();
-  expect(rewind.source).toBeNull();
+  expect(reset.source).toBeNull();
 });
 
 describe("cheats on the real save", () => {
@@ -2092,10 +2102,10 @@ describe("canonical save caller", () => {
     expect(scene.shell.setSavingAvailable).toHaveBeenLastCalledWith(true);
   });
 
-  it("suspends ordinary writes while the rewind confirmation owns the scene", async () => {
+  it("suspends ordinary writes while the reset confirmation owns the scene", async () => {
     const f = cheatScene(flight());
     const isOpen = vi.fn().mockReturnValue(true);
-    openCampaignRewinds.set(ui(f.scene), isOpen);
+    openGalaxyResets.set(ui(f.scene), isOpen);
     await f.flush();
     expect(f.port.write).not.toHaveBeenCalled();
     isOpen.mockReturnValue(false);

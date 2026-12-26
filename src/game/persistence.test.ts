@@ -77,7 +77,7 @@ function pendingOffer(): GameModel {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("canonical Ada save storage", () => {
-  it("authorizes selective rewind only for a playable save with campaign support", async () => {
+  it("authorizes a galaxy reset only for a save that has flown, with campaign support", async () => {
     const { port, values } = storage();
     const store = createAdaSaves(port, undefined, { lock: async (operation) => operation() });
     const fresh = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

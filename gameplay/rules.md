@@ -1235,7 +1235,7 @@ space story runs in three acts:
    plays in order in the nonblocking flight overlay. Surrender awards the last
    holodisk and exactly the table's Stardust reward once per completed
    surrender, without a Use action or pickup modal. A fresh finale after
-   campaign rewind can pay again.
+   a galaxy reset can pay again.
    At Ada's request, the restored Astra shows him her whole map, with galaxies
    past galaxies, without end. He relents and stays in Phantom to help the Blurbs
    mend the docks his blockades broke.

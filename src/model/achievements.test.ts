@@ -24,7 +24,7 @@ import {
 } from "./achievements.ts";
 import { exploredCell, exploredPercent, recordFlownPath } from "./explored.ts";
 import { ensureStation } from "./flight/index.ts";
-import { rewindCampaign } from "./game/campaignRewind.ts";
+import { resetGalaxy } from "./game/galaxyReset.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -164,7 +164,7 @@ describe("Chart Collector lifetime evidence", () => {
     expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
   });
 
-  it("backfills only unsold charts in a legacy save and preserves the evidence through rewind", () => {
+  it("backfills only unsold charts in a legacy save and preserves the evidence through a galaxy reset", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     const saved = model.saveDocument();
     const [saleable, unproven] = landmarkSites(1);
@@ -175,10 +175,9 @@ describe("Chart Collector lifetime evidence", () => {
     const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
     expect(view(continued, "Chart Collector").progress).toEqual({ have: 1, need: 50 });
     expect(continued.state.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
-    const rewind = rewindCampaign(saved);
-    expect(rewind.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
-    delete rewind.progress[1].unsoldCharts;
-    const again = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, rewindCampaign(rewind));
+    const reset = resetGalaxy(saved, 173);
+    expect(reset.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
+    const again = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, reset);
     expect(view(again, "Chart Collector").progress).toEqual({ have: 1, need: 50 });
     expect(restoreSave(again.save())?.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
   });
@@ -325,7 +324,7 @@ describe("lifetime map coverage", () => {
     expect(model.map?.mapped).toBe(100);
     expect(view(model, "Six Full Circles").unlocked).toBe(true);
     expect(unlocked(model).filter((id) => id === "sixFullCircles")).toHaveLength(1);
-    const nextModel = relaunch(CONTENT, rewindCampaign(model.saveDocument()));
+    const nextModel = relaunch(CONTENT, resetGalaxy(model.saveDocument(), 173));
     expect(view(nextModel, "Six Full Circles").unlocked).toBe(true);
     expect(nextModel.state.achievements.mapped).toEqual(model.state.achievements.mapped);
     nextModel.restart();
@@ -423,12 +422,12 @@ describe("collections and helping", () => {
     expect(resumed.achievementNotice).toBeUndefined();
   });
 
-  it("backfills first-completion flags only, then counts each run ID once through rewind", () => {
+  it("backfills first-completion flags only, then counts each run ID once through a galaxy reset", () => {
     const save = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
     save.achievements.activities = 80;
     save.progress[4].activityCompleted = true;
     save.progress[6].activityCompleted = true;
-    const model = relaunch(CONTENT, rewindCampaign(save));
+    const model = relaunch(CONTENT, resetGalaxy(save, 173));
     expect(view(model, "Back for More").progress).toEqual({ have: 2, need: 3 });
     model.recordAchievement({ id: "dockRepairRun", kind: "activityCompleted" });
     expect(view(model, "Back for More").progress).toEqual({ have: 2, need: 3 });
@@ -586,7 +585,7 @@ it("earns Port of Call on the twentieth real Dock and deduplicates a return visi
   continued.interact();
   expect(continued.state.achievements.dockedStations?.[1]).toHaveLength(20);
   expect(unlocked(continued).filter((id) => id === "portOfCall")).toHaveLength(1);
-  expect(rewindCampaign(continued.saveDocument()).achievements.dockedStations?.[1]).toHaveLength(
+  expect(resetGalaxy(continued.saveDocument(), 173).achievements.dockedStations?.[1]).toHaveLength(
     20,
   );
 });
@@ -614,7 +613,7 @@ it("credits the exact real ore pickup and ignores cargo from a legacy hold or ch
   model.step(0.01, idle);
   expect(model.state.achievements.oreCollected).toBe(5_000);
   flight.cargo = 0;
-  const resumed = relaunch(CONTENT, rewindCampaign(model.saveDocument()));
+  const resumed = relaunch(CONTENT, resetGalaxy(model.saveDocument(), 173));
   expect(resumed.state.achievements.oreCollected).toBe(5_000);
   expect(view(resumed, "Master Miner").unlocked).toBe(true);
 });
@@ -659,7 +658,9 @@ describe("earned loadout and combat milestones", () => {
       expect(view(continued, "Fully Armed").unlocked).toBe(!early);
       expect(continued.state.achievements.earnedWeaponLevels).toEqual({ laser: early ? 2 : 4 });
       expect(continued.achievementNotice).toBeUndefined();
-      expect(rewindCampaign(old).achievements.earnedWeaponLevels).toEqual({ laser: early ? 2 : 4 });
+      expect(resetGalaxy(old, 173).achievements.earnedWeaponLevels).toEqual({
+        laser: early ? 2 : 4,
+      });
       expect(view(continued, "Complete Arsenal").progress).toEqual({
         have: early ? 0 : 1,
         need: 6,
@@ -695,7 +696,7 @@ describe("earned loadout and combat milestones", () => {
     }
   });
 
-  it("backfills existing defeat totals exactly once, quietly and across campaign rewind", () => {
+  it("backfills existing defeat totals exactly once, quietly and across a galaxy reset", () => {
     const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
     delete saved.achievements.defeats;
     for (const galaxy of GALAXY_NUMBERS) {
@@ -708,7 +709,7 @@ describe("earned loadout and combat milestones", () => {
     model.startGalaxy(1);
     model.step(1 / 60, idle);
     expect(model.achievementNotice).toBeUndefined();
-    const continued = relaunch(CONTENT, rewindCampaign(model.saveDocument()));
+    const continued = relaunch(CONTENT, resetGalaxy(model.saveDocument(), 173));
     expect(continued.state.achievements.defeats).toBe(1_000);
     continued.restart();
     expect(continued.state.achievements.defeats).toBe(1_000);

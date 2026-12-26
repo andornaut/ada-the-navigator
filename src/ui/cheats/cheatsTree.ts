@@ -30,7 +30,7 @@ export function cheatsTree(
       : [];
   };
   const buttons = grantIds.flatMap(row);
-  const tools = [...row("maxWeaponLevels"), ...row("selectiveReset")];
+  const tools = [...row("maxWeaponLevels"), ...row("resetGalaxy")];
   const column = (
     key: string,
     rows: readonly LayoutNode<CheatsSchema>[],

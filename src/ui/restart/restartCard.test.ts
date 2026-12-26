@@ -301,7 +301,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 function fixture(
-  rewind?: (current: () => boolean) => Promise<(() => void) | null>,
+  reset?: (current: () => boolean) => Promise<(() => void) | null>,
   requestExit?: () => Promise<boolean>,
   canExit = () => true,
 ) {
@@ -331,8 +331,8 @@ function fixture(
           refusalReason: CONTENT.labels.actionUnavailable,
           requestExit,
         }
-      : rewind
-        ? { commit: rewind, kind: "rewind-quests", labels: { ...labels, body: "Confirm rewind." } }
+      : reset
+        ? { commit: reset, kind: "reset-galaxy", labels: { ...labels, body: "Confirm reset." } }
         : { labels, onRestart },
   );
   const modal = root.children[0]!;
@@ -550,7 +550,7 @@ describe("Restart's configured production binding", () => {
   });
 });
 
-it("keeps rewind confirmation open on failed commit and accepts a successful retry only once", async () => {
+it("keeps reset confirmation open on failed commit and accepts a successful retry only once", async () => {
   let finish!: (handoff: (() => void) | null) => void;
   const commit = vi.fn<(current: () => boolean) => Promise<(() => void) | null>>(
     () =>
@@ -565,7 +565,7 @@ it("keeps rewind confirmation open on failed commit and accepts a successful ret
   expect(held.stack.dialogs()).toHaveLength(1);
   expect(held.pausesPlay()).toBe(false);
   held.release();
-  const reset = f.action("rewind-quests-confirm");
+  const reset = f.action("reset-galaxy-confirm");
   expect(f.modal.querySelector(".ada-confirm-warning")).toBeNull();
   reset.dispatchEvent(new Event("click"));
   reset.dispatchEvent(new Event("click"));

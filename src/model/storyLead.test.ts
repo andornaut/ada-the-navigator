@@ -12,7 +12,6 @@ import { readStory, relaunch, seedLaunches, supportEntropy } from "../testing/la
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { CHARTING_RADIUS, exploredPercent, recordFlownPath } from "./explored.ts";
-import { rewindCampaign } from "./game/campaignRewind.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { storyLeadPercent } from "./storyLead.ts";
 import type { GameSave } from "./types.ts";
@@ -399,10 +398,8 @@ describe("what Ada tracks", () => {
 });
 
 describe("the saved lead", () => {
-  it("clears on Restart and stays in a rewound campaign", () => {
+  it("clears on Restart", () => {
     const model = led(4);
-    const saved = JSON.parse(model.save()) as GameSave;
-    expect(rewindCampaign(saved).progress[4].storyLead).toBe("elderLoom");
     model.backToTitle();
     model.restart();
     expect(model.state.progress[4].storyLead).toBeUndefined();

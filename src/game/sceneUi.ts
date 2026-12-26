@@ -60,7 +60,7 @@ import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "j
 import { galaxyCard } from "../data/storybook.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
-import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
+import { GameModel, openResetGalaxy } from "../model/game/index.ts";
 import {
   canFundProject,
   fill,
@@ -142,7 +142,7 @@ import {
   interactionCards,
   observeFeedback,
   observeWeaponEquip,
-  openCampaignRewinds,
+  openGalaxyResets,
   pausedMapFrames,
   pennyLayers,
   refreshScene,
@@ -150,7 +150,7 @@ import {
   scanViews,
   type UiContext,
   visibleRescueHandoff,
-  writingCampaignRewinds,
+  writingGalaxyResets,
 } from "./sceneRefresh.ts";
 import { finishRescueReceipt } from "./sceneRescueHandoff.ts";
 import {
@@ -366,10 +366,9 @@ export function buildScene(scene: UiContext): void {
       (scene.aboardArt && titleShipAt(scene.aboardArt.emergency.engineLevel)) ?? titleArt,
   });
   scene.shell.setTitleArt(titleArt);
-  const rewind: RewindState = { request: 0, source: null };
-  const canRewind = () => !newer && campaignRewindAllowed(scene);
-  const authorizeCampaignRewind = (open: boolean) =>
-    authorizeRewind(scene, rewind, canRewind, open);
+  const reset: ResetState = { request: 0, source: null };
+  const canReset = () => !newer && galaxyResetAllowed(scene);
+  const authorizeReset = (open: boolean) => authorizeGalaxyReset(scene, reset, canReset, open);
   scene.controls = createControls(scene, {
     aboardResource: () => aboardResource(scene),
     achievements: {
@@ -384,23 +383,23 @@ export function buildScene(scene: UiContext): void {
     },
     cheats: {
       labels: CHEAT_COPY,
-      onOpenChange: authorizeCampaignRewind,
+      onOpenChange: authorizeReset,
       rows: [
         ...CHEAT_IDS.map(cheat),
         {
-          available: () => rewind.source !== null && canRewind(),
-          id: "selectiveReset",
-          label: CHEAT_COPY.selectiveReset,
+          available: () => reset.source !== null && canReset(),
+          id: "resetGalaxy",
+          label: CHEAT_COPY.resetGalaxy,
           run: () => {
-            if (!rewind.source || !canRewind()) {
+            if (!reset.source || !canReset()) {
               return;
             }
-            const request = ++rewind.request;
+            const request = ++reset.request;
             void saves.readCampaign().then((source) => {
-              if (request === rewind.request && canRewind()) {
-                rewind.source = source;
+              if (request === reset.request && canReset()) {
+                reset.source = source;
                 if (source) {
-                  rewindCard.open();
+                  resetCard.open();
                 }
               }
             });
@@ -1012,27 +1011,30 @@ export function buildScene(scene: UiContext): void {
     requestExit: () => currentPageBackNavigation(window)?.leave() ?? Promise.resolve(false),
   });
   partial.push(() => exitPrompt.dispose());
-  const rewindCard = createRestartCard(scene.controls.overlay, {
+  const resetCard = createRestartCard(scene.controls.overlay, {
     commit: async (current) => {
-      const source = rewind.source;
-      if (!source || !canRewind()) {
+      const source = reset.source;
+      if (!source || !canReset()) {
         return null;
       }
-      return commitCampaignRewind(scene, source, () => !newer && current());
+      return commitGalaxyReset(scene, source, () => !newer && current());
     },
-    kind: "rewind-quests",
+    kind: "reset-galaxy",
     labels: {
-      body: CHEAT_COPY.selectiveResetBody,
+      get body() {
+        const galaxy = (reset.source?.save ?? scene.model.state).selectedGalaxy;
+        return CHEAT_COPY.resetGalaxyBody.replace("{galaxy}", galaxyCard(galaxy).name);
+      },
       cancel: CHEAT_COPY.cancel,
       close: CHEAT_COPY.close,
       restart: CHEAT_COPY.reset,
-      title: CHEAT_COPY.selectiveResetTitle,
+      title: CHEAT_COPY.resetGalaxyTitle,
     },
   });
-  openCampaignRewinds.set(scene, rewindCard.isOpen);
+  openGalaxyResets.set(scene, resetCard.isOpen);
   partial.push(() => {
-    openCampaignRewinds.delete(scene);
-    rewindCard.dispose();
+    openGalaxyResets.delete(scene);
+    resetCard.dispose();
   });
   const homeLayers = [
     // Back on a storybook page acts as Previous, and does nothing on a scene's first page. On
@@ -1052,8 +1054,8 @@ export function buildScene(scene: UiContext): void {
       isOpen: () => scene.restartCard.isOpen() && !scene.settingsOpen,
     }),
     scene.controls.registerBack({
-      back: rewindCard.close,
-      isOpen: rewindCard.isOpen,
+      back: resetCard.close,
+      isOpen: resetCard.isOpen,
     }),
   ];
   partial.push(() => homeLayers.forEach((unregister) => unregister()));
@@ -1099,8 +1101,8 @@ interface JumpState {
   blockInput: boolean;
   disposeArrival: (() => void) | undefined;
 }
-/** The save a rewind would act on, and the count of the reads asked for it. */
-interface RewindState {
+/** The save a reset would act on, and the count of the reads asked for it. */
+interface ResetState {
   request: number;
   source: CampaignSave | null;
 }
@@ -1432,18 +1434,18 @@ export function startFromTitle(scene: UiContext, jumpThen: JumpThen): void {
   }
 }
 
-export function authorizeRewind(
+export function authorizeGalaxyReset(
   scene: UiContext,
-  rewind: RewindState,
-  canRewind: () => boolean,
+  reset: ResetState,
+  canReset: () => boolean,
   open: boolean,
 ): void {
-  const request = ++rewind.request;
-  rewind.source = null;
-  if (open && canRewind()) {
+  const request = ++reset.request;
+  reset.source = null;
+  if (open && canReset()) {
     void saves.readCampaign().then((source) => {
-      if (request === rewind.request && canRewind()) {
-        rewind.source = source;
+      if (request === reset.request && canReset()) {
+        reset.source = source;
         // The paused loop may already sleep, and a frame refreshes the action.
         scene.requestFrame?.();
       }
@@ -1740,7 +1742,7 @@ function replaceModel(model: GameModel, scene: UiContext): void {
   refreshScene(scene);
 }
 
-function campaignRewindAllowed(scene: UiContext): boolean {
+function galaxyResetAllowed(scene: UiContext): boolean {
   const { screen, state } = scene.model;
   return (
     requiredReady() &&
@@ -1758,7 +1760,7 @@ function campaignRewindAllowed(scene: UiContext): boolean {
 }
 
 /** Build offscreen and replace the model only after the authorized real save was committed. */
-export async function commitCampaignRewind(
+export async function commitGalaxyReset(
   scene: UiContext,
   source: CampaignSave,
   current: () => boolean,
@@ -1767,16 +1769,20 @@ export async function commitCampaignRewind(
   const generation = requiredLoading.state.attempt;
   const authorized = () =>
     current() &&
-    campaignRewindAllowed(scene) &&
+    galaxyResetAllowed(scene) &&
     scene.model === model &&
     requiredLoading.state.attempt === generation;
-  if (!authorized() || writingCampaignRewinds.has(scene)) {
+  if (!authorized() || writingGalaxyResets.has(scene)) {
     return null;
   }
-  writingCampaignRewinds.add(scene);
+  writingGalaxyResets.add(scene);
   let committed = false;
   try {
-    const next = openRewoundCampaign(CONTENT, scene.entropy, SAVE_RESTORE, source.save);
+    const next = openResetGalaxy(CONTENT, scene.entropy, SAVE_RESTORE, source.save);
+    if (model.screen === "start") {
+      // The new flight waits for Continue.
+      next.backToTitle();
+    }
     const adoptGeneration = await saves.commitCampaign(source, next.saveDocument(), authorized);
     if (!adoptGeneration) {
       return null;
@@ -1792,12 +1798,12 @@ export async function commitCampaignRewind(
           replaceModel(next, scene);
         }
       } finally {
-        writingCampaignRewinds.delete(scene);
+        writingGalaxyResets.delete(scene);
       }
     };
   } finally {
     if (!committed) {
-      writingCampaignRewinds.delete(scene);
+      writingGalaxyResets.delete(scene);
     }
   }
 }
