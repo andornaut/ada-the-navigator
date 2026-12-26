@@ -18,6 +18,8 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import type { EnemyState } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { bossFights, inFormation } from "../bossPursuit.ts";
+import { type Contact, hull, type Parts, partsReach, unionContact, worldParts } from "../convex.ts";
+import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { rebaseHullRecovery } from "../enemyHullRecovery.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
@@ -125,6 +127,45 @@ export function leavingFormation(
   }
   const actor = ships.find((ship) => ship.id === id);
   return actor ? { actor, escorts: ships.filter((ship) => ship !== actor) } : null;
+}
+
+/** Each drawn hull's convex outline on the world plane. Without hollows, no escort is caught in it. */
+const ENVELOPES = new WeakMap<Parts, Parts>();
+
+function envelopeOf(drawn: Parts): Parts {
+  let envelope = ENVELOPES.get(drawn);
+  if (!envelope) {
+    envelope = [hull(worldParts(drawn).flat())];
+    ENVELOPES.set(drawn, envelope);
+  }
+  return envelope;
+}
+
+/** Whether `other` is the boss `ship` escorts. */
+export function escortsBoss(ship: SpaceObject, other: SpaceObject): boolean {
+  return BOSS_ESCORTS.has(other.id) && ship.enemy?.escortOf === other.id;
+}
+
+/** An escort at `point` within `margin` of its boss's drawn hull: the contact pushes the escort. */
+export function bossHullContact(
+  flight: FlightState,
+  boss: SpaceObject,
+  escort: SpaceObject,
+  point: Vec,
+  margin = 0,
+): Contact | null {
+  const position = ROUTE_POSITION[flight.galaxy];
+  const drawn = enemyPhysicalBody(position, boss.enemy!);
+  const own = enemyPhysicalBody(position, escort.enemy!);
+  if (!drawn || !own) {
+    return null;
+  }
+  const radius = partsReach(worldParts(own)) + margin;
+  const offset = worldDelta(flightWorldContext(flight), boss, point);
+  if (Math.hypot(offset.x, offset.y) >= partsReach(worldParts(drawn)) + radius) {
+    return null;
+  }
+  return unionContact(envelopeOf(drawn), offset, radius);
 }
 
 /** World units between a launching ship and the boss's hull. */

@@ -68,7 +68,7 @@ import {
   worldPoint,
 } from "../world/index.ts";
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
-import { launchBossWave } from "./bossEscorts.ts";
+import { bossHullContact, escortsBoss, launchBossWave } from "./bossEscorts.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
 import { enemyRelease } from "./flightAudio.ts";
 import {
@@ -136,6 +136,16 @@ function guardPatrolFrame(
   return anchor ? { ...anchor, center: worldPoint(world, guard, anchor.center) } : undefined;
 }
 
+/** Whether a ship stands in its peers' way: live, and neither salvaged nor a wreck to explore. */
+function solidPeer(flight: FlightState, other: SpaceObject): boolean {
+  return (
+    other.kind === "enemy" &&
+    other.hp > 0 &&
+    !other.enemy?.salvaged &&
+    !isExplorationWreck(flight, other)
+  );
+}
+
 /** World units within which a ship already counts as touching a peer or exclusion zone. */
 const CONTACT_SLACK = 0.5;
 
@@ -190,15 +200,17 @@ function keepClear(
     if (other === object) {
       return [];
     }
+    if (escortsBoss(object, other)) {
+      const hull = solidPeer(flight, other)
+        ? bossHullContact(flight, other, object, ahead, CONTACT_SLACK)
+        : null;
+      return hull ? [hull.normal] : [];
+    }
     const zone = exclusionZoneRadius(content, other);
     const contact =
       zone !== null
         ? touches(other, zone + object.radius)
-        : other.kind === "enemy" &&
-          other.hp > 0 &&
-          !other.enemy?.salvaged &&
-          touches(other, enemySpacing(object, other)) &&
-          !isExplorationWreck(flight, other);
+        : solidPeer(flight, other) && touches(other, enemySpacing(object, other));
     if (!contact) {
       return [];
     }
@@ -719,6 +731,7 @@ export function enemies(
         (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,
       );
     }
+    const boss = near ? bodies.find((other) => escortsBoss(object, other)) : undefined;
     for (let i = 0; i < steps; i++) {
       if (powered) {
         velocity = keepClear(
@@ -739,14 +752,12 @@ export function enemies(
         bodies.some(
           (other) =>
             other !== object &&
+            !escortsBoss(object, other) &&
             exclusionZoneRadius(content, other) === null &&
-            other.kind === "enemy" &&
-            other.hp > 0 &&
-            !other.enemy?.salvaged &&
+            solidPeer(flight, other) &&
             worldDistance(flightWorldContext(flight), other, point) < enemySpacing(object, other) &&
             worldDistance(flightWorldContext(flight), other, point) <=
-              worldDistance(flightWorldContext(flight), other, object) &&
-            !isExplorationWreck(flight, other),
+              worldDistance(flightWorldContext(flight), other, object),
         );
       // A powered ship sliding along a contact moves on both axes at once, since one axis of a
       // slide alone closes on the peer.
@@ -793,9 +804,15 @@ export function enemies(
         continue;
       }
       const point = { x: object.x, y: object.y };
+      // Its boss's hull turns and moves into an escort, so it also pushes the escort out.
+      const push = boss && solidPeer(flight, boss) && bossHullContact(flight, boss, object, point);
+      if (push) {
+        point.x += push.normal.x * push.depth;
+        point.y += push.normal.y * push.depth;
+      }
       const { contactOf, reach } = shipSceneryContact(flight, object);
       resolveScenery(sceneryResolution, flight, contactOf, onContact, point, reach);
-      // A ship wedged between rocks leaves them over several steps rather than jump in view.
+      // A ship wedged between rocks or by its boss moves over several steps, not at once.
       const moved = { x: point.x - object.x, y: point.y - object.y };
       const share = Math.min(1, (CONTACT_PUSH_SPEED * dt) / steps / (magnitude(moved) || 1));
       object.x += moved.x * share;

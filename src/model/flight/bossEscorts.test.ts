@@ -20,10 +20,12 @@ import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { gameplayDoc, markdownSection, markdownTables } from "../../testing/markdownTable.ts";
 import { placementRadius } from "../asteroids.ts";
 import { bossPursuit } from "../bossPursuit.ts";
+import { outlinesContact } from "../convex.ts";
+import { enemyPhysicalBody } from "../enemyBody.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { worldEncounterNeighbours } from "../spawn/encounters/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
@@ -75,7 +77,7 @@ function setHull(boss: SpaceObject, hull: number): void {
 const escortsOf = (flight: FlightState) =>
   stationPopulationObjects(flight).filter(({ enemy }) => enemy && enemy.escortOf !== null);
 
-const apart = (a: SpaceObject, b: SpaceObject) => Math.hypot(a.x - b.x, a.y - b.y);
+const apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 describe("a boss's escorts", () => {
   it("carry the values in Gameplay's tables", () => {
@@ -270,6 +272,28 @@ describe("a boss's escorts", () => {
       }
     }
     expect(firstShot).toBeGreaterThan(BOSS_WAVE_GRACE_SECONDS - 0.05);
+  });
+
+  /** Whether two ships' drawn shapes meet. */
+  const overlap = (galaxy: GalaxyNumber, a: SpaceObject, b: SpaceObject) => {
+    const drawn = (ship: SpaceObject) => enemyPhysicalBody(ROUTE_POSITION[galaxy], ship.enemy!)!;
+    return outlinesContact(drawn(a), a, drawn(b), b) !== null;
+  };
+
+  it.each(BOSSES)("fly round the drawn hull of $id to reach Ada", ({ galaxy, id }) => {
+    const { boss, flight } = fight(id);
+    const escort = openingEscorts(CONTENT, flight, boss)[0]!;
+    Object.assign(escort, { x: boss.x + 160, y: 0 });
+    escort.enemy!.engaged = true;
+    flight.objects.push(escort);
+    let met = 0;
+    let passed = false;
+    for (let frame = 0; frame < 600; frame++) {
+      step(flight, 1 / 60);
+      met += Number(overlap(galaxy, boss, escort));
+      passed ||= apart(escort, flight.player) < apart(boss, flight.player);
+    }
+    expect({ met, passed }).toEqual({ met: 0, passed: true });
   });
 
   it("fight on after losses and use no admission budget", () => {
