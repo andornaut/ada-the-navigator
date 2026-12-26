@@ -7,8 +7,8 @@ below. On a page with three choices every label fits one line of the choice
 column; a label that wraps appears only on pages with two choices or fewer.
 
 Write Station Talk and conversation card choices to fit on one line in both
-supported layout views. Use “What's happening to the ships?” as a length
-reference and check the rendered label. The
+supported layout views, with room for the checkmark a finished choice shows. Check the
+rendered label with its checkmark. The
 [dialogue choice column rule](../art/layout.md#dialogue-choice-column) sets the
 width for each card and Storybook page from its actions and available room.
 
@@ -705,7 +705,7 @@ Space dialogue, in story order:
 ### Andromeda copy anchor: arrival: PARTY Wick
 
 - Wick: "A traveler! Be careful. One of our guide beacons has gone dark."
-- Topic list exit: "What's happening to the ships?"
+- Topic list exit: "Are the ships all right?"
 - Wick: "They keep getting lost. It must be Archie's drones. Everyone is scared to fly."
 - Wick: "Without the beacons, the bright spiral is easy to get lost in."
 - Ada: "I'll look at the beacon."
