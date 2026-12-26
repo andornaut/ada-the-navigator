@@ -171,7 +171,7 @@
     "src/data/upgradeTiers.ts": "a2d9497d31be478ce91ea4c7d6a21b39a12b9f2f54892902eb653811278f4f0d",
     "src/data/warpView.ts": "66cbc19911a71a653b871e0813dfbfd3f329f84f14bce7155d8ea0f10cc5f742",
     "src/data/weaponCatalog.test.ts": "7b4b7cc3362252c1a8a5d9f9adc47ad1c059fcbdcaf525a0bccf00eefacb5d16",
-    "src/data/weaponCatalog.ts": "9fc50c31d9f451a92978bc59c2d716b0f88e233f1389e0a33739851c44f2f520",
+    "src/data/weaponCatalog.ts": "cb389bd2456d39fc995ec7b5f72c728a975def58aba7c51119ef7ca4ac4159ef",
     "src/data/weaponDetails.test.ts": "7466a6f8a58150bf09fcc3263f2d70316891bb9435bcd922a84b71b4501d3324",
     "src/data/weaponDetails.ts": "1d425da9c9b7816104d05284190ecdf629c1111bb97df8977dc0d1c3e2e645bd",
     "src/data/weaponGlyphs.ts": "4f96b1c8e1d01e732acdc0907108030233d59d84738df0987448bc8519eee8fa",
