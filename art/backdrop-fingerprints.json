@@ -72,7 +72,7 @@
     "src/data/enemyDimensions.ts": "79cf5ed7fdaaeec493b3727b6f683b55fca0d881cd20466543555622cdcb0c16",
     "src/data/enemyIdentity.ts": "d82fe6eda073b9a24e272a09d6408ee4a307a0e5b8ecd4e1263e0f9030594244",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
-    "src/data/enemySignatures.ts": "0442e318436d5ba5450779fdbc1ab95a76033e5f6ecd17254274f5576d0bc724",
+    "src/data/enemySignatures.ts": "4b44f9fcd480c4fe4a94c4059e1787c76556f31b5ae0dc5a69fcc1000e3d62cc",
     "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
