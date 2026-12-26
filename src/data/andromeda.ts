@@ -286,6 +286,12 @@ const ANDROMEDA_CONFESSION_WITHOUT_INSPECTION: readonly AndromedaLine[] = [
 
 export type AndromedaConversationId = keyof typeof ANDROMEDA_CONVERSATIONS;
 
+/** The Wick exchanges that belong to a real station visit, which Station Talk shows. */
+export const ANDROMEDA_STATION_TOPICS = [
+  "arrival",
+  "ownsUp",
+] as const satisfies readonly AndromedaConversationId[];
+
 /** Stable story-role ids; stations retain their real seeded station ids. */
 export const ANDROMEDA_LANE_COURIER = {
   id: "andromeda:lane-courier",

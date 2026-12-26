@@ -6,10 +6,10 @@ import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot"
 import { DIALOGUE_CHOICE_STACK_CLASS } from "@andornaut/game-kit/runtime/web/ui/dom/dialoguePanel";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ANDROMEDA_STATION_TOPICS } from "../../data/andromeda.ts";
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
-import { ANDROMEDA_STATION_TOPICS } from "../../model/andromeda/index.ts";
 import { worldNearestSettlerStation } from "../../model/andromeda/places/index.ts";
 import { ensureStation } from "../../model/flight/index.ts";
 import { GameModel } from "../../model/game/index.ts";

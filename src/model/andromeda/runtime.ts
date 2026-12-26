@@ -7,6 +7,7 @@ import {
   ANDROMEDA_LOST_SHIPS,
   ANDROMEDA_PLACES,
   ANDROMEDA_SEARCH_LINES,
+  type ANDROMEDA_STATION_TOPICS,
   andromedaConversation,
   type AndromedaConversationId,
 } from "../../data/andromeda.ts";
@@ -249,12 +250,6 @@ export function andromedaAction(
   }
   return undefined;
 }
-
-/** The Wick exchanges that belong to a real station visit, which Station Talk shows. */
-export const ANDROMEDA_STATION_TOPICS = [
-  "arrival",
-  "ownsUp",
-] as const satisfies readonly AndromedaConversationId[];
 
 /** The Wick exchange due at a real station visit. */
 export function andromedaStationTopic(

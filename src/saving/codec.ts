@@ -8,7 +8,11 @@ import {
 } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
-import { ANDROMEDA_LOST_SHIPS, ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import {
+  ANDROMEDA_LOST_SHIPS,
+  ANDROMEDA_PLACES,
+  ANDROMEDA_STATION_TOPICS,
+} from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
 import {
   ANDROMEDA_REDACT,
@@ -45,7 +49,6 @@ import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.
 import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
-import { ANDROMEDA_STATION_TOPICS } from "../model/andromeda/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
 import {
