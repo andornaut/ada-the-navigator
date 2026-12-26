@@ -7563,7 +7563,11 @@ export function batchCaptures(ctx) {
         if (disabled) {
           const ammo = JSON.stringify({ kind: "ammo", weapon: "multiLaser" });
           await page.locator(`[data-shop-stock] [data-item='${ammo}']`).click();
-          assert.equal(await header.textContent(), "Multi-Laser ammo [×90]");
+          assert.equal(await header.textContent(), "Multi-Laser ammo");
+          assert.equal(
+            await page.locator(`${detail} .ada-detail-quantity:visible`).textContent(),
+            "×90",
+          );
           const titleLayout = await header.evaluate((node) => {
             const range = document.createRange();
             range.selectNodeContents(node.lastElementChild);
@@ -7575,13 +7579,12 @@ export function batchCaptures(ctx) {
               unit: parseFloat(getComputedStyle(node).getPropertyValue("--ada-unit")),
             };
           });
-          assert.equal(titleLayout.lines, 1, "The title and quantity fit on one line");
+          assert.equal(titleLayout.lines, 1, "The title fits on one line");
           // Detail titles keep SPACING.markGap (6 logical px) between the leading glyph and the title text.
           assert.ok(
             Math.abs(titleLayout.gap - 6 * titleLayout.unit) < 0.5,
             `The ammo title gap is 6 logical px: ${JSON.stringify(titleLayout)}`,
           );
-          assert.equal(await description.count(), 0, "The quantity uses the title alone");
           await ctx.pageShot(`${shot}-ammo-detail.png`);
           await page.locator('[data-action="confirm-cancel"]:visible').click();
           await inTurn(
