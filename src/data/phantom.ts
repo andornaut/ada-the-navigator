@@ -260,7 +260,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       line("dollop", "Past the dark nebula."),
       line("dollop", "We'll send word to everyone you've helped."),
     ],
-    topicExit: { label: "Ask where to find the flagship", target: "find-flagship" },
+    topicExit: { label: "Ask about the flagship", target: "find-flagship" },
     topics: [
       {
         id: "flagship-location",
