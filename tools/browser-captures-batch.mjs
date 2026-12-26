@@ -7054,7 +7054,7 @@ export function batchCaptures(ctx) {
     assert.equal(await reason.textContent(), expectedReason);
     assert.equal(
       await reason.evaluate((line) => getComputedStyle(line).color),
-      "rgb(255, 154, 145)",
+      `rgb(${rgb(COLOURS.cream.slice(1)).join(", ")})`,
     );
     assert.equal(await button.getAttribute("aria-disabled"), "true");
     const facePaint = () =>
