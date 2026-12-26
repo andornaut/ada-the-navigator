@@ -510,6 +510,7 @@ These [Whirlpool boss cues](quests.md#captain-sounder) appear in the small
 conversation box after the family reveals the disk waypoint.
 
 - Approach, Captain Sounder: "I followed their calls. Stay out of this current."
+- Wave launch, Captain Sounder: "Answer my call, escorts! Hold this current!"
 - Resolved, Astra: "Sounder's out of the way. The disk is where the family said
   it would be."
 
@@ -669,6 +670,7 @@ current memory progress.
 
 - Approach, Captain Cadence: "Hold at the channel mouth. Fire when they come
   through."
+- Wave launch, Captain Cadence: "Escorts, launch! Fire on my count!"
 - Resolved, Astra: "I picked up a transmission. I've saved it to our flight
   log."
 - Flight log before the third holodisk memory: "Orders from fleet command:
@@ -854,6 +856,8 @@ conversation box. The relay entry and local map label are both "Hidden relay".
 
 - Approach, Captain Redact: "That beacon's lit again. All patrols, move away
   from the light."
+- Wave launch, Captain Redact: "All patrols, launch! Drive them back into the
+  dark!"
 - Resolved, Astra: "Their flight log points to a hidden relay. I've added it to
   the map."
 
@@ -973,6 +977,7 @@ conversation box.
 
 - Approach, Captain Claim: "This field is under fleet claim. Miners, clear the
   area."
+- Wave launch, Captain Claim: "Release the fighters! Defend my claim!"
 - Resolved, Astra: "The carrier’s gone. The miners can get back to work."
 
 ## Chapter six: the garden party
@@ -1038,6 +1043,7 @@ Battle chatter stays in the small box:
 - With allies: Astra: "That's his flagship. And Ada, look." Ada: "Everyone came!" (happy)
 - Without allies: Astra: "That's his flagship. It's just us." Ada: "Just us is enough."
 - Admiral Archie, as the flagship attacks: "Astra. Come home, and bring my disks. No one needs to get hurt." Astra: "Then call off your drones. I'm staying with Ada."
+- Wave launch, Admiral Archie: "Release the drones! Defend your Admiral!"
 
 On surrender, play these lines in order in the in-flight overlay.
 

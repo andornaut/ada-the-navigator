@@ -705,6 +705,10 @@ from the start, and for every boss but Hammer more that come in one or two waves
 - **Launch:** the ships of a wave leave together from the edge of the boss's hull
   on the side away from Ada, at the galaxy's member spacing. They hold fire for the
   launch grace below, and Ada can hit them at once.
+- **Wave line:** the boss speaks its [wave launch line](player-copy.md) in the
+  [in-flight box](rules.md#astra-and-penny-in-flight) as each wave launches. It
+  sets aside the line showing, which resumes after it, but follows a refusal notice or
+  an encounter warning. It is dropped once the boss is beaten or surrenders.
 - **Room:** an opening group that does not fit shrinks to the ships that do, and
   the missing ones do not come later. A wave always launches whole: a ship whose
   place is blocked takes the nearest clear place along the hull's edge.

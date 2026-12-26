@@ -13,6 +13,7 @@ import {
   ANDROMEDA_PIP_USE_LINES,
   ANDROMEDA_PLACES,
 } from "../../data/andromeda.ts";
+import { BOSS_ESCORTS } from "../../data/bossEscorts.ts";
 import {
   type CapitalBossHud,
   CARTWHEEL_CLAIM,
@@ -5435,6 +5436,15 @@ export class GameModel {
             return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
           },
         );
+      }
+      if (event.type === "bossWaveLaunched") {
+        const line = BOSS_ESCORTS.get(event.id)?.waveLine;
+        if (line) {
+          this.talk.bossWaveCue(`${event.id}:wave:${event.wave}`, line, () => {
+            const boss = capitalBossActor(f, event.id);
+            return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
+          });
+        }
       }
       if (event.type === "cartwheelPatrolWarning") {
         this.talk.chapterCue({

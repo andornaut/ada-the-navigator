@@ -5,6 +5,7 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "./capitalBosses.ts";
+import type { ConversationLine } from "./conversations.ts";
 import { PHANTOM_FLAGSHIP } from "./phantom.ts";
 
 // Gameplay owns these values (gameplay/ships.md "Boss escorts").
@@ -15,18 +16,40 @@ export interface BossWave {
   readonly ships: number;
 }
 
+export interface BossEscorts {
+  readonly initial: number;
+  /** What the boss says as it launches each wave (gameplay/player-copy.md). */
+  readonly waveLine?: ConversationLine;
+  readonly waves: readonly BossWave[];
+}
+
 /** Each boss's opening group and its waves in launch order, by the boss's ship id. */
-export const BOSS_ESCORTS: ReadonlyMap<
-  string,
-  { readonly initial: number; readonly waves: readonly BossWave[] }
-> = new Map([
+export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, BossEscorts>([
   [SUNFLOWER_CAPITAL_BOSS.id, { initial: 3, waves: [] }],
-  [WHIRLPOOL_CAPITAL_BOSS.id, { initial: 3, waves: [{ hull: 0.5, ships: 2 }] }],
-  [NEEDLE_CADENCE.id, { initial: 3, waves: [{ hull: 0.5, ships: 3 }] }],
+  [
+    WHIRLPOOL_CAPITAL_BOSS.id,
+    {
+      initial: 3,
+      waveLine: { speaker: "captainSounder", text: "Answer my call, escorts! Hold this current!" },
+      waves: [{ hull: 0.5, ships: 2 }],
+    },
+  ],
+  [
+    NEEDLE_CADENCE.id,
+    {
+      initial: 3,
+      waveLine: { speaker: "captainCadence", text: "Escorts, launch! Fire on my count!" },
+      waves: [{ hull: 0.5, ships: 3 }],
+    },
+  ],
   [
     ANDROMEDA_REDACT.id,
     {
       initial: 3,
+      waveLine: {
+        speaker: "captainRedact",
+        text: "All patrols, launch! Drive them back into the dark!",
+      },
       waves: [
         { hull: 0.66, ships: 2 },
         { hull: 0.33, ships: 2 },
@@ -37,6 +60,7 @@ export const BOSS_ESCORTS: ReadonlyMap<
     CARTWHEEL_CLAIM.id,
     {
       initial: 3,
+      waveLine: { speaker: "captainClaim", text: "Release the fighters! Defend my claim!" },
       waves: [
         { hull: 0.66, ships: 3 },
         { hull: 0.33, ships: 3 },
@@ -47,6 +71,7 @@ export const BOSS_ESCORTS: ReadonlyMap<
     PHANTOM_FLAGSHIP,
     {
       initial: 4,
+      waveLine: { speaker: "archie", text: "Release the drones! Defend your Admiral!" },
       waves: [
         { hull: 0.66, ships: 4 },
         { hull: 0.33, ships: 6 },

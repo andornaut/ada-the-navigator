@@ -27,7 +27,7 @@ import { frigateEscortStation, requiredFrigateEscortId } from "../frigateEscorts
 import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
-import type { FlightState, SpaceObject } from "../types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import {
   flightEncounterSeed,
   flightWorldContext,
@@ -181,6 +181,7 @@ export function launchBossWave(
   content: GameContent,
   onScreen: (boss: EnemyState) => boolean,
   flight: FlightState,
+  events: FlightEvent[],
 ): void {
   const boss = flight.objects.find(({ id }) => BOSS_ESCORTS.has(id));
   if (!boss?.enemy || !liveEnemy(boss) || boss.enemy.disabled || !bossFights(boss)) {
@@ -261,4 +262,5 @@ export function launchBossWave(
     flight.objects.push(escort);
   }
   enemy.wavesReleased = released + 1;
+  events.push({ id: boss.id, type: "bossWaveLaunched", wave: released + 1 });
 }

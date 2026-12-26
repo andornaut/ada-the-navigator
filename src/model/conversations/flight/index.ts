@@ -198,7 +198,7 @@ interface Request {
   readonly notice?: true;
   /** The repeat memory's key for a pool the data does not declare as one. */
   readonly repeatKey?: string;
-  /** A live encounter instruction precedes other warnings. */
+  /** A live encounter instruction or a boss's wave line precedes other warnings. */
   readonly timedWarning?: true;
   readonly variants?: readonly Conversation[];
 }
@@ -775,6 +775,14 @@ export class ConversationDirector {
     presentation?: Pick<Request, "onFirstShowing" | "relevant">,
   ): void {
     this.eventCue([line], id, false, "never", presentation);
+  }
+
+  /**
+   * A boss's line as it launches a wave: immediate ahead of other warnings, so it is never late,
+   * and spoken for every wave. One it sets aside resumes after it.
+   */
+  bossWaveCue(id: string, line: ConversationLine, relevant: () => boolean): void {
+    this.eventCue([line], id, false, "always", { relevant, timedWarning: true });
   }
 
   /** Quest guidance on Ada's progress is immediate; it waits behind warnings and receipts. */

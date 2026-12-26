@@ -429,7 +429,7 @@ export function enemies(
     { dt: sliceDt, shipOnScreen: () => peers.some((peer) => !hullOffScreen(screen, peer)) },
     flight,
   );
-  launchBossWave(content, (boss) => !hullOffScreen(screen, boss), flight);
+  launchBossWave(content, (boss) => !hullOffScreen(screen, boss), flight, events);
   const pursuitOf = bossPursuit?.(flight);
   // The exclusion zones, found once a step when a ship first needs a way round them.
   let zones: { radius: number; x: number; y: number }[] | undefined;

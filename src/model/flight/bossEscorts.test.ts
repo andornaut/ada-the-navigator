@@ -217,7 +217,7 @@ describe("a boss's escorts", () => {
         flight.objects = [boss, ...rocks];
         boss.enemy!.wavesReleased = released;
         const at = { ...boss };
-        launchBossWave(CONTENT, () => true, flight);
+        launchBossWave(CONTENT, () => true, flight, []);
         const ships = escortsOf(flight);
         expect(ships).toHaveLength(waves[released]!.ships);
         for (const [index, ship] of ships.entries()) {
@@ -309,7 +309,7 @@ describe("a boss's escorts", () => {
       boss.enemy!.facing = { x: Math.cos(angle), y: Math.sin(angle) };
       flight.objects = [boss];
       boss.enemy!.wavesReleased = 0;
-      launchBossWave(CONTENT, () => true, flight);
+      launchBossWave(CONTENT, () => true, flight, []);
       const ships = escortsOf(flight);
       expect(ships).toHaveLength(waves[0]!.ships);
       expect(ships.map((ship) => bossHullContact(flight, boss, ship, ship))).toEqual(
