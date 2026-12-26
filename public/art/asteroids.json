@@ -16,10 +16,6 @@
       },
       "pivot": [0.5, 0.62687],
       "footprintRadius": 13.94,
-      "drift": {
-        "eligible": true,
-        "speed": [14, 32]
-      },
       "spin": {
         "degPerSecond": [8, 18]
       },
@@ -1042,10 +1038,6 @@
       },
       "pivot": [0.5, 0.62963],
       "footprintRadius": 17.2,
-      "drift": {
-        "eligible": true,
-        "speed": [14, 32]
-      },
       "spin": {
         "degPerSecond": [8, 18]
       },
@@ -1950,10 +1942,6 @@
       },
       "pivot": [0.5, 0.66667],
       "footprintRadius": 13,
-      "drift": {
-        "eligible": true,
-        "speed": [14, 32]
-      },
       "spin": {
         "degPerSecond": [8, 18]
       },
@@ -2760,10 +2748,6 @@
       },
       "pivot": [0.5, 0.6506],
       "footprintRadius": 16.43,
-      "drift": {
-        "eligible": true,
-        "speed": [14, 32]
-      },
       "spin": {
         "degPerSecond": [8, 18]
       },
@@ -3909,10 +3893,6 @@
       },
       "pivot": [0.5, 0.63448],
       "footprintRadius": 31.43,
-      "drift": {
-        "eligible": true,
-        "speed": [8, 20]
-      },
       "spin": {
         "degPerSecond": [4, 10]
       },
@@ -5012,10 +4992,6 @@
       },
       "pivot": [0.5, 0.64052],
       "footprintRadius": 32.2,
-      "drift": {
-        "eligible": true,
-        "speed": [8, 20]
-      },
       "spin": {
         "degPerSecond": [4, 10]
       },
@@ -6433,10 +6409,6 @@
       },
       "pivot": [0.5, 0.66667],
       "footprintRadius": 33,
-      "drift": {
-        "eligible": true,
-        "speed": [8, 20]
-      },
       "spin": {
         "degPerSecond": [4, 10]
       },
@@ -7958,10 +7930,6 @@
       },
       "pivot": [0.5, 0.64151],
       "footprintRadius": 33.8,
-      "drift": {
-        "eligible": true,
-        "speed": [8, 20]
-      },
       "spin": {
         "degPerSecond": [4, 10]
       },
@@ -9072,10 +9040,6 @@
       },
       "pivot": [0.5, 0.66667],
       "footprintRadius": 58.28,
-      "drift": {
-        "eligible": false,
-        "speed": [0, 0]
-      },
       "spin": false,
       "frames": [
         {
@@ -9181,10 +9145,6 @@
       },
       "pivot": [0.5, 0.6385],
       "footprintRadius": 61.01,
-      "drift": {
-        "eligible": false,
-        "speed": [0, 0]
-      },
       "spin": false,
       "frames": [
         {
@@ -9274,10 +9234,6 @@
       },
       "pivot": [0.5, 0.64981],
       "footprintRadius": 61.37,
-      "drift": {
-        "eligible": false,
-        "speed": [0, 0]
-      },
       "spin": false,
       "frames": [
         {
@@ -9354,10 +9310,6 @@
       },
       "pivot": [0.5, 0.61741],
       "footprintRadius": 97.25,
-      "drift": {
-        "eligible": false,
-        "speed": [0, 0]
-      },
       "spin": false,
       "frames": [
         {
@@ -9450,10 +9402,6 @@
       },
       "pivot": [0.5, 0.63348],
       "footprintRadius": 99.5,
-      "drift": {
-        "eligible": false,
-        "speed": [0, 0]
-      },
       "spin": false,
       "frames": [
         {
@@ -9542,10 +9490,6 @@
       },
       "pivot": [0.5, 0.63325],
       "footprintRadius": 102,
-      "drift": {
-        "eligible": false,
-        "speed": [0, 0]
-      },
       "spin": false,
       "frames": [
         {
@@ -9721,10 +9665,6 @@
         },
         "pivot": [0.5, 0.63448],
         "footprintRadius": 31.43,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -10824,10 +10764,6 @@
         },
         "pivot": [0.5, 0.63448],
         "footprintRadius": 31.43,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -11927,10 +11863,6 @@
         },
         "pivot": [0.5, 0.64052],
         "footprintRadius": 32.2,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -13348,10 +13280,6 @@
         },
         "pivot": [0.5, 0.64052],
         "footprintRadius": 32.2,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -14769,10 +14697,6 @@
         },
         "pivot": [0.5, 0.66667],
         "footprintRadius": 33,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -16294,10 +16218,6 @@
         },
         "pivot": [0.5, 0.66667],
         "footprintRadius": 33,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -17819,10 +17739,6 @@
         },
         "pivot": [0.5, 0.64151],
         "footprintRadius": 33.8,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -18933,10 +18849,6 @@
         },
         "pivot": [0.5, 0.64151],
         "footprintRadius": 33.8,
-        "drift": {
-          "eligible": true,
-          "speed": [8, 20]
-        },
         "spin": {
           "degPerSecond": [4, 10]
         },
@@ -20047,10 +19959,6 @@
         },
         "pivot": [0.5, 0.66667],
         "footprintRadius": 58.28,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20156,10 +20064,6 @@
         },
         "pivot": [0.5, 0.66667],
         "footprintRadius": 58.28,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20265,10 +20169,6 @@
         },
         "pivot": [0.5, 0.6385],
         "footprintRadius": 61.01,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20358,10 +20258,6 @@
         },
         "pivot": [0.5, 0.6385],
         "footprintRadius": 61.01,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20451,10 +20347,6 @@
         },
         "pivot": [0.5, 0.64981],
         "footprintRadius": 61.37,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20531,10 +20423,6 @@
         },
         "pivot": [0.5, 0.64981],
         "footprintRadius": 61.37,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20611,10 +20499,6 @@
         },
         "pivot": [0.5, 0.61741],
         "footprintRadius": 97.25,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20707,10 +20591,6 @@
         },
         "pivot": [0.5, 0.63348],
         "footprintRadius": 99.5,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {
@@ -20799,10 +20679,6 @@
         },
         "pivot": [0.5, 0.63325],
         "footprintRadius": 102,
-        "drift": {
-          "eligible": false,
-          "speed": [0, 0]
-        },
         "spin": false,
         "frames": [
           {

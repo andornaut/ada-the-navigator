@@ -1,6 +1,6 @@
 // Asteroids: seeded low-poly rocks in the shared solid-model projection, flat fills, no strokes
 // beyond a same-colour seam. Writes SVG frames or selected sheets to public/art/asteroids/, asteroids.json
-// (frame, display, pivot, drawn collision parts, world footprints, drift and spin data, backdrop
+// (frame, display, pivot, drawn collision parts, world footprints, spin data, backdrop
 // tints, and the crystal variants with their selection rule under `crystals`) and links it from
 // the root manifest. The crystal variants of the plain shapes go to their own sheets.
 // Usage: node art/tools/asteroids.ts [--backdrop-only|--m1-sheet|--rotating-sheets|--static-sheets]
@@ -76,7 +76,6 @@ interface ClassSpec {
   notches: [number, number]; // concave bays
   notchDepth: number; // bay radius factor
   peaks: number; // crown ridge peaks
-  drift: { eligible: boolean; speed: [number, number] }; // logical px per second
   spin: { frames: number; degPerSecond: [number, number] } | null;
 }
 
@@ -87,7 +86,6 @@ const CLASSES: Record<SizeClass, ClassSpec> = {
     notches: [0, 1],
     notchDepth: 0.6,
     peaks: 1,
-    drift: { eligible: true, speed: [14, 32] },
     spin: { frames: 24, degPerSecond: [8, 18] },
   },
   medium: {
@@ -96,7 +94,6 @@ const CLASSES: Record<SizeClass, ClassSpec> = {
     notches: [1, 1],
     notchDepth: 0.6,
     peaks: 2,
-    drift: { eligible: true, speed: [8, 20] },
     spin: { frames: 24, degPerSecond: [4, 10] },
   },
   large: {
@@ -105,7 +102,6 @@ const CLASSES: Record<SizeClass, ClassSpec> = {
     notches: [1, 2],
     notchDepth: 0.62,
     peaks: 2,
-    drift: { eligible: false, speed: [0, 0] },
     spin: null,
   },
   huge: {
@@ -114,7 +110,6 @@ const CLASSES: Record<SizeClass, ClassSpec> = {
     notches: [1, 2],
     notchDepth: 0.68,
     peaks: 3,
-    drift: { eligible: false, speed: [0, 0] },
     spin: null,
   },
 };
@@ -946,7 +941,6 @@ function rock(write: FrameWriter, look: Look, shape: (typeof SHAPES)[number]) {
     display: { width: r2(w * DISPLAY), height: r2(h * DISPLAY) },
     pivot: [r5(pivot[0] / w), r5(pivot[1] / h)],
     footprintRadius: r2(footprintRadius),
-    drift: spec.drift,
     spin: spec.spin ? { degPerSecond: spec.spin.degPerSecond } : false,
     frames: built.map((b) => ({
       file: `/art/asteroids/${b.file}`,

@@ -225,8 +225,6 @@ Destroyed rocks use the same fade at every motion setting:
     it.
   - `footprintRadius`: world units from the pivot to the farthest footprint
     point over all frames.
-  - `drift`: `eligible` and `speed`. Play does not use it: rock motion follows the
-    Gameplay rules.
   - `spin`: `{ "degPerSecond": [min, max] }`, or `false` for one still frame.
   - `frames[k]`:
     - `file`: public path of the frame's SVG.
@@ -257,10 +255,6 @@ Sample (one small rock, first frame only):
   },
   "pivot": [0.5, 0.66667],
   "footprintRadius": 13,
-  "drift": {
-    "eligible": true,
-    "speed": [14, 32]
-  },
   "spin": {
     "degPerSecond": [8, 18]
   },
@@ -378,7 +372,7 @@ Selection:
   `variants[asteroid][crystals]`.
 
 Each variant (`asteroid-{shape}-crystals-{small|full}`) uses its plain shape's
-model, scale, frames, spin and drift, and its frame, pivot, `collision` and
+model, scale, frames and spin, and its frame, pivot, `collision` and
 `footprint` are its plain shape's exactly: the build fails otherwise. Nothing
 crosses the plain rock's drawn outline in any frame, so collision and the
 light-field keyline are unchanged. Checked per frame against the plain rock's

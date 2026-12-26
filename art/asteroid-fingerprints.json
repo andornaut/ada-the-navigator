@@ -7,7 +7,7 @@
     "art/build-paths.json": "8718900bc84278dccc9c9af1ee5a38f78d1ef8ef9f667245a0e2d1228878a5fc",
     "art/check-asteroids.ts": "2f4c14e8c35f135a4b87bc5a7b96d23c7e4947319c87beb7c3e75b11b041b258",
     "art/sources/asteroid-packing.json": "49aa886bae61421a1cf1261b3a2d9addc67dbc3526092f4335d99d9072d8a341",
-    "art/tools/asteroids.ts": "8661eccb3d107a1032ee73eb0805312cb02c33db44d5fb828f0eaaf6e6a80992",
+    "art/tools/asteroids.ts": "7bcb35397678f1f7cde7f78410e26442c58ae1510226d8f8457be58858e684b3",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/ore-field.ts": "626be5f54dbeb5117dad7f53511b64fc0023c18b841771888bdda27fb2587d0b",
@@ -21,7 +21,7 @@
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
-    "public/art/asteroids.json": "ac02d428599702c5c38e831147b13ddd820291f67b6002d4661e558da50bcca2",
+    "public/art/asteroids.json": "dfbf5ed0b5b787388864600d3af457505b4070662a20b20dac22cc4e6f35f1ee",
     "public/art/asteroids/asteroid-crystals-full-static-sheet.svg": "608fa7db9d025ddbf73d9b95cda7a510c5fdb69decfc74b8fd060736fb6315b7",
     "public/art/asteroids/asteroid-crystals-small-static-sheet.svg": "d3f0f6c5e62aa133878f72e6db480fc0b24583971d5bf6365c6c95dc3279ea79",
     "public/art/asteroids/asteroid-m1-crystals-full-sheet.svg": "12de83e60a09f1b475fdb06adf39c0802d2a971f96e235584326e7911dcbd82d",
