@@ -300,7 +300,7 @@
     "src/model/boundedSensing.test.ts": "df5092988166ea69d4fb261934ce8cb2ae732dc928c4f3168a981ead552bcbb2",
     "src/model/calf.test.ts": "76f40b524dcf13247bf8d267015f4b9325fbdf69bf1c6f3652599a0b3c7a6eb5",
     "src/model/calf.ts": "adc7bd3cf366466d750c61deb9fd9037234387c42fe1ec021c28c5e69212f55c",
-    "src/model/campaignDocumentDigest.test.ts": "df287562345e775ea692b104aefae69bb034e29af582148cb2b0639ddcf237d7",
+    "src/model/campaignDocumentDigest.test.ts": "8ac2a17a1fdcfaf4c76a4d8aae082bdab6533d616c1288c33653aeea3ca7297b",
     "src/model/campaignState.ts": "739711e798bc1b876955ad6cb7dd45dfc46c513d255ed1738015e340b39f87f3",
     "src/model/capitalBossEncounter.ts": "9e64818be30eca54e47a11012500e4108b4bd8bc36f3b81d6f82faba4e62cfdb",
     "src/model/cartwheel/approach/index.ts": "ec78c6e4eb1111f91940489f4eb901753b547e52cac671da9cad30a8f54e77e8",
