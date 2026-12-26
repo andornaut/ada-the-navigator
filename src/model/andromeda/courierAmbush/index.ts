@@ -9,7 +9,11 @@ import type { GameContent, Vec } from "../../../data/types.ts";
 import { createEnemy } from "../../ai/index.ts";
 import { ASTEROID_SHAPES, placementRadius, silhouetteWorldReach } from "../../asteroids.ts";
 import { closestOnSegment } from "../../convex.ts";
-import { persistentObject, recordUnloadedPackMember } from "../../geography.ts";
+import {
+  persistentObject,
+  recordUnloadedPackMember,
+  worldPrunePackState,
+} from "../../geography.ts";
 import { stationPopulationObjects } from "../../hostileStations/index.ts";
 import { hostileStationContext } from "../../hostileStations/placement/index.ts";
 import { markerObjectTracked } from "../../markerKnowledge.ts";
@@ -365,6 +369,8 @@ export function evictCourierAmbient(
     }
   }
   flight.objects = flight.objects.filter(({ id }) => !evicted.has(id));
+  // A pack cleared whole keeps no record, which a save would refuse.
+  worldPrunePackState(world, flight);
 }
 
 /** Plan both pairs and their escape without mutating flight. Commit the resulting batch and attempt together. */
