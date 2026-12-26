@@ -210,7 +210,8 @@ display px at 1x, converted to world units with the scale below.
   `retaliator` values, a Rapid Missile from one fixed forward hull launcher and
   a Multi-Laser from a flush forward port; a retaliator has no turret.
 - **Small craft weapons:** the swarm, fighter and interceptor fire from flush
-  hull ports along the hull's facing ([Physics](#physics)). The ports mark where
+  hull ports along the hull's facing ([Physics](#physics)). The interceptor's
+  Laser and Phaser each have their own port. The ports mark where
   shots leave the hull. The fighter's Multi-Laser fan leaves from one origin,
   centred on the facing.
 - **Flagship:** Admiral Archie's flagship keeps its own design.
@@ -404,7 +405,10 @@ Every turret and every forward-gun ship's nose follow it:
 - **Limits:** a shot never aims behind Ada's current position, and the lead
   never exceeds the lead limit below.
 - **Direct beams:** hitscan beams and the lance's tracking line aim at Ada
-  directly, so an interceptor's nose points at Ada herself.
+  directly.
+- **Interceptor:** its nose follows the Laser's aim point while its Phaser
+  recharges. Once the Phaser is ready, the nose points at Ada herself until the
+  Phaser's aim line starts, then returns to the Laser's aim point.
 - **Forward-gun ships:** a forward-gun ship turns its hull toward the aim point
   of its next volley, so mode, lead and error steer the nose. Its shots follow
   the facing, and it fires only while the aim point is inside its
@@ -473,7 +477,7 @@ Weapon signature by archetype:
 | --------------- | ------------------------------------------------------------------------------------------------------- |
 | `swarm`         | Laser                                                                                                   |
 | `fighter`       | Multi-Laser                                                                                             |
-| `interceptor`   | One Phaser                                                                                              |
+| `interceptor`   | Laser and Phaser, both along the facing                                                                 |
 | `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                    |
 | `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                     |
 | `capital`       | One Charged Lance or Mine Layer, two Scattershot, remaining turrets Laser; two fixed front Multi-Lasers |
@@ -522,6 +526,10 @@ pair on opposite mounts: Heavy Missile on `weapon-0` and `weapon-4`, Ring burst
 on `weapon-1` and `weapon-5`, Phaser on `weapon-2` and `weapon-6`, and Rapid
 Missile on `weapon-3` and `weapon-7`. Mount counts and capped mounts are defined by their position
 tiers; extra fan bolts do not add mounts.
+
+The interceptor's two weapons run on their own clocks at their normal rates: a
+steady Laser and an occasional Phaser. The Laser keeps firing while the Phaser
+aims and fires.
 
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
 line along its facing, for the aim line time in the table below, before the beam
@@ -1181,7 +1189,7 @@ sprites match the collision radii in the table below; large and huge rocks keep
 their silhouette radius plus the clearance margin below clear of stations,
 destinations and launch points. Shapes stay simple and readable at display size,
 with distinct silhouettes by role: a small darting swarm craft, a baseline
-fighter, a long narrow interceptor and a broad heavy retaliator. Enemy ships
+fighter, a fast interceptor with a prominent tail and a broad heavy retaliator. Enemy ships
 read as hostile and stay distinct from Ada's white and blue ship. Enemy craft
 are drawn with the heading frame count below: the model facing stays continuous
 and the nearest frame is drawn. A ship drawn with frames and mounts uses the
