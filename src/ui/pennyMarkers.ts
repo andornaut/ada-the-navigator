@@ -110,7 +110,7 @@ white-space:nowrap;pointer-events:none}
 .ada-penny-tracked[data-world]{left:50%;bottom:calc(100% + ${units(TRACKED.gap)});translate:-50% 0}
 button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
 .ada-penny-marker[data-use-callout]>:not(.ada-penny-tracked){visibility:hidden}
-.ada-penny-marker[data-use-callout]>.ada-penny-tracked{bottom:auto;translate:-50% -100%}
+.ada-penny-marker[data-use-callout]>.ada-penny-tracked[data-world]{bottom:auto;translate:-50% -100%}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
   .ada-penny-face{fill:ButtonFace}
@@ -314,7 +314,11 @@ function clearBottomLabel(
   return nearest;
 }
 
-const spacedRow = (row: readonly Rect[], gap: number): Rect[] =>
+/** Whether a label sits within `gap` of the boss fight's top HUD row. */
+const meetsBossRow = (gap: number, row: readonly Rect[], label: Rect): boolean =>
+  spacedRow(gap, row).some((other) => rectsOverlap(label, other));
+
+const spacedRow = (gap: number, row: readonly Rect[]): Rect[] =>
   row.map(({ height, width, x, y }) => ({
     height: height + 2 * gap,
     width: width + 2 * gap,
@@ -330,11 +334,12 @@ function belowBossRow(
   others: readonly Rect[],
   box: Rect,
 ): Rect {
-  const spaced = spacedRow(row, gap);
-  if (!spaced.some((other) => rectsOverlap(box, other))) {
+  if (!meetsBossRow(gap, row, box)) {
     return box;
   }
-  const blocked = [...spaced, ...others].sort((a, b) => a.y + a.height - b.y - b.height);
+  const blocked = [...spacedRow(gap, row), ...others].sort(
+    (a, b) => a.y + a.height - b.y - b.height,
+  );
   let lowered = box;
   for (const other of blocked) {
     if (rectsOverlap(lowered, other)) {
@@ -342,26 +347,6 @@ function belowBossRow(
     }
   }
   return rectContains(area, lowered) ? lowered : box;
-}
-
-/** An on-screen target's label above its pin, or beside the pin when the boss row covers it there. */
-export function layoutWorldLabel(
-  area: Rect,
-  gap: number,
-  row: readonly Rect[],
-  pin: Rect,
-  label: Rect,
-): Rect {
-  if (!spacedRow(row, gap).some((other) => rectsOverlap(label, other))) {
-    return label;
-  }
-  const right = pin.x + pin.width / 2 <= area.x + area.width / 2 + MIDPOINT_EPSILON;
-  const beside = {
-    ...label,
-    x: right ? pin.x + pin.width + gap : pin.x - gap - label.width,
-    y: Math.max(area.y, pin.y + (pin.height - label.height) / 2),
-  };
-  return belowBossRow(area, gap, row, [], beside);
 }
 
 /** Place measured labels along their contacted edges, keeping their markers fixed. */
@@ -780,7 +765,12 @@ export function createPennyMarkerLayer(
       }
       // The label and chip share one action on screen and at the edge.
       const labelled = new Set<string>();
-      const edgeLabels: EdgeLabel[] = [];
+      // Each with its element's top left corner, which its pill is placed from.
+      const edgeLabels: (EdgeLabel & { readonly origin: Vec })[] = [];
+      const labelSize = (label: string, pill: HTMLElement): Size => {
+        const { height, width } = frameSize(`label:${label}`, pill, true);
+        return { height: height / unit, width: width / unit };
+      };
       for (const entry of tracked) {
         const trackedAt = placements.find(({ target }) => target.id === entry.id);
         if (!trackedAt) {
@@ -809,51 +799,27 @@ export function createPennyMarkerLayer(
         if (pill.hidden) {
           pill.hidden = false;
         }
-        if (trackedAt.target.onScreen || use?.id === entry.id) {
+        const { at, target } = trackedAt;
+        const paint = paintSizes.get(entry.id)!;
+        const callout = use?.id === entry.id ? use.bounds : undefined;
+        const inWorld = target.onScreen || callout !== undefined;
+        let lowered = false;
+        if (inWorld && style.bossRow?.length) {
+          const size = labelSize(entry.label, pill);
+          const above = callout && !target.identified ? callout : undefined;
+          lowered = meetsBossRow(TRACKED.gap, style.bossRow, {
+            ...size,
+            x: (above ? above.x + above.width / 2 : at.x) - size.width / 2,
+            y: (above ? above.y : at.y - paint.height / 2) - TRACKED.gap - size.height,
+          });
+        }
+        if (inWorld && !lowered) {
           writeData(pill, "world", "");
-          const callout = use?.id === entry.id ? use.bounds : undefined;
-          if (style.bossRow?.length) {
-            const size = frameSize(`label:${entry.label}`, pill, true);
-            const height = size.height / unit;
-            const width = size.width / unit;
-            const paint = paintSizes.get(entry.id)!;
-            const { at } = trackedAt;
-            const unknownUse = callout && !trackedAt.target.identified ? callout : undefined;
-            const label = {
-              height,
-              width,
-              x: (unknownUse ? unknownUse.x + unknownUse.width / 2 : at.x) - width / 2,
-              y: (unknownUse ? unknownUse.y : at.y - paint.height / 2) - TRACKED.gap - height,
-            };
-            const placed = layoutWorldLabel(
-              area,
-              TRACKED.gap,
-              style.bossRow,
-              callout ?? targetMarkerBounds(extents.get(entry.id)!, at),
-              label,
-            );
-            if (placed !== label) {
-              // The pill's anchor is its centre across, and its bottom over a callout, else its top.
-              const origin = callout ?? {
-                x: at.x - paint.width / 2,
-                y: at.y - paint.height / 2,
-              };
-              pill.style.left = pixels((placed.x + width / 2 - origin.x) * unit);
-              pill.style.top = pixels((placed.y + (callout ? height : 0) - origin.y) * unit);
-              continue;
-            }
-          }
           // The button follows Use ink, while the pill stays at the world pin's anchor.
-          pill.style.left =
-            callout && trackedAt.target.identified
-              ? pixels((trackedAt.at.x - callout.x) * unit)
-              : "";
+          pill.style.left = callout && target.identified ? pixels((at.x - callout.x) * unit) : "";
           pill.style.top = callout
             ? pixels(
-                ((trackedAt.target.identified
-                  ? trackedAt.at.y - callout.y - paintSizes.get(entry.id)!.height / 2
-                  : 0) -
-                  TRACKED.gap) *
+                ((target.identified ? at.y - callout.y - paint.height / 2 : 0) - TRACKED.gap) *
                   unit,
               )
             : "";
@@ -862,14 +828,18 @@ export function createPennyMarkerLayer(
         if (pill.dataset.world !== undefined) {
           delete pill.dataset.world;
         }
-        if (trackedAt.edge) {
-          const box = frameSize(`label:${entry.label}`, pill, true);
+        // An on-screen label that the boss row covers sits beside its marker, as at the top edge.
+        const edge = lowered ? "top" : trackedAt.edge;
+        if (edge) {
           edgeLabels.push({
-            at: trackedAt.at,
-            edge: trackedAt.edge,
-            extent: extents.get(entry.id)!,
+            at: callout
+              ? { x: callout.x + callout.width / 2, y: callout.y + callout.height / 2 }
+              : at,
+            edge,
+            extent: callout ?? extents.get(entry.id)!,
             id: entry.id,
-            size: { height: box.height / unit, width: box.width / unit },
+            origin: callout ?? { x: at.x - paint.width / 2, y: at.y - paint.height / 2 },
+            size: labelSize(entry.label, pill),
           });
         }
       }
@@ -885,14 +855,13 @@ export function createPennyMarkerLayer(
         markerBounds,
         style.bossRow,
       );
-      for (const { at, id } of edgeLabels) {
+      for (const { id, origin } of edgeLabels) {
         const { pill } = trackedLabels.get(id)!;
         const placed = placedLabels.get(id);
         writeHidden(pill, placed === undefined);
         if (placed) {
-          const markerSize = paintSizes.get(id)!;
-          pill.style.left = pixels((placed.x - at.x + markerSize.width / 2) * unit);
-          pill.style.top = pixels((placed.y - at.y + markerSize.height / 2) * unit);
+          pill.style.left = pixels((placed.x - origin.x) * unit);
+          pill.style.top = pixels((placed.y - origin.y) * unit);
         }
       }
       if (use) {
@@ -915,7 +884,6 @@ export function createPennyMarkerLayer(
           const next = clearWorldMarkerUse(
             {
               area,
-              bossRow: style.bossRow,
               callout: use.bounds,
               extent: extents.get(target.id)!,
               label,

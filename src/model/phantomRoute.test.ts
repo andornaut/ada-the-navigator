@@ -10,6 +10,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { outlineContact, worldParts } from "./convex.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { ensureDestination, ensureStation, salvage, stepFlight } from "./flight/index.ts";
 import { rewindCampaign } from "./game/campaignRewind.ts";
@@ -233,6 +234,11 @@ describe("Phantom full route", () => {
       surrendered: true,
     };
     expect(model.bossHud()).toMatchObject(surrenderHud);
+    // The tracked story quest now sends Ada home, so the ship on screen needs no marker.
+    expect(model.objective).toBe("Go home to Earth when ready");
+    expect(
+      model.targetMarkers(GAME_AREA, { readOnly: true }).some(({ id }) => id === PHANTOM_FLAGSHIP),
+    ).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
     expect(model.state.economy.stardust).toBe(before + 100);
     expect(model.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });

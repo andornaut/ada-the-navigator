@@ -741,6 +741,58 @@ describe("production unified marker facade", () => {
       symbol: "heavy",
     });
   });
+  describe("a tracked target on screen", () => {
+    const OFF = 2000;
+    const ON = 100;
+    /** `target` tracked as a point and identified, read off screen, on screen, then off again. */
+    function tracked(target: SpaceObject, galaxy: 1 | 3 = 1) {
+      const { flight, model } = fixture(galaxy);
+      flight.objects = [target];
+      flight.markerActors = {
+        encounterSeed: flightEncounterSeed(flight),
+        knowledge: { [target.id]: "identified" },
+      };
+      flight.track = { id: target.id, kind: "point" };
+      const at = (x: number) => {
+        Object.assign(target, { x, y: 0 });
+        return model.targetMarkers(GAME_AREA).find(({ id }) => id === target.id);
+      };
+      const markers = [at(OFF), at(ON), at(OFF)];
+      expect(flight.track).toEqual({ id: target.id, kind: "point" });
+      expect(flight.markerActors.knowledge).toEqual({ [target.id]: "identified" });
+      return markers;
+    }
+    const shown = (onScreen: boolean) => ({ onScreen, trackedLabel: expect.any(String) as string });
+    const heavy = (id: string, archetype: "capital" | "fighter" | "frigate") => {
+      const actor = boss(id, archetype);
+      delete actor.routeId;
+      return actor;
+    };
+
+    it.each([
+      ["boss", heavy(SUNFLOWER_CAPITAL_BOSS.id, "capital")],
+      ["frigate", heavy("ordinary-frigate", "frigate")],
+      ["fighter", heavy("ordinary-fighter", "fighter")],
+      ["route guard", boss("route-frigate", "frigate")],
+    ])("shows a %s's marker and label only off screen", (_, actor) => {
+      expect(tracked(actor)).toEqual([
+        expect.objectContaining(shown(false)),
+        undefined,
+        expect.objectContaining(shown(false)),
+      ]);
+    });
+
+    it("keeps a disabled ship's marker, which fights no more", () => {
+      const wreck = heavy("ordinary-frigate", "frigate");
+      wreck.enemy!.disabled = true;
+      expect(tracked(wreck)[1]).toMatchObject(shown(true));
+    });
+
+    it.each(["whale", "place:a"])("keeps the marker of %s", (id) => {
+      const place: SpaceObject = { hp: 1, id, kind: "destination", radius: 5, x: 0, y: 0 };
+      expect(tracked(place, 3)[1]).toMatchObject(shown(true));
+    });
+  });
   it("does not disclose summoned ordinary quest or station guards outside range", () => {
     const { flight, model } = fixture();
     flight.objects = [boss("quest-frigate", "frigate"), boss("quest-platform", "platform")];

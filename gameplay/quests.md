@@ -777,7 +777,7 @@ Full all-edge rendered acceptance remains unverified here.
   except enemies: every enemy, whatever its size, is marked within the enemy
   marker range, and required route guards and bosses keep the marker range. Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no
-  edge icon.
+  edge icon, and an on-screen enemy shows no marker at all, tracked or not.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
   target or save/Continue must not remove an otherwise eligible marker.
 - Destroyed or explicitly removed targets clear their markers. Unloading a
@@ -913,10 +913,16 @@ If Shield covers the bottom-edge label, try the other adjacent side, then
 the shortest slide along that edge that clears Shield, the markers and
 other labels. The label stays clickable and the bearing marker stays fixed.
 Keep the original placement when the full label cannot fit clear of Shield.
-Move the highlight directly above the target while it is on screen.
+While a tracked place, waypoint or friendly craft is on screen, move the
+highlight directly above it. A tracked enemy, a boss included, shows no marker
+or label while it is on screen, and stays tracked; both return at the edge when
+it leaves the view. A disabled ship, such as a wreck site's frigate or the
+surrendered flagship, is no enemy here: it keeps its highlight while it is
+tracked. A Scan target keeps its marker, without a label for an enemy.
 While a boss bar shows, lower a label that would meet the bar, the pause
-button, the balances or the weapon button until it sits just below them. An
-on-screen target's label moves beside its marker first. The marker stays fixed.
+button, the balances or the weapon button until it sits just below them. The
+label of a place on screen moves beside its marker first. The marker stays
+fixed.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 
@@ -956,7 +962,8 @@ tracked highlight at any distance in the current galaxy. On the Local Map the
 point carries the tracked indicator in neutral ink
 ([Tracked quest objective](#tracked-quest-objective)). Off screen it keeps
 the point's ordinary icon and adds the existing flag badge beside the label.
-On screen apply the existing above-target highlight. A signal keeps its question
+On screen apply the existing above-target highlight, except on an
+[enemy](#tracked-quest-objective). A signal keeps its question
 mark and “Unknown signal” label until ordinary discovery identifies it. Tracking
 a signal neither identifies it nor advances its quest or map progress.
 

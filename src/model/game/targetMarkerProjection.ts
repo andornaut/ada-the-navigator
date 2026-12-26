@@ -295,7 +295,13 @@ export function projectTargetMarkers(
     return {
       identified: (!waypoint && point.known) || store.get(id) === "identified",
       point,
-      ...(actor ? { range: actorMarkerRange(f, actor) } : {}),
+      // A disabled ship, such as a wreck site's frigate or the surrendered flagship, fights no more.
+      ...(actor
+        ? {
+            enemy: actor.kind === "enemy" && !actor.enemy?.disabled,
+            range: actorMarkerRange(f, actor),
+          }
+        : {}),
       state: "present",
       symbol: point.symbol,
       taskCategory: waypoint

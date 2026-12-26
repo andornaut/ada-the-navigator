@@ -130,6 +130,23 @@ describe("unified authoritative target registry", () => {
     expect(f.run({ id: "patrol", source: "scan" })[0]).not.toHaveProperty("trackedLabel");
     expect(f.run()).toEqual([]);
   });
+  it("keeps a tracked enemy's scan pin on screen without its label", () => {
+    const f = fixture();
+    const tracked = [{ category: "story" as const, id: "patrol", label: "Patrol" }];
+    f.states.set("patrol", {
+      enemy: true,
+      identified: true,
+      point: { x: 100, y: 0 },
+      state: "present",
+      symbol: "enemy",
+    });
+    const run = (...contributions: TargetContribution[]) =>
+      f.registry.evaluate({ ...f.context, tracked }, contributions);
+    expect(run()).toEqual([]);
+    const [pin] = run({ id: "patrol", source: "scan" });
+    expect(pin).toMatchObject({ id: "patrol", onScreen: true });
+    expect(pin).not.toHaveProperty("trackedLabel");
+  });
   it("adds a known tracked target to the same entry across the wrapped edge and on screen", () => {
     const f = fixture();
     const tracked = [{ category: "story" as const, id: "station", label: "Station" }];

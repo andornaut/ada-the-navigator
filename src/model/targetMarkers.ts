@@ -25,6 +25,8 @@ export type TargetContribution = {
 export type TargetResolution =
   | { readonly state: "removed" | "unresolved" }
   | {
+      /** A ship that fights: on screen it shows no marker, and no label when tracked. */
+      readonly enemy?: boolean;
       readonly identified: boolean;
       readonly point: Vec;
       /** Its off-screen marker range; absent, TARGET_MARKER_RANGE. */
@@ -300,7 +302,8 @@ export class TargetMarkerRegistry {
       // The area's edges count as on screen.
       const onScreen = rectContains(area, { ...at, height: 0, width: 0 });
       const scanLead = group.some(({ source }) => source === "scan");
-      if (onScreen && !tracked && !scanLead) {
+      const labelled = onScreen && resolution.enemy ? undefined : tracked;
+      if (onScreen && !labelled && !scanLead) {
         continue;
       }
       const identified = Boolean(
@@ -317,7 +320,7 @@ export class TargetMarkerRegistry {
             ? { taskCategory: resolution.taskCategory }
             : {}),
         ...(scanLead ? { onScreen } : {}),
-        ...(tracked ? { onScreen, trackedLabel: tracked.label } : {}),
+        ...(labelled ? { onScreen, trackedLabel: labelled.label } : {}),
         x: point.x,
         y: point.y,
       };

@@ -29,7 +29,6 @@ import {
 import {
   createPennyMarkerLayer,
   layoutTrackedLabels,
-  layoutWorldLabel,
   PENNY_MARKERS_STYLE,
   pennyFace,
   pennyGlyph,
@@ -257,20 +256,6 @@ describe("tracked labels at the viewport edge", () => {
         }
       }
     });
-
-    it("keeps an on-screen target's label clear of the top row", () => {
-      for (const width of widths) {
-        for (let x = safe.x + 15; x <= safe.x + safe.width - 15; x += 10) {
-          for (let y = 15; y <= 200; y += 5) {
-            const pin = { height: 28, width: 28, x: x - 14, y: y - 14 };
-            const above = { height: 24, width, x: x - width / 2, y: pin.y - 28 };
-            expect(clear(layoutWorldLabel(safe, 4, row, pin, above)), `${width} ${x},${y}`).toBe(
-              true,
-            );
-          }
-        }
-      }
-    });
   });
 
   it("moves no label that the boss row leaves clear", () => {
@@ -279,9 +264,6 @@ describe("tracked labels at the viewport edge", () => {
     expect(layoutTrackedLabels(area, 4, [entry], [], [], row)).toEqual(
       layoutTrackedLabels(area, 4, [entry]),
     );
-    const pin = { height: 28, width: 28, x: 346, y: 150 };
-    const above = { height: 24, width: 80, x: 320, y: 122 };
-    expect(layoutWorldLabel(area, 4, row, pin, above)).toBe(above);
   });
 
   it("flips directly around another edge's label or hides when neither side fits", () => {
@@ -581,7 +563,7 @@ it.each([undefined, "Tracked station"])(
 );
 
 it.each([undefined, { height: 34, width: 28, x: 346, y: 30 }])(
-  "lowers an on-screen label beside its marker under the boss row with callout %j",
+  "lowers an on-screen place's label beside its marker under the boss row with callout %j",
   (bounds) => {
     const { layer, ui } = interactiveMarkerLayer({ available: () => true, open() {} });
     const area = { height: 360, width: 720, x: 0, y: 0 };
@@ -589,7 +571,7 @@ it.each([undefined, { height: 34, width: 28, x: 346, y: 30 }])(
       ...marker,
       identified: true,
       onScreen: true,
-      trackedLabel: "Ship",
+      trackedLabel: "Disk",
       x: -120,
       y: -120,
     };
@@ -606,9 +588,9 @@ it.each([undefined, { height: 34, width: 28, x: 346, y: 30 }])(
       };
     };
     const above = place([]);
-    // The bar ends at 43. The anchor is the pill's centre, at its top or, over a callout, its bottom.
-    const lowered = place([{ height: 31, width: 240, x: 240, y: 12 }]);
-    expect(lowered).toEqual({ left: 390, top: bounds ? 71 : 47 });
+    // The bar ends at 43; the marker and the callout end at 374.
+    expect(place([{ height: 31, width: 240, x: 240, y: 12 }])).toEqual({ left: 378, top: 47 });
+    expect(layer.children[0]!.children[4]!.dataset.world).toBeUndefined();
     expect(place([])).toEqual(above);
     ui.destroy();
   },
