@@ -180,7 +180,7 @@ display px at 1x, converted to world units with the scale below.
 | `frigate`     | Shoulder frigate              |     119 x 93.8 |                           63 |
 | `frigate`     | Twin hull                     |     108 x 93.8 |                           58 |
 | `capital`     | Hammer (Sunflower)            |  158.9 x 112.6 |                           85 |
-| `capital`     | Manta dreadnought (Whirlpool) |  152.9 x 112.6 |                           82 |
+| `capital`     | Manta dreadnought (Whirlpool) |  169.9 x 112.6 |                           91 |
 | `capital`     | Crossbow (Needle)             |  165.9 x 112.6 |                           88 |
 | `capital`     | Broad wing (Andromeda)        |  139.9 x 112.6 |                           75 |
 | `capital`     | Outrigger carrier (Cartwheel) |  151.9 x 112.6 |                           81 |
