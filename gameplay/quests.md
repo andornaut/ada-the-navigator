@@ -775,7 +775,7 @@ Full all-edge rendered acceptance remains unverified here.
   row or visual world change alone does not create a marker.
 - Ordinary eligible off-screen targets remain marked within the marker range,
   except enemies: every enemy, whatever its size, is marked within the enemy
-  marker range, seen or not, and required route guards and bosses Ada has seen
+  marker range, seen or not, or at any range while it is engaged with Ada, and required route guards and bosses Ada has seen
   keep the marker range. An unseen enemy shows its own enemy marker, never `?`.
   Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no

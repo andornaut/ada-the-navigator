@@ -2097,9 +2097,11 @@ range:
 |           4 |                  2450 |                             5250 |
 
 - **Enemies:** every off-screen enemy within the enemy range has an edge marker,
-  whether or not Ada has seen it. The level 1 range exceeds enemy perception, so
-  every enemy that attacks Ada is marked. The level 4 range stays below the
+  whether or not Ada has seen it. The level 4 range stays below the
   simulation radius, beyond which ordinary enemies despawn.
+- **Attackers:** an enemy engaged with Ada is marked at any range, seen or not,
+  until it breaks off. A woken pack member or a chasing ship can be engaged from
+  beyond the level 1 range.
 - **Required route guards and bosses:** once Ada has seen one, or it is
   identified another way, it uses the points of interest range. Before that it
   uses the enemy range.
