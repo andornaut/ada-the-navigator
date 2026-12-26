@@ -803,16 +803,17 @@ export function enemies(
       if (!near) {
         continue;
       }
-      const point = { x: object.x, y: object.y };
-      // Its boss's hull turns and moves into an escort, so it also pushes the escort out.
-      const push = boss && solidPeer(flight, boss) && bossHullContact(flight, boss, object, point);
+      // Its boss's hull turns and moves into an escort, which moves aside at its own top speed.
+      const push = boss && solidPeer(flight, boss) && bossHullContact(flight, boss, object, object);
       if (push) {
-        point.x += push.normal.x * push.depth;
-        point.y += push.normal.y * push.depth;
+        const shift = Math.min(push.depth, (definition.physics.maxSpeed * dt) / steps);
+        object.x += push.normal.x * shift;
+        object.y += push.normal.y * shift;
       }
+      const point = { x: object.x, y: object.y };
       const { contactOf, reach } = shipSceneryContact(flight, object);
       resolveScenery(sceneryResolution, flight, contactOf, onContact, point, reach);
-      // A ship wedged between rocks or by its boss moves over several steps, not at once.
+      // A ship wedged between rocks leaves them over several steps rather than jump in view.
       const moved = { x: point.x - object.x, y: point.y - object.y };
       const share = Math.min(1, (CONTACT_PUSH_SPEED * dt) / steps / (magnitude(moved) || 1));
       object.x += moved.x * share;

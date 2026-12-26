@@ -26,10 +26,11 @@ import { placementRadius } from "../asteroids.ts";
 import { bossPursuit } from "../bossPursuit.ts";
 import { outlinesContact } from "../convex.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
+import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { worldEncounterNeighbours } from "../spawn/encounters/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
-import { enterBoss, launchBossWave, openingEscorts } from "./bossEscorts.ts";
+import { bossHullContact, enterBoss, launchBossWave, openingEscorts } from "./bossEscorts.ts";
 import { createUnpopulatedFlight, stepFlight } from "./index.ts";
 import { spawnEnemy } from "./placement.ts";
 
@@ -293,7 +294,47 @@ describe("a boss's escorts", () => {
       met += Number(overlap(galaxy, boss, escort));
       passed ||= apart(escort, flight.player) < apart(boss, flight.player);
     }
-    expect({ met, passed }).toEqual({ met: 0, passed: true });
+    // A turn of the hull may touch it for a moment while it moves aside.
+    expect(met).toBeLessThan(6);
+    expect(passed).toBe(true);
+  });
+
+  it.each(WITH_WAVES)("launch clear of the hull of $id at every heading", ({ id, waves }) => {
+    const { boss, flight, full } = fight(id);
+    // Straight down the screen from the boss, so the wave leaves at its top, where hulls stand tall.
+    flight.player = { x: boss.x + 180, y: boss.y + 180 };
+    setHull(boss, full * 0.3);
+    for (let heading = 0; heading < 16; heading++) {
+      const angle = (heading * Math.PI) / 8;
+      boss.enemy!.facing = { x: Math.cos(angle), y: Math.sin(angle) };
+      flight.objects = [boss];
+      boss.enemy!.wavesReleased = 0;
+      launchBossWave(CONTENT, () => true, flight);
+      const ships = escortsOf(flight);
+      expect(ships).toHaveLength(waves[0]!.ships);
+      expect(ships.map((ship) => bossHullContact(flight, boss, ship, ship))).toEqual(
+        ships.map(() => null),
+      );
+    }
+  });
+
+  it.each(BOSSES)("move aside at their own speed when $id turns into them", ({ galaxy, id }) => {
+    const { boss, flight } = fight(id);
+    const escort = openingEscorts(CONTENT, flight, boss)[0]!;
+    flight.objects.push(escort);
+    step(flight);
+    // Well inside the outline, as after a turn of the hull.
+    Object.assign(escort, { x: boss.x, y: boss.y + 40 });
+    const { maxSpeed } = enemyEquipmentDefinition(galaxy, escort.enemy!).physics;
+    let largest = 0;
+    for (let frame = 0; frame < 60; frame++) {
+      const from = { x: escort.x, y: escort.y };
+      step(flight, 1 / 60);
+      largest = Math.max(largest, apart(escort, from));
+    }
+    // Its own flight and the push, each at most its top speed.
+    expect(largest).toBeLessThanOrEqual((2 * maxSpeed) / 60 + 0.01);
+    expect(overlap(galaxy, boss, escort)).toBe(false);
   });
 
   it("fight on after losses and use no admission budget", () => {

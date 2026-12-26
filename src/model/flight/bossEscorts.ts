@@ -216,10 +216,21 @@ export function launchBossWave(
   for (const [index, kind] of kinds.entries()) {
     const reach = spacingRadius(position, { archetype: kind });
     const range = spacingRadius(position, enemy) + reach + LAUNCH_GAP;
-    const at = (angle: number, across = 0): Vec => ({
-      x: boss.x + Math.cos(angle) * range - Math.sin(angle) * across,
-      y: boss.y + Math.sin(angle) * range + Math.cos(angle) * across,
-    });
+    const escort = createEscort(content, flight, boss, first + index, kind, boss, bearing);
+    /** A place round the boss, moved out past any drawn hull that reaches beyond its range. */
+    const at = (angle: number, across = 0): Vec => {
+      const point = {
+        x: boss.x + Math.cos(angle) * range - Math.sin(angle) * across,
+        y: boss.y + Math.sin(angle) * range + Math.cos(angle) * across,
+      };
+      const contact = bossHullContact(flight, boss, escort, point, LAUNCH_GAP);
+      return contact
+        ? {
+            x: point.x + contact.normal.x * contact.depth,
+            y: point.y + contact.normal.y * contact.depth,
+          }
+        : point;
+    };
     const clear = (point: Vec) =>
       worldDistance(world, flight.player, point) >= reach + 2 * content.tuning.flight.shipRadius &&
       flight.objects.every((object) => {
@@ -241,15 +252,10 @@ export function launchBossWave(
     const edge = Array.from({ length: LAUNCH_BEARINGS }, (_, step) =>
       at(bearing + (step * 2 * Math.PI) / LAUNCH_BEARINGS),
     ).sort((a, b) => worldDistance(world, a, place) - worldDistance(world, b, place));
-    const escort = createEscort(
-      content,
-      flight,
-      boss,
-      first + index,
-      kind,
-      [place, ...edge].find(clear) ?? place,
-      bearing,
-    );
+    const start = [place, ...edge].find(clear) ?? place;
+    Object.assign(escort, start);
+    escort.enemy!.position = { ...start };
+    canonicalObject(flight, escort);
     escort.enemy!.primaryCooldown = BOSS_WAVE_GRACE_SECONDS;
     launched.add(escort);
     flight.objects.push(escort);
