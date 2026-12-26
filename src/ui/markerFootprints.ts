@@ -22,6 +22,10 @@ const MARKER_SELECTORS = [
   "#save-status",
 ].join(",");
 
+/** The top HUD row that a tracked label clears while the boss bar shows. */
+export const BOSS_ROW_SELECTORS =
+  ".ada-boss-hud,.ada-pause,.ada-status,.ada-weapon-selector,.ada-ammo";
+
 /** How long a measurement holds, in ms: a panel that opens or moves is avoided this much later. */
 const MEASURE_MS = 100;
 

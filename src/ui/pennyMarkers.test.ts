@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { foregroundEdge, LIGHT_FIELD, lightGalaxy, readLightGalaxies } from "../art/index.ts";
@@ -29,6 +29,7 @@ import {
 import {
   createPennyMarkerLayer,
   layoutTrackedLabels,
+  layoutWorldLabel,
   PENNY_MARKERS_STYLE,
   pennyFace,
   pennyGlyph,
@@ -209,6 +210,78 @@ describe("tracked labels at the viewport edge", () => {
     expect(
       layoutTrackedLabels(area, 4, [label("iris", "bottom", 360, 344)], shield).get("iris"),
     ).toMatchObject({ x: 378, y: 332 });
+  });
+
+  describe.each([
+    {
+      area: { height: 341.2, width: 671.6, x: 55.5, y: 0 },
+      row: [
+        { height: 31, width: 240, x: 271, y: 12 },
+        { height: 52.5, width: 52.5, x: 46.2, y: 2.2 },
+        { height: 28, width: 102.7, x: 106.7, y: 14.5 },
+        { height: 48, width: 48, x: 685.5, y: 4.5 },
+      ],
+      view: "874x402 with insets",
+    },
+    {
+      area,
+      row: [
+        { height: 31, width: 240, x: 240, y: 12 },
+        { height: 52.5, width: 52.5, x: 2.3, y: 2.3 },
+        { height: 28, width: 102.7, x: 62.8, y: 14.5 },
+        { height: 48, width: 48, x: 667.5, y: 4.5 },
+      ],
+      view: "720x360",
+    },
+  ])("in a boss fight at $view", ({ area: safe, row }) => {
+    const widths = [80, 160, 300];
+    const clear = (box: Rect) => row.every((other) => !rectsOverlap(box, other));
+
+    it("keeps an edge label of any width clear of the top row", () => {
+      const right = safe.x + safe.width - 16;
+      const entries = [
+        ...Array.from({ length: 41 }, (_, step) =>
+          label("top", "top", safe.x + 16 + (step * (safe.width - 32)) / 40, 16),
+        ),
+        ...Array.from({ length: 21 }, (_, step) => [
+          label("left", "left", safe.x + 16, 16 + step * 15),
+          label("right", "right", right, 16 + step * 15),
+        ]).flat(),
+      ];
+      for (const width of widths) {
+        for (const entry of entries) {
+          const size = { height: 24, width };
+          const box = layoutTrackedLabels(safe, 4, [{ ...entry, size }], [], [], row).get(entry.id);
+          expect(box, `${entry.id} ${entry.at.x},${entry.at.y}`).toBeDefined();
+          expect(clear({ ...size, ...box! }), `${entry.id} ${entry.at.x},${entry.at.y}`).toBe(true);
+        }
+      }
+    });
+
+    it("keeps an on-screen target's label clear of the top row", () => {
+      for (const width of widths) {
+        for (let x = safe.x + 15; x <= safe.x + safe.width - 15; x += 10) {
+          for (let y = 15; y <= 200; y += 5) {
+            const pin = { height: 28, width: 28, x: x - 14, y: y - 14 };
+            const above = { height: 24, width, x: x - width / 2, y: pin.y - 28 };
+            expect(clear(layoutWorldLabel(safe, 4, row, pin, above)), `${width} ${x},${y}`).toBe(
+              true,
+            );
+          }
+        }
+      }
+    });
+  });
+
+  it("moves no label that the boss row leaves clear", () => {
+    const row = [{ height: 31, width: 240, x: 240, y: 12 }];
+    const entry = label("low", "right", 704, 200);
+    expect(layoutTrackedLabels(area, 4, [entry], [], [], row)).toEqual(
+      layoutTrackedLabels(area, 4, [entry]),
+    );
+    const pin = { height: 28, width: 28, x: 346, y: 150 };
+    const above = { height: 24, width: 80, x: 320, y: 122 };
+    expect(layoutWorldLabel(area, 4, row, pin, above)).toBe(above);
   });
 
   it("flips directly around another edge's label or hides when neither side fits", () => {
@@ -503,6 +576,40 @@ it.each([undefined, "Tracked station"])(
     expect(node.getAttribute("aria-label")).toBe(name);
     expect(node.style).toMatchObject(before);
     expect(pill?.style.top ?? "").toBe("");
+    ui.destroy();
+  },
+);
+
+it.each([undefined, { height: 34, width: 28, x: 346, y: 30 }])(
+  "lowers an on-screen label beside its marker under the boss row with callout %j",
+  (bounds) => {
+    const { layer, ui } = interactiveMarkerLayer({ available: () => true, open() {} });
+    const area = { height: 360, width: 720, x: 0, y: 0 };
+    const target = {
+      ...marker,
+      identified: true,
+      onScreen: true,
+      trackedLabel: "Ship",
+      x: -120,
+      y: -120,
+    };
+    const useCallout = bounds && { bounds, id: target.id, label: "Talk" };
+    const place = (bossRow: readonly Rect[]) => {
+      ui.place({ x: 0, y: 0 }, area, { bossRow, color: "black", light: false, useCallout }, [
+        target,
+      ]);
+      const node = layer.children[0]!;
+      const { style } = node.children[4]!;
+      return {
+        left: parseFloat(node.style.left) + parseFloat(style.left),
+        top: parseFloat(node.style.top) + parseFloat(style.top),
+      };
+    };
+    const above = place([]);
+    // The bar ends at 43. The anchor is the pill's centre, at its top or, over a callout, its bottom.
+    const lowered = place([{ height: 31, width: 240, x: 240, y: 12 }]);
+    expect(lowered).toEqual({ left: 390, top: bounds ? 71 : 47 });
+    expect(place([])).toEqual(above);
     ui.destroy();
   },
 );

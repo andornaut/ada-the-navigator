@@ -914,6 +914,9 @@ the shortest slide along that edge that clears Shield, the markers and
 other labels. The label stays clickable and the bearing marker stays fixed.
 Keep the original placement when the full label cannot fit clear of Shield.
 Move the highlight directly above the target while it is on screen.
+While a boss bar shows, lower a label that would meet the bar, the pause
+button, the balances or the weapon button until it sits just below them. An
+on-screen target's label moves beside its marker first. The marker stays fixed.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 

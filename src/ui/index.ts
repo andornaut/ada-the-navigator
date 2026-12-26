@@ -24,7 +24,7 @@ export { createJumpOverlay, type JumpScene, type SheetArt, type WarpPaint } from
 export { createViewScaleBridge, type PlayLayout } from "./layoutDom/index.ts";
 export { fogColor, mapDistance, type MapField, mapScreenLabels } from "./map/index.ts";
 export type { MarkerDetailUse } from "./markerDetailUse.ts";
-export { markerFootprints } from "./markerFootprints.ts";
+export { BOSS_ROW_SELECTORS, markerFootprints } from "./markerFootprints.ts";
 export { holdModalStack } from "./modalLayer.ts";
 export { createCoveredPaint } from "./modalScenePaint.ts";
 export { activateNavigation, createNavigationButton } from "./navigationButton.ts";

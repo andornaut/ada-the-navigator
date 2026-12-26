@@ -53,11 +53,14 @@ export const targetMarkerBounds = (size: TargetMarkerExtent, at: Vec): Rect => (
 export function clearWorldMarkerUse(
   {
     area,
+    bossRow = [],
     callout,
     extent,
     label,
   }: {
     readonly area: Rect;
+    /** HUD that the label, not the pin, stays clear of. */
+    readonly bossRow?: readonly Rect[] | undefined;
     readonly callout: Rect;
     readonly extent: TargetMarkerExtent;
     readonly label?: Rect | undefined;
@@ -83,7 +86,10 @@ export function clearWorldMarkerUse(
     box.x + box.width + shift.x <= Math.max(box.x + box.width, area.x + area.width) &&
     box.y + box.height + shift.y <= Math.max(box.y + box.height, area.y + area.height) &&
     !rectsOverlap({ ...box, x: box.x + shift.x, y: box.y + shift.y }, callout);
-  const shift = shifts.find((step) => ink.every((box) => fits(box, step)));
+  const clear = ({ x, y }: Vec): boolean =>
+    !label ||
+    !bossRow.some((other) => rectsOverlap({ ...label, x: label.x + x, y: label.y + y }, other));
+  const shift = shifts.find((step) => clear(step) && ink.every((box) => fits(box, step)));
   return shift ? { x: at.x + shift.x, y: at.y + shift.y } : at;
 }
 

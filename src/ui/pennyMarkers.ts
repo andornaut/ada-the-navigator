@@ -206,6 +206,8 @@ type PresentedPennyMarker = PennyMarker & Pick<PresentedTargetMarker, "onScreen"
 interface DirectionStyle {
   readonly artTops?: ReadonlyMap<string, number> | undefined;
   readonly blocked?: readonly Rect[];
+  /** The top HUD row's rectangles while the boss bar shows; empty outside a boss fight. */
+  readonly bossRow?: readonly Rect[];
   readonly color: string;
   /**
    * Whether the field is light (`tint.light`): each threat mark's outline is ink there and white on
@@ -312,6 +314,56 @@ function clearBottomLabel(
   return nearest;
 }
 
+const spacedRow = (row: readonly Rect[], gap: number): Rect[] =>
+  row.map(({ height, width, x, y }) => ({
+    height: height + 2 * gap,
+    width: width + 2 * gap,
+    x: x - gap,
+    y: y - gap,
+  }));
+
+/** Lower a label that meets the boss fight's top HUD row until it clears that row and `others`. */
+function belowBossRow(
+  area: Rect,
+  gap: number,
+  row: readonly Rect[],
+  others: readonly Rect[],
+  box: Rect,
+): Rect {
+  const spaced = spacedRow(row, gap);
+  if (!spaced.some((other) => rectsOverlap(box, other))) {
+    return box;
+  }
+  const blocked = [...spaced, ...others].sort((a, b) => a.y + a.height - b.y - b.height);
+  let lowered = box;
+  for (const other of blocked) {
+    if (rectsOverlap(lowered, other)) {
+      lowered = { ...lowered, y: other.y + other.height };
+    }
+  }
+  return rectContains(area, lowered) ? lowered : box;
+}
+
+/** An on-screen target's label above its pin, or beside the pin when the boss row covers it there. */
+export function layoutWorldLabel(
+  area: Rect,
+  gap: number,
+  row: readonly Rect[],
+  pin: Rect,
+  label: Rect,
+): Rect {
+  if (!spacedRow(row, gap).some((other) => rectsOverlap(label, other))) {
+    return label;
+  }
+  const right = pin.x + pin.width / 2 <= area.x + area.width / 2 + MIDPOINT_EPSILON;
+  const beside = {
+    ...label,
+    x: right ? pin.x + pin.width + gap : pin.x - gap - label.width,
+    y: Math.max(area.y, pin.y + (pin.height - label.height) / 2),
+  };
+  return belowBossRow(area, gap, row, [], beside);
+}
+
 /** Place measured labels along their contacted edges, keeping their markers fixed. */
 export function layoutTrackedLabels(
   area: Rect,
@@ -319,6 +371,7 @@ export function layoutTrackedLabels(
   labels: readonly EdgeLabel[],
   shield: readonly Rect[] = [],
   markers: readonly Rect[] = [],
+  bossRow: readonly Rect[] = [],
 ): ReadonlyMap<string, Vec> {
   const candidates = labels.map(({ at, edge, extent, id, size }) => {
     const axis = edge === "top" || edge === "bottom" ? "x" : "y";
@@ -380,11 +433,12 @@ export function layoutTrackedLabels(
     const shieldConflict = (fallback ? [fallback] : adjacent).some((box) =>
       shield.some((other) => rectsOverlap(box, other)),
     );
-    const box =
+    const beside =
       edge === "bottom" && shieldConflict
         ? (clearBottomLabel(area, adjacent, [...shield, ...markers, ...occupied]) ?? fallback)
         : fallback;
-    if (box) {
+    if (beside) {
+      const box = belowBossRow(area, gap, bossRow, [...markers, ...occupied], beside);
       placed.set(id, box);
       occupied.push(box);
     }
@@ -758,6 +812,37 @@ export function createPennyMarkerLayer(
         if (trackedAt.target.onScreen || use?.id === entry.id) {
           writeData(pill, "world", "");
           const callout = use?.id === entry.id ? use.bounds : undefined;
+          if (style.bossRow?.length) {
+            const size = frameSize(`label:${entry.label}`, pill, true);
+            const height = size.height / unit;
+            const width = size.width / unit;
+            const paint = paintSizes.get(entry.id)!;
+            const { at } = trackedAt;
+            const unknownUse = callout && !trackedAt.target.identified ? callout : undefined;
+            const label = {
+              height,
+              width,
+              x: (unknownUse ? unknownUse.x + unknownUse.width / 2 : at.x) - width / 2,
+              y: (unknownUse ? unknownUse.y : at.y - paint.height / 2) - TRACKED.gap - height,
+            };
+            const placed = layoutWorldLabel(
+              area,
+              TRACKED.gap,
+              style.bossRow,
+              callout ?? targetMarkerBounds(extents.get(entry.id)!, at),
+              label,
+            );
+            if (placed !== label) {
+              // The pill's anchor is its centre across, and its bottom over a callout, else its top.
+              const origin = callout ?? {
+                x: at.x - paint.width / 2,
+                y: at.y - paint.height / 2,
+              };
+              pill.style.left = pixels((placed.x + width / 2 - origin.x) * unit);
+              pill.style.top = pixels((placed.y + (callout ? height : 0) - origin.y) * unit);
+              continue;
+            }
+          }
           // The button follows Use ink, while the pill stays at the world pin's anchor.
           pill.style.left =
             callout && trackedAt.target.identified
@@ -788,15 +873,17 @@ export function createPennyMarkerLayer(
           });
         }
       }
-      const markerBounds = style.shield?.length
-        ? placements.map(({ at, target }) => targetMarkerBounds(extents.get(target.id)!, at))
-        : undefined;
+      const markerBounds =
+        style.shield?.length || style.bossRow?.length
+          ? placements.map(({ at, target }) => targetMarkerBounds(extents.get(target.id)!, at))
+          : undefined;
       const placedLabels = layoutTrackedLabels(
         area,
         TRACKED.gap,
         edgeLabels,
         style.shield,
         markerBounds,
+        style.bossRow,
       );
       for (const { at, id } of edgeLabels) {
         const { pill } = trackedLabels.get(id)!;
@@ -826,7 +913,13 @@ export function createPennyMarkerLayer(
               }
             : undefined;
           const next = clearWorldMarkerUse(
-            { area, callout: use.bounds, extent: extents.get(target.id)!, label },
+            {
+              area,
+              bossRow: style.bossRow,
+              callout: use.bounds,
+              extent: extents.get(target.id)!,
+              label,
+            },
             at,
           );
           if (next !== at) {

@@ -1207,6 +1207,25 @@ describe("conversation exposure under covering cards", () => {
     expect(ui.place.mock.lastCall?.[2].blocked).toEqual([ui.hud]);
   });
 
+  it("measures the top HUD row for a tracked label only while the boss bar shows", () => {
+    const ui = covered("settings", false);
+    ui.scene.settingsOpen = false;
+    ui.markers.mockReturnValue([{ ...ui.marker, onScreen: true, trackedLabel: "Ring 1" }]);
+    const bossHud = { shown: false };
+    Object.assign(ui.scene, { bossHud });
+    ui.update();
+    expect(ui.place.mock.lastCall?.[2].bossRow).toEqual([]);
+    expect(ui.footprints).toHaveBeenCalledOnce();
+    bossHud.shown = true;
+    ui.update();
+    expect(ui.place.mock.lastCall?.[2].bossRow).toEqual([ui.hud]);
+    expect(ui.footprints.mock.lastCall?.[2]).toContain(".ada-boss-hud");
+    ui.markers.mockReturnValue([ui.marker]);
+    ui.footprints.mockClear();
+    ui.update();
+    expect(ui.footprints).toHaveBeenCalledOnce();
+  });
+
   it("includes the visible ship and Use callout when placing an in-world tracked marker", () => {
     const ui = covered("settings", false);
     ui.scene.settingsOpen = false;

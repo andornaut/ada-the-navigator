@@ -32,6 +32,7 @@ import type { ConversationLineView } from "../ui/conversation/index.ts";
 import {
   aboardGalaxy,
   aboardLabel,
+  BOSS_ROW_SELECTORS,
   BOX_OCCUPANT,
   boxOccupant,
   createCoveredPaint,
@@ -427,6 +428,10 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   const shield = markers.some((marker) => !marker.onScreen && marker.trackedLabel !== undefined)
     ? markerFootprints(document, host, ".ada-shield")
     : [];
+  const bossRow =
+    scene.bossHud?.shown && markers.some((marker) => marker.trackedLabel !== undefined)
+      ? markerFootprints(document, host, BOSS_ROW_SELECTORS)
+      : [];
   const inWorld = markers.some((marker) => marker.onScreen);
   if (inWorld && scene.ship.visible) {
     blocked.push(scene.ship.getBounds());
@@ -452,6 +457,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         markers.filter((marker) => marker.identified && marker.onScreen).map(({ id }) => id),
       ),
       blocked,
+      bossRow,
       color: cssHex(scene.palette.pointOfInterest),
       light: lightGalaxy(scene.lightGalaxies, state.mode === "space" ? flight?.galaxy : undefined),
       ...(!covered &&
