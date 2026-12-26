@@ -406,9 +406,14 @@ Every turret and every forward-gun ship's nose follow it:
   never exceeds the lead limit below.
 - **Direct beams:** hitscan beams and the lance's tracking line aim at Ada
   directly.
-- **Interceptor:** its nose follows the Laser's aim point while its Phaser
-  recharges. Once the Phaser is ready, the nose points at Ada herself until the
-  Phaser's aim line starts, then returns to the Laser's aim point.
+- **Interceptor Laser:** its nose follows the Laser's aim point while its Phaser
+  recharges. That aim point allows for the interceptor's own movement, which its
+  shots inherit, and the nose allows for its turn delay. Mode shares, Aim, volley
+  error and drift are those of other small craft.
+- **Interceptor Phaser:** the nose turns to Ada herself the settle time below
+  before the Phaser is ready. The aim line starts once the Phaser is ready and
+  the facing is within the Phaser start angle of her. The nose then returns to
+  the Laser's aim point.
 - **Forward-gun ships:** a forward-gun ship turns its hull toward the aim point
   of its next volley, so mode, lead and error steer the nose. Its shots follow
   the facing, and it fires only while the aim point is inside its
@@ -425,6 +430,8 @@ Every turret and every forward-gun ship's nose follow it:
 | Aim variation       | About 10% either way per ship                                 |
 | Drift limit         | About 4 degrees either side of the line of fire               |
 | Drift change time   | About a second or two                                         |
+| Phaser settle time  | 0.4 seconds, interceptor only                                 |
+| Phaser start angle  | 3 degrees either side of the facing, interceptor only         |
 | Lead limit          | About 1 second of Ada's movement, before the overshoot factor |
 
 ### Enemy weapons
