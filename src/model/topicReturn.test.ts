@@ -182,24 +182,24 @@ it("lists the beacon repair's topics after the repair commits, and rereads it wi
   expect(progress).toMatchObject({ holodisk: true, questItem: null, stage: 6 });
   const { choose, readStory, run } = reader(model);
   expect(run.topics.map(({ label }) => label)).toEqual([
-    "Can ships travel now?",
+    "Who needs the beacon?",
     "What was damaged?",
   ]);
-  expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Fix beacon", false]);
+  expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Give Pip the parts", false]);
   const pages = readStory();
   expect(pages).toEqual(ANDROMEDA_CONVERSATIONS.repaired.lines.slice(1).map(({ text }) => text));
   choose("continue");
-  expect(run.topicExitLabel).toBe("Tell Pip about Astra’s memory");
+  expect(run.topicExitLabel).toBe("Tell Pip about the disk");
 
   const settled = JSON.stringify([progress, model.state.economy]);
   run.previous();
   while (!run.topicExitLabel) {
     run.previous();
   }
-  expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Fix beacon", true]);
+  expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Give Pip the parts", true]);
   expect(readStory()).toEqual(pages);
   choose("continue");
-  expect(run.topicExitLabel).toBe("Tell Pip about Astra’s memory");
+  expect(run.topicExitLabel).toBe("Tell Pip about the disk");
   expect(JSON.stringify([progress, model.state.economy])).toBe(settled);
 });
 

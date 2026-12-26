@@ -6,12 +6,12 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
-  ANDROMEDA_CONVERSATIONS,
   ANDROMEDA_LANE_COURIER,
   ANDROMEDA_LOST_SHIPS,
   ANDROMEDA_PIP_SEARCH_LINE,
   ANDROMEDA_PIP_USE_LINES,
   ANDROMEDA_PLACES,
+  ANDROMEDA_REPAIR_LABEL,
 } from "../../data/andromeda.ts";
 import { BOSS_ESCORTS } from "../../data/bossEscorts.ts";
 import {
@@ -3540,7 +3540,7 @@ export class GameModel {
       this.state.selectedGalaxy === 5 &&
       this.current.stage === 5
     ) {
-      return ANDROMEDA_CONVERSATIONS.repaired.topicExit.label;
+      return ANDROMEDA_REPAIR_LABEL;
     }
     if (offer.kind === "home") {
       return this.label("goHome");

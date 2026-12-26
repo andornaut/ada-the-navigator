@@ -189,7 +189,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         text: "It was so strange and shiny. I should have given it back.",
       },
     ],
-    topicExit: { label: "Tell Pip about Astra’s memory", target: "astra-memory" },
+    topicExit: { label: "Tell Pip about the disk", target: "astra-memory" },
   },
   ownsUp: {
     lines: [
@@ -240,21 +240,21 @@ export const ANDROMEDA_CONVERSATIONS = {
     party: "Wick",
     questions: [
       {
-        id: "restored-travel",
-        label: "Can ships travel now?",
+        id: "beacon-users",
+        label: "Who needs the beacon?",
         returnTo: "topics",
         speaker: "Wick",
-        text: "Yes. The beacon can guide them again.",
+        text: "Every ship that flies between the settlements.",
       },
       {
         id: "repaired-damage",
         label: "What was damaged?",
         returnTo: "topics",
         speaker: "Wick",
-        text: "The beacon Pip clipped. The parts have repaired it.",
+        text: "The light. Pip clipped it, and the beacon went dark.",
       },
     ],
-    topicExit: { label: "Fix beacon", target: "fix-beacon" },
+    topicExit: { label: "Give Pip the parts", target: "fix-beacon" },
   },
   secondLostShip: {
     lines: [
@@ -291,6 +291,9 @@ export const ANDROMEDA_STATION_TOPICS = [
   "arrival",
   "ownsUp",
 ] as const satisfies readonly AndromedaConversationId[];
+
+/** The Use button's name at the dark beacon while Ada carries its parts. */
+export const ANDROMEDA_REPAIR_LABEL = "Fix beacon";
 
 /** Stable story-role ids; stations retain their real seeded station ids. */
 export const ANDROMEDA_LANE_COURIER = {
