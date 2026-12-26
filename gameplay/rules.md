@@ -1651,9 +1651,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ------------- | -------------------------------- | ------------------------------- | ------------------------------- | --------------------------------------------------- |
   | Laser         | 0.30                             | 1, 1.25, 1.50, 1.75             | 450, 500, 550, 600              | Single bolt                                         |
   | Multi-Laser   | 0.40                             | 0.70, 0.65, 0.60, 0.55 per bolt | 400                             | 3, 5, 7, 9 bolts across ±8°                         |
-  | Rapid Missile | 0.50, 0.40, 0.30, 0.20           | 2, 2.25, 2.50, 2.75             | 500, 600, 700, 800              | Blast radius 30; full collision width 12 (radius 6) |
-  | Heavy Missile | 2.00                             | 5, 7, 9, 11                     | 400                             | Blast radius 60; full collision width 12 (radius 6) |
-  | Scattershot   | 1.20, 1.10, 1.00, 0.90           | 1 per pellet                    | 600                             | 11, 14, 17, 20 pellets; range 125                   |
+  | Rapid Missile | 0.50, 0.40, 0.30, 0.20           | 2, 2.25, 2.50, 2.75             | 450, 500, 550, 600              | Blast radius 30; full collision width 12 (radius 6) |
+  | Heavy Missile | 2.00                             | 5, 7, 9, 11                     | 300                             | Blast radius 60; full collision width 12 (radius 6) |
+  | Scattershot   | 1.20, 1.10, 1.00, 0.90           | 1 per pellet                    | 400                             | 11, 14, 17, 20 pellets; range 125                   |
   | Phaser        | 2.00                             | 4, 6, 8, 10 per target          | Hitscan                         | Full hit width 12 (radius 6)                        |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
@@ -1697,7 +1697,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Rapid Missile | 220 | 350                      |
   | Heavy Missile | 220 | 350                      |
   | Scattershot   | 125 | 200                      |
-  | Ring burst    |   – | 200                      |
+  | Ring burst    |   – | 300                      |
   | Charged Lance |   – | The game area's width    |
   | Mine layer    |   – | Contact with a laid mine |
 

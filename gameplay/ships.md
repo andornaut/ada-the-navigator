@@ -532,9 +532,9 @@ fighter's Multi-Laser fan is centred on its facing.
 | ------------- | ------------------: | ------------------------------------------------------------------------------------------------------------- |
 | Laser         | 337.5 / 375 / 412.5 | By level                                                                                                      |
 | Multi-Laser   |                 300 | The equipped level's fan, centred on the facing                                                               |
-| Rapid Missile |     375 / 450 / 525 | By level; its blast damages Ada                                                                               |
-| Heavy Missile |                 300 | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   |                 450 | Capital only; equipped-level pellet count, damage, range and fade                                             |
+| Rapid Missile | 337.5 / 375 / 412.5 | By level; its blast damages Ada                                                                               |
+| Heavy Missile |                 225 | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   |                 300 | Capital only; equipped-level pellet count, damage, range and fade                                             |
 | Phaser        |             Hitscan | 0.4 s fixed aim line along the facing before firing                                                           |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
@@ -543,9 +543,9 @@ these values:
 | Enemy-only weapon | Value         | Setting                                                                                                     |
 | ----------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
 | Ring burst        | Bolts         | 8, outward in a ring                                                                                        |
-| Ring burst        | Bolt speed    | 320 world units per second                                                                                  |
+| Ring burst        | Bolt speed    | 250 world units per second                                                                                  |
 | Ring burst        | Damage        | 1.5 each                                                                                                    |
-| Ring burst        | Reach         | Fixed 200 world units from the hull edge, where the bolts start                                             |
+| Ring burst        | Reach         | Fixed 300 world units from the hull edge, where the bolts start                                             |
 | Ring burst        | Fire interval | Hostile stations: 3 seconds in Andromeda, 2 seconds in Cartwheel and Phantom                                |
 | Mine layer        | Drop interval | 2 seconds in Cartwheel and Phantom                                                                          |
 | Mine layer        | Active mines  | At most 4 at a time                                                                                         |
