@@ -547,7 +547,7 @@ export function hardpointOffset(
 /** A hull weapon's own port on an interceptor, or undefined for another ship. */
 function hullPortOffset(
   definition: EnemyDefinition,
-  weapon: EnemyWeapon,
+  weapon: FireProfile["weapon"],
   state: EnemyState,
 ): Point | undefined {
   return (definition.assetKey ?? state.archetype) === "interceptor"
@@ -2098,7 +2098,7 @@ export function stepEnemy(
   const spawn = (
     origin: Point,
     turret: string | null,
-    weapon: EnemyWeapon,
+    weapon: FireProfile["weapon"],
     muzzleAim: Point,
     volley: number,
     port?: string,
