@@ -26,6 +26,8 @@ export const staticIcons = [
   "icon-shop-check",
   "icon-shop-engine-tuning",
   "icon-shop-engine-tuning-disabled",
+  "icon-shop-radar",
+  "icon-shop-radar-disabled",
   "icon-shop-shield",
   "icon-shop-shield-disabled",
   "icon-shop-ship-paint",
@@ -135,8 +137,6 @@ export const stagedIcons = [
   "icon-tow-20-disabled",
   "menu-disabled",
   "pause-disabled",
-  "icon-shop-radar",
-  "icon-shop-radar-disabled",
 ];
 
 const sheetIds = new Set([...staticIcons, ...jobsAndProjects, ...stagedIcons]);

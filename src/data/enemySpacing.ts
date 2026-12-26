@@ -19,7 +19,7 @@ export const SPACING_RADII: Readonly<Record<EnemyGeometryKey, number>> = {
   capitalBroad: 75,
   capitalCrossbow: 88,
   capitalForked: 91,
-  capitalManta: 82,
+  capitalManta: 91,
   capitalOutrigger: 81,
   fighter: 13,
   frigate: 63,

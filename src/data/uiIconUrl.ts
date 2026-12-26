@@ -64,6 +64,8 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   "icon-shop-check": "icons-12x8.svg",
   "icon-shop-engine-tuning": "icons-20x20.svg",
   "icon-shop-engine-tuning-disabled": "icons-20x20.svg",
+  "icon-shop-radar": "icons-20x20.svg",
+  "icon-shop-radar-disabled": "icons-20x20.svg",
   "icon-shop-shield": "icons-20x20.svg",
   "icon-shop-shield-disabled": "icons-20x20.svg",
   "icon-shop-ship-paint": "icons-20x20.svg",

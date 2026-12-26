@@ -245,8 +245,9 @@ describe("Cartwheel art", () => {
       });
     }
     const noses = storyNoses((craft) => json(cartwheelJets(craft)));
-    expect(noses["visitor-1"]).toEqual(noses["visitor-2"]);
-    expect(noses.miner![10]).toBeGreaterThan(noses["visitor-1"]![10]!);
+    // Each visitor reads its own craft's file.
+    expect(noses["visitor-1"]![0]).toBeCloseTo(14.851, 3);
+    expect(noses["visitor-2"]![0]).toBeCloseTo(13.797, 3);
     // A file without a full, well-formed nose array reads as none.
     const jets = json(cartwheelJets("miner")) as { nose: unknown[] };
     expect(readCraftNose({ ...jets, nose: jets.nose.slice(1) })).toBeUndefined();
