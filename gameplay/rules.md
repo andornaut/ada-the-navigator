@@ -1000,7 +1000,8 @@ along the route; the roster is in [Ships](ships.md#cartwheel-roster).
 Talking to Mica after the second ore deposit milestone makes Captain Claim,
 an uncrewed drone commander, eligible for an optional encounter. The carrier
 requires a safe site by a seeded ore field, clear of the mining hub's story
-route. If placement succeeds, the local map charts "Outrigger Carrier" as a
+route. It takes the nearest one within the first search distance below, or, if
+there is none, within the second. If placement succeeds, the local map charts "Outrigger Carrier" as a
 normal-flight waypoint and the reserved field's rocks stay unavailable until
 resolution. Other ore fields remain available. The docking story and hub
 holodisk purchase follow their existing steps independently of the encounter.
@@ -1010,6 +1011,11 @@ badge. It clears on disengagement and shows the recovered hull on re-entry.
 [Claim's exchange](player-copy.md#captain-claim-and-outrigger-carrier) covers the
 approach. The carrier keeps its Mine Layers until destruction.
 Existing mines expire or can be cleared as usual.
+
+| Value | Setting                                          | Used by       |
+| ----: | ------------------------------------------------ | ------------- |
+|  7500 | First search distance from the hub, world units  | Claim's field |
+| 12000 | Second search distance from the hub, world units | Claim's field |
 
 Destroy the carrier's hull to open the same seeded field for ordinary mining
 and replace the boss's map waypoint with "Ore field". Resolve the
@@ -1456,10 +1462,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   once it is within the reveal radius of a point where Ada has flown, by exact distance, the same
   test edge markers use; the fog's drawn cells may reach slightly farther. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
-  charts a landmark. Discovery caches never show on the map. The one exception is a destination a quest
+  charts a landmark. Discovery caches never show on the map. Two kinds of place show on the fog until Ada explores around them: a destination a quest
   step or story line has revealed, such as Andromeda's Hidden relay or an
-  [unfound story place](#unfound-story-place): its
-  icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
+  [unfound story place](#unfound-story-place), and a place Ada already knows
+  within 3000 of her flown path that the level 1 radar range leaves outside the explored area. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle
   (see the map table below) that the explored area covers, rounded down. The landmark pips count charted landmarks separately. An outline-only
   dashed circle marks this central progress area on the full-screen local map. It
