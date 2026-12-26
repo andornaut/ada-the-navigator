@@ -722,6 +722,7 @@ export function refreshScene(
     },
     interactionPanel,
     interactionPanel !== null && scene.model.dialogueContinues(interactionPanel),
+    state.dialogue !== null && !interactionPanel,
   );
   const flightGalaxy =
     (state.mode === "space" ? state.flight?.galaxy : undefined) ??

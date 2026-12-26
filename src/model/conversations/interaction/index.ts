@@ -56,6 +56,17 @@ interface InteractionFrame {
   readonly topicExit: ResolvedTopicExit | undefined;
 }
 
+/** The nearest page of the chain whose panel has a topic list, where the shown thread began. */
+function interactionThreadRoot(
+  frame: InteractionFrame | null | undefined,
+): InteractionFrame | undefined {
+  let root = frame ?? undefined;
+  while (root && !root.topicExit) {
+    root = root.origin;
+  }
+  return root;
+}
+
 function interactionAtOutcome({ copy, page }: InteractionFrame): boolean {
   return page.kind === "main" && page.index >= copy.lines.length - 1;
 }
@@ -116,7 +127,7 @@ function interactionNextPage(frame: InteractionFrame): InteractionPage | undefin
   if (page.kind === "main" && !interactionAtOutcome(frame)) {
     return { index: page.index + 1, kind: "main" };
   }
-  return undefined;
+  return page.kind === "main" && frame.panel.finished ? { kind: "topics" } : undefined;
 }
 
 function interactionNextAction(frame: InteractionFrame): "page" | "continue" | undefined {
@@ -170,6 +181,39 @@ function interactionTopicExit(copy: InteractionCopy): ResolvedTopicExit | undefi
   return undefined;
 }
 
+/** Whether a conversation has a topic list, which its story option's thread returns to. */
+export function hasTopicList(copy: InteractionCopy): boolean {
+  return interactionTopicExit(copy) !== undefined;
+}
+
+/**
+ * The copy of a conversation whose outcome is committed: its topic list, then every page of the
+ * story option's thread in a row. A page that only asked for a choice is passed over, and a
+ * holodisk's memory ends the thread.
+ */
+export function finishedConversation(
+  copies: readonly [InteractionCopy, ...InteractionCopy[]],
+  memory?: InteractionLine,
+): InteractionCopy {
+  const [{ party, topicExit, topics }] = copies;
+  return {
+    lines: [
+      ...copies.flatMap(({ end, lines }) => [
+        ...lines.filter(({ asks }) => !asks),
+        ...(end ? [end] : []),
+      ]),
+      ...(memory ? [memory] : []),
+    ],
+    party,
+    ...(topicExit && { topicExit }),
+    topics,
+  };
+}
+
+/** Names a read thread: a conversation's story option, or the topic the ids lead to. */
+const threadKey = (context: string, ...topics: readonly string[]): string =>
+  JSON.stringify([context, ...topics]);
+
 /**
  * Traverses presentation pages, where Previous goes to the current page's parent, and remembers
  * the continuation of outcomes already applied.
@@ -182,6 +226,8 @@ export class InteractionConversation {
     { id: string; next: InteractionFrame }
   >();
   private choosing: string | undefined;
+  /** The applying outcome's finished conversation opens on its end screen, not its topic list. */
+  private ending = false;
   private readonly completed = new Set<string>();
   private docked: string | undefined;
 
@@ -195,9 +241,13 @@ export class InteractionConversation {
       return;
     }
     const topicExit = interactionTopicExit(copy);
+    const { finished } = panel;
     // A panel opened by a choice on the live panel's page is that page's child.
-    const origin =
+    const opener =
       this.choosing && this.live && this.frame?.panel === this.live ? this.frame : undefined;
+    // A finished conversation takes the place of the panels it was read on.
+    const thread = finished && interactionThreadRoot(this.frame);
+    const origin = thread?.panel.context === panel.context ? thread.origin : opener;
     const next: InteractionFrame = {
       continues,
       copy,
@@ -206,13 +256,29 @@ export class InteractionConversation {
       panel,
       topicExit,
     };
-    if (origin && this.choosing) {
-      this.applied.set(origin.panel, { id: this.choosing, next });
+    const id = origin && (this.applied.get(origin.panel)?.id ?? this.choosing);
+    if (origin && id) {
+      this.applied.set(origin.panel, { id, next });
     } else {
       this.clearPage();
+      this.completed.delete(threadKey(panel.context));
     }
     this.live = panel;
-    this.frame = next;
+    this.frame =
+      finished && this.ending
+        ? { ...next, page: { index: copy.lines.length - 1, kind: "main" } }
+        : next;
+    // A conversation with its own topic list ends the thread that opened it.
+    const earlier = topicExit && interactionThreadRoot(origin);
+    if (earlier) {
+      this.completed.add(threadKey(earlier.panel.context));
+    }
+    if (finished) {
+      this.completed.add(threadKey(panel.context));
+      for (const topic of finished.read) {
+        this.completed.add(threadKey(panel.context, topic));
+      }
+    }
   }
 
   private get page(): InteractionPage {
@@ -238,6 +304,10 @@ export class InteractionConversation {
   }
 
   choose(id: string, apply: () => void): void {
+    this.applyChoice(id, this.copy?.end !== undefined, apply);
+  }
+
+  private applyChoice(id: string, ending: boolean, apply: () => void): void {
     if (!this.frame) {
       return;
     }
@@ -248,11 +318,32 @@ export class InteractionConversation {
       }
     } else if (!this.afterAppliedOutcome) {
       this.choosing = id;
+      this.ending = ending;
       try {
         apply();
       } finally {
         this.choosing = undefined;
+        this.ending = false;
       }
+    }
+  }
+
+  /** Whether the shown page is a story option's end screen with its outcome still to commit. */
+  get endDue(): boolean {
+    const frame = this.frame;
+    return (
+      frame !== null &&
+      !frame.continues &&
+      !this.afterAppliedOutcome &&
+      this.linearContinuation !== undefined &&
+      interactionThreadRoot(frame) !== undefined
+    );
+  }
+
+  /** Commits the outcome as the end screen first shows, and stays on that page. */
+  commitEnd(apply: () => void): void {
+    if (this.endDue) {
+      this.applyChoice("continue", true, apply);
     }
   }
 
@@ -303,7 +394,7 @@ export class InteractionConversation {
   private labelFor(frame: InteractionFrame): "done" | "next" | undefined {
     const action = interactionNextAction(frame);
     if (action === "page") {
-      return "next";
+      return interactionNextPage(frame)?.kind === "topics" ? "done" : "next";
     }
     if (action === "continue") {
       return frame.continues || this.applied.get(frame.panel)?.id === "continue" ? "next" : "done";
@@ -371,7 +462,24 @@ export class InteractionConversation {
   private topicKey(id: string): string {
     const ancestors =
       this.page.kind === "fork" ? this.page.thread.map(({ topic }) => topic.id) : [];
-    return JSON.stringify([this.panel?.context, ...ancestors, id]);
+    return threadKey(this.panel?.context ?? "", ...ancestors, id);
+  }
+
+  /** The ids of the topic list's topics read to their end. */
+  get readTopics(): string[] {
+    const { context } = this.panel ?? {};
+    return context === undefined
+      ? []
+      : (this.copy?.topics ?? [])
+          .map(({ id }) => id)
+          .filter((id) => this.completed.has(threadKey(context, id)));
+  }
+
+  /** Whether the shown topic list's story option has been read to its end screen. */
+  get completedTopicExit(): boolean {
+    return (
+      this.topicExitLabel !== undefined && this.completed.has(threadKey(this.panel?.context ?? ""))
+    );
   }
 
   completedTopic(id: string): boolean {
@@ -426,21 +534,29 @@ export class InteractionConversation {
     this.showPage(next);
   }
 
-  /** Leave material outcomes for explicit selection; Skip never marks a topic as read. */
-  skip(): void {
+  /**
+   * Goes to the thread's last page, or to the topic list a named action already opened, and takes
+   * a generic continuation there. Leaves material outcomes for explicit selection and never marks
+   * a topic as read.
+   */
+  skip(apply: () => void = () => {}): void {
     const from = this.frame;
     let next = from && this.applied.get(from.panel);
-    if (from && next) {
-      while (next) {
-        this.frame = { ...next.next };
-        next = this.applied.get(this.frame.panel);
+    while (next) {
+      this.frame = { ...next.next };
+      if (this.page.kind === "topics") {
+        return;
       }
+      next = this.applied.get(this.frame.panel);
     }
     if (this.copy && !this.atOutcome) {
       this.showPage({
         index: Math.max(0, this.copy.lines.length - 1),
         kind: "main",
       });
+    }
+    if (this.linearContinuation) {
+      this.applyChoice("continue", true, apply);
     }
   }
 
@@ -466,9 +582,11 @@ export class InteractionConversation {
     );
   }
 
-  /** The topic list's named action resumes a story panel toward its quest outcome. */
+  /** The topic list's unread story option resumes a story panel toward its quest outcome. */
   get routeTopicExit(): boolean {
-    return this.topicExitLabel !== undefined && this.category === "story";
+    return (
+      this.topicExitLabel !== undefined && this.category === "story" && !this.completedTopicExit
+    );
   }
 
   setDocked(docked: string | undefined): void {
@@ -510,6 +628,9 @@ export function interactionCopy(
   context: InteractionContext,
   panel: DialogueState,
 ): InteractionCopy {
+  if (panel.finished) {
+    return panel.finished.copy;
+  }
   const galaxy = typeof context === "number" ? context : context.galaxy;
   const chapter = /^andromeda:([A-Za-z]+)$/u.exec(panel.context)?.[1];
   if (
@@ -571,8 +692,15 @@ export function interactionCopy(
     ) {
       return {
         ...authored,
-        lines: [...authored.lines, { speaker: "Patch", text: SUNFLOWER_APPROACH_COPY.question }],
+        lines: [
+          ...authored.lines,
+          { asks: true, speaker: "Patch", text: SUNFLOWER_APPROACH_COPY.question },
+        ],
       };
+    }
+    if (authored.end) {
+      const { end, ...copy } = authored;
+      return { ...copy, lines: [...copy.lines, end] };
     }
     if (panel.context === "holodiskLead") {
       return { ...authored, lines: authored.lines.slice(0, 2), topics: [] };
@@ -590,6 +718,7 @@ export function interactionCopy(
   return {
     lines: [
       {
+        ...(panel.choices.length > 1 ? { asks: true as const } : {}),
         ...(inlineText ? { inlineText } : {}),
         speaker: narration ? "" : known ? name : "Astra",
         text: panel.text,

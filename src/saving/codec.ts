@@ -45,6 +45,7 @@ import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.
 import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
+import { ANDROMEDA_STATION_TOPICS } from "../model/andromeda/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
 import {
@@ -1110,6 +1111,23 @@ function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
     )
   );
 }
+const STATION_TALK_CONTEXTS: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
+  2: [HUB_STATION, CARTWHEEL_STORY_SHIPS.scenes.docking.line],
+  5: ANDROMEDA_STATION_TOPICS.map((topic) => `andromeda:${topic}`),
+};
+/** Each kept Talk names a station of the galaxy and one of its station conversations. */
+function stationTalks(galaxy: GalaxyNumber, value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([id, talk]) =>
+        namesSavedStation(ECONOMY, galaxy, id) &&
+        isRecord(talk) &&
+        STATION_TALK_CONTEXTS[galaxy]?.includes(String(talk.context)) === true &&
+        strings(talk.read),
+    )
+  );
+}
 /** Each paid amount is a whole number of Stardust toward one of the galaxy's projects, at most its cost. */
 function donations(galaxy: GalaxyNumber, value: unknown): value is Record<string, number> {
   return (
@@ -1610,6 +1628,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !donations(id as GalaxyNumber, p.donated) ||
     !validCartwheelProjectPricing(id, p.donated, p.cartwheelProjectPricing) ||
     !greetingCounts(id as GalaxyNumber, p.greetings) ||
+    (p.talks !== undefined && !stationTalks(id as GalaxyNumber, p.talks)) ||
     (p.lastCompletedStationJob !== undefined &&
       !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
     !chartedIds(id as GalaxyNumber, p.charted) ||

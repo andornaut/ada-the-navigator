@@ -625,9 +625,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const openExchange = menuButtons.get("exchange")!;
   const openTalk = menuButtons.get("talk");
   const deposit = menuButtons.get("deposit");
+  // Talk opens on the conversation due there. A finished one it keeps waits for a press, so the
+  // keeper's welcome shows on docking.
+  let talkOpen = false;
+  const talkDue = (): boolean => {
+    const panel = readTalk()?.panel;
+    return Boolean(panel && !panel.finished);
+  };
   const focusWelcome = () =>
     focusDefault(
-      openTalk && !openTalk.hidden
+      openTalk && !openTalk.hidden && talkDue()
         ? openTalk
         : !openShop.hidden
           ? openShop
@@ -1209,7 +1216,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (openTalk) {
       openTalk.hidden = visit === null;
     }
-    if (view === "card" && !talk?.render(visit)) {
+    talkOpen ||= talkDue();
+    if (view === "card" && !(talkOpen && talk?.render(visit))) {
       showWelcome();
     }
   };
@@ -1601,6 +1609,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (!openTalk || !readTalk()) {
       return;
     }
+    talkOpen = true;
     view = "card";
     render();
     focusTarget(openTalk);
@@ -1793,6 +1802,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       } else {
         releaseListGuards();
         talk?.reset();
+        talkOpen = false;
         closeConfirm();
       }
     },

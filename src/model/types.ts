@@ -1,5 +1,6 @@
 import type { ActivityId } from "../data/activities.ts";
 import type { CrystalFlag } from "../data/asteroidCatalog.ts";
+import type { InteractionCopy } from "../data/conversations.ts";
 import type { UpgradeWeapon } from "../data/economy.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
@@ -390,6 +391,11 @@ export interface GalaxyProgress {
    * greeting, then one more per later line (model/keepers.ts). Restart clears it.
    */
   greetings: Record<string, number>;
+  /**
+   * The last finished story conversation each station's Talk tab keeps, by station id: its opening
+   * dialogue context and the ids of the topics read. Restart clears it.
+   */
+  talks?: Record<string, { readonly context: string; readonly read: readonly string[] }>;
   /** The galaxy's holodisk is recovered and inserted into Astra's drive. */
   holodisk: boolean;
   /** The chapter's mandatory home opening has played. */
@@ -560,6 +566,11 @@ export interface DialogueState {
   text: string;
   choices: DialogueChoice[];
   context: string;
+  /**
+   * The conversation's outcome is committed and Ada can read it again from its topic list: the
+   * whole thread as plain pages, and the ids of the topics already read. Never saved.
+   */
+  finished?: { readonly copy: InteractionCopy; read: readonly string[] };
 }
 export interface GameState {
   /** Current save format; only the explicitly supported prior geography format migrates. */

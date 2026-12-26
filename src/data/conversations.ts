@@ -830,6 +830,8 @@ function displayChapterSpeaker(speaker: string): string {
 
 /** Use exchanges, keyed by runtime galaxy and dialogue context. */
 export interface InteractionLine {
+  /** The line only asks for the choice on its page, so a reread passes over it. */
+  readonly asks?: true;
   readonly inlineText?: DialogueText;
   readonly id?: string;
   readonly speaker: string;
@@ -855,6 +857,8 @@ export type InteractionTopic = {
 export interface InteractionCopy {
   readonly party: string;
   readonly lines: readonly InteractionLine[];
+  /** The end screen after the last line and any choice (gameplay/player-copy.md "End screens"). */
+  readonly end?: InteractionLine;
   readonly topicExit?: { readonly label: string; readonly target: string };
   readonly topics: readonly InteractionTopic[];
 }
@@ -1004,6 +1008,14 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     ],
   },
   "1.grower": {
+    end: {
+      speaker: "Astra",
+      ...authoredDialogue(
+        "The ",
+        { icon: "cargo", text: "food" },
+        " is aboard. Let's take it to the workshop.",
+      ),
+    },
     lines: [
       {
         speaker: "Clover",
@@ -1084,6 +1096,14 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     ],
   },
   "1.salvager": {
+    end: {
+      speaker: "Astra",
+      ...authoredDialogue(
+        "The ",
+        { icon: "cargo", text: "spare parts" },
+        " are aboard. Let's take them to the workshop.",
+      ),
+    },
     lines: [
       {
         speaker: "Ada",
@@ -1145,6 +1165,14 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     ],
   },
   "1.workshop": {
+    end: {
+      speaker: "Astra",
+      ...authoredDialogue(
+        "The ",
+        { icon: "cargo", text: "tool kit" },
+        " is aboard. Let's take it to the salvagers.",
+      ),
+    },
     lines: [
       {
         speaker: "Ada",

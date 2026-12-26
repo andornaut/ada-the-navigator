@@ -22,6 +22,8 @@ export interface StationTalkVisit {
   readonly continues?: boolean;
   readonly panel: DialogueState | null;
   readonly choose: (panel: DialogueState, id: string) => void;
+  /** Keeps the ids of the topics read in a finished conversation. */
+  readonly readTopics: (panel: DialogueState, read: readonly string[]) => void;
 }
 
 /**
@@ -80,7 +82,29 @@ export function createStationTalk(
     }
     return true;
   };
-  const draw = (visit: StationTalkVisit) => {
+  const draw = (visit: StationTalkVisit): void => {
+    const apply = (id: string) => () => {
+      const live = readVisit();
+      if (live?.stationId === visit.stationId && live.panel && live.panel === visit.panel) {
+        live.choose(live.panel, id);
+        const next = readVisit();
+        if (next?.stationId === visit.stationId) {
+          update(next);
+        }
+      }
+    };
+    if (state.endDue) {
+      state.commitEnd(apply("continue"));
+      const next = readVisit();
+      if (next?.panel && next.panel !== visit.panel) {
+        draw(next);
+        return;
+      }
+    }
+    const read = state.readTopics;
+    if (visit.panel?.finished && read.length > visit.panel.finished.read.length) {
+      visit.readTopics(visit.panel, read);
+    }
     clearActions();
     // The choices, on the panel's choice stack, and the page's Previous and Next.
     const choices: HTMLButtonElement[] = [];
@@ -146,17 +170,7 @@ export function createStationTalk(
       }
       choices.push(button);
     };
-    const choose = (id: string) =>
-      state.choose(id, () => {
-        const live = readVisit();
-        if (live?.stationId === visit.stationId && live.panel && live.panel === visit.panel) {
-          live.choose(live.panel, id);
-          const next = readVisit();
-          if (next?.stationId === visit.stationId) {
-            update(next);
-          }
-        }
-      });
+    const choose = (id: string) => state.choose(id, apply(id));
     if (state.hasPrevious) {
       add(CONTENT.labels.previous, () => state.previous(), "start");
     }
@@ -174,13 +188,13 @@ export function createStationTalk(
         state.topicExitLabel,
         state.topicExitAction(),
         "choice",
-        true,
-        undefined,
+        !state.completedTopicExit,
+        state.completedTopicExit ? "completed" : undefined,
         false,
         state.routeTopicExit,
       );
     } else if (state.nextAction === "page") {
-      add(CONTENT.labels.next, () => state.advance(), "end", true);
+      add(CONTENT.labels[state.forwardLabel!], () => state.advance(), "end", true);
     } else if (state.nextAction === "continue") {
       add(CONTENT.labels[state.forwardLabel!], () => choose("continue"), "end", true);
     } else {

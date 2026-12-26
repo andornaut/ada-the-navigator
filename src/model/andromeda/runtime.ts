@@ -183,6 +183,17 @@ function dialogue(context: ChapterContext, id: AndromedaConversationId): Dialogu
   };
 }
 
+/** The panel of the Wick or Pip exchange a dialogue context names. */
+export function andromedaPanel(
+  chapter: ChapterContext,
+  context: string,
+): DialogueState | undefined {
+  const id = /^andromeda:([A-Za-z]+)$/u.exec(context)?.[1];
+  return id && Object.hasOwn(ANDROMEDA_CONVERSATIONS, id)
+    ? dialogue(chapter, id as AndromedaConversationId)
+    : undefined;
+}
+
 function relevant(progress: GalaxyProgress, id: AndromedaConversationId): boolean {
   switch (id) {
     case "arrival":

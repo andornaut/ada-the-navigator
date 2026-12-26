@@ -86,7 +86,7 @@ function continueStationTalk(model: GameModel, station: string, context: string)
   expect(panel?.presentation?.category).toBe("story");
   expect(panel?.choices.map(({ id }) => id)).toEqual(["continue"]);
   model.chooseStationTalk(panel!, "continue");
-  expect(model.stationTalk).toEqual({ panel: null, stationId: station });
+  expect(model.stationTalk?.panel).toMatchObject({ choices: [], context, finished: { read: [] } });
   model.undock();
 }
 
@@ -442,7 +442,7 @@ describe("mounted Andromeda chapter", () => {
     resumed.chooseStationTalk(next, "continue");
     expect(resumed.state.progress[5].stage).toBe(1);
     expect(resumed.state.dialogue).toBeNull();
-    expect(resumed.stationTalk).toEqual({ panel: null, stationId: station.id });
+    expect(resumed.stationTalk?.panel?.finished).toBeDefined();
     resumed.chooseStationTalk(next, "continue");
     expect(resumed.state.progress[5].stage).toBe(1);
     expect(relaunch(CONTENT, resumed.save()).stationTalk).toEqual(resumed.stationTalk);

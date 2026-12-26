@@ -4613,13 +4613,17 @@ export function batchCaptures(ctx) {
     await expectDialogueBadgeIcon(card.locator(".ada-story-tab:visible"), "map-destination");
     await ctx.pageShot("salvagers-yard-2-workshop.png");
     // Each page's primary button reads on: Next through the lines, the topic page's exit to the
-    // repair, then Next closes the exchange.
+    // repair, then Done back to the topic list, which has none and closes with X.
     const advance = card.locator('button[data-ui-button-role="primary"]:visible');
     const readCard = async (pages) => {
       if (!(await card.isVisible())) {
         return;
       }
       assert.ok(pages > 0, "The workshop's card closes within twelve pages");
+      if ((await advance.count()) === 0) {
+        await card.locator('[data-action="conversation-close"]').click();
+        return;
+      }
       await advance.first().click();
       await page.waitForTimeout(250);
       await readCard(pages - 1);

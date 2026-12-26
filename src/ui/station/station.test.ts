@@ -23,6 +23,7 @@ import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import type { DialogueState, JobOffer } from "../../model/types.ts";
+import { finishedPanel } from "../../testing/topicConversations.ts";
 import {
   ADA_ACTION_HOLD_MS,
   ADA_LEGACY_CLICK_MS,
@@ -1957,16 +1958,19 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     text: "Wick",
     title: "Wick",
   };
-  const dent: DialogueState = { ...arrival, context: "andromeda:dent" };
-  let live: DialogueState | null = arrival;
-  const choose = vi.fn((panel: DialogueState) => {
-    live = panel === arrival ? dent : null;
+  const context = { galaxy: 5, progress: { stage: 0 } };
+  let live = arrival;
+  const choose = vi.fn(() => {
+    live = finishedPanel(context, arrival);
+  });
+  const readTopics = vi.fn((panel: DialogueState, read: readonly string[]) => {
+    panel.finished!.read = read;
   });
   const f = stationWithTalk(() => ({
     choose,
-    context: { galaxy: 5, progress: { stage: 0 } },
-    continues: live === arrival,
+    context,
     panel: live,
+    readTopics,
     stationId: "station:0,0",
   }));
   f.station.setOpen(true);
@@ -2000,12 +2004,12 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   );
   // The same Previous and Next show on the topic's page.
   expect(f.button("Previous")).toBe(f.panel.paging.previous);
-  expect(f.button("Next")).toBe(next);
+  expect(f.button("Done")).toBe(next);
   expect(next.getAttribute("data-ui-button-role")).toBe("primary");
   expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([false, false]);
   expect(f.button("Previous").getAttribute("data-ui-button-role")).toBe("secondary");
-  expect(f.doc.activeElement).toBe(f.button("Next"));
-  f.press(f.button("Next"));
+  expect(f.doc.activeElement).toBe(next);
+  f.press(next);
   const completed = f.button("What do beacons do?");
   expect(completed.getAttribute("aria-label")).toBe("What do beacons do?, Topic completed");
 
@@ -2029,38 +2033,55 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "story",
   );
   f.press(f.button("Next"));
-  f.press(f.button("Next"));
+  expect(choose).not.toHaveBeenCalled();
+  // The end screen commits the outcome as it shows, and Done returns to the topic list.
   f.press(f.button("Next"));
   expect(choose).toHaveBeenCalledExactlyOnceWith(arrival, "continue");
-  expect(f.panel.showLine).toHaveBeenLastCalledWith(
-    "Ada",
-    "This beacon isn't shot. It's dented, like something bumped into it.",
-    "story",
-  );
-  f.press(f.button("Previous"));
   expect(f.panel.showLine).toHaveBeenLastCalledWith("Ada", "I'll look at the beacon.", "story");
+  expect(readTopics).toHaveBeenLastCalledWith(live, ["beacon-purpose"]);
+  f.press(f.button("Done"));
+  const labels = () => [...f.panel.choices.children].map((row) => row.getAttribute("aria-label"));
+  const read = [
+    "What do beacons do?, Topic completed",
+    "What's happening to the ships?, Topic completed",
+  ];
+  expect(labels()).toEqual(read);
+  expect(f.button("What's happening to the ships?").classList.contains("ada-story-route")).toBe(
+    false,
+  );
+  f.press(f.button("What's happening to the ships?"));
   f.press(f.button("Next"));
-  const previousVisit = f.button("Done");
-  f.press(previousVisit);
-  expect(choose).toHaveBeenCalledTimes(2);
+  f.press(f.button("Next"));
+  f.press(f.button("Done"));
+  expect(choose).toHaveBeenCalledOnce();
+
+  // The next docking opens on the keeper and leaves the finished conversation behind Talk.
   f.press(f.action("undock"));
   expect(f.undock).toHaveBeenCalledOnce();
   f.station.setOpen(false);
-  live = arrival;
   f.station.setOpen(true);
-  // The reopened visit starts at its topic list with no topic read.
+  expect(f.panel.showLine).toHaveBeenLastCalledWith(
+    { displayName: "Slate", portraitName: "Slate" },
+    "Greeting",
+  );
+  expect(f.doc.activeElement).toBe(f.action("open-shop"));
+  f.press(talk);
+  expect(labels()).toEqual(read);
   expect(f.button("Previous")).toBeUndefined();
-  expect(f.button("What do beacons do?").getAttribute("aria-label")).toBeNull();
-  // One stable Next serves every visit: the reopened visit's answer page now owns it.
-  f.press(f.button("What do beacons do?"));
-  expect(f.button("Next")).toBe(previousVisit);
-  expect(choose).toHaveBeenCalledTimes(2);
 });
 
 it("keeps the keeper name on the Talk pane and removes Talk eligibility when the caller withdraws it", () => {
   let eligible = true;
   const f = stationWithTalk(() =>
-    eligible ? { choose: vi.fn(), context: 5, panel: null, stationId: "station:0,0" } : null,
+    eligible
+      ? {
+          choose: vi.fn(),
+          context: 5,
+          panel: null,
+          readTopics: vi.fn(),
+          stationId: "station:0,0",
+        }
+      : null,
   );
   f.station.setOpen(true);
   const talk = f.action("open-talk");
@@ -2081,6 +2102,7 @@ it("requires actual docked services before reading a Talk offer", () => {
     choose: vi.fn(),
     context: 5,
     panel: null,
+    readTopics: vi.fn(),
     stationId: "station:0,0",
   }));
   const f = stationWithTalk(readTalk, () => null);

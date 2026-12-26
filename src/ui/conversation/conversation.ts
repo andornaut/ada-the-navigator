@@ -614,10 +614,7 @@ export function createInteractionCard(
               if (!state.canSkip) {
                 return;
               }
-              state.skip();
-              if (state.linearContinuation) {
-                options.skip();
-              }
+              state.skip(options.skip);
               draw();
             },
           }
@@ -669,12 +666,14 @@ export function createInteractionCard(
   let signature = "";
   let presentation: DialogueState["presentation"];
   let checkedAttached = false;
-  const hide = () => {
+  const hide = (waiting = false) => {
     writeHidden(modal, true);
     leaveView?.();
     leaveView = undefined;
     returnFocus = null;
-    state.hide();
+    if (!waiting) {
+      state.hide();
+    }
     signature = "";
   };
   const disposePageActions = () => {
@@ -695,6 +694,7 @@ export function createInteractionCard(
     [paging.next, paging.previous].find((button) => !button.hidden) ??
     null;
   const draw = (reveal = false): void => {
+    state.commitEnd(() => options.choose("continue"));
     const nextActions: typeof actions = [];
     const choices: HTMLButtonElement[] = [];
     // The page's Previous and Next, on the panel's stable buttons.
@@ -769,9 +769,16 @@ export function createInteractionCard(
         );
       }
       if (state.topicExitLabel) {
-        add(state.topicExitLabel, state.topicExitAction(), true, undefined, state.routeTopicExit);
+        const completed = state.completedTopicExit;
+        add(
+          state.topicExitLabel,
+          state.topicExitAction(),
+          !completed,
+          completed ? "completed" : undefined,
+          state.routeTopicExit,
+        );
       } else if (state.nextAction === "page") {
-        navigation.next = page(CONTENT.labels.next, () => state.advance());
+        navigation.next = page(CONTENT.labels[state.forwardLabel!], () => state.advance());
       } else if (state.nextAction === "continue") {
         navigation.next = page(CONTENT.labels[state.forwardLabel!], () =>
           state.choose("continue", () => options.choose("continue")),
@@ -831,7 +838,6 @@ export function createInteractionCard(
     }
   };
   const close = (): void => {
-    state.skip();
     options.close();
     draw();
   };
@@ -866,7 +872,13 @@ export function createInteractionCard(
       modal.remove();
     },
     isOpen: () => !modal.hidden,
-    show(nextContext: InteractionContext, panel: DialogueState | null, continues = false) {
+    /** `waiting` hides the card under a story scene its conversation opened, and keeps its pages. */
+    show(
+      nextContext: InteractionContext,
+      panel: DialogueState | null,
+      continues = false,
+      waiting = false,
+    ) {
       if (disposed) {
         return;
       }
@@ -878,7 +890,7 @@ export function createInteractionCard(
             : null;
       }
       if (!panel) {
-        hide();
+        hide(waiting);
         return;
       }
       if (!checkedAttached && modal.isConnected) {

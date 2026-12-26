@@ -22,6 +22,7 @@ export {
   andromedaCourierActor,
   andromedaCourierMarkers,
   andromedaObjectiveIndex,
+  andromedaPanel,
   andromedaStationTopic,
   chooseAndromeda,
   takeAndromedaCourierWarning,

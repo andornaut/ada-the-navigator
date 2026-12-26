@@ -7,8 +7,12 @@ import { DIALOGUE_CHOICE_STACK_CLASS } from "@andornaut/game-kit/runtime/web/ui/
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
+import { ECONOMY } from "../../data/economy.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import { ANDROMEDA_STATION_TOPICS } from "../../model/andromeda/index.ts";
+import { worldNearestSettlerStation } from "../../model/andromeda/places/index.ts";
+import { ensureStation } from "../../model/flight/index.ts";
+import { GameModel } from "../../model/game/index.ts";
 import {
   type DialogueState,
   type InteractionContext,
@@ -16,8 +20,11 @@ import {
   interactionCopy,
   isCartwheelDockingTalkPage,
 } from "../../model/index.ts";
+import { flightStationContext } from "../../model/stations/index.ts";
 import { HUB_STATION } from "../../model/stations/primary/index.ts";
-import { topicConversationVisits } from "../../testing/topicConversations.ts";
+import { SAVE_RESTORE } from "../../saving/index.ts";
+import { supportEntropy } from "../../testing/launch.ts";
+import { finishedPanel, topicConversationVisits } from "../../testing/topicConversations.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
@@ -30,7 +37,7 @@ import {
   storyTabColour,
 } from "../dialoguePortraits.ts";
 import * as refusal from "../refusal.ts";
-import { createStationTalk } from "../station/stationTalk.ts";
+import { createStationTalk, type StationTalkVisit } from "../station/stationTalk.ts";
 import { createConversationBox, createInteractionCard } from "./conversation.ts";
 
 const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
@@ -717,7 +724,7 @@ describe("shared Earth and space dialogue presentation", () => {
     expect(choose).not.toHaveBeenCalled();
 
     button("Who flies here?")!.click();
-    button("Next")!.click();
+    button("Done")!.click();
     expect(paragraph()).toBe(greeting);
     expect(button("Previous")).toBeUndefined();
     const completed = parent
@@ -758,8 +765,56 @@ describe("shared Earth and space dialogue presentation", () => {
     expect(quest()).toBe("story");
     button("Who flies here?").click();
     expect(quest()).toBeUndefined();
-    button("Next").click();
+    button("Done").click();
     expect(quest()).toBe("story");
+    interaction.dispose();
+  });
+
+  it("commits a listed conversation as its end screen shows and returns it to its list", () => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const panel: DialogueState = {
+      choices: [{ id: "continue", label: CONTENT.labels.continue }],
+      context: "grower",
+      presentation: { category: "story" },
+      text: "",
+      title: "Grower",
+    };
+    const choose = vi.fn(() => interaction.show(1, finishedPanel(1, panel)));
+    const close = vi.fn(() => interaction.show(1, null));
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+      choose,
+      close,
+      reducedMotion: () => false,
+      skip: choose,
+    });
+    const button = (label: string) =>
+      parent
+        .all()
+        .find(
+          (node) => node.tag === "button" && !node.hidden && node.textContent?.startsWith(label),
+        )!;
+    const text = () =>
+      parent.all().find((node) => node.className.split(" ").includes("ada-story-paragraph"))!
+        .textContent;
+    interaction.show(1, panel);
+    button("Ask who can help").click();
+    button("Skip").click();
+    expect(choose).toHaveBeenCalledOnce();
+    expect(text()).toBe("The food is aboard. Let's take it to the workshop.");
+    button("Done").click();
+    const story = button("Ask who can help");
+    expect(story.getAttribute("aria-label")).toBe("Ask who can help, Topic completed");
+    expect(story.className).not.toContain("ada-story-route");
+    story.click();
+    button("Skip").click();
+    button("Done").click();
+    expect(choose).toHaveBeenCalledOnce();
+    interaction.back();
+    expect(interaction.isOpen()).toBe(false);
+    interaction.show(1, panel);
+    expect(button("Ask who can help").getAttribute("aria-label")).toBeNull();
     interaction.dispose();
   });
 
@@ -1497,7 +1552,7 @@ it("keeps a refused Interaction Close under the caller's policy without choosing
 describe("Station Talk task glyph", () => {
   // Talk marks a task line with data-quest for its speaker tab's glyph; it draws no task colour.
   /** The Station card's dialogue panel driven by Talk, as station.ts mounts it. */
-  const stationTalk = (panel: DialogueState, progress: { stage: number } = { stage: 0 }) => {
+  const mountTalk = (visit: () => StationTalkVisit) => {
     setup();
     const parent = connectedParent();
     fixtureActionRoot(parent);
@@ -1507,14 +1562,7 @@ describe("Station Talk task glyph", () => {
     );
     const card = createDialoguePanel({ paging: talkPaging, title: "Station" });
     parent.append(card.card as unknown as Element);
-    let live: DialogueState | null = panel;
     const greet = () => card.showLine({ displayName: "Slate", portraitName: "Slate" }, "Greeting");
-    const visit = () => ({
-      choose: vi.fn(),
-      context: { galaxy: 5, progress },
-      panel: live,
-      stationId: "station:0,0",
-    });
     const talk = createStationTalk(
       parent as unknown as HTMLElement,
       card,
@@ -1533,7 +1581,20 @@ describe("Station Talk task glyph", () => {
     const button = (label: string) =>
       parent
         .all()
-        .find((node) => node.tag === "button" && !node.hidden && node.textContent === label)!;
+        .find(
+          (node) => node.tag === "button" && !node.hidden && node.textContent?.startsWith(label),
+        )!;
+    return { button, card, render };
+  };
+  const stationTalk = (panel: DialogueState, progress: { stage: number } = { stage: 0 }) => {
+    let live: DialogueState | null = panel;
+    const { button, card, render } = mountTalk(() => ({
+      choose: vi.fn(),
+      context: { galaxy: 5, progress },
+      panel: live,
+      readTopics: vi.fn(),
+      stationId: "station:0,0",
+    }));
     return {
       button,
       end: () => {
@@ -1543,6 +1604,45 @@ describe("Station Talk task glyph", () => {
       quest: () => card.card.dataset.quest,
     };
   };
+
+  it("returns from Wick's story option to his other questions at a Galaxy 4 station", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.unlocked = [1, 5];
+    model.startGalaxy(5);
+    model.state.dialogue = null;
+    const flight = model.state.flight!;
+    const site = worldNearestSettlerStation(flightStationContext(flight), ECONOMY, flight.player);
+    ensureStation(CONTENT, site.id, flight);
+    Object.assign(flight.player, { x: site.x, y: site.y });
+    model.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    model.interact();
+    expect(model.state.docked).toBe(site.id);
+    const { button } = mountTalk(() => ({
+      ...model.stationTalk!,
+      choose: (panel, id) => model.chooseStationTalk(panel, id),
+      context: { docked: site.id, galaxy: 5, progress: model.state.progress[5] },
+      readTopics: (panel, read) => model.readStationTopics(panel, read),
+    }));
+
+    button("What's happening to the ships?").click();
+    button("Next").click();
+    expect(model.state.progress[5].stage).toBe(0);
+    button("Next").click();
+    // The last line commits the outcome as it shows.
+    expect(model.state.progress[5].stage).toBe(1);
+    button("Done").click();
+
+    const story = button("What's happening to the ships?");
+    expect(story.getAttribute("aria-label")).toContain("Topic completed");
+    expect(story.className).not.toContain("ada-story-route");
+    button("What do beacons do?").click();
+    button("Done").click();
+    expect(button("What do beacons do?").getAttribute("aria-label")).toContain("Topic completed");
+    expect(model.state.progress[5].talks).toEqual({
+      [site.id]: { context: "andromeda:arrival", read: ["beacon-purpose"] },
+    });
+  });
+
   const continuePanel = (
     context: string,
     category: NonNullable<DialogueState["presentation"]>["category"],
@@ -1630,7 +1730,13 @@ const stationTalkVisits = (): { context: InteractionContext; panel: DialogueStat
   ];
 };
 it("fits the authored dialogue choices within the available rows", () => {
-  const visits = [...stationTalkVisits(), ...topicConversationVisits()];
+  const live = [...stationTalkVisits(), ...topicConversationVisits()];
+  const visits = [
+    ...live,
+    ...live
+      .filter(({ context, panel }) => interactionCopy(context, panel).topics.length)
+      .map(({ context, panel }) => ({ context, panel: finishedPanel(context, panel) })),
+  ];
   let pages = 0;
   for (const { context, panel } of visits) {
     const copy = interactionCopy(context, panel);

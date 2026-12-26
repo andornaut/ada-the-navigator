@@ -608,14 +608,14 @@ export function buildScene(scene: UiContext): void {
         if (!next) {
           break;
         }
-        scene.model.choose(next);
+        scene.model.converse(next);
         if (scene.model.state.dialogue === panel) {
           break;
         }
       }
     });
   const interaction = createInteractionCard(scene.controls.overlay, {
-    choose: (id) => apply(() => scene.model.choose(id)),
+    choose: (id) => apply(() => scene.model.converse(id)),
     close: () => apply(() => scene.model.closeInteraction()),
     reducedMotion: () => scene.controls.reducedMotion(),
     skip: finishConversation,
@@ -809,6 +809,8 @@ export function buildScene(scene: UiContext): void {
               progress: progress[flight.galaxy],
             },
             continues: visit.panel !== null && scene.model.dialogueContinues(visit.panel),
+            readTopics: (panel, read) =>
+              apply(() => scene.model.readStationTopics(panel, read), { preserveInput: true }),
           }
         : null;
     },

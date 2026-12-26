@@ -33,6 +33,8 @@ import {
   type ConversationLine,
   CONVERSATIONS,
   INTERACTION_COPY,
+  type InteractionCopy,
+  type InteractionLine,
   MAPPED_PLACE_RETURN_LINE,
   MARLO_FLIGHT_COPY,
   type Mood,
@@ -113,6 +115,7 @@ import {
 } from "../activities.ts";
 import {
   ANDROMEDA_REDACT,
+  andromedaPanel,
   andromedaStationTopic,
   chooseAndromeda,
   clearCourierPatrol,
@@ -123,7 +126,6 @@ import {
   stepCourierRun,
   takeAndromedaCourierWarning,
   takeAndromedaSearchLine,
-  useAndromeda,
 } from "../andromeda/index.ts";
 import { bossPursuit } from "../bossPursuit.ts";
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
@@ -147,6 +149,11 @@ import {
   type PoiConfirmation,
   speakerName,
 } from "../conversations/flight/index.ts";
+import {
+  finishedConversation,
+  hasTopicList,
+  interactionCopy,
+} from "../conversations/interaction/index.ts";
 import { worldInCurrent } from "../currents.ts";
 import { carriesStardust, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
@@ -855,6 +862,15 @@ export class GameModel {
     readonly flight: FlightState;
     readonly stationId: string;
     readonly panel: DialogueState;
+  } | null = null;
+  /**
+   * The conversation with a topic list that Ada is reading: the copy of each of its panels so far,
+   * and the panel or scene marker its last choice opened.
+   */
+  private thread: {
+    readonly copies: readonly [InteractionCopy, ...InteractionCopy[]];
+    readonly next: DialogueState | null;
+    readonly root: DialogueState;
   } | null = null;
   /** A docked station's shop, projects, exchange and paints (dockedServices.ts). */
   private readonly dockedServices = new DockedServices({
@@ -3919,7 +3935,10 @@ export class GameModel {
   selectPaint(scheme: string): boolean {
     return this.dockedServices.selectPaint(scheme);
   }
-  /** The berth and committed story state reconstruct the due panel on Continue. */
+  /**
+   * The docked station's Talk: the conversation due there, rebuilt from the berth and committed
+   * story state on Continue, else the finished one the station keeps, else none.
+   */
   get stationTalk(): { readonly stationId: string; readonly panel: DialogueState | null } | null {
     const { docked, flight } = this.state;
     if (
@@ -3931,50 +3950,93 @@ export class GameModel {
     ) {
       return null;
     }
+    const due = this.dueStationTalk(flight, docked);
+    const kept = due === undefined ? this.current.talks?.[docked] : undefined;
+    const context = due ?? kept?.context;
+    const visit = this.stationTalkVisit;
+    if (
+      visit?.flight !== flight ||
+      visit.stationId !== docked ||
+      visit.panel.context !== context ||
+      Boolean(visit.panel.finished) !== Boolean(kept)
+    ) {
+      const panel = context === undefined ? null : this.stationTalkPanel(context, flight);
+      this.stationTalkVisit = panel && {
+        flight,
+        panel: kept ? this.finishedStationTalk(kept.read, flight, panel) : panel,
+        stationId: docked,
+      };
+    }
+    return { panel: this.stationTalkVisit?.panel ?? null, stationId: docked };
+  }
+
+  /** The dialogue context of the story conversation due at a docked station. */
+  private dueStationTalk(flight: FlightState, docked: string): string | undefined {
     if (flight.galaxy === 2 && docked === HUB_STATION) {
       const scene = readyHubDockingScene(this.state);
-      const key = scene
+      return scene
         ? (scene.talkPage ?? CARTWHEEL_STORY_SHIPS.scenes.docking.line)
         : !hubSceneDue(this.state) && hubIntroductionDue(this.current)
           ? HUB_STATION
           : undefined;
-      const entry = key && this.chapter.dialogue[key];
-      if (!key || !entry) {
-        return { panel: null, stationId: docked };
-      }
-      if (
-        this.stationTalkVisit?.flight !== flight ||
-        this.stationTalkVisit.stationId !== docked ||
-        this.stationTalkVisit.panel.context !== key
-      ) {
-        this.stationTalkVisit = {
-          flight,
-          panel: chapterDialogue(this.dialoguePanel(key, entry.text, entry.speaker)),
-          stationId: docked,
-        };
-      }
-      return { panel: this.stationTalkVisit.panel, stationId: docked };
     }
-    if (flight.galaxy !== 5) {
-      return { panel: null, stationId: docked };
+    const topic = andromedaStationTopic(
+      { content: this.content, flight, progress: this.current },
+      docked,
+    );
+    return topic && `andromeda:${topic}`;
+  }
+
+  private stationTalkPanel(context: string, flight: FlightState): DialogueState | null {
+    const panel = andromedaPanel(
+      { content: this.content, flight, progress: this.current },
+      context,
+    );
+    if (panel) {
+      return chapterDialogue(panel);
     }
-    const context = { content: this.content, flight, progress: this.current };
-    const topic = andromedaStationTopic(context, docked);
-    if (!topic) {
+    const entry = this.chapter.dialogue[context];
+    return entry ? chapterDialogue(this.dialoguePanel(context, entry.text, entry.speaker)) : null;
+  }
+
+  /** A kept Talk conversation, rebuilt from its opening panel and the panels that follow it. */
+  private finishedStationTalk(
+    read: readonly string[],
+    flight: FlightState,
+    root: DialogueState,
+  ): DialogueState {
+    const context = { galaxy: flight.galaxy, progress: this.current };
+    const copies: [InteractionCopy, ...InteractionCopy[]] = [interactionCopy(context, root)];
+    let next = this.chapter.dialogue[root.context]?.then;
+    while (next) {
+      const panel = this.stationTalkPanel(next, flight);
+      if (panel) {
+        copies.push(interactionCopy(context, panel));
+      }
+      next = this.chapter.dialogue[next]?.then;
+    }
+    return { ...root, choices: [], finished: { copy: finishedConversation(copies), read } };
+  }
+
+  /** The docked station's Talk tab keeps the story conversation Ada finished there. */
+  private keepStationTalk(context: string): void {
+    const { docked } = this.state;
+    if (docked) {
+      this.current.talks = { ...this.current.talks, [docked]: { context, read: [] } };
       this.stationTalkVisit = null;
-      return { panel: null, stationId: docked };
     }
-    if (
-      this.stationTalkVisit?.flight !== flight ||
-      this.stationTalkVisit.stationId !== docked ||
-      this.stationTalkVisit.panel.context !== `andromeda:${topic}`
-    ) {
-      const panel = useAndromeda(context, docked)?.dialogue;
-      this.stationTalkVisit = panel
-        ? { flight, panel: chapterDialogue(panel), stationId: docked }
-        : null;
+  }
+
+  /** Records the topics read in the kept Talk conversation, whose checkmarks are saved. */
+  readStationTopics(panel: DialogueState, read: readonly string[]): void {
+    const { docked } = this.state;
+    if (docked && panel.finished && this.stationTalk?.panel === panel) {
+      panel.finished.read = read;
+      this.current.talks = {
+        ...this.current.talks,
+        [docked]: { context: panel.context, read },
+      };
     }
-    return { panel: this.stationTalkVisit?.panel ?? null, stationId: docked };
   }
 
   chooseStationTalk(panel: DialogueState, id: string): void {
@@ -3997,7 +4059,7 @@ export class GameModel {
     ) {
       this.current.introduced = true;
       this.current.stage = Math.max(1, this.current.stage);
-      this.stationTalkVisit = null;
+      this.keepStationTalk(panel.context);
       return;
     }
     const scene = readyHubDockingScene(this.state);
@@ -4009,9 +4071,9 @@ export class GameModel {
       if (isCartwheelDockingTalkPage(next)) {
         scene.talkPage = next;
       } else if (panel.context === "approachThanks") {
-        this.stationTalkVisit = null;
         scene.lineDue = false;
         delete scene.talkPage;
+        this.keepStationTalk(CARTWHEEL_STORY_SHIPS.scenes.docking.line);
       }
       return;
     }
@@ -4026,8 +4088,8 @@ export class GameModel {
             id,
           );
           if (result) {
-            this.stationTalkVisit = null;
             this.applyChapterResult(result);
+            this.keepStationTalk(panel.context);
           }
         },
       );
@@ -6066,6 +6128,10 @@ export class GameModel {
   closeInteraction(): void {
     const dialogue = this.state.dialogue;
     const flight = this.state.flight;
+    if (dialogue?.finished) {
+      this.state.dialogue = null;
+      return;
+    }
     if (!dialogue || !flight || dialogue.context === HOLODISK_MOMENT || this.suspendedInteraction) {
       return;
     }
@@ -7780,6 +7846,45 @@ export class GameModel {
     );
   }
 
+  /**
+   * Takes a conversation card's choice (choose), and keeps a conversation with a topic list open
+   * at that list once its outcome is committed (gameplay/rules.md "Returning to the topic list").
+   */
+  converse(id: string): void {
+    const panel = this.state.dialogue;
+    const { flight } = this.state;
+    if (!panel || !flight) {
+      return;
+    }
+    // Read before the choice, whose outcome can change the lines.
+    const copy = interactionCopy({ galaxy: flight.galaxy, progress: this.current }, panel);
+    const before = this.thread?.next === panel ? this.thread : null;
+    this.choose(id);
+    const next = this.state.dialogue;
+    if (next === panel) {
+      return;
+    }
+    this.thread = hasTopicList(copy)
+      ? { copies: [copy], next, root: panel }
+      : before && { copies: [...before.copies, copy], next, root: before.root };
+    if (!next) {
+      this.finishThread();
+    }
+  }
+
+  /** Reopens the thread's conversation at its topic list, with the outcome committed. */
+  private finishThread(memory?: InteractionLine): void {
+    const { thread } = this;
+    if (thread && this.state.mode === "space") {
+      this.state.dialogue = {
+        ...thread.root,
+        choices: [],
+        finished: { copy: finishedConversation(thread.copies, memory), read: [] },
+      };
+    }
+    this.thread = null;
+  }
+
   choose(id: string): void {
     this.followingQuestSteps(() => this.chooseDialogue(id));
   }
@@ -8495,7 +8600,8 @@ export class GameModel {
     } else if (ended.lead === "flight") {
       // Back to the flight the moment paused.
       this.story = null;
-      if (this.state.dialogue?.context === HOLODISK_MOMENT) {
+      const moment = this.state.dialogue;
+      if (moment?.context === HOLODISK_MOMENT) {
         this.state.dialogue = null;
         if (
           ended.id === "holodisk" &&
@@ -8508,6 +8614,9 @@ export class GameModel {
         }
         if (this.phantomAfterDiskDue()) {
           this.showPhantomAftermath();
+        } else if (this.thread?.next === moment) {
+          const { speaker = "", text } = ended.pages.at(-1)!;
+          this.finishThread({ speaker, text });
         }
       }
     } else {

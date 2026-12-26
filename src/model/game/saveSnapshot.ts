@@ -23,10 +23,14 @@ function saveFlight({ enemyBeams, ...flight }: FlightState): FlightState {
   };
 }
 
-/** Project the saved flight and story while leaving live model state alone. */
+/**
+ * Project the saved flight and story while leaving live model state alone. A finished conversation
+ * has nothing left to commit, so the flight resumes without it.
+ */
 export function saveSnapshot(context: SaveSnapshotContext, state: GameState): GameSave {
   const { depletionContinuation, emergency, heldFlight, pendingInteraction, story } = context;
-  const effective = heldFlight ? { ...state, ...heldFlight } : state;
+  const live = heldFlight ? { ...state, ...heldFlight } : state;
+  const effective = live.dialogue?.finished ? { ...live, dialogue: null } : live;
   const flight = effective.flight;
   const snapshot =
     flight && (flight.needle || flight.phantom || flight.enemyBeams)

@@ -743,7 +743,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   model.chooseStationTalk(thanks, "continue");
   model.chooseStationTalk(thanks, "continue");
   expect(model.state.dialogue).toBeNull();
-  expect(model.stationTalk?.panel).toBeNull();
+  expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: { read: [] } });
   expect(flight.storyScene?.lineDue).toBe(false);
   expect(flight.storyScene?.talkPage).toBeUndefined();
   expect(model.state.economy.stardust).toBe(money);
@@ -757,7 +757,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.contextAction).toBe("dock");
   model.interact();
   expect(model.state.docked).toBe("hub");
-  expect(model.stationTalk?.panel).toBeNull();
+  expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: { read: [] } });
   model.state.economy.stardust = HOLODISKS.hubPrice;
   expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "bought", price: HOLODISKS.hubPrice });
   readStory(model);

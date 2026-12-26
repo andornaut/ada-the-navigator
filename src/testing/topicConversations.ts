@@ -1,6 +1,7 @@
 import { ANDROMEDA_CONVERSATIONS } from "../data/andromeda.ts";
 import { INTERACTION_COPY } from "../data/conversations.ts";
-import type { DialogueState, InteractionContext } from "../model/index.ts";
+import { finishedConversation } from "../model/conversations/interaction/index.ts";
+import { type DialogueState, type InteractionContext, interactionCopy } from "../model/index.ts";
 
 export interface TopicConversationVisit {
   readonly context: InteractionContext;
@@ -51,4 +52,10 @@ export function topicConversationVisits(): TopicConversationVisit[] {
     }
   }
   return visits;
+}
+
+/** Test support: `panel` as the game reopens it once its outcome is committed. */
+export function finishedPanel(context: InteractionContext, panel: DialogueState): DialogueState {
+  const copy = finishedConversation([interactionCopy(context, panel)]);
+  return { ...panel, choices: [], finished: { copy, read: [] } };
 }
