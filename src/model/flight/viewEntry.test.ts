@@ -224,7 +224,8 @@ describe("the first frame", () => {
       });
       let seen = 0;
       let wedged = 0;
-      const inspect = (shown: FlightState) => {
+      // A ship that turns beside a rock can touch it for a few frames before the contact parts them.
+      const inspect = (shown: FlightState, depth: number) => {
         for (const object of shown.objects) {
           if (object.kind !== "enemy" || !object.enemy || object.hp <= 0) {
             continue;
@@ -239,7 +240,7 @@ describe("the first frame", () => {
                 sceneryResolution.frameOf(shown, wall),
                 sceneryResolution.drawnOf(shown, wall),
               );
-            return contact && contact.depth > 1;
+            return contact && contact.depth > depth;
           });
           const away = worldDelta(flightWorldContext(shown), shown.player, object);
           if (onScreen(WIDEST_VIEW, { x: 0, y: 0 }, { ...away, radius: reach })) {
@@ -258,9 +259,11 @@ describe("the first frame", () => {
         saved.state.dialogue = null;
         const resumed = new GameModel(CONTENT, () => 977, SAVE_RESTORE, saved.save());
         resumed.continueGame();
-        inspect(resumed.state.flight!);
-        resumed.step(1 / 60, IDLE);
-        inspect(resumed.state.flight!);
+        inspect(resumed.state.flight!, 10);
+        for (let frame = 0; frame < 6; frame++) {
+          resumed.step(1 / 60, IDLE);
+        }
+        inspect(resumed.state.flight!, 1);
       }
       expect(seen).toBeGreaterThan(0);
       expect(wedged).toBeGreaterThan(0);
