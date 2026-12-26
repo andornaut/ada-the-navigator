@@ -715,6 +715,9 @@ from the start, and for every boss but Hammer more that come in one or two waves
 - **Formation:** they follow [Boss approach](#boss-approach), turn home with the
   boss, and use the escort fallback when it is beaten. A wave still
   waiting then never launches.
+- **Clearance:** near the view, an escort flies around its boss's drawn hull, wings,
+  nose and engines included, and never over it. A boss that turns into an escort
+  pushes it aside.
 - **Counts and drops:** they count for no quest, job or finale wave and use no
   [admission](#ambient-admission) budget. They drop what an ordinary ship of their
   kind drops.
