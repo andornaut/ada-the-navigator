@@ -190,7 +190,7 @@ describe("Andromeda chapter runtime", () => {
     expect(context.progress.questItem).toBe(ANDROMEDA_PARTS);
     const initial = useAndromeda(context, "darkBeacon")!;
     expect(initial).toMatchObject({ complete: true, holodisk: { handover: true } });
-    expect(initial.dialogue?.text).toContain(ANDROMEDA_CONVERSATIONS.repaired.lines[2].text);
+    expect(initial.dialogue?.text).toContain(ANDROMEDA_CONVERSATIONS.repaired.lines[0].text);
     expect(initial.dialogue?.choices).toEqual([
       { id: "continue", label: "Pip, what are you holding?" },
     ]);

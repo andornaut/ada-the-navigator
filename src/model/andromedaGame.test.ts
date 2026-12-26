@@ -192,7 +192,7 @@ function repairBeacon(initial: GameModel): GameModel {
   const repaired = { holodisk: true, questComplete: true, questItem: null, stage: 6 };
   expect(model.state.progress[5]).toMatchObject(repaired);
   expect(model.state.dialogue?.text.split("\n\n")[0]).toContain(
-    ANDROMEDA_CONVERSATIONS.repaired.lines[2].text,
+    ANDROMEDA_CONVERSATIONS.repaired.lines[0].text,
   );
   expect(model.state.dialogue?.choices).toEqual([
     { id: "continue", label: "Pip, what are you holding?" },

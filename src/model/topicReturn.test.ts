@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { ANDROMEDA_CONVERSATIONS } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -167,6 +168,39 @@ it("returns from the holodisk scene to the handover, whose reread only remembers
   expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Discuss the repairs", true]);
   run.skip();
   expect(run.topicExitLabel).toBe("Ask Astra about the holodisk");
+});
+
+it("lists the beacon repair's topics after the repair commits, and rereads it without effect", () => {
+  const model = launch(5);
+  const progress = model.state.progress[5];
+  Object.assign(progress, { introduced: true, questItem: "beaconParts", stage: 5 });
+  const flight = model.state.flight!;
+  const { x, y } = flight.objects.find(({ id }) => id === "darkBeacon")!;
+  Object.assign(flight.player, { x, y });
+  model.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+  model.interact();
+  expect(progress).toMatchObject({ holodisk: true, questItem: null, stage: 6 });
+  const { choose, readStory, run } = reader(model);
+  expect(run.topics.map(({ label }) => label)).toEqual([
+    "Can ships travel now?",
+    "What was damaged?",
+  ]);
+  expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Fix beacon", false]);
+  const pages = readStory();
+  expect(pages).toEqual(ANDROMEDA_CONVERSATIONS.repaired.lines.slice(1).map(({ text }) => text));
+  choose("continue");
+  expect(run.topicExitLabel).toBe("Tell Pip about Astra’s memory");
+
+  const settled = JSON.stringify([progress, model.state.economy]);
+  run.previous();
+  while (!run.topicExitLabel) {
+    run.previous();
+  }
+  expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Fix beacon", true]);
+  expect(readStory()).toEqual(pages);
+  choose("continue");
+  expect(run.topicExitLabel).toBe("Tell Pip about Astra’s memory");
+  expect(JSON.stringify([progress, model.state.economy])).toBe(settled);
 });
 
 it("keeps a finished Talk and its checkmarks at its station until Restart", () => {
