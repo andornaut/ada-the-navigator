@@ -6141,9 +6141,10 @@ try {
   function blastFixture(weapon) {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    asLaterFlight(model.state.flight);
     const flight = model.state.flight;
     assert.ok(flight, "The blast proof requires galaxy one's flight");
+    // The ships hold their places round the blast until Ada first steers.
+    assert.ok(flight.awaitsSteering, "The blast proof requires a flight that awaits steering");
     model.state.progress[1].introduced = true;
     model.state.dialogue = null;
     flight.objects = [];
