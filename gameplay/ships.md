@@ -173,7 +173,7 @@ display px at 1x, converted to world units with the scale below.
 | ------------- | ----------------------------- | -------------: | ---------------------------: |
 | `swarm`       | Pincer drone                  |        14 x 15 |                            8 |
 | `fighter`     | Arrowhead                     |        24 x 19 |                           13 |
-| `interceptor` | Spear                         |        37 x 19 |                           20 |
+| `interceptor` | Twin boom                     |        26 x 19 |                           14 |
 | `retaliator`  | Manta gunship                 |        34 x 56 |                           30 |
 | `retaliator`  | Cargo Hauler                  |      84 x 46.9 |                           45 |
 | `retaliator`  | Mining Freighter              |        50 x 56 |                           30 |
