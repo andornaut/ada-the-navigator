@@ -33,6 +33,7 @@ import {
   ENEMY_STRAFE,
   type ForwardGuns,
   MINING_HULLS,
+  NOSE_BEAM,
 } from "../../data/enemyNavigation.ts";
 import { enemyRandom } from "../../data/enemyRandom.ts";
 import type { PlatformWeapon } from "../../data/enemySignatures.ts";
@@ -378,6 +379,15 @@ export function aimSkill(aim: number, id: string): number {
   return clamp01(aim * (1 + spread));
 }
 
+/**
+ * How far the bearing of a point at `delta` turns in `seconds` at its `relative` velocity, in
+ * radians: the angle a nose that takes that long to turn trails it by.
+ */
+function bearingTurn(seconds: number, relative: Point, delta: Point): number {
+  const later = add(delta, scale(seconds, relative));
+  return Math.atan2(delta.x * later.y - delta.y * later.x, delta.x * later.x + delta.y * later.y);
+}
+
 /** The weapons that never aim direct (gameplay/ships.md "Enemy aim"). */
 const MISSILES: ReadonlySet<FireProfile["weapon"]> = new Set(["heavyMissile", "rapidMissile"]);
 
@@ -535,8 +545,7 @@ export function hardpointOffset(
 }
 
 function primaryPortOffset(definition: EnemyDefinition, state: EnemyState): Point | undefined {
-  return (definition.assetKey ?? state.archetype) === "interceptor" &&
-    definition.fire.weapon === "phaser"
+  return (definition.assetKey ?? state.archetype) === "interceptor"
     ? spearMuzzleOffset(state.facing)
     : undefined;
 }
@@ -1840,8 +1849,12 @@ export function stepEnemy(
       profile.projectileSpeed,
       skill,
       {
-        // Bosses allow for their own velocity, which only a shared weapon's traveling shot takes.
-        ...(definition.bossAim && observed && !beam && !enemyOnly(profile.weapon)
+        // Bosses and interceptors allow for their own velocity, which only a shared weapon's
+        // traveling shot takes.
+        ...((definition.bossAim || definition.ownMotionAim) &&
+        observed &&
+        !beam &&
+        !enemyOnly(profile.weapon)
           ? { launch: next.velocity }
           : {}),
         ...(volley.mode === "overshoot" ? { overshoot: ENEMY_AIM.boss.overshoot } : {}),
@@ -1856,9 +1869,27 @@ export function stepEnemy(
   const guns = definition.guns;
   /** A fixed forward hull weapon, which fires along the facing within its arc. */
   const forward = guns.kind === "turrets" ? null : guns;
-  /** The hull weapon's next volley's aim point, which a forward-gun ship's nose turns toward. */
+  const second = definition.hardpoints.length ? undefined : definition.secondFire;
+  /** A second forward beam about to recharge: the nose settles on Ada herself until it starts. */
+  const beamDue =
+    second?.projectile === "beam" &&
+    (state.secondCooldown ?? 0) <= NOSE_BEAM.settleSeconds &&
+    distance <= (enemyWeaponReach(second.weapon) ?? 0);
+  /** The aim point for the nose: Ada for a beam that is due, else the hull weapon's next volley's. */
+  const wantedNose = beamDue
+    ? aim
+    : (lineOfFire(state.position, definition.fire, nextVolley(null, state.primaryCooldown)) ?? aim);
   const pointed =
-    lineOfFire(state.position, definition.fire, nextVolley(null, state.primaryCooldown)) ?? aim;
+    definition.ownMotionAim && observed
+      ? rotate(
+          bearingTurn(
+            physics.aimTurnSeconds,
+            subtract(context.playerVelocity, state.velocity),
+            delta,
+          ),
+          wantedNose,
+        )
+      : wantedNose;
   // A forward-gun ship fighting Ada keeps its nose on her aim point; its velocity still follows
   // the tactic, its requested speed capped by direction relative to the facing.
   const holdNose =
@@ -1998,7 +2029,7 @@ export function stepEnemy(
   };
   // A fixed forward weapon fires only while its aim point is inside the nose arc.
   const canFire =
-    engagedFire && (forward === null || withinNoseArc(forward.arcRadians, next.facing, pointed));
+    engagedFire && (forward === null || withinNoseArc(forward.arcRadians, next.facing, wantedNose));
   // A turret whose art defines muzzles fires from the drawn barrel tip of the hull's drawn
   // heading and the top's drawn aim frame, cycling barrels by volley; the shot still flies along
   // the continuous aim. Spear has a flush port on its drawn hull instead.
@@ -2169,11 +2200,13 @@ export function stepEnemy(
         null,
         state.primaryCooldown,
       ).cooldown;
-  // A second forward weapon fires from its own port along the facing on its own clock.
-  if (definition.secondFire && !definition.hardpoints.length) {
+  // A second forward weapon fires along the facing on its own clock.
+  if (second) {
     next.secondCooldown = cycle(
-      canFire && covers(state.position, definition.secondFire),
-      definition.secondFire,
+      canFire &&
+        covers(state.position, second) &&
+        (second.projectile !== "beam" || withinNoseArc(NOSE_BEAM.arcRadians, next.facing, aim)),
+      second,
       state.position,
       hullAim,
       null,

@@ -158,8 +158,19 @@ describe("enemy fire profiles", () => {
       ]);
       expect(definition.hardpoints).toEqual([]);
     }
-    for (const craft of ["swarm", "fighter", "interceptor"] as const) {
+    for (const craft of ["swarm", "fighter"] as const) {
       expect(enemyDefinition(1, craft).secondFire).toBeUndefined();
+    }
+  });
+
+  it("arms the interceptor with a Phaser beside its Laser, each at the galaxy's rate", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const { fire, secondFire } = enemyDefinition(galaxy, "interceptor");
+      expect([fire.weapon, secondFire?.weapon]).toEqual(["laser", "phaser"]);
+      for (const profile of [fire, secondFire!]) {
+        expect(profile.level).toBe(enemyWeaponLevel(galaxy));
+        expect(profile.interval).toBe(enemyFireInterval(galaxy, enemyFire(profile)));
+      }
     }
   });
 

@@ -180,6 +180,8 @@ export interface EnemyDefinition {
   behaviour: Behaviour;
   /** Aims by ENEMY_AIM.boss: the named capital bosses and the flagship. */
   bossAim?: true;
+  /** Its nose and shots allow for its own movement: the interceptor, which fires as it strafes. */
+  ownMotionAim?: true;
   /** An escort's behaviour once its capital is gone or disabled (gameplay/ships.md "Behaviours"). */
   escortFallback: Extract<Behaviour, { kind: "hitAndRun" }>;
   fire: FireProfile;
@@ -203,11 +205,11 @@ export interface EnemyDefinition {
   pursuit: { homeRadius: number; maxSeconds: number; rearmSeconds: number; unseenSeconds: number };
   retreats: { hitAndRun: RetreatPolicy; morale: RetreatPolicy };
   /**
-   * A forward-gun ship's second forward weapon, fired along the facing from `secondPort` on its
-   * own clock beside `fire`: the retaliator's Multi-Laser.
+   * A forward-gun ship's second forward weapon, fired along the facing on its own clock beside
+   * `fire`: the retaliator's Multi-Laser and the interceptor's Phaser.
    */
   secondFire?: FireProfile;
-  /** The Art `facing` hardpoint `secondFire` leaves from: the retaliator's prow port. */
+  /** The Art `facing` hardpoint `secondFire` leaves from, or absent for the port of `fire`. */
   secondPort?: string;
   sizeRatio: number;
   /** A mobile ship's preferred range from Ada; a stationary ship has none. */
@@ -672,6 +674,7 @@ export const enemyCatalog = {
     fire: enemyFire(SMALL_CRAFT_WEAPONS.interceptor),
     guns: FORWARD_GUNS,
     hp: 3,
+    ownMotionAim: true,
     physics: SHIP_PHYSICS.interceptor,
     preferredRange: PREFERRED_RANGES.interceptor,
     sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
@@ -1183,7 +1186,7 @@ export function mountedEnemyDefinition(
       ...(second
         ? {
             secondFire: withCadence(enemyFire({ level: weaponLevel, weapon: second.weapon })),
-            secondPort: second.port,
+            ...("port" in second ? { secondPort: second.port } : {}),
           }
         : {}),
     };

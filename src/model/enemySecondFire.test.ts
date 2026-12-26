@@ -83,6 +83,75 @@ it("resumes the second clock exactly across a JSON round trip", () => {
   expect(resumed).toEqual(fly(1, middle));
 });
 
+/** An interceptor strafing a still Ada for 30 seconds, with each shot's time and miss distance. */
+function strafe() {
+  const craft = enemyDefinition(6, "interceptor", "second:interceptor");
+  let state: EnemyState = {
+    ...createEnemy(
+      craft,
+      { archetype: "interceptor", id: "second:interceptor", packId: null, phase: 0 },
+      { x: -280, y: 60 },
+    ),
+    engaged: true,
+    facing: { x: 1, y: 0 },
+  };
+  const shots: { miss: number; seconds: number; weapon: string }[] = [];
+  const looping: number[] = [];
+  for (let frame = 0; frame < 30 * 60; frame++) {
+    const { fire, state: next } = stepEnemy(craft, { ...context(state), aim: 0.75 }, state);
+    for (const shot of fire) {
+      // A Laser bolt takes the ship's velocity; a Phaser's line does not.
+      const own = shot.weapon === "laser" ? next.velocity : { x: 0, y: 0 };
+      const path = { x: shot.aim.x * shot.speed + own.x, y: shot.aim.y * shot.speed + own.y };
+      const line = shot.weapon === "laser" ? path : shot.aim;
+      shots.push({
+        miss:
+          Math.abs(shot.origin.x * line.y - shot.origin.y * line.x) / Math.hypot(line.x, line.y),
+        seconds: frame / 60,
+        weapon: shot.weapon,
+      });
+    }
+    if (next.tactic.phase === "loop") {
+      looping.push(frame / 60);
+    }
+    state = {
+      ...next,
+      position: {
+        x: state.position.x + next.velocity.x / 60,
+        y: state.position.y + next.velocity.y / 60,
+      },
+    };
+  }
+  return { craft, looping, shots };
+}
+
+it("fires the interceptor's Laser through its Phaser's aim line and beam, never while it loops", () => {
+  const { craft, looping, shots } = strafe();
+  const lasers = shots.filter(({ weapon }) => weapon === "laser");
+  const phasers = shots.filter(({ weapon }) => weapon === "phaser");
+  expect(phasers.length).toBeGreaterThan(3);
+  const during = phasers.filter((phaser) =>
+    lasers.some(
+      ({ seconds }) =>
+        seconds > phaser.seconds && seconds <= phaser.seconds + craft.fire.interval + 1 / 60,
+    ),
+  );
+  expect(during.length).toBeGreaterThan(phasers.length / 2);
+  expect(looping.length).toBeGreaterThan(0);
+  expect(shots.filter(({ seconds }) => looping.includes(seconds))).toEqual([]);
+});
+
+it("lands the interceptor's shots on a still Ada as it strafes past her", () => {
+  const { shots } = strafe();
+  const share = (weapon: string, within: number) => {
+    const fired = shots.filter((shot) => shot.weapon === weapon);
+    return fired.filter(({ miss }) => miss < within).length / fired.length;
+  };
+  expect(share("laser", 14)).toBeGreaterThan(0.35);
+  expect(share("phaser", 21)).toBe(1);
+  expect(share("phaser", 14)).toBeGreaterThan(0.5);
+});
+
 it("gives no second clock to a ship without a second weapon", () => {
   const fighter = enemyDefinition(1, "fighter", "second:fighter");
   const state = createEnemy(

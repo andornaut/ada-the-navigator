@@ -60,6 +60,12 @@ export const ENEMY_FORWARD_GUNS: ForwardGuns = {
 };
 
 /**
+ * A second forward beam, the interceptor's Phaser: the nose settles on Ada for the last
+ * `settleSeconds` of its recharge, and its aim line starts only within `arcRadians` of her.
+ */
+export const NOSE_BEAM = { arcRadians: (3 * Math.PI) / 180, settleSeconds: 0.4 } as const;
+
+/**
  * Every enemy ship that can move keeps moving (gameplay/ships.md "Keep moving"). Its request never
  * falls below `minimumShare` of its current top speed. Pack members on their shared route keep
  * at least the galaxy's member spacing and the sum of both radii plus `packGap` apart, each the

@@ -550,7 +550,7 @@ describe("integrated combat", () => {
   });
 
   it("fires an enemy Phaser along its fixed aim line 0.4 s after it appears", () => {
-    // Phantom: the actual interceptor signature carries its solo Phaser at Phantom's level 3.
+    // Phantom: the interceptor carries its Phaser at Phantom's level 3.
     const fixture = () => {
       const flight = createFlight(CONTENT, 6, 173, progress);
       flight.objects = [];
@@ -561,8 +561,9 @@ describe("integrated combat", () => {
         enemyDefinition(6, "interceptor", "phaser-proof"),
         "phaser-proof",
       );
-      // Its fixed nose Phaser points at Ada.
+      // Its fixed nose Phaser points at Ada, and its Laser holds fire.
       target.enemy!.facing = { x: -1, y: 0 };
+      target.enemy!.primaryCooldown = 999;
       flight.objects.push(target);
       stepFlight(CONTENT, 1 / 60, idle, flight);
       return flight;

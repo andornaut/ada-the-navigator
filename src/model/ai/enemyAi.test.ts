@@ -2050,7 +2050,10 @@ describe("small craft nose fire and large ship facing", () => {
     return steps;
   }
   const last = (steps: Step[]) => steps[steps.length - 1]!.intent.state;
-  /** Every shot leaves along the facing, with Ada's aim point inside the nose arc. */
+  /**
+   * Every shot leaves along the facing, with Ada's aim point inside the nose arc. A ship that
+   * allows for its own movement aims away from a still Ada, so only its facing is checked.
+   */
   function expectNoseShots(definition: EnemyDefinition, steps: Step[]) {
     for (const { before, intent } of steps) {
       for (const [index, shot] of intent.fire.entries()) {
@@ -2060,9 +2063,11 @@ describe("small craft nose fire and large ship facing", () => {
         );
         expect(shot.aim.x).toBeCloseTo(fan.x, 9);
         expect(shot.aim.y).toBeCloseTo(fan.y, 9);
-        expect(degreesBetween(intent.state.facing, toward(before.position, ada))).toBeLessThan(
-          reach,
-        );
+        if (!definition.ownMotionAim) {
+          expect(degreesBetween(intent.state.facing, toward(before.position, ada))).toBeLessThan(
+            reach,
+          );
+        }
       }
     }
   }

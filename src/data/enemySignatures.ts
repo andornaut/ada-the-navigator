@@ -14,19 +14,21 @@ import type { EnemyWeapon, Weapon } from "./types.ts";
 
 export const SMALL_CRAFT_SIGNATURES = {
   fighter: "multiLaser",
-  interceptor: "phaser",
+  interceptor: "laser",
   retaliator: "rapidMissile",
   swarm: "laser",
 } as const satisfies Record<string, Weapon>;
 
 /**
  * A second forward weapon a small craft fires along its facing beside its signature weapon, from
- * Art's flush `port` (a `facing` hardpoint): the retaliator's Multi-Laser leaves its prow.
+ * Art's flush `port` (a `facing` hardpoint), or from the signature weapon's port without one: the
+ * retaliator's Multi-Laser leaves its prow, and the interceptor's Phaser its Laser's nose port.
  */
 export const SMALL_CRAFT_SECOND_WEAPONS = {
+  interceptor: { weapon: "phaser" },
   retaliator: { port: "prow", weapon: "multiLaser" },
 } as const satisfies Partial<
-  Record<keyof typeof SMALL_CRAFT_SIGNATURES, { port: string; weapon: Weapon }>
+  Record<keyof typeof SMALL_CRAFT_SIGNATURES, { port?: string; weapon: Weapon }>
 >;
 
 export const HEAVY_SIGNATURES = {
