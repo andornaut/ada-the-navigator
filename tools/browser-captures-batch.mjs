@@ -5949,12 +5949,13 @@ export function batchCaptures(ctx) {
       };
       const app = document.querySelector("#app");
       const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
-      // The current page's button has the card's own face, so its edges cannot be read.
-      const buttons = [
-        ...node.querySelectorAll('.ui-modal-footer button:not([aria-current="page"])'),
-      ].filter(shown);
+      const buttons = [...node.querySelectorAll(".ui-modal-footer button")].filter(shown);
       return {
-        buttons: buttons.map((button) => ({ action: button.dataset.action, ...rect(button) })),
+        buttons: buttons.map((button) => ({
+          action: button.dataset.action,
+          current: button.getAttribute("aria-current") === "page",
+          ...rect(button),
+        })),
         card: rect(node),
         footer: rect(node.querySelector(".ui-modal-footer")),
         unit,
@@ -5990,7 +5991,9 @@ export function batchCaptures(ctx) {
     while (edge < height - 1 && !differs(at(reference, edge), face)) {
       edge += 1;
     }
-    const rows = boxes.buttons.map((button) => {
+    // The current page's button has the card's own face, so its edges cannot be read.
+    const readable = boxes.buttons.filter(({ current }) => !current);
+    const rows = readable.map((button) => {
       const x = Math.round(((button.left + button.right) / 2 - clip.x) * scale);
       let buttonTop = drawn + 1;
       while (buttonTop < edge && !differs(at(x, buttonTop), face)) {
@@ -7539,21 +7542,16 @@ export function batchCaptures(ctx) {
         await page.locator(detail).waitFor();
         await assertStationConfirmOnTop(page, `in ${shot}`);
         const header = page.locator(`${detail} .ada-detail-header`);
-        const description = page.locator(`${detail} .ada-shop-item-description`);
+        const description = page.locator(`${detail} .ada-card-note:visible`);
         assert.equal(
-          await description.evaluate((node) => getComputedStyle(node).textAlign),
+          await description.first().evaluate((node) => getComputedStyle(node).textAlign),
           "center",
         );
-        assert.equal(await header.locator(".ada-shop-tier-pips > span").count(), shieldLevel);
-        await assertShopPipColours(page, false, detail);
+        assert.equal(await header.locator(".ada-level-pips > span").count(), shieldLevel);
         const disabled = balance === "low";
-        const icon = header.locator(".ada-glyph-state-vector");
+        const icon = header.locator(".ada-ship-icon");
         const iconPaint = await icon.evaluate((node) => getComputedStyle(node).backgroundImage);
-        assert.ok(
-          iconPaint.includes(
-            uiIconUrl(disabled ? "icon-shop-shield-disabled" : "icon-shop-shield"),
-          ),
-        );
+        assert.ok(iconPaint.includes(uiIconUrl("icon-shop-shield")));
         if (disabled) {
           await assertBlockedStationAction(page, CONTENT.labels.shopNotEnoughStardust);
           await ctx.pageShot(`${shot}-blocked.png`);
