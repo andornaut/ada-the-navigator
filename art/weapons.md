@@ -9,25 +9,9 @@ its chevron mask. The HUD and shop glyphs are in [weapon icons](weapon-icons.md)
 
 ## Gameplay values
 
-Gameplay owns these values; they appear here because the effects are sized and
-timed against them. `src/data/weaponCatalog.ts` holds the current tuning.
-
-| Weapon        | Interval         | Speed (wu/s) | Damage by level      | Effect                               |
-| ------------- | ---------------- | ------------ | -------------------- | ------------------------------------ |
-| Laser         | 0.30/0.25/0.20 s | 500/600/700  | 1/1.25/1.5           | Bolt                                 |
-| Rapid Missile | 0.30/0.25/0.20 s | 500/600/700  | 1.5/1.5/1.5          | Missile, blast R 30                  |
-| Heavy Missile | 2 s              | 400          | 5/6/7                | Missile, blast R 60                  |
-| Multi-Laser   | 0.40 s           | 400/500/600  | 0.7 per bolt         | Fan of 3/4/5 bolts across ±8 degrees |
-| Scattershot   | 1 s              | 600          | 0.8/1/1.2 per pellet | Fan of 7/9/11 pellets                |
-| Phaser        | 1 s              | n/a          | 4/6/8                | Instant beam, fire-time coverage     |
-
-Levels 2 and 3 change only these: Laser interval, bolt speed and damage; Rapid
-Missile interval and missile speed; Heavy Missile and Phaser damage;
-Multi-Laser bolt count and bolt speed; Scattershot pellet count and damage.
-Blast radii and ranges are the same at every level: blast R 30 (Rapid) and 60
-(Heavy); range 220 wu for missiles, 370 wu for Laser and Multi-Laser bolts, 100
-wu for Scattershot and 370 wu for the Phaser (Ada's beam reaches her fire-time
-coverage). The effects' strokes and timings do not change by level.
+Gameplay owns each weapon's interval, speed, damage, reach and blast radius, in
+[Rules](../gameplay/rules.md); `src/data/weaponCatalog.ts` holds them as data. The
+effects' strokes and timings do not change by level.
 
 ## Conventions
 
@@ -96,15 +80,15 @@ missile does not suppress the wreck's own flash.
 
 ## Bolt, pellet and fan
 
-- Laser bolt: a 2.55 px amber slug 8.4 px long with a pointed head, a cream
-  core and one amber tail step 1.275 px wide from 8.4 to 16.2 px behind the
-  head. Slug `(0, 0) (-1.62, -1.275) (-8.4, -1.275) (-9.3, 0) (-8.4, 1.275)
-(-1.62, 1.275)`; core `(-0.9, 0) (-1.98, -0.675) (-5.208, -0.675)
-(-5.208, 0.675) (-1.98, 0.675)`, 1.35 px wide so it stays visible.
+- Laser bolt: a 3.57 px amber slug 9.66 px long with a pointed head, a cream
+  core and one amber tail step 1.785 px wide from 9.66 to 18.63 px behind the
+  head. Slug `(0, 0) (-1.86, -1.785) (-9.66, -1.785) (-10.7, 0) (-9.66, 1.785)
+(-1.86, 1.785)`; core `(-1.04, 0) (-2.28, -0.945) (-5.99, -0.945)
+(-5.99, 0.945) (-2.28, 0.945)`.
 - Scattershot pellet: an amber disc of radius 1.7 with a cream disc of radius
   0.7 centred 0.45 px up and left of it. Past its fade point it fades by the
   [held fade](#conventions).
-- Multi-Laser: 3, 4 and 5 bolts at levels 1 to 3, across 16 degrees at
+- Multi-Laser: 3, 5, 7 and 9 bolts at levels 1 to 4, across 16 degrees at
   `-8 + 16 i / (n - 1)` degrees. Offsets apply in the projected aim plane, then
   each bolt's screen direction unprojects to its world velocity, so screen
   length and speed vary per bolt. All bolts leave the nose together.
