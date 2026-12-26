@@ -11,6 +11,7 @@ import {
 } from "../data/jobs.ts";
 import { type LabelKey, labelKey } from "../data/labels.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { dropRandom } from "./drops.ts";
 import { worldLegacyStationsNear } from "./stations/primary/index.ts";
 
@@ -51,9 +52,10 @@ function seededKinds(galaxy: LandmarkGalaxy & GalaxyNumber, seed: number): Share
 }
 
 /**
- * The galaxy's landmarks in id order: within LANDMARK_TUNING.radius of the world origin, spacing
- * apart and placeClearance from its stations. The seed assigns the kinds, and each kind's names
- * follow quests.md's table order in id order, so a landmark keeps its name on every flight.
+ * The galaxy's landmarks in id order: within the charting circle, startDistance from the flight
+ * start, spacing apart and placeClearance from every cell's full-layout station. The seed assigns
+ * the kinds, and each kind's names follow quests.md's table order in id order, so a landmark keeps
+ * its name on every flight.
  */
 export function retainedLandmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
   const cached = sites.get(galaxy);
@@ -66,7 +68,7 @@ export function retainedLandmarkSites(galaxy: GalaxyNumber): readonly LandmarkSi
     return [];
   }
   const landmarkGalaxy = galaxy as LandmarkGalaxy & GalaxyNumber;
-  const { placeClearance, spacing } = LANDMARK_TUNING;
+  const { placeClearance, spacing, startDistance } = LANDMARK_TUNING;
   const { count, radius } = LANDMARK_TUNING.retained;
   const next = dropRandom(seed, `landmarks:${galaxy}`);
   const kinds = seededKinds(landmarkGalaxy, seed);
@@ -78,8 +80,10 @@ export function retainedLandmarkSites(galaxy: GalaxyNumber): readonly LandmarkSi
     const angle = next() * Math.PI * 2;
     const at = { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
     if (
+      reach < startDistance ||
       placed.some((site) => Math.hypot(site.x - at.x, site.y - at.y) < spacing) ||
-      worldLegacyStationsNear({}, ECONOMY, galaxy, placeClearance, at).length > 0
+      worldLegacyStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, placeClearance, at)
+        .length > 0
     ) {
       continue;
     }

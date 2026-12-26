@@ -186,9 +186,9 @@ export { pickupTouched } from "./adaContactQueries.ts";
 export { activeEnemyBeams } from "./beams/enemyBeams.ts";
 export { dockFlight, inDockRange, undockFlight } from "./berth.ts";
 export { enterFlight, leavingFormation, openingEscorts } from "./bossEscorts.ts";
-export { destinationClear, LATER_START_DISTANCE } from "./destinationPlacement.ts";
+export { destinationClear, LATER_START_DISTANCE, storyPlacement } from "./destinationPlacement.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
-export { besideHostileStation, drawFirstStorySite } from "./firstStoryPlace.ts";
+export { besideHostileStation, drawFirstStorySite, type LayoutFits } from "./firstStoryPlace.ts";
 export {
   arrivalGraceActive,
   beginArrivalGrace,

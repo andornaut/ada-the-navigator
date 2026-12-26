@@ -5,6 +5,7 @@ import jumpData from "../../../public/art/quantum-jump.json" with { type: "json"
 import type { CapitalBossHud } from "../../data/capitalBosses.ts";
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { encounterTable, type EnemyArchetype } from "../../data/enemyCatalog.ts";
+import { FIRST_STORY_DISTANCE } from "../../data/firstStoryPlace.ts";
 import {
   PHANTOM_COPY,
   PHANTOM_DESTINATIONS,
@@ -14,6 +15,7 @@ import {
 } from "../../data/phantom.ts";
 import { STORY_SPACING } from "../../data/storyPlaces.ts";
 import type { Vec } from "../../data/types.ts";
+import { CHARTING_RADIUS } from "../../data/world.ts";
 import { distance } from "../../lib/index.ts";
 import { encounterBossHud } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
@@ -28,6 +30,7 @@ import {
   salvage,
   salvageTarget,
   spawnChapterEnemy,
+  storyPlacement,
   syncFlightRegion,
 } from "../flight/index.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
@@ -154,11 +157,25 @@ export function phantomBossHud(
 /** Waypoint search bearings and inward steps, in world units. */
 const FLAGSHIP_BEARINGS = 32;
 const FLAGSHIP_STEP = 100;
+
+/** Whether the waypoint at `point` keeps the flagship's rules from the settlements and the start. */
+function flagshipFits(settlements: readonly Vec[], point: Vec): boolean {
+  const start = Math.hypot(point.x, point.y);
+  return (
+    start >= FIRST_STORY_DISTANCE.least &&
+    start <= CHARTING_RADIUS &&
+    settlements.every((settlement) => {
+      const apart = distance(settlement, point);
+      return apart >= T.flagshipDistance && apart <= STORY_SPACING.longestLeg;
+    })
+  );
+}
+
 /**
  * The waypoint stands at least the flagship distance from every settlement and, since any
- * settlement can be freed last, within the longest story leg of each (gameplay/rules.md). It
- * searches inward from the far-side point on the seed's bearing, then on the next bearings, and
- * keeps the far-side point when no point fits.
+ * settlement can be freed last, within the longest story leg of each, in the charting circle and
+ * off the flight start (gameplay/rules.md). It searches inward from the far-side point on the
+ * seed's bearing, then on the next bearings, and keeps the far-side point when no point fits.
  */
 export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]): Vec {
   const center = settlements.reduce(
@@ -175,22 +192,35 @@ export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]):
     x: center.x + Math.cos(bearing) * radius,
     y: center.y + Math.sin(bearing) * radius,
   });
-  const fits = (point: Vec) =>
-    settlements.every((settlement) => {
-      const apart = distance(settlement, point);
-      return apart >= T.flagshipDistance && apart <= STORY_SPACING.longestLeg;
-    });
   for (let spoke = 0; spoke < FLAGSHIP_BEARINGS; spoke++) {
     const bearing = angle + (spoke * Math.PI * 2) / FLAGSHIP_BEARINGS;
     for (let radius = reach; radius >= 0; radius -= FLAGSHIP_STEP) {
       const point = at(bearing, radius);
-      if (fits(point)) {
+      if (flagshipFits(settlements, point)) {
         return point;
       }
     }
   }
   return at(angle, reach);
 }
+
+/** Whether the other settlements and the flagship fit with the first settlement at a point. */
+export function phantomFits({ content, flight }: ChapterContext): (point: Vec) => boolean {
+  const [first, ...later] = PHANTOM_DESTINATIONS;
+  return (point) => {
+    const placed = new Map<string, Vec>([[first, point]]);
+    for (const id of later) {
+      const site = storyPlacement(content, flight, id, placed);
+      if (!site || Math.hypot(site.x, site.y) > CHARTING_RADIUS) {
+        return false;
+      }
+      placed.set(id, site);
+    }
+    const settlements = [...placed.values()];
+    return flagshipFits(settlements, phantomFlagshipPoint(flight.seed, settlements));
+  };
+}
+
 function spawnGroup(
   context: ChapterContext,
   archetype: EnemyArchetype,

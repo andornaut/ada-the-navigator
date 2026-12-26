@@ -160,9 +160,7 @@ describe("additional procedural POIs", () => {
       for (const site of sites) {
         expect(before.some((old) => old.id === site.id || old.name === site.name)).toBe(false);
         for (const old of before) {
-          expect(wrappedDistance(GALAXY_SIDE, old, site)).toBeGreaterThanOrEqual(
-            LANDMARK_TUNING.spacing,
-          );
+          expect(wrappedDistance(GALAXY_SIDE, old, site)).toBeGreaterThanOrEqual(T.spacing);
         }
       }
     }

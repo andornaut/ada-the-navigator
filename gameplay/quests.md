@@ -577,12 +577,15 @@ are old hulls with no one aboard.
 | Cartwheel | Spent mine, Geode        | `spentMine`, `geode`       | A hollowed asteroid with old scaffolds; a split rock lined with crystal                                                    |
 | Phantom   | Ghost light, Echo shell  | `ghostLight`, `echoShell`  | A pale light that drifts and fades; a hollow shell that hums                                                               |
 
-Seeded placements extend to the maximum placement radius from the galaxy's
-origin, retaining the landmark spacing and the clearance from stations and story
-destinations. Measure accepted safe placements after rejection; the target is
-not an unverified accepted count. Preserve the existing landmarks' ids,
-positions, kinds, names, charted state and saved survey targets. Additional placements do not relocate or invalidate
-them. Chunk generation keeps landmark space clear.
+Landmarks spread evenly. The table's first landmarks take random positions in the
+galactic-center progress circle, and the rest take random positions out to the
+maximum placement radius from the galaxy's origin. Every landmark keeps the
+landmark spacing from the others, the start distance from where flights start and
+the clearance from stations and story destinations, so no more than one lies within half the spacing of any point. The
+positions are the same in every save. Measure accepted safe placements after
+rejection; the target is not an unverified accepted count. Keep each landmark's
+id, kind, name, charted state and saved survey targets. Chunk generation keeps
+landmark space clear.
 
 Landmarks beyond the existing galactic-center progress circle remain visible,
 scannable, chartable and available on the map. Their wider extent does not
@@ -592,9 +595,10 @@ expand the mapping-progress or survey-area denominator.
 | ---------------------------------------------- | ----------------- |
 | Target landmarks per galaxy                    | roughly 80        |
 | Maximum placement radius from the origin       | 80000 world units |
-| Landmark spacing                               | 3000 world units  |
+| Landmark spacing                               | 10000 world units |
+| Landmark start distance                        | 3000 world units  |
 | Clearance from stations and story destinations | 1500 world units  |
-| Existing landmarks preserved                   | 12                |
+| Landmarks placed in the progress circle first  | 12                |
 | Galactic-center progress circle radius         | 25000 world units |
 | Scan range (Talk range)                        | 150 world units   |
 | Permanent indices of new landmarks             | 12 through 79     |

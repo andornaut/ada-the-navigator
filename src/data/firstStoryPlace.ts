@@ -1,11 +1,20 @@
+import { ANDROMEDA_PLACES } from "./andromeda.ts";
+import { NEEDLE_PLACES } from "./needle.ts";
+import { PHANTOM_DESTINATIONS } from "./phantom.ts";
 import type { GalaxyNumber } from "./types.ts";
 import { CHARTING_RADIUS } from "./world.ts";
 
-/** The first story places drawn at random once a save (gameplay/rules.md "First story place"). */
+/**
+ * The place each galaxy's story is laid out from, drawn at random once a save (gameplay/rules.md
+ * "First story place"). Andromeda's beacon keeps its guide line, so Pip is drawn a leg from it.
+ */
 export const FIRST_STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, string>>> = {
   1: "growers",
   2: "hub",
   3: "whale",
+  4: NEEDLE_PLACES[0],
+  5: ANDROMEDA_PLACES.pip,
+  6: PHANTOM_DESTINATIONS[0],
 };
 
 /** How far from the flight start a drawn first story place stands, in world units. */

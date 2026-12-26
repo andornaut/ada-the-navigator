@@ -12,21 +12,23 @@ import { CURRENTS } from "../data/galaxyFeatures.ts";
 import { enemyPerception, TALK_RANGE } from "../data/ranges.ts";
 import { STORY_PLACES } from "../data/storyPlaces.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { Vec } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { worldCurrentsNear, worldInCurrent, worldNearestOnCurrent } from "./currents.ts";
 import { recordFlownPath } from "./explored.ts";
-import { ensureDestination } from "./flight/index.ts";
+import { besideHostileStation, ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
 import { planHostileStationFormation } from "./hostileStations/schedule.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-const DRAWN = [1, 2, 3] as const;
-type Drawn = (typeof DRAWN)[number];
+const DRAWN = GALAXY_NUMBERS;
+type Drawn = GalaxyNumber;
+/** The galaxies whose launch plans every story place with its route guard. */
+const PLANNED: readonly GalaxyNumber[] = [1, 2, 3];
 const SEEDS = 8;
 
 function launch(galaxy: Drawn, seed: number): GameModel {
@@ -71,12 +73,12 @@ beforeEach(() => {
 });
 
 it("takes the start distance from rules.md", () => {
-  const row = namedRow(gameplayDoc("rules.md"), "The growers, hub and Marlo");
+  const row = namedRow(gameplayDoc("rules.md"), "Drawn places, Phantom's flagship");
   expect(row.Value).toBe(String(FIRST_STORY_DISTANCE.least));
 });
 
 describe.each(DRAWN)("galaxy %i's first story place", (galaxy) => {
-  it("has a clear site with its guard beside it for every seed, from the flight's start", () => {
+  it("has a clear site for every seed, its route guard beside it, from the flight's start", () => {
     const sites = Array.from({ length: SEEDS }, (_, index) => {
       const model = launch(galaxy, index + 1);
       const at = place(model);
@@ -85,13 +87,16 @@ describe.each(DRAWN)("galaxy %i's first story place", (galaxy) => {
       const from = Math.hypot(at.x, at.y);
       expect(from).toBeGreaterThanOrEqual(FIRST_STORY_DISTANCE.least);
       expect(from).toBeLessThanOrEqual(FIRST_STORY_DISTANCE.most);
-      const guard = [...flight.objects, ...Object.values(flight.world.notables)].find(
-        (object) => object?.id === `route:${FIRST_STORY_PLACES[galaxy]}`,
-      )!;
-      expect(worldDistance(world, guard, at)).toBeLessThan(400);
-      expect(Object.keys(model.state.progress[galaxy].requiredSites!).sort()).toEqual(
-        [...STORY_PLACES[galaxy]!.places].sort(),
-      );
+      expect(besideHostileStation(flight, at)).toBe(false);
+      if (PLANNED.includes(galaxy)) {
+        const guard = [...flight.objects, ...Object.values(flight.world.notables)].find(
+          (object) => object?.id === `route:${FIRST_STORY_PLACES[galaxy]}`,
+        )!;
+        expect(worldDistance(world, guard, at)).toBeLessThan(400);
+        expect(Object.keys(model.state.progress[galaxy].requiredSites!).sort()).toEqual(
+          [...STORY_PLACES[galaxy]!.places].sort(),
+        );
+      }
       return at;
     });
     expect(new Set(sites.map(({ x }) => x)).size).toBe(SEEDS);
@@ -125,6 +130,17 @@ describe.each(DRAWN)("galaxy %i's first story place", (galaxy) => {
     const { id, model, progress, site } = savedAtLaunchSite(galaxy);
     Object.assign(progress, { introduced: true, stage: 1 });
     progress.known.push(id);
+    model.startGalaxy(galaxy);
+    expect(place(model)).toEqual(site);
+  });
+
+  it("keeps a save's site once another of the chapter's places is on its map", () => {
+    const { id, model, progress, site } = savedAtLaunchSite(galaxy);
+    const other = STORY_PLACES[galaxy]!.places.find((place) => place !== id);
+    if (other === undefined) {
+      return;
+    }
+    progress.markerKnowledge = { [other]: "sensed" };
     model.startGalaxy(galaxy);
     expect(place(model)).toEqual(site);
   });

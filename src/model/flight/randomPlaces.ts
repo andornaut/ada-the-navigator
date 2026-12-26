@@ -35,7 +35,12 @@ export function randomPlaceSpaced(
   );
 }
 
-/** Whether nothing seeded or placed crowds `point`. */
-export function randomPlaceOpen(content: GameContent, flight: FlightState, point: Vec): boolean {
-  return destinationClear(content, flight, point) && !besideHostileStation(flight, point);
+/** Whether nothing seeded or placed crowds a body of `radius` at `point`. */
+export function randomPlaceOpen(
+  content: GameContent,
+  flight: FlightState,
+  point: Vec,
+  radius = 0,
+): boolean {
+  return destinationClear(content, flight, point, radius) && !besideHostileStation(flight, point);
 }

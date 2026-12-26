@@ -48,13 +48,12 @@ describe("expanded landmark placement", () => {
       expect(site.id).toBe(`landmark:${galaxy}:${index}`);
       expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(80000);
       for (const other of sites.slice(index + 1)) {
-        expect(Math.hypot(site.x - other.x, site.y - other.y)).toBeGreaterThanOrEqual(3000);
+        expect(Math.hypot(site.x - other.x, site.y - other.y)).toBeGreaterThanOrEqual(10000);
       }
+      expect(worldStationsNear(WORLD, ECONOMY, galaxy, 1500, site)).toEqual([]);
       if (index < 12) {
         continue;
       }
-      // Added landmarks clear a flight's stations; the retained 12 keep their positions.
-      expect(worldStationsNear(WORLD, ECONOMY, galaxy, 1500, site)).toEqual([]);
       expect(LANDMARK_WORDS).toContain(site.nameWords);
       if (galaxy === 5) {
         expect(settlementsNear(ECONOMY, 1500, site)).toEqual([]);

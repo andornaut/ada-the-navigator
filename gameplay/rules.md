@@ -159,28 +159,38 @@ in Andromeda and, in Phantom, the nearest unbroken blockade's settlement. Phanto
 quest starts when a settlement first comes on screen, blockaded or not, so Quests
 lists "Break the drone blockades" before the first blockade breaks.
 
-The growers, the hub and Marlo each take a random position, drawn once per save:
+One place in each galaxy takes a random position, drawn once per save:
+
+| Galaxy    | Drawn place                | The position must also fit                                                                                                             |
+| --------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | The growers                | Nothing more                                                                                                                           |
+| Whirlpool | Marlo                      | A [current](#galaxy-two-whirlpool-whale-family)                                                                                        |
+| Needle    | Elder Loom                 | The practice run, the Eye with its holodisk and the race course ([Needle](#galaxy-three-needle-threading-the-needle))                  |
+| Andromeda | Pip                        | The story place distance and maximum leg from the dark beacon ([map table](#flight-and-combat)), which stands on its guide beacon line |
+| Cartwheel | The mining hub             | Nothing more                                                                                                                           |
+| Phantom   | The first Blurb settlement | The other two settlements and the flagship, in the charting circle with every leg ([map table](#flight-and-combat))                    |
 
 - The place is there from the start of every flight, however far Ada has flown.
 - Any position in the charting circle that meets the placement rules is equally
   likely, at least the start distance below from where flights in the galaxy
-  start. Marlo also needs a [current](#galaxy-two-whirlpool-whale-family).
+  start.
 - The position stays the same across flights and reloads. Restart draws again.
   [Crowded Sunflower sites](#crowded-sunflower-sites) can move the growers while
   Ada has not discovered them.
-- The three galaxies' later story places keep their own start distance below.
-  They lie in the charting circle wherever a site there fits.
+- The later story places, measured from the drawn one, keep their own start
+  distance below. They lie in the charting circle wherever a site there fits.
 - The hub's miner, visitors and approaches move with it.
-- The hub keeps the hostile station distance below, so no station's defenders
-  reach Ada at the hub. A hub position too near one is skipped.
-- A save that has the place on its local map, a `?` included, or has started its
-  quest, keeps the position it has. Any other save draws one on its next flight.
+- The drawn place keeps the hostile station distance below, so no station's
+  defenders reach Ada there. A position too near one is skipped.
+- A save that has one of the chapter's story places on its local map, a `?`
+  included, or has started its quest, keeps the position it has. Any other save
+  draws one on its next flight.
 
-| Value | Setting                                                            | Used by                    |
-| ----: | ------------------------------------------------------------------ | -------------------------- |
-|  3000 | Start distance, world units                                        | The growers, hub and Marlo |
-|  5500 | Start distance of later story places, world units                  | Their other places         |
-|  2250 | Distance from the hub to every hostile station's site, world units | The hub                    |
+| Value | Setting                                               | Used by                          |
+| ----: | ----------------------------------------------------- | -------------------------------- |
+|  3000 | Start distance, world units                           | Drawn places, Phantom's flagship |
+|  5500 | Start distance, world units                           | Later places                     |
+|  2250 | Distance to every hostile station's site, world units | Drawn places                     |
 
 ### Return to story places
 
@@ -765,6 +775,13 @@ flight, without Ada flying back, and its green flag becomes the quest's destinat
 on the map ([Marker eligibility](quests.md#marker-eligibility)). Until then Ada
 can find it like any other place, but its rings do not light.
 
+Elder Loom takes a random position ([First story place](#first-story-place)). The
+practice run stands beside Elder Loom, and the Eye and the
+[race](quests.md#repeatable-activities) course are laid out from there. A position
+fits when all three courses lie in the charting circle, the Eye's holodisk and exit
+pack included, their whole channels keep the placement clearances, and the Eye's
+green flag keeps the start distance of later story places.
+
 The Bobbin and the Braid each take a random position, drawn once per save:
 
 - Any position in the charting circle where the whole course fits and meets the
@@ -1203,13 +1220,13 @@ his blockades cut the Blurbs' settlements off from the rest of the galaxy. The
 space story runs in three acts:
 
 1. **Blockades.** Three Blurb settlements, story destinations placed like
-   Sunflower's outposts, each sit inside a blockade: a `frigate` and two `fighter`
+   Sunflower's outposts ([First story place](#first-story-place)), each sit inside a blockade: a `frigate` and two `fighter`
    groups from Phantom's roster, holding within the blockade radius in the Phantom table below of the
    settlement. A blockade breaks when all its ships have been destroyed or
    have fled. The direction indicator marks the nearest unbroken blockade. A freed
    settlement's Blurb thanks Ada through Talk; the third, Dollop, tells her where
    the flagship waits and sends word to her friends. The flagship's position then
-   shows as a waypoint, marked like the holodisk waypoint, at least the waypoint clearance in the table from
+   shows as a waypoint in the charting circle, marked like the holodisk waypoint, at least the waypoint clearance in the table from
    every settlement.
    The authored first, second and third settlement exchanges must follow actual
    liberation order, not the settlement's fixed destination number. The first two
@@ -1469,8 +1486,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   it is not a gameplay boundary. Exploration beyond the circle reveals the map
   and its places the same way but does not count toward the percentage.
   Landmarks extend independently to the landmark extent in the map table,
-  targeting the table's site count per galaxy while preserving the original
-  identities and positions. Distant landmarks remain visible, scannable, chartable and mapped;
+  targeting the table's site count per galaxy. Distant landmarks remain visible, scannable, chartable and mapped;
   the galactic-center mapping-progress and survey-area denominator stays the charting circle.
 - Each galaxy wraps on both axes across a square whose side is the wrap size in the map table.
   Flight crosses to the opposite edge with its direction and speed intact.
@@ -1493,7 +1509,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   places its steps send Ada to, keep at least the table's story place distance
   from each other. Every leg a step makes Ada fly between two of them,
   including a return to an earlier place, is at most the table's maximum leg
-  length. In Sunflower, Cartwheel and Whirlpool the first place and the start
+  length. The drawn place and the start
   distances follow [First story place](#first-story-place). Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
   practice run stays beside Elder Loom, and its Bobbin and Braid have no maximum leg
@@ -1555,7 +1571,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 25000              | Charting circle: world units around the galaxy origin          | Mapped percentage, survey-area denominator, dashed circle |
   | 80000              | Landmark extent, world units                                   | Landmark placement                                        |
   | about 80           | Safely placed landmark sites per galaxy (target)               | Landmark placement                                        |
-  | 12                 | Original landmark identities preserved                         | Landmark placement                                        |
+  | 12                 | Landmarks placed in the charting circle first                  | Landmark placement                                        |
+  | 10000              | Minimum distance between landmarks, world units                | Landmark placement                                        |
   | 180000             | Galaxy wrap size: side of the square, world units              | Flight, placement, distance queries, map                  |
   | 200000             | Former chart size of a version-14 saved flight                 | Save repair before version 1                              |
   | 1020               | Minimum distance between mapped places, world units            | Placement and discovery generation                        |

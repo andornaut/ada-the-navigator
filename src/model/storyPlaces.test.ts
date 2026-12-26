@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { FIRST_STORY_DISTANCE } from "../data/firstStoryPlace.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { STORY_PLACES, STORY_SPACING } from "../data/storyPlaces.ts";
@@ -12,7 +13,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { needleCourses } from "./needle/geometry.ts";
 import { phantomFlagshipPoint } from "./phantom/chapter.ts";
-import { stationsNear } from "./stations/index.ts";
+import { worldStationsNear } from "./stations/index.ts";
 import { spacedStoryChapter, storyPlaceCandidates } from "./storyPlaces.ts";
 import type { FlightState } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
@@ -93,9 +94,9 @@ describe("story place spacing", () => {
         }
       }
       for (const [id, place] of places) {
-        if (spacedStoryChapter(galaxy, id) && id !== PHANTOM_FLAGSHIP) {
-          expect(Math.hypot(place.x, place.y), id).toBeLessThanOrEqual(CHARTING_RADIUS);
-        }
+        const reach = Math.hypot(place.x, place.y);
+        expect(reach, id).toBeLessThanOrEqual(CHARTING_RADIUS);
+        expect(reach, id).toBeGreaterThanOrEqual(FIRST_STORY_DISTANCE.least);
       }
     }
     expect(seeds.size).toBe(SEEDS);
@@ -148,19 +149,27 @@ describe("story place spacing", () => {
     }
   });
 
-  it("keeps Needle's moved Eye clear of stations and landmarks, its disk and exit pack included", () => {
-    const model = launch(4, 1);
-    const flight: FlightState = model.state.flight!;
-    const world = flightWorldContext(flight);
-    const eye = needleCourses(flight)!.eye;
-    const points = [...eye.path, ...eye.gates.map(({ point }) => point), eye.holodisk, eye.pack];
-    for (const point of points) {
-      const reach = ECONOMY.station.destinationClearance + eye.width / 2;
-      expect(stationsNear(ECONOMY, 4, reach, point)).toEqual([]);
-      for (const site of landmarkSites(4)) {
-        expect(worldDistance(world, site, point)).toBeGreaterThanOrEqual(
-          LANDMARK_TUNING.placeClearance,
-        );
+  it("keeps Needle's courses, disk and exit pack in the charting circle, clear of stations and landmarks", () => {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const flight: FlightState = launch(4, seed).state.flight!;
+      const world = flightWorldContext(flight);
+      const { activity, bobbin, braid, eye, practice } = needleCourses(flight)!;
+      for (const course of [practice, bobbin!, braid!, eye, activity]) {
+        const points = [
+          ...course.path,
+          ...course.gates.map(({ point }) => point),
+          ...(course === eye ? [eye.holodisk, eye.pack] : []),
+        ];
+        const reach = ECONOMY.station.destinationClearance + course.width / 2;
+        for (const point of points) {
+          expect(Math.hypot(point.x, point.y)).toBeLessThanOrEqual(CHARTING_RADIUS);
+          expect(worldStationsNear(world, ECONOMY, 4, reach, point)).toEqual([]);
+          for (const site of landmarkSites(4)) {
+            expect(worldDistance(world, site, point)).toBeGreaterThanOrEqual(
+              LANDMARK_TUNING.placeClearance,
+            );
+          }
+        }
       }
     }
   });

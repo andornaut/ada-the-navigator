@@ -116,11 +116,11 @@ const PLANNED: Record<GalaxyNumber, string> = {
 };
 const LAUNCHED: Record<GalaxyNumber, string> = {
   1: "322ad9bbe76b657d",
-  2: "6fecc098e2b24f71",
+  2: "41bf1de97f7f84e4",
   3: "dcf88e42eacee7b9",
-  4: "ab4a44310dbd88d8",
-  5: "fb9e4c1c1ea33094",
-  6: "7305b81c98ae82d1",
+  4: "3c9076db744ed67a",
+  5: "b77d07cb267806aa",
+  6: "41b0b48fbb645001",
 };
 
 describe("seeded plans keep their exact placements", () => {

@@ -280,6 +280,8 @@ export const LANDMARK_TUNING = {
   /** Within this distance of the galaxy's world origin. */
   radius: 80000,
   retained: RETAINED_LANDMARKS,
-  /** Apart from one another. */
-  spacing: 3000,
+  /** Apart from one another, so at most one lies within half of it of any point. */
+  spacing: 10000,
+  /** From the flight start, beyond Penny's first sensing range. */
+  startDistance: 3000,
 } as const;

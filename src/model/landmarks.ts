@@ -37,7 +37,7 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
     return retained;
   }
   const placed = [...retained];
-  const { attempts, count, placeClearance, radius, spacing } = LANDMARK_TUNING;
+  const { attempts, count, placeClearance, radius, spacing, startDistance } = LANDMARK_TUNING;
   // New placements draw evenly among the galaxy's five kinds (gameplay/quests.md "Landmarks").
   const own = landmarkKinds(galaxy as LandmarkGalaxy);
   const kinds = shuffled(
@@ -52,7 +52,10 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
     const reach = Math.sqrt(next()) * radius;
     const angle = next() * Math.PI * 2;
     const at = { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
-    if (placed.some((site) => Math.hypot(site.x - at.x, site.y - at.y) < spacing)) {
+    if (
+      reach < startDistance ||
+      placed.some((site) => Math.hypot(site.x - at.x, site.y - at.y) < spacing)
+    ) {
       continue;
     }
     // The flight's wrapped station layout, so a landmark keeps its clearance from every station.

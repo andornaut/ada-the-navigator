@@ -40,6 +40,9 @@ import {
   type NeedleFlight,
   unfinishedNeedleCourse,
 } from "../state/index.ts";
+
+export { needleLayoutFits } from "../placement/index.ts";
+
 const progressOf = (context: ChapterContext): NeedleChapterProgress =>
   (context.progress.needle ??= {
     briefed: false,

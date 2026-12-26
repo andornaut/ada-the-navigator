@@ -14,7 +14,7 @@ import {
 } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
-import { LANDMARK_TUNING } from "../../data/jobs.ts";
+import { PROCEDURAL_POIS } from "../../data/proceduralPois.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { settlementsNear } from "../andromeda/places/index.ts";
 import { selectCartwheelClaimField } from "../cartwheel/claim/index.ts";
@@ -142,7 +142,7 @@ export function placeExplorationSite(
           return radius !== null && worldDistance(world, object, point) < radius + clearance;
         }) ||
         landmarkSites(flight.galaxy).some(
-          (site) => worldDistance(world, site, point) < LANDMARK_TUNING.spacing,
+          (site) => worldDistance(world, site, point) < PROCEDURAL_POIS.spacing,
         ),
       opportunityEligibility: options.opportunityEligibility,
     },

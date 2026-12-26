@@ -47,6 +47,9 @@ export function besideHostileStation(flight: FlightState, point: Vec): boolean {
   ).some((site) => worldDistance(world, site, point) < HOSTILE_STATION_CLEARANCE);
 }
 
+/** Whether what a chapter lays out from its drawn first story place fits with it at a point. */
+export type LayoutFits = (point: Vec) => boolean;
+
 /** Whether the drawn first story place may stand at `point` (gameplay/rules.md). */
 export function firstStorySiteClear(
   content: GameContent,
@@ -78,7 +81,11 @@ export function firstStorySiteClear(
  * The save's ordered sites for the galaxy's drawn first story place: every clear position in
  * range is equally likely, on a current's centre line in a galaxy with currents.
  */
-export function* firstStorySites(content: GameContent, flight: FlightState): Iterable<Vec> {
+export function* firstStorySites(
+  content: GameContent,
+  flight: FlightState,
+  fits: LayoutFits = () => true,
+): Iterable<Vec> {
   const next = randomStream(flight.seed, `first-story-place:${flight.galaxy}`);
   const { least, most } = FIRST_STORY_DISTANCE;
   const currents = CURRENTS.galaxies.includes(flight.galaxy)
@@ -112,48 +119,50 @@ export function* firstStorySites(content: GameContent, flight: FlightState): Ite
   for (let index = 0; index < DRAWS; index++) {
     const point = draw();
     canonicalPosition(flight, point);
-    if (firstStorySiteClear(content, flight, point)) {
+    if (firstStorySiteClear(content, flight, point) && fits(point)) {
       yield point;
     }
   }
 }
 
-/** Whether the save holds the first story place's position: on its local map, or its quest begun. */
-function held(progress: GalaxyProgress, id: string): boolean {
+/**
+ * Whether the save holds the first story place's position: its quest begun, or on its local map,
+ * where any of the chapter's places counts because the later ones are measured from it.
+ */
+function held(progress: GalaxyProgress, places: readonly string[]): boolean {
   return (
     progress.introduced ||
     progress.questComplete ||
-    progress.storyLead === id ||
-    progress.known.includes(id) ||
-    progress.markerKnowledge?.[id] !== undefined
+    progress.storyLead !== undefined ||
+    places.some((id) => progress.known.includes(id) || progress.markerKnowledge?.[id] !== undefined)
   );
 }
 
 /**
  * Gives a galaxy's drawn first story place its site before a flight plans anything. A save that
  * holds a position keeps it. Any other site that breaks the rules gives way to a drawn one, and the
- * later places Ada has not found, measured from it, are planned again.
+ * later places, measured from it, are planned again.
  */
 export function drawFirstStorySite(
   content: GameContent,
   progress: GalaxyProgress,
   flight: FlightState,
+  fits?: LayoutFits,
 ): void {
   const id = FIRST_STORY_PLACES[flight.galaxy];
-  if (id === undefined || held(progress, id)) {
+  const places = STORY_PLACES[flight.galaxy]?.places ?? [];
+  if (id === undefined || held(progress, places)) {
     return;
   }
   const saved = progress.requiredSites?.[id];
-  if (saved && firstStorySiteClear(content, flight, saved)) {
+  if (saved && firstStorySiteClear(content, flight, saved) && (fits?.(saved) ?? true)) {
     return;
   }
-  const [point] = firstStorySites(content, flight);
+  const [point] = firstStorySites(content, flight, fits);
   if (!point) {
     throw new RangeError(`No clear site for first story place ${id}`);
   }
-  const later = STORY_PLACES[flight.galaxy]!.places.filter(
-    (place) => !progress.known.includes(place) && progress.markerKnowledge?.[place] === undefined,
-  );
+  const later = places.slice(places.indexOf(id) + 1);
   progress.requiredSites = {
     ...Object.fromEntries(
       Object.entries(progress.requiredSites ?? {}).filter(([place]) => !later.includes(place)),

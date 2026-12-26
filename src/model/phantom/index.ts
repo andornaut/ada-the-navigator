@@ -12,6 +12,7 @@ export {
   type PhantomChatter,
   type PhantomContext,
   type PhantomDeparture,
+  phantomFits,
   type PhantomFlight,
   phantomObjective,
   phantomObjectiveIndex,

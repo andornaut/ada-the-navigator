@@ -2,6 +2,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
+import { STORY_PLACES } from "../../data/storyPlaces.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
@@ -108,8 +109,9 @@ export function ensureDestination(
   }
   // A story place that would break its chapter's spacing, or follows a drawn first place, moves to
   // a seeded site that keeps it.
+  const first = FIRST_STORY_PLACES[flight.galaxy];
   const site =
-    !FIRST_STORY_PLACES[flight.galaxy] && storyPlaceSpaced(flight, id, point)
+    (first === undefined || first === id) && storyPlaceSpaced(flight, id, point)
       ? point
       : (storyPlacement(content, flight, id) ?? point);
   return ensureDestinationAt(context, content, id, site, flight);
@@ -154,12 +156,16 @@ export function storyPlaceSpaced(flight: FlightState, id: string, point: Vec): b
  * placement: for a chapter's first place, a place with its own rules, before any earlier place is
  * placed, or when no candidate fits.
  */
-function storyPlacement(content: GameContent, flight: FlightState, id: string): Vec | null {
+export function storyPlacement(
+  content: GameContent,
+  flight: FlightState,
+  id: string,
+  placed = placedStoryPlaces(flight, STORY_PLACES[flight.galaxy]?.places ?? []),
+): Vec | null {
   const chapter = spacedStoryChapter(flight.galaxy, id);
   if (!chapter) {
     return null;
   }
-  const placed = placedStoryPlaces(flight, chapter.places);
   const from = storyPlaceOrigin(chapter, placed, id);
   if (!from) {
     return null;
@@ -210,32 +216,46 @@ export function* destinationCandidates(target: Vec): Iterable<Vec> {
   }
 }
 
-/** Whether a story place at `point` stands too near another, a station or a landmark. */
-export function destinationCrowded(content: GameContent, flight: FlightState, point: Vec): boolean {
+/** Whether a story place or a body of `radius` at `point` is too near another, a station or a landmark. */
+export function destinationCrowded(
+  content: GameContent,
+  flight: FlightState,
+  point: Vec,
+  radius = 0,
+): boolean {
   const world = flightWorldContext(flight);
   return (
     flight.objects.some(
       (object) =>
         object.kind === "destination" &&
-        worldDistance(world, object, point) < content.tuning.storySpacing,
+        worldDistance(world, object, point) < content.tuning.storySpacing + radius,
     ) ||
     worldStationsNear(
       flightStationContext(flight),
       ECONOMY,
       flight.galaxy,
-      ECONOMY.station.destinationClearance,
+      ECONOMY.station.destinationClearance + radius,
       point,
     ).length > 0 ||
     landmarkSites(flight.galaxy).some(
-      (site) => worldDistance(world, site, point) < LANDMARK_TUNING.placeClearance,
+      (site) => worldDistance(world, site, point) < LANDMARK_TUNING.placeClearance + radius,
     )
   );
 }
 
-export function destinationClear(content: GameContent, flight: FlightState, point: Vec): boolean {
+export function destinationClear(
+  content: GameContent,
+  flight: FlightState,
+  point: Vec,
+  radius = 0,
+): boolean {
   return (
-    !worldInCurrent(flightWorldContext(flight), flight.galaxy, CURRENTS.clearance, point) &&
-    !destinationCrowded(content, flight, point)
+    !worldInCurrent(
+      flightWorldContext(flight),
+      flight.galaxy,
+      CURRENTS.clearance + radius,
+      point,
+    ) && !destinationCrowded(content, flight, point, radius)
   );
 }
 

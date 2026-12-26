@@ -24,6 +24,7 @@ export {
   andromedaPanel,
   andromedaStationTopic,
   chooseAndromeda,
+  pipFits,
   takeAndromedaCourierWarning,
   takeAndromedaSearchLine,
   useAndromeda,

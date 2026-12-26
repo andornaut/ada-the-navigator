@@ -1,9 +1,12 @@
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import { pipFits } from "../andromeda/index.ts";
 import { galaxyRoute } from "../campaignState.ts";
+import type { ChapterContext } from "../chapterProtocol.ts";
 import {
   createUnpopulatedFlight,
   drawFirstStorySite,
   ensureRememberedDestination,
+  type LayoutFits,
   type Loadout,
   planRequiredCartwheelRoute,
   planRequiredWhirlpoolRoutes,
@@ -12,7 +15,8 @@ import {
   replanRequiredFlight,
 } from "../flight/index.ts";
 import { initializeGalaxyGeography } from "../galaxyGeography.ts";
-import { initPhantom } from "../phantom/index.ts";
+import { needleLayoutFits } from "../needle/runtime/index.ts";
+import { initPhantom, phantomFits } from "../phantom/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../world/index.ts";
 import {
@@ -56,7 +60,12 @@ export function launchFlight(inputs: LaunchInputs, progress: GalaxyProgress): Fl
   if (inputs.firstFlight) {
     flight.awaitsSteering = true;
   }
-  drawFirstStorySite(content, progress, flight);
+  drawFirstStorySite(
+    content,
+    progress,
+    flight,
+    layoutFits[galaxy]?.({ content, flight, progress }),
+  );
   if (galaxy === 1 && !progress.questComplete) {
     const sites = galaxyRoute(galaxy).filter((id) => !progress.known.includes(id));
     const planned = populateRequiredFlight(content, progress, sites, flight);
@@ -81,6 +90,17 @@ export function launchFlight(inputs: LaunchInputs, progress: GalaxyProgress): Fl
   }
   return flight;
 }
+
+/** What a chapter lays out from its drawn first story place, which must fit with it. */
+const layoutFits: Readonly<Partial<Record<GalaxyNumber, (context: ChapterContext) => LayoutFits>>> =
+  {
+    4:
+      ({ content, flight }) =>
+      (loom) =>
+        needleLayoutFits(content, flight, loom),
+    5: pipFits,
+    6: phantomFits,
+  };
 
 type ChapterReservation = (
   inputs: LaunchInputs,

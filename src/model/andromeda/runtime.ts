@@ -13,7 +13,8 @@ import {
 } from "../../data/andromeda.ts";
 import type { ConversationLine, Speaker } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
-import type { Vec } from "../../data/types.ts";
+import { STORY_PLACES } from "../../data/storyPlaces.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { distance } from "../../lib/index.ts";
 import { LATE_CHAPTER_ROUTES } from "../campaignState.ts";
 import type {
@@ -23,8 +24,8 @@ import type {
   ChapterRuntime,
 } from "../chapterProtocol.ts";
 import {
-  ensureDestination,
   ensureDestinationAt,
+  ensureRememberedDestination,
   ensureStation,
   generateChunksAround,
   placedDestination,
@@ -32,6 +33,7 @@ import {
   removeDestination,
 } from "../flight/index.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
+import { storyPlaceClear } from "../storyPlaces.ts";
 import type { DialogueState, FlightState, GalaxyProgress, UseAction } from "../types.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 import {
@@ -117,7 +119,7 @@ function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): 
         : settlementById(ECONOMY, settlement!);
   if (!outpost) {
     if (!pip) {
-      ensureDestination(content, id, flight);
+      ensureRememberedDestination(content, progress, id, flight);
     }
     return;
   }
@@ -132,6 +134,23 @@ function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): 
   }
 }
 
+/** The dark beacon's guide line slot: the one the save or flight holds, else the chapter's own. */
+function darkBeaconSite(content: GameContent, retained?: Vec, existing?: Vec): Vec {
+  const slot =
+    (retained && guideBeaconSlotAt(retained)) ??
+    (existing && guideBeaconSlotAt(existing)) ??
+    storyGuideBeaconSlot(content.tuning.chunkSize);
+  return slot.point;
+}
+
+/** Whether Pip at a point keeps the story spacing and a leg from the dark beacon. */
+export function pipFits({ content, flight, progress }: ChapterContext): (point: Vec) => boolean {
+  const { beacon, pip } = ANDROMEDA_PLACES;
+  const placed = new Map([[beacon, darkBeaconSite(content, progress.requiredSites?.[beacon])]]);
+  return (point) =>
+    storyPlaceClear(flightWorldContext(flight), STORY_PLACES[5]!, placed, pip, point);
+}
+
 /** Prepare fixed story roles and real seeded outposts without duplicating any station. */
 export function ensureAndromedaWorld(context: ChapterContext): void {
   const { content, flight, progress } = context;
@@ -143,11 +162,7 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
     (object) => object.kind === "destination" && object.id === beaconId,
   );
   const retained = progress.requiredSites?.[beaconId];
-  const slot =
-    (retained && guideBeaconSlotAt(retained)) ??
-    (existing && guideBeaconSlotAt(existing)) ??
-    storyGuideBeaconSlot(content.tuning.chunkSize);
-  const point = slot.point;
+  const point = darkBeaconSite(content, retained, existing);
   if (retained?.x !== point.x || retained.y !== point.y) {
     (progress.requiredSites ??= {})[beaconId] = { ...point };
   }

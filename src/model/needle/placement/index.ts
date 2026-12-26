@@ -9,6 +9,42 @@ import type { FlightState } from "../../types.ts";
 import { createNeedleCourse, inNeedleChannel, type NeedleCourse } from "../geometry.ts";
 import type { NeedleFlight } from "../state/index.ts";
 
+/** The courses laid out from Elder Loom. */
+const loomCourses = (flight: FlightState, loom: Vec) => ({
+  activity: createNeedleCourse({ anchor: loom, seed: flight.seed }, "activity"),
+  eye: createNeedleCourse({ anchor: loom }, "eye"),
+  practice: createNeedleCourse({ anchor: loom }, "practice"),
+});
+
+/** Whether a course lies in the charting circle with its whole channel clear of crowding. */
+function courseOpen(
+  content: GameContent,
+  flight: FlightState,
+  course: NeedleCourse,
+  beyond: readonly Vec[] = [],
+): boolean {
+  const radius = course.width / 2;
+  const points = [...course.path, ...beyond];
+  return (
+    points.every(({ x, y }) => Math.hypot(x, y) + radius <= CHARTING_RADIUS) &&
+    points.every((point) => randomPlaceOpen(content, flight, point, radius))
+  );
+}
+
+/**
+ * Whether the courses laid out from Elder Loom at `loom` fit, the Eye's holodisk and exit pack
+ * included (gameplay/rules.md, Needle).
+ */
+export function needleLayoutFits(content: GameContent, flight: FlightState, loom: Vec): boolean {
+  const { activity, eye, practice } = loomCourses(flight, loom);
+  return (
+    randomPlaceSpaced(flight, [], eye.path[0]!) &&
+    courseOpen(content, flight, practice) &&
+    courseOpen(content, flight, eye, [eye.holodisk, eye.pack]) &&
+    courseOpen(content, flight, activity)
+  );
+}
+
 /** Whether a drawn course may lie here, clear of `others` (gameplay/rules.md, Needle). */
 function courseClear(
   content: GameContent,
@@ -21,7 +57,6 @@ function courseClear(
   const flags = others.filter(({ kind }) => kind !== "activity").map(({ path }) => path[0]!);
   const radius = course.width / 2;
   return (
-    course.path.every(({ x, y }) => Math.hypot(x, y) + radius <= CHARTING_RADIUS) &&
     randomPlaceSpaced(flight, [loom, ...flags], flag) &&
     others.every(
       (other) =>
@@ -29,9 +64,7 @@ function courseClear(
           inNeedleChannel({ radius: radius + content.tuning.storySpacing }, other, point),
         ),
     ) &&
-    [flag, ...course.gates.map(({ point }) => point)].every((point) =>
-      randomPlaceOpen(content, flight, point),
-    )
+    courseOpen(content, flight, course)
   );
 }
 
@@ -54,11 +87,7 @@ export function drawNeedleSites(
     return null;
   }
   const next = randomStream(flight.seed, "needle:courses");
-  const placed = [
-    createNeedleCourse({ anchor }, "practice"),
-    createNeedleCourse({ anchor }, "eye"),
-    createNeedleCourse({ anchor, seed: flight.seed }, "activity"),
-  ];
+  const placed: NeedleCourse[] = Object.values(loomCourses(flight, anchor));
   const draw = (kind: "bobbin" | "braid"): Vec => {
     const point = drawRandomPlace(next, (at) =>
       courseClear(content, flight, placed, anchor, createNeedleCourse({ anchor: at }, kind)),

@@ -455,11 +455,8 @@ describe("mounted Andromeda chapter", () => {
     visit(model, "pip");
     expect(model.contextAction).toBe("talk");
     model.step(0.001, { ...idle, use: true });
-    // With no route ready here, Pip's run answers that it has none, in place of Astra's guidance.
-    expect(model.state.dialogue).toMatchObject({
-      context: "courierUnavailable",
-      text: CONTENT.labels.activityPipUnavailable,
-    });
+    // Pip's run answers in place of Astra's guidance.
+    expect(model.state.dialogue?.context).toBe("activity:courier");
   });
 
   it("replays no beacon repair card once the holodisk is handed over", () => {
@@ -582,6 +579,8 @@ describe("mounted Andromeda chapter", () => {
     const { explored, redact, ...completed } = structuredClone(model.state.progress[5]);
     expect(redact?.phase).toBe("away");
     model.startGalaxy(5);
+    Object.assign(model.state.flight!.player, { x: 0, y: 500 });
+    model.step(0.001, idle);
     visit(model, "pip");
     model.interact();
     const { explored: revisited, redact: resumed, ...story } = model.state.progress[5];
@@ -1083,6 +1082,7 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
     expect(model.state.progress[5]).toMatchObject({ questItem: "beaconParts", stage: 5 });
     visit(model, "darkBeacon");
     expect(model.contextLabel).toBe("Fix beacon");
+    resumed.dangerFor = 0;
     model.interact();
     expect(model.state.progress[5]).toMatchObject({ questItem: null, stage: 6 });
     expect(model.state.dialogue?.context).toBe("andromeda:repaired");

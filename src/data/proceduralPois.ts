@@ -20,7 +20,8 @@ export const PROCEDURAL_POIS = {
     { kind: "job", weight: 0.3 },
   ],
   placeClearance: LANDMARK_TUNING.placeClearance,
-  spacing: LANDMARK_TUNING.spacing,
+  /** Apart from one another and from landmarks. */
+  spacing: 3000,
 } as const;
 
 /** Generic labels distinguish these places from the twelve named survey landmarks. */
