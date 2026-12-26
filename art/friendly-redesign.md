@@ -18,7 +18,7 @@ Stations, outposts, enemy ships and Ada's ship are outside this plan.
 - Nothing is recognisable as a specific film or television design, and nothing
   carries an insignia.
 - Friendly craft carry Ada's canopy blue `#2585d0` and jet blue `#86deff`. None
-  has wings, fins, blades or a red hull or lamp.
+  has a red hull or lamp.
 - Galaxy beacons, buoys and gates are the smallest members of their galaxy's
   station family and take its palette.
 - The shipped frames carry no keyline. The game draws the 1 px ink keyline in

@@ -206,7 +206,7 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
   const scaleParts = (parts: readonly FleetPart[]) =>
     parts.map((part) => ({ ...part, mesh: meshScale(part.mesh, [k, k, k]) }));
   const parts = scaleParts(craft.parts);
-  const { heavy, lit, minFrame, mount, muzzle, ports, ...rest } = craft;
+  const { heavy, lit, minFrame, mount, muzzles, ports, ...rest } = craft;
   const result: Scaled = {
     ...rest,
     parts,
@@ -215,7 +215,7 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
       at: at(k, mouth.at),
       radius: mouth.radius * k,
     })),
-    ...(muzzle ? { muzzle: at(k, muzzle) } : {}),
+    ...(muzzles ? { muzzles: muzzles.map((point) => at(k, point)) } : {}),
     ...(lit
       ? {
           headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) =>
@@ -674,8 +674,12 @@ function jets(craft: Scaled, frames: readonly Frame[]): string {
     (yaw) => ({
       // A frigate's hull collision is in its hardpoints file, with its hardpoints'.
       ...(craft.layers ? {} : { collision: frames[yaw]!.collision }),
-      ...(craft.muzzle
-        ? { muzzles: [anchor(ENEMY_HEADINGS, centre, yaw, local(craft.muzzle))] }
+      ...(craft.muzzles
+        ? {
+            muzzles: craft.muzzles.map((point) =>
+              anchor(ENEMY_HEADINGS, centre, yaw, local(point)),
+            ),
+          }
         : {}),
     }),
   );

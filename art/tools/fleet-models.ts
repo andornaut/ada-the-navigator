@@ -41,8 +41,8 @@ export type Paint = {
   // Cold armour of the capitals, and its shaded keel.
   capital: Tones;
   keel: Tones;
-  // The interceptor's deep hull (the hull's side tone as a top), its darker tail block (the
-  // hull's rear tone as a top) and its tip caps (the salvage plate).
+  // The interceptor's deep hull (the hull's side tone as a top), its darker booms (the
+  // hull's rear tone as a top) and its wings and tailplane (the salvage plate).
   deep: Tones;
   tail: Tones;
   cap: Tones;
@@ -301,8 +301,9 @@ export type FleetCraft = {
   // The frame when larger than the fitted one, so the craft keeps its shipped display size.
   minFrame?: number;
   mouths: FleetMouth[];
-  // The shot origin of a craft whose weapon is a hull port: the centre of the flush port.
-  muzzle?: Point;
+  // The shot origins of a craft whose weapons are hull ports: the centre of each flush port, the
+  // interceptor's Phaser before its Laser.
+  muzzles?: Point[];
   // The aimed launcher of a retaliator, which carries the `pod` top.
   mount?: FleetMount;
   // A retaliator's fixed front Multi-Laser: one flush prow port on the centreline, ahead of the
@@ -378,7 +379,7 @@ function pincer(p: Paint): FleetCraft {
       part("visor", (m) => bx(m, 2.3, 4.1, -1.4, 1.4, 3.6, 4.5, p.dark), true),
     ],
     mouths: [mouth(-6.8, 0, 2.5, 2.7)],
-    muzzle: [6.9, 0, 2.15 * TALL],
+    muzzles: [[6.9, 0, 2.15 * TALL]],
     fleck: p.hull,
     cuts: [-90, -10, 80, 170],
   };
@@ -435,127 +436,10 @@ function arrowhead(p: Paint): FleetCraft {
     ],
     mouths: [mouth(-11.5, 5.6, 3.4, 1.7), mouth(-11.5, -5.6, 3.4, 1.7)],
     // The fan of three leaves from the nose port.
-    muzzle: [12.4, 0, 2 * TALL],
+    muzzles: [[12.4, 0, 2 * TALL]],
     fleck: p.hull,
     cuts: [-90, -25, 55, 125, 205],
   };
-}
-
-// Ada's hull construction: a vertical skirt round a mirrored plan, a flat floor, planar upper
-// faces up to a ridge and a stern face. `plan` is the port outline from the nose (at w 0) aft;
-// each of `tops` is a port upper face, mirrored to starboard.
-function ridged(
-  mesh: Mesh,
-  plan: readonly (readonly [number, number])[],
-  skirt: number,
-  tops: readonly (readonly Point[])[],
-  stern: readonly Point[],
-  tones: Tones,
-): void {
-  const ring: (readonly [number, number])[] = [
-    ...plan,
-    ...plan
-      .toReversed()
-      .filter(([, w]) => w > 1e-9)
-      .map(([l, w]) => [l, -w] as const),
-  ];
-  const area = ring.reduce((sum, a, i) => {
-    const b = ring[(i + 1) % ring.length]!;
-    return sum + a[0] * b[1] - b[0] * a[1];
-  }, 0);
-  const sign = area > 0 ? 1 : -1;
-  for (const [i, a] of ring.entries()) {
-    const b = ring[(i + 1) % ring.length]!;
-    meshFace(
-      mesh,
-      [
-        [a[0], a[1], 0],
-        [b[0], b[1], 0],
-        [b[0], b[1], skirt],
-        [a[0], a[1], skirt],
-      ],
-      [sign * (b[1] - a[1]), sign * (a[0] - b[0]), 0],
-      tones,
-    );
-  }
-  meshFace(
-    mesh,
-    ring.map(([l, w]): Point => [l, w, 0]),
-    [0, 0, -1],
-    tones,
-  );
-  for (const face of tops) {
-    for (const side of [1, -1]) {
-      meshFace(
-        mesh,
-        face.map(([l, w, z]): Point => [l, side * w, z]),
-        [0, 0, 1],
-        tones,
-      );
-    }
-  }
-  meshFace(mesh, stern, [-1, 0, 0], tones);
-}
-
-// Each face split by the plane n . p = d; the part where n . p >= d takes `tones`.
-function paintRegion(mesh: Mesh, n: Point, d: number, tones: Tones): Mesh {
-  const side = (p: Point) => p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - d;
-  return mesh.flatMap((face) =>
-    [1, -1].flatMap((sign) => {
-      const points: Point[] = [];
-      for (const [i, p] of face.points.entries()) {
-        const q = face.points[(i + 1) % face.points.length]!;
-        const [sp, sq] = [sign * side(p), sign * side(q)];
-        if (sp >= 0) points.push(p);
-        if (sp >= 0 !== sq >= 0) {
-          const t = sp / (sp - sq);
-          points.push([
-            p[0] + (q[0] - p[0]) * t,
-            p[1] + (q[1] - p[1]) * t,
-            p[2] + (q[2] - p[2]) * t,
-          ]);
-        }
-      }
-      const ring = points.filter(
-        (p, i) => Math.hypot(...p.map((v, k) => v - points[(i + 1) % points.length]![k]!)) > 1e-9,
-      );
-      return ring.length >= 3
-        ? [{ ...face, points: ring, tones: sign === 1 ? tones : face.tones }]
-        : [];
-    }),
-  );
-}
-
-// A tapering slab from a root chord (leading `rl`, trailing `rt`) at (w0, z0) to a tip chord
-// (`tl`, `tt`) `span` along the unit direction (dw, dz) across the hull: `thick` at the root and
-// half that at the tip.
-function slab(
-  mesh: Mesh,
-  { rl, rt, tl, tt }: { rl: number; rt: number; tl: number; tt: number },
-  [w0, z0]: readonly [number, number],
-  [dw, dz]: readonly [number, number],
-  span: number,
-  thick: number,
-  tones: Tones,
-): void {
-  const [nw, nz] = [-dz, dw];
-  const at = (l: number, s: number, d: number): Point => [
-    l,
-    w0 + dw * s + nw * d,
-    z0 + dz * s + nz * d,
-  ];
-  const [h0, h1] = [thick / 2, thick / 4];
-  const up = [at(rl, 0, h0), at(tl, span, h1), at(tt, span, h1), at(rt, 0, h0)];
-  const down = [at(rl, 0, -h0), at(tl, span, -h1), at(tt, span, -h1), at(rt, 0, -h0)];
-  meshFace(mesh, up, [0, nw, nz], tones);
-  meshFace(mesh, down, [0, -nw, -nz], tones);
-  const mid = [(rl + rt + tl + tt) / 4, w0 + (dw * span) / 2, z0 + (dz * span) / 2] as const;
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    const quad = [up[i]!, up[j]!, down[j]!, down[i]!];
-    const c = quad.reduce((a, b) => [a[0] + b[0] / 4, a[1] + b[1] / 4, a[2] + b[2] / 4], [0, 0, 0]);
-    meshFace(mesh, quad, [c[0] - mid[0], c[1] - mid[1], c[2] - mid[2]], tones);
-  }
 }
 
 // Of each mirrored pair of level faces in `materials`, the one `light` (in mesh space) favours
@@ -572,146 +456,119 @@ function turnTops(mesh: Mesh, light: Point, materials: readonly Tones[]): Mesh {
   });
 }
 
-// Spear: a sharp diamond widest at mid-length with light tip caps, a ridge rising to a small
-// canopy, a short tail boom, one swept fin per side canted 45 degrees up, a drive cone at the
-// boom's end and a flush emitter nose cap for the Phaser. Authored at Ada's span and heights.
-const SPEAR = {
-  skirt: 1.2,
-  nose: 42,
-  tip: [-6, 21.44],
-  root: [-21, 4.4],
-  boom: 17.4,
-  endWidth: 3.8,
-  shoulder: [4, 8.0],
-  apex: [-9, 14],
-  rootTop: [2.6, 8.4],
-  endTop: [2.4, 5.6],
-  canopy: { l: 15, radii: [7.0, 5.0, 3.9], sink: 1.3 },
-  // Leading edge of the fin root ahead of the boom's end, root and tip chords, the tip's sweep
-  // aft of the root's leading edge, span, cant up from level and root thickness.
-  fin: { fore: 15.5, chord: 11, tipChord: 4.6, sweep: 7.0, span: 12.0, cant: 45, thick: 2.0 },
-  capFrom: 13.5,
-  tailFrom: -9,
-  noseCap: 6,
-  cone: 3.6,
+// Twin boom: a short pod with a canopy, a stub wing on each side carrying a boom, and one broad
+// tailplane across the booms' ends, with an open gap behind the pod. A drive cone ends each boom.
+// The Phaser fires from the amber nose cap and the Laser from the port on the step above it.
+// Authored at Ada's span and heights.
+const TWIN_BOOM = {
+  nose: 29.3,
+  tail: -29.3,
+  boom: 14,
+  phaser: { hw: 2.2, z0: 1.6, z1: 4 },
+  laser: { l: 22.7, hw: 1.5, z0: 7.6, z1: 9.6 },
+  drive: { radius: 2.6, z: 3.4, length: 4 },
 } as const;
 
-function spear(p: Paint): FleetCraft {
-  const s = SPEAR;
-  const end = s.root[0] - s.boom;
-  const N: Point = [s.nose, 0, s.skirt];
-  const T: Point = [s.tip[0], s.tip[1], s.skirt];
-  const R: Point = [s.root[0], s.root[1], s.skirt];
-  const E: Point = [end, s.endWidth, s.skirt];
-  const Sh: Point = [s.shoulder[0], 0, s.shoulder[1]];
-  const Ap: Point = [s.apex[0], 0, s.apex[1]];
-  const Rt: Point = [s.root[0], ...s.rootTop];
-  const Et: Point = [end, ...s.endTop];
-  // The ridge's height at station l: up from the nose to the shoulder, then on to the apex.
-  const ridge = (l: number) =>
-    l >= Sh[0]
-      ? s.skirt + ((s.nose - l) / (s.nose - Sh[0])) * (Sh[2] - s.skirt)
-      : Sh[2] + ((Sh[0] - l) / (Sh[0] - Ap[0])) * (Ap[2] - Sh[2]);
-  const radius = s.endWidth * 0.85;
-  const drive = { radius, z: Math.max(s.skirt + (Et[2] - s.skirt) * 0.35, radius * 0.75) };
-  const lit = (light: Point): FleetPart[] => {
-    const turn = (part: FleetPart) => ({
-      ...part,
-      mesh: turnTops(part.mesh, light, [p.deep, p.tail, p.cap]),
-    });
-    return [
+function twinBoom(p: Paint): FleetCraft {
+  const { boom, drive, laser, nose, phaser, tail } = TWIN_BOOM;
+  const lit = (light: Point): FleetPart[] =>
+    [
       solid("body", (m) => {
-        let hull: Mesh = [];
-        ridged(
-          hull,
-          [[s.nose, 0], s.tip, s.root, [end, s.endWidth]],
-          s.skirt,
+        wedge(
+          m,
           [
-            [N, T, Sh],
-            [Sh, T, Ap],
-            [T, R, Ap],
-            [R, Rt, Ap],
-            [R, E, Et],
-            [R, Et, Rt],
-            [Rt, Et, [Et[0], 0, Et[2]], [Rt[0], 0, Rt[2]]],
-            [Rt, [Rt[0], 0, Rt[2]], Ap],
+            [9, 4],
+            [4, boom],
+            [-5, boom],
+            [-7, 4],
           ],
+          1.6,
+          6.4,
+          5,
+          p.cap,
+        );
+        hull(
+          m,
           [
-            [end, s.endWidth, 0],
-            [end, s.endWidth, s.skirt],
-            Et,
-            [Et[0], -Et[1], Et[2]],
-            [end, -s.endWidth, s.skirt],
-            [end, -s.endWidth, 0],
+            [29, 2.6, 1, 4.6, 1, 0.8],
+            [20, 5.6, 0, 8, 2, 2],
+            [8, 7.4, 0, 10.5, 3.2, 3],
+            [-6, 6, 0, 9, 3, 2.4],
+            [-12, 3.4, 1.4, 6.6, 1.5, 1.2],
           ],
           p.deep,
         );
-        // The tail block inboard of the roots, the tip caps outboard of `capFrom` and the
-        // emitter cap over the nose.
-        hull = paintRegion(hull, [-1, 0, 0], -s.tailFrom, p.tail);
-        for (const side of [1, -1]) hull = paintRegion(hull, [0, side, 0], s.capFrom, p.cap);
-        hull = paintRegion(hull, [1, 0, 0], s.nose - s.noseCap, p.gun);
-        m.push(...hull);
+        bx(m, nose - 2.2, nose, -phaser.hw, phaser.hw, phaser.z0, phaser.z1, p.gun);
+        bx(m, laser.l - 5.7, laser.l - 0.7, -2.6, 2.6, laser.z0 - 1.4, laser.z1 + 0.6, p.tail);
+        bx(m, laser.l - 1.1, laser.l, -laser.hw, laser.hw, laser.z0, laser.z1, p.gun);
+      }),
+      solid("tail", (m) => {
+        for (const side of [1, -1]) {
+          hull(
+            m,
+            [
+              [8, 1.4, 1.8, 4.4, 0.6, 0.5],
+              [2, 2.7, 0.8, 6.4, 1.4, 1.1],
+              [-25.5, 2.4, 0.8, 6, 1.2, 1],
+            ],
+            p.tail,
+            side * boom,
+          );
+        }
+        wedge(
+          m,
+          [
+            [-17, 0],
+            [-22, 21.44],
+            [-29, 21.44],
+            [-27, 0],
+          ],
+          6,
+          9.4,
+          8.4,
+          p.cap,
+        );
       }),
       solid(
         "canopy",
         (m) =>
-          meshBall(
-            m,
-            [s.canopy.l, 0, ridge(s.canopy.l) - s.canopy.sink],
-            s.canopy.radii,
-            [p.saddle[0], p.dark[0], p.dark[1]],
-            { light, terminator: 0.72 },
-          ),
+          meshBall(m, [9, 0, 9.6], [7, 4.8, 4], [p.saddle[0], p.dark[0], p.dark[1]], {
+            light,
+            terminator: 0.72,
+          }),
         true,
       ),
-      solid("fins", (m) => {
-        const f = s.fin;
-        const rl = end + f.fore;
-        const tl = rl - f.sweep;
-        const chords = { rl, rt: rl - f.chord, tl, tt: tl - f.tipChord };
-        const w0 = (s.endWidth + Et[1]) / 2 + 0.2;
-        const z0 = s.skirt + (Et[2] - s.skirt) * 0.42;
-        const cant = (f.cant * Math.PI) / 180;
-        for (const side of [1, -1]) {
-          slab(
-            m,
-            chords,
-            [side * w0, z0],
-            [side * Math.cos(cant), Math.sin(cant)],
-            f.span,
-            f.thick,
-            p.cap,
-          );
-        }
-      }),
-      solid(
-        "drive",
-        (m) =>
-          meshTube(
-            m,
-            [end - s.cone, 0, drive.z],
-            [end + 0.4, 0, drive.z],
-            drive.radius,
-            drive.radius * 0.7,
-            p.dark,
-            14,
-            { cap0: p.glow },
-          ),
-        true,
+      ...[1, -1].map((side) =>
+        solid(
+          side === 1 ? "port drive" : "starboard drive",
+          (m) =>
+            meshTube(
+              m,
+              [tail, side * boom, drive.z],
+              [tail + drive.length, side * boom, drive.z],
+              drive.radius,
+              drive.radius * 0.75,
+              p.dark,
+              14,
+              { cap0: p.glow },
+            ),
+          true,
+        ),
       ),
-    ].map(turn);
-  };
+    ].map((built) => ({ ...built, mesh: turnTops(built.mesh, light, [p.deep, p.tail, p.cap]) }));
   return {
     archetype: "interceptor",
     stem: "interceptor",
     key: "fleetInterceptor",
-    design: "Spear",
+    design: "Twin boom",
     parts: lit(LIGHT),
     lit,
     minFrame: 128,
-    mouths: [{ at: [end - s.cone, 0, drive.z], radius: drive.radius }],
-    muzzle: [s.nose, 0, s.skirt * 0.6],
+    mouths: [1, -1].map((side) => ({ at: [tail, side * boom, drive.z], radius: drive.radius })),
+    muzzles: [
+      [nose, 0, (phaser.z0 + phaser.z1) / 2],
+      [laser.l, 0, (laser.z0 + laser.z1) / 2],
+    ],
     fleck: p.deep,
     cuts: [-90, -15, 75, 105, 195],
   };
@@ -2123,7 +1980,7 @@ function forkedFortress(p: Paint): FleetCraft {
 export const fleet = (p: Paint): FleetCraft[] => [
   pincer(p),
   arrowhead(p),
-  spear(p),
+  twinBoom(p),
   manta(p),
   cargoHauler(p),
   miningFreighter(p),

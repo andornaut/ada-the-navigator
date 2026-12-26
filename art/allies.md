@@ -40,8 +40,7 @@ Every new craft is a non-hostile story craft in the
   factor that keeps each near Ada's 42 px ship: 1.25 for the crane and the
   student, 1.2 for the salvager and the trainee, 1.35 for the beacon tender,
   1.1 for the tug and 1.15 for Reed.
-- No craft has wings, a tailplane or a tail fin, and no two of the new craft
-  share an archetype; the trainee takes Pip's on purpose.
+- No two of the new craft share an archetype; the trainee takes Pip's on purpose.
 - None is coral, threat red or Ada's white and blue, and none carries pincers,
   a dark visor or Admiral Archie's insignia. Each takes its home galaxy's
   family: Sunflower's outposts, Whirlpool's whale tones and buoys, Needle's

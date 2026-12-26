@@ -24,17 +24,17 @@ the nine weapon tops.
 
 Spans are Ada widths from `src/data/enemyDimensions.ts`.
 
-| Class         | Design                                 | Span | Weapon and mounts                                         | Stage |
-| ------------- | -------------------------------------- | ---: | --------------------------------------------------------- | ----: |
-| `swarm`       | Pincer drone                           |  0.8 | Laser, one flush nose port. One drive cone                |     1 |
-| `fighter`     | Arrowhead                              |    1 | Multi-Laser, three flush ports. Two engine pods           |     1 |
-| `interceptor` | Spear                                  |    1 | Phaser, flush emitter nose cap. One drive cone            |     1 |
-| `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths   |     2 |
-| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles  |     2 |
-| `frigate`     | Shoulder frigate (4.35), Twin hull     |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others |     3 |
-| `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere        |     4 |
-| Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states         |     5 |
-|               | `spread`, `lance`, `hopper`, `dome`    |      |                                                           |       |
+| Class         | Design                                 | Span | Weapon and mounts                                            | Stage |
+| ------------- | -------------------------------------- | ---: | ------------------------------------------------------------ | ----: |
+| `swarm`       | Pincer drone                           |  0.8 | Laser, one flush nose port. One drive cone                   |     1 |
+| `fighter`     | Arrowhead                              |    1 | Multi-Laser, three flush ports. Two engine pods              |     1 |
+| `interceptor` | Twin boom                              |    1 | Phaser and Laser, one flush front port each. Two drive cones |     1 |
+| `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths      |     2 |
+| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles     |     2 |
+| `frigate`     | Shoulder frigate (4.35), Twin hull     |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others    |     3 |
+| `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere           |     4 |
+| Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states            |     5 |
+|               | `spread`, `lance`, `hopper`, `dome`    |      |                                                              |       |
 
 - Retaliators roll Manta gunship, Cargo Hauler and Mining Freighter with equal
   weight in every galaxy, so each of the three ships in every family. The two
@@ -95,7 +95,7 @@ Every class follows the same steps from model to shipped files.
    spacing and footprint radius. A frigate's or capital's length includes its
    intact engines and command tower. A small craft's `headings[k].muzzles` is its
    shot origin in frame px: the flush port its weapon fires from, which aims
-   independently of the hull. The fighter's fan of three leaves from its one
+   independently of the hull. The interceptor has two: its Phaser's, then its Laser's. The fighter's fan of three leaves from its one
    nose origin. Ships with hardpoints carry `hull` and the hardpoint offsets in
    `{craft}-hardpoints.json`.
 7. Shards. The hull parts split along the craft's wedge cuts, loose parts
@@ -130,25 +130,25 @@ Layers per class:
 | ------------ | ------------------ | ----: | ------: | -----: | ----------: | ---------: | -----: |
 | Pincer drone | `fleetSwarm`       |    56 |    24.5 |      1 |       31.33 |       34.3 |  17.15 |
 | Arrowhead    | `fleetFighter`     |    80 |      35 |      2 |       54.51 |      42.88 |  27.26 |
-| Spear        | `fleetInterceptor` |   128 |      56 |      1 |          84 |      42.88 |     42 |
+| Twin boom    | `fleetInterceptor` |   128 |      56 |      2 |        58.6 |      42.88 |   29.3 |
 
-The Spear is authored at Ada's span and heights (scale 1). Its model fits frame
-112; `minFrame` 128 keeps the interceptor's display size 56, its jet length and
-its destruction timings.
+The Twin boom is authored at Ada's span and heights (scale 1). `minFrame` 128
+keeps the interceptor's display size 56, its jet length and its destruction
+timings.
 
-- Hull: a sharp diamond 84 long and 42.88 wide, widest 6 aft of the pivot, on
-  a 1.2 skirt, its ridge rising to 8 at the shoulder and 14 at the apex. Deep
-  hull (`deep`), light tip caps outboard of 13.5 (`cap`), a darker tail block
-  aft of station -9 (`tail`) and an amber Phaser emitter cap over the front 6
-  (`gun`).
-- Canopy: a dark glass bubble (radii 7, 5 and 3.9) on the ridge at station
-  15, about 60% of Ada's, with the violet-grey `saddle` glint on its lit cap.
-- Tail: a boom 17.4 long, one swept fin per side canted 45 degrees up in the
-  tip caps' plate tone (root chord 11, tip chord 4.6, sweep 7, span 12, thickness 2 to 1,
-  root leading edge 15.5 ahead of the boom's end), and one drive cone on the
-  centreline at the boom's end with the amber glow, its aft disc the one mouth.
-- The Phaser fires from the nose tip (`muzzle`). Shard cuts are -90, -15, 75,
-  105 and 195; the canopy and drive cone break off whole.
+- Pod: a short hull in the deep tone (`deep`), 41 long and 14.8 wide, its deck
+  rising to 10.5 under a dark glass canopy (radii 7, 4.8 and 4, with the
+  violet-grey `saddle` glint on its lit cap) at station 9.
+- Booms: one per side at breadth 14 in the darker tail tone (`tail`), joined to
+  the pod by a stub wing in the plate tone (`cap`).
+- Tail: one swept tailplane in the plate tone across both booms' ends, the
+  hull's full width, with an open gap between it and the pod. A drive cone ends
+  each boom, its aft disc a mouth.
+- Ports: the Phaser fires from the amber cap at the nose (station 29.3) and the
+  Laser from the amber port on the step above and behind it (station 22.7).
+  `headings[k].muzzles` lists the Phaser's origin, then the Laser's.
+- Shard cuts are -90, -15, 75, 105 and 195; the canopy and the two drive cones
+  break off whole.
 
 | Craft            | Key                              | Stem                        | Frame | Display | Hull length | Hull width | Radius | Mount offset | Collar frame | Top frame |
 | ---------------- | -------------------------------- | --------------------------- | ----: | ------: | ----------: | ---------: | -----: | ------------ | -----------: | --------: |
@@ -408,8 +408,8 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 - A ship's tops are in its part sheets and hardpoints file. Each frigate's
   `weaponTops` maps `heavyMissile` to `rail`, `laser` to `gun` and
   `multiLaser` to `triple`; a capital's lists the tops its route loadouts put
-  on its mounts. The fighter and interceptor fire the Multi-Laser and Phaser
-  from hull ports.
+  on its mounts. The fighter fires the Multi-Laser and the interceptor the Phaser
+  and Laser from hull ports.
 - `WEAPON_TOPS` in [fleet-models.ts](tools/fleet-models.ts) names each
   carried top's carriers: the hostile station's `rail`, `dome`, `dish` and
   `pod` in the coral, claim and garnet families, and the platform's `triple`
