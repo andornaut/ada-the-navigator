@@ -269,7 +269,7 @@ export function stepEnemyBeams(
     beam.end = beamPoint(beam.muzzle, beam.direction, reach);
     if (beam.fired && beam.kind === "phaser") {
       beam.drawn = { from: { ...beam.muzzle }, to: { ...beam.end } };
-      // Spear's visible shot follows its flush emitter from the first drawn frame. The
+      // An interceptor's visible shot follows its Phaser port from the first drawn frame. The
       // collision above still uses the locked tell's muzzle, direction and length.
       const owner = flight.objects.find((object) => object.id === beam.ownerId);
       if (beam.hardpointId === null && owner?.enemy?.archetype === "interceptor") {

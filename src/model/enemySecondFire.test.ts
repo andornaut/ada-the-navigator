@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { muzzleArtForDefinition } from "../data/enemyMuzzles.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
-import { fixedMuzzleOffset } from "./muzzles.ts";
+import { fixedMuzzleOffset, interceptorMuzzleOffset } from "./muzzles.ts";
 
 const ada = { x: 0, y: 0 };
 const definition = enemyDefinition(1, "retaliator", "second:retaliator");
@@ -139,6 +139,26 @@ it("fires the interceptor's Laser through its Phaser's aim line and beam, never 
   expect(during.length).toBeGreaterThan(phasers.length / 2);
   expect(looping.length).toBeGreaterThan(0);
   expect(shots.filter(({ seconds }) => looping.includes(seconds))).toEqual([]);
+});
+
+it("fires the interceptor's Laser and Phaser each from its own port", () => {
+  const craft = enemyDefinition(6, "interceptor", "ports:interceptor");
+  const state: EnemyState = {
+    ...createEnemy(
+      craft,
+      { archetype: "interceptor", id: "ports:interceptor", packId: null, phase: 0 },
+      { x: -200, y: 0 },
+    ),
+    engaged: true,
+    facing: { x: 1, y: 0 },
+  };
+  const { fire } = stepEnemy(craft, context(state), state);
+  expect(fire.map(({ weapon }) => weapon).sort()).toEqual(["laser", "phaser"]);
+  for (const { origin, weapon } of fire) {
+    const port = interceptorMuzzleOffset(weapon as "laser" | "phaser", state.facing);
+    expect(origin).toEqual({ x: state.position.x + port.x, y: state.position.y + port.y });
+  }
+  expect(fire[0]!.origin).not.toEqual(fire[1]!.origin);
 });
 
 it("lands the interceptor's shots on a still Ada as it strafes past her", () => {

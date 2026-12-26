@@ -38,6 +38,6 @@ it("gives each small craft the spacing radius of its drawn hull", () => {
     const half = (Math.max(hull.length, hull.width) / 2) * ENEMY_DISPLAY_SCALE;
     expect(SPACING_RADII[design], design).toBe(Math.round(half * WORLD_PER_DISPLAY_PX));
   }
-  // The Spear interceptor's drawn hull is 84 by 42.88, so half its length sets its radius.
-  expect(interceptor.hull).toMatchObject({ length: 84, radius: 42 });
+  // The interceptor's drawn hull is 58.6 by 42.88, so half its length sets its radius.
+  expect(interceptor.hull).toMatchObject({ length: 58.6, radius: 29.3 });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json";
+import interceptorArt from "../../public/art/enemies/fleetInterceptor-jets.json";
 import { SHIP_IMPACT_HULL_DAMAGE, SHIP_IMPACT_SECONDS } from "../data/collisionDamage.ts";
 import { CONTENT } from "../data/content.ts";
 import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
@@ -605,8 +605,8 @@ describe("integrated combat", () => {
     );
     target.enemy!.facing = { x: -1, y: 0 };
     flight.objects.push(target);
-    const heading = spearArt.headings[8]!;
-    const half = spearArt.frame / 2;
+    const heading = interceptorArt.headings[8]!;
+    const half = interceptorArt.frame / 2;
     const noseX = (heading.muzzles[0]![0]! - half) * 0.4375;
     const noseY = (heading.muzzles[0]![1]! - half) * 0.4375;
     stepFlight(CONTENT, 1 / 60, idle, flight);

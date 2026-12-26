@@ -48,8 +48,8 @@ import type { EarlyEncounterState } from "../earlyEncounterRuntime.ts";
 import {
   fixedMuzzleOffset,
   hardpointAnchorOffset,
+  interceptorMuzzleOffset,
   muzzleOffset,
-  spearMuzzleOffset,
 } from "../muzzles.ts";
 import { fanHeading } from "../playerProjectiles.ts";
 import {
@@ -544,9 +544,14 @@ export function hardpointOffset(
   return hullOffset(facing, { x: part.offset.x * width, y: part.offset.y * width });
 }
 
-function primaryPortOffset(definition: EnemyDefinition, state: EnemyState): Point | undefined {
+/** A hull weapon's own port on an interceptor, or undefined for another ship. */
+function hullPortOffset(
+  definition: EnemyDefinition,
+  weapon: EnemyWeapon,
+  state: EnemyState,
+): Point | undefined {
   return (definition.assetKey ?? state.archetype) === "interceptor"
-    ? spearMuzzleOffset(state.facing)
+    ? interceptorMuzzleOffset(weapon === "phaser" ? "phaser" : "laser", state.facing)
     : undefined;
 }
 
@@ -575,7 +580,9 @@ export function enemyFireLine(
   const layout = muzzleLayout(definition, art);
   // A fixed front gun fires from its drawn shot origin; a turret from its barrel tip.
   const tip =
-    (part === null ? primaryPortOffset(definition, state) : undefined) ??
+    (part === null
+      ? hullPortOffset(definition, (definition.secondFire ?? definition.fire).weapon, state)
+      : undefined) ??
     (part?.kind === "weapon" && part.fixed
       ? fixedMuzzleOffset(art, part.id, state.facing)
       : undefined) ??
@@ -2032,7 +2039,7 @@ export function stepEnemy(
     engagedFire && (forward === null || withinNoseArc(forward.arcRadians, next.facing, wantedNose));
   // A turret whose art defines muzzles fires from the drawn barrel tip of the hull's drawn
   // heading and the top's drawn aim frame, cycling barrels by volley; the shot still flies along
-  // the continuous aim. Spear has a flush port on its drawn hull instead.
+  // the continuous aim. An interceptor has flush ports on its drawn hull instead.
   const art = muzzleArtForDefinition(definition) ?? MUZZLE_ART[state.archetype];
   const layout = muzzleLayout(definition, art);
   /**
@@ -2091,13 +2098,14 @@ export function stepEnemy(
   const spawn = (
     origin: Point,
     turret: string | null,
+    weapon: EnemyWeapon,
     muzzleAim: Point,
     volley: number,
     port?: string,
   ) => {
     const offset =
       (port === undefined ? undefined : fixedMuzzleOffset(art, port, state.facing)) ??
-      (turret === null ? primaryPortOffset(definition, state) : undefined) ??
+      (turret === null ? hullPortOffset(definition, weapon, state) : undefined) ??
       muzzleOffset(layout, turret, state.facing, muzzleAim, volley);
     return offset ? { x: state.position.x + offset.x, y: state.position.y + offset.y } : origin;
   };
@@ -2128,7 +2136,7 @@ export function stepEnemy(
     let bolt = Math.min(burst, count - 1);
     while (delay < context.dt) {
       const volley = Math.floor((state.age + delay) / interval) * count + bolt;
-      const from = spawn(origin, hardpointId, muzzleAim, volley, port);
+      const from = spawn(origin, hardpointId, profile.weapon, muzzleAim, volley, port);
       const allowed =
         context.allowAttack?.({
           aim: muzzleAim,

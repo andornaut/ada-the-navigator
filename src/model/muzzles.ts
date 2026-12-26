@@ -1,6 +1,6 @@
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
-import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json" with { type: "json" };
+import interceptorArt from "../../public/art/enemies/fleetInterceptor-jets.json" with { type: "json" };
 import type { Point } from "../data/enemyCatalog.ts";
 import { ENEMY_DISPLAY_SCALE, type MuzzleArt, type MuzzleLayout } from "../data/enemyMuzzles.ts";
 import { fromScreen, headingIndex } from "../lib/index.ts";
@@ -13,10 +13,16 @@ export function drawnIndex(direction: Point): number {
   return headingIndex(DRAWN_DIRECTIONS, direction);
 }
 
-/** Spear's flush emitter uses the same heading and frame centre as the drawn hull. */
-export function spearMuzzleOffset(facing: Point): Point {
-  const [x, y] = spearArt.headings[drawnIndex(facing)]!.muzzles[0]!;
-  const half = spearArt.frame / 2;
+/** The place of each interceptor weapon's port among a heading's muzzles in Art's file. */
+const INTERCEPTOR_PORTS = { laser: 1, phaser: 0 } as const;
+
+/** An interceptor weapon's flush port on the drawn hull, from the hull centre in world axes. */
+export function interceptorMuzzleOffset(
+  weapon: keyof typeof INTERCEPTOR_PORTS,
+  facing: Point,
+): Point {
+  const [x, y] = interceptorArt.headings[drawnIndex(facing)]!.muzzles[INTERCEPTOR_PORTS[weapon]]!;
+  const half = interceptorArt.frame / 2;
   return fromScreen({
     x: (x! - half) * ENEMY_DISPLAY_SCALE,
     y: (y! - half) * ENEMY_DISPLAY_SCALE,

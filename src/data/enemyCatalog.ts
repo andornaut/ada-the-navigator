@@ -209,7 +209,7 @@ export interface EnemyDefinition {
    * `fire`: the retaliator's Multi-Laser and the interceptor's Phaser.
    */
   secondFire?: FireProfile;
-  /** The Art `facing` hardpoint `secondFire` leaves from, or absent for the port of `fire`. */
+  /** The Art `facing` hardpoint `secondFire` leaves from; an interceptor has none. */
   secondPort?: string;
   sizeRatio: number;
   /** A mobile ship's preferred range from Ada; a stationary ship has none. */
