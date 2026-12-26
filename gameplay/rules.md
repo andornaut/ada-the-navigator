@@ -178,7 +178,7 @@ The growers, the hub and Marlo each take a random position, drawn once per save:
 
 | Value | Setting                                                            | Used by                    |
 | ----: | ------------------------------------------------------------------ | -------------------------- |
-|  3000 | Start distance, world units (sensing range)                        | The growers, hub and Marlo |
+|  3000 | Start distance, world units (level 1 radar)                        | The growers, hub and Marlo |
 |  5500 | Start distance of later story places, world units                  | Their other places         |
 |  1850 | Distance from the hub to every hostile station's site, world units | The hub                    |
 
@@ -1410,7 +1410,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Ship opens a card titled "Ship" with Back and X returning to Pause.
   Cargo, Equipment and Weapons content columns are equal width, excluding shared
   divider/gap tracks; content does not size a column. A sole visible footer
-  button is centered. Equipment lists Engine, Shield, Tractor beam and Paint;
+  button is centered. Equipment lists Engine, Shield, Tractor beam, Radar and Paint;
   Weapons lists owned weapons and their actual ammunition. Preserve current
   compact upgraded-level names and accessible full level descriptions.
   Cargo always includes Carrying and Towing independently: all actual story,
@@ -1447,13 +1447,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map shows the current galaxy: Ada's position, the explored area,
   every place inside it, a known holodisk waypoint until its holodisk is
   recovered, and how much of the galaxy is mapped. The explored area is every point within the reveal radius
-  of where Ada has flown. The reveal radius is the point of interest sensing range in
-  [Ranges](#ranges), the shared range at which points of interest are sensed and
-  edge-marked. The map's light reveal draws exactly the
+  of where Ada has flown. The reveal radius is Ada's current
+  [radar](#radar) range for points of interest, the shared range at which they are sensed and
+  edge-marked, so a new radar level also widens the area around where she has already flown. The map's light reveal draws exactly the
   explored area, around Ada's flown path only. Fog and places match: every
   station, destination and landmark inside the explored area shows, scanned or
   not, and no place outside it shows. A place is inside the explored area only
-  once it has been within the reveal radius of Ada, by exact distance, the same
+  once it is within the reveal radius of a point where Ada has flown, by exact distance, the same
   test edge markers use; the fog's drawn cells may reach slightly farther. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
   charts a landmark. Discovery caches never show on the map. The one exception is a destination a quest
@@ -2061,25 +2061,54 @@ Each range below is one shared constant in source, checked by a test against
 this table. Distances are centre to centre, in world units, by the shortest
 wrapped displacement.
 
-| Range                      | Value | Used by                                                                                        |
-| -------------------------- | ----: | ---------------------------------------------------------------------------------------------- |
-| Talk range                 |   150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                                    |
-| Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                                     |
-| Marlo's ring zone          |   228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo                      |
-| Arrival clearance          |   150 | Keeps rocks off each launch and arrival point                                                  |
-| Calm radius                |  2000 | No encounter but Captain Sounder's is placed within it of a flight's start or any jump arrival |
-| Discovery cache light      |   160 | A discovery cache lights within it                                                             |
-| Station exclusion zone     |   320 | Placement and enemy movement around a station                                                  |
-| Station discovery          |   320 | Discovering a station                                                                          |
-| Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                                     |
-| Pack alert                 |   600 | Pack members that wake together when one member spots Ada                                      |
-| Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                                   |
-| Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                                      |
-| Simulation radius          |  2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it                  |
-| Respawn                    |  2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies                  |
-| Enemy edge marker          |  2560 | Off-screen markers for every enemy, whatever its size                                          |
-| Guard and boss edge marker |  3000 | Off-screen markers for required route guards and bosses                                        |
-| Point of interest sensing  |  3000 | Penny's sensing and off-screen markers for points of interest                                  |
+| Range                      |                  Value | Used by                                                                                                                                                  |
+| -------------------------- | ---------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Talk range                 |                    150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                                                                                              |
+| Destination exclusion zone |                    150 | Placement and enemy movement around a friendly destination                                                                                               |
+| Marlo's ring zone          |                    228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo                                                                                |
+| Arrival clearance          |                    150 | Keeps rocks off each launch and arrival point                                                                                                            |
+| Calm radius                |                   2000 | No encounter but Captain Sounder's is placed within it of a flight's start or any jump arrival                                                           |
+| Discovery cache light      |                    160 | A discovery cache lights within it                                                                                                                       |
+| Station exclusion zone     |                    320 | Placement and enemy movement around a station                                                                                                            |
+| Station discovery          |                    320 | Discovering a station                                                                                                                                    |
+| Perception                 |                   1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                                                                                               |
+| Pack alert                 |                    600 | Pack members that wake together when one member spots Ada                                                                                                |
+| Home radius                |                   2500 | Every mobile enemy's pursuit leash from home                                                                                                             |
+| Summons release            |                   2500 | A cued guard's release distance from Ada to the cue point                                                                                                |
+| Simulation radius          |                   2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it                                                                            |
+| Respawn                    |                   2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies                                                                            |
+| Radar, enemies             | 1400 to 2450, by level | Off-screen markers for every enemy, whatever its size, seen or not ([Radar](#radar))                                                                     |
+| Radar, points of interest  | 3000 to 5250, by level | Penny's sensing, the map's reveal and off-screen markers for points of interest, and for required route guards and bosses Ada has seen ([Radar](#radar)) |
+
+## Radar
+
+Proposed; the ranges below and the [prices](economy.md#prices) await the user's
+approval.
+
+Radar is an equipment upgrade with four levels. Ada starts with level 1. Each
+level sets two ranges and raises both by the same step, 25% of their level 1
+range:
+
+| Radar level | Enemies (world units) | Points of interest (world units) |
+| ----------: | --------------------: | -------------------------------: |
+|           1 |                  1400 |                             3000 |
+|           2 |                  1750 |                             3750 |
+|           3 |                  2100 |                             4500 |
+|           4 |                  2450 |                             5250 |
+
+- **Enemies:** every off-screen enemy within the enemy range has an edge marker,
+  whether or not Ada has seen it. The level 1 range exceeds enemy perception, so
+  every enemy that attacks Ada is marked. The level 4 range stays below the
+  simulation radius, beyond which ordinary enemies despawn.
+- **Required route guards and bosses:** once Ada has seen one, or it is
+  identified another way, it uses the points of interest range. Before that it
+  uses the enemy range.
+- **Points of interest:** stations, landmarks and story places. The range also
+  sets Penny's sensing and the local map's reveal radius.
+- **Knowledge:** a radar marker alone does not identify an enemy or add a hostile
+  station's site to the map; that still needs it on screen.
+- **Placement:** world generation does not read the radar level. Distances that
+  place story places, sites and encounters stay fixed.
 
 ## Interactions and navigation
 
@@ -2399,15 +2428,15 @@ return) has a pool of variants on one
 theme and draws them in a shuffled order, never the same variant twice in a row,
 starting a new shuffle once all have played.
 
-A frigate sighting cue requires a live frigate visible on screen or eligible
-for its own identified edge marker under the shared
-[marker rules](quests.md#marker-eligibility). Recheck the same frigate and its
+A frigate or capital sighting cue requires that live ship visible on screen or
+showing its own edge marker under the shared
+[marker rules](quests.md#marker-eligibility). Recheck the same ship and its
 eligibility immediately before showing the cue. Escort engagement alone does
-not establish the frigate's visibility. Narration reveals no additional
+not establish the ship's visibility. Narration reveals no additional
 targets.
 
-Penny rides in the second seat and never barks aloud. Sensing uses the approved
-shared point of interest sensing range ([Ranges](#ranges)). Her conversation is narration only: it does not
+Penny rides in the second seat and never barks aloud. Sensing uses the
+[radar](#radar) range for points of interest. Her conversation is narration only: it does not
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
 reaction remain once per sensed point of interest, with the existing provisional
 ordinary narration interval in the speech box table. Search items use the marked

@@ -1250,11 +1250,11 @@ Capital ship sighted:
 - Ada: "Look at the size of that!" Astra: "Stay clear of its fire."
 - Astra: "A capital ship. Its hull can take a lot of damage." Ada: "Then I’ll keep moving."
 
-| In-flight value           | Value            |
-| ------------------------- | ---------------- |
-| Speaker line wrap         | 2 lines max      |
-| Sensing range             | 3000 world units |
-| Ordinary sensing cooldown | 60 seconds       |
+| In-flight value           | Value                                                |
+| ------------------------- | ---------------------------------------------------- |
+| Speaker line wrap         | 2 lines max                                          |
+| Sensing range             | [Radar](rules.md#radar) range for points of interest |
+| Ordinary sensing cooldown | 60 seconds                                           |
 
 Penny senses a point of interest (Penny's line is always the same, so players
 learn it). The displayed notice identifies the exact target for the direction
@@ -1964,13 +1964,13 @@ or replay rewards.
   to the same origin.
 - Item notices, always "+ {item}": "+ Holodisk", "+ Spare parts", "+ {weapon}",
   "+ {weapon} level {n}", "+ Shield level {n}", "+ Engine level {n}", "+ Tractor
-  beam level {n}", "+ {paint}", "+ {weapon} ammo" and "+ {craft}" for a towed craft; merged repeats add
+  beam level {n}", "+ Radar level {n}", "+ {paint}", "+ {weapon} ammo" and "+ {craft}" for a towed craft; merged repeats add
   " ×{n}".
 - Ship card: Ship; Cargo: Stardust, Ore, `Holodisks` with the separate value
   `{n} of {total}`. Each carried item has its own `Carrying` row with the item name as a
   separate right-aligned value. `Towing` shows the craft name as a separate right-aligned
   value. Each category shows `Nothing` when empty. Live quest links remain on their rows.
-  Empty rows offer no action. Equipment: Engine, Shield, Tractor beam and
+  Empty rows offer no action. Equipment: Engine, Shield, Tractor beam, Radar and
   `{paint}` with the separate helper `(Click to change)` below the name; Weapons: owned
   weapons with their actual ammunition. All three content columns have equal
   width, excluding divider/gap tracks. Names append [{n}] above level one;

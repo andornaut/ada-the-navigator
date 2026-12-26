@@ -387,7 +387,7 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
 | Parameter                             | Value            |
 | ------------------------------------- | ---------------- |
 | Scan range (Talk range)               | 150 world units  |
-| Envelope radius (shared marker range) | 3000 world units |
+| Envelope radius, at every radar level | 3000 world units |
 | Inside interval, per site             | 75 seconds       |
 | Outside interval, per site            | 150 seconds      |
 | Search radius for a new site          | 3000 world units |
@@ -740,13 +740,13 @@ implements the registry in
 See [the marker work item](../docs/summaries/maps-and-discovery.md) for implementation evidence.
 Full all-edge rendered acceptance remains unverified here.
 
-| Parameter                                                        | Value                 |
-| ---------------------------------------------------------------- | --------------------- |
-| Marker range (points of interest, required route guards, bosses) | 3,000 world units     |
-| Enemy marker range (every other enemy)                           | 2,560 world units     |
-| Game area width for edge placement                               | 720 logical pixels    |
-| Visible-art inset, ordinarily                                    | 1 or 2 logical pixels |
-| Inset for the small-marker half-scale corner case                | 3 logical pixels      |
+| Parameter                                                                | Value                                                |
+| ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Marker range (points of interest, seen required route guards and bosses) | [Radar](rules.md#radar) range for points of interest |
+| Enemy marker range (every other enemy)                                   | [Radar](rules.md#radar) range for enemies            |
+| Game area width for edge placement                                       | 720 logical pixels                                   |
+| Visible-art inset, ordinarily                                            | 1 or 2 logical pixels                                |
+| Inset for the small-marker half-scale corner case                        | 3 logical pixels                                     |
 
 ### Marker eligibility
 
@@ -775,7 +775,9 @@ Full all-edge rendered acceptance remains unverified here.
   row or visual world change alone does not create a marker.
 - Ordinary eligible off-screen targets remain marked within the marker range,
   except enemies: every enemy, whatever its size, is marked within the enemy
-  marker range, and required route guards and bosses keep the marker range. Leaving range hides the marker
+  marker range, seen or not, and required route guards and bosses Ada has seen
+  keep the marker range. An unseen enemy shows its own enemy marker, never `?`.
+  Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no
   edge icon, and an on-screen enemy shows no marker at all, tracked or not.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
@@ -856,7 +858,7 @@ margin. Measure actual visible art, outline and scale rather than transparent
 image bounds; do not infer universal zero error or exact one-to-two-pixel
 containment from component evidence. Penny's `?`, known quests, bosses and other
 markers follow this placement rule. The marker range applies to ordinary
-markers, required route guards and bosses; other enemies use the enemy marker
+markers and to required route guards and bosses Ada has seen; other enemies use the enemy marker
 range, and the
 tracked objective below has its own range.
 
@@ -1488,7 +1490,7 @@ from saved positive keeper visit counts that prove a prior docking.
 The upgrade achievements use the final catalog level, currently Level 4,
 even when earlier galaxies cap their shop offers at Level 3. The weapon
 roster includes Laser, Multi-Laser, Rapid Missile, Heavy Missile, Scattershot
-and Phaser. The equipment tracks are Engine, Shield and Tractor beam. Paint
+and Phaser. The equipment tracks are Engine, Shield, Tractor beam and Radar. Paint
 has its own collection achievement. Count earned maxima by distinct weapon
 or equipment track.
 
@@ -1561,7 +1563,7 @@ Preserve urgent dialogue priority.
 | Fully Armed         | That weapon is as tuned as it gets. Ready when you are.                    |
 | Complete Arsenal    | Every weapon at its best. Good thing you only need one trigger.            |
 | Shipshape           | That’s the last upgrade for this part. I can hear it humming.              |
-| Full Refit          | Engines, shields, tractor beam. All set. Penny inspected the seats.        |
+| Full Refit          | Engines, shields, beam, radar. All set. Penny inspected the seats.         |
 | Seasoned Pilot      | A hundred enemies down. You’ve gotten good at keeping us safe.             |
 | Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
 | Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
@@ -1609,7 +1611,7 @@ counts once however often Restart lets Ada repeat it.
 | Fully Armed        | Highest level on any owned weapon, of the final level    |
 | Complete Arsenal   | Distinct weapons ever maxed, of 6                        |
 | Shipshape          | Highest level on any equipment track, of the final level |
-| Full Refit         | Distinct equipment tracks ever maxed, of 3               |
+| Full Refit         | Distinct equipment tracks ever maxed, of 4               |
 | Seasoned Pilot     | Lifetime enemy defeats, of 100                           |
 | Veteran Navigator  | Lifetime enemy defeats, of 1,000                         |
 | Still Flying       | Lifetime shield-failure emergency returns, of 25         |

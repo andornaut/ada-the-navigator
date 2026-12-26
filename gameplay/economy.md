@@ -223,7 +223,7 @@ every galaxy. Destroyed small ships and ordinary heavies use the upgrade chances
 in the enemy table above, and heavies' upgrade drops are exclusive. Rocks never
 drop an upgrade. An upgrade drop gives one level, as buying the next level does,
 and only something Ada can still use. The game picks a category, then an item
-within it. Weapons, Shield, Engine tuning and Tractor beam have equal relative
+within it. Weapons, Shield, Engine tuning, Tractor beam and Radar have equal relative
 weight. Paint is shop-only and never enters the upgrade pool. Removing only
 Paint renormalizes the remaining category weights without changing their ratios;
 this does not select new absolute weight values:
@@ -236,6 +236,7 @@ this does not select new absolute weight values:
 - Shield: its next level.
 - Engine tuning: its next level.
 - Tractor beam: its next level.
+- Radar: its next level.
 
 | Weapon        | Relative weight |
 | ------------- | --------------: |
@@ -261,6 +262,7 @@ gave:
 | Shield        | + Shield level {n}       |
 | Engine tuning | + Engine level {n}       |
 | Tractor beam  | + Tractor beam level {n} |
+| Radar         | + Radar level {n}        |
 | Ammunition    | + {weapon} ammo          |
 
 Each destroyed fighter, fighter escort, swarm ship, interceptor and retaliator
@@ -361,7 +363,7 @@ landmark; a cell whose station cannot is left empty.
 | Minimum station spacing, everywhere                 | 8000 / sqrt(2), approximately 5656.854249 world units |
 | Andromeda legacy settlement offset                  | (6000, 6000)                                          |
 | Andromeda legacy station clearance                  | 1200 world units                                      |
-| Direction indicator range for undiscovered stations | 3000 world units                                      |
+| Direction indicator range for undiscovered stations | [Radar](rules.md#radar) range for points of interest  |
 | Dock (Talk) range from the station's centre         | 150 world units                                       |
 | Arrival grace after undocking                       | 3 seconds                                             |
 | Near-start shop distance from the flight start      | 1.5 station cells                                     |
@@ -434,18 +436,19 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 
 ### Prices
 
-| Item           | Effect                                                                                     | Prices            |
-| -------------- | ------------------------------------------------------------------------------------------ | ----------------- |
-| Multi-Laser    | Owned weapon                                                                               | 400               |
-| Rapid Missile  | Owned weapon                                                                               | 500               |
-| Heavy Missile  | Owned weapon                                                                               | 600               |
-| Scattershot    | Owned weapon                                                                               | 800               |
-| Phaser         | Owned weapon                                                                               | 1000              |
-| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes. | See below         |
-| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.   | See below         |
-| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                  | See below         |
-| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                        | See below         |
-| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free               | By purchase order |
+| Item           | Effect                                                                                                | Prices            |
+| -------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
+| Multi-Laser    | Owned weapon                                                                                          | 400               |
+| Rapid Missile  | Owned weapon                                                                                          | 500               |
+| Heavy Missile  | Owned weapon                                                                                          | 600               |
+| Scattershot    | Owned weapon                                                                                          | 800               |
+| Phaser         | Owned weapon                                                                                          | 1000              |
+| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.            | See below         |
+| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.              | See below         |
+| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                             | See below         |
+| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                                   | See below         |
+| Radar          | Adds 350 units of enemy range and 750 units of points of interest range. See [Radar](rules.md#radar). | See below         |
+| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                          | By purchase order |
 
 Every upgrade level costs twice the level before it, for every weapon and
 equipment track: level n costs the level 2 price × 2^(n − 2). Only level 2
@@ -456,17 +459,18 @@ unowned weapon's purchase price equals its level 2 upgrade price.
 | ---------------------------- | -----: |
 | Price factor per later level |     ×2 |
 
-| Upgrade       | Level 2 | Level 3 | Level 4 |
-| ------------- | ------: | ------: | ------: |
-| Laser         |     400 |     800 |    1600 |
-| Multi-Laser   |     400 |     800 |    1600 |
-| Rapid Missile |     500 |    1000 |    2000 |
-| Heavy Missile |     600 |    1200 |    2400 |
-| Scattershot   |     800 |    1600 |    3200 |
-| Phaser        |    1000 |    2000 |    4000 |
-| Shield        |     450 |     900 |    1800 |
-| Engine tuning |     350 |     700 |    1400 |
-| Tractor beam  |     250 |     500 |    1000 |
+| Upgrade          | Level 2 | Level 3 | Level 4 |
+| ---------------- | ------: | ------: | ------: |
+| Laser            |     400 |     800 |    1600 |
+| Multi-Laser      |     400 |     800 |    1600 |
+| Rapid Missile    |     500 |    1000 |    2000 |
+| Heavy Missile    |     600 |    1200 |    2400 |
+| Scattershot      |     800 |    1600 |    3200 |
+| Phaser           |    1000 |    2000 |    4000 |
+| Shield           |     450 |     900 |    1800 |
+| Engine tuning    |     350 |     700 |    1400 |
+| Tractor beam     |     250 |     500 |    1000 |
+| Radar (proposed) |     300 |     600 |    1200 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
@@ -634,6 +638,7 @@ upgrade. At maximum level, keep the item description and show `detailMaxed`
 | Shield        | "Each level adds 5 shield HP."                                         |
 | Engine tuning | "Each level raises top speed and improves acceleration and turning."   |
 | Tractor beam  | "Each level pulls pickups from farther away and draws them in faster." |
+| Radar         | "Each level spots ships and places from farther away."                 |
 
 ## Donations
 
@@ -835,6 +840,7 @@ The shield shop row reuses the existing `shield` label.
 | `jumpHome`                   | Astra jumped you back to Earth to recharge. Your story progress is saved. |
 | `engineTuning`               | Engine                                                                    |
 | `tractorBeam`                | Tractor beam                                                              |
+| `radar`                      | Radar                                                                     |
 | `shipPaint`                  | Ship paint                                                                |
 | `detailMaxed`                | Fully upgraded.                                                           |
 | `detailUnlimited`            | Unlimited                                                                 |
