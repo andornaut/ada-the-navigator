@@ -1649,7 +1649,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 
   | Weapon        | Fire interval, levels 1 to 4 (s) | Damage per hit, levels 1 to 4   | Projectile speed, levels 1 to 4 | Shape and size                                      |
   | ------------- | -------------------------------- | ------------------------------- | ------------------------------- | --------------------------------------------------- |
-  | Laser         | 0.30                             | 1, 1.25, 1.50, 1.75             | 500, 600, 700, 800              | Single bolt                                         |
+  | Laser         | 0.30                             | 1, 1.25, 1.50, 1.75             | 450, 500, 550, 600              | Single bolt                                         |
   | Multi-Laser   | 0.40                             | 0.70, 0.65, 0.60, 0.55 per bolt | 400                             | 3, 5, 7, 9 bolts across ±8°                         |
   | Rapid Missile | 0.50, 0.40, 0.30, 0.20           | 2, 2.25, 2.50, 2.75             | 500, 600, 700, 800              | Blast radius 30; full collision width 12 (radius 6) |
   | Heavy Missile | 2.00                             | 5, 7, 9, 11                     | 400                             | Blast radius 60; full collision width 12 (radius 6) |

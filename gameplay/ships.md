@@ -528,14 +528,14 @@ line along its facing, for the aim line time in the table below, before the beam
 fires along it. The aim line stays where it started, so Ada can move off it. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Projectile speed | Notes                                                                                                         |
-| ------------- | ---------------: | ------------------------------------------------------------------------------------------------------------- |
-| Laser         |  375 / 450 / 525 | By level                                                                                                      |
-| Multi-Laser   |              300 | The equipped level's fan, centred on the facing                                                               |
-| Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                                                               |
-| Heavy Missile |              300 | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade                                             |
-| Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing                                                           |
+| Enemy weapon  |    Projectile speed | Notes                                                                                                         |
+| ------------- | ------------------: | ------------------------------------------------------------------------------------------------------------- |
+| Laser         | 337.5 / 375 / 412.5 | By level                                                                                                      |
+| Multi-Laser   |                 300 | The equipped level's fan, centred on the facing                                                               |
+| Rapid Missile |     375 / 450 / 525 | By level; its blast damages Ada                                                                               |
+| Heavy Missile |                 300 | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   |                 450 | Capital only; equipped-level pellet count, damage, range and fade                                             |
+| Phaser        |             Hitscan | 0.4 s fixed aim line along the facing before firing                                                           |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
