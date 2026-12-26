@@ -774,10 +774,13 @@ Both pilots use the unnamed settler portrait. In-flight lines around the search:
 - Wick: "There. The beacon is lit again, and ships can find their way."
 - Ada: "I can see its light!"
 
+The topic list opens on the first line, so its topics read the same before and after
+the light comes on. Topic list exit, before Pip's line: "Give Pip the parts"
+
 Optional topics:
 
-- "Can ships travel now?" Wick: "Yes. The beacon can guide them again."
-- "What was damaged?" Wick: "The beacon Pip clipped. The parts have repaired it."
+- "Who needs the beacon?" Wick: "Every ship that flies between the settlements."
+- "What was damaged?" Wick: "The light. Pip clipped it, and the beacon went dark."
 
 Named action: "Pip, what are you holding?" It continues into Pip's handover below
 in the same conversation.
@@ -790,6 +793,8 @@ Follows the beacon repair in the same conversation.
 - Ada: "Yes. It's part of Astra's memory."
 - Pip: "I should have given it back right away. Here."
 - Ada: "Thank you, Pip."
+
+Topic list exit, before Ada's first line: "Tell Pip about the disk"
 
 Optional topics:
 
