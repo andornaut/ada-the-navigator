@@ -73,7 +73,7 @@ export const WEAPON_REACH = {
     multiLaser: 400,
     phaser: 400,
     rapidMissile: 350,
-    ringBurst: 200,
+    ringBurst: 300,
     scattershot: 200,
   },
 } as const satisfies {
@@ -104,7 +104,7 @@ const heavyMissileBase = {
   intervalSeconds: 2,
   projectileKind: "missile",
   rangeWorld: WEAPON_REACH.ada.heavyMissile,
-  speedRatio: flies(400),
+  speedRatio: flies(300),
 } as const;
 const laserBase = {
   ...projectile,
@@ -140,6 +140,7 @@ const scattershotBase = {
   fadeStartFraction: 0.65,
   projectileKind: "dot",
   rangeWorld: WEAPON_REACH.ada.scattershot,
+  speedRatio: flies(400),
 } as const;
 
 /** Canonical weapon values; levels change only each weapon's growth dimensions. */
@@ -169,10 +170,10 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     { ...phaserBase, damageRatio: 10 },
   ],
   rapidMissile: [
-    { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(500) },
-    { ...rapidMissileBase, damageRatio: 2.25, intervalSeconds: 0.4, speedRatio: flies(600) },
-    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.3, speedRatio: flies(700) },
-    { ...rapidMissileBase, damageRatio: 2.75, intervalSeconds: 0.2, speedRatio: flies(800) },
+    { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },
+    { ...rapidMissileBase, damageRatio: 2.25, intervalSeconds: 0.4, speedRatio: flies(500) },
+    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.3, speedRatio: flies(550) },
+    { ...rapidMissileBase, damageRatio: 2.75, intervalSeconds: 0.2, speedRatio: flies(600) },
   ],
   scattershot: [
     { ...scattershotBase, ...scatterRows(7, 3, 1), intervalSeconds: 1.2 },

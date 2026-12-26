@@ -98,14 +98,14 @@ describe("enemy projectile launch", () => {
     },
   );
 
-  it("flies a Ring burst bolt a fixed 200 without inherited velocity", () => {
+  it("flies a Ring burst bolt a fixed 300 without inherited velocity", () => {
     const speed = enemyFire({ level: 1, weapon: "ringBurst" }).projectileSpeed;
     const fire = { ...ray({ x: -1, y: 0 }), speed, weapon: "ringBurst" as const };
     const shot = planEnemyProjectile(
       { baseLifetime: 3.7, definition: null, inheritedVelocity: { x: 41, y: -23 } },
       fire,
     );
-    expect(shot.life * speed).toBeCloseTo(200, 12);
+    expect(shot.life * speed).toBeCloseTo(300, 12);
     expect(shot.velocity).toEqual({
       x: fire.aim.x * fire.speed,
       y: fire.aim.y * fire.speed,

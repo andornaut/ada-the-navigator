@@ -239,7 +239,7 @@ export const HEAVIES: readonly EnemyArchetype[] = ["frigate", "capital", "platfo
 const ENEMY_ONLY_SPEED: Readonly<Record<EnemyOnlyWeapon, number>> = {
   chargedLance: 0,
   mineLayer: 0,
-  ringBurst: 320,
+  ringBurst: 250,
 };
 /** Seconds an enemy Phaser's fixed aim line shows before its beam fires along it. */
 export const PHASER_AIM_SECONDS = 0.4;

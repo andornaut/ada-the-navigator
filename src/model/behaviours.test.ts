@@ -463,7 +463,7 @@ describe("stationary", () => {
         const reach = WEAPON_REACH.enemy[weapon as keyof typeof WEAPON_REACH.enemy];
         expect(fired.has(`150:${weapon}`), weapon).toBe(true);
         expect(fired.has(`500:${weapon}`), weapon).toBe(false);
-        // At 300 only the weapons that reach it fire; a Ring burst reaches 200 from the hull's edge.
+        // At 300 only the weapons that reach it fire; a Ring burst's reach is from the hull's edge.
         if (weapon !== "ringBurst") {
           expect(fired.has(`300:${weapon}`), weapon).toBe(reach >= 300);
         }

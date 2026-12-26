@@ -790,7 +790,7 @@ describe("integrated combat", () => {
       for (const [index, bolt] of bolts.entries()) {
         expect(bolt).toMatchObject({ damage: 1.5, enemy: true, projectile: "bolt" });
         const speed = Math.hypot(bolt.velocity.x, bolt.velocity.y);
-        expect(speed).toBeCloseTo(320, 9);
+        expect(speed).toBeCloseTo(250, 9);
         const turn = Math.atan2(bolt.velocity.y, bolt.velocity.x);
         expect(Math.cos(turn - (index * Math.PI) / 4)).toBeCloseTo(1, 9);
       }

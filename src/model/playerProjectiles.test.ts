@@ -14,14 +14,14 @@ const context: VolleyContext = {
 
 describe("pure player projectile volleys", () => {
   it.each([
-    ["rapidMissile", 1, 0.5, 500 / 600, 2, 30],
-    ["rapidMissile", 2, 0.4, 600 / 600, 2.25, 30],
-    ["rapidMissile", 3, 0.3, 700 / 600, 2.5, 30],
-    ["rapidMissile", 4, 0.2, 800 / 600, 2.75, 30],
-    ["heavyMissile", 1, 2, 400 / 600, 5, 60],
-    ["heavyMissile", 2, 2, 400 / 600, 7, 60],
-    ["heavyMissile", 3, 2, 400 / 600, 9, 60],
-    ["heavyMissile", 4, 2, 400 / 600, 11, 60],
+    ["rapidMissile", 1, 0.5, 450 / 600, 2, 30],
+    ["rapidMissile", 2, 0.4, 500 / 600, 2.25, 30],
+    ["rapidMissile", 3, 0.3, 550 / 600, 2.5, 30],
+    ["rapidMissile", 4, 0.2, 600 / 600, 2.75, 30],
+    ["heavyMissile", 1, 2, 300 / 600, 5, 60],
+    ["heavyMissile", 2, 2, 300 / 600, 7, 60],
+    ["heavyMissile", 3, 2, 300 / 600, 9, 60],
+    ["heavyMissile", 4, 2, 300 / 600, 11, 60],
   ] as const)(
     "plans one straight %s at level %i with interval %f, speed x%f, damage x%f and blast %i",
     (weapon, level, interval, speed, damage, blast) => {

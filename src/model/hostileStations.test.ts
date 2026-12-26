@@ -383,7 +383,7 @@ it.each([
         dt: interval,
         initialPackSizes: {},
         peers: [enemy],
-        // Within every mount's reach, the Ring burst's 200 from the hull's edge included.
+        // Within every mount's reach.
         player: { x: plan.point.x + 180, y: plan.point.y },
         playerTrend: { x: 0, y: 0 },
         playerVelocity: { x: 0, y: 0 },

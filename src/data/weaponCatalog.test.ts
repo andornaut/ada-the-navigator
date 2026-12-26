@@ -19,10 +19,10 @@ describe("weapon levels", () => {
       "rapidMissile",
       [0.5, 0.4, 0.3, 0.2],
       [2, 2.25, 2.5, 2.75],
-      [500, 600, 700, 800],
+      [450, 500, 550, 600],
       [1, 1, 1, 1],
     ],
-    ["scattershot", [1.2, 1.1, 1, 0.9], [1, 1, 1, 1], [600, 600, 600, 600], [11, 14, 17, 20]],
+    ["scattershot", [1.2, 1.1, 1, 0.9], [1, 1, 1, 1], [400, 400, 400, 400], [11, 14, 17, 20]],
   ] as const)(
     "sets %s's four intervals, per-hit damage, speeds and counts",
     (weapon, intervals, damage, speeds, counts) => {

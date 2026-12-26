@@ -120,7 +120,7 @@ describe("heavy fire clocks", () => {
           phase: 0,
           weaponLevel: 3,
         },
-        // Within every mount's reach, the Ring burst's 200 from the hull's edge included.
+        // Within every mount's reach.
         { x: 200, y: 0 },
       );
       state.engaged = true;
