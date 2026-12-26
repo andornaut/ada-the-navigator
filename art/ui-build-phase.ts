@@ -72,7 +72,6 @@ const uiInputs = [
   "src/data/layout.ts",
   "src/data/ranges.ts",
   "src/data/screen.ts",
-  "src/data/targetMarkers.ts",
   "src/lib/svgText.ts",
   "src/model/shipHeadingContract.ts",
   "src/ui/touchChrome.ts",

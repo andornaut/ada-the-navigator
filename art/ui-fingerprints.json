@@ -1,5 +1,5 @@
 {
-  "contract": "29e69cef3898c9be2e9dc0a4856b59100ad1b65a1f162ba2e48703188b5d5702",
+  "contract": "2cbc3f1565bdacd7a7139bb86e1b4da964f230e8d8c9ce59e8301b103e70e09b",
   "derivedInputs": {
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
@@ -36,7 +36,7 @@
     "art/tools/ui-icon-sheets.ts": "518c06cda9b7db31f5af1f131e3f7478e357a216f0547ac80050e26dcefcbb03",
     "art/tools/ui-icon-sources.ts": "3b3abbce6fb6e89a3f7966df6011297488be76305d583ea99d2f41f0220cf52f",
     "art/tools/weapon-icons.ts": "57e2e796c6a2408f079d43fb35ebe38c3ed6dd55aa0c89a5f72fe215ed68781d",
-    "art/ui-build-phase.ts": "5089b40127d100cc05b3d384ff33e84c83d938e14c7c03abe629065f2ff78bbc",
+    "art/ui-build-phase.ts": "493847c9e7cc96877550e494cc1f70ce9873af5490262764da1c77f69a9da62a",
     "art/ui/icon-output.txt": "ab75ea27521871d0fba2a74783e83e6b9faad0a3b891087722cb3474da493b22",
     "art/ui/icons/icon-aim-controls.svg": "c35b99ee02da0f2e2fc5f3523b7160c612c9afa6ce0a87d71c0f4b6ddfce8c94",
     "art/ui/icons/icon-browser-menu.svg": "e27910d0b3b8afb6a74e001ab40145191352ace81212405eda9d2c96db871a2e",
@@ -67,11 +67,10 @@
     "public/art/ui/sprites/icon-holodisk-24.json": "002458fc93fb43e1405eca18baf66e5012cb880a03c253629084c5a2b6280cf4",
     "public/art/ui/sprites/icon-holodisk-24.png": "9efb1c9d633a257c5d3dbbb512f6b63414b65a6cc681b29e55e6d5b95e0b352a",
     "public/art/ui/sprites/ui-pause.json": "78a3dd1952a8466f104ffd0a932f7218bb51c28d4133eb44bfd7fdb9dd96406c",
-    "src/data/edgeMarkers.ts": "25d70850775b776bc28c2f6fb78d1e4b30cf67ae7b2bc62c6a8c49443d088081",
+    "src/data/edgeMarkers.ts": "c8dd92d3fb91cc51333f1df74761089a43e8b4f7191133c261fdd47642861763",
     "src/data/layout.ts": "807e41e071022ae41704343b30441e487ff601b044522d062474d11e1bed3201",
-    "src/data/ranges.ts": "f60fbf463b1403897b146d6abe1fcc2e35af8b6f307b979e3e3d82961a81aa1f",
+    "src/data/ranges.ts": "0b0bc391e2ebde78b8a64393b186264a7ea1cbc588d67a33b856a9bc01f68de9",
     "src/data/screen.ts": "5b0e06a159a42b2db21f7acf6882b1308baa7aa96e2039d1563bcd77c911fd55",
-    "src/data/targetMarkers.ts": "9f41e69f80c0f021a692d4f6b28303daa4c8f4b73afd913e5ecd697540667954",
     "src/data/uiColours.ts": "ddd584d6eff42c6a617096473aff02ec573e99cd9d014404d992dcf34519028a",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32",
@@ -204,6 +203,6 @@
   },
   "schema": 1,
   "sets": {
-    "ui": "2dae2ab25c3e85e9f07db874d1a29329ffecafbfc20bdff3e23334e474a40988"
+    "ui": "83056505db50499f9545535491a1e85eaf4f3e9df326c279b7bde316b38c8eab"
   }
 }
