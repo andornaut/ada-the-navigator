@@ -59,7 +59,6 @@ export {
 export {
   CHARTING_RADIUS,
   EXPLORED_CELL,
-  EXPLORED_RADIUS,
   recordFlownPath,
   validExploredRecord,
 } from "./explored.ts";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -15,6 +15,9 @@ import {
   type TargetResolution,
 } from "./targetMarkers.ts";
 
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
+
 function fixture() {
   const registry = new TargetMarkerRegistry();
   const knowledge: TargetKnowledgeRecord = {};
@@ -23,6 +26,7 @@ function fixture() {
     area: GAME_AREA,
     knowledge,
     player: { x: 0, y: 0 },
+    range: PLACES_RANGE,
     resolve: (id: string): TargetResolution => states.get(id) ?? { state: "unresolved" },
   };
   const put = (id: string, x = 2000, identified = false) =>
@@ -48,10 +52,10 @@ describe("unified authoritative target registry", () => {
   });
   it("has one inclusive shared range; range exit hides without forgetting and reentry restores", () => {
     const f = fixture();
-    f.put("a", TARGET_MARKER_RANGE);
+    f.put("a", PLACES_RANGE);
     expect(f.run({ id: "a", source: "sensed" })).toHaveLength(1);
     const entry = f.registry.entries()[0];
-    f.put("a", TARGET_MARKER_RANGE + 1);
+    f.put("a", PLACES_RANGE + 1);
     expect(f.run()).toEqual([]);
     expect(f.knowledge).toEqual({ a: "sensed" });
     f.put("a", 1450);
@@ -62,14 +66,14 @@ describe("unified authoritative target registry", () => {
   });
   it("retains multiple targets without narration, nearest replacement or a runtime object array", () => {
     const f = fixture();
-    f.put("a", TARGET_MARKER_RANGE - 200);
-    f.put("b", TARGET_MARKER_RANGE - 500);
+    f.put("a", PLACES_RANGE - 200);
+    f.put("b", PLACES_RANGE - 500);
     f.run({ id: "a", source: "sensed" }, { id: "b", source: "sensed" });
     expect(f.run().map(({ id }) => id)).toEqual(["a", "b"]);
     f.states.set("a", { state: "unresolved" });
     expect(f.run().map(({ id }) => id)).toEqual(["b"]);
     expect(f.knowledge.a).toBe("sensed");
-    f.put("a", TARGET_MARKER_RANGE - 200);
+    f.put("a", PLACES_RANGE - 200);
     expect(f.run()).toHaveLength(2);
     f.states.set("a", { state: "removed" });
     expect(f.run()).toHaveLength(1);
@@ -78,13 +82,13 @@ describe("unified authoritative target registry", () => {
   it("roundtrips knowledge while resolving current authoritative positions, never saved coordinates", () => {
     const f = fixture();
     f.put("a");
-    f.put("b", TARGET_MARKER_RANGE - 500, true);
+    f.put("b", PLACES_RANGE - 500, true);
     f.run({ id: "a", source: "sensed" }, { id: "b", source: "ordinary" });
     const knowledge: TargetKnowledgeRecord = JSON.parse(JSON.stringify(f.knowledge));
     const restored = new TargetMarkerRegistry();
-    f.put("a", TARGET_MARKER_RANGE - 100);
+    f.put("a", PLACES_RANGE - 100);
     expect(restored.evaluate({ ...f.context, knowledge }, [])).toMatchObject([
-      { id: "a", identified: false, x: TARGET_MARKER_RANGE - 100 },
+      { id: "a", identified: false, x: PLACES_RANGE - 100 },
       { id: "b", identified: true },
     ]);
     expect(Object.keys(knowledge)).toEqual(["a", "b"]);
@@ -207,10 +211,10 @@ describe("unified authoritative target registry", () => {
   it("uses shortest wrapped distance and a distant encounter marker while its contribution is active", () => {
     const f = fixture();
     // Across the seam the target lies exactly the range away.
-    f.context.player.x = TARGET_MARKER_RANGE - 100;
+    f.context.player.x = PLACES_RANGE - 100;
     f.put("seam", -100);
     expect(
-      f.registry.evaluate({ ...f.context, worldSide: 2 * TARGET_MARKER_RANGE }, [
+      f.registry.evaluate({ ...f.context, worldSide: 2 * PLACES_RANGE }, [
         { id: "seam", source: "sensed" },
       ]),
     ).toMatchObject([{ x: -100 }]);

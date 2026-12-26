@@ -35,7 +35,7 @@ export type ShopItem =
   /** The galaxy's holodisk in the mining hub's shop (gameplay/economy.md). */
   | { kind: "holodisk" };
 export type ShopTab = "weapons" | "ship";
-export const SHIP_TRACKS: readonly UpgradeTrack[] = ["shield", "engine", "tractor"];
+export const SHIP_TRACKS: readonly UpgradeTrack[] = ["shield", "engine", "tractor", "radar"];
 
 export interface ShopRow {
   /** Visible stock that cannot be bought until this weapon is owned. */
@@ -514,6 +514,7 @@ const WEAPON_LABELS: Readonly<Record<Weapon, LabelKey>> = {
 };
 const TRACK_LABELS: Readonly<Record<UpgradeTrack, LabelKey>> = {
   engine: "engineTuning",
+  radar: "radar",
   shield: "shield",
   tractor: "tractorBeam",
 };

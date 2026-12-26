@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { radarRanges } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -184,8 +185,8 @@ describe("station density", () => {
     const { max, min } = ECONOMY.station.density.starterDistance;
     const grid = periodicWorldGrid({ worldSide: GALAXY_SIDE }, ECONOMY.station.cellSize);
     expect(worldCellAt(grid, CENTER)).toEqual({ x: 0, y: 0 });
-    expect({ max, min }).toEqual({ max: 3000, min: 1500 });
-    expect(max).toBeLessThanOrEqual(ECONOMY.station.indicatorRange);
+    expect({ max, min }).toEqual({ max: 2500, min: 1500 });
+    expect(max).toBeLessThanOrEqual(radarRanges(1).places);
     for (const galaxy of GALAXIES) {
       for (let seed = 1; seed <= 60; seed++) {
         const { placed } = seededLayout(galaxy, (seed * 0x9e3779b1 + galaxy) >>> 0);
@@ -210,7 +211,9 @@ describe("station density", () => {
     const context = { worldSide: GALAXY_SIDE };
     const starter = worldStationById(context, ECONOMY, galaxy, STARTER_ID)!;
     expect(starter).not.toBeNull();
-    expect(worldStationIndicatorTarget(context, ECONOMY, galaxy, [], CENTER)).toEqual(starter);
+    expect(
+      worldStationIndicatorTarget(context, ECONOMY, radarRanges(1).places, galaxy, [], CENTER),
+    ).toEqual(starter);
   });
 
   it("keeps Andromeda's settlements and the starter station apart from each other", () => {

@@ -4,6 +4,7 @@ import { ACHIEVEMENTS } from "../../data/achievements.ts";
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { galaxyProjects } from "../../data/projects.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import { inspectAdaSave, restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
 import { exploredPercent, NO_EXPLORED, recordFlownPath } from "../explored.ts";
@@ -61,7 +62,7 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
       ...save.achievements,
       allies: ["project:1:greenhouseRing"],
       charted: { 1: progress.charted },
-      mapped: { 1: exploredPercent(progress.explored) },
+      mapped: { 1: exploredPercent(radarRanges(1).places, progress.explored) },
     },
     dialogue: null,
     docked: null,
@@ -241,7 +242,7 @@ it.each(["Restart", "rewind"] as const)(
       charted: { 1: [site.id] },
       completedActivities: ["supplyRun"],
       defeats: 11,
-      mapped: { 1: exploredPercent(firstMap) },
+      mapped: { 1: exploredPercent(radarRanges(1).places, firstMap) },
       paints: [ECONOMY.defaultPaint],
       projects: [project.id],
     });
@@ -258,9 +259,9 @@ it.each(["Restart", "rewind"] as const)(
       flight.velocity = { x: 0, y: 0 };
       flight.objects = [];
       resumed.step(0.01, idle);
-      expect(resumed.map?.mapped).toBe(exploredPercent(firstMap));
+      expect(resumed.map?.mapped).toBe(exploredPercent(radarRanges(1).places, firstMap));
       expect(resumed.achievements.find(({ id }) => id === "fullCircle")?.progress).toEqual({
-        have: exploredPercent(firstMap),
+        have: exploredPercent(radarRanges(1).places, firstMap),
         need: 100,
       });
     }

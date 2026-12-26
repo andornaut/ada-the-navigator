@@ -5,7 +5,6 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -66,7 +65,7 @@ function approach(kind: "none" | "salvage", seed: number) {
     { ...world, opportunityEligibility: { jobTemplates: [], none: true, salvage: true } },
     galaxy,
     seed,
-    TARGET_MARKER_RANGE,
+    3000,
     center,
   ).find((site) => site.opportunity.kind === kind);
   if (!candidate) {
@@ -422,7 +421,7 @@ it("posts an admitted near-route search on Scan, then accepts and pays through t
       },
       1,
       seed,
-      TARGET_MARKER_RANGE,
+      3000,
       { x: 0, y: 0 },
     ).find(
       (candidate) =>

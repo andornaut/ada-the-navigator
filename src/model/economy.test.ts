@@ -1923,9 +1923,10 @@ describe("shop purchases", () => {
       "unaffordable",
       "forSale",
     ]);
-    // Shield, engine, tractor; then Classic, Cobalt, Obsidian, Crimson, Iris and Amber.
+    // Shield, engine, tractor, radar; then Classic, Cobalt, Obsidian, Crimson, Iris and Amber.
     expect(states("ship")).toEqual([
       "unaffordable",
+      "forSale",
       "forSale",
       "forSale",
       "inUse",
@@ -1936,7 +1937,7 @@ describe("shop purchases", () => {
       "unaffordable",
     ]);
     economy.stardust = 40;
-    expect(states("ship").slice(4)).toEqual([
+    expect(states("ship").slice(5)).toEqual([
       "unaffordable",
       "unaffordable",
       "unaffordable",
@@ -1993,6 +1994,7 @@ describe("shop purchases", () => {
     });
     expect(ECONOMY.trackPrices).toEqual({
       engine: [350, 700, 1400],
+      radar: [300, 600, 1200],
       shield: [450, 900, 1800],
       tractor: [250, 500, 1000],
     });

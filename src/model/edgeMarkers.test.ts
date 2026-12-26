@@ -16,7 +16,7 @@ import {
 } from "../data/edgeMarkers.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
-import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -26,10 +26,12 @@ import { PLAY_AREA, SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { createEnemy } from "./ai/index.ts";
 import { edgeMarkerKind, edgePoint, GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";
-import { identifiedEnemyInSight } from "./game/targetMarkerProjection.ts";
+import { enemyInSight } from "./game/targetMarkerProjection.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
-const { gap, range } = EDGE_MARKERS;
+const { gap } = EDGE_MARKERS;
+/** A new flight's radar ranges. */
+const { enemies: ENEMY_RANGE, places: PLACES_RANGE } = radarRanges(1);
 // The heavy disc's dark-field inset, which the ray tests below use.
 const inset = edgeMarkerInset(0, "heavy");
 
@@ -55,6 +57,8 @@ function flight(objects: SpaceObject[], galaxy: GalaxyNumber = 1): TestFlight {
 // World offsets from Ada: 100 east is on screen; 600 east is off it but within range.
 const NEAR = { x: 100, y: 0 };
 const OFF = { x: 600, y: 0 };
+/** Where only a required guard Ada has identified is marked. */
+const UNSENSED = { x: radarRanges(1).enemies + 1, y: 0 };
 
 describe("edge marker kinds", () => {
   it("maps native hostile station actors without a friendly station or route-guard substitution", () => {
@@ -112,7 +116,6 @@ describe("edge marker kinds", () => {
       guard: { bar: { height: 2, width: 7 }, disc: 12 },
       heavy: { disc: 12 },
     });
-    expect(range).toBe(TARGET_MARKER_RANGE);
     expect(gap).toBe(1);
     // Half the drawn extent, plus the outline, plus 1.
     expect(edgeMarkerInset(0, "enemy")).toBe(4);
@@ -128,19 +131,21 @@ describe("edge marker kinds", () => {
 });
 
 describe("canonical edge marker lifecycle", () => {
-  it("uses actual display knowledge, hides the edge icon on screen and restores it off screen", () => {
+  it("hides an enemy's edge icon on screen and restores it off screen", () => {
     const drone = enemy("fighter", NEAR),
       state = flight([drone]),
       model = markerModel(state);
     expect(markerEdges(model)).toEqual([]);
-    displayMarkerFixtures(model);
     Object.assign(drone, OFF);
     expect(markerEdges(model)).toEqual([{ id: "drone", kind: "enemy", ...OFF }]);
     Object.assign(drone, NEAR);
     expect(markerEdges(model)).toEqual([]);
   });
-  it("does not disclose a generic summoned guard and retains its icon after actual display", () => {
-    const guard = { ...enemy("capital", { x: range + 500, y: 0 }, "guard"), routeId: "quest" };
+  it("does not disclose a generic summoned guard beyond its range and retains its icon after actual display", () => {
+    const guard = {
+      ...enemy("capital", { x: PLACES_RANGE + 500, y: 0 }, "guard"),
+      routeId: "quest",
+    };
     const state = flight([guard]),
       model = markerModel(state);
     expect(markerEdges(model)).toEqual([]);
@@ -168,60 +173,47 @@ describe("canonical edge marker lifecycle", () => {
       expect(markerEdges(model)).toEqual(expected);
     }
   });
-  it("does not identify an ordinary target it has not displayed", () => {
-    const model = markerModel(flight([enemy("frigate", OFF)]));
-    for (let frame = 0; frame < 3; frame++) {
-      expect(markerEdges(model)).toEqual([]);
+  it.each([
+    ["an unseen frigate", false, false, ENEMY_RANGE],
+    ["a seen frigate", false, true, ENEMY_RANGE],
+    ["an unseen guard", true, false, ENEMY_RANGE],
+    ["a seen guard", true, true, PLACES_RANGE],
+  ] as const)("keeps %s in sight exactly while its marker shows", (_, guard, seen, range) => {
+    const actor = enemy("frigate", NEAR);
+    if (guard) {
+      actor.routeId = "quest";
     }
-  });
-  it.each([false, true])(
-    "keeps frigate sight within its own displayed marker range (guard: %s)",
-    (guard) => {
-      const actor = enemy("frigate", OFF);
-      if (guard) {
-        actor.routeId = "quest";
-      }
-      actor.enemy!.engaged = true;
-      const state = flight([actor]);
-      const model = markerModel(state);
-      const inSight = () =>
-        identifiedEnemyInSight(
-          state,
-          actor,
-          state.markerActors?.knowledge[actor.id] === "identified",
-          SCREEN,
-        );
-      expect(inSight()).toBe(false);
-      expect(markerEdges(model)).toEqual([]);
-      Object.assign(actor, NEAR);
+    const state = flight([actor]);
+    const model = markerModel(state);
+    if (seen) {
       displayMarkerFixtures(model);
-      expect(inSight()).toBe(true);
-      expect(markerEdges(model)).toEqual([]);
-      const range = guard ? TARGET_MARKER_RANGE : ENEMY_MARKER_RANGE;
-      actor.x = range;
-      expect(inSight()).toBe(true);
-      expect(markerEdges(model)).toHaveLength(1);
-      actor.x++;
-      expect(inSight()).toBe(false);
-      expect(markerEdges(model)).toEqual([]);
-    },
-  );
+    }
+    const inSight = () => enemyInSight(SCREEN, state, seen, actor);
+    expect(inSight()).toBe(true);
+    expect(markerEdges(model)).toEqual([]);
+    actor.x = range;
+    expect(inSight()).toBe(true);
+    expect(markerEdges(model)).toHaveLength(1);
+    actor.x++;
+    expect(inSight()).toBe(false);
+    expect(markerEdges(model)).toEqual([]);
+  });
   it.each(["swarm", "frigate", "capital"] as const)(
-    "hides a %s outside 2560 and restores it within range without a second sighting",
+    "hides a %s outside the enemy range and restores it within range without a second sighting",
     (archetype) => {
       const drone = enemy(archetype, NEAR),
         state = flight([drone]),
         model = markerModel(state);
       displayMarkerFixtures(model);
-      Object.assign(drone, { x: ENEMY_MARKER_RANGE - 1, y: 0 });
+      Object.assign(drone, { x: ENEMY_RANGE - 1, y: 0 });
       expect(markerEdges(model)).toHaveLength(1);
-      drone.x = ENEMY_MARKER_RANGE + 1;
+      drone.x = ENEMY_RANGE + 1;
       expect(markerEdges(model)).toEqual([]);
       Object.assign(drone, OFF);
       expect(markerEdges(model)).toHaveLength(1);
     },
   );
-  it("hides a hostile station outside 2560, as every enemy, and restores it within range", () => {
+  it("hides a hostile station outside the enemy range, as every enemy, and restores it within range", () => {
     const id = "hostile";
     const station: SpaceObject = {
       ...NEAR,
@@ -238,49 +230,50 @@ describe("canonical edge marker lifecycle", () => {
     const model = markerModel(flight([station], 5));
     const marked = () => model.targetMarkers(GAME_AREA).some((marker) => marker.id === id);
     displayMarkerFixtures(model);
-    Object.assign(station, { x: ENEMY_MARKER_RANGE - 1, y: 0 });
+    Object.assign(station, { x: ENEMY_RANGE - 1, y: 0 });
     expect(marked()).toBe(true);
-    station.x = ENEMY_MARKER_RANGE + 1;
+    station.x = ENEMY_RANGE + 1;
     expect(marked()).toBe(false);
     Object.assign(station, OFF);
     expect(marked()).toBe(true);
   });
-  it("keeps a required route guard's marker out to the shared range", () => {
+  it("keeps a required route guard's marker out to the points of interest range once seen", () => {
     const guard = { ...enemy("frigate", NEAR, "guard"), routeId: "quest" },
       state = flight([guard]),
       model = markerModel(state);
     displayMarkerFixtures(model);
-    Object.assign(guard, { x: range - 1, y: 0 });
+    Object.assign(guard, { x: PLACES_RANGE - 1, y: 0 });
     expect(markerEdges(model)).toHaveLength(1);
-    guard.x = range + 1;
+    guard.x = PLACES_RANGE + 1;
     expect(markerEdges(model)).toEqual([]);
   });
   it("clears authoritative destruction but retains unloaded knowledge and restores it from full state", () => {
-    const drone = enemy("fighter", NEAR),
-      state = flight([drone]),
+    const guard = { ...enemy("frigate", NEAR), routeId: "quest" },
+      state = flight([guard]),
       model = markerModel(state);
     displayMarkerFixtures(model);
-    Object.assign(drone, OFF);
+    Object.assign(guard, UNSENSED);
     expect(markerEdges(model)).toHaveLength(1);
     state.objects = [];
     expect(markerEdges(model)).toEqual([]);
-    state.world.notables[drone.id] = drone;
+    state.world.notables[guard.id] = guard;
     expect(markerEdges(model)).toHaveLength(1);
-    state.world.notables[drone.id] = null;
+    state.world.notables[guard.id] = null;
     expect(markerEdges(model)).toEqual([]);
-    state.objects = [drone];
+    state.objects = [guard];
     expect(markerEdges(model)).toEqual([]);
   });
   it("reconstructs recorded actors on Continue while a fresh flight has its own empty knowledge", () => {
-    const drone = enemy("fighter", NEAR),
-      state = flight([drone]),
+    const guard = { ...enemy("frigate", NEAR), routeId: "quest" },
+      state = flight([guard]),
       model = markerModel(state);
     displayMarkerFixtures(model);
-    Object.assign(drone, OFF);
+    Object.assign(guard, UNSENSED);
     expect(markerEdges(model)).toHaveLength(1);
     expect(markerEdges(markerModel(structuredClone(state)))).toHaveLength(1);
-    expect(markerEdges(markerModel(flight([enemy("fighter", OFF)])))).toEqual([]);
-    expect(markerEdges(markerModel(flight([enemy("fighter", OFF)], 2)))).toEqual([]);
+    expect(
+      markerEdges(markerModel(flight([{ ...enemy("frigate", UNSENSED), routeId: "quest" }]))),
+    ).toEqual([]);
   });
 });
 

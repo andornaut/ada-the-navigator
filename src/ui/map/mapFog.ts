@@ -15,13 +15,13 @@ export function drawMapFog(
   context: CanvasRenderingContext2D,
   inner: Rect,
   current: MapView,
-  map: Pick<LocalMap, "explored">,
+  map: Pick<LocalMap, "explored" | "revealRadius">,
   px: number,
   colour: string,
   width: number,
   height: number,
 ): void {
-  const sigma = fogReveal(current.scale).sigma * px;
+  const sigma = fogReveal(map.revealRadius, current.scale).sigma * px;
   const across = EXPLORED_CELL * current.scale * px;
   const down = across / 2;
   // A hair of overlap keeps neighbouring diamonds from leaving antialiased seams.

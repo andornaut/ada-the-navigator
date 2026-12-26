@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ENEMY_AVOIDANCE } from "../data/enemyNavigation.ts";
-import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS, TALK_RANGE } from "../data/ranges.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import {
+  radarRanges,
+  SUMMONS_RELEASE_DISTANCE,
+  SUMMONS_RELEASE_SECONDS,
+  TALK_RANGE,
+} from "../data/ranges.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { markerModel } from "../testing/markerModel.ts";
@@ -33,6 +37,9 @@ import {
   worldGrid,
   worldPoint,
 } from "./world/index.ts";
+
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const cue = { id: "quest", type: "guardCue" } as const;
@@ -146,7 +153,7 @@ describe("a blocking guard's cue", () => {
     expect(marker).toMatchObject({ id: guard.id, symbol: "guard" });
     expect(marker.x).toBeCloseTo(point.x, 0);
     expect(marker.y).toBeCloseTo(point.y, 0);
-    expect(worldDistance(context, flight.player, marker)).toBeLessThan(TARGET_MARKER_RANGE);
+    expect(worldDistance(context, flight.player, marker)).toBeLessThan(PLACES_RANGE);
     flight.player = { x: site.x, y: site.y };
     patrol(flight, guard, 180);
     expect(worldDistance(context, before, guard)).toBeGreaterThan(20);

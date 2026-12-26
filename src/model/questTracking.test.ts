@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { galaxyProjects } from "../data/projects.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -17,6 +17,9 @@ import { markerKnowledgeStore } from "./markerBindings.ts";
 import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, HeldJob } from "./types.ts";
 import { flightWorldContext, worldPoint } from "./world/index.ts";
+
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
 
 /**
  * A Sunflower flight on the food step, the workshop it names known and far to the west, and a
@@ -478,7 +481,7 @@ describe("edge marker point tracking", () => {
       model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === growers.id)!;
     const original = findMarker();
     expect(model.markerPointTracking(original)).toEqual({ kind: "other", tracked: false });
-    growers.y = TARGET_MARKER_RANGE + 1;
+    growers.y = PLACES_RANGE + 1;
     expect(model.toggleMarkerPointTracking(original)).toBe(false);
     growers.y = 2000;
     expect(model.toggleMarkerPointTracking(original)).toBe(true);
@@ -558,7 +561,7 @@ describe("Map tracking", () => {
     expect(model.toggleMapTracking(unknown)).toBe(true);
     expect(model.state.progress[1].markerKnowledge).toEqual(before.progress[1].markerKnowledge);
     expect(Math.hypot(growers.x - flight.player.x, growers.y - flight.player.y)).toBeGreaterThan(
-      TARGET_MARKER_RANGE,
+      PLACES_RANGE,
     );
     expect(model.targetMarkers(GAME_AREA, { readOnly: true })).toContainEqual(
       expect.objectContaining({

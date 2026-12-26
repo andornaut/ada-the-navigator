@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
+import { radarRanges } from "../data/ranges.ts";
 import {
   ANDROMEDA_REDACT,
   type AndromedaRedactPlacementPort,
@@ -103,6 +104,7 @@ it.each(["defeated", "salvaged"] as const)(
         objective: ANDROMEDA_PLACES.pip,
         progress,
         quests: { job: null, story: "", storyComplete: false },
+        revealRadius: radarRanges(1).places,
       }).places.filter((place) => place.id === relayId);
     expect(andromedaRelayWaypoint(active)).toBeUndefined();
     expect(relayPlaces()).toEqual([]);

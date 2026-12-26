@@ -3,6 +3,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 
 import { CONTENT } from "../../data/content.ts";
 import type { Labels } from "../../data/labels.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
@@ -126,6 +127,7 @@ const NO_MAP: LocalMap = {
   places: [],
   player: { x: 0, y: 0 },
   quests: [],
+  revealRadius: radarRanges(1).places,
   searchArea: null,
   surveyed: 0,
 };

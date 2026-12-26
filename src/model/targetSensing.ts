@@ -1,4 +1,4 @@
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import { WIDEST_PLACES_RANGE } from "../data/ranges.ts";
 import type { Vec } from "../data/types.ts";
 import { TargetGrid } from "./targetGrid.ts";
 import type { WorldCellContext } from "./world/index.ts";
@@ -31,7 +31,7 @@ export function newTargetSensing(
 ): TargetSensing {
   return {
     epoch,
-    grid: new TargetGrid(context, TARGET_MARKER_RANGE),
+    grid: new TargetGrid(context, WIDEST_PLACES_RANGE),
     lengths: [...lengths],
     loaded: new Set(),
     moving: new Set(),
@@ -119,7 +119,7 @@ export function siteIndex<Site extends Vec & { readonly id: string }>(
   }
   const list = sites.length ? [...landmarks, ...sites] : landmarks;
   const byId = new Map<string, Site>();
-  const grid = new TargetGrid(context, TARGET_MARKER_RANGE);
+  const grid = new TargetGrid(context, WIDEST_PLACES_RANGE);
   list.forEach((site, index) => {
     if (!byId.has(site.id)) {
       byId.set(site.id, site);

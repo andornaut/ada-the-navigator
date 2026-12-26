@@ -164,15 +164,16 @@ describe("projectile contact positions and detonation", () => {
 
   it("detonates once at range expiry and passes stations and landmarks", () => {
     const { flight } = fixture();
-    flight.objects = [
+    const passed = [
       rock({ kind: "station", x: 80 }),
       rock({ id: "landmark", kind: "destination", x: 90 }),
     ];
+    flight.objects = [...passed];
     flight.shots = [missile({ life: 0.01, velocity: { x: 1000, y: 0 } })];
     stepFlight(CONTENT, 0.02, idle, flight);
     expect(activeBlastFlashes(flight)).toHaveLength(1);
     expect(activeBlastFlashes(flight)[0]!.x).toBeCloseTo(60);
-    expect(flight.objects.every((object) => object.hp === 100)).toBe(true);
+    expect(passed.map(({ hp }) => hp)).toEqual([100, 100]);
   });
 
   it("keeps whole-object asteroid destruction at the pivot while the impact stays on its edge", () => {

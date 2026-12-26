@@ -1,8 +1,7 @@
 import type { EnemyActorKind } from "./enemyActors.ts";
-import { TARGET_MARKER_RANGE } from "./targetMarkers.ts";
 
-// Edge markers (gameplay/rules.md "Space encounters and feedback"): where seen off-screen
-// enemies, heavies, route guards and stations are, at the game area's edge.
+// Edge markers (gameplay/rules.md "Space encounters and feedback"): where off-screen enemies,
+// heavies, route guards and stations are, at the game area's edge.
 
 /** Marker kinds retain each actor's native identity. */
 export type EdgeMarkerKind = "enemy" | "guard" | "heavy" | "hostileStation" | "station";
@@ -13,8 +12,6 @@ export const EDGE_MARKERS = {
    * the safe game area (safeGameArea).
    */
   gap: 1,
-  /** Compatibility view of the shared ordinary range; leaving range hides without forgetting. */
-  range: TARGET_MARKER_RANGE,
 } as const;
 
 /**

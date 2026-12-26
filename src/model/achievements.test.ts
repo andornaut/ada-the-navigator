@@ -7,6 +7,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects, PROJECTS } from "../data/projects.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { boardAndJump, relaunch, supportEntropy } from "../testing/launch.ts";
 import {
@@ -229,10 +230,10 @@ describe("recorded chapter outcomes", () => {
     old.progress[3].sounder = { outcome: "defeated", phase: "resolved" };
     Object.assign(old.progress[6], { holodisk: true, questComplete: true });
     const state = newAchievements();
-    recordSavedAchievementFacts(state, old.progress);
+    recordSavedAchievementFacts(radarRanges(1).places, state, old.progress);
     expect(unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, state, old)).toEqual([]);
     old.progress[1].capitalBoss = { outcome: "salvaged", phase: "resolved", site: { x: 0, y: 0 } };
-    recordSavedAchievementFacts(state, old.progress);
+    recordSavedAchievementFacts(radarRanges(1).places, state, old.progress);
     expect(unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, state, old)).toEqual([]);
     old.progress[1].capitalBoss = { outcome: "defeated", phase: "resolved", site: { x: 0, y: 0 } };
     old.progress[6].phantom = {
@@ -241,7 +242,7 @@ describe("recorded chapter outcomes", () => {
       flagshipKnown: true,
       freed: [...PHANTOM_DESTINATIONS],
     };
-    recordSavedAchievementFacts(state, old.progress);
+    recordSavedAchievementFacts(radarRanges(1).places, state, old.progress);
     expect(
       unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, state, old).map(({ id }) => id),
     ).toEqual(["homeAgain", "captainsChallenge"]);
@@ -255,7 +256,7 @@ describe("recorded chapter outcomes", () => {
       site: { x: 0, y: 0 },
     };
     for (let repeat = 0; repeat < 2; repeat++) {
-      recordSavedAchievementFacts(state, old.progress);
+      recordSavedAchievementFacts(radarRanges(1).places, state, old.progress);
       expect(unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, state, old)).toEqual([]);
     }
     const clearSkies = ACHIEVEMENTS.find(({ id }) => id === "clearSkies")!;
@@ -270,7 +271,7 @@ describe("recorded chapter outcomes", () => {
       phase: "resolved",
       site: { x: 0, y: 0 },
     };
-    recordSavedAchievementFacts(state, old.progress);
+    recordSavedAchievementFacts(radarRanges(1).places, state, old.progress);
     expect(unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, state, old)).toEqual([clearSkies]);
     expect(
       restoreSave({
@@ -286,8 +287,8 @@ describe("lifetime map coverage", () => {
     // A lattice of flown cells covers the charting circle, except for the omitted central cell.
     const runs: string[] = [];
     let next = 0;
-    for (let y = -28000; y <= 28000; y += 4000) {
-      for (let x = -28000; x <= 28000; x += 4000) {
+    for (let y = -30000; y <= 30000; y += 3000) {
+      for (let x = -30000; x <= 30000; x += 3000) {
         if (x !== 0 || y !== 0) {
           const index = exploredCell({ x, y });
           runs.push((index - next).toString(36), "1");
@@ -298,8 +299,8 @@ describe("lifetime map coverage", () => {
     const partial = runs.join(".");
     const centre = { x: 0, y: 0 };
     const full = recordFlownPath(partial, centre, centre);
-    expect(exploredPercent(partial)).toBe(99);
-    expect(exploredPercent(full)).toBe(100);
+    expect(exploredPercent(radarRanges(1).places, partial)).toBe(99);
+    expect(exploredPercent(radarRanges(1).places, full)).toBe(100);
 
     const saved = launched().saveDocument();
     saved.progress[1].explored = partial;
@@ -663,7 +664,7 @@ describe("earned loadout and combat milestones", () => {
         have: early ? 0 : 1,
         need: 6,
       });
-      expect(view(continued, "Full Refit").progress).toEqual({ have: 0, need: 3 });
+      expect(view(continued, "Full Refit").progress).toEqual({ have: 0, need: 4 });
     }
   });
 
@@ -681,7 +682,7 @@ describe("earned loadout and combat milestones", () => {
       economy.levels.weapons[weapon] = ECONOMY.weaponUpgradePrices[weapon].length + 1;
       recordEarnedUpgrade(achievements, { weapon }, economy.levels.weapons[weapon]);
     }
-    for (const track of ["shield", "engine", "tractor"] as const) {
+    for (const track of ["shield", "engine", "tractor", "radar"] as const) {
       economy.levels[track] = ECONOMY.trackPrices[track].length + 1;
       recordEarnedUpgrade(achievements, { track }, economy.levels[track]);
     }

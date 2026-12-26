@@ -49,7 +49,7 @@ import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beams/beamContact.ts";
 import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
 import { fireBeam } from "./beams/playerBeam.ts";
-import { inBattle, inDanger } from "./danger.ts";
+import { attacksAda, inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
 import { enemyRelease, flightAudio, setAudibleView, takeFlightAudio } from "./flightAudio.ts";
@@ -207,7 +207,15 @@ export {
   whirlpoolSounderIdle,
 } from "./whirlpoolSounder.ts";
 export { reserveWhirlpoolDiskSite };
-export { engineThrust, inBattle, inDanger, movementSpeedFraction, shipSpeedFraction, towing };
+export {
+  attacksAda,
+  engineThrust,
+  inBattle,
+  inDanger,
+  movementSpeedFraction,
+  shipSpeedFraction,
+  towing,
+};
 export {
   activeBeamFlashes,
   activeBlastFlashes,

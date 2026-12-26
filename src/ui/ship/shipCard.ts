@@ -13,7 +13,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
-import { ECONOMY } from "../../data/economy.ts";
+import { ECONOMY, type UpgradeTrack } from "../../data/economy.ts";
 import { GALAXY_COUNT } from "../../data/galaxies.ts";
 import type { Labels } from "../../data/labels.ts";
 import type { Weapon } from "../../data/types.ts";
@@ -57,6 +57,7 @@ export interface ShipView {
   /** The ship paint's name. */
   readonly paint: string;
   readonly paintSwatch?: string;
+  readonly radar: number;
   readonly shield: number;
   readonly shieldHealth?: {
     readonly capacity: number;
@@ -79,7 +80,7 @@ type ShipIcon =
 export type ShipItem =
   | { readonly kind: "resource"; readonly id: "ore" | "stardust" }
   | { readonly kind: "cargo"; readonly id: string }
-  | { readonly kind: "equipment"; readonly id: "engine" | "paint" | "shield" | "tractor" }
+  | { readonly kind: "equipment"; readonly id: "paint" | UpgradeTrack }
   | { readonly kind: "weapon"; readonly id: Weapon };
 
 /** One row: its icon, label, and a count or a level, with a weapon's ammunition last. */
@@ -120,8 +121,8 @@ export function aboardLabel(labels: Labels, aboard: Aboard): string {
 
 /**
  * The card's sections from player copy. Cargo: Stardust and ore with exact counts, the
- * holodisks, and what Ada carries or tows. Equipment: the shield, engine and tractor beam with
- * their levels and the paint, followed by each owned weapon in the HUD order, with
+ * holodisks, and what Ada carries or tows. Equipment: the engine, shield, tractor beam and radar
+ * with their levels and the paint, followed by each owned weapon in the HUD order, with
  * its level and, apart from the unlimited one, its shots left.
  */
 export function shipSections(labels: Labels, view: ShipView): ShipSections {
@@ -200,6 +201,13 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
       label: labels.tractorBeam,
       level: level(view.tractor, ECONOMY.trackPrices.tractor.length + 1),
       tier: view.tractor,
+    },
+    {
+      icon: equipmentIcon("radar"),
+      item: { id: "radar", kind: "equipment" },
+      label: labels.radar,
+      level: level(view.radar, ECONOMY.trackPrices.radar.length + 1),
+      tier: view.radar,
     },
     {
       actionLabel: labels.shipChangePaint,

@@ -1,13 +1,12 @@
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import { radarRanges } from "../data/ranges.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import {
   CHARTING_RADIUS,
   EXPLORED_CELL,
-  EXPLORED_RADIUS,
   exploredArea,
   exploredCells,
   exploredFlownCells,
@@ -17,6 +16,8 @@ import {
   recordFlownPath,
   validExploredRecord,
 } from "./explored.ts";
+
+const REVEAL_RADIUS = radarRanges(2).places;
 
 /** A flight along a polyline, recorded step by step as the model records it. */
 function fly(path: readonly Vec[], step = 40): string {
@@ -52,7 +53,7 @@ function exactPercent(path: readonly Vec[]): number {
       }
       inside++;
       for (let index = 1; index < path.length; index++) {
-        if (segmentDistance(path[index - 1]!, path[index]!, { x, y }) <= EXPLORED_RADIUS) {
+        if (segmentDistance(path[index - 1]!, path[index]!, { x, y }) <= REVEAL_RADIUS) {
           covered++;
           break;
         }
@@ -68,35 +69,50 @@ function recordPercent(explored: string): number {
   const area = (CHARTING_RADIUS * 2) / EXPLORED_CELL;
   // Every sample is one cell's area; the circle holds about pi r^2 of them.
   const total = (Math.PI * area * area) / 4;
-  return (100 * exploredCells(explored).filter(inCircle).length) / total;
+  return (100 * exploredCells(REVEAL_RADIUS, explored).filter(inCircle).length) / total;
 }
 
 describe("explored area", () => {
-  it("reveals the shared sensing and marker range round the flown path", () => {
-    expect(EXPLORED_RADIUS).toBe(TARGET_MARKER_RANGE);
-    expect(CHARTING_RADIUS).toBe(25000);
+  it("reveals each radar level's range round everywhere already flown, forgetting none of it", () => {
+    const explored = fly([
+      { x: 0, y: 0 },
+      { x: 3000, y: 0 },
+    ]);
+    const charted = [1, 2, 3, 4].map((level) => {
+      const { places } = radarRanges(level);
+      expect(insideExplored(places, explored, { x: 1500, y: places - 100 })).toBe(true);
+      expect(insideExplored(places, explored, { x: 1500, y: places + 400 })).toBe(false);
+      return exploredArea(places, explored).charted;
+    });
+    expect(charted).toEqual([...new Set(charted)].sort((a, b) => a - b));
+    // The next cells widen the area last read as a fresh read of the whole record would.
+    const { places } = radarRanges(4);
+    const on = recordFlownPath(explored, { x: 3000, y: 0 }, { x: 3500, y: 0 });
+    const grown = exploredArea(places, on);
+    exploredArea(radarRanges(1).places, on);
+    expect(exploredArea(places, on)).toEqual(grown);
   });
 
   it("starts empty and covers every point within the radius of the path, and none beyond", () => {
-    expect(exploredPercent(NO_EXPLORED)).toBe(0);
-    expect(insideExplored(NO_EXPLORED, { x: 0, y: 0 })).toBe(false);
+    expect(exploredPercent(REVEAL_RADIUS, NO_EXPLORED)).toBe(0);
+    expect(insideExplored(REVEAL_RADIUS, NO_EXPLORED, { x: 0, y: 0 })).toBe(false);
     const explored = fly([
       { x: 0, y: 0 },
       { x: 3000, y: 0 },
     ]);
     for (const point of [
-      { x: 1500, y: EXPLORED_RADIUS - 100 },
-      { x: -(EXPLORED_RADIUS - 200), y: 0 },
-      { x: 3000 + EXPLORED_RADIUS - 100, y: 0 },
+      { x: 1500, y: REVEAL_RADIUS - 100 },
+      { x: -(REVEAL_RADIUS - 200), y: 0 },
+      { x: 3000 + REVEAL_RADIUS - 100, y: 0 },
     ]) {
-      expect(insideExplored(explored, point), JSON.stringify(point)).toBe(true);
+      expect(insideExplored(REVEAL_RADIUS, explored, point), JSON.stringify(point)).toBe(true);
     }
     for (const point of [
-      { x: 1500, y: EXPLORED_RADIUS + 400 },
-      { x: -(EXPLORED_RADIUS + 400), y: 0 },
-      { x: 3000 + EXPLORED_RADIUS + 400, y: 0 },
+      { x: 1500, y: REVEAL_RADIUS + 400 },
+      { x: -(REVEAL_RADIUS + 400), y: 0 },
+      { x: 3000 + REVEAL_RADIUS + 400, y: 0 },
     ]) {
-      expect(insideExplored(explored, point), JSON.stringify(point)).toBe(false);
+      expect(insideExplored(REVEAL_RADIUS, explored, point), JSON.stringify(point)).toBe(false);
     }
   });
 
@@ -107,10 +123,9 @@ describe("explored area", () => {
     ];
     // A 20000 by 6000 band with round ends: 7.55% of the circle.
     const exact =
-      (100 * (20000 * 2 * EXPLORED_RADIUS + Math.PI * EXPLORED_RADIUS ** 2)) /
-      (Math.PI * 25000 ** 2);
+      (100 * (20000 * 2 * REVEAL_RADIUS + Math.PI * REVEAL_RADIUS ** 2)) / (Math.PI * 25000 ** 2);
     expect(exact).toBeCloseTo(7.55, 2);
-    expect(exploredPercent(fly(path))).toBe(7);
+    expect(exploredPercent(REVEAL_RADIUS, fly(path))).toBe(7);
   });
 
   it.each([
@@ -148,7 +163,7 @@ describe("explored area", () => {
     const explored = fly(path);
     const exact = exactPercent(path);
     expect(Math.abs(recordPercent(explored) - exact)).toBeLessThan(1);
-    expect(Math.abs(exploredPercent(explored) - exact)).toBeLessThan(1);
+    expect(Math.abs(exploredPercent(REVEAL_RADIUS, explored) - exact)).toBeLessThan(1);
   });
 
   it("covers across the galaxy's seam", () => {
@@ -157,8 +172,12 @@ describe("explored area", () => {
       { x: edge - 1000, y: 0 },
       { x: edge, y: 0 },
     ]);
-    expect(insideExplored(explored, { x: -GALAXY_SIDE / 2 + 2000, y: 0 })).toBe(true);
-    expect(exploredCells(explored).some(({ x }) => x < -GALAXY_SIDE / 2 + 3000)).toBe(true);
+    expect(insideExplored(REVEAL_RADIUS, explored, { x: -GALAXY_SIDE / 2 + 2000, y: 0 })).toBe(
+      true,
+    );
+    expect(
+      exploredCells(REVEAL_RADIUS, explored).some(({ x }) => x < -GALAXY_SIDE / 2 + 3000),
+    ).toBe(true);
   });
 
   it("encodes compactly, round-trips and refuses a malformed record", () => {
@@ -168,7 +187,7 @@ describe("explored area", () => {
     ]);
     expect(validExploredRecord(explored)).toBe(true);
     expect(explored.length).toBeLessThan(2000);
-    expect(exploredArea(explored).flown.reduce((sum, value) => sum + value, 0)).toBe(
+    expect(exploredArea(REVEAL_RADIUS, explored).flown.reduce((sum, value) => sum + value, 0)).toBe(
       exploredFlownCells(explored).length,
     );
     expect(validExploredRecord(NO_EXPLORED)).toBe(true);
@@ -187,7 +206,7 @@ describe("explored area", () => {
       { x: GALAXY_SIDE / 2 - 100, y: GALAXY_SIDE / 2 - 100 },
     ];
     const explored = fly(path, 200);
-    const recorded = exploredArea(explored);
+    const recorded = exploredArea(REVEAL_RADIUS, explored);
     const flown = recorded.flown.slice();
     const covered = recorded.covered.slice();
     // Recording other flights retires this record's decoded area, so it decodes afresh.
@@ -195,11 +214,10 @@ describe("explored area", () => {
       const point = { x: index * 3000, y: 50000 };
       recordFlownPath(NO_EXPLORED, point, point);
     }
-    const decoded = exploredArea(explored);
+    const decoded = exploredArea(REVEAL_RADIUS, explored);
     expect(decoded).not.toBe(recorded);
     expect(decoded.flown).toEqual(flown);
     expect(decoded.covered).toEqual(covered);
     expect(decoded.charted).toBe(recorded.charted);
-    expect(decoded.indices).toEqual([...flown.keys()].filter((index) => flown[index] === 1));
   });
 });

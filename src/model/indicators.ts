@@ -1,6 +1,5 @@
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { worldStationIndicatorTarget } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
@@ -9,7 +8,7 @@ import { nearestImage } from "./world/index.ts";
 // Direction indicators (gameplay/rules.md "Space encounters and feedback"): rare arrows that
 // mark only the current objective's destination, where a carried quest item goes, the holodisk
 // waypoint, the held station job's target (gameplay/quests.md) and an undiscovered station, each
-// within TARGET_MARKER_RANGE (gameplay/marker-design.md) while off screen. Optional discoveries
+// within the radar's points of interest range (gameplay/marker-design.md) while off screen. Optional discoveries
 // get none; Penny senses those instead. Seen enemies, heavies and stations get edge markers
 // (edgeMarkers.ts) instead, which give way to an indicator on the same object. Each kind is one
 // source below, so a kind gains its rule without touching the others.
@@ -27,6 +26,8 @@ export interface IndicatorTarget {
 
 export interface IndicatorContext {
   readonly worldSide?: number;
+  /** The radar's points of interest range, beyond which nothing is indicated. */
+  readonly range: number;
   readonly flight: Pick<FlightState, "objects" | "player">;
   /** The galaxy's holodisk waypoint shows until the holodisk is recovered. */
   readonly holodiskWaypoint: boolean;
@@ -69,12 +70,13 @@ export const INDICATOR_SOURCES: Readonly<Record<IndicatorKind, IndicatorSource>>
       ? [{ ...context.objectivePoint, kind: "objective" }]
       : mappedDestination(context, context.objective, "objective"),
   questItem: (context) => mappedDestination(context, context.questItem, "questItem"),
-  // The nearest undiscovered station within the economy's indicator range (stations.ts).
+  // The nearest undiscovered station within the indicator range (stations/sites.ts).
   station: (context) => {
-    const { flight, galaxy, progress } = context;
+    const { flight, galaxy, progress, range } = context;
     const site = worldStationIndicatorTarget(
       context,
       ECONOMY,
+      range,
       galaxy,
       progress.stations,
       flight.player,
@@ -99,7 +101,7 @@ export function indicatorTargets(
       if (
         marked.has(target.id) ||
         Math.hypot(target.x - context.flight.player.x, target.y - context.flight.player.y) >
-          TARGET_MARKER_RANGE
+          context.range
       ) {
         return false;
       }

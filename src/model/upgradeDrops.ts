@@ -33,7 +33,7 @@ function weighted<T>(next: () => number, entries: readonly (readonly [T, number]
 /**
  * The gift an upgrade drop gives in the galaxy at route `position` (gameplay/economy.md "Earning
  * Stardust", "Weapon unlocks"): a category by its weight (Weapons, Shield, Engine tuning, Tractor
- * beam), then an item within it, Weapons among Laser and the galaxy's unlocked weapons.
+ * beam, Radar), then an item within it, Weapons among Laser and the galaxy's unlocked weapons.
  * Weapons gives one weapon's next step by the weapon's weight: the weapon itself if Ada does not
  * own it, else its next level. A category or weapon with nothing left leaves the pool and the
  * rest keep their relative weights; with nothing left, one pack as an ammo pack pickup gives

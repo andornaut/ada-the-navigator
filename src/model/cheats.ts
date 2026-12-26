@@ -1,16 +1,14 @@
 import type { CheatId } from "../data/cheatCopy.ts";
-import { ECONOMY } from "../data/economy.ts";
+import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
 import type { Weapon } from "../data/types.ts";
-import { shopRow } from "./shop.ts";
+import { SHIP_TRACKS, shopRow } from "./shop.ts";
 import type { EconomyState, GameState } from "./types.ts";
 import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 /** What Add 1,000 ore and Add 1,000 Stardust add on every press. */
 export const CHEAT_AMOUNT = 1000;
 
-const TRACKS = ["shield", "engine", "tractor"] as const;
-
-function trackMax(economy: EconomyState, track: (typeof TRACKS)[number]): number {
+function trackMax(economy: EconomyState, track: UpgradeTrack): number {
   return shopRow(ECONOMY, economy, { kind: "track", track }).level!.max;
 }
 
@@ -38,7 +36,7 @@ export function economyCheatAvailable(
   }
   if (id === "unlockAllEquipment") {
     return (
-      TRACKS.some((track) => economy.levels[track] < trackMax(economy, track)) ||
+      SHIP_TRACKS.some((track) => economy.levels[track] < trackMax(economy, track)) ||
       ECONOMY.paintOrder.some((paint) => !economy.paints.includes(paint))
     );
   }
@@ -69,7 +67,7 @@ export function applyEconomyCheat(
       }
       return;
     case "unlockAllEquipment":
-      for (const track of TRACKS) {
+      for (const track of SHIP_TRACKS) {
         economy.levels[track] = Math.max(economy.levels[track], trackMax(economy, track));
       }
       for (const paint of ECONOMY.paintOrder) {

@@ -1,7 +1,6 @@
 import { ECONOMY } from "../../../data/economy.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../../data/storyShips.ts";
-import { TARGET_MARKER_RANGE } from "../../../data/targetMarkers.ts";
 import type { Vec } from "../../../data/types.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { ORE_FIELD_CLEAR_RADIUS, type OreField, worldOreFieldsNear } from "../../oreFields.ts";
@@ -9,8 +8,8 @@ import { type StationPlacementContext, worldStationsNear } from "../../stations/
 import { worldDistance, worldPoint } from "../../world/index.ts";
 import { cartwheelRequiredSites } from "../sites/index.ts";
 
-// Search one ore-grid cell beyond the ordinary cue range when the nearby fields cannot fit.
-export const CARTWHEEL_CLAIM_SEARCH_RADIUS = TARGET_MARKER_RANGE + ORE_FIELDS.cellSize;
+/** How far from the hub the claim's field is sought: 3000 and one ore-grid cell more. */
+export const CARTWHEEL_CLAIM_SEARCH_RADIUS = 3000 + ORE_FIELDS.cellSize;
 
 interface CartwheelClaimFieldContext extends StationPlacementContext {
   readonly arrivals: readonly Vec[];

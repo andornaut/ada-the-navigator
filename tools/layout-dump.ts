@@ -503,7 +503,7 @@ function mapCases(call: ReturnType<typeof recorder>): void {
     call("mapScreen.ts", "fogBlur", mapScreen.fogBlur, 4.5);
   }
   call("mapScreen.ts", "fogColor", mapScreen.fogColor, 0xc9b98a, 0xbbad74);
-  call("mapScreen.ts", "fogReveal", mapScreen.fogReveal, 0.02);
+  call("mapScreen.ts", "fogReveal", mapScreen.fogReveal, 3000, 0.02);
   call("mapScreen.ts", "adaAngle", mapScreen.adaAngle, { x: 0, y: -1 });
 }
 

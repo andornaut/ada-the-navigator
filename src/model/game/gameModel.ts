@@ -79,7 +79,7 @@ import {
 import { holodiskInsertion } from "../../data/premiseCopy.ts";
 import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
-import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import type { RefusalCase } from "../../data/refusalLines.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
@@ -142,8 +142,7 @@ import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
-  heavyInSight,
-  liveFrigate,
+  liveHeavy,
   pennyPoints,
   type PoiApproach,
   type PoiConfirmation,
@@ -501,7 +500,7 @@ import {
   storyRoomPage,
 } from "./storyView.ts";
 import {
-  identifiedEnemyInSight,
+  enemyInSight,
   projectTargetMarkers,
   scanLeadAvailable,
   type TargetMarkerContext,
@@ -824,8 +823,10 @@ export class GameModel {
   private readonly entropy: Entropy;
   private readonly talk: ConversationDirector;
   private shieldOreShortage: object | undefined;
-  /** The explored record Astra's story lead was last checked for in this flight. */
-  private storyLeadChecked: string | null = null;
+  /** The explored record and reveal radius whose mapped share this flight last recorded. */
+  private mappedAt: { readonly explored: string; readonly places: number } | null = null;
+  /** The explored record and reveal radius Astra's story lead was last checked for in this flight. */
+  private storyLeadChecked: { readonly explored: string; readonly places: number } | null = null;
   private storyLeadDue = false;
   /** The play view of the last step. */
   private playView: { readonly height: number; readonly width: number } = SCREEN;
@@ -1288,7 +1289,7 @@ export class GameModel {
     return () =>
       this.state.flight === flight &&
       worldDistance(flightWorldContext(flight), flight.player, point) <=
-        CONVERSATION_TUNING.pennyRange;
+        radarRanges(flight.levels.radar).places;
   }
 
   /** Use the existing marker/landmark identities and the flight's wrapped closing velocity. */
@@ -1350,7 +1351,7 @@ export class GameModel {
       const delta = worldDelta(flightWorldContext(flight), flight.player, point);
       const distance = Math.hypot(delta.x, delta.y);
       return distance > this.content.tuning.talkRange &&
-        distance <= CONVERSATION_TUNING.pennyRange &&
+        distance <= radarRanges(flight.levels.radar).places &&
         delta.x * flight.velocity.x + delta.y * flight.velocity.y > 0
         ? distance
         : Infinity;
@@ -1645,7 +1646,7 @@ export class GameModel {
     };
     for (const [id, visit] of visits) {
       const distance = worldDistance(world, flight.player, visit.point);
-      if (distance > TARGET_MARKER_RANGE) {
+      if (distance > radarRanges(flight.levels.radar).places) {
         visits.delete(id);
         continue;
       }
@@ -2499,6 +2500,7 @@ export class GameModel {
   }
   private beginConversations(): void {
     this.shieldOreShortage = undefined;
+    this.mappedAt = null;
     this.storyLeadChecked = null;
     this.storyLeadDue = false;
     this.seenCaches.clear();
@@ -4650,19 +4652,22 @@ export class GameModel {
   }
   /**
    * Adds the path Ada flew this step to the galaxy's explored record, which the Map reveals. A
-   * Travel or jump moves her without flying, so it adds nothing (gameplay/rules.md "Pause").
+   * Travel or jump moves her without flying, so it adds nothing (gameplay/rules.md "Pause"). The
+   * mapped share is measured only as the record or the radar's reveal grows.
    */
   private explore(f: FlightState, from: Vec): boolean {
     const delta = worldDelta(flightWorldContext(f), from, f.player);
     if (Math.hypot(delta.x, delta.y) <= FLOWN_STEP) {
       const to = { x: from.x + delta.x, y: from.y + delta.y };
-      const explored = recordFlownPath(this.current.explored, from, to);
-      if (explored !== this.current.explored) {
-        this.current.explored = explored;
-        return recordMappedCoverage(this.state.achievements, f.galaxy, explored);
-      }
+      this.current.explored = recordFlownPath(this.current.explored, from, to);
     }
-    return false;
+    const { explored } = this.current;
+    const { places } = radarRanges(f.levels.radar);
+    if (explored === this.mappedAt?.explored && places === this.mappedAt.places) {
+      return false;
+    }
+    this.mappedAt = { explored, places };
+    return recordMappedCoverage(places, this.state.achievements, f.galaxy, explored);
   }
   /** Whether a cheat has anything left to grant (gameplay/cheats.md "Cheats"). */
   cheatAvailable(id: CheatId): boolean {
@@ -5266,25 +5271,29 @@ export class GameModel {
     this.offerTaskGuidance(f);
     this.offerChartSaleReminder(f, f.time - flightTimeBeforeStep);
     this.cueGoHome(f);
-    const frigateInSight = (object: SpaceObject) =>
-      liveFrigate(object) &&
-      identifiedEnemyInSight(f, object, this.markerStore(f).get(object.id) === "identified", view);
+    const heavyInSight = (archetype: "capital" | "frigate", object: SpaceObject) =>
+      liveHeavy(archetype, object) &&
+      enemyInSight(view, f, this.markerStore(f).get(object.id) === "identified", object);
     this.talk.step(dt, foreground, {
       achievementCovered: achievementPresentationCovered,
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
-      capitalInSight: heavyInSight(SCREEN, f, "capital", NAMED_CAPITAL_IDS[f.galaxy]),
+      capitalInSight: f.objects.some(
+        (object) => object.id !== NAMED_CAPITAL_IDS[f.galaxy] && heavyInSight("capital", object),
+      ),
       chartedForSale,
       collectedStardust: events.some((event) => event.type === "stardust"),
       desktopDialogue,
       docked: this.hasDocked,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
-      frigatesInSight: f.objects.filter(frigateInSight).map(({ id }) => ({
-        id,
-        live: () =>
-          this.state.flight === f &&
-          f.objects.some((object) => object.id === id && frigateInSight(object)),
-      })),
+      frigatesInSight: f.objects
+        .filter((object) => heavyInSight("frigate", object))
+        .map(({ id }) => ({
+          id,
+          live: () =>
+            this.state.flight === f &&
+            f.objects.some((object) => object.id === id && heavyInSight("frigate", object)),
+        })),
       guardCues: events.flatMap((event) =>
         event.type === "guardCue"
           ? [{ destination: event.id, pick: randomStream(f.seed, `guard-line:${event.id}`)() }]
@@ -5317,7 +5326,8 @@ export class GameModel {
         return (
           point !== null &&
           (id !== "holodisk" || this.holodiskWaypoint) &&
-          worldDistance(flightWorldContext(f), f.player, point) <= CONVERSATION_TUNING.pennyRange
+          worldDistance(flightWorldContext(f), f.player, point) <=
+            radarRanges(f.levels.radar).places
         );
       },
       position: f.player,
@@ -5697,10 +5707,17 @@ export class GameModel {
     return this.inProjection(f, () => {
       // Only the landmarks and sites in the cells around Ada can lie within Penny's range.
       const index = this.siteIndexOf(f);
-      const near = siteIndexesNear(index, CONVERSATION_TUNING.pennyRange, f.player);
+      const range = radarRanges(f.levels.radar).places;
+      const near = siteIndexesNear(index, range, f.player);
       const worldSide = flightWorldContext(f).worldSide;
       const sensed = pennyPoints(
-        { flight: f, holodiskWaypoint: this.holodiskWaypoint, progress: this.current, worldSide },
+        {
+          flight: f,
+          holodiskWaypoint: this.holodiskWaypoint,
+          progress: this.current,
+          range,
+          worldSide,
+        },
         near.map((at) => index.list[at]!).filter(({ id }) => !this.scannedSite(id)),
       );
       // Stations load as objects only within the respawn radius, so the undiscovered ones beyond
@@ -5712,15 +5729,12 @@ export class GameModel {
           flight: { objects: [], player: f.player },
           holodiskWaypoint: false,
           progress: this.current,
+          range,
           worldSide,
         },
-        worldStationsNear(
-          this.stationContext(f),
-          ECONOMY,
-          f.galaxy,
-          CONVERSATION_TUNING.pennyRange,
-          f.player,
-        ).filter(({ id }) => !loaded.has(id) && !this.current.stations.includes(id)),
+        worldStationsNear(this.stationContext(f), ECONOMY, f.galaxy, range, f.player).filter(
+          ({ id }) => !loaded.has(id) && !this.current.stations.includes(id),
+        ),
       );
       // Sensing is the range alone: each place within it gains its `?` marker and map entry,
       // whether or not Penny's line has played for it.
@@ -7003,6 +7017,7 @@ export class GameModel {
       holodisks: Object.values(this.state.progress).filter((progress) => progress.holodisk).length,
       ore: this.state.mode === "space" ? (flight?.cargo ?? 0) : 0,
       paint: economy.paint,
+      radar: levels.radar,
       shield: levels.shield,
       stardust: economy.stardust,
       towing,
@@ -7590,16 +7605,18 @@ export class GameModel {
 
   /**
    * Astra's lead to the first story place, once the mapped share reaches the galaxy's draw. The
-   * share is measured only as the explored area grows.
+   * share is measured only as the explored record or the radar's reveal grows.
    */
   private offerStoryLead(f: FlightState): void {
     const progress = this.state.progress[f.galaxy];
     if (progress.storyLead !== undefined) {
       return;
     }
-    if (progress.explored !== this.storyLeadChecked) {
-      this.storyLeadChecked = progress.explored;
-      this.storyLeadDue = exploredPercent(progress.explored) >= storyLeadPercent(f.galaxy, f.seed);
+    const { explored } = progress;
+    const { places } = radarRanges(f.levels.radar);
+    if (explored !== this.storyLeadChecked?.explored || places !== this.storyLeadChecked.places) {
+      this.storyLeadChecked = { explored, places };
+      this.storyLeadDue = exploredPercent(places, explored) >= storyLeadPercent(f.galaxy, f.seed);
     }
     const place = this.storyLeadDue ? this.leadPlace(f) : undefined;
     if (!place) {

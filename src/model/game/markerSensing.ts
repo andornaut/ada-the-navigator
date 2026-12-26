@@ -2,7 +2,7 @@
  * Which targets a marker projection evaluates: the sensing GameModel keeps for each flight between
  * projections, and a known target's place in the projection's known list.
  */
-import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import type { LandmarkSite } from "../landmarks.ts";
 import { takeKnowledgeChanges } from "../markerBindings.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
@@ -31,7 +31,7 @@ export interface MarkerSensingContext {
 /**
  * The targets a projection must evaluate (null for every one) and what the flight keeps between
  * projections. Between frames a target's knowledge or marker can change only if it lies within
- * the marker range, moves, is or was just loaded, had its knowledge written or just became
+ * the marker range, is an enemy the radar marks, moves, is or was just loaded, had its knowledge written or just became
  * known; any other change (the epoch) evaluates every target, as each frame once did.
  */
 export function markerSensing(
@@ -75,7 +75,7 @@ export function markerSensing(
   }
   const examined = new Set([
     ...changed,
-    ...previous.grid.near(TARGET_MARKER_RANGE, f.player),
+    ...previous.grid.near(radarRanges(f.levels.radar).places, f.player),
     ...previous.moving,
     ...previous.loaded,
     ...loaded,

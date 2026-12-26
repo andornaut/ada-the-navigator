@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { recordTargetKnowledge, scopedTargetKnowledge } from "./targetKnowledgeStore.ts";
 import {
@@ -9,6 +9,9 @@ import {
   TargetMarkerRegistry,
   type TargetResolution,
 } from "./targetMarkers.ts";
+
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
 
 function fixture() {
   const actors: TargetKnowledgeRecord = {};
@@ -27,6 +30,7 @@ function fixture() {
   const context = {
     area: GAME_AREA,
     player: { x: 0, y: 0 },
+    range: PLACES_RANGE,
     resolve: (id: string): TargetResolution => resolutions.get(id) ?? { state: "unresolved" },
     store,
   };
@@ -83,7 +87,7 @@ describe("registry scoped knowledge writes", () => {
     const actors: TargetKnowledgeRecord = JSON.parse(JSON.stringify(f.actors));
     f.resolutions.set("enemy", {
       identified: false,
-      point: { x: TARGET_MARKER_RANGE - 100, y: 0 },
+      point: { x: PLACES_RANGE - 100, y: 0 },
       state: "present",
       symbol: "enemy",
     });
@@ -92,7 +96,7 @@ describe("registry scoped knowledge writes", () => {
     expect(registry.evaluate({ ...f.context, store: f.bind(actors, sites, {}) }, [])).toMatchObject(
       [
         { id: "site:station", identified: false },
-        { id: "enemy", identified: true, x: TARGET_MARKER_RANGE - 100 },
+        { id: "enemy", identified: true, x: PLACES_RANGE - 100 },
       ],
     );
   });

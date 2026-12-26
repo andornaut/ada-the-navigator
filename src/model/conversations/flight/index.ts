@@ -38,7 +38,6 @@ import { holodisksHeld } from "../../progress.ts";
 import type { ScanOutcome } from "../../scanOutcomes.ts";
 import { scanOutcomeLines } from "../../scanOutcomeSpeech.ts";
 import type { FlightState, GalaxyProgress, SpaceObject } from "../../types.ts";
-import { onScreen } from "../../viewport.ts";
 import { nearestImage, type WorldContext, worldDistance } from "../../world/index.ts";
 
 // The in-flight conversation box's schedule (gameplay/rules.md "Astra and Penny in flight"):
@@ -75,7 +74,7 @@ export interface PoiConfirmation {
 export interface ConversationFacts {
   readonly achievementCovered?: boolean;
   readonly aimed: boolean;
-  /** A capital ship within sight range. */
+  /** A live capital ship is on screen or shows its edge marker. */
   readonly capitalInSight: boolean;
   /** A Scan added an unsold chart since the last step: Astra's chart hint plays once a save. */
   readonly chartedForSale?: boolean;
@@ -284,56 +283,9 @@ export function speakerName(
     : SPEAKERS[speaker].name;
 }
 
-export function liveFrigate(object: SpaceObject): boolean {
-  return object.enemy?.archetype === "frigate" && !object.enemy.disabled && liveEnemy(object);
-}
-
-/** A heavy battle is in sight when the ship is visible or it or an escort engages Ada. */
-function heaviesInSight(
-  view: { readonly height: number; readonly width: number },
-  flight: Pick<FlightState, "objects" | "player">,
-  archetype: "capital" | "frigate",
-  authoredId?: string,
-): readonly string[] {
-  const heavies = flight.objects.filter((object) =>
-    archetype === "frigate"
-      ? object.id !== authoredId && liveFrigate(object)
-      : object.id !== authoredId &&
-        object.kind === "enemy" &&
-        object.hp > 0 &&
-        object.enemy?.archetype === "capital",
-  );
-  if (heavies.length === 0) {
-    return [];
-  }
-  const engagedLeaders = new Set<string>();
-  for (const object of flight.objects) {
-    if (
-      object.kind === "enemy" &&
-      object.hp > 0 &&
-      object.enemy?.engaged === true &&
-      object.enemy.escortOf !== null
-    ) {
-      engagedLeaders.add(object.enemy.escortOf);
-    }
-  }
-  return heavies
-    .filter(
-      (object) =>
-        onScreen(view, flight.player, object) ||
-        object.enemy?.engaged === true ||
-        engagedLeaders.has(object.id),
-    )
-    .map(({ id }) => id);
-}
-
-export function heavyInSight(
-  view: { readonly height: number; readonly width: number },
-  flight: Pick<FlightState, "objects" | "player">,
-  archetype: "capital" | "frigate",
-  authoredId?: string,
-): boolean {
-  return heaviesInSight(view, flight, archetype, authoredId).length > 0;
+/** Whether an object is a frigate or capital still fighting, whose sighting can be cued. */
+export function liveHeavy(archetype: "capital" | "frigate", object: SpaceObject): boolean {
+  return object.enemy?.archetype === archetype && !object.enemy.disabled && liveEnemy(object);
 }
 
 /**
@@ -346,11 +298,14 @@ export function pennyPoints(
     flight,
     holodiskWaypoint,
     progress,
+    range,
     worldSide,
   }: {
     readonly progress: Pick<GalaxyProgress, "known" | "stations">;
     readonly holodiskWaypoint: boolean;
     readonly flight: Pick<FlightState, "objects" | "player">;
+    /** The radar's points of interest range. */
+    readonly range: number;
     readonly worldSide?: number | undefined;
   },
   candidates: readonly (Vec & { readonly id: string })[],
@@ -370,7 +325,7 @@ export function pennyPoints(
     ),
     ...candidates,
   ]
-    .filter((point) => distance(point) <= CONVERSATION_TUNING.pennyRange)
+    .filter((point) => distance(point) <= range)
     .sort((a, b) => distance(a) - distance(b))
     .map((point) => point.id);
 }

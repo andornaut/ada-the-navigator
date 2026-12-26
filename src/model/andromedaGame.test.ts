@@ -586,8 +586,8 @@ describe("mounted Andromeda chapter", () => {
     model.interact();
     const { explored: revisited, redact: resumed, ...story } = model.state.progress[5];
     // The revisit keeps the earlier explored area and adds where Ada then flew.
-    const before = exploredArea(explored).flown;
-    const after = exploredArea(revisited).flown;
+    const before = exploredArea(1, explored).flown;
+    const after = exploredArea(1, revisited).flown;
     expect(before.every((cell, index) => cell === 0 || after[index] === 1)).toBe(true);
     expect(exploredFlownCells(revisited).length).toBeGreaterThan(
       exploredFlownCells(explored).length,

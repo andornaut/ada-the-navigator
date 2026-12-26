@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { EXPLORED_RADIUS } from "../model/explored.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../model/geography.ts";
 import { gameplayDoc, markdownTable } from "../testing/markdownTable.ts";
 import { CONTENT } from "./content.ts";
-import { CONVERSATION_TUNING } from "./conversations.ts";
 import { ECONOMY } from "./economy.ts";
-import { EDGE_MARKERS } from "./edgeMarkers.ts";
 import { enemyCatalog, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatalog.ts";
 import { GALAXY_ID, GALAXY_NUMBERS, ROUTE } from "./galaxies.ts";
 import { JOB_TUNING } from "./jobs.ts";
@@ -17,11 +14,12 @@ import {
   ENEMY_HOME_RADIUS,
   enemyPerception,
   PREFERRED_RANGES,
+  RADAR_LEVEL_COUNT,
+  radarRanges,
   SIMULATION_RADIUS,
   STATION_DISCOVERY_RADIUS,
   STATION_EXCLUSION_RADIUS,
   TALK_RANGE,
-  TARGET_MARKER_RANGE,
 } from "./ranges.ts";
 
 describe("shared ranges", () => {
@@ -36,6 +34,20 @@ describe("shared ranges", () => {
     );
   });
 
+  it("takes each radar level's ranges from rules.md, one per level Ada can own", () => {
+    const { rows } = markdownTable(gameplayDoc("rules.md"), "Radar level");
+    expect(
+      rows.map(([level]) => {
+        const { enemies, places } = radarRanges(Number(level));
+        return [level, String(enemies), String(places)];
+      }),
+    ).toEqual(rows);
+    expect(rows).toHaveLength(RADAR_LEVEL_COUNT);
+    expect(ECONOMY.trackPrices.radar).toHaveLength(RADAR_LEVEL_COUNT - 1);
+    // Ordinary enemies despawn beyond the simulation radius.
+    expect(radarRanges(RADAR_LEVEL_COUNT).enemies).toBeLessThan(SIMULATION_RADIUS);
+  });
+
   it("are the values every consumer reads", () => {
     expect(CONTENT.tuning.talkRange).toBe(TALK_RANGE);
     expect(JOB_TUNING.tow.attach).toBe(TALK_RANGE);
@@ -44,11 +56,6 @@ describe("shared ranges", () => {
     expect(ECONOMY.station.discoveryRadius).toBe(STATION_DISCOVERY_RADIUS);
     expect(CONTENT.tuning.flight.arrivalCalm).toBe(CALM_RADIUS);
     expect(CONTENT.tuning.approachRadius).toBe(APPROACH_RADIUS);
-    expect(EDGE_MARKERS.range).toBe(TARGET_MARKER_RANGE);
-    // One shared range: sensing, the map's reveal, markers and the station indicator.
-    expect(CONVERSATION_TUNING.pennyRange).toBe(TARGET_MARKER_RANGE);
-    expect(EXPLORED_RADIUS).toBe(TARGET_MARKER_RANGE);
-    expect(ECONOMY.station.indicatorRange).toBe(TARGET_MARKER_RANGE);
     expect(ACTIVE_CHUNK_RADIUS * CONTENT.tuning.chunkSize).toBe(SIMULATION_RADIUS);
     for (const galaxy of GALAXY_NUMBERS) {
       for (const archetype of Object.keys(enemyCatalog) as (keyof typeof enemyCatalog)[]) {

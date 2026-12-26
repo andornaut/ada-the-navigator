@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ECONOMY } from "../data/economy.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import { radarRanges } from "../data/ranges.ts";
 import {
   INDICATOR_SOURCES,
   type IndicatorContext,
@@ -13,6 +13,9 @@ import {
 import { stationIndicatorTarget, stationsNear, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 import { periodicWorldGrid, worldCellAt, worldCellKey } from "./world/index.ts";
+
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
 
 const object = (id: string, kind: SpaceObject["kind"], x: number, extra = {}): SpaceObject => ({
   hp: 1,
@@ -28,9 +31,7 @@ const object = (id: string, kind: SpaceObject["kind"], x: number, extra = {}): S
 const FAR = 800;
 const ORIGIN = { x: 0, y: 0 };
 // Every station near Ada, discovered, so the station source marks none unless a test says so.
-const NEAR_STATIONS = stationsNear(ECONOMY, 1, ECONOMY.station.indicatorRange, ORIGIN).map(
-  ({ id }) => id,
-);
+const NEAR_STATIONS = stationsNear(ECONOMY, 1, PLACES_RANGE, ORIGIN).map(({ id }) => id);
 
 function context(overrides: Partial<IndicatorContext> = {}): IndicatorContext {
   return {
@@ -53,13 +54,14 @@ function context(overrides: Partial<IndicatorContext> = {}): IndicatorContext {
     objective: "workshop",
     progress: { known: ["growers", "workshop"], stations: NEAR_STATIONS },
     questItem: null,
+    range: PLACES_RANGE,
     ...overrides,
   };
 }
 const marked = (from: IndicatorContext, sources = INDICATOR_SOURCES) =>
   indicatorTargets(sources, from).map(({ id, kind }) => `${kind}:${id}`);
 
-const R = TARGET_MARKER_RANGE;
+const R = PLACES_RANGE;
 
 describe("direction indicators", () => {
   it("mark the current objective's mapped destination within range", () => {
@@ -67,7 +69,7 @@ describe("direction indicators", () => {
   });
 
   it.each(["objective", "job", "station"] as const)(
-    "limits %s radially from Ada, including the TARGET_MARKER_RANGE boundary",
+    "limits %s radially from Ada, including the PLACES_RANGE boundary",
     (kind) => {
       const player = { x: 100, y: -200 };
       const sources = {
@@ -92,20 +94,21 @@ describe("direction indicators", () => {
     const from = context({
       flight: {
         objects: [
-          object("growers", "destination", TARGET_MARKER_RANGE),
-          object("workshop", "destination", -(TARGET_MARKER_RANGE + 1)),
-          object("holodisk", "destination", TARGET_MARKER_RANGE + 1),
+          object("growers", "destination", PLACES_RANGE),
+          object("workshop", "destination", -(PLACES_RANGE + 1)),
+          object("holodisk", "destination", PLACES_RANGE + 1),
         ],
         player: ORIGIN,
       },
       holodiskWaypoint: true,
-      job: { id: "job", kind: "job", x: 0, y: -(TARGET_MARKER_RANGE + 1) },
+      job: { id: "job", kind: "job", x: 0, y: -(PLACES_RANGE + 1) },
       questItem: "growers",
     });
     expect(marked(from)).toEqual(["questItem:growers"]);
-    expect(
-      marked({ ...from, job: { id: "job", kind: "job", x: 0, y: -TARGET_MARKER_RANGE } }),
-    ).toEqual(["questItem:growers", "job:job"]);
+    expect(marked({ ...from, job: { id: "job", kind: "job", x: 0, y: -PLACES_RANGE } })).toEqual([
+      "questItem:growers",
+      "job:job",
+    ]);
   });
 
   it("do not reveal an objective's destination before it is mapped", () => {
@@ -147,9 +150,8 @@ describe("direction indicators", () => {
     expect(marked(mining)).toEqual(["objective:hub"]);
   });
 
-  it("mark a station only while it is undiscovered and within TARGET_MARKER_RANGE of Ada", () => {
-    const range = ECONOMY.station.indicatorRange;
-    expect(range).toBe(TARGET_MARKER_RANGE);
+  it("mark a station only while it is undiscovered and within PLACES_RANGE of Ada", () => {
+    const range = PLACES_RANGE;
     // Points across galaxy one: any station marked is the nearest undiscovered site in range.
     for (let i = 0; i < 40; i++) {
       const player = { x: i * 1234 - 20_000, y: i * 777 - 15_000 };
@@ -178,10 +180,10 @@ describe("direction indicators", () => {
 
   it("mark the nearest undiscovered station within the indicator range", () => {
     // A point a little way from galaxy one's nearest station site.
-    const [site] = stationsNear(ECONOMY, 1, 50 * ECONOMY.station.indicatorRange, ORIGIN);
+    const [site] = stationsNear(ECONOMY, 1, 50 * PLACES_RANGE, ORIGIN);
     expect(site).toBeDefined();
-    const near = { x: site!.x + ECONOMY.station.indicatorRange / 2, y: site!.y };
-    const expected = stationIndicatorTarget(ECONOMY, 1, [], near);
+    const near = { x: site!.x + PLACES_RANGE / 2, y: site!.y };
+    const expected = stationIndicatorTarget(ECONOMY, PLACES_RANGE, 1, [], near);
     const at = (stations: string[]) =>
       context({
         flight: { objects: [], player: near },
@@ -190,9 +192,9 @@ describe("direction indicators", () => {
       });
     expect(marked(at([]))).toEqual([`station:${expected!.id}`]);
     expect(marked(at([expected!.id]))).not.toContain(`station:${expected!.id}`);
-    const far = { x: site!.x + 3 * ECONOMY.station.indicatorRange, y: site!.y };
+    const far = { x: site!.x + 3 * PLACES_RANGE, y: site!.y };
     expect(INDICATOR_SOURCES.station({ ...at([]), flight: { objects: [], player: far } })).toEqual(
-      stationIndicatorTarget(ECONOMY, 1, [], far)
+      stationIndicatorTarget(ECONOMY, PLACES_RANGE, 1, [], far)
         ? [expect.objectContaining({ kind: "station" })]
         : [],
     );

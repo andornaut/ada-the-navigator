@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
+import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import {
@@ -105,7 +106,7 @@ describe("Penny's actual presentation acknowledgement", () => {
       if (state === "known") {
         model.state.progress[1].stations.push(site.id);
       } else if (state === "out of range") {
-        flight.player.x = site.x - CONVERSATION_TUNING.pennyRange - 1;
+        flight.player.x = site.x - radarRanges(flight.levels.radar).places - 1;
       } else {
         flight.objects.find(({ id }) => id === site.id)!.hp = 0;
       }
@@ -139,13 +140,22 @@ describe("Penny's actual presentation acknowledgement", () => {
           flight,
           holodiskWaypoint: false,
           progress: { known: [], stations: [] },
+          range: radarRanges(1).places,
           worldSide: 10000,
         },
         [],
       ),
     ).toEqual([site.id]);
     expect(
-      pennyPoints({ flight, holodiskWaypoint: false, progress: { known: [], stations: [] } }, []),
+      pennyPoints(
+        {
+          flight,
+          holodiskWaypoint: false,
+          progress: { known: [], stations: [] },
+          range: radarRanges(1).places,
+        },
+        [],
+      ),
     ).toEqual([]);
   });
 });
@@ -164,7 +174,15 @@ it("never senses or marks a discovery cache, seen or not", () => {
   };
   flight.objects = [cache];
   expect(
-    pennyPoints({ flight, holodiskWaypoint: false, progress: { known: [], stations: [] } }, []),
+    pennyPoints(
+      {
+        flight,
+        holodiskWaypoint: false,
+        progress: { known: [], stations: [] },
+        range: radarRanges(1).places,
+      },
+      [],
+    ),
   ).toEqual([]);
   expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
   model.markerTargetDisplayed(cache.id);

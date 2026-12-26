@@ -10,6 +10,7 @@ import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
 import { fogBlur, fogReveal, toScreen } from "./layout/mapScreen.ts";
 import { drawMapFog } from "./mapFog.ts";
 
+const REVEAL_RADIUS = 3000;
 const INNER = { height: 300, width: 600, x: 20, y: 40 };
 const SIDE = CURRENT_FLIGHT_TOPOLOGY.side;
 const VIEW = { centre: { x: 0, y: 0 }, scale: 0.02, worldSide: SIDE };
@@ -62,11 +63,20 @@ it("fills the fog, then cuts every covered sample's diamond from it in one blurr
     { x: 0, y: 0 },
     { x: 250, y: 0 },
   ];
-  drawMapFog(context, INNER, VIEW, { explored }, 1, "#c2b37f", 720, 360);
+  drawMapFog(
+    context,
+    INNER,
+    VIEW,
+    { explored, revealRadius: REVEAL_RADIUS },
+    1,
+    "#c2b37f",
+    720,
+    360,
+  );
   expect(commands[0]).toEqual({ args: [0, 0, 720, 360], name: "fillRect" });
   expect(commands.filter(({ name }) => name === "moveTo")).toHaveLength(2);
   expect(commands.some(({ name }) => name === "closePath")).toBe(false);
-  const pad = Math.ceil(8 * fogReveal(VIEW.scale).sigma + 2);
+  const pad = Math.ceil(8 * fogReveal(REVEAL_RADIUS, VIEW.scale).sigma + 2);
   const first = toScreen(INNER, VIEW, explored[0]!);
   const last = toScreen(INNER, VIEW, explored[1]!);
   const across = EXPLORED_CELL * VIEW.scale;
@@ -85,7 +95,7 @@ it("fills the fog, then cuts every covered sample's diamond from it in one blurr
     {
       args: [],
       composite: "destination-out",
-      filter: fogBlur(fogReveal(VIEW.scale).sigma),
+      filter: fogBlur(fogReveal(REVEAL_RADIUS, VIEW.scale).sigma),
       name: "fill",
     },
   ]);
@@ -95,7 +105,16 @@ it("fills the fog, then cuts every covered sample's diamond from it in one blurr
 
 it("cuts nothing with nothing explored: the whole map stays fogged", () => {
   const { commands, context } = canvas();
-  drawMapFog(context, INNER, VIEW, { explored: [] }, 1, "#254046", 720, 360);
+  drawMapFog(
+    context,
+    INNER,
+    VIEW,
+    { explored: [], revealRadius: REVEAL_RADIUS },
+    1,
+    "#254046",
+    720,
+    360,
+  );
   expect(commands.filter(({ name }) => name === "moveTo")).toHaveLength(0);
   expect(commands.some(({ name }) => name === "clip" || name === "fill")).toBe(false);
   expect(commands.find(({ name }) => name === "fillRect")).toBeDefined();
@@ -103,7 +122,7 @@ it("cuts nothing with nothing explored: the whole map stays fogged", () => {
 
 it("skips a sample whose diamond and feather miss the canvas, keeping one that can reach it", () => {
   const { commands, context } = canvas();
-  const sigma = fogReveal(VIEW.scale).sigma;
+  const sigma = fogReveal(REVEAL_RADIUS, VIEW.scale).sigma;
   // Shift the inner region so the origin's diamond lies just off the canvas's left edge, inside
   // its feather's reach; a sample a quarter galaxy away misses.
   const at = toScreen(INNER, VIEW, { x: 0, y: 0 });
@@ -117,6 +136,7 @@ it("skips a sample whose diamond and feather miss the canvas, keeping one that c
         { x: 0, y: 0 },
         { x: SIDE / 4, y: 0 },
       ],
+      revealRadius: REVEAL_RADIUS,
     },
     1,
     "#c2b37f",
@@ -134,7 +154,16 @@ it.each([
   const { commands, context } = canvas();
   const current = { centre: { x: 13.3, y: -20.7 }, scale, worldSide: SIDE };
   const point = { x: 250, y: -500 };
-  drawMapFog(context, INNER, current, { explored: [point] }, px, "#c2b37f", 720 * px, 360 * px);
+  drawMapFog(
+    context,
+    INNER,
+    current,
+    { explored: [point], revealRadius: REVEAL_RADIUS },
+    px,
+    "#c2b37f",
+    720 * px,
+    360 * px,
+  );
   const at = toScreen(INNER, current, point);
   const across = EXPLORED_CELL * scale * px + 0.5;
   const down = (EXPLORED_CELL * scale * px) / 2 + 0.5;
@@ -152,7 +181,16 @@ it("reveals exactly the explored record's covered samples, with no halo round Ad
   const explored = recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 2000, y: 0 });
   const { commands, context } = canvas();
   const wide = { centre: { x: 1000, y: 0 }, scale: 0.005, worldSide: SIDE };
-  const samples = exploredCells(explored);
-  drawMapFog(context, INNER, wide, { explored: samples }, 1, "#c2b37f", 4000, 4000);
+  const samples = exploredCells(REVEAL_RADIUS, explored);
+  drawMapFog(
+    context,
+    INNER,
+    wide,
+    { explored: samples, revealRadius: REVEAL_RADIUS },
+    1,
+    "#c2b37f",
+    4000,
+    4000,
+  );
   expect(commands.filter(({ name }) => name === "moveTo")).toHaveLength(samples.length);
 });

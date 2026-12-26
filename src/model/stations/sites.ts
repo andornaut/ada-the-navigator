@@ -104,24 +104,19 @@ export function worldNamesStation(
 }
 
 /**
- * The nearest undiscovered station within the catalog's indicator range of a point, which
- * the direction indicator marks; null when there is none.
+ * The nearest undiscovered station within `range` of a point, which the direction indicator
+ * marks; null when there is none.
  */
 export function worldStationIndicatorTarget(
   context: WorldCellContext,
   catalog: EconomyCatalog,
+  range: number,
   galaxy: GalaxyNumber,
   discovered: readonly string[],
   point: Vec,
 ): StationSite | null {
   let nearest: StationSite | null = null;
-  for (const site of worldStationsNear(
-    context,
-    catalog,
-    galaxy,
-    catalog.station.indicatorRange,
-    point,
-  )) {
+  for (const site of worldStationsNear(context, catalog, galaxy, range, point)) {
     if (
       !discovered.includes(site.id) &&
       (!nearest || distance(context, site, point) < distance(context, nearest, point))
@@ -172,9 +167,10 @@ export function stationsNear(
 }
 export function stationIndicatorTarget(
   catalog: EconomyCatalog,
+  range: number,
   galaxy: GalaxyNumber,
   discovered: readonly string[],
   point: Vec,
 ): StationSite | null {
-  return worldStationIndicatorTarget({}, catalog, galaxy, discovered, point);
+  return worldStationIndicatorTarget({}, catalog, range, galaxy, discovered, point);
 }

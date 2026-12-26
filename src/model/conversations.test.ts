@@ -13,8 +13,8 @@ import {
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
 import { visualNoticeTiming } from "../data/noticeTiming.ts";
 import { PHANTOM_SURRENDER_CHATTER } from "../data/phantom.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
-import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -24,7 +24,6 @@ import { createEnemy } from "./ai/index.ts";
 import {
   ConversationDirector,
   type ConversationFacts,
-  heavyInSight,
   pennyInstance,
   pennyPoints,
   speakerName,
@@ -35,7 +34,8 @@ import type { PhantomChatter } from "./phantom/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
-const { gapSeconds, pennyIntervalSeconds, pennyRange, quietSeconds } = CONVERSATION_TUNING;
+const pennyRange = radarRanges(1).places;
+const { gapSeconds, pennyIntervalSeconds, quietSeconds } = CONVERSATION_TUNING;
 
 const calm: ConversationFacts = {
   aimed: false,
@@ -1007,7 +1007,12 @@ describe("Penny's points of interest", () => {
   it("are the undiscovered ones within range, even off screen, nearest first, never a cache", () => {
     expect(
       pennyPoints(
-        { flight, holodiskWaypoint: false, progress: { known: ["growers"], stations: [] } },
+        {
+          flight,
+          holodiskWaypoint: false,
+          progress: { known: ["growers"], stations: [] },
+          range: pennyRange,
+        },
         [],
       ),
     ).toEqual(["station:1:0", "workshop"]);
@@ -1020,7 +1025,12 @@ describe("Penny's points of interest", () => {
     ];
     expect(
       pennyPoints(
-        { flight, holodiskWaypoint: false, progress: { known: ["growers"], stations: [] } },
+        {
+          flight,
+          holodiskWaypoint: false,
+          progress: { known: ["growers"], stations: [] },
+          range: pennyRange,
+        },
         landmarks,
       ),
     ).toEqual(["station:1:0", "landmark:1:0", "workshop"]);
@@ -1033,70 +1043,11 @@ describe("Penny's points of interest", () => {
           flight,
           holodiskWaypoint: true,
           progress: { known: ["growers"], stations: ["station:1:0"] },
+          range: pennyRange,
         },
         [],
       ),
     ).toEqual(["holodisk", "workshop"]);
-  });
-});
-
-describe("heavy sightings", () => {
-  const enemy = (
-    id: string,
-    archetype: EnemyArchetype,
-    x: number,
-    state: Partial<SpaceObject["enemy"] & object> = {},
-  ): SpaceObject => ({
-    enemy: {
-      ...createEnemy(
-        enemyCatalog[archetype],
-        { archetype, id, packId: null, phase: 0 },
-        { x, y: 0 },
-      ),
-      ...state,
-    },
-    hp: enemyCatalog[archetype].hp,
-    id,
-    kind: "enemy",
-    radius: enemyCatalog[archetype].sizeRatio * CONTENT.tuning.flight.shipRadius,
-    x,
-    y: 0,
-  });
-  const sighted = (objects: SpaceObject[]) =>
-    heavyInSight(SCREEN, { objects, player: { x: 0, y: 0 } }, "capital");
-
-  it("count a live capital on screen, hull and all", () => {
-    expect(sighted([enemy("capital", "capital", 300)])).toBe(true);
-    expect(sighted([enemy("capital", "capital", 5000)])).toBe(false);
-    expect(sighted([{ ...enemy("capital", "capital", 300), hp: 0 }])).toBe(false);
-    expect(sighted([enemy("fighter", "fighter", 100)])).toBe(false);
-  });
-
-  it("sees a live frigate but ignores disabled wrecks, salvaged hulls and defeated frigates", () => {
-    const seesFrigate = (objects: SpaceObject[]) =>
-      heavyInSight(SCREEN, { objects, player: { x: 0, y: 0 } }, "frigate");
-    expect(seesFrigate([])).toBe(false);
-    expect(seesFrigate([enemy("live", "frigate", 300)])).toBe(true);
-    expect(seesFrigate([enemy("wreck", "frigate", 300, { disabled: true })])).toBe(false);
-    expect(seesFrigate([enemy("salvaged", "frigate", 300, { salvaged: true })])).toBe(false);
-    expect(seesFrigate([{ ...enemy("destroyed", "frigate", 300), hp: 0 }])).toBe(false);
-    expect(
-      seesFrigate([
-        enemy("wreck", "frigate", 300, { disabled: true }),
-        enemy("escort", "fighter", 300, { engaged: true, escortOf: "wreck" }),
-      ]),
-    ).toBe(false);
-  });
-
-  it("cover the capital battle while its escorts or the capital engage Ada off screen", () => {
-    const capital = enemy("capital", "capital", 5000);
-    expect(sighted([capital, enemy("escort", "fighter", 400, { escortOf: "capital" })])).toBe(
-      false,
-    );
-    expect(
-      sighted([capital, enemy("escort", "fighter", 400, { engaged: true, escortOf: "capital" })]),
-    ).toBe(true);
-    expect(sighted([enemy("capital", "capital", 5000, { engaged: true })])).toBe(true);
   });
 });
 

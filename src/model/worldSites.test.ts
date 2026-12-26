@@ -48,13 +48,21 @@ describe("explicit periodic station and ore placement", () => {
     const target = worldStationIndicatorTarget(
       context,
       FULL_STATION_LAYOUT,
+      3000,
       1,
       [],
       indicatorPoint,
     )!;
     expect(target).not.toBeNull();
     expect(
-      worldStationIndicatorTarget(context, FULL_STATION_LAYOUT, 1, [target.id], indicatorPoint)?.id,
+      worldStationIndicatorTarget(
+        context,
+        FULL_STATION_LAYOUT,
+        3000,
+        1,
+        [target.id],
+        indicatorPoint,
+      )?.id,
     ).not.toBe(target.id);
     for (const first of sites) {
       for (const second of sites) {

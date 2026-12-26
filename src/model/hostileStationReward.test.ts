@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { fromScreen } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -147,7 +148,13 @@ it("emits the existing Stardust event from real station hull destruction before 
   model.recordAchievement({ id: body.id, kind: "hostileStationDefeated" });
   expect(model.state.achievements.hostileStationsDefeated).toHaveLength(10);
   const restored = newAchievements();
-  recordSavedAchievementFacts(restored, model.state.progress, undefined, flight);
+  recordSavedAchievementFacts(
+    radarRanges(1).places,
+    restored,
+    model.state.progress,
+    undefined,
+    flight,
+  );
   expect(restored.hostileStationsDefeated).toEqual([body.id]);
   expect(events).toContainEqual({ id: body.id, type: "enemyDestroyed" });
   expect(events.filter(({ type }) => type === "stardust")).toEqual([
@@ -179,7 +186,13 @@ it("credits actual hull destruction at a legacy paid site without a second payou
   const { body, flight, model } = fixture();
   flight.hostileStations![body.id]!.rewarded = true;
   const restored = newAchievements();
-  recordSavedAchievementFacts(restored, model.state.progress, undefined, flight);
+  recordSavedAchievementFacts(
+    radarRanges(1).places,
+    restored,
+    model.state.progress,
+    undefined,
+    flight,
+  );
   expect(restored.hostileStationsDefeated).toBeUndefined();
   body.hp = body.enemy!.hp = 0;
   const events: FlightEvent[] = [];

@@ -4,7 +4,6 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   CARTWHEEL_CLAIM_SEARCH_RADIUS,
@@ -48,7 +47,7 @@ it("selects a seeded field that ordinary flight populates while leaving the hub 
   const before = model.save();
   const field = selectCartwheelClaimField(context)!;
   expect(field).not.toBeNull();
-  expect(worldOreFieldsNear(context, 2, TARGET_MARKER_RANGE, context.hub)).toEqual([]);
+  expect(worldOreFieldsNear(context, 2, 3000, context.hub)).toEqual([]);
   expect(worldOreFieldsNear(context, 2, CARTWHEEL_CLAIM_SEARCH_RADIUS, context.hub)).toContainEqual(
     field,
   );

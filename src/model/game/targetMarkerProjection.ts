@@ -6,9 +6,11 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
-import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../../data/ranges.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import type { Vec } from "../../data/types.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
+import { attacksAda } from "../flight/index.ts";
+import { liveEnemy } from "../geography.ts";
 import type { IndicatorTarget } from "../indicators.ts";
 import type { RevealedMapPlace } from "../map.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
@@ -32,31 +34,52 @@ import { type MarkerTaskContext, markerTaskContext } from "./localMapProjection.
 import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
 import { questTrackOwners, trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
 
-/** Route guards and authored bosses use the shared target range. */
-function actorMarkerRange(flight: FlightState, actor: SpaceObject): number {
-  return actor.kind === "enemy" &&
-    actor.routeId === undefined &&
-    !storyBoss(flight.galaxy, actor.id)
-    ? ENEMY_MARKER_RANGE
-    : TARGET_MARKER_RANGE;
+/**
+ * How far from Ada an actor's off-screen marker shows (gameplay/rules.md "Radar"): any distance
+ * for an enemy that attacks her, the points of interest range for a required route guard or a boss
+ * she has identified and for everything but an enemy, and the enemy range for the rest.
+ */
+function actorMarkerRange(flight: FlightState, identified: boolean, actor: SpaceObject): number {
+  if (attacksAda(actor)) {
+    return Infinity;
+  }
+  const { enemies, places } = radarRanges(flight.levels.radar);
+  return actor.kind !== "enemy" ||
+    (identified && (actor.routeId !== undefined || storyBoss(flight.galaxy, actor.id)))
+    ? places
+    : enemies;
 }
 
-/** A displayed enemy remains in sight while its hull or its identified edge marker can show. */
-export function identifiedEnemyInSight(
-  flight: FlightState,
-  actor: SpaceObject,
-  identified: boolean,
+/** Whether an enemy's hull is in view or its edge marker shows. */
+export function enemyInSight(
   view: { readonly height: number; readonly width: number },
+  flight: FlightState,
+  identified: boolean,
+  actor: SpaceObject,
 ): boolean {
-  if (!identified) {
-    return false;
-  }
   const world = flightWorldContext(flight);
   const point = worldPoint(world, flight.player, actor);
   return (
     onScreen(view, flight.player, { ...point, radius: actor.radius }) ||
-    worldDistance(world, flight.player, actor) <= actorMarkerRange(flight, actor)
+    worldDistance(world, flight.player, actor) <= actorMarkerRange(flight, identified, actor)
   );
+}
+
+/** The live loaded enemies the radar marks though Ada has not identified them, in load order. */
+function radarContacts(store: Pick<TargetKnowledgeStore, "get">, flight: FlightState): string[] {
+  const world = flightWorldContext(flight);
+  const contacts: string[] = [];
+  for (const object of flight.objects) {
+    if (
+      liveEnemy(object) &&
+      !object.enemy?.disabled &&
+      store.get(object.id) !== "identified" &&
+      worldDistance(world, flight.player, object) <= actorMarkerRange(flight, false, object)
+    ) {
+      contacts.push(object.id);
+    }
+  }
+  return contacts;
 }
 
 /** What the target-marker projection reads from GameModel. */
@@ -153,6 +176,7 @@ export function projectTargetMarkers(
   const revealed = model.revealedPlaces(f);
   const revealedIds = revealed.map(({ id }) => id);
   const indicatorIds = [...indicators.keys()];
+  const contacts = radarContacts(store, f);
   const tasks = markerTaskContext(
     model.localMap,
     f,
@@ -185,7 +209,8 @@ export function projectTargetMarkers(
   ]) {
     examined?.add(id);
   }
-  // A full read takes candidates as known, stored, indicated, encounter, then revealed targets.
+  // A full read takes candidates as known, stored, indicated, encounter, then revealed targets,
+  // and the radar's contacts after them.
   const candidateOrder = (id: string): readonly number[] | null => {
     const place = knownPlace(id);
     const stored = rank(id);
@@ -204,11 +229,14 @@ export function projectTargetMarkers(
     [...examined!]
       .filter((id) => knownPlace(id) !== null)
       .sort((a, b) => byPlace(knownPlace(a)!, knownPlace(b)!));
-  const candidates = fullKnown
-    ? new Set([...fullKnown, ...store.ids(), ...indicatorIds, ...encounterIds, ...revealedIds])
-    : [...examined!]
-        .filter((id) => candidateOrder(id) !== null)
-        .sort((a, b) => byPlace(candidateOrder(a)!, candidateOrder(b)!));
+  const candidates = new Set([
+    ...(fullKnown
+      ? [...fullKnown, ...store.ids(), ...indicatorIds, ...encounterIds, ...revealedIds]
+      : [...examined!]
+          .filter((id) => candidateOrder(id) !== null)
+          .sort((a, b) => byPlace(candidateOrder(a)!, candidateOrder(b)!))),
+    ...contacts,
+  ]);
   const categories = new Map<string, NonNullable<PennyMarker["taskCategory"]>>();
   const contributions: TargetContribution[] = [
     ...known.map((id) => ({ id, source: "ordinary" as const })),
@@ -218,6 +246,9 @@ export function projectTargetMarkers(
       .filter(({ id }) => model.markerPoint(f, id))
       .map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
   ];
+  for (const id of contacts) {
+    contributions.push({ id, source: "radar" });
+  }
   if (activeLead) {
     contributions.push({
       id: activeLead.targetId,
@@ -289,17 +320,16 @@ export function projectTargetMarkers(
     const loaded = model.projection()?.objects?.has(id) === true;
     place(waypoint || loaded || moving(id) ? null : point, !loaded, id);
     points.set(id, point);
-    // Every enemy but a required route guard or a boss is marked within the enemy marker range
-    // (gameplay/rules.md "Ranges").
     const actor = resolved.state === "present" ? resolved.object : undefined;
+    const identified = store.get(id) === "identified";
     return {
-      identified: (!waypoint && point.known) || store.get(id) === "identified",
+      identified: (!waypoint && point.known) || identified,
       point,
       // A disabled ship, such as a wreck site's frigate or the surrendered flagship, fights no more.
       ...(actor
         ? {
             enemy: actor.kind === "enemy" && !actor.enemy?.disabled,
-            range: actorMarkerRange(f, actor),
+            range: actorMarkerRange(f, identified, actor),
           }
         : {}),
       state: "present",
@@ -318,6 +348,7 @@ export function projectTargetMarkers(
       {
         area,
         player: f.player,
+        range: radarRanges(f.levels.radar).places,
         resolve,
         store: readOnly ? { ...store, remove: () => {}, set: () => {} } : store,
         ...flightWorldContext(f),
@@ -368,9 +399,10 @@ export function scanLeadAvailable(flight: FlightState, origin: Vec, object: Spac
     return false;
   }
   const world = flightWorldContext(flight);
+  const { places } = radarRanges(flight.levels.radar);
   if (
-    worldDistance(world, origin, object) > TARGET_MARKER_RANGE ||
-    worldDistance(world, flight.player, object) > TARGET_MARKER_RANGE
+    worldDistance(world, origin, object) > places ||
+    worldDistance(world, flight.player, object) > places
   ) {
     return false;
   }

@@ -10,7 +10,7 @@ export interface GainSnapshot {
   readonly aboard: Aboard | null;
   /** Holodisks recovered across the galaxies. */
   readonly holodisks: number;
-  /** The Shield, Engine and Tractor beam levels. */
+  /** The Shield, Engine, Tractor beam and Radar levels. */
   readonly levels: Readonly<Record<UpgradeTrack, number>>;
   /** Owned paint schemes. */
   readonly paints: readonly string[];
@@ -36,17 +36,22 @@ export function gainSnapshot(paints: readonly string[], ship: ShipState): GainSn
   return {
     aboard: ship.aboard,
     holodisks: ship.holodisks,
-    levels: { engine: ship.engine, shield: ship.shield, tractor: ship.tractor },
+    levels: {
+      engine: ship.engine,
+      radar: ship.radar,
+      shield: ship.shield,
+      tractor: ship.tractor,
+    },
     paints: [...paints],
     weapons: ship.weapons.map(({ ammo, id, level }) => ({ ammo, id, level })),
   };
 }
 
-const TRACKS: readonly UpgradeTrack[] = ["shield", "engine", "tractor"];
+const TRACKS: readonly UpgradeTrack[] = ["shield", "engine", "tractor", "radar"];
 
 /**
  * The gains from one snapshot to the next, in a fixed order: holodisks, new weapons, weapon
- * levels, Shield, Engine and Tractor beam levels, paint schemes, then what Ada newly
+ * levels, Shield, Engine, Tractor beam and Radar levels, paint schemes, then what Ada newly
  * carries or tows. Weapons, levels and paint count only as drops, so a station's
  * purchases (docked) gain nothing.
  */

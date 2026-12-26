@@ -5,7 +5,7 @@ import { type GainSnapshot, itemGains } from "./itemGains.ts";
 const BASE: GainSnapshot = {
   aboard: null,
   holodisks: 1,
-  levels: { engine: 1, shield: 1, tractor: 1 },
+  levels: { engine: 1, radar: 1, shield: 1, tractor: 1 },
   paints: ["classic"],
   weapons: [
     { ammo: null, id: "laser", level: 1 },
@@ -46,7 +46,7 @@ describe("item gains", () => {
   it("finds an upgrade drop's weapon level, Shield, Engine or Tractor beam level and paint scheme", () => {
     const next: GainSnapshot = {
       ...BASE,
-      levels: { engine: 2, shield: 3, tractor: 2 },
+      levels: { engine: 2, radar: 3, shield: 3, tractor: 2 },
       paints: ["classic", "cobalt"],
       weapons: [BASE.weapons[0]!, { ammo: 40, id: "rapidMissile", level: 2 }],
     };
@@ -55,6 +55,7 @@ describe("item gains", () => {
       { kind: "level", level: 3, track: "shield" },
       { kind: "level", level: 2, track: "engine" },
       { kind: "level", level: 2, track: "tractor" },
+      { kind: "level", level: 3, track: "radar" },
       { kind: "paint", scheme: "cobalt" },
     ]);
   });

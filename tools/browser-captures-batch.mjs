@@ -2874,7 +2874,7 @@ export function batchCaptures(ctx) {
     const model = flightModel(1);
     model.state.flight.objects = [];
     model.state.economy.paints = ["classic", "cobalt", "seafoam", "graphite", "iris"];
-    for (const name of ["shield", "engine", "tractor"]) {
+    for (const name of ["shield", "engine", "tractor", "radar"]) {
       model.state.economy.levels[name] = 3;
       model.state.flight.levels[name] = 3;
     }

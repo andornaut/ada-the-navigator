@@ -1,5 +1,6 @@
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import type { Vec } from "../../data/types.ts";
 import {
   CARTWHEEL_APPROACH_TARGET,
@@ -73,6 +74,7 @@ export function projectFlightIndicators(
             : {}),
     progress: reads.progress,
     questItem: sunflowerApproachWaypoint(reads.progress) ?? questItemDestination(reads.progress),
+    range: radarRanges(f.levels.radar).places,
   });
   const whirlpoolDisk = reads.whirlpoolDiskWaypoint();
   if (whirlpoolDisk && !marked.some((target) => target.id === "holodisk")) {

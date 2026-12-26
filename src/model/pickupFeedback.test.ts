@@ -52,7 +52,7 @@ describe("applied ammo pickup feedback", () => {
   it("reports actual fallback ammo from an upgrade pickup once", () => {
     const model = pickup(true);
     const flight = model.state.flight!;
-    for (const track of ["shield", "engine", "tractor"] as const) {
+    for (const track of ["shield", "engine", "tractor", "radar"] as const) {
       flight.levels[track] = ECONOMY.trackPrices[track].length + 1;
     }
     for (const weapon of Object.keys(ECONOMY.weaponUpgradePrices) as Weapon[]) {

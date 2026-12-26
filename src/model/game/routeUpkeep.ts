@@ -5,7 +5,6 @@ import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
  * whale's debris and the authored route's legs, as functions of content, state and the flight.
  */
 import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
-import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { ASTEROID_SHAPES } from "../asteroids.ts";
 import { earlyRequiredDestination, galaxyRoute } from "../campaignState.ts";
@@ -25,6 +24,9 @@ import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { holodiskWaypoint } from "./whirlpoolHolodisk.ts";
+
+/** How far from the authored route's legs a point still lies on the way. */
+const ROUTE_ENVELOPE_RADIUS = 3000;
 
 /** Advances the optional fly-by at normal approach range, without stopping or using the outpost. */
 export function passSunflowerWaypoint(
@@ -77,7 +79,7 @@ export function explorationRoute(state: GameState, flight: FlightState): (point:
         squared === 0 ? 0 : clamp01((offset.x * delta.x + offset.y * delta.y) / squared);
       return (
         (offset.x - delta.x * projection) ** 2 + (offset.y - delta.y * projection) ** 2 <=
-        TARGET_MARKER_RANGE ** 2
+        ROUTE_ENVELOPE_RADIUS ** 2
       );
     });
 }

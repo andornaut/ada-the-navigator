@@ -31,6 +31,7 @@ export function newEconomy(catalog: EconomyCatalog): EconomyState {
 export function noLevels(): UpgradeLevels {
   return {
     engine: 1,
+    radar: 1,
     shield: 1,
     tractor: 1,
     weapons: {

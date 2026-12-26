@@ -10,6 +10,7 @@ import {
   exploredCells,
   exploredPercent,
   insideExplored,
+  knownPlacesRadius,
   surelyExplored,
 } from "./explored.ts";
 import type { StationPlacementContext } from "./stations/index.ts";
@@ -199,6 +200,8 @@ export interface LocalMap {
    * lies within the reveal radius of Ada's flown path. An empty record draws no fog.
    */
   readonly explored: readonly Vec[];
+  /** The radius the flown path reveals, the radar's points of interest range. */
+  readonly revealRadius: number;
   /** Ada's facing, which her arrow points along. */
   readonly facing: Vec;
   /** The explored share of the charting circle, whole percent rounded down. */
@@ -220,7 +223,7 @@ export interface LocalMap {
 export interface AreaMapPlace extends Vec {
   readonly id: string;
   readonly identified: boolean;
-  /** Penny has sensed it: it has been within the reveal radius of Ada by exact distance. */
+  /** Penny has sensed it: it has been within her range of Ada by exact distance. */
   readonly sensed?: true;
   readonly kind: "destination" | "landmark" | "station";
   readonly label: string;
@@ -247,6 +250,8 @@ export interface MapContext extends StationPlacementContext {
   readonly areaPlaces: readonly AreaMapPlace[];
   /** The galaxy's explored record across flights (GalaxyProgress.explored). */
   readonly explored: string;
+  /** The radar's points of interest range, which the flown path reveals. */
+  readonly revealRadius: number;
   readonly flight: Pick<FlightState, "facing" | "objects" | "player" | "galaxy">;
   /** The revealed Whirlpool story waypoint until the holodisk is recovered, or null. */
   readonly holodisk: Vec | null;
@@ -324,9 +329,9 @@ export function localMap(context: MapContext): LocalMap {
     objective === null ? null : (stationForMapDestination(galaxy, objective) ?? objective);
   type Place = Omit<MapPlace, "travel">;
   // Only places inside the explored area show, once they have been within the reveal radius of
-  // Ada by exact distance, the edge markers' test: an identified or sensed place, or one surely
-  // explored. A place a quest step or story line reveals shows as revealed, its real icon, inside
-  // the explored area or on the fog.
+  // Ada by exact distance, the edge markers' test: an identified or sensed place within the known
+  // places' radius, or one surely explored. A place a quest step or story line reveals shows as
+  // revealed, its real icon, inside the explored area or on the fog.
   const revealedIds = new Set((context.revealed ?? []).map(({ id }) => id));
   const listed = new Set<string>();
   const area = context.areaPlaces.flatMap(({ sensed, ...place }): Place[] =>
@@ -335,7 +340,9 @@ export function localMap(context: MapContext): LocalMap {
     !listed.has(place.id) &&
     listed.add(place.id) &&
     (place.id === context.lead ||
-      (place.identified || sensed ? insideExplored : surelyExplored)(context.explored, place))
+      (place.identified || sensed
+        ? insideExplored(knownPlacesRadius(context.revealRadius), context.explored, place)
+        : surelyExplored(context.revealRadius, context.explored, place)))
       ? [
           {
             ...place,
@@ -455,12 +462,13 @@ export function localMap(context: MapContext): LocalMap {
         : [];
   return {
     ...(context.worldSide === undefined ? {} : { worldSide: context.worldSide }),
-    explored: exploredCells(context.explored),
+    explored: exploredCells(context.revealRadius, context.explored),
     facing: { x: flight.facing.x, y: flight.facing.y },
-    mapped: exploredPercent(context.explored),
+    mapped: exploredPercent(context.revealRadius, context.explored),
     places: shown,
     player: { x: flight.player.x, y: flight.player.y },
     quests: [...story, ...jobLine],
+    revealRadius: context.revealRadius,
     searchArea: job?.area ? { radius: job.area, x: job.x, y: job.y } : null,
     surveyed: survey > 0 ? Math.min(surveyed, survey) / survey : 0,
   };

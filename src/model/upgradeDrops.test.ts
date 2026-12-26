@@ -52,6 +52,7 @@ function maxed(level = 4): EconomyState {
   economy.levels.shield = level;
   economy.levels.engine = level;
   economy.levels.tractor = level;
+  economy.levels.radar = level;
   return economy;
 }
 
@@ -78,14 +79,20 @@ describe("upgrade drop selection", () => {
     },
   );
 
-  it("weighs Weapons, Shield, Engine tuning and Tractor beam equally, with paint excluded", () => {
+  it("weighs Weapons, Shield, Engine tuning, Tractor beam and Radar equally, with paint excluded", () => {
     const share = shares(newEconomy(ECONOMY));
     const category = (prefix: string) =>
       [...share]
         .filter(([key]) => key.startsWith(prefix))
         .reduce((sum, [, value]) => sum + value, 0);
-    const total = 4;
-    for (const prefix of ["weapons:", "track:shield", "track:engine", "track:tractor"]) {
+    const total = 5;
+    for (const prefix of [
+      "weapons:",
+      "track:shield",
+      "track:engine",
+      "track:tractor",
+      "track:radar",
+    ]) {
       expect(Math.abs(category(prefix) - 1 / total)).toBeLessThan(0.01);
     }
     expect(category("paint")).toBe(0);
@@ -141,8 +148,8 @@ describe("upgrade drop selection", () => {
     expect(share.has("track:engine")).toBe(false);
     expect(share.has("weapons:laser")).toBe(false);
     expect(share.has("weapons:multiLaser")).toBe(false);
-    // Weapons and Tractor beam keep equal weights.
-    const total = 2;
+    // Weapons, Tractor beam and Radar keep equal weights.
+    const total = 3;
     expect(Math.abs((share.get("track:tractor") ?? 0) - 1 / total)).toBeLessThan(0.01);
     expect(share.has("paint")).toBe(false);
     // Rapid Missile 16, Heavy Missile 8, Scattershot 4 and Phaser 2 of the Weapons share.

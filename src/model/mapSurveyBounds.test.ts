@@ -29,6 +29,7 @@ function context(charted: readonly (typeof near)[]): MapContext {
     objective: null,
     progress: { known: [], stations: [] },
     quests: { job: null, story: "", storyComplete: false },
+    revealRadius: 2500,
   };
 }
 

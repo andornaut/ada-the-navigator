@@ -25,9 +25,9 @@ import {
 } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
 import { inRewardRange } from "../data/questRewards.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { galaxyCard } from "../data/storybook.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -67,17 +67,20 @@ import type { FlightState, HeldJob } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";
 import { worldDistance, wrapPoint } from "./world/index.ts";
 
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
+
 /**
- * The same held target is absent beyond TARGET_MARKER_RANGE and present just inside it, without
+ * The same held target is absent beyond PLACES_RANGE and present just inside it, without
  * advancing play.
  */
 function expectJobIndicatorRange(model: GameModel, target: Vec & { id: string }): void {
   const flight = model.state.flight!;
   const before = flight.player;
   const match = expect.objectContaining({ id: target.id, kind: "job", x: target.x, y: target.y });
-  flight.player = { x: target.x + TARGET_MARKER_RANGE + 1, y: target.y };
+  flight.player = { x: target.x + PLACES_RANGE + 1, y: target.y };
   expect(model.indicatorTargets).not.toContainEqual(match);
-  flight.player = { x: target.x + TARGET_MARKER_RANGE - 1, y: target.y };
+  flight.player = { x: target.x + PLACES_RANGE - 1, y: target.y };
   expect(model.indicatorTargets).toContainEqual(match);
   flight.player = before;
 }

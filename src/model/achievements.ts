@@ -12,6 +12,7 @@ import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains
 import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { galaxyProjects } from "../data/projects.ts";
+import { radarRanges } from "../data/ranges.ts";
 import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import { exploredPercent } from "./explored.ts";
 import { defeatedHostileStationSites } from "./hostileStations/index.ts";
@@ -246,6 +247,7 @@ export function recordCombatDefeats(achievements: AchievementState, count: numbe
 
 /** Updates lifetime map coverage from the same flown record the Local Map reads. */
 export function recordMappedCoverage(
+  revealRadius: number,
   achievements: AchievementState,
   galaxy: GalaxyNumber,
   explored: string,
@@ -254,7 +256,7 @@ export function recordMappedCoverage(
   if (!explored || highest === 100) {
     return false;
   }
-  const mapped = exploredPercent(explored);
+  const mapped = exploredPercent(revealRadius, explored);
   if (mapped > highest) {
     (achievements.mapped ??= {})[galaxy] = mapped;
   }
@@ -263,6 +265,7 @@ export function recordMappedCoverage(
 
 /** Backfills facts retained by old saves before a Continue or campaign rewind. */
 export function recordSavedAchievementFacts(
+  revealRadius: number,
   achievements: AchievementState,
   progress: AchievementGame["progress"],
   restock?: StationRestockState,
@@ -306,7 +309,7 @@ export function recordSavedAchievementFacts(
         recordAchievement(achievements, { galaxy, id, kind: "dockedStation" });
       }
     }
-    recordMappedCoverage(achievements, galaxy, progress[galaxy].explored);
+    recordMappedCoverage(revealRadius, achievements, galaxy, progress[galaxy].explored);
     const activity = ACTIVITIES[galaxy];
     if (activity && progress[galaxy].activityCompleted === true) {
       addOnce((achievements.completedActivities ??= []), activity.id);
@@ -557,10 +560,14 @@ export function unlockAchievements(
 
 /** Records evidence before its campaign state is cleared or a saved campaign resumes. */
 export function reconcileCampaignAchievements(
-  game: Pick<GameState, "achievements" | "progress" | "prologueSeen" | "stationRestock">,
+  game: Pick<
+    GameState,
+    "achievements" | "economy" | "progress" | "prologueSeen" | "stationRestock"
+  >,
   flight: FlightState | null,
 ): void {
-  const { achievements, progress, stationRestock } = game;
-  recordSavedAchievementFacts(achievements, progress, stationRestock, flight);
+  const { achievements, economy, progress, stationRestock } = game;
+  const { places } = radarRanges((flight ?? economy).levels.radar);
+  recordSavedAchievementFacts(places, achievements, progress, stationRestock, flight);
   unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, achievements, game);
 }

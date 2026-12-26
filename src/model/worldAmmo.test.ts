@@ -125,7 +125,8 @@ describe("world ammunition quantities", () => {
     const model = launched();
     const flight = model.state.flight!;
     flight.ownedWeapons = [...UPGRADE_WEAPONS];
-    flight.levels.engine = flight.levels.shield = flight.levels.tractor = 3;
+    flight.levels.engine = flight.levels.shield = 3;
+    flight.levels.radar = flight.levels.tractor = 3;
     for (const weapon of ["laser", ...UPGRADE_WEAPONS] as const) {
       flight.levels.weapons[weapon] = 3;
     }

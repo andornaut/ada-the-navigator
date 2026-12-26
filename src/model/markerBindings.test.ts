@@ -133,6 +133,7 @@ describe("canonical marker save bindings", () => {
         {
           area: GAME_AREA,
           player: flight.player,
+          range: 2500,
           resolve: (): TargetResolution => ({ state: "unresolved" }),
           store,
         },

@@ -209,7 +209,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Shipshape",
   },
   {
-    astra: "Engines, shields, tractor beam. All set. Penny inspected the seats.",
+    astra: "Engines, shields, beam, radar. All set. Penny inspected the seats.",
     condition: "Upgrade every piece of equipment to its final level.",
     counted: true,
     goal: { kind: "tracksMaxed" },

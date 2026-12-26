@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
-import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
+import { radarRanges } from "../data/ranges.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -22,6 +22,9 @@ import {
 } from "./stations/index.ts";
 import { GALAXY_SEEDS, seededStationInCell } from "./stations/primary/index.ts";
 import type { FlightInput, FlightState } from "./types.ts";
+
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -144,19 +147,21 @@ describe("station placement", () => {
   });
 
   it("marks the nearest undiscovered station within the shared range for the direction indicator", () => {
-    const { indicatorRange } = ECONOMY.station;
-    expect(indicatorRange).toBe(TARGET_MARKER_RANGE);
     // Neighbours may sit within twice the range of each other, so discover them first.
     const others = (point: Vec) =>
-      stationsNear(ECONOMY, 1, indicatorRange, point)
+      stationsNear(ECONOMY, 1, PLACES_RANGE, point)
         .map(({ id }) => id)
         .filter((id) => id !== site.id);
-    const near = { x: site.x + indicatorRange - 1, y: site.y };
-    expect(stationIndicatorTarget(ECONOMY, 1, others(near), near)).toEqual(site);
-    expect(stationIndicatorTarget(ECONOMY, 1, [], { x: site.x, y: site.y - 600 })).toEqual(site);
-    const beyond = { x: site.x + indicatorRange + 1, y: site.y };
-    expect(stationIndicatorTarget(ECONOMY, 1, others(beyond), beyond)).toBeNull();
-    expect(stationIndicatorTarget(ECONOMY, 1, [site.id, ...others(near)], near)).toBeNull();
+    const near = { x: site.x + PLACES_RANGE - 1, y: site.y };
+    expect(stationIndicatorTarget(ECONOMY, PLACES_RANGE, 1, others(near), near)).toEqual(site);
+    expect(
+      stationIndicatorTarget(ECONOMY, PLACES_RANGE, 1, [], { x: site.x, y: site.y - 600 }),
+    ).toEqual(site);
+    const beyond = { x: site.x + PLACES_RANGE + 1, y: site.y };
+    expect(stationIndicatorTarget(ECONOMY, PLACES_RANGE, 1, others(beyond), beyond)).toBeNull();
+    expect(
+      stationIndicatorTarget(ECONOMY, PLACES_RANGE, 1, [site.id, ...others(near)], near),
+    ).toBeNull();
   });
 
   it("keeps story destinations away from stations", () => {

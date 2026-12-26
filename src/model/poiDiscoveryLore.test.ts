@@ -10,6 +10,7 @@ import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, LANDMARK_KINDS, landmarkKinds } from "../data/jobs.ts";
 import { poiAmbientLine, poiApproachPool, poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import deck from "../data/poiFlavourCopy.json";
+import { radarRanges } from "../data/ranges.ts";
 import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -170,7 +171,13 @@ function settleUnrelatedCues(model: GameModel) {
   const flight = model.state.flight!;
   const progress = model.state.progress[flight.galaxy];
   const nearby = pennyPoints(
-    { flight, holodiskWaypoint: false, progress, worldSide: flight.topology?.side },
+    {
+      flight,
+      holodiskWaypoint: false,
+      progress,
+      range: radarRanges(1).places,
+      worldSide: flight.topology?.side,
+    },
     flightLandmarkSites(flight),
   );
   model.state.seenConversations.push(...nearby.map((id) => pennyInstance(flight.galaxy, id)));
@@ -604,6 +611,7 @@ function markUnknownPoi(model: GameModel, id: string, point: { x: number; y: num
       flight,
       holodiskWaypoint: false,
       progress: model.state.progress[flight.galaxy],
+      range: radarRanges(1).places,
       worldSide: flight.topology?.side,
     },
     flightLandmarkSites(flight),

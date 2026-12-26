@@ -72,6 +72,7 @@ function frame(mapped: number, builds: { count: number }): PauseState {
         places: [],
         player: { x: 0, y: 0 },
         quests: [],
+        revealRadius: 2500,
         searchArea: null,
         surveyed: 0,
       };

@@ -302,11 +302,13 @@ describe("shield recharge ore guidance", () => {
   });
 
   it("tells Ada once when credit runs out, and re-arms after ore is spent in the same step", () => {
-    // The opening lessons and arrival line already heard, so the guidance meets an empty box.
+    // The opening lessons, arrival line and Penny's barks at the places round the start already
+    // heard, so the guidance meets an empty box.
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.seenConversations.push("lesson:move", "lesson:aim", "arrival:1");
     model.startGalaxy(1);
     const flight = model.state.flight!;
+    model.state.seenConversations.push(...flight.objects.map(({ id }) => `penny:1:${id}`));
     calm(flight);
     endArrivalGrace(flight);
     flight.shield = model.shieldMax * 0.5;

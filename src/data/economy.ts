@@ -4,11 +4,7 @@ import type { EnemyArchetype } from "./enemyCatalog.ts";
 import { type DefeatProfile, ENEMY_DEFEAT } from "./enemyDefeat.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { LabelKey } from "./labels.ts";
-import {
-  STATION_DISCOVERY_RADIUS,
-  STATION_EXCLUSION_RADIUS,
-  TARGET_MARKER_RANGE,
-} from "./ranges.ts";
+import { STATION_DISCOVERY_RADIUS, STATION_EXCLUSION_RADIUS } from "./ranges.ts";
 import { adaBrakingSeconds, type ShipPhysics } from "./shipPhysics.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
 import { CHARTING_RADIUS } from "./world.ts";
@@ -19,11 +15,14 @@ const STATION_CELL_SIZE = 12000;
 const STATION_JITTER = 4000;
 /** The starter station's nearest distance from the flight start. */
 const STARTER_STATION_MIN_DISTANCE = 1500;
-/** Within the direction indicator's range, so Penny senses the starter station at launch. */
-const STARTER_STATION_MAX_DISTANCE = TARGET_MARKER_RANGE;
+/**
+ * The starter station's farthest distance from the flight start: the level 1 radar's points of
+ * interest range, so Penny senses it at launch. Placement never reads the radar level.
+ */
+const STARTER_STATION_MAX_DISTANCE = 2500;
 
 export type UpgradeWeapon = Exclude<Weapon, "laser">;
-export type UpgradeTrack = "shield" | "engine" | "tractor";
+export type UpgradeTrack = "shield" | "engine" | "tractor" | "radar";
 
 /** A tuning value with its level 1 base and one value per bought level from level 2. */
 export interface LeveledValue {
@@ -102,7 +101,7 @@ export interface EconomyCatalog {
    * each weapon's within Weapons. A category or weapon with nothing left leaves the pool.
    */
   upgradeDropWeights: {
-    readonly categories: Readonly<Record<"engine" | "shield" | "tractor" | "weapons", number>>;
+    readonly categories: Readonly<Record<UpgradeTrack | "weapons", number>>;
     readonly weapons: Readonly<Record<Weapon, number>>;
   };
   /**
@@ -179,8 +178,6 @@ export interface EconomyCatalog {
     originClearance: number;
     /** Minimum distance between a station and a story destination. */
     destinationClearance: number;
-    /** World distance within which the direction indicator marks an undiscovered station (TARGET_MARKER_RANGE). */
-    indicatorRange: number;
     /** The station's silhouette radius at its display size (art/destinations.md). */
     radius: number;
     /**
@@ -349,7 +346,6 @@ export const ECONOMY: EconomyCatalog = {
     destinationClearance: 1200,
     discoveryRadius: STATION_DISCOVERY_RADIUS,
     exclusionRadius: STATION_EXCLUSION_RADIUS,
-    indicatorRange: TARGET_MARKER_RANGE,
     jitter: STATION_JITTER,
     minimumSpacing: (STATION_CELL_SIZE - STATION_JITTER) / Math.SQRT2,
     originClearance: 3000,
@@ -357,6 +353,7 @@ export const ECONOMY: EconomyCatalog = {
   },
   trackPrices: {
     engine: tierPrices(350),
+    radar: tierPrices(300),
     shield: tierPrices(450),
     tractor: tierPrices(250),
   },
@@ -374,7 +371,7 @@ export const ECONOMY: EconomyCatalog = {
     swarm: 0.0025,
   },
   upgradeDropWeights: {
-    categories: { engine: 1, shield: 1, tractor: 1, weapons: 1 },
+    categories: { engine: 1, radar: 1, shield: 1, tractor: 1, weapons: 1 },
     // Each weapon half as likely as the one before it in weapon order.
     weapons: {
       heavyMissile: 8,

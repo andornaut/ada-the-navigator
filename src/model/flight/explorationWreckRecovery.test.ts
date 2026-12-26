@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { TARGET_MARKER_RANGE } from "../../data/targetMarkers.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
@@ -33,7 +32,7 @@ function admittedWreck() {
     { opportunityEligibility, worldSide: GALAXY_SIDE },
     5,
     seed,
-    TARGET_MARKER_RANGE,
+    3000,
     center,
   ).find((site) => site.opportunity.kind === "salvage")!;
   expect(candidate).toBeDefined();

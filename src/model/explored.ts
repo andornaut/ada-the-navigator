@@ -1,23 +1,21 @@
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { Vec } from "../data/types.ts";
 import { CHARTING_RADIUS, GALAXY_SIDE } from "../data/world.ts";
 import { wrapCoordinate } from "./world/index.ts";
 
 // A galaxy's explored area (gameplay/rules.md "Pause"): every point within the reveal radius of
-// where Ada has flown. The record keeps the cells of a square grid over the whole wrapped galaxy
-// that her flown path has crossed, run-length encoded; the explored area is the union of the
-// reveal discs round those cells' centres. The drawn reveal and the mapped percentage sample that
-// area at the cells' corners, the lattice half a cell off the flown centres, so a path along an
-// axis covers as many samples as its exact band; either stays within a point of the exact area.
+// where Ada has flown, her radar's points of interest range (data/ranges.ts radarRanges). The
+// record keeps the cells of a square grid over the whole wrapped galaxy that her flown path has
+// crossed, run-length encoded; the explored area is the union of the reveal discs round those
+// cells' centres. The drawn reveal and the mapped percentage sample that area at the cells'
+// corners, the lattice half a cell off the flown centres, so a path along an axis covers as many
+// samples as its exact band; either stays within a point of the exact area.
 
 /** World units per cell side. */
 export const EXPLORED_CELL = 250;
 /** The longest move between two steps that counts as flown, not a Travel or jump. */
 export const FLOWN_STEP = 1000;
-/** The reveal radius: the shared sensing and marker range. */
-export const EXPLORED_RADIUS = TARGET_MARKER_RANGE;
 /** Cells per axis of the wrapped galaxy square. */
 const AXIS = GALAXY_SIDE / EXPLORED_CELL;
 const CELLS = AXIS * AXIS;
@@ -25,24 +23,46 @@ const HALF = GALAXY_SIDE / 2;
 /** The charting circle; the mapped percentage is the share of it explored. */
 export { CHARTING_RADIUS };
 
+/** The least distance from Ada's path within which the map keeps a place she knows. */
+const KNOWN_PLACES_LEAST = 3000;
+/** How far from Ada's path the map keeps an identified or sensed place, at a reveal radius. */
+export function knownPlacesRadius(revealRadius: number): number {
+  return Math.max(revealRadius, KNOWN_PLACES_LEAST);
+}
+
 /** An empty record: no cell flown. */
 export const NO_EXPLORED = "";
 
-// Cell offsets whose corner samples lie within the reveal radius of a cell's centre: a cell's
-// sample is its corner half a cell past its centre on both axes.
-const REACH = Math.ceil(EXPLORED_RADIUS / EXPLORED_CELL);
-const KERNEL: readonly (readonly [number, number])[] = (() => {
-  const offsets: [number, number][] = [];
-  const limit = (EXPLORED_RADIUS / EXPLORED_CELL) ** 2;
-  for (let dy = -REACH - 1; dy <= REACH; dy++) {
-    for (let dx = -REACH - 1; dx <= REACH; dx++) {
-      if ((dx + 0.5) ** 2 + (dy + 0.5) ** 2 <= limit) {
-        offsets.push([dx, dy]);
-      }
+/** One row of a reveal disc: its rows from the flown cell's, and its cells to the right of it. */
+type KernelRow = readonly [dy: number, reach: number];
+
+/** Each reveal radius's rows, made when first read. */
+const kernels = new Map<number, readonly KernelRow[]>();
+
+/**
+ * The rows of cells whose corner samples lie within `radius` of a cell's centre: a cell's sample is
+ * its corner half a cell past its centre on both axes, so a row reaches one cell farther left.
+ */
+function kernelOf(radius: number): readonly KernelRow[] {
+  const known = kernels.get(radius);
+  if (known) {
+    return known;
+  }
+  const rows: KernelRow[] = [];
+  const limit = (radius / EXPLORED_CELL) ** 2;
+  const most = Math.ceil(radius / EXPLORED_CELL);
+  for (let dy = -most - 1; dy <= most; dy++) {
+    let reach = most;
+    while (reach >= 0 && (reach + 0.5) ** 2 + (dy + 0.5) ** 2 > limit) {
+      reach--;
+    }
+    if (reach >= 0) {
+      rows.push([dy, reach]);
     }
   }
-  return offsets;
-})();
+  kernels.set(radius, rows);
+  return rows;
+}
 
 /** The centre of cell index `index`, in canonical world coordinates. */
 function centreOf(index: number): Vec {
@@ -79,28 +99,51 @@ const IN_CIRCLE: Uint8Array = (() => {
 })();
 const CIRCLE_CELLS = IN_CIRCLE.reduce((sum, value) => sum + value, 0);
 
-/** A decoded record: its flown cells and the reveal they cover. */
-export interface ExploredArea {
+/** A decoded record: its flown cells. */
+interface FlownRecord {
   readonly encoded: string;
   /** One byte per cell: 1 where Ada's path crossed it. */
   readonly flown: Uint8Array;
   /** The flown cells' indices, ascending: the record's runs without a scan of every cell. */
   readonly indices: readonly number[];
+  /** The area last read from it: one radius's, since only a new radar level changes the radius. */
+  area?: ExploredArea;
+}
+
+/** The reveal a record's flown cells cover at a radius. */
+export interface ExploredArea {
+  readonly radius: number;
+  readonly flown: Uint8Array;
   /** One byte per cell: 1 where the cell's sample lies inside the explored area. */
   readonly covered: Uint8Array;
   /** Covered cells inside the charting circle. */
   readonly charted: number;
 }
 
-function cover(area: { covered: Uint8Array; charted: number }, index: number): number {
-  const cx = index % AXIS;
-  const cy = Math.floor(index / AXIS);
-  let charted = area.charted;
-  for (const [dx, dy] of KERNEL) {
-    const cell = modulo(AXIS, cy + dy) * AXIS + modulo(AXIS, cx + dx);
-    if (!area.covered[cell]) {
-      area.covered[cell] = 1;
-      charted += IN_CIRCLE[cell]!;
+/**
+ * Adds the reveal round the flown cells `cells`, ascending, to `covered`; the charted cells that
+ * gains. Cells side by side in a row reveal one span per kernel row.
+ */
+function cover(radius: number, covered: Uint8Array, cells: readonly number[]): number {
+  const kernel = kernelOf(radius);
+  let charted = 0;
+  for (let at = 0; at < cells.length;) {
+    const first = cells[at]!;
+    const row = Math.floor(first / AXIS);
+    let last = first;
+    while (cells[++at] === last + 1 && last + 1 < (row + 1) * AXIS) {
+      last++;
+    }
+    for (const [dy, reach] of kernel) {
+      const start = modulo(AXIS, row + dy) * AXIS;
+      const end = (last % AXIS) + reach;
+      for (let x = (first % AXIS) - reach - 1; x <= end; x++) {
+        const cell = start + modulo(AXIS, x);
+        if (!covered[cell]) {
+          covered[cell] = 1;
+          charted += IN_CIRCLE[cell]!;
+        }
+      }
     }
   }
   return charted;
@@ -165,15 +208,15 @@ function decode(encoded: string): { flown: Uint8Array; indices: number[] } | nul
   return { flown, indices };
 }
 
-const cache = new Map<string, ExploredArea>();
-function remember(area: ExploredArea): ExploredArea {
-  cache.delete(area.encoded);
-  cache.set(area.encoded, area);
+const cache = new Map<string, FlownRecord>();
+function remember(record: FlownRecord): FlownRecord {
+  cache.delete(record.encoded);
+  cache.set(record.encoded, record);
   // A few recent records serve the flight, its Map and a save check without decoding again.
   while (cache.size > 8) {
     cache.delete(cache.keys().next().value!);
   }
-  return area;
+  return record;
 }
 
 /** Whether a saved explored record is well formed. */
@@ -181,18 +224,25 @@ export function validExploredRecord(value: unknown): value is string {
   return typeof value === "string" && (cache.has(value) || runsOf(value) !== null);
 }
 
-/** The decoded area of a record; a malformed record reads as empty. */
-export function exploredArea(encoded: string): ExploredArea {
-  const known = cache.get(encoded);
-  if (known) {
-    return remember(known);
+/** A record's flown cells; a malformed record reads as empty. */
+function flownRecord(encoded: string): FlownRecord {
+  return remember(
+    cache.get(encoded) ?? {
+      ...(decode(encoded) ?? { flown: new Uint8Array(CELLS), indices: [] }),
+      encoded,
+    },
+  );
+}
+
+/** The area a record's flown cells reveal at `radius`; a malformed record reveals nothing. */
+export function exploredArea(radius: number, encoded: string): ExploredArea {
+  const record = flownRecord(encoded);
+  if (record.area?.radius !== radius) {
+    const covered = new Uint8Array(CELLS);
+    const charted = cover(radius, covered, record.indices);
+    record.area = { charted, covered, flown: record.flown, radius };
   }
-  const { flown, indices } = decode(encoded) ?? { flown: new Uint8Array(CELLS), indices: [] };
-  const area = { charted: 0, covered: new Uint8Array(CELLS), encoded, flown, indices };
-  for (const index of indices) {
-    area.charted = cover(area, index);
-  }
-  return remember(area);
+  return record.area;
 }
 
 /**
@@ -200,35 +250,33 @@ export function exploredArea(encoded: string): ExploredArea {
  * passes only a flown step, never a Travel or jump.
  */
 export function recordFlownPath(encoded: string, from: Vec, to: Vec): string {
-  const area = exploredArea(encoded);
+  const record = flownRecord(encoded);
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (EXPLORED_CELL / 2)));
   const cells: number[] = [];
   for (let step = 0; step <= steps; step++) {
     const cell = exploredCell({ x: from.x + (dx * step) / steps, y: from.y + (dy * step) / steps });
-    if (!area.flown[cell] && !cells.includes(cell)) {
+    if (!record.flown[cell] && !cells.includes(cell)) {
       cells.push(cell);
     }
   }
   if (!cells.length) {
     return encoded;
   }
-  const next = {
-    charted: area.charted,
-    covered: area.covered.slice(),
-    encoded: "",
-    flown: area.flown.slice(),
-    indices: mergeAscending(
-      area.indices,
-      cells.sort((a, b) => a - b),
-    ),
-  };
+  cells.sort((a, b) => a - b);
+  const flown = record.flown.slice();
   for (const cell of cells) {
-    next.flown[cell] = 1;
-    next.charted = cover(next, cell);
+    flown[cell] = 1;
   }
-  next.encoded = encode(next.indices);
+  const indices = mergeAscending(record.indices, cells);
+  const next: FlownRecord = { encoded: encode(indices), flown, indices };
+  // The area last read grows by the new cells alone.
+  if (record.area) {
+    const { charted, radius } = record.area;
+    const covered = record.area.covered.slice();
+    next.area = { charted: charted + cover(radius, covered, cells), covered, flown, radius };
+  }
   return remember(next).encoded;
 }
 
@@ -244,61 +292,60 @@ function mergeAscending(a: readonly number[], b: readonly number[]): number[] {
 }
 
 /** The explored share of the charting circle, in whole percent rounded down. */
-export function exploredPercent(encoded: string): number {
-  return Math.floor((100 * exploredArea(encoded).charted) / CIRCLE_CELLS);
+export function exploredPercent(radius: number, encoded: string): number {
+  return Math.floor((100 * exploredArea(radius, encoded).charted) / CIRCLE_CELLS);
 }
 
 /**
- * The reveal radius less half a cell's diagonal. The record keeps only the cells the path crossed,
- * so a point this close to a flown cell's centre lies within the reveal radius of the path itself.
+ * Half a cell's diagonal. The record keeps only the cells the path crossed, so a point within the
+ * reveal radius less this of a flown cell's centre lies within the reveal radius of the path itself.
  */
-export const EXACT_RADIUS = EXPLORED_RADIUS - (EXPLORED_CELL * Math.SQRT2) / 2;
+const HALF_DIAGONAL = (EXPLORED_CELL * Math.SQRT2) / 2;
 
-// Each area's answers by point and radius: the Map asks again for the same places every frame.
-const insideAnswers = new WeakMap<ExploredArea, Map<string, boolean>>();
-/** Points remembered per area before its answers start afresh. */
+// Each record's answers by point and radius: the Map asks again for the same places every frame.
+const insideAnswers = new WeakMap<FlownRecord, Map<string, boolean>>();
+/** Points remembered per record before its answers start afresh. */
 const INSIDE_ANSWERS = 4096;
 
-function answer(encoded: string, point: Vec, radius: number): boolean {
-  const area = exploredArea(encoded);
-  let answers = insideAnswers.get(area);
+function answer(radius: number, encoded: string, point: Vec): boolean {
+  const record = flownRecord(encoded);
+  let answers = insideAnswers.get(record);
   if (!answers || answers.size >= INSIDE_ANSWERS) {
     answers = new Map();
-    insideAnswers.set(area, answers);
+    insideAnswers.set(record, answers);
   }
   const key = `${radius},${point.x},${point.y}`;
   let inside = answers.get(key);
   if (inside === undefined) {
-    inside = insideArea(area, point, radius);
+    inside = nearFlown(radius, record, point);
     answers.set(key, inside);
   }
   return inside;
 }
 
 /** Whether a world point lies inside the explored area: within the reveal radius of a flown cell. */
-export function insideExplored(encoded: string, point: Vec): boolean {
-  return answer(encoded, point, EXPLORED_RADIUS);
+export function insideExplored(radius: number, encoded: string, point: Vec): boolean {
+  return answer(radius, encoded, point);
 }
 
 /**
- * Whether a world point has certainly been within the reveal radius of Ada's flown path: within
- * EXACT_RADIUS of a flown cell's centre. A point in the explored area beyond that may lie just
- * past the reveal radius of the path.
+ * Whether a world point has certainly been within the reveal radius of Ada's flown path. A point in
+ * the explored area that has not may lie just past the reveal radius of the path.
  */
-export function surelyExplored(encoded: string, point: Vec): boolean {
-  return answer(encoded, point, EXACT_RADIUS);
+export function surelyExplored(radius: number, encoded: string, point: Vec): boolean {
+  return answer(radius - HALF_DIAGONAL, encoded, point);
 }
 
-function insideArea(area: ExploredArea, point: Vec, radius: number): boolean {
+function nearFlown(radius: number, record: FlownRecord, point: Vec): boolean {
   const x = wrapCoordinate(GALAXY_SIDE, point.x);
   const y = wrapCoordinate(GALAXY_SIDE, point.y);
   const cx = axisCell(x);
   const cy = axisCell(y);
-  const reach = REACH + 1;
+  const reach = Math.ceil(radius / EXPLORED_CELL) + 1;
   for (let dy = -reach; dy <= reach; dy++) {
     for (let dx = -reach; dx <= reach; dx++) {
       const cell = modulo(AXIS, cy + dy) * AXIS + modulo(AXIS, cx + dx);
-      if (!area.flown[cell]) {
+      if (!record.flown[cell]) {
         continue;
       }
       const centre = centreOf(cell);
@@ -313,22 +360,22 @@ function insideArea(area: ExploredArea, point: Vec, radius: number): boolean {
 }
 
 /** The centres of the flown cells, cached per record. */
-const flownCentres = new WeakMap<ExploredArea, readonly Vec[]>();
+const flownCentres = new WeakMap<FlownRecord, readonly Vec[]>();
 export function exploredFlownCells(encoded: string): readonly Vec[] {
-  const area = exploredArea(encoded);
-  const known = flownCentres.get(area);
+  const record = flownRecord(encoded);
+  const known = flownCentres.get(record);
   if (known) {
     return known;
   }
-  const list = area.indices.map((index) => centreOf(index));
-  flownCentres.set(area, list);
+  const list = record.indices.map((index) => centreOf(index));
+  flownCentres.set(record, list);
   return list;
 }
 
-/** The covered sample points, the Map's light reveal, cached per record. */
+/** The covered sample points, the Map's light reveal, cached per area. */
 const coveredSamples = new WeakMap<ExploredArea, readonly Vec[]>();
-export function exploredCells(encoded: string): readonly Vec[] {
-  const area = exploredArea(encoded);
+export function exploredCells(radius: number, encoded: string): readonly Vec[] {
+  const area = exploredArea(radius, encoded);
   const known = coveredSamples.get(area);
   if (known) {
     return known;

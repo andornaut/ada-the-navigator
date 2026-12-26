@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { DESTINATIONS } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -15,7 +16,6 @@ import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   EXPLORED_CELL,
-  EXPLORED_RADIUS,
   exploredArea,
   exploredFlownCells,
   exploredPercent,
@@ -48,6 +48,11 @@ import {
 } from "./stations/index.ts";
 import type { GameState } from "./types.ts";
 import { wrappedDistance } from "./world/index.ts";
+
+/** The reveal radius a test's own map context gives. */
+const REVEAL_RADIUS = radarRanges(2).places;
+/** The reveal radius of a new save's flight. */
+const START_REVEAL_RADIUS = radarRanges(1).places;
 
 // A first flight in galaxy one with nothing discovered.
 function flying() {
@@ -327,6 +332,7 @@ function context(
     objective,
     progress,
     quests,
+    revealRadius: REVEAL_RADIUS,
   };
 }
 
@@ -385,7 +391,7 @@ describe("galaxy map", () => {
     expect(map.places.map(({ id, kind, x, y }) => [id, kind, x, y])).toEqual([
       [near.id, "station", near.x, near.y],
     ]);
-    expect(map.mapped).toBe(exploredPercent(exploredAround([near])));
+    expect(map.mapped).toBe(exploredPercent(REVEAL_RADIUS, exploredAround([near])));
   });
 
   it("maps the explored share of the charting circle, rounded down, whatever is discovered", () => {
@@ -401,7 +407,7 @@ describe("galaxy map", () => {
     // A 20000 flight across the origin explores a stadium twice the reveal radius wide: 7.55% of
     // the circle.
     const flown = recordFlownPath(NO_EXPLORED, { x: -10000, y: 0 }, { x: 10000, y: 0 });
-    const stadium = 20000 * 2 * EXPLORED_RADIUS + Math.PI * EXPLORED_RADIUS ** 2;
+    const stadium = 20000 * 2 * REVEAL_RADIUS + Math.PI * REVEAL_RADIUS ** 2;
     const exact = (100 * stadium) / (Math.PI * CHARTING_RADIUS ** 2);
     expect(Math.floor(exact)).toBe(7);
     expect(
@@ -431,7 +437,7 @@ describe("galaxy map", () => {
       },
     ]);
     expect(map.surveyed).toBe(0.5);
-    expect(map.mapped).toBe(exploredPercent(exploredAround([{ x: 1000, y: 2000 }])));
+    expect(map.mapped).toBe(exploredPercent(REVEAL_RADIUS, exploredAround([{ x: 1000, y: 2000 }])));
   });
 
   it("marks the held job's target: a shown place, or its own spot that counts for nothing", () => {
@@ -639,7 +645,9 @@ describe("galaxy map", () => {
     // Scan charts it for the survey pips; the percent is the explored area alone.
     const survey = landmarkSites(1).filter(withinChartingRadius).length;
     expect(model.map?.surveyed).toBeCloseTo(surveyed + 1 / survey);
-    expect(model.map?.mapped).toBe(exploredPercent(model.state.progress[1].explored));
+    expect(model.map?.mapped).toBe(
+      exploredPercent(START_REVEAL_RADIUS, model.state.progress[1].explored),
+    );
     model.state.economy.stardust = 50;
     const departure = { ...flight.player };
     expect(model.canTeleport(landmark.id)).toBe(false);
@@ -756,7 +764,9 @@ describe("galaxy map", () => {
     // A new flight starts at the origin, and the record still reveals the far area.
     expect(model.state.flight!.player).toEqual({ x: 0, y: 0 });
     expect(flownAt(model.state.progress[1].explored)).toBe(true);
-    expect(model.map?.explored.length).toBe(exploredArea(explored).covered.reduce((a, b) => a + b));
+    expect(model.map?.explored.length).toBe(
+      exploredArea(START_REVEAL_RADIUS, explored).covered.reduce((a, b) => a + b),
+    );
     model.returnHome();
     const reloaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     expect(flownAt(reloaded.state.progress[1].explored)).toBe(true);
@@ -862,6 +872,7 @@ describe("galaxy map", () => {
       objective: "miner",
       progress,
       quests: { job: null, story: "", storyComplete: false },
+      revealRadius: REVEAL_RADIUS,
     } satisfies MapContext;
     const map = localMap(context);
     expect(map.places.map(({ id, objective }) => [id, objective])).toEqual([["hub", true]]);

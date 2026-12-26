@@ -17,7 +17,6 @@ import { ASTEROID_FIELDS } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_REWARDS } from "../data/jobs.ts";
-import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
@@ -241,21 +240,20 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
         ...options,
         minutes: 60,
         scenario: {
-          behaviour: {},
+          behaviour: { indicatorRange },
           description: "",
-          economy: { station: { indicatorRange } },
+          economy: {},
           name: `indicator ${indicatorRange}`,
           prices: {},
         },
         seeds: 4,
       }).runs.reduce((sum, run) => sum + run.stationSeconds.length, 0);
-    expect(ECONOMY.station.indicatorRange).toBe(TARGET_MARKER_RANGE);
-    expect(stations(ECONOMY.station.indicatorRange)).toBeGreaterThan(2 * stations(0));
+    expect(stations(DEFAULT_BEHAVIOUR.indicatorRange)).toBeGreaterThan(2 * stations(0));
   });
 
   it("keeps heading for an indicated station however long the trip takes", () => {
     // Cruise slowly enough that crossing the indicator range takes 90 seconds.
-    const speedFraction = ECONOMY.station.indicatorRange / (CONTENT.tuning.physics.maxSpeed * 90);
+    const speedFraction = DEFAULT_BEHAVIOUR.indicatorRange / (CONTENT.tuning.physics.maxSpeed * 90);
     const behaviour = {
       ...DEFAULT_BEHAVIOUR,
       asteroidsPerMinute: 0,

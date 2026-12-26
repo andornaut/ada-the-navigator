@@ -643,7 +643,7 @@ describe("shop through the model", () => {
   });
 
   it("applies an owned paint scheme at once and saves it with purchases", () => {
-    const galaxy = 1;
+    const galaxy = 2;
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked = [...GALAXY_NUMBERS];
     model.startGalaxy(galaxy);

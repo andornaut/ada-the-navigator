@@ -46,6 +46,7 @@ import {
 import { HOLODISKS } from "../src/data/holodisks.ts";
 import { JOB_TUNING, JOB_TYPES, type JobType } from "../src/data/jobs.ts";
 import { galaxyProjects } from "../src/data/projects.ts";
+import { radarRanges } from "../src/data/ranges.ts";
 import { SCREEN } from "../src/data/screen.ts";
 import type { GalaxyNumber, Weapon } from "../src/data/types.ts";
 import { weaponAt } from "../src/data/weaponCatalog.ts";
@@ -140,6 +141,8 @@ interface Behaviour {
   asteroidsPerMinute: number;
   /** Farthest asteroid the player shoots at, world units. */
   asteroidRange: number;
+  /** The radar's points of interest range, within which an undiscovered station is indicated. */
+  indicatorRange: number;
   /** Chance the player detours for an asteroid's Stardust when it is outside tractor range. */
   asteroidCollect: number;
   /** Chance a fought encounter ends in a quantum jump home (shield depleted). */
@@ -191,9 +194,7 @@ interface EconomyOverrides {
   discoveryStardust?: number;
   ammoPackPrice?: number;
   upgradeDropChance?: Partial<EconomyCatalog["upgradeDropChance"]>;
-  station?: Partial<
-    Pick<EconomyCatalog["station"], "cellSize" | "density" | "indicatorRange" | "jitter">
-  >;
+  station?: Partial<Pick<EconomyCatalog["station"], "cellSize" | "density" | "jitter">>;
 }
 
 interface Scenario {
@@ -213,6 +214,7 @@ export const DEFAULT_BEHAVIOUR: Behaviour = {
   headingSeconds: [15, 45],
   turnDegrees: 50,
   cacheChase: 0.6,
+  indicatorRange: radarRanges(1).places,
   stationChase: 1,
   fightChance: 0.8,
   retaliatorFightChance: 0.5,
@@ -1121,7 +1123,7 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
       guard++;
       continue;
     }
-    const indicatorRange = catalog.station.indicatorRange;
+    const indicatorRange = behaviour.indicatorRange;
     const stationReach = Math.max(4 * size, indicatorRange);
     for (const site of stationsNear(catalog, galaxy, stationReach, position)) {
       if (stations.has(site.id)) {

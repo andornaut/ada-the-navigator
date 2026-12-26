@@ -8,6 +8,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -637,6 +638,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
       flight,
       holodiskWaypoint: false,
       progress: model.state.progress[2],
+      range: radarRanges(1).places,
       worldSide: flight.topology?.side,
     },
     flightLandmarkSites(flight),

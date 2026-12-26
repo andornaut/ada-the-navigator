@@ -6,7 +6,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { isNeedleCourseStart, NEEDLE } from "../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
@@ -20,6 +20,9 @@ import { needleCourses } from "./needle/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed, wrapPoint } from "./world/index.ts";
+
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
 
 function fixture(galaxy: 1 | 3 = 1) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -412,10 +415,10 @@ describe("production unified marker facade", () => {
       expect(model.targetMarkers(GAME_AREA).find(({ id }) => id === guard.id)).toMatchObject({
         identified: true,
       });
-      guard.x = TARGET_MARKER_RANGE + 1;
+      guard.x = PLACES_RANGE + 1;
       guard.y = 0;
       expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === guard.id)).toBe(false);
-      guard.x = TARGET_MARKER_RANGE;
+      guard.x = PLACES_RANGE;
       expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === guard.id)).toBe(true);
     },
   );
@@ -448,7 +451,7 @@ describe("production unified marker facade", () => {
 
     place.x = 100;
     expect(model.markerDetails(sensed!)).toBeNull();
-    place.x = TARGET_MARKER_RANGE + 1;
+    place.x = PLACES_RANGE + 1;
     expect(model.markerDetails(sensed!)).toBeNull();
     place.x = 2000;
     model.markerTargetDisplayed(place.id);
@@ -471,7 +474,7 @@ describe("production unified marker facade", () => {
   it("uses the inclusive shared range, hides outside it and restores the same target without narration", () => {
     const { model, place, store } = fixture();
     store.set(place.id, "sensed");
-    place.x = TARGET_MARKER_RANGE;
+    place.x = PLACES_RANGE;
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id]);
     place.x++;
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
@@ -642,7 +645,7 @@ describe("production unified marker facade", () => {
     check("generic");
     progress.donated.workshopCrane = 1;
     check("generic");
-    flight.player.x = 2000 - TARGET_MARKER_RANGE - 1;
+    flight.player.x = 2000 - PLACES_RANGE - 1;
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
     flight.player.x++;
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
@@ -720,9 +723,9 @@ describe("production unified marker facade", () => {
     // An ordinary heavy guarding no route.
     const heavy = boss("ordinary-frigate", "frigate");
     delete heavy.routeId;
-    // The boss keeps the shared range; the ordinary heavy is within its 2560.
-    hammer.x = TARGET_MARKER_RANGE;
-    heavy.x = 2000;
+    // An identified boss keeps the points of interest range, an ordinary heavy the enemies'.
+    hammer.x = PLACES_RANGE;
+    heavy.x = 700;
     heavy.y = 600;
     flight.objects = [hammer, heavy];
     flight.markerActors = {
@@ -827,7 +830,7 @@ describe("production unified marker facade", () => {
     ]);
     flight.phantom.phase = "salvaged";
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    flagship.x = TARGET_MARKER_RANGE - 1000;
+    flagship.x = PLACES_RANGE - 1000;
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([PHANTOM_FLAGSHIP]);
     flagship.x = 8000;
     flight.phantom.phase = "flagship";

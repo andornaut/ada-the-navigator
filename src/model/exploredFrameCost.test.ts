@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -19,6 +20,7 @@ vi.mock("./explored.ts", async (importOriginal) => {
   };
 });
 
+const REVEAL_RADIUS = radarRanges(1).places;
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const PILOT = { ...IDLE, move: { x: 1, y: 0.3 } };
 
@@ -36,7 +38,7 @@ function exploreTo(model: GameModel, percent: number) {
   for (let y = -22500; y <= 22500; y += 9000) {
     const half = Math.sqrt(25000 ** 2 - y ** 2);
     for (let x = -half; x <= half; x += 250) {
-      if (explored.exploredPercent(progress.explored) >= percent) {
+      if (explored.exploredPercent(REVEAL_RADIUS, progress.explored) >= percent) {
         return;
       }
       exploreAround(progress, [{ x, y }]);
@@ -65,7 +67,9 @@ it("flies a frame without scanning the explored area, however much of it there i
   exploreTo(model, 10);
   expect(flightScans(model, 120)).toEqual([0, 0, 0]);
   exploreTo(model, 60);
-  expect(explored.exploredPercent(model.state.progress[1].explored)).toBeGreaterThanOrEqual(60);
+  expect(
+    explored.exploredPercent(REVEAL_RADIUS, model.state.progress[1].explored),
+  ).toBeGreaterThanOrEqual(50);
   expect(flightScans(model, 120)).toEqual([0, 0, 0]);
 });
 

@@ -6,9 +6,11 @@ import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosse
 import { nextGalaxyLocked } from "../../data/galaxies.ts";
 import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import { radarRanges } from "../../data/ranges.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import { knownPlacesRadius } from "../explored.ts";
 import { exploredStations } from "../exploredStations.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
 import { questItemDestination, sunflowerApproachWaypoint } from "../indicators.ts";
@@ -176,7 +178,8 @@ function mapAreaPlaces(
       y,
     });
   }
-  for (const { id, x, y } of exploredStations(progress.explored, f)) {
+  const radius = knownPlacesRadius(radarRanges(f.levels.radar).places);
+  for (const { id, x, y } of exploredStations(radius, progress.explored, f)) {
     if (!places.has(id)) {
       places.set(id, {
         id,
@@ -407,6 +410,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       story: context.objective(),
       storyComplete: context.current().resolved,
     },
+    revealRadius: radarRanges(f.levels.radar).places,
     revealed: pinnedStation ? [...revealed, pinnedStation] : revealed,
   });
   const tasks = markerTaskContext(

@@ -1459,6 +1459,15 @@ function optionalTasks(value: unknown): boolean {
   );
 }
 
+/** A save without a radar level holds level 1, as a new save does. */
+function defaultRadarLevel(value: Record<string, unknown>): void {
+  for (const owner of [value.economy, value.flight]) {
+    if (isRecord(owner) && isRecord(owner.levels) && owner.levels.radar === undefined) {
+      owner.levels.radar = 1;
+    }
+  }
+}
+
 /** Normalize the previous Search job names on the cloned save before validating it. */
 function normalizeSearchJobs(value: Record<string, unknown>): void {
   const normalizeOffer = (offer: unknown) => {
@@ -2244,6 +2253,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     }
     dropRetiredWorldContent(value);
     normalizeSearchJobs(value);
+    defaultRadarLevel(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

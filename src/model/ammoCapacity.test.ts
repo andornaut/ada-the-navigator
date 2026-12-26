@@ -27,7 +27,7 @@ function pickup(upgrade: boolean, ammo: number) {
   flight.weapon = "multiLaser";
   flight.ammo.multiLaser = ammo;
   if (upgrade) {
-    for (const track of ["shield", "engine", "tractor"] as const) {
+    for (const track of ["shield", "engine", "tractor", "radar"] as const) {
       flight.levels[track] = 3;
     }
     for (const weapon of ["laser", ...UPGRADE_WEAPONS] as const) {

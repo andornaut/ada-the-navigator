@@ -7,8 +7,8 @@ import { ECONOMY } from "../data/economy.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { inRewardRange } from "../data/questRewards.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
@@ -34,6 +34,9 @@ import { flightStationContext, stationDisplayName, worldStationsNear } from "./s
 import type { FlightState, GameState, HeldActivity } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext } from "./world/index.ts";
 
+/** The level 1 radar's points of interest range. */
+const PLACES_RANGE = radarRanges(1).places;
+
 // Counts how often GameModel works out a place's activity terms (repeat badge offers).
 vi.mock("./game/stationVisits.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./game/stationVisits.ts")>();
@@ -57,16 +60,16 @@ function defeatStoryGuard(content: GameContent, flight: FlightState, id: string)
 }
 
 /**
- * The same held target is absent beyond TARGET_MARKER_RANGE and present just inside it, without
+ * The same held target is absent beyond PLACES_RANGE and present just inside it, without
  * advancing play.
  */
 function expectJobIndicatorRange(model: GameModel, target: Vec & { id: string }): void {
   const flight = model.state.flight!;
   const before = flight.player;
   const match = expect.objectContaining({ id: target.id, kind: "job", x: target.x, y: target.y });
-  flight.player = { x: target.x + TARGET_MARKER_RANGE + 1, y: target.y };
+  flight.player = { x: target.x + PLACES_RANGE + 1, y: target.y };
   expect(model.indicatorTargets).not.toContainEqual(match);
-  flight.player = { x: target.x + TARGET_MARKER_RANGE - 1, y: target.y };
+  flight.player = { x: target.x + PLACES_RANGE - 1, y: target.y };
   expect(model.indicatorTargets).toContainEqual(match);
   flight.player = before;
 }

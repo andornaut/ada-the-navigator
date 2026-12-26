@@ -362,6 +362,7 @@ const SHIP: ShipView = {
   holodisks: 2,
   ore: 12,
   paint: "Sky blue",
+  radar: 1,
   shield: 2,
   stardust: 1234,
   tractor: 1,
@@ -401,6 +402,7 @@ const MAP: LocalMap = {
   places: [],
   player: { x: 0, y: 0 },
   quests: [],
+  revealRadius: 2500,
   searchArea: null,
   surveyed: 0,
 };

@@ -13,7 +13,7 @@ import {
   TEXT_BUTTON,
 } from "../../../data/layout.ts";
 import { TASK_COLORS } from "../../../data/taskCategories.ts";
-import { CHARTING_ORIGIN, CHARTING_RADIUS, EXPLORED_RADIUS } from "../../../model/index.ts";
+import { CHARTING_ORIGIN, CHARTING_RADIUS } from "../../../model/index.ts";
 import { wrapPoint } from "../../../model/world/index.ts";
 import { BUTTON_GAP, CARD_CLOSE, COLOURS, TYPE, UNLISTED_COLOURS } from "../../layout/index.ts";
 export { MAP_PANEL, MAP_SYMBOL } from "../../../data/layout.ts";
@@ -746,16 +746,18 @@ export function fogColor(environment: number, environmentDetail: number): string
 }
 
 /**
- * The reveal radius's on-screen ellipse radii at a scale (model/explored.ts EXPLORED_RADIUS), and
- * the fog's feather sigma.
+ * A reveal radius's on-screen ellipse radii at a scale, and the fog's feather sigma.
  */
-export function fogReveal(scale: number): {
+export function fogReveal(
+  revealRadius: number,
+  scale: number,
+): {
   readonly rx: number;
   readonly ry: number;
   readonly sigma: number;
 } {
   const { feather, minFeather } = MAP_SCREEN.fog;
-  const rx = EXPLORED_RADIUS * Math.SQRT2 * scale;
+  const rx = revealRadius * Math.SQRT2 * scale;
   return { rx, ry: rx / 2, sigma: Math.max(minFeather, feather * rx) };
 }
 

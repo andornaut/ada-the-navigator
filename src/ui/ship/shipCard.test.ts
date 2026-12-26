@@ -19,6 +19,7 @@ const VIEW: ShipView = {
   holodisks: 3,
   ore: 12_500,
   paint: "Sky blue paint",
+  radar: 2,
   shield: 1,
   stardust: 1_234_567,
   tractor: 3,
@@ -275,6 +276,7 @@ describe("Ship sections rendering", () => {
         shipSections(LABELS, {
           ...VIEW,
           engine: level,
+          radar: level,
           shield: level,
           tractor: level,
           weapons: [{ ammo: 42, id: "rapidMissile", level }],
@@ -283,13 +285,14 @@ describe("Ship sections rendering", () => {
       const equipment = root.children[2]!.children[1]!.children;
       const weapon = root.children[4]!.children[1]!.children[0]!;
       const suffix = level === 1 ? "" : ` [${level}]`;
-      expect(equipment.slice(0, 3).map((row) => rowText(row)[0])).toEqual([
+      expect(equipment.slice(0, 4).map((row) => rowText(row)[0])).toEqual([
         `Engine${suffix}`,
         `${LABELS.shield}${suffix}`,
         `${LABELS.tractorBeam}${suffix}`,
+        `${LABELS.radar}${suffix}`,
       ]);
       expect(rowText(weapon)).toEqual([`Rapid Missile${suffix}`, "42"]);
-      for (const row of [...equipment.slice(0, 3), weapon]) {
+      for (const row of [...equipment.slice(0, 4), weapon]) {
         expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 4`);
         expect(row.dataset.level).toBe(String(level));
         expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 4/);
@@ -319,6 +322,7 @@ it("keeps canonical detail identities when display labels collide or change", ()
     "equipment:engine",
     "equipment:shield",
     "equipment:tractor",
+    "equipment:radar",
     "equipment:paint",
   ]);
   expect(rows.equipment[1].map(({ item }) => shipItemKey(item))).toEqual(
@@ -362,7 +366,7 @@ it("routes clickable inventory identities without reading labels", () => {
   expect(iconOf(baseWeapon).children).toHaveLength(0);
   const equipment = root.children[2]!.children[1]!.children;
   expect(equipment.map((item) => iconOf(item).children[1]?.children.length ?? 0)).toEqual([
-    2, 0, 3, 0,
+    2, 0, 3, 2, 0,
   ]);
   const click = () => row.dispatchEvent(new Event("click", { cancelable: true }));
   click();

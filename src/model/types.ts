@@ -472,6 +472,7 @@ export interface ShipState {
   ore: number;
   /** The ship paint's id. */
   paint: string;
+  radar: number;
   shield: number;
   stardust: number;
   tractor: number;
@@ -535,6 +536,8 @@ export interface UpgradeLevels {
   shield: number;
   engine: number;
   tractor: number;
+  /** The Radar level, which sets the marker, sensing and reveal ranges (data/ranges.ts). */
+  radar: number;
 }
 /** Stardust and purchases, kept across flights with story progress. */
 export interface EconomyState {

@@ -1,4 +1,3 @@
-import { TARGET_MARKER_RANGE } from "./ranges.ts";
 import type { GalaxyNumber } from "./types.ts";
 import { CHARTING_RADIUS } from "./world.ts";
 
@@ -10,7 +9,7 @@ export const FIRST_STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, string>>>
 };
 
 /** How far from the flight start a drawn first story place stands, in world units. */
-export const FIRST_STORY_DISTANCE = { least: TARGET_MARKER_RANGE, most: CHARTING_RADIUS } as const;
+export const FIRST_STORY_DISTANCE = { least: 3000, most: CHARTING_RADIUS } as const;
 
 /**
  * A drawn first story place keeps this far from every hostile station site, so none of its

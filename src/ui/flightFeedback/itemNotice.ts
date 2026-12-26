@@ -69,6 +69,7 @@ export interface Notice {
 /** Each upgrade track's shop icon and its level's item label. */
 const TRACK_NOTICES: Readonly<Record<UpgradeTrack, { label: LabelKey; vector: string }>> = {
   engine: { label: "itemEngineLevel", vector: uiIconUrl("icon-shop-engine-tuning") },
+  radar: { label: "itemRadarLevel", vector: uiIconUrl("icon-shop-radar") },
   shield: { label: "itemShieldLevel", vector: uiIconUrl("icon-shop-shield") },
   tractor: { label: "itemTractorLevel", vector: uiIconUrl("icon-shop-tractor-beam") },
 };

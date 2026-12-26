@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { STORY_LEAD_TUNING, storyLeadId, storyLeadPool } from "../data/storyLeads.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -78,16 +79,18 @@ function explore(model: GameModel, percent: number, short = false): void {
         continue;
       }
       const next = recordFlownPath(progress.explored, point, point);
-      if (exploredPercent(next) >= percent && short) {
+      if (exploredPercent(radarRanges(1).places, next) >= percent && short) {
         return;
       }
       progress.explored = next;
-      if (exploredPercent(next) >= percent) {
+      if (exploredPercent(radarRanges(1).places, next) >= percent) {
         return;
       }
     }
   }
-  throw new Error(`Only ${exploredPercent(progress.explored)} percent mapped`);
+  throw new Error(
+    `Only ${exploredPercent(radarRanges(1).places, progress.explored)} percent mapped`,
+  );
 }
 
 const threshold = (model: GameModel) =>

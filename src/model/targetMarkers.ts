@@ -2,7 +2,6 @@ import { type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
 
 import type { MapSymbol } from "../data/destinations.ts";
 import type { EdgeMarkerKind } from "../data/edgeMarkers.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { Vec } from "../data/types.ts";
 import { gameAreaPoint } from "./edgeMarkers.ts";
@@ -14,7 +13,8 @@ export type TargetKnowledge = "sensed" | "identified";
 /** Galaxy-scoped knowledge; positions and existence are reconstructed from world authority. */
 export type TargetKnowledgeRecord = Record<string, TargetKnowledge>;
 export type TargetSymbol = EdgeMarkerKind | MapSymbol;
-type TargetContributor = "ordinary" | "sensed" | "quest" | "encounter" | "scan";
+/** "radar" marks an unseen enemy as the enemy it is, and records no knowledge of it. */
+type TargetContributor = "ordinary" | "sensed" | "quest" | "encounter" | "radar" | "scan";
 export type TargetContribution = {
   readonly disclosed?: boolean;
   readonly id: string;
@@ -29,7 +29,7 @@ export type TargetResolution =
       readonly enemy?: boolean;
       readonly identified: boolean;
       readonly point: Vec;
-      /** Its off-screen marker range; absent, TARGET_MARKER_RANGE. */
+      /** Its off-screen marker range; absent, the view's. */
       readonly range?: number;
       readonly state: "present";
       readonly symbol: TargetSymbol;
@@ -111,6 +111,8 @@ export interface TrackedTarget {
 interface TargetRegistryView {
   readonly area: Rect;
   readonly player: Vec;
+  /** The off-screen marker range of a target whose resolution names none. */
+  readonly range: number;
   readonly resolve: (id: string) => TargetResolution;
   /** The tracked targets, one per track and never two on one place. */
   readonly tracked?: readonly TrackedTarget[];
@@ -247,6 +249,7 @@ export class TargetMarkerRegistry {
         ({ disclosed, source }) =>
           disclosed && (source === "quest" || source === "encounter" || source === "scan"),
       );
+      const radar = group.some(({ source }) => source === "radar");
       const seen = resolution.state === "present" && resolution.identified;
       const known = store.get(id);
       const trackedTarget = context.tracked?.find((target) => target.id === id);
@@ -259,7 +262,7 @@ export class TargetMarkerRegistry {
           trackedTarget.manual)
           ? trackedTarget
           : undefined;
-      if (!known && !sensed && !disclosed && !seen && !tracked) {
+      if (!known && !sensed && !disclosed && !radar && !seen && !tracked) {
         this.targets.delete(id);
         continue;
       }
@@ -293,7 +296,7 @@ export class TargetMarkerRegistry {
         !far &&
         !tracked &&
         Math.hypot(point.x - context.player.x, point.y - context.player.y) >
-          (resolution.range ?? TARGET_MARKER_RANGE)
+          (resolution.range ?? context.range)
       ) {
         continue;
       }
@@ -307,7 +310,7 @@ export class TargetMarkerRegistry {
         continue;
       }
       const identified = Boolean(
-        (tracked && (!tracked.manual || tracked.revealed)) || knowledge === "identified",
+        (tracked && (!tracked.manual || tracked.revealed)) || knowledge === "identified" || radar,
       );
       entry.marker = {
         id,

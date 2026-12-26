@@ -18,6 +18,7 @@ import { shieldDescription, shieldQuantity } from "./shieldDetails.ts";
 
 export const EQUIPMENT_DETAIL_ICONS: Readonly<Record<UpgradeTrack, string>> = {
   engine: "icon-shop-engine-tuning",
+  radar: "icon-shop-radar",
   shield: "icon-shop-shield",
   tractor: "icon-shop-tractor-beam",
 };

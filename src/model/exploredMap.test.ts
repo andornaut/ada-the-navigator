@@ -3,17 +3,18 @@ import { describe, expect, it } from "vitest";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { RESPAWN_RADIUS } from "../data/ranges.ts";
+import { radarRanges } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
-import { EXPLORED_RADIUS, insideExplored, surelyExplored } from "./explored.ts";
+import { insideExplored, surelyExplored } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { CHARTING_RADIUS } from "./map.ts";
 import { discoveryCacheReach } from "./pickupBody.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
+const REVEAL_RADIUS = radarRanges(1).places;
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 // A first Sunflower flight with nothing discovered, its opening read.
@@ -31,19 +32,17 @@ describe("the explored area on the local map", () => {
     const { flight, model } = flying();
     model.step(0.05, IDLE);
     const start = model.state.progress[1].explored;
-    expect(insideExplored(start, { x: 0, y: EXPLORED_RADIUS - 100 })).toBe(true);
-    expect(insideExplored(start, { x: 0, y: EXPLORED_RADIUS + 400 })).toBe(false);
+    expect(insideExplored(REVEAL_RADIUS, start, { x: 0, y: REVEAL_RADIUS - 100 })).toBe(true);
+    expect(insideExplored(REVEAL_RADIUS, start, { x: 0, y: REVEAL_RADIUS + 400 })).toBe(false);
     const mapped = model.map!.mapped;
     // The disc round the start is its share of the charting circle, within a point.
-    expect(Math.abs(mapped - 100 * (EXPLORED_RADIUS / CHARTING_RADIUS) ** 2)).toBeLessThanOrEqual(
-      1,
-    );
+    expect(Math.abs(mapped - 100 * (REVEAL_RADIUS / CHARTING_RADIUS) ** 2)).toBeLessThanOrEqual(1);
     // A jump far along x, then a step there.
     flight.player = { x: 40000, y: 0 };
     model.step(0.05, IDLE);
     const after = model.state.progress[1].explored;
-    expect(insideExplored(after, { x: 20000, y: 0 })).toBe(false);
-    expect(insideExplored(after, { x: 40000, y: EXPLORED_RADIUS - 100 })).toBe(true);
+    expect(insideExplored(REVEAL_RADIUS, after, { x: 20000, y: 0 })).toBe(false);
+    expect(insideExplored(REVEAL_RADIUS, after, { x: 40000, y: REVEAL_RADIUS - 100 })).toBe(true);
     // Flying on adds the path flown.
     for (let step = 0; step < 20; step++) {
       flight.player = { x: 40000 + step * 300, y: 0 };
@@ -51,7 +50,10 @@ describe("the explored area on the local map", () => {
       model.step(0.01, IDLE);
     }
     expect(
-      insideExplored(model.state.progress[1].explored, { x: 45700, y: EXPLORED_RADIUS - 500 }),
+      insideExplored(REVEAL_RADIUS, model.state.progress[1].explored, {
+        x: 45700,
+        y: REVEAL_RADIUS - 500,
+      }),
     ).toBe(true);
     // Beyond the charting circle, the flight adds nothing to the percent.
     expect(model.map!.mapped).toBe(mapped);
@@ -66,8 +68,8 @@ describe("the explored area on the local map", () => {
       x: 0,
       y: 0,
     });
-    const inside = near.filter((site) => insideExplored(explored, site));
-    const outside = near.filter((site) => !insideExplored(explored, site));
+    const inside = near.filter((site) => insideExplored(REVEAL_RADIUS, explored, site));
+    const outside = near.filter((site) => !insideExplored(REVEAL_RADIUS, explored, site));
     expect(outside.length).toBeGreaterThan(0);
     for (const site of inside) {
       expect(
@@ -92,7 +94,7 @@ describe("the explored area on the local map", () => {
     const { flight, model } = flying();
     const growers = ensureDestination(CONTENT, "growers", flight);
     // Within range of Ada but off the game area.
-    flight.player = { x: growers.x - 3000, y: growers.y };
+    flight.player = { x: growers.x - REVEAL_RADIUS, y: growers.y };
     model.step(0.05, IDLE);
     expect(model.state.progress[1].markerKnowledge?.growers).toBe("sensed");
     expect(model.map!.places.find(({ id }) => id === "growers")).toMatchObject({
@@ -115,10 +117,8 @@ describe("the explored area on the local map", () => {
     const { model } = flying();
     model.step(0.05, IDLE);
     const station = model.map!.places.find(({ kind }) => kind === "station");
-    // Beyond the radius that loads stations as objects, within the shared range.
     const distance = Math.hypot(station!.x, station!.y);
-    expect(distance).toBeGreaterThan(RESPAWN_RADIUS);
-    expect(distance).toBeLessThanOrEqual(EXPLORED_RADIUS);
+    expect(distance).toBeLessThanOrEqual(REVEAL_RADIUS);
     expect(station).toMatchObject({ identified: false });
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toContain(station!.id);
   });
@@ -128,11 +128,11 @@ describe("the explored area on the local map", () => {
     model.step(0.05, IDLE);
     const growers = ensureDestination(CONTENT, "growers", flight);
     // Within the reveal radius of the start's flown cell centre (125, 125), beyond it from Ada.
-    growers.x = 125 + EXPLORED_RADIUS - 50;
+    growers.x = 125 + REVEAL_RADIUS - 50;
     growers.y = 125;
     const explored = model.state.progress[1].explored;
-    expect(insideExplored(explored, growers)).toBe(true);
-    expect(surelyExplored(explored, growers)).toBe(false);
+    expect(insideExplored(REVEAL_RADIUS, explored, growers)).toBe(true);
+    expect(surelyExplored(REVEAL_RADIUS, explored, growers)).toBe(false);
     model.step(0.05, IDLE);
     expect(model.state.progress[1].markerKnowledge?.growers).toBeUndefined();
     expect(model.map!.places.some(({ id }) => id === "growers")).toBe(false);
@@ -150,7 +150,7 @@ describe("the explored area on the local map", () => {
   it("leaves a place beyond the reveal radius off the map and unsensed", () => {
     const { flight, model } = flying();
     const growers = ensureDestination(CONTENT, "growers", flight);
-    flight.player = { x: growers.x - EXPLORED_RADIUS - 600, y: growers.y };
+    flight.player = { x: growers.x - REVEAL_RADIUS - 600, y: growers.y };
     model.step(0.05, IDLE);
     expect(model.state.progress[1].markerKnowledge?.growers).toBeUndefined();
     expect(model.map!.places.some(({ id }) => id === "growers")).toBe(false);
@@ -171,7 +171,7 @@ describe("the explored area on the local map", () => {
     } as NonNullable<typeof progress.redact>;
     expect(model.map!.places.some(({ id }) => id === ANDROMEDA_REDACT.relayId)).toBe(false);
     progress.known.push(ANDROMEDA_REDACT.relayId);
-    expect(insideExplored(progress.explored, relay)).toBe(false);
+    expect(insideExplored(REVEAL_RADIUS, progress.explored, relay)).toBe(false);
     expect(model.map!.places.find(({ id }) => id === ANDROMEDA_REDACT.relayId)).toMatchObject({
       identified: true,
       label: ANDROMEDA_REDACT.relayLabel,

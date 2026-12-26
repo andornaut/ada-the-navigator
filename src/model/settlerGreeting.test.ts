@@ -82,6 +82,7 @@ function calm(model: GameModel, sensing?: string): void {
       flight,
       holodiskWaypoint: false,
       progress: model.state.progress[5],
+      range: 2500,
       worldSide: flight.topology?.side,
     },
     flightLandmarkSites(flight),

@@ -42,14 +42,32 @@ export const SUMMONS_RELEASE_DISTANCE = 2500;
 export const SIMULATION_RADIUS = 2560;
 /** Ada's greatest distance from a seeded placement that respawns its ordinary enemies. */
 export const RESPAWN_RADIUS = 2048;
-/** Off-screen markers for every enemy other than required route guards and bosses. */
-export const ENEMY_MARKER_RANGE = 2560;
-/**
- * The one shared sensing range: Penny's point-of-interest sensing, the map's reveal radius,
- * ordinary off-screen markers, required route guard and boss markers, the station indicator,
- * the tracked-visit discard and the lead-pacing route envelope and site search.
- */
-export const TARGET_MARKER_RANGE = 3000;
+
+/** One radar level's ranges (gameplay/rules.md "Radar"). */
+export interface RadarRanges {
+  /** Off-screen markers for every enemy, seen or not. */
+  readonly enemies: number;
+  /**
+   * Points of interest: Penny's sensing, the map's reveal radius, the station indicator, ordinary
+   * off-screen markers, those of the required route guards and bosses Ada has identified, and the
+   * tracked-visit discard.
+   */
+  readonly places: number;
+}
+/** Each radar level's ranges, from level 1. */
+const RADAR_RANGES = [
+  { enemies: 1000, places: 2500 },
+  { enemies: 1500, places: 3000 },
+  { enemies: 2000, places: 3500 },
+  { enemies: 2500, places: 4000 },
+] as const satisfies readonly RadarRanges[];
+export const RADAR_LEVEL_COUNT = RADAR_RANGES.length;
+/** The ranges at a radar level; levels outside the table clamp. */
+export function radarRanges(level: number): RadarRanges {
+  return RADAR_RANGES[Math.min(Math.max(level, 1), RADAR_LEVEL_COUNT) - 1]!;
+}
+/** The widest points of interest range of any level, which the grids round Ada are cut for. */
+export const WIDEST_PLACES_RANGE = RADAR_RANGES[RADAR_LEVEL_COUNT - 1]!.places;
 
 /** A mobile enemy's preferred range from Ada, centre to centre: it closes to `max` and backs off inside `min`. */
 export interface PreferredRange {

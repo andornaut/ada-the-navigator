@@ -15,7 +15,6 @@ import {
 import { ECONOMY } from "../../data/economy.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
-import { TARGET_MARKER_RANGE } from "../../data/targetMarkers.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { settlementsNear } from "../andromeda/places/index.ts";
 import { selectCartwheelClaimField } from "../cartwheel/claim/index.ts";
@@ -97,6 +96,11 @@ export function openCartwheelClaimField(
   }
 }
 
+/** How far from Ada a seeded exploration site is sought. */
+const SITE_SEARCH_RADIUS = 3000;
+/** Hammer's nearer fixed ring round the trade circuit, which the farther ones scale. */
+const HAMMER_RING_RADIUS = 3000;
+
 /**
  * The nearest free seeded site near Ada, a wreck placed with its frigate; a candidate that draws
  * None is returned too, so the caller resets the site counter without recording a site.
@@ -144,7 +148,7 @@ export function placeExplorationSite(
     },
     flight.galaxy,
     flight.seed,
-    TARGET_MARKER_RANGE,
+    SITE_SEARCH_RADIUS,
     flight.player,
   );
   for (const site of sites) {
@@ -196,9 +200,9 @@ export function placeSunflowerCapitalBoss(
   // The farther rings serve a circuit whose legs or stations cover the nearer ones.
   for (const reach of [
     distance * 1.25,
-    TARGET_MARKER_RANGE,
-    TARGET_MARKER_RANGE * 1.5,
-    TARGET_MARKER_RANGE * 2,
+    HAMMER_RING_RADIUS,
+    HAMMER_RING_RADIUS * 1.5,
+    HAMMER_RING_RADIUS * 2,
   ]) {
     for (let index = 0; index < 8; index++) {
       const angle = heading + (index * Math.PI) / 4;

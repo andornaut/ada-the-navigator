@@ -46,6 +46,7 @@ describe("shop rows on the station view", () => {
       ["shield", "icon-shop-shield"],
       ["engine", "icon-shop-engine-tuning"],
       ["tractor", "icon-shop-tractor-beam"],
+      ["radar", "icon-shop-radar"],
     ] as const) {
       expect(itemGlyph(ECONOMY, { kind: "track", track })).toEqual({ key, kind: "stateVector" });
     }
@@ -57,6 +58,7 @@ describe("shop rows on the station view", () => {
       "icon-shop-shield",
       "icon-shop-ship-paint",
       "icon-shop-tractor-beam",
+      "icon-shop-radar",
     ]) {
       for (const suffix of ["", "-disabled"]) {
         expect(readFileSync(publicFile(uiIconUrl(`${key}${suffix}`)), "utf8")).toContain(
@@ -165,6 +167,7 @@ describe("shop rows on the station view", () => {
     { kind: "track", track: "engine" },
     { kind: "track", track: "shield" },
     { kind: "track", track: "tractor" },
+    { kind: "track", track: "radar" },
     { kind: "weaponUpgrade", weapon: "laser" },
   ] as const)("keeps list and detail tiers in sync for %j", (item) => {
     const labels = CONTENT.labels;
@@ -278,7 +281,15 @@ describe("shop rows on the station view", () => {
       state: "unaffordable",
     });
     expect(rows[2]).toMatchObject({ name: "Tractor beam", price: 250, state: "forSale" });
-    expect(rows.slice(3).map((row) => [row.group, row.name, row.state])).toEqual([
+    expect(rows[3]).toMatchObject({
+      glyph: { key: "icon-shop-radar", kind: "stateVector" },
+      group: "items",
+      level: "Level 2",
+      name: "Radar",
+      price: 300,
+      state: "forSale",
+    });
+    expect(rows.slice(4).map((row) => [row.group, row.name, row.state])).toEqual([
       ["paint", "Classic paint", "inUse"],
       ["paint", "Cobalt paint", "unaffordable"],
       ["paint", "Obsidian paint", "unaffordable"],
