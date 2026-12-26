@@ -715,8 +715,10 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
       const decay = seconds(part["Decay time constant"]!);
       const [attack, harmonics] =
         part.Part === "Knock"
-          ? ([0.001, { 1: 1, 2: 0.35, 3: 0.2 }] as const)
-          : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
+          ? ([0.003, { 1: 1, 2: 0.35, 3: 0.2 }] as const)
+          : part.Part === "Soft square tone"
+            ? ([0.004, { 1: 1, 3: 0.18, 5: 0.06 }] as const)
+            : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
       for (const [multiple, share] of Object.entries(harmonics).map(([key, value]) => [
         Number(key),
         value,
@@ -748,8 +750,8 @@ it("renders each hit noise at its documented rate and decay", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
   const sampleRate = 48000;
   for (const [name, voice, lowpass, fadeIn] of [
-    ["Rock hit", "rockHit", [600, 600], 0.005],
-    ["Weapon destroyed", "weaponDestroyed", [1500], 0.001],
+    ["Rock hit", "rockHit", [380, 380], 0.01],
+    ["Weapon destroyed", "weaponDestroyed", [900], 0.004],
   ] as const) {
     const row = rows.find(({ Cue, Part }) => Cue === name && Part!.endsWith("noise"))!;
     const duration = parseFloat(row.Duration!) / 1000;
@@ -824,7 +826,7 @@ it("limits target hits to one in 120 ms and Ada's own to one in 200 ms", () => {
   const { advance, sound, tones, unlock } = soundFixture();
   const pitches = () => tones.splice(0).map(({ pitch }) => pitch);
   const [blip, ada] = [
-    [260, 520, 780],
+    [230, 460, 690],
     [330, 990, 1650, 260, 780, 1300],
   ];
   unlock();
@@ -852,7 +854,7 @@ it("drops the hits that a bump or a wreck already sounds", () => {
   expect(pitches(bump, ["damage", "hit", "enemyHit"])).toEqual(thud);
   expect(pitches({ ...bump, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...thud]);
   expect(pitches({ defeats: ["fighter"] }, ["disabled"])).toEqual([190, 380, 570]);
-  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([260, 520, 780, 190, 380, 570]);
+  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([230, 460, 690, 190, 380, 570]);
 });
 
 /** The gains of a cue's voices, in the order of the "Event cue voices" table. */
@@ -879,7 +881,7 @@ it("limits each rock break, explosion and mine pop to 120 ms and keeps breaks an
 
   advance(0.119);
   sound.playFlight([], { explosion: ADA_HEAVY, minePop: true, rockBreaks: [small] });
-  expect(bursts.map(({ pitch }) => pitch)).toEqual([950]);
+  expect(bursts.map(({ pitch }) => pitch)).toEqual([650]);
   expect(rockPeaks()).toHaveLength(2);
   advance(0.12);
   sound.playFlight([], { collision: true, rockBreaks: [small] });

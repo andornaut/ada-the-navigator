@@ -56,8 +56,8 @@ const cueVoices = {
     ["triangle", 510, 294, 220, 0.019, 240, 300],
   ],
   minePop: [
-    ["noise", 0, 950, 0.0277, 50],
-    ["triangle", 0, 340, 120, 0.0196, 60, 75],
+    ["noise", 0, 650, 0.0299, 50],
+    ["triangle", 0, 280, 90, 0.0212, 60, 75],
   ],
   outOfAmmo: [
     ["noise", 0, 2400, 0.02, 18],
@@ -116,6 +116,12 @@ const hullThud: Tone = {
   pitchDecay: 0.12,
   to: 48,
 };
+/** A tone with a longer fade in, which ends where a decay from the start has reached. */
+const fadedIn = (attack: number, tone: Tone): Tone => ({
+  ...tone,
+  attack,
+  gain: tone.gain * Math.exp(-attack / tone.decay),
+});
 // art/flight-sound.md "Hit voices", in Hz and seconds.
 const buzz = (
   [from, to]: readonly [number, number],
@@ -123,6 +129,7 @@ const buzz = (
   gain: number,
   decay: number,
   duration: number,
+  [third, fifth]: readonly [number, number] = [1 / 3, 1 / 5],
 ): Tone => ({
   decay,
   duration,
@@ -130,8 +137,8 @@ const buzz = (
   gain,
   harmonics: [
     [1, 1],
-    [3, 1 / 3],
-    [5, 1 / 5],
+    [3, third],
+    [5, fifth],
   ],
   pitchDecay,
   to,
@@ -152,27 +159,27 @@ const hitVoices: Record<HitKind, HitVoice> = {
     ],
   },
   disabled: {
-    noise: ["weaponDestroyed", 0.0074],
-    tones: [[0, buzz([900, 150], 0.08, 0.0062, 0.09, 0.3)]],
+    noise: ["weaponDestroyed", 0.0087],
+    tones: [[0, fadedIn(0.004, buzz([650, 120], 0.08, 0.0073, 0.09, 0.3, [0.18, 0.06]))]],
   },
   enemyHit: {
-    noise: ["enemyHit", 0.0142],
+    noise: ["enemyHit", 0.013],
     tones: [
       [
         0,
-        {
-          decay: 0.045,
-          duration: 0.14,
-          from: 260,
-          gain: 0.0085,
+        fadedIn(0.003, {
+          decay: 0.05,
+          duration: 0.15,
+          from: 230,
+          gain: 0.0087,
           harmonics: thudHarmonics,
           pitchDecay: 0.025,
-          to: 95,
-        },
+          to: 85,
+        }),
       ],
     ],
   },
-  hit: { noise: ["rockHit", 0.0166] },
+  hit: { noise: ["rockHit", 0.0187] },
 };
 const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
 // art/flight-sound.md "Rock break voice": each size's noise and gain.
@@ -189,23 +196,19 @@ const missileGains = {
 };
 // art/flight-sound.md "Missile explosion voice", in Hz and seconds: each missile's noise and gain,
 // its low tone, and the level of each side's.
-const explosionTone = (from: number, gain: number, decay: number, duration: number): Tone => {
-  const attack = 0.012;
-  return {
-    attack,
+const explosionTone = (from: number, gain: number, decay: number, duration: number): Tone =>
+  fadedIn(0.012, {
     decay,
     duration,
     from,
-    // The fade in ends where a decay from the start has reached.
-    gain: gain * Math.exp(-attack / decay),
+    gain,
     harmonics: [
       [1, 1],
       [2, 0.25],
     ],
     pitchDecay: 0.03,
     to: 70,
-  };
-};
+  });
 const explosionVoices = {
   heavyMissile: {
     noise: ["heavyExplosion", 0.0171],

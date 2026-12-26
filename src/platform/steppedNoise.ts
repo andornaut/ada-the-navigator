@@ -64,8 +64,8 @@ const blast = (duration: number, from: number, to: number): SteppedNoise => {
 export const STEPPED_NOISES = {
   bigRock: rock(0.8, 1000),
   enemyHit: {
-    ...hitNoise(0.09, 9000, 0.02, 0.001, []),
-    bandpass: { frequency: 2600, q: 1.2 },
+    ...hitNoise(0.1, 9000, 0.024, 0.004, []),
+    bandpass: { frequency: 1500, q: 1 },
   },
   heavyExplosion: hitNoise(0.32, 3000, 0.07, 0.012, [300, 300]),
   heavyMissile: missile(0.9, 0.08, 0.28),
@@ -76,10 +76,10 @@ export const STEPPED_NOISES = {
   mediumRock: rock(0.75, 1190),
   rapidExplosion: hitNoise(0.2, 3000, 0.045, 0.012, [300, 300]),
   rapidMissile: missile(0.3, 0.03, 0.085),
-  rockHit: hitNoise(0.09, 3500, 0.022, 0.005, [600, 600]),
+  rockHit: hitNoise(0.11, 3500, 0.028, 0.01, [380, 380]),
   smallBlast: blast(0.54, 9000, 700),
   smallRock: rock(0.7, 1410),
-  weaponDestroyed: hitNoise(0.3, 5000, 0.08, 0.001, [1500]),
+  weaponDestroyed: hitNoise(0.3, 5000, 0.08, 0.004, [900]),
 };
 export type SteppedVoice = keyof typeof STEPPED_NOISES;
 
