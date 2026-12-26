@@ -436,19 +436,19 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 
 ### Prices
 
-| Item           | Effect                                                                                                | Prices            |
-| -------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
-| Multi-Laser    | Owned weapon                                                                                          | 400               |
-| Rapid Missile  | Owned weapon                                                                                          | 500               |
-| Heavy Missile  | Owned weapon                                                                                          | 600               |
-| Scattershot    | Owned weapon                                                                                          | 800               |
-| Phaser         | Owned weapon                                                                                          | 1000              |
-| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.            | See below         |
-| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.              | See below         |
-| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                             | See below         |
-| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                                   | See below         |
-| Radar          | Adds 350 units of enemy range and 500 units of points of interest range. See [Radar](rules.md#radar). | See below         |
-| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                          | By purchase order |
+| Item           | Effect                                                                                       | Prices            |
+| -------------- | -------------------------------------------------------------------------------------------- | ----------------- |
+| Multi-Laser    | Owned weapon                                                                                 | 400               |
+| Rapid Missile  | Owned weapon                                                                                 | 500               |
+| Heavy Missile  | Owned weapon                                                                                 | 600               |
+| Scattershot    | Owned weapon                                                                                 | 800               |
+| Phaser         | Owned weapon                                                                                 | 1000              |
+| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.   | See below         |
+| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.     | See below         |
+| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                    | See below         |
+| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                          | See below         |
+| Radar          | Adds 500 units of range for enemies and for points of interest. See [Radar](rules.md#radar). | See below         |
+| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                 | By purchase order |
 
 Every upgrade level costs twice the level before it, for every weapon and
 equipment track: level n costs the level 2 price × 2^(n − 2). Only level 2

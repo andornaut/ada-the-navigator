@@ -357,7 +357,7 @@ Heavies:
 
 - Small-craft columns are hull HP. Group sizes are each roster's exact
   ranges, with no route-position bonus. Aim is the galaxy's enemy aiming skill and Volley error the
-  per-volley error it gives (see [Enemy aim](#enemy-aim)). Perception is the same at every position
+  per-volley error it gives (see [Enemy aim](#enemy-aim)). Perception rises along the route
   ([Observation and intents](#observation-and-intents),
   [Ranges](rules.md#ranges)). Enemy-only weapons use the fixed intervals in
   [Enemy weapons](#enemy-weapons); shared weapons use the equipped-level rate
@@ -1434,8 +1434,9 @@ hull toward its aim point ([Physics](#physics)). Collision and muzzle positions
 follow the drawn hull and turret headings.
 
 Sight aggression latches on visible perception. Perception is the same for every
-enemy, and line of sight is capped at it: no enemy sees or tracks Ada beyond the
-perception radius below. An engaged enemy fights within its fighting range and
+enemy in a galaxy, bosses included, and rises by 100 per galaxy along the route.
+Line of sight is capped at it: no enemy sees or tracks Ada beyond the perception
+radius below. An engaged enemy fights within its fighting range and
 holds its preferred range ([Behaviours](#behaviours)). When one pack member
 spots Ada, every live member within the pack wake radius of it wakes with it.
 Retaliators patrol without attacking until hit.
@@ -1461,9 +1462,18 @@ Observation values:
 | Simulation slice         | 1/60 second; 1/30 or 1/20 in a late frame |
 | Frame time limit         | 50 ms (3 slices); longer time is dropped  |
 | Line-of-sight check rate | 10 Hz                                     |
-| Perception radius        | 1000 world units, for every enemy         |
+| Perception radius        | By galaxy, in the table below             |
 | Pack wake radius         | 600 world units                           |
 | Hit awareness time       | 10 seconds, restarted by each further hit |
+
+| Galaxy    | Perception radius (world units) |
+| --------- | ------------------------------: |
+| Sunflower |                            1000 |
+| Whirlpool |                            1100 |
+| Needle    |                            1200 |
+| Andromeda |                            1300 |
+| Cartwheel |                            1400 |
+| Phantom   |                            1500 |
 
 Fire intents contain world-space origin, normalized aim, projectile speed, weapon
 ID, equipped level, damage ratio, projectile kind and delay within the slice.
