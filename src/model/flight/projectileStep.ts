@@ -11,6 +11,7 @@ import { shipBody } from "../shipBody.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { canonicalPosition, flightWorldContext } from "../world/index.ts";
 import { blastCoversAda, touchesAda } from "./adaContactQueries.ts";
+import { explosionCue, rockStruckCue } from "./flightAudio.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { strikeMines } from "./mines.ts";
@@ -52,7 +53,7 @@ export function createProjectileStep({
    * An enemy shot spent on Ada, an obstacle or the end of its reach: a missile's blast shows and
    * damages Ada within its radius, and a direct hit damages her; either way, once.
    */
-  function enemyImpact(shot: Shot, struck: boolean, flight: FlightState): void {
+  function enemyImpact(shot: Shot, struck: "ada" | "obstacle" | null, flight: FlightState): void {
     if (shot.blast === undefined && shot.effectFamily && shot.life <= 0) {
       recordProjectileImpact(flight, {
         ...shot,
@@ -63,10 +64,17 @@ export function createProjectileStep({
         targetId: "",
       });
     }
+    const hitsAda =
+      struck === "ada" || (shot.blast !== undefined && blastCoversAda(flight, shot, shot.blast));
     if (shot.blast !== undefined) {
-      recordBlastFlash(flight, "enemy", { age: 0, radius: shot.blast, x: shot.x, y: shot.y });
+      recordBlastFlash(flight, { age: 0, radius: shot.blast, x: shot.x, y: shot.y });
+      if (struck === "obstacle") {
+        rockStruckCue(flight, shot);
+      } else if (!hitsAda) {
+        explosionCue(flight, "enemy", shot.blast, shot);
+      }
     }
-    if (struck || (shot.blast !== undefined && blastCoversAda(flight, shot, shot.blast))) {
+    if (hitsAda) {
       damage(shot.damage, flight);
     }
   }
@@ -137,7 +145,7 @@ export function createProjectileStep({
           shot.x = point.x;
           shot.y = point.y;
           shot.life = 0;
-          enemyImpact(shot, struck, flight);
+          enemyImpact(shot, struck ? "ada" : "obstacle", flight);
           continue;
         }
         if (shot.damage === undefined) {
@@ -155,7 +163,7 @@ export function createProjectileStep({
       shot.life = Math.max(0, shot.life - elapsed);
       if (reachEnd && shot.blast !== undefined) {
         if (shot.enemy) {
-          enemyImpact(shot, false, flight);
+          enemyImpact(shot, null, flight);
         } else {
           blast(content, shot.damage, shot.blast, shot, null, flight, events);
         }

@@ -16,7 +16,7 @@ import {
 export const TELEPORT_DISTANCE = 20;
 
 export type FeedbackKind =
-  /** A shot other than a missile landed on something other than an enemy. */
+  /** A shot landed on something other than an enemy. */
   | "hit"
   | "enemyHit"
   /** An enemy lost a weapon, or its life. */
@@ -76,7 +76,7 @@ export class ModelFeedback {
     teleportDistance: number,
     state: GameState,
     stepEvents?: readonly FlightEvent[],
-    audio: Pick<FlightAudio, "missileHits" | "rockBreaks"> = {},
+    audio: Pick<FlightAudio, "rockBreaks" | "rockStruck"> = {},
   ): FeedbackKind[] {
     const flight = state.flight;
     const previous = this.previous;
@@ -95,6 +95,9 @@ export class ModelFeedback {
     const events = new Set<FeedbackKind>();
     if (fresh.some((event) => event.type === "outOfAmmo")) {
       events.add("outOfAmmo");
+    }
+    if (audio.rockStruck) {
+      events.add("hit");
     }
     if (collected) {
       events.add(fresh.some((event) => event.type === "upgradeCollected") ? "upgrade" : "pickup");
@@ -153,8 +156,7 @@ export class ModelFeedback {
       if (enemy) {
         events.add(kind === "hit" ? "enemyHit" : "disabled");
       } else if (
-        // A rock break or a missile's explosion replaces the hit cue, not its marker.
-        !audio.missileHits?.includes(id) &&
+        // A rock break replaces the hit cue, not its marker.
         !audio.rockBreaks?.some((rock) => rock.id === id)
       ) {
         events.add("hit");

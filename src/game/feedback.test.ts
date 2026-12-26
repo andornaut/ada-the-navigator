@@ -325,13 +325,12 @@ describe("model feedback", () => {
     expect(
       feedback.observe(100, state, [], { rockBreaks: [{ id: "seen", size: "small" }] }),
     ).toEqual(["hit"]);
-    // A missile's explosion replaces the hit cue of a rock it damages, not its marker.
+    // An enemy's missile taps a rock it does not damage, and marks nothing.
     flight.objects = [rock("blasted")];
     feedback.observe(100, state);
-    flight.objects = [{ ...rock("blasted"), hp: 0.5 }];
-    const missileHits = ["blasted"];
-    expect(feedback.observe(100, state, [], { missileHits })).toEqual([]);
-    expect(feedback.pulses.at(-1)?.kind).toBe("hit");
+    const marks = feedback.pulses.length;
+    expect(feedback.observe(100, state, [], { rockStruck: true })).toEqual(["hit"]);
+    expect(feedback.pulses).toHaveLength(marks);
     // A target that is not an enemy never has the weapon destroyed cue, whatever its marker.
     flight.objects = [rock("worn")];
     feedback.observe(100, state);

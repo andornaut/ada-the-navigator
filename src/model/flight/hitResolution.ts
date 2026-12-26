@@ -12,7 +12,7 @@ import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
-import { missileHit, rockBreakCue } from "./flightAudio.ts";
+import { explosionCue, minePopCue, rockBreakCue } from "./flightAudio.ts";
 import {
   recordBlastFlash,
   recordProjectileImpact,
@@ -263,23 +263,24 @@ export function createHitResolution(
    * shape overlaps it, except a rock whose point of interest's footprint holds the impact. Armed
    * mines whose centre it covers pop. The blast shows one flash, which stands in for
    * the destruction flash of every enemy the impact destroys, the struck one included. `struck`,
-   * damaged directly by its hit, is null for a missile that exploded at the end of its reach.
+   * damaged directly by its hit, is "mine" for a mine the caller has popped and null for a missile
+   * that exploded at the end of its reach. Only a blast that hits nothing sounds as an explosion.
    */
   function blast(
     content: GameContent,
     amount: number,
     radius: number,
     at: Vec,
-    struck: SpaceObject | null,
+    struck: SpaceObject | "mine" | null,
     flight: FlightState,
     events: FlightEvent[],
   ): void {
-    if (struck && struck.kind !== "enemy") {
-      missileHit(flight, struck);
-    }
+    let landed = struck !== null;
     for (const mine of flight.mines) {
       if (armed(mine) && screenGap(flight, at, mine) <= radius) {
         mine.end = { age: 0, kind: "pop" };
+        minePopCue(flight, mine);
+        landed = true;
       }
     }
     for (const object of [...flight.objects]) {
@@ -300,7 +301,7 @@ export function createHitResolution(
           blastCoversRock(frameOf, flight, radius, at, object)
         ) {
           hit(content, amount, null, object, flight, events);
-          missileHit(flight, object);
+          landed = true;
         }
         continue;
       }
@@ -308,13 +309,17 @@ export function createHitResolution(
       if (covered === null) {
         continue;
       }
+      landed = true;
       hit(content, amount, covered.part, object, flight, events);
       markBlasted(object, flight);
     }
-    if (struck) {
+    if (struck && struck !== "mine") {
       markBlasted(struck, flight);
     }
-    recordBlastFlash(flight, "player", { age: 0, radius, x: at.x, y: at.y });
+    recordBlastFlash(flight, { age: 0, radius, x: at.x, y: at.y });
+    if (!landed) {
+      explosionCue(flight, "player", radius, at);
+    }
   }
 
   return { blast, strike };

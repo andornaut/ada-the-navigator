@@ -110,7 +110,7 @@ describe("flight boundaries", () => {
     expect(heard("rapidMissile", "heavyMissile", "rapidMissile")).toBe("heavyMissile");
   });
 
-  it("receipts rock breaks, explosions and mine pops in view, with an explosion in place of its pops", () => {
+  it("receipts rock breaks and mine pops in view, however a mine pops", () => {
     const step = (
       range: number,
       shot: Partial<Shot> | null,
@@ -162,18 +162,12 @@ describe("flight boundaries", () => {
     expect(step(100, {}, 0, true, { ...idle, safeArea }).audio).toBeUndefined();
 
     expect(step(100, {}, 1, false)).toMatchObject({ audio: { minePop: true }, popped: 1 });
-    const explosion = { missile: "heavyMissile", owner: "player" };
     const blasted = step(100, missile, 2, false);
     expect(blasted.popped).toBe(2);
-    expect(blasted.audio).toEqual({ explosion });
+    expect(blasted.audio).toEqual({ minePop: true });
     expect(step(900, missile, 2, false)).toMatchObject({ audio: undefined, popped: 2 });
     const rockAudio = { rockBreaks: [{ id: "rock", size: "medium" }] };
-    // A rock break sounds beside the explosion that broke it.
-    expect(step(100, missile, 0, true).audio).toEqual({
-      explosion,
-      missileHits: ["rock"],
-      ...rockAudio,
-    });
+    expect(step(100, missile, 0, true).audio).toEqual(rockAudio);
     const contact = step(0, null, 1, false);
     expect(contact.popped).toBe(1);
     expect(contact.audio).toMatchObject({ minePop: true });
@@ -197,20 +191,44 @@ describe("flight boundaries", () => {
     expect(takeFlightAudio(beam)?.minePop).toBe(true);
   });
 
-  it("receipts one explosion for each missile in view, whatever it touches", () => {
+  it("receipts an explosion only for a missile that hits nothing", () => {
     const missile = { blast: 60, projectile: "missile" } as const;
-    const heard = (range: number, shot: Partial<Shot> = missile, rock = true) => {
+    const spent = { ...missile, life: SIMULATION_STEP_SECONDS / 2 };
+    const heard = (
+      shot: Partial<Shot>,
+      target: "beside" | "enemy" | "mine" | "none" | "struck" = "none",
+      range = 200,
+    ) => {
       const flight = empty();
       const at = { x: flight.player.x + range, y: flight.player.y };
-      if (rock) {
+      // Out of the missile's own reach but inside its blast.
+      const beside = { x: at.x, y: at.y + 40 };
+      if (target === "beside" || target === "struck") {
         flight.objects.push({
-          ...at,
+          ...(target === "struck" ? at : beside),
           asteroid: "asteroid-m1",
           hp: 100,
           id: "rock",
           kind: "rock",
           radius: 20,
         });
+      } else if (target === "enemy") {
+        const enemy = createEnemy(
+          enemyCatalog.frigate,
+          { archetype: "frigate", id: "foe", packId: null, phase: 0 },
+          beside,
+        );
+        enemy.inView = true;
+        flight.objects.push({
+          ...beside,
+          enemy,
+          hp: enemy.hp,
+          id: "foe",
+          kind: "enemy",
+          radius: 30,
+        });
+      } else if (target === "mine") {
+        flight.mines = [{ ...beside, age: 1, damage: 1, id: "mine", ownerId: "layer" }];
       }
       flight.shots = [
         {
@@ -226,22 +244,25 @@ describe("flight boundaries", () => {
         },
       ];
       stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
-      const { explosion, missileHits } = takeFlightAudio(flight) ?? {};
-      return { explosion, missileHits };
+      const { explosion, minePop, rockStruck } = takeFlightAudio(flight) ?? {};
+      return { explosion, minePop, rockStruck };
     };
-    const heavy = { missile: "heavyMissile", owner: "player" };
-    expect(heard(100)).toEqual({ explosion: heavy, missileHits: ["rock"] });
-    expect(heard(100, { ...missile, blast: 30 }).explosion).toEqual({
-      missile: "rapidMissile",
-      owner: "player",
+    expect(heard(spent)).toEqual({ explosion: { missile: "heavyMissile", owner: "player" } });
+    expect(heard({ ...spent, blast: 30 })).toEqual({
+      explosion: { missile: "rapidMissile", owner: "player" },
     });
-    expect(heard(900)).toEqual({ missileHits: ["rock"] });
-    const spent = { ...missile, life: SIMULATION_STEP_SECONDS / 2 };
-    expect(heard(100, spent, false)).toEqual({ explosion: heavy });
-    expect(heard(100, { ...missile, enemy: true })).toEqual({
+    expect(heard(spent, "none", 900)).toEqual({});
+    expect(heard(missile, "struck")).toEqual({});
+    expect(heard(spent, "beside")).toEqual({});
+    expect(heard(spent, "enemy")).toEqual({});
+    expect(heard(spent, "mine")).toEqual({ minePop: true });
+    // An enemy's missile that strikes a rock taps it; one whose blast reaches Ada only hurts her.
+    expect(heard({ ...spent, enemy: true })).toEqual({
       explosion: { missile: "heavyMissile", owner: "enemy" },
     });
-    expect(heard(100, {})).toEqual({});
+    expect(heard({ ...missile, enemy: true }, "struck")).toEqual({ rockStruck: true });
+    expect(heard({ enemy: true }, "struck")).toEqual({});
+    expect(heard({ ...spent, enemy: true }, "none", 20)).toEqual({});
   });
 
   it("receipts an enemy's explosion over Ada's, then Heavy over Rapid, whichever comes first", () => {
@@ -257,7 +278,7 @@ describe("flight boundaries", () => {
         piercing: false,
         projectile: "missile",
         velocity: { x: 0, y: 0 },
-        x: flight.player.x + 100,
+        x: flight.player.x + 200,
         y: flight.player.y,
       }));
       stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);

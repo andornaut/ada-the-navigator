@@ -12,7 +12,7 @@ const ENEMY_RELEASE_CUES = ["other", "rapidMissile", "heavyMissile"] as const;
 type EnemyReleaseCue = (typeof ENEMY_RELEASE_CUES)[number];
 
 /** Whose missile exploded. */
-export type MissileOwner = "enemy" | "player";
+type MissileOwner = "enemy" | "player";
 
 export interface MissileExplosion {
   readonly missile: Missile;
@@ -26,16 +26,19 @@ export interface FlightAudio {
   defeats?: EnemyArchetype[];
   /** The enemy release that sounds this step. */
   enemyRelease?: EnemyReleaseCue;
-  /** The missile explosion that sounds this step: an enemy's over Ada's, then Heavy over Rapid. */
+  /**
+   * The missile explosion that sounds this step, of those that hit nothing: an enemy's over Ada's,
+   * then Heavy over Rapid.
+   */
   explosion?: MissileExplosion;
   minePop?: true;
-  /** The rocks and other objects that Ada's missiles damaged, in view or not. */
-  missileHits?: string[];
   ordinaryDamage?: true;
   /** The weapon whose volley or beam Ada released. */
   playerRelease?: Weapon;
   /** The rocks that broke in view. */
   rockBreaks?: { readonly id: string; readonly size: AsteroidSize }[];
+  /** An enemy's missile struck a rock or other object, which it does not damage. */
+  rockStruck?: true;
 }
 
 // Receipts belong only to the current step. They do not travel with saved or streamed actors.
@@ -75,7 +78,7 @@ function audible(flight: FlightState, point: Vec): boolean {
 const explosionRank = ({ missile, owner }: MissileExplosion) =>
   (owner === "enemy" ? 2 : 0) + (missile === "heavyMissile" ? 1 : 0);
 
-/** A missile exploded at `point` with this blast radius. */
+/** A missile exploded at `point` with this blast radius, and hit nothing. */
 export function explosionCue(
   flight: FlightState,
   owner: MissileOwner,
@@ -92,12 +95,13 @@ export function explosionCue(
   }
 }
 
-/** A rock or other object that a missile damages has no hit cue of its own. */
-export function missileHit(flight: FlightState, object: SpaceObject): void {
-  (flightAudio(flight).missileHits ??= []).push(object.id);
+/** An enemy's missile struck a rock or other object at `point`. */
+export function rockStruckCue(flight: FlightState, point: Vec): void {
+  if (audible(flight, point)) {
+    flightAudio(flight).rockStruck = true;
+  }
 }
 
-/** A pop that a missile causes has the explosion cue instead. */
 export function minePopCue(flight: FlightState, point: Vec): void {
   if (audible(flight, point)) {
     flightAudio(flight).minePop = true;

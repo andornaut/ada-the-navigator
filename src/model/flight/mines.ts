@@ -17,7 +17,7 @@ interface MineStrike {
     amount: number,
     radius: number,
     at: Vec,
-    struck: null,
+    struck: "mine" | null,
     flight: FlightState,
     events: FlightEvent[],
   ) => void;
@@ -116,6 +116,7 @@ export function strikeMines(
     ) {
       shot.hitIds.push(mine.id);
       mine.end = { age: 0, kind: "pop" };
+      minePopCue(flight, mine);
       if (shot.blast !== undefined) {
         const contact = outlineContact(
           MINE_PARTS,
@@ -126,9 +127,7 @@ export function strikeMines(
         const at = contact
           ? impactSurface({ contact, projected: false, radius: shotRadius(shot) }, shot)
           : shot;
-        blast(content, shot.damage, shot.blast, at, null, flight, events);
-      } else {
-        minePopCue(flight, mine);
+        blast(content, shot.damage, shot.blast, at, "mine", flight, events);
       }
       if (!shot.piercing) {
         shot.life = 0;
