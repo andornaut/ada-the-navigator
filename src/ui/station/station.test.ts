@@ -2026,7 +2026,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     expect(choose).not.toHaveBeenCalled();
   }
 
-  f.press(f.button("What's happening to the ships?"));
+  f.press(f.button("Are the ships all right?"));
   expect(f.panel.showLine).toHaveBeenLastCalledWith(
     "Wick",
     "They keep getting lost. It must be Archie's drones. Everyone is scared to fly.",
@@ -2043,13 +2043,11 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   const labels = () => [...f.panel.choices.children].map((row) => row.getAttribute("aria-label"));
   const read = [
     "What do beacons do?, Topic completed",
-    "What's happening to the ships?, Topic completed",
+    "Are the ships all right?, Topic completed",
   ];
   expect(labels()).toEqual(read);
-  expect(f.button("What's happening to the ships?").classList.contains("ada-story-route")).toBe(
-    false,
-  );
-  f.press(f.button("What's happening to the ships?"));
+  expect(f.button("Are the ships all right?").classList.contains("ada-story-route")).toBe(false);
+  f.press(f.button("Are the ships all right?"));
   f.press(f.button("Next"));
   f.press(f.button("Next"));
   f.press(f.button("Done"));
@@ -2065,7 +2063,9 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "Greeting",
   );
   expect(f.doc.activeElement).toBe(f.action("open-shop"));
+  expect(talk.getAttribute("aria-current")).toBe("false");
   f.press(talk);
+  expect(talk.getAttribute("aria-current")).toBe("page");
   expect(labels()).toEqual(read);
   expect(f.button("Previous")).toBeUndefined();
 });

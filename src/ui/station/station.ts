@@ -1240,10 +1240,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       parts.frame.hidden = id !== view;
     }
     for (const [id, button] of menuButtons) {
-      button.setAttribute(
-        "aria-current",
-        (id === "talk" ? "card" : id) === view ? "page" : "false",
-      );
+      // The keeper's welcome shares the card with Talk and belongs to no service.
+      const current = id === "talk" ? view === "card" && talkOpen : id === view;
+      button.setAttribute("aria-current", current ? "page" : "false");
     }
     const parts = views[view];
     placeMenu(parts);

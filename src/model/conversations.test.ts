@@ -2396,7 +2396,7 @@ describe("Use copy resolution", () => {
     const run = new InteractionConversation();
     run.show(interactionCopy({ galaxy: 5, progress: { stage: 0 } }, arrival), arrival);
     run.advance();
-    expect(run.topicExitLabel).toBe("What's happening to the ships?");
+    expect(run.topicExitLabel).toBe("Are the ships all right?");
     expect(run.topics.map(({ label }) => label)).toEqual(["What do beacons do?"]);
     expect(run.canSkip).toBe(false);
     run.topicAction("beacon-purpose")();
@@ -2416,7 +2416,7 @@ describe("Use copy resolution", () => {
     run.previous();
     run.previous();
     run.previous();
-    expect(run.topicExitLabel).toBe("What's happening to the ships?");
+    expect(run.topicExitLabel).toBe("Are the ships all right?");
     expect(run.completedTopic("beacon-purpose")).toBe(true);
   });
 

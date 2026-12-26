@@ -1624,7 +1624,7 @@ describe("Station Talk task glyph", () => {
       readTopics: (panel, read) => model.readStationTopics(panel, read),
     }));
 
-    button("What's happening to the ships?").click();
+    button("Are the ships all right?").click();
     button("Next").click();
     expect(model.state.progress[5].stage).toBe(0);
     button("Next").click();
@@ -1632,7 +1632,7 @@ describe("Station Talk task glyph", () => {
     expect(model.state.progress[5].stage).toBe(1);
     button("Done").click();
 
-    const story = button("What's happening to the ships?");
+    const story = button("Are the ships all right?");
     expect(story.getAttribute("aria-label")).toContain("Topic completed");
     expect(story.className).not.toContain("ada-story-route");
     button("What do beacons do?").click();

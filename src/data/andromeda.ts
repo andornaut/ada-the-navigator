@@ -100,7 +100,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         text: "They guide ships between the settlements.",
       },
     ],
-    topicExit: { label: "What's happening to the ships?", target: "ships" },
+    topicExit: { label: "Are the ships all right?", target: "ships" },
   },
   confession: {
     lines: [
