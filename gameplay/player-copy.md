@@ -36,12 +36,14 @@ only when both the current page and its immediate next page show Next. Skip
 follows the whole continuation across scene boundaries and stops for an
 unresolved material choice.
 
-Every space Use interaction, Dock included, opens the conversation card. The conversation's PARTY heading names the person or group Ada is
-addressing. Each line has its own speaker name and portrait, including Ada,
-Astra and Penny when they speak. A PARTY heading never attributes every line to
-that party. Narration remains unattributed. A completed optional thread returns
-to its original topic list, where every topic remains available. Skip reaches
-the existing outcome once when no material choice remains pending.
+Every space Use interaction, Dock included, opens the conversation card. The
+conversation's PARTY heading names the person or group Ada is addressing. Each
+line has its own speaker name and portrait, including Ada, Astra and Penny when
+they speak. A PARTY heading never attributes every line to that party. Narration
+remains unattributed. Every completed thread, the story option's included, returns
+to its topic list, where every thread remains available ([Returning to the topic
+list](rules.md#returning-to-the-topic-list)). Skip reaches the existing outcome
+once when no material choice remains pending.
 
 In-flight chatter and drone/Admiral broadcasts remain in the small conversation
 box with touch dismissal. Automatic gate and battle reactions below stay chatter;
@@ -1151,6 +1153,18 @@ galaxy, in the in-flight box:
 | Cartwheel | Mica has friends at the hub now. Let's go home and see yours. Press {useIcon} when you're ready.      |
 | Phantom   | We found every last disk. Let's go home, Ada. Press {useIcon} when you're ready.                      |
 
+## End screens
+
+When a conversation puts a carried item aboard, its story option's thread ends on
+one added page, spoken by Astra, after the last authored line and any choice
+([Returning to the topic list](rules.md#returning-to-the-topic-list)):
+
+| Conversation | End screen                                                     |
+| ------------ | -------------------------------------------------------------- |
+| `1.grower`   | "The food is aboard. Let's take it to the workshop."           |
+| `1.workshop` | "The tool kit is aboard. Let's take it to the salvagers."      |
+| `1.salvager` | "The spare parts are aboard. Let's take them to the workshop." |
+
 ## Repeated mechanical Use briefs
 
 PARTY is Astra when the interaction has no person to address. Show Astra's
@@ -1879,15 +1893,16 @@ or replay rewards.
 - Use actions, each the disc's accessible name: Talk, Deliver, Deposit, Tow,
   Dock, Scan, Quest details, and Use for any other interaction. Each draws its
   own symbol, except Quest details, which draws the generic Use ring and dot. Available real actions, including repeatable Dock, take priority.
-- Dialogue buttons follow the shared [navigation rules](rules.md#dialogue-navigation).
-  Next advances a linear page with a single forward choice. For multiple options,
-  write descriptive questions, responses or actions. Reserve Next, Previous
-  and Skip for navigation and use a descriptive label in place of Continue.
-  A topic list's exit names the next beat, such as taking the pilot's seat or
-  asking how to reach the Eye. In Station Talk, a page with Previous or Next offers
-  at most two choices, its exit included; a page with neither offers at most three. Questions never gate the exit. A quest icon
-  identifies a choice that advances the quest. A checkmark identifies a fully
-  read thread during this visit. Keep the question text and communicate both
+- Dialogue buttons follow the shared [navigation
+  rules](rules.md#dialogue-navigation). Next advances a linear page with a single
+  forward choice. For multiple options, write descriptive questions, responses or
+  actions. Reserve Next, Previous and Skip for navigation and use a descriptive
+  label in place of Continue. A topic list's exit names the next beat, such as
+  taking the pilot's seat or asking how to reach the Eye. In Station Talk, a page
+  with Previous or Next offers at most two choices, its exit included; a page with
+  neither offers at most three. Questions never gate the exit. A quest icon
+  identifies a choice that advances the quest. A checkmark identifies a fully read
+  thread, the story option's included. Keep the question text and communicate both
   meanings accessibly.
 - In active activity dialogue, "Keep activity" closes the dialogue and retains
   the activity.

@@ -313,35 +313,70 @@ the conditions gets the line on its next flight in that galaxy.
 
 ### Dialogue navigation
 
-On Earth and in space, Next opens another dialogue page. Use Done for a
-generic final action that closes the conversation. Keep authored action labels
-such as Take the holodisk on the actions they describe.
-Show Previous only when a preceding page exists, including at topic lists and
-internal forks reached from that page. A topic list on a conversation's opening page
-never shows Previous, also when Ada returns to it from a topic, so it keeps
-room for up to three choices in Station Talk. Previous goes to the current
-page's parent in the conversation, the page that leads to it, never simply to
-the last page shown. A topic answer's parent is its topic list; a topic list's
-parent is the page before the line that introduces it, so a list on the opening
-page has none. Where branches rejoin, the parent is the branch page Ada came
-through. After Ada returns to a topic list, Previous from it never reaches the
-topic answer she left. Previous leaves applied outcomes intact. The navigation
-row sits at the bottom. Next or Done is primary at the right edge. Previous is
-secondary at the left edge.
+On Earth and in space, Next opens another dialogue page. Use Done for a generic
+final action that closes the conversation, or that returns to its topic list
+([Returning to the topic list](#returning-to-the-topic-list)). Keep authored
+action labels such as Take the holodisk on the actions they describe. Show
+Previous only when a preceding page exists, including at topic lists and internal
+forks reached from that page. A topic list on a conversation's opening page never
+shows Previous, also when Ada returns to it from a topic, so it keeps room for up
+to three choices in Station Talk. Previous goes to the current page's parent in
+the conversation, the page that leads to it, never simply to the last page shown.
+A topic answer's parent is its topic list; a topic list's parent is the page
+before the line that introduces it, so a list on the opening page has none. Where
+branches rejoin, the parent is the branch page Ada came through. After Ada returns
+to a topic list, Previous from it never reaches the topic answer she left.
+Previous leaves applied outcomes intact. The navigation row sits at the bottom.
+Next or Done is primary at the right edge. Previous is secondary at the left edge.
 
 Show Skip separately at the top right only when both the current page and its
 immediate next page show Next. Skip can pass optional dialogue and stops at an
 unresolved material choice for the player to answer.
 
-On pages with multiple options, show descriptive authored questions, responses
-or actions in place of Next. Reserve Next, Previous and Skip for navigation.
-Use descriptive option labels in place of Continue and the generic Ask more.
-When topics are optional, offer a named action to resume the main conversation.
-A topic list appears on the page of the line that introduces it, in place of
-Next, never on a following page. No new page repeats the line shown on the page
-before it; only returning to a topic list shows its line again.
-A completed optional thread returns to its original topic list with every topic
+On pages with multiple options, show descriptive authored questions, responses or
+actions in place of Next. Reserve Next, Previous and Skip for navigation. Use
+descriptive option labels in place of Continue and the generic Ask more. When
+topics are optional, offer a named action, the story option, to resume the main
+conversation. A topic list appears on the page of the line that introduces it, in
+place of Next, never on a following page. No new page repeats the line shown on
+the page before it; only returning to a topic list shows its line again. A
+completed optional thread returns to its original topic list with every topic
 still selectable. Players reach internal forks by following their thread.
+
+#### Returning to the topic list
+
+In space, a conversation with a topic list always comes back to it, so Ada can
+read every thread, and read it again. Earth scenes and boarding pages keep their
+own flow:
+
+- The main conversation is the story option's thread. It runs from the story
+  option to its end screen, through any choice or named action on the way and any
+  following page that has no topic list of its own.
+- The end screen is the thread's last page. When the conversation puts a carried
+  item aboard, it is that item's [end screen line](player-copy.md#end-screens);
+  when it gives a holodisk, it is the last page of the holodisk scene. Otherwise
+  it is the last authored line. A topic answer ends on its own last line, with no
+  added page.
+- Done on the end screen returns to the topic list. The story option then shows a
+  checkmark, as a finished topic does. It keeps its place, stays selectable and
+  loses the story tint and quest icon.
+- The conversation's outcome commits once, when its end screen first shows, or at
+  the choice or named action that applies it now. Leaving from then on loses
+  nothing.
+- Reading the story option again shows the same pages and end screen. It applies
+  no outcome, award, sound or scene effect again. It passes over a choice already
+  made and keeps its answer. A holodisk's end screen shows its memory line without
+  inserting the disk again.
+- A named action that opens a conversation with its own topic list moves Ada to
+  that list, and Done returns there. Previous still leads back to the earlier
+  list, where the story option is checked.
+- Ada leaves with X, another service tab or Undock. The topic list has no Done.
+
+At a station with services, the Talk tab keeps the last finished story
+conversation, with its checkmarks, until a newer one is due there. It stays across
+undocking, flights and Continue; Restart clears it. While nothing in it is due, it
+does not take focus on docking, tint the tab or offer Talk in flight. A standalone
+conversation in space ends when Ada closes it.
 
 ### Earth scenes
 
@@ -515,33 +550,32 @@ Dock opens the station and keeps the held activity and its cargo. Apply the
 normal docking checks and refusal feedback.
 
 A quest icon identifies a choice that advances the quest. Every choice on the
-route to the conversation's quest outcome, including a topic list's named
-action that resumes it, also takes the story tint on its button face; optional
-topics stay neutral, and Undock keeps the primary style. A conversation that
-completes a quest step whose reward the same place can give carries straight
-into the reward handover; Ada never needs a second conversation there to
-collect it. Close and Skip reach that outcome too. A checkmark identifies
-a thread read to its end during this visit. Backing out partway leaves it
-unchecked. Checked threads remain selectable. Checkmarks persist across page
-turns and station screens, and reset on undock or when Ada closes a standalone
-conversation. X is the Close control. Skip reaches the existing outcome once
-when no material choice remains pending.
-The card's outer edges stay inside the actual game viewport intersected with
-device-safe insets, including on wide phones. Backgrounds and dimming may bleed
-beyond it.
-Normal Dock opens the Station welcome with the keeper paragraph and available
-services. [Stations](economy.md#stations) describes the welcome and services.
-At a station with services, its conversation opens in the Talk tab, which
-comes first among the service tabs and takes focus when Ada docks. Moving
-between Talk and the other service tabs keeps the conversation's page, history
-and read checkmarks. Undock resets them, and the conversation's outcomes commit
-once. A place without services, such as an outpost or settlement, keeps the
-standalone conversation card.
-Conversations use brief essential exchanges with optional
+route to the conversation's quest outcome, including the story option until it is
+checked, also takes the story tint on its button face; optional topics stay
+neutral, and Undock keeps the primary style. A conversation that completes a quest
+step whose reward the same place can give carries straight into the reward
+handover; Ada never needs a second conversation there to collect it. Close and
+Skip reach that outcome too. A checkmark identifies a thread read to its end
+during this visit. Backing out partway leaves it unchecked. Checked threads remain
+selectable. Checkmarks persist across page turns and station screens. They reset
+on undock, except in a finished story conversation the Talk tab keeps ([Returning
+to the topic list](#returning-to-the-topic-list)), and when Ada closes a
+standalone conversation. X is the Close control. Skip reaches the existing outcome
+once when no material choice remains pending. The card's outer edges stay inside
+the actual game viewport intersected with device-safe insets, including on wide
+phones. Backgrounds and dimming may bleed beyond it. Normal Dock opens the Station
+welcome with the keeper paragraph and available services.
+[Stations](economy.md#stations) describes the welcome and services. At a station
+with services, its conversation opens in the Talk tab, which comes first among the
+service tabs and takes focus when Ada docks. Moving between Talk and the other
+service tabs keeps the conversation's page, history and read checkmarks. Undock
+resets the page and history, and the conversation's outcomes commit once. A place
+without services, such as an outpost or settlement, keeps the standalone
+conversation card. Conversations use brief essential exchanges with optional
 questions about character and culture (see [Player copy](player-copy.md)).
 In-flight chatter, drone warnings and the Admiral's broadcasts stay in the small
-in-flight box, and that box and notices never pause play (see
-[Astra and Penny in flight](#astra-and-penny-in-flight)).
+in-flight box, and that box and notices never pause play (see [Astra and Penny in
+flight](#astra-and-penny-in-flight)).
 
 Shop and Jobs open from the Station welcome and return to it. Pause,
 Settings and the Map keep their layout.
