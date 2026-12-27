@@ -1,13 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { ENEMY_AIM, enemyDefinition, volleyErrorRadians } from "../data/enemyCatalog.ts";
+import {
+  ENEMY_AIM,
+  enemyDefinition,
+  enemyFireInterval,
+  volleyErrorRadians,
+} from "../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { definitionSpeed, npcWeaponAt, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { PHANTOM_TUNING } from "../data/phantom.ts";
+import {
+  definitionSpeed,
+  npcWeaponAt,
+  WEAPON_CATALOG,
+  WEAPON_REACH,
+} from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import { rotatePhantomAllies, stepPhantomAllies } from "./phantom/allies/index.ts";
+import { allyWeapon, rotatePhantomAllies, stepPhantomAllies } from "./phantom/allies/index.ts";
 import type { GalaxyProgress } from "./types.ts";
 const progress: GalaxyProgress = {
   charted: [],
@@ -135,5 +146,29 @@ describe("actual projectile launch integration", () => {
     expect(Math.min(...leads)).toBeGreaterThanOrEqual(-spread);
     expect(Math.max(...leads)).toBeGreaterThan(spread);
     expect(leads.some((angle) => Math.abs(angle) <= spread)).toBe(true);
+  });
+
+  it("fires an ally at half an enemy's damage and rate, at a target in its reach", () => {
+    const { ally, flight, target } = allied();
+    const still = { accelerationSeconds: 1e9, maxSpeed: 1 };
+    const [object] = flight.objects;
+    const fires = () => {
+      Object.assign(ally, { fireIn: 0, velocity: { x: 0, y: 0 }, x: 0, y: 0 });
+      return stepPhantomAllies(still, 0.001, flight, [ally]);
+    };
+    object!.x = WEAPON_REACH.ada.laser + 1;
+    object!.y = 0;
+    expect(fires()).toEqual([]);
+    object!.x = WEAPON_REACH.ada.laser - 1;
+    const [shot] = fires();
+    const enemy = npcWeaponAt("laser", shot!.level);
+    expect(allyWeapon(shot!)).toEqual({ ...enemy, damageRatio: enemy.damageRatio / 2 });
+    expect(ally.fireIn).toBeCloseTo(2 * enemyFireInterval(flight.galaxy, shot!), 9);
+    // Never a capital, nor a target beyond the roaming distance from Ada.
+    target.archetype = "capital";
+    expect(fires()).toEqual([]);
+    target.archetype = "retaliator";
+    flight.player = { x: -PHANTOM_TUNING.allyRoam, y: 0 };
+    expect(fires()).toEqual([]);
   });
 });

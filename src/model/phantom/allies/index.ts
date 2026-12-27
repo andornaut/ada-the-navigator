@@ -5,7 +5,12 @@ import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
 import type { GalaxyNumber, Vec, WeaponLevel } from "../../../data/types.ts";
-import { definitionSpeed, npcWeaponAt } from "../../../data/weaponCatalog.ts";
+import {
+  definitionSpeed,
+  npcWeaponAt,
+  WEAPON_REACH,
+  type WeaponDefinition,
+} from "../../../data/weaponCatalog.ts";
 import { distance, rotate, subtract } from "../../../lib/index.ts";
 import {
   aimDrift,
@@ -46,6 +51,15 @@ export interface AllyFire {
   weapon: "laser";
   level: WeaponLevel;
 }
+type AllyWeapon = Pick<AllyFire, "level" | "weapon">;
+/** An ally's weapon: an enemy's at that level, at the ally share of its damage. */
+export function allyWeapon({ level, weapon }: AllyWeapon): WeaponDefinition {
+  const definition = npcWeaponAt(weapon, level);
+  return { ...definition, damageRatio: definition.damageRatio * T.allyDamage };
+}
+/** Seconds between an ally's shots: an enemy's interval in the galaxy at the ally share of its rate. */
+const allyInterval = (galaxy: GalaxyNumber, weapon: AllyWeapon): number =>
+  enemyFireInterval(galaxy, weapon) / T.allyFireRate;
 interface AllyTarget {
   readonly object: SpaceObject;
   /** The point on it the ally aims at. */
@@ -74,19 +88,19 @@ function targetHistory(dt: number, ally: PhantomAlly, object: SpaceObject): Velo
  */
 function allyAim(
   galaxy: GalaxyNumber,
-  shot: Pick<AllyFire, "level" | "weapon">,
+  shot: AllyWeapon,
   ally: PhantomAlly,
   target: Vec,
   history: readonly VelocitySample[],
 ): Vec {
   const aim = ENEMY_AIM.aim[ROUTE_POSITION[galaxy]];
-  const round = volleyRound(enemyFireInterval(galaxy, shot), 0, ally.jumpAge);
+  const round = volleyRound(allyInterval(galaxy, shot), 0, ally.jumpAge);
   const { error, mode } = volleyAim(aim, ally.id, shot.weapon, round, 0);
   const velocity =
     mode === "lead" || mode === "trend"
       ? windowVelocity(ENEMY_AIM.modeWindowSeconds[mode], history)
       : { x: 0, y: 0 };
-  const speed = definitionSpeed(npcWeaponAt(shot.weapon, shot.level));
+  const speed = definitionSpeed(allyWeapon(shot));
   const point = leadPoint(ally, target, velocity, speed, aimSkill(aim, ally.id), {
     launch: ally.velocity,
   });
@@ -188,15 +202,20 @@ function liveEnemy(object: SpaceObject): boolean {
     !object.enemy?.fleeing
   );
 }
+/**
+ * What an ally fights: a live enemy within its roaming distance of Ada, never a capital. A chaser
+ * takes the nearest heavy's nearest weapon mount and, with no heavy there, fights as an escort.
+ */
 function targetFor(ally: PhantomAlly, flight: FlightState): AllyTarget | undefined {
   const enemies = flight.objects
-    .filter(liveEnemy)
+    .filter(
+      (object) =>
+        liveEnemy(object) &&
+        object.enemy!.archetype !== "capital" &&
+        distance(object, flight.player) <= T.allyRoam,
+    )
     .sort((a, b) => distance(a, ally) - distance(b, ally));
-  if (ally.behavior === "escort") {
-    const object = enemies.find((enemy) => distance(enemy, flight.player) <= T.allyIntercept);
-    return object && { object, point: object };
-  }
-  for (const object of enemies) {
+  for (const object of ally.behavior === "chase" ? enemies : []) {
     const state = object.enemy!;
     const definition = enemyDefinition(flight.galaxy, state.archetype, object.id);
     const weapons = definition.hardpoints.filter(
@@ -219,7 +238,8 @@ function targetFor(ally: PhantomAlly, flight: FlightState): AllyTarget | undefin
       return { object, point: points[0]! };
     }
   }
-  return undefined;
+  const nearest = enemies[0];
+  return nearest && { object: nearest, point: nearest };
 }
 /** Allies live outside collision and targeting object lists; the engine owns their projectiles. */
 export function stepPhantomAllies(
@@ -261,7 +281,12 @@ export function stepPhantomAllies(
         y: ally.velocity.y / Math.hypot(ally.velocity.x, ally.velocity.y),
       };
     }
-    if (target && history && !ally.fireIn) {
+    if (
+      target &&
+      history &&
+      !ally.fireIn &&
+      distance(ally, target.point) <= WEAPON_REACH.ada.laser
+    ) {
       const weapon = { level: enemyWeaponLevel(flight.galaxy), weapon: "laser" } as const;
       shots.push({
         ...weapon,
@@ -270,7 +295,7 @@ export function stepPhantomAllies(
         from: { x: ally.x, y: ally.y },
         velocity: { ...ally.velocity },
       });
-      ally.fireIn = enemyFireInterval(flight.galaxy, weapon);
+      ally.fireIn = allyInterval(flight.galaxy, weapon);
     }
   }
   return shots;
