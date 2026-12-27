@@ -1165,7 +1165,8 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   roaming distance below from her: it drops a target that leaves it and returns to
   its slot. It fires once its reach covers its target.
 - **Targets:** an ally never targets a capital, the flagship included, so Ada
-  fights those herself. A stray ally shot that meets one still counts.
+  fights those herself. Nor does it target a `retaliator` that nothing has provoked.
+  A stray ally shot that meets either still counts.
 - **`escort`:** escorts share a ring around Ada, their slot centres at least the
   ring margin below beyond her drawn ship and wider as more escorts join, so
   neighbouring escorts' drawn ships stay at least the escort gap below apart.
@@ -1206,10 +1207,10 @@ first time in the game that allies fly with her. They follow every rule in
 [Finale allies](#finale-allies) for safety, look, fire, targets and roaming, with
 Cartwheel's weapon level. The differences are below.
 
-| Ally               | Behaviour | Joins                |
-| ------------------ | --------- | -------------------- |
-| Mica's mining ship | `escort`  | Always               |
-| Pip's courier ship | `escort`  | Once Ada has met Pip |
+| Ally               | Behaviour | Joins                                      |
+| ------------------ | --------- | ------------------------------------------ |
+| Mica's mining ship | `escort`  | Always                                     |
+| Pip's courier ship | `escort`  | Once Pip has confessed to Ada in Andromeda |
 
 - **Free:** they need no project and no repeatable activity. They count for no
   achievement and do not make either of them a finale ally.
@@ -1221,7 +1222,8 @@ Cartwheel's weapon level. The differences are below.
 - **Leaving early:** they jump out without a farewell when the carrier gives up and
   turns home, or when the flight ends. The boss hull meter hiding during a chase does not
   send them away. They jump in again whenever the carrier engages her again.
-- **Continue:** a save made during the fight keeps them in it.
+- **Continue:** a save made during the fight keeps them in it. After a save made during
+  the farewell, its lines count as heard and they jump out at once.
 - **Mica's ship at the hub:** it is not drawn there while it flies with Ada.
 - **Lines:** the [arrival and farewell lines](player-copy.md#captain-claim-and-outrigger-carrier)
   play once per save.
