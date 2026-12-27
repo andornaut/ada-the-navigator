@@ -9,7 +9,8 @@ updated: 2026-12-25
 The local map charts the current galaxy: the area within sensing range of where Ada has flown, the
 places in it and any place a quest has revealed. The galaxy map moves her between galaxies and
 Earth. Off-screen targets show a marker at the edge of the game area, with `?` until Ada has seen
-them. Penny senses nearby points of interest, and Scan charts a landmark.
+them, except an unseen enemy in radar range, which shows its enemy marker at once. Penny senses
+nearby points of interest, and Scan charts a landmark.
 [Rules](../../gameplay/rules.md#flight-and-combat) and
 [target markers](../../gameplay/quests.md#unified-target-markers) hold the details.
 
@@ -59,6 +60,8 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
   objective of exactly one active task; otherwise it pins the place. Track in a task's Details follows
   the task wherever its objective is (ada-0703, ada-0720, ada-0737,
   [track a point](../../gameplay/quests.md#track-a-point-from-the-local-map)).
+- The local map has no general Quests button. Quest and Job actions belong to the selected point, and
+  the full list opens from Pause (ada-0712, [place panel](../../src/ui/map/mapPanelTree.ts)).
 - When an active task's objective is completed at a tracked place, the track moves to that task's
   next stop. Progress on another task leaves the track alone (ada-0703,
   [tracked quest objective](../../gameplay/quests.md#tracked-quest-objective)).

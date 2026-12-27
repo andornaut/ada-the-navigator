@@ -112,8 +112,9 @@ hold the values.
 - Swarm craft, fighters, interceptors and retaliators turn their nose to Ada while they fight her,
   and fire only from it. Frigates and capitals face their travel, even with their fixed front guns,
   and their turrets aim on their own (ada-0394, [physics](../../gameplay/ships.md#physics)).
-- Enemies avoid scenery by predicting their drawn hull along a few courses. Steering clearance does
-  not enlarge the collision shape (ada-0121,
+- Near the view, enemies steer around live rocks and traveling debris only. Steering predicts a few
+  courses and compares circles round the ship and the rock, each at its farthest drawn reach.
+  Collisions still use the drawn shapes (ada-0121,
   [obstacle clearance](../../gameplay/ships.md#obstacle-clearance)).
 - The cost of steering prediction is bounded and does not grow with a smaller time step (ada-0112).
 - Moving rocks are avoided at their predicted position, taken along a straight line (ada-0381,

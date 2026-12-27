@@ -33,6 +33,8 @@ deploys the site. [Development](../reference/development.md) and
 - The routine tests have a time limit, so cover a variation with a unit test and keep one integration
   test for each important connection between modules (ada-0665, ada-0735,
   [container profile](../reference/development.md#container-profile-and-ci)).
+- The hosted `Test` time varies with runner speed, by a factor of 1.2 to 1.3. Splitting the job into
+  shards was deferred, because it departs from the workflow that all the games share (ada-0793).
 - The local delivery gate runs only the type check and the boot tests. The full tests, lint and build
   run in the hosted checks, which must pass before the deployment (ada-0758,
   [delivery gate](../reference/delivery.md#delivery-gate)).

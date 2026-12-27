@@ -106,6 +106,9 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
 - The loading bar shows only for work the player waits for or an update being staged. It fills when
   progress is known, travels when it is not and is absent when idle (ada-0066,
   [phone](../../src/README.md#phone)).
+- Beside the build label, Settings shows Game Kit's graphics status with an action that copies
+  diagnostics, as in the sibling games. It refreshes when Settings opens and when the WebGL context
+  is lost or restored (ada-0571, [settings](../../src/ui/settings/settings.ts)).
 - Measure the page's elements only when something is placed, and again only after a change that can
   move them. A script animation that moves one must be passed to `trackFootprintMotion` (ada-0325,
   [marker footprints](../../src/ui/markerFootprints.ts)).

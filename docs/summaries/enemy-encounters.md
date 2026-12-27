@@ -20,11 +20,14 @@ and fight is in [flight and combat](flight-and-combat.md), and
   packs and hostile stations are retained, and one that streams out during a chase is stored
   settled at home (ada-0484,
   [persistence](../../gameplay/rules.md#persistence-and-regeneration)).
+- No member of a rolled ambient group is placed within two chunks of Ada, so a group does not appear
+  in view (ada-0484, [world generation code](../../src/model/flight/worldGeneration.ts)).
 - Enemies fire the shared weapons at one level per galaxy pair, without a roll. Weapons that only
   enemies have stay at level 1 (ada-0485,
   [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - Enemy engines are level 1 in Sunflower and Whirlpool and level 2 from Needle on. The level 2
-  multipliers derive from Ada's engine table, so tuning her engine also tunes enemies (ada-0501,
+  multipliers are fixed, so tuning Ada's engine does not change them. Only the fighter's level 2
+  acceleration reads her engine table (ada-0501,
   [enemy engine levels](../../src/data/enemyEngineLevels.ts)).
 - An ambient capital flies the boss hull of a galaxy Ada has already met, or in Phantom also
   Phantom's own, so it never looks like a boss still to come. Its hull points and weapon count come

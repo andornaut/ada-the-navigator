@@ -95,5 +95,8 @@ the jobs.
   [donations](../../gameplay/economy.md#donations)).
 - When a project's price rises, a completed one stays funded and an earlier partial donation counts at
   face value toward the new price (ada-0551, [donations](../../gameplay/economy.md#donations)).
-- Credits and debits carry a sign where the text reports a change to the balance. Prices, quotes and
-  amounts a speaker gives in a sentence do not (ada-0558, ada-0561, ada-0620).
+- An amount carries a sign where the text reports a change to the balance, and on the board: a job
+  shows plus its reward and an unpaid project minus its price. Shop prices, and amounts a speaker
+  gives in a sentence, have no sign (ada-0558, ada-0561, ada-0620, ada-0700,
+  [shop rows](../../src/ui/station/stationShopTree.ts),
+  [job rows](../../src/ui/station/stationJobsTree.ts)).

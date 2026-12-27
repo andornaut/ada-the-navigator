@@ -18,6 +18,8 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
 
 - Geography and enemies have separate identities: geography persists across entries and a fresh
   entry resets the enemies (ada-0120).
+- Each kind of seeded decision draws from its own named stream, so changing one kind's draws does not
+  shift the others (ada-0393, [spawn planner](../../src/model/spawn/planner/index.ts)).
 - Measure every distance with the shared wrapped geometry, which goes the short way across the seam
   (ada-0104, [flight topology](../../src/model/world/flightTopology.ts)).
 - Ordinary chunk contents regenerate. Notable objects, a compact record of visited chunks and the
@@ -44,6 +46,10 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
   places its steps join. A place that `STORY_PLACES` lists under `own` keeps its own placement, and
   the others keep their distance from it (ada-0487, [story places](../../src/data/storyPlaces.ts),
   [aboard](../../gameplay/rules.md#aboard-and-the-galaxy-map)).
+- When no position fits a later story place, it keeps its ordinary site even if that breaks the
+  spacing. Phantom's flagship likewise keeps its far-side point (ada-0487,
+  [destination placement](../../src/model/flight/destinationPlacement.ts),
+  [Phantom chapter](../../src/model/phantom/chapter.ts)).
 
 ### Rocks and pickups
 
@@ -69,7 +75,7 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
   [spawn targets](../../gameplay/rules.md#spawn-targets)).
 - The share of crystal rocks comes from `ordinary.share` in Art's asteroid catalog alone (ada-0486,
   [asteroid catalog](../../src/data/asteroidCatalog.ts)).
-- A chunk holds at most one discovery cache. A cache has no marker or map chip (ada-0482,
+- A chunk holds at most one discovery cache. A cache has no map chip or edge marker (ada-0482,
   [marker state](../../gameplay/quests.md#marker-state-and-presentation)).
 - Near Ada's view, a moving asteroid ricochets off other asteroids, and a struck still one drifts
   and comes to rest where it settles. Farther out they pass through each other (ada-0378,
@@ -80,6 +86,8 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
 - A piece of a debris river stays solid past its current's end and is recycled only outside the view.
   If its end must be visible, it breaks apart and stops colliding at the break (ada-0743,
   [Whirlpool](../../gameplay/rules.md#galaxy-two-whirlpool-whale-family)).
+- A destroyed river piece pays nothing and stays gone for that flight, through Continue too. A new
+  flight has it again (ada-0745, [debris motion](../../src/model/flight/debrisMotion.ts)).
 - Whirlpool's currents carry Ada, ordinary asteroids and small enemy craft, but no pickup, which only
   the tractor beam moves. Larger ships and the rocks around Marlo do not drift. The drift adds to a
   body's own motion. Ada's stops at the current's edge, and a rock's fades after it (ada-0765,

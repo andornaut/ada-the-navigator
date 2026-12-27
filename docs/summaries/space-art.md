@@ -26,7 +26,9 @@ specifications.
   those that are neither marked nor on display, or keeps them idle within a memory limit (ada-0322,
   [silhouettes](../../src/art/silhouettes.ts)).
 - A jump keeps its cover opaque and moving until the destination can draw, and other art can finish
-  loading in the live scene. The start-up splash is only for the app's launch and recovery (ada-0614,
+  loading in the live scene. The wait is limited (`MAX_ARRIVAL_HOLD_MS`): the cover then opens anyway,
+  so a renderer that does not report ready cannot trap the player. The start-up splash is only for
+  the app's launch and recovery (ada-0568, ada-0614, [jump overlay](../../src/ui/jumpOverlay.ts),
   [quantum jump](../../art/quantum-jump.md#cinematic-hyperspace)).
 - While a storybook page covers the game and shows no galaxy, the flight is not drawn, except during
   a jump. The story timer and saving go on (ada-0315, [scene](../../src/game/scene.ts)).
