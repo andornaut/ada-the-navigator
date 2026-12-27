@@ -112,8 +112,7 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
   from the centre, outside every glyph's reach (11.40 at most).
 - An identified hostile station shows `map-hostile-station` on the `threat`
   face, the same as its Map chip, even as a task's target.
-- An identified discovery cache shows `map-stardust`, the same as its Map
-  chip; the full-colour `icon-stardust-20` is not a mask.
+- A discovery cache has no edge marker.
 - Contrast: glyph ink is 12.43:1 on the `generic` face, 9.71:1 on `job`,
   7.01:1 on `project`, 9.14:1 on `story` and 4.95:1 on `threat`. On every
   field but Phantom the ink edge carries the badge and its pointer, 6.33:1 or

@@ -389,7 +389,6 @@ ring for the keep-clear calculation.
 | `ghostLight`     | Phantom's ghost light       | `map-ghost-light.svg`     | Ghost light  |
 | `echoShell`      | Phantom's echo shell        | `map-echo-shell.svg`      | Echo shell   |
 | `hostileStation` | A hostile station           | `map-hostile-station.svg` | Station      |
-| `stardust`       | An uncollected cache        | `map-stardust.svg`        | Not set      |
 | `job`            | A held job's own spot       | `map-job-<type>.svg`      | None         |
 
 | Task tint | Value     | Face of                                                 |
@@ -412,10 +411,8 @@ ring for the keep-clear calculation.
   `#65C9BF` face, whatever task it serves, and their edge marker is the same
   chip as a [target badge](space-palette.md#target-badges). A boss never takes
   a threat disc, the `threat` face or the holodisk symbol.
-- A discovery cache inside the explored area is a `stardust` chip,
-  `map-stardust` on its task tint face, until collected; its edge marker draws
-  the same glyph. Its name and type line are Gameplay's and not yet in
-  `gameplay/player-copy.md`.
+- A discovery cache has no Map chip and no edge marker
+  ([Rules](../gameplay/rules.md#pause)).
 - Unknown state: a target not yet identified shows `map-unknown`, a `?`, on
   its task tint face, else `generic`, with no place name, the same as its
   edge marker.
@@ -586,12 +583,13 @@ stem and leaves, unlike the sunstone's rays. The star nursery's full round
 holds pointed stars, unlike the rogue moon's crescent. The ghost light's two
 arcs flank a solid orb, unlike the holodisk's closed ring.
 
-`map-stardust` is the discovery cache's glyph: the four-point star of
+`map-stardust` has no use in the game: no chip or edge marker draws it. It is
+the four-point star of
 [`icon-stardust-20`](stardust.md#ui-icon) with its concave shoulders, as one
 ink silhouette. The tips are 2 px wide, the star spans 16 px on both axes
 (rows and columns 2 to 17) and the grid is symmetric under a quarter turn,
 reaching 8.06. `icon-stardust-20` is full colour under an ink outline, so it
-never serves as a mask; chips and edge markers draw `map-stardust`.
+never serves as a mask.
 
 ### Search area
 
