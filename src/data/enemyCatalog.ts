@@ -289,7 +289,8 @@ export function fightingRange(
 
 /**
  * The fire profile for a weapon at a level, the same on every enemy: the weapon's fan and
- * projectile at that level, its projectiles at the enemies' share of Ada's speed. enemyFireInterval sets the galaxy's cadence.
+ * projectile at that level, its projectiles at NPC_SHOT_SPEED_MULTIPLIER of Ada's speed.
+ * enemyFireInterval sets the galaxy's cadence.
  */
 export function enemyFire(mounted: MountedWeapon): FireProfile {
   const { weapon } = mounted;
