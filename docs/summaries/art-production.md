@@ -28,6 +28,9 @@ commands. The game reads the core manifest, one manifest per galaxy and the data
   [phone](../../src/README.md#phone)).
 - Raster, colour and build helpers come from the published Art Kit, so every game's generators draw
   identical pixels from one source (ada-0133).
+- Frames are packed into SVG sheets with frame data. No sheet side passes 2048 px, which the browser
+  smoke asserts WebGL supports; a set that does not fit is split (ada-0281,
+  [sheet grid](../../art/tools/sheet-grid.ts)).
 - The UI fonts hold the characters of the game's strings plus printable ASCII. A string with any
   other new character needs the font phase to run again, after the other art phases (ada-0284,
   [interface art](../../art/ui.md),
@@ -45,6 +48,13 @@ commands. The game reads the core manifest, one manifest per galaxy and the data
   sticks out (ada-0384, [station redesign](../../art/station-redesign.md#rules)).
 - Paints are colours applied to one shared geometry while the game runs. They do not alter
   collision, and no paint has frame files of its own (ada-0199, [ship](../../art/ship.md)).
+- A paint also sets an accent on the wing-tip caps. One ink keyline runs round Ada's hull and jets as
+  one shape, in flight and on the start screen (ada-0387, [ship](../../art/ship.md#keyline)).
+- Swarm craft, fighters and interceptors have no visible turret: their weapons are flush ports in the
+  hull, where their shots start (ada-0385, [enemy ships](../../art/enemy-redesign.md)).
+- A beacon, buoy or gate is drawn as the smallest member of its galaxy's station family. Needle's
+  ring gate is drawn true to its opening in the world, so passing it looks like what counts
+  (ada-0386, [friendly objects](../../art/friendly-redesign.md)).
 - Paint IDs stay when the shown name changes: `seafoam` is Obsidian and `graphite` is Crimson
   (ada-0196, ada-0429).
 - Ada's ship has 64 headings and enemy craft 16; enemy heading `k` faces ship heading `4k`

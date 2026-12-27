@@ -18,7 +18,10 @@ the jobs.
 
 - A station's stock does not depend on Ada's balance, ownership or ammunition. Bought gear is
   replaced at a docking after the restock time, if another offer is eligible; ammunition does not
-  sell out (ada-0130, [prices](../../gameplay/economy.md#prices)).
+  sell out, and a pack that would pass the cap fills to it at the full price (ada-0130, ada-0476,
+  [prices](../../gameplay/economy.md#prices)).
+- Every station offers Jobs, Trade and a Shop, so no galaxy depends on finding a certain kind of
+  station (ada-0493, [stations](../../gameplay/economy.md#stations)).
 - A trade applies both balances together or not at all (ada-0130,
   [exchange](../../src/model/exchange.ts)).
 - Voluntary travel keeps Ada's ore. A shield failure loses all of it that she has not deposited at
@@ -50,6 +53,15 @@ the jobs.
   [job types](../../gameplay/quests.md#job-types)).
 - Scanning a job lead posts it on the board of the nearest station Ada has discovered. It does not
   accept the job (ada-0369, [posted leads](../../gameplay/quests.md#posted-leads)).
+- The Jobs page shows at most four rows, and an offer that does not fit waits on the board. A held
+  job stays visible on every board of its galaxy, so Drop can always be reached (ada-0468,
+  [job board](../../gameplay/quests.md#job-board)).
+- A charted landmark pays once: through the survey job it completes, or as an unsold chart that
+  sells at the next docking in its galaxy, at any station (ada-0490,
+  [chart sales](../../gameplay/quests.md#chart-sales)).
+- The Projects tab appears only when the galaxy's projects unlock. Astra's relay and the keeper's
+  line then introduce them, each once in a save; a galaxy reset locks the projects and reopens both
+  (ada-0494, [donations](../../gameplay/economy.md#donations)).
 - Travel on the local map costs Stardust and is refused in danger or while Ada carries a job item or
   tows a craft. Leaving the galaxy is allowed outside danger while carrying or towing: a held item
   stays with its job, and a towed craft returns to where it was stranded (ada-0082, ada-0404,

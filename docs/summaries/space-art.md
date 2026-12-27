@@ -39,6 +39,8 @@ specifications.
   (ada-0054, [light field](../../src/art/lightField.ts), [galaxies](../../art/galaxies.md)).
 - Ada is drawn above every play object, under the shots and markers (ada-0069,
   [draw order](../../src/art/drawOrder.ts)).
+- A salvaged heavy draws opaque and greyed as one group. A translucent wreck read as lying over
+  another object (ada-0472, [salvaged dimming](../../art/heavies.md#salvaged-dimming)).
 - Reverse jets follow the requested movement, not the ship's drift
   ([flight and combat](../../gameplay/rules.md#flight-and-combat),
   [handling](../../src/model/flight/handling.ts)).
@@ -69,3 +71,7 @@ specifications.
   and Penny are (ada-0048, [aboard](../../gameplay/rules.md#aboard-and-the-galaxy-map)).
 - Ada's room keeps one framing and the light of its scene through a story run (ada-0092,
   [bedroom](../../src/ui/story/bedroom.ts)).
+- One camera frames every storybook scene: it centres the scene's subject box in the strip above the
+  run's tallest panel and stops where the picture would no longer cover the view. A subject without
+  columns centres the picture across (ada-0489, [story page](../../src/ui/layout/storyPage.ts),
+  [subject boxes](../../art/storybook.md#subject-boxes)).

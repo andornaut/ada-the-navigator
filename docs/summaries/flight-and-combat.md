@@ -63,6 +63,7 @@ hold the values.
 - Damage to an enemy ship goes to its hull only, also when a drawn mount is hit. Every mount of a
   frigate, capital, platform or station keeps firing until the hull is destroyed (ada-0466,
   [heavy hull and defeat](../../gameplay/ships.md#heavy-hull-and-defeat)).
+- A mount hidden behind its hull at some headings still fires (ada-0385).
 - In the finale battle, damage of any kind stops at the flagship's surrender threshold: it
   surrenders and is not destroyed (ada-0466,
   [Archie's flagship](../../gameplay/ships.md#archies-flagship)).
@@ -84,10 +85,18 @@ hold the values.
 
 - Enemies hold a preferred range. A chase ends at the home radius, after losing sight or when the
   pursuit clock runs out (ada-0373, [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
+- Each shared range, such as Talk, perception, home and simulation, is one constant in
+  `src/data/ranges.ts`, and a test compares them with the table in Rules. Change both together
+  (ada-0484, [ranges](../../gameplay/rules.md#ranges)).
 - A chasing enemy steers to where it last saw Ada, not to her hidden position (ada-0373,
-  [finite pursuit](../../gameplay/ships.md#finite-pursuit)). Captain Sounder's woken formation is
-  the exception: near the disk's site it knows where she is without sight of her
-  ([Captain Sounder](../../gameplay/quests.md#captain-sounder)).
+  [finite pursuit](../../gameplay/ships.md#finite-pursuit)). Three kinds of ship know where she is
+  without sight: one she hit in the last seconds, which may also fire; a boss in its fight, which
+  fires only on sight; and Captain Sounder's woken formation near the disk's site (ada-0492,
+  [observation and intents](../../gameplay/ships.md#observation-and-intents),
+  [Captain Sounder](../../gameplay/quests.md#captain-sounder)).
+- An engaged ship that loses sight of Ada at a rock's edge keeps its fight for a short grace and
+  reverses its circling side at a bounded rate. Without this it stalls and swings its nose at the
+  shadow's edge (ada-0469, [keep moving](../../gameplay/ships.md#keep-moving)).
 - Swarm craft, fighters, interceptors and retaliators turn their nose to Ada while they fight her,
   and fire only from it. Frigates and capitals face their travel, even with their fixed front guns,
   and their turrets aim on their own (ada-0394, [physics](../../gameplay/ships.md#physics)).

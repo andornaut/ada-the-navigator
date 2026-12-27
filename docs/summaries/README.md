@@ -1,5 +1,5 @@
 ---
-covers: ada-0001 to ada-0280, ada-0282 to ada-0333, ada-0335 to ada-0384, ada-0389, ada-0391 to ada-0392, ada-0394 to ada-0425, ada-0427 to ada-0440, ada-0442 to ada-0467
+covers: ada-0001 to ada-0333, ada-0335 to ada-0387, ada-0389, ada-0391 to ada-0392, ada-0394 to ada-0425, ada-0427 to ada-0487, ada-0489 to ada-0494
 ---
 
 # Summaries

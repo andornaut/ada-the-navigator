@@ -17,6 +17,22 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
 
 - Only an explicit Use charts a landmark. Seeing, sensing or flying over it does not (ada-0111,
   [landmarks](../../gameplay/quests.md#landmarks)).
+- The explored area is what lies within the reveal radius of Ada's flown path. The light reveal, the
+  mapped percentage and the places shown all read this one record, so fog and places match. Only a
+  place that a quest step, a tracked chart sale or a story line has revealed shows on the fog
+  (ada-0477, [flight and combat](../../gameplay/rules.md#flight-and-combat)).
+- A quest step that names a place reveals it when the step becomes current, derived from the step,
+  so a save made in the middle of a step reveals it on load. A search step reveals only its area,
+  and exploring steps name no place until Ada has seen it (ada-0474,
+  [marker eligibility](../../gameplay/quests.md#marker-eligibility)).
+- An edge marker of a place draws the same glyph, `?` state and tint as its map chip, from one icon
+  set (ada-0477, [marker eligibility](../../gameplay/quests.md#marker-eligibility)).
+- On map chips and edge markers the repeat badge sits upper left and the lead badge upper right,
+  also when only one shows, so the corner identifies it. Which places offer an activity is worked
+  out again only when one of its inputs changes, not every frame (ada-0475, ada-0483,
+  [symbols](../../art/map.md#symbols)).
+- "Saved to the map." answers Use only at a known place with its own map entry. A story ship, such
+  as Pip's, answers with its own line (ada-0470).
 - Landmarks added later do not move or rename the original ones, so their saved charts stay valid
   (ada-0111, ada-0480).
 - The mapped percentage counts only the circle around the galaxy's centre. Places farther out can be

@@ -63,6 +63,12 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   [prices](../../gameplay/economy.md#prices)).
 - Holding a weapon icon opens its details and pauses play without selecting the weapon (ada-0095,
   [detail cards](../../gameplay/economy.md#detail-cards)).
+- The Use action that shows and the one a press performs come from one resolved offer. A closed card
+  can be reopened with Use only within Talk range of the place where it opened; leaving drops it, so
+  it cannot block leaving the galaxy (ada-0471,
+  [flight and combat](../../gameplay/rules.md#flight-and-combat)).
+- An offer Ada cannot buy now draws greyed but stays focusable. Owned items keep their normal look
+  (ada-0476, [disabled states](../../art/controls.md#disabled-states)).
 - Read-only completion marks share one component. Switches, selection and ownership keep their own
   looks (ada-0116, [completion indicators](../design/ui/completion-indicators.md)).
 
