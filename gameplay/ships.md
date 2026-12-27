@@ -754,7 +754,7 @@ from the start, and more that come in one to three waves.
 | Boss                      | Opening group | First wave | Second wave | Third wave |
 | ------------------------- | ------------: | ---------: | ----------: | ---------: |
 | Hammer                    |             2 |   1 at 66% |        None |       None |
-| Manta Dreadnought         |             2 |   2 at 50% |        None |       None |
+| Manta Dreadnought         |             2 |   2 at 66% |        None |       None |
 | Crossbow                  |             3 |   2 at 50% |        None |       None |
 | Broad Wing                |             2 |   1 at 75% |    1 at 50% |   2 at 25% |
 | Outrigger Carrier         |             3 |   1 at 75% |    2 at 50% |   3 at 25% |
