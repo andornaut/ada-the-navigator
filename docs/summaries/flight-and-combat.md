@@ -18,6 +18,8 @@ hold the values.
 
 - Every ship shares one movement model with its own data
   ([physics](../../gameplay/ships.md#physics)).
+- Ada coasts the same distance from full speed at every engine level. Her braking derives from that
+  distance and the level's top speed (ada-0741, [values](../../gameplay/ships.md#values)).
 - Flight advances by the time that passed, so a slightly late frame does not slow it. Time beyond the
   cap for one frame is dropped: a long frame slows flight rather than running it ahead in a burst
   (ada-0568, [simulation](../../src/data/simulation.ts)).

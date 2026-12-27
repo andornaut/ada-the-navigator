@@ -30,6 +30,9 @@ specifications.
   [quantum jump](../../art/quantum-jump.md#cinematic-hyperspace)).
 - While a storybook page covers the game and shows no galaxy, the flight is not drawn, except during
   a jump. The story timer and saving go on (ada-0315, [scene](../../src/game/scene.ts)).
+- While the opaque local map covers flight, also under Quests or the galaxy map opened from it, frames
+  update without drawing. A translucent card shows the flight behind it, so drawing goes on there
+  (ada-0699, [render loop](../../src/game/renderLoop.ts)).
 
 ### Drawing
 

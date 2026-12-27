@@ -51,14 +51,25 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
   ([tracked quest objective](../../gameplay/quests.md#tracked-quest-objective)).
 - Flight markers, the local map and Quests change the track through one path in the model, so they
   agree on what is tracked (ada-0570).
+- Track on a map point belongs to that point. It follows a task only when the point is the current
+  objective of exactly one active task; otherwise it pins the place. Track in a task's Details follows
+  the task wherever its objective is (ada-0703, ada-0720, ada-0737,
+  [track a point](../../gameplay/quests.md#track-a-point-from-the-local-map)).
+- When an active task's objective is completed at a tracked place, the track moves to that task's
+  next stop. Progress on another task leaves the track alone (ada-0703,
+  [tracked quest objective](../../gameplay/quests.md#tracked-quest-objective)).
+- Community projects cannot be tracked and have no row in Quests. Their place can be pinned as a map
+  point (ada-0709, [tracked quest objective](../../gameplay/quests.md#tracked-quest-objective)).
 - Of the places in a quest or job, only the one it sends Ada to now takes its colour. The marker of
   an unidentified target can take that colour, but it does not reveal the target's name or kind
   (ada-0341, [task colours](../../gameplay/quests.md#task-category-colours)).
 - Penny's line is narration. It does not create, extend or remove a marker
   ([Astra and Penny](../../gameplay/rules.md#astra-and-penny-in-flight)).
 - Travel on the local map goes only to a discovered friendly station in the current galaxy, the
-  mining hub included. The map and the travel itself use one rule for this (ada-0508,
-  [station visits](../../src/model/game/stationVisits.ts)).
+  mining hub included. A station already inside the normal flight view centred on Ada is refused as
+  too close, whatever the map's zoom or the screen's size. The map and the travel itself use one
+  rule for each (ada-0508, ada-0649, [station visits](../../src/model/game/stationVisits.ts),
+  [map](../../src/model/map.ts)).
 - Tracking an unknown signal keeps its `?` and name hidden and adds no map progress (ada-0522,
   ada-0533, [track a point](../../gameplay/quests.md#track-a-point-from-the-local-map)).
 - Distances are shown in kilometres scaled so that half the galaxy's width is 1,000,000 km. The scale

@@ -69,6 +69,10 @@ the jobs.
 - The Jobs page shows at most four rows, and an offer that does not fit waits on the board. A held
   job stays visible on every board of its galaxy, so Drop can always be reached (ada-0468,
   [job board](../../gameplay/quests.md#job-board)).
+- A dropped job returns at once to the station that offered it. Dropped at another station, it leaves
+  a marked row there, which cannot be accepted, until Ada undocks. Only that remote Drop warns, about
+  where the job can be accepted again (ada-0721, ada-0726,
+  [job board](../../gameplay/quests.md#job-board)).
 - A charted landmark pays once: through the survey job it completes, or as an unsold chart that
   sells at the next docking in its galaxy, at any station (ada-0490,
   [chart sales](../../gameplay/quests.md#chart-sales)).
@@ -83,6 +87,8 @@ the jobs.
   stays with its job, and a towed craft returns to where it was stranded (ada-0082, ada-0404,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - A funded project shows its change to the world at its site and fades it in once (ada-0056).
+- A donation pays the whole remaining cost at once; there are no partial donations (ada-0694,
+  [donations](../../gameplay/economy.md#donations)).
 - When a project's price rises, a completed one stays funded and an earlier partial donation counts at
   face value toward the new price (ada-0551, [donations](../../gameplay/economy.md#donations)).
 - Credits and debits carry a sign where the text reports a change to the balance. Prices, quotes and

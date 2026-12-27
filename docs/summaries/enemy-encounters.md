@@ -33,6 +33,12 @@ and fight is in [flight and combat](flight-and-combat.md), and
 - A platform and its escort are placed and despawn together. A destroyed escort is not replaced
   within a flight, although the platform is rolled again each time its site loads (ada-0497,
   [platforms](../../gameplay/ships.md#platforms)).
+- An ambient frigate or capital group has one set of escorts, which a pair of hulls shares
+  (ada-0673, [escort counts](../../gameplay/ships.md#escort-counts)).
+- An ambient group holds its fire until a short time of running flight after its first ship comes into
+  view. The save keeps the deadline (ada-0681, [enemy step](../../src/model/flight/enemyStep.ts)).
+- The first attack on a calm retaliator group shows one cue on a surviving member. Each member still
+  turns hostile on its own (ada-0693, [hit resolution](../../src/model/flight/hitResolution.ts)).
 - An enemy's spacing radius is the larger of half its drawn length and half its drawn width, so a
   redrawn hull changes placement too (ada-0385, [hulls](../../gameplay/ships.md#hulls)).
 - Planning a required site does not reveal it or give it a marker. The plan is saved, but a launch

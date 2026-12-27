@@ -63,8 +63,9 @@ pause play; talking at a station or a place does.
   cards alike. Other speech keeps the plain style (ada-0516, ada-0517,
   [task categories](../../src/data/taskCategories.ts)).
 - An explicit Use at a point of interest answers with its action, a refusal or details, or else a
-  hint from Astra. The hint reveals nothing undiscovered and changes no quest (ada-0460,
-  [flight and combat](../../gameplay/rules.md#flight-and-combat)).
+  hint from Astra. The hint reveals nothing undiscovered and changes no quest. A scanned place keeps
+  offering Scan, but only the first one pays, posts a lead or gives a chart (ada-0460, ada-0652,
+  [repeat Scan and Use guidance](../../gameplay/quests.md#repeat-scan-and-use-guidance)).
 - When a task step finishes, Astra's instruction for the next one waits until the acknowledgement ends
   and plays once for each step. Use on the finished step's object repeats it and changes nothing in
   the save (ada-0564, ada-0567,

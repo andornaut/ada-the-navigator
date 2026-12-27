@@ -37,6 +37,9 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   (ada-0390, [groups](../../art/layout.md#groups), [Kit card](../../src/ui/kitCard.ts)).
 - Text keeps its full size on every card. When content does not fit, wrap, page or scroll it
   (ada-0194, [layout](../../art/layout.md)).
+- A generic action says Next when another page follows and Done when it closes the conversation or
+  returns to its topic list. Authored labels keep their wording (ada-0696,
+  [dialogue navigation](../../gameplay/rules.md#dialogue-navigation)).
 - Where a card has a Back, Close, Cancel or Resume button, its close X does the same. Back returns
   to a parent card and Close ends a standalone one, so a card that opens from both, such as the
   Quests list, changes its label. On a station's service page the X returns to the welcome, although
@@ -61,12 +64,17 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   through the face, label or icon ([buttons](../../art/controls.md#buttons)).
 - Buttons sit in a row when they fit, with the primary at the right, and stack only when they do
   not, with the primary at the bottom (ada-0067).
+- A confirmation puts Cancel first and the action last, with an optional action between them, in both
+  the visual and the keyboard order (ada-0707, ada-0719, [layout](../../art/layout.md)).
 - An unaffordable shop row opens its details. A blocked Buy and a refused flight or map action
   answer a press with the shared refusal cue. A disabled control, such as Donate or Travel without
   enough Stardust, does not answer (ada-0036, ada-0038, [buttons](../../art/controls.md#buttons),
   [prices](../../gameplay/economy.md#prices)).
 - Holding a weapon icon opens its details and pauses play without selecting the weapon (ada-0095,
   [detail cards](../../gameplay/economy.md#detail-cards)).
+- Restart warns about what it clears, and an allowed departure from the galaxy warns when it sends a
+  towed or escorted craft back to where it started. Dropping a job does not warn about lost progress
+  (ada-0722, ada-0726, [galaxy map](../../src/ui/galaxy/galaxyMap.ts)).
 - The Use action that shows and the one a press performs come from one resolved offer. A closed card
   can be reopened with Use only within Talk range of the place where it opened; leaving drops it, so
   it cannot block leaving the galaxy (ada-0471,

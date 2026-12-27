@@ -74,6 +74,9 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
 - Ore field layouts change only where rocks lie. The rock counts, large rocks and saved identities
   stay the same (ada-0094,
   [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
+- A piece of a debris river stays solid past its current's end and is recycled only outside the view.
+  If its end must be visible, it breaks apart and stops colliding at the break (ada-0743,
+  [Whirlpool](../../gameplay/rules.md#galaxy-two-whirlpool-whale-family)).
 - Whirlpool's currents carry Ada, ordinary asteroids and small enemy craft, but no pickup. Larger
   ships and the rocks around Marlo do not drift (ada-0783,
   [Whirlpool](../../gameplay/rules.md#galaxy-two-whirlpool-whale-family)).
