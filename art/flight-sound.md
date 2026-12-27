@@ -15,19 +15,19 @@ output path.
 | Ada's lasers        | Once when a Laser or Multi-Laser volley is emitted                                                                                     | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms                                              | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.                                         |
 | Missile launch      | Once when Ada, or one nearby hostile, releases a missile                                                                               | Thruster burn: deep rough noise that swells, then falls away. Heavy Missile burns about three times as long as Rapid Missile | Fire Heavy Missile, then hold Rapid Missile. Compare both with the Laser, then with a missile from a frigate.                         |
 | Ada's other weapons | Once when a Phaser or Scattershot volley is emitted                                                                                    | Dry, bright downward triangle, 850 to 380 Hz over 65 ms at gain 0.0117, with a 20 ms click at 1800 Hz and gain 0.0070        | Fire Phaser and Scattershot, then compare them with the Laser.                                                                        |
-| Enemy fires         | One nearby hostile weapon release other than a missile                                                                                 | Slightly louder retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                     | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                                                  |
+| Enemy fires         | One nearby hostile weapon release other than a missile                                                                                 | Retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                                     | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                                                  |
 | Rock hit            | Ada's shot damages, or any missile strikes, a rock or other object that is not an enemy                                                | Dull soft tap, quieter than the shot                                                                                         | Hold fire on a large asteroid, then an enemy.                                                                                         |
 | Missile explosion   | A missile explodes within the device-safe flight view and neither it nor its blast hits anything. An enemy missile's always plays then | Soft low muffled thump with no crack, quieter than the launch. Heavy Missile's is longer and deeper than Rapid Missile's     | Fire Heavy Missile into empty space, then at an asteroid and at an enemy, which play their own sounds alone. Then hold Rapid Missile. |
 | Enemy hit           | Ada's shot damages an enemy                                                                                                            | Soft crunch over a low knock                                                                                                 | Hold fire on a frigate and listen for each landing shot over the Laser.                                                               |
 | Weapon destroyed    | An enemy loses a weapon hardpoint, or an enemy is defeated without a wreck cue                                                         | Falling soft buzz with dull noise                                                                                            | Shoot off a frigate's weapons one at a time.                                                                                          |
 | Ada hit             | Ada's shield falls, other than by a scenery bump                                                                                       | Two falling square buzzes                                                                                                    | Let a fighter hit Ada while she returns fire.                                                                                         |
 | Collision           | An admitted physical scenery bump                                                                                                      | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                                        |
-| Ship contact        | A closing hull impact between Ada and an enemy                                                                                         | Short, soft zap that falls in pitch, no louder than Ada's shots                                                              | Fly into a fighter without firing, then into an asteroid, and compare.                                                                |
+| Ship contact        | A closing hull impact between Ada and an enemy                                                                                         | Short, soft zap that falls in pitch, slightly louder than a shot                                                             | Fly into a fighter without firing, then into an asteroid, and compare.                                                                |
 | Defeat              | Start of the enemy wreck animation                                                                                                     | Bright retro blast that falls in pitch over a thud. Medium and large ships build through the visual beats.                   | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.                                      |
 
 Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
-nearby attack. It is slightly louder than Ada's release and does not advertise
+nearby attack. It is as loud as Ada's release and does not advertise
 offscreen simulation. Enemy missiles share the missile launch, and all other
 enemy releases share one cue.
 
@@ -59,25 +59,24 @@ the game louder or quieter, change its gain and no other.
 
 ## Loudness levels
 
-Three levels. The more often a sound plays, the quieter it is. Loudness is the
+Shots, hits on enemies and rock breaks share one level. Harm to Ada and an
+enemy's defeat are 3 dB louder. Loudness is the
 highest A-weighted level with a 125 ms time constant. 0 dB is a steady 1 kHz
 sine at a gain of 0.00325, a fixed reference that no cue change moves. Keep a
 new or changed cue within 0.5 dB of its level.
 
-| Level         | Cues                                                                                                           | Loudness |
-| ------------- | -------------------------------------------------------------------------------------------------------------- | -------- |
-| Routine       | Ada's weapons, missile launches, rock breaks of every size, and the pickup, credit, deposit and teleport tones | -4 dB    |
-| Enemy attacks | Every enemy release                                                                                            | -1 dB    |
-| Notices       | Scan, transaction, upgrade pickup, achievement                                                                 | -1 dB    |
-| Combat        | Collision, defeat of every size, critical shield and the warp                                                  | 1.5 dB   |
+| Level   | Cues                                                                                                                        | Loudness |
+| ------- | --------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Shots   | Every release of Ada's and an enemy's, missile launches included; enemy hit, weapon destroyed and rock breaks of every size | -4 dB    |
+| Tones   | Pickup, credit, deposit and teleport                                                                                        | -4 dB    |
+| Harm    | Ada hit, collision, ship contact and defeat of every size                                                                   | -1 dB    |
+| Notices | Scan, transaction, upgrade pickup, achievement                                                                              | -1 dB    |
+| Alarms  | Critical shield and the warp                                                                                                | 1.5 dB   |
 
-- A missile explosion is 4 dB quieter than its launch, because it is common and
+- A missile explosion is quieter than its launch, because it is common and
   hits nothing: -8 dB for Ada's and -5 dB for an enemy's.
-- Impacts of shots sit below their level, because they play all the time: rock
-  hit at -10.5 dB and mine pop at -5.5 dB.
-- No hit is louder than the shots around it. Enemy hit, weapon destroyed and ship
-  contact play at Ada's weapon level, -4 dB, and Ada hit at the enemy attack
-  level, -1 dB.
+- Rock hit at -10.5 dB and mine pop at -5.5 dB sit below the shots, because they
+  play all the time.
 - A bigger rock or ship sounds deeper and longer, not louder.
 - Station and control cues not listed stay between -6 and 0.5 dB.
 
@@ -144,7 +143,7 @@ with a Q of 0.707. Pitch falls in a straight line, not exponentially.
 | Cue          | Pitch      | Fall   | Peak gain | Decay time constant |
 | ------------ | ---------- | ------ | --------- | ------------------- |
 | Ada's lasers | 820 to 110 | 220 ms | 0.0048    | 70 ms               |
-| Enemy fires  | 830 to 630 | 180 ms | 0.0050    | 200 ms              |
+| Enemy fires  | 830 to 630 | 180 ms | 0.0035    | 200 ms              |
 
 - Gain rises to its peak in 2 ms, decays exponentially toward 0.13 of the peak
   with the time constant above, then fades to silence in the 8 ms after the
@@ -159,10 +158,10 @@ The burn is noise of random steps between plus and minus the gain, each held
 for one tick of 12000 Hz, through two one-pole low-pass filters (6 dB an octave
 each) in series, at 160 Hz and 420 Hz. Gain is before the filters.
 
-| Missile | Ada's gain | Enemy gain | Swell | Decay time constant | Duration |
-| ------- | ---------- | ---------- | ----- | ------------------- | -------- |
-| Heavy   | 0.0406     | 0.0573     | 80 ms | 280 ms              | 900 ms   |
-| Rapid   | 0.0571     | 0.0807     | 30 ms | 85 ms               | 300 ms   |
+| Missile | Gain   | Swell | Decay time constant | Duration |
+| ------- | ------ | ----- | ------------------- | -------- |
+| Heavy   | 0.0406 | 80 ms | 280 ms              | 900 ms   |
+| Rapid   | 0.0571 | 30 ms | 85 ms               | 300 ms   |
 
 - Gain rises in a straight line over the swell, then decays exponentially with
   the time constant. The last 10 ms fade to silence. Duration includes both.
@@ -200,8 +199,8 @@ Both parts start together.
 
 | Part   | Sound                                    | Peak gain | Decay time constant | Duration |
 | ------ | ---------------------------------------- | --------- | ------------------- | -------- |
-| Crunch | Noise, bandpass 530 Hz with a Q of 1     | 0.0544    | 40 ms               | 140 ms   |
-| Thud   | Sine with its second and third harmonics | 0.0244    | 120 ms              | 420 ms   |
+| Crunch | Noise, bandpass 530 Hz with a Q of 1     | 0.0408    | 40 ms               | 140 ms   |
+| Thud   | Sine with its second and third harmonics | 0.0183    | 120 ms              | 420 ms   |
 
 - The thud starts at 160 Hz and closes on 48 Hz exponentially, with a time
   constant of 120 ms. Its second harmonic plays at 0.35 of the gain and its
@@ -216,8 +215,8 @@ Both parts start together.
 
 | Part | Sound                         | Pitch          | Peak gain | Decay time constant | Duration |
 | ---- | ----------------------------- | -------------- | --------- | ------------------- | -------- |
-| Fizz | White noise, bandpass, Q of 6 | 2150 to 650 Hz | 0.0193    | 42 ms               | 140 ms   |
-| Zap  | Sine                          | 1075 to 325 Hz | 0.0058    | 42 ms               | 140 ms   |
+| Fizz | White noise, bandpass, Q of 6 | 2150 to 650 Hz | 0.0299    | 42 ms               | 140 ms   |
+| Zap  | Sine                          | 1075 to 325 Hz | 0.0090    | 42 ms               | 140 ms   |
 
 - The filter's centre and the sine's pitch close on their end values
   exponentially, with a time constant of 40 ms.
@@ -244,9 +243,9 @@ rate falls during the beat, so the blast drops in pitch, unlike a rock break.
 
 | Ship size | Noise rate     | Thud pitch   | Gain of each part |
 | --------- | -------------- | ------------ | ----------------- |
-| Small     | 9000 to 700 Hz | 190 to 45 Hz | 0.0095            |
-| Medium    | 7000 to 450 Hz | 160 to 45 Hz | 0.0064            |
-| Large     | 5500 to 300 Hz | 130 to 45 Hz | 0.0050            |
+| Small     | 9000 to 700 Hz | 190 to 45 Hz | 0.0071            |
+| Medium    | 7000 to 450 Hz | 160 to 45 Hz | 0.0048            |
+| Large     | 5500 to 300 Hz | 130 to 45 Hz | 0.0038            |
 
 | Part  | Gain     | Fall time constant      | Decay time constant       | Duration                 |
 | ----- | -------- | ----------------------- | ------------------------- | ------------------------ |

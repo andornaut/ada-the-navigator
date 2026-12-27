@@ -562,7 +562,7 @@ it("renders each rock size at its documented noise rate, length and level", () =
   }
 });
 
-it("plays the documented burn for a missile launch, Ada's and an enemy's at their own gains", () => {
+it("plays the documented burn for a missile launch, Ada's and an enemy's alike", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Missile voice"), "Missile"));
   const sampleRate = 48000;
   const seconds = (cell: string) => parseFloat(cell) / 1000;
@@ -572,16 +572,14 @@ it("plays the documented burn for a missile launch, Ada's and an enemy's at thei
   ] as const) {
     const row = rows.find(({ Missile }) => Missile === name)!;
     const duration = seconds(row.Duration!);
-    for (const [audio, gain] of [
-      [{ playerRelease: weapon }, row["Ada's gain"]],
-      [{ enemyRelease: weapon }, row["Enemy gain"]],
-    ] as const) {
+    const gain = Number(row.Gain);
+    for (const audio of [{ playerRelease: weapon }, { enemyRelease: weapon }]) {
       const context = played(audio);
       expect(context.sources).toHaveLength(1);
-      expect(context.level(context.sources[0]!, 0)).toBe(Number(gain));
+      expect(context.level(context.sources[0]!, 0)).toBe(gain);
       expect(context.sources[0]!.buffer).toMatchObject({ length: context.sampleRate * duration });
       const lowered = played(audio, ["damage"]);
-      expect(lowered.level(lowered.sources.at(-1)!, 0)).toBeCloseTo(Number(gain) * 0.55, 8);
+      expect(lowered.level(lowered.sources.at(-1)!, 0)).toBeCloseTo(gain * 0.55, 8);
     }
 
     const samples = new Float32Array(sampleRate * duration);

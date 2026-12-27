@@ -96,7 +96,7 @@ const actionTones = {
 type ActionCue = keyof typeof actionTones | "useRefused";
 // art/flight-sound.md "Laser voices", in Hz and seconds.
 const zaps = {
-  enemy: { decay: 0.2, fall: 0.18, from: 830, gain: 0.005, to: 630 },
+  enemy: { decay: 0.2, fall: 0.18, from: 830, gain: 0.0035, to: 630 },
   player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0048, to: 110 },
 } as const;
 const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
@@ -118,12 +118,12 @@ const thudHarmonics = [
 const bumpVoices = {
   // art/flight-sound.md "Collision voice".
   collision: {
-    noise: { centre: { from: 530 }, decay: 0.04, duration: 0.14, gain: 0.0544, q: 1 },
+    noise: { centre: { from: 530 }, decay: 0.04, duration: 0.14, gain: 0.0408, q: 1 },
     tone: {
       decay: 0.12,
       duration: 0.42,
       from: 160,
-      gain: 0.0244,
+      gain: 0.0183,
       harmonics: thudHarmonics,
       pitchDecay: 0.12,
       to: 48,
@@ -136,7 +136,7 @@ const bumpVoices = {
       centre: { fall: { pitchDecay: 0.04, to: 650 }, from: 2150 },
       decay: 0.042,
       duration: 0.14,
-      gain: 0.0193,
+      gain: 0.0299,
       q: 6,
     },
     tone: {
@@ -144,7 +144,7 @@ const bumpVoices = {
       decay: 0.042,
       duration: 0.14,
       from: 1075,
-      gain: 0.0058,
+      gain: 0.009,
       harmonics: [[1, 1]],
       pitchDecay: 0.04,
       to: 325,
@@ -225,10 +225,7 @@ const rockVoices = {
   small: ["smallRock", 0.0153],
 } as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
 // art/flight-sound.md "Missile voice".
-const missileGains = {
-  heavyMissile: { enemy: 0.0573, player: 0.0406 },
-  rapidMissile: { enemy: 0.0807, player: 0.0571 },
-};
+const missileGains = { heavyMissile: 0.0406, rapidMissile: 0.0571 };
 // art/flight-sound.md "Missile explosion voice", in Hz and seconds: each missile's noise and gain,
 // its low tone, and the level of each side's.
 const explosionTone = (from: number, gain: number, decay: number, duration: number): Tone =>
@@ -269,7 +266,7 @@ const defeats = {
       [0.265, 0.78, "largeBeat"],
       [0.41, 1.2, "largeBlast"],
     ],
-    gain: 0.005,
+    gain: 0.0038,
     thud: 130,
     window: 0.68,
   },
@@ -278,11 +275,11 @@ const defeats = {
       [0, 0.6, "mediumBeat"],
       [0.11, 1, "mediumBlast"],
     ],
-    gain: 0.0064,
+    gain: 0.0048,
     thud: 160,
     window: 0.265,
   },
-  small: { beats: [[0, 0.8, "smallBlast"]], gain: 0.0095, thud: 190, window: 0.105 },
+  small: { beats: [[0, 0.8, "smallBlast"]], gain: 0.0071, thud: 190, window: 0.105 },
 } as const;
 const defeatThud = { decay: 0.1, longest: 0.4, pitchDecay: 0.06, to: 45 };
 /** A new defeat fades the last one's tail out over this time. */
@@ -556,7 +553,7 @@ export class FeedbackSound {
       if (weapon === "laser" || weapon === "multiLaser") {
         this.zap(context, output, at, zaps.player, level);
       } else if (weapon === "heavyMissile" || weapon === "rapidMissile") {
-        this.playStepped(context, output, weapon, at, missileGains[weapon].player * level);
+        this.playStepped(context, output, weapon, at, missileGains[weapon] * level);
       } else {
         this.sweep(context, 850, 380, "triangle", 0.0117 * level, {
           at,
@@ -573,7 +570,7 @@ export class FeedbackSound {
         this.zap(context, output, at, zaps.enemy, level);
       } else {
         const missile = audio.enemyRelease;
-        this.playStepped(context, output, missile, at, missileGains[missile].enemy * level);
+        this.playStepped(context, output, missile, at, missileGains[missile] * level);
       }
     }
   }
