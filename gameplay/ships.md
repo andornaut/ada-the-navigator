@@ -484,8 +484,9 @@ physical mounts. Enemies carry no ammunition.
 | Heavy Missile projectile speed | 225 at every level                                                                                 |
 
 Every shared weapon has one damage, blast radius and interval per level, used by
-Ada, her allies and enemies alike. Enemies have no values of their own for these,
-so a change to Ada's changes theirs too.
+Ada and enemies alike. Enemies have no values of their own for these, so a change
+to Ada's changes theirs too. [Allies](#finale-allies) share the damage and fire at
+their own rate.
 
 Weapon signature by archetype:
 
