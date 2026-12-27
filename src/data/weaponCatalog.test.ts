@@ -45,7 +45,7 @@ describe("weapon levels", () => {
   it.each([
     ["heavyMissile", "missile", 250, [75, 90, 105, 120], null, null],
     ["scattershot", "dot", 150, [null, null, null, null], 0.65, null],
-    ["phaser", "beam", null, [null, null, null, null], null, 300],
+    ["phaser", "beam", null, [null, null, null, null], null, 350],
   ] as const)(
     "keeps %s's shape, reach and fade at every level and sets each level's blast",
     (weapon, projectileKind, rangeWorld, blasts, fadeStartFraction, beamRange) => {
