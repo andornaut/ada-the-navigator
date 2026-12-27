@@ -450,11 +450,11 @@ rate or share of its own for these weapons.
 | Galaxy    | Equipped weapon level | Fire rate share |
 | --------- | --------------------- | --------------- |
 | Sunflower | 1                     | 30%             |
-| Whirlpool | 1                     | 35%             |
-| Needle    | 2                     | 40%             |
-| Andromeda | 2                     | 45%             |
-| Cartwheel | 3                     | 50%             |
-| Phantom   | 3                     | 55%             |
+| Whirlpool | 1                     | 32.5%           |
+| Needle    | 2                     | 35%             |
+| Andromeda | 2                     | 37.5%           |
+| Cartwheel | 3                     | 40%             |
+| Phantom   | 3                     | 42.5%           |
 
 A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
 when it is placed; every active mount uses that weapon. Warning times are unchanged.
