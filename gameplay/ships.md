@@ -227,8 +227,8 @@ keeps its nose on Ada, strafing sideways and firing, and backs off when she
 comes inside its preferred minimum. They never press in to ram.
 
 A ship's fighting range is the reach of its longest-reaching weapon with a
-fixed reach ([Flight and combat](rules.md#flight-and-combat)), the same for
-every current enemy (see the behaviour parameters below). Ada is in a ship's
+fixed reach ([Flight and combat](rules.md#flight-and-combat)), so it follows
+from the ship's weapons. Ada is in a ship's
 fight while she is within it. Each weapon
 fires once its own reach covers Ada; the Charged Lance and Mine Layer, which
 have no fixed reach, fire while Ada is within the fighting range.
@@ -474,7 +474,7 @@ use continuous clocks.
 Shared weapons scale from the player's weapon at the enemy's equipped level
 (table below). Blast and spread use
 that level's canonical weapon definition,
-and reach is the enemy reach in
+and reach is Ada's times the enemy reach multiplier in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 

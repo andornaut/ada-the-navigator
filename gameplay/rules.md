@@ -1753,21 +1753,28 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Projectile speeds, in world units per second, are in the weapon table. Bolt
   lifetime follows weapon speed. None depends on her engine level.
 - Weapon reach is a fixed distance in world units, the same in every direction
-  and at every level, measured from the true muzzle. Finale allies use Ada's
+  and at every level, measured from the true muzzle. Allies use Ada's
   reach. A missile that hits
   nothing explodes at the end of its reach.
 
-  | Weapon        | Ada | Enemy                    |
-  | ------------- | --: | ------------------------ |
-  | Laser         | 300 | 400                      |
-  | Multi-Laser   | 300 | 400                      |
-  | Phaser        | 350 | 400                      |
-  | Rapid Missile | 250 | 350                      |
-  | Heavy Missile | 250 | 350                      |
-  | Scattershot   | 150 | 200                      |
-  | Ring burst    |   – | 300                      |
-  | Charged Lance |   – | The game area's width    |
-  | Mine layer    |   – | Contact with a laid mine |
+  | Weapon        | Reach |
+  | ------------- | ----: |
+  | Laser         |   300 |
+  | Multi-Laser   |   300 |
+  | Phaser        |   350 |
+  | Rapid Missile |   250 |
+  | Heavy Missile |   250 |
+  | Scattershot   |   150 |
+
+  An enemy's reach with any of these weapons is this reach times the one enemy reach
+  multiplier in the combat table below. No enemy has a reach of its own for them. The enemy-only weapons
+  have these:
+
+  | Enemy-only weapon | Reach                    |
+  | ----------------- | ------------------------ |
+  | Ring burst        | 300                      |
+  | Charged Lance     | The game area's width    |
+  | Mine layer        | Contact with a laid mine |
 
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
   measured from there. Throughout Ada's Phaser flash, draw the beam from her
@@ -2027,6 +2034,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                                       | Closing hull impacts |
   | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                                   | Enemy hull recovery  |
   | 0.75 times                                                    | Shot speed multiplier: shared-weapon projectile speed relative to Ada's at the shooter's weapon level | Enemy and ally shots |
+  | 1.25 times                                                    | Enemy reach multiplier: enemy reach relative to Ada's for the same shared weapon                      | Enemy shots          |
   | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                                | Battle and danger    |
   | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup         |
   | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup         |
