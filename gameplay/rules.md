@@ -1720,7 +1720,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Multi-Laser   | 0.40                             | 0.80, 0.70, 0.60, 0.50 per bolt | 400                             | 3, 5, 7, 9 bolts across ±8°                                                        |
   | Rapid Missile | 0.50, 0.40, 0.30, 0.20           | 2, 2.50, 3, 3.50                | 450, 500, 550, 600              | Blast radius 30; full collision width 12 (radius 6)                                |
   | Heavy Missile | 1.50                             | 5, 7, 9, 11                     | 350                             | Blast radius 75, 90, 105, 120 at levels 1 to 4; full collision width 12 (radius 6) |
-  | Scattershot   | 1.20, 1.10, 1.00, 0.90           | 1 per pellet                    | 400                             | 11, 14, 17, 20 pellets; range 125                                                  |
+  | Scattershot   | 1.20, 1.10, 1.00, 0.90           | 1 per pellet                    | 400                             | 11, 14, 17, 20 pellets; range 150                                                  |
   | Phaser        | 1.50                             | 4, 6, 8, 10 per target          | Hitscan                         | Full hit width 12 (radius 6)                                                       |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
@@ -1764,7 +1764,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Phaser        | 300 | 400                      |
   | Rapid Missile | 250 | 350                      |
   | Heavy Missile | 250 | 350                      |
-  | Scattershot   | 125 | 200                      |
+  | Scattershot   | 150 | 200                      |
   | Ring burst    |   – | 300                      |
   | Charged Lance |   – | The game area's width    |
   | Mine layer    |   – | Contact with a laid mine |
