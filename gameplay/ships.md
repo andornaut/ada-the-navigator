@@ -1215,12 +1215,15 @@ Cartwheel's weapon level and fire rate share. The differences are below.
   achievement and do not make either of them a finale ally.
 - **Arrival:** they jump in beside Ada when the carrier first engages her, into
   their escort slots.
-- **Leaving:** they jump out when the carrier is destroyed, when it gives up and
+- **Farewell:** once the carrier is destroyed, they stay beside Ada, in their escort
+  slots when no drone is near, until the farewell lines end, then jump out. The lines
+  wait while an enemy is engaged, as other in-flight talk does.
+- **Leaving early:** they jump out without a farewell when the carrier gives up and
   turns home, or when the flight ends. The boss hull meter hiding during a chase does not
   send them away. They jump in again whenever the carrier engages her again.
 - **Continue:** a save made during the fight keeps them in it.
 - **Mica's ship at the hub:** it is not drawn there while it flies with Ada.
-- **Lines:** the [arrival and thank-you lines](player-copy.md#captain-claim-and-outrigger-carrier)
+- **Lines:** the [arrival and farewell lines](player-copy.md#captain-claim-and-outrigger-carrier)
   play once per save.
 
 The fight stays winnable without them.

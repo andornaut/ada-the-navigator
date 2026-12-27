@@ -995,7 +995,14 @@ conversation box.
   - Pip, if with them: "Me too! And I flew carefully this time."
 - Wave launch, Captain Claim: "Release the fighters! Defend my claim!"
 - Resolved, Astra: "The carrier’s gone. The miners can get back to work."
-- After Astra's line, if an ally was there: Ada: "Thanks for coming with me."
+- Farewell, after Astra's line and before the allies leave. Without Pip, leave out
+  Pip's lines and Ada's answer to Pip:
+  - Ada: "We did it! Thanks for coming with me."
+  - Mica: "It's easier with friends beside you."
+  - Pip: "And I didn't bump into anything! Not even once!"
+  - Ada: "That was great flying, Pip."
+  - Mica: "If you need company again, Ada, just call."
+  - Pip: "Me too! But I have mail to deliver first. Bye!"
 
 ## Chapter six: the garden party
 
