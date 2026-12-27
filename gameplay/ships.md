@@ -753,12 +753,12 @@ from the start, and for every boss but Hammer more that come in one or two waves
 
 | Boss                      | Opening group | First wave | Second wave |
 | ------------------------- | ------------: | ---------: | ----------: |
-| Hammer                    |             3 |       None |        None |
-| Manta Dreadnought         |             3 |   2 at 50% |        None |
-| Crossbow                  |             3 |   3 at 50% |        None |
-| Broad Wing                |             3 |   2 at 66% |    2 at 33% |
-| Outrigger Carrier         |             3 |   3 at 66% |    3 at 33% |
-| Admiral Archie's flagship |             4 |   4 at 66% |    6 at 33% |
+| Hammer                    |             2 |       None |        None |
+| Manta Dreadnought         |             2 |   2 at 50% |        None |
+| Crossbow                  |             3 |   2 at 50% |        None |
+| Broad Wing                |             3 |   3 at 66% |        None |
+| Outrigger Carrier         |             3 |   2 at 66% |    2 at 33% |
+| Admiral Archie's flagship |             4 |   4 at 66% |    4 at 33% |
 
 Each wave cell gives its ships and its hull share: the share of the boss's full hull
 at which it is due.
