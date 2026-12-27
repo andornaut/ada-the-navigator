@@ -1033,7 +1033,7 @@ describe("enemy ship physics and hull rotation", () => {
     });
     expect(pick("interceptor")).toEqual({
       behaviour: "strafe",
-      engagement: reach.phaser,
+      engagement: reach.laser,
       hp: 3,
       sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
     });
