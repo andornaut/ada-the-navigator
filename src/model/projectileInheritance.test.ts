@@ -63,7 +63,7 @@ describe("actual projectile launch integration", () => {
     expect(shot.y - snapshot.y).toBeCloseTo(snapshot.velocity.y * 0.02);
     expect(shot.life).toBeCloseTo(snapshot.life - 0.02);
   });
-  it("does not give allied fire Ada's velocity", () => {
+  it("adds an ally's own velocity to its shot, never Ada's, and flies it at the target", () => {
     const flight = empty();
     flight.velocity = { x: 111, y: -73 };
     flight.phantom = {
@@ -95,11 +95,16 @@ describe("actual projectile launch integration", () => {
       x: 300,
       y: 100,
     });
+    const ally = flight.phantom.allies[0]!;
+    ally.velocity = { x: 40, y: 90 };
     stepFlight(CONTENT, 0.001, idle, flight);
     const shot = flight.shots.find((shot) => !shot.enemy)!;
     expect(shot).toBeDefined();
-    expect(Math.hypot(shot.velocity.x, shot.velocity.y)).toBeCloseTo(
-      CONTENT.tuning.flight.projectileSpeed * WEAPON_CATALOG.laser[1]!.speedRatio,
-    );
+    // Without the ally's velocity, the shot flies at the Laser's speed.
+    expect(
+      Math.hypot(shot.velocity.x - ally.velocity.x, shot.velocity.y - ally.velocity.y),
+    ).toBeCloseTo(CONTENT.tuning.flight.projectileSpeed * WEAPON_CATALOG.laser[1].speedRatio);
+    const line = { x: 300 - ally.x, y: 100 - ally.y };
+    expect(Math.atan2(shot.velocity.y, shot.velocity.x)).toBeCloseTo(Math.atan2(line.y, line.x), 3);
   });
 });

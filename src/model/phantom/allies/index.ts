@@ -26,8 +26,26 @@ export interface AllyFire {
   from: Vec;
   target: Vec;
   ally: string;
+  /** The ally's velocity at launch, which its shot inherits. */
+  velocity: Vec;
   weapon: "laser";
   level: 2;
+}
+/**
+ * The heading for a shot at `speed` that inherits `velocity`, so that it flies along the unit
+ * `line`: the heading's part across the line cancels the ship's.
+ */
+export function allyShotHeading(speed: number, velocity: Vec, line: Vec): Vec {
+  if (!line.x && !line.y) {
+    return line;
+  }
+  const along = velocity.x * line.x + velocity.y * line.y;
+  const across = {
+    x: (velocity.x - along * line.x) / speed,
+    y: (velocity.y - along * line.y) / speed,
+  };
+  const forward = Math.sqrt(Math.max(0, 1 - across.x ** 2 - across.y ** 2));
+  return { x: line.x * forward - across.x, y: line.y * forward - across.y };
 }
 /** The first eight slots advance through the roster at each wave boundary. */
 export function rotatePhantomAllies(
@@ -202,6 +220,7 @@ export function stepPhantomAllies(
         from: { x: ally.x, y: ally.y },
         level: 2,
         target: { x: target.x, y: target.y },
+        velocity: { ...ally.velocity },
         weapon: "laser",
       });
       ally.fireIn = T.allyFireSeconds;

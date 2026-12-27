@@ -78,7 +78,7 @@ export function firePlayerWeapon(
 /** The player's and an ally's shots share canonical damage, range and collision handling. */
 export function releaseFriendlyVolley(
   strike: Strike,
-  inheritedVelocity: Vec | undefined,
+  inheritedVelocity: Vec,
   family: ImpactFamily,
   content: GameContent,
   definition: WeaponDefinition,
@@ -89,11 +89,11 @@ export function releaseFriendlyVolley(
   events: FlightEvent[],
 ): PlayerVolley {
   const volley = planPlayerVolley(definition, {
-    ...(inheritedVelocity === undefined ? {} : { inheritedVelocity }),
     aim,
     baseDamage: content.tuning.flight.playerShotDamage,
     baseLifetime: content.tuning.flight.projectileLifetime,
     baseSpeed: content.tuning.flight.projectileSpeed,
+    inheritedVelocity,
     origin,
     viewportWidth,
   });

@@ -8,7 +8,7 @@ import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS } from "../../data/ra
 import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
-import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
+import { BEAM, definitionSpeed, weaponAt } from "../../data/weaponCatalog.ts";
 import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
 import { currentSpeedScale } from "../currents.ts";
@@ -32,7 +32,7 @@ import {
   type PlannedHostileStation,
   type StationMaterialization,
 } from "../hostileStations/placement/index.ts";
-import { stepPhantomAllies } from "../phantom/allies/index.ts";
+import { allyShotHeading, stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
 import { updateRockPassage } from "../rockPassage.ts";
@@ -1073,13 +1073,15 @@ export function stepFlight(
         maxSpeed: ship.physics.maxSpeed,
       };
       for (const intent of stepPhantomAllies(allyMotion, slice, flight, flight.phantom.allies)) {
-        const aim = direction(worldDelta(flightWorldContext(flight), intent.from, intent.target));
+        const definition = weaponAt(intent.weapon, intent.level);
+        const line = direction(worldDelta(flightWorldContext(flight), intent.from, intent.target));
+        const aim = allyShotHeading(definitionSpeed(definition), intent.velocity, line);
         releaseFriendlyVolley(
           strike,
-          undefined,
+          intent.velocity,
           impactFamily(intent.weapon),
           content,
-          weaponAt(intent.weapon, intent.level),
+          definition,
           intent.from,
           aim,
           viewportWidth,

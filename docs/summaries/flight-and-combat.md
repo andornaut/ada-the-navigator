@@ -36,8 +36,8 @@ hold the values.
 
 - Measure a volley's fan angles in the projected view plane, so the spread looks the same at every
   heading (ada-0030, [player projectiles](../../src/model/playerProjectiles.ts)).
-- A traveling shot inherits its ship's velocity once, at launch. Allied fire, ring bursts, mines and
-  the charged lance do not (ada-0114,
+- A traveling shot inherits its ship's velocity once, at launch, and an ally aims to
+  allow for its own. Ring bursts, mines and the charged lance do not inherit (ada-0114, ada-0863,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - Ada's shots leave the drawn nose and an enemy's leave the drawn muzzle, where the art defines one
   (ada-0032, ada-0021).
