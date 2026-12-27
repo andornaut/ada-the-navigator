@@ -474,7 +474,8 @@ Ada flies to the detour normally.
 While Hammer is engaged, the hull meter carries the "Captain Tally" badge.
 It clears on disengagement and restores the current hull on re-entry.
 [Tally's approach and resolution](player-copy.md#captain-tally-and-hammer)
-are shown once each.
+are shown once each, and his wave launch line plays as his [wave](ships.md#boss-escorts)
+launches.
 
 Destroying Hammer resolves the encounter once with the [ordinary heavy reward](economy.md#earning-stardust).
 It also reveals a waypoint labeled "Ore cache" and one pickup of 50 Ore at

@@ -1606,6 +1606,8 @@ conversation box.
 
 - Approach, Captain Tally: "Food, parts, repairs. I counted three outposts. I
   didn't count on them working together."
+- Wave launch, Captain Tally: "Launch one more escort! That should even the
+  count."
 - Resolved, Astra: "Head back to Hammer's patrol point for a cache of 50 Ore."
 
 ## Encounter timing cues

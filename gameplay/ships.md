@@ -711,7 +711,7 @@ the optional ones included:
 ### Boss escorts
 
 Every boss has the small ships in the table below: an opening group that is with it
-from the start, and for every boss but Hammer more that come in one to three waves.
+from the start, and more that come in one to three waves.
 
 - **Draw:** each ship is drawn at random from its galaxy's `swarm`, `fighter` and
   `interceptor` rows, by the galaxy's roster weights. A kind missing from the roster is never
@@ -753,7 +753,7 @@ from the start, and for every boss but Hammer more that come in one to three wav
 
 | Boss                      | Opening group | First wave | Second wave | Third wave |
 | ------------------------- | ------------: | ---------: | ----------: | ---------: |
-| Hammer                    |             2 |       None |        None |       None |
+| Hammer                    |             2 |   1 at 66% |        None |       None |
 | Manta Dreadnought         |             2 |   2 at 50% |        None |       None |
 | Crossbow                  |             3 |   2 at 50% |        None |       None |
 | Broad Wing                |             3 |   1 at 75% |    1 at 50% |   1 at 25% |
