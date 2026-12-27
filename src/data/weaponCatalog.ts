@@ -155,10 +155,10 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     { ...laserBase, damageRatio: 2.05, speedRatio: flies(600) },
   ],
   multiLaser: [
-    { ...multiLaserBase, anglesDegrees: fan(3, MULTI_LASER_SPREAD), damageRatio: 0.75 },
-    { ...multiLaserBase, anglesDegrees: fan(5, MULTI_LASER_SPREAD), damageRatio: 0.65 },
+    { ...multiLaserBase, anglesDegrees: fan(3, MULTI_LASER_SPREAD), damageRatio: 0.8 },
+    { ...multiLaserBase, anglesDegrees: fan(5, MULTI_LASER_SPREAD), damageRatio: 0.7 },
     { ...multiLaserBase, anglesDegrees: fan(7, MULTI_LASER_SPREAD), damageRatio: 0.6 },
-    { ...multiLaserBase, anglesDegrees: fan(9, MULTI_LASER_SPREAD), damageRatio: 0.55 },
+    { ...multiLaserBase, anglesDegrees: fan(9, MULTI_LASER_SPREAD), damageRatio: 0.5 },
   ],
   phaser: [
     { ...phaserBase, damageRatio: 4 },
