@@ -19,13 +19,23 @@ export interface BossWave {
 export interface BossEscorts {
   readonly initial: number;
   /** What the boss says as it launches each wave (gameplay/player-copy.md). */
-  readonly waveLine?: ConversationLine;
+  readonly waveLine: ConversationLine;
   readonly waves: readonly BossWave[];
 }
 
 /** Each boss's opening group and its waves in launch order, by the boss's ship id. */
 export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, BossEscorts>([
-  [SUNFLOWER_CAPITAL_BOSS.id, { initial: 2, waves: [] }],
+  [
+    SUNFLOWER_CAPITAL_BOSS.id,
+    {
+      initial: 2,
+      waveLine: {
+        speaker: "captainTally",
+        text: "Launch one more escort! That should even the count.",
+      },
+      waves: [{ hull: 0.66, ships: 1 }],
+    },
+  ],
   [
     WHIRLPOOL_CAPITAL_BOSS.id,
     {

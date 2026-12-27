@@ -5509,13 +5509,11 @@ export class GameModel {
         );
       }
       if (event.type === "bossWaveLaunched") {
-        const line = BOSS_ESCORTS.get(event.id)?.waveLine;
-        if (line) {
-          this.talk.bossWaveCue(`${event.id}:wave:${event.wave}`, line, () => {
-            const boss = capitalBossActor(f, event.id);
-            return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
-          });
-        }
+        const { waveLine } = BOSS_ESCORTS.get(event.id)!;
+        this.talk.bossWaveCue(`${event.id}:wave:${event.wave}`, waveLine, () => {
+          const boss = capitalBossActor(f, event.id);
+          return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
+        });
       }
       if (event.type === "cartwheelPatrolWarning") {
         this.talk.chapterCue({
