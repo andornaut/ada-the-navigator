@@ -1,9 +1,14 @@
 import { expect, it } from "vitest";
 
 import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
-import { CARTWHEEL_CLAIM, CARTWHEEL_CLAIM_CUES } from "../data/capitalBosses.ts";
+import { CARTWHEEL_CLAIM, CARTWHEEL_CLAIM_CUES, CLAIM_ALLY_COPY } from "../data/capitalBosses.ts";
 import { CONTENT as GAME_CONTENT } from "../data/content.ts";
-import { type ConversationLine, CONVERSATIONS } from "../data/conversations.ts";
+import {
+  type ConversationLine,
+  CONVERSATIONS,
+  MINER_CARRIER_LINES,
+  SPEAKERS,
+} from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
@@ -19,8 +24,11 @@ import {
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
+import { gameplayDoc, markdownSection } from "../testing/markdownTable.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
+import { claimAllyLines } from "./cartwheel/allies/index.ts";
 import { pennyInstance, pennyPoints } from "./conversations/flight/index.ts";
+import { interactionCopy } from "./conversations/interaction/index.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
@@ -101,6 +109,11 @@ function beginClaim(content = CONTENT): GameModel {
   expect(model.state.dialogue?.context).toBe("miner");
   expect(progress.stage).toBe(3);
   expect(progress.claim?.phase).toBe("active");
+  const uncharted = { ...progress };
+  delete uncharted.claim;
+  const talk = (at: typeof uncharted) =>
+    interactionCopy({ galaxy: 2, progress: at }, model.state.dialogue!).lines;
+  expect(talk(progress)).toEqual([...talk(uncharted), ...MINER_CARRIER_LINES]);
   model.choose("continue");
   expect(model.map?.places.find((place) => place.id === id)).toMatchObject({
     ...progress.claim!.site,
@@ -239,6 +252,100 @@ it("keeps the boss's escorts and its released wave through a reload and a return
   expect(new Map(kinds() as [string, string][])).toEqual(new Map(saved as [string, string][]));
   expect(capitalBossActor(model.state.flight!, id)?.enemy?.wavesReleased).toBe(1);
   expect(restoreSave(model.save())).not.toBeNull();
+});
+
+const allyIds = (model: GameModel) =>
+  model.state.flight!.claimAllies?.allies.map(({ id }) => id) ?? [];
+const allyCopy: readonly ConversationLine[] = Object.values(CLAIM_ALLY_COPY).flat();
+
+/** The allies' conversations, by their first lines, that show in the next steps, each skipped. */
+function hearAllies(model: GameModel): string[] {
+  const heard: string[] = [];
+  for (let beat = 0; beat < 12; beat++) {
+    const text = model.conversation?.text;
+    if (allyCopy.some((line) => line.text === text)) {
+      heard.push(text!);
+    }
+    model.dismissConversation();
+    model.step(0.001, idle);
+  }
+  return heard;
+}
+
+it.each([true, false])(
+  "flies Ada's friends in the fight until the farewell (Pip met: %s)",
+  (met) => {
+    let model = beginClaim();
+    model.state.progress[5].stage = met ? 3 : 2;
+    const friends = met ? ["mica", "pip"] : ["mica"];
+    const firstLine = (moment: keyof typeof CLAIM_ALLY_COPY) => [CLAIM_ALLY_COPY[moment][0].text];
+    let flight = model.state.flight!;
+    let carrier = capitalBossActor(flight, id)!;
+    model.step(0.01, idle);
+    expect(allyIds(model)).toEqual([]);
+    flyTo(model, { x: carrier.x + 300, y: carrier.y });
+    endArrivalGrace(flight);
+    model.step(0.01, idle);
+    expect(allyIds(model)).toEqual(friends);
+    hearCue(model, CARTWHEEL_CLAIM_CUES.approach);
+    expect(hearAllies(model)).toEqual(firstLine("arrival"));
+
+    // The carrier turns home: they leave without a word, and come back when it fights again.
+    carrier.enemy!.returning = true;
+    model.step(0.001, idle);
+    expect(allyIds(model)).toEqual([]);
+    expect(flight.claimAllies?.departures).toHaveLength(friends.length);
+    flight.claimAllies!.departures = [];
+    Object.assign(carrier.enemy!, { engaged: true, returning: false });
+    model.step(0.001, idle);
+    expect(allyIds(model)).toEqual(friends);
+    expect(hearAllies(model)).toEqual([]);
+
+    model = relaunch(CONTENT, model.save());
+    flight = model.state.flight!;
+    expect(allyIds(model)).toEqual(friends);
+    expect(model.state.achievements.allies).toEqual([]);
+
+    carrier = capitalBossActor(flight, id)!;
+    const escort = flight.objects.find(({ enemy }) => enemy?.escortOf === id)!;
+    flight.objects = flight.objects.filter(({ enemy, id: other }) => !enemy || other === id);
+    shootHull(flight, carrier, 1000);
+    model.step(0.000001, idle);
+    expect(model.state.progress[2].claim?.phase).toBe("resolved");
+    // The farewell waits for the last of the fight.
+    flight.objects.push(escort);
+    Object.assign(escort, { x: flight.player.x + 200, y: flight.player.y });
+    Object.assign(escort.enemy!, { engaged: true, returning: false });
+    flight.dangerFor = 1;
+    expect(hearAllies(model)).toEqual([]);
+    expect(allyIds(model)).toEqual(friends);
+    flight.objects = flight.objects.filter((object) => object !== escort);
+    flight.shots = [];
+    // Without Pip, neither Pip's lines nor Ada's answer to Pip remain.
+    const lines = claimAllyLines("farewell", flight);
+    expect(lines).toHaveLength(met ? 6 : 3);
+    expect(lines.some(({ speaker, text }) => speaker === "pip" || text.includes("Pip"))).toBe(met);
+    expect(hearAllies(model)).toEqual(firstLine("farewell"));
+    expect(allyIds(model)).toEqual([]);
+    for (let beat = 0; beat < 40 && flight.claimAllies; beat++) {
+      model.step(0.1, idle);
+    }
+    expect(flight.claimAllies).toBeUndefined();
+  },
+);
+
+it("says Gameplay's lines for the allies and for the talk that charts the carrier", () => {
+  const flat = (text: string) => text.replace(/\s+/gu, " ");
+  const copy = gameplayDoc("player-copy.md");
+  const boss = flat(markdownSection(copy, "### Captain Claim and Outrigger Carrier"));
+  for (const { speaker, text } of allyCopy) {
+    const { name } = speaker === "miner" ? { name: "Mica" } : SPEAKERS[speaker];
+    expect(boss.replace("Pip, if with them", "Pip")).toContain(`${name}: "${text}"`);
+  }
+  const talk = flat(markdownSection(copy, "### 2.miner: PARTY Mica"));
+  for (const { speaker, text } of MINER_CARRIER_LINES) {
+    expect(talk).toContain(`${speaker}: "${text}"`);
+  }
 });
 
 it.each(["defeated", "salvaged"] as const)(

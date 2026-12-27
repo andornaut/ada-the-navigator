@@ -926,7 +926,7 @@ function* galaxyPieces(
     yield;
   }
   const allies = manifest.links.allies;
-  if (galaxy === 6 && !familySubset && allies && !scene.cache.json.exists(PHANTOM_ALLIES_ART)) {
+  if (!familySubset && allies && !scene.cache.json.exists(PHANTOM_ALLIES_ART)) {
     scene.load.json(PHANTOM_ALLIES_ART, allies);
   }
   const assets = familySubset

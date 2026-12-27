@@ -32,7 +32,7 @@ import {
   type PlannedHostileStation,
   type StationMaterialization,
 } from "../hostileStations/placement/index.ts";
-import { allyWeapon, stepPhantomAllies } from "../phantom/allies/index.ts";
+import { allyWeapon, allyWing, stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
 import { updateRockPassage } from "../rockPassage.ts";
@@ -1064,7 +1064,8 @@ export function stepFlight(
       }
       stepRingEmissions(slice, flight);
     }
-    if (flight.phantom?.allies.length) {
+    const allies = allyWing(flight)?.allies;
+    if (allies?.length) {
       const allyMotion = {
         accelerationSeconds: leveledValue(
           PHANTOM_TUNING.allyAccelerationSeconds,
@@ -1072,7 +1073,7 @@ export function stepFlight(
         ),
         maxSpeed: ship.physics.maxSpeed,
       };
-      for (const intent of stepPhantomAllies(allyMotion, slice, flight, flight.phantom.allies)) {
+      for (const intent of stepPhantomAllies(allyMotion, slice, flight, allies)) {
         const definition = allyWeapon(intent);
         releaseFriendlyVolley(
           strike,

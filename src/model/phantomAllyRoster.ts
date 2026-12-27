@@ -26,6 +26,16 @@ const quests: Partial<Record<GalaxyNumber, Pick<PhantomAllySpec, "id" | "behavio
   4: { behavior: "escort", id: "reed" },
   5: { behavior: "escort", id: "pip" },
 };
+/**
+ * The friends who join the Captain Claim fight as escorts, whatever Ada has funded or finished
+ * (gameplay/ships.md "Cartwheel allies").
+ */
+export function claimAllyRoster(metPip: boolean, radius: number): PhantomAllySpec[] {
+  return [
+    { behavior: "escort", galaxy: 2, id: "mica", radius },
+    ...(metPip ? [{ behavior: "escort", galaxy: 5, id: "pip", radius } as const] : []),
+  ];
+}
 /** Eligibility is explicit per galaxy; aggregate historical activity totals do not imply it. */
 export function phantomAllyRoster(
   galaxies: readonly AllyEligibility[],

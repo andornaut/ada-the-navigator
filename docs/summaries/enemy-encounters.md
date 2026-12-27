@@ -73,3 +73,10 @@ and fight is in [flight and combat](flight-and-combat.md), and
 - Each galaxy has one named captain's ship. Only Captain Sounder's ship and the Admiral's flagship
   must be beaten for a holodisk; the others are optional (ada-0399,
   [authored capital encounters](../../gameplay/ships.md#authored-capital-encounters)).
+- Mica and Pip fly with Ada only in the Captain Claim fight, on the finale allies' code. They follow
+  the carrier's fight, not its hull meter, and stay past its destruction until their farewell ends.
+  The flight holds them, so a save keeps them, and a save without them gains them at the next step
+  of the fight (ada-0864, [Cartwheel allies](../../gameplay/ships.md#cartwheel-allies),
+  [allies](../../src/model/cartwheel/allies/index.ts)).
+- No ally fights a retaliator that nothing has provoked, since a hit would turn its group on Ada
+  (ada-0864, [allies](../../src/model/phantom/allies/index.ts)).

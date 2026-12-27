@@ -11,7 +11,7 @@ import {
   WEAPON_CATALOG,
   WEAPON_REACH,
 } from "../data/weaponCatalog.ts";
-import { createEnemy } from "./ai/index.ts";
+import { createEnemy, provokeEnemy } from "./ai/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import {
   allyReach,
@@ -95,10 +95,13 @@ describe("actual projectile launch integration", () => {
       wave: 0,
       waypoint: { x: 0, y: 0 },
     };
-    const target = createEnemy(
-      enemyDefinition(1, "retaliator"),
-      { archetype: "retaliator", id: "enemy:target", packId: null, phase: 0 },
-      { x: 300, y: 100 },
+    const target = provokeEnemy(
+      flight.player,
+      createEnemy(
+        enemyDefinition(1, "retaliator"),
+        { archetype: "retaliator", id: "enemy:target", packId: null, phase: 0 },
+        { x: 300, y: 100 },
+      ),
     );
     flight.objects.push({
       enemy: target,
@@ -169,7 +172,10 @@ describe("actual projectile launch integration", () => {
       rangeWorld: 0.75 * WEAPON_REACH.ada.laser,
     });
     expect(ally.fireIn).toBeCloseTo(enemy.intervalSeconds / 0.3, 9);
-    // Never a capital, nor a target beyond the roaming distance from Ada.
+    // Never an unprovoked retaliator, a capital, nor a target beyond the roaming distance from Ada.
+    target.engaged = false;
+    expect(fires()).toEqual([]);
+    target.engaged = true;
     target.archetype = "capital";
     expect(fires()).toEqual([]);
     target.archetype = "retaliator";

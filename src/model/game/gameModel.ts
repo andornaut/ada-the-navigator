@@ -131,6 +131,7 @@ import { bossPursuit } from "../bossPursuit.ts";
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import { claimAllyLines, stepClaimAllies } from "../cartwheel/allies/index.ts";
 import {
   cartwheelApproachPending,
   startCartwheelApproach,
@@ -254,6 +255,7 @@ import {
   queuePhantomBlockadeCue,
   settlePhantomSurrender,
 } from "../phantom/index.ts";
+import { claimAllyRoster } from "../phantomAllyRoster.ts";
 import { SEARCH_GLINT } from "../pickupBody.ts";
 import { ambientSecondThread } from "../poiDiscourse.ts";
 import { canonicalPoiName } from "../poiNames.ts";
@@ -3034,6 +3036,51 @@ export class GameModel {
     }
   }
 
+  /**
+   * Mica and Pip in the Captain Claim fight, and their lines (gameplay/ships.md "Cartwheel
+   * allies"): the arrival after Claim's own, and the farewell after Astra's, out of danger.
+   */
+  private stepClaimAllies(dt: number, flight: FlightState): void {
+    const { claim } = this.current;
+    const seen = (id: string) => this.state.seenConversations.includes(id);
+    const lineId = (moment: string) => `${CARTWHEEL_CLAIM.id}:${moment}`;
+    const farewell = lineId("farewell");
+    stepClaimAllies(
+      {
+        claim,
+        farewellOver: () => seen(farewell) && !this.talk.pending(farewell),
+        // Pip's confession, at stage 3, is where Ada meets Pip.
+        roster: () => claimAllyRoster(this.state.progress[5].stage >= 3, SHIP_REACH),
+      },
+      dt,
+      flight,
+    );
+    if (!claim || !flight.claimAllies?.allies.length) {
+      return;
+    }
+    const { phase } = claim;
+    const [moment, after] =
+      phase === "resolved"
+        ? (["farewell", "resolved"] as const)
+        : (["arrival", "approach"] as const);
+    const id = lineId(moment);
+    this.talk.poiArrival(id, claimAllyLines(moment, flight), {
+      chapterArrival: true,
+      onceId: id,
+      ready: () =>
+        seen(lineId(after)) &&
+        (moment === "arrival" ||
+          (this.screen === "space" &&
+            !this.state.dialogue &&
+            !this.state.docked &&
+            !this.inDanger)),
+      relevant: () =>
+        this.state.flight === flight &&
+        this.current.claim?.phase === phase &&
+        Boolean(flight.claimAllies?.allies.length),
+    });
+  }
+
   private resolveNeedleBoss(outcome: "defeated" | "salvaged"): void {
     const boss = this.current.capitalBoss;
     if (boss?.phase === "active") {
@@ -5228,6 +5275,7 @@ export class GameModel {
     }
     if (f.galaxy === 2) {
       this.cueCapitalBoss(2);
+      this.stepClaimAllies(dt, f);
       stepCartwheelApproach(f);
       const scene = f.storyScene;
       const blocked = CARTWHEEL_STORY_SHIPS.scenes.blocked;

@@ -115,7 +115,11 @@ import {
 } from "../model/index.ts";
 import { readNeedleChapterProgress, validNeedleFlight } from "../model/needle/state/index.ts";
 import { pendingPhantomEncounterUnshared } from "../model/phantom/pending/index.ts";
-import { validPhantomFlight, validPhantomProgress } from "../model/phantom/state/index.ts";
+import {
+  validAllyWing,
+  validPhantomFlight,
+  validPhantomProgress,
+} from "../model/phantom/state/index.ts";
 import {
   STATION_RESTOCK_SECONDS,
   STATION_SHOP,
@@ -1705,6 +1709,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
       (f.cartwheelMiningPatrol !== undefined &&
         (f.galaxy !== 2 || !validCartwheelPatrol(f.cartwheelMiningPatrol, f.time))) ||
       (f.needle !== undefined && (f.galaxy !== 4 || !validNeedleFlight(f.needle))) ||
+      (f.claimAllies !== undefined && (f.galaxy !== 2 || !validAllyWing(f.claimAllies))) ||
       (f.phantom !== undefined && (f.galaxy !== 6 || !validPhantomFlight(f.phantom))) ||
       f.galaxy !== value.selectedGalaxy ||
       !["player", "velocity", "facing"].every((k) => vector(f[k])) ||

@@ -158,6 +158,7 @@ import {
   shipTuning,
   type StoryNoses,
 } from "../model/index.ts";
+import { allyWing } from "../model/phantom/allies/index.ts";
 import { FeedbackSound } from "../platform/index.ts";
 import {
   aboardGalaxy,
@@ -1772,10 +1773,8 @@ export class GameScene extends Scene {
     if (departingLostShip(CONTENT, flight)) {
       activeIds.add(DEPARTING_LOST_SHIP);
     }
-    for (const ally of flight.phantom?.allies ?? []) {
-      activeIds.add(`phantomAlly:${ally.id}`);
-    }
-    for (const ally of flight.phantom?.departures ?? []) {
+    const wing = allyWing(flight);
+    for (const ally of [...(wing?.allies ?? []), ...(wing?.departures ?? [])]) {
       activeIds.add(`phantomAlly:${ally.id}`);
     }
     this.hitFlashes.retain(activeIds, spriteOwner);

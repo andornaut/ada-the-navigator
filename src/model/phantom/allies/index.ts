@@ -1,4 +1,5 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
+import jumpData from "../../../../public/art/quantum-jump.json" with { type: "json" };
 import { CALF } from "../../../data/activities.ts";
 import { ENEMY_AIM, enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
@@ -40,6 +41,46 @@ export interface PhantomAlly extends PhantomAllySpec, Vec {
   fireIn: number;
   /** Transition age for the existing jump presentation. */
   jumpAge: number;
+}
+/** An ally playing its jump out where it left. */
+export interface PhantomDeparture extends Vec {
+  id: string;
+  age: number;
+  facing?: Vec;
+}
+/** The allies of the flight's fight and those jumping out of it. */
+export interface AllyWing {
+  allies: PhantomAlly[];
+  departures?: PhantomDeparture[];
+}
+/** The flight's allies: Phantom's in the finale, or Cartwheel's in the Captain Claim fight. */
+export const allyWing = (
+  flight: Pick<FlightState, "claimAllies" | "phantom">,
+): AllyWing | undefined => flight.phantom ?? flight.claimAllies;
+
+/** Every ally jumps out from where it flies. */
+export function departAllies(wing: AllyWing): void {
+  const leaving = new Set(wing.allies.map((ally) => ally.id));
+  wing.departures = [
+    ...(wing.departures ?? []).filter((ally) => !leaving.has(ally.id)),
+    ...wing.allies.map((ally) => ({
+      age: 0,
+      facing: { ...ally.facing },
+      id: ally.id,
+      x: ally.x,
+      y: ally.y,
+    })),
+  ].slice(-T.allies * 4);
+  wing.allies = [];
+}
+/** Ages the jumps out and drops the finished ones. */
+export function ageDepartures(seconds: number, wing: AllyWing): void {
+  if (wing.departures) {
+    for (const ally of wing.departures) {
+      ally.age += Math.max(0, seconds);
+    }
+    wing.departures = wing.departures.filter((ally) => ally.age * 1000 < jumpData.durationMs);
+  }
 }
 export interface AllyFire {
   from: Vec;
@@ -200,13 +241,15 @@ function phantomAllyFormation(
     };
   };
 }
-function liveEnemy(object: SpaceObject): boolean {
+/** An enemy an ally may fight. A retaliator no one has provoked is neutral, so allies spare it. */
+function liveEnemy({ enemy, hp, kind }: SpaceObject): boolean {
   return (
-    object.kind === "enemy" &&
-    object.hp > 0 &&
-    Boolean(object.enemy) &&
-    !object.enemy?.disabled &&
-    !object.enemy?.fleeing
+    kind === "enemy" &&
+    hp > 0 &&
+    enemy !== undefined &&
+    !enemy.disabled &&
+    !enemy.fleeing &&
+    (enemy.archetype !== "retaliator" || enemy.engaged)
   );
 }
 /**

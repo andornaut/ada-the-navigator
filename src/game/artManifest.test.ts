@@ -44,6 +44,7 @@ describe("split art manifest", () => {
 
   it("reads a version 1 galaxy manifest's assets and string data links", () => {
     expect(GALAXY_MANIFESTS.get(2)!.links).toEqual({
+      allies: "/art/phantom/allies.json",
       backdrop: "/art/cartwheel/backdrop-lattice.json",
       cartwheelDebris: "/art/cartwheel/debris.json",
       oreField: "/art/cartwheel/ore-field.json",

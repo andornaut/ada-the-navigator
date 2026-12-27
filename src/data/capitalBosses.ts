@@ -65,6 +65,31 @@ export const CARTWHEEL_CLAIM_CUES = {
   },
 } as const satisfies Record<string, ConversationLine>;
 
+/** A line of the Captain Claim fight's allies; `withPip` lines need Pip among them. */
+interface ClaimAllyLine extends ConversationLine {
+  readonly withPip?: true;
+}
+
+/** What the allies of the Captain Claim fight say as they arrive, and with Ada before they leave. */
+export const CLAIM_ALLY_COPY = {
+  arrival: [
+    { speaker: "miner", text: "You offered me company, Ada. Here's yours." },
+    { speaker: "pip", text: "Me too! And I flew carefully this time.", withPip: true },
+  ],
+  farewell: [
+    { speaker: "ada", text: "We did it! Thanks for coming with me." },
+    { speaker: "miner", text: "It's easier with friends beside you." },
+    { speaker: "pip", text: "And I didn't bump into anything! Not even once!", withPip: true },
+    { speaker: "ada", text: "That was great flying, Pip.", withPip: true },
+    { speaker: "miner", text: "If you need company again, Ada, just call." },
+    {
+      speaker: "pip",
+      text: "Me too! But I have mail to deliver first. Bye!",
+      withPip: true,
+    },
+  ],
+} as const satisfies Record<string, readonly ClaimAllyLine[]>;
+
 export const NEEDLE_CADENCE = {
   captain: CAPITAL_CAPTAINS.captainCadence.name,
   id: "boss:needle:crossbow",

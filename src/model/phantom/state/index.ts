@@ -8,7 +8,7 @@ import {
   PHANTOM_TUNING as T,
 } from "../../../data/phantom.ts";
 import type { Vec } from "../../../data/types.ts";
-import type { PhantomAlly } from "../allies/index.ts";
+import type { AllyWing } from "../allies/index.ts";
 import { type PendingPhantomEncounter, validPendingPhantomEncounter } from "../pending/index.ts";
 
 export interface PhantomProgress {
@@ -28,11 +28,6 @@ const PHANTOM_CHATTER = [
 ] as const;
 export type PhantomChatter = (typeof PHANTOM_CHATTER)[number];
 
-export interface PhantomDeparture extends Vec {
-  id: string;
-  age: number;
-  facing?: Vec;
-}
 export type PhantomSettlement = (typeof PHANTOM_DESTINATIONS)[number];
 
 type PhantomBlockadePhase =
@@ -47,11 +42,10 @@ type PhantomBlockadePhase =
   | { readonly phase: "frigate" }
   | { readonly phase: "clear" };
 
-export interface PhantomFlight {
+export interface PhantomFlight extends AllyWing {
   /** Absent on old flights, which keep their existing combat and progress. */
   blockadePhases?: Partial<Record<PhantomSettlement, PhantomBlockadePhase>>;
   pendingEncounter?: PendingPhantomEncounter;
-  departures?: PhantomDeparture[];
   phase: "blockades" | "approach" | "waves" | "flagship" | "salvaged";
   wave: number;
   enemyIds: string[];
@@ -59,7 +53,6 @@ export interface PhantomFlight {
   allyTurn: number;
   blockades: Record<string, string[]>;
   waypoint: Vec;
-  allies: PhantomAlly[];
   disabledCued: boolean;
   chatter: PhantomChatter[];
 }
@@ -143,37 +136,20 @@ function validBlockadePhases(state: PhantomFlight): boolean {
   });
 }
 
-/** Chapter-local state is finite and references only its authored encounters. */
-export function validPhantomFlight(value: unknown): value is PhantomFlight {
-  if (!value || typeof value !== "object") {
+const point = (value: unknown): value is Vec => hasFiniteFields(["x", "y"], value);
+
+/** Saved allies and departures are finite, distinct and within the ally cap. */
+export function validAllyWing(value: unknown): value is AllyWing {
+  if (!isRecord(value)) {
     return false;
   }
-  const state = value as PhantomFlight;
-  const point = (value: unknown): value is Vec => hasFiniteFields(["x", "y"], value);
-  const id = (value: unknown) =>
-    typeof value === "string" &&
-    (value === PHANTOM_FLAGSHIP ||
-      /^phantom:(blockade:phantomSettlement[123]:[012]|wave:[123]:[01]|flagship:escorts):\d+$/.test(
-        value,
-      ));
-  const ids = (value: unknown): value is string[] =>
-    Array.isArray(value) &&
-    value.length <= 200 &&
-    value.every(id) &&
-    new Set(value).size === value.length;
+  const wing = value as unknown as AllyWing;
   return (
-    ["blockades", "approach", "waves", "flagship", "salvaged"].includes(state.phase) &&
-    Number.isInteger(state.wave) &&
-    state.wave >= 0 &&
-    state.wave <= T.waves &&
-    Number.isInteger(state.allyTurn) &&
-    state.allyTurn >= 0 &&
-    state.allyTurn <= T.waves &&
-    (state.departures === undefined ||
-      (Array.isArray(state.departures) &&
-        state.departures.length <= T.allies * 4 &&
-        new Set(state.departures.map((ally) => ally.id)).size === state.departures.length &&
-        state.departures.every(
+    (wing.departures === undefined ||
+      (Array.isArray(wing.departures) &&
+        wing.departures.length <= T.allies * 4 &&
+        new Set(wing.departures.map((ally) => ally.id)).size === wing.departures.length &&
+        wing.departures.every(
           (ally) =>
             point(ally) &&
             (ally.facing === undefined || point(ally.facing)) &&
@@ -184,25 +160,10 @@ export function validPhantomFlight(value: unknown): value is PhantomFlight {
             ally.age >= 0 &&
             ally.age * 1000 < jumpData.durationMs,
         ))) &&
-    (state.pendingEncounter === undefined ||
-      validPendingPhantomEncounter(state, state.pendingEncounter)) &&
-    ids(state.enemyIds) &&
-    ids(state.resolvedIds) &&
-    point(state.waypoint) &&
-    Boolean(state.blockades) &&
-    typeof state.blockades === "object" &&
-    Object.entries(state.blockades).every(
-      ([key, members]) => PHANTOM_DESTINATIONS.some((id) => id === key) && ids(members),
-    ) &&
-    validBlockadePhases(state) &&
-    typeof state.disabledCued === "boolean" &&
-    Array.isArray(state.chatter) &&
-    state.chatter.length <= 4 &&
-    state.chatter.every((key) => PHANTOM_CHATTER.includes(key)) &&
-    Array.isArray(state.allies) &&
-    state.allies.length <= T.allies &&
-    new Set(state.allies.map((ally) => ally.id)).size === state.allies.length &&
-    state.allies.every(
+    Array.isArray(wing.allies) &&
+    wing.allies.length <= T.allies &&
+    new Set(wing.allies.map((ally) => ally.id)).size === wing.allies.length &&
+    wing.allies.every(
       (ally) =>
         point(ally) &&
         point(ally.velocity) &&
@@ -222,5 +183,49 @@ export function validPhantomFlight(value: unknown): value is PhantomFlight {
         ally.jumpAge >= 0 &&
         (ally.song === undefined || typeof ally.song === "boolean"),
     )
+  );
+}
+
+/** Chapter-local state is finite and references only its authored encounters. */
+export function validPhantomFlight(value: unknown): value is PhantomFlight {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const state = value as PhantomFlight;
+  const id = (value: unknown) =>
+    typeof value === "string" &&
+    (value === PHANTOM_FLAGSHIP ||
+      /^phantom:(blockade:phantomSettlement[123]:[012]|wave:[123]:[01]|flagship:escorts):\d+$/.test(
+        value,
+      ));
+  const ids = (value: unknown): value is string[] =>
+    Array.isArray(value) &&
+    value.length <= 200 &&
+    value.every(id) &&
+    new Set(value).size === value.length;
+  return (
+    ["blockades", "approach", "waves", "flagship", "salvaged"].includes(state.phase) &&
+    Number.isInteger(state.wave) &&
+    state.wave >= 0 &&
+    state.wave <= T.waves &&
+    Number.isInteger(state.allyTurn) &&
+    state.allyTurn >= 0 &&
+    state.allyTurn <= T.waves &&
+    (state.pendingEncounter === undefined ||
+      validPendingPhantomEncounter(state, state.pendingEncounter)) &&
+    ids(state.enemyIds) &&
+    ids(state.resolvedIds) &&
+    point(state.waypoint) &&
+    Boolean(state.blockades) &&
+    typeof state.blockades === "object" &&
+    Object.entries(state.blockades).every(
+      ([key, members]) => PHANTOM_DESTINATIONS.some((id) => id === key) && ids(members),
+    ) &&
+    validBlockadePhases(state) &&
+    typeof state.disabledCued === "boolean" &&
+    Array.isArray(state.chatter) &&
+    state.chatter.length <= 4 &&
+    state.chatter.every((key) => PHANTOM_CHATTER.includes(key)) &&
+    validAllyWing(state)
   );
 }

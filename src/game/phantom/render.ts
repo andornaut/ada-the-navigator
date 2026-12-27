@@ -16,15 +16,16 @@ import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { Vec } from "../../data/types.ts";
 import { headingIndex } from "../../lib/index.ts";
-import type { FlightState, SpaceObject } from "../../model/index.ts";
+import type { SpaceObject } from "../../model/index.ts";
 import {
   activePhantomSong,
+  allyWing,
   type PhantomAlly,
   type PhantomAllySpec,
   phantomSongSpeed,
   phantomWhaleKind,
 } from "../../model/phantom/allies/index.ts";
-import type { PhantomDeparture, PhantomFlight } from "../../model/phantom/index.ts";
+import type { PhantomDeparture } from "../../model/phantom/index.ts";
 import { familyArt, loadEnemyParts } from "../sceneAssets.ts";
 import { drawEnemySprite } from "../sceneEnemies.ts";
 import { drawCraftJets, keylineSprite } from "../sceneHud.ts";
@@ -41,12 +42,6 @@ import {
 import { drawPhantomBlockades } from "./blockades.ts";
 import { drawPhantomSong } from "./song.ts";
 const jump = readQuantumJump(jumpData)!;
-const stateOf = (flight: FlightState) =>
-  (
-    flight as FlightState & {
-      phantom?: PhantomFlight;
-    }
-  ).phantom;
 const allyArt = new WeakMap<object, PhantomAllyArt | undefined>();
 function readAllyArt(scene: ObjectsContext): PhantomAllyArt | undefined {
   const value: unknown = scene.cache.json.get(PHANTOM_ALLIES_ART);
@@ -284,14 +279,11 @@ function drawAllyBody(
 /** Drawn friendlies do not enter the collision, damage, indicator or enemy targeting lists. */
 export function drawPhantomAllies(scene: ObjectsContext): void {
   const flight = scene.model.state.flight;
-  if (!flight || flight.galaxy !== 6) {
+  const wing = flight && allyWing(flight);
+  if (!wing) {
     return;
   }
-  const state = stateOf(flight);
-  if (!state) {
-    return;
-  }
-  if (state.blockadePhases) {
+  if (flight.phantom?.blockadePhases) {
     drawPhantomBlockades(scene, {
       content: CONTENT,
       flight,
@@ -301,7 +293,7 @@ export function drawPhantomAllies(scene: ObjectsContext): void {
   const authored = readAllyArt(scene);
   const depthLimit = playDepth(scene.project(flight.player).y) - 0.00001;
   const jump = authored?.jump;
-  for (const ally of state.departures ?? []) {
+  for (const ally of wing.departures ?? []) {
     if (jump && authored) {
       drawAuthoredDeparture(scene, { ...authored, jump }, depthLimit, ally);
     } else {
@@ -314,11 +306,11 @@ export function drawPhantomAllies(scene: ObjectsContext): void {
     }
   }
   const delay =
-    jump && state.allyTurn > 0 && state.departures?.length
+    jump && flight.phantom?.allyTurn && wing.departures?.length
       ? allyJumpDuration(scene.reducedMotion, jump)
       : 0;
-  const song = activePhantomSong(state.allies);
-  for (const ally of state.allies) {
+  const song = activePhantomSong(wing.allies);
+  for (const ally of wing.allies) {
     const visual = jump
       ? allyPresentation(scene.reducedMotion, "in", ally.jumpAge * 1000 - delay, jump)
       : { opacity: 1, zoom: 1 };

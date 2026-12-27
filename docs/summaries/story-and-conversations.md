@@ -34,6 +34,9 @@ pause play; talking at a station or a place does.
 - Cartwheel's story beats follow the total of recorded deposits, so a changed milestone continues
   from the next beat not yet earned (ada-0537,
   [Cartwheel](../../gameplay/rules.md#galaxy-five-cartwheel-mining-hub)).
+- Mica's talk adds its lines about Outrigger Carrier only when that talk charts the carrier. The
+  allies' lines that need Pip are marked in the copy and left out when Pip is not there (ada-0864,
+  [Cartwheel allies](../../gameplay/ships.md#cartwheel-allies)).
 
 ### Pages
 

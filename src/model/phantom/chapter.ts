@@ -1,7 +1,6 @@
 import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
 import type { CapitalBossHud } from "../../data/capitalBosses.ts";
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { encounterTable, type EnemyArchetype } from "../../data/enemyCatalog.ts";
@@ -43,7 +42,12 @@ import type {
   SpaceObject,
 } from "../types.ts";
 import { flightWorldContext, worldDelta, worldPoint, wrapPoint } from "../world/index.ts";
-import { type PhantomAllySpec, rotatePhantomAllies } from "./allies/index.ts";
+import {
+  ageDepartures,
+  departAllies,
+  type PhantomAllySpec,
+  rotatePhantomAllies,
+} from "./allies/index.ts";
 import { phantomSettlementCopy } from "./authored/index.ts";
 import {
   type PendingPhantomEncounter,
@@ -61,9 +65,9 @@ import {
   type PhantomSettlement,
 } from "./state/index.ts";
 
+export type { PhantomDeparture } from "./allies/index.ts";
 export {
   type PhantomChatter,
-  type PhantomDeparture,
   type PhantomFlight,
   type PhantomProgress,
   validPhantomFlight,
@@ -120,7 +124,6 @@ export function settlePhantomSurrender(context: ChapterContext): boolean {
   }
   departAllies(state);
   state.phase = "salvaged";
-  state.allies = [];
   if (!context.progress.holodisk) {
     progressOf(context).surrenderAftermathDue = true;
     state.chatter = [...PHANTOM_FINALE_CHATTER];
@@ -503,19 +506,6 @@ function stepBlockade(
   }
 }
 
-function departAllies(state: PhantomFlight): void {
-  const leaving = new Set(state.allies.map((ally) => ally.id));
-  state.departures = [
-    ...(state.departures ?? []).filter((ally) => !leaving.has(ally.id)),
-    ...state.allies.map((ally) => ({
-      age: 0,
-      facing: { ...ally.facing },
-      id: ally.id,
-      x: ally.x,
-      y: ally.y,
-    })),
-  ].slice(-T.allies * 4);
-}
 /** Only the next phase is constructed; the original per-wave stream and draw order are unchanged. */
 function prepareNextPhantomEncounter(context: PhantomContext): void {
   const state = stateOf(context);
@@ -661,11 +651,8 @@ function activateNextPhantomEncounter(context: PhantomContext): boolean {
 }
 export function beforeStepPhantom(context: PhantomContext, seconds = 0): void {
   const state = stateOf(context);
-  if (state?.departures) {
-    for (const ally of state.departures) {
-      ally.age += Math.max(0, seconds);
-    }
-    state.departures = state.departures.filter((ally) => ally.age * 1000 < jumpData.durationMs);
+  if (state) {
+    ageDepartures(seconds, state);
   }
   prepareNextPhantomEncounter(context);
   if (!state || context.progress.questComplete || !progressOf(context).flagshipKnown) {
@@ -881,7 +868,6 @@ export function choosePhantom(
     const state = stateOf(context)!;
     departAllies(state);
     state.phase = "salvaged";
-    state.allies = [];
     return { complete: true, holodisk: {} };
   }
   return {};

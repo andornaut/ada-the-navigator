@@ -202,6 +202,10 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
     flight.storyScene,
     flight.time,
   )) {
+    // Mica's ship is with Ada while it flies as her ally.
+    if (ship.id === "miner" && flight.claimAllies?.allies.some(({ id }) => id === "mica")) {
+      continue;
+    }
     const point = scene.project(ship);
     const art = scene.craftArt.get(STORY_SHIP_CRAFT[ship.id]);
     if (art) {

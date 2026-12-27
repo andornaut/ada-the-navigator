@@ -10,6 +10,7 @@ import { toScreen } from "../../lib/index.ts";
 import { createEnemy } from "../../model/ai/index.ts";
 import { phantomAllyRoster, rotatePhantomAllies } from "../../model/phantom/allies/index.ts";
 import type { PhantomDeparture } from "../../model/phantom/index.ts";
+import { claimAllyRoster } from "../../model/phantomAllyRoster.ts";
 import { projectAllies } from "../../model/projects.ts";
 import type { SpaceObject } from "../../model/types.ts";
 import type { ObjectsContext } from "../sceneObjects.ts";
@@ -181,6 +182,24 @@ function songGraphics() {
     strokePath: vi.fn(),
   };
 }
+
+it("draws the Captain Claim fight's allies in Cartwheel, each in its own craft", () => {
+  const roster = claimAllyRoster(true, 21);
+  const player = { x: 0, y: 0 };
+  const allies = rotatePhantomAllies(roster, 0, { facing: { x: 0, y: -1 }, player });
+  for (const ally of allies) {
+    ally.jumpAge = 10;
+  }
+  const craftArt = { get: vi.fn() };
+  drawPhantomAllies({
+    cache: { json: { get: () => phantomAllies } },
+    craftArt,
+    model: { state: { flight: { claimAllies: { allies }, galaxy: 2, objects: [], player } } },
+    project: toScreen,
+    reducedMotion: false,
+  } as unknown as ObjectsContext);
+  expect(craftArt.get.mock.calls).toEqual([["miner"], ["pip"]]);
+});
 
 describe("Phantom song rendering", () => {
   it.each([false, true])(

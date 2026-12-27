@@ -24,6 +24,7 @@ import type { EarlyEncounterState } from "./earlyEncounterRuntime.ts";
 import type { EnemyBeam } from "./enemyBeamState.ts";
 import type { ExplorationSites, ExplorationState } from "./explorationState.ts";
 import type { NeedleChapterProgress, NeedleFlight } from "./needle/state/index.ts";
+import type { AllyWing } from "./phantom/allies/index.ts";
 import type { PhantomFlight, PhantomProgress } from "./phantom/state/index.ts";
 import type { ProjectileFade } from "./playerProjectiles.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
@@ -248,6 +249,8 @@ export interface FlightState {
   topology?: FlightTopology;
   needle?: NeedleFlight;
   phantom?: PhantomFlight;
+  /** Mica and Pip in the Captain Claim fight, absent while neither is there. */
+  claimAllies?: AllyWing;
   /** Travel arrival points; encounters stay clear of them as of the flight's start. */
   arrivals?: Vec[];
   world: PersistentWorldState;

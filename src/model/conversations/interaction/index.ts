@@ -10,6 +10,7 @@ import {
   type InteractionCopy,
   type InteractionLine,
   type InteractionTopic,
+  MINER_CARRIER_LINES,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../../data/conversations.ts";
@@ -620,7 +621,7 @@ export type InteractionContext =
   | {
       readonly galaxy: number;
       readonly docked?: string;
-      readonly progress: Pick<GalaxyProgress, "needle" | "phantom" | "stage">;
+      readonly progress: Pick<GalaxyProgress, "claim" | "needle" | "phantom" | "stage">;
     };
 
 /** Resolves authored chapter lines and legacy role labels through the existing cast. */
@@ -697,6 +698,15 @@ export function interactionCopy(
           { asks: true, speaker: "Patch", text: SUNFLOWER_APPROACH_COPY.question },
         ],
       };
+    }
+    // Mica's talk is over before anything else can chart the carrier, so a claim is this talk's.
+    if (
+      galaxy === 2 &&
+      panel.context === "miner" &&
+      typeof context !== "number" &&
+      context.progress.claim
+    ) {
+      return { ...authored, lines: [...authored.lines, ...MINER_CARRIER_LINES] };
     }
     if (authored.end) {
       const { end, ...copy } = authored;

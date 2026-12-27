@@ -868,6 +868,13 @@ export const SUNFLOWER_APPROACH_COPY = {
   question: "Which way will you fly?",
 } as const;
 
+/** What "2.miner" goes on to say when the talk charts Outrigger Carrier. */
+export const MINER_CARRIER_LINES: readonly InteractionLine[] = [
+  { speaker: "Mica", text: "Drones took over one of our ore fields. They have a carrier." },
+  { speaker: "Ada", text: "That's not fair. I'll go and see." },
+  { speaker: "Mica", text: "Then you'll want company too. I'll meet you there." },
+];
+
 /** What both openings of "3.freed" go on to say. */
 const FREED_CONVERSATION: InteractionCopy = {
   lines: [
