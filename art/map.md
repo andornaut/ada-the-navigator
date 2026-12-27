@@ -412,7 +412,7 @@ ring for the keep-clear calculation.
   chip as a [target badge](space-palette.md#target-badges). A boss never takes
   a threat disc, the `threat` face or the holodisk symbol.
 - A discovery cache has no Map chip and no edge marker
-  ([Rules](../gameplay/rules.md#pause)).
+  ([Marker state](../gameplay/quests.md#marker-state-and-presentation)).
 - Unknown state: a target not yet identified shows `map-unknown`, a `?`, on
   its task tint face, else `generic`, with no place name, the same as its
   edge marker.
