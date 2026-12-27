@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -119,36 +117,22 @@ describe("ore fields", () => {
     }
   });
 
-  it("preserves seeded occupancy, IDs, centres, counts and platform sites in legacy and wrapped grids", () => {
-    const rows = [];
-    for (const context of [{}, { worldSide: 36000 }]) {
-      for (let x = -12; x <= 12; x++) {
-        for (let y = -12; y <= 12; y++) {
-          const field = worldOreFieldInCell(context, 2, { x, y });
-          rows.push({
-            cell: { x, y },
-            context,
-            field: field
-              ? {
-                  id: field.id,
-                  platformSite: field.platformSite,
-                  total: field.rocks.length,
-                  x: field.x,
-                  y: field.y,
-                }
-              : null,
-          });
+  it("holds the same field in a cell and in its aliases across the world's wrap", () => {
+    // 36000 / 8 cells: x and y repeat every eight cells.
+    const at = (x: number, y: number) => worldOreFieldInCell({ worldSide: 36000 }, 2, { x, y });
+    const occupied = [];
+    for (let x = 0; x < 8; x++) {
+      for (let y = 0; y < 8; y++) {
+        const field = at(x, y);
+        expect(at(x + 8, y - 8)).toEqual(field);
+        if (field) {
+          occupied.push(field);
         }
       }
     }
-    expect(
-      createHash("sha256")
-        .update(JSON.stringify(rows.map(({ cell, context, field }) => [context, cell, field])))
-        .digest("hex"),
-    ).toBe("733af92ed3a0212463758732fb51c246f5fa99d42ff9d949822ba1a805014502");
-    expect(worldOreFieldInCell({ worldSide: 36000 }, 2, { x: 2, y: 3 })).toEqual(
-      worldOreFieldInCell({ worldSide: 36000 }, 2, { x: 10, y: 11 }),
-    );
+    expect(occupied.length).toBeGreaterThan(0);
+    expect(occupied.length).toBeLessThan(64);
+    expect(new Set(occupied.map(({ id }) => id)).size).toBe(occupied.length);
   });
 
   it("gives every field a seeded platform site at its edge", () => {

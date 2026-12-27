@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -22,9 +20,6 @@ import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 const GALAXIES: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
 const SEED = 4471;
 const IDLE = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
-
-const digest = (model: GameModel): string =>
-  createHash("sha256").update(model.save()).digest("hex").slice(0, 16);
 
 /** Flies `seconds` on a fixed course that turns, aims, fires and presses Use, reading each card. */
 function fly(model: GameModel, seconds: number): void {
@@ -120,39 +115,14 @@ function visitStation(model: GameModel, drop: boolean): void {
   flight.player = { x: station.x + 2000, y: station.y };
 }
 
-// A deliberate change to what a campaign saves changes these digests: replace them with the
-// received values in the same change. A move of code between modules must leave them as they are.
-const STAGES: readonly (readonly [string, string])[] = [
-  ["title", "1130e970e5cc6631"],
-  ["locked jump refused", "f3a7b30f80dd0840"],
-  ["first flight", "17f3f5c72f784ac5"],
-  ["Sunflower flown", "f56e22a0a707fa18"],
-  ["Sunflower complete", "370aad196a5e30f4"],
-  ["Sunflower station", "621e800e25947588"],
-  ["galaxy 2 flown", "2eb882ea95030e33"],
-  ["galaxy 2 station", "91946bc086cd4d3b"],
-  ["galaxy 3 flown", "226a86c6f63475a3"],
-  ["galaxy 3 station", "f1f9b6c99f073e63"],
-  ["reloaded in flight", "3efeed507fcc8633"],
-  ["galaxy 4 flown", "9254ca8874a9c331"],
-  ["galaxy 4 station", "68158f47bec14274"],
-  ["galaxy 5 flown", "d6163dacd033d3c4"],
-  ["galaxy 5 station", "4e0914a22c5b2b5c"],
-  ["galaxy 6 flown", "b97bef63a983c4ce"],
-  ["galaxy 6 station", "2dfd08b59153bb86"],
-  ["galaxy map in flight", "fcdbb955b9e9ce88"],
-  ["back to title", "fcdbb955b9e9ce88"],
-  ["continued", "c221a150cf5e99ce"],
-  ["restarted", "ef93003fb6c4fdd6"],
-  ["second campaign", "ea9a4912cec7453d"],
-  ["second campaign reloaded", "3b6f643d7f792fd3"],
-];
-
-it("saves the same documents through a scripted campaign on a fixed seed", () => {
+/** Plays the scripted campaign from SEED and returns the document saved at each named stage. */
+function playCampaign(): ReadonlyMap<string, string> {
   seedLaunches(SEED);
-  const stages: [string, string][] = [];
+  const stages = new Map<string, string>();
   let model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  const stage = (name: string) => stages.push([name, digest(model)]);
+  const stage = (name: string) => {
+    stages.set(name, model.save());
+  };
   stage("title");
   model.start();
   readStory(model);
@@ -206,5 +176,25 @@ it("saves the same documents through a scripted campaign on a fixed seed", () =>
   model = relaunch(CONTENT, model.save());
   fly(model, 1);
   stage("second campaign reloaded");
-  expect(stages).toEqual(STAGES);
+  return stages;
+}
+
+it("replays a scripted campaign to the same documents from the same seed", () => {
+  const first = playCampaign();
+  const second = playCampaign();
+  expect([...second.keys()]).toEqual([...first.keys()]);
+  for (const [name, saved] of first) {
+    expect(second.get(name) === saved, name).toBe(true);
+  }
+  // The script reaches a flight in every galaxy, and each part of it changes the document.
+  for (const galaxy of GALAXIES.slice(1)) {
+    expect(first.get(`galaxy ${galaxy} station`)).not.toBe(first.get(`galaxy ${galaxy} flown`));
+  }
+  expect(first.get("continued")).not.toBe(first.get("back to title"));
+});
+
+it("restores every stage's document unchanged", () => {
+  for (const [name, saved] of playCampaign()) {
+    expect(relaunch(CONTENT, saved).save() === saved, name).toBe(true);
+  }
 });

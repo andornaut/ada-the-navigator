@@ -217,8 +217,8 @@ export interface LocalMap {
 }
 
 /**
- * A station, destination, landmark or discovery cache the map shows while it lies inside the
- * explored area, with whether Ada has identified it.
+ * A station, destination or landmark the map shows while it lies inside the explored area, with
+ * whether Ada has identified it.
  */
 export interface AreaMapPlace extends Vec {
   readonly id: string;

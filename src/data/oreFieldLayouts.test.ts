@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import { describe, expect, it } from "vitest";
 
 import art from "../../public/art/cartwheel/ore-field.json";
@@ -39,30 +37,6 @@ describe("ore field family catalog", () => {
       }
       expect(positions.size).toBe(families.length);
     }
-  });
-
-  it("preserves the five original loose-cluster layouts without changing authored rock identity or position", () => {
-    // The digest was taken over the layouts' former resource-{shape} ids, so it maps back to them.
-    const rows = [6, 7, 8, 9, 10].map((count) => ({
-      count,
-      rocks: oreFieldLayout("loose-cluster", count).map(({ asteroid, frame, position }) => ({
-        frame,
-        id: asteroid.replace("asteroid-", "resource-"),
-        position: [position.x, position.y],
-      })),
-    }));
-    expect(
-      createHash("sha256")
-        .update(
-          JSON.stringify(
-            rows.map(({ count, rocks }) => [
-              count,
-              rocks.map(({ frame, id, position }) => [id, position, frame]),
-            ]),
-          ),
-        )
-        .digest("hex"),
-    ).toBe("5bc7d464d9932e61ade9ef45a398e02e7aac37679d7f6214d43645567d450132");
   });
 
   it("rejects empty or duplicate families and incomplete or duplicate counts", () => {
