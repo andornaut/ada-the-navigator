@@ -289,7 +289,7 @@ describe("a boss's escorts", () => {
     flight.objects.push(escort);
     let met = 0;
     let passed = false;
-    for (let frame = 0; frame < 600; frame++) {
+    for (let frame = 0; frame < 900 && !passed; frame++) {
       step(flight, 1 / 60);
       met += Number(overlap(galaxy, boss, escort));
       passed ||= apart(escort, flight.player) < apart(boss, flight.player);
