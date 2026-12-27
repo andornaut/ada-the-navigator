@@ -13,7 +13,12 @@ import {
 } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import { allyWeapon, rotatePhantomAllies, stepPhantomAllies } from "./phantom/allies/index.ts";
+import {
+  allyReach,
+  allyWeapon,
+  rotatePhantomAllies,
+  stepPhantomAllies,
+} from "./phantom/allies/index.ts";
 import type { GalaxyProgress } from "./types.ts";
 const progress: GalaxyProgress = {
   charted: [],
@@ -152,13 +157,17 @@ describe("actual projectile launch integration", () => {
       Object.assign(ally, { fireIn: 0, velocity: { x: 0, y: 0 }, x: 0, y: 0 });
       return stepPhantomAllies(still, 0.001, flight, [ally]);
     };
-    object!.x = WEAPON_REACH.ada.laser + 1;
+    object!.x = allyReach("laser") + 1;
     object!.y = 0;
     expect(fires()).toEqual([]);
-    object!.x = WEAPON_REACH.ada.laser - 1;
+    object!.x = allyReach("laser") - 1;
     const [shot] = fires();
     const enemy = npcWeaponAt("laser", shot!.level);
-    expect(allyWeapon(shot!)).toEqual({ ...enemy, damageRatio: enemy.damageRatio / 2 });
+    expect(allyWeapon(shot!)).toEqual({
+      ...enemy,
+      damageRatio: enemy.damageRatio / 2,
+      rangeWorld: 0.75 * WEAPON_REACH.ada.laser,
+    });
     expect(ally.fireIn).toBeCloseTo(enemy.intervalSeconds / 0.3, 9);
     // Never a capital, nor a target beyond the roaming distance from Ada.
     target.archetype = "capital";

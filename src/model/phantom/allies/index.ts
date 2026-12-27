@@ -52,10 +52,17 @@ export interface AllyFire {
   level: WeaponLevel;
 }
 type AllyWeapon = Pick<AllyFire, "level" | "weapon">;
-/** An ally's weapon: an enemy's at that level, at the ally share of its damage. */
+/** An ally's reach with `weapon`: the ally share of Ada's. */
+export const allyReach = (weapon: AllyFire["weapon"]): number =>
+  WEAPON_REACH.ada[weapon] * T.allyReach;
+/** An ally's weapon: an enemy's at that level, at the ally shares of its damage and Ada's reach. */
 export function allyWeapon({ level, weapon }: AllyWeapon): WeaponDefinition {
   const definition = npcWeaponAt(weapon, level);
-  return { ...definition, damageRatio: definition.damageRatio * T.allyDamage };
+  return {
+    ...definition,
+    damageRatio: definition.damageRatio * T.allyDamage,
+    rangeWorld: allyReach(weapon),
+  };
 }
 /** Seconds between an ally's shots, the same in every galaxy: Ada's interval at the ally share. */
 const allyInterval = (weapon: AllyWeapon): number =>
@@ -281,12 +288,7 @@ export function stepPhantomAllies(
         y: ally.velocity.y / Math.hypot(ally.velocity.x, ally.velocity.y),
       };
     }
-    if (
-      target &&
-      history &&
-      !ally.fireIn &&
-      distance(ally, target.point) <= WEAPON_REACH.ada.laser
-    ) {
+    if (target && history && !ally.fireIn && distance(ally, target.point) <= allyReach("laser")) {
       const weapon = { level: enemyWeaponLevel(flight.galaxy), weapon: "laser" } as const;
       shots.push({
         ...weapon,
