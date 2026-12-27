@@ -1812,7 +1812,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 13 / 5 / 2    | Pellets in rows one to three at level 4        | Scattershot |
   | ±30° and ±15° | Spread of the first and second rows            | Scattershot |
   | ±4°           | Spread of the third row at levels 3 and 4      | Scattershot |
-  | 125           | Pellet travel, weapon-relative world units     | Scattershot |
+  | 150           | Pellet travel, weapon-relative world units     | Scattershot |
   | 65%           | Share of that range after which a pellet fades | Scattershot |
 
 - Weapon intervals, speeds, damage, angles, reach and fade are provisional
