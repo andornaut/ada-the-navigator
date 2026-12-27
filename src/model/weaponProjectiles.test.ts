@@ -436,7 +436,7 @@ describe("integrated weapon projectiles", () => {
       expect(hp(flight, "outside")).toBe(8);
       expect(flight.shield).toBe(shield);
       expect(flight.ammo.heavyMissile).toBe(2);
-      expect(activeBlastFlashes(flight)).toMatchObject([{ radius: 60 }]);
+      expect(activeBlastFlashes(flight)).toMatchObject([{ radius: 75 }]);
     },
   );
 

@@ -9,7 +9,7 @@ import {
 } from "../data/enemyCatalog.ts";
 import { hostileStationWeapon } from "../data/enemySignatures.ts";
 import type { Weapon } from "../data/types.ts";
-import { weaponAt } from "../data/weaponCatalog.ts";
+import { enemyWeaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
@@ -138,7 +138,7 @@ describe("heavy fire clocks", () => {
         const interval =
           weapon === "ringBurst"
             ? ringInterval
-            : weaponAt(weapon as Weapon, 3).intervalSeconds / share;
+            : enemyWeaponAt(weapon as Weapon, 3).intervalSeconds / share;
         expect(mount.cooldown).toBeCloseTo((index ? index / count : 1) * interval - 0.01, 9);
       }
       first.state.hardpoints[0]!.hp = 0;

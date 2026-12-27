@@ -2534,7 +2534,7 @@ export function batchCaptures(ctx) {
         ...fan("fan-near", { x: -110, y: 0 }, 30, 0.07),
         ...fan("fan-far", { x: 10, y: 0 }, 90, 0.12),
         base("rapid", { x: 200, y: -30 }, { x: 1, y: 0 }, { blast: 30, projectile: "missile" }),
-        base("heavy", { x: 270, y: 25 }, { x: 1, y: -0.5 }, { blast: 60, projectile: "missile" }),
+        base("heavy", { x: 270, y: 25 }, { x: 1, y: -0.5 }, { blast: 75, projectile: "missile" }),
       ];
     };
     flight.shots = [...shots(true, -140), ...shots(false, 130)];
@@ -2742,8 +2742,8 @@ export function batchCaptures(ctx) {
   const ENEMY_MISSILES = [
     { blast: 30, direction: { x: 1, y: 0 }, id: "rapid-east", screen: { x: -120, y: -60 } },
     { blast: 30, direction: { x: -1, y: 1 }, id: "rapid-southwest", screen: { x: 120, y: -60 } },
-    { blast: 60, direction: { x: 1, y: 0 }, id: "heavy-east", screen: { x: -120, y: 80 } },
-    { blast: 60, direction: { x: -1, y: 1 }, id: "heavy-southwest", screen: { x: 120, y: 80 } },
+    { blast: 75, direction: { x: 1, y: 0 }, id: "heavy-east", screen: { x: -120, y: 80 } },
+    { blast: 75, direction: { x: -1, y: 1 }, id: "heavy-southwest", screen: { x: 120, y: 80 } },
   ];
   async function enemyMissiles() {
     await inTurn([1, 6], async (galaxy) => {

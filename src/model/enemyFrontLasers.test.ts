@@ -26,7 +26,7 @@ import { HULL_DESIGN_KEYS, hullDesignClass } from "../data/enemyIdentity.ts";
 import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS } from "../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { weaponAt, weaponSpeed } from "../data/weaponCatalog.ts";
+import { definitionSpeed, enemyWeaponAt } from "../data/weaponCatalog.ts";
 import {
   createEnemy,
   damageEnemy,
@@ -178,15 +178,15 @@ describe("heavy front guns", () => {
           expect([part.fire.weapon, part.fire.level, part.fire.angles]).toEqual([
             "multiLaser",
             3,
-            weaponAt("multiLaser", 3).anglesDegrees,
+            enemyWeaponAt("multiLaser", 3).anglesDegrees,
           ]);
           expect(part.fire.projectileSpeed).toBeCloseTo(
-            ENEMY_SHOT_SPEED_SHARE * weaponSpeed("multiLaser", 3),
+            ENEMY_SHOT_SPEED_SHARE * definitionSpeed(enemyWeaponAt("multiLaser", 3)),
             9,
           );
           expect(part.fire.projectileSpeed).toBeCloseTo(300, 9);
           expect(part.fire.interval).toBeCloseTo(
-            weaponAt("multiLaser", 3).intervalSeconds / share,
+            enemyWeaponAt("multiLaser", 3).intervalSeconds / share,
             12,
           );
         }
@@ -286,7 +286,7 @@ describe("heavy front guns", () => {
       const step = stepEnemy(definition, context(state), state);
       // The Multi-Laser fan leaves from one origin, centred on the facing.
       const fan = step.fire.filter(({ hardpointId }) => hardpointId === "prow");
-      expect(fan).toHaveLength(weaponAt("multiLaser", 1).anglesDegrees.length);
+      expect(fan).toHaveLength(enemyWeaponAt("multiLaser", 1).anglesDegrees.length);
       for (const shot of fan) {
         expect(shot.origin.x).toBeCloseTo(expected.x, 9);
         expect(shot.origin.y).toBeCloseTo(expected.y, 9);
@@ -305,7 +305,7 @@ describe("heavy front guns", () => {
     const ahead = engaged(definition, { x: 1, y: 0 }, { x: -300, y: 0 });
     const aheadShots = frontShots(fly(definition, 2, ahead));
     expect(aheadShots.length).toBeGreaterThan(0);
-    const bolts = weaponAt("multiLaser", 1).anglesDegrees.length;
+    const bolts = enemyWeaponAt("multiLaser", 1).anglesDegrees.length;
     const centred = aheadShots.filter(
       ({ facing, shot }) => degreesBetween(facing, shot.aim) < 1e-6,
     );

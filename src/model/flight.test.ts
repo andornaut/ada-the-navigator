@@ -285,7 +285,7 @@ describe("flight boundaries", () => {
       return takeFlightAudio(flight)?.explosion;
     };
     const enemyRapid = [true, 30] as const;
-    const adaHeavy = [false, 60] as const;
+    const adaHeavy = [false, 75] as const;
     const adaRapid = [false, 30] as const;
     for (const order of [
       [enemyRapid, adaHeavy],

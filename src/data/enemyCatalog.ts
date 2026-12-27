@@ -43,7 +43,7 @@ import {
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
-import { WEAPON_REACH, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
+import { definitionSpeed, enemyWeaponAt, WEAPON_REACH } from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -299,13 +299,13 @@ export function fightingRange(
 
 /**
  * The fire profile for a weapon at a level, the same on every enemy: the weapon's fan and
- * projectile at that level, its projectiles at ENEMY_SHOT_SPEED_SHARE of Ada's speed for the
- * weapon at that level. enemyFireInterval sets the galaxy's cadence.
+ * projectile at that level, its projectiles at ENEMY_SHOT_SPEED_SHARE of the weapon's speed
+ * at that level. enemyFireInterval sets the galaxy's cadence.
  */
 export function enemyFire(mounted: MountedWeapon): FireProfile {
   const { weapon } = mounted;
   const level = equippedEnemyWeaponLevel(mounted.level, weapon);
-  const shared = enemyOnly(weapon) ? null : weaponAt(weapon, level);
+  const shared = enemyOnly(weapon) ? null : enemyWeaponAt(weapon, level);
   const cadence = shared
     ? { interval: shared.intervalSeconds }
     : ENEMY_FIRE[weapon as EnemyOnlyWeapon];
@@ -315,9 +315,9 @@ export function enemyFire(mounted: MountedWeapon): FireProfile {
     ...(shared?.pelletDelays ? { pelletDelays: shared.pelletDelays } : {}),
     level,
     projectile: shared?.projectileKind ?? ENEMY_ONLY_PROJECTILE[weapon as EnemyOnlyWeapon],
-    projectileSpeed: enemyOnly(weapon)
-      ? ENEMY_ONLY_SPEED[weapon]
-      : ENEMY_SHOT_SPEED_SHARE * weaponSpeed(weapon, level),
+    projectileSpeed: shared
+      ? ENEMY_SHOT_SPEED_SHARE * definitionSpeed(shared)
+      : ENEMY_ONLY_SPEED[weapon as EnemyOnlyWeapon],
     weapon,
   };
 }
@@ -932,7 +932,9 @@ export function fireDamageRatio(profile: Pick<FireProfile, "level" | "weapon">):
   if (enemyOnly(weapon)) {
     return ENEMY_ONLY_DAMAGE[weapon];
   }
-  return weaponAt(weapon, profile.level).damageRatio * ENEMY_SHARED_WEAPON_TUNING.damageMultiplier;
+  return (
+    enemyWeaponAt(weapon, profile.level).damageRatio * ENEMY_SHARED_WEAPON_TUNING.damageMultiplier
+  );
 }
 
 /**
@@ -1046,7 +1048,7 @@ export function enemyFireInterval(
   if (weapon === "mineLayer") {
     return ENEMY_FIRE.mineLayer.interval;
   }
-  return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
+  return enemyWeaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
 }
 
 /** A named capital's hull: NAMED_BOSS_HULL_SHARE of its galaxy's `capital` hull. */

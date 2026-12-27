@@ -35,13 +35,13 @@ function ends(weapon: Weapon, flight: ReturnType<typeof armed>): Vec[] {
 }
 
 describe("Ada's weapon reach", () => {
-  it("is 300 for Laser, Multi-Laser and Phaser, 220 for missiles and 125 for Scattershot", () => {
+  it("is 300 for Laser, Multi-Laser and Phaser, 250 for missiles and 125 for Scattershot", () => {
     expect(WEAPON_REACH.ada).toEqual({
-      heavyMissile: 220,
+      heavyMissile: 250,
       laser: 300,
       multiLaser: 300,
       phaser: 300,
-      rapidMissile: 220,
+      rapidMissile: 250,
       scattershot: 125,
     });
     for (const weapon of Object.keys(WEAPON_CATALOG) as Weapon[]) {

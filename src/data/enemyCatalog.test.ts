@@ -31,7 +31,7 @@ import {
 import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
-import { WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
+import { enemyWeaponAt, WEAPON_CATALOG } from "./weaponCatalog.ts";
 
 const ROUTE_POSITIONS: readonly RoutePosition[] = [1, 2, 3, 4, 5, 6];
 const GALAXY_NUMBERS: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
@@ -81,7 +81,7 @@ describe("enemy fire profiles", () => {
     const shared = profiles.filter((profile) => Object.hasOwn(WEAPON_CATALOG, profile.weapon));
     expect(shared.length).toBeGreaterThan(0);
     for (const profile of shared) {
-      const definition = weaponAt(profile.weapon as Weapon, profile.level);
+      const definition = enemyWeaponAt(profile.weapon as Weapon, profile.level);
       expect(profile.projectile, profile.weapon).toBe(definition.projectileKind);
       expect(profile.angles, profile.weapon).toEqual(definition.anglesDegrees);
       expect(profile.pelletDelays, profile.weapon).toEqual(definition.pelletDelays);
@@ -234,7 +234,7 @@ describe("enemy shot speed, fire rate and reach", () => {
           }
           expect(profile.level, label).toBe(level);
           expect(profile.interval, label).toBeCloseTo(
-            weaponAt(profile.weapon, level).intervalSeconds / share[position],
+            enemyWeaponAt(profile.weapon, level).intervalSeconds / share[position],
             9,
           );
         }

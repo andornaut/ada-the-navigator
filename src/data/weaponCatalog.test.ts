@@ -4,7 +4,7 @@ import { planPlayerVolley } from "../model/playerProjectiles.ts";
 import { CONTENT } from "./content.ts";
 import { enemyFire } from "./enemyCatalog.ts";
 import { SCREEN } from "./screen.ts";
-import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
+import { definitionSpeed, WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
 
 describe("weapon levels", () => {
   it.each([
@@ -32,7 +32,7 @@ describe("weapon levels", () => {
       expect(levels.map((level) => level.anglesDegrees.length)).toEqual(counts);
       expect(CONTENT.tuning.flight.projectileSpeed).toBe(600);
       for (const [index, level] of [1, 2, 3, 4].entries()) {
-        expect(weaponSpeed(weapon, level)).toBeCloseTo(speeds[index]!, 9);
+        expect(definitionSpeed(weaponAt(weapon, level))).toBeCloseTo(speeds[index]!, 9);
         const volley = planPlayerVolley(weaponAt(weapon, level), {
           aim: { x: 1, y: 0 },
           baseDamage: CONTENT.tuning.flight.playerShotDamage,
@@ -55,7 +55,7 @@ describe("weapon levels", () => {
   );
 
   it.each([
-    ["heavyMissile", "missile", 220, 60, null, null],
+    ["heavyMissile", "missile", 250, 75, null, null],
     ["scattershot", "dot", 125, null, 0.65, null],
     ["phaser", "beam", null, null, null, 300],
   ] as const)(

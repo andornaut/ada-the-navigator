@@ -18,10 +18,10 @@ describe("pure player projectile volleys", () => {
     ["rapidMissile", 2, 0.4, 500 / 600, 2.25, 30],
     ["rapidMissile", 3, 0.3, 550 / 600, 2.5, 30],
     ["rapidMissile", 4, 0.2, 600 / 600, 2.75, 30],
-    ["heavyMissile", 1, 2, 300 / 600, 5, 60],
-    ["heavyMissile", 2, 2, 300 / 600, 7, 60],
-    ["heavyMissile", 3, 2, 300 / 600, 9, 60],
-    ["heavyMissile", 4, 2, 300 / 600, 11, 60],
+    ["heavyMissile", 1, 1.5, 350 / 600, 5, 75],
+    ["heavyMissile", 2, 1.5, 350 / 600, 7, 75],
+    ["heavyMissile", 3, 1.5, 350 / 600, 9, 75],
+    ["heavyMissile", 4, 1.5, 350 / 600, 11, 75],
   ] as const)(
     "plans one straight %s at level %i with interval %f, speed x%f, damage x%f and blast %i",
     (weapon, level, interval, speed, damage, blast) => {
@@ -35,8 +35,8 @@ describe("pure player projectile volleys", () => {
       expect(missile.damage).toBe(context.baseDamage * damage);
       expect(missile.blast).toBe(blast);
       expect(missile.projectile).toBe("missile");
-      // Every missile reaches 220: its lifetime is that over its speed.
-      expect(missile.life).toBeCloseTo(220 / (context.baseSpeed * speed), 9);
+      // Every missile reaches 250: its lifetime is that over its speed.
+      expect(missile.life).toBeCloseTo(250 / (context.baseSpeed * speed), 9);
       expect(missile).toMatchObject(context.origin);
       expect(missile.fade).toBeUndefined();
     },

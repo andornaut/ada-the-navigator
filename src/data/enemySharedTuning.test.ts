@@ -9,18 +9,30 @@ import {
 } from "./enemyCatalog.ts";
 import { ENEMY_SHARED_WEAPON_TUNING } from "./enemyWeaponLevels.ts";
 import type { Weapon } from "./types.ts";
-import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
+import { definitionSpeed, enemyWeaponAt, WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
 
-it("uses equipped player intervals, damage and speed share at every level", () => {
+it("uses the enemy definition's interval and speed share, and Ada's damage, at every level", () => {
   for (const weapon of Object.keys(WEAPON_CATALOG) as Weapon[]) {
     for (const level of [1, 2, 3] as const) {
       const fire = enemyFire({ level, weapon });
-      const player = weaponAt(weapon, level);
-      expect(fire.interval).toBe(player.intervalSeconds);
+      const shared = enemyWeaponAt(weapon, level);
+      expect(fire.interval).toBe(shared.intervalSeconds);
       expect(ENEMY_SHARED_WEAPON_TUNING.damageMultiplier).toBe(1);
-      expect(fireDamageRatio(fire)).toBe(player.damageRatio);
-      expect(fire.projectileSpeed).toBe(weaponSpeed(weapon, level) * ENEMY_SHOT_SPEED_SHARE);
+      expect(fireDamageRatio(fire)).toBe(weaponAt(weapon, level).damageRatio);
+      expect(fire.projectileSpeed).toBe(
+        definitionSpeed(enemyWeaponAt(weapon, level)) * ENEMY_SHOT_SPEED_SHARE,
+      );
     }
+  }
+});
+
+it("gives the enemy Heavy Missile its own interval, speed and blast at every equipped level", () => {
+  for (const level of [1, 2, 3] as const) {
+    expect(enemyWeaponAt("heavyMissile", level).blastRadius).toBe(60);
+    expect(enemyFire({ level, weapon: "heavyMissile" })).toMatchObject({
+      interval: 2,
+      projectileSpeed: 225,
+    });
   }
 });
 

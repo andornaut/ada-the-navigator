@@ -1564,12 +1564,12 @@ describe("upgrade effects", () => {
     ["multiLaser", 1, 400, 300],
     ["multiLaser", 2, 400, 300],
     ["multiLaser", 3, 400, 300],
-    ["rapidMissile", 1, 450, 220],
-    ["rapidMissile", 2, 500, 220],
-    ["rapidMissile", 3, 550, 220],
-    ["heavyMissile", 1, 300, 220],
-    ["heavyMissile", 2, 300, 220],
-    ["heavyMissile", 3, 300, 220],
+    ["rapidMissile", 1, 450, 250],
+    ["rapidMissile", 2, 500, 250],
+    ["rapidMissile", 3, 550, 250],
+    ["heavyMissile", 1, 350, 250],
+    ["heavyMissile", 2, 350, 250],
+    ["heavyMissile", 3, 350, 250],
   ] as const)(
     "fires %s at level %i at %i world units per second, reaching %s",
     (weapon, level, speed, reach) => {

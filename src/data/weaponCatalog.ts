@@ -60,11 +60,11 @@ const flies = (worldSpeed: number) => worldSpeed / BASE_PROJECTILE_SPEED;
  */
 export const WEAPON_REACH = {
   ada: {
-    heavyMissile: 220,
+    heavyMissile: 250,
     laser: 300,
     multiLaser: 300,
     phaser: 300,
-    rapidMissile: 220,
+    rapidMissile: 250,
     scattershot: 125,
   },
   enemy: {
@@ -80,8 +80,6 @@ export const WEAPON_REACH = {
   ada: Readonly<Record<Weapon, number>>;
   enemy: Readonly<Record<Exclude<EnemyWeapon, "chargedLance" | "mineLayer">, number>>;
 };
-/** Heavy Missile's blast radius in screen px, the same at every level. */
-const HEAVY_BLAST = 60;
 const fan = (count: number, spread: number) =>
   Array.from({ length: count }, (_, index) => -spread + (2 * spread * index) / (count - 1));
 
@@ -100,11 +98,11 @@ function scatterRows(first: number, middle: number, last: number) {
 const heavyMissileBase = {
   ...projectile,
   anglesDegrees: [0],
-  blastRadius: HEAVY_BLAST,
-  intervalSeconds: 2,
+  blastRadius: 75,
+  intervalSeconds: 1.5,
   projectileKind: "missile",
   rangeWorld: WEAPON_REACH.ada.heavyMissile,
-  speedRatio: flies(300),
+  speedRatio: flies(350),
 } as const;
 const laserBase = {
   ...projectile,
@@ -183,6 +181,27 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
 };
 
+/**
+ * The weapons enemies fire: Ada's, but for the Heavy Missile's own interval, speed and blast
+ * (gameplay/ships.md "Enemy weapons"). Its speed is before the enemy share of Ada's speed.
+ */
+const enemyHeavyMissile = (level: WeaponDefinition): WeaponDefinition => ({
+  ...level,
+  blastRadius: 60,
+  intervalSeconds: 2,
+  speedRatio: flies(300),
+});
+const [heavy1, heavy2, heavy3, heavy4] = WEAPON_CATALOG.heavyMissile;
+const ENEMY_WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
+  ...WEAPON_CATALOG,
+  heavyMissile: [
+    enemyHeavyMissile(heavy1),
+    enemyHeavyMissile(heavy2),
+    enemyHeavyMissile(heavy3),
+    enemyHeavyMissile(heavy4),
+  ],
+};
+
 // Rapid Missile's blast radii tell its missiles and explosions from Heavy Missile's.
 const RAPID_BLASTS = new Set(WEAPON_CATALOG.rapidMissile.map(({ blastRadius }) => blastRadius));
 
@@ -193,14 +212,19 @@ export function missileOfBlast(radius: number): Missile {
   return RAPID_BLASTS.has(radius) ? "rapidMissile" : "heavyMissile";
 }
 
-/** A weapon's projectile speed in world units per second at a level; 0 for the hitscan beam. */
-export function weaponSpeed(weapon: Weapon, level: number): number {
-  const definition = weaponAt(weapon, level);
+/** A weapon's projectile speed in world units per second; 0 for the hitscan beam. */
+export function definitionSpeed(definition: WeaponDefinition): number {
   return definition.projectileKind === "beam" ? 0 : definition.speedRatio * BASE_PROJECTILE_SPEED;
 }
 
-/** A weapon's definition at a supported combat level; out-of-range levels clamp. */
+const levelIndex = (level: number) => clamp(1, WEAPON_LEVEL_COUNT, Math.floor(level)) - 1;
+
+/** Ada's weapon at a supported combat level; out-of-range levels clamp. */
 export function weaponAt(weapon: Weapon, level: number): WeaponDefinition {
-  const index = clamp(1, WEAPON_LEVEL_COUNT, Math.floor(level)) - 1;
-  return WEAPON_CATALOG[weapon][index]!;
+  return WEAPON_CATALOG[weapon][levelIndex(level)]!;
+}
+
+/** An enemy's shared weapon at a supported combat level; out-of-range levels clamp. */
+export function enemyWeaponAt(weapon: Weapon, level: number): WeaponDefinition {
+  return ENEMY_WEAPON_CATALOG[weapon][levelIndex(level)]!;
 }
