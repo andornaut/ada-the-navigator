@@ -11,7 +11,8 @@
 | [Player copy](player-copy.md) | Dialogue, objectives and interface text           |
 
 Summaries of the decisions behind these rules:
-[world and encounters](../docs/summaries/world-and-encounters.md),
+[world generation](../docs/summaries/world-generation.md),
+[enemy encounters](../docs/summaries/enemy-encounters.md),
 [flight and combat](../docs/summaries/flight-and-combat.md),
 [maps and discovery](../docs/summaries/maps-and-discovery.md),
 [stations and economy](../docs/summaries/stations-and-economy.md) and

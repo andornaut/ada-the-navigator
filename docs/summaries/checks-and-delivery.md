@@ -42,6 +42,8 @@ deploys the site. [Development](../reference/development.md) and
 - `docs/` is not served or deployed: the build reads `pages/` and `public/`, and the deployment
   uploads only the Build Output. A page the player needs therefore cannot live in `docs/` (ada-0005,
   [delivery](../reference/delivery.md#cloudflare-build-and-deployment-checks)).
+- The hosted workflow builds the admitted commit once and deploys that same artifact after its other
+  checks pass (ada-0591, [hosted delivery](../reference/delivery.md#hosted-delivery-workflow)).
 - Settings shows the build's version and commit in the same format as the sibling games (ada-0071,
   [build label](../../src/buildLabel.ts)).
 - The landing page's security policy permits platform analytics; the game page's does not, because

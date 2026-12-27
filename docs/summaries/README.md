@@ -1,5 +1,5 @@
 ---
-covers: ada-0001 to ada-0548, ada-0559 to ada-0560
+covers: ada-0001 to ada-0641, ada-0643, ada-0645, ada-0647
 ---
 
 # Summaries

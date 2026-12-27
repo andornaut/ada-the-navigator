@@ -18,6 +18,9 @@ hold the values.
 
 - Every ship shares one movement model with its own data
   ([physics](../../gameplay/ships.md#physics)).
+- Flight advances by the time that passed, so a slightly late frame does not slow it. Time beyond the
+  cap for one frame is dropped: a long frame slows flight rather than running it ahead in a burst
+  (ada-0568, [simulation](../../src/data/simulation.ts)).
 - Ada's ship comes to rest below 1% of its top speed (ada-0037,
   [physics](../../gameplay/ships.md#physics)).
 - Hiding a stick hides only its drawing; touch still steers and aims (ada-0035).

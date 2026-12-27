@@ -41,6 +41,8 @@ pause play; talking at a station or a place does.
   [Earth scenes](../../gameplay/rules.md#earth-scenes)).
 - Previous goes to the page that leads to the current one, not to the last page shown
   ([dialogue navigation](../../gameplay/rules.md#dialogue-navigation)).
+- Each character's manner of speech is set in one guide, and generated keepers share a voice. Check a
+  new line against it (ada-0638, ada-0639, [character voices](../../gameplay/voices.md)).
 - A finished optional topic returns to its list, where every topic can be chosen again (ada-0430,
   [dialogue navigation](../../gameplay/rules.md#dialogue-navigation)).
 - Skip passes optional pages and stops at a choice the player has not made or where play resumes. It
@@ -63,6 +65,10 @@ pause play; talking at a station or a place does.
 - An explicit Use at a point of interest answers with its action, a refusal or details, or else a
   hint from Astra. The hint reveals nothing undiscovered and changes no quest (ada-0460,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
+- When a task step finishes, Astra's instruction for the next one waits until the acknowledgement ends
+  and plays once for each step. Use on the finished step's object repeats it and changes nothing in
+  the save (ada-0564, ada-0567,
+  [guidance after a task step](../../gameplay/quests.md#guidance-after-a-task-step)).
 - Repeating lines come from a shuffled pool without the same line twice in a row. The shuffle does
   not use the launch's seeds (ada-0050).
 - Every timed line uses one reading time that grows with its displayed characters. A queued line

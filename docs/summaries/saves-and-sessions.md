@@ -41,8 +41,13 @@ of leaving a flight.
   and restock slots are saved under that ID. Changing the word lists renames stations in existing
   saves; changing the cell size also moves saved records to other stations. The mining hub's name
   and ID are fixed ([identity](../../src/model/stations/identity.ts)).
-- Achievements and device settings survive Restart; the playthrough's geography does not
-  ([what each event keeps](../../gameplay/rules.md#what-each-event-keeps)).
+- Achievements, their lifetime counters and device settings survive Restart; the playthrough's
+  geography does not. A retired achievement that was earned stays in the save as history and is left
+  out of the card and its percentage (ada-0552,
+  [achievements](../../gameplay/quests.md#achievements),
+  [what each event keeps](../../gameplay/rules.md#what-each-event-keeps)).
+- Only recorded facts credit an achievement on an older save, once and without a notice. Cheat grants
+  do not count as earned upgrades (ada-0555, [achievements](../../gameplay/quests.md#achievements)).
 - Cheats act on the real save like normal play, so a cheat's progress is saved and Continue loads it
   (ada-0382, [cheats](../design/cheats.md#save)).
 

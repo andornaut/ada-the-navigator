@@ -48,6 +48,9 @@ the jobs.
   [ammunition](../../gameplay/economy.md#ammunition)).
 - An enemy class pays Stardust from the same range in every galaxy (ada-0375,
   [earning Stardust](../../gameplay/economy.md#earning-stardust)).
+- The finale pays once for each completed surrender. A galaxy reset allows it to pay again; Continue,
+  re-entry and a chapter replay do not (ada-0557,
+  [earning Stardust](../../gameplay/economy.md#earning-stardust)).
 
 ### Jobs and projects
 
@@ -80,3 +83,7 @@ the jobs.
   stays with its job, and a towed craft returns to where it was stranded (ada-0082, ada-0404,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - A funded project shows its change to the world at its site and fades it in once (ada-0056).
+- When a project's price rises, a completed one stays funded and an earlier partial donation counts at
+  face value toward the new price (ada-0551, [donations](../../gameplay/economy.md#donations)).
+- Credits and debits carry a sign where the text reports a change to the balance. Prices, quotes and
+  amounts a speaker gives in a sentence do not (ada-0558, ada-0561, ada-0620).

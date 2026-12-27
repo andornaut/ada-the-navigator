@@ -25,6 +25,9 @@ specifications.
 - Mark a drawn outline's texture in every frame that uses it. The sweep after each frame removes
   those that are neither marked nor on display, or keeps them idle within a memory limit (ada-0322,
   [silhouettes](../../src/art/silhouettes.ts)).
+- A jump keeps its cover opaque and moving until the destination can draw, and other art can finish
+  loading in the live scene. The start-up splash is only for the app's launch and recovery (ada-0614,
+  [quantum jump](../../art/quantum-jump.md#cinematic-hyperspace)).
 - While a storybook page covers the game and shows no galaxy, the flight is not drawn, except during
   a jump. The story timer and saving go on (ada-0315, [scene](../../src/game/scene.ts)).
 
@@ -34,6 +37,13 @@ specifications.
   (ada-0106, [scope](../../gameplay/rules.md#scope-and-presentation)).
 - Ada's ship snaps to the nearest of 64 drawn headings, while aim and movement stay continuous
   (ada-0097, [ship art](../../src/art/shipArt.ts)).
+- A jump flashes at each end that has a visible ship, also when both ends are the same place, and not
+  at an end without one. Opening the galaxy map or returning from it is plain navigation without a
+  jump (ada-0628, ada-0630, [quantum jump](../../art/quantum-jump.md#cinematic-hyperspace)).
+- A new flight starts at the start screen ship's heading, and Continue keeps the saved one (ada-0612,
+  [quantum jump](../../art/quantum-jump.md#cinematic-hyperspace)).
+- A breaking rock keeps the shape, frame and size it was last drawn with, so it does not change
+  appearance as it breaks (ada-0643).
 - The play objects listed in Art's galaxy data sit in an ink outline on a galaxy's field. The
   outline follows the parts of the picture that are at least half opaque, so its edge is crisp
   (ada-0054, [light field](../../src/art/lightField.ts), [galaxies](../../art/galaxies.md)).
