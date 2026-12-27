@@ -444,8 +444,7 @@ flagship, uses its galaxy's equipped weapon level for all six shared weapons
 Every shared-weapon mount on every enemy, fixed front guns included, fires at
 its galaxy's enemy fire rate share (table below) of Ada's rate for the same
 weapon at the same level. Divide Ada's interval by that fraction to get the
-enemy mount's interval. The enemy Heavy Missile and Phaser divide their own base intervals
-(table below) instead.
+enemy mount's interval.
 
 | Galaxy    | Equipped weapon level | Enemy fire rate share |
 | --------- | --------------------- | --------------------- |
@@ -470,28 +469,23 @@ persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
 Shared weapons scale from the player's weapon at the enemy's equipped level
-(table below), except the enemy Heavy Missile's and Phaser's own values (second table below). Blast and spread use
+(table below), except the enemy Heavy Missile's projectile speed. Blast and spread use
 that level's canonical weapon definition,
 and reach is the enemy reach in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
-| Value            | Setting                                                                     |
-| ---------------- | --------------------------------------------------------------------------- |
-| Damage           | The player's damage at the equipped level, always the same value            |
-| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level |
+| Value                          | Setting                                                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Damage                         | The player's damage at the equipped level, always the same value                                   |
+| Blast radius                   | The player's blast radius at the equipped level, always the same value                             |
+| Interval                       | The player's interval at the equipped level, always the same value, divided by the fire rate share |
+| Projectile speed               | 0.75 times the player's speed for that weapon at the enemy's equipped level                        |
+| Heavy Missile projectile speed | 225 at every level                                                                                 |
 
-Every shared weapon has one damage value per level, used by Ada, her allies and
-enemies alike. Enemies have no damage values of their own for these weapons, so
-a change to Ada's damage changes theirs too. The enemy Heavy Missile and Phaser
-have their own values below, the same at every level.
-
-| Enemy weapon  | Value            | Setting |
-| ------------- | ---------------- | ------: |
-| Heavy Missile | Base interval    |     2 s |
-| Heavy Missile | Projectile speed |     225 |
-| Heavy Missile | Blast radius     |      60 |
-| Phaser        | Base interval    |     2 s |
+Every shared weapon has one damage, blast radius and interval per level, used by
+Ada, her allies and enemies alike. Enemies have no values of their own for these,
+so a change to Ada's changes theirs too.
 
 Weapon signature by archetype:
 

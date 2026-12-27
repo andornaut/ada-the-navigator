@@ -1745,7 +1745,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   equipped weapon level, with that level's damage, blast and spread and the
   enemy reach below, plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
   and projectile speeds are in [Ships](ships.md#enemy-weapons), with the enemy
-  Heavy Missile's own interval, speed and blast radius and the enemy Phaser's own interval; every other enemy projectile flies at the enemy projectile speed in the combat table
+  Heavy Missile's own speed; every other enemy projectile flies at the enemy projectile speed in the combat table
   below, relative to Ada's speed for that weapon at the enemy's equipped level. An engaged enemy fires each weapon whose reach
   covers Ada, inside or outside the visible game area
   ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
