@@ -1,6 +1,6 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
 import { CALF } from "../../../data/activities.ts";
-import { ENEMY_AIM, enemyDefinition, enemyFireInterval } from "../../../data/enemyCatalog.ts";
+import { ENEMY_AIM, enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
@@ -57,9 +57,9 @@ export function allyWeapon({ level, weapon }: AllyWeapon): WeaponDefinition {
   const definition = npcWeaponAt(weapon, level);
   return { ...definition, damageRatio: definition.damageRatio * T.allyDamage };
 }
-/** Seconds between an ally's shots: an enemy's interval in the galaxy at the ally share of its rate. */
-const allyInterval = (galaxy: GalaxyNumber, weapon: AllyWeapon): number =>
-  enemyFireInterval(galaxy, weapon) / T.allyFireRate;
+/** Seconds between an ally's shots, the same in every galaxy: Ada's interval at the ally share. */
+const allyInterval = (weapon: AllyWeapon): number =>
+  allyWeapon(weapon).intervalSeconds / T.allyFireRate;
 interface AllyTarget {
   readonly object: SpaceObject;
   /** The point on it the ally aims at. */
@@ -94,7 +94,7 @@ function allyAim(
   history: readonly VelocitySample[],
 ): Vec {
   const aim = ENEMY_AIM.aim[ROUTE_POSITION[galaxy]];
-  const round = volleyRound(allyInterval(galaxy, shot), 0, ally.jumpAge);
+  const round = volleyRound(allyInterval(shot), 0, ally.jumpAge);
   const { error, mode } = volleyAim(aim, ally.id, shot.weapon, round, 0);
   const velocity =
     mode === "lead" || mode === "trend"
@@ -295,7 +295,7 @@ export function stepPhantomAllies(
         from: { x: ally.x, y: ally.y },
         velocity: { ...ally.velocity },
       });
-      ally.fireIn = allyInterval(flight.galaxy, weapon);
+      ally.fireIn = allyInterval(weapon);
     }
   }
   return shots;

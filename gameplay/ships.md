@@ -443,11 +443,11 @@ flagship, and every [ally](#finale-allies) that fires, uses its galaxy's equippe
 weapon level for all six shared weapons (table below). Lance, Mine and Ring remain level 1.
 
 Every shared-weapon mount on every enemy, bosses and fixed front guns included,
-and every [ally](#finale-allies) that fires, uses its galaxy's fire rate share
-(table below) of Ada's rate for the same weapon at the shooter's level. Divide
-Ada's interval by that fraction to get the mount's interval. No ship has a fire
-rate or share of its own for these weapons. One ally multiplier applies on top for
-every ally.
+uses its galaxy's fire rate share (table below) of Ada's rate for the same weapon
+at the shooter's level. Every [ally](#finale-allies) that fires uses the one ally
+fire rate share instead, the same in every galaxy. Divide Ada's interval by the
+share to get the mount's interval. No ship has a fire rate or share of its own for
+these weapons.
 
 | Galaxy    | Equipped weapon level | Fire rate share |
 | --------- | --------------------- | --------------- |
@@ -487,8 +487,8 @@ physical mounts. Enemies carry no ammunition.
 
 Every shared weapon has one damage, blast radius and interval per level, used by
 Ada, her [allies](#finale-allies) and enemies alike. Neither has values of its own
-for these, so a change to Ada's changes theirs too; allies apply their two
-[multipliers](#finale-allies) on top. One shot speed multiplier covers every enemy and ally shot from
+for these, so a change to Ada's changes theirs too; allies apply their own damage
+multiplier and [fire rate share](#finale-allies). One shot speed multiplier covers every enemy and ally shot from
 these weapons.
 
 Weapon signature by archetype:
@@ -1154,11 +1154,12 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   shots pass through them, with Ada drawn in front.
 - **Fire:** an ally that fires uses the ally fire below at the drone its
   behaviour picks. Every weapon setting of the galaxy's enemies applies to it, from
-  the same values: equipped weapon level, damage, blast radius, fire rate share,
+  the same values: equipped weapon level, damage, blast radius,
   shot speed multiplier ([Enemy weapons](#enemy-weapons)) and aim
   ([Enemy aim](#enemy-aim)), with its target in Ada's place. The exceptions are
-  reach, where allies use Ada's, and the ally damage and fire rate multipliers
-  below, which apply on top of the enemies' values.
+  reach, where allies use Ada's, the ally damage multiplier below, which applies to
+  the enemies' damage, and the ally fire rate share below, which replaces the
+  galaxy's.
 - **Roaming:** allies stay around Ada. An ally that fights never flies beyond the
   roaming distance below from her: it drops a target that leaves it and returns to
   its slot. It fires once its reach covers its target.
@@ -1181,20 +1182,20 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   song's reach, and a slowed drone shows a ring beneath it, sized as listed
   below; both hold steady under reduced motion.
 
-| Value                     | Setting                                                                |
-| ------------------------- | ---------------------------------------------------------------------- |
-| Ally cap                  | 8 on screen at once                                                    |
-| Ally fire                 | Laser                                                                  |
-| Ally damage multiplier    | 0.5 times an enemy's damage for the same weapon and level              |
-| Ally fire rate multiplier | 0.5 times an enemy's fire rate for the same weapon and level           |
-| Escort ring margin        | At least 120 world units beyond Ada's drawn ship                       |
-| Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
-| Ally roaming distance     | 700 world units from Ada, just under a screen width                    |
-| Whale follow distance     | 250 world units behind Ada                                             |
-| Whale gap                 | At least 16 world units between drawn whales                           |
-| Song reach                | 300 world units; 450 (half again as far) while the nursery whale flies |
-| Song slow                 | Three quarters of the drone's top speed                                |
-| Slowed-drone ring         | Sized to the drone's drawn reach plus 4                                |
+| Value                  | Setting                                                                |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Ally cap               | 8 on screen at once                                                    |
+| Ally fire              | Laser                                                                  |
+| Ally damage multiplier | 0.5 times an enemy's damage for the same weapon and level              |
+| Ally fire rate share   | 30% of Ada's fire rate for the same weapon and level, in every galaxy  |
+| Escort ring margin     | At least 120 world units beyond Ada's drawn ship                       |
+| Escort gap             | At least 16 world units between neighbouring escorts' drawn ships      |
+| Ally roaming distance  | 700 world units from Ada, just under a screen width                    |
+| Whale follow distance  | 250 world units behind Ada                                             |
+| Whale gap              | At least 16 world units between drawn whales                           |
+| Song reach             | 300 world units; 450 (half again as far) while the nursery whale flies |
+| Song slow              | Three quarters of the drone's top speed                                |
+| Slowed-drone ring      | Sized to the drone's drawn reach plus 4                                |
 
 ## Presentation
 

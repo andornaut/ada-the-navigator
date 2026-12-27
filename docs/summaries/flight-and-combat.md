@@ -43,10 +43,10 @@ hold the values.
   (ada-0032, ada-0021).
 - Enemies fire the shared weapons through the player's definitions at their equipped level, so
   tuning a weapon for Ada also tunes it for enemies. Damage, blast radius and interval are always
-  Ada's, and enemies cannot declare their own. One
-  multiplier on her shot speed and one fire rate share per galaxy cover every enemy and ally,
-  bosses included, and one multiplier on her reach covers every enemy (ada-0119, ada-0863, ada-0865,
-  [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
+  Ada's, and enemies cannot declare their own. One multiplier on her shot speed covers every enemy
+  and ally. One fire rate share per galaxy, bosses included, and one multiplier on her reach cover
+  every enemy. Allies fire at a share of Ada's rate that is the same in every galaxy, and at her
+  reach (ada-0119, ada-0863, ada-0865, [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - An instant beam's hit is decided when it fires. Drawing the beam from the moving ship afterwards
   does not change what it hits (ada-0307, ada-0411,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).

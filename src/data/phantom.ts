@@ -24,9 +24,9 @@ export const PHANTOM_TUNING = {
   allies: 8,
   // Fixed ally acceleration times by level, not derived from Ada's engine levels.
   allyAccelerationSeconds: { base: 0.36, levels: [0.36 * 0.9, 0.36 * 0.8] },
-  // Shares of an enemy's damage and fire rate for the same weapon and level.
+  // The share of an enemy's damage and of Ada's fire rate for the same weapon and level.
   allyDamage: 0.5,
-  allyFireRate: 0.5,
+  allyFireRate: 0.3,
   // An ally fights only targets within this distance of Ada.
   allyRoam: 700,
   battleReach: 1500,

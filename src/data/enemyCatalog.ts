@@ -1017,7 +1017,7 @@ export const FLAGSHIP_PART_HP = 18;
 
 /**
  * Seconds between attack starts, including any warning already inside the weapon cycle. A
- * shared weapon fires at the galaxy's share of Ada's rate at its level, on an enemy or an ally.
+ * shared weapon fires at the galaxy's share of Ada's rate at its level.
  */
 export function enemyFireInterval(
   galaxy: GalaxyNumber,

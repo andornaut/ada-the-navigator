@@ -123,7 +123,7 @@ export function namedCapitalBoss(position: RoutePosition, shipId: string): boole
 }
 
 /**
- * Every enemy and ally shared-weapon mount, fixed front guns included, fires at this fraction of
+ * Every enemy shared-weapon mount, fixed front guns included, fires at this fraction of
  * Ada's rate for the same weapon at the same level, by route position (gameplay/ships.md "Enemy
  * weapons").
  */

@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import {
-  ENEMY_AIM,
-  enemyDefinition,
-  enemyFireInterval,
-  volleyErrorRadians,
-} from "../data/enemyCatalog.ts";
+import { ENEMY_AIM, enemyDefinition, volleyErrorRadians } from "../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_TUNING } from "../data/phantom.ts";
@@ -149,7 +144,7 @@ describe("actual projectile launch integration", () => {
     expect(leads.some((angle) => Math.abs(angle) <= spread)).toBe(true);
   });
 
-  it("fires an ally at half an enemy's damage and rate, at a target in its reach", () => {
+  it("fires an ally at half an enemy's damage and 30% of Ada's rate, at a target in its reach", () => {
     const { ally, flight, target } = allied();
     const still = { accelerationSeconds: 1e9, maxSpeed: 1 };
     const [object] = flight.objects;
@@ -164,7 +159,7 @@ describe("actual projectile launch integration", () => {
     const [shot] = fires();
     const enemy = npcWeaponAt("laser", shot!.level);
     expect(allyWeapon(shot!)).toEqual({ ...enemy, damageRatio: enemy.damageRatio / 2 });
-    expect(ally.fireIn).toBeCloseTo(2 * enemyFireInterval(flight.galaxy, shot!), 9);
+    expect(ally.fireIn).toBeCloseTo(enemy.intervalSeconds / 0.3, 9);
     // Never a capital, nor a target beyond the roaming distance from Ada.
     target.archetype = "capital";
     expect(fires()).toEqual([]);
