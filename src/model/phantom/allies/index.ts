@@ -1,8 +1,9 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
 import { CALF } from "../../../data/activities.ts";
 import { enemyDefinition, enemyFireInterval } from "../../../data/enemyCatalog.ts";
+import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
-import type { Vec } from "../../../data/types.ts";
+import type { Vec, WeaponLevel } from "../../../data/types.ts";
 import { distance } from "../../../lib/index.ts";
 import { hardpointOffset } from "../../ai/index.ts";
 import type { PhantomAllySpec } from "../../phantomAllyRoster.ts";
@@ -29,7 +30,7 @@ export interface AllyFire {
   /** The ally's velocity at launch, which its shot inherits. */
   velocity: Vec;
   weapon: "laser";
-  level: 2;
+  level: WeaponLevel;
 }
 /**
  * The heading for a shot at `speed` that inherits `velocity`, so that it flies along the unit
@@ -218,7 +219,7 @@ export function stepPhantomAllies(
       const shot: AllyFire = {
         ally: ally.id,
         from: { x: ally.x, y: ally.y },
-        level: 2,
+        level: enemyWeaponLevel(flight.galaxy),
         target: { x: target.x, y: target.y },
         velocity: { ...ally.velocity },
         weapon: "laser",

@@ -438,8 +438,8 @@ Every turret and every forward-gun ship's nose follow it:
 ### Enemy weapons
 
 Every enemy, including swarms, escorts, heavies, hostile stations and the
-flagship, uses its galaxy's equipped weapon level for all six shared weapons
-(table below). Lance, Mine and Ring remain level 1.
+flagship, and every [ally](#finale-allies) that fires, uses its galaxy's equipped
+weapon level for all six shared weapons (table below). Lance, Mine and Ring remain level 1.
 
 Every shared-weapon mount on every enemy, bosses and fixed front guns included,
 and every [ally](#finale-allies) that fires, uses its galaxy's fire rate share
@@ -1172,7 +1172,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Value                     | Setting                                                                |
 | ------------------------- | ---------------------------------------------------------------------- |
 | Ally cap                  | 8 on screen at once                                                    |
-| Ally fire                 | Level 2 Laser at Phantom's [fire rate share](#enemy-weapons)           |
+| Ally fire                 | Laser at the galaxy's [weapon level and fire rate](#enemy-weapons)     |
 | Escort ring margin        | At least 60 world units beyond Ada's drawn ship                        |
 | Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
 | Escort intercept distance | 600 world units from Ada                                               |

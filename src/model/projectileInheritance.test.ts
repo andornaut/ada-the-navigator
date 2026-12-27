@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { definitionSpeed, npcWeaponAt, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -103,7 +104,7 @@ describe("actual projectile launch integration", () => {
     // Without the ally's velocity, the shot flies at an ally's Laser speed.
     expect(
       Math.hypot(shot.velocity.x - ally.velocity.x, shot.velocity.y - ally.velocity.y),
-    ).toBeCloseTo(definitionSpeed(npcWeaponAt("laser", 2)));
+    ).toBeCloseTo(definitionSpeed(npcWeaponAt("laser", enemyWeaponLevel(flight.galaxy))));
     const line = { x: 300 - ally.x, y: 100 - ally.y };
     expect(Math.atan2(shot.velocity.y, shot.velocity.x)).toBeCloseTo(Math.atan2(line.y, line.x), 3);
   });
