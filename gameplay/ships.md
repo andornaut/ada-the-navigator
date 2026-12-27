@@ -85,7 +85,7 @@ with the hull. An enemy's facing is saved with its other state.
 | Ada           |                 1 |        175 |                 0.521 |            1.732 |          0.20 |             0.08 |
 | `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.10 |             0.10 |
 | `fighter`     |                 1 |        150 |                 0.521 |            1.039 |          0.20 |             0.15 |
-| `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.50 |             0.20 |
+| `interceptor` |              0.88 |        200 |                  0.70 |             1.20 |          0.50 |             0.20 |
 | `retaliator`  |    3 (Hauler 2.5) |        120 |                  1.20 |             1.50 |          0.60 |             0.30 |
 | `frigate`     | 5 (Shoulder 4.35) |        100 |                   1.5 |              2.0 |           0.8 |             0.40 |
 | `capital`     |                 6 |         80 |                   2.5 |              3.0 |           1.2 |             0.50 |
@@ -173,7 +173,7 @@ display px at 1x, converted to world units with the scale below.
 | ------------- | ----------------------------- | -------------: | ---------------------------: |
 | `swarm`       | Pincer drone                  |        14 x 15 |                            8 |
 | `fighter`     | Arrowhead                     |        24 x 19 |                           13 |
-| `interceptor` | Twin boom                     |        26 x 19 |                           14 |
+| `interceptor` | Twin tail                     |        33 x 17 |                           18 |
 | `retaliator`  | Manta gunship                 |        34 x 56 |                           30 |
 | `retaliator`  | Cargo Hauler                  |      84 x 46.9 |                           45 |
 | `retaliator`  | Mining Freighter              |        50 x 56 |                           30 |
@@ -211,7 +211,8 @@ display px at 1x, converted to world units with the scale below.
   a Multi-Laser from a flush forward port; a retaliator has no turret.
 - **Small craft weapons:** the swarm, fighter and interceptor fire from flush
   hull ports along the hull's facing ([Physics](#physics)). The interceptor's
-  Laser and Phaser each have their own port. The ports mark where
+  Laser and Phaser each have their own port in the nose tip, the Phaser's at the
+  point and the Laser's just behind it. The ports mark where
   shots leave the hull. The fighter's Multi-Laser fan leaves from one origin,
   centred on the facing.
 - **Flagship:** Admiral Archie's flagship keeps its own design.
