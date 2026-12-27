@@ -1764,7 +1764,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Phaser        | 300 | 400                      |
   | Rapid Missile | 250 | 350                      |
   | Heavy Missile | 250 | 350                      |
-  | Scattershot   | 150 | 150                      |
+  | Scattershot   | 150 | 200                      |
   | Ring burst    |   – | 300                      |
   | Charged Lance |   – | The game area's width    |
   | Mine layer    |   – | Contact with a laid mine |
