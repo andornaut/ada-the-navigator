@@ -1655,8 +1655,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   when that is on top; during
   flight with nothing open it opens the pause card, and with the pause card open it
   resumes.
-  On the start screen with nothing open, and where the browser cannot hand back to
-  the game, back is the browser's own.
+  On the start screen with nothing open, back opens the Exit card, with Cancel and
+  Exit; back again closes it. Where the browser cannot hand back to the game, back
+  is the browser's own.
 - Settings follows the [shared Install policy](https://github.com/andornaut/games-workspace/blob/main/docs/design/game-policies.md#installs).
   Center the footer buttons as a group with a 16 px gap, secondary Install on
   the left and primary Back on the right. Center Back alone when Install is

@@ -2021,8 +2021,9 @@ or replay rewards.
 - Local map: Map; {percent}% mapped; Travel; Galaxies.
 - Quests / Jobs list: Quests / Jobs; Story quests; Jobs; and, when there is nothing
   to list, Explore to find something to do. Pause → Quests / Jobs lists unresolved
-  story quests and accepted station jobs or repeatable activities in the current
-  galaxy. Unaccepted job offers, unsold charts and projects stay in their own flows.
+  story quests, accepted station jobs or repeatable activities, and one row for
+  unsold charts ([Chart sales](quests.md#chart-sales)) in the current galaxy.
+  Unaccepted job offers and projects stay in their own flows.
 - Repeatable: the label on every activity's offer card, board row and Quests
   row, beside the repeat-arrow icon.
 - Map with nothing discovered yet: No destinations mapped yet.
