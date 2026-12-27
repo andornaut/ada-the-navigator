@@ -46,7 +46,6 @@ export const MAP_SCREEN = {
     galaxies: { width: HUD_ACTION_WIDTH },
     gap: BUTTON_GAP,
     height: TEXT_BUTTON.height,
-    quests: { width: HUD_ACTION_WIDTH },
     right: 0,
   },
   toolRow: {
@@ -198,20 +197,13 @@ export function mapGalaxiesRect(insets: EdgeBox, view: Size): Rect {
   return { height, width: galaxies.width, x: close.x - gap - galaxies.width, y: close.y };
 }
 
-export function mapQuestsRect(insets: EdgeBox, view: Size): Rect {
-  const galaxies = mapGalaxiesRect(insets, view);
-  const { gap, height, quests } = MAP_SCREEN.hudRow;
-  return { height, width: quests.width, x: galaxies.x - gap - quests.width, y: galaxies.y };
-}
-
 /** The selected destination stays left of the entire footer action group. */
 export function panelMaxWidth(
   insets: EdgeBox,
   view: Size,
   navigationWidth = MAP_SCREEN.hudRow.close.width +
     MAP_SCREEN.hudRow.galaxies.width +
-    MAP_SCREEN.hudRow.quests.width +
-    2 * MAP_SCREEN.hudRow.gap,
+    MAP_SCREEN.hudRow.gap,
 ): number {
   const page = safeRect(insets, SPACING.pageInset, view);
   return Math.max(0, page.width - navigationWidth - SPACING.gap);

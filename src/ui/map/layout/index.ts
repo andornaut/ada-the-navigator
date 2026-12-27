@@ -23,7 +23,6 @@ export {
   mapHeaderGeometry,
   mapHeaderLeft,
   mapHeaderWidthForView,
-  mapQuestsRect,
   mapSurveyEllipse,
   type MapTool,
   type MapView,

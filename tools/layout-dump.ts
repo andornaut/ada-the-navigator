@@ -400,7 +400,6 @@ function mapCases(call: ReturnType<typeof recorder>): void {
     call("mapScreen.ts", "mapRowTop", mapScreen.mapRowTop, insets, view);
     call("mapScreen.ts", "panelMaxWidth", mapScreen.panelMaxWidth, insets, view);
     call("mapScreen.ts", "mapGalaxiesRect", mapScreen.mapGalaxiesRect, insets, view);
-    call("mapScreen.ts", "mapQuestsRect", mapScreen.mapQuestsRect, insets, view);
     call("mapScreen.ts", "mapHeaderCap", mapScreen.mapHeaderCap, insets, view);
     call("mapScreen.ts", "mapCloseRect", mapScreen.mapCloseRect, insets, view);
     call("mapScreen.ts", "mapHeaderLeft", mapScreen.mapHeaderLeft, insets, view);

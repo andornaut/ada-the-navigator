@@ -30,7 +30,6 @@ import {
   mapHeaderWidth,
   mapHeaderWidthForView,
   mapImage,
-  mapQuestsRect,
   mapSurveyEllipse,
   type MapView,
   mapWorldDiamond,
@@ -91,8 +90,7 @@ describe("map projection and fit", () => {
     expect(round(scaleLimits(wide.inner, wide.field, SIDE).max, 5)).toBe(0.02385);
   });
 
-  it("anchors Quests, Galaxies and the sole primary Close at the bottom right", () => {
-    expect(mapQuestsRect(NO_INSETS, BASE)).toEqual({ height: 48, width: 98, x: 378, y: 296 });
+  it("anchors Galaxies and the sole primary Close at the bottom right", () => {
     expect(mapGalaxiesRect(NO_INSETS, BASE)).toEqual({ height: 48, width: 98, x: 492, y: 296 });
     expect(mapCloseRect(NO_INSETS, BASE)).toEqual({ height: 48, width: 98, x: 606, y: 296 });
     // On the notched phone: the safe page's right edge at 727.16 and its bottom at 341.19.
@@ -121,7 +119,7 @@ describe("map projection and fit", () => {
   });
 
   it("reserves destination details left of footer actions at every supported inset", () => {
-    expect(panelMaxWidth(NO_INSETS, BASE)).toBe(354);
+    expect(panelMaxWidth(NO_INSETS, BASE)).toBe(468);
     for (const [css, cssInsets] of [
       [NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
       [{ height: 720, width: 1280 }, NO_INSETS],
@@ -130,7 +128,7 @@ describe("map projection and fit", () => {
       const insets = safeInsets(viewScale(SCREEN, css), cssInsets);
       const page = safeRect(insets, SPACING.pageInset, view);
       expect(page.x + panelMaxWidth(insets, view) + SPACING.gap).toBeCloseTo(
-        mapQuestsRect(insets, view).x,
+        mapGalaxiesRect(insets, view).x,
         9,
       );
     }
