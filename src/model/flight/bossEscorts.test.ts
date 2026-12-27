@@ -143,7 +143,7 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight)).toEqual([]);
 
     // Every threshold is passed at once, so each wave waits for the one before.
-    setHull(boss, full * 0.3);
+    setHull(boss, full * 0.2);
     for (const { ships } of waves) {
       step(flight);
       const wave = escortsOf(flight);
@@ -160,7 +160,7 @@ describe("a boss's escorts", () => {
     // No wave comes again, also after the hull recovers.
     setHull(boss, full);
     step(flight);
-    setHull(boss, full * 0.3);
+    setHull(boss, full * 0.2);
     step(flight);
     expect(escortsOf(flight)).toEqual([]);
   });
@@ -210,7 +210,7 @@ describe("a boss's escorts", () => {
         x: boss.x + hull + 30,
         y: 0,
       };
-      setHull(boss, full * 0.3);
+      setHull(boss, full * 0.2);
       for (const [released, rocks] of waves.flatMap((_, index) => [
         [index, []] as const,
         [index, [rock]] as const,
@@ -234,7 +234,7 @@ describe("a boss's escorts", () => {
             );
           }
         }
-        if (!rocks.length) {
+        if (!rocks.length && ships.length > 1) {
           expect(Math.abs(ships[0]!.y - ships[1]!.y)).toBeCloseTo(memberSpacing, 0);
         }
       }
@@ -247,7 +247,7 @@ describe("a boss's escorts", () => {
     const [escort] = openingEscorts(CONTENT, flight, boss);
     escort!.id = requiredFrigateEscortId(boss.id, initial);
     flight.objects.push(escort!);
-    setHull(boss, full * 0.3);
+    setHull(boss, full * 0.2);
     launchBossWave(CONTENT, () => true, flight, []);
     expect(escortsOf(flight)).toEqual([escort]);
     flight.objects = [boss];
@@ -318,7 +318,7 @@ describe("a boss's escorts", () => {
     const { boss, flight, full } = fight(id);
     // Straight down the screen from the boss, so the wave leaves at its top, where hulls stand tall.
     flight.player = { x: boss.x + 180, y: boss.y + 180 };
-    setHull(boss, full * 0.3);
+    setHull(boss, full * 0.2);
     for (let heading = 0; heading < 16; heading++) {
       const angle = (heading * Math.PI) / 8;
       boss.enemy!.facing = { x: Math.cos(angle), y: Math.sin(angle) };

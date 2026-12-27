@@ -131,15 +131,15 @@ describe("a boss's wave line", () => {
   });
 
   it.each(BOSSES.filter(({ id }) => BOSS_ESCORTS.get(id)!.waves.length > 1))(
-    "of $id is spoken again for its second wave in one place",
+    "of $id is spoken again for each later wave in one place",
     ({ galaxy, id }) => {
       const model = fight(galaxy, id);
-      launch(model, id, 1);
-      expect(hearAll(model).filter((text) => text === lineOf(id).text)).toHaveLength(1);
-      const { flight } = model.state;
-      flight!.objects = flight!.objects.filter(({ enemy }) => enemy?.escortOf !== id);
-      launch(model, id, 2);
-      expect(model.conversation).toMatchObject(lineOf(id));
+      const flight = model.state.flight!;
+      for (const [index] of BOSS_ESCORTS.get(id)!.waves.entries()) {
+        launch(model, id, index + 1);
+        expect(hearAll(model).filter((text) => text === lineOf(id).text)).toHaveLength(1);
+        flight.objects = flight.objects.filter(({ enemy }) => enemy?.escortOf !== id);
+      }
     },
   );
 
