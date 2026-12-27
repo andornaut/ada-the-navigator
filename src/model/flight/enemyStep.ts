@@ -20,7 +20,7 @@ import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
 import { enemyPerception, PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
-import { enemyWeaponAt } from "../../data/weaponCatalog.ts";
+import { weaponAt } from "../../data/weaponCatalog.ts";
 import { magnitude, toScreen } from "../../lib/index.ts";
 import {
   circlingSide,
@@ -847,7 +847,7 @@ export function enemies(
     }
     for (const fire of intent.fire) {
       const amount = content.tuning.flight.playerShotDamage * fire.damageRatio;
-      const shared = enemyOnly(fire.weapon) ? null : enemyWeaponAt(fire.weapon, fire.level);
+      const shared = enemyOnly(fire.weapon) ? null : weaponAt(fire.weapon, fire.level);
       if (fire.projectile === "beam") {
         const beam = chargeEnemyBeam(
           flight,

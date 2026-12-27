@@ -11,7 +11,7 @@ import { enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
 import { enemyWeaponLevel, equippedEnemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import type { EnemyWeapon, Weapon } from "../data/types.ts";
-import { definitionSpeed, enemyWeaponAt, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { definitionSpeed, WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 
 it("equips all six shared weapons while keeping the three enemy-only weapons at level one", () => {
@@ -25,8 +25,8 @@ it("equips all six shared weapons while keeping the three enemy-only weapons at 
     expect(profile.level).toBe(enemyOnly(weapon) ? 1 : 3);
     expect(equippedEnemyWeaponLevel(3, weapon)).toBe(profile.level);
     if (!enemyOnly(weapon)) {
-      expect(profile.angles).toEqual(enemyWeaponAt(weapon, 3).anglesDegrees);
-      expect(fireDamageRatio(profile)).toBe(enemyWeaponAt(weapon, 3).damageRatio);
+      expect(profile.angles).toEqual(weaponAt(weapon, 3).anglesDegrees);
+      expect(fireDamageRatio(profile)).toBe(weaponAt(weapon, 3).damageRatio);
     }
   }
 });
@@ -66,12 +66,14 @@ it("isolates equipped levels while preserving active mounts and hulls", () => {
         enemyOnly(fire.weapon) ? 1 : value(3) / value(1);
       const weapon = fire.weapon as Weapon;
       expect(fire.interval).toBeCloseTo(
-        original.interval * ratio((level) => enemyWeaponAt(weapon, level).intervalSeconds),
+        original.interval * ratio((level) => weaponAt(weapon, level).intervalSeconds),
         12,
       );
       expect(fire.projectileSpeed).toBeCloseTo(
         original.projectileSpeed *
-          ratio((level) => definitionSpeed(enemyWeaponAt(weapon, level)) || 1),
+          ratio((level) =>
+            weapon === "heavyMissile" ? 1 : definitionSpeed(weaponAt(weapon, level)) || 1,
+          ),
         9,
       );
     };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { enemyFire } from "../data/enemyCatalog.ts";
 import type { Vec } from "../data/types.ts";
-import { enemyWeaponAt, WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { planEnemyProjectile } from "./enemyProjectiles.ts";
 import { projectileOpacity } from "./playerProjectiles.ts";
@@ -24,7 +24,7 @@ describe("enemy projectile launch", () => {
   ])("adds the actual shooter velocity once without changing lifetime: %j", (velocity) => {
     const profile = enemyFire({ level: 2, weapon: "rapidMissile" });
     const fire = { ...ray({ x: 1, y: 0 }), speed: profile.projectileSpeed, weapon: profile.weapon };
-    const definition = enemyWeaponAt("rapidMissile", 2);
+    const definition = weaponAt("rapidMissile", 2);
     const moving = planEnemyProjectile(
       { baseLifetime: 4, definition, inheritedVelocity: velocity },
       fire,
@@ -58,7 +58,7 @@ describe("enemy projectile launch", () => {
         const shot = planEnemyProjectile(
           {
             baseLifetime: 4,
-            definition: enemyWeaponAt(weapon, 3),
+            definition: weaponAt(weapon, 3),
             inheritedVelocity: { x: 20, y: -7 },
           },
           fire,

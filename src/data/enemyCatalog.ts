@@ -38,8 +38,8 @@ import {
   type PreferredRange,
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
-import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
-import { definitionSpeed, enemyWeaponAt, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
+import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, Weapon, WeaponLevel } from "./types.ts";
+import { definitionSpeed, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -227,10 +227,21 @@ export const ENEMY_FIRE: Readonly<Record<EnemyOnlyWeapon, Cadence>> = {
   ringBurst: { interval: 3 },
 };
 /**
- * Every enemy shared-weapon projectile flies this share of Ada's speed for the same weapon at the
- * enemy's level (gameplay/ships.md "Enemy weapons").
+ * Every enemy shared-weapon projectile but the Heavy Missile flies this share of Ada's speed for
+ * the same weapon at the enemy's level (gameplay/ships.md "Enemy weapons").
  */
 export const ENEMY_SHOT_SPEED_SHARE = 0.75;
+/** The enemy Heavy Missile's speed at every level. */
+const ENEMY_HEAVY_MISSILE_SPEED = 225;
+/**
+ * A shared weapon's projectile speed when an enemy fires it. Speed and reach are the only values
+ * enemies have of their own: damage, blast and interval are Ada's.
+ */
+function enemySharedSpeed(weapon: Weapon, level: number): number {
+  return weapon === "heavyMissile"
+    ? ENEMY_HEAVY_MISSILE_SPEED
+    : ENEMY_SHOT_SPEED_SHARE * definitionSpeed(weaponAt(weapon, level));
+}
 /** Frigates, capitals and platforms: hull HP and hardpoints, disabled and salvaged. */
 export const HEAVIES: readonly EnemyArchetype[] = ["frigate", "capital", "platform"];
 /** World units per second the enemy-only weapons' projectiles fly: the ring burst's bolts. */
@@ -295,13 +306,12 @@ export function fightingRange(
 
 /**
  * The fire profile for a weapon at a level, the same on every enemy: the weapon's fan and
- * projectile at that level, its projectiles at ENEMY_SHOT_SPEED_SHARE of the weapon's speed
- * at that level. enemyFireInterval sets the galaxy's cadence.
+ * projectile at that level, its projectiles at enemySharedSpeed. enemyFireInterval sets the galaxy's cadence.
  */
 export function enemyFire(mounted: MountedWeapon): FireProfile {
   const { weapon } = mounted;
   const level = equippedEnemyWeaponLevel(mounted.level, weapon);
-  const shared = enemyOnly(weapon) ? null : enemyWeaponAt(weapon, level);
+  const shared = enemyOnly(weapon) ? null : weaponAt(weapon, level);
   const cadence = shared
     ? { interval: shared.intervalSeconds }
     : ENEMY_FIRE[weapon as EnemyOnlyWeapon];
@@ -311,9 +321,7 @@ export function enemyFire(mounted: MountedWeapon): FireProfile {
     ...(shared?.pelletDelays ? { pelletDelays: shared.pelletDelays } : {}),
     level,
     projectile: shared?.projectileKind ?? ENEMY_ONLY_PROJECTILE[weapon as EnemyOnlyWeapon],
-    projectileSpeed: shared
-      ? ENEMY_SHOT_SPEED_SHARE * definitionSpeed(shared)
-      : ENEMY_ONLY_SPEED[weapon as EnemyOnlyWeapon],
+    projectileSpeed: enemyOnly(weapon) ? ENEMY_ONLY_SPEED[weapon] : enemySharedSpeed(weapon, level),
     weapon,
   };
 }
@@ -1042,7 +1050,7 @@ export function enemyFireInterval(
   if (weapon === "mineLayer") {
     return ENEMY_FIRE.mineLayer.interval;
   }
-  return enemyWeaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
+  return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
 }
 
 /** A named capital's hull: NAMED_BOSS_HULL_SHARE of its galaxy's `capital` hull. */

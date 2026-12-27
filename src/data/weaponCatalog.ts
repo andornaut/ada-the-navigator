@@ -180,19 +180,6 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
 };
 
-/** What an enemy's shared weapon may set for itself. Its damage is always Ada's at that level. */
-type EnemyValues = Partial<
-  Pick<WeaponDefinition, "blastRadius" | "intervalSeconds" | "speedRatio">
->;
-/**
- * The values enemies' weapons have of their own (gameplay/ships.md "Enemy weapons"). The Heavy
- * Missile's speed is before the enemy share of Ada's speed.
- */
-const ENEMY_VALUES: Readonly<Partial<Record<Weapon, EnemyValues>>> = {
-  heavyMissile: { blastRadius: 60, intervalSeconds: 2, speedRatio: flies(300) },
-  phaser: { intervalSeconds: 2 },
-};
-
 // Rapid Missile's blast radii tell its missiles and explosions from Heavy Missile's.
 const RAPID_BLASTS = new Set(WEAPON_CATALOG.rapidMissile.map(({ blastRadius }) => blastRadius));
 
@@ -213,11 +200,4 @@ const levelIndex = (level: number) => clamp(1, WEAPON_LEVEL_COUNT, Math.floor(le
 /** Ada's weapon at a supported combat level; out-of-range levels clamp. */
 export function weaponAt(weapon: Weapon, level: number): WeaponDefinition {
   return WEAPON_CATALOG[weapon][levelIndex(level)]!;
-}
-
-/** An enemy's shared weapon at a supported combat level; out-of-range levels clamp. */
-export function enemyWeaponAt(weapon: Weapon, level: number): WeaponDefinition {
-  const definition = weaponAt(weapon, level);
-  const own = ENEMY_VALUES[weapon];
-  return own ? { ...definition, ...own } : definition;
 }

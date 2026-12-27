@@ -42,9 +42,9 @@ hold the values.
 - Ada's shots leave the drawn nose and an enemy's leave the drawn muzzle, where the art defines one
   (ada-0032, ada-0021).
 - Enemies fire the shared weapons through the player's definitions at their equipped level, so
-  tuning a weapon for Ada also tunes it for enemies. Reach, fire rate and projectile speed have
-  enemy values, and so do the Heavy Missile's interval and blast and the Phaser's interval.
-  Damage is always Ada's, and enemies cannot declare their own (ada-0119, ada-0863,
+  tuning a weapon for Ada also tunes it for enemies. Damage, blast radius and interval are always
+  Ada's, and enemies cannot declare their own. Only reach, fire rate share and projectile speed
+  have enemy values (ada-0119, ada-0863,
   [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - An instant beam's hit is decided when it fires. Drawing the beam from the moving ship afterwards
   does not change what it hits (ada-0307, ada-0411,
