@@ -73,8 +73,9 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
       initial: 3,
       waveLine: { speaker: "captainClaim", text: "Release the fighters! Defend my claim!" },
       waves: [
-        { hull: 0.66, ships: 2 },
-        { hull: 0.33, ships: 2 },
+        { hull: 0.75, ships: 1 },
+        { hull: 0.5, ships: 2 },
+        { hull: 0.25, ships: 3 },
       ],
     },
   ],
