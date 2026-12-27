@@ -330,7 +330,7 @@ describe("integrated combat", () => {
     }
     stepFlight(CONTENT, 0.01, wide, flight);
     expect({ x: target.x, y: target.y }).not.toEqual(before);
-    // The Scattershots' 150 reach does not cover Ada at 250.
+    // The Scattershots' 200 reach does not cover Ada at 250.
     const standing = definition.hardpoints.flatMap((part) => {
       if (part.kind !== "weapon" || part.fixed || part.fire.weapon === "scattershot") {
         return [];
@@ -718,7 +718,7 @@ describe("integrated combat", () => {
 
   it("releases a capital mount's three Scattershot rows at its shared weapon level", () => {
     const flight = emptyIn(6);
-    // Within the Scattershot's 150 reach from its muzzle on the bow's claw, nose on to Ada.
+    // Within the Scattershot's 200 reach from its muzzle on the bow's claw, nose on to Ada.
     const { mount, target } = armedWith("capital", 6, "scattershot", { x: 160, y: 0 });
     const definition = enemyEquipmentDefinition(6, target.enemy!);
     const part = definition.hardpoints.find((part) => part.id === mount);

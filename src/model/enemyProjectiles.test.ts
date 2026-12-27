@@ -82,9 +82,9 @@ describe("enemy projectile launch", () => {
           inheritedVelocity: { x: -91, y: 27 },
         };
         const shot = planEnemyProjectile(context, fire);
-        // Enemy missiles reach 350 at every level and enemy Scattershot reaches 150.
+        // Enemy missiles reach 350 at every level and enemy Scattershot reaches 200.
         expect(shot.life * fire.speed).toBeCloseTo(WEAPON_REACH.enemy[weapon], 12);
-        expect(WEAPON_REACH.enemy[weapon]).toBe(weapon === "scattershot" ? 150 : 350);
+        expect(WEAPON_REACH.enemy[weapon]).toBe(weapon === "scattershot" ? 200 : 350);
         expect(shot.blast ?? null).toBe(definition.blastRadius);
         if (definition.fadeStartFraction !== null) {
           expect(shot.fade?.fadeStartFraction).toBe(definition.fadeStartFraction);

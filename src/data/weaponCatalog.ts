@@ -74,7 +74,7 @@ export const WEAPON_REACH = {
     phaser: 400,
     rapidMissile: 350,
     ringBurst: 300,
-    scattershot: 150,
+    scattershot: 200,
   },
 } as const satisfies {
   ada: Readonly<Record<Weapon, number>>;

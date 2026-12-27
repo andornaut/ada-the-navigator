@@ -276,7 +276,7 @@ describe("enemy shot speed, fire rate and reach", () => {
     const scattershot = enemyFire({ level: 1, weapon: "scattershot" });
     const missile = enemyFire({ level: 1, weapon: "heavyMissile" });
     const phaser = enemyFire({ level: 1, weapon: "phaser" });
-    expect(fightingRange({ fire: scattershot, hardpoints: [] })).toBe(150);
+    expect(fightingRange({ fire: scattershot, hardpoints: [] })).toBe(200);
     expect(fightingRange({ fire: scattershot, hardpoints: [], secondFire: missile })).toBe(350);
     const mount = enemyCatalog.capital.hardpoints.find((part) => part.kind === "weapon")!;
     expect(fightingRange({ fire: phaser, hardpoints: [{ ...mount, fire: missile }] })).toBe(350);
