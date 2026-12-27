@@ -27,6 +27,7 @@ import { bossPursuit } from "../bossPursuit.ts";
 import { outlinesContact } from "../convex.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
+import { requiredFrigateEscortId } from "../frigateEscorts.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { worldEncounterNeighbours } from "../spawn/encounters/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
@@ -240,6 +241,20 @@ describe("a boss's escorts", () => {
     },
   );
 
+  it("wait for a live ship that a saved larger opening group left under a wave's id", () => {
+    const { boss, flight, full } = fight(WHIRLPOOL_CAPITAL_BOSS.id);
+    const { initial } = BOSS_ESCORTS.get(boss.id)!;
+    const [escort] = openingEscorts(CONTENT, flight, boss);
+    escort!.id = requiredFrigateEscortId(boss.id, initial);
+    flight.objects.push(escort!);
+    setHull(boss, full * 0.3);
+    launchBossWave(CONTENT, () => true, flight, []);
+    expect(escortsOf(flight)).toEqual([escort]);
+    flight.objects = [boss];
+    launchBossWave(CONTENT, () => true, flight, []);
+    expect(new Set(escortsOf(flight).map(({ id }) => id)).size).toBe(2);
+  });
+
   it("wait while the boss is off screen, turning home or beaten", () => {
     const launched = (away: number, change: (boss: SpaceObject) => void = () => {}) => {
       const { boss, flight, full } = fight(ANDROMEDA_REDACT.id, away);
@@ -341,7 +356,7 @@ describe("a boss's escorts", () => {
     const { boss, flight, full } = fight(CARTWHEEL_CLAIM.id);
     setHull(boss, full * 0.45);
     step(flight);
-    const last = escortsOf(flight)[2]!;
+    const last = escortsOf(flight).at(-1)!;
     flight.objects = [boss, last];
     step(flight, 0.05);
     expect([last.enemy!.engaged, last.enemy!.fleeing]).toEqual([true, false]);

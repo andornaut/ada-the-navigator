@@ -199,12 +199,13 @@ export function launchBossWave(
     return;
   }
   const first = waves.slice(0, released).reduce((sum, { ships }) => sum + ships, initial);
-  const before = new Set(
-    Array.from({ length: first - initial }, (_, index) =>
+  // A save with a larger opening group can hold a live ship under one of this wave's own ids.
+  const held = new Set(
+    Array.from({ length: first + wave.ships - initial }, (_, index) =>
       requiredFrigateEscortId(boss.id, initial + index),
     ),
   );
-  if (stationPopulationObjects(flight).some((ship) => before.has(ship.id) && liveEnemy(ship))) {
+  if (stationPopulationObjects(flight).some((ship) => held.has(ship.id) && liveEnemy(ship))) {
     return;
   }
   const position = ROUTE_POSITION[flight.galaxy];

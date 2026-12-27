@@ -25,11 +25,11 @@ export interface BossEscorts {
 
 /** Each boss's opening group and its waves in launch order, by the boss's ship id. */
 export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, BossEscorts>([
-  [SUNFLOWER_CAPITAL_BOSS.id, { initial: 3, waves: [] }],
+  [SUNFLOWER_CAPITAL_BOSS.id, { initial: 2, waves: [] }],
   [
     WHIRLPOOL_CAPITAL_BOSS.id,
     {
-      initial: 3,
+      initial: 2,
       waveLine: { speaker: "captainSounder", text: "Answer my call, escorts! Hold this current!" },
       waves: [{ hull: 0.5, ships: 2 }],
     },
@@ -39,7 +39,7 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
     {
       initial: 3,
       waveLine: { speaker: "captainCadence", text: "Escorts, launch! Fire on my count!" },
-      waves: [{ hull: 0.5, ships: 3 }],
+      waves: [{ hull: 0.5, ships: 2 }],
     },
   ],
   [
@@ -50,10 +50,7 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
         speaker: "captainRedact",
         text: "All patrols, launch! Drive them back into the dark!",
       },
-      waves: [
-        { hull: 0.66, ships: 2 },
-        { hull: 0.33, ships: 2 },
-      ],
+      waves: [{ hull: 0.66, ships: 3 }],
     },
   ],
   [
@@ -62,8 +59,8 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
       initial: 3,
       waveLine: { speaker: "captainClaim", text: "Release the fighters! Defend my claim!" },
       waves: [
-        { hull: 0.66, ships: 3 },
-        { hull: 0.33, ships: 3 },
+        { hull: 0.66, ships: 2 },
+        { hull: 0.33, ships: 2 },
       ],
     },
   ],
@@ -74,7 +71,7 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
       waveLine: { speaker: "archie", text: "Release the drones! Defend your Admiral!" },
       waves: [
         { hull: 0.66, ships: 4 },
-        { hull: 0.33, ships: 6 },
+        { hull: 0.33, ships: 4 },
       ],
     },
   ],
