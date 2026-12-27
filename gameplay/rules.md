@@ -1780,14 +1780,16 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   facing, so its shots leave along the facing; turret ships' turrets (frigate,
   capital, platform and station) aim in any direction
   ([Physics](ships.md#physics)).
-- At launch, a traveling projectile's world velocity, Ada's or an enemy's
-  shared weapon alike, is its weapon heading times weapon speed plus the firing
+- At launch, a traveling projectile's world velocity, for the shared weapons of Ada,
+  her allies and enemies alike, is its weapon heading times weapon speed plus the firing
   ship's current flight velocity. This velocity is captured once per shot,
   including delayed volley shots: later ship turns, acceleration and drag do not
   affect the released projectile. Lifetime and range fade use weapon speed
   alone, excluding inherited velocity. Instant Phaser beams have no
-  traveling velocity. Allied fire and the enemy-only ring burst, mine layer and
-  charged lance do not inherit launch velocity.
+  traveling velocity. An ally's aim allows for its own velocity, so its shots still
+  fly toward its target. The enemy-only ring burst, mine layer and charged lance do
+  not inherit launch velocity: the station firing the ring burst stands still, mines
+  stay where they are laid and the lance is a beam.
 - Fan angles are measured in the projected aim plane. Rotate there before
   unprojecting each shot direction; preserve weapon speed before adding launch velocity.
 - Scattershot fires one volley per fire interval with three rows, at the row
