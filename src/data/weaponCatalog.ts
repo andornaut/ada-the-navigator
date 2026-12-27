@@ -65,7 +65,7 @@ export const WEAPON_REACH = {
     multiLaser: 300,
     phaser: 300,
     rapidMissile: 250,
-    scattershot: 125,
+    scattershot: 150,
   },
   enemy: {
     heavyMissile: 350,

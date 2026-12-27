@@ -98,8 +98,8 @@ describe("pure player projectile volleys", () => {
       expect(volley.projectiles.map((shot) => shot.delay ?? 0)).toEqual(
         rows.flatMap((row, index) => row.map(() => [0, 0.06, 0.12][index])),
       );
-      // Every level reaches the same 125 world units.
-      expect(scatter.rangeWorld).toBe(125);
+      // Every level reaches the same 150 world units.
+      expect(scatter.rangeWorld).toBe(150);
     },
   );
 
@@ -144,7 +144,7 @@ describe("pure player projectile volleys", () => {
     }
   });
 
-  it("expires every scatter dot 125 world units along its heading, whatever the view", () => {
+  it("expires every scatter dot 150 world units along its heading, whatever the view", () => {
     for (const viewportWidth of [720, 1080]) {
       for (const aim of [
         { x: 1, y: 0 },
@@ -160,10 +160,10 @@ describe("pure player projectile volleys", () => {
         for (const shot of volley.projectiles) {
           const dx = shot.velocity.x * shot.life;
           const dy = shot.velocity.y * shot.life;
-          expect(Math.hypot(dx, dy)).toBeCloseTo(125);
+          expect(Math.hypot(dx, dy)).toBeCloseTo(150);
           expect(shot.damage).toBeCloseTo(context.baseDamage);
           expect(shot.projectile).toBe("dot");
-          expect(shot.fade?.projectedRange).toBe(125);
+          expect(shot.fade?.projectedRange).toBe(150);
         }
       }
     }
