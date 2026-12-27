@@ -441,19 +441,20 @@ Every enemy, including swarms, escorts, heavies, hostile stations and the
 flagship, uses its galaxy's equipped weapon level for all six shared weapons
 (table below). Lance, Mine and Ring remain level 1.
 
-Every shared-weapon mount on every enemy, fixed front guns included, fires at
-its galaxy's enemy fire rate share (table below) of Ada's rate for the same
-weapon at the same level. Divide Ada's interval by that fraction to get the
-enemy mount's interval.
+Every shared-weapon mount on every enemy, bosses and fixed front guns included,
+and every [ally](#finale-allies) that fires, uses its galaxy's fire rate share
+(table below) of Ada's rate for the same weapon at the shooter's level. Divide
+Ada's interval by that fraction to get the mount's interval. No ship has a fire
+rate or share of its own for these weapons.
 
-| Galaxy    | Equipped weapon level | Enemy fire rate share |
-| --------- | --------------------- | --------------------- |
-| Sunflower | 1                     | 30%                   |
-| Whirlpool | 1                     | 35%                   |
-| Needle    | 2                     | 40%                   |
-| Andromeda | 2                     | 45%                   |
-| Cartwheel | 3                     | 50%                   |
-| Phantom   | 3                     | 55%                   |
+| Galaxy    | Equipped weapon level | Fire rate share |
+| --------- | --------------------- | --------------- |
+| Sunflower | 1                     | 30%             |
+| Whirlpool | 1                     | 35%             |
+| Needle    | 2                     | 40%             |
+| Andromeda | 2                     | 45%             |
+| Cartwheel | 3                     | 50%             |
+| Phantom   | 3                     | 55%             |
 
 A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
 when it is placed; every active mount uses that weapon. Warning times are unchanged.
@@ -483,9 +484,8 @@ physical mounts. Enemies carry no ammunition.
 | Projectile speed | The player's speed at the equipped level times the shot speed multiplier ([Flight and combat](rules.md#flight-and-combat)) |
 
 Every shared weapon has one damage, blast radius and interval per level, used by
-Ada and enemies alike. Enemies have no values of their own for these, so a change
-to Ada's changes theirs too. [Allies](#finale-allies) share the damage and fire at
-their own rate. One shot speed multiplier covers every enemy and ally shot from
+Ada, her [allies](#finale-allies) and enemies alike. Neither has values of its own
+for these, so a change to Ada's changes theirs too. One shot speed multiplier covers every enemy and ally shot from
 these weapons.
 
 Weapon signature by archetype:
@@ -525,13 +525,7 @@ four-type limit counts the whole ship, including the front guns.
 | Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 2 Multi-Laser, 2 Heavy Missile |
 | Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                        |
 
-Bosses fire at the same rates as every other enemy in their galaxy, except that
-their Heavy Missile turrets fire at the share of the normal rate below: divide
-the interval by it. Their escorts keep the normal rate.
-
-| Value                         | Setting |
-| ----------------------------- | ------: |
-| Boss Heavy Missile rate share |     0.5 |
+Bosses fire at the same rates as every other enemy in their galaxy.
 
 Turrets and front mounts use the established firing clocks and stagger order.
 A ship's active mines across all its Mine Layers never exceed the mine limit in
@@ -1178,7 +1172,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Value                     | Setting                                                                |
 | ------------------------- | ---------------------------------------------------------------------- |
 | Ally cap                  | 8 on screen at once                                                    |
-| Ally fire                 | Level 2 Laser every 1.4 seconds                                        |
+| Ally fire                 | Level 2 Laser at Phantom's [fire rate share](#enemy-weapons)           |
 | Escort ring margin        | At least 60 world units beyond Ada's drawn ship                        |
 | Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
 | Escort intercept distance | 600 world units from Ada                                               |
