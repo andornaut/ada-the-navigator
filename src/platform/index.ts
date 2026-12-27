@@ -216,7 +216,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
     }),
   },
   enemyHit: { zaps: [[0, hitZap(700, 250, enemyZap, [0.0139, 0.0062])]] },
-  hit: { noise: ["rockHit", 0.0187] },
+  hit: { noise: ["rockHit", 0.0249] },
 };
 const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
 // art/flight-sound.md "Rock break voice": each size's noise and gain.

@@ -78,7 +78,7 @@ new or changed cue within 0.5 dB of its level.
 
 - A missile explosion is quieter than its launch, because it is common and
   hits nothing: -8 dB for Ada's and -5 dB for an enemy's.
-- Rock hit at -10.5 dB and mine pop at -5.5 dB sit below the shots, because they
+- Rock hit at -8 dB and mine pop at -5.5 dB sit below the shots, because they
   play all the time.
 - A bigger rock or ship sounds deeper and longer, not louder.
 - Station and control cues not listed stay between -6 and 0.5 dB.
@@ -107,7 +107,7 @@ Weapon destroyed over 4 ms.
 
 | Cue              | Part             | Start | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
 | ---------------- | ---------------- | ----- | ------------------- | ------------------ | ------ | ------------------- | -------- |
-| Rock hit         | Soft noise       | 0     | 3500 Hz             |                    | 0.0187 | 28 ms               | 110 ms   |
+| Rock hit         | Soft noise       | 0     | 3500 Hz             |                    | 0.0249 | 28 ms               | 110 ms   |
 | Weapon destroyed | Soft square tone | 0     | 650 to 120 Hz       | 80 ms              | 0.0030 | 90 ms               | 300 ms   |
 | Weapon destroyed | Rough noise      | 0     | 5000 Hz             |                    | 0.0037 | 80 ms               | 300 ms   |
 
