@@ -179,12 +179,10 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
     ordinaryDamage: true,
     playerRelease: "scattershot",
   });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([
-    160, 320, 480, 850, 330, 990, 1650, 260, 780, 1300, 830,
-  ]);
+  expect(tones.map(({ pitch }) => pitch)).toEqual([160, 320, 480, 850, 500, 390, 830]);
   advance(0.03);
   sound.playFlight([], { enemyRelease: "other", playerRelease: "scattershot" });
-  expect(tones).toHaveLength(11);
+  expect(tones).toHaveLength(7);
 
   advance(1);
   sound.playFlight(["disabled"], { defeats: ["fighter", "retaliator", "frigate"] });
@@ -192,12 +190,12 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
   sound.playFlight(["disabled"], { defeats: ["fighter"] });
   // The largest wreck sounds, and its window holds the second one back.
   expect(thuds(130).map((at) => Math.round((at - 1) * 1000))).toEqual([0, 125, 265, 410]);
-  expect(tones).toHaveLength(23);
+  expect(tones).toHaveLength(19);
 
   sound.enabled = false;
   advance(2);
   sound.playFlight([], { defeats: ["fighter"], playerRelease: "scattershot" });
-  expect(tones).toHaveLength(23);
+  expect(tones).toHaveLength(19);
 });
 
 it("admits a new wreck when either an active defeat or the whole flight mix is cancelled", () => {
@@ -298,8 +296,12 @@ it("plays the documented zap for lasers and enemies, and the triangle for other 
     expect(level(fall + 0.004)).toBeCloseTo(reached / 2, 6);
     expect(level(fall + 0.008)).toBeCloseTo(0, 6);
     expect(source!.stopAt).toBeCloseTo(fall + 0.008);
-    const [lowered] = played(audio, ["damage"]).sources.slice(-1);
-    expect(context.level(lowered!, 0.002)).toBeCloseTo(gain * 0.55, 8);
+    for (const [mixed, share] of [
+      [played({ ...audio, collision: true }), 0.55],
+      [played(audio, ["damage"]), 1],
+    ] as const) {
+      expect(mixed.level(mixed.sources.at(-1)!, 0.002)).toBeCloseTo(gain * share, 8);
+    }
     context.advanceTo(1);
     expect([source, filter].map((node) => node!.outputs)).toEqual([[], []]);
   }
@@ -578,7 +580,7 @@ it("plays the documented burn for a missile launch, Ada's and an enemy's alike",
       expect(context.sources).toHaveLength(1);
       expect(context.level(context.sources[0]!, 0)).toBe(gain);
       expect(context.sources[0]!.buffer).toMatchObject({ length: context.sampleRate * duration });
-      const lowered = played(audio, ["damage"]);
+      const lowered = played({ ...audio, collision: true });
       expect(lowered.level(lowered.sources.at(-1)!, 0)).toBeCloseTo(gain * 0.55, 8);
     }
 
@@ -698,17 +700,8 @@ it("limits player releases to one in 65 ms and enemy releases to one in 120 ms",
 
 it("plays each hit's documented voices beside the tone lane, the gravest target hit alone", () => {
   const section = markdownSection(SPEC, "## Hit voices");
-  const enemyHit = tableRecords(markdownTable(section, "Part")).map((row) => ({
-    ...row,
-    Cue: "Enemy hit",
-    Part: row.Part === "Crunch" ? "Crunch noise" : row.Part!,
-    "Pitch or noise rate": row.Pitch!,
-    Start: "0",
-  }));
-  const rows: Record<string, string>[] = [
-    ...tableRecords(markdownTable(section, "Cue")),
-    ...enemyHit,
-  ];
+  const rows = tableRecords(markdownTable(section, "Cue"));
+  const zaps = tableRecords(markdownTable(section, "Zap"));
   const seconds = (cell: string) => parseFloat(cell) / 1000;
   const isNoise = ({ Part }: Record<string, string>) => Part!.endsWith("noise");
   for (const [kinds, names] of [
@@ -743,12 +736,8 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
       const [from, to] = part["Pitch or noise rate"]!.split(" to ").map(parseFloat);
       const fall = seconds(part["Fall time constant"]!);
       const decay = seconds(part["Decay time constant"]!);
-      const [attack, harmonics] =
-        part.Part === "Knock"
-          ? ([0.003, { 1: 1, 2: 0.35, 3: 0.2 }] as const)
-          : part.Part === "Soft square tone"
-            ? ([0.004, { 1: 1, 3: 0.18, 5: 0.06 }] as const)
-            : ([0.001, { 1: 1, 3: 1 / 3, 5: 1 / 5 }] as const);
+      const attack = 0.004;
+      const harmonics = { 1: 1, 3: 0.18, 5: 0.06 };
       for (const [multiple, share] of Object.entries(harmonics).map(([key, value]) => [
         Number(key),
         value,
@@ -764,12 +753,37 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
         expect(source.frequency.at(start + fall)).toBeCloseTo(
           (to! + (from! - to!) * Math.exp(-1)) * multiple!,
         );
-        // Every decay runs from the part's start, which a 1 ms fade in barely delays.
-        const peak = attack === 0.001 ? 1 : Math.exp(-attack / decay);
+        // The decay runs from the part's start.
+        const peak = Math.exp(-attack / decay);
         expect(level(attack / 2)).toBeCloseTo(peak / 2);
         expect(level(attack)).toBeCloseTo(peak);
         expect(level(attack + decay)).toBeCloseTo(peak * Math.exp(-1));
         expect(level(duration)).toBeCloseTo(0, 6);
+      }
+    }
+    for (const zap of names.flatMap((name) => zaps.filter(({ Zap }) => Zap === name))) {
+      const [noise, tone] = sources.splice(0, 2);
+      const [filter] = noise!.outputs;
+      expect([filter!.type, filter!.Q.value, tone!.type]).toEqual(["bandpass", 5, "sine"]);
+      const [from, to] = zap.Pitch!.split(" to ").map(parseFloat);
+      const start = seconds(zap.Start!);
+      const fall = seconds(zap["Fall time constant"]!);
+      const decay = seconds(zap["Decay time constant"]!);
+      const duration = seconds(zap.Duration!);
+      for (const [source, frequency, multiple, gain] of [
+        [noise!, filter!.frequency, 2, Number(zap["Noise gain"])],
+        [tone!, tone!.frequency, 1, Number(zap["Tone gain"])],
+      ] as const) {
+        const level = (at: number) => context.level(source, start + at) / gain;
+        expect(source.startAt).toBe(start);
+        expect(level(0.0025)).toBeCloseTo(0.5);
+        expect(level(0.005)).toBeCloseTo(1);
+        expect(level(0.005 + decay)).toBeCloseTo(Math.exp(-1));
+        expect(level(duration)).toBeCloseTo(0, 6);
+        expect(frequency.at(start)).toBeCloseTo(from! * multiple);
+        expect(frequency.at(start + fall)).toBeCloseTo(
+          (to! + (from! - to!) * Math.exp(-1)) * multiple,
+        );
       }
     }
     expect(sources).toEqual([]);
@@ -809,56 +823,10 @@ it("renders each hit noise at its documented rate and decay", () => {
   }
 });
 
-it("renders the enemy hit's crunch as stepped noise through the documented bandpass", () => {
-  const section = markdownSection(SPEC, "## Hit voices");
-  const [rate, centre, q] = /noise\) at (\d+) Hz[^;]*?at (\d+) Hz with a Q of ([\d.]+)/u
-    .exec(section.replaceAll("\n", " "))!
-    .slice(1)
-    .map(Number);
-  const [crunch] = tableRecords(markdownTable(section, "Part"));
-  const sampleRate = 48000;
-  const { bandpass, ...unfiltered } = STEPPED_NOISES.enemyHit;
-  const samples = new Float32Array((sampleRate * parseFloat(crunch!.Duration!)) / 1000);
-  renderSteppedNoise(samples, sampleRate, { ...unfiltered, fadeIn: 0 });
-  expectSteps(
-    Array.from(samples.slice(0, -sampleRate / 100)),
-    (at) => at * rate!,
-    (at) => Math.exp((-1000 * at) / parseFloat(crunch!["Decay time constant"]!)),
-  );
-
-  // One impulse gives the filter's own response.
-  const response = new Float32Array(4800);
-  renderSteppedNoise(response, sampleRate, {
-    bandpass,
-    duration: 1,
-    fadeIn: 0,
-    lowpass: [],
-    ticks: () => 0,
-    volume: (at) => (at === 0 ? 1 : 0),
-  });
-  const passed = (frequency: number) => {
-    const turn = (2 * Math.PI * frequency) / sampleRate;
-    const [real, imaginary] = [Math.cos, Math.sin].map((part) =>
-      response.reduce((sum, value, index) => sum + value * part(turn * index), 0),
-    );
-    return Math.hypot(real!, imaginary!);
-  };
-  expect(passed(centre!)).toBeCloseTo(1, 3);
-  // A bandpass is 3 dB down where its band ends.
-  const middle = Math.tan((Math.PI * centre!) / sampleRate);
-  for (const side of [-1, 1]) {
-    const edge = middle * (Math.sqrt(1 + 1 / (4 * q! ** 2)) + side / (2 * q!));
-    expect(passed((Math.atan(edge) * sampleRate) / Math.PI)).toBeCloseTo(Math.SQRT1_2, 3);
-  }
-});
-
 it("limits target hits to one in 120 ms and Ada's own to one in 200 ms", () => {
   const { advance, sound, tones, unlock } = soundFixture();
   const pitches = () => tones.splice(0).map(({ pitch }) => pitch);
-  const [blip, ada] = [
-    [230, 460, 690],
-    [330, 990, 1650, 260, 780, 1300],
-  ];
+  const [blip, ada] = [[700], [500, 390]];
   unlock();
   sound.play(["enemyHit", "damage"]);
   expect(pitches()).toEqual([...blip!, ...ada!]);
@@ -873,25 +841,41 @@ it("limits target hits to one in 120 ms and Ada's own to one in 200 ms", () => {
   expect(pitches()).toEqual(ada);
 });
 
+it("lowers hits with the shots while a wreck breaks up", () => {
+  const { advance, gains, sound, unlock } = soundFixture();
+  unlock();
+  // A zap's noise, then its tone and that tone's one harmonic, each take a gain.
+  const peaks = () => {
+    sound.playFlight(["enemyHit"], {});
+    return gains.slice(-3, -1).map(peakOf);
+  };
+  const full = peaks();
+  sound.playFlight([], { defeats: ["frigate"] });
+  advance(0.2);
+  expect(peaks()).toEqual(full.map((peak) => expect.closeTo(peak! * 0.55, 8) as number));
+  advance(0.7);
+  expect(peaks()).toEqual(full);
+});
+
 it("drops the hits that a bump or a wreck already sounds", () => {
   const pitches = (audio: FlightAudio, kinds: FeedbackKind[]) =>
     played(audio, kinds)
       .sources.filter(({ kind }) => kind === "wave")
       .map(({ frequency, startAt }) => frequency.at(startAt));
   const thud = [160, 320, 480];
-  const ada = [330, 990, 1650, 260, 780, 1300];
+  const ada = [500, 390];
   const bump = { collision: true, collisionDamage: true } as const;
   expect(pitches(bump, ["damage", "hit", "enemyHit"])).toEqual(thud);
   expect(pitches({ ...bump, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...thud]);
   const contact = { collisionDamage: true, shipContact: true } as const;
   const zap = [1075];
-  const knock = [230, 460, 690];
+  const tap = [700];
   expect(pitches(contact, ["damage", "enemyHit"])).toEqual(zap);
   expect(pitches({ ...contact, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...zap]);
   expect(pitches({ ...contact, collision: true }, ["damage", "enemyHit"])).toEqual(thud);
-  expect(pitches({}, ["enemyHit"])).toEqual(knock);
+  expect(pitches({}, ["enemyHit"])).toEqual(tap);
   expect(pitches({ defeats: ["fighter"] }, ["disabled"])).toEqual([190, 380, 570]);
-  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([230, 460, 690, 190, 380, 570]);
+  expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([700, 190, 380, 570]);
 });
 
 /** The gains of a cue's voices, in the order of the "Event cue voices" table. */
@@ -950,13 +934,13 @@ it("plays each missile's documented explosion, an enemy's louder and both lower 
         pitch: row.Pitch!.split(" to ").map(parseFloat),
       };
     });
-    for (const [owner, kinds, level] of [
-      ["player", [], 1],
-      ["enemy", [], share],
-      ["player", ["damage"], 0.55],
-      ["enemy", ["damage"], share * 0.55],
+    for (const [owner, bump, level] of [
+      ["player", {}, 1],
+      ["enemy", {}, share],
+      ["player", { collision: true }, 0.55],
+      ["enemy", { collision: true }, share * 0.55],
     ] as const) {
-      const context = played({ explosion: { missile, owner } }, [...kinds]);
+      const context = played({ ...bump, explosion: { missile, owner } });
       const [burst, ...partials] = context.sources.slice(-3);
       expect(burst!.buffer).toMatchObject({ length: context.sampleRate * noise!.duration });
       expect(context.level(burst!, 0)).toBeCloseTo(noise!.gain * level, 8);
@@ -1021,13 +1005,13 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
   const { advance, gains, setState, sound, tones, unlock } = soundFixture();
   unlock();
   sound.playFlight(["damage"], { criticalShield: true, ordinaryDamage: true });
-  expect(tones.map(({ pitch }) => pitch)).toEqual([330, 990, 1650, 260, 780, 1300, 392, 392, 392]);
-  // The hit's bus comes first, then a gain for each of its two tones and one for each harmonic.
-  const flightOutput = gains[9]!;
+  expect(tones.map(({ pitch }) => pitch)).toEqual([500, 390, 392, 392, 392]);
+  // The hit's bus comes first, then three gains for each of its two zaps.
+  const flightOutput = gains[7]!;
   advance(0.1);
   sound.playCue("emergencyReturn");
   expectCut(flightOutput, 0.1);
-  expect(tones.slice(9)).toEqual([
+  expect(tones.slice(5)).toEqual([
     { at: 0.25, pitch: 587 },
     { at: expect.closeTo(0.43) as number, pitch: 440 },
     { at: 0.61, pitch: 294 },
@@ -1042,7 +1026,7 @@ it("sounds critical shield beside damage and cancels it, not later cues, on emer
   setState("suspended");
   sound.playCue("achievement");
   sound.playFlight([], { criticalShield: true, explosion: ADA_HEAVY });
-  expect(tones).toHaveLength(12);
+  expect(tones).toHaveLength(8);
 });
 
 it("plays step cues beside the tone lane and gives a transaction the lane", () => {

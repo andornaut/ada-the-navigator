@@ -7,8 +7,6 @@ interface SteppedNoise {
   /** One-pole filters, in the order the noise passes them, before the high-pass. */
   readonly lowpass: readonly number[];
   readonly highpass?: number;
-  /** A Web Audio bandpass, after the other filters. */
-  readonly bandpass?: { readonly frequency: number; readonly q: number };
   /** The ticks begun by a time. */
   readonly ticks: (at: number) => number;
   /** The share of the gain that enters the filters at a time. */
@@ -63,10 +61,6 @@ const blast = (duration: number, from: number, to: number): SteppedNoise => {
 
 export const STEPPED_NOISES = {
   bigRock: rock(0.8, 1000),
-  enemyHit: {
-    ...hitNoise(0.1, 9000, 0.024, 0.004, []),
-    bandpass: { frequency: 1500, q: 1 },
-  },
   heavyExplosion: hitNoise(0.32, 3000, 0.07, 0.012, [300, 300]),
   heavyMissile: missile(0.9, 0.08, 0.28),
   largeBeat: blast(0.3, 5500, 300),
@@ -92,22 +86,6 @@ export function whiteNoise(start = 1): () => number {
   };
 }
 
-/** Web Audio's bandpass filter, one sample at a time. */
-function bandpassFilter(
-  sampleRate: number,
-  { frequency, q }: NonNullable<SteppedNoise["bandpass"]>,
-): (value: number) => number {
-  const turn = (2 * Math.PI * frequency) / sampleRate;
-  const width = Math.sin(turn) / (2 * q);
-  let [in1, in2, out1, out2] = [0, 0, 0, 0];
-  return (value) => {
-    const out =
-      (width * (value - in2) + 2 * Math.cos(turn) * out1 - (1 - width) * out2) / (1 + width);
-    [in1, in2, out1, out2] = [value, in1, out, out1];
-    return out;
-  };
-}
-
 /**
  * Renders a voice at full gain. Each call of the result fills the samples up to an index, from
  * where the last call ended.
@@ -115,7 +93,7 @@ function bandpassFilter(
 export function steppedNoise(
   samples: Float32Array,
   sampleRate: number,
-  { bandpass, duration, fadeIn, highpass, lowpass, ticks, volume }: SteppedNoise,
+  { duration, fadeIn, highpass, lowpass, ticks, volume }: SteppedNoise,
 ): (end: number) => void {
   const pole = (frequency: number) => ({
     level: 0,
@@ -124,7 +102,6 @@ export function steppedNoise(
   const poles = lowpass.map(pole);
   // A high-pass is what its low-pass leaves out.
   const removed = highpass === undefined ? undefined : pole(highpass);
-  const band = bandpass && bandpassFilter(sampleRate, bandpass);
   const next = whiteNoise();
   let tick = -1;
   let held = 0;
@@ -144,9 +121,6 @@ export function steppedNoise(
       if (removed) {
         removed.level += removed.smoothing * (value - removed.level);
         value -= removed.level;
-      }
-      if (band) {
-        value = band(value);
       }
       const rise = at < fadeIn ? at / fadeIn : 1;
       samples[index] = value * rise * Math.min(1, Math.max(0, duration - at) / FADE_OUT);

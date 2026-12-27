@@ -109,6 +109,11 @@ interface FilteredNoise {
   readonly gain: number;
   readonly q: number;
 }
+/** Filtered noise and a tone that start together. */
+interface NoisyTone {
+  readonly noise: FilteredNoise;
+  readonly tone: Tone;
+}
 const thudHarmonics = [
   [1, 1],
   [2, 0.35],
@@ -136,7 +141,7 @@ const bumpVoices = {
       centre: { fall: { pitchDecay: 0.04, to: 650 }, from: 2150 },
       decay: 0.042,
       duration: 0.14,
-      gain: 0.0299,
+      gain: 0.0265,
       q: 6,
     },
     tone: {
@@ -144,13 +149,13 @@ const bumpVoices = {
       decay: 0.042,
       duration: 0.14,
       from: 1075,
-      gain: 0.009,
+      gain: 0.008,
       harmonics: [[1, 1]],
       pitchDecay: 0.04,
       to: 325,
     },
   },
-} as const satisfies Record<string, { noise: FilteredNoise; tone: Tone }>;
+} as const satisfies Record<string, NoisyTone>;
 /** A tone with a longer fade in, which ends where a decay from the start has reached. */
 const fadedIn = (attack: number, tone: Tone): Tone => ({
   ...tone,
@@ -158,62 +163,59 @@ const fadedIn = (attack: number, tone: Tone): Tone => ({
   gain: tone.gain * Math.exp(-attack / tone.decay),
 });
 // art/flight-sound.md "Hit voices", in Hz and seconds.
-const buzz = (
-  [from, to]: readonly [number, number],
-  pitchDecay: number,
-  gain: number,
-  decay: number,
-  duration: number,
-  [third, fifth]: readonly [number, number] = [1 / 3, 1 / 5],
-): Tone => ({
-  decay,
-  duration,
-  from,
-  gain,
-  harmonics: [
-    [1, 1],
-    [3, third],
-    [5, fifth],
-  ],
-  pitchDecay,
-  to,
-});
 interface HitVoice {
   readonly noise?: readonly [SteppedVoice, number];
-  /** Each tone after its start. */
-  readonly tones?: readonly (readonly [number, Tone])[];
+  readonly tone?: Tone;
+  /** Each zap after its start. */
+  readonly zaps?: readonly (readonly [number, NoisyTone])[];
 }
+/** A tap whose noise band falls an octave above its sine. */
+const hitZap = (
+  from: number,
+  to: number,
+  { decay, duration, pitchDecay }: Pick<Tone, "decay" | "duration" | "pitchDecay">,
+  [noise, tone]: readonly [number, number],
+): NoisyTone => {
+  const shape = { attack: 0.005, decay, duration };
+  return {
+    noise: {
+      ...shape,
+      centre: { fall: { pitchDecay, to: 2 * to }, from: 2 * from },
+      gain: noise,
+      q: 5,
+    },
+    tone: { ...shape, from, gain: tone, harmonics: [[1, 1]], pitchDecay, to },
+  };
+};
+const enemyZap = { decay: 0.027, duration: 0.1, pitchDecay: 0.03 };
+const adaZap = { decay: 0.052, duration: 0.17, pitchDecay: 0.05 };
 /** The hits on a target, in the order an earlier one plays over a later. */
 const targetHits = ["disabled", "enemyHit", "hit"] as const;
 type HitKind = (typeof targetHits)[number] | "damage";
 const hitVoices: Record<HitKind, HitVoice> = {
   damage: {
-    tones: [
-      [0, buzz([330, 110], 0.05, 0.0126, 0.06, 0.15)],
-      [0.13, buzz([260, 80], 0.06, 0.0126, 0.07, 0.2)],
+    zaps: [
+      [0, hitZap(500, 180, adaZap, [0.0109, 0.0062])],
+      [0.13, hitZap(390, 140, adaZap, [0.0109, 0.0062])],
     ],
   },
   disabled: {
-    noise: ["weaponDestroyed", 0.0052],
-    tones: [[0, fadedIn(0.004, buzz([650, 120], 0.08, 0.0043, 0.09, 0.3, [0.18, 0.06]))]],
-  },
-  enemyHit: {
-    noise: ["enemyHit", 0.0087],
-    tones: [
-      [
-        0,
-        fadedIn(0.003, {
-          decay: 0.05,
-          duration: 0.15,
-          from: 230,
-          gain: 0.0058,
-          harmonics: thudHarmonics,
-          pitchDecay: 0.025,
-          to: 85,
-        }),
+    noise: ["weaponDestroyed", 0.0037],
+    tone: fadedIn(0.004, {
+      decay: 0.09,
+      duration: 0.3,
+      from: 650,
+      gain: 0.003,
+      harmonics: [
+        [1, 1],
+        [3, 0.18],
+        [5, 0.06],
       ],
-    ],
+      pitchDecay: 0.08,
+      to: 120,
+    }),
   },
+  enemyHit: { zaps: [[0, hitZap(700, 250, enemyZap, [0.0139, 0.0062])]] },
   hit: { noise: ["rockHit", 0.0187] },
 };
 const isHit = (kind: FeedbackKind): kind is HitKind => Object.hasOwn(hitVoices, kind);
@@ -421,13 +423,21 @@ export class FeedbackSound {
     }
   }
 
-  private playHit(context: AudioContext, at: number, { noise, tones = [] }: HitVoice): void {
+  private playHit(context: AudioContext, at: number, { noise, tone, zaps = [] }: HitVoice): void {
     const output = this.cueOutput(context);
+    // A hit stays quieter than the shots, which also give way to a wreck.
+    const level = at < this.defeatingUntil ? 0.55 : 1;
     if (noise) {
-      this.playStepped(context, output, noise[0], at, noise[1]);
+      this.playStepped(context, output, noise[0], at, noise[1] * level);
     }
-    for (const [start, tone] of tones) {
-      playTone(context, output, at + start, tone);
+    if (tone) {
+      playTone(context, output, at, { ...tone, gain: tone.gain * level });
+    }
+    for (const [start, zap] of zaps) {
+      this.playNoisyTone(context, output, at + start, {
+        noise: { ...zap.noise, gain: zap.noise.gain * level },
+        tone: { ...zap.tone, gain: zap.tone.gain * level },
+      });
     }
   }
 
@@ -522,10 +532,10 @@ export class FeedbackSound {
     if (audio.defeats && at >= this.defeatingUntil) {
       this.playDefeat(context, output, audio.defeats, at);
     }
-    // Weapons and their explosions give way to combat: every other cue plays in full.
-    const level = kinds.includes("damage") || bump || at < this.defeatingUntil ? 0.55 : 1;
+    // Weapons and their explosions give way to a bump or a wreck.
+    const level = bump || at < this.defeatingUntil ? 0.55 : 1;
     if (bump) {
-      this.playBump(context, output, at, bumpVoices[bump]);
+      this.playNoisyTone(context, output, at, bumpVoices[bump]);
     }
     for (const cue of due) {
       if (at - this.lastCombatCue[cue] >= soundInterval) {
@@ -725,11 +735,11 @@ export class FeedbackSound {
     oscillator.stop(at + fade + 0.01);
   }
 
-  private playBump(
+  private playNoisyTone(
     context: AudioContext,
     output: AudioNode,
     at: number,
-    { noise, tone }: { readonly noise: FilteredNoise; readonly tone: Tone },
+    { noise, tone }: NoisyTone,
   ): void {
     const source = context.createBufferSource();
     source.buffer = this.noises!.get("white");

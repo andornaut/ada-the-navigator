@@ -18,9 +18,9 @@ output path.
 | Enemy fires         | One nearby hostile weapon release other than a missile                                                                                 | Retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                                     | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                                                  |
 | Rock hit            | Ada's shot damages, or any missile strikes, a rock or other object that is not an enemy                                                | Dull soft tap, quieter than the shot                                                                                         | Hold fire on a large asteroid, then an enemy.                                                                                         |
 | Missile explosion   | A missile explodes within the device-safe flight view and neither it nor its blast hits anything. An enemy missile's always plays then | Soft low muffled thump with no crack, quieter than the launch. Heavy Missile's is longer and deeper than Rapid Missile's     | Fire Heavy Missile into empty space, then at an asteroid and at an enemy, which play their own sounds alone. Then hold Rapid Missile. |
-| Enemy hit           | Ada's shot damages an enemy                                                                                                            | Soft crunch over a low knock                                                                                                 | Hold fire on a frigate and listen for each landing shot over the Laser.                                                               |
+| Enemy hit           | Ada's shot damages an enemy                                                                                                            | Tiny soft zap that falls in pitch, quieter than the shot                                                                     | Hold fire on a frigate and listen for each landing shot over the Laser.                                                               |
 | Weapon destroyed    | An enemy loses a weapon hardpoint, or an enemy is defeated without a wreck cue                                                         | Falling soft buzz with dull noise                                                                                            | Shoot off a frigate's weapons one at a time.                                                                                          |
-| Ada hit             | Ada's shield falls, other than by a scenery bump                                                                                       | Two falling square buzzes                                                                                                    | Let a fighter hit Ada while she returns fire.                                                                                         |
+| Ada hit             | Ada's shield falls, other than by a scenery bump                                                                                       | Two soft, low, falling zaps, quieter than the shot                                                                           | Let a fighter hit Ada while she returns fire.                                                                                         |
 | Collision           | An admitted physical scenery bump                                                                                                      | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                                        |
 | Ship contact        | A closing hull impact between Ada and an enemy                                                                                         | Short, soft zap that falls in pitch, slightly louder than a shot                                                             | Fly into a fighter without firing, then into an asteroid, and compare.                                                                |
 | Defeat              | Start of the enemy wreck animation                                                                                                     | Bright retro blast that falls in pitch over a thud. Medium and large ships build through the visual beats.                   | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.                                      |
@@ -59,19 +59,22 @@ the game louder or quieter, change its gain and no other.
 
 ## Loudness levels
 
-Shots, hits on enemies and rock breaks share one level. Harm to Ada and an
-enemy's defeat are 3 dB louder. Loudness is the
-highest A-weighted level with a 125 ms time constant. 0 dB is a steady 1 kHz
+Every weapon fires at one level, and a shot's hit is always quieter than the
+shot, whatever the weapon and whoever it hits. Bumps and defeats are louder than
+shots.
+
+Loudness is the highest A-weighted level with a 125 ms time constant. 0 dB is a steady 1 kHz
 sine at a gain of 0.00325, a fixed reference that no cue change moves. Keep a
 new or changed cue within 0.5 dB of its level.
 
-| Level   | Cues                                                                                                                        | Loudness |
-| ------- | --------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Shots   | Every release of Ada's and an enemy's, missile launches included; enemy hit, weapon destroyed and rock breaks of every size | -4 dB    |
-| Tones   | Pickup, credit, deposit and teleport                                                                                        | -4 dB    |
-| Harm    | Ada hit, collision, ship contact and defeat of every size                                                                   | -1 dB    |
-| Notices | Scan, transaction, upgrade pickup, achievement                                                                              | -1 dB    |
-| Alarms  | Critical shield and the warp                                                                                                | 1.5 dB   |
+| Level   | Cues                                                                                            | Loudness |
+| ------- | ----------------------------------------------------------------------------------------------- | -------- |
+| Shots   | Every release of Ada's and an enemy's, missile launches included, and rock breaks of every size | -4 dB    |
+| Tones   | Pickup, credit, deposit and teleport                                                            | -4 dB    |
+| Hits    | Enemy hit, weapon destroyed and Ada hit                                                         | -7 dB    |
+| Impacts | Collision, ship contact and defeat of every size                                                | -1 dB    |
+| Notices | Scan, transaction, upgrade pickup, achievement                                                  | -1 dB    |
+| Alarms  | Critical shield and the warp                                                                    | 1.5 dB   |
 
 - A missile explosion is quieter than its launch, because it is common and
   hits nothing: -8 dB for Ada's and -5 dB for an enemy's.
@@ -87,14 +90,14 @@ new or changed cue within 0.5 dB of its level.
 | Teleport          | 160 to 640  | 0.0250 |
 | Scan              | 910 to 1250 | 0.0101 |
 
-Weapon cues, missile explosions included, take a 0.55 level during damage,
-collision, ship contact or defeat. Hits, rock breaks, mine pops and defeats always play at full
-level.
+Weapon cues, missile explosions included, take a 0.55 level during a collision,
+ship contact or defeat, and hits take it during a defeat. Rock breaks, mine pops
+and defeats always play at full level.
 
 ## Hit voices
 
-A square tone is a sine with its third harmonic at 1/3 of the gain and its
-fifth at 1/5. A soft square tone has them at 0.18 and 0.06. Rough noise is random steps between plus and minus the gain,
+A soft square tone is a sine with its third harmonic at 0.18 of the gain and its
+fifth at 0.06. Rough noise is random steps between plus and minus the gain,
 each held for one tick of the noise rate, through a one-pole low-pass filter
 at 900 Hz. Its gain is before the filter.
 
@@ -102,27 +105,25 @@ Soft noise is the same noise through two one-pole low-pass filters in a row,
 both at 380 Hz. In a straight line, Rock hit fades in over 10 ms and both parts of
 Weapon destroyed over 4 ms.
 
-| Cue              | Part             | Start  | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
-| ---------------- | ---------------- | ------ | ------------------- | ------------------ | ------ | ------------------- | -------- |
-| Rock hit         | Soft noise       | 0      | 3500 Hz             |                    | 0.0187 | 28 ms               | 110 ms   |
-| Weapon destroyed | Soft square tone | 0      | 650 to 120 Hz       | 80 ms              | 0.0043 | 90 ms               | 300 ms   |
-| Weapon destroyed | Rough noise      | 0      | 5000 Hz             |                    | 0.0052 | 80 ms               | 300 ms   |
-| Ada hit          | Square tone      | 0      | 330 to 110 Hz       | 50 ms              | 0.0126 | 60 ms               | 150 ms   |
-| Ada hit          | Square tone      | 130 ms | 260 to 80 Hz        | 60 ms              | 0.0126 | 70 ms               | 200 ms   |
+| Cue              | Part             | Start | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
+| ---------------- | ---------------- | ----- | ------------------- | ------------------ | ------ | ------------------- | -------- |
+| Rock hit         | Soft noise       | 0     | 3500 Hz             |                    | 0.0187 | 28 ms               | 110 ms   |
+| Weapon destroyed | Soft square tone | 0     | 650 to 120 Hz       | 80 ms              | 0.0030 | 90 ms               | 300 ms   |
+| Weapon destroyed | Rough noise      | 0     | 5000 Hz             |                    | 0.0037 | 80 ms               | 300 ms   |
 
-Enemy hit is a soft crunch over a low knock, both starting together. The
-crunch is [stepped noise](#stepped-noise) at 9000 Hz through a bandpass filter
-at 1500 Hz with a Q of 1; its gain is before the filter. In a straight line, it
-fades in over 4 ms and the knock over 3 ms. The knock is a sine
-with its second harmonic at 0.35 of the gain and its third at 0.2.
+Enemy hit and Ada hit are soft zaps. Each is a sine with white noise through a
+bandpass filter with a Q of 5, whose centre stays at twice the sine's pitch.
+Both parts start together and fade in over 5 ms in a straight line, then decay
+from that peak. The noise gain is before the filter.
 
-| Part   | Pitch        | Fall time constant | Gain   | Decay time constant | Duration |
-| ------ | ------------ | ------------------ | ------ | ------------------- | -------- |
-| Crunch |              |                    | 0.0087 | 24 ms               | 100 ms   |
-| Knock  | 230 to 85 Hz | 25 ms              | 0.0058 | 50 ms               | 150 ms   |
+| Zap       | Start  | Pitch         | Fall time constant | Noise gain | Tone gain | Decay time constant | Duration |
+| --------- | ------ | ------------- | ------------------ | ---------- | --------- | ------------------- | -------- |
+| Enemy hit | 0      | 700 to 250 Hz | 30 ms              | 0.0139     | 0.0062    | 27 ms               | 100 ms   |
+| Ada hit   | 0      | 500 to 180 Hz | 50 ms              | 0.0109     | 0.0062    | 52 ms               | 170 ms   |
+| Ada hit   | 130 ms | 390 to 140 Hz | 50 ms              | 0.0109     | 0.0062    | 52 ms               | 170 ms   |
 
 - Pitch closes on its end value exponentially. Each part decays exponentially
-  from its start, fades in over 1 ms unless stated above and fades out over its last 10 ms.
+  from its start unless stated above, and fades out over its last 10 ms.
 - When one step has several hits on targets, one cue plays: weapon destroyed,
   then enemy hit, then rock hit. These three share a 120 ms
   repeat limit.
@@ -215,8 +216,8 @@ Both parts start together.
 
 | Part | Sound                         | Pitch          | Peak gain | Decay time constant | Duration |
 | ---- | ----------------------------- | -------------- | --------- | ------------------- | -------- |
-| Fizz | White noise, bandpass, Q of 6 | 2150 to 650 Hz | 0.0299    | 42 ms               | 140 ms   |
-| Zap  | Sine                          | 1075 to 325 Hz | 0.0090    | 42 ms               | 140 ms   |
+| Fizz | White noise, bandpass, Q of 6 | 2150 to 650 Hz | 0.0265    | 42 ms               | 140 ms   |
+| Zap  | Sine                          | 1075 to 325 Hz | 0.0080    | 42 ms               | 140 ms   |
 
 - The filter's centre and the sine's pitch close on their end values
   exponentially, with a time constant of 40 ms.
