@@ -52,7 +52,7 @@ import {
   worldDistance,
 } from "../world/index.ts";
 import { arrivalPoints, enemyRadiusForFlight } from "./flightShared.ts";
-import { protectedWhirlpoolDiskSites } from "./whirlpoolSounder.ts";
+import { reservedDiskSites } from "./reservedDisk.ts";
 
 /**
  * Authored story actors and sites and Phantom's pending and future geometry, which optional
@@ -90,7 +90,7 @@ export function requiredOccupants(
     sites: [
       ...(flight.galaxy === 5 ? [] : authored.filter((object) => object.kind === "destination")),
       ...cartwheelSiteGeometry(flight),
-      ...protectedWhirlpoolDiskSites(flight),
+      ...reservedDiskSites(flight),
       ...(andromedaRelaySites.get(flight) ?? []),
     ],
   };

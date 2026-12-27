@@ -32,7 +32,7 @@ import {
   planRedactEncounter,
   planRequiredWhirlpoolRoutes,
   reserveAndromedaRelaySite,
-  reserveWhirlpoolDiskSite,
+  reserveDiskSite,
   restoreWhirlpoolSounder,
   retireLegacyWhirlpoolDiskGuard,
   sunflowerBossCache,
@@ -206,7 +206,7 @@ export function prepareWhirlpoolDisk(
   }
   const site = progress.requiredSites?.holodisk;
   if (site) {
-    reserveWhirlpoolDiskSite(flight, site);
+    reserveDiskSite(flight, site);
   }
   const { sounder } = progress;
   if (sounder.phase === "hidden") {
@@ -248,7 +248,7 @@ function placeWhirlpoolDisk(
     ensureDestinationAt(content, "holodisk", site, flight);
   } else {
     const disk = ensureDestination(content, "holodisk", flight);
-    reserveWhirlpoolDiskSite(flight, rememberRequiredSite(progress, "holodisk", disk));
+    reserveDiskSite(flight, rememberRequiredSite(progress, "holodisk", disk));
   }
 }
 

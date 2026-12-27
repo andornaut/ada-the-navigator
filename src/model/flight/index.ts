@@ -81,7 +81,6 @@ import {
   settleAda,
 } from "./shipContact.ts";
 import { firePlayerWeapon, releaseFriendlyVolley, releasePendingPellets } from "./weaponRelease.ts";
-import { reserveWhirlpoolDiskSite } from "./whirlpoolSounder.ts";
 
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
 export { type FlightAudio, type MissileExplosion, takeFlightAudio } from "./flightAudio.ts";
@@ -197,6 +196,7 @@ export {
 } from "./lifecycle.ts";
 export { carryPickup } from "./pickups.ts";
 export { drawRandomPlace, randomPlaceOpen, randomPlaceSpaced } from "./randomPlaces.ts";
+export { releaseDiskSite, reserveDiskSite } from "./reservedDisk.ts";
 export { activeRingEmissions, type RingEmission } from "./ringEmissions.ts";
 export { BUMP_DAMAGE } from "./shipContact.ts";
 export { meetFirstView } from "./viewEntry.ts";
@@ -206,7 +206,6 @@ export {
   retireLegacyWhirlpoolDiskGuard,
   whirlpoolSounderIdle,
 } from "./whirlpoolSounder.ts";
-export { reserveWhirlpoolDiskSite };
 export {
   attacksAda,
   engineThrust,

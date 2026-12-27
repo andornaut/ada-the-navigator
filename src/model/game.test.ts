@@ -212,6 +212,8 @@ function finishNeedle(model: GameModel): void {
       model.choose("continue");
     }
   }
+  // The holodisk appears on the step after the last gate.
+  model.step(0.001, idle);
   visit("holodisk");
   expect(model.state.dialogue?.context).toBe("needle.collect");
   model.choose("continue");

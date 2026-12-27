@@ -15,6 +15,10 @@ import type { ChapterContext, ChapterResult } from "../../chapterProtocol.ts";
 import {
   ensureDestinationAt,
   ensureRememberedDestination,
+  placedDestination,
+  releaseDiskSite,
+  removeDestination,
+  reserveDiskSite,
   spawnChapterEnemy,
 } from "../../flight/index.ts";
 import { worldActivateFlightRegion } from "../../geography.ts";
@@ -144,6 +148,40 @@ export function needleCadenceTransmission(
     : null;
 }
 
+/**
+ * The holodisk stands past the Eye's exit once the last gate is lit, known as the quest's
+ * destination. Until then only its site is kept, and a saved flight's earlier disk is taken out.
+ */
+function placeNeedleDisk(context: ChapterContext, site: Vec): void {
+  const { content, flight, progress } = context;
+  if (progress.needle?.eyeLit !== NEEDLE.eyeGates) {
+    reserveDiskSite(flight, site);
+    if (placedDestination(flight, "holodisk")) {
+      removeDestination(content, "holodisk", flight);
+    }
+    if (progress.known.includes("holodisk")) {
+      progress.known = progress.known.filter((id) => id !== "holodisk");
+    }
+    if (progress.markerKnowledge) {
+      delete progress.markerKnowledge.holodisk;
+    }
+    return;
+  }
+  const world = flightWorldContext(flight);
+  const retained = flight.world.notables.holodisk;
+  if (retained) {
+    worldActivateFlightRegion(world, content, retained, flight);
+  }
+  const disk = ensureDestinationAt(content, "holodisk", site, flight);
+  // Older flights retain the same disk identity at the exit of the shorter Eye.
+  Object.assign(disk, world.worldSide === undefined ? site : wrapPoint(world.worldSide, site));
+  releaseDiskSite(flight);
+  if (!progress.known.includes("holodisk")) {
+    progress.known.push("holodisk");
+    progress.discoveries++;
+  }
+}
+
 /** Canonical placement and enemy helpers own world retention, pack accounting and physics. */
 export function initNeedle(context: ChapterContext): void {
   if (context.flight.galaxy !== 4) {
@@ -179,23 +217,7 @@ export function initNeedle(context: ChapterContext): void {
     Object.assign(flag, world.worldSide === undefined ? start : wrapPoint(world.worldSide, start));
   }
   if (!context.progress.holodisk) {
-    const retained = context.flight.world.notables.holodisk;
-    if (retained) {
-      worldActivateFlightRegion(world, context.content, retained, context.flight);
-    }
-    const disk = ensureDestinationAt(
-      context.content,
-      "holodisk",
-      layout.eye.holodisk,
-      context.flight,
-    );
-    const point =
-      world.worldSide === undefined
-        ? layout.eye.holodisk
-        : wrapPoint(world.worldSide, layout.eye.holodisk);
-    // Older flights retain the same disk identity at the exit of the shorter Eye.
-    disk.x = point.x;
-    disk.y = point.y;
+    placeNeedleDisk(context, layout.eye.holodisk);
   }
   if (!state.exitPackPlaced && !context.progress.holodisk) {
     for (const actor of planNeedleExit(context.flight.seed, layout.eye.pack)) {

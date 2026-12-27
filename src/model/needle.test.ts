@@ -567,6 +567,7 @@ describe("Needle chapter runtime", () => {
     }
     expect(needleObjectiveIndex(context)).toBe(6);
     expect(chapterProgress(context)).toMatchObject({ eyeLit: 10, practiceLit: 4 });
+    initNeedle(context);
     expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
     context.flight.player = { ...layout.eye.holodisk };
     stepNeedle(context, 0.1, context.flight.player);
@@ -680,6 +681,7 @@ describe("Needle repeat Talk and collection cards", () => {
     for (const gate of needleChainCourses(layout).flatMap(({ gates }) => gates)) {
       cross(context, gate, 20);
     }
+    initNeedle(context);
     context.flight.player = { ...layout.eye.holodisk };
     const collect = useNeedle(context, "holodisk")!.dialogue!;
     const before = structuredClone(context.progress);

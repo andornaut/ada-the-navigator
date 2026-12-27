@@ -44,30 +44,6 @@ export interface SounderFormationContext {
   ) => SpaceObject;
 }
 
-const whirlpoolProtectedDisks = new WeakMap<FlightState, readonly SpaceObject[]>();
-
-export function protectedWhirlpoolDiskSites(flight: FlightState): readonly SpaceObject[] {
-  return whirlpoolProtectedDisks.get(flight) ?? [];
-}
-
-export const whirlpoolDisk = ({ x, y }: Vec): SpaceObject => ({
-  hp: 1,
-  id: "holodisk",
-  kind: "destination",
-  radius: 30,
-  role: "holodisk",
-  x,
-  y,
-});
-
-/** Keep the site reserved while the family waypoint exists without a physical pickup. */
-export function reserveWhirlpoolDiskSite(flight: FlightState, at: Vec): void {
-  const [held] = protectedWhirlpoolDiskSites(flight);
-  if (held?.x !== at.x || held.y !== at.y) {
-    whirlpoolProtectedDisks.set(flight, [whirlpoolDisk(at)]);
-  }
-}
-
 /** Manta Dreadnought and then its escorts, `angle` round `site`. */
 export function sounderFormationAt(
   context: SounderFormationContext,

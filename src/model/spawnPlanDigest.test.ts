@@ -118,7 +118,7 @@ const LAUNCHED: Record<GalaxyNumber, string> = {
   1: "322ad9bbe76b657d",
   2: "41bf1de97f7f84e4",
   3: "dcf88e42eacee7b9",
-  4: "3c9076db744ed67a",
+  4: "3abebb2eea52a776",
   5: "b77d07cb267806aa",
   6: "41b0b48fbb645001",
 };

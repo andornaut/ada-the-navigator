@@ -80,14 +80,11 @@ import {
   inWidestView,
   reportRequiredConflict,
 } from "./requiredPrecedence.ts";
+import { holodiskAt, reserveDiskSite } from "./reservedDisk.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { guardPack } from "./routeGuards.ts";
 import { rescueSounderFormation } from "./sounderRescue.ts";
-import {
-  planSounderFormation,
-  reserveWhirlpoolDiskSite,
-  whirlpoolDisk,
-} from "./whirlpoolSounder.ts";
+import { planSounderFormation } from "./whirlpoolSounder.ts";
 import { generate } from "./worldGeneration.ts";
 
 /** A required guard's support: its stable draw within the fighter range at its site. */
@@ -894,7 +891,7 @@ export function planRequiredWhirlpoolRoutes(
       const saved = progress.requiredSites?.holodisk;
       const site: SpaceObject = saved
         ? inFlight
-          ? whirlpoolDisk(saved)
+          ? holodiskAt(saved)
           : ensureDestinationAt(content, "holodisk", saved, projection)
         : ensureDestination(content, "holodisk", projection);
       const sounder = inFlight
@@ -998,7 +995,7 @@ export function activateRequiredRolePlan(
   // The plan was read above, so the transfer holds it; an ownership conflict throws there.
   const transferred = takeRequiredRolePlan(progress, flight, id)!;
   if (transferred.role === "whirlpool-sounder") {
-    reserveWhirlpoolDiskSite(flight, transferred.site);
+    reserveDiskSite(flight, transferred.site);
     restoreWhirlpoolSounder(content, transferred.actors, flight);
     return;
   }

@@ -18,7 +18,7 @@ import { interactionCopy } from "./conversations/interaction/index.ts";
 import { partsReach, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
-import { ensureStation } from "./flight/index.ts";
+import { ensureDestinationAt, ensureStation, placedDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
@@ -138,9 +138,10 @@ function nearCrossbow(model: GameModel, distance: number) {
 }
 
 describe("Needle contextual Use and automatic guidance", () => {
-  it("keeps the unavailable holodisk's refusal before the last Eye gate", () => {
+  it("hides the holodisk until the last Eye gate, in a save that already shows it too", () => {
     const model = launch(173);
     const progress = model.state.progress[4];
+    Object.assign(progress, { introduced: true });
     Object.assign(progress.needle!, {
       approach: "independent",
       bobbinLit: 6,
@@ -150,28 +151,48 @@ describe("Needle contextual Use and automatic guidance", () => {
       met: true,
       practiceLit: NEEDLE.practiceGates,
     });
-    visit(model, "holodisk");
-    model.dismissNotice();
-    expect(model.useTarget).toEqual({ action: "use", id: "holodisk" });
-    const before = model.useRefusals;
-    const controls = new ControlState();
-    controls.setUseAvailable(true);
-    controls.requestUse();
-    model.step(0.001, controls.sample());
-    expect(model.useRefusals).toBe(before + 1);
-    expect(model.state.notice).toBe("");
-    expect(model.conversation).toMatchObject({
-      speaker: "astra",
-      text: "Clear the Eye’s ten rings.",
+    const disk = (at: GameModel) => {
+      const flight = at.state.flight!;
+      return {
+        action: at.useTarget?.id === "holodisk",
+        known: at.state.progress[4].known.includes("holodisk"),
+        mapped: at.map!.places.filter(({ id }) => id === "holodisk").map((p) => p.objective),
+        marked: at.targetMarkers(GAME_AREA).some(({ id }) => id === "holodisk"),
+        placed: placedDestination(flight, "holodisk") !== undefined,
+      };
+    };
+    const hidden = { action: false, known: false, mapped: [], marked: false, placed: false };
+    const site = needleCourses(model.state.flight!)!.eye.holodisk;
+    model.state.flight!.player = { ...site };
+    model.step(0.001, idle);
+    expect(disk(model)).toEqual(hidden);
+    // No rock takes the kept site, so the disk appears on clear ground.
+    expect(
+      model.state.flight!.objects.filter(
+        (object) =>
+          object.kind === "rock" &&
+          worldDistance(flightWorldContext(model.state.flight!), object, site) <
+            object.radius + CONTENT.tuning.talkRange,
+      ),
+    ).toEqual([]);
+
+    // An earlier version's save holds the disk and knows it.
+    ensureDestinationAt(CONTENT, "holodisk", site, model.state.flight!);
+    progress.known.push("holodisk");
+    const loaded = relaunch(CONTENT, model.save());
+    loaded.step(0.001, idle);
+    expect(disk(loaded)).toEqual(hidden);
+
+    loaded.state.progress[4].needle!.eyeLit = NEEDLE.eyeGates;
+    loaded.state.flight!.player = { x: site.x - 700, y: site.y };
+    loaded.step(0.001, idle);
+    expect(disk(loaded)).toEqual({
+      action: false,
+      known: true,
+      mapped: [true],
+      marked: true,
+      placed: true,
     });
-    expect(model.state.dialogue).toBeNull();
-    expect(progress).toMatchObject({
-      holodisk: false,
-      needle: { eyeLit: NEEDLE.eyeGates - 1, practiceLit: NEEDLE.practiceGates },
-      questComplete: false,
-    });
-    model.step(0.001, controls.sample());
-    expect(model.useRefusals).toBe(before + 1);
   });
 
   it.each([
@@ -280,6 +301,12 @@ describe("Needle contextual Use and automatic guidance", () => {
   it("opens collection once the last Eye gate is lit and awards the disk only on Continue", () => {
     const model = completeEye(173);
     const progress = model.state.progress[4];
+    model.step(0.001, idle);
+    // From the last gate the disk is already on the map as the destination.
+    expect(model.map!.places.find(({ id }) => id === "holodisk")).toMatchObject({
+      identified: true,
+      travel: false,
+    });
     visit(model, "holodisk");
     expect(model.useTarget).toEqual({ action: "use", id: "holodisk" });
     const before = model.useRefusals;
@@ -464,7 +491,7 @@ describe("mounted Needle interactions", () => {
     learn(model);
     model.choose("independent");
     const flight = model.state.flight!;
-    const disk = flight.objects.find(({ id }) => id === "holodisk")!;
+    const disk = ensureDestinationAt(CONTENT, "holodisk", flight.needle!.anchor, flight);
     // A save from before the drawn courses.
     delete flight.needle!.sites;
     delete model.state.progress[4].needle!.bobbinLit;
@@ -712,16 +739,21 @@ describe("mounted Needle interactions", () => {
     expect(relaunch(CONTENT, loaded.save()).state.progress[4].needle?.approach).toBe("show");
   });
 
-  it("keeps the discovered disk navigation-only and gates Collect on all ten Eye gates", () => {
+  it("keeps the revealed disk navigation-only and collects it after all ten Eye gates", () => {
     const model = launch();
     learn(model);
     model.choose("independent");
+    Object.assign(model.state.progress[4].needle!, {
+      bobbinLit: 6,
+      braidLit: 8,
+      eyeLit: 10,
+      practiceLit: 4,
+      practiceThanked: true,
+    });
+    model.step(0.001, idle);
     visit(model, "holodisk");
-    expect(model.state.progress[4].known).toContain("holodisk");
     const marker = model.map!.places.find(({ id }) => id === "holodisk")!;
     expect(marker.travel).toBe(false);
-    model.interact();
-    expect(model.state.progress[4].holodisk).toBe(false);
     model.state.flight!.player = { x: marker.x + CONTENT.tuning.talkRange * 2, y: marker.y };
     model.state.economy.stardust = 50;
     const departure = { ...model.state.flight!.player };
@@ -731,16 +763,6 @@ describe("mounted Needle interactions", () => {
     expect(model.state.economy.stardust).toBe(50);
     visit(model, "holodisk");
     expect(model.state.progress[4]).toMatchObject({ holodisk: false, questComplete: false });
-    expect(model.state.dialogue).toBeNull();
-    model.interact();
-    expect(model.state.progress[4].holodisk).toBe(false);
-    Object.assign(model.state.progress[4].needle!, {
-      bobbinLit: 6,
-      braidLit: 8,
-      eyeLit: 10,
-      practiceLit: 4,
-      practiceThanked: true,
-    });
     model.interact();
     expect(model.state.dialogue?.context).toBe("needle.collect");
     const copy = interactionCopy(4, model.state.dialogue!);
@@ -788,8 +810,9 @@ describe("mounted Needle interactions", () => {
     model.interact();
     expect(model.state.dialogue?.context).toBe("activity:elderLoom");
     model.choose("skip");
-    // The collected holodisk replays no collect card either.
-    visit(model, "holodisk");
+    // The collected holodisk's site replays no collect card either.
+    model.state.flight!.player = { ...needleCourses(model.state.flight!)!.eye.holodisk };
+    model.step(0.001, idle);
     model.interact();
     expect(String(model.state.dialogue?.context)).not.toMatch(/^needle\./);
   });
