@@ -1614,8 +1614,7 @@ own order.
    Tractor beam (`icon-shop-tractor-beam`) and Radar (`icon-shop-radar`), each
    with its compact level suffix where it has a level. The paint row keeps the current swatch, with
    `icon-shop-ship-paint` as its fallback. It shows the current paint name
-   followed by "paint", as in "Classic paint". The complete "(Click to
-   change)" cue sits on its own line below the name. The whole row opens the
+   followed by "paint", as in "Classic paint". The whole row opens the
    existing paint picker detail.
 3. Weapons: every owned weapon, with its weapon glyph, compact
    level suffix and ammunition as a grouped count; the Laser's ammunition is

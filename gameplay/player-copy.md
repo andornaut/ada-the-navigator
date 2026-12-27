@@ -1971,7 +1971,7 @@ or replay rewards.
   separate right-aligned value. `Towing` shows the craft name as a separate right-aligned
   value. Each category shows `Nothing` when empty. Live quest links remain on their rows.
   Empty rows offer no action. Equipment: Engine, Radar, Shield, Tractor beam and
-  `{paint}` with the separate helper `(Click to change)` below the name; Weapons: owned
+  `{paint}`; Weapons: owned
   weapons with their actual ammunition. All three content columns have equal
   width, excluding divider/gap tracks. Names append [{n}] above level one;
   accessible level descriptions retain Level {n} of 3.

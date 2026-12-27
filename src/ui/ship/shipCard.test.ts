@@ -252,7 +252,7 @@ afterEach(() => {
 });
 
 describe("Ship sections rendering", () => {
-  it("renders the swatch and the complete hint in the same accessible paint button", () => {
+  it("renders the paint button as its swatch and name, without a hint", () => {
     const swatch = "/material/obsidian.svg";
     const root = rendered(
       shipSections(LABELS, { ...VIEW, paint: "Obsidian paint", paintSwatch: swatch }),
@@ -263,10 +263,8 @@ describe("Ship sections rendering", () => {
     const paint = paints[0]!;
     expect(paint.attributes.get("aria-label")).toBe("Obsidian paint");
     expect(rowText(paint)).toEqual(["Obsidian paint"]);
-    // The hint is the row's note, describing the same button.
-    const note = paint.children[1]!.children[1]!;
-    expect(note.textContent).toBe("(Click to change)");
-    expect(paint.attributes.get("aria-describedby")).toBe(note.id);
+    const text = paint.children[1]!.children.map(({ textContent }) => textContent);
+    expect(text.filter(Boolean)).toEqual(["Obsidian paint"]);
     const icon = paint.children[0]!.children[0]!;
     expect(icon.style.background).toContain(swatch);
     expect(icon.attributes.get("aria-hidden")).toBe("true");

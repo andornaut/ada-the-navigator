@@ -76,8 +76,7 @@ ${UI_SCOPE} .ada-ship-row{
   line-height:${units(SHIP_CARD.row)};
   color:${TEXT_TOKENS.label}
 }
-${UI_SCOPE} .ada-ship-row .ui-form-row-label,
-${UI_SCOPE} .ada-ship-row .ui-form-row-note{
+${UI_SCOPE} .ada-ship-row .ui-form-row-label{
   font:${font(TYPE.body)};
   line-height:${units(SHIP_CARD.row)};
   color:inherit

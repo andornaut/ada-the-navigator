@@ -525,8 +525,8 @@ Ship paint schemes are Classic (the free white and blue default), Cobalt,
 Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. A purchased slot shows “Owned” until
 restock. The five paid schemes cost by purchase order (table below), whichever
 scheme Ada chooses next. Classic stays free and does not advance that order.
-In Paused → Ship → Equipment, the paint button shows the current swatch and name
-with “(Click to change)” below. It opens the picker for owned schemes, including
+In Paused → Ship → Equipment, the paint button shows the current swatch and name.
+It opens the picker for owned schemes, including
 Classic. Apply equips a paint immediately for free and keeps the card open.
 The selected scheme shows In use. Back returns to Ship. The selected paint is
 saved with the loadout. Each scheme has a main colour and a wing-tip accent

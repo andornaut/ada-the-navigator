@@ -92,8 +92,6 @@ export interface ShipRow {
   readonly inert?: boolean;
   readonly icon: ShipIcon;
   readonly label: string;
-  /** A hint naming the action of the existing row button. */
-  readonly actionLabel?: string;
   readonly count?: string;
   readonly level?: string;
   /** Canonical installed level for the compact name and icon. */
@@ -214,7 +212,6 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
       tier: view.radar,
     },
     {
-      actionLabel: labels.shipChangePaint,
       icon: view.paintSwatch ? { vector: view.paintSwatch } : equipmentIcon("ship-paint"),
       item: { id: "paint", kind: "equipment" },
       label: fill(labels.shipPaintName, { paint: view.paint }),
@@ -252,8 +249,8 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
 const rowKits = new WeakMap<HTMLElement, FormRowView>();
 const shipLists = new WeakMap<HTMLElement, readonly FormRowsView[]>();
 
-// A Kit form row: the icon, the label with any action hint as its note, and a count or a
-// weapon's ammunition in the list's shared value column.
+// A Kit form row: the icon, the label, and a count or a weapon's ammunition in the list's
+// shared value column.
 function rowPart(
   actions: ActionRoot,
   onItem: (row: ShipRow, origin: HTMLButtonElement) => void,
@@ -285,10 +282,9 @@ function rowPart(
       iconCell.replaceChildren(withIconLevel(document, row.tier, shipIconNode(row.icon)));
     }
     kit.setLabel(compactLevelName(row.tier, row.label));
-    kit.setNote(row.actionLabel);
     kit.refresh();
     line.tabIndex = row.inert ? -1 : 0;
-    // The note and the value are the row's description; the name is its full label and level.
+    // The value is the row's description; the name is its full label and level.
     line.setAttribute("aria-label", [row.label, row.level].filter(Boolean).join(", "));
     if (row.tier === undefined) {
       delete line.dataset.level;

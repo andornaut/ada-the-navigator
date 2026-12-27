@@ -438,7 +438,6 @@ export const LABELS = {
   shipAmmoLeft: "{count} left",
   shipCarrying: "Carrying: {item}",
   shipCarryingTitle: "Carrying",
-  shipChangePaint: "(Click to change)",
   shipHolodiskCount: "{n} of {total}",
   shipHolodisks: "Holodisks",
   shipLevel: "Level {n} of {max}",
