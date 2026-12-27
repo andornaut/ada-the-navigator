@@ -711,7 +711,8 @@ them. All values are provisional tuning:
   crossing. River debris gains the scaled local push along its centre-line route.
 - Whirlpool's floating station pieces take weapon damage and can be destroyed.
   Give each piece the HP of a similar-sized ordinary asteroid and keep its
-  normal hazard collision while intact.
+  normal hazard collision while intact. A piece Ada destroys gives no reward and
+  stays gone for that flight, Continue included. A new flight has it again.
 - A debris river follows its current's centre line at a base speed of 105
   world units per second plus the local push. At the downstream end, each piece
   coasts along the exit
@@ -1519,7 +1520,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   places its steps send Ada to, keep at least the table's story place distance
   from each other. Every leg a step makes Ada fly between two of them,
   including a return to an earlier place, is at most the table's maximum leg
-  length. The drawn place and the start
+  length. If no candidate fits, a later story place keeps its ordinary site and
+  Phantom's flagship keeps its point on the far side of the settlements, even
+  where that breaks the maximum leg or the spacing. The drawn place and the start
   distances follow [First story place](#first-story-place). Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
   practice run stays beside Elder Loom, and its Bobbin and Braid have no maximum leg
@@ -2808,7 +2811,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   densities, so per-kind requests follow the table. Its anchor takes a seeded offset inside a box centred in the
   cell, as wide as the encounter spacing minus the
   [minimum group distance](ships.md#ambient-admission), so any two anchors keep
-  that distance. Budgets and densities do not change with it.
+  that distance. Budgets and densities do not change with it. No member of the group is
+  placed within two chunks of Ada, so a group never appears in her view.
 - An enemy's footprint is a circle of its spacing radius r
   ([Ships](ships.md#hulls)). Adjacent group members are spaced, centre to
   centre, by the larger of the galaxy's member spacing and 2r plus the placement gap: a Twin hull
