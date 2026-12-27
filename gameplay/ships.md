@@ -443,7 +443,8 @@ flagship, uses its galaxy's equipped weapon level for all six shared weapons
 Every shared-weapon mount on every enemy, fixed front guns included, fires at
 its galaxy's enemy fire rate share (table below) of Ada's rate for the same
 weapon at the same level. Divide Ada's interval by that fraction to get the
-enemy mount's interval.
+enemy mount's interval. The enemy Heavy Missile divides its own base interval
+(table below) instead.
 
 | Galaxy    | Equipped weapon level | Enemy fire rate share |
 | --------- | --------------------- | --------------------- |
@@ -468,7 +469,8 @@ persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
 Shared weapons scale from the player's weapon at the enemy's equipped level
-(table below). Blast and spread use that level's canonical weapon definition,
+(table below), except the enemy Heavy Missile's own values. Blast and spread use
+that level's canonical weapon definition,
 and reach is the enemy reach in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
@@ -477,6 +479,15 @@ physical mounts. Enemies carry no ammunition.
 | ---------------- | --------------------------------------------------------------------------- |
 | Damage           | 100% of the player's damage at the equipped level                           |
 | Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level |
+
+The enemy Heavy Missile has its own values, the same at every level. Its damage
+still follows the equipped level.
+
+| Enemy Heavy Missile | Setting |
+| ------------------- | ------: |
+| Base interval       |     2 s |
+| Projectile speed    |     225 |
+| Blast radius        |      60 |
 
 Weapon signature by archetype:
 
