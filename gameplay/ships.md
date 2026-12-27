@@ -756,7 +756,7 @@ from the start, and more that come in one to three waves.
 | Hammer                    |             2 |   1 at 66% |        None |       None |
 | Manta Dreadnought         |             2 |   2 at 50% |        None |       None |
 | Crossbow                  |             3 |   2 at 50% |        None |       None |
-| Broad Wing                |             3 |   1 at 75% |    1 at 50% |   1 at 25% |
+| Broad Wing                |             2 |   1 at 75% |    1 at 50% |   2 at 25% |
 | Outrigger Carrier         |             3 |   2 at 66% |    2 at 33% |       None |
 | Admiral Archie's flagship |             4 |   3 at 75% |    3 at 50% |   3 at 25% |
 
