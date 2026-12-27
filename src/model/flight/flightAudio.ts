@@ -20,7 +20,9 @@ export interface MissileExplosion {
 }
 
 export interface FlightAudio {
+  /** Ada bumped scenery. */
   collision?: true;
+  /** Ada's shield fell to a bump, which sounds instead of the ordinary damage cue. */
   collisionDamage?: true;
   criticalShield?: true;
   defeats?: EnemyArchetype[];
@@ -39,6 +41,8 @@ export interface FlightAudio {
   rockBreaks?: { readonly id: string; readonly size: AsteroidSize }[];
   /** An enemy's missile struck a rock or other object, which it does not damage. */
   rockStruck?: true;
+  /** Ada and an enemy closed hull to hull. */
+  shipContact?: true;
 }
 
 // Receipts belong only to the current step. They do not travel with saved or streamed actors.

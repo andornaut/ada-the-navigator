@@ -31,6 +31,7 @@ import { sceneryBodyContact } from "./asteroids.ts";
 import { outlineContact, outlinesContact, type Parts } from "./convex.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
+import { takeFlightAudio } from "./flight/flightAudio.ts";
 import { hit as resolveHit } from "./flight/hitResolution.ts";
 import {
   activeBlastFlashes,
@@ -2042,6 +2043,10 @@ describe("ship contact", () => {
     expect(flight.shield).toBe(shield - 2);
     expect(object.hp).toBe(hull - 1);
     expect(object.enemy!.hp).toBe(hull - 1);
+    // The contact sounds instead of the ordinary damage cue.
+    const audio = takeFlightAudio(flight);
+    expect(audio).toMatchObject({ collisionDamage: true, shipContact: true });
+    expect(audio).not.toHaveProperty("ordinaryDamage");
   });
 
   it("deals hull impact damage at most once per 0.5 seconds, as scenery bumps do", () => {

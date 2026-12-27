@@ -481,6 +481,38 @@ it("plays the documented crunch and thud for a collision", () => {
   expect(context.live).toHaveLength(3);
 });
 
+it("plays the documented falling zap for a contact with an enemy's hull", () => {
+  const parts = tableRecords(
+    markdownTable(markdownSection(SPEC, "## Ship contact voice"), "Part"),
+  ).map((row) => {
+    const [from, to] = row.Pitch!.split(" to ").map(parseFloat);
+    return {
+      decay: parseFloat(row["Decay time constant"]!) / 1000,
+      duration: parseFloat(row.Duration!) / 1000,
+      from: from!,
+      gain: Number(row["Peak gain"]),
+      to: to!,
+    };
+  });
+  const context = played({ shipContact: true });
+  const [noise, tone, ...rest] = context.sources;
+  expect(rest).toEqual([]);
+  const [filter] = noise!.outputs;
+  expect([filter!.type, filter!.Q.value]).toEqual(["bandpass", 6]);
+  for (const [source, frequency, part] of [
+    [noise!, filter!.frequency, parts[0]!],
+    [tone!, tone!.frequency, parts[1]!],
+  ] as const) {
+    const { decay, duration, from, gain, to } = part;
+    const level = (at: number) => context.level(source, at) / gain;
+    expect([level(0), level(0.004)]).toEqual([0, expect.closeTo(1) as number]);
+    expect(level(0.004 + decay)).toBeCloseTo(Math.exp(-1));
+    expect(level(duration)).toBeCloseTo(0, 6);
+    expect(frequency.at(0)).toBe(from);
+    expect(frequency.at(0.04)).toBeCloseTo(to + (from - to) * Math.exp(-1));
+  }
+});
+
 it("renders each rock size at its documented noise rate, length and level", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "### Rock break voice"), "Size"));
   const sampleRate = 48000;
@@ -853,6 +885,13 @@ it("drops the hits that a bump or a wreck already sounds", () => {
   const bump = { collision: true, collisionDamage: true } as const;
   expect(pitches(bump, ["damage", "hit", "enemyHit"])).toEqual(thud);
   expect(pitches({ ...bump, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...thud]);
+  const contact = { collisionDamage: true, shipContact: true } as const;
+  const zap = [1075];
+  const knock = [230, 460, 690];
+  expect(pitches(contact, ["damage", "enemyHit"])).toEqual(zap);
+  expect(pitches({ ...contact, ordinaryDamage: true }, ["damage"])).toEqual([...ada, ...zap]);
+  expect(pitches({ ...contact, collision: true }, ["damage", "enemyHit"])).toEqual(thud);
+  expect(pitches({}, ["enemyHit"])).toEqual(knock);
   expect(pitches({ defeats: ["fighter"] }, ["disabled"])).toEqual([190, 380, 570]);
   expect(pitches({ defeats: ["fighter"] }, ["enemyHit"])).toEqual([230, 460, 690, 190, 380, 570]);
 });

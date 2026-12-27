@@ -100,22 +100,57 @@ const zaps = {
   player: { decay: 0.07, fall: 0.22, from: 820, gain: 0.0048, to: 110 },
 } as const;
 const zapVoice = { attack: 0.002, floor: 0.13, lowpass: 1800, release: 0.008 };
-// art/flight-sound.md "Collision voice", in Hz and seconds.
-const crunch = { bandpass: 530, decay: 0.04, duration: 0.14, gain: 0.0544 };
+/** White noise through a bandpass filter, whose centre can fall as a tone's pitch does. */
+interface FilteredNoise {
+  readonly attack?: number;
+  readonly centre: { readonly fall?: Pick<Tone, "pitchDecay" | "to">; readonly from: number };
+  readonly decay: number;
+  readonly duration: number;
+  readonly gain: number;
+  readonly q: number;
+}
 const thudHarmonics = [
   [1, 1],
   [2, 0.35],
   [3, 0.2],
 ] as const;
-const hullThud: Tone = {
-  decay: 0.12,
-  duration: 0.42,
-  from: 160,
-  gain: 0.0244,
-  harmonics: thudHarmonics,
-  pitchDecay: 0.12,
-  to: 48,
-};
+/** Ada's bumps, whose parts start together, in Hz and seconds. */
+const bumpVoices = {
+  // art/flight-sound.md "Collision voice".
+  collision: {
+    noise: { centre: { from: 530 }, decay: 0.04, duration: 0.14, gain: 0.0544, q: 1 },
+    tone: {
+      decay: 0.12,
+      duration: 0.42,
+      from: 160,
+      gain: 0.0244,
+      harmonics: thudHarmonics,
+      pitchDecay: 0.12,
+      to: 48,
+    },
+  },
+  // art/flight-sound.md "Ship contact voice".
+  shipContact: {
+    noise: {
+      attack: 0.004,
+      centre: { fall: { pitchDecay: 0.04, to: 650 }, from: 2150 },
+      decay: 0.042,
+      duration: 0.14,
+      gain: 0.0193,
+      q: 6,
+    },
+    tone: {
+      attack: 0.004,
+      decay: 0.042,
+      duration: 0.14,
+      from: 1075,
+      gain: 0.0058,
+      harmonics: [[1, 1]],
+      pitchDecay: 0.04,
+      to: 325,
+    },
+  },
+} as const satisfies Record<string, { noise: FilteredNoise; tone: Tone }>;
 /** A tone with a longer fade in, which ends where a decay from the start has reached. */
 const fadedIn = (attack: number, tone: Tone): Tone => ({
   ...tone,
@@ -154,16 +189,16 @@ type HitKind = (typeof targetHits)[number] | "damage";
 const hitVoices: Record<HitKind, HitVoice> = {
   damage: {
     tones: [
-      [0, buzz([330, 110], 0.05, 0.0168, 0.06, 0.15)],
-      [0.13, buzz([260, 80], 0.06, 0.0168, 0.07, 0.2)],
+      [0, buzz([330, 110], 0.05, 0.0126, 0.06, 0.15)],
+      [0.13, buzz([260, 80], 0.06, 0.0126, 0.07, 0.2)],
     ],
   },
   disabled: {
-    noise: ["weaponDestroyed", 0.0087],
-    tones: [[0, fadedIn(0.004, buzz([650, 120], 0.08, 0.0073, 0.09, 0.3, [0.18, 0.06]))]],
+    noise: ["weaponDestroyed", 0.0052],
+    tones: [[0, fadedIn(0.004, buzz([650, 120], 0.08, 0.0043, 0.09, 0.3, [0.18, 0.06]))]],
   },
   enemyHit: {
-    noise: ["enemyHit", 0.013],
+    noise: ["enemyHit", 0.0087],
     tones: [
       [
         0,
@@ -171,7 +206,7 @@ const hitVoices: Record<HitKind, HitVoice> = {
           decay: 0.05,
           duration: 0.15,
           from: 230,
-          gain: 0.0087,
+          gain: 0.0058,
           harmonics: thudHarmonics,
           pitchDecay: 0.025,
           to: 85,
@@ -456,12 +491,15 @@ export class FeedbackSound {
   /** Keeps the existing feedback lane separate from the bounded flight voices. */
   playFlight(kinds: readonly FeedbackKind[], audio: FlightAudio): void {
     const bumpedShield = audio.collisionDamage && !audio.ordinaryDamage;
+    // One bump sounds: scenery over an enemy's hull.
+    const bump = audio.collision ? "collision" : audio.shipContact ? "shipContact" : undefined;
     this.play(
-      audio.collision || audio.defeats
+      bump || audio.defeats
         ? kinds.filter(
             (kind) =>
               !(bumpedShield && kind === "damage") &&
-              !(audio.collision && (kind === "hit" || kind === "enemyHit")) &&
+              !(audio.collision && kind === "hit") &&
+              !(bump && kind === "enemyHit") &&
               !(audio.defeats && kind === "disabled"),
           )
         : kinds,
@@ -471,7 +509,7 @@ export class FeedbackSound {
     if (
       !context ||
       !(
-        audio.collision ||
+        bump ||
         audio.criticalShield ||
         audio.defeats ||
         audio.playerRelease ||
@@ -488,10 +526,9 @@ export class FeedbackSound {
       this.playDefeat(context, output, audio.defeats, at);
     }
     // Weapons and their explosions give way to combat: every other cue plays in full.
-    const level =
-      kinds.includes("damage") || audio.collision || at < this.defeatingUntil ? 0.55 : 1;
-    if (audio.collision) {
-      this.playCollision(context, output, at);
+    const level = kinds.includes("damage") || bump || at < this.defeatingUntil ? 0.55 : 1;
+    if (bump) {
+      this.playBump(context, output, at, bumpVoices[bump]);
     }
     for (const cue of due) {
       if (at - this.lastCombatCue[cue] >= soundInterval) {
@@ -691,26 +728,38 @@ export class FeedbackSound {
     oscillator.stop(at + fade + 0.01);
   }
 
-  private playCollision(context: AudioContext, output: AudioNode, at: number): void {
+  private playBump(
+    context: AudioContext,
+    output: AudioNode,
+    at: number,
+    { noise, tone }: { readonly noise: FilteredNoise; readonly tone: Tone },
+  ): void {
     const source = context.createBufferSource();
     source.buffer = this.noises!.get("white");
     const filter = context.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.value = crunch.bandpass;
-    const crunchGain = decayingGain(context, output, at, crunch.gain, {
-      ...EDGES,
-      decay: crunch.decay,
-      hold: crunch.duration - EDGES.release,
+    const { centre } = noise;
+    filter.frequency.value = centre.from;
+    if (centre.fall) {
+      filter.frequency.setValueAtTime(centre.from, at);
+      filter.frequency.setTargetAtTime(centre.fall.to, at, centre.fall.pitchDecay);
+    }
+    filter.Q.value = noise.q;
+    const envelope = decayingGain(context, output, at, noise.gain, {
+      attack: noise.attack ?? EDGES.attack,
+      decay: noise.decay,
+      hold: noise.duration - EDGES.release,
+      release: EDGES.release,
     });
-    source.connect(filter).connect(crunchGain);
+    source.connect(filter).connect(envelope);
     source.onended = () => {
       source.disconnect();
       filter.disconnect();
-      crunchGain.disconnect();
+      envelope.disconnect();
     };
-    source.start(at, 0, crunch.duration);
+    source.start(at, 0, noise.duration);
 
-    playTone(context, output, at, hullThud);
+    playTone(context, output, at, tone);
   }
 
   private playStepped(

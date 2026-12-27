@@ -70,7 +70,7 @@ import {
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
 import { bossHullContact, escortsBoss, launchBossWave } from "./bossEscorts.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
-import { enemyRelease } from "./flightAudio.ts";
+import { enemyRelease, flightAudio } from "./flightAudio.ts";
 import {
   bounceShips,
   combat,
@@ -828,7 +828,8 @@ export function enemies(
       flight.time - (flight.lastShipImpact ?? -Infinity) >= SHIP_IMPACT_SECONDS - 1e-9
     ) {
       flight.lastShipImpact = flight.time;
-      damage(SHIP_IMPACT_SHIELD_DAMAGE, flight);
+      flightAudio(flight).shipContact = true;
+      damage(SHIP_IMPACT_SHIELD_DAMAGE, flight, "collisionDamage");
       hit(content, SHIP_IMPACT_HULL_DAMAGE, null, object, flight, events, "collision");
       if (object.hp <= 0 || object.enemy.surrendered) {
         continue;

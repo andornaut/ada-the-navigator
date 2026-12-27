@@ -22,6 +22,7 @@ output path.
 | Weapon destroyed    | An enemy loses a weapon hardpoint, or an enemy is defeated without a wreck cue                                                         | Falling soft buzz with dull noise                                                                                            | Shoot off a frigate's weapons one at a time.                                                                                          |
 | Ada hit             | Ada's shield falls, other than by a scenery bump                                                                                       | Two falling square buzzes                                                                                                    | Let a fighter hit Ada while she returns fire.                                                                                         |
 | Collision           | An admitted physical scenery bump                                                                                                      | Heavy hull thud falling from 160 toward 48 Hz over about 400 ms, under a short crunch around 530 Hz                          | Fly into an asteroid, then take a projectile hit to compare. Try glancing along the same rock.                                        |
+| Ship contact        | A closing hull impact between Ada and an enemy                                                                                         | Short, soft zap that falls in pitch, no louder than Ada's shots                                                              | Fly into a fighter without firing, then into an asteroid, and compare.                                                                |
 | Defeat              | Start of the enemy wreck animation                                                                                                     | Bright retro blast that falls in pitch over a thud. Medium and large ships build through the visual beats.                   | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.                                      |
 
 Local weapon release should still be heard when its projectile hits an
@@ -30,8 +31,10 @@ nearby attack. It is slightly louder than Ada's release and does not advertise
 offscreen simulation. Enemy missiles share the missile launch, and all other
 enemy releases share one cue.
 
-A damaging scenery bump uses the collision sound once while retaining
-visual shield feedback. Any other damage uses the Ada hit cue.
+A damaging scenery bump uses the collision sound once, and a closing hull
+impact with an enemy the ship contact sound, while retaining visual shield
+feedback. Neither adds the Ada hit or Enemy hit cue. Any other damage uses the
+Ada hit cue.
 One enemy defeat cue can contain several short pulses. The wreck's
 Stardust and other pickups keep their own existing sound on collection.
 
@@ -66,13 +69,15 @@ new or changed cue within 0.5 dB of its level.
 | Routine       | Ada's weapons, missile launches, rock breaks of every size, and the pickup, credit, deposit and teleport tones | -4 dB    |
 | Enemy attacks | Every enemy release                                                                                            | -1 dB    |
 | Notices       | Scan, transaction, upgrade pickup, achievement                                                                 | -1 dB    |
-| Combat        | Ada hit, collision, defeat of every size, critical shield and the warp                                         | 1.5 dB   |
+| Combat        | Collision, defeat of every size, critical shield and the warp                                                  | 1.5 dB   |
 
 - A missile explosion is 4 dB quieter than its launch, because it is common and
   hits nothing: -8 dB for Ada's and -5 dB for an enemy's.
 - Impacts of shots sit below their level, because they play all the time: rock
-  hit at -10.5 dB, mine pop at -5.5 dB, enemy hit at -0.5 dB and weapon destroyed
-  at 0.5 dB. An enemy hit stays louder than every weapon.
+  hit at -10.5 dB and mine pop at -5.5 dB.
+- No hit is louder than the shots around it. Enemy hit, weapon destroyed and ship
+  contact play at Ada's weapon level, -4 dB, and Ada hit at the enemy attack
+  level, -1 dB.
 - A bigger rock or ship sounds deeper and longer, not louder.
 - Station and control cues not listed stay between -6 and 0.5 dB.
 
@@ -84,7 +89,7 @@ new or changed cue within 0.5 dB of its level.
 | Scan              | 910 to 1250 | 0.0101 |
 
 Weapon cues, missile explosions included, take a 0.55 level during damage,
-collision or defeat. Hits, rock breaks, mine pops and defeats always play at full
+collision, ship contact or defeat. Hits, rock breaks, mine pops and defeats always play at full
 level.
 
 ## Hit voices
@@ -101,10 +106,10 @@ Weapon destroyed over 4 ms.
 | Cue              | Part             | Start  | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
 | ---------------- | ---------------- | ------ | ------------------- | ------------------ | ------ | ------------------- | -------- |
 | Rock hit         | Soft noise       | 0      | 3500 Hz             |                    | 0.0187 | 28 ms               | 110 ms   |
-| Weapon destroyed | Soft square tone | 0      | 650 to 120 Hz       | 80 ms              | 0.0073 | 90 ms               | 300 ms   |
-| Weapon destroyed | Rough noise      | 0      | 5000 Hz             |                    | 0.0087 | 80 ms               | 300 ms   |
-| Ada hit          | Square tone      | 0      | 330 to 110 Hz       | 50 ms              | 0.0168 | 60 ms               | 150 ms   |
-| Ada hit          | Square tone      | 130 ms | 260 to 80 Hz        | 60 ms              | 0.0168 | 70 ms               | 200 ms   |
+| Weapon destroyed | Soft square tone | 0      | 650 to 120 Hz       | 80 ms              | 0.0043 | 90 ms               | 300 ms   |
+| Weapon destroyed | Rough noise      | 0      | 5000 Hz             |                    | 0.0052 | 80 ms               | 300 ms   |
+| Ada hit          | Square tone      | 0      | 330 to 110 Hz       | 50 ms              | 0.0126 | 60 ms               | 150 ms   |
+| Ada hit          | Square tone      | 130 ms | 260 to 80 Hz        | 60 ms              | 0.0126 | 70 ms               | 200 ms   |
 
 Enemy hit is a soft crunch over a low knock, both starting together. The
 crunch is [stepped noise](#stepped-noise) at 9000 Hz through a bandpass filter
@@ -114,8 +119,8 @@ with its second harmonic at 0.35 of the gain and its third at 0.2.
 
 | Part   | Pitch        | Fall time constant | Gain   | Decay time constant | Duration |
 | ------ | ------------ | ------------------ | ------ | ------------------- | -------- |
-| Crunch |              |                    | 0.0130 | 24 ms               | 100 ms   |
-| Knock  | 230 to 85 Hz | 25 ms              | 0.0087 | 50 ms               | 150 ms   |
+| Crunch |              |                    | 0.0087 | 24 ms               | 100 ms   |
+| Knock  | 230 to 85 Hz | 25 ms              | 0.0058 | 50 ms               | 150 ms   |
 
 - Pitch closes on its end value exponentially. Each part decays exponentially
   from its start, fades in over 1 ms unless stated above and fades out over its last 10 ms.
@@ -203,6 +208,23 @@ Both parts start together.
   third at 0.2, so small speakers still carry it.
 - Both parts decay exponentially from the peak, fade in over 1 ms and fade out
   over their last 10 ms. The crunch's gain is before its filter.
+
+## Ship contact voice
+
+A soft, short zap that falls in pitch, for Ada's hull closing on an enemy's.
+Both parts start together.
+
+| Part | Sound                         | Pitch          | Peak gain | Decay time constant | Duration |
+| ---- | ----------------------------- | -------------- | --------- | ------------------- | -------- |
+| Fizz | White noise, bandpass, Q of 6 | 2150 to 650 Hz | 0.0193    | 42 ms               | 140 ms   |
+| Zap  | Sine                          | 1075 to 325 Hz | 0.0058    | 42 ms               | 140 ms   |
+
+- The filter's centre and the sine's pitch close on their end values
+  exponentially, with a time constant of 40 ms.
+- Both parts decay exponentially from the peak, fade in over 4 ms and fade out
+  over their last 10 ms. The fizz's gain is before its filter.
+- It repeats no sooner than the closing impact damage does. When Ada bumps
+  scenery in the same step, only the collision plays.
 
 ## Defeat voice
 
