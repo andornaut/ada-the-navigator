@@ -1,6 +1,6 @@
 // The Phantom finale allies' data: allies.json, with the roster (which art draws each ally),
-// Marlo's song and the ally jump, linked from Phantom's manifest. The ally craft are friendly
-// craft (art/tools/friendly.ts). Contract: art/allies.md.
+// Marlo's song and the ally jump, linked from Phantom's manifest and from Cartwheel's, where two of
+// them fly. The ally craft are friendly craft (art/tools/friendly.ts). Contract: art/allies.md.
 // Usage: node art/tools/allies.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -94,6 +94,7 @@ const ratio = (x: string, y: string) => contrast(x.slice(1), y.slice(1));
 
 writeFileSync(`${OUT}allies.json`, json({ version: 1, roster: ROSTER, song: SONG, jump: JUMP }));
 
+linkData("cartwheel", { allies: `${PUBLIC}allies.json` });
 linkData("phantom", { allies: `${PUBLIC}allies.json`, whales: `/art/${WHALE_DATA_FILE}` });
 console.log(`song colour ${glow} ${ratio(glow, FIELD).toFixed(2)}:1 on ${FIELD}`);
 // Each song layer as drawn: the glow at its alpha over the tinted field, against that tint.

@@ -3,14 +3,14 @@
 The allies of the Phantom fleet battle and flagship fight
 ([Finale allies](../gameplay/ships.md#finale-allies)): twelve new craft, the
 reused story craft and whales that draw the rest, Marlo's song and the ally
-jump.
+jump. Mica and Pip also fly in one Cartwheel fight ([Cartwheel](#cartwheel)).
 
 - `node art/tools/friendly.ts` draws the ally craft into
   [Phantom's manifest](../public/art/phantom/manifest.json) with their jets in
   `friendly-craft-jets.json` ([Friendly object redesign](friendly-redesign.md)).
 - `node art/tools/allies.ts` writes `public/art/phantom/allies.json` (the
-  roster, Marlo's song and the ally jump) and links it from Phantom's manifest
-  as `allies`. Reruns are byte-identical.
+  roster, Marlo's song and the ally jump) and links it from Phantom's and
+  Cartwheel's manifests as `allies`. Reruns are byte-identical.
 - Nothing is labelled: no text, signs or letters are drawn on or beside any
   craft.
 - Phantom is a dark field, `#514955`, with the ink foreground edge
@@ -91,13 +91,10 @@ paired spots tells it from Marlo when the two swim together.
 
 ## Formation
 
-Placement is Gameplay's ([Finale allies](../gameplay/ships.md#finale-allies));
-the art needs no formation data. Escorts share one ring round Ada at equal
-angles, starting behind her and turning with her heading. The ring's radius
-grows with the escort count: at least 60 world units beyond Ada's drawn ship,
-and wide enough that neighbouring escorts' drawn ships stay at least 16 world
-units apart. At most eight allies fly at once. Whales follow 150 world units
-behind Ada, with 80 between their centres when both fly.
+Placement is Gameplay's ([Finale allies](../gameplay/ships.md#finale-allies)),
+with its distances, gaps and counts; the art needs no formation data. Escorts
+share one ring round Ada at equal angles, starting behind her and turning with
+her heading. Whales follow behind her.
 
 ## Marlo's song
 
@@ -157,3 +154,21 @@ between steps.
 - Reduced motion: no glow, stretch, whitening, star or iris. A leaving ally
   fades out linearly over `reducedMotion.fadeMs` 200 and an arriving one fades
   in over the same 200, at its usual size.
+
+## Cartwheel
+
+Mica and Pip fly with Ada in the Captain Claim fight
+([Cartwheel allies](../gameplay/ships.md#cartwheel-allies)) in the art they have
+in Phantom: `miner` and `pip` with their jets, both in the core manifest, and the
+[ally jump](#ally-jump) from the same `allies.json`. No whale or song is drawn
+there.
+
+- Cartwheel's field `#BC9D90` is light, so both craft take the 1 px `storyCraft`
+  ink keyline, jets included ([Light fields](galaxies.md#light-fields)). It is
+  7.18:1 on the field and carries both silhouettes.
+- White and cream hulls, blue glass and Pip's navy ring tell them from the
+  [claim jumpers](heavies.md#cartwheel-claim-jumpers)' rust and ember. Neither
+  craft has coral, threat red or ember in it.
+- The jump keeps its colours: the iris rim is 1.57:1 on the field and its line
+  1.69:1. They are a passing cue that carries no information, so they take no ink
+  edge; the keylined ally inside them is the signal.

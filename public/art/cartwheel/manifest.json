@@ -33120,5 +33120,6 @@
       "jets": "/art/cartwheel/friendly-visitor2-jets.json"
     }
   },
-  "spentRocks": "/art/cartwheel/spent-rocks.json"
+  "spentRocks": "/art/cartwheel/spent-rocks.json",
+  "allies": "/art/phantom/allies.json"
 }
