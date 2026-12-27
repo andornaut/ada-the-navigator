@@ -24,6 +24,7 @@ import {
 import { HULL_DESIGN_KEYS, hullDesignClass } from "../data/enemyIdentity.ts";
 import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS } from "../data/enemyNavigation.ts";
+import { enemySharedMountRate } from "../data/enemySignatures.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { definitionSpeed, npcWeaponAt, weaponAt } from "../data/weaponCatalog.ts";
 import {
@@ -164,7 +165,7 @@ describe("heavy front guns", () => {
 
   it("fires a Multi-Laser at the equipped level, enemy shot speed, the galaxy's rate and part HP", () => {
     for (const galaxy of [1, 6] as const) {
-      const share = galaxy === 1 ? 0.3 : 0.55;
+      const share = enemySharedMountRate(ROUTE_POSITION[galaxy]);
       for (const archetype of ["frigate", "capital"] as const) {
         const definition = mountedEnemyDefinition(TEST_MOUNTS, galaxy, archetype, "ship", 3);
         const turret = definition.hardpoints.find((part) => part.kind === "weapon")!;

@@ -6,6 +6,8 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
+import { enemySharedMountRate } from "../data/enemySignatures.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { EnemyWeapon, GalaxyNumber, Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -29,7 +31,7 @@ it("materializes signature and boss weapons through admitted production actors",
   const observe = (
     galaxy: GalaxyNumber,
     object: SpaceObject,
-    sharedRates: Partial<Record<Weapon, number>> = {},
+    sharedWeapons: readonly Weapon[] = [],
   ) => {
     const enemy = object.enemy!;
     const definition = enemyEquipmentDefinition(galaxy, enemy);
@@ -45,8 +47,8 @@ it("materializes signature and boss weapons through admitted production actors",
     // Every shared-weapon mount, fixed front guns included, fires at the galaxy's one rate.
     for (const { interval, level, weapon } of profiles) {
       const shared = weapon as Weapon;
-      const rate = sharedRates[shared];
-      if (rate !== undefined) {
+      if (sharedWeapons.includes(shared)) {
+        const rate = enemySharedMountRate(ROUTE_POSITION[galaxy]);
         expect(interval).toBeCloseTo(weaponAt(shared, level).intervalSeconds / rate, 12);
       }
       weapons.add(weapon);
@@ -88,7 +90,7 @@ it("materializes signature and boss weapons through admitted production actors",
   ).not.toBeNull();
   const hammer = capitalBossActor(sunflower, SUNFLOWER_CAPITAL_BOSS.id);
   expect(hammer?.enemy?.archetype).toBe("capital");
-  expect(observe(1, hammer!, { multiLaser: 0.3, rapidMissile: 0.3, scattershot: 0.3 })).toEqual(
+  expect(observe(1, hammer!, ["multiLaser", "rapidMissile", "scattershot"])).toEqual(
     new Set(["chargedLance", "multiLaser", "rapidMissile", "scattershot"]),
   );
 
@@ -97,9 +99,7 @@ it("materializes signature and boss weapons through admitted production actors",
   admitRedactEncounter(CONTENT, andromeda, { x: 1000, y: 0 }, { x: 2000, y: 0 });
   const redact = capitalBossActor(andromeda, ANDROMEDA_REDACT.id);
   expect(redact?.enemy?.archetype).toBe("capital");
-  expect(observe(5, redact!, { multiLaser: 0.45, phaser: 0.45 })).toEqual(
-    new Set(["multiLaser", "phaser"]),
-  );
+  expect(observe(5, redact!, ["multiLaser", "phaser"])).toEqual(new Set(["multiLaser", "phaser"]));
 
   const seeds = [173, 301];
   const cartwheelModel = new GameModel(CONTENT, () => seeds.shift() ?? 503, SAVE_RESTORE);
@@ -112,7 +112,7 @@ it("materializes signature and boss weapons through admitted production actors",
   expect(placeCartwheelClaim(CONTENT, cartwheel, hub)).not.toBeNull();
   const claim = capitalBossActor(cartwheel, CARTWHEEL_CLAIM.id);
   expect(claim?.enemy?.archetype).toBe("capital");
-  expect(observe(2, claim!, { heavyMissile: 0.5, laser: 0.5, multiLaser: 0.5 })).toEqual(
+  expect(observe(2, claim!, ["heavyMissile", "laser", "multiLaser"])).toEqual(
     new Set(["heavyMissile", "laser", "multiLaser", "mineLayer"]),
   );
 
@@ -134,7 +134,7 @@ it("materializes signature and boss weapons through admitted production actors",
   if (station.status !== "created") {
     throw Error("station coverage admission failed");
   }
-  expect(observe(5, station.station, { rapidMissile: 0.45 }).has("rapidMissile")).toBe(true);
+  expect(observe(5, station.station, ["rapidMissile"]).has("rapidMissile")).toBe(true);
   expect([...witnessed].sort()).toEqual(
     expect.arrayContaining([
       "chargedLance",

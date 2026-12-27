@@ -7,7 +7,8 @@ import {
   fightingRange,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
-import { hostileStationWeapon } from "../data/enemySignatures.ts";
+import { enemySharedMountRate, hostileStationWeapon } from "../data/enemySignatures.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -103,63 +104,61 @@ describe("heavy fire clocks", () => {
   );
 
   it.each([
-    [5, 0.45, 3],
-    [2, 0.5, 2],
-    [6, 0.55, 2],
-  ] as const)(
-    "phases and pauses all eight station mounts in galaxy %i",
-    (galaxy, share, ringInterval) => {
-      const count = 8;
-      const definition = enemyDefinition(galaxy, "hostileStation", "phased-station", 3);
-      const state = createEnemy(
-        definition,
-        {
-          archetype: "hostileStation",
-          id: "phased-station",
-          packId: null,
-          phase: 0,
-          weaponLevel: 3,
-        },
-        // Within every mount's reach.
-        { x: 200, y: 0 },
-      );
-      state.engaged = true;
-      const ineligible = { ...context(state, 0.2), targetable: false };
-      const before = stepEnemy(definition, ineligible, state);
-      expect(before.state.firePhasesInitialized).toBeUndefined();
-      expect(before.fire).toEqual([]);
-      const first = stepEnemy(definition, context(before.state), before.state);
-      expect(first.state.firePhasesInitialized).toBe(true);
-      expect(first.fire.map(({ hardpointId }) => hardpointId)).toEqual(["weapon-0"]);
-      expect(first.state.hardpoints).toHaveLength(count);
-      for (const [index, mount] of first.state.hardpoints.entries()) {
-        expect(mount.id).toBe(`weapon-${index}`);
-        const weapon = hostileStationWeapon(mount.id);
-        const interval =
-          weapon === "ringBurst"
-            ? ringInterval
-            : weaponAt(weapon as Weapon, 3).intervalSeconds / share;
-        expect(mount.cooldown).toBeCloseTo((index ? index / count : 1) * interval - 0.01, 9);
-      }
-      first.state.hardpoints[0]!.hp = 0;
-      const paused = stepEnemy(
-        definition,
-        { ...context(first.state, 0.3), visibility: "occluded" },
-        first.state,
-      );
-      expect(paused.fire).toEqual([]);
-      expect(paused.state.hardpoints.map(({ cooldown }) => cooldown)).toEqual(
-        first.state.hardpoints.map(({ cooldown }) => cooldown),
-      );
-      const ringWait = paused.state.hardpoints[5]!.cooldown;
-      const resumed = stepEnemy(definition, context(paused.state, ringWait + 0.001), paused.state);
-      const ring = resumed.fire.filter(({ hardpointId }) => hardpointId === "weapon-5");
-      expect(ring).toHaveLength(8);
-      expect(ring.map(({ delay, hardpointId }) => ({ delay, hardpointId }))).toEqual(
-        Array.from({ length: 8 }, () => ({ delay: ringWait, hardpointId: "weapon-5" })),
-      );
-    },
-  );
+    [5, 3],
+    [2, 2],
+    [6, 2],
+  ] as const)("phases and pauses all eight station mounts in galaxy %i", (galaxy, ringInterval) => {
+    const share = enemySharedMountRate(ROUTE_POSITION[galaxy]);
+    const count = 8;
+    const definition = enemyDefinition(galaxy, "hostileStation", "phased-station", 3);
+    const state = createEnemy(
+      definition,
+      {
+        archetype: "hostileStation",
+        id: "phased-station",
+        packId: null,
+        phase: 0,
+        weaponLevel: 3,
+      },
+      // Within every mount's reach.
+      { x: 200, y: 0 },
+    );
+    state.engaged = true;
+    const ineligible = { ...context(state, 0.2), targetable: false };
+    const before = stepEnemy(definition, ineligible, state);
+    expect(before.state.firePhasesInitialized).toBeUndefined();
+    expect(before.fire).toEqual([]);
+    const first = stepEnemy(definition, context(before.state), before.state);
+    expect(first.state.firePhasesInitialized).toBe(true);
+    expect(first.fire.map(({ hardpointId }) => hardpointId)).toEqual(["weapon-0"]);
+    expect(first.state.hardpoints).toHaveLength(count);
+    for (const [index, mount] of first.state.hardpoints.entries()) {
+      expect(mount.id).toBe(`weapon-${index}`);
+      const weapon = hostileStationWeapon(mount.id);
+      const interval =
+        weapon === "ringBurst"
+          ? ringInterval
+          : weaponAt(weapon as Weapon, 3).intervalSeconds / share;
+      expect(mount.cooldown).toBeCloseTo((index ? index / count : 1) * interval - 0.01, 9);
+    }
+    first.state.hardpoints[0]!.hp = 0;
+    const paused = stepEnemy(
+      definition,
+      { ...context(first.state, 0.3), visibility: "occluded" },
+      first.state,
+    );
+    expect(paused.fire).toEqual([]);
+    expect(paused.state.hardpoints.map(({ cooldown }) => cooldown)).toEqual(
+      first.state.hardpoints.map(({ cooldown }) => cooldown),
+    );
+    const ringWait = paused.state.hardpoints[5]!.cooldown;
+    const resumed = stepEnemy(definition, context(paused.state, ringWait + 0.001), paused.state);
+    const ring = resumed.fire.filter(({ hardpointId }) => hardpointId === "weapon-5");
+    expect(ring).toHaveLength(8);
+    expect(ring.map(({ delay, hardpointId }) => ({ delay, hardpointId }))).toEqual(
+      Array.from({ length: 8 }, () => ({ delay: ringWait, hardpointId: "weapon-5" })),
+    );
+  });
 
   it.each(["occluded", "unknown", "untargetable", "out-of-range", "summoned"] as const)(
     "suspends initialized clocks while %s",
