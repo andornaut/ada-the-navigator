@@ -446,7 +446,8 @@ Every shared-weapon mount on every enemy, bosses and fixed front guns included,
 and every [ally](#finale-allies) that fires, uses its galaxy's fire rate share
 (table below) of Ada's rate for the same weapon at the shooter's level. Divide
 Ada's interval by that fraction to get the mount's interval. No ship has a fire
-rate or share of its own for these weapons.
+rate or share of its own for these weapons. One ally multiplier applies on top for
+every ally.
 
 | Galaxy    | Equipped weapon level | Fire rate share |
 | --------- | --------------------- | --------------- |
@@ -486,7 +487,8 @@ physical mounts. Enemies carry no ammunition.
 
 Every shared weapon has one damage, blast radius and interval per level, used by
 Ada, her [allies](#finale-allies) and enemies alike. Neither has values of its own
-for these, so a change to Ada's changes theirs too. One shot speed multiplier covers every enemy and ally shot from
+for these, so a change to Ada's changes theirs too; allies apply their two
+[multipliers](#finale-allies) on top. One shot speed multiplier covers every enemy and ally shot from
 these weapons.
 
 Weapon signature by archetype:
@@ -1154,16 +1156,19 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   behaviour picks. Every weapon setting of the galaxy's enemies applies to it, from
   the same values: equipped weapon level, damage, blast radius, fire rate share,
   shot speed multiplier ([Enemy weapons](#enemy-weapons)) and aim
-  ([Enemy aim](#enemy-aim)), with its target in Ada's place. Reach is the one
-  exception: allies use Ada's.
+  ([Enemy aim](#enemy-aim)), with its target in Ada's place. The exceptions are
+  reach, where allies use Ada's, and the ally damage and fire rate multipliers
+  below, which apply on top of the enemies' values.
+- **Targets:** an ally never targets a capital, the flagship included, so Ada
+  fights those herself. A stray ally shot that meets one still counts.
 - **`escort`:** escorts share a ring around Ada, their slot centres at least the
   ring margin below beyond her drawn ship and wider as more escorts join, so
   neighbouring escorts' drawn ships stay at least the escort gap below apart.
   Their slots sit at equal angles starting behind her and turn with her heading.
   Each escort leaves its slot to intercept a drone within the intercept distance
   below of her and returns to it.
-- **`chase` against turrets:** chases the nearest heavy and aims at its weapon
-  mounts, with hits damaging the hull. With no heavy present, it takes an
+- **`chase` against turrets:** chases the nearest heavy that is not a capital and aims at its weapon
+  mounts, with hits damaging the hull. With none present, it takes an
   escort slot and fights as an escort.
 - **Whale:** a whale never fires and follows the whale follow distance behind
   Ada, moving like the calf. Two whales fly side by side, their drawn whales at
@@ -1177,6 +1182,8 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | ------------------------- | ---------------------------------------------------------------------- |
 | Ally cap                  | 8 on screen at once                                                    |
 | Ally fire                 | Laser                                                                  |
+| Ally damage multiplier    | 0.5 times an enemy's damage for the same weapon and level              |
+| Ally fire rate multiplier | 0.5 times an enemy's fire rate for the same weapon and level           |
 | Escort ring margin        | At least 60 world units beyond Ada's drawn ship                        |
 | Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
 | Escort intercept distance | 600 world units from Ada                                               |
