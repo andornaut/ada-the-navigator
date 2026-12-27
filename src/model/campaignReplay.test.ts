@@ -179,8 +179,18 @@ function playCampaign(): ReadonlyMap<string, string> {
   return stages;
 }
 
+let played: ReadonlyMap<string, string> | undefined;
+/** One play that both tests read, so neither nears its time limit on a slow machine. */
+const campaign = () => (played ??= playCampaign());
+
+it("restores every stage's document unchanged", () => {
+  for (const [name, saved] of campaign()) {
+    expect(relaunch(CONTENT, saved).save() === saved, name).toBe(true);
+  }
+});
+
 it("replays a scripted campaign to the same documents from the same seed", () => {
-  const first = playCampaign();
+  const first = campaign();
   const second = playCampaign();
   expect([...second.keys()]).toEqual([...first.keys()]);
   for (const [name, saved] of first) {
@@ -191,10 +201,4 @@ it("replays a scripted campaign to the same documents from the same seed", () =>
     expect(first.get(`galaxy ${galaxy} station`)).not.toBe(first.get(`galaxy ${galaxy} flown`));
   }
   expect(first.get("continued")).not.toBe(first.get("back to title"));
-});
-
-it("restores every stage's document unchanged", () => {
-  for (const [name, saved] of playCampaign()) {
-    expect(relaunch(CONTENT, saved).save() === saved, name).toBe(true);
-  }
 });
