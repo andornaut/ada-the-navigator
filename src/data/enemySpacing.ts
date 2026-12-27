@@ -27,7 +27,7 @@ export const SPACING_RADII: Readonly<Record<EnemyGeometryKey, number>> = {
   hostileStation: 70,
   hostileStationAndromeda: 70,
   hostileStationPhantom: 70,
-  interceptor: 14,
+  interceptor: 18,
   platform: 37,
   retaliator: 30,
   retaliatorCargoHauler: 45,
