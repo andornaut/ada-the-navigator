@@ -37,8 +37,9 @@ the jobs.
   [prices](../../gameplay/economy.md#prices)).
 - An upgrade level costs twice the level before it, so only level 2 has its own price in the table
   (ada-0523, [prices](../../gameplay/economy.md#prices)).
-- Shops and upgrade drops offer the weapons unlocked in the current galaxy. Ammunition packs drop
-  for any weapon Ada owns (ada-0079, [weapon unlocks](../../gameplay/economy.md#weapon-unlocks)).
+- Shops and upgrade drops share one set of weapons, equipment and highest levels for each galaxy.
+  Ammunition packs drop for any weapon Ada owns (ada-0079,
+  [shop stock](../../gameplay/economy.md#shop-stock)).
 - An upgrade pickup is chosen when Ada collects it, so it gives a step she can use. With nothing
   left to upgrade, it gives ammunition for a weapon she owns, if she owns one besides Laser
   (ada-0081, [upgrade drops](../../src/model/upgradeDrops.ts)).

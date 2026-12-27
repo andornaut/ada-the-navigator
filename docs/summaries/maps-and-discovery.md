@@ -17,10 +17,11 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
 
 - Only an explicit Use charts a landmark. Seeing, sensing or flying over it does not (ada-0111,
   [landmarks](../../gameplay/quests.md#landmarks)).
-- The explored area is what lies within the reveal radius of Ada's flown path. The light reveal, the
-  mapped percentage and the places shown all read this one record, so fog and places match. Only a
-  place that a quest step, a tracked chart sale or a story line has revealed shows on the fog
-  (ada-0477, [flight and combat](../../gameplay/rules.md#flight-and-combat)).
+- The explored area is what lies within the reveal radius of Ada's flown path, and that radius follows
+  her radar level. The light reveal, the mapped percentage and the places shown all read this one
+  record, so fog and places match. On the fog show only a place that a quest step, a tracked chart
+  sale or a story line has revealed, and one she already knows near her path (ada-0477,
+  [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - A quest step that names a place reveals it when the step becomes current, derived from the step,
   so a save made in the middle of a step reveals it on load. A search step reveals only its area,
   and exploring steps name no place until Ada has seen it (ada-0474,
@@ -36,8 +37,8 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
 - A named place has one name everywhere, looked up from its galaxy and ID when it is shown. Save and
   pass the ID, not the name. A place Ada has not learned shows a general word instead (ada-0771,
   ada-0777, [station names](../../gameplay/rules.md#generic-station-keeper-interface-and-copy)).
-- Landmarks added later do not move or rename the original ones, so their saved charts stay valid
-  (ada-0111, ada-0480).
+- A landmark keeps its ID, name and kind when others are added or placement changes, so its saved
+  chart stays valid (ada-0111, ada-0480, [landmarks](../../gameplay/quests.md#landmarks)).
 - The mapped percentage counts only the circle around the galaxy's centre. Places farther out can be
   mapped but do not change it (ada-0105,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).

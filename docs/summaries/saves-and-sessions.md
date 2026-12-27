@@ -17,10 +17,10 @@ of leaving a flight.
 - Before version 1, a stored save restores only when its version is the current one and it passes
   the integrity checks. Otherwise the game keeps it as the backup save and starts a new game. Change
   the version when saved keys or meanings change; do not add a migration (ada-0076, ada-0129).
-- Removed landmarks at the end of the list and stock categories a station no longer sells are
-  dropped from the save on load. Any other removed world content needs its own rule in the retired
-  content module, without a version change; an unknown ID with no rule rejects the save (ada-0479,
-  ada-0480, [retired content](../../src/saving/retiredWorldContent.ts)).
+- Removed landmarks at the end of the list, the stations of a removed layer and the stock slots of
+  removed shop panes are dropped from the save on load. Any other removed world content needs its own
+  rule in the retired content module, without a version change; an unknown ID with no rule rejects
+  the save (ada-0479, ada-0480, [retired content](../../src/saving/retiredWorldContent.ts)).
 - A shield, recharge credit, ammunition count, chart reminder time or overnight sleep time above its
   limit is lowered to it on load, so a tuning change keeps the save. A negative, non-finite or
   wrongly typed value rejects it ([save data](../../src/README.md#save-data)).

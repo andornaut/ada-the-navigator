@@ -5,7 +5,8 @@ decisions and milestones. The coordination store records live ownership, blocks,
 verification, delivery and acceptance separately.
 
 Read the [summaries](../summaries/README.md) first: they state what still holds from closed work
-files that were removed. A work file that remains here wins over them.
+files that were removed. A work file that remains here wins over them, and one that is not closed is
+planned work. Whoever changes a rule updates its summary in the same change.
 
 | Front matter | Content                                                                                                                                                                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -43,7 +43,8 @@ hold the values.
   (ada-0032, ada-0021).
 - Enemies fire the shared weapons through the player's definitions at their equipped level, so
   tuning a weapon for Ada also tunes it for enemies. Reach, fire rate and projectile speed have
-  enemy values (ada-0119, [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
+  enemy values, and so has the Heavy Missile's blast (ada-0119,
+  [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - An instant beam's hit is decided when it fires. Drawing the beam from the moving ship afterwards
   does not change what it hits (ada-0307, ada-0411,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
@@ -96,9 +97,9 @@ hold the values.
   [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
 - Enemies use equipped weapon level 3 at most, although Ada's reach level 4 (ada-0523,
   [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
-- Each shared range, such as Talk, perception, home and simulation, is one constant in
-  `src/data/ranges.ts`, and a test compares them with the table in Rules. Change both together
-  (ada-0484, [ranges](../../gameplay/rules.md#ranges)).
+- Each shared range, such as Talk, perception, home and simulation, is defined once in
+  `src/data/ranges.ts`, some with a value for each galaxy or radar level, and a test compares them
+  with the table in Rules. Change both together (ada-0484, [ranges](../../gameplay/rules.md#ranges)).
 - A chasing enemy steers to where it last saw Ada, not to her hidden position (ada-0373,
   [finite pursuit](../../gameplay/ships.md#finite-pursuit)). Three kinds of ship know where she is
   without sight: one she hit in the last seconds, which may also fire; a boss in its fight, which

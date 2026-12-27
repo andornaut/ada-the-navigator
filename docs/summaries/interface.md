@@ -19,9 +19,10 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
 - Tree data carries action IDs only. Callbacks, availability, dismissal and return focus stay with
   the caller (ada-0086, [layout tree](../design/ui/ui-layout-tree.md)).
 - The back stack belongs to the interface, not the model. The browser's Back goes to the update
-  offer first, then closes the innermost card, pauses a flight when none is open and leaves the
-  start screen to the browser. On a storybook page it acts as Previous where that is available
-  (ada-0036, [back stack](../../src/ui/backStack.ts),
+  offer first, then closes the innermost card. With no card open it opens the pause card in flight,
+  the Exit prompt on the start screen and the Menu on a page that cannot pause. On a storybook page
+  it acts as Previous where that is available (ada-0036, [back stack](../../src/ui/backStack.ts),
+  [controls](../../src/game/controls/index.ts),
   [Earth scenes](../../gameplay/rules.md#earth-scenes)).
 - Cards take one of three shared widths inside the safe game area. Height follows the content,
   except on Station pages, which fill it. The maps, storybook pages and the Conversation card have
@@ -67,8 +68,9 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   [action roots](../design/ui/ui-layout-tree.md#action-roots-and-bindings)).
 - Buttons sit in a row when they fit, with the primary at the right, and stack only when they do
   not, with the primary at the bottom (ada-0067).
-- A confirmation puts Cancel first and the action last, with an optional action between them, in both
-  the visual and the keyboard order (ada-0707, ada-0719, [layout](../../art/layout.md)).
+- In a footer that asks for an action, Cancel or Back comes first and the action last, with an
+  optional action between them, in both the visual and the keyboard order (ada-0707, ada-0719,
+  [layout](../../art/layout.md)).
 - An unaffordable shop row opens its details. A blocked Buy and a refused flight or map action
   answer a press with the shared refusal cue. A disabled control, such as Donate or Travel without
   enough Stardust, does not answer (ada-0036, ada-0038, [buttons](../../art/controls.md#buttons),
