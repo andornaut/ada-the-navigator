@@ -758,7 +758,7 @@ from the start, and for every boss but Hammer more that come in one to three wav
 | Crossbow                  |             3 |   2 at 50% |        None |       None |
 | Broad Wing                |             3 |   1 at 75% |    1 at 50% |   1 at 25% |
 | Outrigger Carrier         |             3 |   2 at 66% |    2 at 33% |       None |
-| Admiral Archie's flagship |             4 |   4 at 66% |    4 at 33% |       None |
+| Admiral Archie's flagship |             4 |   3 at 75% |    3 at 50% |   3 at 25% |
 
 Each wave cell gives its ships and its hull share: the share of the boss's full hull
 at which it is due.
