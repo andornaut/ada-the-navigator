@@ -189,9 +189,7 @@ export interface StationJob {
   readonly type: JobType | "activity";
 }
 
-/**
- * Shop rows open details unless the row applies an owned paint at once.
- */
+/** A shop row's state. Every row opens its details. */
 export type StationRowState = "forSale" | "unaffordable" | "owned";
 
 /** One shop row as shown; `key` names the item to the caller. */
