@@ -444,7 +444,7 @@ flagship, uses its galaxy's equipped weapon level for all six shared weapons
 Every shared-weapon mount on every enemy, fixed front guns included, fires at
 its galaxy's enemy fire rate share (table below) of Ada's rate for the same
 weapon at the same level. Divide Ada's interval by that fraction to get the
-enemy mount's interval. The enemy Heavy Missile divides its own base interval
+enemy mount's interval. The enemy Heavy Missile and Phaser divide their own base intervals
 (table below) instead.
 
 | Galaxy    | Equipped weapon level | Enemy fire rate share |
@@ -470,25 +470,30 @@ persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
 Shared weapons scale from the player's weapon at the enemy's equipped level
-(table below), except the enemy Heavy Missile's own values. Blast and spread use
+(table below), except the own values of every enemy shared weapon but Scattershot (second table below). Blast and spread use
 that level's canonical weapon definition,
 and reach is the enemy reach in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
-| Value            | Setting                                                                     |
-| ---------------- | --------------------------------------------------------------------------- |
-| Damage           | 100% of the player's damage at the equipped level                           |
-| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level |
+| Value            | Setting                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| Damage           | 100% of the player's damage at the equipped level, except the Laser, Multi-Laser and Rapid Missile |
+| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level                        |
 
-The enemy Heavy Missile has its own values, the same at every level. Its damage
-still follows the equipped level.
+The enemy Laser, Multi-Laser and Rapid Missile have their own damage by equipped level. The enemy Heavy
+Missile and Phaser have their own values, the same at every level, and their
+damage still follows the equipped level.
 
-| Enemy Heavy Missile | Setting |
-| ------------------- | ------: |
-| Base interval       |     2 s |
-| Projectile speed    |     225 |
-| Blast radius        |      60 |
+| Enemy weapon  | Value                          |                Setting |
+| ------------- | ------------------------------ | ---------------------: |
+| Laser         | Damage per hit, levels 1 to 4  |    1, 1.25, 1.50, 1.75 |
+| Multi-Laser   | Damage per bolt, levels 1 to 4 | 0.70, 0.65, 0.60, 0.55 |
+| Rapid Missile | Damage per hit, levels 1 to 4  |    2, 2.25, 2.50, 2.75 |
+| Heavy Missile | Base interval                  |                    2 s |
+| Heavy Missile | Projectile speed               |                    225 |
+| Heavy Missile | Blast radius                   |                     60 |
+| Phaser        | Base interval                  |                    2 s |
 
 Weapon signature by archetype:
 
