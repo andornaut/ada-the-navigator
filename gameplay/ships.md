@@ -1166,7 +1166,8 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   its slot. It fires once its reach covers its target.
 - **Targets:** an ally never targets a capital, the flagship included, so Ada
   fights those herself. Nor does it target a `retaliator` that nothing has provoked.
-  A stray ally shot that meets either still counts.
+  A stray ally shot that meets either still does its damage, but never provokes a
+  `retaliator`.
 - **`escort`:** escorts share a ring around Ada, their slot centres at least the
   ring margin below beyond her drawn ship and wider as more escorts join, so
   neighbouring escorts' drawn ships stay at least the escort gap below apart.
