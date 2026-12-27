@@ -1,25 +1,17 @@
 import { expect, it } from "vitest";
 
-import {
-  ENEMY_FIRE,
-  ENEMY_ONLY_DAMAGE,
-  ENEMY_SHOT_SPEED_SHARE,
-  enemyFire,
-  fireDamageRatio,
-} from "./enemyCatalog.ts";
+import { ENEMY_FIRE, ENEMY_ONLY_DAMAGE, enemyFire, fireDamageRatio } from "./enemyCatalog.ts";
 import type { Weapon } from "./types.ts";
 import { definitionSpeed, WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
 
-it("fires Ada's weapon at her interval and damage, with its own projectile speed, at every level", () => {
+it("fires Ada's weapon at her interval and damage, with shots at 0.75 of her speed, at every level", () => {
   for (const weapon of Object.keys(WEAPON_CATALOG) as Weapon[]) {
     for (const level of [1, 2, 3] as const) {
       const fire = enemyFire({ level, weapon });
       const shared = weaponAt(weapon, level);
       expect(fire.interval).toBe(shared.intervalSeconds);
       expect(fireDamageRatio(fire)).toBe(shared.damageRatio);
-      expect(fire.projectileSpeed).toBe(
-        weapon === "heavyMissile" ? 225 : definitionSpeed(shared) * ENEMY_SHOT_SPEED_SHARE,
-      );
+      expect(fire.projectileSpeed).toBeCloseTo(definitionSpeed(shared) * 0.75, 10);
     }
   }
 });

@@ -201,3 +201,12 @@ const levelIndex = (level: number) => clamp(1, WEAPON_LEVEL_COUNT, Math.floor(le
 export function weaponAt(weapon: Weapon, level: number): WeaponDefinition {
   return WEAPON_CATALOG[weapon][levelIndex(level)]!;
 }
+
+/** The share of Ada's shot speed at which every enemy and ally fires the shared weapons. */
+export const NPC_SHOT_SPEED_MULTIPLIER = 0.75;
+
+/** A weapon as an enemy or an ally fires it: Ada's at that level, with slower shots. */
+export function npcWeaponAt(weapon: Weapon, level: number): WeaponDefinition {
+  const definition = weaponAt(weapon, level);
+  return { ...definition, speedRatio: definition.speedRatio * NPC_SHOT_SPEED_MULTIPLIER };
+}

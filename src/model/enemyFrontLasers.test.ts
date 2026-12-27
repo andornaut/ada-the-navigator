@@ -11,7 +11,6 @@ import frigateFile from "../../public/art/enemies/fleetFrigate-hardpoints.json" 
 import frigateTwin from "../../public/art/enemies/fleetFrigateTwin-hardpoints.json" with { type: "json" };
 import {
   ENEMY_AIM,
-  ENEMY_SHOT_SPEED_SHARE,
   type EnemyDefinition,
   enemyDefinition,
   FLAGSHIP_PART_HP,
@@ -26,7 +25,7 @@ import { HULL_DESIGN_KEYS, hullDesignClass } from "../data/enemyIdentity.ts";
 import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS } from "../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { definitionSpeed, weaponAt } from "../data/weaponCatalog.ts";
+import { definitionSpeed, npcWeaponAt, weaponAt } from "../data/weaponCatalog.ts";
 import {
   createEnemy,
   damageEnemy,
@@ -181,7 +180,7 @@ describe("heavy front guns", () => {
             weaponAt("multiLaser", 3).anglesDegrees,
           ]);
           expect(part.fire.projectileSpeed).toBeCloseTo(
-            ENEMY_SHOT_SPEED_SHARE * definitionSpeed(weaponAt("multiLaser", 3)),
+            definitionSpeed(npcWeaponAt("multiLaser", 3)),
             9,
           );
           expect(part.fire.projectileSpeed).toBeCloseTo(300, 9);

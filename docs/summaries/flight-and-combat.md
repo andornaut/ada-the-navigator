@@ -43,8 +43,8 @@ hold the values.
   (ada-0032, ada-0021).
 - Enemies fire the shared weapons through the player's definitions at their equipped level, so
   tuning a weapon for Ada also tunes it for enemies. Damage, blast radius and interval are always
-  Ada's, and enemies cannot declare their own. Only reach, fire rate share and projectile speed
-  have enemy values (ada-0119, ada-0863,
+  Ada's, and enemies cannot declare their own. Only reach and fire rate share have
+  enemy values. One multiplier on Ada's shot speed covers every enemy and ally shot (ada-0119, ada-0863,
   [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - An instant beam's hit is decided when it fires. Drawing the beam from the moving ship afterwards
   does not change what it hits (ada-0307, ada-0411,

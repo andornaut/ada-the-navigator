@@ -70,10 +70,7 @@ it("isolates equipped levels while preserving active mounts and hulls", () => {
         12,
       );
       expect(fire.projectileSpeed).toBeCloseTo(
-        original.projectileSpeed *
-          ratio((level) =>
-            weapon === "heavyMissile" ? 1 : definitionSpeed(weaponAt(weapon, level)) || 1,
-          ),
+        original.projectileSpeed * ratio((level) => definitionSpeed(weaponAt(weapon, level)) || 1),
         9,
       );
     };

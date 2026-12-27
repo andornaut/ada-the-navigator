@@ -8,7 +8,7 @@ import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS } from "../../data/ra
 import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
-import { BEAM, definitionSpeed, weaponAt } from "../../data/weaponCatalog.ts";
+import { BEAM, definitionSpeed, npcWeaponAt } from "../../data/weaponCatalog.ts";
 import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
 import { currentSpeedScale } from "../currents.ts";
@@ -1073,7 +1073,7 @@ export function stepFlight(
         maxSpeed: ship.physics.maxSpeed,
       };
       for (const intent of stepPhantomAllies(allyMotion, slice, flight, flight.phantom.allies)) {
-        const definition = weaponAt(intent.weapon, intent.level);
+        const definition = npcWeaponAt(intent.weapon, intent.level);
         const line = direction(worldDelta(flightWorldContext(flight), intent.from, intent.target));
         const aim = allyShotHeading(definitionSpeed(definition), intent.velocity, line);
         releaseFriendlyVolley(
