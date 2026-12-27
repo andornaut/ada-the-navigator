@@ -2425,6 +2425,13 @@ export function batchCaptures(ctx) {
     });
     return model;
   }
+  /** Fires once. The flight takes no trigger until it has run a frame after its release. */
+  async function tapFire(page) {
+    await page.clock.runFor(40);
+    await page.keyboard.down("Space");
+    await page.clock.runFor(40);
+    await page.keyboard.up("Space");
+  }
   // Where Ada's shots leave her hull: each weapon fired into open space at eight of the 64
   // headings, her idle hull first, then each of the first four frames after the trigger.
   const NOSE_HEADINGS = [0, 8, 16, 24, 32, 40, 48, 56];
@@ -2437,6 +2444,7 @@ export function batchCaptures(ctx) {
       const page = ctx.page();
       await ctx.frames(`${name}-idle`);
       await ctx.release();
+      await page.clock.runFor(40);
       await page.keyboard.down("Space");
       await ctx.frames(name, { after: 17, every: 17, shots: 4 });
       await page.keyboard.up("Space");
@@ -2458,10 +2466,8 @@ export function batchCaptures(ctx) {
       await open(canonical(armed(weapon, level), name));
       const page = ctx.page();
       await ctx.release();
-      await page.keyboard.down("Space");
-      await page.clock.runFor(20);
-      await page.keyboard.up("Space");
-      await ctx.frames(name, { after: 40, every: 110, shots: 5 });
+      await tapFire(page);
+      await ctx.frames(name, { after: 40, every: 110, shots: 8 });
     });
     const model = flightModel(6);
     const flight = model.state.flight;
@@ -2557,9 +2563,7 @@ export function batchCaptures(ctx) {
       await open(canonical(armed("phaser", 1, galaxy), name), { reducedMotion });
       const page = ctx.page();
       await ctx.release();
-      await page.keyboard.down("Space");
-      await page.clock.runFor(20);
-      await page.keyboard.up("Space");
+      await tapFire(page);
       await ctx.frames(name, { after: 20, every: 50, shots: 3 });
     });
   }
@@ -2644,9 +2648,7 @@ export function batchCaptures(ctx) {
       await open(canonical(equipped(toWorld(screen), 1, "phaser"), name));
       const page = ctx.page();
       await ctx.release();
-      await page.keyboard.down("Space");
-      await page.clock.runFor(20);
-      await page.keyboard.up("Space");
+      await tapFire(page);
       // 50 ms in, the beam is at full width (w 1 from 20 to 70 ms).
       await ctx.frames(name, { after: 30 });
       const length = Math.hypot(screen.x, screen.y);
@@ -2661,9 +2663,7 @@ export function batchCaptures(ctx) {
     const page = ctx.page();
     await ctx.release();
     await weaponHud(`${name}-last-round`);
-    await page.keyboard.down("Space");
-    await page.clock.runFor(20);
-    await page.keyboard.up("Space");
+    await tapFire(page);
     await page.clock.runFor(300);
     const laser = weaponButton(page, "laser");
     assert.equal(

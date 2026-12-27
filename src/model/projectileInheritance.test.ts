@@ -111,6 +111,7 @@ describe("actual projectile launch integration", () => {
     });
     const aim = ENEMY_AIM.aim[ROUTE_POSITION[flight.galaxy]];
     const ally = flight.phantom.allies[0]!;
+    Object.assign(ally, { x: 150, y: 100 });
     return { ally, flight, spread: ENEMY_AIM.driftRadians + volleyErrorRadians(aim), target };
   };
 
@@ -135,7 +136,7 @@ describe("actual projectile launch integration", () => {
   it("aims an ally as an enemy aims at Ada: some volleys at the target, others leading it", () => {
     const { ally, flight, spread, target } = allied();
     target.velocity = { x: 0, y: 150 };
-    Object.assign(ally, { velocity: { x: 0, y: 0 }, x: 150, y: 100 });
+    ally.velocity = { x: 0, y: 0 };
     const still = { accelerationSeconds: 1e9, maxSpeed: 1 };
     const leads = Array.from({ length: 60 }, () => {
       ally.fireIn = 0;
