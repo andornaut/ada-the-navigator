@@ -917,6 +917,12 @@ There's plenty of room. Why block them?"
 - Ada: "Would you like company next time?"
 - Mica: "I'd like some company next time. That would help."
 
+If this talk charts Outrigger Carrier, it continues:
+
+- Mica: "Drones took over one of our ore fields. They have a carrier."
+- Ada: "That's not fair. I'll go and see."
+- Mica: "Then you'll want company too. I'll meet you there."
+
 Optional topics:
 
 - "Do you need docking help?" Mica: "I know how to dock. I just need them to stop blocking me."
@@ -984,8 +990,12 @@ conversation box.
 
 - Approach, Captain Claim: "This field is under fleet claim. Miners, clear the
   area."
+- Allies arrive, after the approach line, once per save:
+  - Mica: "You offered me company, Ada. Here's yours."
+  - Pip, if with them: "Me too! And I flew carefully this time."
 - Wave launch, Captain Claim: "Release the fighters! Defend my claim!"
 - Resolved, Astra: "The carrier’s gone. The miners can get back to work."
+- After Astra's line, if an ally was there: Ada: "Thanks for coming with me."
 
 ## Chapter six: the garden party
 

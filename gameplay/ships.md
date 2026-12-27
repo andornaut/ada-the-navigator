@@ -1126,7 +1126,8 @@ his fleet.
 
 ## Finale allies
 
-Allies join only the Phantom fleet battle and flagship fight. Each funded
+These allies join only the Phantom fleet battle and flagship fight; two friends
+also join one earlier fight ([Cartwheel allies](#cartwheel-allies)). Each funded
 community project makes one project ally ([Economy](economy.md#donations)), and
 completing a galaxy's repeatable activity at least once makes its quest ally:
 
@@ -1197,6 +1198,32 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Song reach             | 300 world units; 450 (half again as far) while the nursery whale flies |
 | Song slow              | Three quarters of the drone's top speed                                |
 | Slowed-drone ring      | Sized to the drone's drawn reach plus 4                                |
+
+## Cartwheel allies
+
+Mica and Pip join Ada for the [Captain Claim](rules.md#captain-claim) fight, the
+first time in the game that allies fly with her. They follow every rule in
+[Finale allies](#finale-allies) for safety, look, fire, targets and roaming, with
+Cartwheel's weapon level and fire rate share. The differences are below.
+
+| Ally               | Behaviour | Joins                |
+| ------------------ | --------- | -------------------- |
+| Mica's mining ship | `escort`  | Always               |
+| Pip's courier ship | `escort`  | Once Ada has met Pip |
+
+- **Free:** they need no project and no repeatable activity. They count for no
+  achievement and do not make either of them a finale ally.
+- **Arrival:** they jump in beside Ada when the carrier first engages her, into
+  their escort slots.
+- **Leaving:** they jump out when the carrier is destroyed, when it gives up and
+  turns home, or when the flight ends. The boss hull meter hiding during a chase does not
+  send them away. They jump in again whenever the carrier engages her again.
+- **Continue:** a save made during the fight keeps them in it.
+- **Mica's ship at the hub:** it is not drawn there while it flies with Ada.
+- **Lines:** the [arrival and thank-you lines](player-copy.md#captain-claim-and-outrigger-carrier)
+  play once per save.
+
+The fight stays winnable without them.
 
 ## Presentation
 

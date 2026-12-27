@@ -1038,6 +1038,8 @@ While the carrier is engaged, its hull meter carries the "Captain Claim"
 badge. It clears on disengagement and shows the recovered hull on re-entry.
 [Claim's exchange](player-copy.md#captain-claim-and-outrigger-carrier) covers the
 approach. The carrier keeps its Mine Layers until destruction.
+Mica and Pip fly with Ada in this fight
+([Cartwheel allies](ships.md#cartwheel-allies)).
 Existing mines expire or can be cleared as usual.
 
 | Value | Setting                                          | Used by       |
