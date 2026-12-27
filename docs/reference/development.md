@@ -38,7 +38,9 @@ caller's working files and index. `--output <proof.json>` selects explicit hook
 evidence; the default output remains in owned scratch. Normal staged-file
 formatting and fixes are unchanged. The container's `lint` category is
 `typecheck`, the hook proof and `lint-only`; its `build` category is `bundle`.
-The recipes hold the direct commands the container and the npm scripts use.
+The recipes hold the direct commands the container and the npm scripts use;
+the pinned Prettier, ESLint and markdownlint tools run through the
+`lint:node` and `lint:markdown` package.json scripts that own their pins.
 
 The test category runs the suite once, with every test case on a pinned
 launch-seed sequence (`src/testSetup.ts`), and runs no routine alternate-world

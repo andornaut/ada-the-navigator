@@ -15,6 +15,8 @@
     "preview": "npm run build && vite preview",
     "check": "./tests/container/check check",
     "lint": "./tests/container/check lint-only",
+    "lint:markdown": "markdownlint-cli2",
+    "lint:node": "prettier --check . && eslint --max-warnings 0 .",
     "format": "prettier --write . && eslint --fix .",
     "test": "./tests/container/check test",
     "test:game-kit": "./tests/container/run test:game-kit",

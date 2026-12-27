@@ -17,7 +17,7 @@ import {
 // - typecheck: TypeScript alone, with no project code run, so it also runs in a plain Node
 //   container: the game (tsconfig.json), then art/build.ts, the art tools and tools/ with Node
 //   types (tsconfig.node.json).
-// - lint-only: ShellCheck, Prettier, ESLint and markdownlint.
+// - lint-only: ShellCheck, then the pinned Prettier, ESLint and markdownlint npm scripts.
 // - test: For unfiltered runs, check the art inventory first. Then run Vitest with at
 //   most four workers, once in the default launch-seed world, followed by the art
 //   tools' node:test suites (art/tools/**/*.test.ts, ship-check.ts and character-check.ts) with at
@@ -77,6 +77,22 @@ if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
 }
 
 const node = (script, ...rest) => ["node", script, ...rest];
+// Runs one command and exits on failure, for the steps a function recipe runs itself.
+function run(command, args) {
+  const result = spawnSync(command, args, { stdio: "inherit" });
+  if (result.error || result.status !== 0) {
+    const failure = `${command} ${args.join(" ")} failed: ${result.signal ?? result.status}`;
+    console.error(result.error?.message ?? failure);
+    process.exit(result.status || 1);
+  }
+}
+// The pinned lint tools run through the package.json scripts that own their pins, so the
+// container and a native run check one version from the lockfile.
+function lintTools() {
+  for (const script of ["lint:node", "lint:markdown"]) {
+    run("npm", ["run", script]);
+  }
+}
 const artInventoryCheck = node("art/build.ts", "--validate");
 const artRebuildCheck = node("art/build.ts", "--check", ...args);
 const unitTests = [
@@ -106,9 +122,7 @@ const RECIPES = {
     ["shellcheck", "--version"],
     ["shellcheck", "--", "tests/container/run", "tests/container/check", "tests/container/admit"],
     ["shellcheck", "--shell=sh", "--", ".husky/pre-commit"],
-    node("node_modules/prettier/bin/prettier.cjs", "--check", "."),
-    node("node_modules/eslint/bin/eslint.js", "--max-warnings", "0", "."),
-    node("node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs"),
+    lintTools,
   ],
   test: routineTest ? [artInventoryCheck, ...unitTests] : unitTests,
   "test:art": [artRebuildCheck],
@@ -187,9 +201,9 @@ if (["check", "lint", "lint-only"].includes(category)) {
   appendFileSync(".git/info/exclude", "\n/node_modules\n");
 }
 
-// Runs a category's steps: another category by name, or a command. Inside the container each
-// category logs its environment as it starts and its caches as it ends.
-function run(name) {
+// Runs a category's steps: another category by name, a command, or a function. Inside the
+// container each category logs its environment as it starts and its caches as it ends.
+function runCategory(name) {
   if (contained) {
     const nofile = readFileSync("/proc/self/limits", "utf8")
       .split("\n")
@@ -212,8 +226,12 @@ function run(name) {
     );
   }
   for (const step of RECIPES[name]) {
+    if (typeof step === "function") {
+      step();
+      continue;
+    }
     if (step.length === 1 && Object.hasOwn(RECIPES, step[0])) {
-      run(step[0]);
+      runCategory(step[0]);
       continue;
     }
     const [command, ...rest] = step;
@@ -259,7 +277,7 @@ function run(name) {
     );
   }
 }
-run(category);
+runCategory(category);
 if (routineTest) {
   console.error(
     JSON.stringify({
