@@ -50,7 +50,11 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
         speaker: "captainRedact",
         text: "All patrols, launch! Drive them back into the dark!",
       },
-      waves: [{ hull: 0.66, ships: 3 }],
+      waves: [
+        { hull: 0.75, ships: 1 },
+        { hull: 0.5, ships: 1 },
+        { hull: 0.25, ships: 1 },
+      ],
     },
   ],
   [
@@ -70,8 +74,9 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
       initial: 4,
       waveLine: { speaker: "archie", text: "Release the drones! Defend your Admiral!" },
       waves: [
-        { hull: 0.66, ships: 4 },
-        { hull: 0.33, ships: 4 },
+        { hull: 0.75, ships: 3 },
+        { hull: 0.5, ships: 3 },
+        { hull: 0.25, ships: 3 },
       ],
     },
   ],
