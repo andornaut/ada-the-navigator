@@ -1189,7 +1189,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Ally fire rate multiplier | 0.5 times an enemy's fire rate for the same weapon and level           |
 | Escort ring margin        | At least 120 world units beyond Ada's drawn ship                       |
 | Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
-| Ally roaming distance     | 770 world units from Ada, about one screen width                       |
+| Ally roaming distance     | 700 world units from Ada, just under a screen width                    |
 | Whale follow distance     | 150 world units behind Ada                                             |
 | Whale gap                 | At least 16 world units between drawn whales                           |
 | Song reach                | 300 world units; 450 (half again as far) while the nursery whale flies |
