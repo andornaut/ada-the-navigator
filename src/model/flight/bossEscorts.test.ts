@@ -88,7 +88,7 @@ describe("a boss's escorts", () => {
     expect(bosses!.rows.map((row) => row.slice(1))).toEqual(
       BOSSES.map(({ initial, waves }) => [
         String(initial),
-        ...[0, 1].map((index) => {
+        ...[0, 1, 2].map((index) => {
           const wave = waves[index];
           return wave ? `${wave.ships} at ${wave.hull * 100}%` : "None";
         }),

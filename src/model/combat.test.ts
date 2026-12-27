@@ -578,7 +578,7 @@ describe("integrated combat", () => {
     expect(beam!.fired).toBe(false);
     expect(flight.shield).toBe(shield);
     stepFlight(CONTENT, 0.15, idle, flight);
-    expect(beam).toMatchObject({ fired: true, range: 400, stopped: false });
+    expect(beam).toMatchObject({ fired: true, range: WEAPON_REACH.enemy.phaser, stopped: false });
     expect(flight.shield).toBeCloseTo(
       shield - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
       9,
@@ -747,7 +747,7 @@ describe("integrated combat", () => {
       expect(shot.damage).toBeCloseTo(
         CONTENT.tuning.flight.playerShotDamage * fireDamageRatio(profile),
       );
-      expect(shot.life * profile.projectileSpeed).toBeCloseTo(200, 12);
+      expect(shot.life * profile.projectileSpeed).toBeCloseTo(WEAPON_REACH.enemy.scattershot, 12);
       expect(shot.fade?.fadeStartFraction).toBe(0.65);
     }
     const middle = queued.slice(0, second).map(({ shot }) => shot.id);
@@ -1404,10 +1404,11 @@ describe("combat admission and subframe firing", () => {
       stepFlight(CONTENT, 1 / 60, input, flight);
       return flight.shots.filter((shot) => shot.enemy).length;
     };
-    // (270, 270) projects below the 720x360 view and lies between the old and new reaches.
+    // The far points project below the 720x360 view, inside and outside the Laser's reach.
+    const edge = WEAPON_REACH.enemy.laser / Math.SQRT2;
     expect(shots({ x: 150, y: 150 })).toBe(1);
-    expect(shots({ x: 270, y: 270 })).toBe(1);
-    expect(shots({ x: 295, y: 295 })).toBe(0);
+    expect(shots({ x: edge - 8, y: edge - 8 })).toBe(1);
+    expect(shots({ x: edge + 12, y: edge + 12 })).toBe(0);
   });
 
   it("does not hit Ada before a delayed bolt can reach her collision boundary", () => {

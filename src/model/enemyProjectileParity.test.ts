@@ -93,7 +93,7 @@ it("snapshots a real interceptor Phaser's fixed reach without adding hull veloci
   expect(beam.kind).toBe("phaser");
   expect(beam.fired).toBe(false);
   expect(flight.shots).toHaveLength(0);
-  expect(beam.range).toBe(400);
+  expect(beam.range).toBe(WEAPON_REACH.enemy.phaser);
   const captured = {
     direction: { ...beam.direction },
     muzzle: { ...beam.muzzle },

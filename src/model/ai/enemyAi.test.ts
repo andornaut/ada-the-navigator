@@ -721,8 +721,10 @@ describe("enemy rules", () => {
         part.id === "engine" || part.id === "port" ? { ...part, hp: 0 } : part,
       ),
     };
-    const result = stepEnemy(definition, observation(legacy), legacy);
-    const healthy = stepEnemy(definition, observation(moving), moving);
+    // Ada is within every mount's reach.
+    const player = { x: 250, y: 0 };
+    const result = stepEnemy(definition, { ...observation(legacy), player }, legacy);
+    const healthy = stepEnemy(definition, { ...observation(moving), player }, moving);
     expect(result.velocity).toEqual(healthy.velocity);
     expect(result.effects).toEqual(healthy.effects);
     expect(result.state.firePhasesInitialized).toBe(true);
@@ -734,7 +736,7 @@ describe("enemy rules", () => {
     expect(wait).toBeGreaterThan(0);
     const ready = stepEnemy(
       definition,
-      { ...observation(result.state), dt: wait + 1e-6 },
+      { ...observation(result.state), dt: wait + 1e-6, player },
       result.state,
     );
     expect(ready.fire.map(({ hardpointId }) => hardpointId)).toContain("port");
@@ -1016,39 +1018,40 @@ describe("enemy ship physics and hull rotation", () => {
         sizeRatio: definition.sizeRatio,
       };
     };
+    const reach = WEAPON_REACH.enemy;
     expect(pick("swarm")).toEqual({
       behaviour: "swarm",
-      engagement: 400,
+      engagement: reach.laser,
       hp: 2,
       sizeRatio: ENEMY_SIZE_RATIOS.swarm,
     });
     expect(pick("fighter")).toEqual({
       behaviour: "hitAndRun",
-      engagement: 400,
+      engagement: reach.laser,
       hp: 4,
       sizeRatio: ENEMY_SIZE_RATIOS.fighter,
     });
     expect(pick("interceptor")).toEqual({
       behaviour: "strafe",
-      engagement: 400,
+      engagement: reach.phaser,
       hp: 3,
       sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
     });
     expect(pick("retaliator")).toEqual({
       behaviour: "chase",
-      engagement: 350,
+      engagement: reach.heavyMissile,
       hp: 8,
       sizeRatio: ENEMY_SIZE_RATIOS.retaliator,
     });
     expect(pick("frigate")).toEqual({
       behaviour: "siege",
-      engagement: 400,
+      engagement: reach.laser,
       hp: 10,
       sizeRatio: ENEMY_SIZE_RATIOS.frigate,
     });
     expect(pick("capital")).toEqual({
       behaviour: "siege",
-      engagement: 400,
+      engagement: reach.laser,
       hp: 18,
       sizeRatio: ENEMY_SIZE_RATIOS.capital,
     });

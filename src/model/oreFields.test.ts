@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { enemyCatalog, fightingRange } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
 import { ORE_FIELDS, PLATFORM_GUARDS } from "../data/galaxyFeatures.ts";
@@ -337,9 +337,10 @@ describe("platform", () => {
     }
   });
 
-  it("fires only within its 400 engagement range and never pursues", () => {
-    expect(fly(385, 2).shots.length).toBeGreaterThan(0);
-    const far = fly(420, 2);
+  it("fires only within its engagement range and never pursues", () => {
+    const range = fightingRange(definition);
+    expect(fly(range - 15, 2).shots.length).toBeGreaterThan(0);
+    const far = fly(range + 20, 2);
     expect(far.shots).toEqual([]);
     expect(far.state.position).toEqual({ x: 0, y: 0 });
   });
