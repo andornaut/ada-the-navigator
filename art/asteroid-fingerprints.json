@@ -1,7 +1,7 @@
 {
   "contract": "82c76c79ffa2620df4634f297eec2c7188dd9e699a3635f83d96b8ef544b6f19",
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierignore": "348d10f6b781d68b94e0cda6cc5336dfe7a125b2aaf125c9233497e394cc7be0",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
@@ -14,7 +14,7 @@
     "art/tools/ore.ts": "a19eca14db6c976059ab4a6a471624dfd36b200a7eaa10f8afd5f2e556929942",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",

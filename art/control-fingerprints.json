@@ -1,7 +1,7 @@
 {
   "contract": "8d0b445772c9a6020b68b40520b67d4b762d05addd31486af7729199d27112e1",
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/chibi-controls/ui-button-primary.json": "0c0a0463c8f68e5793a177d929689ef1beb64f01eb25a2dfc668811b2c0feb5a",
@@ -14,7 +14,7 @@
     "art/sources/chibi-controls/ui-settings-card.png": "ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a",
     "art/tools/controls.ts": "f94dcc7747cdc578b6b61a696e972d1aa82011b68ba98a56ee560fca0b9b99de",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4"
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93"
   },
   "outputs": {
     "public/art/ui/sprites/ui-button-primary.json": "a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473",

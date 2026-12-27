@@ -4,7 +4,7 @@
     "weapons": "d8b81da377bea6de904bfd4996ea7c1cc83c646a4061ef966327a3b507680195"
   },
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/tools/capital-tops.ts": "bf872d0acdfc9026eb09e6d52b8f98f44e70070cd1ecd62c8caa1ac46b2a178d",
@@ -37,8 +37,8 @@
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "art/tools/weapon-solids.ts": "b9690f7b63240938e5d88ec53f2366219d51aaac97d6d92dbfb11cc7d45f190d",
     "art/weapons-check.ts": "b62c2c63b974d9877448f023d0a9c33a4f490164bf44022f67a1e1b993f95f72",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
-    "package.json": "76347973ccc46b79a0ce3ea8e7a38d3f3b400e0ea4e68c25a501a86e1b827e95",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
+    "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "a5c845afff2c0d458d9c249cbeccf8e855f037e9f8ba170adcbc20c4706dd87c",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",

@@ -9,7 +9,7 @@
     "whirlpool": "36f295e6c2232a4d6e4f3e79412fcf8888b693cc6bc4ae659353f69ec65d8916"
   },
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/tools/galaxy-previews.ts": "332e9b93ef356bc7a14f5602dc613ed2894392b4b5255cbc54f012a4810b432f",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
@@ -20,7 +20,7 @@
     "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "public/art/andromeda/saucer-station-sheet.svg": "2c1617d0225701ab7443d109236f4289279c09979382fe2c386d3aad44bfaba4",
     "public/art/cartwheel/wheel-hub-sheet.svg": "eb92e94851f6b0630c22970628ee1a1d3a17272393d86046291be0fbefb74089",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",

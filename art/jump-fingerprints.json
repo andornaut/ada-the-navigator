@@ -4,7 +4,7 @@
     "jump": "5a49d748ecae5c75fa482a6627871d5beb9056a6b4a5134d507c714b8e4c3287"
   },
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
@@ -27,8 +27,8 @@
     "art/tools/ship-poses.ts": "0b0a886abeddf7905b2d4a5ae4d463103cdf1b3cfe4913abbeddb2cec4fcd4cf",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
-    "package.json": "76347973ccc46b79a0ce3ea8e7a38d3f3b400e0ea4e68c25a501a86e1b827e95",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
+    "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "a5c845afff2c0d458d9c249cbeccf8e855f037e9f8ba170adcbc20c4706dd87c",
     "public/art/manifest.json": "d102225aaad1d0c15f0ba8b38ced500c7c93b623a07a72cd7d0c452de09a1258",

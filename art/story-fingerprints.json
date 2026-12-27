@@ -4,7 +4,7 @@
     "story": "011d8c86911f133fb65b74363dd8aaa1caefbf143ea3a75dff94e913b7ce661f"
   },
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/walker-ada-idle.png": "f2a94d0b0c7bb6872755c9b04787fc6bf06f4637216e579a46551239347d822d",
@@ -18,8 +18,8 @@
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/route-sky.ts": "d53de46230d156b05c0ec6a05b8a789703371f6ba1d42c5126cc73ff2d603ddb",
     "art/tools/storybook.ts": "b3d356392d3b478e2e50f68069ebb09a0630e7bcac18febfc1ee2f5fb67ae247",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
-    "package.json": "76347973ccc46b79a0ce3ea8e7a38d3f3b400e0ea4e68c25a501a86e1b827e95",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
+    "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "a5c845afff2c0d458d9c249cbeccf8e855f037e9f8ba170adcbc20c4706dd87c",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",

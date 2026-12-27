@@ -4,7 +4,7 @@
     "story-compositions": "162d14b72fe830e53b8f065324864ba2e3fb9085bb0c52a5ebc2689634b45c21"
   },
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/archie/backdrop-cabbagetown.png": "7227c371511c147f09599893a4d3a82ce957ef8a0bbb315f2008890ad5eca219",
@@ -45,8 +45,8 @@
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/story-composition-rows.ts": "d74aa8f8c86459b12cb26750e435825d7c4b6d4d4ad49ba5d8abd8c487b8731b",
     "art/tools/story-compositions.ts": "bf62a26a071b7710c7b827e019e6659ccd63fa3d61c8d829b676f94c838b52db",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
-    "public/art/manifest.json": "dbb069ac6f587f88ef006f3f9b9503d0bc282cdf31a7a15889a1ab1bc1bbf03c",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
+    "public/art/manifest.json": "d102225aaad1d0c15f0ba8b38ced500c7c93b623a07a72cd7d0c452de09a1258",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {

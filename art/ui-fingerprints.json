@@ -4,7 +4,7 @@
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
   "inputs": {
-    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
@@ -60,8 +60,8 @@
     "art/ui/icons/pause-press.svg": "f42dd873c384d41e8660565f572d80eac4ff16c3778291fde20333a1d0db550f",
     "art/ui/icons/pause.svg": "f56c65a658740a3d6a7816893b7619815fdc2e422adbd84c80db6830faa73e10",
     "art/ui/icons/shield.svg": "4ec4d6bbc9efbcd4d2bbfe7ff341c4fe99a30f1a57387ea2ef188473f8f3ecc6",
-    "package-lock.json": "d29541e5b29bd2cda0dc22142a2eb4c4465b32dcd50f105a28131d402295bbc4",
-    "package.json": "76347973ccc46b79a0ce3ea8e7a38d3f3b400e0ea4e68c25a501a86e1b827e95",
+    "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
+    "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/ui/sprites/icon-holodisk-24.json": "002458fc93fb43e1405eca18baf66e5012cb880a03c253629084c5a2b6280cf4",
@@ -118,7 +118,7 @@
     "src/ui/layout/shieldGeometry.test.ts": "31c758e46797b7b59be8861d0bbcc528ed0b3babb164043e2a521e0c9b9d97fb",
     "src/ui/layout/shieldGeometry.ts": "70362e64bb99a3171bdc0d74f9ac5affa0f9237b45967e7a1aa963c15f958922",
     "src/ui/layout/shipCard.test.ts": "2f9ae02e26fe09e809a6c8757c145f13c575d952ee9559472082ab3a635f19c2",
-    "src/ui/layout/shipCard.ts": "d0c30a499e449bb73a87af3c6eaf1b3e816fbf6f45083e6973c6c0d88be0d633",
+    "src/ui/layout/shipCard.ts": "2cd34d5345af5b63868ecd8f956817daf2906101b38872964f7dbdb049f57c4a",
     "src/ui/layout/shopCard.test.ts": "6bbb55d01f6c5d9ba3b98548141aa930c348182da8dad56f208033a9ce713265",
     "src/ui/layout/shopCard.ts": "8190a990e65cea18c93f3075baa8273f8102079a185264b12617e90fe7e8f268",
     "src/ui/layout/startScreen.test.ts": "f8cd71b31c02d90c2a6c4f3a3de2c1ac86c36de5752f4dfff1a49f0c59bf6167",
