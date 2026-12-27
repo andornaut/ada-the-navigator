@@ -1159,15 +1159,18 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   ([Enemy aim](#enemy-aim)), with its target in Ada's place. The exceptions are
   reach, where allies use Ada's, and the ally damage and fire rate multipliers
   below, which apply on top of the enemies' values.
+- **Roaming:** allies stay around Ada. An ally that fights never flies beyond the
+  roaming distance below from her: it drops a target that leaves it and returns to
+  its slot. It fires once its reach covers its target.
 - **Targets:** an ally never targets a capital, the flagship included, so Ada
   fights those herself. A stray ally shot that meets one still counts.
 - **`escort`:** escorts share a ring around Ada, their slot centres at least the
   ring margin below beyond her drawn ship and wider as more escorts join, so
   neighbouring escorts' drawn ships stay at least the escort gap below apart.
   Their slots sit at equal angles starting behind her and turn with her heading.
-  Each escort leaves its slot to intercept a drone within the intercept distance
+  Each escort leaves its slot to intercept a drone within the roaming distance
   below of her and returns to it.
-- **`chase` against turrets:** chases the nearest heavy that is not a capital and aims at its weapon
+- **`chase` against turrets:** chases the nearest heavy that is not a capital and is within the roaming distance of Ada, and aims at its weapon
   mounts, with hits damaging the hull. With none present, it takes an
   escort slot and fights as an escort.
 - **Whale:** a whale never fires and follows the whale follow distance behind
@@ -1184,9 +1187,9 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Ally fire                 | Laser                                                                  |
 | Ally damage multiplier    | 0.5 times an enemy's damage for the same weapon and level              |
 | Ally fire rate multiplier | 0.5 times an enemy's fire rate for the same weapon and level           |
-| Escort ring margin        | At least 60 world units beyond Ada's drawn ship                        |
+| Escort ring margin        | At least 120 world units beyond Ada's drawn ship                       |
 | Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
-| Escort intercept distance | 600 world units from Ada                                               |
+| Ally roaming distance     | 770 world units from Ada, about one screen width                       |
 | Whale follow distance     | 150 world units behind Ada                                             |
 | Whale gap                 | At least 16 world units between drawn whales                           |
 | Song reach                | 300 world units; 450 (half again as far) while the nursery whale flies |
