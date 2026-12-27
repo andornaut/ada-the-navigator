@@ -344,7 +344,10 @@ Mining Freighter beside a large rock, six frames 300 ms apart. `ship-motion`
 releases an engaged swarm craft hidden behind a large rock in a roomy Sunflower
 field as it clears its line of fire, keeps its nose on Ada through a brief loss
 of sight and fires, fifteen frames 300 ms apart. `resources` captures the Stardust and ore pickups on a
-dark and a light field and every UI view that draws their icons. `jobs-board`
+dark and a light field and every UI view that draws their icons. `claim-allies-<view>`
+(views `720x360` and `874x402-notch`) takes Mica and Pip in the Captain Claim fight: the jump in, their
+slots, the fight, the arrival and farewell lines, the jump out and the hub with and without Mica's
+ship. `claim-talk-<view>` takes each page of the talk that charts the carrier. `jobs-board`
 opens the hub's Jobs pane on a full board (a held job, the mining contract, a
 posted lead and three offers) beside its unfunded projects at 720x360 and
 1280x720, and fails when the pane shows other than the first four rows or clips

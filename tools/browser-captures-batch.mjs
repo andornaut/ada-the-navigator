@@ -74,7 +74,7 @@ const [
   { flightEncounterSeed, flightWorldContext, periodicWorldGrid, worldCellAt, worldCellKey },
   { GAME_AREA },
   { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP },
-  { visitCartwheelHubFixture },
+  { completeCartwheelHubIntroductionFixture, visitCartwheelHubFixture },
   { worldNearestSettlerStation },
   { jumpStepAt, readQuantumJump },
   { default: quantumJumpData },
@@ -134,6 +134,9 @@ const [
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", import.meta.url));
 
 const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta.url));
+const { CARTWHEEL_CLAIM, CLAIM_ALLY_COPY } = await import(
+  new URL("../src/data/capitalBosses.ts", import.meta.url)
+);
 const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
 const { CARTWHEEL_STORY_SHIPS } = await import(
   new URL("../src/data/storyShips.ts", import.meta.url)
@@ -10624,7 +10627,190 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Mica and Pip in the Captain Claim fight (gameplay/ships.md "Cartwheel allies"), at 720x360
+  // (claim-allies-720x360) or on the notched phone (claim-allies-874x402-notch): the jump in, the
+  // escort slots under power, the fight 2 seconds on, the arrival and farewell lines, the jump out
+  // and the hub with and without Mica's ship. claim-talk-<view> takes every page of the talk that
+  // charts the carrier, and fails if one scrolls.
+  const CLAIM = CARTWHEEL_CLAIM.id;
+  const REST = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+  /** Cartwheel with Mica's talk open, played there from the hub, the carrier charted by it. */
+  function claimTalkModel() {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state, { prologueSeen: true, started: true, unlocked: ALL });
+    model.state.economy.levels.shield = 3;
+    model.state.progress[2].opened = true;
+    model.state.progress[5].stage = 3;
+    model.startGalaxy(2);
+    const hub = visitCartwheelHubFixture(CONTENT, model);
+    completeCartwheelHubIntroductionFixture(model);
+    const flight = model.state.flight;
+    const [first, second] = CONTENT.tuning.miningMilestones;
+    const talk = () => {
+      model.interact();
+      model.choose("continue");
+    };
+    const visit = ({ x, y }) => {
+      flight.player = { x, y };
+      flight.velocity = { x: 0, y: 0 };
+      model.step(0.001, REST);
+    };
+    flight.cargo = first;
+    talk();
+    flight.time = flight.storyScene.at + CARTWHEEL_STORY_SHIPS.scenes.blocked.duration;
+    model.step(0.001, REST);
+    model.choose("continue");
+    visit(hub);
+    flight.cargo = second - first;
+    talk();
+    visit(flight.objects.find(({ id }) => id === "miner"));
+    model.interact();
+    assert.equal(model.state.dialogue?.context, "miner", "Mica's talk opens");
+    assert.equal(model.state.progress[2].claim?.phase, "active", "The talk charts the carrier");
+    return model;
+  }
+  /** The fight as the carrier engages Ada, both allies just arrived. */
+  function claimFightModel() {
+    const model = claimTalkModel();
+    model.choose("continue");
+    const flight = model.state.flight;
+    asLaterFlight(flight);
+    const { site } = model.state.progress[2].claim;
+    flight.player = { x: site.x + 300, y: site.y };
+    for (let step = 0; step < 600 && !flight.claimAllies?.allies.length; step++) {
+      model.step(0.01, REST);
+    }
+    assert.deepEqual(
+      flight.claimAllies?.allies.map(({ id }) => id),
+      ["mica", "pip"],
+      "Both allies join as the carrier engages",
+    );
+    return { flight, model };
+  }
+  const heard = (model, ...moments) =>
+    model.state.seenConversations.push(...moments.map((moment) => `${CLAIM}:${moment}`));
+  async function openClaim({ insets, viewport }, name, live, model) {
+    await open(canonical(model, name), { live, viewport });
+    if (insets) {
+      await ctx.phoneInsets();
+    }
+    return ctx.page();
+  }
+  async function claimAllies(view) {
+    const nameOf = (moment) => `claim-allies-${moment}-${sizeName(view.insets, view.viewport)}`;
+    const held = async (moment, model) => {
+      await openClaim(view, nameOf(moment), false, model);
+      await settle();
+      await ctx.pageShot(`${nameOf(moment)}.png`);
+    };
+    const line = async (moment, model) => {
+      const page = await openClaim(view, nameOf(moment), true, model);
+      await page.clock.resume();
+      const [{ text }] = CLAIM_ALLY_COPY[moment];
+      await page.locator(".ada-conversation-line:visible").filter({ hasText: text }).waitFor();
+      await pauseClock(page);
+      await ctx.pageShot(`${nameOf(moment)}.png`);
+    };
+    const jumping = 0.4;
+    const arrived = claimFightModel();
+    for (const ally of arrived.flight.claimAllies.allies) {
+      ally.jumpAge = jumping;
+    }
+    await held("jump-in", arrived.model);
+    for (const ally of arrived.flight.claimAllies.allies) {
+      Object.assign(ally, { facing: { x: -1, y: 0 }, jumpAge: 10, velocity: { x: -150, y: 0 } });
+    }
+    await held("slots", arrived.model);
+    const fight = claimFightModel();
+    for (let step = 0; step < 120; step++) {
+      fight.model.step(1 / 60, { ...REST, move: { x: 0, y: 1 } });
+    }
+    await held("fight", fight.model);
+
+    const greeting = claimFightModel();
+    heard(greeting.model, "approach");
+    await line("arrival", greeting.model);
+
+    const { flight, model } = claimFightModel();
+    heard(model, "approach", "arrival", "resolved");
+    const carrier = flight.objects.find(({ id }) => id === CLAIM);
+    flight.shots = [
+      {
+        damage: 1e6,
+        enemy: false,
+        hitIds: flight.objects.filter((object) => object !== carrier).map(({ id }) => id),
+        id: "capture:claim",
+        life: 1,
+        piercing: false,
+        velocity: { x: 0, y: 0 },
+        x: carrier.x,
+        y: carrier.y,
+      },
+    ];
+    model.step(1e-6, REST);
+    assert.equal(model.state.progress[2].claim.phase, "resolved", "The carrier is destroyed");
+    withoutEnemies(flight);
+    flight.shots = [];
+    flight.mines = [];
+    for (const ally of flight.claimAllies.allies) {
+      ally.jumpAge = 10;
+    }
+    await line("farewell", model);
+    const departures = flight.claimAllies.allies.map(({ facing, id, x, y }) => ({
+      age: jumping,
+      facing,
+      id,
+      x,
+      y,
+    }));
+    flight.claimAllies = { allies: [], departures };
+    await held("jump-out", model);
+
+    await inTurn(["with", "without"], async (mica) => {
+      const hub = claimFightModel();
+      withoutEnemies(hub.flight);
+      hub.flight.shots = [];
+      beside(hub.flight, located(hub.model, "hub"), { x: -150, y: -10 });
+      if (mica === "with") {
+        delete hub.flight.claimAllies;
+      } else {
+        hub.flight.claimAllies.allies.forEach((ally, index) =>
+          Object.assign(ally, at(hub.flight, { x: 60, y: index ? 90 : -90 }), { jumpAge: 10 }),
+        );
+      }
+      await held(`hub-${mica}-mica`, hub.model);
+    });
+  }
+  async function claimTalk(view) {
+    const name = `claim-talk-${sizeName(view.insets, view.viewport)}`;
+    const page = await openClaim(view, name, true, claimTalkModel());
+    await page.clock.resume();
+    const card = page.locator('[data-dialog="conversation"]');
+    await card.waitFor({ state: "visible" });
+    const next = card.locator('[data-dialogue-edge="end"] button >> visible=true');
+    const readOn = async (index) => {
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`${name}-${index}.png`);
+      assert.deepEqual(await overflowing(card), [], `Talk page ${index} fits its card`);
+      if (index < 12 && (await next.count()) > 0) {
+        await next.click();
+        await readOn(index + 1);
+      }
+    };
+    await readOn(1);
+  }
+
   return {
+    ...Object.fromEntries(
+      STATION_TALK_VIEWS.flatMap((view) => {
+        const size = sizeName(view.insets, view.viewport);
+        return [
+          [`claim-allies-${size}`, () => claimAllies(view)],
+          [`claim-talk-${size}`, () => claimTalk(view)],
+        ];
+      }),
+    ),
     "ada-0602-galaxy-warp": () => galaxyWarp(),
     "ada-0603-warp-landmarks": () => galaxyWarp(true),
     "ada-0388-polish": polish0388,
