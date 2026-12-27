@@ -1,6 +1,6 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
 import { CALF } from "../../../data/activities.ts";
-import { enemyDefinition } from "../../../data/enemyCatalog.ts";
+import { enemyDefinition, enemyFireInterval } from "../../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
 import type { Vec } from "../../../data/types.ts";
 import { distance } from "../../../lib/index.ts";
@@ -215,15 +215,16 @@ export function stepPhantomAllies(
       };
     }
     if (target && !ally.fireIn) {
-      shots.push({
+      const shot: AllyFire = {
         ally: ally.id,
         from: { x: ally.x, y: ally.y },
         level: 2,
         target: { x: target.x, y: target.y },
         velocity: { ...ally.velocity },
         weapon: "laser",
-      });
-      ally.fireIn = T.allyFireSeconds;
+      };
+      shots.push(shot);
+      ally.fireIn = enemyFireInterval(flight.galaxy, shot);
     }
   }
   return shots;

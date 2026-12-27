@@ -14,7 +14,6 @@ import {
 import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS, type ForwardGuns } from "./enemyNavigation.ts";
 import {
-  bossFireRate,
   enemySharedMountRate,
   HEAVY_SIGNATURES,
   HOSTILE_STATION_SIGNATURE,
@@ -1017,7 +1016,7 @@ export const FLAGSHIP_PART_HP = 18;
 
 /**
  * Seconds between attack starts, including any warning already inside the weapon cycle. A
- * shared weapon fires at the galaxy pair's share of Ada's rate at its level on every mount.
+ * shared weapon fires at the galaxy's share of Ada's rate at its level, on an enemy or an ally.
  */
 export function enemyFireInterval(
   galaxy: GalaxyNumber,
@@ -1138,8 +1137,7 @@ export function mountedEnemyDefinition(
     };
     const withCadence = (fire: FireProfile): FireProfile => ({
       ...fire,
-      interval:
-        enemyFireInterval(galaxy, fire) / bossFireRate(route, archetype, shipId, fire.weapon),
+      interval: enemyFireInterval(galaxy, fire),
     });
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {

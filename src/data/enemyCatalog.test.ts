@@ -22,12 +22,7 @@ import {
   PHANTOM_FLAGSHIP_ID,
   type WeaponMounts,
 } from "./enemyCatalog.ts";
-import {
-  bossFireRate,
-  HEAVY_SIGNATURES,
-  PLATFORM_SIGNATURE,
-  SHARED_MOUNT_RATES,
-} from "./enemySignatures.ts";
+import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enemySignatures.ts";
 import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
@@ -243,7 +238,7 @@ describe("enemy shot speed, fire rate and reach", () => {
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
   });
 
-  it("halves the fire rate of the six bosses' Heavy Missiles and of no other mount", () => {
+  it("fires every mount of the six bosses at their galaxy's rate", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id],
       [3, WHIRLPOOL_CAPITAL_BOSS.id],
@@ -253,28 +248,17 @@ describe("enemy shot speed, fire rate and reach", () => {
       [6, PHANTOM_FLAGSHIP_ID],
     ] as const;
     for (const [galaxy, id] of bosses) {
-      const divided = (shipId: string) =>
-        enemyDefinition(galaxy, "capital", shipId).hardpoints.flatMap((part) =>
-          part.kind === "weapon"
-            ? [
-                {
-                  rate: enemyFireInterval(galaxy, part.fire) / part.fire.interval,
-                  weapon: part.fire.weapon,
-                },
-              ]
-            : [],
-        );
-      expect(new Set(divided("other").map(({ rate }) => rate))).toEqual(new Set([1]));
-      const mounts = divided(id);
+      const mounts = enemyDefinition(galaxy, "capital", id).hardpoints.flatMap((part) =>
+        part.kind === "weapon" ? [part.fire] : [],
+      );
       expect(mounts.length).toBeGreaterThan(3);
-      for (const { rate, weapon } of mounts) {
-        expect(rate, `${id} ${weapon}`).toBeCloseTo(weapon === "heavyMissile" ? 0.5 : 1, 9);
+      for (const fire of mounts) {
+        expect(fire.interval, `${id} ${fire.weapon}`).toBe(enemyFireInterval(galaxy, fire));
       }
       const heavy = mounts.filter(({ weapon }) => weapon === "heavyMissile");
       const carries = id === NEEDLE_CADENCE.id || id === CARTWHEEL_CLAIM.id;
       expect(heavy, id).toHaveLength(carries ? 2 : 0);
     }
-    expect(bossFireRate(ROUTE_POSITION[2], "frigate", CARTWHEEL_CLAIM.id, "heavyMissile")).toBe(1);
   });
 
   it("gives every current enemy a fighting range of 400, its longest weapon reach", () => {

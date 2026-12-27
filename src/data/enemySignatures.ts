@@ -122,26 +122,9 @@ export function namedCapitalBoss(position: RoutePosition, shipId: string): boole
   return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`);
 }
 
-/** The six bosses' Heavy Missiles fire at this share of an ordinary ship's rate. */
-const BOSS_HEAVY_MISSILE_RATE = 0.5;
-
-/** The number a ship divides the interval of a mount with `weapon` by, or 1 for other ships. */
-export function bossFireRate(
-  position: RoutePosition,
-  archetype: string,
-  shipId: string,
-  weapon: EnemyWeapon,
-): number {
-  return archetype === "capital" &&
-    weapon === "heavyMissile" &&
-    Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`)
-    ? BOSS_HEAVY_MISSILE_RATE
-    : 1;
-}
-
 /**
- * Every enemy shared-weapon mount, fixed front guns included, fires at this fraction of Ada's
- * rate for the same weapon at the same level, by route position (gameplay/ships.md "Enemy
+ * Every enemy and ally shared-weapon mount, fixed front guns included, fires at this fraction of
+ * Ada's rate for the same weapon at the same level, by route position (gameplay/ships.md "Enemy
  * weapons").
  */
 export const SHARED_MOUNT_RATES = {
