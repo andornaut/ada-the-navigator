@@ -44,7 +44,6 @@ const GALAXIES: Readonly<Record<string, GalaxyNumber>> = {
   [WHIRLPOOL_CAPITAL_BOSS.id]: 3,
 };
 const BOSSES = [...BOSS_ESCORTS].map(([id, sizes]) => ({ galaxy: GALAXIES[id]!, id, ...sizes }));
-const WITH_WAVES = BOSSES.filter(({ waves }) => waves.length > 0);
 
 /** Ada at the origin of an empty flight, fighting the boss `away` to her right. */
 function fight(id: string, away = 250, seed = 977) {
@@ -136,7 +135,7 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight).map(({ id }) => id)).toEqual(rest.map(({ id }) => id));
   });
 
-  it.each(WITH_WAVES)("leave $id wave by wave, one at a time", ({ id, waves }) => {
+  it.each(BOSSES)("leave $id wave by wave, one at a time", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     setHull(boss, full * (waves[0]!.hull + 0.01));
     step(flight);
@@ -165,7 +164,7 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight)).toEqual([]);
   });
 
-  it.each(WITH_WAVES)("send no wave of $id again once its hull has recovered", ({ id, waves }) => {
+  it.each(BOSSES)("send no wave of $id again once its hull has recovered", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     for (const { hull, ships } of waves) {
       setHull(boss, full * (hull - 0.01));
@@ -185,7 +184,7 @@ describe("a boss's escorts", () => {
     }
   });
 
-  it.each(WITH_WAVES)("launch $id's first wave past its opening group", ({ id, waves }) => {
+  it.each(BOSSES)("launch $id's first wave past its opening group", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     const opening = openingEscorts(CONTENT, flight, boss);
     flight.objects.push(...opening);
@@ -194,7 +193,7 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight)).toHaveLength(opening.length + waves[0]!.ships);
   });
 
-  it.each(WITH_WAVES)(
+  it.each(BOSSES)(
     "start each wave of $id whole at its far edge, clear of rocks",
     ({ galaxy, id, waves }) => {
       const { boss, flight, full } = fight(id);
@@ -269,7 +268,7 @@ describe("a boss's escorts", () => {
     expect(launched(250, ({ enemy }) => Object.assign(enemy!, { disabled: true }))).toBe(false);
   });
 
-  it.each(WITH_WAVES)("of $id hold fire for the launch grace, then fire", ({ id }) => {
+  it.each(BOSSES)("of $id hold fire for the launch grace, then fire", ({ id }) => {
     const { boss, flight, full } = fight(id);
     setHull(boss, full * 0.45);
     step(flight);
@@ -314,7 +313,7 @@ describe("a boss's escorts", () => {
     expect(passed).toBe(true);
   });
 
-  it.each(WITH_WAVES)("launch clear of the hull of $id at every heading", ({ id, waves }) => {
+  it.each(BOSSES)("launch clear of the hull of $id at every heading", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     // Straight down the screen from the boss, so the wave leaves at its top, where hulls stand tall.
     flight.player = { x: boss.x + 180, y: boss.y + 180 };

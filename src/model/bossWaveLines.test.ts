@@ -35,6 +35,7 @@ const BOSSES: readonly {
   /** The heading in gameplay/player-copy.md that holds the line. */
   section: string;
 }[] = [
+  { galaxy: 1, id: SUNFLOWER_CAPITAL_BOSS.id, section: "## Captain Tally and Hammer" },
   {
     galaxy: 3,
     id: WHIRLPOOL_CAPITAL_BOSS.id,
@@ -49,7 +50,7 @@ const WAVES = BOSSES.flatMap((boss) =>
   BOSS_ESCORTS.get(boss.id)!.waves.map((_, index) => ({ ...boss, wave: index + 1 })),
 );
 
-const lineOf = (id: string) => BOSS_ESCORTS.get(id)!.waveLine!;
+const lineOf = (id: string) => BOSS_ESCORTS.get(id)!.waveLine;
 const bossOf = (model: GameModel, id: string) =>
   model.state.flight!.objects.find((object) => object.id === id)!;
 
@@ -189,6 +190,5 @@ describe("a boss's wave line", () => {
       const said = markdownSection(copy, section).replace(/\n {2}/gu, " ");
       expect(said).toContain(`\n- Wave launch, ${name}: "${text}"\n`);
     }
-    expect(BOSS_ESCORTS.get(SUNFLOWER_CAPITAL_BOSS.id)!.waveLine).toBeUndefined();
   });
 });
