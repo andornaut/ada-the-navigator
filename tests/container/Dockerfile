@@ -1,7 +1,7 @@
-ARG NODE_VERSION=24.24.0
+ARG NODE_VERSION=26.15.1
 
 # The source toolchain provides Node, ShellCheck and the non-root check user.
-FROM node:${NODE_VERSION}@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624 AS toolchain
+FROM node:${NODE_VERSION}-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be AS toolchain
 
 COPY --from=koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 /bin/shellcheck /usr/local/bin/shellcheck
 

@@ -6,8 +6,7 @@ game-kit. The [source architecture](../../src/README.md) describes how the game 
 
 ## Run locally
 
-Use Node.js 24.24.0 from [`.nvmrc`](../../.nvmrc). The package also supports Node.js 26 starting
-at 26.12.0.
+Use Node.js 26.15.1 from [`.nvmrc`](../../.nvmrc), or a later 26 release.
 
 ```bash
 npm ci --ignore-scripts && \

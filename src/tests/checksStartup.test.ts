@@ -65,7 +65,7 @@ function attempt(scenario: string) {
     ].join("\n"),
     { mode: 0o755 },
   );
-  writeFileSync(join(project, ".nvmrc"), "v24.24.0\n");
+  writeFileSync(join(project, ".nvmrc"), "v26.15.1\n");
   writeFileSync(join(project, "package.json"), '{"private":true,"type":"module"}\n');
   writeFileSync(join(project, ".gitignore"), ".check-results/\n");
   execFileSync("git", ["init", "--quiet", "--initial-branch", "main"], { cwd: project });

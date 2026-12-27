@@ -9,7 +9,7 @@ Summaries of the decisions behind this page:
 - **Stack:** Phaser 4, TypeScript and Vite.
 - **Hosting:** Cloudflare Workers static assets, no Worker script (`cloudflare.config.ts`).
 - **Targets:** landscape phone browsers with twin touch joysticks, and desktop browsers with keyboard controls.
-- **Tooling:** Node 24.24.0, Vitest, ESLint with the shared house rules, Prettier, markdownlint, Dependabot, and the Test and AI attributions workflows.
+- **Tooling:** Node 26.15.1, Vitest, ESLint with the shared house rules, Prettier, markdownlint, Dependabot, and the Test and AI attributions workflows.
 
 ## Site
 
