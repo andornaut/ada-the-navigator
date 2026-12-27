@@ -124,7 +124,7 @@ describe("actual projectile launch integration", () => {
     ally.velocity = { x: 40, y: 90 };
     stepFlight(CONTENT, 0.001, idle, flight);
     const shot = flight.shots.find((shot) => !shot.enemy)!;
-    expect(shot).toBeDefined();
+    expect(shot).toMatchObject({ ally: true });
     // Without the ally's velocity, the shot flies at an ally's Laser speed.
     const speed = definitionSpeed(npcWeaponAt("laser", enemyWeaponLevel(flight.galaxy)));
     expect(

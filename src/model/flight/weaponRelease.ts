@@ -87,6 +87,7 @@ export function releaseFriendlyVolley(
   viewportWidth: number,
   flight: FlightState,
   events: FlightEvent[],
+  shooter: "ada" | "ally" = "ada",
 ): PlayerVolley {
   const volley = planPlayerVolley(definition, {
     aim,
@@ -100,6 +101,7 @@ export function releaseFriendlyVolley(
   for (const { delay, ...projectile } of volley.projectiles) {
     const shot: Shot = {
       ...projectile,
+      ...(shooter === "ally" ? { ally: true } : {}),
       effectFamily: family,
       enemy: false,
       hitIds: [],

@@ -676,13 +676,24 @@ export function createEnemy(
   };
 }
 
+/** A retaliator that no attack on it or its spawn group has provoked: it is neutral to Ada. */
+export function unprovoked(state: EnemyState): boolean {
+  return (
+    state.archetype === "retaliator" &&
+    !state.engaged &&
+    !state.provocationCued &&
+    state.hitAt === undefined
+  );
+}
+
 /**
  * Contacts on any part damage the hull. A hit engages the ship, wakes a returning ship that is
- * not fleeing, records its age and tells it where Ada was, `from`, as last seen there.
+ * not fleeing, records its age and tells it where Ada was, `from`, as last seen there. A hit that
+ * does not provoke only damages.
  */
 export function damageEnemy(
   definition: EnemyDefinition,
-  hit: { amount: number; from?: Point; hardpointId: string | null },
+  hit: { amount: number; from?: Point; hardpointId: string | null; provokes?: boolean },
   state: EnemyState,
 ): EnemyState {
   if (
@@ -697,8 +708,7 @@ export function damageEnemy(
   return {
     ...state,
     disabled: false,
-    ...engagement(hit.from, state),
-    hitAt: state.age,
+    ...(hit.provokes === false ? {} : { ...engagement(hit.from, state), hitAt: state.age }),
     hp: Math.max(definition.hullFloor ?? 0, state.hp - hit.amount),
   };
 }
@@ -1633,10 +1643,12 @@ export function stepEnemy(
   } else {
     next.lastSeenAge += context.dt;
   }
+  // A neutral ship has no fight to flee, and fleeing one would leave it hostile.
   const morale =
-    packFlee ||
-    (definition.morale.individualHpRatio > 0 &&
-      state.hp / definition.hp <= definition.morale.individualHpRatio);
+    !unprovoked(state) &&
+    (packFlee ||
+      (definition.morale.individualHpRatio > 0 &&
+        state.hp / definition.hp <= definition.morale.individualHpRatio));
   if (
     !retreatActive(next) &&
     retreatReady(definition, next) &&

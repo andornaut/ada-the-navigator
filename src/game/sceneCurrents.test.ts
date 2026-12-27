@@ -15,9 +15,15 @@ import {
   worldNearestOnCurrent,
 } from "../model/currents.ts";
 import { createUnpopulatedFlight } from "../model/flight/index.ts";
+import type { FlightState } from "../model/types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext, wrapPoint } from "../model/world/index.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
-import { drawCurrents, drawWhirlpoolProjects, type WorldContext } from "./sceneWorld.ts";
+import {
+  drawCurrents,
+  drawStoryShips,
+  drawWhirlpoolProjects,
+  type WorldContext,
+} from "./sceneWorld.ts";
 
 vi.mock("phaser", () => ({
   Math: {
@@ -169,4 +175,36 @@ it("lines the whales' current on the flight's chart with buoys", () => {
   // One world side away, the same buoys stand beside Ada.
   flight.player = { ...flight.player, x: flight.player.x + world.worldSide! };
   expect(drawn()).toHaveLength(placed.length);
+});
+
+it("leaves Mica's ship out of the hub's while it flies with Ada", () => {
+  const drawn = (claimAllies?: { allies: { id: string }[] }) => {
+    const get = vi.fn();
+    const ink = {
+      fillStyle: vi.fn(),
+      fillTriangle: vi.fn(),
+      lineStyle: vi.fn(),
+      strokeTriangle: vi.fn(),
+    };
+    drawStoryShips(
+      {
+        craftArt: { get },
+        ink,
+        model: { state: { progress: { 2: { donated: {}, revealed: [], stage: 3 } } } },
+        palette: {},
+        project: (at: Vec) => at,
+        storyNoses: {},
+      } as unknown as WorldContext,
+      {
+        claimAllies,
+        galaxy: 2,
+        objects: [{ id: "hub", kind: "destination", x: 0, y: 0 }],
+        time: 0,
+      } as unknown as FlightState,
+    );
+    return get.mock.calls.flat();
+  };
+  const moored = drawn();
+  expect(moored).toContain("miner");
+  expect(drawn({ allies: [{ id: "mica" }] })).toEqual(moored.filter((craft) => craft !== "miner"));
 });

@@ -167,6 +167,8 @@ export interface Shot extends Vec {
   id: string;
   velocity: Vec;
   enemy: boolean;
+  /** An ally fired it, so it never provokes a retaliator. */
+  ally?: true;
   life: number;
   piercing: boolean;
   hitIds: string[];

@@ -37,6 +37,7 @@ export {
   stepEnemy,
   strafeLimited,
   type TacticState,
+  unprovoked,
   type VelocitySample,
   viewEdgeDistance,
   type ViewExtent,

@@ -1086,6 +1086,7 @@ export function stepFlight(
           viewportWidth,
           flight,
           events,
+          "ally",
         );
       }
     }

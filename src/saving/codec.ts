@@ -2060,6 +2060,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
           vector(s.velocity) &&
           typeof s.id === "string" &&
           typeof s.enemy === "boolean" &&
+          (s.ally === undefined || (s.ally === true && !s.enemy)) &&
           typeof s.piercing === "boolean" &&
           (s.projectile === undefined ||
             ["bolt", "missile", "dot"].includes(String(s.projectile))) &&

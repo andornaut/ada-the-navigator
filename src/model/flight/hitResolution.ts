@@ -3,7 +3,13 @@ import { ENEMY_RECOVERY_DELAY } from "../../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { damageEnemy, enemyDefeated, type EnemyState, provokeEnemy } from "../ai/index.ts";
+import {
+  damageEnemy,
+  enemyDefeated,
+  type EnemyState,
+  provokeEnemy,
+  unprovoked,
+} from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { liveEnemy } from "../geography.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
@@ -49,12 +55,7 @@ function cueRetaliatorGroup(
   before: EnemyState,
   peers: readonly Retaliator[],
 ): void {
-  if (
-    before.archetype !== "retaliator" ||
-    before.provocationCued ||
-    before.hitAt !== undefined ||
-    before.engaged
-  ) {
+  if (!unprovoked(before)) {
     return;
   }
   if (
@@ -76,7 +77,10 @@ function cueRetaliatorGroup(
   recordProvocationPulse(flight, anchor);
 }
 
-/** Damages a hull or scenery, then resolves the shared combat outcome. */
+/**
+ * Damages a hull or scenery, then resolves the shared combat outcome. An ally's hit never provokes a
+ * retaliator or its group (gameplay/ships.md "Finale allies").
+ */
 export function hit(
   content: GameContent,
   amount: number,
@@ -84,7 +88,7 @@ export function hit(
   object: SpaceObject,
   flight: FlightState,
   events: FlightEvent[],
-  source: "attack" | "collision" = "attack",
+  source: "ally" | "attack" | "collision" = "attack",
 ): void {
   if (object.hp <= 0) {
     return;
@@ -95,10 +99,15 @@ export function hit(
     }
     const before = object.enemy;
     const definition = enemyEquipmentDefinition(flight.galaxy, before);
-    // A hit tells the ship where Ada is.
+    // A hit tells the ship where Ada is, but an ally's tells a retaliator nothing.
     const after = damageEnemy(
       definition,
-      { amount, from: flight.player, hardpointId: part },
+      {
+        amount,
+        from: flight.player,
+        hardpointId: part,
+        provokes: source !== "ally" || before.archetype !== "retaliator",
+      },
       before,
     );
     if (after === before) {
@@ -244,7 +253,7 @@ export function createHitResolution(
           ? { direction: { ...shot.velocity }, family: shot.effectFamily }
           : {}),
       });
-      hit(content, shot.damage, part, object, flight, events);
+      hit(content, shot.damage, part, object, flight, events, shot.ally ? "ally" : "attack");
       if (shot.blast !== undefined) {
         blast(content, shot.damage, shot.blast, at, object, flight, events);
       }

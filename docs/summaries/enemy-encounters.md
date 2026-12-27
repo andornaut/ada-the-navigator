@@ -78,5 +78,6 @@ and fight is in [flight and combat](flight-and-combat.md), and
   The flight holds them, so a save keeps them, and a save without them gains them at the next step
   of the fight (ada-0864, [Cartwheel allies](../../gameplay/ships.md#cartwheel-allies),
   [allies](../../src/model/cartwheel/allies/index.ts)).
-- No ally fights a retaliator that nothing has provoked, since a hit would turn its group on Ada
+- No ally fights a retaliator that nothing has provoked. A stray ally hit damages one but provokes
+  neither it nor its group, and a neutral retaliator does not flee, since fleeing ends hostile
   (ada-0864, [allies](../../src/model/phantom/allies/index.ts)).

@@ -301,9 +301,13 @@ it.each([true, false])(
     expect(allyIds(model)).toEqual(friends);
     expect(hearAllies(model)).toEqual([]);
 
-    model = relaunch(CONTENT, model.save());
+    const saved = model.save();
+    model = relaunch(CONTENT, saved);
     flight = model.state.flight!;
     expect(allyIds(model)).toEqual(friends);
+    const malformed = JSON.parse(saved);
+    malformed.flight.claimAllies.allies[0].radius = -1;
+    expect(restoreSave(malformed)).toBeNull();
     expect(model.state.achievements.allies).toEqual([]);
 
     carrier = capitalBossActor(flight, id)!;

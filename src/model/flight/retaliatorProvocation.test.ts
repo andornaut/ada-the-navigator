@@ -175,6 +175,23 @@ describe("retaliator provocation", () => {
     ]);
   });
 
+  it("is never provoked by an ally's hits, nor by the harm they do", () => {
+    const flight = encounter();
+    const struck = member(flight, "struck", "pack");
+    const peer = member(flight, "peer", "pack");
+    hit(CONTENT, struck.hp * 0.9, null, struck, flight, [], "ally");
+    expect(struck.hp).toBeLessThan(enemyCatalog.retaliator.hp / 5);
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    for (let step = 0; step < 200; step++) {
+      stepFlight(CONTENT, 0.1, idle, flight);
+    }
+    for (const { enemy } of [struck, peer]) {
+      expect(enemy).toMatchObject({ engaged: false, fleeing: false });
+      expect(enemy!.retreat).toBeUndefined();
+    }
+    expect(activeProvocationPulses(flight)).toEqual([]);
+  });
+
   it("accepts saves without cue bookkeeping and keeps a provoked group hostile after restore", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
