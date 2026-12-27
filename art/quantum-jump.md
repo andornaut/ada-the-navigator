@@ -133,10 +133,8 @@ jump. Draw each step bottom to top:
 3. The tunnel (`tunnel`, a `quantum-jump-tunnel` frame): outside the opening
    circle centred on the jump centre when the step has `iris`, else over the
    whole view. The opening's radius is `reach` times the view's half-diagonal,
-   or `radius` logical px. A 3 px `#dcc3f2` rim fills radii r to r + 3, and a
-   1 px `#8fe0f2` line sits at r + 5. The accepted rim is bolder: a 5 px
-   `#dcc3f2` rim fills radii r to r + 5 and a 3 px ink `#181425` ring radii
-   r + 5 to r + 8 ([handoff](polish-handoff.md)).
+   or `radius` logical px. A 5 px `#dcc3f2` rim fills radii r to r + 5 and a
+   3 px ink `#181425` ring radii r + 5 to r + 8.
 4. The `quantum-jump-glow` frame named by `glow`, centred on the jump centre.
 5. The warp ship (`ship`), centred on the jump centre, then its whitening:
    a white silhouette of the drawn ship at alpha `white`.
@@ -316,7 +314,7 @@ sheets are PNG.
 | In-between ramp     | `#1f1a38`, `#3a2f6b`, `#5f4fa3`, `#9b82d4`, `#dcc3f2` ([space palette](space-palette.md#in-between))                 |
 | Shimmer             | `#8fe0f2`                                                                                                            |
 | Iris rim, star arms | `#dcc3f2`                                                                                                            |
-| Iris outer line     | `#8fe0f2`                                                                                                            |
+| Iris outer ring     | `#181425`                                                                                                            |
 | Tunnel streaks      | `#dcc3f2`, `#8fe0f2`                                                                                                 |
 | Charge glow         | `#a8dcff`: for level g (1, 0.6, 0.2), a disc of alpha `120 g` and radius `24 + 9.23 g` logical px, blurred by 7.4 px |
 | Emergency           | `#e43b44`                                                                                                            |

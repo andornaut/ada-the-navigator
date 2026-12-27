@@ -144,13 +144,12 @@ between steps.
 - In, 300 ms: six 50 ms steps. Each draws the ally at `scale` (1.2, 1.1, 1.05,
   then 1) over its glow (`mid`, `mid`, `low`, `low`, then none) and the iris
   round it at `iris` times its display size (0.5 to 1.75): the
-  `quantum-jump.json` `iris` rim, 3 px `#dcc3f2` from that radius outward, and
-  its 1 px `#8fe0f2` line at that radius plus 5. The ally then shows as usual.
+  `quantum-jump.json` `iris` rim, 5 px `#dcc3f2` from that radius outward, and
+  its 3 px ink `#181425` ring round the rim. The ally then shows as usual.
 - In a rotation, an arriving ally starts its first step when the leaving
   ally's last step ends, 230 ms after the wave starts.
 - Allies leaving together share one bright step, so a rotation adds one flash
-  ([Flashing](quantum-jump.md#flashing)). On `#514955` the iris rim is 5.39:1
-  and its line 5.80:1.
+  ([Flashing](quantum-jump.md#flashing)). On `#514955` the iris rim is 5.39:1.
 - Reduced motion: no glow, stretch, whitening, star or iris. A leaving ally
   fades out linearly over `reducedMotion.fadeMs` 200 and an arriving one fades
   in over the same 200, at its usual size.
@@ -169,6 +168,5 @@ there.
 - White and cream hulls, blue glass and Pip's navy ring tell them from the
   [claim jumpers](heavies.md#cartwheel-claim-jumpers)' rust and ember. Neither
   craft has coral, threat red or ember in it.
-- The jump keeps its colours: the iris rim is 1.57:1 on the field and its line
-  1.69:1. They are a passing cue that carries no information, so they take no ink
-  edge; the keylined ally inside them is the signal.
+- The jump keeps its colours: the iris rim is 1.57:1 on the field, so its ink
+  ring (7.18:1) carries the edge.
