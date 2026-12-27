@@ -86,7 +86,7 @@
     "interceptor": {
       "durationMs": 500,
       "releaseMs": 160,
-      "flashWidth": 42.451,
+      "flashWidth": 37.357,
       "spread": 24,
       "reduced": {
         "durationMs": 390,

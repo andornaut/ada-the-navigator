@@ -24,17 +24,17 @@ the nine weapon tops.
 
 Spans are Ada widths from `src/data/enemyDimensions.ts`.
 
-| Class         | Design                                 | Span | Weapon and mounts                                            | Stage |
-| ------------- | -------------------------------------- | ---: | ------------------------------------------------------------ | ----: |
-| `swarm`       | Pincer drone                           |  0.8 | Laser, one flush nose port. One drive cone                   |     1 |
-| `fighter`     | Arrowhead                              |    1 | Multi-Laser, three flush ports. Two engine pods              |     1 |
-| `interceptor` | Twin boom                              |    1 | Phaser and Laser, one flush front port each. Two drive cones |     1 |
-| `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths      |     2 |
-| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles     |     2 |
-| `frigate`     | Shoulder frigate (4.35), Twin hull     |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others    |     3 |
-| `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere           |     4 |
-| Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states            |     5 |
-|               | `spread`, `lance`, `hopper`, `dome`    |      |                                                              |       |
+| Class         | Design                                 | Span | Weapon and mounts                                             | Stage |
+| ------------- | -------------------------------------- | ---: | ------------------------------------------------------------- | ----: |
+| `swarm`       | Pincer drone                           |  0.8 | Laser, one flush nose port. One drive cone                    |     1 |
+| `fighter`     | Arrowhead                              |    1 | Multi-Laser, three flush ports. Two engine pods               |     1 |
+| `interceptor` | Twin tail                              | 0.88 | Phaser and Laser, both ports in the nose tip. Two drive cones |     1 |
+| `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths       |     2 |
+| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles      |     2 |
+| `frigate`     | Shoulder frigate (4.35), Twin hull     |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others     |     3 |
+| `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere            |     4 |
+| Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states             |     5 |
+|               | `spread`, `lance`, `hopper`, `dome`    |      |                                                               |       |
 
 - Retaliators roll Manta gunship, Cargo Hauler and Mining Freighter with equal
   weight in every galaxy, so each of the three ships in every family. The two
@@ -130,23 +130,27 @@ Layers per class:
 | ------------ | ------------------ | ----: | ------: | -----: | ----------: | ---------: | -----: |
 | Pincer drone | `fleetSwarm`       |    56 |    24.5 |      1 |       31.33 |       34.3 |  17.15 |
 | Arrowhead    | `fleetFighter`     |    80 |      35 |      2 |       54.51 |      42.88 |  27.26 |
-| Twin boom    | `fleetInterceptor` |   128 |      56 |      2 |        58.6 |      42.88 |   29.3 |
+| Twin tail    | `fleetInterceptor` |   128 |      56 |      2 |          76 |      37.73 |     38 |
 
-The Twin boom is authored at Ada's span and heights (scale 1). `minFrame` 128
-keeps the interceptor's display size 56, its jet length and its destruction
-timings.
+The Twin tail is authored at 0.88 of Ada's span. `minFrame` 128 keeps the
+interceptor's display size 56, its jet length and its destruction timings. It is
+Ada's swept delta drawn longer, narrower and in enemy paint, so it stays apart from the fighter's narrow hull and engine pods.
 
-- Pod: a short hull in the deep tone (`deep`), 41 long and 14.8 wide, its deck
-  rising to 10.5 under a dark glass canopy (radii 7, 4.8 and 4, with the
-  violet-grey `saddle` glint on its lit cap) at station 9.
-- Booms: one per side at breadth 14 in the darker tail tone (`tail`), joined to
-  the pod by a stub wing in the plate tone (`cap`).
-- Tail: one swept tailplane in the plate tone across both booms' ends, the
-  hull's full width, with an open gap between it and the pod. A drive cone ends
-  each boom, its aft disc a mouth.
-- Ports: the Phaser fires from the amber cap at the nose (station 29.3) and the
-  Laser from the amber port on the step above and behind it (station 22.7).
-  `headings[k].muzzles` lists the Phaser's origin, then the Laser's.
+- Hull: a flat delta in the plate tone (`cap`) from a pointed nose at station 43
+  to wing tips at station -21, over a 1.4 skirt. Its ridge climbs to 9.6 at
+  station -10. The tip caps outboard of breadth 13.4 take the darker `tail` tone.
+- Canopy: low faceted glass set into the wing tops, from a point at station 23 to
+  station -4 and 12.2 across at its widest. It rises 4.4 above the ridge to a
+  crest between stations 13 and 2. The half the light favours is the violet-grey
+  `saddle` tone and the other the dark visor.
+- Tail: two faceted peaks side by side in the deep tone (`deep`), 20.5 high at
+  breadth 7.4, each with its point aft at station -33 and an open notch between
+  them. A short drive cone sits in the rear wall outboard of each, its aft disc a
+  mouth.
+- Ports: the hull's sharp tip is amber, flush and holds both ports. The Phaser
+  fires from its point (station 43) and the Laser from its rear edge on the ridge
+  (station 37.2). `headings[k].muzzles` lists the Phaser's origin, then the
+  Laser's.
 - Shard cuts are -90, -15, 75, 105 and 195; the canopy and the two drive cones
   break off whole.
 

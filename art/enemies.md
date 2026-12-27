@@ -24,10 +24,10 @@ The salvage fleets carry shared weapon signals and insignia:
 - Lighter salvage plates `#e6a890`; the retaliator turret top is `#c27a62`.
 - Amber `#f0bd68` guns with `#b98a40` sides, matching the palette weapon signal.
 - Dark visor `#2a2433` with `#1e1a26` sides.
-- The interceptor's deep hull `#a8654f`, darker booms `#7f4b3d`, and
-  light stub wings and tailplane `#e6a890`, each with a turned top one soft step darker
-  (`#955a48`, `#714338`, `#cc9581`); its canopy is the dark visor glass with a
-  violet-grey `#6c6383` glint.
+- The interceptor's light hull `#e6a890`, deep tail blocks `#a8654f` and darker
+  tip caps `#7f4b3d`, each with a turned top one soft step darker (`#cc9581`,
+  `#955a48`, `#714338`); its low canopy is dark visor glass, violet-grey
+  `#6c6383` on the half the light favours.
 - Combat hulls use forward pincers or tines. Industrial hulls carry role-specific paint
   across fleets, while their aimed tops and jets use the local fleet palette.
 - Every drone carries Admiral Archie's [insignia](#insignia).
@@ -41,12 +41,12 @@ including physical hardpoints and their source-oriented tops. Ada's reference
 span is derived from the ship model's wing corners. Jets, effects and padding
 are excluded. Broken and capped parts inherit the intact assembly transform.
 
-| Archetype     | Body span (Ada widths) | Geometry                                                                              |
-| ------------- | ---------------------: | ------------------------------------------------------------------------------------- |
-| `swarm`       |                   0.65 | Small beetle, forward mandibles                                                       |
-| `fighter`     |                      1 | Horseshoe pincers, claw guns                                                          |
-| `interceptor` |                      1 | Short pod between two booms, one broad tailplane, amber Phaser and Laser ports        |
-| `retaliator`  |                      3 | Cargo hauler or mining freighter, aimed missile launcher, flush Multi-Laser prow port |
+| Archetype     | Body span (Ada widths) | Geometry                                                                                    |
+| ------------- | ---------------------: | ------------------------------------------------------------------------------------------- |
+| `swarm`       |                   0.65 | Small beetle, forward mandibles                                                             |
+| `fighter`     |                      1 | Horseshoe pincers, claw guns                                                                |
+| `interceptor` |                   0.88 | Narrow pointed delta like Ada's, low canopy, two tail peaks, amber nose tip with both ports |
+| `retaliator`  |                      3 | Cargo hauler or mining freighter, aimed missile launcher, flush Multi-Laser prow port       |
 
 Industrial asset stems are `retaliatorCargoHauler` and
 `retaliatorMiningFreighter`, under each existing family prefix. Both retain

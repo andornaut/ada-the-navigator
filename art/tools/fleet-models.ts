@@ -6,7 +6,6 @@ import type { Point } from "./projection.ts";
 import {
   LIGHT,
   type Mesh,
-  meshBall,
   meshBox,
   meshDome,
   meshExtrude,
@@ -41,8 +40,8 @@ export type Paint = {
   // Cold armour of the capitals, and its shaded keel.
   capital: Tones;
   keel: Tones;
-  // The interceptor's deep hull (the hull's side tone as a top), its darker booms (the
-  // hull's rear tone as a top) and its wings and tailplane (the salvage plate).
+  // The interceptor's tail blocks (the hull's side tone as a top), its wing tip caps (the
+  // hull's rear tone as a top) and its hull (the salvage plate).
   deep: Tones;
   tail: Tones;
   cap: Tones;
@@ -456,86 +455,141 @@ function turnTops(mesh: Mesh, light: Point, materials: readonly Tones[]): Mesh {
   });
 }
 
-// Twin boom: a short pod with a canopy, a stub wing on each side carrying a boom, and one broad
-// tailplane across the booms' ends, with an open gap behind the pod. A drive cone ends each boom.
-// The Phaser fires from the amber nose cap and the Laser from the port on the step above it.
-// Authored at Ada's span and heights.
-const TWIN_BOOM = {
-  nose: 29.3,
-  tail: -29.3,
-  boom: 14,
-  phaser: { hw: 2.2, z0: 1.6, z1: 4 },
-  laser: { l: 22.7, hw: 1.5, z0: 7.6, z1: 9.6 },
-  drive: { radius: 2.6, z: 3.4, length: 4 },
+// Twin tail: Ada's swept delta drawn longer and narrower, with tip caps, a low glass canopy that
+// rises to a crest along the ridge, and two faceted tail blocks side by side, each with its
+// point aft. A short drive cone sits in the rear wall outboard of each tail block. The hull's own
+// sharp tip is amber and holds both ports: the Phaser fires from its point and the Laser from its
+// rear edge on the ridge. Authored at `span` of Ada's span. Points are given for the port side; the
+// starboard side mirrors them.
+const TWIN_TAIL = {
+  span: 0.88,
+  skirt: 1.4,
+  // Breadth of the chord that cuts the tip caps, parallel to the hull.
+  cap: 13.4,
+  nose: [43, 0],
+  tip: [-21, 18.867],
+  // The trailing edge's inner end, and the notch between the tail blocks.
+  root: [-15, 12],
+  notch: [-13, 0],
+  shoulder: [-10, 0, 9.6],
+  tail: {
+    fore: [-1, 7, 5],
+    outer: [-15, 12, 0],
+    inner: [-15, 2.2, 0],
+    apex: [-19.6, 7.4, 20.5],
+    point: [-33, 7.4, 0.6],
+  },
+  // One half's outline on the wing top, from its point at the front to its rear edge, and the low
+  // crest it rises to along the ridge: two stations and their height above the ridge.
+  canopy: {
+    crest: [13, 2],
+    lift: 4.4,
+    plan: [
+      [23, 0],
+      [16, 3.9],
+      [7.5, 6.1],
+      [0, 5.7],
+      [-3.5, 3.4],
+      [-4, 0],
+    ],
+  },
+  // The amber tip's share of the hull from the nose to the shoulder and the cap chord.
+  ports: 0.11,
+  drive: { l: -21.5, w: 14, z: 2.7, radius: 2.4, length: 3.6 },
 } as const;
 
-function twinBoom(p: Paint): FleetCraft {
-  const { boom, drive, laser, nose, phaser, tail } = TWIN_BOOM;
+const between = (a: Point, b: Point, t: number): Point => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
+
+// The height of the wing top at station l and breadth w: the plane through nose, tip and shoulder.
+function wingTop(l: number, w: number): number {
+  const { nose, shoulder, skirt, tip } = TWIN_TAIL;
+  const rise = (shoulder[2] - skirt) / (nose[0] - shoulder[0]);
+  return skirt + rise * (nose[0] - l - ((nose[0] - tip[0]) * w) / tip[1]);
+}
+
+function twinTail(p: Paint): FleetCraft {
+  const { canopy, cap, drive, notch, ports, shoulder, skirt, tail } = TWIN_TAIL;
+  const body = (m: Mesh) => {
+    for (const side of [1, -1]) {
+      const rim = ([l, w]: readonly [number, number]): Point => [l, side * w, skirt];
+      const at = ([l, w, z]: readonly [number, number, number]): Point => [l, side * w, z];
+      const [nose, tip, root, middle] = [TWIN_TAIL.nose, TWIN_TAIL.tip, TWIN_TAIL.root, notch].map(
+        (point) => rim(point),
+      ) as [Point, Point, Point, Point];
+      const top = at(shoulder);
+      const share = cap / TWIN_TAIL.tip[1];
+      const [edge, crease] = [between(nose, tip, share), between(top, tip, share)];
+      const rear = between(
+        tip,
+        root,
+        (TWIN_TAIL.tip[1] - cap) / (TWIN_TAIL.tip[1] - TWIN_TAIL.root[1]),
+      );
+      const [tipEdge, tipTop] = [between(nose, edge, ports), between(nose, top, ports)];
+      // The wing's top, then its rear, each cut at the cap chord.
+      meshFace(m, [nose, tipEdge, tipTop], [0, 0, 1], p.gun);
+      meshFace(m, [tipEdge, edge, crease, top, tipTop], [0, 0, 1], p.cap);
+      meshFace(m, [edge, tip, crease], [0, 0, 1], p.tail);
+      meshFace(m, [crease, tip, rear], [-1, 0, 0.6], p.tail);
+      meshFace(m, [crease, rear, root], [-1, 0, 0.6], p.cap);
+      meshFace(m, [top, crease, root], [-1, 0, 0.9], p.cap);
+      meshFace(m, [top, root, middle], [-1, 0, 0.9], p.deep);
+      // The skirt strip round the plan.
+      for (const [a, b, [, wall, dark]] of [
+        [nose, tipEdge, p.gun],
+        [tipEdge, edge, p.cap],
+        [edge, tip, p.tail],
+        [tip, rear, p.tail],
+        [rear, root, p.cap],
+        [root, middle, p.deep],
+      ] as const) {
+        meshFace(
+          m,
+          [a, b, [b[0], b[1], 0], [a[0], a[1], 0]],
+          [side * (b[1] - a[1]), side * (a[0] - b[0]), 0],
+          [wall, wall, dark],
+        );
+      }
+      const [fore, outer, inner, apex, point] = [
+        tail.fore,
+        tail.outer,
+        tail.inner,
+        tail.apex,
+        tail.point,
+      ].map((corner) => at(corner)) as [Point, Point, Point, Point, Point];
+      meshFace(m, [fore, outer, apex], [0, side, 0.4], p.deep);
+      meshFace(m, [fore, inner, apex], [0, -side, 0.4], p.deep);
+      meshFace(m, [outer, point, apex], [0, side, 0.4], p.deep);
+      meshFace(m, [inner, point, apex], [0, -side, 0.4], p.deep);
+    }
+  };
   const lit = (light: Point): FleetPart[] =>
     [
-      solid("body", (m) => {
-        wedge(
-          m,
-          [
-            [9, 4],
-            [4, boom],
-            [-5, boom],
-            [-7, 4],
-          ],
-          1.6,
-          6.4,
-          5,
-          p.cap,
-        );
-        hull(
-          m,
-          [
-            [29, 2.6, 1, 4.6, 1, 0.8],
-            [20, 5.6, 0, 8, 2, 2],
-            [8, 7.4, 0, 10.5, 3.2, 3],
-            [-6, 6, 0, 9, 3, 2.4],
-            [-12, 3.4, 1.4, 6.6, 1.5, 1.2],
-          ],
-          p.deep,
-        );
-        bx(m, nose - 2.2, nose, -phaser.hw, phaser.hw, phaser.z0, phaser.z1, p.gun);
-        bx(m, laser.l - 5.7, laser.l - 0.7, -2.6, 2.6, laser.z0 - 1.4, laser.z1 + 0.6, p.tail);
-        bx(m, laser.l - 1.1, laser.l, -laser.hw, laser.hw, laser.z0, laser.z1, p.gun);
-      }),
-      solid("tail", (m) => {
-        for (const side of [1, -1]) {
-          hull(
-            m,
-            [
-              [8, 1.4, 1.8, 4.4, 0.6, 0.5],
-              [2, 2.7, 0.8, 6.4, 1.4, 1.1],
-              [-25.5, 2.4, 0.8, 6, 1.2, 1],
-            ],
-            p.tail,
-            side * boom,
-          );
-        }
-        wedge(
-          m,
-          [
-            [-17, 0],
-            [-22, 21.44],
-            [-29, 21.44],
-            [-27, 0],
-          ],
-          6,
-          9.4,
-          8.4,
-          p.cap,
-        );
-      }),
+      solid("body", body),
       solid(
         "canopy",
-        (m) =>
-          meshBall(m, [9, 0, 9.6], [7, 4.8, 4], [p.saddle[0], p.dark[0], p.dark[1]], {
-            light,
-            terminator: 0.72,
-          }),
+        (m) => {
+          for (const side of [1, -1]) {
+            // The half the light favours glints; the other stays dark.
+            const tone = side * light[1] > -1e-9 ? p.saddle[0] : p.dark[0];
+            const [front, back] = canopy.crest.map((l): Point => [
+              l,
+              0,
+              wingTop(l, 0) + canopy.lift,
+            ]);
+            const rim = canopy.plan.map(([l, w]): Point => [l, side * w, wingTop(l, w)]);
+            const glass = (...points: Point[]) =>
+              meshFace(m, points, [0, side * 0.2, 1], [tone, tone, tone]);
+            // The rim's widest point is where the crest's front end hands over to its back end.
+            for (const [index, a] of rim.slice(0, -1).entries()) {
+              glass(a, rim[index + 1]!, index < 2 ? front! : back!);
+            }
+            glass(rim[2]!, front!, back!);
+          }
+        },
         true,
       ),
       ...[1, -1].map((side) =>
@@ -544,10 +598,10 @@ function twinBoom(p: Paint): FleetCraft {
           (m) =>
             meshTube(
               m,
-              [tail, side * boom, drive.z],
-              [tail + drive.length, side * boom, drive.z],
+              [drive.l, side * drive.w, drive.z],
+              [drive.l + drive.length, side * drive.w, drive.z],
               drive.radius,
-              drive.radius * 0.75,
+              drive.radius * 0.8,
               p.dark,
               14,
               { cap0: p.glow },
@@ -560,14 +614,18 @@ function twinBoom(p: Paint): FleetCraft {
     archetype: "interceptor",
     stem: "interceptor",
     key: "fleetInterceptor",
-    design: "Twin boom",
+    design: "Twin tail",
+    span: TWIN_TAIL.span,
     parts: lit(LIGHT),
     lit,
     minFrame: 128,
-    mouths: [1, -1].map((side) => ({ at: [tail, side * boom, drive.z], radius: drive.radius })),
+    mouths: [1, -1].map((side) => ({
+      at: [drive.l, side * drive.w, drive.z],
+      radius: drive.radius,
+    })),
     muzzles: [
-      [nose, 0, (phaser.z0 + phaser.z1) / 2],
-      [laser.l, 0, (laser.z0 + laser.z1) / 2],
+      [TWIN_TAIL.nose[0], 0, skirt / 2],
+      between([TWIN_TAIL.nose[0], 0, skirt], [...shoulder], ports),
     ],
     fleck: p.deep,
     cuts: [-90, -15, 75, 105, 195],
@@ -2004,7 +2062,7 @@ function forkedFortress(p: Paint): FleetCraft {
 export const fleet = (p: Paint): FleetCraft[] => [
   pincer(p),
   arrowhead(p),
-  twinBoom(p),
+  twinTail(p),
   manta(p),
   cargoHauler(p),
   miningFreighter(p),
