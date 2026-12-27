@@ -53,32 +53,37 @@ const projectile = {
 export const BASE_PROJECTILE_SPEED = 600;
 /** The speed ratio that flies a projectile at `worldSpeed` world units per second. */
 const flies = (worldSpeed: number) => worldSpeed / BASE_PROJECTILE_SPEED;
+const ADA_REACH = {
+  heavyMissile: 250,
+  laser: 300,
+  multiLaser: 300,
+  phaser: 350,
+  rapidMissile: 250,
+  scattershot: 150,
+} as const satisfies Readonly<Record<Weapon, number>>;
+/** An enemy's reach with every shared weapon, relative to Ada's. */
+const ENEMY_REACH_MULTIPLIER = 1.25;
+const enemyReach = (weapon: Weapon) => ADA_REACH[weapon] * ENEMY_REACH_MULTIPLIER;
 /**
  * Weapon reach in world units, from the true muzzle, the same in every direction and at every
- * level (gameplay/rules.md "Flight and combat"): Ada's, and each enemy's. The charged lance
- * reaches the game area's width and a mine only what touches it, so neither has an entry.
+ * level (gameplay/rules.md "Flight and combat"): Ada's, which her allies share, and the enemies',
+ * derived from hers but for the ring burst. The charged lance reaches the game area's width and a
+ * mine only what touches it, so neither has an entry.
  */
-export const WEAPON_REACH = {
-  ada: {
-    heavyMissile: 250,
-    laser: 300,
-    multiLaser: 300,
-    phaser: 350,
-    rapidMissile: 250,
-    scattershot: 150,
-  },
+export const WEAPON_REACH: {
+  readonly ada: Readonly<Record<Weapon, number>>;
+  readonly enemy: Readonly<Record<Exclude<EnemyWeapon, "chargedLance" | "mineLayer">, number>>;
+} = {
+  ada: ADA_REACH,
   enemy: {
-    heavyMissile: 350,
-    laser: 400,
-    multiLaser: 400,
-    phaser: 400,
-    rapidMissile: 350,
+    heavyMissile: enemyReach("heavyMissile"),
+    laser: enemyReach("laser"),
+    multiLaser: enemyReach("multiLaser"),
+    phaser: enemyReach("phaser"),
+    rapidMissile: enemyReach("rapidMissile"),
     ringBurst: 300,
-    scattershot: 200,
+    scattershot: enemyReach("scattershot"),
   },
-} as const satisfies {
-  ada: Readonly<Record<Weapon, number>>;
-  enemy: Readonly<Record<Exclude<EnemyWeapon, "chargedLance" | "mineLayer">, number>>;
 };
 const fan = (count: number, spread: number) =>
   Array.from({ length: count }, (_, index) => -spread + (2 * spread * index) / (count - 1));

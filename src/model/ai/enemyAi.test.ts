@@ -354,20 +354,20 @@ describe("enemy rules", () => {
     }
   });
 
-  it("fights within 400, its longest weapon reach, and only within it, for every enemy", () => {
+  it("fights within its longest weapon reach, and only within it, for every enemy", () => {
     for (const archetype of ["swarm", "fighter", "interceptor", "frigate", "capital"] as const) {
       const definition = enemyCatalog[archetype];
-      expect(fightingRange(definition)).toBe(400);
+      const range = fightingRange(definition);
       const state = { ...spawn(archetype, definition), engaged: true, pursuitSeconds: 5 };
       const inside = stepEnemy(
         definition,
-        { ...observation(state), player: { x: 399, y: 0 } },
+        { ...observation(state), player: { x: range - 1, y: 0 } },
         state,
       );
       expect(inside.state.pursuitSeconds, archetype).toBe(0);
       const outside = stepEnemy(
         definition,
-        { ...observation(state), player: { x: 401, y: 0 } },
+        { ...observation(state), player: { x: range + 1, y: 0 } },
         state,
       );
       expect(outside.state.pursuitSeconds, archetype).toBeGreaterThan(5);
@@ -933,7 +933,7 @@ describe("enemy rules", () => {
       disabled: true,
       hardpoints: original.hardpoints.map((part) => ({ ...part, hp: 0 })),
     };
-    // Ahead of the hull, within the front-most Scattershots' 200 reach and every other turret's.
+    // Ahead of the hull, within the front-most Scattershots' reach and every other turret's.
     const ahead = (ship: EnemyState) => ({ ...observation(ship), player: { x: 0, y: -90 } });
     const healthy = stepEnemy(definition, ahead(original), original);
     const result = stepEnemy(definition, ahead(state), state);

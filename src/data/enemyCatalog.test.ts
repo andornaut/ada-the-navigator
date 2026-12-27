@@ -26,7 +26,7 @@ import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enem
 import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
-import { WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
 
 const ROUTE_POSITIONS: readonly RoutePosition[] = [1, 2, 3, 4, 5, 6];
 const GALAXY_NUMBERS: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
@@ -261,7 +261,7 @@ describe("enemy shot speed, fire rate and reach", () => {
     }
   });
 
-  it("gives every current enemy a fighting range of 400, its longest weapon reach", () => {
+  it("gives every current enemy a fighting range that covers its preferred range", () => {
     const archetypes = [...(Object.keys(enemyCatalog) as EnemyArchetype[]), "hostileStation"];
     for (const galaxy of GALAXY_NUMBERS) {
       for (const archetype of archetypes) {
@@ -269,17 +269,28 @@ describe("enemy shot speed, fire rate and reach", () => {
           continue;
         }
         const definition = enemyDefinition(galaxy, archetype as EnemyArchetype);
-        expect(fightingRange(definition), `${galaxy} ${archetype}`).toBe(400);
+        const range = fightingRange(definition);
+        expect(range, `${galaxy} ${archetype}`).toBeGreaterThan(0);
+        expect(range, `${galaxy} ${archetype}`).toBeGreaterThanOrEqual(
+          definition.preferredRange?.max ?? 0,
+        );
       }
     }
-    expect(fightingRange(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID))).toBe(400);
+  });
+
+  it("takes a ship's fighting range from its longest weapon reach", () => {
+    const reach = WEAPON_REACH.enemy;
     const scattershot = enemyFire({ level: 1, weapon: "scattershot" });
     const missile = enemyFire({ level: 1, weapon: "heavyMissile" });
     const phaser = enemyFire({ level: 1, weapon: "phaser" });
-    expect(fightingRange({ fire: scattershot, hardpoints: [] })).toBe(200);
-    expect(fightingRange({ fire: scattershot, hardpoints: [], secondFire: missile })).toBe(350);
+    expect(fightingRange({ fire: scattershot, hardpoints: [] })).toBe(reach.scattershot);
+    expect(fightingRange({ fire: scattershot, hardpoints: [], secondFire: missile })).toBe(
+      reach.heavyMissile,
+    );
     const mount = enemyCatalog.capital.hardpoints.find((part) => part.kind === "weapon")!;
-    expect(fightingRange({ fire: phaser, hardpoints: [{ ...mount, fire: missile }] })).toBe(350);
+    expect(fightingRange({ fire: phaser, hardpoints: [{ ...mount, fire: missile }] })).toBe(
+      reach.heavyMissile,
+    );
     // Without a fixed-reach weapon, a ship has no fighting range.
     const lanceOnly = enemyFire({ level: 1, weapon: "chargedLance" });
     expect(fightingRange({ fire: lanceOnly, hardpoints: [] })).toBe(0);

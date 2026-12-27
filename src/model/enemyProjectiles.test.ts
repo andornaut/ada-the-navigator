@@ -46,7 +46,7 @@ describe("enemy projectile launch", () => {
   });
 
   it.each(["laser", "multiLaser"] as const)(
-    "flies a %s bolt its fixed enemy reach of 400 in every direction",
+    "flies a %s bolt its fixed enemy reach in every direction",
     (weapon) => {
       for (const heading of [
         { x: 1, y: 0 },
@@ -64,7 +64,7 @@ describe("enemy projectile launch", () => {
           fire,
         );
         expect(shot.life * fire.speed).toBeCloseTo(WEAPON_REACH.enemy[weapon], 10);
-        expect(WEAPON_REACH.enemy[weapon]).toBe(400);
+        expect(WEAPON_REACH.enemy[weapon]).toBe(1.25 * WEAPON_REACH.ada[weapon]);
       }
     },
   );
@@ -82,9 +82,8 @@ describe("enemy projectile launch", () => {
           inheritedVelocity: { x: -91, y: 27 },
         };
         const shot = planEnemyProjectile(context, fire);
-        // Enemy missiles reach 350 at every level and enemy Scattershot reaches 200.
         expect(shot.life * fire.speed).toBeCloseTo(WEAPON_REACH.enemy[weapon], 12);
-        expect(WEAPON_REACH.enemy[weapon]).toBe(weapon === "scattershot" ? 200 : 350);
+        expect(WEAPON_REACH.enemy[weapon]).toBe(1.25 * WEAPON_REACH.ada[weapon]);
         expect(shot.blast ?? null).toBe(definition.blastRadius);
         if (definition.fadeStartFraction !== null) {
           expect(shot.fade?.fadeStartFraction).toBe(definition.fadeStartFraction);
