@@ -459,10 +459,8 @@ function turnTops(mesh: Mesh, light: Point, materials: readonly Tones[]): Mesh {
 // rises to a crest along the ridge, and two faceted tail blocks side by side, each with its
 // point aft. A short drive cone sits in the rear wall outboard of each tail block. The hull's own
 // sharp tip is amber and holds both ports: the Phaser fires from its point and the Laser from its
-// rear edge on the ridge. Authored at `span` of Ada's span. Points are given for the port side; the
-// starboard side mirrors them.
+// rear edge on the ridge. Points are given for the port side; the starboard side mirrors them.
 const TWIN_TAIL = {
-  span: 0.88,
   skirt: 1.4,
   // Breadth of the chord that cuts the tip caps, parallel to the hull.
   cap: 13.4,
@@ -615,7 +613,6 @@ function twinTail(p: Paint): FleetCraft {
     stem: "interceptor",
     key: "fleetInterceptor",
     design: "Twin tail",
-    span: TWIN_TAIL.span,
     parts: lit(LIGHT),
     lit,
     minFrame: 128,

@@ -5,7 +5,7 @@ export const ENEMY_SIZE_RATIOS = {
   flagship: 6,
   frigate: 4.35,
   hostileStation: 7,
-  interceptor: 1,
+  interceptor: 0.88,
   platform: 4,
   retaliator: 3,
   swarm: 0.8,
