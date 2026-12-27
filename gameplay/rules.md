@@ -1744,9 +1744,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Laser shot deals 1 damage. Enemies fire the same six weapons at their
   equipped weapon level, with that level's damage, blast and spread and the
   enemy reach below, plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
-  and projectile speeds are in [Ships](ships.md#enemy-weapons), with the enemy
-  Heavy Missile's own speed; every other enemy projectile flies at the enemy projectile speed in the combat table
-  below, relative to Ada's speed for that weapon at the enemy's equipped level. An engaged enemy fires each weapon whose reach
+  and projectile speeds are in [Ships](ships.md#enemy-weapons). Every shared-weapon projectile that an enemy or an
+  ally fires flies at Ada's speed for that weapon at the shooter's level times the one
+  shot speed multiplier in the combat table below. Neither has shot speeds of its own for these weapons. An engaged enemy fires each weapon whose reach
   covers Ada, inside or outside the visible game area
   ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
   hit removes the weapon table's Heavy Missile damage for its level, in HP.
@@ -2019,17 +2019,17 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Separating or placement contacts
   only push ships apart. Enemy-to-enemy avoidance and separation deal no damage.
 
-  | Value                                                         | Setting                                                                                | Used by              |
-  | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------- |
-  | 1                                                             | Shield damage per scenery bump (asteroids, debris, traveling debris)                   | Scenery bumps        |
-  | 0.5 seconds                                                   | Minimum time between scenery bumps                                                     | Scenery bumps        |
-  | 2 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                        | Closing hull impacts |
-  | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                        | Closing hull impacts |
-  | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                    | Enemy hull recovery  |
-  | 0.75 times                                                    | Enemy projectile speed relative to Ada's for that weapon at the enemy's equipped level | Enemy projectiles    |
-  | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                 | Battle and danger    |
-  | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                          | Every pickup         |
-  | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                     | Every pickup         |
+  | Value                                                         | Setting                                                                                               | Used by              |
+  | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------- |
+  | 1                                                             | Shield damage per scenery bump (asteroids, debris, traveling debris)                                  | Scenery bumps        |
+  | 0.5 seconds                                                   | Minimum time between scenery bumps                                                                    | Scenery bumps        |
+  | 2 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                                       | Closing hull impacts |
+  | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                                       | Closing hull impacts |
+  | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                                   | Enemy hull recovery  |
+  | 0.75 times                                                    | Shot speed multiplier: shared-weapon projectile speed relative to Ada's at the shooter's weapon level | Enemy and ally shots |
+  | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                                | Battle and danger    |
+  | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup         |
+  | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup         |
 
 - No encounter is placed within the calm radius ([Ranges](#ranges)) of a flight's
   start or any quantum jump arrival, Travel included, so every launch begins calm.

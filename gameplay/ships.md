@@ -469,24 +469,24 @@ persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
 Shared weapons scale from the player's weapon at the enemy's equipped level
-(table below), except the enemy Heavy Missile's projectile speed. Blast and spread use
+(table below). Blast and spread use
 that level's canonical weapon definition,
 and reach is the enemy reach in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
-| Value                          | Setting                                                                                            |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Damage                         | The player's damage at the equipped level, always the same value                                   |
-| Blast radius                   | The player's blast radius at the equipped level, always the same value                             |
-| Interval                       | The player's interval at the equipped level, always the same value, divided by the fire rate share |
-| Projectile speed               | 0.75 times the player's speed for that weapon at the enemy's equipped level                        |
-| Heavy Missile projectile speed | 225 at every level                                                                                 |
+| Value            | Setting                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Damage           | The player's damage at the equipped level, always the same value                                                           |
+| Blast radius     | The player's blast radius at the equipped level, always the same value                                                     |
+| Interval         | The player's interval at the equipped level, always the same value, divided by the fire rate share                         |
+| Projectile speed | The player's speed at the equipped level times the shot speed multiplier ([Flight and combat](rules.md#flight-and-combat)) |
 
 Every shared weapon has one damage, blast radius and interval per level, used by
 Ada and enemies alike. Enemies have no values of their own for these, so a change
 to Ada's changes theirs too. [Allies](#finale-allies) share the damage and fire at
-their own rate.
+their own rate. One shot speed multiplier covers every enemy and ally shot from
+these weapons.
 
 Weapon signature by archetype:
 
@@ -553,14 +553,14 @@ line along its facing, for the aim line time in the table below, before the beam
 fires along it. The aim line stays where it started, so Ada can move off it. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  |    Projectile speed | Notes                                                                                                         |
-| ------------- | ------------------: | ------------------------------------------------------------------------------------------------------------- |
-| Laser         | 337.5 / 375 / 412.5 | By level                                                                                                      |
-| Multi-Laser   |                 300 | The equipped level's fan, centred on the facing                                                               |
-| Rapid Missile | 337.5 / 375 / 412.5 | By level; its blast damages Ada                                                                               |
-| Heavy Missile |                 225 | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   |                 300 | Capital only; equipped-level pellet count, damage, range and fade                                             |
-| Phaser        |             Hitscan | 0.4 s fixed aim line along the facing before firing                                                           |
+| Enemy weapon  | Notes                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| Laser         | Damage and speed by level                                                                                     |
+| Multi-Laser   | The equipped level's fan, centred on the facing                                                               |
+| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                        |
+| Heavy Missile | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                             |
+| Phaser        | 0.4 s fixed aim line along the facing before firing                                                           |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
@@ -1156,7 +1156,8 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 - **Safety:** drones never target allies, allies take no damage, and Ada and
   shots pass through them, with Ada drawn in front.
 - **Fire:** an ally that fires uses the ally fire below at the drone its
-  behaviour picks.
+  behaviour picks. Its shots use the enemies' shot speed multiplier
+  ([Flight and combat](rules.md#flight-and-combat)).
 - **`escort`:** escorts share a ring around Ada, their slot centres at least the
   ring margin below beyond her drawn ship and wider as more escorts join, so
   neighbouring escorts' drawn ships stay at least the escort gap below apart.
