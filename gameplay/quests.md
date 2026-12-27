@@ -491,7 +491,7 @@ Captain Sounder is an uncrewed drone commander in Whirlpool. The whale and
 family retain their earlier capital guards. After the reunion, the family's
 song reveals the holodisk waypoint and opens the Sounder encounter. The
 waypoint is visible on the map. The physical holodisk
-becomes collectible only after the encounter resolves.
+appears, and can be collected, only after the encounter resolves.
 
 Manta Dreadnought guards the disk site with its [escorts](ships.md#boss-escorts).
 Currents carry Ada and the small ships around the capital. While

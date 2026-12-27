@@ -627,7 +627,13 @@ to the galaxy's holodisk, which she must fight her way to. A direction indicator
 beacon mark the waypoint at any range until the holodisk is recovered; a holodisk
 whose location is not yet known shows no beacon; the waypoint is not a
 Travel destination. Each galaxy's chapter completes only once its holodisk is
-recovered. No persistent
+recovered.
+
+In every galaxy, a holodisk floating in space appears only once Ada can collect
+it. Whirlpool's waypoint shows earlier, because it leads Ada to the guard she
+must defeat; the disk itself appears when the guard is destroyed.
+
+No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
 
@@ -803,10 +809,14 @@ with the holodisk and fights her way clear.
 Objectives: explore; meet Elder Loom; light the practice gates; light the Bobbin's
 gates; light the Braid's gates; light the Eye's gates; collect the holodisk; return to Earth.
 
-If a visible Use press targets Practice Channel, the Bobbin, the Braid, the Eye, or the holodisk while
-its collection is locked, give the standard refusal cue and show the current
-authored objective once per press. Eligible holodisk collection keeps its
-usual interaction and quest requirements.
+The holodisk appears when the Eye's last gate is lit. Until then it is not drawn
+and has no marker, label, map entry, discovery or Use action, in any save, and
+its position stays reserved in the layout. Once it appears, it is marked as the
+quest's destination.
+
+If a visible Use press targets Practice Channel, the Bobbin, the Braid or the Eye,
+give the standard refusal cue and show the current authored objective once per
+press.
 
 Channels and ring gate openings have the widths in the gate run table. A gate
 counts as passed when Ada's centre crosses it inside the opening;
