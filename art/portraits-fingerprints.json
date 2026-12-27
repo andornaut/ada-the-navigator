@@ -169,7 +169,7 @@
     "src/data/uiIconUrl.ts": "3e55306a25ac961a71fff1ec614fe13e5e6464c3b3387c53ffeb9a25915e7d31",
     "src/data/upgradeTiers.ts": "a2d9497d31be478ce91ea4c7d6a21b39a12b9f2f54892902eb653811278f4f0d",
     "src/data/warpView.ts": "66cbc19911a71a653b871e0813dfbfd3f329f84f14bce7155d8ea0f10cc5f742",
-    "src/data/weaponCatalog.test.ts": "f3e817c06017ebc0807d615935cae38123df658358ab572d838563d788288c89",
+    "src/data/weaponCatalog.test.ts": "aef4aa716b49e4354cf25a77d620a012f64f1e990eebcc280fd8d5ddc904e8ac",
     "src/data/weaponCatalog.ts": "a576e12cf544cbf9f877bc3eae8f842464f1c56d52c7a90d2313d078813b4a3b",
     "src/data/weaponDetails.test.ts": "7466a6f8a58150bf09fcc3263f2d70316891bb9435bcd922a84b71b4501d3324",
     "src/data/weaponDetails.ts": "c8bf8ac6da5c936dbaa00b5b4b2eb014e0c34c7ba6ae5cf1b6ca5ed643b667e8",
