@@ -1761,7 +1761,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ------------- | --: | ------------------------ |
   | Laser         | 300 | 400                      |
   | Multi-Laser   | 300 | 400                      |
-  | Phaser        | 400 | 400                      |
+  | Phaser        | 350 | 400                      |
   | Rapid Missile | 250 | 350                      |
   | Heavy Missile | 250 | 350                      |
   | Scattershot   | 150 | 200                      |
