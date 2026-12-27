@@ -29,6 +29,13 @@ the layers and [Gameplay](../../gameplay/README.md#ownership-and-handoffs) the h
   routing and the build (ada-0031).
 - A scene module takes a `Pick` of the scene members it uses, not the whole scene (ada-0085,
   [sprites](../../src/game/sceneSprites.ts)).
+- ESLint holds the layer order, and imports point down, type-only ones included. Outside tests and
+  tools, code reaches another area only through its `index.ts`; authored data files are imported
+  directly (ada-0393, ada-0560, [source layout](../../src/README.md#source-layout)).
+- Model and authored data do not read the clock, entropy or browser storage; the caller passes them
+  in. ESLint rejects direct reads (ada-0393, [ESLint config](../../eslint.config.mjs)).
+- A helper that several layers need lives once in `src/lib/`. Copies that treat an edge case
+  differently, such as a zero vector, stay separate (ada-0498, [lib](../../src/lib/index.ts)).
 - Look up a galaxy's art by its stable galaxy ID, not its route position (ada-0062,
   [scope](../../gameplay/rules.md#scope-and-presentation)).
 - Difficulty, rewards and prices follow the route position; story, places, roster and art follow the

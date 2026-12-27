@@ -35,6 +35,8 @@ the jobs.
   (ada-0080, [economy](../../gameplay/economy.md)).
 - Paint costs more with each purchase, whichever scheme is chosen (ada-0080,
   [prices](../../gameplay/economy.md#prices)).
+- An upgrade level costs twice the level before it, so only level 2 has its own price in the table
+  (ada-0523, [prices](../../gameplay/economy.md#prices)).
 - Shops and upgrade drops offer the weapons unlocked in the current galaxy. Ammunition packs drop
   for any weapon Ada owns (ada-0079, [weapon unlocks](../../gameplay/economy.md#weapon-unlocks)).
 - An upgrade pickup is chosen when Ada collects it, so it gives a step she can use. With nothing
@@ -51,6 +53,14 @@ the jobs.
 
 - Deliveries go only to stations and outposts (ada-0065,
   [job types](../../gameplay/quests.md#job-types)).
+- A rescue pays when Ada presses Deliver, not when the craft comes into range, and Deliver comes
+  before Dock there. The model pays first and the glide is only a picture, so Continue cannot pay
+  twice (ada-0509, [tow handling](../../gameplay/quests.md#tow-handling)).
+- An accepted task keeps its quoted payout, and an untaken offer uses the current table (ada-0536,
+  [rewards](../../gameplay/quests.md#rewards)).
+- Repeatable runs exist beside the story: Cartwheel's ore shipment after its chapter and Phantom's
+  repair run between freed settlements after the finale. Neither changes the recorded story outcome
+  (ada-0536, ada-0538, [repeatable activities](../../gameplay/quests.md#repeatable-activities)).
 - Scanning a job lead posts it on the board of the nearest station Ada has discovered. It does not
   accept the job (ada-0369, [posted leads](../../gameplay/quests.md#posted-leads)).
 - The Jobs page shows at most four rows, and an offer that does not fit waits on the board. A held
@@ -59,6 +69,9 @@ the jobs.
 - A charted landmark pays once: through the survey job it completes, or as an unsold chart that
   sells at the next docking in its galaxy, at any station (ada-0490,
   [chart sales](../../gameplay/quests.md#chart-sales)).
+- A tracked chart sale guides to one station, chosen when tracking starts and held until the charts
+  sell: the nearest discovered one, or, with none discovered, the nearest one, which tracking
+  reveals (ada-0499, [chart track](../../src/model/game/chartTrack.ts)).
 - The Projects tab appears only when the galaxy's projects unlock. Astra's relay and the keeper's
   line then introduce them, each once in a save; a galaxy reset locks the projects and reopens both
   (ada-0494, [donations](../../gameplay/economy.md#donations)).

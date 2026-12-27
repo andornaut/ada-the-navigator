@@ -48,6 +48,9 @@ specifications.
   versions, and the hit flash and screen shake are skipped. Look up any other effect in its Art
   specification (ada-0027, ada-0054, ada-0308,
   [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
+- Backdrops use flat tones without blur, so pickups and markers keep their contrast on them. The
+  pages aboard draw the current galaxy's live field at a smaller scale, not a picture of their own
+  (ada-0495, ada-0505, [aboard](../../art/aboard.md), [backdrop](../../art/backdrop.md)).
 
 ### Colour
 
@@ -74,4 +77,7 @@ specifications.
 - One camera frames every storybook scene: it centres the scene's subject box in the strip above the
   run's tallest panel and stops where the picture would no longer cover the view. A subject without
   columns centres the picture across (ada-0489, [story page](../../src/ui/layout/storyPage.ts),
+  [subject boxes](../../art/storybook.md#subject-boxes)).
+- The strip that a story picture must fit depends on the length of its run's text and choices. Longer
+  copy shrinks it, so check the subject boxes after a copy change (ada-0488,
   [subject boxes](../../art/storybook.md#subject-boxes)).

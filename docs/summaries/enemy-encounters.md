@@ -1,0 +1,63 @@
+---
+title: Enemy encounters
+read-when: You change enemy groups, guards, escorts, bosses, platforms or hostile stations
+---
+
+## Current state
+
+Each entry to a galaxy starts a new set of enemies, while its geography stays
+([world generation](world-generation.md)). Ambient groups are not seeded and roll again when Ada
+returns to a cell. Required guards, bosses and hostile stations have fixed places. How enemies move
+and fight is in [flight and combat](flight-and-combat.md), and
+[Ships](../../gameplay/ships.md#ambient-admission) holds the values.
+
+## Decisions
+
+- Required sites are planned before anything optional
+  ([space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
+- Ambient enemies and ore-field platforms come from an unseeded draw, so tests pin the source. An
+  enemy group despawns with its whole pack and leaves no record. Required guards, bosses, hunting
+  packs and hostile stations are retained, and one that streams out during a chase is stored
+  settled at home (ada-0484,
+  [persistence](../../gameplay/rules.md#persistence-and-regeneration)).
+- Enemies fire the shared weapons at one level per galaxy pair, without a roll. Weapons that only
+  enemies have stay at level 1 (ada-0485,
+  [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
+- Enemy engines are level 1 in Sunflower and Whirlpool and level 2 from Needle on. The level 2
+  multipliers derive from Ada's engine table, so tuning her engine also tunes enemies (ada-0501,
+  [enemy engine levels](../../src/data/enemyEngineLevels.ts)).
+- An ambient capital flies the boss hull of a galaxy Ada has already met, or in Phantom also
+  Phantom's own, so it never looks like a boss still to come. Its hull points and weapon count come
+  from that hull's galaxy, its weapon level and fire rate from the current one (ada-0497,
+  [escort counts](../../gameplay/ships.md#escort-counts)).
+- A platform and its escort are placed and despawn together. A destroyed escort is not replaced
+  within a flight, although the platform is rolled again each time its site loads (ada-0497,
+  [platforms](../../gameplay/ships.md#platforms)).
+- An enemy's spacing radius is the larger of half its drawn length and half its drawn width, so a
+  redrawn hull changes placement too (ada-0385, [hulls](../../gameplay/ships.md#hulls)).
+- Planning a required site does not reveal it or give it a marker. The plan is saved, but a launch
+  can place sites Ada has not found again when the saved plan no longer fits (ada-0124,
+  [first story place](../../gameplay/rules.md#first-story-place),
+  [features at story places](../../gameplay/rules.md#features-at-story-places),
+  [crowded sites](../../gameplay/rules.md#crowded-sunflower-sites)).
+- A formation enters whole or not at all. Swarm, fighter, interceptor and retaliator groups can
+  first shrink to the local budget, and a required guard can lose support that does not fit
+  (ada-0113, [ambient admission](../../gameplay/ships.md#ambient-admission)).
+- Within a galaxy, the size and mix of ambient enemy groups depend on the distance from its centre,
+  in three regions. How much Ada has explored and her quest progress do not change them. Enemy
+  strength follows the route position (ada-0264, [regions](../../gameplay/ships.md#escort-counts),
+  [difficulty](../../gameplay/ships.md#difficulty)).
+- Near a capital or hostile station the local budget rises once, however many are near (ada-0113,
+  [ambient admission](../../gameplay/ships.md#ambient-admission)).
+- A flight starts calm: no encounter except Captain Sounder's is placed near a flight's start or a
+  jump arrival. A required guard whose whole patrol area is calm still enters, as far from the
+  arrival as it can (ada-0045,
+  [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
+- An enemy keeps its equipped weapon level and firing phase through a save. A save without a level
+  takes the galaxy's (ada-0119, [equipment](../../src/model/enemyEquipment.ts)).
+- A hostile station's site belongs to the geography, and its hull, defenders and casualties to the
+  current set of enemies. A fresh entry rebuilds the fight at the same place (ada-0115,
+  [defenders](../../gameplay/ships.md#hostile-station-defenders-and-encounter-lifetime)).
+- Each galaxy has one named captain's ship. Only Captain Sounder's ship and the Admiral's flagship
+  must be beaten for a holodisk; the others are optional (ada-0399,
+  [authored capital encounters](../../gameplay/ships.md#authored-capital-encounters)).

@@ -31,6 +31,10 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   [start, home and space](../../gameplay/rules.md#start-home-and-space)).
 - Open every card through the shared modal layer, which sets the draw order. A card pauses play
   unless its opener passes `besidePlay` ([modal layer](../../src/ui/modalLayer.ts)).
+- Apart from the maps, storybook pages and the Conversation card, cards use the Kit modal frame
+  through `kitCard.ts` and the shared action footer. A footer without a pager centres its actions as
+  one group; a Large card with three or more pins them to the edges, and Station pages always do
+  (ada-0390, [groups](../../art/layout.md#groups), [Kit card](../../src/ui/kitCard.ts)).
 - Text keeps its full size on every card. When content does not fit, wrap, page or scroll it
   (ada-0194, [layout](../../art/layout.md)).
 - Where a card has a Back, Close, Cancel or Resume button, its close X does the same. Back returns
@@ -69,8 +73,17 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - An offer Ada cannot buy now draws greyed but stays focusable. Owned items keep their normal look
   (ada-0476, [disabled states](../../art/controls.md#disabled-states)).
+- A refused press on an unavailable button leaves its face flat and disabled. Only the label flashes
+  and shakes, and under reduced motion it only flashes (ada-0512, ada-0528,
+  [disabled states](../../art/controls.md#disabled-states)).
+- Each scrolling Station list binds the Kit's list drag guard, because the action binding cannot stop
+  a click on an ancestor after a drag that starts on a disabled row (ada-0334,
+  [station](../../src/ui/station/station.ts)).
 - Read-only completion marks share one component. Switches, selection and ownership keep their own
   looks (ada-0116, [completion indicators](../design/ui/completion-indicators.md)).
+- Finishing a quest or job shows a star cue and a label above the shield. A plain scan does not play
+  it, and under reduced motion only the label shows (ada-0541,
+  [constellation](../../src/art/questConstellation.ts)).
 
 ### HUD and loading
 

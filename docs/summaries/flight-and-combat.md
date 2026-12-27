@@ -83,8 +83,14 @@ hold the values.
 
 ### Enemies
 
-- Enemies hold a preferred range. A chase ends at the home radius, after losing sight or when the
-  pursuit clock runs out (ada-0373, [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
+- Every weapon with a fixed reach has it in one table, the same in every direction. A ship fights
+  while Ada is within its longest reach, on or off screen, and holds its class's preferred range. The
+  far end is capped each step at the edge of the safe view, so a fighting ship's centre stays on
+  screen (ada-0496, [behaviours](../../gameplay/ships.md#behaviours)).
+- A chase ends at the home radius, after losing sight or when the pursuit clock runs out (ada-0373,
+  [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
+- Enemies use equipped weapon level 3 at most, although Ada's reach level 4 (ada-0523,
+  [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - Each shared range, such as Talk, perception, home and simulation, is one constant in
   `src/data/ranges.ts`, and a test compares them with the table in Rules. Change both together
   (ada-0484, [ranges](../../gameplay/rules.md#ranges)).

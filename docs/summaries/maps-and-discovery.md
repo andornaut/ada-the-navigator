@@ -50,6 +50,13 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
   (ada-0341, [task colours](../../gameplay/quests.md#task-category-colours)).
 - Penny's line is narration. It does not create, extend or remove a marker
   ([Astra and Penny](../../gameplay/rules.md#astra-and-penny-in-flight)).
+- Travel on the local map goes only to a discovered friendly station in the current galaxy, the
+  mining hub included. The map and the travel itself use one rule for this (ada-0508,
+  [station visits](../../src/model/game/stationVisits.ts)).
+- Tracking an unknown signal keeps its `?` and name hidden and adds no map progress (ada-0522,
+  ada-0533, [track a point](../../gameplay/quests.md#track-a-point-from-the-local-map)).
+- Distances are shown in kilometres scaled so that half the galaxy's width is 1,000,000 km. The scale
+  is for display only (ada-0535, [player copy](../../gameplay/player-copy.md)).
 - A locked galaxy hides its name and gives the reason it cannot be chosen (ada-0073).
 - On the galaxy map Earth is a destination like the galaxies, and one main button acts on the
   selected destination (ada-0073, [aboard](../../gameplay/rules.md#aboard-and-the-galaxy-map)).

@@ -26,6 +26,14 @@ pause play; talking at a station or a place does.
   actually used (ada-0100).
 - Choices do not change a chapter's resolution
   ([Earth scenes](../../gameplay/rules.md#earth-scenes)).
+- Route help does not lock the route. Sunflower's fly-by past the growers is optional, and
+  Whirlpool's song guides Ada to a current that she can leave and rejoin or ignore (ada-0546,
+  ada-0547, [main quest pacing](../../gameplay/rules.md#main-quest-pacing)).
+- Needle's Eye keeps the last ring cleared after a missed crossing and through Continue (ada-0540,
+  [Needle](../../gameplay/rules.md#galaxy-three-needle-threading-the-needle)).
+- Cartwheel's story beats follow the total of recorded deposits, so a changed milestone continues
+  from the next beat not yet earned (ada-0537,
+  [Cartwheel](../../gameplay/rules.md#galaxy-five-cartwheel-mining-hub)).
 
 ### Pages
 
@@ -49,10 +57,21 @@ pause play; talking at a station or a place does.
   immediate lines can, and the interrupted line resumes if it still applies (ada-0050, ada-0309,
   [Astra and Penny](../../gameplay/rules.md#astra-and-penny-in-flight),
   [schedule](../../src/model/conversations/flight/index.ts)).
+- Speech that belongs to a quest, job or project takes that task's colour and icon, in flight and in
+  cards alike. Other speech keeps the plain style (ada-0516, ada-0517,
+  [task categories](../../src/data/taskCategories.ts)).
 - An explicit Use at a point of interest answers with its action, a refusal or details, or else a
   hint from Astra. The hint reveals nothing undiscovered and changes no quest (ada-0460,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - Repeating lines come from a shuffled pool without the same line twice in a row. The shuffle does
   not use the launch's seeds (ada-0050).
+- Every timed line uses one reading time that grows with its displayed characters. A queued line
+  checks its trigger again when its turn comes and is dropped when it no longer holds (ada-0520,
+  ada-0545, [Astra and Penny](../../gameplay/rules.md#astra-and-penny-in-flight)).
+- Achievements show one at a time, each with its own Astra line and notice. Those that a project
+  payment unlocks wait until the keeper's thank-you ends (ada-0543,
+  [unlock feedback](../../gameplay/quests.md#unlock-feedback)).
+- Stardust, ore, cargo and tow icons in a line stand beside the amount or item name, which stays as
+  text (ada-0548, ada-0559).
 - A station greets each docking through the keeper, in the story dialogue format. A station without
   a keeper, as in Phantom before the aftermath, shows its menu without speech (ada-0083).
