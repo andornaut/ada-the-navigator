@@ -10675,6 +10675,8 @@ export function batchCaptures(ctx) {
     model.choose("continue");
     const flight = model.state.flight;
     asLaterFlight(flight);
+    // The mining story's own line is heard, so the allies' lines come next.
+    model.state.seenConversations.push("chapter:cartwheel:firstDeposit");
     const { site } = model.state.progress[2].claim;
     flight.player = { x: site.x + 300, y: site.y };
     for (let step = 0; step < 600 && !flight.claimAllies?.allies.length; step++) {
@@ -10711,10 +10713,11 @@ export function batchCaptures(ctx) {
       await pauseClock(page);
       await ctx.pageShot(`${nameOf(moment)}.png`);
     };
-    const jumping = 0.4;
+    // Seconds into the jump, while its light draws (public/art/phantom/allies.json).
+    const jumping = { in: 0.08, out: 0.2 };
     const arrived = claimFightModel();
     for (const ally of arrived.flight.claimAllies.allies) {
-      ally.jumpAge = jumping;
+      ally.jumpAge = jumping.in;
     }
     await held("jump-in", arrived.model);
     for (const ally of arrived.flight.claimAllies.allies) {
@@ -10757,7 +10760,7 @@ export function batchCaptures(ctx) {
     }
     await line("farewell", model);
     const departures = flight.claimAllies.allies.map(({ facing, id, x, y }) => ({
-      age: jumping,
+      age: jumping.out,
       facing,
       id,
       x,
@@ -10766,19 +10769,23 @@ export function batchCaptures(ctx) {
     flight.claimAllies = { allies: [], departures };
     await held("jump-out", model);
 
+    const { allies } = claimFightModel().flight.claimAllies;
     await inTurn(["with", "without"], async (mica) => {
-      const hub = claimFightModel();
-      withoutEnemies(hub.flight);
-      hub.flight.shots = [];
-      beside(hub.flight, located(hub.model, "hub"), { x: -150, y: -10 });
-      if (mica === "with") {
-        delete hub.flight.claimAllies;
-      } else {
-        hub.flight.claimAllies.allies.forEach((ally, index) =>
-          Object.assign(ally, at(hub.flight, { x: 60, y: index ? 90 : -90 }), { jumpAge: 10 }),
-        );
+      const hub = claimTalkModel();
+      hub.choose("continue");
+      const { flight: moored } = hub.state;
+      // Mica's buoy is on the hub's left.
+      beside(moored, located(hub, "hub"), { x: 170, y: -10 });
+      if (mica === "without") {
+        moored.claimAllies = {
+          allies: allies.map((ally, index) => ({
+            ...ally,
+            ...at(moored, { x: -20, y: index ? 90 : -90 }),
+            jumpAge: 10,
+          })),
+        };
       }
-      await held(`hub-${mica}-mica`, hub.model);
+      await held(`hub-${mica}-mica`, hub);
     });
   }
   async function claimTalk(view) {
@@ -10787,16 +10794,28 @@ export function batchCaptures(ctx) {
     await page.clock.resume();
     const card = page.locator('[data-dialog="conversation"]');
     await card.waitFor({ state: "visible" });
-    const next = card.locator('[data-dialogue-edge="end"] button >> visible=true');
+    // Each page's primary button reads on, past the topics, until every topic is read.
+    const primary = card.locator('button[data-ui-button-role="primary"]:visible');
     const readOn = async (index) => {
       await page.mouse.move(0, 0);
       await page.waitForTimeout(400);
-      await ctx.pageShot(`${name}-${index}.png`);
-      assert.deepEqual(await overflowing(card), [], `Talk page ${index} fits its card`);
-      if (index < 12 && (await next.count()) > 0) {
-        await next.click();
-        await readOn(index + 1);
+      if ((await primary.count()) === 0) {
+        return;
       }
+      assert.ok(index <= 12, "Mica's talk is read within twelve pages");
+      await ctx.pageShot(`${name}-${index}.png`);
+      const scrolls = await card.evaluate((node) =>
+        [...node.querySelectorAll("*")]
+          .filter(
+            (box) =>
+              /auto|scroll/u.test(getComputedStyle(box).overflowY) &&
+              box.scrollHeight > box.clientHeight + 1,
+          )
+          .map((box) => box.className),
+      );
+      assert.deepEqual(scrolls, [], `Talk page ${index} fits its card`);
+      await primary.first().click();
+      await readOn(index + 1);
     };
     await readOn(1);
   }
