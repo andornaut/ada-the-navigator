@@ -1596,9 +1596,13 @@ name keeps the full label, "Level {n} of {max}", the count and the ammunition.
 Labels and values wrap, including within long unbroken words, without
 shrinking type.
 
+Each column lists its rows in alphabetical order of their labels, the paint
+name included. Rows that share a label, such as two carried items, keep their
+own order.
+
 1. Cargo: Stardust (`icon-stardust-20`) and Ore (`icon-ore-20`) with exact
    grouped counts, "Holodisks" (`icon-holodisk-20`) with `{n} of {total}` in
-   the shared right-aligned value slot, then the independent "Carrying"
+   the shared right-aligned value slot, and the independent "Carrying"
    (`icon-cargo-20`) and "Towing" (`icon-tow-20`) rows. Each carried item
    keeps its own row. These labels have no colon, and the item name, craft
    name or "Nothing" uses the same value slot. A "Nothing" row is a disabled
@@ -1607,13 +1611,13 @@ shrinking type.
    craft name. Dismissing the detail returns focus to the originating row.
    Flight HUD carrying and towing labels keep their existing copy.
 2. Equipment: Engine (`icon-shop-engine-tuning`), Shield (`icon-shop-shield`),
-   and Tractor beam (`icon-shop-tractor-beam`), each with its compact level
-   suffix where it has a level. The paint row keeps the current swatch, with
+   Tractor beam (`icon-shop-tractor-beam`) and Radar (`icon-shop-radar`), each
+   with its compact level suffix where it has a level. The paint row keeps the current swatch, with
    `icon-shop-ship-paint` as its fallback. It shows the current paint name
    followed by "paint", as in "Classic paint". The complete "(Click to
    change)" cue sits on its own line below the name. The whole row opens the
    existing paint picker detail.
-3. Weapons: every owned weapon in HUD order, with its weapon glyph, compact
+3. Weapons: every owned weapon, with its weapon glyph, compact
    level suffix and ammunition as a grouped count; the Laser's ammunition is
    blank. With no owned weapons the heading remains and no empty-state copy is
    added. There is no "Ammo" heading.

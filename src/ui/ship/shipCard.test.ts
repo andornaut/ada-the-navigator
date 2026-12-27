@@ -6,6 +6,7 @@ import { adaActions } from "../actions/index.ts";
 import {
   disposeShipSections,
   renderShipSections,
+  type ShipItem,
   shipItemKey,
   shipSections,
   type ShipView,
@@ -29,24 +30,25 @@ const VIEW: ShipView = {
   ],
 };
 
+const aboardRow = (item: ShipItem) => /^cargo:(?:carrying|towing):/u.test(shipItemKey(item));
 const labels = (rows: readonly { readonly label: string }[]) => rows.map(({ label }) => label);
 
 describe("Ship card", () => {
-  it("lists Stardust and ore with exact grouped counts, then the holodisks, under Cargo", () => {
+  it("lists every Cargo row in label order with exact grouped counts", () => {
     const { cargo } = shipSections(LABELS, VIEW);
-    expect(labels(cargo)).toEqual(["Stardust", "Ore", "Holodisks", "Carrying", "Towing"]);
+    expect(labels(cargo)).toEqual(["Carrying", "Holodisks", "Ore", "Stardust", "Towing"]);
     expect(cargo.map((row) => row.count)).toEqual([
-      "1,234,567",
-      "12,500",
-      "3 of 6",
       "Nothing",
+      "3 of 6",
+      "12,500",
+      "1,234,567",
       "Nothing",
     ]);
     expect(cargo.map((row) => row.icon)).toEqual([
-      { frames: 1, sprite: "icon-stardust-20" },
-      { frames: 1, sprite: "icon-ore-20" },
-      { frames: 1, sprite: "icon-holodisk-20" },
       { frames: 1, sprite: "icon-cargo-20-disabled" },
+      { frames: 1, sprite: "icon-holodisk-20" },
+      { frames: 1, sprite: "icon-ore-20" },
+      { frames: 1, sprite: "icon-stardust-20" },
       { frames: 1, sprite: "icon-tow-20-disabled" },
     ]);
   });
@@ -63,7 +65,7 @@ describe("Ship card", () => {
       towing: { id: "job:1:rescue", name: "Sleepy Tug", questId: "job:1:rescue" },
     };
     const before = structuredClone(view);
-    const rows = shipSections(LABELS, view).cargo.slice(3);
+    const rows = shipSections(LABELS, view).cargo.filter(({ item }) => aboardRow(item));
     expect(rows.map(({ count, label }) => [label, count])).toEqual([
       ["Carrying", "Supplies"],
       ["Carrying", "Supplies"],
@@ -88,7 +90,7 @@ describe("Ship card", () => {
       aboard: { kind: "carrying", name: "HUD only" },
       carrying: [],
       towing: null,
-    }).cargo.slice(3);
+    }).cargo.filter(({ item }) => aboardRow(item));
     expect(rows.map(({ count, label }) => [label, count])).toEqual([
       ["Carrying", "Nothing"],
       ["Towing", "Nothing"],
@@ -256,8 +258,9 @@ describe("Ship sections rendering", () => {
       shipSections(LABELS, { ...VIEW, paint: "Obsidian paint", paintSwatch: swatch }),
     );
     const rows = root.children[2]!.children[1]!.children;
-    const paint = rows.at(-1)!;
-    expect(rows.filter(({ dataset }) => dataset.item === "equipment:paint")).toEqual([paint]);
+    const paints = rows.filter(({ dataset }) => dataset.item === "equipment:paint");
+    expect(paints).toHaveLength(1);
+    const paint = paints[0]!;
     expect(paint.attributes.get("aria-label")).toBe("Obsidian paint");
     expect(rowText(paint)).toEqual(["Obsidian paint"]);
     // The hint is the row's note, describing the same button.
@@ -282,17 +285,19 @@ describe("Ship sections rendering", () => {
           weapons: [{ ammo: 42, id: "rapidMissile", level }],
         }),
       );
-      const equipment = root.children[2]!.children[1]!.children;
+      const equipment = root.children[2]!.children[1]!.children.filter(
+        ({ dataset }) => dataset.item !== "equipment:paint",
+      );
       const weapon = root.children[4]!.children[1]!.children[0]!;
       const suffix = level === 1 ? "" : ` [${level}]`;
-      expect(equipment.slice(0, 4).map((row) => rowText(row)[0])).toEqual([
+      expect(equipment.map((row) => rowText(row)[0])).toEqual([
         `Engine${suffix}`,
+        `${LABELS.radar}${suffix}`,
         `${LABELS.shield}${suffix}`,
         `${LABELS.tractorBeam}${suffix}`,
-        `${LABELS.radar}${suffix}`,
       ]);
       expect(rowText(weapon)).toEqual([`Rapid Missile${suffix}`, "42"]);
-      for (const row of [...equipment.slice(0, 4), weapon]) {
+      for (const row of [...equipment, weapon]) {
         expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 4`);
         expect(row.dataset.level).toBe(String(level));
         expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 4/);
@@ -313,23 +318,26 @@ it.each([0, 9999])(
 );
 
 it("keeps canonical detail identities when display labels collide or change", () => {
-  const rows = shipSections({ ...LABELS, engine: "Same", ore: "Same", stardust: "Same" }, VIEW);
-  expect(rows.cargo.slice(0, 2).map(({ item }) => shipItemKey(item))).toEqual([
+  const rows = shipSections(
+    { ...LABELS, engine: "Same", ore: "Same", stardust: "Same" },
+    { ...VIEW, weapons: VIEW.weapons.toReversed() },
+  );
+  expect(rows.cargo.slice(2, 4).map(({ item }) => shipItemKey(item))).toEqual([
     "resource:stardust",
     "resource:ore",
   ]);
   expect(rows.equipment[0].map(({ item }) => shipItemKey(item))).toEqual([
+    "equipment:radar",
     "equipment:engine",
     "equipment:shield",
-    "equipment:tractor",
-    "equipment:radar",
     "equipment:paint",
+    "equipment:tractor",
   ]);
   expect(rows.equipment[1].map(({ item }) => shipItemKey(item))).toEqual(
     VIEW.weapons.map(({ id }) => `weapon:${id}`),
   );
   expect(rows.cargo.every(({ tier }) => tier === undefined)).toBe(true);
-  expect(rows.equipment[0].at(-1)?.tier).toBeUndefined();
+  expect(rows.equipment[0][3]!.tier).toBeUndefined();
 });
 
 it("routes clickable inventory identities without reading labels", () => {
@@ -366,13 +374,13 @@ it("routes clickable inventory identities without reading labels", () => {
   expect(iconOf(baseWeapon).children).toHaveLength(0);
   const equipment = root.children[2]!.children[1]!.children;
   expect(equipment.map((item) => iconOf(item).children[1]?.children.length ?? 0)).toEqual([
-    2, 0, 3, 2, 0,
+    2, 2, 0, 0, 3,
   ]);
   const click = () => row.dispatchEvent(new Event("click", { cancelable: true }));
   click();
   expect(onItem).toHaveBeenCalledExactlyOnceWith(sections.equipment[1][0], row);
   expect(onItem.mock.calls[0]?.[0]).toBe(sections.equipment[1][0]);
-  const paint = root.children[2]!.children[1]!.children.at(-1)!;
+  const paint = equipment[3]!;
   const hold = adaActions(root as unknown as HTMLElement).resolveHold(paint);
   expect(hold?.available()).toBe(true);
   hold!.activate();
@@ -409,8 +417,8 @@ it("keeps both empty status rows inert for click and registered hold activation"
     onItem,
   ) as unknown as ShipElement;
   host.append(root);
-  const rows = root.children[0]!.children[1]!.children.slice(3);
-  expect(rows).toHaveLength(2);
+  const cargo = root.children[0]!.children[1]!.children;
+  const rows = [cargo[0]!, cargo.at(-1)!];
   for (const row of rows) {
     expect((row as unknown as HTMLButtonElement).disabled).toBe(true);
     expect((row as unknown as HTMLButtonElement).tabIndex).toBe(-1);

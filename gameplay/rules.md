@@ -1429,7 +1429,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Ship opens a card titled "Ship" with Back and X returning to Pause.
   Cargo, Equipment and Weapons content columns are equal width, excluding shared
   divider/gap tracks; content does not size a column. A sole visible footer
-  button is centered. Equipment lists Engine, Shield, Tractor beam, Radar and Paint;
+  button is centered. Each column lists its rows in alphabetical order. Equipment lists Engine, Radar, Shield, Tractor beam and the current paint by name;
   Weapons lists owned weapons and their actual ammunition. Preserve current
   compact upgraded-level names and accessible full level descriptions.
   Cargo always includes Carrying and Towing independently: all actual story,

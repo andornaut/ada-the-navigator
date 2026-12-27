@@ -103,7 +103,7 @@ export interface ShipRow {
 }
 
 export interface ShipSections {
-  /** Cargo rows in reading order. */
+  /** Cargo rows. */
   readonly cargo: readonly ShipRow[];
   /** Systems and paint for Equipment, then the independent Weapons list. */
   readonly equipment: readonly [readonly ShipRow[], readonly ShipRow[]];
@@ -119,11 +119,15 @@ export function aboardLabel(labels: Labels, aboard: Aboard): string {
     : fill(labels.shipCarrying, { item: aboard.name });
 }
 
+/** Rows in alphabetical order of their labels; rows that share a label keep their order. */
+const byLabel = (rows: readonly ShipRow[]): ShipRow[] =>
+  [...rows].sort((a, b) => a.label.localeCompare(b.label, "en"));
+
 /**
- * The card's sections from player copy. Cargo: Stardust and ore with exact counts, the
- * holodisks, and what Ada carries or tows. Equipment: the engine, shield, tractor beam and radar
- * with their levels and the paint, followed by each owned weapon in the HUD order, with
- * its level and, apart from the unlimited one, its shots left.
+ * The card's sections from player copy, each in alphabetical order. Cargo: Stardust and ore with
+ * exact counts, the holodisks, and what Ada carries or tows. Equipment: the engine, shield,
+ * tractor beam and radar with their levels and the paint. Weapons: each owned weapon with its
+ * level and, apart from the unlimited one, its shots left.
  */
 export function shipSections(labels: Labels, view: ShipView): ShipSections {
   const level = (value: number, max: number) => fill(labels.shipLevel, { max, n: value });
@@ -224,7 +228,7 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     level: level(weapon.level, WEAPON_LEVEL_COUNT),
     tier: weapon.level,
   }));
-  return { cargo, equipment: [left, right] };
+  return { cargo: byLabel(cargo), equipment: [byLabel(left), byLabel(right)] };
 }
 
 export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
