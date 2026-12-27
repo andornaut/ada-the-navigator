@@ -1753,8 +1753,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Projectile speeds, in world units per second, are in the weapon table. Bolt
   lifetime follows weapon speed. None depends on her engine level.
 - Weapon reach is a fixed distance in world units, the same in every direction
-  and at every level, measured from the true muzzle. Allies use Ada's
-  reach. A missile that hits
+  and at every level, measured from the true muzzle. An ally's reach
+  is Ada's times the ally reach multiplier in [Finale allies](ships.md#finale-allies). A missile that hits
   nothing explodes at the end of its reach.
 
   | Weapon        | Reach |

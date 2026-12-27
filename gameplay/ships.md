@@ -1157,7 +1157,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   the same values: equipped weapon level, damage, blast radius,
   shot speed multiplier ([Enemy weapons](#enemy-weapons)) and aim
   ([Enemy aim](#enemy-aim)), with its target in Ada's place. The exceptions are
-  reach, where allies use Ada's, the ally damage multiplier below, which applies to
+  reach, which is Ada's times the ally reach multiplier below, the ally damage multiplier below, which applies to
   the enemies' damage, and the ally fire rate share below, which replaces the
   galaxy's.
 - **Roaming:** allies stay around Ada. An ally that fights never flies beyond the
@@ -1188,6 +1188,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Ally fire              | Laser                                                                  |
 | Ally damage multiplier | 0.5 times an enemy's damage for the same weapon and level              |
 | Ally fire rate share   | 30% of Ada's fire rate for the same weapon and level, in every galaxy  |
+| Ally reach multiplier  | 0.75 times Ada's reach for the same weapon                             |
 | Escort ring margin     | At least 120 world units beyond Ada's drawn ship                       |
 | Escort gap             | At least 16 world units between neighbouring escorts' drawn ships      |
 | Ally roaming distance  | 700 world units from Ada, just under a screen width                    |
