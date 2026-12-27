@@ -1624,10 +1624,10 @@ own order.
 The ordinary and fully populated Ship inventories fit without clipping or
 scrolling at 720x360 and 874x402. Measured in logical px:
 
-| View    | Card    | Body    | Row width | Row pitch  | Row height     | Two-line paint row |
-| ------- | ------- | ------- | --------: | ---------- | -------------- | -----------------: |
-| 720x360 | 688x328 | 688x196 |       202 | 36, 28     | 24             |                 43 |
-| 874x402 | 671x323 | 671x191 |    196.12 | 34.9, 27.8 | 21.49 to 22.39 |              43.88 |
+| View    | Card    | Body    | Row width | Row pitch  | Row height     |
+| ------- | ------- | ------- | --------: | ---------- | -------------- |
+| 720x360 | 688x328 | 688x196 |       202 | 36, 28     | 24             |
+| 874x402 | 671x323 | 671x191 |    196.12 | 34.9, 27.8 | 21.49 to 22.39 |
 
 Height follows the content up to the available rect. The body scrolls only at the least row gap, with all three
 columns and both dividers together, while the title, close X and Back stay
