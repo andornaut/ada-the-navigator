@@ -98,7 +98,6 @@ function scatterRows(first: number, middle: number, last: number) {
 const heavyMissileBase = {
   ...projectile,
   anglesDegrees: [0],
-  blastRadius: 75,
   intervalSeconds: 1.5,
   projectileKind: "missile",
   rangeWorld: WEAPON_REACH.ada.heavyMissile,
@@ -122,7 +121,7 @@ const phaserBase = {
   ...projectile,
   anglesDegrees: [0],
   beamRange: WEAPON_REACH.ada.phaser,
-  intervalSeconds: 2,
+  intervalSeconds: 1.5,
   projectileKind: "beam",
 } as const;
 const rapidMissileBase = {
@@ -144,19 +143,19 @@ const scattershotBase = {
 /** Canonical weapon values; levels change only each weapon's growth dimensions. */
 export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   heavyMissile: [
-    { ...heavyMissileBase, damageRatio: 5 },
-    { ...heavyMissileBase, damageRatio: 7 },
-    { ...heavyMissileBase, damageRatio: 9 },
-    { ...heavyMissileBase, damageRatio: 11 },
+    { ...heavyMissileBase, blastRadius: 75, damageRatio: 5 },
+    { ...heavyMissileBase, blastRadius: 90, damageRatio: 7 },
+    { ...heavyMissileBase, blastRadius: 105, damageRatio: 9 },
+    { ...heavyMissileBase, blastRadius: 120, damageRatio: 11 },
   ],
   laser: [
     { ...laserBase, damageRatio: 1, speedRatio: flies(450) },
-    { ...laserBase, damageRatio: 1.25, speedRatio: flies(500) },
-    { ...laserBase, damageRatio: 1.5, speedRatio: flies(550) },
-    { ...laserBase, damageRatio: 1.75, speedRatio: flies(600) },
+    { ...laserBase, damageRatio: 1.35, speedRatio: flies(500) },
+    { ...laserBase, damageRatio: 1.7, speedRatio: flies(550) },
+    { ...laserBase, damageRatio: 2.05, speedRatio: flies(600) },
   ],
   multiLaser: [
-    { ...multiLaserBase, anglesDegrees: fan(3, MULTI_LASER_SPREAD), damageRatio: 0.7 },
+    { ...multiLaserBase, anglesDegrees: fan(3, MULTI_LASER_SPREAD), damageRatio: 0.75 },
     { ...multiLaserBase, anglesDegrees: fan(5, MULTI_LASER_SPREAD), damageRatio: 0.65 },
     { ...multiLaserBase, anglesDegrees: fan(7, MULTI_LASER_SPREAD), damageRatio: 0.6 },
     { ...multiLaserBase, anglesDegrees: fan(9, MULTI_LASER_SPREAD), damageRatio: 0.55 },
@@ -169,9 +168,9 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
   rapidMissile: [
     { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },
-    { ...rapidMissileBase, damageRatio: 2.25, intervalSeconds: 0.4, speedRatio: flies(500) },
-    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.3, speedRatio: flies(550) },
-    { ...rapidMissileBase, damageRatio: 2.75, intervalSeconds: 0.2, speedRatio: flies(600) },
+    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.4, speedRatio: flies(500) },
+    { ...rapidMissileBase, damageRatio: 3, intervalSeconds: 0.3, speedRatio: flies(550) },
+    { ...rapidMissileBase, damageRatio: 3.5, intervalSeconds: 0.2, speedRatio: flies(600) },
   ],
   scattershot: [
     { ...scattershotBase, ...scatterRows(7, 3, 1), intervalSeconds: 1.2 },
@@ -181,25 +180,35 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
 };
 
+/** Ada's levels of `weapon` with an enemy's own `values`, and its own `damage` by level if given. */
+function enemyLevels(
+  weapon: Weapon,
+  values: Partial<WeaponDefinition>,
+  damage?: readonly [number, number, number, number],
+): WeaponLevels {
+  const [first, second, third, fourth] = WEAPON_CATALOG[weapon];
+  const own = (level: WeaponDefinition, index: 0 | 1 | 2 | 3): WeaponDefinition => ({
+    ...level,
+    ...values,
+    damageRatio: damage?.[index] ?? level.damageRatio,
+  });
+  return [own(first, 0), own(second, 1), own(third, 2), own(fourth, 3)];
+}
 /**
- * The weapons enemies fire: Ada's, but for the Heavy Missile's own interval, speed and blast
- * (gameplay/ships.md "Enemy weapons"). Its speed is before the enemy share of Ada's speed.
+ * The weapons enemies fire: Ada's, but for the values of their own that gameplay/ships.md "Enemy
+ * weapons" lists. The Heavy Missile's speed is before the enemy share of Ada's speed.
  */
-const enemyHeavyMissile = (level: WeaponDefinition): WeaponDefinition => ({
-  ...level,
-  blastRadius: 60,
-  intervalSeconds: 2,
-  speedRatio: flies(300),
-});
-const [heavy1, heavy2, heavy3, heavy4] = WEAPON_CATALOG.heavyMissile;
 const ENEMY_WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ...WEAPON_CATALOG,
-  heavyMissile: [
-    enemyHeavyMissile(heavy1),
-    enemyHeavyMissile(heavy2),
-    enemyHeavyMissile(heavy3),
-    enemyHeavyMissile(heavy4),
-  ],
+  heavyMissile: enemyLevels("heavyMissile", {
+    blastRadius: 60,
+    intervalSeconds: 2,
+    speedRatio: flies(300),
+  }),
+  laser: enemyLevels("laser", {}, [1, 1.25, 1.5, 1.75]),
+  multiLaser: enemyLevels("multiLaser", {}, [0.7, 0.65, 0.6, 0.55]),
+  phaser: enemyLevels("phaser", { intervalSeconds: 2 }),
+  rapidMissile: enemyLevels("rapidMissile", {}, [2, 2.25, 2.5, 2.75]),
 };
 
 // Rapid Missile's blast radii tell its missiles and explosions from Heavy Missile's.

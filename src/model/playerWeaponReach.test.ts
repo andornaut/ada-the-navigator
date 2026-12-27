@@ -53,7 +53,7 @@ describe("Ada's weapon reach", () => {
     }
   });
 
-  it.each([1, 3] as const)("fires level %i Phaser hitscan only every two seconds", (level) => {
+  it.each([1, 3] as const)("fires level %i Phaser hitscan only every 1.5 seconds", (level) => {
     const aim = fromScreen({ x: 1, y: 0 });
     const flight = armed("phaser", aim);
     flight.levels.weapons.phaser = level;
@@ -64,9 +64,9 @@ describe("Ada's weapon reach", () => {
     expect(activeBeamFlashes(flight)).toHaveLength(1);
     expect(flight.shots).toHaveLength(0);
     expect(flight.ammo.phaser).toBe(initialAmmo - 1);
-    expect(flight.fireCooldown).toBeCloseTo(2, 9);
+    expect(flight.fireCooldown).toBeCloseTo(1.5, 9);
 
-    stepFlight(CONTENT, 1.99, input, flight);
+    stepFlight(CONTENT, 1.49, input, flight);
     expect(activeBeamFlashes(flight)).toHaveLength(0);
     expect(flight.ammo.phaser).toBe(initialAmmo - 1);
 

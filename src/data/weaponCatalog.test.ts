@@ -11,17 +11,11 @@ describe("weapon levels", () => {
     [
       "multiLaser",
       [0.4, 0.4, 0.4, 0.4],
-      [0.7, 0.65, 0.6, 0.55],
+      [0.75, 0.65, 0.6, 0.55],
       [400, 400, 400, 400],
       [3, 5, 7, 9],
     ],
-    [
-      "rapidMissile",
-      [0.5, 0.4, 0.3, 0.2],
-      [2, 2.25, 2.5, 2.75],
-      [450, 500, 550, 600],
-      [1, 1, 1, 1],
-    ],
+    ["rapidMissile", [0.5, 0.4, 0.3, 0.2], [2, 2.5, 3, 3.5], [450, 500, 550, 600], [1, 1, 1, 1]],
     ["scattershot", [1.2, 1.1, 1, 0.9], [1, 1, 1, 1], [400, 400, 400, 400], [11, 14, 17, 20]],
   ] as const)(
     "sets %s's four intervals, per-hit damage, speeds and counts",
@@ -55,16 +49,16 @@ describe("weapon levels", () => {
   );
 
   it.each([
-    ["heavyMissile", "missile", 250, 75, null, null],
-    ["scattershot", "dot", 125, null, 0.65, null],
-    ["phaser", "beam", null, null, null, 300],
+    ["heavyMissile", "missile", 250, [75, 90, 105, 120], null, null],
+    ["scattershot", "dot", 125, [null, null, null, null], 0.65, null],
+    ["phaser", "beam", null, [null, null, null, null], null, 300],
   ] as const)(
-    "preserves %s's shape, reach, blast and fade at every level",
-    (weapon, projectileKind, rangeWorld, blastRadius, fadeStartFraction, beamRange) => {
-      for (const level of WEAPON_CATALOG[weapon]) {
+    "keeps %s's shape, reach and fade at every level and sets each level's blast",
+    (weapon, projectileKind, rangeWorld, blasts, fadeStartFraction, beamRange) => {
+      for (const [index, level] of WEAPON_CATALOG[weapon].entries()) {
         expect(level).toMatchObject({
           beamRange,
-          blastRadius,
+          blastRadius: blasts[index],
           fadeStartFraction,
           projectileKind,
           rangeWorld,

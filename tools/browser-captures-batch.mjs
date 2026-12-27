@@ -2450,10 +2450,11 @@ export function batchCaptures(ctx) {
       ["multiLaser", 3],
       ["rapidMissile", 1],
       ["heavyMissile", 1],
+      ["heavyMissile", 4],
       ["phaser", 1],
     ];
     await inTurn(cases, async ([weapon, level]) => {
-      const name = `weapons-${weapon}`;
+      const name = `weapons-${weapon}-${level}`;
       await open(canonical(armed(weapon, level), name));
       const page = ctx.page();
       await ctx.release();

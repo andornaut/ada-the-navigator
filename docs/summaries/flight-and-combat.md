@@ -43,7 +43,8 @@ hold the values.
   (ada-0032, ada-0021).
 - Enemies fire the shared weapons through the player's definitions at their equipped level, so
   tuning a weapon for Ada also tunes it for enemies. Reach, fire rate and projectile speed have
-  enemy values, and so has the Heavy Missile's blast (ada-0119,
+  enemy values, and so have the Heavy Missile's interval and blast, the Phaser's interval and
+  the Laser, Multi-Laser and Rapid Missile's damage (ada-0119, ada-0862,
   [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - An instant beam's hit is decided when it fires. Drawing the beam from the moving ship afterwards
   does not change what it hits (ada-0307, ada-0411,

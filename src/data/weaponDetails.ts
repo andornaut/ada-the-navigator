@@ -6,7 +6,7 @@ const WEAPON_DETAIL_LINES = {
   heavyMissile: [
     "Fires slowly but hits hard.",
     "Explodes on impact or after a short distance, with a large blast.",
-    "Each level hits harder.",
+    "Each level hits harder with a bigger blast.",
   ],
   laser: ["Fires one laser bolt at a time.", "Each level hits harder and its bolts travel faster."],
   multiLaser: ["Fires a fan of {count} laser bolts.", "Each level adds two bolts."],

@@ -1605,7 +1605,7 @@ describe("upgrade effects", () => {
     const value = flight();
     value.levels.weapons.laser = 3;
     stepFlight(CONTENT, 1 / 60, { ...idle, aim: { x: 1, y: 0 } }, value);
-    expect(value.shots[0]!.damage).toBeCloseTo(CONTENT.tuning.flight.playerShotDamage * 1.5, 9);
+    expect(value.shots[0]!.damage).toBeCloseTo(CONTENT.tuning.flight.playerShotDamage * 1.7, 9);
     expect(value.fireCooldown).toBeCloseTo(WEAPON_CATALOG.laser[2].intervalSeconds, 9);
     const other = flight();
     other.levels.weapons.rapidMissile = 3;

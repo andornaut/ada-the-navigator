@@ -126,7 +126,7 @@ describe("Phaser hitscan beam", () => {
     expect(hp(flight, "far")).toBe(STURDY - 4);
     expect(activeWeaponImpacts(flight).map(({ targetId }) => targetId)).toEqual(["near", "far"]);
     expect(flight.shots.filter((shot) => !shot.enemy)).toHaveLength(0);
-    expect(flight.fireCooldown).toBeCloseTo(2, 9);
+    expect(flight.fireCooldown).toBeCloseTo(1.5, 9);
   });
 
   it("damages a rock and the enemy behind it at separate surfaces", () => {
@@ -409,13 +409,13 @@ describe("integrated weapon projectiles", () => {
   });
 
   it.each([
-    [1, 5],
-    [2, 7],
-    [3, 9],
-    [4, 11],
+    [1, 5, 75],
+    [2, 7, 90],
+    [3, 9, 105],
+    [4, 11, 120],
   ])(
-    "deals a level %i Heavy Missile's %i damage once to each target in its blast",
-    (level, damage) => {
+    "deals a level %i Heavy Missile's %i damage once to each target in its blast of %i",
+    (level, damage, blast) => {
       const { flight } = launched("heavyMissile");
       flight.ownedWeapons = ["heavyMissile"];
       flight.ammo.heavyMissile = 3;
@@ -425,7 +425,7 @@ describe("integrated weapon projectiles", () => {
       flight.objects = [
         retaliator("struck", 60, 0, 30),
         retaliator("inside", 40, 60, 30),
-        retaliator("outside", 40, -85),
+        retaliator("outside", 40, (-85 / 75) * blast),
       ];
       const shield = flight.shield;
       for (let slice = 0; slice < 30 && hp(flight, "struck") === 30; slice++) {
@@ -436,7 +436,7 @@ describe("integrated weapon projectiles", () => {
       expect(hp(flight, "outside")).toBe(8);
       expect(flight.shield).toBe(shield);
       expect(flight.ammo.heavyMissile).toBe(2);
-      expect(activeBlastFlashes(flight)).toMatchObject([{ radius: 75 }]);
+      expect(activeBlastFlashes(flight)).toMatchObject([{ radius: blast }]);
     },
   );
 
