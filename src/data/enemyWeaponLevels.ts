@@ -21,9 +21,6 @@ export function enemyWeaponLevel(galaxy: GalaxyNumber): WeaponLevel {
   return ENEMY_WEAPON_LEVEL[galaxyPair(ROUTE_POSITION[galaxy])];
 }
 
-/** Shared enemy damage uses the equipped player weapon's damage. */
-export const ENEMY_SHARED_WEAPON_TUNING = { damageMultiplier: 1 } as const;
-
 /** The six shared weapons equip the galaxy's level; enemy-only weapons remain level one. */
 export function equippedEnemyWeaponLevel(level: WeaponLevel, weapon: EnemyWeapon): WeaponLevel {
   return Object.hasOwn(WEAPON_CATALOG, weapon) ? level : 1;

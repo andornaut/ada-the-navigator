@@ -25,7 +25,7 @@ import {
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { ENEMY_RETALIATION_SECONDS } from "../../data/enemyNavigation.ts";
 import { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } from "../../data/shipPhysics.ts";
-import { enemyWeaponAt, WEAPON_CATALOG, WEAPON_REACH } from "../../data/weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH } from "../../data/weaponCatalog.ts";
 import { fromScreen } from "../../lib/index.ts";
 import { fanHeading } from "../playerProjectiles.ts";
 import { stepShipMotion } from "../shipPhysics.ts";
@@ -1920,10 +1920,10 @@ describe("enemy aim", () => {
 });
 
 describe("enemy damage", () => {
-  it("hits with the enemy weapon's damage at its level, the same whoever fires it", () => {
+  it("hits with the shared weapon's damage at its level, the same whoever fires it", () => {
     for (const level of [1, 2, 3] as const) {
       expect(fireDamageRatio({ level, weapon: "laser" })).toBe(
-        enemyWeaponAt("laser", level).damageRatio,
+        WEAPON_CATALOG.laser[level - 1]!.damageRatio,
       );
     }
     // A level 1 Laser shot deals 1 damage.
@@ -1945,7 +1945,7 @@ describe("enemy damage", () => {
     const result = stepEnemy(definition, observation(state), state);
     expect(result.fire.length).toBeGreaterThan(0);
     for (const shot of result.fire) {
-      expect(shot.damageRatio).toBe(enemyWeaponAt("multiLaser", 3).damageRatio);
+      expect(shot.damageRatio).toBe(WEAPON_CATALOG.multiLaser[2].damageRatio);
     }
   });
 });

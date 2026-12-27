@@ -180,35 +180,17 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
 };
 
-/** Ada's levels of `weapon` with an enemy's own `values`, and its own `damage` by level if given. */
-function enemyLevels(
-  weapon: Weapon,
-  values: Partial<WeaponDefinition>,
-  damage?: readonly [number, number, number, number],
-): WeaponLevels {
-  const [first, second, third, fourth] = WEAPON_CATALOG[weapon];
-  const own = (level: WeaponDefinition, index: 0 | 1 | 2 | 3): WeaponDefinition => ({
-    ...level,
-    ...values,
-    damageRatio: damage?.[index] ?? level.damageRatio,
-  });
-  return [own(first, 0), own(second, 1), own(third, 2), own(fourth, 3)];
-}
+/** What an enemy's shared weapon may set for itself. Its damage is always Ada's at that level. */
+type EnemyValues = Partial<
+  Pick<WeaponDefinition, "blastRadius" | "intervalSeconds" | "speedRatio">
+>;
 /**
- * The weapons enemies fire: Ada's, but for the values of their own that gameplay/ships.md "Enemy
- * weapons" lists. The Heavy Missile's speed is before the enemy share of Ada's speed.
+ * The values enemies' weapons have of their own (gameplay/ships.md "Enemy weapons"). The Heavy
+ * Missile's speed is before the enemy share of Ada's speed.
  */
-const ENEMY_WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
-  ...WEAPON_CATALOG,
-  heavyMissile: enemyLevels("heavyMissile", {
-    blastRadius: 60,
-    intervalSeconds: 2,
-    speedRatio: flies(300),
-  }),
-  laser: enemyLevels("laser", {}, [1, 1.25, 1.5, 1.75]),
-  multiLaser: enemyLevels("multiLaser", {}, [0.7, 0.65, 0.6, 0.55]),
-  phaser: enemyLevels("phaser", { intervalSeconds: 2 }),
-  rapidMissile: enemyLevels("rapidMissile", {}, [2, 2.25, 2.5, 2.75]),
+const ENEMY_VALUES: Readonly<Partial<Record<Weapon, EnemyValues>>> = {
+  heavyMissile: { blastRadius: 60, intervalSeconds: 2, speedRatio: flies(300) },
+  phaser: { intervalSeconds: 2 },
 };
 
 // Rapid Missile's blast radii tell its missiles and explosions from Heavy Missile's.
@@ -235,5 +217,7 @@ export function weaponAt(weapon: Weapon, level: number): WeaponDefinition {
 
 /** An enemy's shared weapon at a supported combat level; out-of-range levels clamp. */
 export function enemyWeaponAt(weapon: Weapon, level: number): WeaponDefinition {
-  return ENEMY_WEAPON_CATALOG[weapon][levelIndex(level)]!;
+  const definition = weaponAt(weapon, level);
+  const own = ENEMY_VALUES[weapon];
+  return own ? { ...definition, ...own } : definition;
 }

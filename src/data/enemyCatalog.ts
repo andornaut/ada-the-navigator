@@ -28,11 +28,7 @@ import {
   SMALL_CRAFT_SECOND_WEAPONS,
   SMALL_CRAFT_SIGNATURES,
 } from "./enemySignatures.ts";
-import {
-  ENEMY_SHARED_WEAPON_TUNING,
-  enemyWeaponLevel,
-  equippedEnemyWeaponLevel,
-} from "./enemyWeaponLevels.ts";
+import { enemyWeaponLevel, equippedEnemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { byPosition, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
 import {
@@ -43,7 +39,7 @@ import {
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
-import { definitionSpeed, enemyWeaponAt, WEAPON_REACH } from "./weaponCatalog.ts";
+import { definitionSpeed, enemyWeaponAt, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -932,9 +928,7 @@ export function fireDamageRatio(profile: Pick<FireProfile, "level" | "weapon">):
   if (enemyOnly(weapon)) {
     return ENEMY_ONLY_DAMAGE[weapon];
   }
-  return (
-    enemyWeaponAt(weapon, profile.level).damageRatio * ENEMY_SHARED_WEAPON_TUNING.damageMultiplier
-  );
+  return weaponAt(weapon, profile.level).damageRatio;
 }
 
 /**
