@@ -711,7 +711,7 @@ the optional ones included:
 ### Boss escorts
 
 Every boss has the small ships in the table below: an opening group that is with it
-from the start, and for every boss but Hammer more that come in one or two waves.
+from the start, and for every boss but Hammer more that come in one to three waves.
 
 - **Draw:** each ship is drawn at random from its galaxy's `swarm`, `fighter` and
   `interceptor` rows, by the galaxy's roster weights. A kind missing from the roster is never
@@ -751,14 +751,14 @@ from the start, and for every boss but Hammer more that come in one or two waves
   back, also when its hull recovers. A finale that restarts in full brings them all
   again.
 
-| Boss                      | Opening group | First wave | Second wave |
-| ------------------------- | ------------: | ---------: | ----------: |
-| Hammer                    |             2 |       None |        None |
-| Manta Dreadnought         |             2 |   2 at 50% |        None |
-| Crossbow                  |             3 |   2 at 50% |        None |
-| Broad Wing                |             3 |   3 at 66% |        None |
-| Outrigger Carrier         |             3 |   2 at 66% |    2 at 33% |
-| Admiral Archie's flagship |             4 |   4 at 66% |    4 at 33% |
+| Boss                      | Opening group | First wave | Second wave | Third wave |
+| ------------------------- | ------------: | ---------: | ----------: | ---------: |
+| Hammer                    |             2 |       None |        None |       None |
+| Manta Dreadnought         |             2 |   2 at 50% |        None |       None |
+| Crossbow                  |             3 |   2 at 50% |        None |       None |
+| Broad Wing                |             3 |   1 at 75% |    1 at 50% |   1 at 25% |
+| Outrigger Carrier         |             3 |   2 at 66% |    2 at 33% |       None |
+| Admiral Archie's flagship |             4 |   4 at 66% |    4 at 33% |       None |
 
 Each wave cell gives its ships and its hull share: the share of the boss's full hull
 at which it is due.
