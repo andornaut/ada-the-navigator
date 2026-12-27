@@ -470,30 +470,28 @@ persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
 Shared weapons scale from the player's weapon at the enemy's equipped level
-(table below), except the own values of every enemy shared weapon but Scattershot (second table below). Blast and spread use
+(table below), except the enemy Heavy Missile's and Phaser's own values (second table below). Blast and spread use
 that level's canonical weapon definition,
 and reach is the enemy reach in
 [Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
-| Value            | Setting                                                                                            |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
-| Damage           | 100% of the player's damage at the equipped level, except the Laser, Multi-Laser and Rapid Missile |
-| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level                        |
+| Value            | Setting                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| Damage           | The player's damage at the equipped level, always the same value            |
+| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level |
 
-The enemy Laser, Multi-Laser and Rapid Missile have their own damage by equipped level. The enemy Heavy
-Missile and Phaser have their own values, the same at every level, and their
-damage still follows the equipped level.
+Every shared weapon has one damage value per level, used by Ada, her allies and
+enemies alike. Enemies have no damage values of their own for these weapons, so
+a change to Ada's damage changes theirs too. The enemy Heavy Missile and Phaser
+have their own values below, the same at every level.
 
-| Enemy weapon  | Value                          |                Setting |
-| ------------- | ------------------------------ | ---------------------: |
-| Laser         | Damage per hit, levels 1 to 4  |    1, 1.25, 1.50, 1.75 |
-| Multi-Laser   | Damage per bolt, levels 1 to 4 | 0.70, 0.65, 0.60, 0.55 |
-| Rapid Missile | Damage per hit, levels 1 to 4  |    2, 2.25, 2.50, 2.75 |
-| Heavy Missile | Base interval                  |                    2 s |
-| Heavy Missile | Projectile speed               |                    225 |
-| Heavy Missile | Blast radius                   |                     60 |
-| Phaser        | Base interval                  |                    2 s |
+| Enemy weapon  | Value            | Setting |
+| ------------- | ---------------- | ------: |
+| Heavy Missile | Base interval    |     2 s |
+| Heavy Missile | Projectile speed |     225 |
+| Heavy Missile | Blast radius     |      60 |
+| Phaser        | Base interval    |     2 s |
 
 Weapon signature by archetype:
 
