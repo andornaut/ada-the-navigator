@@ -8,13 +8,7 @@ import { definitionSpeed, WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
 
 describe("weapon levels", () => {
   it.each([
-    [
-      "multiLaser",
-      [0.4, 0.4, 0.4, 0.4],
-      [0.8, 0.7, 0.6, 0.5],
-      [400, 400, 400, 400],
-      [3, 5, 7, 9],
-    ],
+    ["multiLaser", [0.4, 0.4, 0.4, 0.4], [0.8, 0.7, 0.6, 0.5], [400, 400, 400, 400], [3, 5, 7, 9]],
     ["rapidMissile", [0.5, 0.4, 0.3, 0.2], [2, 2.5, 3, 3.5], [450, 500, 550, 600], [1, 1, 1, 1]],
     ["scattershot", [1.2, 1.1, 1, 0.9], [1, 1, 1, 1], [400, 400, 400, 400], [11, 14, 17, 20]],
   ] as const)(
