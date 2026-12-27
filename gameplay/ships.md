@@ -1204,7 +1204,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 Mica and Pip join Ada for the [Captain Claim](rules.md#captain-claim) fight, the
 first time in the game that allies fly with her. They follow every rule in
 [Finale allies](#finale-allies) for safety, look, fire, targets and roaming, with
-Cartwheel's weapon level and fire rate share. The differences are below.
+Cartwheel's weapon level. The differences are below.
 
 | Ally               | Behaviour | Joins                |
 | ------------------ | --------- | -------------------- |
