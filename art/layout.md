@@ -1737,9 +1737,9 @@ Clearances, smallest at 874x402:
 
 ### Shop panes
 
-A shop has two stock panes: Weapons or Equipment on the left, Ammo on the
-right, each the two-pane column width `P`. The Jobs and Projects pages each
-have one pane at the full inner width ([Job board row](#job-board-row)).
+A shop has two stock panes: Gear on the left, Ammo on the right, each the
+two-pane column width `P`. The Jobs and Projects pages each have one pane at
+the full inner width ([Job board row](#job-board-row)).
 
 - The Shop's divider band is 25 logical px, with 12 px of clearance on each
   side of the 1 px stroke. The left pane takes `P = floor((inner - 25) / 2)`.
@@ -1791,13 +1791,13 @@ tile's centre; the pressed face is 2 lower.
 
 | Frame                     | Visible face (row y) | Centre | Item well (32) | Price pill (28) |
 | ------------------------- | -------------------- | ------ | -------------- | --------------- |
-| Normal, focused, In use   | 2 to 38              | 20     | 4 to 36        | 6 to 34         |
+| Normal, focused, held job | 2 to 38              | 20     | 4 to 36        | 6 to 34         |
 | Pressed (sunk 2)          | 4 to 40              | 22     | 6 to 38        | 8 to 36         |
 | Unaffordable, busy (flat) | 0 to 40              | 20     | 4 to 36        | 6 to 34         |
 
 - Text centres its ink, not its line boxes: the span from the first line's
   cap top to the last line's baseline centres on the face, so a name over its
-  level line, a single name and Owned or In use with its check all sit on the
+  level line, a single name and Owned or Active with its check all sit on the
   same centre. Descenders hang below that span.
 - Every state moves the well, text, check and pill together, so a press sinks
   the whole content 2 with the face.

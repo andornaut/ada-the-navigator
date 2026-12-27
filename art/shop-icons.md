@@ -16,7 +16,7 @@ The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 | Radar                     | `icon-shop-radar.svg`, a dot between two pairs of signal arcs     | 20x20 |
 | Ship paint equipment icon | `icon-shop-ship-paint.svg`, a paint roller                        | 20x20 |
 | Shop paint swatch         | The paint scheme's idle frame 12                                  | 32x32 |
-| Owned and In use          | `icon-shop-check.svg`                                             | 12x8  |
+| Owned and Active          | `icon-shop-check.svg`                                             | 12x8  |
 | Repeatable                | `icon-repeat-12`, a mask                                          | 12x12 |
 | Upgrade badge             | `icon-shop-upgrade-badge.svg`                                     | 12x12 |
 
@@ -83,7 +83,7 @@ overlapped weapon mark.
   These assets supply their own cream and muted ink. The unaffordable row
   state selects the disabled file. Shop upgrades also swap to the disabled
   badge.
-- The check mark has one cream SVG for Owned and In use. The active glyphs
+- The check mark has one cream SVG for Owned and Active. The active glyphs
   draw with smooth sampling. Paint swatches retain pixelated sampling.
 
 `art/tools/jobs-projects-svg.ts` writes the Jobs and Projects vectors.

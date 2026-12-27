@@ -2,7 +2,7 @@
 
 The pause card's Map opens a full-screen map of the current galaxy: Ada's
 position and heading, the [explored area](#fog), every place that has been
-within the reveal radius (3,000) of Ada by exact distance, the objective once
+within the [reveal radius](#fog) of Ada by exact distance, the objective once
 mapped, how much of the galaxy is mapped and how many of its landmarks are
 charted (Gameplay's rule, `gameplay/rules.md` "Local map"). This is the same
 test edge markers use, so a place never shows on the Map before its edge marker
@@ -721,12 +721,21 @@ Unexplored space is fog: one flat colour over the field, with a feathered edge
 around what Ada has explored. It draws directly over the field, under every
 symbol, the [search area](#search-area) and the chrome. The explored area is
 every point within the reveal radius of Ada's flown path
-(`src/model/explored.ts`); places, quest reveals and Ada's position add none of
-their own.
+(`src/model/explored.ts`). The radius is the radar level's range for points of
+interest, shared with sensing and edge markers
+([Radar](../gameplay/rules.md#radar)), so a new level also widens the area
+around the path already flown. Places, quest reveals and Ada's position add
+none of their own.
+
+| Radar level | Reveal radius (world units) |
+| ----------- | --------------------------- |
+| 1           | 2500                        |
+| 2           | 3000                        |
+| 3           | 3500                        |
+| 4           | 4000                        |
 
 | Token                       | Value | Rule                                                                                                |
 | --------------------------- | ----- | --------------------------------------------------------------------------------------------------- |
-| `EXPLORED_RADIUS`           | 3000  | Reveal radius in world units from the flown path: the shared sensing and edge marker range          |
 | `EXPLORED_CELL`             | 250   | The flown record's grid: each 250-unit cell the flown path crosses                                  |
 | `FLOWN_STEP`                | 1000  | A move longer than this between two steps is Travel here or a jump, not flown, and explores nothing |
 | `MAP_SCREEN.fog.feather`    | 0.16  | Gaussian edge, sigma as a share of the reveal's on-screen x radius                                  |
@@ -748,8 +757,10 @@ their own.
   covered. Draw the fog over the whole view and cut the covered cells from it
   in one fill, each cell projected to a diamond `2 * 250 * scale` across and
   `250 * scale` down, the cut blurred by `sigma = max(minFeather, feather * rx)`.
-  `rx = 3000 * sqrt(2) * scale` is the reveal circle's on-screen x radius, so
-  the feather scales with the reveal; at `minScale` it rests on the 3 floor:
+  `rx = revealRadius * sqrt(2) * scale` is the reveal circle's on-screen x
+  radius, so the feather scales with the reveal. At `minScale` it rests on the
+  3 floor at every radar level. The table is for level 2, radius 3000; `rx`
+  is proportional to the radius:
 
 | View, CSS px   | `rx` at `maxScale` | Sigma at `maxScale` | `rx` at `minScale` | Sigma at `minScale` |
 | -------------- | ------------------ | ------------------- | ------------------ | ------------------- |

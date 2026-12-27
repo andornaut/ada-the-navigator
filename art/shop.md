@@ -55,10 +55,11 @@ every Station page.
 ## Shop
 
 Every shop has two stock panes under the Shop title, each with a compact
-heading: Weapons or Equipment on the left and Ammo on the right
+heading: Gear on the left and Ammo on the right
 ([Gameplay](../gameplay/economy.md)), side by side with a divider. Each
 pane shows two to four offers in a single column. Sparse stock keeps the pane
-layout. Equipment includes paint alongside equipment tracks. Shop has no inner
+layout. Gear mixes weapons, equipment and paint in one list
+([Shop stock](../gameplay/economy.md#shop-stock)). Shop has no inner
 tabs, pagination or scrolling. Geometry is in [Shop panes](layout.md#shop-panes).
 
 ### Item row
@@ -76,7 +77,6 @@ their text in the spoken row label.
 | Level line | "Level {level}" in row supporting                                                    |
 | Price pill | Ink `#181425` with `icon-stardust-20` and the price in cream                         |
 | Owned      | Check mark and `owned` in row supporting                                             |
-| In use     | Check mark and `inUse` in cream on a navy in-face selection treatment                |
 
 A levelled weapon or equipment well and its corresponding detail glyph use
 the [shared level-pip rule](controls.md#weapon-level) when the quoted level
@@ -84,8 +84,9 @@ is above 1.
 
 - **Buy.** An affordable unowned item or an available upgrade opens Buy
   confirm. The upgrade pill shows the next level's price.
-- **Owned.** Owned weapons and maxed tracks show Owned. Selecting an owned
-  paint scheme equips it immediately. The In use marker moves to that scheme.
+- **Owned.** Owned weapons, maxed tracks, owned paints and bought slots show
+  Owned. Pressing one opens its details, without a purchase. Owned paints are
+  equipped from the paint picker on the Ship page, not from the Shop.
 - **Unaffordable.** The flat `#2f2d3d` tile has no lip or press displacement.
   The well uses the same face. The glyph uses muted mask ink or its disabled
   SVG, and the ink pill and Stardust icon remain visible. A paint swatch draws
@@ -155,11 +156,10 @@ colours (`#feae34` and `#8f9cf0`) also tint the well edges.
 
 Each tile has one action. A job shows its type glyph, title, detail and
 reward pill prefixed with a plus sign. An activity uses `icon-job-activity`, its name and its goal. A
-held task shows Active in cream with the check, and its tile takes the In use
-face of [Item row](#item-row): navy `#262b44` inside the tile's ordinary
-frame and lip, with the name and Active in cream (9.59:1), as installed
-paint does. A held tile draws no outline. Project tiles show the
-project glyph, name, detail and a signed donation price or Funded. Busy jobs use the
+held task shows Active in cream with the check, and its tile takes the
+selected face: navy `#262b44` inside the tile's ordinary frame and lip, with
+the name and Active in cream (9.59:1). A held tile draws no outline. Project
+tiles show the project glyph, name, detail and a signed donation price or Funded. Busy jobs use the
 flat disabled appearance and remain inspectable.
 
 Show focus with the [focus ring](controls.md#focus-ring), and press and
