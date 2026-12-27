@@ -1,12 +1,25 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
 import { CALF } from "../../../data/activities.ts";
-import { enemyDefinition, enemyFireInterval } from "../../../data/enemyCatalog.ts";
+import { ENEMY_AIM, enemyDefinition, enemyFireInterval } from "../../../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
+import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
-import type { Vec, WeaponLevel } from "../../../data/types.ts";
-import { distance } from "../../../lib/index.ts";
-import { hardpointOffset } from "../../ai/index.ts";
+import type { GalaxyNumber, Vec, WeaponLevel } from "../../../data/types.ts";
+import { definitionSpeed, npcWeaponAt } from "../../../data/weaponCatalog.ts";
+import { distance, rotate, subtract } from "../../../lib/index.ts";
+import {
+  aimDrift,
+  aimSkill,
+  hardpointOffset,
+  leadPoint,
+  recordVelocity,
+  type VelocitySample,
+  volleyAim,
+  volleyRound,
+  windowVelocity,
+} from "../../ai/index.ts";
 import type { PhantomAllySpec } from "../../phantomAllyRoster.ts";
+import { direction } from "../../shipPhysics.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 
 export {
@@ -25,28 +38,59 @@ export interface PhantomAlly extends PhantomAllySpec, Vec {
 }
 export interface AllyFire {
   from: Vec;
-  target: Vec;
+  /** The unit line the shot is fired along, before it inherits `velocity`. */
+  aim: Vec;
   ally: string;
   /** The ally's velocity at launch, which its shot inherits. */
   velocity: Vec;
   weapon: "laser";
   level: WeaponLevel;
 }
+interface AllyTarget {
+  readonly object: SpaceObject;
+  /** The point on it the ally aims at. */
+  readonly point: Vec;
+}
 /**
- * The heading for a shot at `speed` that inherits `velocity`, so that it flies along the unit
- * `line`: the heading's part across the line cancels the ship's.
+ * The velocity history of each ally's current target, for its aim. It is transient like Ada's: a
+ * restored ally or a new target starts it from the target's current velocity.
  */
-export function allyShotHeading(speed: number, velocity: Vec, line: Vec): Vec {
-  if (!line.x && !line.y) {
-    return line;
+const aimHistories = new WeakMap<
+  PhantomAlly,
+  { readonly history: VelocitySample[]; readonly target: string }
+>();
+function targetHistory(dt: number, ally: PhantomAlly, object: SpaceObject): VelocitySample[] {
+  let held = aimHistories.get(ally);
+  if (held?.target !== object.id) {
+    held = { history: [], target: object.id };
+    aimHistories.set(ally, held);
   }
-  const along = velocity.x * line.x + velocity.y * line.y;
-  const across = {
-    x: (velocity.x - along * line.x) / speed,
-    y: (velocity.y - along * line.y) / speed,
-  };
-  const forward = Math.sqrt(Math.max(0, 1 - across.x ** 2 - across.y ** 2));
-  return { x: line.x * forward - across.x, y: line.y * forward - across.y };
+  recordVelocity(dt, object.enemy!.velocity, held.history);
+  return held.history;
+}
+/**
+ * An ally's line of fire: an ordinary enemy's aim (gameplay/ships.md "Enemy aim") at its target,
+ * allowing for its own velocity, which the shot inherits.
+ */
+function allyAim(
+  galaxy: GalaxyNumber,
+  shot: Pick<AllyFire, "level" | "weapon">,
+  ally: PhantomAlly,
+  target: Vec,
+  history: readonly VelocitySample[],
+): Vec {
+  const aim = ENEMY_AIM.aim[ROUTE_POSITION[galaxy]];
+  const round = volleyRound(enemyFireInterval(galaxy, shot), 0, ally.jumpAge);
+  const { error, mode } = volleyAim(aim, ally.id, shot.weapon, round, 0);
+  const velocity =
+    mode === "lead" || mode === "trend"
+      ? windowVelocity(ENEMY_AIM.modeWindowSeconds[mode], history)
+      : { x: 0, y: 0 };
+  const speed = definitionSpeed(npcWeaponAt(shot.weapon, shot.level));
+  const point = leadPoint(ally, target, velocity, speed, aimSkill(aim, ally.id), {
+    launch: ally.velocity,
+  });
+  return rotate(aimDrift(ally.id, ally.jumpAge) + error, direction(subtract(point, ally)));
 }
 /** The first eight slots advance through the roster at each wave boundary. */
 export function rotatePhantomAllies(
@@ -144,12 +188,13 @@ function liveEnemy(object: SpaceObject): boolean {
     !object.enemy?.fleeing
   );
 }
-function targetFor(ally: PhantomAlly, flight: FlightState): Vec | undefined {
+function targetFor(ally: PhantomAlly, flight: FlightState): AllyTarget | undefined {
   const enemies = flight.objects
     .filter(liveEnemy)
     .sort((a, b) => distance(a, ally) - distance(b, ally));
   if (ally.behavior === "escort") {
-    return enemies.find((enemy) => distance(enemy, flight.player) <= T.allyIntercept);
+    const object = enemies.find((enemy) => distance(enemy, flight.player) <= T.allyIntercept);
+    return object && { object, point: object };
   }
   for (const object of enemies) {
     const state = object.enemy!;
@@ -171,7 +216,7 @@ function targetFor(ally: PhantomAlly, flight: FlightState): Vec | undefined {
       })
       .sort((a, b) => distance(a, ally) - distance(b, ally));
     if (points.length) {
-      return points[0];
+      return { object, point: points[0]! };
     }
   }
   return undefined;
@@ -192,7 +237,8 @@ export function stepPhantomAllies(
     ally.jumpAge += dt;
     ally.fireIn = Math.max(0, ally.fireIn - dt);
     const target = ally.behavior === "whale" ? undefined : targetFor(ally, flight);
-    const destination = target ?? restingSlot(ally);
+    const history = target && targetHistory(dt, ally, target.object);
+    const destination = target?.point ?? restingSlot(ally);
     const separation = distance(ally, destination);
     const cap = ship.maxSpeed * (ally.behavior === "whale" ? CALF.speedFraction : 1);
     const speed = Math.min(cap, separation);
@@ -215,17 +261,16 @@ export function stepPhantomAllies(
         y: ally.velocity.y / Math.hypot(ally.velocity.x, ally.velocity.y),
       };
     }
-    if (target && !ally.fireIn) {
-      const shot: AllyFire = {
+    if (target && history && !ally.fireIn) {
+      const weapon = { level: enemyWeaponLevel(flight.galaxy), weapon: "laser" } as const;
+      shots.push({
+        ...weapon,
+        aim: allyAim(flight.galaxy, weapon, ally, target.point, history),
         ally: ally.id,
         from: { x: ally.x, y: ally.y },
-        level: enemyWeaponLevel(flight.galaxy),
-        target: { x: target.x, y: target.y },
         velocity: { ...ally.velocity },
-        weapon: "laser",
-      };
-      shots.push(shot);
-      ally.fireIn = enemyFireInterval(flight.galaxy, shot);
+      });
+      ally.fireIn = enemyFireInterval(flight.galaxy, weapon);
     }
   }
   return shots;

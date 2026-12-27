@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { ENEMY_AIM, enemyDefinition, volleyErrorRadians } from "../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { definitionSpeed, npcWeaponAt, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import { rotatePhantomAllies } from "./phantom/allies/index.ts";
+import { rotatePhantomAllies, stepPhantomAllies } from "./phantom/allies/index.ts";
 import type { GalaxyProgress } from "./types.ts";
 const progress: GalaxyProgress = {
   charted: [],
@@ -64,9 +65,9 @@ describe("actual projectile launch integration", () => {
     expect(shot.y - snapshot.y).toBeCloseTo(snapshot.velocity.y * 0.02);
     expect(shot.life).toBeCloseTo(snapshot.life - 0.02);
   });
-  it("adds an ally's own velocity to its shot, never Ada's, and flies it at the target", () => {
+  /** A flight whose one ally, at (150, 100), has an enemy target at (300, 100). */
+  const allied = () => {
     const flight = empty();
-    flight.velocity = { x: 111, y: -73 };
     flight.phantom = {
       allies: rotatePhantomAllies(
         [{ behavior: "escort", galaxy: 1, id: "clover", radius: 20 }],
@@ -83,12 +84,13 @@ describe("actual projectile launch integration", () => {
       wave: 0,
       waypoint: { x: 0, y: 0 },
     };
+    const target = createEnemy(
+      enemyDefinition(1, "retaliator"),
+      { archetype: "retaliator", id: "enemy:target", packId: null, phase: 0 },
+      { x: 300, y: 100 },
+    );
     flight.objects.push({
-      enemy: createEnemy(
-        enemyDefinition(1, "retaliator"),
-        { archetype: "retaliator", id: "enemy:target", packId: null, phase: 0 },
-        { x: 300, y: 100 },
-      ),
+      enemy: target,
       hp: 20,
       id: "enemy:target",
       kind: "enemy",
@@ -96,16 +98,42 @@ describe("actual projectile launch integration", () => {
       x: 300,
       y: 100,
     });
+    const aim = ENEMY_AIM.aim[ROUTE_POSITION[flight.galaxy]];
     const ally = flight.phantom.allies[0]!;
+    return { ally, flight, spread: ENEMY_AIM.driftRadians + volleyErrorRadians(aim), target };
+  };
+
+  it("adds an ally's own velocity to its shot, never Ada's, and flies it at the target", () => {
+    const { ally, flight, spread } = allied();
+    flight.velocity = { x: 111, y: -73 };
     ally.velocity = { x: 40, y: 90 };
     stepFlight(CONTENT, 0.001, idle, flight);
     const shot = flight.shots.find((shot) => !shot.enemy)!;
     expect(shot).toBeDefined();
     // Without the ally's velocity, the shot flies at an ally's Laser speed.
+    const speed = definitionSpeed(npcWeaponAt("laser", enemyWeaponLevel(flight.galaxy)));
     expect(
       Math.hypot(shot.velocity.x - ally.velocity.x, shot.velocity.y - ally.velocity.y),
-    ).toBeCloseTo(definitionSpeed(npcWeaponAt("laser", enemyWeaponLevel(flight.galaxy))));
-    const line = { x: 300 - ally.x, y: 100 - ally.y };
-    expect(Math.atan2(shot.velocity.y, shot.velocity.x)).toBeCloseTo(Math.atan2(line.y, line.x), 3);
+    ).toBeCloseTo(speed);
+    const line = Math.atan2(100 - ally.y, 300 - ally.x);
+    const off = Math.atan2(shot.velocity.y, shot.velocity.x) - line;
+    // The error turns the shot before it takes the ally's velocity, so it can grow a little.
+    expect(Math.abs(off)).toBeLessThan(spread * 1.5);
+  });
+
+  it("aims an ally as an enemy aims at Ada: some volleys at the target, others leading it", () => {
+    const { ally, flight, spread, target } = allied();
+    target.velocity = { x: 0, y: 150 };
+    Object.assign(ally, { velocity: { x: 0, y: 0 }, x: 150, y: 100 });
+    const still = { accelerationSeconds: 1e9, maxSpeed: 1 };
+    const leads = Array.from({ length: 60 }, () => {
+      ally.fireIn = 0;
+      const [shot] = stepPhantomAllies(still, 1, flight, [ally]);
+      return Math.atan2(shot!.aim.y, shot!.aim.x);
+    });
+    // The target flies toward positive y, so a lead turns the line that way and never behind it.
+    expect(Math.min(...leads)).toBeGreaterThanOrEqual(-spread);
+    expect(Math.max(...leads)).toBeGreaterThan(spread);
+    expect(leads.some((angle) => Math.abs(angle) <= spread)).toBe(true);
   });
 });

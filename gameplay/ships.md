@@ -375,7 +375,8 @@ Heavies:
 ### Enemy aim
 
 Enemy aim mixes strategies like a human gunner, so no single dodge beats it.
-Every turret and every forward-gun ship's nose follow it:
+Every turret, every forward-gun ship's nose and every ally that fires follow it. An
+ally aims at its target instead of Ada:
 
 - **Aim:** each galaxy has one Aim value ([Difficulty](#difficulty)), the only
   aiming difficulty setting. It scales how far Lead and Trend shots lead and
@@ -1150,8 +1151,11 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 - **Safety:** drones never target allies, allies take no damage, and Ada and
   shots pass through them, with Ada drawn in front.
 - **Fire:** an ally that fires uses the ally fire below at the drone its
-  behaviour picks. Its shots use the enemies' shot speed multiplier
-  ([Flight and combat](rules.md#flight-and-combat)).
+  behaviour picks. Every weapon setting of the galaxy's enemies applies to it, from
+  the same values: equipped weapon level, damage, blast radius, fire rate share,
+  shot speed multiplier ([Enemy weapons](#enemy-weapons)) and aim
+  ([Enemy aim](#enemy-aim)), with its target in Ada's place. Reach is the one
+  exception: allies use Ada's.
 - **`escort`:** escorts share a ring around Ada, their slot centres at least the
   ring margin below beyond her drawn ship and wider as more escorts join, so
   neighbouring escorts' drawn ships stay at least the escort gap below apart.
@@ -1172,7 +1176,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 | Value                     | Setting                                                                |
 | ------------------------- | ---------------------------------------------------------------------- |
 | Ally cap                  | 8 on screen at once                                                    |
-| Ally fire                 | Laser at the galaxy's [weapon level and fire rate](#enemy-weapons)     |
+| Ally fire                 | Laser                                                                  |
 | Escort ring margin        | At least 60 world units beyond Ada's drawn ship                        |
 | Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
 | Escort intercept distance | 600 world units from Ada                                               |

@@ -8,7 +8,7 @@ import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS } from "../../data/ra
 import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
-import { BEAM, definitionSpeed, npcWeaponAt } from "../../data/weaponCatalog.ts";
+import { BEAM, npcWeaponAt } from "../../data/weaponCatalog.ts";
 import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
 import { currentSpeedScale } from "../currents.ts";
@@ -32,7 +32,7 @@ import {
   type PlannedHostileStation,
   type StationMaterialization,
 } from "../hostileStations/placement/index.ts";
-import { allyShotHeading, stepPhantomAllies } from "../phantom/allies/index.ts";
+import { stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
 import { updateRockPassage } from "../rockPassage.ts";
@@ -89,7 +89,7 @@ import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { magnitude } from "../../lib/index.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
-import { direction, turnToward } from "../shipPhysics.ts";
+import { turnToward } from "../shipPhysics.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
 import type {
   FlightEvent,
@@ -1074,8 +1074,6 @@ export function stepFlight(
       };
       for (const intent of stepPhantomAllies(allyMotion, slice, flight, flight.phantom.allies)) {
         const definition = npcWeaponAt(intent.weapon, intent.level);
-        const line = direction(worldDelta(flightWorldContext(flight), intent.from, intent.target));
-        const aim = allyShotHeading(definitionSpeed(definition), intent.velocity, line);
         releaseFriendlyVolley(
           strike,
           intent.velocity,
@@ -1083,7 +1081,7 @@ export function stepFlight(
           content,
           definition,
           intent.from,
-          aim,
+          intent.aim,
           viewportWidth,
           flight,
           events,
