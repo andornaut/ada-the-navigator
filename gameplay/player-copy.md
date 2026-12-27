@@ -863,7 +863,7 @@ conversation box. The relay entry and local map label are both "Hidden relay".
 
 - Approach, Captain Redact: "That beacon's lit again. All patrols, move away
   from the light."
-- Wave launch, Captain Redact: "All patrols, launch! Drive them back into the
+- Wave launch, Captain Redact: "Next patrol, launch! Drive them back into the
   dark!"
 - Resolved, Astra: "Their flight log points to a hidden relay. I've added it to
   the map."
