@@ -259,8 +259,8 @@ below.
   720-pixel game area to its 16-pixel margins when no larger safe-area inset
   applies.
 - Families: every modal takes one family's width, never a content-fitted
-  width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests,
-  Map Quests and the Station pages. Medium: Settings in one column. Small:
+  width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests
+  and the Station pages. Medium: Settings in one column. Small:
   Paused, Menu, install steps, Restart, the Cheats galaxy reset
   confirmation, Update offer, resource and weapon details and Station decision
   dialogs. A
@@ -1019,7 +1019,11 @@ Escape and back match the primary footer action.
 Settings uses two columns when the labels fit the Large card and stacks the
 left column above the right in the Medium card. Only the two-column layout
 shows the centre divider, with 12 logical px of clearance on each side.
-The build label follows the controls in the body.
+The build label follows the controls in the body. The Game Kit graphics status
+shares its row, which wraps when narrow: “Graphics: {Hardware, Software or Unknown} · {API}”, then an
+underlined Copy diagnostics text action without a button face. If copying
+fails, a read-only text field with the diagnostics shows below the row. When
+the card is short, the options scroll and this row stays in place.
 The [Game Kit footer layout][game-kit-action-groups] takes primary **Back**
 and secondary **Install** when offered.
 
@@ -1415,8 +1419,8 @@ On a list with more than one page the [pager](controls.md#cards-and-modals)
 centres on the full width between them. A list of
 one page has no pager. The paged list
 keeps its tallest page's height since the card opened, so a shorter last page
-leaves the card's size and the footer's place unchanged. The Map's Quests
-opens the same card.
+leaves the card's size and the footer's place unchanged. A Map place's Quest
+action opens the same card.
 
 Title:
 
@@ -1745,23 +1749,25 @@ the full inner width ([Job board row](#job-board-row)).
   side of the 1 px stroke. The left pane takes `P = floor((inner - 25) / 2)`.
   The right pane takes the rest after the band.
 - Each pane starts with its `TYPE.label` heading. It uses the heading's
-  20 px line, 8 px below it, and 4 px between rows where space permits.
+  20 px line and 8 px below it where space permits.
+- Rows sit a fixed 1 logical px apart, snapped to whole device px
+  (`STATION_ROW_GAP`), and the gap is filled with the card rim colour as a
+  divider. The Shop, Jobs, Projects and Trade lists share this rule.
 - Every row is 40 logical px high ([Shop item row](#shop-item-row)) and never
   shrinks. Both Shop panes take the longer pane's row count, so their rows
   align across the divider.
 - Where the rows do not fit the body room at the full spacing, the Shop,
-  Jobs and Projects panes tighten it in this order, each step stopping as
-  soon as the rows fit: the heading gap from 8 to 4, the row gap from 4 down
-  to 1 in whole px, the heading line from 20 to 16 (`TYPE.label.size`), then
-  the heading gap from 4 to 1. Four rows need at least
+  Jobs and Projects panes tighten the heading in this order, each step
+  stopping as soon as the rows fit: the heading gap from 8 to 4, the heading
+  line from 20 to 16 (`TYPE.label.size`), then the heading gap from 4 to 1. Four rows need at least
   `16 + 1 + 4 x 40 + 3 x 1` = 180.
 
 | View    | Body room | Rows | Heading line | Heading gap | Row gap | Height | Spare |
 | ------- | --------- | ---- | ------------ | ----------- | ------- | ------ | ----- |
 | 720x360 | 186       | 4    | 19           | 4           | 1       | 186    | 0     |
-| 720x360 | 186       | 3    | 20           | 8           | 4       | 156    | 30    |
+| 720x360 | 186       | 3    | 20           | 8           | 1       | 150    | 36    |
 | 874x402 | 183       | 4    | 16           | 4           | 1       | 183    | 0     |
-| 874x402 | 183       | 3    | 20           | 8           | 4       | 156    | 27    |
+| 874x402 | 183       | 3    | 20           | 8           | 1       | 150    | 33    |
 
 | View    | Inner width | Shop left pane `P` | Shop right pane | Jobs or Projects pane |
 | ------- | ----------- | ------------------ | --------------- | --------------------- |
@@ -1852,7 +1858,7 @@ The activity detail is the 12 icon, 6, "Repeatable" (85), 8 and the goal
 
 Four Jobs rows and three Projects rows fit the body room at both views with
 the spacing in [Shop panes](#shop-panes): four rows fill it with no spare and
-three take 156 at the full spacing.
+three take 150 at the full heading spacing.
 
 Gameplay's galaxies offer two or three projects, so the Projects page never
 scrolls at these views.

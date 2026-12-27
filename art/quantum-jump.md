@@ -40,6 +40,8 @@ Full cover stays opaque until the destination can draw, with the tunnel
 still moving. It also holds until the first flash can peak 1250 ms after the
 warp starts, or until the reveal can start then without a flash, so the
 [swell](flight-sound.md#warp-voice) can rise. Loading counts toward that time.
+The cover waits at most 2500 ms for a destination that is not ready
+(`MAX_ARRIVAL_HOLD_MS`), then reveals it anyway.
 A warp whose destination is ready at once takes about 2.4 seconds with two
 flashes. The small cinematic hull holds its position and heading while it
 waits. A visible departure ship vanishes at the peak of its local flash.

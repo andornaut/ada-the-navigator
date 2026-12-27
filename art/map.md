@@ -36,15 +36,15 @@ side inset) where that is larger:
 | 720x360 | 16 to 704       | 16 to 344    |
 | 874x402 | 55.52 to 727.16 | 16 to 341.19 |
 
-| Part   | Anchor                                                                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Field  | The whole logical view, with the galaxy's `background` and fog inside the playable boundary                                                |
-| Header | Top on the page rect's top; left `SPACING.gap` right of the pause press area while the pause button shows, as the status pill              |
-| Tools  | Three `HUD_BUTTON` targets at the top of the page rect, immediately left of the shared Close X target                                      |
-| Footer | Quests, Galaxies, then the [footer dismissal](#footer). Align the dismissal's right edge and each button's bottom edge with the page rect. |
-| Panel  | Left and bottom on the page rect's bottom-left corner                                                                                      |
-| Fit    | The region left for the map: see [Projection and fit](#projection-and-fit)                                                                 |
-| Quests | The shared [Quests screen](#shared-quests) opens over the Map                                                                              |
+| Part   | Anchor                                                                                                                             |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Field  | The whole logical view, with the galaxy's `background` and fog inside the playable boundary                                        |
+| Header | Top on the page rect's top; left `SPACING.gap` right of the pause press area while the pause button shows, as the status pill      |
+| Tools  | Three `HUD_BUTTON` targets at the top of the page rect, immediately left of the shared Close X target                              |
+| Footer | Galaxies, then the [footer dismissal](#footer). Align the dismissal's right edge and each button's bottom edge with the page rect. |
+| Panel  | Left and bottom on the page rect's bottom-left corner                                                                              |
+| Fit    | The region left for the map: see [Projection and fit](#projection-and-fit)                                                         |
+| Quests | A place's Quest action opens the shared [Quests screen](#shared-quests) over the Map                                               |
 
 The approved Local Map design uses near-black `#131119` beyond the full
 playable boundary, the diamond formed by projecting the wrapped galaxy square.
@@ -161,9 +161,8 @@ target, so target `i` (0 to 2) is at
 
 ### Footer
 
-Three standard text actions sit at the page rect's bottom-right corner.
-From left to right they are Quests and Galaxies (secondary), then the
-primary dismissal (`map-close`). Its label is “Back” when the Map opens
+Two standard text actions sit at the page rect's bottom-right corner.
+From left to right they are Galaxies (secondary), then the primary dismissal (`map-close`). Its label is “Back” when the Map opens
 from Paused (`questBack`) and “Close” otherwise. The top X uses the same
 context-specific return and focus restoration.
 
@@ -179,14 +178,11 @@ face's bottom is on the page rect's bottom. The dismissal ends on the page
 rect's right edge at both views (704 at 720x360, 727.16 at 874x402, where
 it measures 727.47 after device pixel snapping).
 
-| View    | Quests x, width | Galaxies x, width | Back x, width | Gaps         | Down             |
-| ------- | --------------- | ----------------- | ------------- | ------------ | ---------------- |
-| 720x360 | 395, 94         | 505, 107          | 628, 76       | 16, 16       | 296 to 344       |
-| 874x402 | 419.48, 92.99   | 528.47, 106.99    | 651.48, 75.99 | 15.99, 16.02 | 293.19 to 341.19 |
+| View    | Galaxies x, width | Back x, width | Gap   | Down             |
+| ------- | ----------------- | ------------- | ----- | ---------------- |
+| 720x360 | 505, 107          | 628, 76       | 16    | 296 to 344       |
+| 874x402 | 528.47, 106.99    | 651.48, 75.99 | 16.02 | 293.19 to 341.19 |
 
-- Quests opens [Shared Quests](#shared-quests) through the Pause controller.
-  It stays available in danger and while towing. After Locate, it resumes the
-  suspended quest detail.
 - Galaxies: Gameplay's action, with no confirm. It opens the
   [galaxy selector](layout.md#galaxy-selector), whose one destination action
   jumps to another galaxy or home to Earth, or returns here as "Stay in
@@ -244,7 +240,7 @@ unavailable. Inactive reasons take no space.
 - Width: the panel takes the `max-content` width of its widest visible row,
   plus panel padding, up to `maxWidth`. The header sizes independently. Detail
   and reason text can wrap inside the cap and increase the measured height.
-- `maxWidth` (`panelMaxWidth`) is `Quests left - SPACING.gap - page left`,
+- `maxWidth` (`panelMaxWidth`) is `Galaxies left - SPACING.gap - page left`,
   using the measured footer row. The panel ends at least `SPACING.gap`
   left of the footer.
 - Empty panel, while the map has no places: one centred `TYPE.body` supporting
@@ -265,10 +261,11 @@ unavailable. Inactive reasons take no space.
 
 ### Shared Quests
 
-The Map footer's Quests action delegates from `src/ui/map/mapScreen.ts` through
+The Place panel's Quest action delegates from `src/ui/map/mapScreen.ts` through
 `src/ui/pause/pauseCard.ts` to the shared screen in `src/ui/quests/questsScreen.ts`.
-The list opens over the dimmed Map. Dismissing the list restores focus to
-the Map's Quests button and keeps the Map's view and selection. It is the
+It opens over the dimmed Map, and dismissing it keeps the Map's view and
+selection. The Map has no list of every quest: that opens from Quests on the
+Paused card. The screen is the
 [Quest detail](layout.md#quest-detail) card: its pinned footer follows the
 [footer rule](layout.md#modals), and its pager is the Game Kit pager in
 [Cards and modals](controls.md#cards-and-modals).
@@ -280,7 +277,8 @@ The shared list has two groups, in this order:
 | “Story quests” | Story quests                        |
 | “Jobs”         | Job, lead, survey and activity rows |
 
-The Map opener shows two entries per page. Pause → Quests shows only the
+A list opened from a place or from a quest's detail shows two entries per page.
+Pause → Quests shows only the
 current galaxy's active story quests, accepted jobs and repeatable activities.
 It fits up to four full-width rows in one column between the header and pinned
 footer. Keep each section heading with its first row on every page and
@@ -873,6 +871,11 @@ and take presses first; a chip under them takes no press there.
 - Keep clear: on selection, pan the least distance that puts the 20 logical
   px radius reservation inside the fit region and at least `SPACING.gap`
   above the panel's top. The pan is immediate.
+- Tracked triangle: on open, selection or focus, the view then also pans the
+  least distance, down or to either side, that clears the tracked place's
+  triangle of the header and keeps it on screen. Where the selected or focused
+  chip and the triangle cannot both fit, the chip's position wins and the
+  triangle can stay behind the header.
 - Pinch: two pointers zoom by the ratio of their distance, about their
   midpoint, and pan with the midpoint.
 - Wheel: zoom by `zoomStep` per `wheelStep` of `deltaY` (continuous:
@@ -885,13 +888,13 @@ and take presses first; a chip under them takes no press there.
 - Keyboard: Tab visits the tools left to right (zoom out, zoom in, recentre),
   places in reading order (drawn centre top to bottom, then left to right),
   the focusable Place panel when present, then its visible actions (Travel
-  here, Quest, tracking). The footer follows with Quests, Galaxies and the
+  here, Quest, tracking). The footer follows with Galaxies and the
   [footer dismissal](#footer), then the Close X. Tab wraps at either end.
   Enter or Space selects a focused place. Focusing a place pans it clear by
   the keep-clear rule. Initial focus goes to the footer dismissal.
 - Travel here: Gameplay's teleport. While Ada is in danger or towing it is
   unavailable, with the reason line; activation plays the refusal cue.
-- Quests and Galaxies: see [Footer](#footer).
+- Galaxies: see [Footer](#footer).
 
 ## States
 
@@ -921,7 +924,7 @@ are unavailable on the map.
 ## Strings
 
 Gameplay's, from `gameplay/player-copy.md`: Map; "{percent}% mapped"; Travel
-here; Galaxies; Quests; "No destinations mapped yet."; "Unavailable
+here; Quest; Galaxies; "No destinations mapped yet."; "Unavailable
 while you are in danger.";
 the galaxy names; "Unavailable while towing."; the tools' accessible labels;
 the footer dismissal, Back from the Paused card and Close otherwise;

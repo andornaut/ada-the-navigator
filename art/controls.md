@@ -216,7 +216,7 @@ underneath.
   with each state's colour ([Close X](#close-x)).
 - Footer actions are standard text buttons whose faces are their press areas;
   their arrangement is the [footer rule](layout.md#modals).
-- Pager: Achievements and the Quests list, including the Map's Quests, page
+- Pager: Achievements and the Quests list page
   with the Game Kit pager: Previous, the page count and Next in that focus
   order, `STACK_BUTTON_GAP` (8) apart, centred on the footer's full width, with a
   primary footer action at the right edge and any other at the left edge.
