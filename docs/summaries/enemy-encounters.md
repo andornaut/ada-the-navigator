@@ -37,8 +37,11 @@ and fight is in [flight and combat](flight-and-combat.md), and
   (ada-0673, [escort counts](../../gameplay/ships.md#escort-counts)).
 - An ambient group holds its fire until a short time of running flight after its first ship comes into
   view. The save keeps the deadline (ada-0681, [enemy step](../../src/model/flight/enemyStep.ts)).
-- The first attack on a calm retaliator group shows one cue on a surviving member. Each member still
-  turns hostile on its own (ada-0693, [hit resolution](../../src/model/flight/hitResolution.ts)).
+- An attack on a retaliator, lethal or not, turns every other loaded member of its spawn group
+  hostile, and the first one shows a single cue on a surviving member. Collisions and attacks on
+  other ships provoke no group (ada-0693, ada-0778,
+  [ambient admission](../../gameplay/ships.md#ambient-admission),
+  [hit resolution](../../src/model/flight/hitResolution.ts)).
 - An enemy's spacing radius is the larger of half its drawn length and half its drawn width, so a
   redrawn hull changes placement too (ada-0385, [hulls](../../gameplay/ships.md#hulls)).
 - Planning a required site does not reveal it or give it a marker. The plan is saved, but a launch

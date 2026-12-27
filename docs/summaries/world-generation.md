@@ -34,6 +34,9 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
   other. A test samples three galaxies and fails when too little of the target densities is
   delivered there (ada-0380, [spawn targets](../../gameplay/rules.md#spawn-targets),
   [acceptance](../../src/testing/spawnAcceptance.ts)).
+- An environmental wreck is scenery to look at and scan: it draws beneath flight objects, and ships
+  and shots pass through it (ada-0750,
+  [scan results](../../gameplay/quests.md#actionable-scan-results)).
 - A retired draw keeps its share of the seeded roll as an empty result, as the removed Resources
   site does. Closing the gap would move every other seeded site (ada-0481,
   [site kinds](../../gameplay/quests.md#site-kinds)).
@@ -77,6 +80,7 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
 - A piece of a debris river stays solid past its current's end and is recycled only outside the view.
   If its end must be visible, it breaks apart and stops colliding at the break (ada-0743,
   [Whirlpool](../../gameplay/rules.md#galaxy-two-whirlpool-whale-family)).
-- Whirlpool's currents carry Ada, ordinary asteroids and small enemy craft, but no pickup. Larger
-  ships and the rocks around Marlo do not drift (ada-0783,
-  [Whirlpool](../../gameplay/rules.md#galaxy-two-whirlpool-whale-family)).
+- Whirlpool's currents carry Ada, ordinary asteroids and small enemy craft, but no pickup, which only
+  the tractor beam moves. Larger ships and the rocks around Marlo do not drift. The drift adds to a
+  body's own motion. Ada's stops at the current's edge, and a rock's fades after it (ada-0765,
+  ada-0775, ada-0783, [Whirlpool](../../gameplay/rules.md#galaxy-two-whirlpool-whale-family)).

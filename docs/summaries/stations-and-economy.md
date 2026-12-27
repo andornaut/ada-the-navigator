@@ -44,6 +44,9 @@ the jobs.
   (ada-0081, [upgrade drops](../../src/model/upgradeDrops.ts)).
 - Each weapon except Laser has its own ammunition under one cap, which purchases, pickups and a
   loaded save all respect (ada-0058, [ammunition](../../gameplay/economy.md#ammunition)).
+- Starting ammunition, the pickup in the world and the grant for a found weapon Ada already owns all
+  derive from the weapon's shop pack, so change only the pack (ada-0784, ada-0785,
+  [ammunition](../../gameplay/economy.md#ammunition)).
 - One attack spends one unit of ammunition, however many shots it fires (ada-0409, ada-0420,
   [ammunition](../../gameplay/economy.md#ammunition)).
 - An enemy class pays Stardust from the same range in every galaxy (ada-0375,

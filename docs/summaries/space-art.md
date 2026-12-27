@@ -33,6 +33,9 @@ specifications.
 - While the opaque local map covers flight, also under Quests or the galaxy map opened from it, frames
   update without drawing. A translucent card shows the flight behind it, so drawing goes on there
   (ada-0699, [render loop](../../src/game/renderLoop.ts)).
+- The game loop sleeps while a still screen needs no frames, such as the start screen, the pause card
+  or a docked station, and wakes on input or any change that needs one. A new effect on such a screen
+  must keep it awake (ada-0776, [frame demand](../../src/game/frameDemand.ts)).
 
 ### Drawing
 

@@ -26,6 +26,8 @@ of leaving a flight.
   wrongly typed value rejects it ([save data](../../src/README.md#save-data)).
 - The save loads before the game is built, and only after the launch and update checks. A crash
   stops later writes (ada-0103, [entry](../../src/entry/main.ts)).
+- Each boot asks the browser once for persistent storage, installed or in a tab, unless it is already
+  granted (ada-0782, [phone app setup](../../src/pwa/index.ts)).
 - The complete build installs before the first play, and a failed install offers Retry. The boot
   fonts and interface art load after that from the installed build, so on a slow link they do not
   wait behind the download and time out. An update is staged apart from the running build and

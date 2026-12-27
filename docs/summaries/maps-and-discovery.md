@@ -33,6 +33,9 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
   [symbols](../../art/map.md#symbols)).
 - "Saved to the map." answers Use only at a known place with its own map entry. A story ship, such
   as Pip's, answers with its own line (ada-0470).
+- A named place has one name everywhere, looked up from its galaxy and ID when it is shown. Save and
+  pass the ID, not the name. A place Ada has not learned shows a general word instead (ada-0771,
+  ada-0777, [station names](../../gameplay/rules.md#generic-station-keeper-interface-and-copy)).
 - Landmarks added later do not move or rename the original ones, so their saved charts stay valid
   (ada-0111, ada-0480).
 - The mapped percentage counts only the circle around the galaxy's centre. Places farther out can be
@@ -72,6 +75,8 @@ them. Penny senses nearby points of interest, and Scan charts a landmark.
   [map](../../src/model/map.ts)).
 - Tracking an unknown signal keeps its `?` and name hidden and adds no map progress (ada-0522,
   ada-0533, [track a point](../../gameplay/quests.md#track-a-point-from-the-local-map)).
+- A Search job guides only to its area, on markers and in Penny's cue. The item shows itself by a
+  glint at close range (ada-0748, [job types](../../gameplay/quests.md#job-types)).
 - Distances are shown in kilometres scaled so that half the galaxy's width is 1,000,000 km. The scale
   is for display only (ada-0535, [player copy](../../gameplay/player-copy.md)).
 - A locked galaxy hides its name and gives the reason it cannot be chosen (ada-0073).

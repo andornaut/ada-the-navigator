@@ -62,8 +62,8 @@ hold the values.
   arrival grace does not damage Ada (ada-0069,
   [ship contact](../../src/model/flight/shipContact.ts),
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
-- When Ada and an enemy ship collide while closing, both take damage, whichever ship caused it. This
-  has its own interval, apart from scenery bumps (ada-0432,
+- When Ada and an enemy ship collide while closing, both take damage and Ada takes more, whichever
+  ship caused it. This has its own interval, apart from scenery bumps (ada-0432, ada-0749,
   [flight and combat](../../gameplay/rules.md#flight-and-combat)).
 - Damage to an enemy ship goes to its hull only, also when a drawn mount is hit. Every mount of a
   frigate, capital, platform or station keeps firing until the hull is destroyed (ada-0466,

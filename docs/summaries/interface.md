@@ -62,6 +62,9 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   [button gaps](../../art/layout.md#spacing-tokens)).
 - An outline or ring on a control means keyboard focus only. Show pressed and selected states
   through the face, label or icon ([buttons](../../art/controls.md#buttons)).
+- Draw a press from the shared press state (`data-ui-pressed`), also on a separate label or value of
+  the same control, and not from the browser's `:active` (ada-0786,
+  [action roots](../design/ui/ui-layout-tree.md#action-roots-and-bindings)).
 - Buttons sit in a row when they fit, with the primary at the right, and stack only when they do
   not, with the primary at the bottom (ada-0067).
 - A confirmation puts Cancel first and the action last, with an optional action between them, in both
@@ -72,6 +75,8 @@ and short notices. [Layout](../../art/layout.md) holds the sizes and
   [prices](../../gameplay/economy.md#prices)).
 - Holding a weapon icon opens its details and pauses play without selecting the weapon (ada-0095,
   [detail cards](../../gameplay/economy.md#detail-cards)).
+- Weapon and equipment details use one presenter and one description in the Shop, on the Ship card
+  and in flight (ada-0754, [detail cards](../../gameplay/economy.md#detail-cards)).
 - Restart warns about what it clears, and an allowed departure from the galaxy warns when it sends a
   towed or escorted craft back to where it started. Dropping a job does not warn about lost progress
   (ada-0722, ada-0726, [galaxy map](../../src/ui/galaxy/galaxyMap.ts)).

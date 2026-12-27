@@ -3,17 +3,17 @@ import assert from "node:assert/strict";
 import { heldStorySave, STORY_CONTEXT } from "./browser-captures-story.mjs";
 import { output, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 
-// The idle frames set for tools/browser-captures.mjs (docs/work/ada-0776.md): at 720x360 with the
-// FPS readout on, each screen settles without input, then the set counts the page's animation
-// frame callbacks, Phaser's game loop steps among them, over a window. Idle screens (the Start
-// screen, a covering Earth page, the galaxy map at Earth, the Paused card with its Settings, Local
-// map and Galaxy map, and a docked station) must show the readout's Idle text through the window
-// and take at most IDLE_MAX_STEPS. Running screens (flight, an aboard page and flight shown again
-// after the page was hidden) must show "<n> FPS" and take at least RUNNING_MIN_STEPS. The page
-// hidden during flight (document visibility overridden and visibilitychange dispatched, as headless
-// Chromium does not hide a page) must keep the rate the readout showed as it hid, through the
-// window, and take at most IDLE_MAX_STEPS. Each screen saves idle-frames-<screen>.png;
-// idle-frames.json records each screen's steps and readout text.
+// The idle frames set for tools/browser-captures.mjs (docs/reference/development.md "Art review
+// captures"): at 720x360 with the FPS readout on, each screen settles without input, then the set
+// counts the page's animation frame callbacks, Phaser's game loop steps among them, over a window.
+// Idle screens (the Start screen, a covering Earth page, the galaxy map at Earth, the Paused card
+// with its Settings, Local map and Galaxy map, and a docked station) must show the readout's Idle
+// text through the window and take at most IDLE_MAX_STEPS. Running screens (flight, an aboard page
+// and flight shown again after the page was hidden) must show "<n> FPS" and take at least
+// RUNNING_MIN_STEPS. The page hidden during flight (document visibility overridden and
+// visibilitychange dispatched, as headless Chromium does not hide a page) must keep the rate the
+// readout showed as it hid, through the window, and take at most IDLE_MAX_STEPS. Each screen saves
+// idle-frames-<screen>.png; idle-frames.json records each screen's steps and readout text.
 
 const [
   { GameModel },
