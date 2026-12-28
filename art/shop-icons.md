@@ -23,7 +23,8 @@ The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 [Weapon icons](weapon-icons.md) lists each weapon and ammunition mask.
 Shop ammunition uses the stock glyph by itself in the well. Ship uses the
 equipment SVGs for its equipment rows. Paint schemes in Shop retain their
-ship swatches; a greyed swatch draws the ship art as a mask in Disabled mark
+ship swatches. In forced colours a one-colour glyph draws as a mask in the system
+text colour, `GrayText` when unaffordable; project glyphs keep their own colours. A greyed swatch draws the ship art as a mask in Disabled mark
 `#9a96ad` (`GrayText` in forced colours).
 
 ## Job icons

@@ -27,7 +27,6 @@ import { placeFormRows } from "../formRowPlacement.ts";
 import { SHIP_CARD, SHIP_FORM_ROWS, shipFormLayout } from "../layout/index.ts";
 import { frameBoxIn, readViewUnit } from "../layoutDom/index.ts";
 import { withIconLevel } from "../levelPips.ts";
-import { TEXT_TOKENS } from "../modal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { stardustCount } from "../statusPill.ts";
 import { type ShipHeadings, shipItemKey, type ShipLayoutSchema, shipTree } from "./shipTree.ts";
@@ -108,7 +107,7 @@ export interface ShipSections {
 }
 
 const sprite = (name: string): ShipIcon => ({ frames: 1, sprite: name });
-const equipmentIcon = (key: string): ShipIcon => ({ vector: uiIconUrl(`icon-shop-${key}`) });
+const equipmentIcon = (key: string): ShipIcon => ({ mask: uiIconUrl(`icon-shop-${key}`) });
 
 /** "Carrying: {item}" or "Towing: {craft}", the status pill's label. */
 export function aboardLabel(labels: Labels, aboard: Aboard): string {
@@ -233,9 +232,8 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
   node.className = "ada-ship-icon";
   node.setAttribute("aria-hidden", "true");
   if ("mask" in icon) {
-    node.style.background = TEXT_TOKENS.label;
-    node.style.setProperty("-webkit-mask", `url('${icon.mask}') center / 100% 100% no-repeat`);
-    node.style.setProperty("mask", `url('${icon.mask}') center / 100% 100% no-repeat`);
+    node.className += " ada-ship-icon-ink";
+    node.style.setProperty("--icon", `url('${icon.mask}')`);
   } else if ("vector" in icon) {
     node.style.background = `url('${icon.vector}') 0 var(--ada-ship-swatch-offset, 0px) / 100% 100% no-repeat`;
     node.style.imageRendering = "auto";

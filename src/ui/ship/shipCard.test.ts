@@ -368,7 +368,7 @@ it("routes clickable inventory identities without reading labels", () => {
   const iconOf = (item: ShipElement) => item.children[0]!.children[0]!;
   expect(iconOf(row).children[1]?.children).toHaveLength(2);
   const baseWeapon = root.children[4]!.children[1]!.children[1]!;
-  expect(iconOf(baseWeapon).className).toBe("ada-ship-icon");
+  expect(iconOf(baseWeapon).className).toBe("ada-ship-icon ada-ship-icon-ink");
   expect(iconOf(baseWeapon).children).toHaveLength(0);
   const equipment = root.children[2]!.children[1]!.children;
   expect(equipment.map((item) => iconOf(item).children[1]?.children.length ?? 0)).toEqual([

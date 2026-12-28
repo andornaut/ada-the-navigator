@@ -35,6 +35,10 @@ export function createStationItemIcon(glyph: ItemGlyph): HTMLElement {
   }
   if (glyph.kind === "stateVector") {
     node.className = "ada-glyph ada-glyph-state-vector";
+    // Only the project glyphs draw in several colours.
+    if (!glyph.key.startsWith("icon-project-")) {
+      node.className += " ada-glyph-ink";
+    }
     node.style.setProperty("--state-icon", `url('${uiIconUrl(glyph.key)}')`);
     node.style.setProperty("--state-icon-disabled", `url('${uiIconUrl(`${glyph.key}-disabled`)}')`);
     return node;

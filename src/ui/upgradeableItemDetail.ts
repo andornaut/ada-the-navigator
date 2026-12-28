@@ -147,8 +147,8 @@ export function renderUpgradeableItemDetail(
     icon = weaponDetailIcon(identity.id, level);
   } else {
     const vector = document.createElement("span");
-    vector.className = "ada-ship-icon";
-    vector.style.background = `url('${uiIconUrl(EQUIPMENT_DETAIL_ICONS[identity.id])}') center / contain no-repeat`;
+    vector.className = "ada-ship-icon ada-ship-icon-ink";
+    vector.style.setProperty("--icon", `url('${uiIconUrl(EQUIPMENT_DETAIL_ICONS[identity.id])}')`);
     icon = withIconLevel(document, level, vector);
     icon.setAttribute("aria-hidden", "true");
   }

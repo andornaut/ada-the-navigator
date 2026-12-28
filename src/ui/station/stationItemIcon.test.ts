@@ -85,7 +85,7 @@ describe("station row and detail header item icons", () => {
       expect(rowIcon.className).toBe("ada-glyph-swatch");
       expect(rowIcon.properties).toEqual(glyph.path ? { "--icon": `url('${glyph.path}')` } : {});
     } else if (glyph.kind === "stateVector") {
-      expect(rowIcon.className).toBe("ada-glyph ada-glyph-state-vector");
+      expect(rowIcon.className).toBe("ada-glyph ada-glyph-state-vector ada-glyph-ink");
       expect(rowIcon.properties).toEqual({
         "--state-icon": `url('${uiIconUrl(glyph.key)}')`,
         "--state-icon-disabled": `url('${uiIconUrl(`${glyph.key}-disabled`)}')`,

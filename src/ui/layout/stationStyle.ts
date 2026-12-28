@@ -630,6 +630,15 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
     background:GrayText;
     forced-color-adjust:none
   }
+  /* A one-colour glyph follows the system colours. Project glyphs keep their own. */
+  .ada-controls .ada-glyph-ink{
+    background:ButtonText;
+    mask:var(--state-icon) center / 100% 100% no-repeat;
+    forced-color-adjust:none
+  }
+  .ada-controls [data-state=unaffordable] .ada-glyph-ink{
+    background:GrayText
+  }
 }
 .ada-controls .ada-glyph-upgrade{
   position:relative;

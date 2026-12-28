@@ -2710,6 +2710,16 @@ export function batchCaptures(ctx) {
       assert.ok(pill, "The Shield pill is laid out");
       await ctx.pageShot(`${name}.png`);
       ctx.fixtureFile(`${name}-pill`, "The Shield pill's box in CSS px", JSON.stringify(pill));
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-ui-navigation="pause"]').click();
+      await page.locator('[data-action="pause-ship"]').click();
+      await page.locator('[data-dialog="ship"]').waitFor({ state: "visible" });
+      await ctx.pageShot(`${name}-ship.png`);
+      await page.emulateMedia({ forcedColors: "active" });
+      await page.waitForTimeout(200);
+      await ctx.pageShot(`${name}-ship-forced.png`);
+      await page.emulateMedia({ forcedColors: "none" });
     });
   }
 
