@@ -541,8 +541,8 @@ const LOADOUT: Readonly<Record<string, string>> = {
 const FLAGSHIP_LOADOUT = {
   "claw-left": "multiLaser",
   "claw-right": "chargedLance",
-  "stern-left": "multiLaser",
-  "stern-right": "multiLaser",
+  "stern-left": "scattershot",
+  "stern-right": "scattershot",
   "weapon-left": "chargedLance",
   "weapon-rear-left": "multiLaser",
   "weapon-rear-right": "multiLaser",
@@ -667,7 +667,7 @@ describe("composed heavies", () => {
         "claw-left": "enemy-archie-triple-top-9",
         "claw-right": "enemy-archie-lance-top-9",
         "stern-left": `enemy-archie-triple-top-${(heading + 8) % 16}`,
-        "stern-right": "enemy-archie-triple-top-9",
+        "stern-right": "enemy-archie-spread-top-9",
         "weapon-left": "enemy-archie-lance-top-9",
         "weapon-rear-left": "enemy-archie-triple-top-9",
         "weapon-rear-right": "enemy-archie-triple-top-9",
@@ -712,14 +712,14 @@ describe("composed heavies", () => {
     // The claw's capped plate has no top, and the flagship's stern mount has its own.
     expect(turretMuzzles(capital, pose(), hull, "claw-left")).toEqual([]);
     const flagship = galaxy("archie");
-    const triples = archieHardpoints.tops.triple[3]!.muzzles;
+    const spread = archieHardpoints.tops.spread[3]!.muzzles;
     const rear = turretMuzzles(
       flagship,
       pose([], world(22.5 * 3), 6, FLAGSHIP_LOADOUT),
       flagship.frames[2]!,
       "stern-right",
     );
-    expect(rear).toHaveLength(triples.length);
+    expect(rear).toHaveLength(spread.length);
   });
 
   it("draws each jet mouth only while its engine is intact", () => {
