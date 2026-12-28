@@ -1492,8 +1492,8 @@ docking, and an unsuccessful Dock attempt contribute nothing. Preserve
 visited station IDs across Continue and galaxy reset. Backfill silently
 from saved positive keeper visit counts that prove a prior docking.
 
-The upgrade achievements use the final catalog level, currently Level 4,
-which only Cartwheel and Phantom sell or drop. The weapon
+The upgrade achievements use the final catalog level, currently Level 5,
+which only Andromeda, Cartwheel and Phantom sell or drop. The weapon
 roster includes Laser, Multi-Laser, Rapid Missile, Heavy Missile, Scattershot
 and Phaser. The equipment tracks are Engine, Shield, Tractor beam and Radar. Paint
 has its own collection achievement. Count earned maxima by distinct weapon

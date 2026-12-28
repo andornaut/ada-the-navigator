@@ -1354,7 +1354,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   deflection shows a full engine. While flight is held (dialogue, pause, the
   start of a jump), the jets keep their last request; docking, undocking and
   jump arrival clear it. Their colour follows engine level: blue at
-  level 1, red at level 2 and gold at levels 3 and 4, on every paint scheme.
+  level 1, red at level 2 and gold at levels 3 to 5, on every paint scheme.
 - Right joystick aims and fires continuously while deflected. The ship turns toward
   the aim with damping. Shots follow the ship's current facing and start
   immediately at the normal cadence.
@@ -1374,6 +1374,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   |            2 |                                   200 |
   |            3 |                                   225 |
   |            4 |                                   250 |
+  |            5 |                                   275 |
 
 - The space screen shows only essentials: the joysticks, weapon icons, the
   status pill (Stardust and what Ada carries), the shield bar and a pause
@@ -1687,7 +1688,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   power-ups, gives its upgrade on collection (see
   [Economy](economy.md#earning-stardust)). A new weapon from it is equipped at
   once. Ada keeps her other owned weapons.
-- Ada's weapons have four levels. The shield's capacity is in
+- Ada's weapons have five levels. Enemies and allies use only the levels in
+  [Enemy weapons](ships.md#enemy-weapons). The shield's capacity is in
   the shield table below. Weapons grow only along these dimensions, with values
   in the weapon table below:
   - Laser: damage and bolt speed increase at a fixed fire interval.
@@ -1716,14 +1718,14 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     The beam fires once per fire interval and its damage rises with level.
     Normal target eligibility and protection still apply.
 
-  | Weapon        | Fire interval, levels 1 to 4 (s) | Damage per hit, levels 1 to 4   | Projectile speed, levels 1 to 4 | Shape and size                                                                     |
-  | ------------- | -------------------------------- | ------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
-  | Laser         | 0.30                             | 1, 1.35, 1.70, 2.05             | 450, 500, 550, 600              | Single bolt                                                                        |
-  | Multi-Laser   | 0.40                             | 0.80, 0.70, 0.60, 0.50 per bolt | 400                             | 3, 5, 7, 9 bolts across ±8°                                                        |
-  | Rapid Missile | 0.50, 0.40, 0.30, 0.20           | 2, 2.50, 3, 3.50                | 450, 500, 550, 600              | Blast radius 30; full collision width 12 (radius 6)                                |
-  | Heavy Missile | 1.50                             | 5, 7, 9, 11                     | 350                             | Blast radius 75, 90, 105, 120 at levels 1 to 4; full collision width 12 (radius 6) |
-  | Scattershot   | 1.20, 1.10, 1.00, 0.90           | 1 per pellet                    | 400                             | 11, 14, 17, 20 pellets; range 150                                                  |
-  | Phaser        | 1.50                             | 4, 6, 8, 10 per target          | Hitscan                         | Full hit width 12 (radius 6)                                                       |
+  | Weapon        | Fire interval, levels 1 to 5 (s) | Damage per hit, levels 1 to 5         | Projectile speed, levels 1 to 5 | Shape and size                                                                          |
+  | ------------- | -------------------------------- | ------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
+  | Laser         | 0.30                             | 1, 1.35, 1.70, 2.05, 2.40             | 450, 500, 550, 600, 650         | Single bolt                                                                             |
+  | Multi-Laser   | 0.40                             | 0.80, 0.70, 0.60, 0.50, 0.50 per bolt | 400                             | 3, 5, 7, 9, 11 bolts across ±8°                                                         |
+  | Rapid Missile | 0.50, 0.40, 0.30, 0.20, 0.20     | 2, 2.50, 3, 3.50, 4                   | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                     |
+  | Heavy Missile | 1.50                             | 5, 7, 9, 11, 13                       | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
+  | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                          | 400                             | 11, 14, 17, 20, 23 pellets; range 150                                                   |
+  | Phaser        | 1.50                             | 4, 6, 8, 10, 12 per target            | Hitscan                         | Full hit width 12 (radius 6)                                                            |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same
@@ -1805,7 +1807,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Scattershot fires one volley per fire interval with three rows, at the row
   gap in the table below. The rows fire the pellet counts by level in that
   table. The first row spreads and the second spreads as listed. The third
-  fires along the aim line at levels 1 and 2 and spreads at levels 3 and 4. One shell
+  fires along the aim line at levels 1 and 2 and spreads from level 3 on. One shell
   pays for all three rows. A volley already fired completes if the player
   switches weapons or spends the last shell and automatically equips Laser.
   Ada and enemy capitals share the row pattern and per-pellet damage under
@@ -1820,8 +1822,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 9 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
   | 11 / 4 / 2    | Pellets in rows one to three at level 3        | Scattershot |
   | 13 / 5 / 2    | Pellets in rows one to three at level 4        | Scattershot |
+  | 15 / 6 / 2    | Pellets in rows one to three at level 5        | Scattershot |
   | ±30° and ±15° | Spread of the first and second rows            | Scattershot |
-  | ±4°           | Spread of the third row at levels 3 and 4      | Scattershot |
+  | ±4°           | Spread of the third row from level 3 on        | Scattershot |
   | 150           | Pellet travel, weapon-relative world units     | Scattershot |
   | 65%           | Share of that range after which a pellet fades | Scattershot |
 
@@ -1922,20 +1925,20 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   again. It is hidden while the shield is full or regenerating, is a steady
   fill that reduced motion keeps, and sits inside the light-field outline.
 
-  | Value                  | Setting                                                             | Used by                               |
-  | ---------------------- | ------------------------------------------------------------------- | ------------------------------------- |
-  | 10, 15, 20, 25         | Shield capacity (HP) at levels 1, 2, 3 and 4                        | Shield                                |
-  | 120, 180, 240, 300     | Shield bar length (logical pixels) at levels 1, 2, 3 and 4          | Shield bar                            |
-  | 15 seconds             | Recharge delay after Ada last took damage                           | Every level; `shieldRechargeDelay`    |
-  | 5%                     | Maximum shield capacity restored per second once recharge begins    | Every level                           |
-  | about 20 seconds       | Full refill time with enough ore                                    | Every level                           |
-  | 2%                     | Maximum shield capacity funded by each Ore                          | Recharge with ore                     |
-  | 10% of capacity        | Funded by five Ore                                                  | Recharge with ore                     |
-  | 50 Ore                 | Ore that funds a full bar                                           | Recharge with ore                     |
-  | 10%                    | Capacity that recharges free with no ore aboard                     | `ECONOMY.shieldRecharge.freeCapacity` |
-  | below 25%              | Low-shield threshold                                                | Red bar, pulse, "Shield low!"         |
-  | 8, 6, 8                | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge | Shield pill                           |
-  | about 2 logical pixels | Thickness of the recharge delay strip                               | Shield bar                            |
+  | Value                   | Setting                                                             | Used by                               |
+  | ----------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+  | 10, 15, 20, 25, 30      | Shield capacity (HP) at levels 1 to 5                               | Shield                                |
+  | 120, 180, 240, 300, 360 | Shield bar length (logical pixels) at levels 1 to 5                 | Shield bar                            |
+  | 15 seconds              | Recharge delay after Ada last took damage                           | Every level; `shieldRechargeDelay`    |
+  | 5%                      | Maximum shield capacity restored per second once recharge begins    | Every level                           |
+  | about 20 seconds        | Full refill time with enough ore                                    | Every level                           |
+  | 2%                      | Maximum shield capacity funded by each Ore                          | Recharge with ore                     |
+  | 10% of capacity         | Funded by five Ore                                                  | Recharge with ore                     |
+  | 50 Ore                  | Ore that funds a full bar                                           | Recharge with ore                     |
+  | 10%                     | Capacity that recharges free with no ore aboard                     | `ECONOMY.shieldRecharge.freeCapacity` |
+  | below 25%               | Low-shield threshold                                                | Red bar, pulse, "Shield low!"         |
+  | 8, 6, 8                 | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge | Shield pill                           |
+  | about 2 logical pixels  | Thickness of the recharge delay strip                               | Shield bar                            |
 
 - The status pill at the top left, beside the pause button, shows the Stardust
   count. While Ada carries ore, a divider and an ore icon with its count follow.
@@ -2130,9 +2133,9 @@ wrapped displacement.
 
 ## Radar
 
-Radar is an equipment upgrade with four levels ([prices](economy.md#prices)).
+Radar is an equipment upgrade with five levels ([prices](economy.md#prices)).
 Ada starts with level 1. Each level sets two ranges and raises both by a flat
-500:
+500, except that level 5 leaves the enemy range as it is:
 
 | Radar level | Enemies (world units) | Points of interest (world units) |
 | ----------: | --------------------: | -------------------------------: |
@@ -2140,9 +2143,10 @@ Ada starts with level 1. Each level sets two ranges and raises both by a flat
 |           2 |                  1500 |                             3000 |
 |           3 |                  2000 |                             3500 |
 |           4 |                  2500 |                             4000 |
+|           5 |                  2500 |                             4500 |
 
 - **Enemies:** every off-screen enemy within the enemy range has an edge marker,
-  whether or not Ada has seen it. The level 4 range stays below the
+  whether or not Ada has seen it. The longest range stays below the
   simulation radius, beyond which ordinary enemies despawn.
 - **Attackers:** an enemy engaged with Ada is marked at any range, seen or not,
   until it breaks off. From Whirlpool on, enemies see farther than the

@@ -99,13 +99,14 @@ Ada's values by engine level:
 | 2            | 200       | 1.10                  | 300                    | 6.98                    | 0.07             | 0.18          |
 | 3            | 225       | 1.00                  | 300                    | 6.20                    | 0.06             | 0.16          |
 | 4            | 250       | 0.90                  | 300                    | 5.58                    | 0.05             | 0.14          |
+| 5            | 275       | 0.80                  | 300                    | 5.07                    | 0.04             | 0.12          |
 
 Top speed is in world units per second. Time to 90% speed is from rest with full
 throttle in a straight line. Releasing movement from full speed coasts the
 listed distance at every level in clear space, taking the listed time to reach
 the existing rest threshold ([Physics](#physics)). The time constants derive
 from `timeTo90 / ln(10)` for acceleration and `coastDistance / (0.99 * topSpeed)`
-for braking. Her movement heading turns 2.5 to 2.8 times as slowly as her aim, so steering feels heavy while aiming stays quick. A
+for braking. Her movement heading turns 2.5 to 3 times as slowly as her aim, so steering feels heavy while aiming stays quick. A
 forward-gun ship's `aimTurnSeconds` turns its hull while its nose is on Ada; a
 turret ship's turns its turrets.
 

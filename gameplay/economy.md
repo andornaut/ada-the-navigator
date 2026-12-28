@@ -62,6 +62,7 @@ Ada's top speed with the corresponding engine tier:
 |                  2 |                        90 |                                 175 |
 |                  3 |                       120 |                                 200 |
 |                  4 |                       150 |                                 225 |
+|                  5 |                       180 |                                 250 |
 
 A destroyed ship breaks apart in a short effect.
 Each whole-number Stardust payout in the listed range is equally likely.
@@ -415,11 +416,13 @@ every galaxy Engine, Shield, Tractor beam, Radar and Paint.
 | Position | Galaxy    | Weapons               | Highest level sold or dropped |
 | -------: | --------- | --------------------- | ----------------------------: |
 |        1 | Sunflower | Laser, Multi-Laser    |                             2 |
-|        2 | Whirlpool | Adds Rapid Missile    |                             2 |
-|        3 | Needle    | Adds Heavy Missile    |                             3 |
-|        4 | Andromeda | Adds Scattershot      |                             3 |
-|        5 | Cartwheel | Adds Phaser           |                             4 |
-|        6 | Phantom   | The same as Cartwheel |                             4 |
+|        2 | Whirlpool | Adds Rapid Missile    |                             3 |
+|        3 | Needle    | Adds Heavy Missile    |                             4 |
+|        4 | Andromeda | Adds Scattershot      |                             5 |
+|        5 | Cartwheel | Adds Phaser           |                             5 |
+|        6 | Phantom   | The same as Cartwheel |                             5 |
+
+The highest level is the galaxy's position plus one, up to the final level, 5.
 
 - **Items:** a shop's Gear pane offers a random number of different items from
   its galaxy's basket, in the table below. Every basket item has the same chance.
@@ -450,41 +453,41 @@ every galaxy Engine, Shield, Tractor beam, Radar and Paint.
 
 ### Prices
 
-| Item           | Effect                                                                                       | Prices            |
-| -------------- | -------------------------------------------------------------------------------------------- | ----------------- |
-| Multi-Laser    | Owned weapon                                                                                 | 400               |
-| Rapid Missile  | Owned weapon                                                                                 | 500               |
-| Heavy Missile  | Owned weapon                                                                                 | 600               |
-| Scattershot    | Owned weapon                                                                                 | 800               |
-| Phaser         | Owned weapon                                                                                 | 1000              |
-| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.   | See below         |
-| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.     | See below         |
-| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                    | See below         |
-| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                          | See below         |
-| Radar          | Adds 500 units of range for enemies and for points of interest. See [Radar](rules.md#radar). | See below         |
-| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                 | By purchase order |
+| Item           | Effect                                                                                                      | Prices            |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | ----------------- |
+| Multi-Laser    | Owned weapon                                                                                                | 400               |
+| Rapid Missile  | Owned weapon                                                                                                | 500               |
+| Heavy Missile  | Owned weapon                                                                                                | 600               |
+| Scattershot    | Owned weapon                                                                                                | 800               |
+| Phaser         | Owned weapon                                                                                                | 1000              |
+| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.                  | See below         |
+| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.                    | See below         |
+| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                                   | See below         |
+| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                                         | See below         |
+| Radar          | Adds 500 units of range for points of interest, and for enemies up to level 4. See [Radar](rules.md#radar). | See below         |
+| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                                | By purchase order |
 
 Every upgrade level costs twice the level before it, for every weapon and
 equipment track: level n costs the level 2 price × 2^(n − 2). Only level 2
-prices are set per item; levels 3 and 4 in the table follow from the rule. An
+prices are set per item; levels 3 to 5 in the table follow from the rule. An
 unowned weapon's purchase price equals its level 2 upgrade price.
 
 | Upgrade price rule           | Amount |
 | ---------------------------- | -----: |
 | Price factor per later level |     ×2 |
 
-| Upgrade       | Level 2 | Level 3 | Level 4 |
-| ------------- | ------: | ------: | ------: |
-| Laser         |     400 |     800 |    1600 |
-| Multi-Laser   |     400 |     800 |    1600 |
-| Rapid Missile |     500 |    1000 |    2000 |
-| Heavy Missile |     600 |    1200 |    2400 |
-| Scattershot   |     800 |    1600 |    3200 |
-| Phaser        |    1000 |    2000 |    4000 |
-| Shield        |     450 |     900 |    1800 |
-| Engine tuning |     350 |     700 |    1400 |
-| Tractor beam  |     250 |     500 |    1000 |
-| Radar         |     300 |     600 |    1200 |
+| Upgrade       | Level 2 | Level 3 | Level 4 | Level 5 |
+| ------------- | ------: | ------: | ------: | ------: |
+| Laser         |     400 |     800 |    1600 |    3200 |
+| Multi-Laser   |     400 |     800 |    1600 |    3200 |
+| Rapid Missile |     500 |    1000 |    2000 |    4000 |
+| Heavy Missile |     600 |    1200 |    2400 |    4800 |
+| Scattershot   |     800 |    1600 |    3200 |    6400 |
+| Phaser        |    1000 |    2000 |    4000 |    8000 |
+| Shield        |     450 |     900 |    1800 |    3600 |
+| Engine tuning |     350 |     700 |    1400 |    2800 |
+| Tractor beam  |     250 |     500 |    1000 |    2000 |
+| Radar         |     300 |     600 |    1200 |    2400 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
@@ -566,11 +569,11 @@ grants one shop pack of its ammo instead.
 | Scattershot   | volleys  |           7 |           25 |        75 |           150 |
 | Phaser        | shots    |           5 |           25 |        75 |           150 |
 
-| Ammunition value                         |      Amount |
-| ---------------------------------------- | ----------: |
-| Pack price (every weapon)                | 25 Stardust |
-| Ammunition cap per weapon                | 9,999 shots |
-| Multi-Laser bolts per fan, levels 1 to 4 |  3, 5, 7, 9 |
+| Ammunition value                         |         Amount |
+| ---------------------------------------- | -------------: |
+| Pack price (every weapon)                |    25 Stardust |
+| Ammunition cap per weapon                |    9,999 shots |
+| Multi-Laser bolts per fan, levels 1 to 5 | 3, 5, 7, 9, 11 |
 
 When the selected weapon runs out, Ada switches to Laser at once and Astra's
 notice names it: "{weapon} empty. Laser equipped." An empty weapon's icon shows
@@ -650,7 +653,7 @@ upgrade. At maximum level, keep the item description and show `detailMaxed`
 | Shield        | "Each level adds 5 shield HP."                                         |
 | Engine tuning | "Each level raises top speed and improves acceleration and turning."   |
 | Tractor beam  | "Each level pulls pickups from farther away and draws them in faster." |
-| Radar         | "Each level spots ships and places from farther away."                 |
+| Radar         | "Each level shows you more of the space around you."                   |
 
 | Equipment     | Description                                                       |
 | ------------- | ----------------------------------------------------------------- |
