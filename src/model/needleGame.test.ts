@@ -373,6 +373,21 @@ describe("Captain Cadence admission and outcome", () => {
       resumed.step(SIMULATION_STEP_SECONDS, idle);
       expect(resumed.bossHud()).toMatchObject({ id });
     });
+    stage("loads a save with the turret it since lost, but no other extra hardpoint", () => {
+      const withExtra = (extra: string) => {
+        const saved = structuredClone(model.saveDocument());
+        const { hardpoints } = saved.flight!.objects.find((object) => object.id === id)!.enemy!;
+        hardpoints.push({ ...hardpoints.at(-1)!, id: extra });
+        return saved;
+      };
+      expect(clocks.map((part) => part.id)).not.toContain("claw-right");
+      const resumed = relaunch(CONTENT, withExtra("claw-right"));
+      resumed.step(SIMULATION_STEP_SECONDS, idle);
+      expect(resumed.bossHud()).toMatchObject({ id });
+      // Needle's capitals never arm the stern, and no hardpoint is there twice.
+      expect(restoreSave(withExtra("stern-left"))).toBeNull();
+      expect(restoreSave(withExtra("command"))).toBeNull();
+    });
     stage("retains the mount clocks through Continue, the disk and a new flight", () => {
       model = relaunch(CONTENT, model.save());
       flight = model.state.flight!;

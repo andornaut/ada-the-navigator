@@ -158,11 +158,11 @@ it("puts every capital's Scattershots on its front-most free turret mounts", () 
     (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
   );
   expect(claws.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
-  // Crossbow's Phasers and Heavy Missiles leave the claws front-most.
+  // Crossbow's Heavy Missile, unarmed claw and Phasers leave only the rear pair free.
   const crossbow = enemyDefinition(4, "capital", NEEDLE_CADENCE.id).hardpoints.filter(
     (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
   );
-  expect(crossbow.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
+  expect(crossbow.map((part) => part.id)).toEqual(["weapon-rear-left", "weapon-rear-right"]);
 });
 
 it("uses explicit station hull HP without early station tiers", () => {

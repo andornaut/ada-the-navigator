@@ -385,11 +385,9 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
   );
   const hardpoints: unknown[] = value.hardpoints;
   const ids = new Set(hardpoints.map((part) => (isRecord(part) ? part.id : undefined)));
-  const known = new Set([
-    ...definition.hardpoints.map((part) => part.id),
-    // A boss that since lost a turret keeps the mount's state, which nothing fires or hits.
-    ...(definition.mounts?.fill ?? []),
-  ]);
+  // A boss saved before it lost a turret keeps the mount's state, which nothing fires or hits.
+  const ordinary = enemyActorDefinition(galaxy, value.archetype, "");
+  const known = new Set([...definition.hardpoints, ...ordinary.hardpoints].map((part) => part.id));
   return (
     ids.size === hardpoints.length &&
     definition.hardpoints.every((part) => ids.has(part.id)) &&
