@@ -1,6 +1,6 @@
 import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
 import { UPGRADE_TIER_COLOURS } from "../data/upgradeTiers.ts";
-import { COLOURS, HUD_WEAPON_LEVEL, units } from "./layout/index.ts";
+import { COLOURS, HUD_WEAPON_LEVEL, pixels, units } from "./layout/index.ts";
 
 export const LEVEL_PIPS = {
   2: UPGRADE_TIER_COLOURS[2],
@@ -71,32 +71,45 @@ export function withIconLevel(
 const regular = HUD_WEAPON_LEVEL.pip;
 const compact = COMPACT_LEVEL_PIPS;
 
+// The browser rounds each box to whole device px, which turns small pips oval at a fractional
+// scale. The row is laid out at whole px, this many times its size, then scaled down as one.
+const OVERDRAW = 8;
+const drawn = (logical: number) => pixels(logical * OVERDRAW);
+const PIP_SCALE = `scale(calc(var(--ada-unit) / ${OVERDRAW}))`;
+
+/** Centres a pip row on its anchor point, for a parent that places the row by its centre. */
+export const CENTRED_PIPS = `transform:translate(-50%,-50%) ${PIP_SCALE};
+  transform-origin:50% 50%`;
+
 export const LEVEL_PIPS_STYLE = `
 .ada-controls .ada-level-pips{
   position:absolute;
   left:50%;
   bottom:${units(regular.outline)};
-  transform:translateX(-50%);
+  transform:translateX(-50%) ${PIP_SCALE};
+  transform-origin:50% 100%;
   display:flex;
+  width:max-content;
   gap:var(--ada-level-pip-gap);
   pointer-events:none;
-  --ada-level-pip-size:${units(regular.size)};
-  --ada-level-pip-gap:${units(regular.pitch - regular.size)};
-  --ada-level-pip-outline:${units(regular.outline)}
+  --ada-level-pip-size:${drawn(regular.size)};
+  --ada-level-pip-gap:${drawn(regular.pitch - regular.size)};
+  --ada-level-pip-outline:${drawn(regular.outline)}
 }
 .ada-controls .ada-level-pips[hidden]{display:none}
 .ada-controls .ada-level-pips[data-size=compact]{
-  --ada-level-pip-size:${units(compact.size)};
-  --ada-level-pip-gap:${units(compact.pitch - compact.size)};
-  --ada-level-pip-outline:${units(compact.outline)}
+  --ada-level-pip-size:${drawn(compact.size)};
+  --ada-level-pip-gap:${drawn(compact.pitch - compact.size)};
+  --ada-level-pip-outline:${drawn(compact.outline)}
 }
 .ada-controls .ada-level-pips[data-level="5"]{
-  --ada-level-pip-gap:${units(regular.topPitch - regular.size)}
+  --ada-level-pip-gap:${drawn(regular.topPitch - regular.size)}
 }
 .ada-controls .ada-level-pips[data-size=compact][data-level="5"]{
-  --ada-level-pip-gap:${units(compact.topPitch - compact.size)}
+  --ada-level-pip-gap:${drawn(compact.topPitch - compact.size)}
 }
 .ada-controls .ada-level-pips > span{
+  flex:none;
   width:var(--ada-level-pip-size);
   height:var(--ada-level-pip-size);
   border-radius:50%;

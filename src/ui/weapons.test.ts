@@ -26,7 +26,7 @@ import {
   HUD_WEAPON_LEVEL,
   hudButtonTarget,
 } from "./layout/core/playView.ts";
-import { LEVEL_PIPS } from "./levelPips.ts";
+import { CENTRED_PIPS, LEVEL_PIPS, LEVEL_PIPS_STYLE } from "./levelPips.ts";
 import { STATUS_COLOURS, STATUS_ICON_OUTLINE } from "./statusPill.ts";
 import {
   AMMO_COUNT_TEXT,
@@ -309,6 +309,18 @@ describe("HUD weapon buttons", () => {
     expect(row(COMPACT_LEVEL_PIPS.topPitch, COMPACT_LEVEL_PIPS)).toBeLessThanOrEqual(
       COMPACT_LEVEL_PIPS.slot + 1,
     );
+  });
+
+  it("lays pips out in whole px and scales the row, so none turns oval", () => {
+    const sizes = [
+      ...LEVEL_PIPS_STYLE.matchAll(/--ada-level-pip-(?:gap|outline|size):([^;\n]+)/gu),
+    ];
+    expect(sizes).toHaveLength(8);
+    for (const [, size] of sizes) {
+      expect(size).toMatch(/^\d+px$/u);
+    }
+    expect(LEVEL_PIPS_STYLE).toContain("scale(calc(var(--ada-unit) / 8))");
+    expect(WEAPON_STYLE).toContain(CENTRED_PIPS);
   });
 
   it.each(Object.entries(WEAPON_FILLS))(

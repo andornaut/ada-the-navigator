@@ -33,7 +33,7 @@ import {
   TYPE,
   units,
 } from "./layout/index.ts";
-import { setLevelPips } from "./levelPips.ts";
+import { CENTRED_PIPS, setLevelPips } from "./levelPips.ts";
 import { refuse } from "./refusal.ts";
 import { STATUS_COLOURS, STATUS_ICON_OUTLINE } from "./statusPill.ts";
 
@@ -433,7 +433,7 @@ ${PRESSED_WEAPON}{
 .ada-controls .ada-weapon > .ada-pips{
   bottom:auto;
   top:${units(HUD_BUTTON.target / 2 + HUD_WEAPON_LEVEL.below)};
-  transform:translate(-50%,-50%)
+  ${CENTRED_PIPS}
 }
 .ada-controls .ada-weapon-group .ada-weapon > .ada-pips{
   top:${units(HUD_BUTTON.disc / 2 + HUD_WEAPON_LEVEL.below)}
