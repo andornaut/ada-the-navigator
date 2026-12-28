@@ -6,11 +6,12 @@ export const LEVEL_PIPS = {
   2: UPGRADE_TIER_COLOURS[2],
   3: UPGRADE_TIER_COLOURS[3],
   4: UPGRADE_TIER_COLOURS[3],
+  5: UPGRADE_TIER_COLOURS[5],
 } as const;
 
 function pipTier(level: number | undefined): keyof typeof LEVEL_PIPS | undefined {
   if (level !== undefined && Number.isFinite(level) && level >= 2) {
-    return Math.min(4, Math.round(level)) as keyof typeof LEVEL_PIPS;
+    return Math.min(5, Math.round(level)) as keyof typeof LEVEL_PIPS;
   }
   return undefined;
 }
@@ -88,6 +89,12 @@ export const LEVEL_PIPS_STYLE = `
   --ada-level-pip-size:${units(compact.size)};
   --ada-level-pip-gap:${units(compact.pitch - compact.size)};
   --ada-level-pip-outline:${units(compact.outline)}
+}
+.ada-controls .ada-level-pips[data-level="5"]{
+  --ada-level-pip-gap:${units(regular.topPitch - regular.size)}
+}
+.ada-controls .ada-level-pips[data-size=compact][data-level="5"]{
+  --ada-level-pip-gap:${units(compact.topPitch - compact.size)}
 }
 .ada-controls .ada-level-pips > span{
   width:var(--ada-level-pip-size);

@@ -10,6 +10,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Weapon } from "../data/types.ts";
 import { UNLISTED_COLOURS } from "../data/uiColours.ts";
@@ -301,6 +302,15 @@ describe("HUD weapon buttons", () => {
     expect(HUD_AMMO_COUNT.top - bottom).toBe(2.5);
   });
 
+  it("fits five pips inside the disc and within half a pixel of the compact slot", () => {
+    const row = (pitch: number, { outline, size }: { outline: number; size: number }) =>
+      4 * pitch + size + 2 * outline;
+    expect(row(HUD_WEAPON_LEVEL.pip.topPitch, HUD_WEAPON_LEVEL.pip)).toBeLessThan(HUD_BUTTON.disc);
+    expect(row(COMPACT_LEVEL_PIPS.topPitch, COMPACT_LEVEL_PIPS)).toBeLessThanOrEqual(
+      COMPACT_LEVEL_PIPS.slot + 1,
+    );
+  });
+
   it.each(Object.entries(WEAPON_FILLS))(
     "keeps state glyphs and ring bands legible on %s's solid %s face",
     (_weapon, face) => {
@@ -310,6 +320,7 @@ describe("HUD weapon buttons", () => {
         HUD_DISC_STATES.empty.glyph,
         LEVEL_PIPS[2],
         LEVEL_PIPS[3],
+        LEVEL_PIPS[5],
       ]) {
         expect(contrast(colour.slice(1), face.slice(1))).toBeGreaterThanOrEqual(3);
       }

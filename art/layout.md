@@ -347,7 +347,7 @@ both sides.
 | Pause        | Touch only (desktop pauses with Escape): a Game Kit navigation disc (`createNavigationDisc`, `data-ui-navigation` `pause`) whose box is the press area `hitAround(frame)` = 52.5, HUD rect left and top - 9.75 to + 42.75, with the 35x35 face centred in it; 33 disc, drawn edge on the HUD rect's top-left corner (frame 1 outside it), so the disc spans 12 to 45 on both axes at the 720 base; faces and pressed strip in [Controls](controls.md#pause)                                                                                                                                                                                                                                                                                                                                                     | `PAUSE_BUTTON`, `playView.ts`; `createHudNavigationButton`, `pauseButton.ts`                                                |
 | Weapons      | One `HUD_ROW` of `HUD_BUTTON` targets, `HUD_BUTTON.gap` apart: target `i` from the right at `x = right + 7.5 - 48 - 57 * i`, `y = top - 7.5`; disc and glyph centred in it (disc at 7.5, glyph at 14), so the rightmost disc's drawn right edge and every disc's drawn top sit on the HUD rect (disc 675 to 708, 12 to 45 at the 720 base; the focus ring reaches 4 beyond, 671 to 712, 8 to 49); the target is the press area (48, `HIT_RULE.minTarget`), 4.5 to 52.5 at a top of 12; each non-Laser weapon carries its [count pill](#weapon-count-pill) under the disc                                                                                                                                                                                                                                        | `HUD_BUTTON`, `hudButtonTarget(index)`, `playView.ts`                                                                       |
 | Status pill  | One `PILL` always holding the Stardust and ore counts, including zero, followed by any carried job or story item or towed craft: left edge `SPACING.gap` right of the pause press area (`PAUSE_BUTTON.hit` right + `SPACING.gap` = HUD rect left + 50.75, 62.75 at the 720 base) while the pause button shows, and on the HUD rect's left edge (`STATUS_PILL.xAlone` 0, so 12) while it is hidden; centred on the HUD row's centre line (HUD rect top + 16.5, so the pill spans HUD rect top + 2.5 to + 30.5, 14.5 to 42.5). Parts and states in [Status pill](#status-pill)                                                                                                                                                                                                                                    | `STATUS_PILL`, `playView.ts`, to implement                                                                                  |
-| Shield pill  | Bottom centre: one `PILL` with the shield icon and a bar whose length follows Shield level (120, 180, 240 or 300, so the pill is 156, 216, 276 or 336 wide), centred on the HUD rect (the play midpoint), its drawn bottom on the HUD rect's bottom edge, `HUD_EDGE` (12) above the game area's bottom as the pause disc's drawn top sits 12 below its top (see [Shield pill](#shield-pill)), independent of the sticks: x 282 to 438, 252 to 468, 222 to 498 or 192 to 528 and y 320 to 348 at 720x360, x 313 to 469, 283 to 499, 253 to 529 or 223 to 559 and y 313 to 341 at 874x402. The same place on touch and desktop; [Touch controls by view](#touch-controls-by-view) lists both views. See [Shield pill](#shield-pill)                                                                               | `SHIELD_PILL`, `playView.ts`, to implement                                                                                  |
+| Shield pill  | Bottom centre: one `PILL` with the shield icon and a bar whose length follows Shield level (120, 180, 240, 300 or 360, so the pill is 156, 216, 276, 336 or 396 wide), centred on the HUD rect (the play midpoint), its drawn bottom on the HUD rect's bottom edge, `HUD_EDGE` (12) above the game area's bottom as the pause disc's drawn top sits 12 below its top (see [Shield pill](#shield-pill)), independent of the sticks: x 282 to 438, 252 to 468, 222 to 498, 192 to 528 or 162 to 558 and y 320 to 348 at 720x360, x 313 to 469, 283 to 499, 253 to 529, 223 to 559 or 193 to 589 and y 313 to 341 at 874x402. The same place on touch and desktop; [Touch controls by view](#touch-controls-by-view) lists both views. See [Shield pill](#shield-pill)                                             | `SHIELD_PILL`, `playView.ts`, to implement                                                                                  |
 | Item notice  | A 24-high chip under the status pill, top HUD rect top + 32.5 (44.5), centred under where the gain lands and clamped between the pill's left edge and `SPACING.pageInset` left of the leftmost weapon target; draws over the conversation box and under the HUD controls; takes no input. See [Item notice](#item-notice)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `ITEM_NOTICE`, `itemNotice.ts`, to implement                                                                                |
 | Sticks       | Drawn ring edges 80 logical px from each outer screen side and 50 above the screen bottom, ignoring safe insets, moved inward only to stay at least 8 inside the game area. Both sticks use canonical TOUCH_STICK; Use sits (-80, -80) from the aim stick.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `TOUCH_STICK`, `touchControls.ts`, to implement, now `sticks.ts`; `STICK_AREA_MARGIN` and `controlsBottom()`, `playView.ts` |
 | Use          | Touch only: Chibi's touch disc as a Game Kit HUD disc off the canvas, its box the 75 frame (`USE_DISC.frame`), drawing Art's face for the action (an open ring 73 across and the action's symbol) at the index's 0.85 opacity ([Controls](controls.md#use-disc)); its centre is the aim stick's rest centre plus `USE_DISC.fromAim` (-80, -80), as Chibi places Use from Jump: (523, 193) at 720x360 and (585, 193) at 874x402, as the sticks ignore the insets; the disc takes no pointer input itself: its press shape, a circle of radius 100 (`TOUCH_CIRCLE_RADIUS` 63 plus the 37 hint radius) about the centre, cut on the line midway to the aim stick's centre, routes a touch to it; shown only while an interaction is available, on a touch screen, outside modals, between the sticks and the cards | `USE_DISC`, `useDiscLayout`, `touchControls.ts`; `createUseDisc`, `useDisc.ts`                                              |
@@ -367,10 +367,10 @@ drawn bottom on that rect's bottom edge, 12 above the game area's bottom, or
 The 874x402 insets are left 55.52, right 55.52, top 0 and bottom 18.81
 logical px.
 
-| Screen  | Logical view, play view x, y | Move ring, x and y | Aim ring, x and y | Rest centres           | Shield pill x at levels 1, 2, 3, 4; y       | Use centre |
-| ------- | ---------------------------- | ------------------ | ----------------- | ---------------------- | ------------------------------------------- | ---------- |
-| 720x360 | 720x360, 0, 0                | 80-153, 237-310    | 567-640, 237-310  | (116, 273), (603, 273) | 282-438, 252-468, 222-498, 192-528; 320-348 | (523, 193) |
-| 874x402 | 782.69x360, 31, 0            | 80-153, 237-310    | 629-702, 237-310  | (116, 273), (665, 273) | 313-469, 283-499, 253-529, 223-559; 313-341 | (585, 193) |
+| Screen  | Logical view, play view x, y | Move ring, x and y | Aim ring, x and y | Rest centres           | Shield pill x at levels 1 to 5; y                    | Use centre |
+| ------- | ---------------------------- | ------------------ | ----------------- | ---------------------- | ---------------------------------------------------- | ---------- |
+| 720x360 | 720x360, 0, 0                | 80-153, 237-310    | 567-640, 237-310  | (116, 273), (603, 273) | 282-438, 252-468, 222-498, 192-528, 162-558; 320-348 | (523, 193) |
+| 874x402 | 782.69x360, 31, 0            | 80-153, 237-310    | 629-702, 237-310  | (116, 273), (665, 273) | 313-469, 283-499, 253-529, 223-559, 193-589; 313-341 | (585, 193) |
 
 The joystick ring offsets are independent of the shield's bottom margin.
 `USE_DISC.fromAim` (-80, -80) places Use relative to the aim stick's
@@ -576,13 +576,18 @@ right, each centred on the pill's row; placement is in
 
 The HUD Shield glyph shows [level pips](controls.md#weapon-level). The bar's
 length follows Shield level, so each upgrade visibly lengthens it
-(Gameplay: capacity 10, 15 and 20):
+(Gameplay: capacity 10, 15, 20, 25 and 30):
 
 | Shield level | `SHIELD_PILL.bar` | Fill area | Pill width |
 | -----------: | ----------------: | --------: | ---------: |
 |            1 |               120 |     116x8 |        156 |
 |            2 |               180 |     176x8 |        216 |
 |            3 |               240 |     236x8 |        276 |
+|            4 |               300 |     296x8 |        336 |
+|            5 |               360 |     356x8 |        396 |
+
+At level 5 the pill still clears both stick rings: 9 beside them and 10 below at
+720x360, and 40 beside and 3 below at 874x402.
 
 The fill area maps the current capacity to its length, so a full bar fills it
 at every level. Fill width is `(bar - 4) * shield / capacity`. Two marks extend it to the right: the delay part,
@@ -595,7 +600,7 @@ with fractional widths.
 | ------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Normal | 25% of capacity or more, not regenerating | Fill, rim and icon in their normal colours                                                                              | Static                                                                                                                                 |
 | Hit    | The shield drops                          | The lost part (new value to old) in the flash colour                                                                    | One flash, 100 ms, then the part joins the delay part. A flash starts at most once per 334 ms; a hit inside that window does not flash |
-| Delay  | From a hit until regeneration starts      | The delay part in the delay colour, and the delay strip filling left to right                                           | Gameplay's recharge delay, 30 s after the last hit at every Shield level                                                               |
+| Delay  | From a hit until regeneration starts      | The delay part in the delay colour, and the delay strip filling left to right                                           | Gameplay's recharge delay, 15 s after the last hit at every Shield level                                                               |
 | Regen  | The delay ends, until the shield is full  | The delay part clears at once; the fill grows (Gameplay: 18 per s) with a 2 px leading edge inside the fill's right end | The edge shows while regenerating and is removed at capacity                                                                           |
 | Low    | Above 0 and below 25% of capacity         | Fill in the low colour; icon and rim pulse; a delay part keeps the delay colour                                         | Pulse: low colour to the pulse peak and back, sine, 1000 ms per cycle, while low; ends at once at 25%                                  |
 | Empty  | The shield reaches 0                      | Empty track; icon and rim in the low colour, no pulse                                                                   | Held until the depletion outcome: Astra's jump home, or (upgrade selected) the refill, which draws full at once with no flash or edge  |
@@ -620,10 +625,12 @@ length; `p` is `elapsed / delay`:
 |            1 | 120x12   | 1, 13, 118, 3        | 2, 14, `116 p`, 1   |
 |            2 | 180x12   | 1, 13, 178, 3        | 2, 14, `176 p`, 1   |
 |            3 | 240x12   | 1, 13, 238, 3        | 2, 14, `236 p`, 1   |
+|            4 | 300x12   | 1, 13, 298, 3        | 2, 14, `296 p`, 1   |
+|            5 | 360x12   | 1, 13, 358, 3        | 2, 14, `356 p`, 1   |
 
 The timer is a separate enclosed track inside the existing pill, below the
 main shield bar. `SHIELD_PILL.delayStrip` defines the 1 px gap, 1 px fill height and
-1 px ink border. The fill spans the same 116, 176 or 236 as the main fill
+1 px ink border. The fill spans the same width as the main fill
 area at full progress. The dark track keeps its full width at zero progress,
 with no cream fill. Within the existing 28 high panel, the main bar spans y 8
 to 20. Its fill keeps equal inner padding above, below and at its left origin.
@@ -636,8 +643,8 @@ panel size, anchor and hit areas stay unchanged.
 - It shows only while the recharge delay runs: the shield is below capacity and
   not regenerating. It is hidden while the shield is full or regenerating.
 - It grows linearly with Gameplay's delay timer, `elapsed / delay` of the fill
-  area's width, so `(bar - 4) / 30` px/s over Gameplay's 30 s delay, with
-  fractional widths: 3.87, 5.87 and 7.87 px/s at Shield levels 1 to 3.
+  area's width, so `(bar - 4) / 15` px/s over Gameplay's 15 s delay, with
+  fractional widths: 7.73, 11.73, 15.73, 19.73 and 23.73 px/s at Shield levels 1 to 5.
 - At full, recharge starts: the strip hides at once, with no fade, and the
   regeneration edge takes over.
 - Damage restarts the delay and empties the strip at once, the same frame as
@@ -2322,7 +2329,7 @@ identify pending runtime changes.
 | Sticks sit 80 from the outer sides and 50 above the screen bottom, ignoring safe insets, moved inward to stay `STICK_AREA_MARGIN` 8 inside the game area; Use follows the aim stick                                          | 24 from its sides, each side's own inset replacing it, and 20 above its bottom                                                                          |
 | Every action stack fills the inner width with `STACK_BUTTON_GAP`                                                                                                                                                             | Generic stacks 4 apart                                                                                                                                  |
 | Status pill beside pause: the shield bar (96x12) and the Stardust count in one `PILL`                                                                                                                                        | Shield bar 3 high across the bottom; Stardust count a 14 px plate under the weapons                                                                     |
-| Shield pill at the bottom centre: the shield icon and a 120, 180, 240 or 300 by 12 bar by Shield level; the status pill keeps Stardust, ore and cargo                                                                        | The shield bar (96x12) in the status pill beside pause                                                                                                  |
+| Shield pill at the bottom centre: the shield icon and a 120, 180, 240, 300 or 360 by 12 bar by Shield level; the status pill keeps Stardust, ore and cargo                                                                   | The shield bar (96x12) in the status pill beside pause                                                                                                  |
 | Use is Chibi's touch disc with an action symbol, (-80, -80) from the aim stick; sticks and Use are touch only                                                                                                                | A labelled `TEXT_BUTTON` at the bottom centre                                                                                                           |
 | `+N` labels under their counts, over the conversation box, in the item notice's layer                                                                                                                                        | Beside the pill on its row                                                                                                                              |
 | Conversation, notice and status pill panels and the shield track are ink at 0.65 in every galaxy                                                                                                                             | Panels at 0.70; opaque ink track                                                                                                                        |
@@ -2416,10 +2423,10 @@ Tests:
   is hidden; its centre is the HUD row's centre line; with six weapons at
   874x402, the widest pill (228.64) keeps `SPACING.pageInset` and 49.11 more
   from the leftmost weapon target.
-- `SHIELD_PILL` is 156, 216, 276 or 336 wide by Shield level, centred on the HUD
+- `SHIELD_PILL` is 156, 216, 276, 336 or 396 wide by Shield level, centred on the HUD
   rect, its drawn bottom on the HUD rect's bottom edge (`HUD_EDGE` above the
-  game area's bottom, clear of the bottom inset), at least 39 across from both
-  ring frames (level 4 at 720x360).
+  game area's bottom, clear of the bottom inset), at least 8 across from both
+  ring frames (level 5 at 720x360).
 - `USE_DISC`'s centre is the aim stick's rest centre plus (-80, -80); its
   press circle never takes a press inside the conversation box; the sticks
   and Use are absent on desktop and under modals.

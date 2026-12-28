@@ -65,6 +65,7 @@ const MEANINGS: Readonly<
   Tow: { tokens: [COLOURS.towSteel] },
   "Upgrade tier 2": { tokens: [UPGRADE_TIER_COLOURS[2]] },
   "Upgrade tier 3": { tokens: [UPGRADE_TIER_COLOURS[3]] },
+  "Upgrade tier 5": { tokens: [UPGRADE_TIER_COLOURS[5]] },
   "Weapon signal": { tokens: [space.weapon] },
 };
 

@@ -870,24 +870,24 @@ and Gameplay's label: "+ {item}", "+ {weapon}", "+ {weapon} ammo",
 after a merged label. The label is `TYPE.label`,
 cream, with the "+" in the rim's accent colour.
 
-| Gain                           | Icon                                      | Rim and "+"                                      | Lands on                      |
-| ------------------------------ | ----------------------------------------- | ------------------------------------------------ | ----------------------------- |
-| Job, story or lost item        | `icon-cargo-20`                           | `#feae34`                                        | The pill's cargo segment      |
-| Towed craft                    | `icon-tow-20`                             | `#b8bfc9`                                        | The pill's cargo segment      |
-| New weapon, or a weapon's ammo | `weapon-<id>.svg`, a cream `#ead4aa` mask | `#bfa06f`                                        | That weapon's disc            |
-| Holodisk                       | `icon-holodisk-20`                        | `#e868c8`                                        | Nothing: it fades in place    |
-| Weapon level                   | `weapon-<id>.svg`, a cream `#ead4aa` mask | The level's tier: `#4c8cff` at 2, `#a66bff` at 3 | That weapon's disc            |
-| Shield level                   | `icon-shop-shield.svg`                    | The level's tier                                 | The shield pill's shield icon |
-| Engine level                   | `icon-shop-engine-tuning.svg`             | The level's tier                                 | Nothing: it fades in place    |
-| Tractor beam level             | `icon-shop-tractor-beam.svg`              | The level's tier                                 | Nothing: it fades in place    |
-| Radar level                    | `icon-shop-radar.svg`                     | The level's tier                                 | Nothing: it fades in place    |
-| Paint scheme                   | The scheme's shop ship swatch at 20 by 20 | The scheme's `top` (`ship-paint.json`)           | Nothing: it fades in place    |
+| Gain                           | Icon                                      | Rim and "+"                                                            | Lands on                      |
+| ------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------- | ----------------------------- |
+| Job, story or lost item        | `icon-cargo-20`                           | `#feae34`                                                              | The pill's cargo segment      |
+| Towed craft                    | `icon-tow-20`                             | `#b8bfc9`                                                              | The pill's cargo segment      |
+| New weapon, or a weapon's ammo | `weapon-<id>.svg`, a cream `#ead4aa` mask | `#bfa06f`                                                              | That weapon's disc            |
+| Holodisk                       | `icon-holodisk-20`                        | `#e868c8`                                                              | Nothing: it fades in place    |
+| Weapon level                   | `weapon-<id>.svg`, a cream `#ead4aa` mask | The level's tier: `#4c8cff` at 2, `#a66bff` at 3 and 4, `#ffd700` at 5 | That weapon's disc            |
+| Shield level                   | `icon-shop-shield.svg`                    | The level's tier                                                       | The shield pill's shield icon |
+| Engine level                   | `icon-shop-engine-tuning.svg`             | The level's tier                                                       | Nothing: it fades in place    |
+| Tractor beam level             | `icon-shop-tractor-beam.svg`              | The level's tier                                                       | Nothing: it fades in place    |
+| Radar level                    | `icon-shop-radar.svg`                     | The level's tier                                                       | Nothing: it fades in place    |
+| Paint scheme                   | The scheme's shop ship swatch at 20 by 20 | The scheme's `top` (`ship-paint.json`)                                 | Nothing: it fades in place    |
 
 The accents are the job orange and tow steel of the cargo icons, the primary
 face gold and the holodisk's pink. A level reached by an upgrade drop
 takes its upgrade tier's colour, the one the level pips show at that level
-(Ada's jets have [their own colours](ship.md#speed-jets)): blue `#4c8cff` at level 2 and
-purple `#a66bff` at level 3, for a weapon, the Shield, the Engine, the
+(Ada's jets have [their own colours](ship.md#speed-jets)): blue `#4c8cff` at level 2,
+purple `#a66bff` at levels 3 and 4 and gold `#ffd700` at level 5, for a weapon, the Shield, the Engine, the
 Tractor beam or the Radar alike, so a level always reads in one colour. A newly gained
 weapon keeps the gold; its ammunition is unchanged. A paint scheme takes its
 own top colour, and its icon is the ship in that scheme, the same heading-48
@@ -1029,7 +1029,7 @@ including the automatic fallback to Laser.
 
 ### Weapon level
 
-Put two, three or four pips beneath the glyph at levels 2, 3 or 4. Level 1
+Put two, three, four or five pips beneath the glyph at levels 2, 3, 4 or 5. Level 1
 has no pips. Use the same count, tier colours and ink outline for weapons, Shield and other
 levelled equipment in the HUD, Ship and Shop. Use the equipped level in
 the HUD and Ship, and the owned or offered level shown in Shop. Keep the
@@ -1042,28 +1042,31 @@ and other unlevelled items have no pips.
 |     2 | Two, blue `#4c8cff`     |
 |     3 | Three, purple `#a66bff` |
 |     4 | Four, purple `#a66bff`  |
+|     5 | Five, gold `#ffd700`    |
 
 - The level changes only the pips. The annulus band is the same at every
   level: `#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled. There is
   no exterior level halo or light-field outline.
 - Pips: discs of radius 2 in the level's pip colour, each inside a 1 px ink
-  outline (6 across), centres 7 apart on the weapon disc. Centre the pips
+  outline (6 across), centres 7 apart on the weapon disc, or 6 apart at level 5, so
+  the five span 30 inside the 33 disc. Centre the pips
   under the icon on the bottom ring stroke's centre line,
   `(HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2`, 14.5 below the disc centre.
-  Compact icon housings fit the row to their
-  available width.
+  Compact icon housings use pips 3 across, centres 5 apart, or 4 apart at level 5,
+  where the row is 21 wide on the 20 slot.
 - The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
   2.5 logical px above the ammo pill at target y 44. Dot colours and dimensions
   do not vary by selected, idle or empty state.
 - Reduced motion: nothing animates.
 
-| Mark | Against         |   Blue | Purple |
-| ---- | --------------- | -----: | -----: |
-| Pip  | Its ink outline | 5.58:1 | 5.29:1 |
+| Mark | Against         |   Blue | Purple |    Gold |
+| ---- | --------------- | -----: | -----: | ------: |
+| Pip  | Its ink outline | 5.58:1 | 5.29:1 | 12.84:1 |
 
 - The tiers read as an ordered set: no colour at level 1, blue at 2, purple
-  at 3 and 4, with the pip count rising with the level. Blue and purple are
-  36.5 apart in Lab dE76, and blue is 15 or more from every reserved colour
+  at 3 and 4, and gold, the brightest, at 5, with the pip count rising with the
+  level. Blue and purple are
+  36.5 apart in Lab dE76, and each tier is 15 or more from every reserved colour
   ([Meaning colours](ui-theme.md#meaning-colours)). Cargo keeps job orange.
 
 ### Ammunition count
@@ -1105,7 +1108,7 @@ Draw the chrome in CSS at logical units so it stays sharp at any scale
 | Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                                     |
 | Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled |
 | Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                        |
-| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                                                            |
+| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)` (`calc(u * 2)` at level 5), `pointer-events: none`                                                                                 |
 | Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                   |
 | Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                       |
 
