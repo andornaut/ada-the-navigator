@@ -88,7 +88,7 @@ missile does not suppress the wreck's own flash.
 - Scattershot pellet: an amber disc of radius 1.7 with a cream disc of radius
   0.7 centred 0.45 px up and left of it. Past its fade point it fades by the
   [held fade](#conventions).
-- Multi-Laser: 3, 5, 7 and 9 bolts at levels 1 to 4, across 16 degrees at
+- Multi-Laser: 3, 5, 7, 9 and 11 bolts at levels 1 to 5, across 16 degrees at
   `-8 + 16 i / (n - 1)` degrees. Offsets apply in the projected aim plane, then
   each bolt's screen direction unprojects to its world velocity, so screen
   length and speed vary per bolt. All bolts leave the nose together.
