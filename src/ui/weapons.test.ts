@@ -302,20 +302,21 @@ describe("HUD weapon buttons", () => {
     expect(HUD_AMMO_COUNT.top - bottom).toBe(2.5);
   });
 
-  it("fits five pips inside the disc and within half a pixel of the compact slot", () => {
-    const row = (pitch: number, { outline, size }: { outline: number; size: number }) =>
-      4 * pitch + size + 2 * outline;
-    expect(row(HUD_WEAPON_LEVEL.pip.topPitch, HUD_WEAPON_LEVEL.pip)).toBeLessThan(HUD_BUTTON.disc);
-    expect(row(COMPACT_LEVEL_PIPS.topPitch, COMPACT_LEVEL_PIPS)).toBeLessThanOrEqual(
-      COMPACT_LEVEL_PIPS.slot + 1,
-    );
+  it("clears the ammo count and fits the slot with the final level's star", () => {
+    // A star's two lower tips point 36 degrees either side of straight down.
+    const below = Math.cos(Math.PI / 5);
+    const { ink, rise } = HUD_WEAPON_LEVEL.star;
+    const bottom = HUD_BUTTON.target / 2 + HUD_WEAPON_LEVEL.below - rise + ink * below;
+    expect(HUD_AMMO_COUNT.top - bottom).toBeGreaterThanOrEqual(1);
+    const { slot, star } = COMPACT_LEVEL_PIPS;
+    expect(2 * star.ink).toBeLessThan(slot);
   });
 
   it("lays pips out in whole px and scales the row, so none turns oval", () => {
     const sizes = [
       ...LEVEL_PIPS_STYLE.matchAll(/--ada-level-pip-(?:gap|outline|size):([^;\n]+)/gu),
     ];
-    expect(sizes).toHaveLength(8);
+    expect(sizes).toHaveLength(6);
     for (const [, size] of sizes) {
       expect(size).toMatch(/^\d+px$/u);
     }

@@ -1029,31 +1029,37 @@ including the automatic fallback to Laser.
 
 ### Weapon level
 
-Put two, three, four or five pips beneath the glyph at levels 2, 3, 4 or 5. Level 1
-has no pips. Use the same count, tier colours and ink outline for weapons, Shield and other
+Put two, three or four pips beneath the glyph at levels 2, 3 or 4, and one gold star
+at level 5, the last. Level 1 has no mark. Use the same marks, tier colours and ink outline for weapons, Shield and other
 levelled equipment in the HUD, Ship and Shop. Use the equipped level in
 the HUD and Ship, and the owned or offered level shown in Shop. Keep the
 full numeric level available to assistive technology. Cargo, paint, ammo
-and other unlevelled items have no pips.
+and other unlevelled items have no marks.
 
-| Level | Pips                    |
-| ----: | ----------------------- |
-|     1 | None                    |
-|     2 | Two, blue `#4c8cff`     |
-|     3 | Three, purple `#a66bff` |
-|     4 | Four, purple `#a66bff`  |
-|     5 | Five, gold `#ffd700`    |
+| Level | Mark                     |
+| ----: | ------------------------ |
+|     1 | None                     |
+|     2 | Two, blue `#4c8cff`      |
+|     3 | Three, purple `#a66bff`  |
+|     4 | Four, purple `#a66bff`   |
+|     5 | One star, gold `#ffd700` |
 
-- The level changes only the pips. The annulus band is the same at every
+- The level changes only the marks. The annulus band is the same at every
   level: `#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled. There is
   no exterior level halo or light-field outline.
 - Pips: discs of radius 2 in the level's pip colour, each inside a 1 px ink
-  outline (6 across), centres 7 apart on the weapon disc, or 6 apart at level 5, so
-  the five span 30 inside the 33 disc. Centre the pips
+  outline (6 across), centres 7 apart on the weapon disc. Centre the pips
   under the icon on the bottom ring stroke's centre line,
   `(HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2`, 14.5 below the disc centre.
-  Compact icon housings use pips 3 across, centres 5 apart, or 4 apart at level 5,
-  where the row is 21 wide on the 20 slot.
+  Compact icon housings use pips 3 across, centres 5 apart.
+- Star: five points, one up, its valleys at 0.48 of the tips' radius, inside a 1 px
+  ink edge whose tips are cut flat. On the disc the tips' radius is 5 (9.5 across)
+  and the edge's 6.5, and the centre sits 1.1 above the pips' line, so the ink ends at
+  y 42.7, 1.3 above the ammo pill. In compact housings the radii are 4 and 5.25, and
+  the star's box ends 2 below the pips' bottom, so it covers little of the glyph. An
+  unaffordable row draws the star in its disabled label colour, and forced colours
+  draw it `ButtonText` (`GrayText` when unaffordable) on a `ButtonFace` edge. Geometry is
+  `HUD_WEAPON_LEVEL.star`, `COMPACT_LEVEL_PIPS.star` and `levelStar.ts`.
 - The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
   2.5 logical px above the ammo pill at target y 44. Dot colours and dimensions
   do not vary by selected, idle or empty state.
@@ -1061,11 +1067,12 @@ and other unlevelled items have no pips.
 
 | Mark | Against         |   Blue | Purple |    Gold |
 | ---- | --------------- | -----: | -----: | ------: |
-| Pip  | Its ink outline | 5.58:1 | 5.29:1 | 12.84:1 |
+| Pip  | Its ink outline | 5.58:1 | 5.29:1 |         |
+| Star | Its ink edge    |        |        | 12.84:1 |
 
 - The tiers read as an ordered set: no colour at level 1, blue at 2, purple
-  at 3 and 4, and gold, the brightest, at 5, with the pip count rising with the
-  level. Blue and purple are
+  at 3 and 4, and gold, the brightest, at 5, with the pip count rising to level 4
+  and the star's new shape marking the last level. Blue and purple are
   36.5 apart in Lab dE76, and each tier is 15 or more from every reserved colour
   ([Meaning colours](ui-theme.md#meaning-colours)). Cargo keeps job orange.
 
@@ -1103,14 +1110,14 @@ on the disc's lower edge; Laser shows none. Geometry is `HUD_AMMO_COUNT` in
 Draw the chrome in CSS at logical units so it stays sharp at any scale
 (`u` is `var(--ada-unit)`):
 
-| Part       | CSS                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                                                                                |
-| Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled                                            |
-| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                                                                   |
-| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)` (`calc(u * 2)` at level 5), `pointer-events: none`. The row is laid out in whole px at 8 times its size and scaled by `u / 8`, so every pip stays round at a fractional scale |
-| Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                                                              |
-| Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                                                                  |
+| Part       | CSS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                                                                                                                                                                                                            |
+| Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled                                                                                                                                                                        |
+| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                                                                                                                                                                                               |
+| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`. The row is laid out in whole px at 8 times its size and scaled by `u / 8`, so every pip stays round at a fractional scale. At level 5 one child clipped to the star (`starClip`) lies over a `::before` ink star (`starInkClip`), and the row's `margin-top` is `calc(u * -1.1)` |
+| Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                                                                                                                                                                                              |
 
 Weapon glyphs and the Settings gear are single-colour SVGs
 (`weapon-<id>.svg`, `settings.svg`), so the mask takes each state's colour and

@@ -2685,7 +2685,7 @@ export function batchCaptures(ctx) {
   // Missile pressed and every disc disabled, on Sunflower and Phantom at 2 device px per CSS px,
   // each in normal and forced colours. `weapon-selected` takes 1280x720, `weapon-selected-720`
   // 720x360, so each set stays within the run's limit.
-  /** The flight HUD with every upgrade at the last level: the longest Shield bar and most pips. */
+  /** The flight HUD with every upgrade at the last level: the longest Shield bar and the star. */
   async function finalLevelHud() {
     const views = [{ insets: false, viewport: { height: 360, width: 720 } }, NOTCH_INSET_VIEW];
     await inTurn(views, async ({ insets, viewport }) => {
@@ -7495,6 +7495,9 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // The marks a level shows above level 1: a pip per level, or the last level's one star.
+  const levelMarks = (level) => (level === FINAL_UPGRADE_LEVEL ? 1 : level);
+
   async function shopRows() {
     const views = [{ insets: false, viewport: { height: 720, width: 1280 } }, NOTCH_INSET_VIEW];
     const balances = [
@@ -7532,7 +7535,7 @@ export function batchCaptures(ctx) {
         const shield = rows.find((entry) => entry.item === '{"kind":"track","track":"shield"}');
         assert.ok(shield, `${shot}: Shield is in stock`);
         assert.equal(shield.level, `Level ${shieldLevel}`);
-        assert.equal(shield.pips, shieldLevel);
+        assert.equal(shield.pips, levelMarks(shieldLevel));
         if (balance === "low") {
           assert.equal(shield.state, "unaffordable");
         }
@@ -7582,7 +7585,10 @@ export function batchCaptures(ctx) {
           await description.first().evaluate((node) => getComputedStyle(node).textAlign),
           "center",
         );
-        assert.equal(await header.locator(".ada-level-pips > span").count(), shieldLevel);
+        assert.equal(
+          await header.locator(".ada-level-pips > span").count(),
+          levelMarks(shieldLevel),
+        );
         const disabled = balance === "low";
         const icon = header.locator(".ada-ship-icon");
         const iconPaint = await icon.evaluate((node) => getComputedStyle(node).backgroundImage);
@@ -7679,7 +7685,7 @@ export function batchCaptures(ctx) {
         assert.equal(await row.getAttribute("data-state"), "unaffordable");
         assert.equal(await row.locator(".ada-shop-name > span:first-child").textContent(), name);
         assert.equal(await row.locator(".ada-shop-level").textContent(), `Level ${tier}`);
-        assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), tier);
+        assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), levelMarks(tier));
       },
     );
     await assertShopPipColours(page, false);

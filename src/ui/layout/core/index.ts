@@ -53,6 +53,7 @@ export {
   VIEW_PROPERTIES,
   viewStyle,
 } from "./css.ts";
+export { starClip, starInkClip } from "./levelStar.ts";
 export { loadingFailureLayout } from "./loadingFailureLayout.ts";
 export {
   countSlot,

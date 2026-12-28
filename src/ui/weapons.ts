@@ -435,6 +435,10 @@ ${PRESSED_WEAPON}{
   top:${units(HUD_BUTTON.target / 2 + HUD_WEAPON_LEVEL.below)};
   ${CENTRED_PIPS}
 }
+/* The final level's star sits higher than the dots, clear of the ammo count. */
+.ada-controls .ada-weapon > .ada-pips[data-level="${FINAL_UPGRADE_LEVEL}"]{
+  margin-top:${units(-HUD_WEAPON_LEVEL.star.rise)}
+}
 .ada-controls .ada-weapon-group .ada-weapon > .ada-pips{
   top:${units(HUD_BUTTON.disc / 2 + HUD_WEAPON_LEVEL.below)}
 }

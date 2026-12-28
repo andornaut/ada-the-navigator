@@ -281,24 +281,26 @@ export const HUD_BUTTON = {
 // the conversation box's top sits clearance below its bottom.
 export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 44 } as const;
 
-// A weapon disc's level marks: one pip per level above level 1. Pip centres
-// sit on the lower annulus stroke's centre, derived from the canonical disc and annulus. The final
-// level's five pips sit topPitch apart, so their row stays inside the disc's width.
+// A weapon disc's level marks: level 2 to 4's pips, or the final level's star. Pip centres
+// sit on the lower annulus stroke's centre, derived from the canonical disc and annulus.
+// The star sits `rise` above that line, clear of the ammo count.
 export const HUD_WEAPON_LEVEL = {
   below: (HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2,
   halo: { blur: 2, spread: 1 },
   outline: 1,
-  pip: { outline: 1, pitch: 7, size: 4, topPitch: 6 },
+  pip: { outline: 1, pitch: 7, size: 4 },
+  star: { ink: 6.5, outline: 1, radius: 5, rise: 1.1 },
 } as const;
 
-// A compact icon keeps its 20 px slot while leaving room for the level marks below the glyph.
+// A compact icon keeps its 20 px slot while leaving room for the level marks below the glyph. The
+// star's box drops `drop` below the pips' bottom, so it covers little of the glyph.
 export const COMPACT_LEVEL_PIPS = {
   glyph: 16,
   outline: 1,
   pitch: 5,
   size: 3,
   slot: 20,
-  topPitch: 4,
+  star: { drop: 2, ink: 5.25, outline: 1, radius: 4 },
 } as const;
 
 // Where a disc and a glyph sit inside their target.

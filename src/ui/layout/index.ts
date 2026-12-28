@@ -62,6 +62,8 @@ export {
   SMALL_BUTTON_GAP,
   SPACING,
   STACK_BUTTON_GAP,
+  starClip,
+  starInkClip,
   startNavOrder,
   STATUS_PILL,
   statusCargoInset,

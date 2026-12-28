@@ -441,9 +441,16 @@ describe("status pill count", () => {
       stardust: 0,
       stardustLabel: "Stardust",
     };
-    for (const level of [1, 2, 3, 4, 1]) {
+    for (const [level, marks] of [
+      [1, 0],
+      [2, 2],
+      [3, 3],
+      [4, 4],
+      [5, 1],
+      [1, 0],
+    ] as const) {
       status.setStatus({ ...view, level }, 1000);
-      expect(pips.children).toHaveLength(level === 1 ? 0 : level);
+      expect(pips.children).toHaveLength(marks);
       expect(pips.hidden).toBe(level === 1);
       expect(pips.getAttribute("aria-hidden")).toBe("true");
       expect(shield.getAttribute("aria-description")).toBe(`Level ${level}`);

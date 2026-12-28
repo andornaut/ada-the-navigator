@@ -1,6 +1,7 @@
 import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
 import { UPGRADE_TIER_COLOURS } from "../data/upgradeTiers.ts";
-import { COLOURS, HUD_WEAPON_LEVEL, pixels, units } from "./layout/index.ts";
+import { COLOURS, HUD_WEAPON_LEVEL, pixels, starClip, starInkClip, units } from "./layout/index.ts";
 
 export const LEVEL_PIPS = {
   2: UPGRADE_TIER_COLOURS[2],
@@ -11,7 +12,7 @@ export const LEVEL_PIPS = {
 
 function pipTier(level: number | undefined): keyof typeof LEVEL_PIPS | undefined {
   if (level !== undefined && Number.isFinite(level) && level >= 2) {
-    return Math.min(5, Math.round(level)) as keyof typeof LEVEL_PIPS;
+    return Math.min(FINAL_UPGRADE_LEVEL, Math.round(level)) as keyof typeof LEVEL_PIPS;
   }
   return undefined;
 }
@@ -34,10 +35,15 @@ export function setLevelPips(
   pips.dataset.level = String(tier);
   pips.hidden = false;
   pips.style.setProperty("--ada-level-pip-fill", LEVEL_PIPS[tier]);
-  pips.replaceChildren(...Array.from({ length: tier }, () => document.createElement("span")));
+  // The final level shows one star in place of its pips.
+  const marks = tier === FINAL_UPGRADE_LEVEL ? 1 : tier;
+  pips.replaceChildren(...Array.from({ length: marks }, () => document.createElement("span")));
 }
 
-/** A decorative pip row. The caller still owns the action and its spoken name. */
+/**
+ * A decorative row of level marks: pips, or the final level's star. The caller still owns the
+ * action and its spoken name.
+ */
 export function createLevelPips(
   document: Document,
   size: "compact" | "regular",
@@ -70,6 +76,8 @@ export function withIconLevel(
 
 const regular = HUD_WEAPON_LEVEL.pip;
 const compact = COMPACT_LEVEL_PIPS;
+const regularStar = HUD_WEAPON_LEVEL.star;
+const STAR = `.ada-controls .ada-level-pips[data-level="${FINAL_UPGRADE_LEVEL}"]`;
 
 // The browser rounds each box to whole device px, which turns small pips oval at a fractional
 // scale. The row is laid out at whole px, this many times its size, then scaled down as one.
@@ -102,12 +110,6 @@ export const LEVEL_PIPS_STYLE = `
   --ada-level-pip-gap:${drawn(compact.pitch - compact.size)};
   --ada-level-pip-outline:${drawn(compact.outline)}
 }
-.ada-controls .ada-level-pips[data-level="5"]{
-  --ada-level-pip-gap:${drawn(regular.topPitch - regular.size)}
-}
-.ada-controls .ada-level-pips[data-size=compact][data-level="5"]{
-  --ada-level-pip-gap:${drawn(compact.topPitch - compact.size)}
-}
 .ada-controls .ada-level-pips > span{
   flex:none;
   width:var(--ada-level-pip-size);
@@ -119,7 +121,40 @@ export const LEVEL_PIPS_STYLE = `
 .ada-controls [data-state=unaffordable] .ada-level-pips > span{
   background:currentColor
 }
+/* The final level's star: the mark clipped to its shape, over its ink edge. */
+${STAR}{
+  --ada-level-star:${starClip(regularStar)};
+  --ada-level-star-ink:${starInkClip(regularStar)};
+  --ada-level-star-size:${drawn(2 * regularStar.radius)};
+  --ada-level-star-edge:${drawn(regularStar.radius - regularStar.ink)}
+}
+${STAR}[data-size=compact]{
+  margin-bottom:${units(-compact.star.drop)};
+  --ada-level-star:${starClip(compact.star)};
+  --ada-level-star-ink:${starInkClip(compact.star)};
+  --ada-level-star-size:${drawn(2 * compact.star.radius)};
+  --ada-level-star-edge:${drawn(compact.star.radius - compact.star.ink)}
+}
+${STAR}::before{
+  content:"";
+  position:absolute;
+  inset:var(--ada-level-star-edge);
+  background:${COLOURS.ink};
+  clip-path:var(--ada-level-star-ink)
+}
+${STAR} > span{
+  position:relative;
+  width:var(--ada-level-star-size);
+  height:var(--ada-level-star-size);
+  border-radius:0;
+  box-shadow:none;
+  clip-path:var(--ada-level-star)
+}
 @media (forced-colors:active){
+  ${STAR}::before{
+    forced-color-adjust:none;
+    background:ButtonFace
+  }
   .ada-controls .ada-level-pips > span{
     forced-color-adjust:none;
     background:ButtonText;

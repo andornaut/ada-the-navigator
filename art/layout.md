@@ -574,7 +574,7 @@ right, each centred on the pill's row; placement is in
 | Delay strip | Separate 3 high track inside the pill, 1 below the main bar: a 1 high fill inside a 1 px ink border, aligned to the main fill area; track stays visible at zero progress                                                                                                                  |
 | Width       | `5 + 20 + 3 + bar + 8` = `bar + 36`                                                                                                                                                                                                                                                       |
 
-The HUD Shield glyph shows [level pips](controls.md#weapon-level). The bar's
+The HUD Shield glyph shows its [level mark](controls.md#weapon-level). The bar's
 length follows Shield level, so each upgrade visibly lengthens it
 (Gameplay: capacity 10, 15, 20, 25 and 30):
 
@@ -1600,7 +1600,7 @@ the body scrolls.
 | Value               | `TYPE.label` on a 20 line, `SPACING.markGap` (6) after the name                | Cargo names, counts and ammunition sit at the right and wrap under the label as needed                                                                                                                                       |
 | Footer              | The Kit footer: 8 above Back, 16 from Back's bottom to the card's outer bottom | Back is centred, outside the scrolling body                                                                                                                                                                                  |
 
-Ship rows above level 1 show [level pips](controls.md#weapon-level) beneath
+Ship rows above level 1 show their [level mark](controls.md#weapon-level) beneath
 their glyphs. A level-one name has no suffix. Higher levels append `[2]`, `[3]` or `[4]`
 (`compactLevelName`), without "Level", "LVL" or "of 3". Each row's accessible
 name keeps the full label, "Level {n} of {max}", the count and the ammunition.
