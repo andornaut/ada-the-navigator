@@ -257,7 +257,7 @@ describe("enemy shot speed, fire rate and reach", () => {
       }
       const heavy = mounts.filter(({ weapon }) => weapon === "heavyMissile");
       const carries = id === NEEDLE_CADENCE.id || id === CARTWHEEL_CLAIM.id;
-      expect(heavy, id).toHaveLength(carries ? 2 : 0);
+      expect(heavy, id).toHaveLength(carries ? 1 : 0);
     }
   });
 
@@ -349,10 +349,10 @@ describe("approved enemy health and independent rewards", () => {
     }
   });
 
-  it("gives the flagship a 320 HP hull and retains the legacy 18 HP part fields", () => {
+  it("gives the flagship a 280 HP hull and retains the legacy 18 HP part fields", () => {
     const flagship = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID);
     expect(flagship.hardpoints.every((part) => part.hp === 18)).toBe(true);
-    expect(flagship.hp).toBe(320);
+    expect(flagship.hp).toBe(280);
     expect(flagship.hullFloor).toBeUndefined();
   });
 });

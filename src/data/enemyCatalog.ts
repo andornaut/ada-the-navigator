@@ -1012,7 +1012,7 @@ export function encounterQuiet(galaxy: GalaxyNumber): { distance: number; second
 
 export { PHANTOM_FLAGSHIP_ID };
 /** Archie's flagship: its hull HP and every part's, its front guns included. */
-const FLAGSHIP_HULL_HP = 320;
+const FLAGSHIP_HULL_HP = 280;
 export const FLAGSHIP_PART_HP = 18;
 
 /**

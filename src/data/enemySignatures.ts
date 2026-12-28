@@ -72,7 +72,7 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     turrets: {
       "weapon-left": "phaser",
       "weapon-rear-left": "heavyMissile",
-      "weapon-rear-right": "heavyMissile",
+      "weapon-rear-right": "multiLaser",
       "weapon-right": "phaser",
     },
   },
@@ -91,7 +91,6 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     scattershots: false,
     turrets: {
       "claw-left": "heavyMissile",
-      "claw-right": "heavyMissile",
       "stern-left": "mineLayer",
       "stern-right": "mineLayer",
       "weapon-left": "multiLaser",

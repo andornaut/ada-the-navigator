@@ -58,9 +58,9 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
 it.each([
   [1, SUNFLOWER_CAPITAL_BOSS.id, { chargedLance: 1, rapidMissile: 1, scattershot: 2 }],
   [3, WHIRLPOOL_CAPITAL_BOSS.id, { chargedLance: 1, multiLaser: 2, rapidMissile: 1 }],
-  [4, NEEDLE_CADENCE.id, { heavyMissile: 2, phaser: 2, scattershot: 2 }],
+  [4, NEEDLE_CADENCE.id, { heavyMissile: 1, multiLaser: 1, phaser: 2, scattershot: 2 }],
   [5, ANDROMEDA_REDACT.id, { multiLaser: 4, phaser: 2 }],
-  [2, CARTWHEEL_CLAIM.id, { heavyMissile: 2, laser: 2, mineLayer: 2, multiLaser: 2 }],
+  [2, CARTWHEEL_CLAIM.id, { heavyMissile: 1, laser: 3, mineLayer: 2, multiLaser: 2 }],
   [6, PHANTOM_FLAGSHIP_ID, { chargedLance: 2, multiLaser: 6 }],
 ] as const)(
   "arms the authored capital in galaxy %i with its reviewed loadout",
