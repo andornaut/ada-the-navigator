@@ -278,6 +278,21 @@ describe("enemy shot speed, fire rate and reach", () => {
     }
   });
 
+  it("gives only a boss's Scattershots the longer reach", () => {
+    const reaches = (galaxy: GalaxyNumber, id: string) =>
+      new Set(
+        enemyDefinition(galaxy, "capital", id).hardpoints.flatMap((part) =>
+          part.kind === "weapon" && part.fire.weapon === "scattershot" ? [part.fire.reach] : [],
+        ),
+      );
+    expect(reaches(1, SUNFLOWER_CAPITAL_BOSS.id)).toEqual(new Set([250]));
+    expect(reaches(4, NEEDLE_CADENCE.id)).toEqual(new Set([250]));
+    expect(reaches(6, PHANTOM_FLAGSHIP_ID)).toEqual(new Set([250]));
+    for (const galaxy of GALAXY_NUMBERS) {
+      expect(reaches(galaxy, "ship:0")).toEqual(new Set([187.5]));
+    }
+  });
+
   it("takes a ship's fighting range from its longest weapon reach", () => {
     const reach = WEAPON_REACH.enemy;
     const scattershot = enemyFire({ level: 1, weapon: "scattershot" });

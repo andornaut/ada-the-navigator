@@ -9,7 +9,6 @@ import {
   ENEMY_AIM,
   type EnemyDefinition,
   enemyOnly,
-  enemyWeaponReach,
   escortTuning,
   fightingRange,
   fireDamageRatio,
@@ -303,6 +302,7 @@ export interface FireIntent {
   origin: Point;
   /** A beam is a Phaser or lance shot, fired after its tell; a mine is laid where it starts. */
   projectile: FireProfile["projectile"];
+  reach: FireProfile["reach"];
   speed: number;
   /** The volley's index, which picks the drawn barrel a turret with several fires from. */
   volley: number;
@@ -1893,7 +1893,7 @@ export function stepEnemy(
   const beamDue =
     second?.projectile === "beam" &&
     (state.secondCooldown ?? 0) <= NOSE_BEAM.settleSeconds &&
-    distance <= (enemyWeaponReach(second.weapon) ?? 0);
+    distance <= (second.reach ?? 0);
   /** The aim point for the nose: Ada for a beam that is due, else the hull weapon's next volley's. */
   const wantedNose = beamDue
     ? aim
@@ -2037,14 +2037,13 @@ export function stepEnemy(
    * weapon without a fixed reach, the charged lance or a mine layer, within the fighting range.
    */
   const covers = (origin: Point, profile: FireProfile): boolean => {
-    const weaponReach = enemyWeaponReach(profile.weapon);
-    if (weaponReach === null) {
+    if (profile.reach === null) {
       return distance <= reach;
     }
     if (profile.weapon === "ringBurst") {
-      return distance - hullRadius <= weaponReach;
+      return distance - hullRadius <= profile.reach;
     }
-    return worldDistance(context, origin, context.player) <= weaponReach;
+    return worldDistance(context, origin, context.player) <= profile.reach;
   };
   // A fixed forward weapon fires only while its aim point is inside the nose arc.
   const canFire =
@@ -2168,6 +2167,7 @@ export function stepEnemy(
           hardpointId,
           level: profile.level,
           projectile: profile.projectile,
+          reach: profile.reach,
           speed: profile.projectileSpeed,
           volley,
           weapon: profile.weapon,

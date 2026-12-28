@@ -61,7 +61,7 @@ it.each([
   [4, NEEDLE_CADENCE.id, { heavyMissile: 1, phaser: 2, scattershot: 2 }],
   [5, ANDROMEDA_REDACT.id, { multiLaser: 4, phaser: 2 }],
   [2, CARTWHEEL_CLAIM.id, { heavyMissile: 1, laser: 3, mineLayer: 2, multiLaser: 2 }],
-  [6, PHANTOM_FLAGSHIP_ID, { chargedLance: 2, multiLaser: 6 }],
+  [6, PHANTOM_FLAGSHIP_ID, { chargedLance: 2, multiLaser: 4, scattershot: 2 }],
 ] as const)(
   "arms the authored capital in galaxy %i with its reviewed loadout",
   (galaxy, id, turrets) => {

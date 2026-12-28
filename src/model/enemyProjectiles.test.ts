@@ -23,7 +23,7 @@ describe("enemy projectile launch", () => {
     { x: 0, y: 57 },
   ])("adds the actual shooter velocity once without changing lifetime: %j", (velocity) => {
     const profile = enemyFire({ level: 2, weapon: "rapidMissile" });
-    const fire = { ...ray({ x: 1, y: 0 }), speed: profile.projectileSpeed, weapon: profile.weapon };
+    const fire = { ...ray({ x: 1, y: 0 }), reach: profile.reach, speed: profile.projectileSpeed };
     const definition = weaponAt("rapidMissile", 2);
     const moving = planEnemyProjectile(
       { baseLifetime: 4, definition, inheritedVelocity: velocity },
@@ -54,7 +54,7 @@ describe("enemy projectile launch", () => {
         { x: 1, y: 1 },
       ]) {
         const profile = enemyFire({ level: 3, weapon });
-        const fire = { ...ray(heading), speed: profile.projectileSpeed, weapon };
+        const fire = { ...ray(heading), reach: profile.reach, speed: profile.projectileSpeed };
         const shot = planEnemyProjectile(
           {
             baseLifetime: 4,
@@ -75,7 +75,11 @@ describe("enemy projectile launch", () => {
       for (const level of [1, 2, 3] as const) {
         const definition = WEAPON_CATALOG[weapon][level - 1]!;
         const profile = enemyFire({ level, weapon });
-        const fire = { ...ray({ x: 0, y: 1 }), speed: profile.projectileSpeed, weapon };
+        const fire = {
+          ...ray({ x: 0, y: 1 }),
+          reach: profile.reach,
+          speed: profile.projectileSpeed,
+        };
         const context = {
           baseLifetime: 4,
           definition,
@@ -102,8 +106,8 @@ describe("enemy projectile launch", () => {
   );
 
   it("flies a Ring burst bolt a fixed 300 without inherited velocity", () => {
-    const speed = enemyFire({ level: 1, weapon: "ringBurst" }).projectileSpeed;
-    const fire = { ...ray({ x: -1, y: 0 }), speed, weapon: "ringBurst" as const };
+    const { projectileSpeed: speed, reach } = enemyFire({ level: 1, weapon: "ringBurst" });
+    const fire = { ...ray({ x: -1, y: 0 }), reach, speed };
     const shot = planEnemyProjectile(
       { baseLifetime: 3.7, definition: null, inheritedVelocity: { x: 41, y: -23 } },
       fire,

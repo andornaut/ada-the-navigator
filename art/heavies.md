@@ -125,12 +125,12 @@ draws the tops of the weapons it can hold.
 | `multiLaser`   | `triple` |   yes   | Manta, Broad wing, Outrigger |  yes   |
 | `phaser`       | `dish`   |         |     Crossbow, Broad wing     |        |
 | `rapidMissile` | `pod`    |         |        Hammer, Manta         |        |
-| `scattershot`  | `spread` |         |             yes              |        |
+| `scattershot`  | `spread` |         |             yes              |  yes   |
 | `chargedLance` | `lance`  |         |             yes              |  yes   |
 | `mineLayer`    | `hopper` |         |      positions 5 and 6       |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
-two Charged Lances and six Multi-Lasers. His Multi-Laser `triple` is three long
+two Charged Lances, four Multi-Lasers and two Scattershots. His Multi-Laser `triple` is three long
 thin amber barrels fanned from one origin on the turret head, with three shot
 origins per aim.
 

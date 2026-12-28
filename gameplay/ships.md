@@ -475,7 +475,8 @@ Shared weapons scale from the player's weapon at the enemy's equipped level
 (table below). Blast and spread use
 that level's canonical weapon definition,
 and reach is Ada's times the enemy reach multiplier in
-[Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
+[Flight and combat](rules.md#flight-and-combat), but for a boss's Scattershot, which
+has the boss Scattershot reach there; more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
 | Value            | Setting                                                                                                                    |
@@ -509,8 +510,9 @@ In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
 Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
 profile keeps two Scattershot turrets and fills its remaining turret slots with
 Lasers. The profile stream is keyed by route position and ship ID. On every
-capital, named bosses and the flagship included, Scattershot turrets take the
-front-most free turret mounts, so they cover Ada when she closes head-on.
+capital and named boss, Scattershot turrets take the front-most free turret
+mounts, so they cover Ada when she closes head-on. The flagship carries its own on
+the stern pair, against an Ada who follows it.
 Between equally forward mounts, a Scattershot takes the side opposite the other
 Scattershot.
 
@@ -528,7 +530,7 @@ capped plate.
 | Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot              |
 | Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                               |
 | Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 2 Multi-Laser, 1 Heavy Missile |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                        |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 4 Multi-Laser, 2 Scattershot         |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 

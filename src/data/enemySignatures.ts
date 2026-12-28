@@ -104,8 +104,8 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
     turrets: {
       "claw-left": "multiLaser",
       "claw-right": "chargedLance",
-      "stern-left": "multiLaser",
-      "stern-right": "multiLaser",
+      "stern-left": "scattershot",
+      "stern-right": "scattershot",
       "weapon-left": "chargedLance",
       "weapon-rear-left": "multiLaser",
       "weapon-rear-right": "multiLaser",

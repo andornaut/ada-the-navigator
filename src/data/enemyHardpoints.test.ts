@@ -81,6 +81,7 @@ describe("hardpoint export for Art", () => {
     expect(archie.weaponTops).toEqual({
       chargedLance: { aim: "target", top: "lance" },
       multiLaser: { aim: "target", top: "triple" },
+      scattershot: { aim: "target", top: "spread" },
     });
   });
 });

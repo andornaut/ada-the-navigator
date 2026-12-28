@@ -34,7 +34,7 @@
   },
   {
     "before": "enemy-capital-gun-top-0",
-    "groups": ["enemy-archie-lance-top"]
+    "groups": ["enemy-archie-lance-top", "enemy-archie-spread-top"]
   },
   {
     "before": null,

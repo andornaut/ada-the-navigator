@@ -38,7 +38,13 @@ import {
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
-import { definitionSpeed, npcWeaponAt, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
+import {
+  BOSS_SCATTERSHOT_REACH,
+  definitionSpeed,
+  npcWeaponAt,
+  WEAPON_REACH,
+  weaponAt,
+} from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -57,6 +63,11 @@ export interface FireProfile {
   projectile: "beam" | "bolt" | "dot" | "mine" | "missile";
   /** World units per second its projectiles fly; 0 for a weapon without projectile flight. */
   projectileSpeed: number;
+  /**
+   * How far it hits, in world units from the muzzle (WEAPON_REACH.enemy, or BOSS_SCATTERSHOT_REACH);
+   * null for the charged lance and the mine layer, which have no fixed reach.
+   */
+  reach: number | null;
   /** The weapon this profile fires (gameplay/ships.md "Enemy weapons"). */
   weapon: EnemyWeapon;
 }
@@ -253,14 +264,6 @@ export function enemyOnly(weapon: EnemyWeapon): weapon is EnemyOnlyWeapon {
 }
 
 /**
- * An enemy weapon's fixed reach (WEAPON_REACH.enemy), or null for the charged lance and the mine
- * layer, which have none.
- */
-export function enemyWeaponReach(weapon: EnemyWeapon): number | null {
-  return weapon === "chargedLance" || weapon === "mineLayer" ? null : WEAPON_REACH.enemy[weapon];
-}
-
-/**
  * A ship's fighting range: the reach of its longest-reaching weapon with a fixed reach, its
  * hardpoints' or, without them, its hull weapons' (gameplay/ships.md "Behaviours"). Ada is in its
  * fight within it.
@@ -270,7 +273,7 @@ export function fightingRange(
 ): number {
   let range = 0;
   const consider = (profile: FireProfile): void => {
-    range = Math.max(range, enemyWeaponReach(profile.weapon) ?? 0);
+    range = Math.max(range, profile.reach ?? 0);
   };
   if (definition.hardpoints.length) {
     for (const part of definition.hardpoints) {
@@ -306,6 +309,7 @@ export function enemyFire(mounted: MountedWeapon): FireProfile {
     level,
     projectile: shared?.projectileKind ?? ENEMY_ONLY_PROJECTILE[weapon as EnemyOnlyWeapon],
     projectileSpeed: shared ? definitionSpeed(shared) : ENEMY_ONLY_SPEED[weapon as EnemyOnlyWeapon],
+    reach: weapon === "chargedLance" || weapon === "mineLayer" ? null : WEAPON_REACH.enemy[weapon],
     weapon,
   };
 }
@@ -1140,6 +1144,10 @@ export function mountedEnemyDefinition(
       ...fire,
       interval: enemyFireInterval(galaxy, fire),
     });
+    const withBossReach = (fire: FireProfile): FireProfile =>
+      (boss || flagship) && fire.weapon === "scattershot"
+        ? { ...fire, reach: BOSS_SCATTERSHOT_REACH }
+        : fire;
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {
       ...catalog,
@@ -1150,7 +1158,7 @@ export function mountedEnemyDefinition(
       fire: withCadence(catalog.fire),
       hardpoints: catalog.hardpoints.map((part) =>
         part.kind === "weapon"
-          ? { ...part, fire: withCadence(part.fire), hp: hardpointHp }
+          ? { ...part, fire: withBossReach(withCadence(part.fire)), hp: hardpointHp }
           : { ...part, hp: hardpointHp },
       ),
       hp:

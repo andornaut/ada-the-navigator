@@ -10,7 +10,7 @@ import {
   SHIP_IMPACT_SHIELD_DAMAGE,
 } from "../../data/collisionDamage.ts";
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
-import { ENEMY_AIM, enemyCatalog, enemyOnly, enemyWeaponReach } from "../../data/enemyCatalog.ts";
+import { ENEMY_AIM, enemyCatalog, enemyOnly } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { AMBIENT_PACK_PREFIX, ordinaryHeavy, retaliatorVariant } from "../../data/enemyIdentity.ts";
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
@@ -849,14 +849,7 @@ export function enemies(
       const amount = content.tuning.flight.playerShotDamage * fire.damageRatio;
       const shared = enemyOnly(fire.weapon) ? null : weaponAt(fire.weapon, fire.level);
       if (fire.projectile === "beam") {
-        const beam = chargeEnemyBeam(
-          flight,
-          amount,
-          enemyWeaponReach(fire.weapon) ?? 0,
-          before,
-          object.id,
-          fire,
-        );
+        const beam = chargeEnemyBeam(flight, amount, fire.reach ?? 0, before, object.id, fire);
         if (
           beam &&
           beam.kind === "lance" &&
