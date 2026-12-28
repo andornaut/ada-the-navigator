@@ -519,14 +519,14 @@ Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
 four-type limit counts the whole ship, including the front guns.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                               |
-| ------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
-| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile       |
-| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser       |
-| Crossbow                  | 210                                               | 2 Phaser, 2 Heavy Missile, 2 Scattershot              |
-| Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                               |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 2 Multi-Laser, 2 Heavy Missile |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                        |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                 |
+| ------------------------- | ------------------------------------------------- | ------------------------------------------------------- |
+| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile         |
+| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser         |
+| Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 1 Multi-Laser, 2 Scattershot |
+| Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                                 |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 2 Multi-Laser, 1 Heavy Missile   |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                          |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -670,9 +670,8 @@ named bosses.
 
 Each galaxy's boss is harder than the one before it on the route, the optional
 bosses included. The measure is a careful Ada, who backs off when a ship or shot
-comes near. Up to Outrigger Carrier, she loses more shields in each fight than in
-the one before. Archie's flagship costs her about as many as Outrigger Carrier, but
-in a shorter fight, so it takes them faster than any other boss. Hull HP rises from
+comes near. She loses more shields in each fight than in the one before, Archie's
+flagship included. Hull HP rises from
 each boss to the next.
 
 ### Boss approach
@@ -1117,9 +1116,9 @@ his fleet.
 
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
-| Hull HP              | 320                        |
+| Hull HP              | 280                        |
 | Weapon mounts        | 8                          |
-| Surrender threshold  | 16 HP (5% of hull HP)      |
+| Surrender threshold  | 14 HP (5% of hull HP)      |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
 | Stardust on handover | 100                        |
