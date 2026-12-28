@@ -185,10 +185,10 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
   scattershot: [
     { ...scattershotBase, ...scatterRows(7, 3, 1), intervalSeconds: 1.2 },
-    { ...scattershotBase, ...scatterRows(9, 4, 1), intervalSeconds: 1.1 },
-    { ...scattershotBase, ...scatterRows(11, 4, 2), intervalSeconds: 1 },
-    { ...scattershotBase, ...scatterRows(13, 5, 2), intervalSeconds: 0.9 },
-    { ...scattershotBase, ...scatterRows(15, 6, 2), intervalSeconds: 0.8 },
+    { ...scattershotBase, ...scatterRows(8, 4, 1), intervalSeconds: 1.1 },
+    { ...scattershotBase, ...scatterRows(9, 4, 2), intervalSeconds: 1 },
+    { ...scattershotBase, ...scatterRows(11, 4, 2), intervalSeconds: 0.9 },
+    { ...scattershotBase, ...scatterRows(12, 5, 2), intervalSeconds: 0.8 },
   ],
 };
 
