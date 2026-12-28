@@ -26,6 +26,7 @@ import type { EnemyWeapon, GalaxyNumber, Vec } from "../data/types.ts";
 import { WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
+import { scatterRowCounts } from "../testing/scatterRows.ts";
 import { createEnemy, enemyFireLine } from "./ai/index.ts";
 import { sceneryBodyContact } from "./asteroids.ts";
 import { outlineContact, outlinesContact, type Parts } from "./convex.ts";
@@ -726,13 +727,7 @@ describe("integrated combat", () => {
       throw new Error("Missing capital Scattershot mount");
     }
     const profile = part.fire;
-    const [first, second, last] = (
-      [
-        [7, 3, 1],
-        [9, 4, 1],
-        [11, 4, 2],
-      ] as const
-    )[profile.level - 1]!;
+    const [first, second, last] = scatterRowCounts(profile.level);
     target.enemy!.facing = { x: -1, y: 0 };
     flight.objects.push(target);
     stepFlight(CONTENT, 0.01, idle, flight);

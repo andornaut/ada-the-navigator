@@ -171,10 +171,10 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
   phaser: [
     { ...phaserBase, damageRatio: 4, intervalSeconds: 1.5 },
-    { ...phaserBase, damageRatio: 6, intervalSeconds: 1.4 },
-    { ...phaserBase, damageRatio: 8, intervalSeconds: 1.3 },
-    { ...phaserBase, damageRatio: 10, intervalSeconds: 1.2 },
-    { ...phaserBase, damageRatio: 12, intervalSeconds: 1.1 },
+    { ...phaserBase, damageRatio: 6, intervalSeconds: 1.35 },
+    { ...phaserBase, damageRatio: 8, intervalSeconds: 1.2 },
+    { ...phaserBase, damageRatio: 10, intervalSeconds: 1.05 },
+    { ...phaserBase, damageRatio: 12, intervalSeconds: 0.9 },
   ],
   rapidMissile: [
     { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },

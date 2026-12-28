@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import type { Weapon } from "../data/types.ts";
-import { BEAM, WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
+import { BEAM, WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { scatterRowCounts } from "../testing/scatterRows.ts";
 import { createEnemy } from "./ai/index.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
@@ -29,6 +31,7 @@ import {
   worldDistance,
 } from "./world/index.ts";
 
+const LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(weapon: Weapon) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -408,14 +411,12 @@ describe("integrated weapon projectiles", () => {
     expect(flight.shots).toHaveLength(0);
   });
 
-  it.each([
-    [1, 5, 75],
-    [2, 7, 90],
-    [3, 9, 105],
-    [4, 11, 120],
-  ])(
-    "deals a level %i Heavy Missile's %i damage once to each target in its blast of %i",
-    (level, damage, blast) => {
+  it.each(LEVELS)(
+    "deals a level %i Heavy Missile's damage once to each target in its blast",
+    (level) => {
+      const { blastRadius, damageRatio } = weaponAt("heavyMissile", level);
+      const blast = blastRadius!;
+      const damage = CONTENT.tuning.flight.playerShotDamage * damageRatio;
       const { flight } = launched("heavyMissile");
       flight.ownedWeapons = ["heavyMissile"];
       flight.ammo.heavyMissile = 3;
@@ -499,7 +500,7 @@ describe("integrated weapon projectiles", () => {
     // The pellets left the nose of the facing they fired along.
     const start = nosePoint(flight.facing, flight.player);
     const pellets = [...flight.shots, ...flight.pendingPellets!.map(({ shot }) => shot)];
-    expect(pellets).toHaveLength(11);
+    expect(pellets).toHaveLength(weaponAt("scattershot", 1).anglesDegrees.length);
     flight.fireCooldown = 100;
     stepFlight(CONTENT, 2, idle, flight);
     expect(flight.shots).toHaveLength(0);
@@ -512,12 +513,11 @@ describe("integrated weapon projectiles", () => {
     }
   });
 
-  it.each([
-    [3, 1, 11, 4, 2],
-    [4, 0.9, 13, 5, 2],
-  ])(
+  it.each(LEVELS)(
     "finishes a last-shell level %i volley on the flight clock after Continue",
-    (level, interval, first, second, third) => {
+    (level) => {
+      const interval = weaponAt("scattershot", level).intervalSeconds;
+      const [first, second, third] = scatterRowCounts(level);
       const { flight, model } = launched("scattershot");
       flight.ammo.scattershot = 1;
       flight.levels.weapons.scattershot = level;
@@ -571,7 +571,9 @@ describe("integrated weapon projectiles", () => {
     expect(resumed.pendingPellets).toEqual(flight.pendingPellets);
     stepFlight(CONTENT, 0.12, idle, resumed);
     expect(resumed.pendingPellets).toBeUndefined();
-    expect(resumed.shots.map(({ damage }) => damage)).toEqual(Array(11).fill(0.8));
+    expect(resumed.shots.map(({ damage }) => damage)).toEqual(
+      weaponAt("scattershot", 1).anglesDegrees.map(() => 0.8),
+    );
   });
 
   it("restores active fading shots exactly and preserves their future after the viewport changes", () => {

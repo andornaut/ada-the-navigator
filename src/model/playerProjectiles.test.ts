@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
+import { WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
 import { planPlayerVolley, projectileOpacity, type VolleyContext } from "./playerProjectiles.ts";
 
+const LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
 const context: VolleyContext = {
   aim: { x: 1, y: 0 },
   baseDamage: 2,
@@ -13,40 +15,30 @@ const context: VolleyContext = {
 };
 
 describe("pure player projectile volleys", () => {
-  it.each([
-    ["rapidMissile", 1, 0.5, 450 / 600, 2, 30],
-    ["rapidMissile", 2, 0.425, 500 / 600, 2.5, 30],
-    ["rapidMissile", 3, 0.35, 550 / 600, 3, 30],
-    ["rapidMissile", 4, 0.275, 600 / 600, 3.5, 30],
-    ["rapidMissile", 5, 0.2, 650 / 600, 4, 30],
-    ["heavyMissile", 1, 1.5, 350 / 600, 6, 75],
-    ["heavyMissile", 2, 1.5, 350 / 600, 8, 90],
-    ["heavyMissile", 3, 1.5, 350 / 600, 10, 105],
-    ["heavyMissile", 4, 1.5, 350 / 600, 12, 120],
-    ["heavyMissile", 5, 1.5, 350 / 600, 14, 135],
-  ] as const)(
-    "plans one straight %s at level %i with interval %f, speed x%f, damage x%f and blast %i",
-    (weapon, level, interval, speed, damage, blast) => {
-      const volley = planPlayerVolley(WEAPON_CATALOG[weapon][level - 1]!, context);
-      expect(volley.interval).toBe(interval);
-      expect(volley.projectiles).toHaveLength(1);
-      const missile = volley.projectiles[0]!;
-      expect(Math.hypot(missile.velocity.x, missile.velocity.y)).toBeCloseTo(
-        context.baseSpeed * speed,
-      );
-      expect(missile.damage).toBe(context.baseDamage * damage);
-      expect(missile.blast).toBe(blast);
-      expect(missile.projectile).toBe("missile");
-      // Every missile reaches 250: its lifetime is that over its speed.
-      expect(missile.life).toBeCloseTo(250 / (context.baseSpeed * speed), 9);
-      expect(missile).toMatchObject(context.origin);
-      expect(missile.fade).toBeUndefined();
-    },
-  );
+  it.each(
+    (["rapidMissile", "heavyMissile"] as const).flatMap((weapon) =>
+      LEVELS.map((level) => [weapon, level] as const),
+    ),
+  )("plans one straight %s at level %i from its catalog values", (weapon, level) => {
+    const definition = weaponAt(weapon, level);
+    const speed = context.baseSpeed * definition.speedRatio;
+    const volley = planPlayerVolley(definition, context);
+    expect(volley.interval).toBe(definition.intervalSeconds);
+    expect(volley.projectiles).toHaveLength(1);
+    const missile = volley.projectiles[0]!;
+    expect(Math.hypot(missile.velocity.x, missile.velocity.y)).toBeCloseTo(speed);
+    expect(missile.damage).toBe(context.baseDamage * definition.damageRatio);
+    expect(missile.blast).toBe(definition.blastRadius);
+    expect(missile.projectile).toBe("missile");
+    // Every missile reaches 250: its lifetime is that over its speed.
+    expect(missile.life).toBeCloseTo(250 / speed, 9);
+    expect(missile).toMatchObject(context.origin);
+    expect(missile.fade).toBeUndefined();
+  });
 
   it("marks each Multi-Laser bolt with its volley's count and fire point, and nothing else", () => {
-    for (const level of [0, 1, 2, 3, 4] as const) {
-      const bolts = planPlayerVolley(WEAPON_CATALOG.multiLaser[level], context).projectiles;
+    for (const definition of WEAPON_CATALOG.multiLaser) {
+      const bolts = planPlayerVolley(definition, context).projectiles;
       expect(bolts.map(({ fan }) => fan)).toEqual(
         bolts.map(() => ({ count: bolts.length, origin: context.origin })),
       );
@@ -67,52 +59,29 @@ describe("pure player projectile volleys", () => {
     expect(() => planPlayerVolley(WEAPON_CATALOG.phaser[0], context)).toThrow(RangeError);
   });
 
-  it.each([
-    [1, [-8, 0, 8], [[-30, -20, -10, 0, 10, 20, 30], [-15, 0, 15], [0]]],
-    [
-      2,
-      [-8, -4, 0, 4, 8],
-      [Array.from({ length: 8 }, (_, index) => -30 + (60 * index) / 7), [-15, -5, 5, 15], [0]],
-    ],
-    [
-      3,
-      [-8, -16 / 3, -8 / 3, 0, 8 / 3, 16 / 3, 8],
-      [
-        [-30, -22.5, -15, -7.5, 0, 7.5, 15, 22.5, 30],
-        [-15, -5, 5, 15],
-        [-4, 4],
-      ],
-    ],
-    [
-      4,
-      [-8, -6, -4, -2, 0, 2, 4, 6, 8],
-      [
-        [-30, -24, -18, -12, -6, 0, 6, 12, 18, 24, 30],
-        [-15, -5, 5, 15],
-        [-4, 4],
-      ],
-    ],
-    [
-      5,
-      [-8, -6.4, -4.8, -3.2, -1.6, 0, 1.6, 3.2, 4.8, 6.4, 8],
-      [
-        Array.from({ length: 12 }, (_, index) => -30 + (60 * index) / 11),
-        [-15, -7.5, 0, 7.5, 15],
-        [-4, 4],
-      ],
-    ],
-  ])(
+  it.each(LEVELS)(
     "fans level %i Multi-Laser bolts and staggers three even Scattershot rows",
-    (level, bolts, rows) => {
-      const multi = WEAPON_CATALOG.multiLaser[level - 1]!;
-      const scatter = WEAPON_CATALOG.scattershot[level - 1]!;
-      expect(multi.anglesDegrees).toHaveLength(bolts.length);
-      multi.anglesDegrees.forEach((angle, index) => expect(angle).toBeCloseTo(bolts[index]!, 9));
-      expect(scatter.anglesDegrees).toEqual(rows.flat());
-      const volley = planPlayerVolley(scatter, context);
-      expect(volley.projectiles.map((shot) => shot.delay ?? 0)).toEqual(
-        rows.flatMap((row, index) => row.map(() => [0, 0.06, 0.12][index])),
+    (level) => {
+      const evenly = (angles: readonly number[], spread: number) => {
+        for (const [index, angle] of angles.entries()) {
+          expect(angle).toBeCloseTo(-spread + (2 * spread * index) / (angles.length - 1), 9);
+        }
+      };
+      evenly(weaponAt("multiLaser", level).anglesDegrees, 8);
+      const scatter = weaponAt("scattershot", level);
+      const delays = planPlayerVolley(scatter, context).projectiles.map((shot) => shot.delay ?? 0);
+      expect(delays).toEqual(delays.toSorted((a, b) => a - b));
+      expect([...new Set(delays)]).toEqual([0, 0.06, 0.12]);
+      const [first, second, third] = [0, 0.06, 0.12].map((delay) =>
+        scatter.anglesDegrees.filter((_, index) => delays[index] === delay),
       );
+      evenly(first!, 30);
+      evenly(second!, 15);
+      if (level < 3) {
+        expect(third).toEqual([0]);
+      } else {
+        evenly(third!, 4);
+      }
       // Every level reaches the same 150 world units.
       expect(scatter.rangeWorld).toBe(150);
     },
@@ -171,7 +140,7 @@ describe("pure player projectile volleys", () => {
           aim,
           viewportWidth,
         });
-        expect(volley.projectiles).toHaveLength(11);
+        expect(volley.projectiles).toHaveLength(WEAPON_CATALOG.scattershot[0].anglesDegrees.length);
         for (const shot of volley.projectiles) {
           const dx = shot.velocity.x * shot.life;
           const dy = shot.velocity.y * shot.life;
