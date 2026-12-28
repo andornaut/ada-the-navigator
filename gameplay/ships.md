@@ -517,16 +517,18 @@ Scattershot.
 Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 (hull HP column below), in the [boss order](#boss-order). Archie's flagship keeps its own hull. Named bosses use
 these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
-four-type limit counts the whole ship, including the front guns.
+four-type limit counts the whole ship, including the front guns. Crossbow has five
+turrets, one fewer than its galaxy's capital weapon count; its unused mount is a
+capped plate.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                 |
-| ------------------------- | ------------------------------------------------- | ------------------------------------------------------- |
-| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile         |
-| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser         |
-| Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 1 Multi-Laser, 2 Scattershot |
-| Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                                 |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 2 Multi-Laser, 1 Heavy Missile   |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                          |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                               |
+| ------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
+| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile       |
+| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser       |
+| Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot              |
+| Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                               |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 2 Multi-Laser, 1 Heavy Missile |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 6 Multi-Laser                        |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
