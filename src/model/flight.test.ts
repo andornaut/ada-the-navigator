@@ -387,6 +387,7 @@ describe("flight boundaries", () => {
     [2, [-8, -4, 0, 4, 8]],
     [3, [-8, -16 / 3, -8 / 3, 0, 8 / 3, 16 / 3, 8]],
     [4, [-8, -6, -4, -2, 0, 2, 4, 6, 8]],
+    [5, [-8, -6.4, -4.8, -3.2, -1.6, 0, 1.6, 3.2, 4.8, 6.4, 8]],
   ] as const)(
     "fires a full level %i fan in authored order with one ammo left, then switches to Laser",
     (level, angles) => {
@@ -423,6 +424,7 @@ describe("flight boundaries", () => {
     [2, 5],
     [3, 7],
     [4, 9],
+    [5, 11],
   ])("spends one unit for a level %i fan of %i bolts", (level, count) => {
     const flight = empty();
     flight.player = { x: 100, y: 100 };

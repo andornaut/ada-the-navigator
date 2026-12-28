@@ -5,7 +5,8 @@ import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { FLIGHT_GUIDANCE_TUNING } from "../data/flightGuidance.ts";
 import type { Weapon } from "../data/types.ts";
-import { WEAPON_LEVEL_COUNT, weaponAt } from "../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
+import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
@@ -376,7 +377,7 @@ describe("low ammunition guidance", () => {
 
   it.each(
     UPGRADE_WEAPONS.flatMap((weapon) =>
-      Array.from({ length: WEAPON_LEVEL_COUNT }, (_, index) => [weapon, index + 1] as const),
+      Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => [weapon, index + 1] as const),
     ),
   )("counts ten seconds of %s fire at level %i", (weapon, level) => {
     const flight = { ammo: noAmmo(), levels: noLevels() };

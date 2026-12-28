@@ -1,6 +1,7 @@
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { EnemyWeapon, Weapon } from "./types.ts";
+import { FINAL_UPGRADE_LEVEL } from "./upgradeLevels.ts";
 
 export interface WeaponDefinition {
   intervalSeconds: number;
@@ -21,15 +22,14 @@ export interface WeaponDefinition {
   beamRange: number | null;
 }
 
-/** The four combat definitions, independent of the levels offered by progression. */
+/** One combat definition per level, independent of the levels offered by progression. */
 export type WeaponLevels = readonly [
   WeaponDefinition,
   WeaponDefinition,
   WeaponDefinition,
   WeaponDefinition,
+  WeaponDefinition,
 ];
-
-export const WEAPON_LEVEL_COUNT = 4;
 
 /**
  * The beam half-width that lets a near miss graze, how long its flash shows and how long a hit's
@@ -154,36 +154,42 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     { ...heavyMissileBase, blastRadius: 90, damageRatio: 7 },
     { ...heavyMissileBase, blastRadius: 105, damageRatio: 9 },
     { ...heavyMissileBase, blastRadius: 120, damageRatio: 11 },
+    { ...heavyMissileBase, blastRadius: 135, damageRatio: 13 },
   ],
   laser: [
     { ...laserBase, damageRatio: 1, speedRatio: flies(450) },
     { ...laserBase, damageRatio: 1.35, speedRatio: flies(500) },
     { ...laserBase, damageRatio: 1.7, speedRatio: flies(550) },
     { ...laserBase, damageRatio: 2.05, speedRatio: flies(600) },
+    { ...laserBase, damageRatio: 2.4, speedRatio: flies(650) },
   ],
   multiLaser: [
     { ...multiLaserBase, anglesDegrees: fan(3, MULTI_LASER_SPREAD), damageRatio: 0.8 },
-    { ...multiLaserBase, anglesDegrees: fan(5, MULTI_LASER_SPREAD), damageRatio: 0.7 },
-    { ...multiLaserBase, anglesDegrees: fan(7, MULTI_LASER_SPREAD), damageRatio: 0.6 },
-    { ...multiLaserBase, anglesDegrees: fan(9, MULTI_LASER_SPREAD), damageRatio: 0.5 },
+    { ...multiLaserBase, anglesDegrees: fan(5, MULTI_LASER_SPREAD), damageRatio: 0.75 },
+    { ...multiLaserBase, anglesDegrees: fan(7, MULTI_LASER_SPREAD), damageRatio: 0.7 },
+    { ...multiLaserBase, anglesDegrees: fan(9, MULTI_LASER_SPREAD), damageRatio: 0.65 },
+    { ...multiLaserBase, anglesDegrees: fan(11, MULTI_LASER_SPREAD), damageRatio: 0.6 },
   ],
   phaser: [
     { ...phaserBase, damageRatio: 4 },
     { ...phaserBase, damageRatio: 6 },
     { ...phaserBase, damageRatio: 8 },
     { ...phaserBase, damageRatio: 10 },
+    { ...phaserBase, damageRatio: 12 },
   ],
   rapidMissile: [
     { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },
     { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.4, speedRatio: flies(500) },
     { ...rapidMissileBase, damageRatio: 3, intervalSeconds: 0.3, speedRatio: flies(550) },
     { ...rapidMissileBase, damageRatio: 3.5, intervalSeconds: 0.2, speedRatio: flies(600) },
+    { ...rapidMissileBase, damageRatio: 4, intervalSeconds: 0.2, speedRatio: flies(650) },
   ],
   scattershot: [
     { ...scattershotBase, ...scatterRows(7, 3, 1), intervalSeconds: 1.2 },
     { ...scattershotBase, ...scatterRows(9, 4, 1), intervalSeconds: 1.1 },
     { ...scattershotBase, ...scatterRows(11, 4, 2), intervalSeconds: 1 },
     { ...scattershotBase, ...scatterRows(13, 5, 2), intervalSeconds: 0.9 },
+    { ...scattershotBase, ...scatterRows(15, 6, 2), intervalSeconds: 0.8 },
   ],
 };
 
@@ -202,7 +208,7 @@ export function definitionSpeed(definition: WeaponDefinition): number {
   return definition.projectileKind === "beam" ? 0 : definition.speedRatio * BASE_PROJECTILE_SPEED;
 }
 
-const levelIndex = (level: number) => clamp(1, WEAPON_LEVEL_COUNT, Math.floor(level)) - 1;
+const levelIndex = (level: number) => clamp(1, FINAL_UPGRADE_LEVEL, Math.floor(level)) - 1;
 
 /** Ada's weapon at a supported combat level; out-of-range levels clamp. */
 export function weaponAt(weapon: Weapon, level: number): WeaponDefinition {

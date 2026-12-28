@@ -7,12 +7,12 @@ describe("weapon detail copy", () => {
   it("uses canonical level-dependent projectile counts for both spread weapons", () => {
     for (const weapon of ["multiLaser", "scattershot"] as const) {
       const counts = new Set<number>();
-      for (const level of [1, 2, 3, 4]) {
+      for (const level of [1, 2, 3, 4, 5]) {
         const count = weaponAt(weapon, level).anglesDegrees.length;
         counts.add(count);
         expect(weaponDetailLines(weapon, level)[0]).toContain(` ${count} `);
       }
-      expect(counts.size).toBe(4);
+      expect(counts.size).toBe(5);
     }
   });
 });

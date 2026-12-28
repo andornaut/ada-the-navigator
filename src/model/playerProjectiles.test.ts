@@ -18,10 +18,12 @@ describe("pure player projectile volleys", () => {
     ["rapidMissile", 2, 0.4, 500 / 600, 2.5, 30],
     ["rapidMissile", 3, 0.3, 550 / 600, 3, 30],
     ["rapidMissile", 4, 0.2, 600 / 600, 3.5, 30],
+    ["rapidMissile", 5, 0.2, 650 / 600, 4, 30],
     ["heavyMissile", 1, 1.5, 350 / 600, 5, 75],
     ["heavyMissile", 2, 1.5, 350 / 600, 7, 90],
     ["heavyMissile", 3, 1.5, 350 / 600, 9, 105],
     ["heavyMissile", 4, 1.5, 350 / 600, 11, 120],
+    ["heavyMissile", 5, 1.5, 350 / 600, 13, 135],
   ] as const)(
     "plans one straight %s at level %i with interval %f, speed x%f, damage x%f and blast %i",
     (weapon, level, interval, speed, damage, blast) => {
@@ -43,7 +45,7 @@ describe("pure player projectile volleys", () => {
   );
 
   it("marks each Multi-Laser bolt with its volley's count and fire point, and nothing else", () => {
-    for (const level of [0, 1, 2, 3] as const) {
+    for (const level of [0, 1, 2, 3, 4] as const) {
       const bolts = planPlayerVolley(WEAPON_CATALOG.multiLaser[level], context).projectiles;
       expect(bolts.map(({ fan }) => fan)).toEqual(
         bolts.map(() => ({ count: bolts.length, origin: context.origin })),
@@ -83,6 +85,15 @@ describe("pure player projectile volleys", () => {
       [
         [-30, -25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30],
         [-15, -7.5, 0, 7.5, 15],
+        [-4, 4],
+      ],
+    ],
+    [
+      5,
+      [-8, -6.4, -4.8, -3.2, -1.6, 0, 1.6, 3.2, 4.8, 6.4, 8],
+      [
+        Array.from({ length: 15 }, (_, index) => -30 + (60 * index) / 14),
+        [-15, -9, -3, 3, 9, 15],
         [-4, 4],
       ],
     ],

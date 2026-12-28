@@ -15,7 +15,7 @@ import {
 
 import type { Weapon } from "../data/types.ts";
 import { UNLISTED_COLOURS } from "../data/uiColours.ts";
-import { WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { adaActions, invalidatePressScope } from "./actions/index.ts";
 import { AmmoFeedbackQueue } from "./ammoFeedback.ts";
@@ -584,7 +584,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
       writeAttribute("aria-label", weaponButtonLabel(options.labels, choice), entry);
       writeAttribute("aria-pressed", String(choice.selected), entry);
       writeData("state", weaponButtonState(choice), entry);
-      const level = String(clamp(1, WEAPON_LEVEL_COUNT, Math.round(choice.level)));
+      const level = String(clamp(1, FINAL_UPGRADE_LEVEL, Math.round(choice.level)));
       if (entry.dataset.level !== level) {
         entry.dataset.level = level;
         const pips = entry.querySelector<HTMLSpanElement>(".ada-pips")!;

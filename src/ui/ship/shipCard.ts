@@ -18,7 +18,7 @@ import { GALAXY_COUNT } from "../../data/galaxies.ts";
 import type { Labels } from "../../data/labels.ts";
 import type { Weapon } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { WEAPON_LEVEL_COUNT } from "../../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../../data/upgradeLevels.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { type Aboard, fill, type ShipItemFact, weaponName } from "../../model/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
@@ -222,7 +222,7 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     icon: { mask: weaponGlyphPath(weapon.id) },
     item: { id: weapon.id, kind: "weapon" },
     label: weaponName(labels, weapon.id),
-    level: level(weapon.level, WEAPON_LEVEL_COUNT),
+    level: level(weapon.level, FINAL_UPGRADE_LEVEL),
     tier: weapon.level,
   }));
   return { cargo: byLabel(cargo), equipment: [byLabel(left), byLabel(right)] };

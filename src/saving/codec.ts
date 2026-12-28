@@ -46,7 +46,8 @@ import { CARTWHEEL_PREVIOUS_PROJECT_COSTS, galaxyProjects } from "../data/projec
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
-import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
+import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
@@ -1056,7 +1057,7 @@ function upgradeLevels(value: unknown): value is UpgradeLevels {
     isRecord(value.weapons) &&
     Object.keys(value.weapons).length === Object.keys(WEAPON_CATALOG).length &&
     Object.keys(WEAPON_CATALOG).every((weapon) =>
-      boundedLevel((value.weapons as Record<string, unknown>)[weapon], WEAPON_LEVEL_COUNT),
+      boundedLevel((value.weapons as Record<string, unknown>)[weapon], FINAL_UPGRADE_LEVEL),
     ) &&
     keysOf(ECONOMY.trackPrices).every((track) =>
       boundedLevel(value[track], ECONOMY.trackPrices[track].length + 1),
