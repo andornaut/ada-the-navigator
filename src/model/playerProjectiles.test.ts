@@ -20,10 +20,10 @@ describe("pure player projectile volleys", () => {
     ["rapidMissile", 4, 0.275, 600 / 600, 3.5, 30],
     ["rapidMissile", 5, 0.2, 650 / 600, 4, 30],
     ["heavyMissile", 1, 1.5, 350 / 600, 5, 75],
-    ["heavyMissile", 2, 1.5, 350 / 600, 7, 90],
-    ["heavyMissile", 3, 1.5, 350 / 600, 9, 105],
-    ["heavyMissile", 4, 1.5, 350 / 600, 11, 120],
-    ["heavyMissile", 5, 1.5, 350 / 600, 13, 135],
+    ["heavyMissile", 2, 1.4, 350 / 600, 7, 90],
+    ["heavyMissile", 3, 1.3, 350 / 600, 9, 105],
+    ["heavyMissile", 4, 1.2, 350 / 600, 11, 120],
+    ["heavyMissile", 5, 1.1, 350 / 600, 13, 135],
   ] as const)(
     "plans one straight %s at level %i with interval %f, speed x%f, damage x%f and blast %i",
     (weapon, level, interval, speed, damage, blast) => {

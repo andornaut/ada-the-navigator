@@ -105,7 +105,6 @@ function scatterRows(first: number, middle: number, last: number) {
 const heavyMissileBase = {
   ...projectile,
   anglesDegrees: [0],
-  intervalSeconds: 1.5,
   projectileKind: "missile",
   rangeWorld: WEAPON_REACH.ada.heavyMissile,
   speedRatio: flies(350),
@@ -128,7 +127,6 @@ const phaserBase = {
   ...projectile,
   anglesDegrees: [0],
   beamRange: WEAPON_REACH.ada.phaser,
-  intervalSeconds: 1.5,
   projectileKind: "beam",
 } as const;
 const rapidMissileBase = {
@@ -150,11 +148,11 @@ const scattershotBase = {
 /** Canonical weapon values; levels change only each weapon's growth dimensions. */
 export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   heavyMissile: [
-    { ...heavyMissileBase, blastRadius: 75, damageRatio: 5 },
-    { ...heavyMissileBase, blastRadius: 90, damageRatio: 7 },
-    { ...heavyMissileBase, blastRadius: 105, damageRatio: 9 },
-    { ...heavyMissileBase, blastRadius: 120, damageRatio: 11 },
-    { ...heavyMissileBase, blastRadius: 135, damageRatio: 13 },
+    { ...heavyMissileBase, blastRadius: 75, damageRatio: 5, intervalSeconds: 1.5 },
+    { ...heavyMissileBase, blastRadius: 90, damageRatio: 7, intervalSeconds: 1.4 },
+    { ...heavyMissileBase, blastRadius: 105, damageRatio: 9, intervalSeconds: 1.3 },
+    { ...heavyMissileBase, blastRadius: 120, damageRatio: 11, intervalSeconds: 1.2 },
+    { ...heavyMissileBase, blastRadius: 135, damageRatio: 13, intervalSeconds: 1.1 },
   ],
   laser: [
     { ...laserBase, damageRatio: 1, speedRatio: flies(450) },
@@ -171,11 +169,11 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     { ...multiLaserBase, anglesDegrees: fan(11, MULTI_LASER_SPREAD), damageRatio: 0.5 },
   ],
   phaser: [
-    { ...phaserBase, damageRatio: 4 },
-    { ...phaserBase, damageRatio: 6 },
-    { ...phaserBase, damageRatio: 8 },
-    { ...phaserBase, damageRatio: 10 },
-    { ...phaserBase, damageRatio: 12 },
+    { ...phaserBase, damageRatio: 4, intervalSeconds: 1.5 },
+    { ...phaserBase, damageRatio: 6, intervalSeconds: 1.4 },
+    { ...phaserBase, damageRatio: 8, intervalSeconds: 1.3 },
+    { ...phaserBase, damageRatio: 10, intervalSeconds: 1.2 },
+    { ...phaserBase, damageRatio: 12, intervalSeconds: 1.1 },
   ],
   rapidMissile: [
     { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },

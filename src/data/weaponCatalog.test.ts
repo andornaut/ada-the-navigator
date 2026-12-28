@@ -38,7 +38,7 @@ describe("weapon levels", () => {
     ],
     [
       "heavyMissile",
-      [1.5, 1.5, 1.5, 1.5, 1.5],
+      [1.5, 1.4, 1.3, 1.2, 1.1],
       [5, 7, 9, 11, 13],
       [350, 350, 350, 350, 350],
       [1, 1, 1, 1, 1],
@@ -93,11 +93,11 @@ describe("weapon levels", () => {
     },
   );
 
-  it("raises Phaser damage by two per level at one interval", () => {
+  it("raises Phaser damage by two and shortens its interval by 0.1 s per level", () => {
     expect(WEAPON_CATALOG.phaser.map((level) => level.damageRatio)).toEqual([4, 6, 8, 10, 12]);
-    expect(new Set(WEAPON_CATALOG.phaser.map((level) => level.intervalSeconds))).toEqual(
-      new Set([1.5]),
-    );
+    expect(WEAPON_CATALOG.phaser.map((level) => level.intervalSeconds)).toEqual([
+      1.5, 1.4, 1.3, 1.2, 1.1,
+    ]);
   });
 
   it("clamps levels outside the supported combat catalogue", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import type { Vec, Weapon } from "../data/types.ts";
-import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { activeBeamFlashes, createFlight, stepFlight } from "./flight/index.ts";
 import { nosePoint } from "./nose.ts";
@@ -53,7 +53,8 @@ describe("Ada's weapon reach", () => {
     }
   });
 
-  it.each([1, 3] as const)("fires level %i Phaser hitscan only every 1.5 seconds", (level) => {
+  it.each([1, 5] as const)("fires level %i Phaser hitscan only once per interval", (level) => {
+    const { intervalSeconds } = weaponAt("phaser", level);
     const aim = fromScreen({ x: 1, y: 0 });
     const flight = armed("phaser", aim);
     flight.levels.weapons.phaser = level;
@@ -64,9 +65,9 @@ describe("Ada's weapon reach", () => {
     expect(activeBeamFlashes(flight)).toHaveLength(1);
     expect(flight.shots).toHaveLength(0);
     expect(flight.ammo.phaser).toBe(initialAmmo - 1);
-    expect(flight.fireCooldown).toBeCloseTo(1.5, 9);
+    expect(flight.fireCooldown).toBeCloseTo(intervalSeconds, 9);
 
-    stepFlight(CONTENT, 1.49, input, flight);
+    stepFlight(CONTENT, intervalSeconds - 0.01, input, flight);
     expect(activeBeamFlashes(flight)).toHaveLength(0);
     expect(flight.ammo.phaser).toBe(initialAmmo - 1);
 
