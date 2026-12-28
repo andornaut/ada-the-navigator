@@ -118,7 +118,7 @@ export const LEVEL_PIPS_STYLE = `
   background:var(--ada-level-pip-fill);
   box-shadow:0 0 0 var(--ada-level-pip-outline) ${COLOURS.ink}
 }
-.ada-controls [data-state=unaffordable] .ada-level-pips > span{
+.ada-controls .ada-shop-row[data-state=unaffordable] .ada-level-pips > span{
   background:currentColor
 }
 /* The final level's star: the mark clipped to its shape, over its ink edge. */
@@ -160,7 +160,7 @@ ${STAR} > span{
     background:ButtonText;
     box-shadow:0 0 0 var(--ada-level-pip-outline) ButtonFace
   }
-  .ada-controls [data-state=unaffordable] .ada-level-pips > span{
+  .ada-controls .ada-shop-row[data-state=unaffordable] .ada-level-pips > span{
     background:GrayText
   }
 }

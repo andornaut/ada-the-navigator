@@ -7603,6 +7603,20 @@ export function batchCaptures(ctx) {
         const icon = header.locator(".ada-ship-icon");
         const iconPaint = await icon.evaluate((node) => getComputedStyle(node).maskImage);
         assert.ok(iconPaint.includes(uiIconUrl("icon-shop-shield")));
+        // The detail's mark keeps its tier colour, unlike an unaffordable row's.
+        const [markPaint, tierPaint] = await header
+          .locator(".ada-level-pips > span")
+          .first()
+          .evaluate((node) => {
+            const mark = getComputedStyle(node);
+            const probe = document.createElement("span");
+            probe.style.color = mark.getPropertyValue("--ada-level-pip-fill");
+            document.body.append(probe);
+            const tier = getComputedStyle(probe).color;
+            probe.remove();
+            return [mark.backgroundColor, tier];
+          });
+        assert.equal(markPaint, tierPaint);
         if (disabled) {
           await assertBlockedStationAction(page, CONTENT.labels.shopNotEnoughStardust);
           await ctx.pageShot(`${shot}-blocked.png`);

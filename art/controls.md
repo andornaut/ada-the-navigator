@@ -1057,7 +1057,7 @@ and other unlevelled items have no marks.
   and the edge's 6.5, and the centre sits 1.1 above the pips' line, so the ink ends at
   y 42.7, 1.3 above the ammo pill. In compact housings the radii are 4 and 5.25, and
   the star's box ends 2 below the pips' bottom, so it covers little of the glyph. An
-  unaffordable row draws the star in its disabled label colour, and forced colours
+  unaffordable row draws the star in its disabled label colour, its detail card in gold, and forced colours
   draw it `ButtonText` (`GrayText` when unaffordable) on a `ButtonFace` edge. Geometry is
   `HUD_WEAPON_LEVEL.star`, `COMPACT_LEVEL_PIPS.star` and `levelStar.ts`.
 - The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
