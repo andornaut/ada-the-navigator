@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import * as kitPlayView from "@andornaut/game-kit/runtime/view/playView";
 
+import { SHIELD_BARS } from "../src/data/layout.ts";
 import { SCREEN } from "../src/data/screen.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../src/model/world/index.ts";
 import {
@@ -72,8 +73,8 @@ const VIEWPORT_INSETS = { none: kitPlayView.NO_INSETS };
 
 const SIDES: readonly (keyof EdgeBox)[] = ["top", "right", "bottom", "left"];
 const COUNTS = [0, 1, 2, 3, 4, 5] as const;
-// Shield levels 1 to 3, each its own bar length.
-const SHIELD_LEVELS = [1, 2, 3] as const;
+// Every Shield level, each its own bar length.
+const SHIELD_LEVELS = SHIELD_BARS.map((_, index) => index + 1);
 
 interface Case {
   readonly args: readonly unknown[];

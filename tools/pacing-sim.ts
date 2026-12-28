@@ -49,6 +49,7 @@ import { galaxyProjects } from "../src/data/projects.ts";
 import { radarRanges } from "../src/data/ranges.ts";
 import { SCREEN } from "../src/data/screen.ts";
 import type { GalaxyNumber, Weapon } from "../src/data/types.ts";
+import { FINAL_UPGRADE_LEVEL } from "../src/data/upgradeLevels.ts";
 import { weaponAt } from "../src/data/weaponCatalog.ts";
 import { distance } from "../src/lib/index.ts";
 import { createFlight, stepFlight, wreckId } from "../src/model/flight/index.ts";
@@ -557,12 +558,13 @@ interface WeaponStanding {
 
 /**
  * Every weapon at every level against one target in a galaxy (Sunflower by default): the check
- * that no level 3 dominates.
+ * that no weapon dominates at any level.
  */
 function weaponStandings(behaviour: Behaviour, galaxy: GalaxyNumber = 1): WeaponStanding[] {
   const archetypes = [...SMALL, "frigate", "capital"] as const;
   return keysOf(ON_TARGET).flatMap((weapon) =>
-    [1, 2, 3].map((level) => {
+    Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => {
+      const level = index + 1;
       const definition = weaponAt(weapon, level);
       return {
         killSeconds: Object.fromEntries(

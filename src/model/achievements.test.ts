@@ -628,7 +628,7 @@ describe("earned loadout and combat milestones", () => {
       model.state.dialogue = null;
       model.state.economy.stardust = 100_000;
       const flight = model.state.flight!;
-      flight.levels.weapons.laser = galaxy === 1 ? 1 : 3;
+      flight.levels.weapons.laser = galaxy === 1 ? 1 : 4;
       for (const site of worldStationsNear(
         flightStationContext(flight),
         ECONOMY,
@@ -642,10 +642,10 @@ describe("earned loadout and combat milestones", () => {
         }
       }
       expect(model.buy(laser).kind).toBe("bought");
-      expect(model.state.achievements.earnedWeaponLevels?.laser).toBe(galaxy === 1 ? 2 : 4);
+      expect(model.state.achievements.earnedWeaponLevels?.laser).toBe(galaxy === 1 ? 2 : 5);
       const early = galaxy === 1;
       expect(view(model, "Fully Armed")).toMatchObject(
-        early ? { progress: { have: 2, need: 4 }, unlocked: false } : { unlocked: true },
+        early ? { progress: { have: 2, need: 5 }, unlocked: false } : { unlocked: true },
       );
       expect(model.cheat("unlockAllWeapons")).toBe(true);
       expect(model.cheat("maxWeaponLevels")).toBe(true);
@@ -656,10 +656,10 @@ describe("earned loadout and combat milestones", () => {
       expect(restoreSave(old)).not.toBeNull();
       const continued = relaunch(CONTENT, old);
       expect(view(continued, "Fully Armed").unlocked).toBe(!early);
-      expect(continued.state.achievements.earnedWeaponLevels).toEqual({ laser: early ? 2 : 4 });
+      expect(continued.state.achievements.earnedWeaponLevels).toEqual({ laser: early ? 2 : 5 });
       expect(continued.achievementNotice).toBeUndefined();
       expect(resetGalaxy(old, 173).achievements.earnedWeaponLevels).toEqual({
-        laser: early ? 2 : 4,
+        laser: early ? 2 : 5,
       });
       expect(view(continued, "Complete Arsenal").progress).toEqual({
         have: early ? 0 : 1,
@@ -667,6 +667,20 @@ describe("earned loadout and combat milestones", () => {
       });
       expect(view(continued, "Full Refit").progress).toEqual({ have: 0, need: 4 });
     }
+  });
+
+  it("keeps upgrade achievements earned at level four, and counts on toward level five", () => {
+    const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
+    saved.achievements.earnedWeaponLevels = { laser: 4 };
+    saved.achievements.unlocked.push("fullyArmed");
+    const model = relaunch(CONTENT, saved);
+    expect(view(model, "Fully Armed").unlocked).toBe(true);
+    expect(view(model, "Complete Arsenal")).toMatchObject({
+      progress: { have: 0, need: 6 },
+      unlocked: false,
+    });
+    recordEarnedUpgrade(model.state.achievements, { weapon: "laser" }, 5);
+    expect(view(model, "Complete Arsenal").progress).toEqual({ have: 1, need: 6 });
   });
 
   it("counts only distinct earned maxima, even after weaker repeat upgrades and Restart", () => {

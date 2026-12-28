@@ -13,7 +13,7 @@ const WEAPON_DETAIL_LINES = {
   phaser: [
     "Fires an instant beam through targets in its path.",
     "Fires slowly but hits hard.",
-    "Each level hits harder.",
+    "Each level fires faster and hits harder.",
   ],
   rapidMissile: [
     "Fires small missiles quickly.",
@@ -22,7 +22,7 @@ const WEAPON_DETAIL_LINES = {
   ],
   scattershot: [
     "Fires {count} short-range pellets in three rows.",
-    "Each level adds three pellets and fires faster.",
+    "Each level adds two pellets and fires faster.",
   ],
 } as const satisfies Readonly<Record<Weapon, readonly string[]>>;
 

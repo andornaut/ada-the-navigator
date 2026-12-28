@@ -111,7 +111,7 @@ describe("cheats", () => {
     model.cheat("unlockAllEquipment");
     model.state.selectedGalaxy = 2;
     expect(model.cheat("unlockAllEquipment")).toBe(true);
-    expect(economy.levels).toMatchObject({ engine: 4, shield: 4, tractor: 4 });
+    expect(economy.levels).toMatchObject({ engine: 5, shield: 5, tractor: 5 });
   });
 
   it("maxes Laser and the owned weapons only", () => {

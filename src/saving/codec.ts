@@ -1267,11 +1267,13 @@ function purchasedStock(
   return (
     isRecord(level) &&
     Object.keys(level).length === 2 &&
-    level.max === localMax &&
+    // A purchase keeps the highest level sold when it was made, which a later catalog may raise.
+    Number.isInteger(level.max) &&
+    Number(level.max) <= localMax &&
     isFiniteNumber(level.current) &&
     Number.isInteger(level.current) &&
     level.current >= 2 &&
-    level.current <= level.max &&
+    level.current <= Number(level.max) &&
     level.current <= installed &&
     (item.kind === "track" || item.weapon === "laser" || economy.ownedWeapons.includes(item.weapon))
   );

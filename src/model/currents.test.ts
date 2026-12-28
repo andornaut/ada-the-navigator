@@ -231,7 +231,7 @@ describe("space currents", () => {
       };
     };
 
-    it.each([1, 2, 3, 4])(
+    it.each([1, 2, 3, 4, 5])(
       "eases level %i drift from rest and keeps drifting in the band",
       (engine) => {
         const flight = emptyFlight(point);

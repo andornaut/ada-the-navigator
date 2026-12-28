@@ -270,7 +270,7 @@ describe("Ship sections rendering", () => {
     expect(icon.attributes.get("aria-hidden")).toBe("true");
   });
 
-  it.each([1, 4])(
+  it.each([1, 5])(
     "shows compact level %s names, full accessible levels and separate ammunition",
     (level) => {
       const root = rendered(
@@ -296,9 +296,9 @@ describe("Ship sections rendering", () => {
       ]);
       expect(rowText(weapon)).toEqual([`Rapid Missile${suffix}`, "42"]);
       for (const row of [...equipment, weapon]) {
-        expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 4`);
+        expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 5`);
         expect(row.dataset.level).toBe(String(level));
-        expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 4/);
+        expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 5/);
       }
     },
   );

@@ -1280,12 +1280,12 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.doc.activeElement).toBe(retry);
   f.request.mockReturnValueOnce({
     action: f.labels.confirmBuy,
-    item: upgradeableItemDetail({ id: "shield", kind: "equipment" }, 4, {
+    item: upgradeableItemDetail({ id: "shield", kind: "equipment" }, 5, {
       shieldHealth: { capacity: 15, shield: 8 },
     }),
     kind: "confirm",
     price: 10,
-    title: "Shield [4]",
+    title: "Shield [5]",
   });
   f.activate(retry);
   const [description, status, quantity, price] = detail.children[0]!.children;
@@ -1320,7 +1320,7 @@ it("keeps a pinned update offer over a Shop purchase card, then draws a job offe
   try {
     f.request.mockReturnValue({
       action: f.labels.confirmBuy,
-      item: { description: "", level: 3, levelSubtitle: "Level 3 of 4", name: "Shield" },
+      item: { description: "", level: 3, levelSubtitle: "Level 3 of 5", name: "Shield" },
       kind: "confirm",
       price: 10,
       title: "Shield",

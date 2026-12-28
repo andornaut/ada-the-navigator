@@ -97,7 +97,7 @@ hold the values.
   screen (ada-0496, [behaviours](../../gameplay/ships.md#behaviours)).
 - A chase ends at the home radius, after losing sight or when the pursuit clock runs out (ada-0373,
   [finite pursuit](../../gameplay/ships.md#finite-pursuit)).
-- Enemies use equipped weapon level 3 at most, although Ada's reach level 4 (ada-0523,
+- Enemies use equipped weapon level 3 at most, although Ada's reach level 5 (ada-0523,
   [enemy weapons](../../gameplay/ships.md#enemy-weapons)).
 - Each shared range, such as Talk, perception, home and simulation, is defined once in
   `src/data/ranges.ts`, some with a value for each galaxy or radar level, and a test compares them

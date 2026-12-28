@@ -371,9 +371,9 @@ describe("HUD anchors", () => {
     }
   });
 
-  it("make the shield bar 120, 180, 240 or 300 by 12 by Shield level, the pill the bar plus 36", () => {
+  it("make the shield bar 120, 180, 240, 300 or 360 by 12 by Shield level, the pill the bar plus 36", () => {
     expect(SHIELD_PILL.bar).toEqual({ height: 12, inset: 2, rim: 1 });
-    expect(SHIELD_PILL.bars).toEqual([120, 180, 240, 300]);
+    expect(SHIELD_PILL.bars).toEqual([120, 180, 240, 300, 360]);
     expect(SHIELD_PILL).toMatchObject({
       edge: 2,
       icon: 20,
@@ -382,14 +382,14 @@ describe("HUD anchors", () => {
       padding: { left: 5, right: 8 },
     });
     expect(SHIELD_PILL.pill).toEqual(PILL);
-    expect([1, 2, 3, 4].map(shieldBarWidth)).toEqual([120, 180, 240, 300]);
-    expect([1, 2, 3, 4].map(shieldFillWidth)).toEqual([116, 176, 236, 296]);
-    expect([1, 2, 3, 4].map(shieldPillWidth)).toEqual([156, 216, 276, 336]);
+    expect([1, 2, 3, 4, 5].map(shieldBarWidth)).toEqual([120, 180, 240, 300, 360]);
+    expect([1, 2, 3, 4, 5].map(shieldFillWidth)).toEqual([116, 176, 236, 296, 356]);
+    expect([1, 2, 3, 4, 5].map(shieldPillWidth)).toEqual([156, 216, 276, 336, 396]);
     // The icon's drawn pixels span x 3 to 17 in its 20 box: 8 and 6 to them as drawn.
     expect(SHIELD_PILL.padding.left + 3).toBe(8);
     expect(SHIELD_PILL.iconGap + 3).toBe(6);
     // Outside the supported range, the nearest level.
-    expect([0, 5].map(shieldBarWidth)).toEqual([120, 300]);
+    expect([0, 6].map(shieldBarWidth)).toEqual([120, 360]);
   });
 
   it.each([
@@ -397,18 +397,19 @@ describe("HUD anchors", () => {
       "1280x720",
       logicalView(SCREEN, { height: 720, width: 1280 }),
       NO_INSETS,
-      [282, 252, 222, 192],
+      [282, 252, 222, 192, 162],
       342,
     ],
     // The notched phone's HUD rect: 56 to 726, its bottom 341 on the whole px above the inset.
-    [NOTCH_VIEW.name, NOTCH.view, NOTCH.insets, [313, 283, 253, 223], 313],
+    [NOTCH_VIEW.name, NOTCH.view, NOTCH.insets, [313, 283, 253, 223, 193], 313],
   ] as const)("put the shield pill at the bottom centre at %s", (_, view, insets, xs, y) => {
     const { aim, move } = stickRestCentres(view, insets);
-    for (const level of [1, 2, 3, 4] as const) {
+    for (const level of [1, 2, 3, 4, 5] as const) {
       const rect = shieldPillRect(insets, view, level);
       expect(rect.x).toBeCloseTo(xs[level - 1]!, 2);
       expect(rect.y).toBe(y);
       expect(rect).toMatchObject({ height: 28, width: shieldPillWidth(level) });
+      const clearance = [45, 45, 45, 15, 8][level - 1]!;
       // A longer bar grows both ways about the centre.
       expect(rect.x + rect.width / 2).toBeCloseTo(xs[0]! + 78, 2);
       // The shield sits on the HUD rect's bottom edge and clears both ring frames.
@@ -416,8 +417,8 @@ describe("HUD anchors", () => {
         hudRect(HUD_AREA, insets, view).y + hudRect(HUD_AREA, insets, view).height,
       );
       expect(rect.y + rect.height).toBe(y + 28);
-      expect(rect.x - (move.x + 38)).toBeGreaterThanOrEqual(level === 4 ? 15 : 45);
-      expect(aim.x - 37 - (rect.x + rect.width)).toBeGreaterThanOrEqual(level === 4 ? 15 : 45);
+      expect(rect.x - (move.x + 38)).toBeGreaterThanOrEqual(clearance);
+      expect(aim.x - 37 - (rect.x + rect.width)).toBeGreaterThanOrEqual(clearance);
     }
   });
 
@@ -425,7 +426,7 @@ describe("HUD anchors", () => {
     const { insets, view } = NOTCH;
     const y = 327;
     const hud = hudRect(HUD_AREA, insets, view);
-    for (const level of [1, 2, 3, 4] as const) {
+    for (const level of [1, 2, 3, 4, 5] as const) {
       const pill = shieldPillRect(insets, view, level);
       const icon = shieldIconCentre(insets, view, level);
       expect(icon.x + hud.x).toBeCloseTo(pill.x + 15, 9);
@@ -730,7 +731,7 @@ describe("shield and pause game-area margins", () => {
     const hud = hudRect(HUD_AREA, NO_INSETS, view);
     const pauseGap = hud.y + PAUSE_BUTTON.art.y + 1 - area.y;
     expect(pauseGap).toBe(HUD_EDGE);
-    for (const level of [1, 2, 3, 4]) {
+    for (const level of [1, 2, 3, 4, 5]) {
       const shield = shieldPillRect(NO_INSETS, view, level);
       expect(area.y + area.height - (shield.y + shield.height)).toBe(pauseGap);
       expect(shield.x + shield.width / 2).toBeCloseTo(area.x + area.width / 2, 9);

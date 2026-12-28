@@ -57,9 +57,10 @@ export interface RadarRanges {
 /** Each radar level's ranges, from level 1. */
 const RADAR_RANGES = [
   { enemies: 1000, places: 2500 },
-  { enemies: 1500, places: 3000 },
-  { enemies: 2000, places: 3500 },
-  { enemies: 2500, places: 4000 },
+  { enemies: 1350, places: 3000 },
+  { enemies: 1700, places: 3500 },
+  { enemies: 2050, places: 4000 },
+  { enemies: 2400, places: 4500 },
 ] as const satisfies readonly RadarRanges[];
 export const RADAR_LEVEL_COUNT = RADAR_RANGES.length;
 /** The ranges at a radar level; levels outside the table clamp. */

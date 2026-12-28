@@ -7,9 +7,10 @@ import type { LabelKey } from "./labels.ts";
 import { STATION_DISCOVERY_RADIUS, STATION_EXCLUSION_RADIUS } from "./ranges.ts";
 import { adaBrakingSeconds, type ShipPhysics } from "./shipPhysics.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
+import { FINAL_UPGRADE_LEVEL } from "./upgradeLevels.ts";
 import { CHARTING_RADIUS } from "./world.ts";
 
-const [engineTwoSpeed, engineThreeSpeed, engineFourSpeed] = [200, 225, 250];
+const [engineTwoSpeed, engineThreeSpeed, engineFourSpeed, engineFiveSpeed] = [200, 225, 250, 275];
 
 const STATION_CELL_SIZE = 12000;
 const STATION_JITTER = 4000;
@@ -23,6 +24,9 @@ const STARTER_STATION_MAX_DISTANCE = 2500;
 
 export type UpgradeWeapon = Exclude<Weapon, "laser">;
 export type UpgradeTrack = "shield" | "engine" | "tractor" | "radar";
+
+/** One value per bought level, from level 2 to the final level. */
+type BoughtLevels = readonly [number, number, number, number];
 
 /** A tuning value with its level 1 base and one value per bought level from level 2. */
 export interface LeveledValue {
@@ -132,14 +136,14 @@ export interface EconomyCatalog {
   weaponUpgradePrices: Readonly<Record<Weapon, readonly number[]>>;
   trackPrices: Readonly<Record<UpgradeTrack, readonly number[]>>;
   /**
-   * Ada's speed and independent response times at engine levels 2 through 4. Level 1 uses
+   * Ada's speed and independent response times at engine levels 2 and up. Level 1 uses
    * her base ship physics.
    */
-  engineLevels: Readonly<Record<keyof ShipPhysics, readonly [number, number, number]>>;
+  engineLevels: Readonly<Record<keyof ShipPhysics, BoughtLevels>>;
   /**
-   * The Shield capacity at levels 2 and 3. Shared recharge timing comes from content tuning.
+   * The Shield capacity at levels 2 and up. Shared recharge timing comes from content tuning.
    */
-  shieldLevels: { readonly capacity: readonly [number, number, number] };
+  shieldLevels: { readonly capacity: BoughtLevels };
   /** Maximum-capacity fraction funded per whole ore and the ore-free recharge floor. */
   shieldRecharge: Readonly<{ capacityPerOre: number; freeCapacity: number }>;
   tractorRadius: LeveledValue;
@@ -210,19 +214,20 @@ export function unlockedWeapons(position: RoutePosition): UpgradeWeapon[] {
     .flatMap((at) => WEAPON_UNLOCKS[at] ?? []);
 }
 
-const UPGRADE_LEVEL_CAPS = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4 } as const;
-
 /** The highest weapon or equipment level sold or dropped at a route position. */
-export function upgradeLevelCap(position: RoutePosition): 2 | 3 | 4 {
-  return UPGRADE_LEVEL_CAPS[position];
+export function upgradeLevelCap(position: RoutePosition): number {
+  return Math.min(position + 1, FINAL_UPGRADE_LEVEL);
 }
 
 /** Each upgrade level costs this multiple of the level before it. */
 export const UPGRADE_PRICE_FACTOR = 2;
 
-/** Price levels 2 through 4 from the authored level 2 price. */
-function tierPrices(levelTwo: number): readonly [number, number, number] {
-  return [levelTwo, levelTwo * UPGRADE_PRICE_FACTOR, levelTwo * UPGRADE_PRICE_FACTOR ** 2];
+/** Prices of level 2 through the final level from the authored level 2 price. */
+function tierPrices(levelTwo: number): readonly number[] {
+  return Array.from(
+    { length: FINAL_UPGRADE_LEVEL - 1 },
+    (_, index) => levelTwo * UPGRADE_PRICE_FACTOR ** index,
+  );
 }
 
 /** The units in one world ammo pickup. */
@@ -303,17 +308,23 @@ export const ECONOMY: EconomyCatalog = {
     swarm: shipDestruction(ENEMY_DEFEAT.small, 13.2, 5.28),
   },
   discoveryStardust: 10,
-  // Time to 90% is 1.10 / 1.00 / 0.90 s. All levels share Ada's clear-space coast distance.
+  // Time to 90% is 1.10 / 1.00 / 0.90 / 0.80 s. All levels share Ada's clear-space coast distance.
   engineLevels: {
-    accelerationSeconds: [1.1 / Math.log(10), 1 / Math.log(10), 0.9 / Math.log(10)],
-    aimTurnSeconds: [0.07, 0.06, 0.05],
+    accelerationSeconds: [
+      1.1 / Math.log(10),
+      1 / Math.log(10),
+      0.9 / Math.log(10),
+      0.8 / Math.log(10),
+    ],
+    aimTurnSeconds: [0.07, 0.06, 0.05, 0.04],
     brakingSeconds: [
       adaBrakingSeconds(engineTwoSpeed),
       adaBrakingSeconds(engineThreeSpeed),
       adaBrakingSeconds(engineFourSpeed),
+      adaBrakingSeconds(engineFiveSpeed),
     ],
-    maxSpeed: [engineTwoSpeed, engineThreeSpeed, engineFourSpeed],
-    turnSeconds: [0.18, 0.16, 0.14],
+    maxSpeed: [engineTwoSpeed, engineThreeSpeed, engineFourSpeed, engineFiveSpeed],
+    turnSeconds: [0.18, 0.16, 0.14, 0.12],
   },
   paintOrder: ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"],
   paintPrices: [1500, 2000, 2500, 3000, 3500],
@@ -327,7 +338,7 @@ export const ECONOMY: EconomyCatalog = {
   },
   rockRelease: { releaseSeconds: 0.24, spread: 7.68 },
   // Shield upgrades add capacity. All levels share the content's recharge timing.
-  shieldLevels: { capacity: [15, 20, 25] },
+  shieldLevels: { capacity: [15, 20, 25, 30] },
   shieldRecharge: { capacityPerOre: 0.02, freeCapacity: 0.1 },
   stardustPickupGap: 2,
   stardustPickupRadius: 5,
@@ -360,8 +371,8 @@ export const ECONOMY: EconomyCatalog = {
     tractor: tierPrices(250),
   },
   // The tractor beam's pull radius and speed by level, alike for every pickup.
-  tractorRadius: { base: 60, levels: [90, 120, 150] },
-  tractorSpeed: { base: 150, levels: [175, 200, 225] },
+  tractorRadius: { base: 60, levels: [90, 120, 150, 180] },
+  tractorSpeed: { base: 150, levels: [175, 200, 225, 250] },
   upgradeDropChance: {
     capital: 0.05,
     fighter: 0.0025,

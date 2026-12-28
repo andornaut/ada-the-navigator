@@ -600,14 +600,14 @@ it("shows the equipment level before the description and clears it for resources
   detail.open("Engine", "Raises top speed.", origin, {
     icon,
     level: 2,
-    levelSubtitle: "Level 2 of 4",
+    levelSubtitle: "Level 2 of 5",
   });
   const pips = fixture.card.title.querySelector(".ada-level-pips")!;
   expect(pips.children).toHaveLength(2);
   expect(pips.getAttribute("aria-hidden")).toBe("true");
   const [subtitle, description] = fixture.card.body.children[0]!.children;
   expect(fixture.card.title.textContent).toBe("Engine");
-  expect(subtitle).toMatchObject({ hidden: false, textContent: "Level 2 of 4" });
+  expect(subtitle).toMatchObject({ hidden: false, textContent: "Level 2 of 5" });
   expect(description!.textContent).toBe("Raises top speed.");
   detail.close();
   detail.open("Ore", "Ore description", origin);

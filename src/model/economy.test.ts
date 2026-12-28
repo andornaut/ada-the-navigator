@@ -1212,6 +1212,7 @@ describe("tractor beam and pickup reach", () => {
     [2, 90, 175],
     [3, 120, 200],
     [4, 150, 225],
+    [5, 180, 250],
   ] as const;
   const KINDS = [
     ["Stardust gem", { amount: 1, radius: ECONOMY.stardustPickupRadius, role: "stardust" }],
@@ -1505,6 +1506,7 @@ describe("upgrade effects", () => {
     [2, 15, 15, 20, 200, 0.47772, 0.07, 0.18],
     [3, 20, 15, 20, 225, 0.43429, 0.06, 0.16],
     [4, 25, 15, 20, 250, 0.39087, 0.05, 0.14],
+    [5, 30, 15, 20, 275, 0.34744, 0.04, 0.12],
   ])(
     "applies shield, recharge and engine level %i",
     (level, shield, delay, fill, speed, acceleration, aimTurn, turn) => {
@@ -1527,14 +1529,15 @@ describe("upgrade effects", () => {
     [2.9, 9, 16],
     [3, 7, 12],
     [4, 5, 8],
-    [99, 5, 8],
+    [5, 4, 6],
+    [99, 4, 6],
   ])("uses independent engine timings and clamps level %i", (level, acceleration, braking) => {
     const catalog = {
       ...ECONOMY,
       engineLevels: {
         ...ECONOMY.engineLevels,
-        accelerationSeconds: [9, 7, 5],
-        brakingSeconds: [16, 12, 8],
+        accelerationSeconds: [9, 7, 5, 4],
+        brakingSeconds: [16, 12, 8, 6],
       } as const,
     };
     const content = {
@@ -1674,7 +1677,7 @@ describe("shop purchases", () => {
     );
     expect(row({ kind: "weaponUpgrade", weapon: "laser" })).toEqual({
       item: { kind: "weaponUpgrade", weapon: "laser" },
-      level: { current: 1, max: 4 },
+      level: { current: 1, max: 5 },
       owned: false,
       price: 400,
     });
@@ -1687,7 +1690,7 @@ describe("shop purchases", () => {
       price: null,
     });
     expect(row({ kind: "weaponUpgrade", weapon: "multiLaser" })).toMatchObject({
-      level: { current: 1, max: 4 },
+      level: { current: 1, max: 5 },
       owned: false,
     });
     expect(economy.stardust).toBe(4600);
@@ -1724,43 +1727,40 @@ describe("shop purchases", () => {
   });
 
   it.each([
-    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 800]],
-    [{ kind: "track", track: "shield" }, [450, 900]],
-    [{ kind: "track", track: "engine" }, [350, 700]],
-    [{ kind: "track", track: "tractor" }, [250, 500]],
-  ] as const)(
-    "prices levels 2 and 3 of %j and stops at level 3 in Needle and Andromeda",
-    (item, prices) => {
-      const economy = rich();
-      const at = (): StationShopVisit => ({
-        galaxy: 4,
-        state: newStationRestock(),
-        stationId: "station:1,2",
-        stock: { ammo: [], gear: [item] },
-      });
-      let spent = 0;
-      prices.forEach((price, index) => {
-        expect(shopRow(ECONOMY, economy, item, ROUTE_POSITION[4])).toEqual({
-          item,
-          level: { current: index + 1, max: 3 },
-          owned: false,
-          price,
-        });
-        expect(buy(ECONOMY, item, economy, at())).toEqual({ kind: "bought", price });
-        spent += price;
-      });
+    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 800, 1600]],
+    [{ kind: "track", track: "shield" }, [450, 900, 1800]],
+    [{ kind: "track", track: "engine" }, [350, 700, 1400]],
+    [{ kind: "track", track: "tractor" }, [250, 500, 1000]],
+  ] as const)("prices levels 2 to 4 of %j and stops at level 4 in Needle", (item, prices) => {
+    const economy = rich();
+    const at = (): StationShopVisit => ({
+      galaxy: 4,
+      state: newStationRestock(),
+      stationId: "station:1,2",
+      stock: { ammo: [], gear: [item] },
+    });
+    let spent = 0;
+    prices.forEach((price, index) => {
       expect(shopRow(ECONOMY, economy, item, ROUTE_POSITION[4])).toEqual({
         item,
-        level: { current: 3, max: 3 },
-        owned: true,
-        price: null,
+        level: { current: index + 1, max: 4 },
+        owned: false,
+        price,
       });
-      expect(economy.stardust).toBe(5000 - spent);
-      const refused = { kind: "refused", reason: "notForSale" };
-      expect(requestPurchase(ECONOMY, economy, item, at())).toEqual(refused);
-      expect(buy(ECONOMY, item, economy, at())).toEqual(refused);
-    },
-  );
+      expect(buy(ECONOMY, item, economy, at())).toEqual({ kind: "bought", price });
+      spent += price;
+    });
+    expect(shopRow(ECONOMY, economy, item, ROUTE_POSITION[4])).toEqual({
+      item,
+      level: { current: 4, max: 4 },
+      owned: true,
+      price: null,
+    });
+    expect(economy.stardust).toBe(5000 - spent);
+    const refused = { kind: "refused", reason: "notForSale" };
+    expect(requestPurchase(ECONOMY, economy, item, at())).toEqual(refused);
+    expect(buy(ECONOMY, item, economy, at())).toEqual(refused);
+  });
 
   it("confirms with the balance left after, and refuses what Ada cannot afford", () => {
     const economy = rich(450);
@@ -1896,9 +1896,9 @@ describe("shop purchases", () => {
     expect(state({ kind: "paint", scheme: "classic" })).toBe("owned");
     expect(state({ kind: "paint", scheme: "iris" })).toBe("owned");
     economy.stardust = 40;
-    economy.levels.tractor = 3;
-    expect(state({ kind: "track", track: "tractor" })).toBe("unaffordable");
     economy.levels.tractor = 4;
+    expect(state({ kind: "track", track: "tractor" })).toBe("unaffordable");
+    economy.levels.tractor = 5;
     expect(state({ kind: "track", track: "tractor" })).toBe("owned");
   });
 
@@ -1934,21 +1934,21 @@ describe("shop purchases", () => {
     ]);
   });
 
-  it("prices levels 2 to 4 from Gameplay's table, each level twice the one before", () => {
+  it("prices levels 2 to 5 from Gameplay's table, each level twice the one before", () => {
     expect(UPGRADE_PRICE_FACTOR).toBe(2);
     expect(ECONOMY.weaponUpgradePrices).toEqual({
-      heavyMissile: [600, 1200, 2400],
-      laser: [400, 800, 1600],
-      multiLaser: [400, 800, 1600],
-      phaser: [1000, 2000, 4000],
-      rapidMissile: [500, 1000, 2000],
-      scattershot: [800, 1600, 3200],
+      heavyMissile: [600, 1200, 2400, 4800],
+      laser: [400, 800, 1600, 3200],
+      multiLaser: [400, 800, 1600, 3200],
+      phaser: [1000, 2000, 4000, 8000],
+      rapidMissile: [500, 1000, 2000, 4000],
+      scattershot: [800, 1600, 3200, 6400],
     });
     expect(ECONOMY.trackPrices).toEqual({
-      engine: [350, 700, 1400],
-      radar: [300, 600, 1200],
-      shield: [450, 900, 1800],
-      tractor: [250, 500, 1000],
+      engine: [350, 700, 1400, 2800],
+      radar: [300, 600, 1200, 2400],
+      shield: [450, 900, 1800, 3600],
+      tractor: [250, 500, 1000, 2000],
     });
   });
 

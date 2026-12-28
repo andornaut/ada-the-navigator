@@ -8,7 +8,9 @@ import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GameContent, Vec } from "../data/types.ts";
-import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
+import { WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
+import { scatterRowCounts } from "../testing/scatterRows.ts";
 import { createEnemy } from "./ai/index.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
 import { destroyEnemy } from "./flight/destruction.ts";
@@ -63,6 +65,8 @@ function empty(): FlightState {
 function degrees(a: Vec, b: Vec): number {
   return (Math.abs(Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y)) * 180) / Math.PI;
 }
+
+const MULTI_LASER_LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
 
 describe("flight boundaries", () => {
   it("receipts one fan or staggered attack from its commit and keeps restored wrecks silent", () => {
@@ -382,15 +386,10 @@ describe("flight boundaries", () => {
     ).toBeLessThan(1e-9);
   });
 
-  it.each([
-    [1, [-8, 0, 8]],
-    [2, [-8, -4, 0, 4, 8]],
-    [3, [-8, -16 / 3, -8 / 3, 0, 8 / 3, 16 / 3, 8]],
-    [4, [-8, -6, -4, -2, 0, 2, 4, 6, 8]],
-    [5, [-8, -6.4, -4.8, -3.2, -1.6, 0, 1.6, 3.2, 4.8, 6.4, 8]],
-  ] as const)(
+  it.each(MULTI_LASER_LEVELS)(
     "fires a full level %i fan in authored order with one ammo left, then switches to Laser",
-    (level, angles) => {
+    (level) => {
+      const { anglesDegrees: angles, intervalSeconds } = weaponAt("multiLaser", level);
       const flight = empty();
       flight.player = { x: 100, y: 100 };
       flight.weapon = "multiLaser";
@@ -408,9 +407,7 @@ describe("flight boundaries", () => {
       }
       expect(flight.ammo.multiLaser).toBe(0);
       expect(flight.weapon).toBe("laser");
-      expect(flight.fireCooldown).toBeCloseTo(
-        WEAPON_CATALOG.multiLaser[level - 1]!.intervalSeconds,
-      );
+      expect(flight.fireCooldown).toBeCloseTo(intervalSeconds);
       stepFlight(CONTENT, 0.01, input, flight);
       expect(flight.shots).toHaveLength(angles.length);
       stepFlight(CONTENT, flight.fireCooldown + 0.01, input, flight);
@@ -419,20 +416,14 @@ describe("flight boundaries", () => {
     },
   );
 
-  it.each([
-    [1, 3],
-    [2, 5],
-    [3, 7],
-    [4, 9],
-    [5, 11],
-  ])("spends one unit for a level %i fan of %i bolts", (level, count) => {
+  it.each(MULTI_LASER_LEVELS)("spends one unit for a level %i fan", (level) => {
     const flight = empty();
     flight.player = { x: 100, y: 100 };
     flight.weapon = "multiLaser";
     flight.levels.weapons.multiLaser = level;
     flight.ammo.multiLaser = 10;
     stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
-    expect(flight.shots).toHaveLength(count);
+    expect(flight.shots).toHaveLength(weaponAt("multiLaser", level).anglesDegrees.length);
     expect(flight.ammo.multiLaser).toBe(9);
     expect(flight.weapon).toBe("multiLaser");
   });
@@ -451,16 +442,17 @@ describe("flight boundaries", () => {
   });
 
   it("still spends one shell for a full Scattershot volley", () => {
+    const [first, second, third] = scatterRowCounts(1);
     const flight = empty();
     flight.player = { x: 100, y: 100 };
     flight.weapon = "scattershot";
     flight.ammo.scattershot = 2;
     stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
-    expect(flight.shots).toHaveLength(7);
-    expect(flight.pendingPellets).toHaveLength(4);
+    expect(flight.shots).toHaveLength(first);
+    expect(flight.pendingPellets).toHaveLength(second + third);
     flight.weapon = "laser";
     stepFlight(CONTENT, 0.11, idle, flight);
-    expect(flight.shots).toHaveLength(11);
+    expect(flight.shots).toHaveLength(first + second + third);
     expect(flight.pendingPellets).toBeUndefined();
     expect(flight.ammo.scattershot).toBe(1);
   });
@@ -987,6 +979,7 @@ describe("analog movement speed", () => {
     [2, 200, 1.1, 6.98],
     [3, 225, 1, 6.2],
     [4, 250, 0.9, 5.58],
+    [5, 275, 0.8, 5.07],
   ])(
     "reaches 90%% speed on schedule and coasts about 300 units at engine level %i",
     (level, top, t90, stop) => {

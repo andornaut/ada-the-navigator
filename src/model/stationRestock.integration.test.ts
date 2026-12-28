@@ -118,16 +118,16 @@ describe("station restock through GameModel and the save codec", () => {
     expect(restoreSave(resumed.save())?.stationRestock).toEqual(resumed.state.stationRestock);
   });
 
-  it("buys level four in Cartwheel and preserves it through Continue and an earlier flight", () => {
+  it("buys level five in Cartwheel and preserves it through Continue and an earlier flight", () => {
     const { model, row, site } = outfitter(2);
     if (row.item.kind !== "track") {
       throw new Error("Expected an equipment track");
     }
     const { track } = row.item;
-    model.state.flight!.levels[track] = 3;
-    const price = ECONOMY.trackPrices[track][2]!;
+    model.state.flight!.levels[track] = 4;
+    const price = ECONOMY.trackPrices[track][3]!;
     expect(model.shopRows()).toContainEqual(
-      expect.objectContaining({ item: row.item, level: { current: 3, max: 4 }, price }),
+      expect.objectContaining({ item: row.item, level: { current: 4, max: 5 }, price }),
     );
     expect(model.state.stationRestock).toBeUndefined();
     expect(model.requestPurchase(row.item)).toMatchObject({ kind: "confirm", price });
@@ -135,17 +135,41 @@ describe("station restock through GameModel and the save codec", () => {
     const document = model.saveDocument();
     const stationKey = JSON.stringify([2, site.id]);
     const entry = Object.values(document.stationRestock!.stations[stationKey]!)[0]!;
-    expect(entry.purchased?.level).toEqual({ current: 4, max: 4 });
-    expect(restoreSave(document)?.flight?.levels[track]).toBe(4);
+    expect(entry.purchased?.level).toEqual({ current: 5, max: 5 });
+    expect(restoreSave(document)?.flight?.levels[track]).toBe(5);
 
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     resumed.continueGame();
     expect(resumed.state.docked).toBe(site.id);
-    expect(resumed.state.flight?.levels[track]).toBe(4);
+    expect(resumed.state.flight?.levels[track]).toBe(5);
     resumed.undock();
     jump(resumed, 1);
-    expect(resumed.state.flight?.levels[track]).toBe(4);
-    expect(restoreSave(resumed.save())?.economy.levels[track]).toBe(4);
+    expect(resumed.state.flight?.levels[track]).toBe(5);
+    expect(restoreSave(resumed.save())?.economy.levels[track]).toBe(5);
+  });
+
+  it("loads a purchase saved at a lower highest level, and refuses one above the galaxy's", () => {
+    const { model, row, site } = outfitter(2);
+    if (row.item.kind !== "track") {
+      throw new Error("Expected an equipment track");
+    }
+    const { track } = row.item;
+    model.state.flight!.levels[track] = 3;
+    expect(model.buy(row.item).kind).toBe("bought");
+    const document = model.saveDocument();
+    const [entry] = Object.values(document.stationRestock!.stations[JSON.stringify([2, site.id])]!);
+    entry!.purchased!.level = { current: 4, max: 4 };
+    const restored = restoreSave(document);
+    expect(restored?.stationRestock).toEqual(document.stationRestock);
+    expect(restored?.flight?.levels[track]).toBe(4);
+    for (const level of [
+      { current: 4, max: 3 },
+      { current: 4, max: 4.5 },
+      { current: 4, max: 6 },
+    ]) {
+      entry!.purchased!.level = level;
+      expect(restoreSave(document)).toBeNull();
+    }
   });
 
   it("counts only simulated slices when depletion interrupts a step", () => {

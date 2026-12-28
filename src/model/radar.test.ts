@@ -58,7 +58,7 @@ const marker = (model: GameModel, id: string) =>
   model.targetMarkers(GAME_AREA).find((entry) => entry.id === id);
 
 describe("radar enemy range", () => {
-  it.each([1, 2, 3, 4])("marks an unseen enemy at level %i within its range alone", (level) => {
+  it.each([1, 2, 3, 4, 5])("marks an unseen enemy at level %i within its range alone", (level) => {
     const game = flying(level);
     const { enemies } = radarRanges(level);
     const near = add(game, enemies);

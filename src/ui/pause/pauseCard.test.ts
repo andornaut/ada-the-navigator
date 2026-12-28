@@ -1465,7 +1465,7 @@ function createControlsStatements() {
 }
 
 describe("Ship card", () => {
-  it.each([2, 4])(
+  it.each([2, 5])(
     "keeps level %s Shield prose and status above HP and restores the Ship row",
     (level) => {
       const { body, pause, root, ship } = cards();
@@ -1496,7 +1496,7 @@ describe("Ship card", () => {
       );
       expect(status).toMatchObject({
         hidden: level === 2,
-        textContent: level === 4 ? "Fully upgraded." : "",
+        textContent: level === 5 ? "Fully upgraded." : "",
       });
       expect(quantity?.textContent).toBe(`8 / ${5 * (level + 1)} HP`);
       expect(focused()).toBe(dismiss);

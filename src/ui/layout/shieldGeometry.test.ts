@@ -10,7 +10,7 @@ describe("approved shield geometry", () => {
   ])(
     "keeps five gaps and independent fills inside one dark rectangle at unit %s density %s",
     (unit, density) => {
-      for (const level of [1, 2, 3]) {
+      for (const level of [1, 2, 3, 4, 5]) {
         const g = shieldRasterGeometry(unit, density, { x: 337.375, y: 310.421875 }, level);
         const bg = g.background,
           m = g.main,

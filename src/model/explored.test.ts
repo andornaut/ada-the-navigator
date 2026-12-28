@@ -78,7 +78,7 @@ describe("explored area", () => {
       { x: 0, y: 0 },
       { x: 3000, y: 0 },
     ]);
-    const charted = [1, 2, 3, 4].map((level) => {
+    const charted = [1, 2, 3, 4, 5].map((level) => {
       const { places } = radarRanges(level);
       expect(insideExplored(places, explored, { x: 1500, y: places - 100 })).toBe(true);
       expect(insideExplored(places, explored, { x: 1500, y: places + 400 })).toBe(false);
@@ -86,7 +86,7 @@ describe("explored area", () => {
     });
     expect(charted).toEqual([...new Set(charted)].sort((a, b) => a - b));
     // The next cells widen the area last read as a fresh read of the whole record would.
-    const { places } = radarRanges(4);
+    const { places } = radarRanges(5);
     const on = recordFlownPath(explored, { x: 3000, y: 0 }, { x: 3500, y: 0 });
     const grown = exploredArea(places, on);
     exploredArea(radarRanges(1).places, on);

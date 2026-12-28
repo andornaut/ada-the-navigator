@@ -366,11 +366,11 @@ it("keeps a separate maximum-level note and clears it when the modal is reused",
   });
   const origin = new fixture.Node() as unknown as HTMLElement;
   detail.open(
-    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 4, { ammo: 120 }),
+    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 5, { ammo: 120 }),
     origin,
   );
   const [subtitle, description, maxed, quantity] = fixture.card.body.children[0]!.children;
-  expect(fixture.card.title.textContent).toBe("Rapid Missile [4]");
+  expect(fixture.card.title.textContent).toBe("Rapid Missile [5]");
   expect(subtitle?.hidden).toBe(true);
   expect(description!.children.map((line) => line.textContent)).toEqual([
     "Fires small missiles quickly.",
