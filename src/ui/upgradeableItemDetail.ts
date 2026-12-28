@@ -47,6 +47,8 @@ export type DetailShieldHealth = Parameters<typeof shieldQuantity>[0] & {
 type DetailContext = {
   readonly ammo?: number | null | undefined;
   readonly includesAmmo?: boolean | undefined;
+  /** The level is for sale and Ada does not have it yet. */
+  readonly offered?: boolean | undefined;
   readonly shieldHealth?: DetailShieldHealth | undefined;
 };
 
@@ -77,7 +79,7 @@ export function upgradeableItemDetail(
       identity,
       level,
       name: weaponName(labels, weapon),
-      ...(level >= max ? { maxed: labels.detailMaxed } : {}),
+      ...(level >= max && !context.offered ? { maxed: labels.detailMaxed } : {}),
       ...(amount ? { amount } : {}),
     };
   }
@@ -100,7 +102,7 @@ export function upgradeableItemDetail(
     identity,
     level,
     name: itemName(catalog, labels, { kind: "track", track }),
-    ...(level >= max ? { maxed: labels.detailMaxed } : {}),
+    ...(level >= max && !context.offered ? { maxed: labels.detailMaxed } : {}),
     ...(track === "shield" && context.shieldHealth
       ? { amount: { value: shieldQuantity(context.shieldHealth) } }
       : {}),

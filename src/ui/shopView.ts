@@ -82,6 +82,7 @@ export function shopItemDetail(
       {
         ammo: owned?.ammo,
         includesAmmo: item.kind === "weapon" && !row.owned,
+        offered: offered !== undefined,
       },
       catalog,
       labels,
@@ -91,7 +92,7 @@ export function shopItemDetail(
     return upgradeableItemDetail(
       { id: item.track, kind: "equipment" },
       offered ?? level.current,
-      { shieldHealth: context?.shieldHealth },
+      { offered: offered !== undefined, shieldHealth: context?.shieldHealth },
       catalog,
       labels,
     );

@@ -647,7 +647,8 @@ applicable.
 Show the offered level for an upgrade offer and the current level for owned
 items elsewhere. Show the level summary when the displayed level has a further
 upgrade. At maximum level, keep the item description and show `detailMaxed`
-("Fully upgraded.") in place of the level summary.
+("Fully upgraded.") in place of the level summary once Ada owns that level. An offer
+for the maximum level shows neither line.
 
 | Equipment     | Level summary                                                          |
 | ------------- | ---------------------------------------------------------------------- |

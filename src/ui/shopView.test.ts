@@ -206,12 +206,9 @@ describe("shop rows on the station view", () => {
       "Each level raises top speed and improves acceleration and turning.",
     ];
     expect(early).toMatchObject({ description, level: 4 });
-    expect(available).toMatchObject({
-      description: description.slice(0, 1),
-      level: 5,
-      maxed: "Fully upgraded.",
-    });
-    expect(retained).toEqual(available);
+    expect(available).toMatchObject({ description: description.slice(0, 1), level: 5 });
+    expect(available).not.toHaveProperty("maxed");
+    expect(retained).toEqual({ ...available, maxed: "Fully upgraded." });
   });
 
   it.each(["multiLaser", "scattershot"] as const)(
@@ -234,7 +231,7 @@ describe("shop rows on the station view", () => {
     },
   );
 
-  it("keeps the offered max-level weapon description and replaces only its level summary", () => {
+  it("keeps the offered max-level weapon description without its level summary", () => {
     const weapon = "multiLaser";
     const economy = newEconomy(ECONOMY);
     economy.ownedWeapons.push(weapon);
@@ -244,11 +241,8 @@ describe("shop rows on the station view", () => {
       CONTENT.labels,
       shopRow(ECONOMY, economy, { kind: "weaponUpgrade", weapon }, 5),
     );
-    expect(detail).toMatchObject({
-      description: ["Fires a fan of 11 laser bolts."],
-      level: 5,
-      maxed: "Fully upgraded.",
-    });
+    expect(detail).toMatchObject({ description: ["Fires a fan of 11 laser bolts."], level: 5 });
+    expect(detail).not.toHaveProperty("maxed");
   });
 
   it("keeps the actual tier and ammunition when inspecting an owned weapon row", () => {
