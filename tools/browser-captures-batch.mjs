@@ -154,6 +154,9 @@ const { materializeHostileStationRegion } = await import(
   new URL("../src/model/hostileStations/materialization/index.ts", import.meta.url)
 );
 
+const { FINAL_UPGRADE_LEVEL } = await import(
+  new URL("../src/data/upgradeLevels.ts", import.meta.url)
+);
 const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -2682,6 +2685,34 @@ export function batchCaptures(ctx) {
   // Missile pressed and every disc disabled, on Sunflower and Phantom at 2 device px per CSS px,
   // each in normal and forced colours. `weapon-selected` takes 1280x720, `weapon-selected-720`
   // 720x360, so each set stays within the run's limit.
+  /** The flight HUD with every upgrade at the last level: the longest Shield bar and most pips. */
+  async function finalLevelHud() {
+    const views = [{ insets: false, viewport: { height: 360, width: 720 } }, NOTCH_INSET_VIEW];
+    await inTurn(views, async ({ insets, viewport }) => {
+      const name = `final-level-hud-${sizeName(insets, viewport)}`;
+      const model = fullRack(6, "multiLaser");
+      const { economy, flight } = model.state;
+      for (const levels of [economy.levels, flight.levels]) {
+        for (const track of ["engine", "radar", "shield", "tractor"]) {
+          levels[track] = FINAL_UPGRADE_LEVEL;
+        }
+        levels.weapons = Object.fromEntries(
+          Object.keys(levels.weapons).map((weapon) => [weapon, FINAL_UPGRADE_LEVEL]),
+        );
+      }
+      flight.shield = shipTuning(ECONOMY, CONTENT, flight.levels).shieldMax;
+      await open(canonical(model, name), { deviceScaleFactor: 2, viewport });
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await ctx.release();
+      const pill = await ctx.page().locator(".ada-controls button.ada-shield").boundingBox();
+      assert.ok(pill, "The Shield pill is laid out");
+      await ctx.pageShot(`${name}.png`);
+      ctx.fixtureFile(`${name}-pill`, "The Shield pill's box in CSS px", JSON.stringify(pill));
+    });
+  }
+
   async function weaponSelected(viewport) {
     await inTurn([1, 6], async (galaxy) => {
       const name = `weapon-selected-${viewport.width}x${viewport.height}-${GALAXY_ID[galaxy]}`;
@@ -10968,6 +10999,7 @@ export function batchCaptures(ctx) {
     "ui-policy": uiPolicy,
     "ui-policy-flight": uiPolicyFlight,
     "story-resize": storyResize,
+    "final-level-hud": finalLevelHud,
     "weapon-selected": () => weaponSelected({ height: 720, width: 1280 }),
     "weapon-selected-720": () => weaponSelected({ height: 360, width: 720 }),
     weapons,
