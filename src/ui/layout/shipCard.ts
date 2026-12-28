@@ -122,16 +122,12 @@ ${UI_SCOPE} .ada-ship-icon{
   height:${units(SHIP_CARD.icon)};
   image-rendering:pixelated
 }
+/* The card's face and row text keep their colours in forced colors, so the glyph does too. */
 ${UI_SCOPE} .ada-ship-icon-ink{
+  forced-color-adjust:none;
   background:${TEXT_TOKENS.label};
   -webkit-mask:var(--icon) center / 100% 100% no-repeat;
   mask:var(--icon) center / 100% 100% no-repeat
-}
-@media (forced-colors: active){
-  ${UI_SCOPE} .ada-ship-icon-ink{
-    background:CanvasText;
-    forced-color-adjust:none
-  }
 }
 ${UI_SCOPE} .ada-ship-row[data-item="equipment:paint"] .ada-ship-icon{
   --ada-ship-swatch-offset:${units(Math.floor(capTop(UI_FONT_FACE, TYPE.body)) - PAINT_SWATCH_INK_TOP)}

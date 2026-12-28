@@ -7601,7 +7601,7 @@ export function batchCaptures(ctx) {
         );
         const disabled = balance === "low";
         const icon = header.locator(".ada-ship-icon");
-        const iconPaint = await icon.evaluate((node) => getComputedStyle(node).backgroundImage);
+        const iconPaint = await icon.evaluate((node) => getComputedStyle(node).maskImage);
         assert.ok(iconPaint.includes(uiIconUrl("icon-shop-shield")));
         if (disabled) {
           await assertBlockedStationAction(page, CONTENT.labels.shopNotEnoughStardust);
