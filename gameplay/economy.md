@@ -453,19 +453,19 @@ The highest level is the galaxy's position plus one, up to the final level, 5.
 
 ### Prices
 
-| Item           | Effect                                                                                                      | Prices            |
-| -------------- | ----------------------------------------------------------------------------------------------------------- | ----------------- |
-| Multi-Laser    | Owned weapon                                                                                                | 400               |
-| Rapid Missile  | Owned weapon                                                                                                | 500               |
-| Heavy Missile  | Owned weapon                                                                                                | 600               |
-| Scattershot    | Owned weapon                                                                                                | 800               |
-| Phaser         | Owned weapon                                                                                                | 1000              |
-| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.                  | See below         |
-| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.                    | See below         |
-| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                                   | See below         |
-| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                                         | See below         |
-| Radar          | Adds 500 units of range for points of interest, and for enemies up to level 4. See [Radar](rules.md#radar). | See below         |
-| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                                | By purchase order |
+| Item           | Effect                                                                                           | Prices            |
+| -------------- | ------------------------------------------------------------------------------------------------ | ----------------- |
+| Multi-Laser    | Owned weapon                                                                                     | 400               |
+| Rapid Missile  | Owned weapon                                                                                     | 500               |
+| Heavy Missile  | Owned weapon                                                                                     | 600               |
+| Scattershot    | Owned weapon                                                                                     | 800               |
+| Phaser         | Owned weapon                                                                                     | 1000              |
+| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.       | See below         |
+| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.         | See below         |
+| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                        | See below         |
+| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                              | See below         |
+| Radar          | Adds 350 units of range for enemies and 500 for points of interest. See [Radar](rules.md#radar). | See below         |
+| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                     | By purchase order |
 
 Every upgrade level costs twice the level before it, for every weapon and
 equipment track: level n costs the level 2 price × 2^(n − 2). Only level 2
@@ -653,7 +653,7 @@ upgrade. At maximum level, keep the item description and show `detailMaxed`
 | Shield        | "Each level adds 5 shield HP."                                         |
 | Engine tuning | "Each level raises top speed and improves acceleration and turning."   |
 | Tractor beam  | "Each level pulls pickups from farther away and draws them in faster." |
-| Radar         | "Each level shows you more of the space around you."                   |
+| Radar         | "Each level spots ships and places from farther away."                 |
 
 | Equipment     | Description                                                       |
 | ------------- | ----------------------------------------------------------------- |

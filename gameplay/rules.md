@@ -2128,22 +2128,22 @@ wrapped displacement.
 | Summons release            |                    2500 | A cued guard's release distance from Ada to the cue point                                                                                                |
 | Simulation radius          |                    2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it                                                                            |
 | Respawn                    |                    2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies                                                                            |
-| Radar, enemies             |  1000 to 2500, by level | Off-screen markers for every enemy, whatever its size, seen or not ([Radar](#radar))                                                                     |
-| Radar, points of interest  |  2500 to 4000, by level | Penny's sensing, the map's reveal and off-screen markers for points of interest, and for required route guards and bosses Ada has seen ([Radar](#radar)) |
+| Radar, enemies             |  1000 to 2400, by level | Off-screen markers for every enemy, whatever its size, seen or not ([Radar](#radar))                                                                     |
+| Radar, points of interest  |  2500 to 4500, by level | Penny's sensing, the map's reveal and off-screen markers for points of interest, and for required route guards and bosses Ada has seen ([Radar](#radar)) |
 
 ## Radar
 
 Radar is an equipment upgrade with five levels ([prices](economy.md#prices)).
-Ada starts with level 1. Each level sets two ranges and raises both by a flat
-500, except that level 5 leaves the enemy range as it is:
+Ada starts with level 1. Each level sets two ranges, and raises the enemy
+range by 350 and the points of interest range by 500:
 
 | Radar level | Enemies (world units) | Points of interest (world units) |
 | ----------: | --------------------: | -------------------------------: |
 |           1 |                  1000 |                             2500 |
-|           2 |                  1500 |                             3000 |
-|           3 |                  2000 |                             3500 |
-|           4 |                  2500 |                             4000 |
-|           5 |                  2500 |                             4500 |
+|           2 |                  1350 |                             3000 |
+|           3 |                  1700 |                             3500 |
+|           4 |                  2050 |                             4000 |
+|           5 |                  2400 |                             4500 |
 
 - **Enemies:** every off-screen enemy within the enemy range has an edge marker,
   whether or not Ada has seen it. The longest range stays below the
