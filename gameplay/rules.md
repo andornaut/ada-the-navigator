@@ -1725,7 +1725,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Rapid Missile | 0.50, 0.425, 0.35, 0.275, 0.20   | 2, 2.50, 3, 3.50, 4                     | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                     |
   | Heavy Missile | 1.50                             | 6, 8, 10, 12, 14                        | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
   | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 13, 15, 17, 19 pellets; range 150                                                   |
-  | Phaser        | 1.50, 1.40, 1.30, 1.20, 1.10     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 12 (radius 6)                                                            |
+  | Phaser        | 1.50, 1.35, 1.20, 1.05, 0.90     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 12 (radius 6)                                                            |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same
