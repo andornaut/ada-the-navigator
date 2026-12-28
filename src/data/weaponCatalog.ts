@@ -179,9 +179,9 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   ],
   rapidMissile: [
     { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },
-    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.4, speedRatio: flies(500) },
-    { ...rapidMissileBase, damageRatio: 3, intervalSeconds: 0.3, speedRatio: flies(550) },
-    { ...rapidMissileBase, damageRatio: 3.5, intervalSeconds: 0.2, speedRatio: flies(600) },
+    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.425, speedRatio: flies(500) },
+    { ...rapidMissileBase, damageRatio: 3, intervalSeconds: 0.35, speedRatio: flies(550) },
+    { ...rapidMissileBase, damageRatio: 3.5, intervalSeconds: 0.275, speedRatio: flies(600) },
     { ...rapidMissileBase, damageRatio: 4, intervalSeconds: 0.2, speedRatio: flies(650) },
   ],
   scattershot: [
