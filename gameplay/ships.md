@@ -509,12 +509,12 @@ An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
 Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
 profile keeps two Scattershot turrets and fills its remaining turret slots with
-Lasers. The profile stream is keyed by route position and ship ID. On every
-capital and named boss, Scattershot turrets take the front-most free turret
-mounts, so they cover Ada when she closes head-on. The flagship carries its own on
-the stern pair, against an Ada who follows it.
-Between equally forward mounts, a Scattershot takes the side opposite the other
-Scattershot.
+Lasers. The profile stream is keyed by route position and ship ID. On an ordinary
+capital, Scattershot turrets take the front-most free turret mounts, so they cover
+Ada when she closes head-on. Between equally forward mounts, a Scattershot takes the
+side opposite the other Scattershot. Bosses carry theirs at the back, against an Ada
+who follows them: Hammer and Crossbow on the rear pair, the flagship on the stern
+pair.
 
 Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 (hull HP column below), in the [boss order](#boss-order). Archie's flagship keeps its own hull. Named bosses use
