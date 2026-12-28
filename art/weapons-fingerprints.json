@@ -43,7 +43,7 @@
     "public/art/cartwheel/manifest.json": "707edc2f6625cba89add0f286b316c1bdcc1ed96f6c0d886834310e3aae5b21b",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
     "public/art/manifest.json": "d102225aaad1d0c15f0ba8b38ced500c7c93b623a07a72cd7d0c452de09a1258",
-    "public/art/needle/manifest.json": "2e559a4b66bd9073ad46274410fe773185d9c6d8623a8178c74ad7f39d5d2b75",
+    "public/art/needle/manifest.json": "887dc4e9d38ff9cfa21241eba485da516e23b8ec54baa1ff2f69992d1bdba8f9",
     "public/art/phantom/manifest.json": "109c15686cac7b2647a618adb7feae9cb6d0b180ff665be88414e1c4dd3ecbf5",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/sunflower/manifest.json": "57b28a9fdbcd1f33c3a5c2b0efb316d83f67c7b095e5be70659b69a59f274fd3",
@@ -53,7 +53,7 @@
     "src/data/enemyDimensions.ts": "cc4490fcae389e71e874d2d683b3363ba9aee0b106f12354b36b8f774fce22d0",
     "src/data/enemyIdentity.ts": "16a8d96959ab4143c042f7b1f970bb457dedc979af4d81ec2536615e76590d17",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
-    "src/data/enemySignatures.ts": "4c09d284f194f87fe671ffcfcbd36e77bbd47c6e6bd8392801ac883b241a1930",
+    "src/data/enemySignatures.ts": "afffba8dedfb12c498dce74661c838dc1ae9880c206f4815790b9dc5195656c9",
     "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
