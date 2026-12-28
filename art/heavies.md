@@ -118,16 +118,16 @@ One top per weapon, the same design on every mount and class, so a turret reads
 its weapon and echoes the player weapon's glyph (`{a}-{t}-top-{i}`). Each class
 draws the tops of the weapons it can hold.
 
-| Weapon         | Top      | Frigate |                Capital                 | Archie |
-| -------------- | -------- | :-----: | :------------------------------------: | :----: |
-| `laser`        | `gun`    |   yes   |                  yes                   |        |
-| `heavyMissile` | `rail`   |   yes   |          Crossbow, Outrigger           |        |
-| `multiLaser`   | `triple` |   yes   | Manta, Crossbow, Broad wing, Outrigger |  yes   |
-| `phaser`       | `dish`   |         |          Crossbow, Broad wing          |        |
-| `rapidMissile` | `pod`    |         |             Hammer, Manta              |        |
-| `scattershot`  | `spread` |         |                  yes                   |        |
-| `chargedLance` | `lance`  |         |                  yes                   |  yes   |
-| `mineLayer`    | `hopper` |         |           positions 5 and 6            |        |
+| Weapon         | Top      | Frigate |           Capital            | Archie |
+| -------------- | -------- | :-----: | :--------------------------: | :----: |
+| `laser`        | `gun`    |   yes   |             yes              |        |
+| `heavyMissile` | `rail`   |   yes   |     Crossbow, Outrigger      |        |
+| `multiLaser`   | `triple` |   yes   | Manta, Broad wing, Outrigger |  yes   |
+| `phaser`       | `dish`   |         |     Crossbow, Broad wing     |        |
+| `rapidMissile` | `pod`    |         |        Hammer, Manta         |        |
+| `scattershot`  | `spread` |         |             yes              |        |
+| `chargedLance` | `lance`  |         |             yes              |  yes   |
+| `mineLayer`    | `hopper` |         |      positions 5 and 6       |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
 two Charged Lances and six Multi-Lasers. His Multi-Laser `triple` is three long
@@ -231,7 +231,8 @@ like the hull frame.
 - `tiers[]` (mount heavies): `positions` (`[1, 2]`, `[3, 4]`, `[5, 6]`) and
   `mounts`, every mount id in fill order mapped to `{ "armed": true }` or `null`
   for a capped plate. Pick the tier whose `positions` holds the galaxy's route
-  position; the ship's own assignment gives each armed mount its weapon.
+  position; the ship's own assignment gives each armed mount its weapon. A
+  mount it gives none, such as Crossbow's `claw-right`, draws its capped plate.
 - `headings[k]`: `index`; `order`, the layer ids for hull heading `k` far to
   near, with `hull` among them; `hardpoints[]` with `id`, `anchor` (the
   projected hardpoint origin at its anchor height, where that hardpoint's base

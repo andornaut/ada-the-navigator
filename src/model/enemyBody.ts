@@ -250,8 +250,8 @@ function heavyOutline(file: HardpointsFile, jets?: JetsFile): EnemyOutline | und
 
 /**
  * The top a hardpoint carries at route `position`, from the tier holding it (a position past the
- * last tier reads the last one): `capped` for a mount the tier leaves unarmed, else the top of the
- * weapon the ship's loadout puts on it, or none when Art draws no top for that weapon.
+ * last tier reads the last one): `capped` for a mount that the tier or the ship's loadout leaves
+ * unarmed, else the top of the loadout's weapon, or none when Art draws no top for that weapon.
  */
 function carriedTop(
   outline: EnemyOutline,
@@ -268,10 +268,10 @@ function carriedTop(
   if (!tier?.mounts.has(id)) {
     return own === null ? null : { aft: false, top: own };
   }
-  if (!tier.mounts.get(id)) {
+  if (!tier.mounts.get(id) || weapon === undefined) {
     return "capped";
   }
-  return (weapon && outline.weaponTops.get(weapon)) || null;
+  return outline.weaponTops.get(weapon) ?? null;
 }
 
 const OUTLINES: Partial<Record<EnemyGeometryKey, EnemyOutline>> = {};

@@ -465,7 +465,7 @@ function mountTier(mounts: WeaponMounts, position: RoutePosition): MountTier {
 
 /**
  * A heavy's weapon hardpoints at a tier: each armed mount, in fill order, at Art's offset, with
- * the ship's loadout weapon on it where it has one.
+ * the ship's loadout weapon on it. A mount the loadout leaves out is unarmed.
  */
 function mountedHardpoints(
   mounts: WeaponMounts,
@@ -475,8 +475,8 @@ function mountedHardpoints(
   weaponLevel: WeaponLevel = 1,
 ): HardpointDefinition[] {
   return mounts.fill.flatMap((id): HardpointDefinition[] => {
-    const weapon = tier.mounts[id] && loadout?.get(id);
-    const mounted = weapon ? armed(weapon) : tier.mounts[id];
+    const weapon = loadout?.get(id);
+    const mounted = tier.mounts[id] && loadout ? weapon && armed(weapon) : tier.mounts[id];
     return mounted
       ? [
           {

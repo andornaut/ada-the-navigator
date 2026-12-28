@@ -384,11 +384,16 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     value.platformWeapon as PlatformWeapon | undefined,
   );
   const hardpoints: unknown[] = value.hardpoints;
+  const ids = new Set(hardpoints.map((part) => (isRecord(part) ? part.id : undefined)));
+  const known = new Set([
+    ...definition.hardpoints.map((part) => part.id),
+    // A boss that since lost a turret keeps the mount's state, which nothing fires or hits.
+    ...(definition.mounts?.fill ?? []),
+  ]);
   return (
-    hardpoints.length === definition.hardpoints.length &&
-    definition.hardpoints.every(
-      (part) => hardpoints.filter((entry) => isRecord(entry) && entry.id === part.id).length === 1,
-    ) &&
+    ids.size === hardpoints.length &&
+    definition.hardpoints.every((part) => ids.has(part.id)) &&
+    [...ids].every((id) => typeof id === "string" && known.has(id)) &&
     hardpoints.every(
       (part) =>
         isRecord(part) &&

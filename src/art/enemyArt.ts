@@ -606,10 +606,10 @@ export function layoutTier(
 }
 
 /**
- * What a hardpoint carries at route `position`: `capped` for a mount the tier leaves unarmed, else
- * its top design (null for none) and whether that top holds the aft aim. An armed mount draws the
- * top of `weapon`, the one the ship's loadout puts on it (art/heavies.md "Weapon tops"), and none
- * without a weapon or when Art draws no top for it; any other hardpoint draws its own top.
+ * What a hardpoint carries at route `position`: `capped` for a mount that the tier or the ship's
+ * loadout leaves unarmed, else its top design (null for none) and whether that top holds the aft
+ * aim. An armed mount draws the top of `weapon`, the one the loadout puts on it (art/heavies.md
+ * "Weapon tops"), and none when Art draws no top for it; any other hardpoint draws its own top.
  */
 export function mountedTop(
   layout: HardpointLayout,
@@ -619,10 +619,10 @@ export function mountedTop(
 ): "capped" | { aft: boolean; top: string | null } {
   const tier = layoutTier(layout, position);
   if (tier?.mounts.has(hardpoint)) {
-    if (!tier.mounts.get(hardpoint)) {
+    if (!tier.mounts.get(hardpoint) || weapon === undefined) {
       return "capped";
     }
-    const drawn = weapon === undefined ? undefined : layout.weaponTops.get(weapon);
+    const drawn = layout.weaponTops.get(weapon);
     return { aft: drawn?.aim === "aft", top: drawn?.top ?? null };
   }
   return { aft: false, top: layout.hardpoints.find((part) => part.id === hardpoint)?.top ?? null };

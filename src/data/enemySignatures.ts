@@ -45,11 +45,12 @@ export const HEAVY_SIGNATURES = {
 
 /**
  * A named capital's fixed turrets and whether Scattershots also take its front-most free mounts.
- * Other active mounts carry Laser.
+ * A mount set to null stays unarmed under its capped plate, which Art draws for the `claw` and
+ * `stern` pairs. Other active mounts carry Laser.
  */
 interface BossTurrets {
   readonly scattershots: boolean;
-  readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
+  readonly turrets: Readonly<Partial<Record<string, EnemyWeapon | null>>>;
 }
 
 /** Named capital turrets in route order. */
@@ -70,9 +71,9 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`3:${NEEDLE_CADENCE.id}`]: {
     scattershots: true,
     turrets: {
+      "claw-left": "heavyMissile",
+      "claw-right": null,
       "weapon-left": "phaser",
-      "weapon-rear-left": "heavyMissile",
-      "weapon-rear-right": "multiLaser",
       "weapon-right": "phaser",
     },
   },
@@ -254,7 +255,7 @@ export function signatureLoadout(
     archetype === "capital"
       ? HEAVY_SIGNATURES.capital[capitalProfile(position, shipId)]
       : HEAVY_SIGNATURES.frigate;
-  const fixed: Readonly<Partial<Record<string, EnemyWeapon>>> = boss?.turrets ?? {
+  const fixed: BossTurrets["turrets"] = boss?.turrets ?? {
     [special.mount]: special.weapon,
   };
   const scattershots = archetype === "capital" && (boss?.scattershots ?? true);
@@ -264,10 +265,12 @@ export function signatureLoadout(
         .slice(0, CAPITAL_SCATTERSHOTS)
     : [];
   return new Map(
-    activeMounts.map((id) => [
-      id,
-      fixed[id] ?? (front.includes(id) ? HEAVY_SIGNATURES.capital.pointDefense : role.remaining),
-    ]),
+    activeMounts
+      .filter((id) => fixed[id] !== null)
+      .map((id) => [
+        id,
+        fixed[id] ?? (front.includes(id) ? HEAVY_SIGNATURES.capital.pointDefense : role.remaining),
+      ]),
   );
 }
 
