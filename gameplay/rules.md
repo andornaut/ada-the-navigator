@@ -1700,8 +1700,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     slower than Laser's at the same level.
   - Rapid Missile: quick straight missiles with a small blast. Levels increase
     its damage, fire rate and missile speed.
-  - Heavy Missile: one slow straight missile with a large blast, at one fire
-    interval at every level. Damage and blast radius rise with level. Rapid Missile remains
+  - Heavy Missile: one slow straight missile with a large blast. Levels increase
+    its damage, blast radius and fire rate. Rapid Missile remains
     faster at every level.
   - Scattershot: the close-range weapon, a shotgun of visual dots across a fixed arc, one
     volley per fire interval. Its range is fixed on every device, and levels add
@@ -1715,7 +1715,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     object it intersects takes one hit at full damage, with its own fixed
     contact effect. Each enemy takes one hull hit at its first eligible contact.
     An armed mine in the beam pops.
-    The beam fires once per fire interval and its damage rises with level.
+    The beam fires once per fire interval, and levels increase its damage and fire rate.
     Normal target eligibility and protection still apply.
 
   | Weapon        | Fire interval, levels 1 to 5 (s) | Damage per hit, levels 1 to 5           | Projectile speed, levels 1 to 5 | Shape and size                                                                          |
@@ -1723,9 +1723,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Laser         | 0.30                             | 1, 1.35, 1.70, 2.05, 2.40               | 450, 500, 550, 600, 650         | Single bolt                                                                             |
   | Multi-Laser   | 0.40                             | 0.80, 0.725, 0.65, 0.575, 0.50 per bolt | 400                             | 3, 5, 7, 9, 11 bolts across ±8°                                                         |
   | Rapid Missile | 0.50, 0.425, 0.35, 0.275, 0.20   | 2, 2.50, 3, 3.50, 4                     | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                     |
-  | Heavy Missile | 1.50                             | 5, 7, 9, 11, 13                         | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
+  | Heavy Missile | 1.50, 1.40, 1.30, 1.20, 1.10     | 5, 7, 9, 11, 13                         | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
   | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 14, 17, 20, 23 pellets; range 150                                                   |
-  | Phaser        | 1.50                             | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 12 (radius 6)                                                            |
+  | Phaser        | 1.50, 1.40, 1.30, 1.20, 1.10     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 12 (radius 6)                                                            |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same

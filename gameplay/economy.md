@@ -634,14 +634,14 @@ originating parent view. The close X, Escape and other supported dismissals
 return to that same origin, preserving the Shop pane and focused row where
 applicable.
 
-| Weapon        | Card lines                                                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Laser         | "Fires one laser bolt at a time." "Each level hits harder and its bolts travel faster."                                                         |
-| Multi-Laser   | "Fires a fan of {count} laser bolts." "Each level adds two bolts."                                                                              |
-| Rapid Missile | "Fires small missiles quickly." "Explodes on impact or after a short distance." "Each level fires faster and hits harder."                      |
-| Heavy Missile | "Fires slowly but hits hard." "Explodes on impact or after a short distance, with a large blast." "Each level hits harder with a bigger blast." |
-| Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds three pellets and fires faster."                                            |
-| Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level hits harder."                                    |
+| Weapon        | Card lines                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Laser         | "Fires one laser bolt at a time." "Each level hits harder and its bolts travel faster."                                                                           |
+| Multi-Laser   | "Fires a fan of {count} laser bolts." "Each level adds two bolts."                                                                                                |
+| Rapid Missile | "Fires small missiles quickly." "Explodes on impact or after a short distance." "Each level fires faster and hits harder."                                        |
+| Heavy Missile | "Fires slowly but hits hard." "Explodes on impact or after a short distance, with a large blast." "Each level fires faster and hits harder, with a bigger blast." |
+| Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds three pellets and fires faster."                                                              |
+| Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level fires faster and hits harder."                                     |
 
 Show the offered level for an upgrade offer and the current level for owned
 items elsewhere. Show the level summary when the displayed level has a further
