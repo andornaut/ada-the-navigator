@@ -1,7 +1,7 @@
 {
   "contract": "cbac6f2ce57a31b3b9950a727ac3dd81dbcec3e9b1ab6654cbc138c6d99d94c9",
   "derivedInputs": {
-    "fleet": "84559985edb0f73b4f5bdf17bdbd209b8d0ed37dc68e00943fea6885a8c2633c"
+    "fleet": "9770af1051e49f7c580465801bba241499a9c7bf14e672476240f93f34bd74dc"
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
@@ -9,7 +9,7 @@
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "53bf15c7fb2882eb0dcefd7a2673f47bff1ce9d37f82963e3e5da6698fa3468d",
     "art/fleet-check.ts": "7c9d829debe144199e7049ba72d00adc87b4b909de26da9f9dcab8a4a6330a70",
-    "art/sources/archie-heavy-packing.json": "030179e28c10e1fee840b47af72c0b04ca2558e1258202854663bd0510f82b6e",
+    "art/sources/archie-heavy-packing.json": "404df1a58753587f65837999a4861204e648d6bbf74da2c11be85d522d24125f",
     "art/tools/capital-tops.ts": "bf872d0acdfc9026eb09e6d52b8f98f44e70070cd1ecd62c8caa1ac46b2a178d",
     "art/tools/core-manifest-seed.ts": "46093e04c78802bdf7c1548bfe37b45f4d5e7f8cd10eae85834992735d0745db",
     "art/tools/crafts.ts": "1f6e6e87491547470931a9b537873054e73dd27fa6fd724765a723316592aefb",
@@ -39,7 +39,7 @@
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "707edc2f6625cba89add0f286b316c1bdcc1ed96f6c0d886834310e3aae5b21b",
-    "public/art/manifest.json": "d102225aaad1d0c15f0ba8b38ced500c7c93b623a07a72cd7d0c452de09a1258",
+    "public/art/manifest.json": "3326eb13218a8b6e3683eea48fa94ed7cbffd81ca031e6889c0d49b7ab96c017",
     "public/art/needle/manifest.json": "887dc4e9d38ff9cfa21241eba485da516e23b8ec54baa1ff2f69992d1bdba8f9",
     "public/art/phantom/manifest.json": "109c15686cac7b2647a618adb7feae9cb6d0b180ff665be88414e1c4dd3ecbf5",
     "public/art/sunflower/manifest.json": "57b28a9fdbcd1f33c3a5c2b0efb316d83f67c7b095e5be70659b69a59f274fd3",
@@ -49,7 +49,7 @@
     "src/data/enemyDimensions.ts": "cc4490fcae389e71e874d2d683b3363ba9aee0b106f12354b36b8f774fce22d0",
     "src/data/enemyIdentity.ts": "16a8d96959ab4143c042f7b1f970bb457dedc979af4d81ec2536615e76590d17",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
-    "src/data/enemySignatures.ts": "afffba8dedfb12c498dce74661c838dc1ae9880c206f4815790b9dc5195656c9",
+    "src/data/enemySignatures.ts": "0c47040c7bf63fa576e6fea96e72a8090972b3336e6165b7a51d831e7b79f980",
     "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32",
@@ -118,11 +118,11 @@
     "public/art/cartwheel/enemies/platformWheel-bases-sheet.svg": "1bfa9a9455a9df4073f6cacd8ca80288c69e65d1026a48915265a90af11d7717",
     "public/art/cartwheel/enemies/platformWheel-hardpoints.json": "3eff423e9843833dfe4e00f0106467c4f5b4972dfd459372c63cfc4be6e56e74",
     "public/art/cartwheel/enemies/platformWheel-sheet.svg": "4539ffb0e880c0e6c1f17ebd5bb755c19830afa31a5964603cc31da518519e25",
-    "public/art/enemies/archie-hardpoints.json": "3b97be6088c3e1166a6ac7e63ff99e83f39d30217d2fd0c520b6d72a5cb2eb3f",
+    "public/art/enemies/archie-hardpoints.json": "03422665065eb4ba2044342fa77cf2f3360ba046b5faf886c8e5305f39cd51cf",
     "public/art/enemies/archie-jets.json": "d82f3b63662184650bf0a7bfc3a2bc307bf9c72423c6c280dc03d3902acd41a0",
     "public/art/enemies/archie-parts-batch-104-1.svg": "81fd7245dcebee79581b00e2653aeed73fd2c0c380afd8451c02f4dea00fe427",
     "public/art/enemies/archie-parts-batch-24-1.svg": "82895b1281e0a2f25debb7fa57e025c1465107e79aff1cc47da8c17cb3a63901",
-    "public/art/enemies/archie-parts-batch-56-1.svg": "bdd8f56c409a169c9d939244186173406de457e33a389097be03f4a0cd1c50ca",
+    "public/art/enemies/archie-parts-batch-56-1.svg": "5bc740462f0316842949e119029b6930377c168267d3c61217ea7155b67dbbd2",
     "public/art/enemies/archie-parts-batch-88-1.svg": "ca42370eba0ed2fe8df92a52c11a226f32bc7e6a487476d3bc7a7fd80ea0b668",
     "public/art/enemies/archie-parts-batch-96-1.svg": "4ed64d2e3c6fa9ed45cb4c25e5a6ab52bb7efe4aad69bf69bae9fc1451e52262",
     "public/art/enemies/archie-sheet-2.svg": "7fedf157e3bd9612142390e155ba61576f737975b7ebb32fcac9f50134c0a644",
