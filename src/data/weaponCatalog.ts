@@ -105,6 +105,7 @@ function scatterRows(first: number, middle: number, last: number) {
 const heavyMissileBase = {
   ...projectile,
   anglesDegrees: [0],
+  intervalSeconds: 1.5,
   projectileKind: "missile",
   rangeWorld: WEAPON_REACH.ada.heavyMissile,
   speedRatio: flies(350),
@@ -148,11 +149,11 @@ const scattershotBase = {
 /** Canonical weapon values; levels change only each weapon's growth dimensions. */
 export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   heavyMissile: [
-    { ...heavyMissileBase, blastRadius: 75, damageRatio: 5, intervalSeconds: 1.5 },
-    { ...heavyMissileBase, blastRadius: 90, damageRatio: 7, intervalSeconds: 1.4 },
-    { ...heavyMissileBase, blastRadius: 105, damageRatio: 9, intervalSeconds: 1.3 },
-    { ...heavyMissileBase, blastRadius: 120, damageRatio: 11, intervalSeconds: 1.2 },
-    { ...heavyMissileBase, blastRadius: 135, damageRatio: 13, intervalSeconds: 1.1 },
+    { ...heavyMissileBase, blastRadius: 75, damageRatio: 6 },
+    { ...heavyMissileBase, blastRadius: 90, damageRatio: 8 },
+    { ...heavyMissileBase, blastRadius: 105, damageRatio: 10 },
+    { ...heavyMissileBase, blastRadius: 120, damageRatio: 12 },
+    { ...heavyMissileBase, blastRadius: 135, damageRatio: 14 },
   ],
   laser: [
     { ...laserBase, damageRatio: 1, speedRatio: flies(450) },
