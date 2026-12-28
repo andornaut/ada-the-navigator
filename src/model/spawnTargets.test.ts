@@ -5,11 +5,12 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { retaliatorVariant } from "../data/enemyIdentity.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import {
   MOVING_ROCK_TOP_SPEED,
   MOVING_ROCKS,
+  movingRockShare,
   SLOT_ROCK_CLUMPS,
   SLOT_ROCK_COMPACT_FROM,
   SLOT_ROCKS_PER_AREA,
@@ -315,11 +316,18 @@ describe("ordinary slot density and moving-rock demand", () => {
     expect(clumped / (clumped + scattered)).toBeLessThan(0.41);
   });
 
+  it("raises the moving share evenly along the route", () => {
+    const route = [...GALAXY_NUMBERS].sort((a, b) => ROUTE_POSITION[a] - ROUTE_POSITION[b]);
+    const shares = [0.5, 0.525, 0.55, 0.575, 0.6, 0.625];
+    route.forEach((galaxy, index) => {
+      expect(movingRockShare(galaxy)).toBeCloseTo(shares[index]!, 9);
+    });
+  });
+
   it.each(GALAXY_NUMBERS)(
-    "budgets galaxy %i movers at 50% of placed ordinary rocks and admits clump movers",
+    "budgets galaxy %i movers at its share of placed ordinary rocks and admits clump movers",
     (galaxy) => {
       const local = spawnRules(galaxy, GALAXY_SIDE);
-      expect(MOVING_ROCKS.share).toBe(0.5);
       const point = Array.from({ length: 16 }, (_, i) => ({
         x: -half + i * local.chunkSize,
         y: 0,
@@ -335,7 +343,7 @@ describe("ordinary slot density and moving-rock demand", () => {
       const expected = chanceRound(
         randomStream(seed, `spawn:moving-rock:${key}:count`),
         (open.rock!.delivered + open[CLUMP_KIND]!.delivered + (open[SPILL_KIND]?.delivered ?? 0)) *
-          0.5,
+          movingRockShare(galaxy),
       );
       expect(expected).toBeGreaterThan(0);
       expect(open["moving-rock"]).toMatchObject({ delivered: expected, requested: expected });

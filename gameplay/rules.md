@@ -685,7 +685,7 @@ them. All values are provisional tuning:
   centre line and clear of both end fades. Marlo and the rocks around them hold
   still while the flow carries Ada past. Marlo stays there until the reunion.
 - Whirlpool currents carry Ada along the local flow even with her engines off.
-  At peak flow, her drift is the peak flow in the table below, at every engine
+  At the centre line, her drift is the peak flow in the table below, at every engine
   level. It falls with the current's strength across its width and ends.
   Within the flowing band, ease changes in drift over about one second.
   Where the local flow reaches zero, remove its contribution immediately.
@@ -702,7 +702,8 @@ them. All values are provisional tuning:
   ([Features at story places](#features-at-story-places)). The Map shows no currents.
 - Currents never move pickups, including the holodisk and placed pickups; the
   tractor beam pulls them as usual.
-- Add the same local flow vector used for Ada's drift to ordinary asteroids, except the rocks around Marlo. Keep the drift separate from their own motion.
+- Add the same local flow vector used for Ada's drift to ordinary asteroids,
+  except the rocks around Marlo. Keep the drift separate from their own motion.
   It builds inside the current and fades after exit, settling about 95% of the
   change in one second. The flow carries a stationary asteroid, speeds up
   downstream motion, slows upstream motion and adds sideways drift to a
@@ -2907,29 +2908,28 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
 Ordinary slot-rock requests per open 3×3-chunk area are in the table below.
 Within each galaxy, the mean target is uniform; clumps make it uneven locally.
 Moving-rock requests are the table's share of the ordinary slot rocks actually
-placed, in every galaxy.
+placed. The share rises by the same step at each route position.
 Count individual rocks in a moving cluster toward that request.
 
-| Galaxy    | Ordinary slot-rock requests per open 3×3-chunk area |
-| --------- | --------------------------------------------------: |
-| Sunflower |                                                  40 |
-| Whirlpool |                                                  44 |
-| Needle    |                                                  48 |
-| Andromeda |                                                  52 |
-| Cartwheel |                                                  56 |
-| Phantom   |                                                  60 |
+| Galaxy    | Ordinary slot-rock requests per open 3×3-chunk area | Moving-rock share |
+| --------- | --------------------------------------------------: | ----------------: |
+| Sunflower |                                                  40 |               50% |
+| Whirlpool |                                                  44 |             52.5% |
+| Needle    |                                                  48 |               55% |
+| Andromeda |                                                  52 |             57.5% |
+| Cartwheel |                                                  56 |               60% |
+| Phantom   |                                                  60 |             62.5% |
 
-| Value     | Setting                                                                   | Used by                    |
-| --------- | ------------------------------------------------------------------------- | -------------------------- |
-| 50%       | Moving-rock request as a share of ordinary slot rocks actually placed     | Moving rocks, every galaxy |
-| 20        | Placement gap from every placed footprint (Ada's diameter), world units   | All spawns                 |
-| 48        | Seeded positions or attempts per slot, feature or clump rock              | Rocks                      |
-| 24        | Anchors a blocked enemy group retries within its cell                     | Enemy groups               |
-| 60        | Escort station offset added to the leader's r, world units                | Escorts                    |
-| 900       | Local admission radius, world units ([Ships](ships.md#ambient-admission)) | Wreck exclusion zone       |
-| 5         | Other size orders replanned when an order drops a rock                    | Slot rocks                 |
-| 7         | Ordinary rocks per chunk at which every chunk uses the smallest variants  | Slot rocks                 |
-| about 6.7 | Current maximum ordinary rocks per chunk                                  | Slot rocks                 |
+| Value     | Setting                                                                   | Used by              |
+| --------- | ------------------------------------------------------------------------- | -------------------- |
+| 20        | Placement gap from every placed footprint (Ada's diameter), world units   | All spawns           |
+| 48        | Seeded positions or attempts per slot, feature or clump rock              | Rocks                |
+| 24        | Anchors a blocked enemy group retries within its cell                     | Enemy groups         |
+| 60        | Escort station offset added to the leader's r, world units                | Escorts              |
+| 900       | Local admission radius, world units ([Ships](ships.md#ambient-admission)) | Wreck exclusion zone |
+| 5         | Other size orders replanned when an order drops a rock                    | Slot rocks           |
+| 7         | Ordinary rocks per chunk at which every chunk uses the smallest variants  | Slot rocks           |
+| about 6.7 | Current maximum ordinary rocks per chunk                                  | Slot rocks           |
 
 Slot-rock, feature and enemy densities are mean counts per open 3x3-chunk area,
 one ninth per chunk. Each of these requests shrinks in a chunk by the share

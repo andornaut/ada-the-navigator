@@ -23,6 +23,7 @@ import {
   type EnemyGroupTargets,
   LATTICE_OCCUPANCY,
   MOVING_ROCKS,
+  movingRockShare,
   SLOT_ROCK_CLUMPS,
   SLOT_ROCK_COMPACT_FROM,
   SLOT_ROCKS_PER_AREA,
@@ -209,7 +210,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
       moving: [
         {
           cluster: MOVING_ROCKS.cluster,
-          density: MOVING_ROCKS.share,
+          density: movingRockShare(galaxy),
           from: ["rock-feature", "rock", SLOT_ROCK_CLUMPS.kind, SLOT_ROCK_CLUMPS.spill],
           fromPlaced: { kinds: ["rock", SLOT_ROCK_CLUMPS.kind, SLOT_ROCK_CLUMPS.spill] },
           kind: MOVING_KIND,

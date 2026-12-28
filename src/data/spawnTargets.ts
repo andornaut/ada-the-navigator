@@ -1,5 +1,6 @@
 import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
+import { ROUTE_POSITION } from "./galaxies.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 /** Ambient enemy group targets per region; frigate and capital groups include escorts. */
@@ -48,8 +49,7 @@ export const SLOT_ROCK_CLUMPS = {
 /**
  * Moving rocks (gameplay/rules.md "Space encounters and feedback"): the share of chosen rocks
  * that lead a cluster, how many placed rocks each leader pulls (equal weight, inclusive) and the
- * farthest a pulled rock's centre lies from the leader's; the share of placed ordinary rocks
- * requested as movers in every galaxy; and each size's speed range in world units per second,
+ * farthest a pulled rock's centre lies from the leader's; and each size's speed range in world units per second,
  * whose top is also that size's cap after a ricochet.
  */
 export const MOVING_ROCKS: {
@@ -58,13 +58,15 @@ export const MOVING_ROCKS: {
     readonly share: number;
     readonly size: readonly [number, number];
   };
-  readonly share: number;
   readonly speed: Readonly<Record<AsteroidSize, readonly [number, number]>>;
 } = {
   cluster: { radius: 300, share: 0.5, size: [1, 3] },
-  share: 0.5,
   speed: { huge: [30, 60], large: [40, 90], medium: [50, 120], small: [60, 150] },
 };
+/** The share of placed ordinary rocks requested as movers, rising along the route. */
+export function movingRockShare(galaxy: GalaxyNumber): number {
+  return 0.5 + 0.025 * (ROUTE_POSITION[galaxy] - 1);
+}
 /** The fastest any rock launches or leaves a ricochet, in world units per second. */
 export const MOVING_ROCK_TOP_SPEED = Math.max(
   ...Object.values(MOVING_ROCKS.speed).map(([, most]) => most),
