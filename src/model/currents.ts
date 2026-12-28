@@ -239,11 +239,6 @@ export function nearestOnCurrent(
   return { arc, distance: nearest, tangent: { x: tangentX, y: tangentY } };
 }
 
-/** Scales world flow to the equipped engine's normal top speed for Ada and asteroid drift. */
-export function currentSpeedScale(normalTop: number): number {
-  return (CURRENTS.peakDrift * normalTop) / CURRENTS.peakFlow;
-}
-
 /** A steady change in current drift settles 95% in one second. */
 export function currentDriftBlend(dt: number): number {
   return -Math.expm1(-3 * dt);

@@ -685,17 +685,16 @@ them. All values are provisional tuning:
   centre line and clear of both end fades. Marlo and the rocks around them hold
   still while the flow carries Ada past. Marlo stays there until the reunion.
 - Whirlpool currents carry Ada along the local flow even with her engines off.
-  At peak flow, her drift is 56.25% of her current engine's normal top speed.
-  Scale drift by the existing current strength across its width and ends.
+  At peak flow, her drift is the peak flow in the table below, at every engine
+  level. It falls with the current's strength across its width and ends.
   Within the flowing band, ease changes in drift over about one second.
   Where the local flow reaches zero, remove its contribution immediately.
   Add drift to Ada's engine motion, so it speeds up downstream travel, slows
   upstream travel and pushes sideways during a crossing. Ada can steer, dock
   and fight in a current.
 - Ada can always leave across a current, including under tow, or steer
-  upstream. At any engine level, peak drift is 56.25% of normal top speed and
-  towing allows 65% of normal top speed, so with a tow she only about holds her
-  place against the centre of a current. Every current ends in open space.
+  upstream. The peak flow is below her slowest top speed, towing included, so she
+  always makes way against the centre of a current. Every current ends in open space.
 - Small enemy craft drift fully. Frigates, capitals, platforms, stations and
   whales do not drift. Inactive retained ships do not drift.
 - Projectiles, missiles and beams ignore currents, so aim stays readable.
@@ -703,18 +702,17 @@ them. All values are provisional tuning:
   ([Features at story places](#features-at-story-places)). The Map shows no currents.
 - Currents never move pickups, including the holodisk and placed pickups; the
   tractor beam pulls them as usual.
-- Add the same local flow vector and engine-level scaling used for Ada's
-  drift to ordinary asteroids, except the rocks around Marlo. Keep the drift separate from their own motion.
+- Add the same local flow vector used for Ada's drift to ordinary asteroids, except the rocks around Marlo. Keep the drift separate from their own motion.
   It builds inside the current and fades after exit, settling about 95% of the
   change in one second. The flow carries a stationary asteroid, speeds up
   downstream motion, slows upstream motion and adds sideways drift to a
-  crossing. River debris gains the scaled local push along its centre-line route.
+  crossing. River debris gains the local push along its centre-line route.
 - Whirlpool's floating station pieces take weapon damage and can be destroyed.
   Give each piece the HP of a similar-sized ordinary asteroid and keep its
   normal hazard collision while intact. A piece Ada destroys gives no reward and
   stays gone for that flight, Continue included. A new flight has it again.
-- A debris river follows its current's centre line at a base speed of 105
-  world units per second plus the local push. At the downstream end, each piece
+- A debris river follows its current's centre line at the peak flow
+  speed plus the local push. At the downstream end, each piece
   coasts along the exit
   tangent with its solid silhouette and normal collision. Recycle the piece
   only once its full bounds are outside the view and its margin. A recycled
@@ -731,11 +729,10 @@ All values are provisional tuning:
 | ------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------- |
 | 3000 to 8000  | Current length, world units                                                                                | Current path                |
 | 300 to 500    | Current width, world units                                                                                 | Current path                |
-| 105           | Peak flow at the centre line, world units per second                                                       | Flow; pushing against it    |
+| 100           | Peak flow at the centre line, world units per second, at every engine level                                | Everything a current moves  |
 | 600           | End fade length at each end, world units                                                                   | Flow                        |
 | about a tenth | Share of open space covered by currents                                                                    | Placement                   |
 | 800           | Clearance from stations, story destinations except Marlo, landmarks and quantum jump arrivals, world units | Placement                   |
-| 56.25%        | Peak drift as a share of Ada’s current engine top speed                                                    | Ada and ordinary asteroids  |
 | about 114     | Slowest top speed, towing included, world units per second                                                 | Reference for the peak flow |
 | about a third | Share of currents that carry a debris river                                                                | Debris rivers               |
 

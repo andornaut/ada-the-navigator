@@ -5,6 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY, type UpgradeWeapon } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
+import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -726,7 +727,10 @@ describe("economy save", () => {
   it.each([
     ["negative Stardust", (save: GameState) => (save.economy.stardust = -1)],
     ["fractional Stardust", (save: GameState) => (save.economy.stardust = 1.5)],
-    ["a level past the last", (save: GameState) => (save.economy.levels.tractor = 5)],
+    [
+      "a level past the last",
+      (save: GameState) => (save.economy.levels.tractor = FINAL_UPGRADE_LEVEL + 1),
+    ],
     ["a level below the base", (save: GameState) => (save.economy.levels.shield = 0)],
     ["an unknown paint", (save: GameState) => save.economy.paints.push("gold")],
     ["a paint not owned", (save: GameState) => (save.economy.paint = "iris")],

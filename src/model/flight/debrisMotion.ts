@@ -127,7 +127,6 @@ function moveRiverRock(
   motion: DebrisMotion,
   content: GameContent,
   world: WorldContext,
-  currentScale: number,
   dt: number,
   events: FlightEvent[],
   flight: FlightState,
@@ -154,8 +153,7 @@ function moveRiverRock(
   // then advance normally, including on the slice that crosses the downstream end.
   const fromDistance =
     river.distance ?? modulo(current.length, river.arc + CURRENTS.peakFlow * (flight.time - dt));
-  const speed =
-    CURRENTS.peakFlow + CURRENTS.peakFlow * flowFraction(current, fromDistance, 0) * currentScale;
+  const speed = CURRENTS.peakFlow * (1 + flowFraction(current, fromDistance, 0));
   const distance = fromDistance + speed * dt;
   const from = { x: object.x, y: object.y };
   placeRiverRock(current, distance, object, distance < current.length ? speed : CURRENTS.peakFlow);
@@ -238,7 +236,6 @@ function rockCurrentDrift(
   world: WorldContext,
   galaxy: FlightState["galaxy"],
   rock: SpaceObject,
-  scale: number,
   dt: number,
 ): Vec | undefined {
   const flow = worldFlowAt(world, galaxy, rock);
@@ -251,8 +248,8 @@ function rockCurrentDrift(
   const x = previous?.x ?? 0;
   const y = previous?.y ?? 0;
   const drift = {
-    x: x + (flow.x * scale - x) * blend,
-    y: y + (flow.y * scale - y) * blend,
+    x: x + (flow.x - x) * blend,
+    y: y + (flow.y - y) * blend,
   };
   if (still && Math.hypot(drift.x, drift.y) < 0.001) {
     rockCurrentDrifts.delete(rock);
@@ -272,14 +269,13 @@ export function moveDebris(
   dt: number,
   events: FlightEvent[],
   flight: FlightState,
-  currentScale: number,
 ): void {
   const world = flightWorldContext(flight);
   const hasCurrent = CURRENTS.galaxies.includes(flight.galaxy);
   let exclusionZones: { area: Vec; radius: number }[] | undefined;
   for (const object of flight.objects) {
     if (object.river) {
-      moveRiverRock(motion, content, world, currentScale, dt, events, flight, object);
+      moveRiverRock(motion, content, world, dt, events, flight, object);
       continue;
     }
     if (object.orbit && object.kind === "rock") {
@@ -296,9 +292,7 @@ export function moveDebris(
     }
     const rock = passableRock(object);
     const drift =
-      rock && hasCurrent
-        ? rockCurrentDrift(world, flight.galaxy, object, currentScale, dt)
-        : undefined;
+      rock && hasCurrent ? rockCurrentDrift(world, flight.galaxy, object, dt) : undefined;
     if (!moving && !drift) {
       continue;
     }

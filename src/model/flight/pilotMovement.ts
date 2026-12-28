@@ -4,7 +4,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { reflectDirection } from "../asteroids.ts";
-import { currentDriftBlend, currentSpeedScale, worldFlowAt } from "../currents.ts";
+import { currentDriftBlend, worldFlowAt } from "../currents.ts";
 import { needleRims } from "../needle/contact/index.ts";
 import { stepShipMotion, turnToward } from "../shipPhysics.ts";
 import type { FlightEvent, FlightInput, FlightState, SpaceObject } from "../types.ts";
@@ -30,7 +30,7 @@ const movementHeadings = new WeakMap<FlightState, Vec>();
 /** Current drift is transient and separate from the engine velocity and heading. */
 const currentDrifts = new WeakMap<FlightState, Vec>();
 
-function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): Vec {
+function pilotCurrentDrift(flight: FlightState, dt: number): Vec {
   const flow = worldFlowAt(flightWorldContext(flight), flight.galaxy, flight.player);
   if (flow.x === 0 && flow.y === 0) {
     currentDrifts.delete(flight);
@@ -38,13 +38,12 @@ function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): 
   }
 
   const previous = currentDrifts.get(flight);
-  const scale = currentSpeedScale(normalTop);
   const blend = currentDriftBlend(dt);
   const x = previous?.x ?? 0;
   const y = previous?.y ?? 0;
   const drift = {
-    x: x + (flow.x * scale - x) * blend,
-    y: y + (flow.y * scale - y) * blend,
+    x: x + (flow.x - x) * blend,
+    y: y + (flow.y - y) * blend,
   };
   currentDrifts.set(flight, drift);
   return drift;
@@ -148,7 +147,7 @@ export function movePilot(
     needleRims(flight),
   );
   // A current's flow adds drift outside Ada's physics and speed cap.
-  const drift = pilotCurrentDrift(flight, normalPhysics.maxSpeed, dt);
+  const drift = pilotCurrentDrift(flight, dt);
   const travel = { x: flight.velocity.x + drift.x, y: flight.velocity.y + drift.y };
   const steps = Math.max(1, Math.ceil((magnitude(travel) * dt) / 4));
   for (let i = 0; i < steps; i++) {

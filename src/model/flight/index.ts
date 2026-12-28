@@ -11,7 +11,6 @@ import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM } from "../../data/weaponCatalog.ts";
 import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
-import { currentSpeedScale } from "../currents.ts";
 import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { onScreen } from "../viewport.ts";
@@ -961,7 +960,6 @@ export function stepFlight(
   clearLocalGuardSummons(admitEnemy, flight);
   const ship = shipTuning(ECONOMY, content, flight.levels);
   const criticalShield = ship.shieldMax * 0.1;
-  const currentScale = currentSpeedScale(ship.physics.maxSpeed);
   const viewportWidth = input.viewportWidth ?? SCREEN.width;
   const viewport = {
     ...(input.safeArea ? { safeArea: input.safeArea } : {}),
@@ -986,7 +984,7 @@ export function stepFlight(
       input.pointsOfInterest ?? [],
       flight,
     );
-    moveDebris(debrisMotion, content, slice, events, flight, currentScale);
+    moveDebris(debrisMotion, content, slice, events, flight);
     const playerBeforeMove = movePilot(
       pilotScenery,
       content,

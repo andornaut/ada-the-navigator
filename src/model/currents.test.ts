@@ -106,11 +106,11 @@ describe("space currents", () => {
     }
   });
 
-  it("flow 105 at the centre line, fade to zero at the edges and over each end", () => {
+  it("flow at their peak at the centre line, fade to zero at the edges and over each end", () => {
     const current = currents.find((entry) => entry.length > 3500)!;
     const { point, tangent } = middle(current);
     const flow = flowAt(3, point);
-    expect(speed(flow)).toBeCloseTo(105, 6);
+    expect(speed(flow)).toBeCloseTo(CURRENTS.peakFlow, 6);
     expect(flow.x * tangent.x + flow.y * tangent.y).toBeCloseTo(CURRENTS.peakFlow, 6);
     const edge = {
       x: point.x - tangent.y * (current.width / 2 + 1),
@@ -237,7 +237,7 @@ describe("space currents", () => {
         const flight = emptyFlight(point);
         flight.levels = { ...flight.levels, engine };
         stopPilot(flight);
-        const peak = normalTop(flight) * 0.5625;
+        const peak = CURRENTS.peakFlow;
         const first = tick(flight);
         expect(speed(first)).toBeGreaterThan(0);
         expect(speed(first)).toBeLessThan(peak * 0.1);
@@ -255,8 +255,7 @@ describe("space currents", () => {
         const next = tick(flight);
         const blend = -Math.expm1(-3 * dt);
         for (const axis of ["x", "y"] as const) {
-          const target = (local[axis] / CURRENTS.peakFlow) * peak;
-          expect(next[axis]).toBeCloseTo(warm[axis] + (target - warm[axis]) * blend, 6);
+          expect(next[axis]).toBeCloseTo(warm[axis] + (local[axis] - warm[axis]) * blend, 6);
         }
         expect(nearestOnCurrent(current, flight.player).arc).toBeGreaterThan(current.length / 2);
         expect(flight.velocity).toEqual({ x: 0, y: 0 });
@@ -275,8 +274,8 @@ describe("space currents", () => {
         flight.facing = move;
         const drift = tick(flight, move);
         expect(dot(flight.velocity, move)).toBeCloseTo(top, 6);
-        expect(dot(drift, tangent)).toBeGreaterThan(top * 0.5);
-        expect(dot(drift, tangent)).toBeLessThanOrEqual(top * 0.5625 + 1e-6);
+        expect(dot(drift, tangent)).toBeGreaterThan(CURRENTS.peakFlow * 0.85);
+        expect(dot(drift, tangent)).toBeLessThanOrEqual(CURRENTS.peakFlow + 1e-6);
         expect(Math.abs(dot(drift, normal))).toBeLessThan(top * 0.01);
       }
     });
@@ -292,7 +291,7 @@ describe("space currents", () => {
         tick(flight);
       }
       const later = speed(tick(flight));
-      expect(initial).toBeGreaterThan(normalTop(flight) * 0.08);
+      expect(initial).toBeGreaterThan(CURRENTS.peakFlow * 0.14);
       expect(later).toBeGreaterThan(0);
       expect(later).toBeLessThan(initial * 0.8);
       const { arc } = nearestOnCurrent(current, flight.player);
@@ -356,14 +355,24 @@ describe("space currents", () => {
       expect((flight.player.y - outside.y) / dt).toBeCloseTo(flight.velocity.y, 6);
     });
 
-    it("keeps normal-engine drift under tow until Ada steers clear", () => {
+    it("lets Ada make way upstream at the centre with the slowest engine, towing", () => {
+      const flight = emptyFlight(point);
+      flight.tow = { x: point.x + tangent.x * 40, y: point.y + tangent.y * 40 };
+      const upstream = { x: -tangent.x, y: -tangent.y };
+      for (let frame = 0; frame < 180; frame++) {
+        tick(flight, upstream);
+      }
+      expect(dot(flight.velocity, upstream)).toBeGreaterThan(CURRENTS.peakFlow + 5);
+    });
+
+    it("keeps the full drift under tow until Ada steers clear", () => {
       const flight = emptyFlight(point);
       flight.tow = { x: point.x - tangent.x * 40, y: point.y - tangent.y * 40 };
       const top = normalTop(flight);
       for (let frame = 0; frame < 60; frame++) {
         tick(flight);
       }
-      expect(speed(tick(flight))).toBeCloseTo(top * 0.5625, -1);
+      expect(speed(tick(flight))).toBeCloseTo(CURRENTS.peakFlow, -1);
       let outside = false;
       for (let frame = 0; frame < 360 && !outside; frame++) {
         const along = nearestOnCurrent(current, flight.player).tangent;

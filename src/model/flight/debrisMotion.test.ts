@@ -6,14 +6,7 @@ import type { Vec } from "../../data/types.ts";
 import { fromScreen } from "../../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launch.ts";
-import {
-  currentsNear,
-  currentSpeedScale,
-  flowAt,
-  inCurrent,
-  pointOnCurrent,
-  worldCurrentsNear,
-} from "../currents.ts";
+import { currentsNear, flowAt, inCurrent, pointOnCurrent, worldCurrentsNear } from "../currents.ts";
 import {
   debrisFrameOf,
   debrisPieceIndex,
@@ -52,7 +45,7 @@ function fixture(distance: number, player: Vec) {
   flight.player = player;
   const bump = vi.fn();
   const events: FlightEvent[] = [];
-  const step = (dt: number, scale = 0) => {
+  const step = (dt: number) => {
     flight.time += dt;
     moveDebris(
       {
@@ -64,7 +57,6 @@ function fixture(distance: number, player: Vec) {
       dt,
       events,
       flight,
-      scale,
     );
   };
   return { bump, events, flight, rock, step };
@@ -75,11 +67,12 @@ describe("Whirlpool river exits", () => {
     const player = along(exit.point, { x: -exit.tangent.y, y: exit.tangent.x }, 85);
     const { rock, step } = fixture(current.length - 1, player);
     const original = debrisSilhouette(3, rock);
+    // The fading local push adds under a hundredth of a unit this close to the end.
     step(5 / speed);
     const expected = along(exit.point, exit.tangent, 4);
-    expect(rock.x).toBeCloseTo(expected.x, 9);
-    expect(rock.y).toBeCloseTo(expected.y, 9);
-    expect(rock.river?.distance).toBeCloseTo(current.length + 4, 9);
+    expect(rock.x).toBeCloseTo(expected.x, 1);
+    expect(rock.y).toBeCloseTo(expected.y, 1);
+    expect(rock.river?.distance).toBeCloseTo(current.length + 4, 1);
     expect(rock.hp).toBe(3);
     expect(debrisSilhouette(3, rock)).toBe(original);
   });
@@ -136,7 +129,7 @@ describe("Whirlpool river exits", () => {
     const { rock, step } = fixture(current.length - 1, exit.point);
     delete rock.river!.distance;
     step(5 / speed);
-    expect(rock.river?.distance).toBeCloseTo(current.length + 4, 9);
+    expect(rock.river?.distance).toBeCloseTo(current.length + 4, 1);
   });
 });
 
@@ -144,19 +137,18 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
   const middle = current.length / 2;
   const { point, tangent } = pointOnCurrent(current, middle);
   const normal = { x: -tangent.y, y: tangent.x };
-  const scale = currentSpeedScale(400);
   const dt = 1 / 60;
   const far = along(point, normal, 900);
 
   it("advances debris on the centre line at the baseline speed plus the local current", () => {
     const { rock, step } = fixture(middle, far);
-    step(dt, scale);
-    const travelled = (speed + 225) * dt;
+    step(dt);
+    const travelled = speed * 2 * dt;
     const expected = pointOnCurrent(current, middle + travelled).point;
     expect(rock.river?.distance).toBeCloseTo(middle + travelled, 10);
     expect(rock.x).toBeCloseTo(expected.x, 10);
     expect(rock.y).toBeCloseTo(expected.y, 10);
-    expect(Math.hypot(rock.velocity!.x, rock.velocity!.y)).toBeCloseTo(speed + 225, 10);
+    expect(Math.hypot(rock.velocity!.x, rock.velocity!.y)).toBeCloseTo(speed * 2, 10);
   });
 
   it.each([
@@ -184,13 +176,12 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
       const flow = flowAt(3, at);
       expect(Math.hypot(flow.x, flow.y)).toBeGreaterThan(0);
       if (mode === "stationary") {
-        // The same 56.25% of engine top speed that Ada approaches at this strength.
-        expect(Math.hypot(flow.x * scale, flow.y * scale)).toBeCloseTo(225, 9);
+        expect(Math.hypot(flow.x, flow.y)).toBeCloseTo(speed, 9);
       }
-      step(dt, scale);
+      step(dt);
       const first = -Math.expm1(-3 * dt);
-      expect(rock.x).toBeCloseTo(at.x + (velocity.x + flow.x * scale * first) * dt, 9);
-      expect(rock.y).toBeCloseTo(at.y + (velocity.y + flow.y * scale * first) * dt, 9);
+      expect(rock.x).toBeCloseTo(at.x + (velocity.x + flow.x * first) * dt, 9);
+      expect(rock.y).toBeCloseTo(at.y + (velocity.y + flow.y * first) * dt, 9);
       expect(rock.velocity).toEqual(mode === "stationary" ? undefined : velocity);
     },
   );
@@ -213,7 +204,7 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
       flight.objects = [rock];
       const tick = () => {
         const { x, y } = rock;
-        step(dt, scale);
+        step(dt);
         expect(rock.velocity).toEqual(velocity);
         return { x: (rock.x - x) / dt - velocity.x, y: (rock.y - y) / dt - velocity.y };
       };
@@ -250,7 +241,7 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
     };
     flight.objects = [rock];
     expect(flowAt(3, rock)).toEqual({ x: 0, y: 0 });
-    step(dt, scale);
+    step(dt);
     expect(rock.x).toBeCloseTo(at.x + velocity.x * dt, 9);
     expect(rock.y).toBeCloseTo(at.y + velocity.y * dt, 9);
     expect(rock.velocity).toEqual(velocity);
