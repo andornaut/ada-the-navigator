@@ -275,7 +275,7 @@ describe("Phantom full route", () => {
     expect(model.bossHud()).toMatchObject(surrenderHud);
     expect(model.state.economy.stardust).toBe(before + 100);
     hitEnemy(model, resumed, definition.hp * 2);
-    expect(resumed.hp).toBe(16);
+    expect(resumed.hp).toBe(14);
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
     hear("archie", "All right. Take the disk.");

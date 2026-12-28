@@ -1,7 +1,7 @@
 {
   "contract": "cbac6f2ce57a31b3b9950a727ac3dd81dbcec3e9b1ab6654cbc138c6d99d94c9",
   "derivedInputs": {
-    "fleet": "84559985edb0f73b4f5bdf17bdbd209b8d0ed37dc68e00943fea6885a8c2633c"
+    "fleet": "df9c46dc45f1d90a7d635583908c3663faf42f31c0f6103f4b4a358fb8897345"
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
@@ -40,16 +40,16 @@
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "707edc2f6625cba89add0f286b316c1bdcc1ed96f6c0d886834310e3aae5b21b",
     "public/art/manifest.json": "d102225aaad1d0c15f0ba8b38ced500c7c93b623a07a72cd7d0c452de09a1258",
-    "public/art/needle/manifest.json": "887dc4e9d38ff9cfa21241eba485da516e23b8ec54baa1ff2f69992d1bdba8f9",
+    "public/art/needle/manifest.json": "2e559a4b66bd9073ad46274410fe773185d9c6d8623a8178c74ad7f39d5d2b75",
     "public/art/phantom/manifest.json": "109c15686cac7b2647a618adb7feae9cb6d0b180ff665be88414e1c4dd3ecbf5",
     "public/art/sunflower/manifest.json": "57b28a9fdbcd1f33c3a5c2b0efb316d83f67c7b095e5be70659b69a59f274fd3",
     "public/art/whirlpool/manifest.json": "5e3594bb0194d9e98865f3f37fad375410e54cf6f1534e993238082824c9bb02",
     "src/data/capitalBosses.ts": "4b0527b5959baeec01c31b66e33c056289ffda1e2107011f20afb23300a3091d",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
     "src/data/enemyDimensions.ts": "cc4490fcae389e71e874d2d683b3363ba9aee0b106f12354b36b8f774fce22d0",
-    "src/data/enemyIdentity.ts": "d82fe6eda073b9a24e272a09d6408ee4a307a0e5b8ecd4e1263e0f9030594244",
+    "src/data/enemyIdentity.ts": "16a8d96959ab4143c042f7b1f970bb457dedc979af4d81ec2536615e76590d17",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
-    "src/data/enemySignatures.ts": "952d81804591ffeeb3f4b13e69d32d60ba0fd2efaa4796d2693d6fa044a28049",
+    "src/data/enemySignatures.ts": "4c09d284f194f87fe671ffcfcbd36e77bbd47c6e6bd8392801ac883b241a1930",
     "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32",
@@ -138,7 +138,7 @@
     "public/art/enemies/fleetCapital-sheet-1.svg": "9dd15fca654ac876cbd43166dffaf5eb5210a5301b9a65fd2b4af24f1284725d",
     "public/art/enemies/fleetCapitalBroad-hardpoints.json": "b57da332dda764bb7b342c619a0dd4d1309bfb0c8447dd9650f6227831082a47",
     "public/art/enemies/fleetCapitalBroad-jets.json": "b0e541bb430cd4f725f0559f119d386f7492c4023e60e8983b08544ea7c7aa78",
-    "public/art/enemies/fleetCapitalCrossbow-hardpoints.json": "17e74d568f0ce081c8c058a5f3c87ef312ea1f073097885d8c3574a3b8a601cb",
+    "public/art/enemies/fleetCapitalCrossbow-hardpoints.json": "320635474b8a5c9bbd7181caecd06ec3642e036fc6a993f13159831735a37b69",
     "public/art/enemies/fleetCapitalCrossbow-jets.json": "2acaf78197631e6d4e726ab2d8a39409961f3c794b6d19539677bff27242c9fa",
     "public/art/enemies/fleetCapitalForked-hardpoints.json": "9b4c55b8adc31bbd2831affa303e46b15a1116d9e31548e143ecca260b115ec3",
     "public/art/enemies/fleetCapitalForked-jets.json": "492bd873091b4c79954d614b524d2ed62a03f3785d8dac18cb642d8efb5d3c19",
@@ -192,7 +192,7 @@
     "public/art/enemies/hostileStationCoral-hardpoints.json": "020a32aa95fa35eb54519031e1e1d33c1f1f856ae5821dd64f0f76bdcc1f30fa",
     "public/art/enemies/hostileStationCoral-sheet.svg": "0b7b9fb0afd7c2b1389fc14cfd68214f2e964f2cd43ef361a5b99e62a2f16c1b",
     "public/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg": "9611a296f8c779cc2144cebc95d94602c55783883159789919f9eaad26c12fc0",
-    "public/art/needle/enemies/fleetCapitalCrossbow-parts-40-sheet.svg": "ceccb10cad9d887abdec08971ba1d1c28899a673089eca3561a9cd2432ebe752",
+    "public/art/needle/enemies/fleetCapitalCrossbow-parts-40-sheet.svg": "ed5a60da528674a32ad538ced8f0bf4725a0a3058731de640a7d97945b164e6b",
     "public/art/needle/enemies/fleetCapitalCrossbow-parts-48-sheet.svg": "7aa9e4fe53d20167abf46fb46753c4722a0de929649f99b0bbae903cf07ecf8c",
     "public/art/needle/enemies/fleetCapitalCrossbow-parts-56-sheet.svg": "203d584e7a7657015eaa19671587c97256292b8f66ffe1ce663088e1b8701584",
     "public/art/needle/enemies/fleetCapitalCrossbow-parts-72-sheet.svg": "04d259d801af5e9386dc53d01d21d68df8eaa2112d5e1ce3722236e4408170f6",
