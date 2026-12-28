@@ -1833,7 +1833,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   weapons take everywhere they are listed (shop weapon and ammunition rows and
   the Ship card); only owned
   weapons show an icon. Each icon shows its weapon's level as pips beneath the glyph:
-  none at level 1, then two, three or four. The ring keeps the same colour at every level.
+  none at level 1, then two, three or four; level 5 shows one gold star instead. The ring keeps the same colour at every level.
   Switching preserves
   ownership of the other weapons. In flight, Ada can immediately switch to Laser
   or any owned weapon with ammo, including in combat and between consecutive taps.

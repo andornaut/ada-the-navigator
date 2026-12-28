@@ -75,9 +75,9 @@ specifications.
 - The build fails when a light field gives the ink outline too little contrast, or when a backdrop
   layer passes its contrast cap. Phantom's dark field has no outline floor
   ([galaxies](../../art/galaxies.md), [backdrop](../../art/backdrop.md#contrast-caps)).
-- Level pips and item notices use the same tier colours: blue at level 2, purple at 3 and 4. The
-  number of pips, or the notice's text, gives the level, so it does not rely on colour alone. Ada's
-  jets have their own colours (ada-0198, [weapon level](../../art/controls.md#weapon-level),
+- Level pips and item notices use the same tier colours: blue at level 2, purple at 3 and 4,
+  gold at 5, where one star replaces the pips. The mark, or the notice's text, gives the level, so it does not rely on colour alone. Ada's
+  jets have their own colours (ada-0198, ada-0872, [weapon level](../../art/controls.md#weapon-level),
   [ship](../../art/ship.md)).
 - The look of an impact depends on the weapon that fired, not on its level, damage or radius. A
   missile's explosion scales with its blast (ada-0200,

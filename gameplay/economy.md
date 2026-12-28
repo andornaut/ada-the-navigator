@@ -517,7 +517,8 @@ and shake. Reduced motion uses the label flash alone. Locked ammo shows
 “Requires {weapon}”. Owned and In use rows keep their normal look.
 
 Weapon and equipment upgrade rows show the offered level as “Level {n}” and
-display its level pips along the bottom of the item icon. Weapon rows use the
+display its level mark along the bottom of the item icon: pips at levels 2 to 4,
+one gold star at level 5. Weapon rows use the
 plain weapon name at every level. The engine row is named “Engine”. An offer
 for Ada to upgrade from level 1 to level 2 reads “Level 2” and shows two pips,
 even when Ada cannot buy it yet. A purchased slot shows the level it sold until
