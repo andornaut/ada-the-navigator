@@ -1705,7 +1705,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     faster at every level.
   - Scattershot: the close-range weapon, a shotgun of visual dots across a fixed arc, one
     volley per fire interval. Its range is fixed on every device, and levels add
-    three dots per level. Up
+    two dots per level. Up
     close every dot hits; toward its range the spread covers more area but fewer
     dots hit. Each pellet deals one damage, and the interval between volleys
     decreases per level. Dots do not apply
@@ -1724,7 +1724,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Multi-Laser   | 0.40                             | 0.80, 0.725, 0.65, 0.575, 0.50 per bolt | 400                             | 3, 5, 7, 9, 11 bolts across ±8°                                                         |
   | Rapid Missile | 0.50, 0.425, 0.35, 0.275, 0.20   | 2, 2.50, 3, 3.50, 4                     | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                     |
   | Heavy Missile | 1.50                             | 6, 8, 10, 12, 14                        | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
-  | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 14, 17, 20, 23 pellets; range 150                                                   |
+  | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 13, 15, 17, 19 pellets; range 150                                                   |
   | Phaser        | 1.50, 1.40, 1.30, 1.20, 1.10     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 12 (radius 6)                                                            |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
@@ -1819,10 +1819,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ------------- | ---------------------------------------------- | ----------- |
   | 60 ms         | Gap between the three rows of a volley         | Scattershot |
   | 7 / 3 / 1     | Pellets in rows one to three at level 1        | Scattershot |
-  | 9 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
-  | 11 / 4 / 2    | Pellets in rows one to three at level 3        | Scattershot |
-  | 13 / 5 / 2    | Pellets in rows one to three at level 4        | Scattershot |
-  | 15 / 6 / 2    | Pellets in rows one to three at level 5        | Scattershot |
+  | 8 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
+  | 9 / 4 / 2     | Pellets in rows one to three at level 3        | Scattershot |
+  | 11 / 4 / 2    | Pellets in rows one to three at level 4        | Scattershot |
+  | 12 / 5 / 2    | Pellets in rows one to three at level 5        | Scattershot |
   | ±30° and ±15° | Spread of the first and second rows            | Scattershot |
   | ±4°           | Spread of the third row from level 3 on        | Scattershot |
   | 150           | Pellet travel, weapon-relative world units     | Scattershot |

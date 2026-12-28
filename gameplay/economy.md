@@ -640,7 +640,7 @@ applicable.
 | Multi-Laser   | "Fires a fan of {count} laser bolts." "Each level adds two bolts."                                                                              |
 | Rapid Missile | "Fires small missiles quickly." "Explodes on impact or after a short distance." "Each level fires faster and hits harder."                      |
 | Heavy Missile | "Fires slowly but hits hard." "Explodes on impact or after a short distance, with a large blast." "Each level hits harder with a bigger blast." |
-| Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds three pellets and fires faster."                                            |
+| Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds two pellets and fires faster."                                              |
 | Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level fires faster and hits harder."                   |
 
 Show the offered level for an upgrade offer and the current level for owned
