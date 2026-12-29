@@ -14,6 +14,7 @@ import {
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { UNLISTED_COLOURS } from "../src/data/uiColours.ts";
+import { CHARTING_RADIUS } from "../src/data/world.ts";
 import { toScreen } from "../src/lib/vector.ts";
 import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
@@ -7867,6 +7868,17 @@ export function batchCaptures(ctx) {
     };
   }
 
+  // The faint buoys on the charting circle, with Ada crossing it in each galaxy.
+  async function chartingBuoys() {
+    await inTurn(ALL, async (galaxy) => {
+      const model = flightModel(galaxy);
+      const { flight } = model.state;
+      flight.player = { x: CHARTING_RADIUS * Math.SQRT1_2, y: CHARTING_RADIUS * Math.SQRT1_2 };
+      withoutEnemies(flight);
+      await still(`charting-buoys-${galaxy}`, model);
+    });
+  }
+
   // Whirlpool's currents on the local map at 720x360, after a flight round the origin: the
   // farthest view shows none, the middle one lines and the closest one lines with chevrons.
   async function mapCurrents() {
@@ -11258,6 +11270,7 @@ export function batchCaptures(ctx) {
     landmarks,
     "landmark-kinds": landmarkKinds,
     "map-bounds": mapBounds,
+    "charting-buoys": chartingBuoys,
     "map-currents": mapCurrents,
     "map-explored-phantom": mapExplored(6),
     "map-explored-sunflower": mapExplored(1),
