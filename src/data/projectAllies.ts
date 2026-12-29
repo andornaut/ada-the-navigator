@@ -35,7 +35,7 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
     meeting: [
       { speaker: "pip", text: "Ada, meet our newest courier! It's their first day." },
       { mood: "happy", speaker: "ada", text: "Welcome! You'll be great." },
-      { speaker: "pip", text: "I told them to ask for help, and to give it. So call us, okay?" },
+      { speaker: "pip", text: "I told them to ask for help and offer it, too. So call us, okay?" },
     ],
     name: "trainee's ship",
   },
@@ -45,7 +45,7 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { mood: "happy", speaker: "ada", text: "I can hear them humming!" },
       {
         speaker: "whaleFamily",
-        text: "So can we. If you lose your way, it will come and find you.",
+        text: "So can we. If you lose your way, the ship will come find you.",
       },
     ],
     name: "buoy tender",
@@ -65,7 +65,10 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
     meeting: [
       { speaker: "grower", text: "Ada! Look, we're flying our first harvest out!" },
       { mood: "happy", speaker: "ada", text: "It smells like tomatoes!" },
-      { speaker: "grower", text: "You helped us grow. If you ever need us, call and we'll come." },
+      {
+        speaker: "grower",
+        text: "You helped us grow them! If you ever need us, call and we'll come.",
+      },
       { mood: "happy", speaker: "ada", text: "I will. Thank you!" },
     ],
     name: "grower ship",
@@ -83,7 +86,7 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
   },
   loomHall: {
     meeting: [
-      { speaker: "avi", text: "We wove this ship in the new hall. Everyone did a piece." },
+      { speaker: "avi", text: "We wove this ship in the new hall. We each did a bit." },
       { mood: "happy", speaker: "ada", text: "It's beautiful!" },
       { speaker: "avi", text: "It's tough, too. If you need us, we'll bring it." },
     ],
@@ -95,7 +98,7 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { mood: "happy", speaker: "ada", text: "Hello! Are they sleeping well?" },
       {
         speaker: "marlo",
-        text: "Very well, by your light. She says she'll sing for you if you need her.",
+        text: "Yes, by your light. She says she'll sing for you if you need her.",
       },
     ],
     name: "nursery whale",
@@ -171,7 +174,7 @@ type VisitMoment = "arrival" | "farewell";
 export const ALLY_VISIT_COPY: Readonly<Record<VisitMoment, readonly VisitExchange[]>> = {
   arrival: [
     { answer: "Yes, please!", line: "Need a hand, Ada?" },
-    { answer: "You came!", line: "We saw the fight. Help is here!" },
+    { answer: "You came!", line: "We saw the fight. We've got your back!" },
     { answer: "Let's do this together!", line: "You're not alone out here, Ada!" },
   ],
   farewell: [

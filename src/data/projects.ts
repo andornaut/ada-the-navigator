@@ -285,7 +285,7 @@ export const PROJECT_RELAYS: readonly Conversation[] = Object.entries(PROJECT_IN
         ...lines.map((text) => ({ speaker: "astra" as const, text })),
         {
           speaker: "astra",
-          text: "People remember who helped them, Ada. You might need friends later.",
+          text: "They'll remember you helped, Ada. You might need a friend later.",
         },
         { mood: "happy", speaker: "ada", text: "Count me in!" },
       ],
