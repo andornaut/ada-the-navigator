@@ -369,8 +369,8 @@ own flow:
   it is the last authored line. A topic answer ends on its own last line, with no
   added page.
 - Done on the end screen returns to the topic list. The story option then shows a
-  checkmark, as a finished topic does. It keeps its place, stays selectable and
-  loses the story tint and quest icon.
+  checkmark, as a finished topic does. It keeps its place and its story tint, and
+  stays selectable.
 - The conversation's outcome commits once, when its end screen first shows, or at
   the choice or named action that applies it now. Leaving from then on loses
   nothing.
@@ -381,7 +381,9 @@ own flow:
 - A named action that opens a conversation with its own topic list moves Ada to
   that list, and Done returns there. Previous still leads back to the earlier
   list, where the story option is checked.
-- Ada leaves with X, another service tab or Undock. The topic list has no Done.
+- Once the story option is checked, the topic list of a standalone conversation
+  shows Done, which closes the conversation as X does. The remaining topics stay
+  optional. At a station, Ada leaves with another service tab or Undock.
 
 At a station with services, the Talk tab keeps the last finished story
 conversation, with its checkmarks, until a newer one is due there. It stays across
@@ -561,9 +563,8 @@ Dock opens the station and keeps the held activity and its cargo. Apply the
 normal docking checks and refusal feedback.
 
 A quest icon identifies a choice that advances the quest. Every choice on the
-route to the conversation's quest outcome, including the story option until it is
-checked, also takes the story tint on its button face; optional topics stay
-neutral, and Undock keeps the primary style. A conversation that completes a quest
+route to the conversation's quest outcome, including the story option, checked or
+not, also takes the story tint on its button face; optional topics stay neutral, and Undock keeps the primary style. A conversation that completes a quest
 step whose reward the same place can give carries straight into the reward
 handover; Ada never needs a second conversation there to collect it. Close and
 Skip reach that outcome too. A checkmark identifies a thread read to its end

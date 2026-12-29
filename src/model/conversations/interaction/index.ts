@@ -583,11 +583,14 @@ export class InteractionConversation {
     );
   }
 
-  /** The topic list's unread story option resumes a story panel toward its quest outcome. */
+  /** The topic list's story option leads a story panel to its quest outcome, read or not. */
   get routeTopicExit(): boolean {
-    return (
-      this.topicExitLabel !== undefined && this.category === "story" && !this.completedTopicExit
-    );
+    return this.topicExitLabel !== undefined && this.category === "story";
+  }
+
+  /** Whether the shown topic list belongs to the live panel and has its story option read. */
+  get canFinish(): boolean {
+    return this.completedTopicExit && !this.afterAppliedOutcome;
   }
 
   setDocked(docked: string | undefined): void {

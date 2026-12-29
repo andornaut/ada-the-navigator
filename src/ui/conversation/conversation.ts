@@ -688,8 +688,9 @@ export function createInteractionCard(
     card.setChoices([]);
     paging.show({});
   };
-  // Focus starts on the first choice, else Next, else Previous.
+  // Focus starts on a finished list's Done, else the first choice, else Next, else Previous.
   const defaultFocus = (): HTMLButtonElement | null =>
+    (state.canFinish && !paging.next.hidden ? paging.next : null) ??
     card.choices.querySelector<HTMLButtonElement>("button") ??
     [paging.next, paging.previous].find((button) => !button.hidden) ??
     null;
@@ -777,6 +778,13 @@ export function createInteractionCard(
           completed ? "completed" : undefined,
           state.routeTopicExit,
         );
+        if (state.canFinish) {
+          navigation.next = {
+            activate: () => close(),
+            current: (element) => !disposed && element.isConnected,
+            label: CONTENT.labels.done,
+          };
+        }
       } else if (state.nextAction === "page") {
         navigation.next = page(CONTENT.labels[state.forwardLabel!], () => state.advance());
       } else if (state.nextAction === "continue") {

@@ -1117,12 +1117,12 @@ shows its actual speaker and portrait. The speaker tab stays on one line.
 Narration has no portrait or tab. The close X is the only Close control. Mom and Dad keep their authored family
 addresses in text; their tabs and portraits identify Trista and Bini.
 
-| Page                  | Choice column                                                                           |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| Linear line or brief  | Next as the primary page control, with Previous when history exists                     |
-| Last page of a thread | Done as the primary page control, with Previous                                         |
-| Topic list            | Selectable topics and the story option, the named action that resumes the main dialogue |
-| Authored fork         | The authored choices, with Previous when history exists                                 |
+| Page                  | Choice column                                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linear line or brief  | Next as the primary page control, with Previous when history exists                                                                                                           |
+| Last page of a thread | Done as the primary page control, with Previous                                                                                                                               |
+| Topic list            | Selectable topics and the story option, the named action that resumes the main dialogue. Outside a station, Done as the primary page control once the story option is checked |
+| Authored fork         | The authored choices, with Previous when history exists                                                                                                                       |
 
 Previous retraces the pages visited in the open dialogue. Topic lists and
 forks use authored options in place of Next. Finishing any thread, the story
@@ -1132,8 +1132,8 @@ sets. The thread's last page, a topic answer's too, shows Done in Next's place a
 face.
 
 A finished topic or story option gets a checkmark and the accessible cue "Topic
-completed", and stays selectable. A finished story option takes the secondary face
-and shows no quest icon. The checks persist through page turns and station
+completed", and stays selectable. A finished story option toward the quest outcome
+keeps the story face. The checks persist through page turns and station
 screens. They clear on undock or when a standalone conversation closes, except in
 the finished story conversation that a station's Talk tab keeps. Marked quest
 choices use the existing 16 logical px `map-destination` icon and the accessible
@@ -1145,18 +1145,18 @@ Every choice on the route to the conversation's quest outcome takes the
 [Gameplay](../gameplay/rules.md) sets the route; the quest icon stays on the
 choice that advances the quest.
 
-| Control                                                                    | Face                                        |
-| -------------------------------------------------------------------------- | ------------------------------------------- |
-| Choice on the route to the quest outcome                                   | Story `ui-button-story`                     |
-| A topic list's story option toward the quest outcome, until it is finished | Story `ui-button-story`                     |
-| A finished story option                                                    | Secondary `ui-button`                       |
-| Optional topic                                                             | Secondary `ui-button`                       |
-| Other choice off the route                                                 | Secondary `ui-button`, unchanged            |
-| Named action or sole choice off the route                                  | Primary `ui-button-primary`, unchanged      |
-| Previous                                                                   | Secondary `ui-button`, unchanged            |
-| Next or Done                                                               | Primary `ui-button-primary`, unchanged      |
-| Undock, in the Station footer                                              | Primary `ui-button-primary`, unchanged      |
-| Disabled or unavailable choice                                             | Disabled face `#2f2d3d`, whatever its route |
+| Control                                                               | Face                                        |
+| --------------------------------------------------------------------- | ------------------------------------------- |
+| Choice on the route to the quest outcome                              | Story `ui-button-story`                     |
+| A topic list's story option toward the quest outcome, finished or not | Story `ui-button-story`                     |
+| A finished story option off the route                                 | Secondary `ui-button`                       |
+| Optional topic                                                        | Secondary `ui-button`                       |
+| Other choice off the route                                            | Secondary `ui-button`, unchanged            |
+| Named action or sole choice off the route                             | Primary `ui-button-primary`, unchanged      |
+| Previous                                                              | Secondary `ui-button`, unchanged            |
+| Next or Done                                                          | Primary `ui-button-primary`, unchanged      |
+| Undock, in the Station footer                                         | Primary `ui-button-primary`, unchanged      |
+| Disabled or unavailable choice                                        | Disabled face `#2f2d3d`, whatever its route |
 
 Choices, named actions, Previous and Next are standard 48 text actions, as on
 the [storybook page](#storybook-page). The panel is the Game Kit hosted

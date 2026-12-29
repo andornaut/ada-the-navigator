@@ -820,12 +820,14 @@ describe("shared Earth and space dialogue presentation", () => {
     button("Done").click();
     const story = button("Ask who can help");
     expect(story.getAttribute("aria-label")).toBe("Ask who can help, Topic completed");
-    expect(story.className).not.toContain("ada-story-route");
+    expect(story.className).toContain("ada-story-route");
     story.click();
     button("Skip").click();
     button("Done").click();
     expect(choose).toHaveBeenCalledOnce();
-    interaction.back();
+    expect(close).not.toHaveBeenCalled();
+    button("Done").click();
+    expect(close).toHaveBeenCalledOnce();
     expect(interaction.isOpen()).toBe(false);
     interaction.show(1, panel);
     expect(button("Ask who can help").getAttribute("aria-label")).toBeNull();
@@ -1648,7 +1650,7 @@ describe("Station Talk task glyph", () => {
 
     const story = button("Are the ships all right?");
     expect(story.getAttribute("aria-label")).toContain("Topic completed");
-    expect(story.className).not.toContain("ada-story-route");
+    expect(story.className).toContain("ada-story-route");
     button("What do beacons do?").click();
     button("Done").click();
     expect(button("What do beacons do?").getAttribute("aria-label")).toContain("Topic completed");
