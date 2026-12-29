@@ -1104,19 +1104,18 @@ function stationTalks(galaxy: GalaxyNumber, value: unknown): boolean {
     )
   );
 }
-/** Each paid amount is a whole number of Stardust toward one of the galaxy's projects, at most its cost. */
+/**
+ * Each paid amount is a whole number of Stardust toward one of the galaxy's projects; it may exceed
+ * a cost that has fallen.
+ */
 function donations(galaxy: GalaxyNumber, value: unknown): value is Record<string, number> {
   return (
     isRecord(value) &&
-    Object.entries(value).every(([id, paid]) => {
-      const project = galaxyProjects(galaxy).find((entry) => entry.id === id);
-      return (
-        project !== undefined &&
-        Number.isInteger(paid) &&
-        isNonnegative(paid) &&
-        Number(paid) <= project.cost
-      );
-    })
+    Object.entries(value).every(
+      ([id, paid]) =>
+        galaxyProjects(galaxy).some((project) => project.id === id) &&
+        isNonnegativeSafeInteger(paid),
+    )
   );
 }
 /** A versioned record is Cartwheel-only and can credit only an exact, fully paid old price. */

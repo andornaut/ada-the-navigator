@@ -24,6 +24,8 @@ export interface CommunityProject {
   readonly icon: string;
   readonly id: string;
   readonly name: string;
+  /** Its cost in earlier saves: one that paid exactly this keeps it funded at any later cost. */
+  readonly previousCost: number;
   /** Where its world change shows: the site's destination or landmark. */
   readonly site: string;
   readonly speaker: Speaker;
@@ -31,7 +33,10 @@ export interface CommunityProject {
   readonly thanks: string;
 }
 
-/** Cartwheel amounts that fully funded projects before its prices increased. */
+/**
+ * Cartwheel amounts, older than its projects' previousCost, that fully funded them; a save lists
+ * the projects paid at these.
+ */
 export const CARTWHEEL_PREVIOUS_PROJECT_COSTS: Readonly<Record<string, number | undefined>> = {
   dockingBay: 600,
   hubRepairs: 450,
@@ -49,6 +54,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       icon: "icon-project-greenhouse-ring",
       id: "greenhouseRing",
       name: "Greenhouse ring",
+      previousCost: 300,
       site: "growers",
       speaker: "grower",
       thanks: "A whole ring of greenhouses! Now we can grow enough to share.",
@@ -60,6 +66,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       icon: "icon-project-workshop-crane",
       id: "workshopCrane",
       name: "Workshop crane",
+      previousCost: 265,
       site: "workshop",
       speaker: "workshop",
       thanks: "With this crane we can lift whole ships. Thank you for building with us.",
@@ -71,6 +78,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       icon: "icon-project-salvage-beacons",
       id: "salvageBeacons",
       name: "Salvage beacons",
+      previousCost: 225,
       site: "salvagers",
       speaker: "salvager",
       thanks: "These beacons will help us find lost things. Nothing out here stays lost for long.",
@@ -80,10 +88,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "chase",
       copy: "DockingBay",
-      cost: 850,
+      cost: 1095,
       icon: "icon-project-docking-bay",
       id: "dockingBay",
       name: "Second docking bay",
+      previousCost: 850,
       site: "hub",
       speaker: "miner",
       thanks: "A second bay. Nobody has to wait alone anymore.",
@@ -91,10 +100,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "HubRepairs",
-      cost: 650,
+      cost: 835,
       icon: "icon-project-hub-repairs",
       id: "hubRepairs",
       name: "Hub repairs",
+      previousCost: 650,
       site: "hub",
       speaker: "station",
       thanks: "The hub is good as new. There is room for everyone, and now it shows.",
@@ -104,10 +114,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "current",
       copy: "Nursery",
-      cost: 450,
+      cost: 395,
       icon: "icon-project-nursery-beacon",
       id: "nurseryBeacon",
       name: "Nursery beacon",
+      previousCost: 450,
       site: "family",
       speaker: "whaleFamily",
       thanks: "The young ones can rest by its light. Thank you for looking after them.",
@@ -115,10 +126,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "CurrentBuoys",
-      cost: 375,
+      cost: 330,
       icon: "icon-project-current-buoys",
       id: "currentBuoys",
       name: "Current-map buoys",
+      previousCost: 375,
       site: "whalesCurrent",
       speaker: "whaleFamily",
       thanks: "The buoys hum the currents back to us. No one will drift off course now.",
@@ -126,10 +138,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "QuietCrossing",
-      cost: 300,
+      cost: 265,
       icon: "icon-project-quiet-crossing",
       id: "quietCrossing",
       name: "Quiet crossing",
+      previousCost: 300,
       site: "family",
       speaker: "whaleFamily",
       thanks: "The ships wait here now. The little ones can cross without hurrying.",
@@ -139,10 +152,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "ChannelLights",
-      cost: 525,
+      cost: 520,
       icon: "icon-project-channel-lights",
       id: "channelLights",
       name: "Channel lights",
+      previousCost: 525,
       site: "needlePractice",
       speaker: "elderLoom",
       thanks: "Young pilots can practice even in the dark now. Patience needs light.",
@@ -150,10 +164,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "chase",
       copy: "LoomHall",
-      cost: 375,
+      cost: 370,
       icon: "icon-project-loom-hall",
       id: "loomHall",
       name: "Loom hall",
+      previousCost: 375,
       site: "station",
       speaker: "avi",
       thanks: "A hall for teaching. Every pilot here started with a wobbly first gate.",
@@ -161,10 +176,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "PracticeBerth",
-      cost: 350,
+      cost: 345,
       icon: "icon-project-practice-berth",
       id: "practiceBerth",
       name: "Practice berth",
+      previousCost: 350,
       site: "needlePractice",
       speaker: "elderLoom",
       thanks: "A young pilot sat here all morning. By afternoon, they were ready to try again.",
@@ -174,10 +190,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "CourierSchool",
-      cost: 525,
+      cost: 590,
       icon: "icon-project-courier-school",
       id: "courierSchool",
       name: "Courier school",
+      previousCost: 525,
       site: "station",
       speaker: "pip",
       thanks: "Now every new courier learns to slow down and speak up. Thanks, Ada.",
@@ -185,10 +202,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "SpareBeacon",
-      cost: 450,
+      cost: 505,
       icon: "icon-project-spare-beacon",
       id: "spareBeacon",
       name: "Spare beacon",
+      previousCost: 450,
       site: "darkBeacon",
       speaker: "settler",
       thanks: "If a beacon ever goes dark again, this one will light the way.",
@@ -196,10 +214,11 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "RouteExchange",
-      cost: 400,
+      cost: 450,
       icon: "icon-project-route-exchange",
       id: "routeExchange",
       name: "Route exchange",
+      previousCost: 400,
       site: "pip",
       speaker: "pip",
       thanks:

@@ -2525,6 +2525,12 @@ export class GameModel {
     }
     if (flight && this.dockedServices.projectsUnlocked(flight.galaxy)) {
       this.talk.introduceProjects(flight.galaxy);
+      // A project whose cost fell to what the save had paid is funded without a donation.
+      for (const { project, revealed } of this.worldChanges(flight.galaxy)) {
+        if (!revealed) {
+          this.talk.thank(project);
+        }
+      }
     }
     if (flight?.galaxy === 3 && this.current.holodisk) {
       const pickup = whirlpoolDiskPickupId(flight);

@@ -53,15 +53,23 @@ export function projectsOffered(progress: ProjectProgress): boolean {
   return progress.resolved;
 }
 
-/** The cost that Ada agreed to pay for an already funded Cartwheel project. */
+/**
+ * The cost a project is funded at: an earlier, lower one where the save paid exactly that. A
+ * donation pays the whole remaining cost, so no unfinished project holds exactly that amount.
+ */
 function fundedPrice(project: CommunityProject, progress: ProjectFunding): number {
-  const previous = CARTWHEEL_PREVIOUS_PROJECT_COSTS[project.id];
-  return previous !== undefined &&
-    progress.cartwheelProjectPricing?.grandfathered?.includes(project.id)
-    ? previous
-    : project.cost;
+  const { cost, id, previousCost } = project;
+  const grandfathered = CARTWHEEL_PREVIOUS_PROJECT_COSTS[id];
+  if (
+    grandfathered !== undefined &&
+    progress.cartwheelProjectPricing?.grandfathered?.includes(id)
+  ) {
+    return grandfathered;
+  }
+  return progress.donated[id] === previousCost ? Math.min(previousCost, cost) : cost;
 }
 
+/** Whether the paid amount covers the cost; a save from a higher cost may have paid more. */
 export function projectFunded(project: CommunityProject, progress: ProjectFunding): boolean {
   return (progress.donated[project.id] ?? 0) >= fundedPrice(project, progress);
 }

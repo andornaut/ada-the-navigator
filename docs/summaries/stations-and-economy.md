@@ -35,7 +35,7 @@ the jobs.
   (ada-0080, [economy](../../gameplay/economy.md)).
 - Paint costs more with each purchase, whichever scheme is chosen (ada-0080,
   [prices](../../gameplay/economy.md#prices)).
-- An upgrade level costs twice the level before it, so only level 2 has its own price in the table
+- An upgrade level costs half as much again as the level before it, so only level 2 has its own price in the table
   (ada-0523, [prices](../../gameplay/economy.md#prices)).
 - Shops and upgrade drops share one set of weapons, equipment and highest levels for each galaxy.
   Ammunition packs drop for any weapon Ada owns (ada-0079,
@@ -93,8 +93,9 @@ the jobs.
 - A funded project shows its change to the world at its site and fades it in once (ada-0056).
 - A donation pays the whole remaining cost at once; there are no partial donations (ada-0694,
   [donations](../../gameplay/economy.md#donations)).
-- When a project's price rises, a completed one stays funded and an earlier partial donation counts at
-  face value toward the new price (ada-0551, [donations](../../gameplay/economy.md#donations)).
+- When a project's price changes, a completed one stays funded and an earlier partial donation counts
+  at face value toward the new price, funding the project if it covers it (ada-0551, ada-0880,
+  [donations](../../gameplay/economy.md#donations)).
 - An amount carries a sign where the text reports a change to the balance, and on the board: a job
   shows plus its reward and an unpaid project minus its price. Shop prices, and amounts a speaker
   gives in a sentence, have no sign (ada-0558, ada-0561, ada-0620, ada-0700,

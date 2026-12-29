@@ -7,8 +7,11 @@ import { CONVERSATION_TUNING, SPEAKERS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
+import { galaxyCard } from "../data/storybook.ts";
+import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { markdownTable } from "../testing/markdownTable.ts";
 import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import {
@@ -17,17 +20,27 @@ import {
   projectAllies,
   type ProjectProgress,
   projectsOffered,
+  projectViews,
   revealWorldChange,
   worldChanges,
 } from "./projects.ts";
-import { flightStationContext, HUB_STATION, worldStationsNear } from "./stations/index.ts";
+import {
+  flightStationContext,
+  HUB_STATION,
+  stationsNear,
+  worldStationsNear,
+} from "./stations/index.ts";
 import { hubBay, hubWorn } from "./storyShips.ts";
 
 // Gameplay's economy doc, with its line wrapping undone.
 const ECONOMY_DOC = readFileSync(new URL("../../gameplay/economy.md", import.meta.url), "utf8");
 
 const sunflower = PROJECTS[1]!;
-const cost = (id: string) => sunflower.find((project) => project.id === id)!.cost;
+const project = (id: string) =>
+  Object.values(PROJECTS)
+    .flat()
+    .find((entry) => entry.id === id)!;
+const cost = (id: string) => project(id).cost;
 const progress = (open = false, donated: Record<string, number> = {}): ProjectProgress => ({
   donated,
   resolved: !open,
@@ -57,11 +70,20 @@ describe("community projects", () => {
         ]);
       }
     }
-    const route = [1, 3, 4, 5, 2, 6] as const;
-    expect(route.map((galaxy) => galaxyProjects(galaxy).length)).toEqual([3, 3, 3, 3, 2, 0]);
+    const totals = markdownTable(ECONOMY_DOC, "Galaxy", "Projects", "Total Stardust");
     expect(
-      route.map((galaxy) => galaxyProjects(galaxy).reduce((sum, project) => sum + project.cost, 0)),
-    ).toEqual([790, 1125, 1250, 1375, 1500, 0]);
+      ROUTE.map((galaxy) => [
+        galaxyCard(galaxy).name,
+        galaxyProjects(galaxy).length,
+        galaxyProjects(galaxy).reduce((sum, project) => sum + project.cost, 0),
+      ]),
+    ).toEqual(
+      totals.rows.map(([name, count, total]) => [
+        name,
+        Number(count),
+        Number(total!.replace(",", "")),
+      ]),
+    );
   });
 
   it("uses the approved chapter speakers and Art's existing station and channel anchor semantics", () => {
@@ -116,24 +138,31 @@ describe("community projects", () => {
     expect(projectsOffered(progress(false))).toBe(true);
   });
 
-  it.each([0, 299, 300, 301])("quotes and funds atomically at a balance of %i", (balance) => {
-    const state = progress();
-    const id = "greenhouseRing";
-    const amount = cost(id);
-    if (balance < amount) {
-      expect(donationRequest(sunflower, state, balance, id)).toEqual({ kind: "refused" });
-      expect(donate(sunflower, state, balance, id)).toEqual({ kind: "refused" });
-      expect(state.donated).toEqual({});
-    } else {
-      expect(donationRequest(sunflower, state, balance, id)).toEqual({
-        amount,
-        kind: "confirm",
-        left: balance - amount,
-      });
-      expect(donate(sunflower, state, balance, id)).toEqual({ amount, funded: true, kind: "paid" });
-      expect(state.donated).toEqual({ [id]: amount });
-    }
-  });
+  it.each([0, cost("greenhouseRing") - 1, cost("greenhouseRing"), 1000])(
+    "quotes and funds atomically at a balance of %i",
+    (balance) => {
+      const state = progress();
+      const id = "greenhouseRing";
+      const amount = cost(id);
+      if (balance < amount) {
+        expect(donationRequest(sunflower, state, balance, id)).toEqual({ kind: "refused" });
+        expect(donate(sunflower, state, balance, id)).toEqual({ kind: "refused" });
+        expect(state.donated).toEqual({});
+      } else {
+        expect(donationRequest(sunflower, state, balance, id)).toEqual({
+          amount,
+          kind: "confirm",
+          left: balance - amount,
+        });
+        expect(donate(sunflower, state, balance, id)).toEqual({
+          amount,
+          funded: true,
+          kind: "paid",
+        });
+        expect(state.donated).toEqual({ [id]: amount });
+      }
+    },
+  );
 
   it("refuse unknown or funded projects and projects before chapter completion", () => {
     expect(
@@ -284,11 +313,12 @@ describe("Cartwheel's project price increase", () => {
   });
 
   it.each([
-    ["dockingBay", 600, 850],
-    ["hubRepairs", 450, 650],
+    ["dockingBay", 600],
+    ["hubRepairs", 450],
   ] as const)(
     "keeps the legacy %s credit and requires the full remainder at the new price",
-    (id, previous, price) => {
+    (id, previous) => {
+      const price = cost(id);
       const legacy = dockedCartwheel(1).saveDocument();
       legacy.progress[2].donated[id] = previous - 1;
       const model = relaunch(CONTENT, JSON.stringify(legacy));
@@ -322,6 +352,145 @@ describe("Cartwheel's project price increase", () => {
       expect(resumed.revealWorldChange(2, id)).toBe(true);
     },
   );
+});
+
+/** A galaxy's projects as a save from before the current costs holds them, all funded. */
+const previouslyFunded = (galaxy: GalaxyNumber) =>
+  Object.fromEntries(galaxyProjects(galaxy).map(({ id, previousCost }) => [id, previousCost]));
+
+describe("a save from before the price and pay changes", () => {
+  it("keeps its projects, purchases, offers, job and activity at the amounts they had", () => {
+    const old = dockedCartwheel(5000);
+    // The hub's stock holds a purchase, and its board untaken offers.
+    const row = old.shopRows().find(({ item, price }) => price !== null && item.kind !== "ammo")!;
+    expect(old.buy(row.item).kind).toBe("bought");
+    old.jobBoard();
+    const offers = old.state.jobs.boards[2]![HUB_STATION]!;
+    expect(offers.length).toBeGreaterThan(0);
+    for (const offer of offers) {
+      offer.reward = 25;
+    }
+    Object.assign(old.state.progress[1], {
+      donated: { greenhouseRing: project("greenhouseRing").previousCost, workshopCrane: 100 },
+      holodisk: true,
+      questComplete: true,
+      resolved: true,
+      revealed: ["greenhouseRing"],
+    });
+    Object.assign(old.state.progress[2], {
+      cartwheelProjectPricing: { version: 1 },
+      donated: previouslyFunded(2),
+    });
+    old.state.tasks[2] = {
+      id: "miningContract",
+      kind: "activity",
+      place: HUB_STATION,
+      reward: 100,
+      rewardIsFinal: true,
+      shipmentOre: 100,
+    };
+    old.state.tasks[3] = {
+      id: "job:900",
+      item: "a pod",
+      kind: "job",
+      reward: 50,
+      rewardIsFinal: true,
+      station: stationsNear(ECONOMY, 3, 20000, { x: 0, y: 0 })[0]!.id,
+      target: { id: "", x: 4000, y: 0 },
+      type: "rescue",
+    };
+    old.state.flight!.cargo = 100;
+    const saved = old.saveDocument();
+
+    const model = relaunch(CONTENT, JSON.stringify(saved));
+    for (const key of ["economy", "jobs", "progress", "stationRestock", "tasks"] as const) {
+      expect(model.state[key], key).toEqual(saved[key]);
+    }
+    expect(model.state.stationRestock?.stations).not.toEqual({});
+
+    expect(model.allies(1).map(({ project }) => project)).toEqual(["greenhouseRing"]);
+    expect(model.worldChanges(1)).toEqual([
+      { project: "greenhouseRing", revealed: true, site: "growers" },
+    ]);
+    const left = cost("workshopCrane") - 100;
+    expect(projectViews(sunflower, model.state.progress[1])).toMatchObject([
+      { funded: true, id: "greenhouseRing", remaining: 0 },
+      { funded: false, id: "workshopCrane", paid: 100, remaining: left },
+      { funded: false, id: "salvageBeacons", paid: 0, remaining: cost("salvageBeacons") },
+    ]);
+    expect(donate(sunflower, model.state.progress[1], left, "workshopCrane")).toEqual({
+      amount: left,
+      funded: true,
+      kind: "paid",
+    });
+    expect(model.projects?.map(({ funded }) => funded)).toEqual([true, true]);
+    expect(hubBay(model.state.progress[2])).toBe(true);
+    expect(hubWorn(model.state.progress[2])).toBe(false);
+    expect(model.achievements.find(({ id }) => id === "builder:cartwheel")?.unlocked).toBe(true);
+    expect(model.state.achievements.projects).toContain("greenhouseRing");
+
+    const balance = model.state.economy.stardust;
+    model.undock();
+    expect(model.contextAction).toBe("deposit");
+    model.interact();
+    expect(model.state.economy.stardust).toBe(balance + 100);
+    expect(model.state.tasks[2]).toBeUndefined();
+  });
+
+  it("funds a project whose lower cost its donation reaches, with its thanks, reveal and Builder", () => {
+    const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    old.state.unlocked.push(3, 4, 5);
+    // Below, at and above the current costs, then others funded at the previous ones.
+    const donated = {
+      currentBuoys: cost("currentBuoys"),
+      nurseryBeacon: cost("nurseryBeacon") - 1,
+      quietCrossing: cost("quietCrossing") + 1,
+    };
+    Object.assign(old.state.progress[3], {
+      donated,
+      holodisk: true,
+      questComplete: true,
+      resolved: true,
+    });
+    for (const galaxy of [4, 5] as const) {
+      Object.assign(old.state.progress[galaxy], {
+        donated: previouslyFunded(galaxy),
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+        revealed: galaxyProjects(galaxy).map(({ id }) => id),
+      });
+    }
+    old.startGalaxy(3);
+    old.state.docked = "station:0,0";
+    const model = relaunch(CONTENT, old.save());
+    expect(model.state.progress[3].donated).toEqual(donated);
+    expect(model.projects).toMatchObject([
+      { funded: false, id: "nurseryBeacon", remaining: 1 },
+      { funded: true, id: "currentBuoys", remaining: 0 },
+      { funded: true, id: "quietCrossing", paid: cost("quietCrossing"), remaining: 0 },
+    ]);
+    expect(model.donationRequest("quietCrossing")).toEqual({ kind: "refused" });
+    const { talk } = model as unknown as { talk: { pending: (id: string) => boolean } };
+    expect(talk.pending("funded:currentBuoys")).toBe(true);
+    expect(talk.pending("funded:quietCrossing")).toBe(true);
+    expect(talk.pending("funded:nurseryBeacon")).toBe(false);
+    expect(model.revealWorldChange(3, "quietCrossing")).toBe(true);
+    expect(model.state.achievements.projects).toEqual(
+      expect.arrayContaining(["currentBuoys", "quietCrossing"]),
+    );
+    for (const galaxy of [4, 5] as const) {
+      const ids = galaxyProjects(galaxy).map(({ id }) => id);
+      expect(model.allies(galaxy).map((ally) => ally.project)).toEqual(ids);
+      expect(model.worldChanges(galaxy).every(({ revealed }) => revealed)).toBe(true);
+      expect(model.state.achievements.projects).toEqual(expect.arrayContaining(ids));
+    }
+
+    model.state.economy.stardust = 1;
+    expect(model.donate("nurseryBeacon")).toEqual({ amount: 1, funded: true, kind: "paid" });
+    expect(model.achievements.find(({ id }) => id === "builder:whirlpool")?.unlocked).toBe(true);
+    expect(relaunch(CONTENT, model.save()).state.progress[3]).toEqual(model.state.progress[3]);
+  });
 });
 
 describe("donating at a station", () => {
@@ -466,6 +635,9 @@ describe("donating at a station", () => {
     for (const galaxy of ROUTE) {
       for (const project of galaxyProjects(galaxy)) {
         seed.state.progress[galaxy].donated[project.id] = project.cost - Number(project === last);
+        if (project !== last) {
+          seed.state.seenConversations.push(`funded:${project.id}`);
+        }
       }
       if (galaxy !== 6) {
         seed.state.progress[galaxy].activityCompleted = true;
@@ -540,38 +712,36 @@ describe("donating at a station", () => {
   });
 
   it.each([
-    [3, "quietCrossing", 300],
-    [4, "practiceBerth", 350],
-    [5, "routeExchange", 400],
-  ] as const)(
-    "retains partial funding and one reveal on Continue in galaxy %i",
-    (galaxy, id, price) => {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      model.state.unlocked.push(galaxy);
-      model.startGalaxy(galaxy);
-      const progress = model.state.progress[galaxy];
-      Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
-      model.state.docked = "station:0,0";
-      progress.donated[id] = price - 1;
-      expect(model.revealWorldChange(galaxy, id)).toBe(false);
-      const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
-      resumed.continueGame();
-      expect(resumed.state.progress[galaxy].donated[id]).toBe(price - 1);
-      expect(resumed.state.flight?.galaxy).toBe(galaxy);
-      resumed.state.docked = "station:0,0";
-      resumed.state.economy.stardust = 1;
-      expect(resumed.donate(id)).toEqual({ amount: 1, funded: true, kind: "paid" });
-      expect(resumed.revealWorldChange(galaxy, id)).toBe(true);
-      const revealed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, resumed.save());
-      revealed.continueGame();
-      expect(revealed.worldChanges(galaxy)).toContainEqual({
-        project: id,
-        revealed: true,
-        site: galaxyProjects(galaxy).at(-1)!.site,
-      });
-      expect(revealed.revealWorldChange(galaxy, id)).toBe(false);
-    },
-  );
+    [3, "quietCrossing"],
+    [4, "practiceBerth"],
+    [5, "routeExchange"],
+  ] as const)("retains partial funding and one reveal on Continue in galaxy %i", (galaxy, id) => {
+    const price = cost(id);
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.unlocked.push(galaxy);
+    model.startGalaxy(galaxy);
+    const progress = model.state.progress[galaxy];
+    Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
+    model.state.docked = "station:0,0";
+    progress.donated[id] = price - 1;
+    expect(model.revealWorldChange(galaxy, id)).toBe(false);
+    const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+    resumed.continueGame();
+    expect(resumed.state.progress[galaxy].donated[id]).toBe(price - 1);
+    expect(resumed.state.flight?.galaxy).toBe(galaxy);
+    resumed.state.docked = "station:0,0";
+    resumed.state.economy.stardust = 1;
+    expect(resumed.donate(id)).toEqual({ amount: 1, funded: true, kind: "paid" });
+    expect(resumed.revealWorldChange(galaxy, id)).toBe(true);
+    const revealed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, resumed.save());
+    revealed.continueGame();
+    expect(revealed.worldChanges(galaxy)).toContainEqual({
+      project: id,
+      revealed: true,
+      site: galaxyProjects(galaxy).at(-1)!.site,
+    });
+    expect(revealed.revealWorldChange(galaxy, id)).toBe(false);
+  });
 
   it("rejects a save revealing a project twice, unfunded or from another galaxy", () => {
     const model = docked(1000);
@@ -589,13 +759,9 @@ describe("donating at a station", () => {
     }
   });
 
-  it("rejects a save paying an unknown project or more than its price", () => {
+  it("rejects a save paying an unknown project or an invalid amount", () => {
     const model = docked(1000);
-    for (const donated of [
-      { hubRepairs: 100 },
-      { greenhouseRing: cost("greenhouseRing") + 1 },
-      { greenhouseRing: 1.5 },
-    ]) {
+    for (const donated of [{ hubRepairs: 100 }, { greenhouseRing: -1 }, { greenhouseRing: 1.5 }]) {
       const saved = JSON.parse(model.save()) as {
         progress: Record<string, Record<string, unknown>>;
       };
