@@ -354,6 +354,7 @@ export const LABELS = {
   projectEffectSpareBeacon: "A backup guide light",
   projectFriend: "New friend: {ally}",
   projectFunded: "Funded",
+  projectNotEnoughStardust: "You don't have enough Stardust to fund this yet.",
   projectProgress: "{paid} of {price}",
   projectUnavailable: "This project is unavailable right now.",
   projects: "Projects",

@@ -178,6 +178,13 @@ describe("Project details", () => {
   );
 });
 
+it.each(["projectNotEnoughStardust", "projectUnavailable"] as const)(
+  "says %s on one line of the project details",
+  (key) => {
+    expect(lineCount(label(key), TYPE.body.size, "regular", () => DESCRIPTION_COLUMN)).toBe(1);
+  },
+);
+
 describe("Known station names in job and quest copy", () => {
   const titleLines = (text: string) => lineCount(text, TYPE.heading.size, "bold", () => TITLE_CAP);
   const descriptionLines = (text: string) =>
