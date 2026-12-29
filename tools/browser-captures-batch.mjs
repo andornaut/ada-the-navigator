@@ -3567,7 +3567,8 @@ export function batchCaptures(ctx) {
           },
         };
         const expected = {
-          [contact.id]: { identified: false, taskCategory: "generic" },
+          // The radar marks an enemy Ada has only sensed as the enemy it is.
+          [contact.id]: { identified: true, symbol: "enemy", taskCategory: "generic" },
           [enemy.id]: { identified: true, symbol: "enemy", taskCategory: "generic" },
           [guard.id]: { identified: true, symbol: "guard", taskCategory: "generic" },
           [heavy.id]: { identified: true, symbol: "heavy", taskCategory: "generic" },
@@ -3575,6 +3576,7 @@ export function batchCaptures(ctx) {
         };
         if (galaxy === 6) {
           phantomFlagship(model, { x: 0, y: -340 });
+          flight.markerActors.knowledge[PHANTOM_FLAGSHIP] = "identified";
           expected[PHANTOM_FLAGSHIP] = {
             identified: true,
             symbol: "storyBoss",
