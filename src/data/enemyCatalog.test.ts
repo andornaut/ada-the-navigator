@@ -223,12 +223,11 @@ describe("enemy shot speed, fire rate and reach", () => {
         ];
         for (const profile of profiles) {
           const label = `${archetype} ${galaxy} ${profile.weapon}`;
+          expect(profile.level, label).toBe(level);
           if (enemyOnly(profile.weapon)) {
-            expect(profile.level, label).toBe(1);
             expect(profile.interval, label).toBe(ENEMY_FIRE[profile.weapon].interval);
             continue;
           }
-          expect(profile.level, label).toBe(level);
           expect(profile.interval, label).toBeCloseTo(
             weaponAt(profile.weapon, level).intervalSeconds / share[position],
             9,

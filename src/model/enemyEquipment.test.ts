@@ -8,13 +8,13 @@ import {
   type FireProfile,
 } from "../data/enemyCatalog.ts";
 import { enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
-import { enemyWeaponLevel, equippedEnemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
+import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import type { EnemyWeapon, Weapon } from "../data/types.ts";
 import { definitionSpeed, WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 
-it("equips all six shared weapons while keeping the three enemy-only weapons at level one", () => {
+it("equips every weapon at the level", () => {
   for (const weapon of [
     ...Object.keys(WEAPON_CATALOG),
     "chargedLance",
@@ -22,8 +22,7 @@ it("equips all six shared weapons while keeping the three enemy-only weapons at 
     "ringBurst",
   ] as EnemyWeapon[]) {
     const profile = enemyFire({ level: 3, weapon });
-    expect(profile.level).toBe(enemyOnly(weapon) ? 1 : 3);
-    expect(equippedEnemyWeaponLevel(3, weapon)).toBe(profile.level);
+    expect(profile.level).toBe(3);
     if (!enemyOnly(weapon)) {
       expect(profile.angles).toEqual(weaponAt(weapon, 3).anglesDegrees);
       expect(fireDamageRatio(profile)).toBe(weaponAt(weapon, 3).damageRatio);
@@ -80,7 +79,7 @@ it("isolates equipped levels while preserving active mounts and hulls", () => {
     );
     for (const part of upgraded.hardpoints) {
       if (part.kind === "weapon") {
-        expect(part.fire.level).toBe(enemyOnly(part.fire.weapon) ? 1 : 3);
+        expect(part.fire.level).toBe(3);
         const original = base.hardpoints.find((entry) => entry.id === part.id)!;
         if (original.kind !== "weapon") {
           throw Error("expected weapon mount");

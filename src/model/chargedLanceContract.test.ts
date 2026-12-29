@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import {
-  ENEMY_ONLY_DAMAGE,
-  enemyDefinition,
-  heavyLoadout,
-  LANCE_TELL,
-} from "../data/enemyCatalog.ts";
+import { enemyDefinition, heavyLoadout, LANCE_TELL } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
-import { LANCE_HIT_RADIUS } from "../data/weaponCatalog.ts";
+import { LANCE_HIT_RADIUS, weaponAt } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES, sceneryBlocksSegment } from "./asteroids.ts";
 import type { EnemyBeam } from "./enemyBeamState.ts";
@@ -64,7 +59,7 @@ const far = ({ direction, muzzle, range }: EnemyBeam) => ({
 });
 const tellSeconds = LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds;
 
-describe("charged lance six-damage contract", () => {
+describe("charged lance contract", () => {
   it("tracks for 0.7 seconds and locks for 0.3 before firing", () => {
     expect(LANCE_TELL).toEqual({ lockSeconds: 0.3, trackSeconds: 0.7 });
     const { flight, tell } = fixture();
@@ -93,14 +88,13 @@ describe("charged lance six-damage contract", () => {
     expect(activeEnemyBeams(flight).find((beam) => beam.kind === "lance")?.fired).toBe(false);
   });
 
-  it("deals canonical six damage once, rather than once per displayed frame", () => {
-    expect(ENEMY_ONLY_DAMAGE.chargedLance).toBe(6);
+  it("deals the Phaser's damage at Cartwheel's level once, rather than once per displayed frame", () => {
     const { flight, tell } = fixture();
     const before = flight.shield;
     stepFlight(CONTENT, tellSeconds + 0.05, idle, flight);
     expect(tell.fired).toBe(true);
     expect(flight.shield).toBeCloseTo(
-      before - ENEMY_ONLY_DAMAGE.chargedLance * CONTENT.tuning.flight.playerShotDamage,
+      before - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
     );
     const after = flight.shield;
     for (let frame = 0; frame < 12; frame++) {
@@ -186,7 +180,7 @@ describe("charged lance six-damage contract", () => {
     stepFlight(CONTENT, tellSeconds + 0.1, idle, flight);
     expect(tell.fired).toBe(true);
     expect(flight.shield).toBe(
-      before - ENEMY_ONLY_DAMAGE.chargedLance * CONTENT.tuning.flight.playerShotDamage,
+      before - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
     );
   });
 

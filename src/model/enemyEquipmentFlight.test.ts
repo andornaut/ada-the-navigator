@@ -1,12 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import {
-  type EnemyArchetype,
-  enemyCatalog,
-  enemyOnly,
-  PHANTOM_FLAGSHIP_ID,
-} from "../data/enemyCatalog.ts";
+import { type EnemyArchetype, enemyCatalog, PHANTOM_FLAGSHIP_ID } from "../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { PHANTOM_TUNING } from "../data/phantom.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -41,10 +36,10 @@ it("equips the galaxy's level through real enemy and mandatory escort producers"
     const enemy = object.enemy!;
     expect(enemy.weaponLevel).toBe(3);
     const definition = enemyEquipmentDefinition(flight.galaxy, enemy);
-    expect(definition.fire.level).toBe(enemyOnly(definition.fire.weapon) ? 1 : enemy.weaponLevel);
+    expect(definition.fire.level).toBe(enemy.weaponLevel);
     for (const part of definition.hardpoints) {
       if (part.kind === "weapon") {
-        expect(part.fire.level).toBe(enemyOnly(part.fire.weapon) ? 1 : enemy.weaponLevel);
+        expect(part.fire.level).toBe(enemy.weaponLevel);
       }
     }
   }

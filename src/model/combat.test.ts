@@ -7,7 +7,6 @@ import * as enemyCatalogModule from "../data/enemyCatalog.ts";
 import {
   encounterQuiet,
   encounterTable,
-  ENEMY_ONLY_DAMAGE,
   type EnemyArchetype,
   enemyCatalog,
   type EnemyDefinition,
@@ -805,7 +804,7 @@ describe("integrated combat", () => {
     stepFlight(CONTENT, 0.2, idle, flight);
     expect(tell).toMatchObject({ fired: true, stopped: true });
     expect(flight.shield).toBeCloseTo(
-      shield - ENEMY_ONLY_DAMAGE.chargedLance * CONTENT.tuning.flight.playerShotDamage,
+      shield - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
       9,
     );
     // Ada leaving the locked line takes nothing; the beam runs the game area's width on screen.

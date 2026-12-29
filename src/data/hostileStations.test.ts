@@ -23,7 +23,7 @@ it("arms all eight station mounts in every galaxy, each weapon on opposite mount
     ).toEqual(
       Array.from({ length: 8 }, (_, index) => {
         const weapon = STATION_WEAPONS[index % STATION_WEAPONS.length]!;
-        return [`weapon-${index}`, weapon, weapon === "ringBurst" ? 1 : level, partHp];
+        return [`weapon-${index}`, weapon, level, partHp];
       }),
     );
     expect(definition.physics).toBe(enemyCatalog.platform.physics);

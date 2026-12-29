@@ -28,7 +28,7 @@ import {
   SMALL_CRAFT_SECOND_WEAPONS,
   SMALL_CRAFT_SIGNATURES,
 } from "./enemySignatures.ts";
-import { enemyWeaponLevel, equippedEnemyWeaponLevel } from "./enemyWeaponLevels.ts";
+import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { byPosition, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
 import {
@@ -296,8 +296,7 @@ export function fightingRange(
  * enemyFireInterval sets a shared weapon's cadence in a galaxy.
  */
 export function enemyFire(mounted: MountedWeapon): FireProfile {
-  const { weapon } = mounted;
-  const level = equippedEnemyWeaponLevel(mounted.level, weapon);
+  const { level, weapon } = mounted;
   const shared = enemyOnly(weapon) ? null : npcWeaponAt(weapon, level);
   const cadence = shared
     ? { interval: shared.intervalSeconds }
@@ -886,25 +885,26 @@ export function capitalEscortKinds(galaxy: GalaxyNumber): readonly EncounterEntr
 }
 
 /**
- * The enemy-only weapons' damage per hit as multiples of base shot damage (gameplay/ships.md
- * "Enemy weapons"): a ring burst bolt 1.5, a mine 3 and a charged lance 6.
+ * A Ring burst bolt's and a mine's damage at equipped levels 1 to 3, as multiples of base shot
+ * damage (gameplay/ships.md "Enemy-only damage"). A Charged Lance deals the Phaser's.
  */
-export const ENEMY_ONLY_DAMAGE: Readonly<Record<EnemyOnlyWeapon, number>> = {
-  chargedLance: 6,
-  mineLayer: 3,
-  ringBurst: 1.5,
-};
+const ENEMY_ONLY_DAMAGE = {
+  mineLayer: { 1: 3, 2: 4, 3: 5 },
+  ringBurst: { 1: 1.5, 2: 2, 3: 2.5 },
+} as const satisfies Record<
+  Exclude<EnemyOnlyWeapon, "chargedLance">,
+  Readonly<Record<WeaponLevel, number>>
+>;
 
 /**
- * A profile's damage per hit as a multiple of base shot damage: a shared weapon's at its level,
- * the same whoever fires it, or an enemy-only weapon's own.
+ * A profile's damage per hit as a multiple of base shot damage at its level: a shared weapon's is
+ * the same whoever fires it.
  */
-export function fireDamageRatio(profile: Pick<FireProfile, "level" | "weapon">): number {
-  const weapon = profile.weapon;
-  if (enemyOnly(weapon)) {
-    return ENEMY_ONLY_DAMAGE[weapon];
+export function fireDamageRatio({ level, weapon }: Pick<FireProfile, "level" | "weapon">): number {
+  if (weapon === "mineLayer" || weapon === "ringBurst") {
+    return ENEMY_ONLY_DAMAGE[weapon][level];
   }
-  return weaponAt(weapon, profile.level).damageRatio;
+  return weaponAt(weapon === "chargedLance" ? "phaser" : weapon, level).damageRatio;
 }
 
 /**
