@@ -1329,18 +1329,11 @@ Crossbow. Give Astra's cue once, at the start of the first charged-lance tell th
 ship aims at Ada, and emphasize the outline of the mount that shows it. The cue does not
 wait for Crossbow, whose fight is optional.
 
-If Ada has not had the cue when she first fights Crossbow, its fight opens with the
-lesson:
+### Needle: Crossbow
 
-- Lead with the ordinary charged-lance tell from `weapon-rear-left`, with its existing
-  tracking line and fixed warning ([Enemy weapons](#enemy-weapons)).
-- Hold Crossbow's other mounts until that tell fires or is cancelled. An unavailable
-  lance never holds the fight open.
-- After this tell, use the existing mount schedule.
-
-Otherwise Crossbow has no scripted opening. It and its [escorts](#boss-escorts) use their
-usual attacks from every side. Keep Cadence's optional site outside the Eye and the disk
-route, which stay playable independently of it.
+Crossbow and its [escorts](#boss-escorts) use their usual attacks from every side, with
+no scripted opening. Keep Cadence's optional site outside the Eye and the disk route,
+which stay playable independently of it.
 
 ### Andromeda: Pip's courier route
 
