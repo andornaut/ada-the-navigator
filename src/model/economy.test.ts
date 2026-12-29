@@ -1727,10 +1727,10 @@ describe("shop purchases", () => {
   });
 
   it.each([
-    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 800, 1600]],
-    [{ kind: "track", track: "shield" }, [450, 900, 1800]],
-    [{ kind: "track", track: "engine" }, [350, 700, 1400]],
-    [{ kind: "track", track: "tractor" }, [250, 500, 1000]],
+    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 600, 900]],
+    [{ kind: "track", track: "shield" }, [450, 650, 1000]],
+    [{ kind: "track", track: "engine" }, [350, 500, 800]],
+    [{ kind: "track", track: "tractor" }, [250, 350, 550]],
   ] as const)("prices levels 2 to 4 of %j and stops at level 4 in Needle", (item, prices) => {
     const economy = rich();
     const at = (): StationShopVisit => ({
@@ -1934,21 +1934,21 @@ describe("shop purchases", () => {
     ]);
   });
 
-  it("prices levels 2 to 5 from Gameplay's table, each level twice the one before", () => {
-    expect(UPGRADE_PRICE_FACTOR).toBe(2);
+  it("prices levels 2 to 5 from Gameplay's table, each level half as much again", () => {
+    expect(UPGRADE_PRICE_FACTOR).toBe(1.5);
     expect(ECONOMY.weaponUpgradePrices).toEqual({
-      heavyMissile: [600, 1200, 2400, 4800],
-      laser: [400, 800, 1600, 3200],
-      multiLaser: [400, 800, 1600, 3200],
-      phaser: [1000, 2000, 4000, 8000],
-      rapidMissile: [500, 1000, 2000, 4000],
-      scattershot: [800, 1600, 3200, 6400],
+      heavyMissile: [600, 900, 1350, 2000],
+      laser: [400, 600, 900, 1350],
+      multiLaser: [400, 600, 900, 1350],
+      phaser: [1000, 1500, 2250, 3350],
+      rapidMissile: [500, 750, 1100, 1700],
+      scattershot: [800, 1200, 1800, 2700],
     });
     expect(ECONOMY.trackPrices).toEqual({
-      engine: [350, 700, 1400, 2800],
-      radar: [300, 600, 1200, 2400],
-      shield: [450, 900, 1800, 3600],
-      tractor: [250, 500, 1000, 2000],
+      engine: [350, 500, 800, 1200],
+      radar: [300, 450, 650, 1000],
+      shield: [450, 650, 1000, 1500],
+      tractor: [250, 350, 550, 850],
     });
   });
 

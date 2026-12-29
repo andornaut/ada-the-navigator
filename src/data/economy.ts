@@ -217,13 +217,20 @@ export function upgradeLevelCap(position: RoutePosition): number {
 }
 
 /** Each upgrade level costs this multiple of the level before it. */
-export const UPGRADE_PRICE_FACTOR = 2;
+export const UPGRADE_PRICE_FACTOR = 1.5;
+/** Upgrade prices are multiples of this many Stardust. */
+const UPGRADE_PRICE_STEP = 50;
 
-/** Prices of level 2 through the final level from the authored level 2 price. */
+/**
+ * Prices of level 2 through the final level from the authored level 2 price, each rounded once to
+ * the nearest price step, halves down.
+ */
 function tierPrices(levelTwo: number): readonly number[] {
   return Array.from(
     { length: FINAL_UPGRADE_LEVEL - 1 },
-    (_, index) => levelTwo * UPGRADE_PRICE_FACTOR ** index,
+    (_, index) =>
+      UPGRADE_PRICE_STEP *
+      Math.ceil((levelTwo * UPGRADE_PRICE_FACTOR ** index) / UPGRADE_PRICE_STEP - 0.5),
   );
 }
 
