@@ -29,8 +29,9 @@ const progressOf = (model: GameModel) => model.state.progress[3];
 const rocks = (model: GameModel) => flightOf(model).objects.filter(ringed);
 const whaleOf = (flight: FlightState) => flight.objects.find(({ id }) => id === "whale")!;
 
-function launch(seed = 3, model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)): GameModel {
+function launch(seed = 3, prepare = (model: GameModel) => model): GameModel {
   seedLaunches(seed * 7907);
+  const model = prepare(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.state.achievements.unlocked.push("newNavigator");
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
@@ -169,7 +170,7 @@ describe("Marlo's rescue", () => {
 
   it("takes turns with a fight's warning, and drops the call if Ada has flown off", () => {
     // The warning goes on only while drones press Ada, and the fixed layout has some by Marlo.
-    const model = launch(3, onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)));
+    const model = launch(3, onFixedLayouts);
     const flight = flightOf(model);
     endArrivalGrace(flight);
     const heard: string[] = [];
