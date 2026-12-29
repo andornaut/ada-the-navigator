@@ -334,7 +334,7 @@ describe("approved enemy health and independent rewards", () => {
   it("applies route part HP alongside the approved hull HP", () => {
     const partHp = [10, 10, 12, 12, 14, 14];
     const hulls = {
-      capital: [100, 120, 140, 160, 180, 200],
+      capital: [90, 105, 120, 135, 150, 165],
       frigate: [60, 65, 70, 75, 80, 85],
       platform: [100, 100, 120, 120, 140, 140],
     };
@@ -349,14 +349,14 @@ describe("approved enemy health and independent rewards", () => {
     }
   });
 
-  it("gives each boss 20 more hull HP than the one before it", () => {
+  it("gives each boss 15 more hull HP than the one before it", () => {
     const bosses = [
-      [1, SUNFLOWER_CAPITAL_BOSS.id, 120],
-      [3, WHIRLPOOL_CAPITAL_BOSS.id, 140],
+      [1, SUNFLOWER_CAPITAL_BOSS.id, 130],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id, 145],
       [4, NEEDLE_CADENCE.id, 160],
-      [5, ANDROMEDA_REDACT.id, 180],
-      [2, CARTWHEEL_CLAIM.id, 200],
-      [6, PHANTOM_FLAGSHIP_ID, 220],
+      [5, ANDROMEDA_REDACT.id, 175],
+      [2, CARTWHEEL_CLAIM.id, 190],
+      [6, PHANTOM_FLAGSHIP_ID, 205],
     ] as const;
     for (const [galaxy, id, hp] of bosses) {
       expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);

@@ -94,12 +94,12 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
   it("gives an ambient capital its hull's galaxy's capital HP and weapon count", () => {
     // Hammer to Forked fortress: positions 1 to 6, HP and turrets from the Difficulty table.
     const stats = [
-      ["capital", 100, 4],
-      ["capitalManta", 120, 4],
-      ["capitalCrossbow", 140, 6],
-      ["capitalBroad", 160, 6],
-      ["capitalOutrigger", 180, 6],
-      ["capitalForked", 200, 6],
+      ["capital", 90, 4],
+      ["capitalManta", 105, 4],
+      ["capitalCrossbow", 120, 6],
+      ["capitalBroad", 135, 6],
+      ["capitalOutrigger", 150, 6],
+      ["capitalForked", 165, 6],
     ] as const;
     const phantom = GALAXY_ID[6];
     for (const [hull, hp, turrets] of stats) {
