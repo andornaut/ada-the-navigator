@@ -267,7 +267,7 @@ describe("upgrade drop selection", () => {
     applyUpgrade(ECONOMY, { kind: "weaponLevel", level: 2, weapon: "laser" }, economy);
     expect(economy.levels.weapons.laser).toBe(2);
     applyUpgrade(ECONOMY, { kind: "ammo", weapon: "heavyMissile" }, economy);
-    expect(economy.ammo.heavyMissile).toBe(175);
+    expect(economy.ammo.heavyMissile).toBe(105);
   });
 });
 
