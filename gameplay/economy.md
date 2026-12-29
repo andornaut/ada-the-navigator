@@ -31,7 +31,8 @@ Pacing, kill-time and ore-income simulations remain deferred.
 | Cartwheel's holodisk | Cartwheel |           500 |     about 30 |   about 9 |
 | All three projects   | Sunflower | project total |            - |  about 33 |
 
-Exploring finds a station every few minutes.
+In the pacing simulation, exploring finds another station after a median of 14 to 25
+minutes, by galaxy. The starter station stands near each flight's start.
 
 ## Earning Stardust
 
