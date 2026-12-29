@@ -330,8 +330,12 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
         }
         const fighters = RANGES[galaxy][region]!.fighter!;
         const { placements, report } = planRegion(
-          { ...rules, bands: [{ ...band, from: 0 }] },
-          { encounter: 3, world: 1 },
+          {
+            ...rules,
+            bands: [{ ...band, from: 0 }],
+            lattice: { ...rules.lattice!, occupancy: 1 },
+          },
+          { encounter: 1, world: 1 },
           { cell: { x: 0, y: 0 }, columns: 12, exclusions: [], rows: 12 },
         );
         // Neither frigate of a pair, nor any drawn escort, is dropped to make room.
