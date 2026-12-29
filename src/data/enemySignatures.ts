@@ -75,12 +75,13 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
     },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
+    frontGun: "laser",
     turrets: {
       "claw-left": "laser",
       "weapon-left": "phaser",
       "weapon-rear-left": "chargedLance",
-      "weapon-rear-right": "laser",
-      "weapon-right": "laser",
+      "weapon-rear-right": "chargedLance",
+      "weapon-right": "phaser",
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
