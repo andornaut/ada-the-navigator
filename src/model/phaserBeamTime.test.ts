@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition, PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { BEAM } from "../data/weaponCatalog.ts";
 import { endArrivalGrace, protectAda } from "../testing/arrivalGrace.ts";
+import { heavyRoster } from "../testing/heavyRoster.ts";
 import { createEnemy, enemyFireLine } from "./ai/index.ts";
 import type { EnemyBeam } from "./enemyBeamState.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
@@ -153,9 +153,16 @@ describe("Ada's Phaser beam while it shows", () => {
 
 describe("an enemy Phaser beam while it shows", () => {
   const OFF = { x: 0, y: 130 };
+  /** A capital that carries a Phaser turret. */
+  const [capital] = heavyRoster().flatMap(({ archetype, definition, galaxy, id }) => {
+    const turret = definition.hardpoints.find(
+      (part) => part.kind === "weapon" && part.fire.weapon === "phaser",
+    );
+    return archetype === "capital" && turret ? [{ archetype, galaxy, id, mount: turret.id }] : [];
+  });
   const SHOOTERS = [
     { archetype: "interceptor", galaxy: 6, id: "phaser-proof", mount: null },
-    { archetype: "capital", galaxy: 5, id: ANDROMEDA_REDACT.id, mount: "weapon-left" },
+    capital!,
   ] as const;
 
   /** A shooter at the start of its Phaser's aim line on Ada, its other weapons held. */

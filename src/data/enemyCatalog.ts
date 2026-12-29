@@ -15,6 +15,7 @@ import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS, type ForwardGuns } from "./enemyNavigation.ts";
 import {
   enemySharedMountRate,
+  frontGunWeapon,
   HEAVY_SIGNATURES,
   HOSTILE_STATION_SIGNATURE,
   hostileStationWeapon,
@@ -37,7 +38,7 @@ import {
   type PreferredRange,
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
-import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
+import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, Weapon, WeaponLevel } from "./types.ts";
 import { definitionSpeed, npcWeaponAt, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
 
 export interface Point {
@@ -520,7 +521,7 @@ const SMALL_CRAFT_WEAPONS = {
 /**
  * Fixed front guns each moving heavy carries in addition to its mounts (gameplay/ships.md
  * "Difficulty"): a frigate one and a capital, named bosses and the flagship included, two.
- * Platforms and hostile stations carry none. Each fires HEAVY_SIGNATURES.frontGun.
+ * Platforms and hostile stations carry none. Each fires the ship's frontGunWeapon.
  */
 export const FRONT_GUN_COUNT = { capital: 2, frigate: 1 } as const;
 /** One fixed front gun's mount on a hull design: Art's prow position. */
@@ -538,9 +539,9 @@ export type FrontGunMounts = Readonly<Partial<Record<EnemyGeometryKey, readonly 
 export const FRONT_GUN_MOUNTS: FrontGunMounts = ART_FRONT_GUN_MOUNTS;
 
 /**
- * A moving heavy's fixed front gun hardpoints on its hull design's mounts, each firing the front
- * gun weapon at `weaponLevel` with `hp`, before the galaxy's fire rate and part HP apply; none
- * for a design without mounts or a ship that carries none.
+ * A moving heavy's fixed front gun hardpoints on its hull design's mounts, each firing `weapon` at
+ * `weaponLevel` with `hp`, before the galaxy's fire rate and part HP apply; none for a design
+ * without mounts or a ship that carries none.
  */
 export function frontGunHardpoints(
   frontMounts: FrontGunMounts,
@@ -548,6 +549,7 @@ export function frontGunHardpoints(
   hp: number,
   archetype: string,
   assetKey: EnemyGeometryKey,
+  weapon: Weapon = HEAVY_SIGNATURES.frontGun,
 ): HardpointDefinition[] {
   const count = Object.hasOwn(FRONT_GUN_COUNT, archetype)
     ? FRONT_GUN_COUNT[archetype as keyof typeof FRONT_GUN_COUNT]
@@ -557,7 +559,7 @@ export function frontGunHardpoints(
     throw new RangeError(`${assetKey} needs ${count} front gun mounts, not ${mounts.length}`);
   }
   return mounts.map(({ id, offset }) => ({
-    fire: enemyFire({ level: weaponLevel, weapon: HEAVY_SIGNATURES.frontGun }),
+    fire: enemyFire({ level: weaponLevel, weapon }),
     fixed: true,
     hp,
     id,
@@ -1114,7 +1116,14 @@ export function mountedEnemyDefinition(
               loadout,
               weaponLevel,
             ),
-            ...frontGunHardpoints(frontMounts, weaponLevel, 0, archetype, assetKey),
+            ...frontGunHardpoints(
+              frontMounts,
+              weaponLevel,
+              0,
+              archetype,
+              assetKey,
+              frontGunWeapon(archetype, route, shipId),
+            ),
           ]
         : entry.hardpoints,
     };

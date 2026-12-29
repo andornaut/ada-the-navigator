@@ -39,73 +39,99 @@ export const HEAVY_SIGNATURES = {
     remaining: "laser",
   },
   frigate: { mount: "port", remaining: "laser", weapon: "heavyMissile" },
-  /** Every frigate's and capital's fixed front guns, named bosses and the flagship included. */
+  /** Every frigate's and capital's fixed front guns, but a boss's with its own (BOSS_WEAPONS). */
   frontGun: "multiLaser",
 } as const;
 
-/**
- * The turrets of a named capital or the flagship by mount. A mount set to null stays unarmed under
- * its capped plate, which Art draws for the `claw` pair.
- */
-type BossTurrets = Readonly<Record<string, EnemyWeapon | null>>;
+/** The weapons of a named capital or the flagship. */
+interface BossWeapons {
+  /** Its fixed front guns' weapon; HEAVY_SIGNATURES.frontGun when absent. */
+  readonly frontGun?: Weapon;
+  /** Its turrets by mount. A mount left out stays unarmed under Art's capped plate. */
+  readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
+}
 
 /**
- * Boss turrets in route order. Every ship, its fixed front guns included, carries at most eight
+ * Boss weapons in route order. Every ship, its fixed front guns included, carries at most eight
  * weapon mounts, three of one weapon and four weapons (gameplay/ships.md "Enemy weapons").
  */
-const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
+const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
-    "weapon-left": "chargedLance",
-    "weapon-rear-left": "scattershot",
-    "weapon-rear-right": "scattershot",
-    "weapon-right": "rapidMissile",
+    turrets: {
+      "weapon-left": "chargedLance",
+      "weapon-rear-left": "scattershot",
+      "weapon-rear-right": "scattershot",
+      "weapon-right": "rapidMissile",
+    },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
-    "weapon-left": "chargedLance",
-    "weapon-rear-left": "rapidMissile",
-    "weapon-rear-right": "rapidMissile",
-    "weapon-right": "chargedLance",
+    turrets: {
+      "weapon-left": "chargedLance",
+      "weapon-rear-left": "rapidMissile",
+      "weapon-rear-right": "rapidMissile",
+      "weapon-right": "chargedLance",
+    },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
-    "claw-left": "heavyMissile",
-    "claw-right": null,
-    "weapon-left": "phaser",
-    "weapon-rear-left": "scattershot",
-    "weapon-rear-right": "scattershot",
-    "weapon-right": "phaser",
+    turrets: {
+      "claw-left": "heavyMissile",
+      "weapon-left": "phaser",
+      "weapon-rear-left": "scattershot",
+      "weapon-rear-right": "scattershot",
+      "weapon-right": "phaser",
+    },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    "claw-left": "scattershot",
-    "claw-right": "scattershot",
-    "weapon-left": "phaser",
-    "weapon-rear-left": "multiLaser",
-    "weapon-rear-right": "rapidMissile",
-    "weapon-right": "phaser",
+    turrets: {
+      "claw-left": "scattershot",
+      "claw-right": "scattershot",
+      "weapon-left": "phaser",
+      "weapon-rear-left": "multiLaser",
+      "weapon-rear-right": "rapidMissile",
+      "weapon-right": "phaser",
+    },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    "claw-left": "heavyMissile",
-    "claw-right": "multiLaser",
-    "weapon-left": "laser",
-    "weapon-rear-left": "mineLayer",
-    "weapon-rear-right": "mineLayer",
-    "weapon-right": "laser",
+    turrets: {
+      "claw-left": "heavyMissile",
+      "claw-right": "multiLaser",
+      "weapon-left": "laser",
+      "weapon-rear-left": "mineLayer",
+      "weapon-rear-right": "mineLayer",
+      "weapon-right": "laser",
+    },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
-    "claw-left": "multiLaser",
-    "claw-right": "rapidMissile",
-    "weapon-left": "chargedLance",
-    "weapon-rear-left": "scattershot",
-    "weapon-rear-right": "scattershot",
-    "weapon-right": "chargedLance",
+    turrets: {
+      "claw-left": "multiLaser",
+      "claw-right": "rapidMissile",
+      "weapon-left": "chargedLance",
+      "weapon-rear-left": "scattershot",
+      "weapon-rear-right": "scattershot",
+      "weapon-right": "chargedLance",
+    },
   },
 };
+
+/** The weapon a ship's fixed front guns fire. */
+export function frontGunWeapon(archetype: string, position: RoutePosition, shipId: string): Weapon {
+  return bossWeapons(archetype, position, shipId)?.frontGun ?? HEAVY_SIGNATURES.frontGun;
+}
+
+function bossWeapons(
+  archetype: string,
+  position: RoutePosition,
+  shipId: string,
+): BossWeapons | undefined {
+  return archetype === "capital" ? BOSS_WEAPONS[`${position}:${shipId}`] : undefined;
+}
 
 /** Named capitals carry this multiple of their galaxy's `capital` hull; the flagship keeps its own. */
 export const NAMED_BOSS_HULL_SHARE = 1.5;
 
 /** Whether ship `shipId` at a route position is a named capital boss other than the flagship. */
 export function namedCapitalBoss(position: RoutePosition, shipId: string): boolean {
-  return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`);
+  return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_WEAPONS, `${position}:${shipId}`);
 }
 
 /**
@@ -222,7 +248,7 @@ export const CAPITAL_MOUNTS_FRONT_TO_BACK = [
 ] as const;
 
 /**
- * Assigns weapons to the active mounts. A boss carries its BOSS_TURRETS. An ordinary heavy keeps
+ * Assigns weapons to the active mounts. A boss carries its BOSS_WEAPONS. An ordinary heavy keeps
  * its specialist, a capital's Scattershots take the front-most of its other active mounts
  * (CAPITAL_MOUNTS_FRONT_TO_BACK; gameplay/ships.md "Enemy weapons") and the rest carry Laser.
  */
@@ -232,7 +258,7 @@ export function signatureLoadout(
   shipId: string,
   activeMounts: readonly string[],
 ): ReadonlyMap<string, EnemyWeapon> {
-  const boss = archetype === "capital" ? BOSS_TURRETS[`${position}:${shipId}`] : undefined;
+  const boss = bossWeapons(archetype, position, shipId)?.turrets;
   if (boss) {
     return new Map(
       activeMounts.flatMap((id) => {

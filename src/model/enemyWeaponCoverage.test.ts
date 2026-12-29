@@ -88,7 +88,7 @@ it("materializes signature and boss weapons through admitted production actors",
     }
   }
 
-  // Hammer remains a production Charged Lance witness after the Phaser swap.
+  // Materialize the authored hulls through their production placement functions.
   const sunflower = createUnpopulatedFlight(CONTENT, 1, 173);
   expect(
     placeSunflowerCapitalBoss(CONTENT, sunflower, [
@@ -103,7 +103,6 @@ it("materializes signature and boss weapons through admitted production actors",
     carried(1, SUNFLOWER_CAPITAL_BOSS.id),
   );
 
-  // Materialize the other authored hulls through their production placement functions.
   const andromeda = createUnpopulatedFlight(CONTENT, 5, 173);
   admitRedactEncounter(CONTENT, andromeda, { x: 1000, y: 0 }, { x: 2000, y: 0 });
   const redact = capitalBossActor(andromeda, ANDROMEDA_REDACT.id);

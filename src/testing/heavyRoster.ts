@@ -18,6 +18,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 export interface HeavyRosterEntry {
   readonly archetype: EnemyActorKind;
   readonly definition: EnemyDefinition;
+  readonly galaxy: GalaxyNumber;
   readonly id: string;
   readonly name: string;
 }
@@ -43,7 +44,13 @@ export function heavyRoster(): HeavyRosterEntry[] {
       archetype: EnemyActorKind,
       id: string,
       definition = enemyDefinition(galaxy, archetype, id),
-    ): HeavyRosterEntry => ({ archetype, definition, id, name: `${galaxy} ${archetype} ${id}` });
+    ): HeavyRosterEntry => ({
+      archetype,
+      definition,
+      galaxy,
+      id,
+      name: `${galaxy} ${archetype} ${id}`,
+    });
     const capitals = new Map(
       Array.from({ length: 16 }, (_, index) => `capital:${index}`).map((id) => [
         capitalProfile(position, id),

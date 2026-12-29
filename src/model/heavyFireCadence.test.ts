@@ -67,19 +67,18 @@ const hasRecent = (at: number, times: ReadonlySet<number>) =>
   [...times].some((time) => at - time < 0.3);
 
 describe("heavy fire clocks", () => {
-  it("leaves a full warning between the flagship's paired lances", () => {
-    const { definition, state } = fixture("capital", true);
-    const [first, second] = mounts(definition).filter(({ fire }) => fire.weapon === "chargedLance");
-    const next = stepEnemy(definition, context(state), state);
-    const lances = next.fire.filter(({ weapon }) => weapon === "chargedLance");
-    expect(lances.map(({ hardpointId }) => hardpointId)).toEqual([first!.id]);
-    const cooldown = (hardpoint: string) =>
-      next.state.hardpoints.find(({ id }) => id === hardpoint)!.cooldown;
-    // Half an interval apart, longer than one lance's warning.
-    const apart = second!.fire.interval / 2;
-    expect(cooldown(second!.id)).toBeCloseTo(apart - 0.01, 9);
-    expect(cooldown(first!.id) - cooldown(second!.id)).toBeCloseTo(apart, 9);
-    expect(apart).toBeGreaterThanOrEqual(LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds);
+  it("leaves a full warning between a ship's Charged Lances", () => {
+    const warning = LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds;
+    const lanced = heavyRoster().flatMap(({ definition, name }) => {
+      const lances = definition.hardpoints.flatMap((part) =>
+        part.kind === "weapon" && part.fire.weapon === "chargedLance" ? [part.fire.interval] : [],
+      );
+      return lances.length ? [{ apart: lances[0]! / lances.length, name }] : [];
+    });
+    expect(lanced.length).toBeGreaterThan(0);
+    for (const { apart, name } of lanced) {
+      expect(apart, name).toBeGreaterThanOrEqual(warning);
+    }
   });
 
   it.each(["frigate", "capital", "flagship"] as const)(

@@ -247,6 +247,12 @@ describe("heavy front guns", () => {
     expect(() =>
       frontGunHardpoints({ frigate: TEST_MOUNTS.capital! }, 1, 10, "frigate", "frigate"),
     ).toThrow(RangeError);
+    // They fire the weapon they are given, whatever the rest of the fleet carries.
+    expect(
+      frontGunHardpoints(FRONT_GUN_MOUNTS, 1, 10, "capital", "capital", "laser").map(
+        (part) => part.kind === "weapon" && part.fire.weapon,
+      ),
+    ).toEqual(["laser", "laser"]);
     // Every shipped heavy that moves carries them, the flagship's at 18 HP.
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       expect(frontParts(enemyDefinition(galaxy, "frigate", "ship"))).toHaveLength(1);

@@ -66,12 +66,8 @@ it.each(heavyRoster())(
     }
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(3);
     expect(counts.size).toBeLessThanOrEqual(4);
-    expect(guns.filter((part) => part.fixed).map((part) => part.fire.weapon)).toEqual(
-      archetype === "capital"
-        ? ["multiLaser", "multiLaser"]
-        : archetype === "frigate"
-          ? ["multiLaser"]
-          : [],
+    expect(guns.filter((part) => part.fixed)).toHaveLength(
+      archetype === "capital" ? 2 : archetype === "frigate" ? 1 : 0,
     );
   },
 );
@@ -86,8 +82,8 @@ const artMountY = (assetKey: string): ReadonlyMap<string, number> => {
 };
 
 /**
- * A capital's Scattershots lie no farther aft on its drawn hull than any of its Lasers, the
- * free mounts that took none; an ordinary capital carries two.
+ * An ordinary capital's two Scattershots lie no farther aft on its drawn hull than any of its
+ * Lasers, the free mounts that took none.
  */
 function expectFrontScattershots(galaxy: GalaxyNumber, id: string): void {
   const definition = enemyDefinition(galaxy, "capital", id);
@@ -95,9 +91,7 @@ function expectFrontScattershots(galaxy: GalaxyNumber, id: string): void {
     part.kind === "weapon" && !part.fixed ? [{ id: part.id, weapon: part.fire.weapon }] : [],
   );
   const scattershots = turrets.filter(({ weapon }) => weapon === "scattershot");
-  if (!namedCapitalBoss(ROUTE_POSITION[galaxy], id)) {
-    expect(scattershots, `${galaxy} ${id}`).toHaveLength(2);
-  }
+  expect(scattershots, `${galaxy} ${id}`).toHaveLength(2);
   const y = artMountY(definition.assetKey ?? "capital");
   const lasers = turrets.filter(({ weapon }) => weapon === "laser");
   for (const scattershot of scattershots) {
@@ -109,7 +103,7 @@ function expectFrontScattershots(galaxy: GalaxyNumber, id: string): void {
   }
 }
 
-it("puts every capital's Scattershots on its front-most free turret mounts", () => {
+it("puts an ordinary capital's Scattershots on its front-most free turret mounts", () => {
   // The mount order is the catalog's offsets from bow to stern, level mounts in fill order.
   const { fill, offsets } = enemyCatalog.capital.mounts;
   expect(CAPITAL_MOUNTS_FRONT_TO_BACK).toEqual(
@@ -117,14 +111,7 @@ it("puts every capital's Scattershots on its front-most free turret mounts", () 
       (a, b) => offsets[a as keyof typeof offsets].y - offsets[b as keyof typeof offsets].y,
     ),
   );
-  const bosses: readonly string[] = [
-    SUNFLOWER_CAPITAL_BOSS.id,
-    WHIRLPOOL_CAPITAL_BOSS.id,
-    NEEDLE_CADENCE.id,
-    ANDROMEDA_REDACT.id,
-    CARTWHEEL_CLAIM.id,
-  ];
-  const ids = [...Array.from({ length: 8 }, (_, index) => `capital:${index}`), ...bosses];
+  const ids = Array.from({ length: 8 }, (_, index) => `capital:${index}`);
   for (const galaxy of ROUTE) {
     for (const id of ids) {
       expectFrontScattershots(galaxy, id);
@@ -151,11 +138,6 @@ it("puts every capital's Scattershots on its front-most free turret mounts", () 
     (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
   );
   expect(claws.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
-  // Crossbow's Heavy Missile, unarmed claw and Phasers leave only the rear pair free.
-  const crossbow = enemyDefinition(4, "capital", NEEDLE_CADENCE.id).hardpoints.filter(
-    (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
-  );
-  expect(crossbow.map((part) => part.id)).toEqual(["weapon-rear-left", "weapon-rear-right"]);
 });
 
 it("uses explicit station hull HP without early station tiers", () => {
