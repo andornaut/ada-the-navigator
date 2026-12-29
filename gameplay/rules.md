@@ -293,7 +293,7 @@ The line plays when all of these hold:
 
 | Value      | Setting                                          | Used by           |
 | ---------- | ------------------------------------------------ | ----------------- |
-| 40% to 60% | Lead percentage, mapped, that calls for the line | Astra's lead line |
+| 20% to 30% | Lead percentage, mapped, that calls for the line | Astra's lead line |
 
 Each galaxy draws its own lead percentage once per save: a whole number in the
 range, ends included, each equally likely. It stays the same across flights and
