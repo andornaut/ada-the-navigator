@@ -29,7 +29,7 @@ Pacing, kill-time and ore-income simulations remain deferred.
 | First weapon         | Sunflower |           400 |     about 50 |  about 19 |
 | First weapon         | Cartwheel |           400 |            - |   about 7 |
 | Cartwheel's holodisk | Cartwheel |           500 |     about 30 |   about 9 |
-| All three projects   | Sunflower | project total |            - |  about 42 |
+| All three projects   | Sunflower | project total |            - |  about 41 |
 
 Exploring finds a station every few minutes.
 
@@ -700,29 +700,29 @@ with each galaxy that offers projects.
 
 | Galaxy    | Projects | Total Stardust |
 | --------- | -------: | -------------: |
-| Sunflower |        3 |          1,000 |
-| Whirlpool |        3 |          1,350 |
-| Needle    |        3 |          1,550 |
-| Andromeda |        3 |          1,700 |
-| Cartwheel |        2 |          1,850 |
+| Sunflower |        3 |            985 |
+| Whirlpool |        3 |          1,405 |
+| Needle    |        3 |          1,560 |
+| Andromeda |        3 |          1,715 |
+| Cartwheel |        2 |          1,870 |
 | Phantom   |        0 |              0 |
 
 | Project            | Galaxy    | Price | Speaker      | Thank-you line                                                                         | World change                                                 | Ally in the finale                           |
 | ------------------ | --------- | ----: | ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
-| Greenhouse ring    | Sunflower |   350 | Grower       | "A whole ring of greenhouses! Now we can grow enough to share."                        | A ring of greenhouse domes around the growers' outpost       | A grower ship using `escort`                 |
-| Workshop crane     | Sunflower |   350 | Workshop     | "With this crane we can lift whole ships. Thank you for building with us."             | A crane arm on the workshop outpost                          | A crane ship using `chase` against turrets   |
-| Salvage beacons    | Sunflower |   300 | Salvager     | "These beacons will help us find lost things. Nothing out here stays lost for long."   | Small blinking beacons beside the salvagers' outpost         | A salvager ship using `escort`               |
-| Nursery beacon     | Whirlpool |   550 | Whale family | "The young ones can rest by its light. Thank you for looking after them."              | A soft-light beacon by the whale family, with calves resting | Another whale, widening Marlo's song by half |
-| Current-map buoys  | Whirlpool |   450 | Whale family | "The buoys hum the currents back to us. No one will drift off course now."             | A chain of buoys along the whales' current                   | A buoy tender using `escort`                 |
-| Quiet crossing     | Whirlpool |   350 | Whale family | "The ships wait here now. The little ones can cross without hurrying."                 | Waiting lights outside the whale family route                | Voron guide craft using `escort`             |
-| Channel lights     | Needle    |   650 | Elder Loom   | "Young pilots can practice even in the dark now. Patience needs light."                | Soft lamps along the practice channel                        | A young Avi pilot's glider using `escort`    |
-| Loom hall          | Needle    |   450 | Avi          | "A hall for teaching. Every pilot here started with a wobbly first gate."              | A new hall on the Avi station                                | A loom ship using `chase` against turrets    |
-| Practice berth     | Needle    |   450 | Elder Loom   | "A young pilot sat here all morning. By afternoon, they were ready to try again."      | Observation berth beside the practice-channel entrance       | Avi practice glider using `escort`           |
-| Courier school     | Andromeda |   650 | Pip          | "Now every new courier learns to slow down and speak up. Thanks, Ada."                 | A small training dock beside the settlers' station           | A courier ship using `escort`                |
-| Spare beacon       | Andromeda |   550 | Settler      | "If a beacon ever goes dark again, this one will light the way."                       | A spare guide beacon beside the relit one                    | A beacon tender using `escort`               |
+| Greenhouse ring    | Sunflower |   375 | Grower       | "A whole ring of greenhouses! Now we can grow enough to share."                        | A ring of greenhouse domes around the growers' outpost       | A grower ship using `escort`                 |
+| Workshop crane     | Sunflower |   330 | Workshop     | "With this crane we can lift whole ships. Thank you for building with us."             | A crane arm on the workshop outpost                          | A crane ship using `chase` against turrets   |
+| Salvage beacons    | Sunflower |   280 | Salvager     | "These beacons will help us find lost things. Nothing out here stays lost for long."   | Small blinking beacons beside the salvagers' outpost         | A salvager ship using `escort`               |
+| Nursery beacon     | Whirlpool |   560 | Whale family | "The young ones can rest by its light. Thank you for looking after them."              | A soft-light beacon by the whale family, with calves resting | Another whale, widening Marlo's song by half |
+| Current-map buoys  | Whirlpool |   470 | Whale family | "The buoys hum the currents back to us. No one will drift off course now."             | A chain of buoys along the whales' current                   | A buoy tender using `escort`                 |
+| Quiet crossing     | Whirlpool |   375 | Whale family | "The ships wait here now. The little ones can cross without hurrying."                 | Waiting lights outside the whale family route                | Voron guide craft using `escort`             |
+| Channel lights     | Needle    |   655 | Elder Loom   | "Young pilots can practice even in the dark now. Patience needs light."                | Soft lamps along the practice channel                        | A young Avi pilot's glider using `escort`    |
+| Loom hall          | Needle    |   470 | Avi          | "A hall for teaching. Every pilot here started with a wobbly first gate."              | A new hall on the Avi station                                | A loom ship using `chase` against turrets    |
+| Practice berth     | Needle    |   435 | Elder Loom   | "A young pilot sat here all morning. By afternoon, they were ready to try again."      | Observation berth beside the practice-channel entrance       | Avi practice glider using `escort`           |
+| Courier school     | Andromeda |   655 | Pip          | "Now every new courier learns to slow down and speak up. Thanks, Ada."                 | A small training dock beside the settlers' station           | A courier ship using `escort`                |
+| Spare beacon       | Andromeda |   560 | Settler      | "If a beacon ever goes dark again, this one will light the way."                       | A spare guide beacon beside the relit one                    | A beacon tender using `escort`               |
 | Route exchange     | Andromeda |   500 | Pip          | "Someone left a note about a turn they missed. It saved the next pilot the same trip." | Lit route-note rack at the courier settlement                | Courier runner using `escort`                |
-| Second docking bay | Cartwheel |  1050 | Miner        | "A second bay. Nobody has to wait alone anymore."                                      | A second docking bay on the mining hub                       | A miner ship using `chase` against turrets   |
-| Hub repairs        | Cartwheel |   800 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
+| Second docking bay | Cartwheel |  1060 | Miner        | "A second bay. Nobody has to wait alone anymore."                                      | A second docking bay on the mining hub                       | A miner ship using `chase` against turrets   |
+| Hub repairs        | Cartwheel |   810 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
 
 The Jobs heading shows “Earn Stardust” and the Community projects heading
 shows “Donate Stardust,” each beside the Stardust icon. The accessible
