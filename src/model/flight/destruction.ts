@@ -338,7 +338,7 @@ export function stepWrecks(
         ? { stardust: PHANTOM_TUNING.legacyWreckStardust, upgrade: false }
         : rollEnemyDrop(
             ECONOMY,
-            { id: object.id, seed: flight.seed },
+            { galaxy: flight.galaxy, id: object.id, seed: flight.seed },
             object.wreck.archetype,
             next,
           );

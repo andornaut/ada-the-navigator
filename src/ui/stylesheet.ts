@@ -25,12 +25,12 @@ import {
   SHIP_CARD_STYLE,
   STATION_STYLE,
 } from "./layout/styles/index.ts";
+import { LEAVE_MARK_STYLE } from "./leaveMark.ts";
 import { LEVEL_PIPS_STYLE } from "./levelPips.ts";
 import { LOADING_STYLE } from "./loading/index.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { NOTICE_STYLE } from "./notice.ts";
 import { PENNY_MARKERS_STYLE } from "./pennyMarkers.ts";
-import { LEAVE_MARK_STYLE } from "./leaveMark.ts";
 import { REPEATABLE_MARK_STYLE } from "./repeatableMark.ts";
 import { RESTART_STYLE } from "./restart/index.ts";
 import { SETTINGS_STYLE } from "./settings/index.ts";

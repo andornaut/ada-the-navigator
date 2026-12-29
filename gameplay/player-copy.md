@@ -76,7 +76,7 @@ briefs below instead of expanding to the essential line count in the limits tabl
 briefs explain
 the existing action and preserve its outcome.
 
-### Next step labels
+## Next step labels
 
 A finished story conversation in space ends with a button that names the story's
 current objective in at most four words ([Returning to the topic

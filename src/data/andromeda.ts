@@ -19,16 +19,6 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
   dialogue: {},
   earthTitle: "Grandma's Seedlings",
   name: "The Dark Beacon",
-  objectives: [
-    "Explore the galaxy",
-    "Check the dark guide beacon",
-    "Talk with Pip",
-    "Follow Pip to the settlers’ station",
-    "Help the two lost ships get home",
-    "Meet Pip to collect beacon parts",
-    authoredDialogue(...BEACON_PARTS_STEP).text,
-    "Go home to Earth when ready",
-  ],
   nextSteps: [
     "Explore",
     "Go to the beacon",
@@ -38,6 +28,16 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Find Pip",
     "Fix the beacon",
     "Head home",
+  ],
+  objectives: [
+    "Explore the galaxy",
+    "Check the dark guide beacon",
+    "Talk with Pip",
+    "Follow Pip to the settlers’ station",
+    "Help the two lost ships get home",
+    "Meet Pip to collect beacon parts",
+    authoredDialogue(...BEACON_PARTS_STEP).text,
+    "Go home to Earth when ready",
   ],
   opening:
     "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills " +

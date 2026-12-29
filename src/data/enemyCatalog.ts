@@ -846,17 +846,45 @@ function unscaledHullHp(galaxy: GalaxyNumber, archetype: EnemyArchetype): number
   }
 }
 
-/** Inclusive whole-number destruction payouts, regardless of route position or HP. */
-export const ENEMY_STARDUST_RANGES = {
-  capital: [20, 30],
-  fighter: [2, 5],
-  frigate: [10, 20],
-  hostileStation: [20, 30],
-  interceptor: [3, 5],
-  platform: [15, 25],
-  retaliator: [4, 6],
-  swarm: [1, 3],
-} as const satisfies Record<EnemyActorKind, readonly [number, number]>;
+/** What a payout range covers: an enemy class, or a named boss other than the flagship. */
+type EnemyPayoutKind = EnemyActorKind | "namedBoss";
+
+/**
+ * Each inclusive destruction payout in the first route position that has the enemy
+ * (gameplay/economy.md "Earning Stardust").
+ */
+const STARTING_ENEMY_STARDUST = {
+  capital: { from: 1, range: [30, 50] },
+  fighter: { from: 1, range: [4, 6] },
+  frigate: { from: 1, range: [10, 20] },
+  hostileStation: { from: 4, range: [40, 50] },
+  interceptor: { from: 3, range: [6, 10] },
+  namedBoss: { from: 1, range: [40, 60] },
+  platform: { from: 1, range: [15, 25] },
+  retaliator: { from: 2, range: [7, 10] },
+  swarm: { from: 1, range: [2, 5] },
+} as const satisfies Record<
+  EnemyPayoutKind,
+  { readonly from: RoutePosition; readonly range: readonly [number, number] }
+>;
+
+/** Each later route position adds this percentage of the starting range. */
+const ENEMY_PAY_STEP_PERCENT = 10;
+
+/** A galaxy's inclusive payout range, both ends rounded to a whole number, halves up. */
+export function enemyStardustRange(
+  galaxy: GalaxyNumber,
+  kind: EnemyPayoutKind,
+): readonly [number, number] {
+  const {
+    from,
+    range: [low, high],
+  } = STARTING_ENEMY_STARDUST[kind];
+  // Whole percentages keep a half exact, which a fractional multiplier can miss.
+  const percent = 100 + ENEMY_PAY_STEP_PERCENT * Math.max(0, ROUTE_POSITION[galaxy] - from);
+  const scaled = (amount: number) => Math.round((amount * percent) / 100);
+  return [scaled(low), scaled(high)];
+}
 
 /** A galaxy's encounter rate: its position's, times difficultyScale. */
 export function encounterRate(galaxy: GalaxyNumber): number {

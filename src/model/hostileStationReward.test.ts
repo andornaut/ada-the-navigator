@@ -81,7 +81,10 @@ it("claims the authoritative destroyed station once before a queued depletion", 
     { amount: 3, type: "stardust" },
     { id: body.id, type: "hostileStationDefeated" },
     {
-      amount: enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation"),
+      amount: enemyStardust(
+        { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
+        "hostileStation",
+      ),
       type: "stardust",
     },
     { type: "depleted" },
@@ -159,7 +162,10 @@ it("emits the existing Stardust event from real station hull destruction before 
   expect(events).toContainEqual({ id: body.id, type: "enemyDestroyed" });
   expect(events.filter(({ type }) => type === "stardust")).toEqual([
     {
-      amount: enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation"),
+      amount: enemyStardust(
+        { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
+        "hostileStation",
+      ),
       type: "stardust",
     },
   ]);

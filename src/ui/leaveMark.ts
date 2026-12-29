@@ -1,5 +1,5 @@
 import { uiIconUrl } from "../data/uiIconUrl.ts";
-import { SPACING, STORY_CHOICE_QUEST_ICON_SIZE, units } from "./layout/index.ts";
+import { STORY_CHOICE_QUEST_ICON_SIZE, units } from "./layout/index.ts";
 
 /** Marks a text button that leaves its conversation or station (art/controls.md "Leave mark"). */
 export const LEAVE_MARK = "ada-leave";

@@ -47,6 +47,7 @@ import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
+import { LEAVE_MARK } from "../leaveMark.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -998,6 +999,7 @@ function constructedStation(
     CONTENT,
     EXCHANGE_COPY,
     HTMLElement: Node,
+    LEAVE_MARK,
     SCROLL,
     SPRITES: "/art/",
     STATION_FOOTER,

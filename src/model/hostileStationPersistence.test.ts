@@ -147,9 +147,10 @@ describe("hostile station geography and encounter persistence", () => {
     (galaxy) => {
       const { body, encounter, flight, model } = fixture(galaxy);
       const wallet = model.state.economy.stardust;
-      const amount = enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation");
-      expect(amount).toBeGreaterThanOrEqual(20);
-      expect(amount).toBeLessThanOrEqual(30);
+      const amount = enemyStardust(
+        { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
+        "hostileStation",
+      );
       expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
       body.enemy!.disabled = true;
       expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
@@ -193,7 +194,7 @@ describe("hostile station geography and encounter persistence", () => {
     body.hp = body.enemy!.hp = 0;
     const wallet = model.state.economy.stardust;
     expect(claimHostileStationEncounterReward(flight, body)).toBe(
-      enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation"),
+      enemyStardust({ galaxy: flight.galaxy, id: body.id, seed: flight.seed }, "hostileStation"),
     );
     expect(encounter.rewarded).toBe(true);
     expect(claimHostileStationEncounterReward(flight, body)).toBe(0);
@@ -207,7 +208,7 @@ describe("hostile station geography and encounter persistence", () => {
     expect(awardHostileStationEncounterReward(model.state.economy, flight, actors[1]!)).toBe(0);
     body.hp = body.enemy!.hp = 0;
     expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(
-      enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation"),
+      enemyStardust({ galaxy: flight.galaxy, id: body.id, seed: flight.seed }, "hostileStation"),
     );
     expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
     expect(identifiedHostileStationSites(progress)).toEqual([]);

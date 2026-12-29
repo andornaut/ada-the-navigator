@@ -12,10 +12,16 @@ import {
   ASTEROID_RESOURCE_FLOOR,
   CRYSTAL_MINIMUM_ORE,
 } from "../data/asteroidLoot.ts";
+import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CHUNK_CATALOG } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, UPGRADE_PRICE_SHARE, type UpgradeWeapon } from "../data/economy.ts";
-import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
+import {
+  type EnemyArchetype,
+  enemyCatalog,
+  enemyStardustRange,
+  HEAVIES,
+} from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { isLabelKey } from "../data/labels.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -591,7 +597,7 @@ describe("guaranteed destruction loot", () => {
       for (const archetype of Object.keys(enemyCatalog) as EnemyArchetype[]) {
         const drop = rollEnemyDrop(
           ECONOMY,
-          { id: `sample:${galaxy}`, seed: 11 },
+          { galaxy, id: `sample:${galaxy}`, seed: 11 },
           archetype,
           () => 1,
         );
@@ -646,7 +652,7 @@ describe("guaranteed destruction loot", () => {
     stepFlight(CONTENT, 0.31, idle, value);
     expect(pickups(beforeRelease!.flight!)).toEqual(pickups(value));
     expect(total(pickups(value))).toBe(
-      enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
+      enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, "fighter"),
     );
     const before = pickups(value).map((object) => object.id);
     expect(before.length).toBeGreaterThan(0);
@@ -660,23 +666,23 @@ describe("guaranteed destruction loot", () => {
 });
 
 describe("Stardust drops", () => {
-  it("reaches every approved galaxy-independent integer endpoint with even frequencies", () => {
+  it("reaches every integer of its class range with even frequencies", () => {
     const ranges = {
-      capital: [20, 30],
-      fighter: [2, 5],
+      capital: [30, 50],
+      fighter: [4, 6],
       frigate: [10, 20],
-      hostileStation: [20, 30],
-      interceptor: [3, 5],
+      hostileStation: [40, 50],
+      interceptor: [6, 10],
       platform: [15, 25],
-      retaliator: [4, 6],
-      swarm: [1, 3],
+      retaliator: [7, 10],
+      swarm: [2, 5],
     };
     for (const archetype of Object.keys(ranges) as (keyof typeof ranges)[]) {
       const [low, high] = ranges[archetype]!;
       const counts = new Map<number, number>();
       const samples = 4096;
       for (let index = 0; index < samples; index++) {
-        const amount = enemyStardust({ id: `sample:${index}`, seed: 173 }, archetype);
+        const amount = enemyStardust({ galaxy: 1, id: `sample:${index}`, seed: 173 }, archetype);
         counts.set(amount, (counts.get(amount) ?? 0) + 1);
       }
       expect([...counts.keys()].sort((a, b) => a - b)).toEqual(
@@ -688,12 +694,25 @@ describe("Stardust drops", () => {
     }
   });
 
+  it("raises each range past the first galaxy that has the enemy and pays a named boss from its own", () => {
+    const route = [1, 3, 4, 5, 2, 6] as const;
+    const ranges = (kind: Parameters<typeof enemyStardustRange>[1]) =>
+      route.map((galaxy) => enemyStardustRange(galaxy, kind).join("–"));
+    expect(ranges("swarm")).toEqual(["2–5", "2–6", "2–6", "3–7", "3–7", "3–8"]);
+    expect(ranges("capital")).toEqual(["30–50", "33–55", "36–60", "39–65", "42–70", "45–75"]);
+    expect(ranges("hostileStation").slice(3)).toEqual(["40–50", "44–55", "48–60"]);
+    const amounts = Array.from({ length: 512 }, (_, seed) =>
+      enemyStardust({ galaxy: 1, id: SUNFLOWER_CAPITAL_BOSS.id, seed }, "capital"),
+    );
+    expect([Math.min(...amounts), Math.max(...amounts)]).toEqual([40, 60]);
+  });
+
   it("shares the defeat outcome between original and wreck IDs", () => {
     const next = vi.fn(() => 0);
     for (const archetype of HEAVIES) {
       for (let index = 0; index < 400; index++) {
         const id = `h:${index}`;
-        const identity = { id, seed: 3 };
+        const identity = { galaxy: 1 as const, id, seed: 3 };
         const drop = rollEnemyDrop(ECONOMY, identity, archetype, next);
         expect(rollEnemyDrop(ECONOMY, { ...identity, id: wreckId(id) }, archetype, next)).toEqual(
           drop,
@@ -712,7 +731,7 @@ describe("Stardust drops", () => {
     (galaxy, archetype, chance) => {
       const draws = 200000;
       let dropped = 0;
-      const identity = { id: `route-fixture:${galaxy}`, seed: 11 };
+      const identity = { galaxy, id: `route-fixture:${galaxy}`, seed: 11 };
       const reward = enemyStardust(identity, archetype);
       for (let index = 0; index < draws; index++) {
         const drop = rollEnemyDrop(
@@ -738,7 +757,7 @@ describe("Stardust drops", () => {
       let upgrades = 0;
       const count = 20000;
       for (let index = 0; index < count; index++) {
-        const identity = { id: `route-fixture:${index}`, seed: 5 };
+        const identity = { galaxy: 1 as const, id: `route-fixture:${index}`, seed: 5 };
         const drop = rollEnemyDrop(ECONOMY, identity, archetype, () => 0);
         expect(drop.stardust).toBe(drop.upgrade ? 0 : enemyStardust(identity, archetype));
         upgrades += Number(drop.upgrade);
@@ -751,16 +770,16 @@ describe("Stardust drops", () => {
     expect(splitResourcePickup(0)).toEqual([]);
     expect(splitResourcePickup(1)).toEqual([1]);
     expect(splitResourcePickup(12)).toEqual([5, 5, 1, 1]);
-    const [min, max] = [20, 30];
+    const [min, max] = [30, 50];
     const seed = 1;
     const id = Array.from({ length: 64 }, (_, index) => `capital:${index}`).find(
-      (candidate) => enemyStardust({ id: candidate, seed }, "capital") === max,
+      (candidate) => enemyStardust({ galaxy: 1, id: candidate, seed }, "capital") === max,
     )!;
     expect(id).toBeDefined();
-    const reward = enemyStardust({ id, seed }, "capital");
+    const reward = enemyStardust({ galaxy: 1, id, seed }, "capital");
     expect(reward).toBeGreaterThanOrEqual(min);
     const pieces = splitResourcePickup(reward);
-    expect(pieces).toEqual([5, 5, 5, 5, 5, 5]);
+    expect(pieces).toEqual(Array<number>(10).fill(5));
     expect(pieces.reduce((sum, amount) => sum + amount, 0)).toBe(reward);
   });
 
@@ -775,12 +794,13 @@ describe("Stardust drops", () => {
     stepFlight(CONTENT, 0.62, idle, value);
     const drop = rollEnemyDrop(
       ECONOMY,
-      { id: target.id, seed: value.seed },
+      { galaxy: value.galaxy, id: target.id, seed: value.seed },
       "retaliator",
       randomStream(value.seed, "wreck:retaliator"),
     );
-    expect(drop.stardust).toBeGreaterThanOrEqual(4);
-    expect(drop.stardust).toBeLessThanOrEqual(6);
+    const [low, high] = enemyStardustRange(value.galaxy, "retaliator");
+    expect(drop.stardust).toBeGreaterThanOrEqual(low);
+    expect(drop.stardust).toBeLessThanOrEqual(high);
     expect(pickups(value).map((object) => object.amount)).toEqual(
       splitResourcePickup(drop.stardust),
     );
@@ -818,7 +838,9 @@ describe("Stardust drops", () => {
     expect(owned.stardust).toEqual(laserOnly.stardust);
     const rejected = destroy(tooHigh, ["multiLaser"]);
     expect(rejected.ammo).toEqual([]);
-    expect(total(rejected.stardust)).toBe(enemyStardust({ id: tooHigh, seed }, "fighter"));
+    expect(total(rejected.stardust)).toBe(
+      enemyStardust({ galaxy: 1, id: tooHigh, seed }, "fighter"),
+    );
   });
 
   it("breaks a destroyed enemy apart before it drops, instead of removing it at once", () => {
@@ -835,7 +857,7 @@ describe("Stardust drops", () => {
     // The fighter releases at 310 ms and the wreck ends at 540 ms.
     stepFlight(CONTENT, 0.31, idle, value);
     expect(total(pickups(value))).toBe(
-      enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
+      enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, "fighter"),
     );
     expect(value.objects.some((object) => object.kind === "wreck")).toBe(true);
     for (const pickup of pickups(value)) {
@@ -847,7 +869,7 @@ describe("Stardust drops", () => {
     stepFlight(CONTENT, 0.23, idle, value);
     expect(value.objects.some((object) => object.kind === "wreck")).toBe(false);
     expect(total(pickups(value))).toBe(
-      enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
+      enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, "fighter"),
     );
   });
 
@@ -871,7 +893,7 @@ describe("Stardust drops", () => {
       stepFlight(CONTENT, 0.001, input, value);
       expect(wreck.wreck?.released).toBe(true);
       expect(total(pickups(value))).toBe(
-        enemyStardust({ id: target.id, seed: value.seed }, archetype),
+        enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, archetype),
       );
       expect(pickups(value).every(({ release }) => release?.at === value.time)).toBe(true);
       stepFlight(CONTENT, (end - release - 1) / 1000, input, value);
@@ -919,7 +941,7 @@ describe("Stardust drops", () => {
     expect(pickups(value)).toEqual([]);
     stepFlight(CONTENT, 0.11, reduced, value);
     expect(total(pickups(value))).toBe(
-      enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
+      enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, "fighter"),
     );
     const released = pickups(value);
     const spread = ECONOMY.destruction.fighter.reduced.spread;
@@ -959,7 +981,7 @@ describe("Stardust drops", () => {
     expect(value.objects.some((object) => object.id === "frigate")).toBe(false);
     stepFlight(CONTENT, 1.05, idle, value);
     expect(total(pickups(value))).toBe(
-      enemyStardust({ id: frigate.id, seed: value.seed }, "frigate"),
+      enemyStardust({ galaxy: value.galaxy, id: frigate.id, seed: value.seed }, "frigate"),
     );
   });
 

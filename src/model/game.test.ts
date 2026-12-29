@@ -558,7 +558,7 @@ describe("Captain Tally in Sunflower", () => {
     expect(stardustDropped(flight) - oldStardust).toBe(
       rollHeavyDefeatUpgrade(ECONOMY, { id, seed: flight.seed }, "capital")
         ? 0
-        : enemyStardust({ id, seed: flight.seed }, "capital"),
+        : enemyStardust({ galaxy: flight.galaxy, id, seed: flight.seed }, "capital"),
     );
     expect(relaunch(CONTENT, model.save()).state.progress[1].capitalBoss).toEqual(
       model.state.progress[1].capitalBoss,

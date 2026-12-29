@@ -300,7 +300,7 @@ function stationDefeat(
   const [id, encounter] = entry;
   const amount = encounter.rewarded
     ? 0
-    : enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation");
+    : enemyStardust({ galaxy: flight.galaxy, id: body.id, seed: flight.seed }, "hostileStation");
   return { amount, encounter, id };
 }
 

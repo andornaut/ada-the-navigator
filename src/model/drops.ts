@@ -3,9 +3,10 @@ import { chance, randomStream } from "@andornaut/game-kit/runtime/random";
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { EconomyCatalog } from "../data/economy.ts";
 import type { EnemyActorKind } from "../data/enemyActors.ts";
-import { ENEMY_STARDUST_RANGES, type EnemyArchetype, HEAVIES } from "../data/enemyCatalog.ts";
+import { type EnemyArchetype, enemyStardustRange, HEAVIES } from "../data/enemyCatalog.ts";
+import { NAMED_BOSSES } from "../data/enemyHullBars.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
-import type { Weapon } from "../data/types.ts";
+import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import type { SpaceObject } from "./types.ts";
 
 /** Stardust pickups, from drops or discovery caches, carry an amount. */
@@ -41,9 +42,15 @@ interface EnemyPayoutIdentity {
   readonly seed: number;
 }
 
+/** A destroyed enemy, whose galaxy sets its payout range. */
+interface DefeatIdentity extends EnemyPayoutIdentity {
+  readonly galaxy: GalaxyNumber;
+}
+
 /** One payout per original actor and flight seed, independent of the upgrade and ammo streams. */
-export function enemyStardust(identity: EnemyPayoutIdentity, archetype: EnemyActorKind): number {
-  return payoutWithin(ENEMY_STARDUST_RANGES[archetype], identity);
+export function enemyStardust(identity: DefeatIdentity, archetype: EnemyActorKind): number {
+  const kind = NAMED_BOSSES.has(wreckEnemyId(identity.id)) ? "namedBoss" : archetype;
+  return payoutWithin(enemyStardustRange(identity.galaxy, kind), identity);
 }
 
 /** A payout drawn evenly from an inclusive range. */
@@ -78,7 +85,7 @@ export function rollHeavyDefeatUpgrade(
 /** A destroyed enemy's payout, with an exclusive upgrade outcome for heavies. */
 export function rollEnemyDrop(
   catalog: EconomyCatalog,
-  identity: EnemyPayoutIdentity,
+  identity: DefeatIdentity,
   archetype: EnemyArchetype,
   next: () => number,
 ): Drop {

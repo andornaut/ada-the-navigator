@@ -53,15 +53,6 @@ export const PHANTOM_CHAPTER: ChapterContent = {
   dialogue: {},
   earthTitle: "The Garden Party",
   name: "The Garden Party",
-  objectives: [
-    "Explore the galaxy",
-    "Break the drone blockades",
-    "Talk with the freed Blurbs",
-    "Fly to Archie's flagship",
-    "Force Archie’s flagship to surrender",
-    "Receive the last holodisk from Archie",
-    "Go home to Earth when ready",
-  ],
   nextSteps: [
     "Explore",
     "Break the blockades",
@@ -70,6 +61,15 @@ export const PHANTOM_CHAPTER: ChapterContent = {
     "Fight the flagship",
     "Get the holodisk",
     "Head home",
+  ],
+  objectives: [
+    "Explore the galaxy",
+    "Break the drone blockades",
+    "Talk with the freed Blurbs",
+    "Fly to Archie's flagship",
+    "Force Archie’s flagship to surrender",
+    "Receive the last holodisk from Archie",
+    "Go home to Earth when ready",
   ],
   opening:
     "Ada wants to thank everyone who helped her this year: Grandma, Sam, her friends, Mom " +

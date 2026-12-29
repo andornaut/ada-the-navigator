@@ -139,14 +139,18 @@ describe("job board review decisions", () => {
     const ids = Array.from({ length: 256 }, (_, index) => `field:platform:${index}`);
     const normal = ids.find((id) => randomStream(seed, `salvage:${id}`)() >= chance)!;
     const upgraded = ids.find((id) => randomStream(seed, `salvage:${id}`)() < chance)!;
-    const amount = enemyStardust({ id: normal, seed }, "platform");
+    const amount = enemyStardust({ galaxy: 1, id: normal, seed }, "platform");
     expect(amount).toBeGreaterThanOrEqual(15);
     expect(amount).toBeLessThanOrEqual(25);
-    expect(rollEnemyDrop(ECONOMY, { id: normal, seed }, "platform", () => 0.999)).toEqual({
+    expect(
+      rollEnemyDrop(ECONOMY, { galaxy: 1, id: normal, seed }, "platform", () => 0.999),
+    ).toEqual({
       stardust: amount,
       upgrade: false,
     });
-    expect(rollEnemyDrop(ECONOMY, { id: upgraded, seed }, "platform", () => 0.999)).toEqual({
+    expect(
+      rollEnemyDrop(ECONOMY, { galaxy: 1, id: upgraded, seed }, "platform", () => 0.999),
+    ).toEqual({
       stardust: 0,
       upgrade: true,
     });

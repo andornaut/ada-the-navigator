@@ -114,7 +114,7 @@ it("reads live, legacy paid, and removed bodies without map side effects", () =>
   body.enemy!.disabled = true;
   flight.hostileStations![site.id]!.rewarded = true;
   model.state.economy.stardust += enemyStardust(
-    { id: body.id, seed: flight.seed },
+    { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
     "hostileStation",
   );
   const saved = model.save();

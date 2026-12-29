@@ -838,7 +838,7 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
    */
   const loot = (archetype: EnemyArchetype, id: string, source: Source, salvaged = false) => {
     const next = randomStream(flightSeed, wreckId(id));
-    const identity = { id, seed: flightSeed };
+    const identity = { galaxy: input.galaxy, id, seed: flightSeed };
     const drop = (salvaged ? rollSalvageDrop : rollEnemyDrop)(catalog, identity, archetype, next);
     const pieces = splitResourcePickup(drop.stardust);
     // Changing the number of pickup pieces must not perturb the pilot's decision stream.

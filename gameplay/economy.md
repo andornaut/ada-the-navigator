@@ -69,22 +69,42 @@ Ada's top speed with the corresponding engine tier:
 
 A destroyed ship breaks apart in a short effect.
 Each whole-number Stardust payout in the listed range is equally likely.
-Each enemy class uses the same range in every galaxy, regardless of hull HP
-or mount count. Fighter escorts use the fighter row. Each destroyed small ship
+Each enemy class has one starting range, regardless of hull HP or mount count: its payout in
+the first galaxy that has it. Each later galaxy adds a tenth of the starting range, with both
+ends rounded to the nearest whole number, halves up. Fighter escorts use the fighter row. Each destroyed small ship
 also has its upgrade chance, and each fighter, fighter escort, swarm ship,
 interceptor and retaliator rolls its ammo pack chance in addition to its
 Stardust (see [Ammunition](#ammunition)).
 
-| Enemy           | Destruction range | Average | Upgrade chance | Ammo pack chance |
-| --------------- | ----------------: | ------: | -------------: | ---------------: |
-| Swarm ship      |               1–3 |       2 |          0.25% |              12% |
-| Fighter         |               2–5 |     3.5 |          0.25% |              12% |
-| Interceptor     |               3–5 |       4 |          0.25% |              12% |
-| Retaliator      |               4–6 |       5 |             1% |              12% |
-| Frigate         |             10–20 |      15 |             2% |             None |
-| Capital ship    |             20–30 |      25 |             5% |             None |
-| Turret platform |             15–25 |      20 |             5% |             None |
-| Hostile station |             20–30 |      25 |             5% |             None |
+| Enemy           | First galaxy | Starting range | Average | Upgrade chance | Ammo pack chance |
+| --------------- | ------------ | -------------: | ------: | -------------: | ---------------: |
+| Swarm ship      | Sunflower    |            2–5 |     3.5 |          0.25% |              12% |
+| Fighter         | Sunflower    |            4–6 |       5 |          0.25% |              12% |
+| Interceptor     | Needle       |           6–10 |       8 |          0.25% |              12% |
+| Retaliator      | Whirlpool    |           7–10 |     8.5 |             1% |              12% |
+| Frigate         | Sunflower    |          10–20 |      15 |             2% |             None |
+| Turret platform | Sunflower    |          15–25 |      20 |             5% |             None |
+| Hostile station | Andromeda    |          40–50 |      45 |             5% |             None |
+| Capital ship    | Sunflower    |          30–50 |      40 |             5% |             None |
+| Named boss      | Sunflower    |          40–60 |      50 |             5% |             None |
+
+Ranges by galaxy:
+
+| Enemy           | Sunflower | Whirlpool | Needle | Andromeda | Cartwheel | Phantom |
+| --------------- | --------: | --------: | -----: | --------: | --------: | ------: |
+| Swarm ship      |       2–5 |       2–6 |    2–6 |       3–7 |       3–7 |     3–8 |
+| Fighter         |       4–6 |       4–7 |    5–7 |       5–8 |       6–8 |     6–9 |
+| Interceptor     |         - |         - |   6–10 |      7–11 |      7–12 |    8–13 |
+| Retaliator      |         - |      7–10 |   8–11 |      8–12 |      9–13 |       - |
+| Frigate         |     10–20 |     11–22 |  12–24 |     13–26 |     14–28 |   15–30 |
+| Turret platform |     15–25 |     17–28 |  18–30 |     20–33 |     21–35 |   23–38 |
+| Hostile station |         - |         - |      - |     40–50 |     44–55 |   48–60 |
+| Capital ship    |     30–50 |     33–55 |  36–60 |     39–65 |     42–70 |   45–75 |
+| Named boss      |     40–60 |     44–66 |  48–72 |     52–78 |     56–84 |       - |
+
+A dash marks an enemy that the galaxy does not have. The named bosses are the five before
+the flagship, whose payout is fixed in the pickup and drop table below. A named boss
+gives the ordinary heavy reward from its own row.
 
 An ordinary heavy's first hull destruction yields the full class Stardust roll
 unless the upgrade roll succeeds. One upgrade pickup then replaces the entire

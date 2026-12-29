@@ -1,4 +1,3 @@
-import { LEAVE_MARK } from "./leaveMark.ts";
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonAppearance } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -38,6 +37,7 @@ import {
   units,
 } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
+import { LEAVE_MARK } from "./leaveMark.ts";
 import { fitModalTitle } from "./modalTitle.ts";
 
 export const DIALOGUE_PANEL_STYLE = `

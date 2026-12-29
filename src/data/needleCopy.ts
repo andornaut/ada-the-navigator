@@ -8,16 +8,6 @@ export const NEEDLE_CHAPTER: ChapterContent = {
   dialogue: {},
   earthTitle: "One Note at a Time",
   name: "Threading the Needle",
-  objectives: [
-    "Explore the galaxy",
-    "Meet Elder Loom",
-    "Clear the Practice Channel’s two rings",
-    "Clear the Bobbin’s three rings",
-    "Clear the Braid’s five rings",
-    "Clear the Eye’s six rings",
-    "Collect the holodisk",
-    "Go home to Earth when ready",
-  ],
   nextSteps: [
     "Explore",
     "Find Elder Loom",
@@ -27,6 +17,16 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Fly the rings",
     "Get the holodisk",
     "Head home",
+  ],
+  objectives: [
+    "Explore the galaxy",
+    "Meet Elder Loom",
+    "Clear the Practice Channel’s two rings",
+    "Clear the Bobbin’s three rings",
+    "Clear the Braid’s five rings",
+    "Clear the Eye’s six rings",
+    "Collect the holodisk",
+    "Go home to Earth when ready",
   ],
   opening:
     "Ada is practicing her recorder for the school concert. The same bit squeaks every " +

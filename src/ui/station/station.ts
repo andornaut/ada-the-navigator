@@ -1,4 +1,3 @@
-import { LEAVE_MARK } from "../leaveMark.ts";
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
@@ -47,6 +46,7 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { LEAVE_MARK } from "../leaveMark.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";

@@ -198,14 +198,14 @@ it.each([
   for (let index = 0; index < 256; index++) {
     const id = `boundary:${index}`;
     const upgraded = randomStream(seed, `salvage:${id}`)() < chance;
-    const identity = { id: wreckId(id), seed };
+    const identity = { galaxy: 1 as const, id: wreckId(id), seed };
     expect(rollHeavyDefeatUpgrade(ECONOMY, identity, kind)).toBe(upgraded);
     if (kind !== "hostileStation") {
       const payout = rollEnemyDrop(ECONOMY, identity, kind, () => {
         throw new Error("Heavy reward drew from the placement stream");
       });
       expect(payout).toEqual({
-        stardust: upgraded ? 0 : enemyStardust({ id, seed }, kind),
+        stardust: upgraded ? 0 : enemyStardust({ galaxy: 1, id, seed }, kind),
         upgrade: upgraded,
       });
     }

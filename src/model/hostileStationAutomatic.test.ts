@@ -112,7 +112,10 @@ it("queries generated cells, retains encounters on Continue and credits a real h
   const saved = relaunch(CONTENT, model.save());
   expect(saved.state.flight).toEqual(flight);
   const balance = model.state.economy.stardust;
-  const reward = enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation");
+  const reward = enemyStardust(
+    { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
+    "hostileStation",
+  );
   // The Andromeda ring's open center is flyable. Hit one of its solid convex faces.
   const part = enemyHull(body.enemy!, ROUTE_POSITION[flight.galaxy])![0]!;
   const solid = fromScreen(

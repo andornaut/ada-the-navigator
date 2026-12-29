@@ -9,7 +9,7 @@ import type { EnemyActorKind } from "./enemyActors.ts";
 import { PHANTOM_FLAGSHIP } from "./phantom.ts";
 
 const COMPACT_HULLS = new Set<EnemyActorKind>(["platform", "frigate", "capital", "hostileStation"]);
-const NAMED_BOSSES = new Set<string>([
+export const NAMED_BOSSES: ReadonlySet<string> = new Set<string>([
   ANDROMEDA_REDACT.id,
   CARTWHEEL_CLAIM.id,
   NEEDLE_CADENCE.id,

@@ -72,19 +72,19 @@ export const CONTENT: GameContent = {
       },
       earthTitle: "The Community Garden",
       name: "The Outposts",
-      objectives: [
-        "Explore the galaxy",
-        "Take the growers' food to the workshop",
-        "Take the tool kit to the salvagers",
-        "Bring spare parts to the workshop",
-        "Go home to Earth when ready",
-      ],
       nextSteps: [
         "Explore",
         "Go to the workshop",
         "Go to the salvagers",
         "Go to the workshop",
         "Head home",
+      ],
+      objectives: [
+        "Explore the galaxy",
+        "Take the growers' food to the workshop",
+        "Take the tool kit to the salvagers",
+        "Bring spare parts to the workshop",
+        "Go home to Earth when ready",
       ],
       opening:
         "Ada has gardened with Grandma since she was little. Grandma tells her about a " +
@@ -165,15 +165,6 @@ export const CONTENT: GameContent = {
       },
       earthTitle: "Room for Sam",
       name: MINING_HUB_NAME,
-      objectives: [
-        "Explore the galaxy",
-        "Mine ore and deposit it at the hub",
-        "Keep depositing ore and talk with the miner",
-        "Ask the regulars to approach together",
-        "Join the miner's approach at the hub",
-        "Buy the holodisk in the Mining Hub’s Shop",
-        "Go home to Earth when ready",
-      ],
       nextSteps: [
         "Explore",
         "Go mine ore",
@@ -182,6 +173,15 @@ export const CONTENT: GameContent = {
         "Go to the hub",
         "Go to the hub",
         "Head home",
+      ],
+      objectives: [
+        "Explore the galaxy",
+        "Mine ore and deposit it at the hub",
+        "Keep depositing ore and talk with the miner",
+        "Ask the regulars to approach together",
+        "Join the miner's approach at the hub",
+        "Buy the holodisk in the Mining Hub’s Shop",
+        "Go home to Earth when ready",
       ],
       opening:
         "At recess, Ada sees her classmate Sam get left out of a game. Some of the other " +
@@ -293,15 +293,6 @@ export const CONTENT: GameContent = {
       },
       earthTitle: "Penny's Walk",
       name: "The Whale Family",
-      objectives: [
-        "Explore the galaxy",
-        "Shoot the rocks trapping Marlo",
-        "Talk with Marlo",
-        "Explore to find Marlo's family",
-        "Share the coordinates with Marlo",
-        "Defeat the guard, then collect the holodisk",
-        "Go home to Earth when ready",
-      ],
       nextSteps: [
         "Explore",
         "Free Marlo",
@@ -310,6 +301,15 @@ export const CONTENT: GameContent = {
         "Go to Marlo",
         "Fight the guard",
         "Head home",
+      ],
+      objectives: [
+        "Explore the galaxy",
+        "Shoot the rocks trapping Marlo",
+        "Talk with Marlo",
+        "Explore to find Marlo's family",
+        "Share the coordinates with Marlo",
+        "Defeat the guard, then collect the holodisk",
+        "Go home to Earth when ready",
       ],
       opening:
         "Penny waits by the door. Ada would rather keep playing. 'In a minute, Penny.' She " +
