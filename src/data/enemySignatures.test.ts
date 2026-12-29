@@ -64,7 +64,7 @@ it.each(heavyRoster())(
     for (const { fire } of guns) {
       counts.set(fire.weapon, (counts.get(fire.weapon) ?? 0) + 1);
     }
-    expect(Math.max(...counts.values())).toBeLessThanOrEqual(3);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(id === NEEDLE_CADENCE.id ? 4 : 3);
     if (id !== PHANTOM_FLAGSHIP_ID) {
       expect(counts.size).toBeLessThanOrEqual(4);
     }

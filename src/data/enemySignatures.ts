@@ -53,8 +53,8 @@ interface BossWeapons {
 
 /**
  * Boss weapons in route order. Every ship, its fixed front guns included, carries at most eight
- * weapon mounts, three of one weapon and, but for the flagship, four weapons (gameplay/ships.md
- * "Enemy weapons").
+ * weapon mounts, three of one weapon (the Crossbow four Lasers) and, but for the flagship, four
+ * weapons (gameplay/ships.md "Enemy weapons").
  */
 const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
@@ -77,9 +77,9 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`3:${NEEDLE_CADENCE.id}`]: {
     frontGun: "laser",
     turrets: {
-      "weapon-left": "phaser",
+      "weapon-left": "laser",
       "weapon-rear-left": "chargedLance",
-      "weapon-rear-right": "chargedLance",
+      "weapon-rear-right": "laser",
       "weapon-right": "phaser",
     },
   },
