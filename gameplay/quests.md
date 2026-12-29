@@ -595,8 +595,9 @@ maximum placement radius from the galaxy's origin. Every landmark keeps the
 landmark spacing from the others, the start distance from where flights start and
 the clearance from stations and story destinations, so no more than one lies within half the spacing of any point. The
 positions come from the galaxy's [layout](rules.md#persistence-and-regeneration), so
-they differ between games and stay the same on every flight; a landmark's kind and
-name follow its index and are the same in every game. Measure accepted safe placements after
+they differ between games and stay the same on every flight. The layout also draws
+which landmark has which kind and name: four of each shared kind in the progress
+circle, and the galaxy's five kinds in even shares beyond it. Measure accepted safe placements after
 rejection; the target is not an unverified accepted count. Keep each landmark's
 id, kind, name, charted state and saved survey targets. Chunk generation keeps
 landmark space clear.
@@ -654,8 +655,8 @@ replay the line. A chart sells once; unsold and sold charts persist
 like charted landmarks, and Restart clears them. Landmarks a save charted before
 chart sales existed count as sold.
 
-Each chart's price is drawn from the range below in steps of 5, equally likely,
-in every galaxy. Chart prices are final amounts.
+Each chart's price is drawn by the galaxy's [layout](rules.md#persistence-and-regeneration)
+from the range below in steps of 5, equally likely, in every galaxy. Chart prices are final amounts.
 They are provisional until the pacing simulation runs.
 
 | Chart price (Stardust) |
@@ -694,19 +695,19 @@ and suspend the delay while Ada is in another galaxy.
 | `chartsAbout` | Any station here will buy them. |
 | `chartsSold`  | Charts sold: +{amount} Stardust |
 
-The original landmarks retain their four names per kind exactly. New
-landmarks use stable ids `landmark:{galaxy}:{index}`, with the permanent indices
-in the [placement table](#landmarks); these are identity indices, never discovery order. Select the
-base name from the existing four canonical names of the actual kind using
-`index % 4`. `LANDMARK_NAME_FORMAT` is "{baseName} {landmarkWord}".
+The landmarks in the progress circle take the four names of each shared kind, one
+each, in an order the layout draws. The other landmarks use stable ids `landmark:{galaxy}:{index}`, with the permanent indices
+in the [placement table](#landmarks); these are identity indices, never discovery order. Each kind's
+landmarks take its four canonical names in turn, in an order the layout draws. `LANDMARK_NAME_FORMAT` is "{baseName} {landmarkWord}".
 
-A new landmark's qualifier is one word from the ordered list below. Group the
-galaxy's new landmarks by base name and order each group by index; the nth
-landmark in a group takes the list's nth word. Rank over the galaxy's full
+Such a landmark's qualifier is one word from the list below, which the layout
+shuffles for each base name. Group the galaxy's landmarks beyond the circle by base
+name and order each group by index; the nth landmark in a group takes the nth word. Rank over the galaxy's full
 placement, not the sites one flight shows, so a name never changes when a story
 destination hides a neighbour. At most the table's count of permanent indices share a base name,
-so the qualifier words always suffice, and every label is unique in its galaxy. An
-original landmark keeps its bare base name. Do not add a galaxy name, numbers,
+so the qualifier words always suffice, and every label is unique in its galaxy. A
+landmark in the circle keeps its bare base name, and its discovery lines follow that
+name. Do not add a galaxy name, numbers,
 new stories or assets.
 
 Acorn, Alder, Aspen, Birch, Bluebell, Bracken, Cedar, Dapple, Dove, Dune, Elm,

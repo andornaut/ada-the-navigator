@@ -680,9 +680,11 @@ them. All values are provisional tuning:
 - A current is an open curved path with the length and width in the current
   table below. Its flow is strongest at the centre line, at the peak flow, falls
   to zero at its edges and fades out over the end fade length at each end.
-- Currents and their debris rivers are placed by the galaxy's fixed seed, the same
-  in every game, and stay in the same places on every flight. A current too near a
-  station of the game's [layout](#persistence-and-regeneration) is left out. Currents cover the share of
+- Currents and their debris rivers come from the galaxy's
+  [layout](#persistence-and-regeneration), so their places and total differ between
+  games and stay the same on every flight. A place too near the start, a station or a
+  landmark holds no current, and another place takes one until the galaxy holds its
+  total. Currents cover the share of
   open space in the table, never overlap or close into loops, and keep the table's
   clearance from stations, story destinations, landmarks and quantum jump
   arrivals. Asteroids
@@ -1097,7 +1099,7 @@ family, settlement greeters and the calf stay unnamed.
 
 Every station in all six galaxies has a distinct keeper with a unique display
 name, and every Andromeda settlement a settler who greets Ada. A keeper's stable
-identity derives from its station id and is saved across revisits and reloads.
+identity derives from its station id and the galaxy's layout and is saved across revisits and reloads.
 Portrait ids are separate from keeper identities: a finite species portrait
 roster may be reused without cycling the same three NPC identities through
 stations. Tech owns serialization and deterministic name-collision handling,
@@ -1168,7 +1170,7 @@ discovery order, a station index or a collision-prone hash, and never show raw
 coordinates or numeric ids. These words are a label code, not new NPC stories.
 Named story destinations and Quartz's mining hub retain their existing labels.
 Generic legacy keeper keys remain portrait references only; reusing a face does
-not reuse an NPC identity. Labels and full keeper names are purely identity-derived;
+not reuse an NPC identity. Labels derive from the station id, and keeper names from it and the galaxy's layout.
 Saved identities are never rewritten.
 
 The model supplies `StationGreeting.displayName` separately from
@@ -2261,20 +2263,31 @@ galaxy. Discovered locations, station coordinates, explored paths, map completio
 and story progress remain. Restart clears the playthrough's geography; first entry
 in the new game receives a fresh seed.
 
-A galaxy's seed also lays out its stations, landmarks, unnamed sites and
-Andromeda's settlements, so their places and totals differ from game to game. The
+A galaxy's seed also lays out its stations, landmarks, unnamed sites, currents, ore
+fields and Andromeda's settlements, so their places and totals differ from game to
+game. It draws the landmarks' kinds and names, the station keepers' names and the
+chart prices too. One layout places them in this order, each clear of those before
+it: the first landmarks, in the progress circle; stations and settlements; ore
+fields; the other landmarks; currents; and unnamed sites, which keep clear of the
+landmarks and stations only. Enemies and loose asteroids
+are no part of it. The
 first flight of a game draws the seed of every galaxy not yet entered, and a galaxy
 reset draws a new one. When a story place finds no room in the layout of a galaxy
 not yet entered, the launch draws another seed. The totals are in the table and
 include both ends. A geography record without a layout of its own uses the fixed
-layout of its galaxy, which has 80 to 100 landmarks. Currents and ore fields keep
-their galaxy's fixed seed.
+layout of its galaxy, which has 80 to 100 landmarks. A record whose layout is
+marked `seeded` has its own stations, landmark places, unnamed sites and settlements,
+and its galaxy's fixed currents, ore fields, landmark kinds and names, keeper names
+and chart prices. It becomes a layout of the current kind while its galaxy is not yet
+entered.
 
 | Total per galaxy | Places                                                           |
 | ---------------- | ---------------------------------------------------------------- |
 | 30 to 40         | Stations ([Upgrade economy](economy.md))                         |
 | 80 to 120        | Landmarks ([Landmarks](quests.md#landmarks))                     |
 | 160 to 210       | Unnamed sites ([Exploration leads](quests.md#exploration-leads)) |
+| 1838 to 2500     | Whirlpool's currents                                             |
+| 825 to 1375      | Cartwheel's ore fields                                           |
 
 Fresh entry creates a separate encounter identity and resets the enemy population,
 including heavy ships, hostile stations, escorts, damage, casualties, wreck outcomes
@@ -2607,7 +2620,7 @@ pockets, broken ring, scattered trail, three pockets, forked trail and open spir
 The loose-cluster family preserves the five existing layouts exactly.
 The version 2 catalog supplies these families to `oreFieldLayout(variantId, count)`.
 An independent seeded selection chooses uniformly among the eight families,
-without changing existing placement, count or rotation seeds. The selected
+apart from the placement, count and rotation draws. The selected
 variant id is transient; saved field and rock identities remain unchanged.
 
 The catalog keeps the catalog radius and footprint gap in the table. Each
