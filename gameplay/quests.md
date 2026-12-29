@@ -242,19 +242,21 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 ### Rewards
 
 A job pays Stardust and a lore line, on top of ordinary earnings from asteroids
-and drones met on the way. Each job type pays the same in every galaxy where
-it is offered. Each offer draws its amount from the job's range in steps of 5,
+and drones met on the way. Pay rises along the route, so later galaxies always pay
+better than earlier ones: each range is Sunflower's times the galaxy's job pay
+multiplier, with both ends rounded to the nearest 5, halves up. Each offer draws its amount from the job's range in steps of 5,
 equally likely; the amount is final, shown at offer and paid on completion.
 Saved accepted tasks keep their quoted payout; unaccepted offers use the
 current table. Preserve paid balances and once-only completion guards.
 
-| Job             | Typical minutes | Stardust |
-| --------------- | --------------: | -------: |
-| Survey          |               2 |    20–30 |
-| Search          |               3 |    35–45 |
-| Delivery, short |               3 |    35–45 |
-| Delivery, long  |               4 |    50–60 |
-| Rescue and tow  |               4 |    50–60 |
+| Job                | Typical minutes | Sunflower | Whirlpool |  Needle | Andromeda | Cartwheel | Phantom |
+| ------------------ | --------------: | --------: | --------: | ------: | --------: | --------: | ------: |
+| Job pay multiplier |               - |        ×1 |      ×1.5 |      ×2 |      ×2.5 |        ×3 |    ×3.5 |
+| Survey             |               2 |     20–30 |     30–45 |   40–60 |     50–75 |     60–90 |  70–105 |
+| Search             |               3 |     35–45 |     55–70 |   70–90 |    90–115 |   105–135 |       - |
+| Delivery, short    |               3 |     35–45 |     55–70 |   70–90 |    90–115 |   105–135 |       - |
+| Delivery, long     |               4 |     50–60 |     75–90 | 100–120 |   125–150 |   150–180 |       - |
+| Rescue and tow     |               4 |     50–60 |     75–90 | 100–120 |   125–150 |   150–180 | 175–210 |
 
 Short and long deliveries split at the distances in the
 [Job types](#job-types) table. Phantom boards offer only surveys and rescue and
@@ -1214,11 +1216,11 @@ accepted activity keeps the amount it was offered at.
 | Galaxy    | Activity          | Offered by          | Goal                                                              |      Reward |
 | --------- | ----------------- | ------------------- | ----------------------------------------------------------------- | ----------: |
 | Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | As delivery |
-| Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |         150 |
-| Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |         110 |
-| Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |         180 |
-| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |         100 |
-| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |         125 |
+| Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |         225 |
+| Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |         220 |
+| Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |         450 |
+| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |         200 |
+| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |         440 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
   The outpost's item goes to the nearest known station at least the delivery
@@ -1227,7 +1229,9 @@ accepted activity keeps the amount it was offered at.
   outpost to replace a lost item.
 - **Mining contract**: after Cartwheel's chapter, accept at the hub and deliver
   one shipment of 100 ore using the contract's turn-in action. Each shipment
-  consumes 100 ore, pays 100 Stardust once, and completes the task. Ada keeps
+  consumes 100 ore, pays its reward once, and completes the task. The reward never
+  exceeds what that ore costs in [Trade](economy.md#trade), so buying ore for contracts
+  earns nothing. Ada keeps
   surplus ore and can accept the next contract from the hub. Ordinary Trade
   still costs 2 ore per Stardust. Legacy accepted contracts keep their quoted
   target, progress and payout.

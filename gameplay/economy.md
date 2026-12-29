@@ -19,16 +19,16 @@ without jobs as the pacing simulation measures it:
 
 Without jobs, a price divided by that income gives its pacing estimate, and a
 galaxy's projects take the time their total takes at its income after its story
-ends. With jobs taken back to back at the approved completion rewards, which
-pay about 12 to 15 Stardust per minute, jobs supply about three fifths of
-income; this job-assisted pacing is approved. The table gives the estimates, in minutes of play in that galaxy.
+ends. Jobs taken back to back at their [rewards](quests.md#rewards) pay about 12 to 15
+Stardust per minute in Sunflower and more in each later galaxy, by the job pay
+multiplier; this job-assisted pacing is approved. The table gives the estimates, in minutes of play in that galaxy.
 Pacing, kill-time and ore-income simulations remain deferred.
 
 | Target               | Galaxy    |         Price | Without jobs | With jobs |
 | -------------------- | --------- | ------------: | -----------: | --------: |
 | First weapon         | Sunflower |           400 |     about 50 |  about 19 |
-| First weapon         | Cartwheel |           400 |            - |  about 14 |
-| Cartwheel's holodisk | Cartwheel |           500 |     about 30 |  about 18 |
+| First weapon         | Cartwheel |           400 |            - |   about 7 |
+| Cartwheel's holodisk | Cartwheel |           500 |     about 30 |   about 9 |
 | All three projects   | Sunflower | project total |            - |  about 33 |
 
 Exploring finds a station every few minutes.
@@ -321,7 +321,7 @@ shield already above that threshold.
 
 Ore deposited during the mining hub's story counts toward its story goal.
 After the chapter, the [Mining contract](quests.md#repeatable-activities) buys
-shipments at one Stardust per ore. Ordinary Trade offers smaller amounts
+shipments at two Stardust per ore, the Trade price of ore, so bought ore earns nothing. Ordinary Trade offers smaller amounts
 of Stardust at two ore each. Ore spent or deposited leaves the hold and cannot
 fuel recharge.
 
@@ -471,27 +471,29 @@ The highest level is the galaxy's position plus one, up to the final level, 5.
 | Radar          | Adds 350 units of range for enemies and 500 for points of interest. See [Radar](rules.md#radar). | See below         |
 | Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                     | By purchase order |
 
-Every upgrade level costs twice the level before it, for every weapon and
-equipment track: level n costs the level 2 price × 2^(n − 2). Only level 2
-prices are set per item; levels 3 to 5 in the table follow from the rule. An
-unowned weapon's purchase price equals its level 2 upgrade price.
+Every upgrade level costs half as much again as the level before it, for every weapon
+and equipment track: level n costs the level 2 price × 1.5^(n − 2), rounded once to the
+nearest price step, with halves rounded down. Only level 2 prices are set per item;
+levels 3 to 5 in the table follow from the rule. An unowned weapon's purchase price
+equals its level 2 upgrade price.
 
-| Upgrade price rule           | Amount |
-| ---------------------------- | -----: |
-| Price factor per later level |     ×2 |
+| Upgrade price rule           |      Amount |
+| ---------------------------- | ----------: |
+| Price factor per later level |        ×1.5 |
+| Price step                   | 50 Stardust |
 
 | Upgrade       | Level 2 | Level 3 | Level 4 | Level 5 |
 | ------------- | ------: | ------: | ------: | ------: |
-| Laser         |     400 |     800 |    1600 |    3200 |
-| Multi-Laser   |     400 |     800 |    1600 |    3200 |
-| Rapid Missile |     500 |    1000 |    2000 |    4000 |
-| Heavy Missile |     600 |    1200 |    2400 |    4800 |
-| Scattershot   |     800 |    1600 |    3200 |    6400 |
-| Phaser        |    1000 |    2000 |    4000 |    8000 |
-| Shield        |     450 |     900 |    1800 |    3600 |
-| Engine tuning |     350 |     700 |    1400 |    2800 |
-| Tractor beam  |     250 |     500 |    1000 |    2000 |
-| Radar         |     300 |     600 |    1200 |    2400 |
+| Laser         |     400 |     600 |     900 |    1350 |
+| Multi-Laser   |     400 |     600 |     900 |    1350 |
+| Rapid Missile |     500 |     750 |    1100 |    1700 |
+| Heavy Missile |     600 |     900 |    1350 |    2000 |
+| Scattershot   |     800 |    1200 |    1800 |    2700 |
+| Phaser        |    1000 |    1500 |    2250 |    3350 |
+| Shield        |     450 |     650 |    1000 |    1500 |
+| Engine tuning |     350 |     500 |     800 |    1200 |
+| Tractor beam  |     250 |     350 |     550 |     850 |
+| Radar         |     300 |     450 |     650 |    1000 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
