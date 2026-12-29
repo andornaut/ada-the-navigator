@@ -807,8 +807,8 @@ describe("Stardust drops", () => {
         stardust: pickups(value),
       };
     };
-    const winner = ids.find((id) => ammoRoll(id) >= 0.1 && ammoRoll(id) < 0.15)!;
-    const tooHigh = ids.find((id) => ammoRoll(id) >= 0.15 && ammoRoll(id) < 0.3)!;
+    const winner = ids.find((id) => ammoRoll(id) >= 0.05 && ammoRoll(id) < 0.1)!;
+    const tooHigh = ids.find((id) => ammoRoll(id) >= 0.1 && ammoRoll(id) < 0.3)!;
     expect(winner).toBeDefined();
     expect(tooHigh).toBeDefined();
     const owned = destroy(winner, ["multiLaser"]);

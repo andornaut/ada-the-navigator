@@ -292,7 +292,7 @@ export const ECONOMY: EconomyCatalog = {
   ammo: {
     capacity: 9999,
     // Separate ammo roll for destroyed small craft.
-    dropChance: 0.15,
+    dropChance: 0.1,
     // Each weapon about three quarters as likely as the one before it in weapon order.
     dropWeights: { heavyMissile: 9, multiLaser: 16, phaser: 5, rapidMissile: 12, scattershot: 7 },
     grant: ammoPickups(SHOP_PACKS_PER_GRANT * PICKUPS_PER_SHOP_PACK),
