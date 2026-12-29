@@ -25,7 +25,6 @@ export interface SpawnerPolicy {
  */
 export const SPAWNER_REGIONS = {
   centerDistances: [0, 15000, 35000],
-  transitionWidth: 2000,
 } as const;
 /** One nonstacking local allowance around a capital or an explicitly hostile station. */
 export const HOSTILE_LOCAL_ALLOWANCE = 2;
@@ -123,30 +122,9 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
   },
 };
 
-/** Discrete numeric budgets with composition weights blended across centered transition bands. */
+/** The region a galactic-center distance falls in. */
 export function spawnerStageAtDistance(policy: SpawnerPolicy, distance: number): SpawnerStage {
-  const active =
-    policy.stages.findLast((stage) => distance >= stage.centerDistance) ?? policy.stages[0]!;
-  const half = SPAWNER_REGIONS.transitionWidth / 2;
-  for (let index = 1; index < policy.stages.length; index++) {
-    const upper = policy.stages[index]!;
-    const lower = policy.stages[index - 1]!;
-    const start = upper.centerDistance - half;
-    if (distance <= start || distance >= upper.centerDistance + half) {
-      continue;
-    }
-    const mix = (distance - start) / SPAWNER_REGIONS.transitionWidth;
-    const types = new Set([...lower.roster, ...upper.roster].map(({ archetype }) => archetype));
-    const roster = [...types].flatMap((archetype) => {
-      const from = lower.roster.find((entry) => entry.archetype === archetype);
-      const to = upper.roster.find((entry) => entry.archetype === archetype);
-      const weight = (from?.weight ?? 0) * (1 - mix) + (to?.weight ?? 0) * mix;
-      const entry = active.roster.find((entry) => entry.archetype === archetype) ?? from ?? to!;
-      return weight > 0 ? [{ ...entry, weight }] : [];
-    });
-    return { ...active, roster };
-  }
-  return active;
+  return policy.stages.findLast((stage) => distance >= stage.centerDistance) ?? policy.stages[0]!;
 }
 
 /** The numeric argument is center distance, independent of fresh exploration or lifetime state. */

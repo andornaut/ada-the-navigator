@@ -8,6 +8,8 @@ import { retaliatorVariant } from "../data/enemyIdentity.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import {
+  ENEMY_GROUP_SHARES,
+  FEATURE_TARGETS,
   MOVING_ROCK_TOP_SPEED,
   MOVING_ROCKS,
   movingRockShare,
@@ -15,7 +17,6 @@ import {
   SLOT_ROCK_COMPACT_FROM,
   SLOT_ROCKS_PER_AREA,
   SPAWN_AREA_CHUNKS,
-  SPAWN_TARGETS,
 } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -134,20 +135,16 @@ describe("spawn target catalog", () => {
     ).toBe(false);
   });
 
-  it("requests every positive table density from a roster group, per chunk", () => {
+  it("requests each kind by its share of the occupied cells, the same in every region", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       spawnRules(galaxy).bands.forEach((band, index) => {
-        const table = SPAWN_TARGETS[galaxy][index]!;
-        expect(band.enemies.map(({ kind }) => kind).sort()).toEqual(
-          Object.entries(table.enemies)
-            .filter(([, density]) => density > 0)
-            .map(([kind]) => kind)
-            .sort(),
-        );
-        for (const [kind, density] of Object.entries(table.enemies)) {
+        const { cell, occupancy } = spawnRules(galaxy).lattice!;
+        const groupsPerChunk = occupancy * (CONTENT.tuning.chunkSize / cell) ** 2;
+        for (const [kind, share] of Object.entries(ENEMY_GROUP_SHARES[galaxy])) {
           const target = band.enemies.find((enemy) => enemy.kind === kind);
           expect(target?.density ?? 0, `${galaxy}:${index}:${kind}`).toBeCloseTo(
-            density / SPAWN_AREA_CHUNKS,
+            share * groupsPerChunk,
+            12,
           );
         }
         const rock = (kind: string) => band.rocks.find((target) => target.kind === kind)!;
@@ -170,7 +167,9 @@ describe("spawn target catalog", () => {
           ).toBeCloseTo(weight, 12);
         }
         expect(band.rocks.map((target) => target.kind)).toEqual(["rock-feature", "rock"]);
-        expect(rock("rock-feature").density).toBeCloseTo(table.features / SPAWN_AREA_CHUNKS);
+        expect(rock("rock-feature").density).toBeCloseTo(
+          FEATURE_TARGETS[galaxy][index]! / SPAWN_AREA_CHUNKS,
+        );
         for (const shape of rock("rock-feature").shapes) {
           expect(ASTEROID_SHAPES.get(shape.id)!.size).toBe("large");
         }

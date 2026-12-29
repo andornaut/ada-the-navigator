@@ -18,14 +18,11 @@ import {
   type RoutePosition,
 } from "./galaxies.ts";
 import { escortRange, SPAWNER_POLICIES } from "./spawnerCatalog.ts";
-import { SPAWN_TARGETS } from "./spawnTargets.ts";
+import { ENEMY_GROUP_SHARES } from "./spawnTargets.ts";
 
 describe("ambient rosters (gameplay/ships.md rosters)", () => {
   it("flies no retaliators in Phantom", () => {
     expect(encounterTable(6).some(({ archetype }) => archetype === "retaliator")).toBe(false);
-    for (const targets of SPAWN_TARGETS[6]) {
-      expect(targets.enemies.retaliator).toBe(0);
-    }
   });
 
   it("adds ambient capitals at unchanged roster weights from Needle on", () => {
@@ -137,12 +134,17 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
   });
 });
 
-describe("spawn targets (gameplay/rules.md)", () => {
-  it("request capitals in every region from Needle on", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      for (const region of SPAWN_TARGETS[galaxy]) {
-        expect(region.enemies.capital > 0).toBe(ROUTE_POSITION[galaxy] >= 3);
-      }
+describe("group shares (gameplay/rules.md Spawn targets)", () => {
+  it.each(GALAXY_NUMBERS)("shares galaxy %i's groups among its roster's kinds", (galaxy) => {
+    const shares = Object.entries(ENEMY_GROUP_SHARES[galaxy]);
+    expect(shares.reduce((sum, [, share]) => sum + share, 0)).toBeCloseTo(1, 12);
+    for (const { roster } of SPAWNER_POLICIES[galaxy].stages) {
+      expect(roster.map(({ archetype }) => archetype).sort()).toEqual(
+        shares
+          .filter(([, share]) => share > 0)
+          .map(([kind]) => kind)
+          .sort(),
+      );
     }
   });
 });

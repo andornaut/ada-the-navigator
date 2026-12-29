@@ -9,7 +9,7 @@ import {
   SPAWNER_POLICIES,
   SPAWNER_REGIONS,
 } from "../data/spawnerCatalog.ts";
-import { SPAWN_BLEND_WIDTH, SPAWN_TARGETS } from "../data/spawnTargets.ts";
+import { SPAWN_BLEND_WIDTH } from "../data/spawnTargets.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { CHARTING_RADIUS } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -180,7 +180,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
 
   it("starts the middle region at 15000 and the outer at 35000, blending across 2000", () => {
     expect(SPAWNER_REGIONS.centerDistances).toEqual([0, 15000, 35000]);
-    expect(SPAWNER_REGIONS.transitionWidth).toBe(2000);
     expect(SPAWN_BLEND_WIDTH).toBe(2000);
     for (const galaxy of GALAXY_NUMBERS) {
       const rules = spawnRules(galaxy);
@@ -189,19 +188,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
     // The charting circle stays its own value inside the middle region.
     expect(CHARTING_RADIUS).toBe(25000);
-  });
-
-  it("gives ambient capitals one density in every region from Needle on", () => {
-    const capital = { 1: 0, 2: 0.012, 3: 0, 4: 0.006, 5: 0.007, 6: 0.017 } as const;
-    for (const galaxy of GALAXY_NUMBERS) {
-      expect(
-        SPAWN_TARGETS[galaxy].map(({ enemies }) => enemies.capital),
-        `${galaxy}`,
-      ).toEqual(Array(3).fill(capital[galaxy]));
-    }
-    expect(SPAWN_TARGETS[SUNFLOWER].map(({ enemies }) => enemies.interceptor)).toEqual([0, 0, 0]);
-    expect(SPAWN_TARGETS[SUNFLOWER].map(({ enemies }) => enemies.retaliator)).toEqual([0, 0, 0]);
-    expect(SPAWN_TARGETS[WHIRLPOOL].map(({ enemies }) => enemies.interceptor)).toEqual([0, 0, 0]);
   });
 
   it("places ambient capitals in the inner region from Needle on", () => {
@@ -345,7 +331,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
         const fighters = RANGES[galaxy][region]!.fighter!;
         const { placements, report } = planRegion(
           { ...rules, bands: [{ ...band, from: 0 }] },
-          { encounter: 1, world: 1 },
+          { encounter: 3, world: 1 },
           { cell: { x: 0, y: 0 }, columns: 12, exclusions: [], rows: 12 },
         );
         // Neither frigate of a pair, nor any drawn escort, is dropped to make room.

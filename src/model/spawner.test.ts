@@ -89,27 +89,6 @@ describe("spawner admission", () => {
     }
   });
 
-  it("blends only composition weights within the centered transition bands", () => {
-    for (const [distance, swarm, fighter] of [
-      [14000, 0.55, 0.45],
-      [14500, 0.525, 0.4375],
-      [15000, 0.5, 0.425],
-      [15500, 0.475, 0.4125],
-      [16000, 0.45, 0.4],
-      [34000, 0.45, 0.4],
-      [35000, 0.425, 0.375],
-      [36000, 0.4, 0.35],
-    ]) {
-      const stage = spawnerStage(1, distance!);
-      const weight = (kind: string) => stage.roster.find((e) => e.archetype === kind)?.weight ?? 0;
-      expect(weight("swarm")).toBeCloseTo(swarm!, 12);
-      expect(weight("fighter")).toBeCloseTo(fighter!, 12);
-      expect(weight("retaliator")).toBe(0);
-      expect(weight("interceptor")).toBe(0);
-      expect(stage.localCap).toBe(distance! < 15000 ? 2 : distance! < 35000 ? 3 : 4);
-    }
-  });
-
   it("uses shortest center distance for aliases and returns to the inner profile without history", () => {
     const context = { worldSide: GALAXY_SIDE };
     for (const point of [
@@ -282,17 +261,6 @@ describe("spawner admission", () => {
     expect(fitsEncounter(needle, stage, [...objects, edge], plan)).toBe(false);
     edge.x += edge.radius;
     expect(fitsEncounter(needle, stage, [...objects, edge], plan)).toBe(true);
-  });
-
-  it("uses Whirlpool's remaining ambient weights at every stage and transition", () => {
-    for (const distance of [0, 14500, 15000, 25000, 34500, 35000, 45000]) {
-      const stage = spawnerStage(3, distance);
-      for (const absent of ["capital", "interceptor"]) {
-        expect(stage.roster.some(({ archetype }) => archetype === absent)).toBe(false);
-      }
-      expect(stage.roster.reduce((total, { weight }) => total + weight, 0)).toBeCloseTo(0.759);
-      expect(stage.roster.filter(({ weight }) => weight > 0).at(-1)?.archetype).toBe("frigate");
-    }
   });
 
   it("spaces a group's members by their member spacing or two footprints plus the gap", () => {

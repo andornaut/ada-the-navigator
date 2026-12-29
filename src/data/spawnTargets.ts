@@ -3,8 +3,8 @@ import type { EnemyArchetype } from "./enemyCatalog.ts";
 import { ROUTE_POSITION } from "./galaxies.ts";
 import type { GalaxyNumber } from "./types.ts";
 
-/** Ambient enemy group targets per region; frigate and capital groups include escorts. */
-export type EnemyGroupTargets = Readonly<
+/** Each ambient group kind's share of a galaxy's occupied encounter cells. */
+export type EnemyGroupShares = Readonly<
   Record<
     Extract<
       EnemyArchetype,
@@ -13,12 +13,6 @@ export type EnemyGroupTargets = Readonly<
     number
   >
 >;
-
-/** One region's feature rock and enemy group targets. */
-export interface RegionSpawnTargets {
-  readonly enemies: EnemyGroupTargets;
-  readonly features: number;
-}
 
 /** Chunks in the 3x3-chunk area every target counts over. */
 export const SPAWN_AREA_CHUNKS = 9;
@@ -73,7 +67,7 @@ export const MOVING_ROCK_TOP_SPEED = Math.max(
 );
 /**
  * Each galaxy's enemy density factor: the share of encounter lattice cells that hold a group is
- * 0.75 times it (gameplay/ships.md "Ambient admission"). It scales enemy densities only; the
+ * 0.75 times it (gameplay/ships.md "Ambient admission"). It scales enemy groups only; the
  * encounter rate, lattice pitch and minimum group distance do not change with it.
  */
 export const ENEMY_DENSITY_FACTORS: Readonly<Record<GalaxyNumber, number>> = {
@@ -86,65 +80,37 @@ export const ENEMY_DENSITY_FACTORS: Readonly<Record<GalaxyNumber, number>> = {
 };
 /** Share of encounter lattice cells that hold a group at a density factor of 1. */
 export const LATTICE_OCCUPANCY = 0.75;
-/** Composition blends linearly across this width centred on each region boundary. */
+/** Feature densities blend linearly across this width centred on each region boundary. */
 export const SPAWN_BLEND_WIDTH = 2000;
 
-const region = (
-  features: number,
-  [swarm, fighter, interceptor, retaliator, frigate, capital]: readonly [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-): RegionSpawnTargets => ({
-  enemies: { capital, fighter, frigate, interceptor, retaliator, swarm },
-  features,
-});
+const shares = (
+  swarm: number,
+  fighter: number,
+  interceptor: number,
+  retaliator: number,
+  frigate: number,
+  capital: number,
+): EnemyGroupShares => ({ capital, fighter, frigate, interceptor, retaliator, swarm });
+
+/** Group shares by galaxy, the same in every region (gameplay/rules.md "Spawn targets"). */
+export const ENEMY_GROUP_SHARES: Readonly<Record<GalaxyNumber, EnemyGroupShares>> = {
+  1: shares(0.6, 0.4, 0, 0, 0, 0),
+  2: shares(0.32, 0.36, 0.12, 0.07, 0.11, 0.02),
+  3: shares(0.42, 0.4, 0, 0.09, 0.09, 0),
+  4: shares(0.32, 0.32, 0.2, 0.06, 0.08, 0.02),
+  5: shares(0.32, 0.34, 0.16, 0.07, 0.09, 0.02),
+  6: shares(0.34, 0.34, 0.18, 0, 0.11, 0.03),
+};
 
 /**
- * Mean counts per open 3x3-chunk area by galaxy and region (inner, middle, outer), from
- * gameplay/rules.md "Spawn targets", in its column order. Enemy columns count groups.
+ * Mean feature rocks per open 3x3-chunk area by galaxy and region (inner, middle, outer), from
+ * gameplay/rules.md "Spawn targets".
  */
-export const SPAWN_TARGETS: Readonly<
-  Record<GalaxyNumber, readonly [RegionSpawnTargets, RegionSpawnTargets, RegionSpawnTargets]>
-> = {
-  // Sunflower
-  1: [
-    region(2.25, [0.08, 0.066, 0, 0, 0, 0]),
-    region(2.4, [0.066, 0.058, 0, 0, 0, 0]),
-    region(2.25, [0.058, 0.051, 0, 0, 0, 0]),
-  ],
-  // Cartwheel
-  2: [
-    region(2.1, [0.069, 0.111, 0.033, 0.028, 0.053, 0.012]),
-    region(2.1, [0.069, 0.111, 0.033, 0.028, 0.053, 0.012]),
-    region(1.95, [0.066, 0.106, 0.032, 0.027, 0.051, 0.012]),
-  ],
-  // Whirlpool
-  3: [
-    region(1.95, [0.044, 0.053, 0, 0.018, 0.019, 0]),
-    region(1.8, [0.044, 0.053, 0, 0.018, 0.019, 0]),
-    region(1.65, [0.044, 0.053, 0, 0.018, 0.019, 0]),
-  ],
-  // Needle
-  4: [
-    region(1.95, [0.044, 0.056, 0.056, 0.018, 0.028, 0.006]),
-    region(2.1, [0.044, 0.056, 0.056, 0.018, 0.028, 0.006]),
-    region(2.1, [0.043, 0.053, 0.053, 0.017, 0.028, 0.006]),
-  ],
-  // Andromeda
-  5: [
-    region(2.1, [0.049, 0.073, 0.037, 0.025, 0.035, 0.007]),
-    region(2.25, [0.049, 0.073, 0.037, 0.025, 0.035, 0.007]),
-    region(2.1, [0.047, 0.071, 0.035, 0.024, 0.034, 0.007]),
-  ],
-  // Phantom
-  6: [
-    region(2.1, [0.083, 0.115, 0.069, 0, 0.067, 0.017]),
-    region(2.1, [0.083, 0.115, 0.069, 0, 0.067, 0.017]),
-    region(1.95, [0.079, 0.109, 0.065, 0, 0.063, 0.017]),
-  ],
+export const FEATURE_TARGETS: Readonly<Record<GalaxyNumber, readonly [number, number, number]>> = {
+  1: [2.25, 2.4, 2.25],
+  2: [2.1, 2.1, 1.95],
+  3: [1.95, 1.8, 1.65],
+  4: [1.95, 2.1, 2.1],
+  5: [2.1, 2.25, 2.1],
+  6: [2.1, 2.1, 1.95],
 };

@@ -248,8 +248,8 @@ describe("retaliator provocation", () => {
       );
     let group: SpaceObject[] = [];
     for (let visit = 0; visit < 18 && !group.length; visit++) {
-      // Centre the first eligible cell, occupy it, select the retaliator entry and its largest size.
-      const draws = [0.5, 0.5, 0, 0.74, 0.999999, 0.5];
+      // Centre the first eligible cell, occupy it and select the retaliator entry.
+      const draws = [0.5, 0.5, 0, 0.84, 0.999999, 0.5];
       useEncounterRandom(flight, () => draws.shift() ?? 0.999999);
       flight.player = { x: 12000 + (visit % 9) * 3800, y: (Math.floor(visit / 9) - 2) * 8200 };
       stepFlight(CONTENT, 1e-6, idle, flight);
@@ -258,9 +258,8 @@ describe("retaliator provocation", () => {
       );
       group = pack ? retaliators(pack) : [];
     }
-    // Cartwheel's retaliators fly as a pair or trio sharing one pack ID.
-    expect(group.length).toBeGreaterThanOrEqual(2);
-    expect(group.length).toBeLessThanOrEqual(3);
+    // Cartwheel's retaliators fly as a pair sharing one pack ID.
+    expect(group).toHaveLength(2);
     expect(group.some(({ enemy }) => enemy!.engaged)).toBe(false);
 
     const [first, ...peers] = group;

@@ -20,7 +20,9 @@ import {
 } from "../../../data/spawnerCatalog.ts";
 import {
   ENEMY_DENSITY_FACTORS,
-  type EnemyGroupTargets,
+  ENEMY_GROUP_SHARES,
+  type EnemyGroupShares,
+  FEATURE_TARGETS,
   LATTICE_OCCUPANCY,
   MOVING_ROCKS,
   movingRockShare,
@@ -29,7 +31,6 @@ import {
   SLOT_ROCKS_PER_AREA,
   SPAWN_AREA_CHUNKS,
   SPAWN_BLEND_WIDTH,
-  SPAWN_TARGETS,
 } from "../../../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import { ASTEROID_SHAPES, galaxyCrystals, placementRadius } from "../../asteroids.ts";
@@ -93,6 +94,11 @@ export function encounterLatticeSpacing(galaxy: GalaxyNumber): number {
   );
 }
 
+/** The share of a galaxy's encounter lattice cells that hold a group. */
+function latticeOccupancy(galaxy: GalaxyNumber): number {
+  return LATTICE_OCCUPANCY * ENEMY_DENSITY_FACTORS[galaxy];
+}
+
 /** The kinds whose groups shrink to fit the local budget, never below their range minimum. */
 const FLEXIBLE_KINDS: ReadonlySet<string> = new Set([
   "fighter",
@@ -101,21 +107,17 @@ const FLEXIBLE_KINDS: ReadonlySet<string> = new Set([
   "swarm",
 ]);
 /**
- * One band's enemy densities and formations from the spawner stage's roster. Flexible groups
+ * One band's enemy shares, as groups per chunk, and formations from the spawner stage's roster. Flexible groups
  * may shrink to their range minimum to fit the local budget. A heavy group has one escort
  * complement from the roster, and its escorts count toward neither admission limit.
  */
-function enemyTargets(
-  galaxy: GalaxyNumber,
-  stageIndex: number,
-  densities: EnemyGroupTargets,
-): EnemyTarget[] {
+function enemyTargets(galaxy: GalaxyNumber, stageIndex: number): EnemyTarget[] {
   const policy = SPAWNER_POLICIES[galaxy];
   const stage = policy.stages[stageIndex]!;
   const position = ROUTE_POSITION[galaxy];
   return stage.roster.flatMap((entry) => {
-    const density = densities[entry.archetype as keyof EnemyGroupTargets] ?? 0;
-    if (entry.weight <= 0 || density <= 0) {
+    const share = ENEMY_GROUP_SHARES[galaxy][entry.archetype as keyof EnemyGroupShares] ?? 0;
+    if (share <= 0) {
       return [];
     }
     const flexible = FLEXIBLE_KINDS.has(entry.archetype);
@@ -138,7 +140,7 @@ function enemyTargets(
           : [];
     const gathers = ORE_FIELDS.galaxies.includes(galaxy) && entry.archetype === "fighter";
     const target: EnemyTarget = {
-      density: density / SPAWN_AREA_CHUNKS,
+      density: (share * latticeOccupancy(galaxy)) / encounterLatticeSpacing(galaxy) ** 2,
       ...(escortEntries.length
         ? {
             escorts: escortEntries.map(({ archetype, groupSize, weight }) => ({
@@ -183,10 +185,10 @@ function enemyTargets(
  * first, then feature and slot rocks, all ordinary asteroids, then moving rocks chosen from them.
  * Part of each chunk's slot request is scattered and the rest gathers in seeded clumps. Movers
  * take a flat share of admitted scattered and clumped slot rocks, at speeds set by size.
- * Large-only features and enemy groups follow the table. Enemy groups sit on the encounter
- * lattice, one seeded anchor per occupied cell with the kind drawn by the table's densities.
+ * Large-only features follow the table. Enemy groups sit on the encounter
+ * lattice, one seeded anchor per occupied cell with the kind drawn by the galaxy's shares.
  * Groups keep the quiet distance over the root of the encounter rate apart. Salvage sites come
- * first. Densities count per open area and blend across the region
+ * first. Rock densities count per open area and blend across the region
  * boundaries; budgets and archetype limits switch at the boundaries.
  */
 export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules {
@@ -202,10 +204,9 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
     small: ((field.slotSizes.small ?? 0) - clumped * sizes.small) / scattered,
   };
   const bands: SpawnBand[] = policy.stages.map((stage, index) => {
-    const targets = SPAWN_TARGETS[galaxy][index]!;
     return {
       admission: { archetypes: stage.maxNearbyArchetypes, cap: stage.localCap },
-      enemies: enemyTargets(galaxy, index, targets.enemies),
+      enemies: enemyTargets(galaxy, index),
       from: stage.centerDistance,
       moving: [
         {
@@ -219,7 +220,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
       ],
       rocks: [
         {
-          density: targets.features / SPAWN_AREA_CHUNKS,
+          density: FEATURE_TARGETS[galaxy][index]! / SPAWN_AREA_CHUNKS,
           kind: "rock-feature",
           shapes: sized({ large: 1 }),
           tries: PLACEMENT_TRIES.rocks,
@@ -250,7 +251,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
     gap: SPAWN_GAP,
     lattice: {
       cell: encounterLatticeSpacing(galaxy) * tuning.chunkSize,
-      occupancy: LATTICE_OCCUPANCY * ENEMY_DENSITY_FACTORS[galaxy],
+      occupancy: latticeOccupancy(galaxy),
       spacing: enemyEncounterTuning.quietDistance / Math.sqrt(encounterRate(galaxy)),
     },
     openArea: true,

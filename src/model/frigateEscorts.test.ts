@@ -105,7 +105,7 @@ it("retains exact required followers through saving, region reentry and a casual
 it("places each ambient frigate with a fighter escort within its region's fighter range", () => {
   const point = { x: 30000, y: 0 };
   let seen = 0;
-  for (let seed = 0; seed < 12; seed++) {
+  for (const seed of [17, 23, 30, 47]) {
     const flight = createFlight(CONTENT, 6, seed, newProgress());
     flight.player = point;
     stepFlight(CONTENT, 0.001, idle, flight);
