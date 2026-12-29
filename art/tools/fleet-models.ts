@@ -829,6 +829,7 @@ export const WEAPON_TOPS: Readonly<
   pod: { build: podTop, carriers: [station("pod"), platform("pod")] },
   dome: { build: domeTop, carriers: [station("dome")] },
   triple: { build: tripleTop, carriers: [platform("triple")] },
+  spread: { build: spreadTop, carriers: [platform("spread")] },
   dish: { build: dishTop, carriers: [station("dish")] },
   rail: { build: railTop, carriers: [station("rail")] },
 };

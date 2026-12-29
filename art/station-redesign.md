@@ -180,7 +180,7 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
 | Coral hostile station  | `hostileStationCoral`  | `enemy-hostileStation`        | `/art/enemies/`           |   376 |   164.5 | Arm tips in order round the hull, even ids on the upper arms, odd on the lower  |
 | Claim hostile station  | `hostileStationClaim`  | `enemy-claim-hostileStation`  | `/art/cartwheel/enemies/` |   376 |   164.5 | `weapon-0` to `-7` on the wheel's corners                                       |
 | Garnet hostile station | `hostileStationGarnet` | `enemy-garnet-hostileStation` | `/art/andromeda/enemies/` |   376 |   164.5 | Upper deck's corners in order round the hull, `-3` and `-7` on the lower deck's |
-| Claim turret platform  | `platformWheel`        | `enemy-claim-platform`        | `/art/cartwheel/enemies/` |   216 |    94.5 | `port`, `starboard`, `aft` on the wheel's corners                               |
+| Claim turret platform  | `platformWheel`        | `enemy-claim-platform`        | `/art/cartwheel/enemies/` |   232 |   101.5 | `port`, `starboard`, `aft` on the wheel's corners                               |
 
 - Forms: coral is four arms over four, turned 45 degrees, with lamps on the
   hub only. Claim is one open eight-sided wheel over a solid eight-sided deck

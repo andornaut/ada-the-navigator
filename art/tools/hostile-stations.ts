@@ -104,6 +104,7 @@ const TOP_OF: Readonly<Record<string, string>> = {
   phaser: "dish",
   rapidMissile: "pod",
   multiLaser: "triple",
+  scattershot: "spread",
 };
 const weaponTops = (weapons: readonly string[]) =>
   Object.fromEntries(weapons.map((weapon) => [weapon, TOP_OF[weapon]!]));
@@ -119,6 +120,7 @@ const STATION_WEAPONS = weaponTops(HOSTILE_STATION_SIGNATURE.pairs);
 const STATION_TOPS = Object.values(STATION_WEAPONS);
 const stationTop = (mount: string) => TOP_OF[hostileStationWeapon(mount)]!;
 const STATION_TIERS = tiersOf(hostileStationSignatureTiers());
+const PLATFORM_WEAPONS = weaponTops([...PLATFORM_SIGNATURE.variants, "scattershot"]);
 
 export const DESIGNS: readonly Design[] = [
   {
@@ -167,10 +169,10 @@ export const DESIGNS: readonly Design[] = [
     family: "claim",
     manifest: "cartwheel",
     prefix: "enemy-claim-platform",
-    // One weapon variant per platform, the Multi-Laser `triple` or the Rapid Missile `pod`, on
-    // every active mount.
-    tops: PLATFORM_SIGNATURE.variants.map((weapon) => TOP_OF[weapon]!),
-    weapons: weaponTops(PLATFORM_SIGNATURE.variants),
+    // One mount carries the platform's variant, the Multi-Laser `triple` or the Rapid Missile
+    // `pod`, and the others the Scattershot `spread`.
+    tops: Object.values(PLATFORM_WEAPONS),
+    weapons: PLATFORM_WEAPONS,
     top: () => null,
     tiers: tiersOf(platformSignatureTiers()),
     build: hostilePlatform,
@@ -228,6 +230,14 @@ function base(paint: MountPaint, at: Point, state: State): Mesh {
   return mesh;
 }
 
+const TOPS = fileURLToPath(new URL("../fleet-tops.json", import.meta.url));
+
+type Aim = { index: number; muzzles: V2[]; collision: V2[][] };
+// The enemy fleet's staged tops (art/enemy-redesign.md), when its producer has written them.
+type Staged = Record<string, { frame: number; aims: Aim[] }>;
+const fleetTops = (): Staged | undefined =>
+  existsSync(TOPS) ? (JSON.parse(readFileSync(TOPS, "utf8")) as { tops: Staged }).tops : undefined;
+
 // A design scaled to its contract span, in frame px: the hull at each heading and its mounts.
 // `length` and `width` are the drawn hull's extents fore and aft and across, in frame px, as the
 // enemy fleet's.
@@ -267,8 +277,21 @@ function scaled(design: Design): Scaled {
     ...hulls[0]!,
     ...mounted.flatMap(({ at }) => STATES.flatMap((state) => base(paint, at, state))),
   ];
+  // The frame holds the hull, the bases and every top a mount can carry, at every aim.
+  const staged = fleetTops();
   let extent = 0;
   for (let yaw = 0; yaw < ENEMY_HEADINGS; yaw++) {
+    for (const { at, id } of mounted) {
+      const [px, py] = projectAt(0, 0, view(yaw)([at[0], at[1], at[2] + COLLAR_HEIGHT]));
+      const own = design.top(id);
+      for (const top of own === null ? design.tops : [own]) {
+        for (const { collision, muzzles } of staged?.[top]?.aims ?? []) {
+          for (const [x, y] of [...muzzles, ...collision.flat()]) {
+            extent = Math.max(extent, Math.abs(px + x), Math.abs(py + y));
+          }
+        }
+      }
+    }
     for (const face of solids) {
       for (const point of face.points) {
         const [x, y] = projectAt(0, 0, view(yaw)(point));
@@ -422,14 +445,6 @@ export const order = ({ design, placements }: Drawn, yaw: number): string[] =>
     .map(({ id }) => id);
 
 const ART = fileURLToPath(new URL("../../public/", import.meta.url));
-const TOPS = fileURLToPath(new URL("../fleet-tops.json", import.meta.url));
-
-type Aim = { index: number; muzzles: V2[]; collision: V2[][] };
-// The enemy fleet's staged tops (art/enemy-redesign.md), when its producer has written them.
-type Staged = Record<string, { frame: number; aims: Aim[] }>;
-const fleetTops = (): Staged | undefined =>
-  existsSync(TOPS) ? (JSON.parse(readFileSync(TOPS, "utf8")) as { tops: Staged }).tops : undefined;
-
 // The version 1 hardpoints file. A mount the hull hides at a heading is `hidden` there. `tops`
 // holds the shot origins and collision of the fleet's tops.
 function hardpoints(drawn: Drawn): string {

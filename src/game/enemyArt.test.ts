@@ -968,6 +968,11 @@ describe("claim jumper art", () => {
     const platform = claim.get("platform")!.parts!.layout;
     expect(mountedTop(platform, 5, "port", "multiLaser")).toEqual({ aft: false, top: "triple" });
     expect(mountedTop(platform, 5, "port", "rapidMissile")).toEqual({ aft: false, top: "pod" });
+    expect(mountedTop(platform, 5, "starboard", "scattershot")).toEqual({
+      aft: false,
+      top: "spread",
+    });
+    expect(mountedTop(platform, 6, "aft", "scattershot")).toEqual({ aft: false, top: "spread" });
     expect(mountedTop(platform, 5, "aft", undefined)).toBe("capped");
   });
 

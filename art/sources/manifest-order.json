@@ -463,6 +463,7 @@
       ["enemy-claim-platform-aft-capped-", 0, 16, 1, ""],
       ["enemy-claim-platform-triple-top-", 0, 16, 1, ""],
       ["enemy-claim-platform-pod-top-", 0, 16, 1, ""],
+      ["enemy-claim-platform-spread-top-", 0, 16, 1, ""],
       ["enemy-claim-hostileStation-", 0, 16, 1, ""],
       ["enemy-claim-hostileStation-weapon-0-intact-", 0, 16, 1, ""],
       ["enemy-claim-hostileStation-weapon-0-destroyed-", 0, 16, 1, ""],

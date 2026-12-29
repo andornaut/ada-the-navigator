@@ -4,7 +4,7 @@
 // past it are capped, and at 2x the first mount is destroyed. `tops` is a folder holding the
 // enemy fleet's top sheets under their public paths (`enemies/fleetTop-pod-sheet.svg` and so on);
 // with it each armed mount the hull does not hide carries its top, aimed outward: a station's
-// mount its own weapon's, the platform's the first variant's. A dot marks each top's pivot,
+// mount its own weapon's, the platform's `port` the first variant's and its others Scattershot's. A dot marks each top's pivot,
 // hollow where the hull hides the mount.
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -90,7 +90,7 @@ function main() {
           const mount = design.mounts.find((m) => m.id === id)!.at;
           const outward = Math.round((Math.atan2(mount[1], mount[0]) / Math.PI) * 8);
           const aim = modulo(ENEMY_HEADINGS, yaw + outward);
-          const name = design.top(id) ?? design.tops[0]!;
+          const name = design.top(id) ?? design.tops.at(mounts.indexOf(id) === 0 ? 0 : -1)!;
           const carried =
             state(id) === "intact" && share >= 0.5
               ? top(folder, name, rootId(design, name, aim))

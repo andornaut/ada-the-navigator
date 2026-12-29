@@ -244,8 +244,8 @@ like the hull frame.
   hardpoint's `top`).
 
 The platform exports canonical `fill`, `weaponTops` and single-position
-`tiers`: two armed mounts at position 5 and three at position 6, each the
-variant's Multi-Laser or Rapid Missile. Its unused `aft` base draws its capped
+`tiers`: two armed mounts at position 5 and three at position 6, the
+variant's Multi-Laser or Rapid Missile on `port` and Scattershot on the others. Its unused `aft` base draws its capped
 state.
 
 `art/tools/heavies.ts` fails unless `weaponTops` covers the class's weapons,
@@ -518,25 +518,27 @@ drawn by the [hostile station producer](station-redesign.md#hostile-stations)
 as `platformWheel`. Its body spans 4 Ada widths.
 
 - Archetype `platform`. The hull turns with its heading: 16 rows
-  `enemy-claim-platform-{k}` in `platformWheel-sheet.svg`, frame 216 (display
-  94.5).
+  `enemy-claim-platform-{k}` in `platformWheel-sheet.svg`, frame 232 (display
+  101.5).
 - Hardpoints `port`, `starboard` and `aft` on the wheel's corners, all
   `turret` role. Bases `enemy-claim-platform-{mount}-{state}-{k}` in
   `platformWheel-bases-sheet.svg`, frame 32 (display 14), in the `intact`,
   `capped` and `destroyed` states. There are no engines.
-- Each platform is one weapon variant, drawn with equal weight in play:
-  Multi-Laser or Rapid Missile on every armed mount. It arms 2 mounts at route
-  position 5 and 3 at position 6. Its tops are the enemy fleet's: `triple`, 16
+- `port` carries the platform's variant, Multi-Laser or Rapid Missile, drawn
+  with equal weight in play, and every other armed mount Scattershot. It arms 2
+  mounts at route position 5 and 3 at position 6. Its tops are the enemy fleet's: `triple`, 16
   rows `enemy-claim-platform-triple-top-{i}` in `fleetTop-triple-sheet.svg`
   with three shot origins per aim, and `pod`, 16 rows
   `enemy-claim-platform-pod-top-{i}` that name the Claim station's roots in
   `fleetTop-pod-sheet.svg` (`svgSheetMember`) with two shot origins per aim,
-  each frame 40 (display 17.5) ([Weapon tops](enemy-redesign.md#weapon-tops)).
+  each frame 40 (display 17.5), and the capitals' `spread`, 16 rows
+  `enemy-claim-platform-spread-top-{i}` in `fleetTop-spread-sheet.svg` with five
+  shot origins per aim, frame 56 (display 24.5) ([Weapon tops](enemy-redesign.md#weapon-tops)).
 - `platformWheel-hardpoints.json` holds the layout, tiers and per-heading
-  collision. Its `weaponTops` maps `multiLaser` to `triple` and `rapidMissile`
-  to `pod`, so one file serves both variants, and `tops` holds both tops' shot
-  origins and collision. Each hardpoint's `top` is null: the variant's weapon
-  names it.
+  collision. Its `weaponTops` maps `multiLaser` to `triple`, `rapidMissile`
+  to `pod` and `scattershot` to `spread`, so one file serves both variants, and
+  `tops` holds every top's shot origins and collision. Each hardpoint's `top` is
+  null: the mount's weapon names it.
 - `platform` in `art/tools/claim-jumpers.ts` is a test model the enemy size
   test checks for its span, mounts and tiers; it ships no art.
 

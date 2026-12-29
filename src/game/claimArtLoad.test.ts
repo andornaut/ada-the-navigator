@@ -56,7 +56,7 @@ describe("claim jumper art loading", () => {
       capital: 480,
       frigate: 272,
       hostileStation: 320,
-      platform: 144,
+      platform: 160,
       retaliator: 48,
       retaliatorCargoHauler: 48,
       retaliatorMiningFreighter: 48,

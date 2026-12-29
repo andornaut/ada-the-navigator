@@ -348,15 +348,15 @@ function sheet<T extends { frame: number }>(
 
 // Every weapon top on a mount collar at its 16 aims, at 1x, 2x and 4x on each family's field.
 function topSheet(): string {
-  const { gun, pod, dome, triple, dish, rail } = WEAPON_TOPS;
-  const { spread, lance, hopper } = HEAVY_TOPS.capital;
+  const { gun, pod, dome, triple, dish, rail, spread } = WEAPON_TOPS;
+  const { lance, hopper } = HEAVY_TOPS.capital;
   const set = weaponTops({
     gun: gun!,
     triple: triple!,
     dish: dish!,
     pod: pod!,
     rail: rail!,
-    spread: { build: spread!, carriers: [] },
+    spread: spread!,
     lance: { build: lance!, carriers: [] },
     hopper: { build: hopper!, carriers: [] },
     dome: dome!,
