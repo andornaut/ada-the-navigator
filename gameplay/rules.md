@@ -1770,10 +1770,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Heavy Missile |   250 |
   | Scattershot   |   150 |
 
-  An enemy's reach with any of these weapons is this reach times the one enemy reach
-  multiplier in the combat table below. The one exception is the Scattershot of a named boss or
-  Archie's flagship, which has the boss Scattershot reach in that table. The enemy-only weapons
-  have these:
+  An enemy's reach with any of these weapons, a boss's included, is this reach times the
+  one enemy reach multiplier in the combat table below. The enemy-only weapons have these:
 
   | Enemy-only weapon | Reach                    |
   | ----------------- | ------------------------ |
@@ -2043,7 +2041,6 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 0.75 times                                                    | Shot speed multiplier: shared-weapon projectile speed relative to Ada's at the shooter's weapon level | Enemy and ally shots    |
   | 0.3 s                                                         | Phaser beam time: how long a fired beam shows and hits                                                | Ada's and enemy Phasers |
   | 1.25 times                                                    | Enemy reach multiplier: enemy reach relative to Ada's for the same shared weapon                      | Enemy shots             |
-  | 250                                                           | Boss Scattershot reach, world units, for named bosses and Archie's flagship                           | Enemy shots             |
   | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                                | Battle and danger       |
   | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup            |
   | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup            |

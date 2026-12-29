@@ -464,20 +464,29 @@ when it is placed; every active mount uses that weapon. Warning times are unchan
 Enemy-only attacks use the fixed intervals below in the galaxies where they
 appear.
 
-Frigate, capital and hostile-station weapon clocks initialize on their first
-eligible firing step, in stable mount fill order excluding engine, command and
-capped mounts. This includes the flagship and the station's Ring burst mounts.
-Mount index i of N starts after (i / N) times its own final interval. Ineligible
-time pauses cooldowns and burst positions. Initialized clocks and burst state
-persist through saves. Later coincident shots are allowed. Turret platforms
-use continuous clocks.
+The guns of a ship with several weapon mounts take turns. This covers frigates,
+capitals, bosses, the flagship, platforms and hostile stations, with their Ring burst
+mounts.
+
+- **Groups:** a ship's guns with the same final interval form a group. Groups and the
+  guns in them follow the stable mount fill order, without engine, command and capped
+  mounts.
+- **Spacing:** the guns of a group fire evenly over its interval. In a group of k guns,
+  one fires every interval / k.
+- **Offsets:** groups start at different times. Gun j of k in group g of G, both counted
+  from 0, first fires (j + g / G) / k of its interval after the ship's first eligible
+  firing step.
+- **Pauses:** a group's clocks and burst positions run while any of its guns can fire, and
+  pause together when none can. A gun that cannot fire on its turn skips that turn, so
+  the spacing holds for the whole fight.
+- **Coincidence:** groups with different intervals can sometimes fire together.
+- **Saves:** clocks and burst state persist.
 
 Shared weapons scale from the player's weapon at the enemy's equipped level
 (table below). Blast and spread use
 that level's canonical weapon definition,
 and reach is Ada's times the enemy reach multiplier in
-[Flight and combat](rules.md#flight-and-combat), but for a boss's Scattershot, which
-has the boss Scattershot reach there; more fan bolts do not add
+[Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
 physical mounts. Enemies carry no ammunition.
 
 | Value            | Setting                                                                                                                    |
@@ -535,7 +544,7 @@ capped plate.
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
-Turrets and front mounts use the established firing clocks and stagger order.
+Turrets and front mounts take turns by the [firing order](#enemy-weapons) above.
 A ship's active mines across all its Mine Layers never exceed the mine limit in
 the enemy-only weapon table below.
 
@@ -1538,11 +1547,9 @@ Observation values:
 Fire intents contain world-space origin, normalized aim, projectile speed, weapon
 ID, equipped level, damage ratio, projectile kind and delay within the slice.
 Hardpoint ID identifies the emitting weapon; a null ID identifies the hull
-weapon. `fireClockPolicy` is `staggered-and-paused` for frigates, capitals and
-hostile stations. Weapon clocks initialize on first firing eligibility in stable
-active-mount fill order, with phase `(i / N) * ownInterval`. Ineligible time
-preserves cooldowns and burst positions. Other actors, including platforms,
-use `continuous` clocks.
+weapon. `fireClockPolicy` is `staggered-and-paused` for frigates, capitals,
+platforms and hostile stations, whose clocks follow the
+[firing order](#enemy-weapons). Other actors use `continuous` clocks.
 Initialized phases, cooldowns and burst positions survive Continue.
 
 Catch-up shots have explicit delays; advance each new projectile for only
