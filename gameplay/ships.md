@@ -350,12 +350,12 @@ Heavies:
 
 | Position | `frigate` hull | Frigate weapons | `capital` hull | Capital weapons | Turret platform hull | Hostile station hull |
 | -------: | -------------: | --------------: | -------------: | --------------: | -------------------: | -------------------: |
-|        1 |             60 |               2 |            100 |               4 |                  100 |               Absent |
-|        2 |             65 |               2 |            115 |               4 |                  100 |               Absent |
-|        3 |             70 |               3 |            130 |               6 |                  120 |               Absent |
-|        4 |             75 |               3 |            145 |               6 |                  120 |                  200 |
-|        5 |             80 |               4 |            160 |               6 |                  140 |                  225 |
-|        6 |             85 |               4 |            175 |               6 |                  140 |                  250 |
+|        1 |             60 |               2 |             90 |               4 |                  100 |               Absent |
+|        2 |             65 |               2 |            105 |               4 |                  100 |               Absent |
+|        3 |             70 |               3 |            120 |               6 |                  120 |               Absent |
+|        4 |             75 |               3 |            135 |               6 |                  120 |                  200 |
+|        5 |             80 |               4 |            150 |               6 |                  140 |                  225 |
+|        6 |             85 |               4 |            165 |               6 |                  140 |                  250 |
 
 - Small-craft columns are hull HP. Group sizes are each roster's exact
   ranges, with no route-position bonus. Aim is the galaxy's enemy aiming skill and Volley error the
@@ -556,7 +556,7 @@ An ordinary capital's other turrets:
 | 3 to 6   |           2 |     3 |
 
 Named bosses are capitals with a hull HP of their own
-(hull HP column below), in the [boss order](#boss-order). Boss hull HP starts at 120 in Sunflower and rises by 15 per route position, the flagship included. It does
+(hull HP column below), in the [boss order](#boss-order). Boss hull HP starts at 130 in Sunflower and rises by 15 per route position, the flagship included. It does
 not follow the ordinary `capital` hull. Named bosses use
 these fixed loadouts. Where the table shows a capped mount, the boss has fewer turrets
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
@@ -564,12 +564,12 @@ means that the galaxy's capitals have no turrets there.
 
 | Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right)   |
 | ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ------------------------- |
-| Hammer                    | 120     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot             |
-| Manta Dreadnought         | 135     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile           |
-| Crossbow                  | 150     | 2 Laser       | Both capped             | Laser, Phaser                | Charged Lance, Laser      |
-| Broad Wing                | 165     | 2 Multi-Laser | Heavy Missile, capped   | 2 Heavy Missile              | Ring burst, Charged Lance |
-| Outrigger Carrier         | 180     | 2 Multi-Laser | 2 Heavy Missile         | 2 Rapid Missile              | 2 Mine Layer              |
-| Admiral Archie's flagship | 195     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | 2 Scattershot             |
+| Hammer                    | 130     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot             |
+| Manta Dreadnought         | 145     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile           |
+| Crossbow                  | 160     | 2 Laser       | Both capped             | Laser, Phaser                | Charged Lance, Laser      |
+| Broad Wing                | 175     | 2 Multi-Laser | Heavy Missile, capped   | 2 Heavy Missile              | Ring burst, Charged Lance |
+| Outrigger Carrier         | 190     | 2 Multi-Laser | 2 Heavy Missile         | 2 Rapid Missile              | 2 Mine Layer              |
+| Admiral Archie's flagship | 205     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | 2 Scattershot             |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -1173,9 +1173,9 @@ his fleet.
 
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
-| Hull HP              | 195                        |
+| Hull HP              | 205                        |
 | Turret mounts        | 6                          |
-| Surrender threshold  | 9.75 HP (5% of hull HP)    |
+| Surrender threshold  | 10.25 HP (5% of hull HP)   |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
 | Stardust on handover | 100                        |
