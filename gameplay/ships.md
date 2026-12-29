@@ -579,14 +579,14 @@ the heading the aim line started with. Neither turns toward Ada, so she can move
 the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Notes                                                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Laser         | Damage and speed by level                                                                                                            |
-| Multi-Laser   | The equipped level's fan, centred on the facing                                                                                      |
-| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                               |
-| Heavy Missile | Frigates, Broad Wing, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada                      |
-| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                                                    |
-| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat); full enemy hit width 8 world units |
+| Enemy weapon  | Notes                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| Laser         | Damage and speed by level                                                                                       |
+| Multi-Laser   | The equipped level's fan, centred on the facing                                                                 |
+| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                          |
+| Heavy Missile | Frigates, Broad Wing, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                               |
+| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
