@@ -1622,5 +1622,6 @@
   ],
   "backdrop": "/art/sunflower/backdrop-lattice.json",
   "tow": "/art/sunflower/friendly-tow.json",
-  "seedDrift": "/art/sunflower/seed-drift.json"
+  "seedDrift": "/art/sunflower/seed-drift.json",
+  "allies": "/art/phantom/allies.json"
 }

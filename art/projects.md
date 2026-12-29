@@ -67,9 +67,14 @@ return focus to the project row or an available board control.
 Use the [shared Station detail layout](shop.md#buy-confirm). The project
 glyph sits to the left of the project name in both eligible and guarded details.
 
-Below the header, show the `projectAbout<Project>` description and the
+Below the header, show the `projectAbout<Project>` description, the new friend
+line ([Project ally names](../gameplay/player-copy.md#project-ally-names)) and the
 Donation amount with the Stardust icon and equivalent spoken text. Omit
 the projected balance and the amount that would remain unfunded.
+
+The new friend line takes the card's brief slot under the description: one
+centred line in the brief's text style, without an icon or a picture of the
+ally. Eligible, part-paid and guarded details all show it.
 
 Back is on the left and Donate is on the right. The quoted amount appears in
 the body and the accessible Donate label. When Ada cannot donate, the

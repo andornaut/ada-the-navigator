@@ -2,15 +2,17 @@
 
 The allies of the Phantom fleet battle and flagship fight
 ([Finale allies](../gameplay/ships.md#finale-allies)): twelve new craft, the
-reused story craft and whales that draw the rest, Marlo's song and the ally
-jump. Mica and Pip also fly in one Cartwheel fight ([Cartwheel](#cartwheel)).
+reused story craft and whales that draw the rest, the whales' song and the ally
+jump. Mica and Pip also fly in one Cartwheel fight ([Cartwheel](#cartwheel)), and
+each project ally visits Ada in its own galaxy
+([Project ally visits](#project-ally-visits)).
 
 - `node art/tools/friendly.ts` draws the ally craft into
   [Phantom's manifest](../public/art/phantom/manifest.json) with their jets in
   `friendly-craft-jets.json` ([Friendly object redesign](friendly-redesign.md)).
 - `node art/tools/allies.ts` writes `public/art/phantom/allies.json` (the
-  roster, Marlo's song and the ally jump) and links it from Phantom's and
-  Cartwheel's manifests as `allies`. Reruns are byte-identical.
+  roster, the whales' song and the ally jump) and links it from every galaxy's
+  manifest as `allies`. Reruns are byte-identical.
 - Nothing is labelled: no text, signs or letters are drawn on or beside any
   craft.
 - Phantom is a dark field, `#514955`, with the ink foreground edge
@@ -96,11 +98,15 @@ with its distances, gaps and counts; the art needs no formation data. Escorts
 share one ring round Ada at equal angles, starting behind her and turning with
 her heading. Whales follow behind her.
 
-## Marlo's song
+## Whale song
 
-`allies.json` `song` holds the look of Marlo's song, in the whale glow `color`
-`#cbb8ee` (4.78:1 on `#514955`). `quest` names the one ally that sings,
-`quests.whirlpool`; the nursery whale and every other ally have no song.
+`allies.json` `song` holds the look of the song. In the finale only the ally
+`quest` names, Marlo (`quests.whirlpool`), sings; on her own visits the nursery
+whale sings alone, with the same parts round her pivot at the `base` reach. On
+a dark field the song draws in the whale glow `color` `#cbb8ee` (4.78:1 on
+`#514955`). On a light field it draws in the whale's fin shade `lightColor`
+`#4c4585`, since the glow is 1.08:1 on Whirlpool. Alphas and widths are the
+same on both.
 `reach` holds Gameplay's reach in world units: `base` 300, and `nurseryBeacon`
 450 while the nursery whale flies. Widths are logical px, scaled by `s`. Every
 part is a vector Tech draws on the world plane, so circles project to
@@ -110,7 +116,7 @@ view.
 
 | Part       | Rule                                                                                                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Field      | A filled world circle of the reach round Marlo's pivot at `field.alpha` 0.08, drawn at field level, above the specks and backdrop rocks and below every play object                                       |
+| Field      | A filled world circle of the reach round the singer's pivot at `field.alpha` 0.08, drawn at field level, above the specks and backdrop rocks and below every play object                                  |
 | Rim        | The same circle's outline, `rim.width` 2 at `rim.alpha` 0.78, in the field's layer                                                                                                                        |
 | Ripples    | `ripples.count` 2 outlines, `ripples.width` 2, evenly phased over `ripples.periodMs` 2400: at phase `p` the radius is `p` times the reach and the alpha `ripples.alpha` 0.3 times `1 - p`                 |
 | Drone ring | Under each slowed drone, a world circle of its drawn reach plus `droneRing.margin` 4 world units round its pivot, `droneRing.width` 2 at `droneRing.alpha` 1, directly before the drone in its depth slot |
@@ -125,6 +131,9 @@ view.
   Over the tint, the rim `#b2a2cf` is 3.17:1, a ripple at its strongest
   `#7d718b` 1.63:1 and the drone ring `#cbb8ee` 4.12:1. Rendered at 1280x720
   and 720x360, the rim samples 3.22:1 and 3.18:1 and the drone ring 4.18:1.
+- On Whirlpool's `#B8CEC4` the field tint `#afc3bf` is 1.11:1. Over the tint, the
+  rim is 3.12:1, a ripple at its strongest 1.49:1 and the drone ring 4.56:1. The
+  violet stays apart from the green current darts.
 - The drone ring stays in the song's glow, apart from the ink foreground edge
   on the drone inside it.
 
@@ -170,3 +179,24 @@ there.
   craft has coral, threat red or ember in it.
 - The jump keeps its colours: the iris rim is 1.57:1 on the field, so its ink
   ring (7.18:1) carries the edge.
+
+## Project ally visits
+
+A project ally flies with Ada in its project's galaxy
+([Project ally visits](../gameplay/ships.md#project-ally-visits)) in the art and
+with the [ally jump](#ally-jump) it has in Phantom. Its frames stay in
+Phantom's manifest, and the nursery whale's in core's.
+
+- Every home field is light, so each craft and the whale take the 1 px ink
+  keyline, jets included, which carries the silhouette.
+- The iris rim is close to the light fields, so its ink ring carries the edge:
+
+| Galaxy    | Ink keyline and iris ring | Iris rim |
+| --------- | ------------------------- | -------- |
+| Sunflower | 10.90:1                   | 1.03:1   |
+| Whirlpool | 10.86:1                   | 1.04:1   |
+| Needle    | 9.49:1                    | 1.19:1   |
+| Andromeda | 6.33:1                    | 1.78:1   |
+| Cartwheel | 7.18:1                    | 1.57:1   |
+
+- The nursery whale's [song](#whale-song) uses `lightColor` in Whirlpool.

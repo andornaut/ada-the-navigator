@@ -20788,5 +20788,6 @@
       "jets": "/art/enemies/fleetSwarm-jets.json",
       "shards": "/art/enemies/fleetSwarm-shards-packed.json"
     }
-  }
+  },
+  "allies": "/art/phantom/allies.json"
 }

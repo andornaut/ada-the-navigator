@@ -1,6 +1,6 @@
 // The Phantom finale allies' data: allies.json, with the roster (which art draws each ally),
-// Marlo's song and the ally jump, linked from Phantom's manifest and from Cartwheel's, where two of
-// them fly. The ally craft are friendly craft (art/tools/friendly.ts). Contract: art/allies.md.
+// the whales' song and the ally jump, linked from every galaxy's manifest: project allies visit Ada
+// in their own. The ally craft are friendly craft (art/tools/friendly.ts). Contract: art/allies.md.
 // Usage: node art/tools/allies.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -13,14 +13,13 @@ import { json } from "./projection.ts";
 
 const OUT = fileURLToPath(new URL("../../public/art/phantom/", import.meta.url));
 const PUBLIC = "/art/phantom/";
-// Phantom's field (public/art/galaxies.json `phantom`), for the contrast checks.
-const FIELD = (
-  JSON.parse(readFileSync(new URL("../../public/art/galaxies.json", import.meta.url), "utf8")) as {
-    galaxies: Record<string, { colors: { background: string } }>;
-  }
-).galaxies.phantom!.colors.background;
-// The song's colour.
+// The fields the song is heard on (public/art/galaxies.json), for the contrast checks.
+const { galaxies } = JSON.parse(
+  readFileSync(new URL("../../public/art/galaxies.json", import.meta.url), "utf8"),
+) as { galaxies: Record<string, { colors: { background: string } }> };
+// The song's colours: the whale glow on Phantom's dark field, the whale's fin shade on a light one.
 const glow = "#cbb8ee";
+const fin = "#4c4585";
 
 // ---------------------------------------------------------------- roster and song
 
@@ -53,13 +52,15 @@ const ROSTER = {
   },
 };
 
-// Marlo's song (gameplay/ships.md "Finale allies"), in the whale glow: only the `quests` ally
-// `quest` sings. Reaches are world units: `base`, or `nurseryBeacon` while that project ally
+// The whales' song (gameplay/ships.md "Finale allies", "Project ally visits"): the `quests` ally
+// `quest` sings in the finale and the nursery whale on her own visits. `color` is for a dark field,
+// `lightColor` for a light one. Reaches are world units: `base`, or `nurseryBeacon` while that project ally
 // flies. Widths are logical px, scaled by `s`.
 const SONG = {
   quest: "whirlpool",
   reach: { base: 300, nurseryBeacon: 450 },
   color: glow,
+  lightColor: fin,
   field: { alpha: 0.08 },
   rim: { alpha: 0.78, width: 2 },
   ripples: { alpha: 0.3, width: 2, count: 2, periodMs: 2400 },
@@ -94,32 +95,40 @@ const ratio = (x: string, y: string) => contrast(x.slice(1), y.slice(1));
 
 writeFileSync(`${OUT}allies.json`, json({ version: 1, roster: ROSTER, song: SONG, jump: JUMP }));
 
-linkData("cartwheel", { allies: `${PUBLIC}allies.json` });
+for (const galaxy of ["sunflower", "cartwheel", "whirlpool", "andromeda", "needle"] as const) {
+  linkData(galaxy, { allies: `${PUBLIC}allies.json` });
+}
 linkData("phantom", { allies: `${PUBLIC}allies.json`, whales: `/art/${WHALE_DATA_FILE}` });
-console.log(`song colour ${glow} ${ratio(glow, FIELD).toFixed(2)}:1 on ${FIELD}`);
-// Each song layer as drawn: the glow at its alpha over the tinted field, against that tint.
 const channels = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-const over = (base: string, alpha: number) => {
-  const g = channels(glow);
+const over = (base: string, colour: string, alpha: number) => {
+  const top = channels(colour);
   return `#${channels(base)
     .map((v, i) =>
-      Math.round(v + (g[i]! - v) * alpha)
+      Math.round(v + (top[i]! - v) * alpha)
         .toString(16)
         .padStart(2, "0"),
     )
     .join("")}`;
 };
-const tint = over(FIELD, SONG.field.alpha);
-console.log(`song field ${tint} ${ratio(tint, FIELD).toFixed(2)}:1 on ${FIELD}`);
-// The rim must reach 3:1 and the drone ring 4:1 over the tinted field.
-for (const [layer, alpha, floor] of [
-  ["rim", SONG.rim.alpha, 3],
-  ["ripples", SONG.ripples.alpha, 0],
-  ["drone ring", SONG.droneRing.alpha, 4],
+// Each song layer as drawn: its colour at its alpha over the tinted field, against that tint. The
+// rim must reach 3:1 and the drone ring 4:1.
+for (const [galaxy, colour] of [
+  ["phantom", glow],
+  ["whirlpool", fin],
 ] as const) {
-  const value = ratio(over(tint, alpha), tint);
-  console.log(`song ${layer} ${over(tint, alpha)} ${value.toFixed(2)}:1 over the tint`);
-  if (value < floor) {
-    throw new Error(`song ${layer} is ${value.toFixed(2)}:1 over the tint, below ${floor}:1`);
+  const field = galaxies[galaxy]!.colors.background;
+  const tint = over(field, colour, SONG.field.alpha);
+  console.log(`${galaxy} song field ${tint} ${ratio(tint, field).toFixed(2)}:1 on ${field}`);
+  for (const [layer, alpha, floor] of [
+    ["rim", SONG.rim.alpha, 3],
+    ["ripples", SONG.ripples.alpha, 0],
+    ["drone ring", SONG.droneRing.alpha, 4],
+  ] as const) {
+    const drawn = over(tint, colour, alpha);
+    const value = ratio(drawn, tint);
+    console.log(`${galaxy} song ${layer} ${drawn} ${value.toFixed(2)}:1 over the tint`);
+    if (value < floor) {
+      throw new Error(`${galaxy} song ${layer} is ${value.toFixed(2)}:1, below ${floor}:1`);
+    }
   }
 }

@@ -14,7 +14,7 @@ import {
 import { type PhantomSong, phantomSongSpeed } from "../../model/phantom/allies/index.ts";
 import type { ObjectsContext } from "../sceneObjects.ts";
 
-type SongContext = Pick<ObjectsContext, "add" | "project" | "reducedMotion">;
+type SongContext = Pick<ObjectsContext, "add" | "fieldLight" | "project" | "reducedMotion">;
 type SongGraphics = ReturnType<SongContext["add"]["graphics"]>;
 interface SongLayers {
   readonly field: SongGraphics;
@@ -102,14 +102,15 @@ export function drawPhantomSong(
   const { field, rings } = sprites;
   const center = scene.project(active.center);
   const reach = active.radius;
-  field.fillStyle(song.colour, song.fieldAlpha);
+  const colour = scene.fieldLight ? song.lightColour : song.colour;
+  field.fillStyle(colour, song.fieldAlpha);
   circle(field, center, reach, true);
-  field.lineStyle(song.rim.width, song.colour, song.rim.alpha);
+  field.lineStyle(song.rim.width, colour, song.rim.alpha);
   circle(field, center, reach, false);
   if (!scene.reducedMotion) {
     for (let index = 0; index < song.ripples.count; index++) {
       const phase = ((flight.time * 1000) / song.ripples.periodMs + index / song.ripples.count) % 1;
-      field.lineStyle(song.ripples.width, song.colour, song.ripples.alpha * (1 - phase));
+      field.lineStyle(song.ripples.width, colour, song.ripples.alpha * (1 - phase));
       circle(field, center, reach * phase, false);
     }
   }
@@ -128,7 +129,7 @@ export function drawPhantomSong(
     index++;
     ring
       .setDepth(playDepth(point.y) - 3e-6)
-      .lineStyle(song.droneRing.width, song.colour, song.droneRing.alpha);
+      .lineStyle(song.droneRing.width, colour, song.droneRing.alpha);
     circle(ring, point, drawnReach(object) + song.droneRing.margin, false);
   }
 }

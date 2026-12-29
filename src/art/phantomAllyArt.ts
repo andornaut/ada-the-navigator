@@ -13,6 +13,8 @@ interface Stroke {
 interface Song {
   readonly colour: number;
   readonly fieldAlpha: number;
+  /** The song's colour on a light field. */
+  readonly lightColour: number;
   readonly rim: Stroke;
   readonly ripples: Stroke & { readonly count: number; readonly periodMs: number };
   readonly droneRing: Stroke & { readonly margin: number };
@@ -57,6 +59,8 @@ function readSong(value: unknown): Song | undefined {
   if (
     typeof data?.color !== "string" ||
     !/^#[a-f0-9]{6}$/iu.test(data.color) ||
+    typeof data.lightColor !== "string" ||
+    !/^#[a-f0-9]{6}$/iu.test(data.lightColor) ||
     (data.quest !== undefined && data.quest !== "whirlpool") ||
     !isFraction(field?.alpha) ||
     !rim ||
@@ -73,6 +77,7 @@ function readSong(value: unknown): Song | undefined {
     colour: hexColour(data.color),
     droneRing: { ...droneRing, margin: ring.margin },
     fieldAlpha: field.alpha,
+    lightColour: hexColour(data.lightColor),
     rim,
     ripples: { ...ripples, count: ripple.count, periodMs: ripple.periodMs },
   };

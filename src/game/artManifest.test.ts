@@ -51,6 +51,7 @@ describe("split art manifest", () => {
       spentRocks: "/art/cartwheel/spent-rocks.json",
     });
     expect(GALAXY_MANIFESTS.get(3)!.links).toEqual({
+      allies: "/art/phantom/allies.json",
       backdrop: "/art/whirlpool/backdrop-lattice.json",
       whales: "/art/friendly-whales.json",
       whirlpoolCurrents: "/art/whirlpool/currents.json",
@@ -58,10 +59,11 @@ describe("split art manifest", () => {
       whirlpoolProjects: "/art/whirlpool/projects.json",
     });
     expect(GALAXY_MANIFESTS.get(1)!.links).toEqual({
+      allies: "/art/phantom/allies.json",
       backdrop: "/art/sunflower/backdrop-lattice.json",
       seedDrift: "/art/sunflower/seed-drift.json",
     });
-    // Phantom also links the finale ally data and the shared whale metadata.
+    // Every galaxy links the ally data; Phantom also links the shared whale metadata.
     const phantom = GALAXY_MANIFESTS.get(6)!;
     expect(phantom.links).toEqual({
       allies: "/art/phantom/allies.json",

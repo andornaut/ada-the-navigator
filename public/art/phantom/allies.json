@@ -70,6 +70,7 @@
       "nurseryBeacon": 450
     },
     "color": "#cbb8ee",
+    "lightColor": "#4c4585",
     "field": {
       "alpha": 0.08
     },

@@ -257,6 +257,7 @@ describe("Phantom song rendering", () => {
           },
         },
         cache: { json: { get: () => (authored ? phantomAllies : undefined) } },
+        fieldLight: false,
         ink,
         model: { state: { flight } },
         palette: { environmentDetail: 0 },
@@ -282,6 +283,16 @@ describe("Phantom song rendering", () => {
         expect(y).toBeCloseTo(expected[index]![1]!, 9);
       });
       expect(ring!.moveTo).toHaveBeenCalledOnce();
+      expect(field!.fillStyle).toHaveBeenLastCalledWith(0xcbb8ee, 0.08);
+      expect(ring!.lineStyle).toHaveBeenLastCalledWith(2, 0xcbb8ee, 1);
+
+      // A light field takes the whale's dark fin shade, or the song would not show.
+      clearPhantomSong(view);
+      Object.assign(view, { fieldLight: true });
+      drawPhantomAllies(view);
+      expect(field!.fillStyle).toHaveBeenLastCalledWith(0x4c4585, 0.08);
+      expect(ring!.lineStyle).toHaveBeenLastCalledWith(2, 0x4c4585, 1);
+      Object.assign(view, { fieldLight: false });
 
       clearPhantomSong(view);
       phantom.allies = [marlo];

@@ -19624,5 +19624,6 @@
       "jets": "/art/enemies/fleetFrigateTwin-jets.json",
       "hardpoints": "/art/enemies/fleetFrigateTwin-hardpoints.json"
     }
-  }
+  },
+  "allies": "/art/phantom/allies.json"
 }
