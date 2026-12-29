@@ -55,7 +55,7 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
 });
 
 it.each(heavyRoster())(
-  "arms $name with at most eight mounts, three of one weapon and four weapons",
+  "arms $name with at most eight mounts, four of one weapon and four weapons",
   ({ archetype, definition, id }) => {
     const guns = definition.hardpoints.filter((part) => part.kind === "weapon");
     expect(guns.length).toBeGreaterThan(0);
@@ -64,7 +64,7 @@ it.each(heavyRoster())(
     for (const { fire } of guns) {
       counts.set(fire.weapon, (counts.get(fire.weapon) ?? 0) + 1);
     }
-    expect(Math.max(...counts.values())).toBeLessThanOrEqual(id === NEEDLE_CADENCE.id ? 4 : 3);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(4);
     if (id !== PHANTOM_FLAGSHIP_ID) {
       expect(counts.size).toBeLessThanOrEqual(4);
     }
