@@ -403,7 +403,7 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 | `scattershot`  | `spread` |    56 |            5 | Capital mounts, platform `starboard`, `aft`                                                                 | Flared fan with a wide bright mouth                  |
 | `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                                                                                       | Capacitor block, two short broad rails round a slot  |
 | `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft                               | Square tray holding two round mines                  |
-| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear` pair                                           | Dome over a bright ring, no barrel                   |
+| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Crossbow's and Broad wing's `weapon-rear` pairs                           | Dome over a bright ring, no barrel                   |
 
 - Round solids (the mines and the dome) are lit per aim, so their two tones
   meet on the light's terminator at every aim.

@@ -566,8 +566,8 @@ means that the galaxy's capitals have no turrets there.
 | ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ----------------------- |
 | Hammer                    | 125     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot           |
 | Manta Dreadnought         | 135     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
-| Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
-| Broad Wing                | 155     | 2 Multi-Laser | Laser, capped           | 2 Heavy Missile              | 2 Ring burst            |
+| Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Ring burst            |
+| Broad Wing                | 155     | 2 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
 | Outrigger Carrier         | 165     | 2 Multi-Laser | 2 Rapid Missile         | 2 Scattershot                | 2 Mine Layer            |
 | Admiral Archie's flagship | 180     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
 

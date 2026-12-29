@@ -109,9 +109,7 @@ it("materializes signature and boss weapons through admitted production actors",
   expect(placeNeedleCadence(CONTENT, needle, () => ({ x: 3600, y: 0 }))).not.toBeNull();
   const crossbow = capitalBossActor(needle, NEEDLE_CADENCE.id);
   expect(crossbow?.enemy?.archetype).toBe("capital");
-  expect(observe(4, crossbow!, ["laser", "phaser", "scattershot"])).toEqual(
-    carried(4, NEEDLE_CADENCE.id),
-  );
+  expect(observe(4, crossbow!, ["laser", "phaser"])).toEqual(carried(4, NEEDLE_CADENCE.id));
 
   const andromeda = createUnpopulatedFlight(CONTENT, 5, 173);
   admitRedactEncounter(CONTENT, andromeda, { x: 1000, y: 0 }, { x: 2000, y: 0 });
