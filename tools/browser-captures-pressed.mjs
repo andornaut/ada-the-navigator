@@ -24,7 +24,7 @@ const [
   { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ensureStation },
-  { stationsNear },
+  { flightStationContext, worldStationsNear },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -88,9 +88,10 @@ function stationModel(held) {
     resolved: true,
   });
   model.state.seenConversations.push(`projects:welcome:${GALAXY}`);
-  const sites = stationsNear(ECONOMY, GALAXY, 40000, { x: 0, y: 0 }).sort(
-    (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-  );
+  const sites = worldStationsNear(flightStationContext(flight), ECONOMY, GALAXY, 40000, {
+    x: 0,
+    y: 0,
+  }).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
   const [issuer, target] = sites;
   assert.ok(issuer && target, "Sunflower has two seeded stations");
   const station = ensureStation(CONTENT, issuer.id, flight);

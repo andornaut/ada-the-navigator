@@ -25,7 +25,7 @@ const [
   { supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { ensureDestination, ensureStation },
-  { settlementsNear, stationsNear },
+  { flightStationContext, settlementsNear, worldStationsNear },
   { landmarkSites },
   { JOB_POOL, JOB_REWARDS, JOB_TUNING },
   { ACTIVITIES, DOCK_REPAIR_REWARD, MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS },
@@ -96,9 +96,10 @@ function dockedModel(galaxy) {
   flight.mines = [];
   flight.velocity = { x: 0, y: 0 };
   flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
-  const sites = stationsNear(ECONOMY, galaxy, 40000, { x: 0, y: 0 }).sort(
-    (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-  );
+  const sites = worldStationsNear(flightStationContext(flight), ECONOMY, galaxy, 40000, {
+    x: 0,
+    y: 0,
+  }).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
   const [issuer] = sites;
   assert.ok(issuer, `Galaxy ${galaxy} has a seeded station`);
   const station = ensureStation(CONTENT, issuer.id, flight);

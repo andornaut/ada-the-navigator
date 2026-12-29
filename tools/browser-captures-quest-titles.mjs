@@ -22,7 +22,7 @@ const [
   { SAVE_RESTORE, restoreSave },
   { ECONOMY },
   { ensureStation },
-  { flightStationContext, stationDisplayName, stationsNear, worldStationsNear },
+  { flightStationContext, stationDisplayName, worldStationsNear },
   { JOB_POOL },
   { SUPPLY_ITEMS },
   { measure },
@@ -154,7 +154,10 @@ function leadModel() {
   const galaxy = 1;
   const model = flightModel(galaxy);
   const flight = model.state.flight;
-  const sites = stationsNear(ECONOMY, galaxy, 40000, { x: 0, y: 0 });
+  const sites = worldStationsNear(flightStationContext(flight), ECONOMY, galaxy, 40000, {
+    x: 0,
+    y: 0,
+  });
   for (const site of sites) {
     ensureStation(CONTENT, site.id, flight);
     model.state.docked = site.id;

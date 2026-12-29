@@ -4527,7 +4527,7 @@ export function batchCaptures(ctx) {
     const growers = ensureDestination(CONTENT, "growers", flight);
     flight.player = { x: growers.x, y: growers.y };
     far.state.progress[1].stations = [
-      stationsNear(ECONOMY, 1, 40000, growers).find(
+      worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40000, growers).find(
         (site) => Math.hypot(site.x - growers.x, site.y - growers.y) >= 3000,
       ).id,
     ];
@@ -5181,9 +5181,13 @@ export function batchCaptures(ctx) {
   // Two delivery jobs from Sunflower's nearest station beside the story quest.
   function questJobs(slots) {
     const model = flightModel(1);
-    const [issuer, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-    );
+    const [issuer, target] = worldStationsNear(
+      flightStationContext(model.state.flight),
+      ECONOMY,
+      1,
+      40000,
+      { x: 0, y: 0 },
+    ).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
     model.state.progress[1].stations = [issuer.id];
     model.state.tasks = Object.fromEntries(
       slots.map((slot) => [
@@ -5207,9 +5211,13 @@ export function batchCaptures(ctx) {
   // Docked at Sunflower's nearest station holding one of its delivery jobs: Drop asks first.
   function dropJob() {
     const model = stationModel(1);
-    const [station, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-    );
+    const [station, target] = worldStationsNear(
+      flightStationContext(model.state.flight),
+      ECONOMY,
+      1,
+      40000,
+      { x: 0, y: 0 },
+    ).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
     model.state.docked = station.id;
     model.state.progress[1].stations = [station.id];
     model.state.tasks = {
@@ -8332,9 +8340,10 @@ export function batchCaptures(ctx) {
       const model = flightModel(1);
       const { flight } = model.state;
       const progress = model.state.progress[1];
-      const [site, far] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-      );
+      const [site, far] = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40000, {
+        x: 0,
+        y: 0,
+      }).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
       assert.ok(site && far, "Sunflower has two seeded stations");
       const station = ensureStation(CONTENT, site.id, flight);
       ensureStation(CONTENT, far.id, flight);
@@ -8998,9 +9007,13 @@ export function batchCaptures(ctx) {
     });
     await run.step("drop-confirm", async () => {
       const model = stationModel(1);
-      const [docked, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-      );
+      const [docked, target] = worldStationsNear(
+        flightStationContext(model.state.flight),
+        ECONOMY,
+        1,
+        40000,
+        { x: 0, y: 0 },
+      ).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
       model.state.docked = docked.id;
       model.state.progress[1].stations = [docked.id];
       model.state.tasks = {
@@ -10181,7 +10194,13 @@ export function batchCaptures(ctx) {
     const growers = located(model, place);
     const progress = model.state.progress[1];
     progress.known = [...new Set([...progress.known, place])];
-    const [station] = stationsNear(ECONOMY, 1, 40000, growers)
+    const [station] = worldStationsNear(
+      flightStationContext(model.state.flight),
+      ECONOMY,
+      1,
+      40000,
+      growers,
+    )
       .filter((site) => Math.hypot(site.x - growers.x, site.y - growers.y) >= 3000)
       .sort(
         (a, b) =>
