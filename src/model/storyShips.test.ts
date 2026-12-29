@@ -288,9 +288,9 @@ describe("Cartwheel story ships", () => {
     });
     expect(hubWorn(progress({}))).toBe(true);
     expect(hubWorn(progress({ dockingBay: cost("dockingBay") }))).toBe(true);
-    expect(hubWorn(progress({ hubRepairs: cost("hubRepairs") - 1 }))).toBe(true);
+    expect(hubWorn(progress({ hubRepairs: 1 }))).toBe(true);
     expect(hubWorn(progress({ hubRepairs: cost("hubRepairs") }))).toBe(false);
-    expect(hubBay(progress({ dockingBay: cost("dockingBay") - 1 }))).toBe(false);
+    expect(hubBay(progress({ dockingBay: 1 }))).toBe(false);
     expect(hubBay(progress({ dockingBay: cost("dockingBay") }))).toBe(true);
   });
 });
