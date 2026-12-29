@@ -2112,6 +2112,8 @@ or replay rewards.
 - An unaffordable project still shows the remaining Stardust cost and its
   description in the donation details. Donate is disabled. Track and Untrack
   remain available when the project has a known site.
+- Its details explain the disabled Donate with "You don't have enough Stardust to fund
+  this yet." "This project is unavailable right now." is only for other reasons.
 - Trade: Buy ore and Sell ore offer the immediate amounts in the exact
   values table below. No amount input or confirmation. Rates remain as in that
   table.
