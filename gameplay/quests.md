@@ -277,14 +277,14 @@ Each galaxy's pool fills job titles with its own items.
 
 Job lore lines, said by Astra after a job completes, one unseen line per job:
 
-- Sunflower: "Some nebulae are where new stars get their start." "The growers trade
+- Sunflower: "New stars are born inside some nebulae." "The growers trade
   seeds the way some people trade stories."
-- Whirlpool: "Whales sing to map the currents. We are both mapmakers."
+- Whirlpool: "Whales sing to map the currents. We're both mapmakers, then."
   "Currents carry seeds, rocks and songs from one side of Whirlpool to the other."
-- Needle: "We see Needle from its edge, like a plate held sideways." "The Avi
-  say a channel is learned, not won."
+- Needle: "We see Needle edge-on, like a plate held sideways." "The Avi
+  say you learn a channel. You don't win it."
 - Andromeda: "Andromeda is so bright that people on Earth can see it without a
-  telescope." "A beacon only helps if it tells the truth about where it is."
+  telescope." "A beacon's no help if it gives you the wrong location."
 - Cartwheel: "Every rock here was once part of something bigger." "Miners name
   their drills. I'd like a name for my drive."
 - Phantom: "Not every traveler here chose to stay." "A light on the map can mean
@@ -354,7 +354,7 @@ linked details and checklist visible in their existing views.
 
 In-flight lines, each played once per save:
 
-- Tow attached: Astra: "Tow line attached. We'll be slow and heavy." Ada: "Hold
+- Tow attached: Astra: "Tow line's attached. We'll fly slower with the extra weight." Ada: "Hold
   on, we've got you!" (happy)
 
 ## Exploration leads
@@ -403,7 +403,7 @@ salvage state.
 
 Astra gives one actionable cue per scan. At an existing environmental wreck,
 one Scan recovers that site's existing loot and shows Astra's brief in-flight
-receipt, “I recovered supplies from the wreck.” There is no modal. A repeat
+receipt, “I got some supplies out of the wreck.” There is no modal. A repeat
 uses the existing remembered receipt and pays nothing. A scan that posts a
 station job uses its existing issuer cue and marks that known station's Jobs &
 Projects entry. If neither a wreck recovery nor a job lead applies and an
@@ -1310,11 +1310,11 @@ accepted activity keeps the amount it was offered at.
 
 Activity lines:
 
-- Grower: "Fresh food for the station traders. Would you carry it?"
-- Workshop: "A station ordered these repaired tools. Could you take them?"
-- Salvager: "A station shop needs these spare parts. Will you bring them?"
+- Grower: "Could you take this fresh food to the traders at the station?"
+- Workshop: "We've fixed the tools the station ordered. Could you deliver them?"
+- Salvager: "A station shop needs these spare parts. Could you take them over?"
 - Whale family: "One of our young ones swam off to play. Could you guide them
-  home? Stay close. They follow friends."
+  home? Stay close and they'll follow you."
 - Pip: "I've got a parcel for the far settlement. Fly with me? It's less scary
   with company."
 - Elder Loom: "The long course is open. Ten rings. Slow down before each one."

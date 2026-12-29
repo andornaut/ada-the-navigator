@@ -173,7 +173,7 @@ Ada's room, rock unpolished:
 
 Ada's room, rock glowing:
 
-- Narration: "The lines begin to glow. The pattern pulses softly, as if it is
+- Narration: "The lines start to glow. They pulse softly, as if they're
   waiting for her." Action: "Pick up the rock."
 
 Aboard, standing:
@@ -184,29 +184,28 @@ Aboard, standing:
 - Narration: "Penny thumps her tail and sniffs both seats as if she's been here before."
 - Astra: "Hello. Please don't be afraid. I'm Astra."
 - Ada: "Who said that? Where are you?"
-- Astra: "All around you. I'm the AI that runs this ship. You're standing inside it.
-  Inside me, in a way."
-- Astra: "What is your name, explorer?"
+- Astra: "All around you. I'm the AI that runs this ship. So you're standing
+  inside me, in a way."
+- Astra: "And what's your name, explorer?"
 - Ada: "Ada. And this is Penny."
 - Astra: "Hello, Ada. Hello, Penny. The rock you found is my beacon. It waits for
   someone who loves to find the way."
 - Ada: "Where are we?"
-- Astra: "Between dimensions. While you are aboard, no time passes on Earth.
+- Astra: "Between dimensions. While you're aboard, no time passes on Earth.
   Your family won't even know you left."
-- Astra: "I was made to explore and map new places. But my memory is damaged.
-  Pieces of it are stored on holodisks, and they were scattered across the
-  galaxies."
+- Astra: "I was built to explore and map new places. But my memory's damaged.
+  Parts of it are on holodisks scattered across the galaxies."
 - Astra: "I can still jump, but I can't find my way alone. I need a navigator.
   Will you be mine?"
 - Ada: "A real navigator? In space?"
-- Astra: "In space. I'll fly where you steer. You choose where we go, and tell me
+- Astra: "In space. You steer and I'll fly. You choose where we go and tell me
   what you see."
 
 Optional questions, each returning to the list until the boarding action "Sit down":
 
-- "What's a holodisk?" Astra: "A disk that holds part of my memory. Each one you
-  find helps me remember, maybe even how I came to Earth, and shows me new
-  places to jump."
+- "What's a holodisk?" Astra: "It holds part of my memory. Each disk you
+  find shows me new places to jump and helps me remember. I might
+  even remember how I came to Earth."
 - "Can Penny come?" Astra: "Of course. There's a seat beside yours. Please strap her in."
 - "How do I get home?" Astra: "Ask me any time you're safe. I'll jump you back to
   the moment you left."
@@ -216,7 +215,7 @@ Aboard, seated:
 - Narration: "Ada sits in the pilot's chair and buckles Penny in beside her."
 - Astra: "You steer and aim. My shield will protect us. If it fails, I'll jump us
   straight back to Earth."
-- Astra: "I remember one galaxy: Sunflower. Its holodisk is somewhere there.
+- Astra: "I remember one galaxy: Sunflower. There's a holodisk there somewhere.
   Quantum jump ready." Action: "Let's find your holodisk."
 
 Boarding, for later chapters: Narration: "Ada holds Penny close and lifts the
@@ -235,7 +234,7 @@ Then Astra's memory line for how many holodisks she now holds:
   them from him."
 - Fourth: "I remember running from him. I scattered the disks in one wild jump,
   and it broke something in me. That's how I ended up near Earth."
-- Fifth: "Now I remember what he wants: copies of my mind that always obey. If
+- Fifth: "Now I remember. He wants copies of my mind that'll always obey him. If
   I'm whole again, he'll want me even more."
 - Sixth: "I remember it all. He wanted copies of me that couldn't refuse an
   order. I don't have to run anymore."
@@ -262,7 +261,7 @@ Outposts handing over the holodisk, said by whichever outpost Ada is talking to:
 "We found this drifting near our outposts. Take it. And thank you."
 
 Boarding after a new galaxy unlocks, once, instead of "Welcome aboard, Navigator.":
-Astra: "Welcome aboard, Navigator. A new galaxy is ready." Shown when any newly
+Astra: "Welcome aboard, Navigator. We can jump to a new galaxy." Shown when any newly
 unlocked galaxy has a built story.
 
 Hub shop holodisk row: Holodisk; Restores part of Astra's memory. Purchase
@@ -283,46 +282,46 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "What kind of help do they need?": "Grandma smiles. 'Planting, watering, finding tools. I'd run out of hands before I'd even found a spade.'"
-- "I'd like to meet the organizer.": "'They'd love that,' Grandma says. 'Some people are just waiting to be asked.'"
+- "What kind of help do they need?": "Grandma smiles. 'Planting, watering, finding tools. And I've only got two hands!'"
+- "I'd like to meet the organizer.": "'They'd love that,' Grandma says. 'I bet a few others are waiting for someone to ask.'"
 
 Space dialogue, in story order:
 
 ### 1.grower: PARTY Clover
 
-- Clover: "A visitor! We grow food here, but our equipment needs repairs."
+- Clover: "Oh, a visitor! Welcome! We grow food here, but our equipment's broken."
 - Ada: "Can someone help fix it?"
-- Clover: "There's a workshop out here somewhere. Would you take them some food and ask for help?"
-- Ada: "I'll take the food and ask."
+- Clover: "There's a workshop out here somewhere. Could you take them some food and ask for help?"
+- Ada: "Sure! I'll ask when I drop off the food."
 
 Optional topics:
 
-- "What do you need?" Clover: "Help with the equipment. We could grow more if it worked."
-- "Do you know the others?" Clover: "We haven't spoken much with the other outposts."
+- "What do you need?" Clover: "Someone to fix our equipment. We could grow so much more!"
+- "Do you know the others?" Clover: "Not really. We hardly ever talk to the other outposts."
 
 ### 1.workshop: PARTY Rivet
 
-- Ada: "Food from the growers. Their equipment needs repairs."
-- Rivet: "We can repair it. We're short of parts, though."
+- Ada: "The growers sent you some food. Could you fix their equipment?"
+- Rivet: "We can. We're short on parts, though."
 - Ada: "Where could we find some?"
 - Rivet: "The salvagers might have what we need. Take them this tool kit."
 
 Optional topics:
 
 - "What do you repair?" Rivet: "Tools, ships and growing equipment. Spare parts really help!"
-- "Why a tool kit?" Rivet: "Useful tools for them, spare parts for us."
+- "Why a tool kit?" Rivet: "They can use the tools. We could use the parts."
 
 ### 1.salvager: PARTY Patch
 
-- Ada: "The workshop sent this tool kit. They need spare parts."
-- Patch: "Useful tools! We have parts to spare, but our food is running low."
+- Ada: "This tool kit's from the workshop. Got any spare parts for them?"
+- Patch: "We can use these! We've got plenty of parts. It's food we're short on."
 - Ada: "The growers have food. I brought some to the workshop."
-- Patch: "Take these parts to the workshop. We'll contact the growers."
+- Patch: "Take these parts to the workshop. We'll get in touch with the growers."
 
 Optional topics:
 
-- "What do you salvage?" Patch: "Things people have lost or left behind. Plenty can be used again."
-- "Who will ask for food?" Patch: "We will. You've shown us who to ask."
+- "What do you salvage?" Patch: "Things people lose or leave behind. A lot of it still works."
+- "Who'll ask for food?" Patch: "We will. Thanks for telling us where to go!"
 
 At the spare-parts handoff, Patch asks “Which way will you fly?” The two route
 choices lead to the same Workshop delivery. The route via the Growers guides
@@ -340,13 +339,13 @@ travel follows its existing rules.
 ### 1.deliveryComplete: PARTY Rivet
 
 - Ada: "Here are the spare parts."
-- Rivet: "Now we can repair the growers' equipment."
-- Ada: "And the salvagers will contact the growers for food."
-- Rivet: "We'll arrange the next exchange ourselves. Thank you for introducing us!"
+- Rivet: "Just what we need to fix the growers' equipment!"
+- Ada: "And the salvagers are going to ask the growers for food."
+- Rivet: "We can set up the next trade ourselves. Thanks for introducing us!"
 
 Optional topics:
 
-- "Need another delivery?" Rivet: "Not for this repair. We can arrange the next exchange ourselves."
+- "Need another delivery?" Rivet: "We're all set for this repair. We'll handle the next trade."
 
 Named action: "Is there anything else?" It continues into the handover below in
 the same conversation.
@@ -380,7 +379,7 @@ Branch pages, then the story rejoins:
 - "Ask what each person can offer.": "One neighbor can water on weekends. Another has tools to lend. Grandma can
   teach. Ada looks down at the list. There are names next to jobs now."
 - "Divide the work into smaller jobs.": "Ada writes each job on a card: plant, water,
-  fetch tools, teach. Small jobs are easier to say yes to, and soon every card has
+  fetch tools, teach. One by one, the neighbors pick a job. Soon every card has
   a name."
 
 Closing: "On planting day, the neighbors bring tools and plants. Then they roll up their
@@ -428,13 +427,13 @@ Plays on Talk while a rock remains.
 
 - Marlo: "Can you hear me? I can't get through these rocks."
 - Ada: "A whale in space! And you can talk?"
-- Marlo: "Yes, and I'd like to get through. Could you help clear a way?"
+- Marlo: "I can. Could you help me get through, please?"
 - Ada: "I'll clear those rocks. My shots won't hurt you."
 
 Optional topics:
 
-- "Where do you travel?" Marlo: "We travel through space together. There are places we visit and currents we follow."
-- "Are you stuck?" Marlo: "These rocks block my way. Clear them so I can move again."
+- "Where do you go?" Marlo: "We follow the currents through space. We have places we like to visit together."
+- "Are you stuck?" Marlo: "Yes. If you clear these rocks, I can swim out."
 
 ### 3.rocksCleared: in-flight box, as the last rock breaks
 
@@ -445,7 +444,7 @@ Optional topics:
 If Ada and Marlo have not talked before, it opens with:
 
 - Ada: "A whale in space! And you can talk?"
-- Marlo: "Yes, and thank you. The rocks closed in around me, and I couldn't swim out."
+- Marlo: "I can! Thanks for getting me out. The rocks closed in and I was stuck."
 
 Ada's surprise has a panel of its own, so Marlo's answer always shows.
 
@@ -457,33 +456,33 @@ Both continue:
 
 - Ada: "Where will you go now?"
 - Marlo: "I don't know where my family went. Would you look for them?"
-- Ada: "I'll look. Then I'll bring you their coordinates."
+- Ada: "I will. I'll bring you their coordinates."
 
 Talk repeats the form for an earlier talk until Ada finds the family.
 
 Optional topics:
 
 - "Will they be looking?" Marlo: "They'll be searching for me too."
-- "What do you like?" Marlo: "Familiar voices and finding places I haven't seen before. The young ones learn our routes from us."
+- "What do you like?" Marlo: "Hearing voices I know. Finding new places, too. We teach the young ones the way."
 
 ### 3.family: PARTY Whale family
 
-- Whale family: "Have you seen someone traveling alone? We've been searching."
-- Ada: "Marlo was stuck behind some rocks. I've cleared a way."
-- Whale family: "They're safe? Please share our coordinates so they can find us."
+- Whale family: "Have you seen a whale traveling alone? We've been looking everywhere."
+- Ada: "I found Marlo trapped in some rocks. I got them out."
+- Whale family: "They're safe? Please give them our coordinates so they can find us."
 - Ada: "I'll go back and tell Marlo where you are."
 
 Optional topics:
 
-- "Who are you seeking?" Whale family: "The whale traveling alone. We want to be together again."
-- "What should I share?" Whale family: "Our coordinates. Then Marlo will know where to go."
+- "Who's missing?" Whale family: "Marlo. They're all alone out there. We want them back with us."
+- "What do I tell them?" Whale family: "Our coordinates. Then Marlo will know where to go."
 
 ### 3.reunion: PARTY Marlo
 
 - Ada: "I found your family. Here are their coordinates."
-- Marlo: "You found my family! Now I know where to go."
+- Marlo: "You found them! Now I know which way to swim."
 - Ada: "They're searching for you too."
-- Marlo: "Thank you for listening."
+- Marlo: "I'm glad you heard me. Thank you."
 
 Optional topics:
 
@@ -496,15 +495,15 @@ the family is traveling together again." Then keep `3.holodiskLead` and
 
 ### 3.holodiskLead / 3.holodiskLeadSong: PARTY Whale family
 
-- Whale family: "You listened when we needed help. Now listen to us."
-- Ada: "What can you hear?"
-- Whale family: "A shining disk drifts on the current ahead. Drones guard it. Follow our song."
+- Whale family: "You heard us when we needed help. Now we have a song for you."
+- Ada: "Where does it lead?"
+- Whale family: "To a shining disk drifting in the current ahead. Drones guard it. Follow our song."
 - Ada: "Astra's holodisk! We'll follow."
 
 Optional topics:
 
 - "Where is the disk?" Whale family: "Ahead on the current. Follow our song."
-- "Is it guarded?" Whale family: "Drones guard it. Take care on your way."
+- "Is it guarded?" Whale family: "Yes, by drones. Be careful."
 
 ### Captain Sounder and Manta Dreadnought
 
@@ -513,8 +512,8 @@ conversation box after the family reveals the disk waypoint.
 
 - Approach, Captain Sounder: "I followed their calls. Stay out of this current."
 - Wave launch, Captain Sounder: "Answer my call, escorts! Hold this current!"
-- Resolved, Astra: "Sounder's out of the way. The disk is where the family said
-  it would be."
+- Resolved, Astra: "Sounder's out of the way. The disk's right where the family said
+  it was."
 
 Home resolution: "Penny is still by the door when Ada gets back. Ada thinks of Marlo, eager to
 be on the move and find the others. She wonders where Penny would go if she
@@ -568,15 +567,15 @@ Space dialogue, in story order:
 
 ### Needle copy anchor: arrival: PARTY Elder Loom
 
-- Elder Loom: "Welcome to Needle, young pilot. Our channels are narrow, and they cannot be rushed."
+- Elder Loom: "Welcome to Needle, young pilot. Take your time here. Our channels are narrow."
 - Ada: "I'm looking for a shining disk."
 - Elder Loom: "It drifted into the Eye, our narrowest channel."
-- Ada: "How do I reach it?"
+- Ada: "How do I get to it?"
 
 Optional topics:
 
 - "Who flies here?" Elder Loom: "We Avi fly between the star clouds through channels thin as thread."
-- "How do pilots learn?" Elder Loom: "Every pilot learns them one gate at a time."
+- "How do pilots learn?" Elder Loom: "One gate at a time."
 
 ### Needle copy anchor: course start: PARTY Elder Loom
 
@@ -585,11 +584,11 @@ Optional topics:
 
 ### Needle copy anchor: holodisk and practice: PARTY Elder Loom
 
-- Elder Loom: "To reach the disk you must thread every gate, slowly."
+- Elder Loom: "Go slowly. You'll need to thread every gate to reach the disk."
 - Ada: "Can I try a shorter channel first?"
 - Elder Loom: "Follow the green flag to the Practice Channel. That's where the
   first ring is."
-- Ada: "Four gates first. I'll take my time."
+- Ada: "Okay. Four gates. I can take my time."
 
 Optional topics:
 
@@ -598,29 +597,29 @@ Optional topics:
 
 ### Needle copy anchor: practice complete: PARTY Elder Loom
 
-- Elder Loom: "There. You learned it one gate at a time."
+- Elder Loom: "There. Four gates, one at a time."
 - Ada: "The short channel helped."
 - Elder Loom, by the next course:
-  - The Bobbin: "Two longer channels come before the Eye. The Bobbin is first."
+  - The Bobbin: "Two longer channels to go before the Eye. First, the Bobbin."
   - The Braid: "The Braid is next. After that, the Eye."
   - The Eye: "The Eye is waiting."
-- Ada: "I'll go slowly through each gate."
+- Ada: "I'll take each gate nice and slow."
 
 Optional topics:
 
 - "Where is the disk?" Elder Loom: "In the Eye, our narrowest channel."
-- "Should I hurry now?" Elder Loom: "No. The channels cannot be rushed."
+- "Can I go faster?" Elder Loom: "No. Take your time through every channel."
 
 Automatic reactions remain short:
 
 - Elder Loom, in response to a gate passed too fast: "Slow down before the ring. Then try again."
-- Elder Loom, after the last practice ring: "There. You learned it one gate at a
-  time. The Bobbin is next. Six rings, far from here. I've marked it for you."
+- Elder Loom, after the last practice ring: "There. Four gates, one at a time.
+  Next, the Bobbin. Six rings, far from here. I've marked it for you."
 - Elder Loom, after the Bobbin's last ring: "Six rings, and you never rushed. Now find
   the Braid. It has eight."
 - Elder Loom, after the Braid's last ring: "Eight rings. You're ready, young pilot.
   The Eye is waiting."
-- Ada, lighting the Eye's last gate: "Ten gates! I did it, one at a time."
+- Ada, lighting the Eye's last gate: "I did it! One at a time, all ten gates!"
 - Astra, at the Eye's exit: "Drones ahead, Navigator. They've been waiting for us."
 
 Ada's discovery lines for the two courses, one of the pair each time:
@@ -628,7 +627,7 @@ Ada's discovery lines for the two courses, one of the pair each time:
 - The Bobbin: "The Bobbin. That sounds like something from a sewing box."
 - The Bobbin: "I count six rings. I'll take them one at a time."
 - The Braid: "Eight rings, one after another. No rushing this one."
-- The Braid: "A braid is just one careful turn after another."
+- The Braid: "It's like making a braid. One careful turn, then another."
 
 Practice feedback responds to attempts. Independent mode has no unsolicited
 hints. A failed crossing does not automatically move Ada back to a gate.
@@ -706,63 +705,63 @@ Space dialogue, in story order:
 
 - Wick: "A traveler! Be careful. One of our guide beacons has gone dark."
 - Topic list exit: "Are the ships all right?"
-- Wick: "They keep getting lost. It must be Archie's drones. Everyone is scared to fly."
-- Wick: "Without the beacons, the bright spiral is easy to get lost in."
-- Ada: "I'll look at the beacon."
+- Wick: "They keep getting lost. It must be Archie's drones. Everyone's scared to fly."
+- Wick: "See that bright spiral? It's easy to get lost there without beacons."
+- Ada: "I'll go take a look at that beacon."
 
 Optional topics:
 
 - "What do beacons do?" Wick: "They guide ships between the settlements."
 
-Ada, at the dark beacon, before meeting Pip: "This beacon isn't shot. It's
+Ada, at the dark beacon, before meeting Pip: "No one shot this beacon. It's
 dented, like something bumped into it."
 
 ### Andromeda copy anchor: Pip confession: PARTY Pip
 
 - Ada: "Pip, did you see the dent in the beacon?"
-- Pip: "You saw the dent? It was me. I was late, I flew too fast, and I clipped it."
+- Pip: "You noticed? I did it. I was late, so I flew too fast and I clipped it."
 - Ada: "Have you told anyone?"
-- Pip: "I've been too scared to tell anyone."
-- Pip: "There's something else. I found this disk floating by the beacon. It's so strange and shiny. I kept it."
-- Ada: "I won't tell on you, Pip. But I'll come with you while you tell them."
+- Pip: "No. I was too scared."
+- Pip: "And, um... I found this disk floating by the beacon. It was so strange and shiny. I kept it."
+- Ada: "I won't tell on you, Pip. I'll go with you when you tell them."
 
 Optional topics:
 
-- "What do you carry?" Pip: "Mail between the settlements. I'm good at it, mostly. I just hurry."
+- "What do you carry?" Pip: "Mail between settlements. I'm good at it! Mostly. Sometimes I rush."
 - "Will you come with me?" Pip: "Yes. I'll tell them what happened."
 
 ### Andromeda copy anchor: Pip owns up: PARTY Wick
 
 - Pip: "I clipped the beacon. I was flying too fast."
-- Wick: "So it wasn't the drones at all. Thank you for telling us, Pip."
+- Wick: "Oh! So it wasn't the drones. Thanks for telling us, Pip."
 - Wick: "Two ships are still lost out there. Can you find them?"
 - Ada: "We'll find them."
-- Pip: "They got lost because of me. Find them first. Then I'll help fix the beacon."
+- Pip: "It's my fault. Find them first, please. Then I'll help fix the beacon."
 
 Optional topics:
 
-- "What needs fixing?" Wick: "The dark guide beacon. Ships need its light."
+- "What needs fixing?" Wick: "The beacon that went dark. Ships need that light."
 
 ### Andromeda copy anchor: first lost ship: PARTY Lost pilot
 
 - Lost pilot: "The beacon went dark, and I lost my way. Then the drones came."
 - Ada: "They're gone now. Are you all right?"
 - Lost pilot: "I am now. Which way is home?"
-- Astra: "I've sent you the way to the settlers' station."
+- Astra: "I've sent you a route to the settlers' station."
 
 ### Andromeda copy anchor: second lost ship: PARTY Lost pilot
 
 - Lost pilot: "I've been flying in circles. Without the beacon, every star looks the same."
 - Ada: "We're going to fix it."
 - Lost pilot: "Did the drones break it?"
-- Ada: "No. It was an accident, and the pilot who did it told everyone."
-- Astra: "I've sent you the way home."
+- Ada: "No, it was an accident. The pilot told everyone what happened."
+- Astra: "I've sent you a route home."
 
 Both pilots use the unnamed settler portrait. In-flight lines around the search:
 
 - Astra, after Pip owns up: "I can hear a ship calling for help. I've marked it on
   the map."
-- Astra, after the first talk: "There's the other ship's call. I've marked it on the
+- Astra, after the first talk: "I hear the other ship! I've marked it on the
   map."
 - Pip, after the second talk: "You found them both! Meet me at the settlement. The
   spare beacon parts are there."
@@ -770,9 +769,9 @@ Both pilots use the unnamed settler portrait. In-flight lines around the search:
 ### Andromeda copy anchor: beacon repaired: PARTY Wick
 
 - Ada: "We brought the beacon parts."
-- Pip: "Let's fix the beacon."
-- Wick: "There. The beacon is lit again, and ships can find their way."
-- Ada: "I can see its light!"
+- Pip: "Let's get that beacon working!"
+- Wick: "It's back on! Now the ships can find their way."
+- Ada: "I see it!"
 
 The topic list opens on the first line, so its topics read the same before and after
 the light comes on. Topic list exit, before Pip's line: "Give Pip the parts"
@@ -791,7 +790,7 @@ Follows the beacon repair in the same conversation.
 
 - Pip: "This belongs to your ship, doesn't it?"
 - Ada: "Yes. It's part of Astra's memory."
-- Pip: "I should have given it back right away. Here."
+- Pip: "I should've given it back right away. Here."
 - Ada: "Thank you, Pip."
 
 Topic list exit, before Ada's first line: "Tell Pip about the disk"
@@ -799,7 +798,7 @@ Topic list exit, before Ada's first line: "Tell Pip about the disk"
 Optional topics:
 
 - "Where did you find it?" Pip: "Floating by the beacon."
-- "Why did you keep it?" Pip: "It was so strange and shiny. I should have given it back."
+- "Why did you keep it?" Pip: "It was so strange and shiny. I know I should've given it back."
 
 Home resolution: "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a
 breath. This time she tells Grandma what happened."
@@ -811,12 +810,12 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "Say sorry and offer to help.": "'I'm sorry, Grandma. I knocked it over. Can I help replant them?' Grandma hands her a trowel."
+- "Say sorry and offer to help.": "'I'm sorry, Grandma. I knocked the tray over. Can I help put them back?' Grandma hands her a trowel."
 - "Explain why she stayed quiet.": "'I was scared you'd be upset,' Ada says.
-  Grandma nods. 'I'd rather you told me, love. I'm glad you did.'"
+  Grandma nods. 'I'd rather know, love, even when it's hard to tell me.'"
 
 Closing: "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma
-says. 'Accidents happen. I'm glad you told me.' Ada feels lighter."
+says. 'These things happen. I'm glad you told me.' Ada feels lighter."
 
 Objectives, in order:
 
@@ -897,61 +896,61 @@ Space dialogue, in story order:
 The hub arrival conversation uses Quartz's name and portrait. Repeated ore
 Deposit uses Astra's short brief below.
 
-- Quartz: "Welcome. Independent miners bring ore here for transport."
+- Quartz: "Welcome! Independent miners bring us their ore. We ship it out."
 - Ada: "Where do I find ore?"
-- Quartz: "Shoot asteroids and collect the ore they release. Bring it here to deposit it."
+- Quartz: "Shoot asteroids, collect the ore that breaks loose and deposit it here."
 - Ada: "Can I bring a little at a time?"
-- Quartz: "Partial loads count, and you can travel back when you're out of danger."
+- Quartz: "Yes, any amount counts. You can travel back once you're safe."
 
 Optional topics:
 
-- "Should I keep some ore?" Astra: "Yes. Above twenty percent shield, recharge needs ore."
+- "Should I keep some ore?" Astra: "Yes. I need ore to recharge the shield past ten percent."
 
-Ada, first deposit milestone: "That pilot cut right in front of the miner!
-There's plenty of room. Why block them?"
+Ada, first deposit milestone: "Hey, that pilot cut the miner off!
+There's plenty of room. Why do that?"
 
 ### 2.miner: PARTY Mica
 
-- Ada: "That pilot keeps blocking you. Does it happen often?"
-- Mica: "It keeps happening. I've started waiting until they're gone."
-- Ada: "Would you like company next time?"
+- Ada: "Does that pilot get in your way a lot?"
+- Mica: "A lot. I've started waiting until they're gone."
+- Ada: "Want me to come with you?"
 - Mica: "I'd like some company next time. That would help."
 
 If this talk charts Outrigger Carrier, it continues:
 
 - Mica: "Drones took over one of our ore fields. They have a carrier."
-- Ada: "That's not fair. I'll go and see."
+- Ada: "They can't just take it! I'll go have a look."
 - Mica: "Then you'll want company too. I'll meet you there."
 
 Optional topics:
 
-- "Do you need docking help?" Mica: "I know how to dock. I just need them to stop blocking me."
-- "What would help?" Mica: "Company on the approach. Stay nearby."
+- "Need help docking?" Mica: "I know how to dock. I just need them to stop blocking me."
+- "What would help?" Mica: "Stay close while I fly in."
 
 ### 2.visitors: PARTY Opal
 
 - Ada: "Have you seen the pilot blocking Mica?"
 - Opal: "I've seen it. I didn't know what to do."
-- Ada: "Mica would like company next time. Will you come?"
-- Opal: "I'll come in with you. We can make room and stay nearby."
+- Ada: "Mica wants some company next time. Will you come too?"
+- Opal: "I'll fly in with you. We can make room and stay close."
 
 Optional topics:
 
 - "Does Mica want company?" Ada: "Yes. I asked, and Mica said it would help."
-- "What will we do?" Opal: "Come in together. Make room and stay nearby."
+- "What will we do?" Opal: "We'll fly in together, make room and stay close."
 
 ### 2.approach: PARTY Jasper
 
 - Jasper: "There's room for everyone here. Let them dock."
 - Ada: "We're right here, Mica."
 - Mica: "I'm coming in."
-- Jasper: "We are staying."
+- Jasper: "We're staying right here."
 
 Optional topics:
 
-- "What does Mica need?" Ada: "Room to dock and company on the approach."
+- "What does Mica need?" Ada: "Room to dock. And someone to fly in with."
 
-Continue into `2.approachDocking`: Narration: "The miner flies in with company,
+Continue into `2.approachDocking`: Narration: "With the others alongside, the miner flies in,
 docks and unloads." Then keep `2.approachThanks`: Mica: "Thank you for staying.
 See you next trip." These closing lines belong to the same outcome, not a new
 quest step.
@@ -988,17 +987,17 @@ Objectives, in order:
 These [Cartwheel boss cues](rules.md#captain-claim) appear in the small
 conversation box.
 
-- Approach, Captain Claim: "This field is under fleet claim. Miners, clear the
+- Approach, Captain Claim: "This field belongs to the fleet. Miners, clear the
   area."
 - Allies arrive, after the approach line, once per save:
-  - Mica: "You offered me company, Ada. Here's yours."
+  - Mica: "You offered to fly with me, Ada. Now it's my turn."
   - Pip, if with them: "Me too! And I flew carefully this time."
 - Wave launch, Captain Claim: "Release the fighters! Defend my claim!"
 - Resolved, Astra: "The carrier’s gone. The miners can get back to work."
 - Farewell, after Astra's line and before the allies leave. Without Pip, leave out
   Pip's lines and Ada's answer to Pip:
   - Ada: "We did it! Thanks for coming with me."
-  - Mica: "It's easier with friends beside you."
+  - Mica: "I'm glad we could fly together."
   - Pip: "And I didn't bump into anything! Not even once!"
   - Ada: "That was great flying, Pip."
   - Mica: "If you need company again, Ada, just call."
@@ -1029,31 +1028,31 @@ Space dialogue, in story order:
 ### Phantom copy anchor: first settlement freed: PARTY Blurbs
 
 - Blurbs: "Blub! The drones are gone!"
-- Ada: "Can everyone in the settlement come out now?"
+- Ada: "Can you all come out now?"
 - Blurbs: "We haven't left since the Admiral came."
-- Ada: "The way out is open now."
+- Ada: "You can get through now."
 
 Optional topics:
 
-- "Who lives here?" Blurbs: "We Blurbs wobble, but we always hold together."
+- "Who lives here?" Blurbs: "We do! We're Blurbs. We wobble, but we stick together."
 - "What kept you inside?" Blurbs: "The Admiral's drones. They're gone now."
 
 ### Phantom copy anchor: second settlement freed: PARTY Blurbs
 
 - Blurbs: "You broke the blockade!"
-- Ada: "Were travelers stuck away from home?"
-- Blurbs: "Yes. The stranded travelers can come home now."
-- Ada: "I hope they get home soon."
+- Ada: "Were people stuck out there?"
+- Blurbs: "Yes! Now they can finally come home."
+- Ada: "I hope they're back soon."
 
 Optional topics:
 
-- "Can travelers return?" Blurbs: "Yes. The blockade is broken."
+- "Can they come back?" Blurbs: "Yes! You cleared the way."
 - "Who blocked the way?" Blurbs: "The Admiral's drones."
 
 ### Phantom copy anchor: third settlement freed: PARTY Dollop
 
 - Dollop: "Thank you, Navigator."
-- Ada: "Where is the Admiral's flagship?"
+- Ada: "Where's the Admiral's flagship?"
 - Dollop: "Past the dark nebula."
 - Dollop: "We'll send word to everyone you've helped."
 
@@ -1061,19 +1060,19 @@ Topic list exit, before Ada's first line: "Ask about the flagship"
 
 Optional topics:
 
-- "Where should I look?" Dollop: "Past the dark nebula. His flagship waits there."
+- "Where should I look?" Dollop: "Just past the dark nebula. You'll find his flagship there."
 - "Who will you tell?" Dollop: "Everyone you've helped."
 
 Battle chatter stays in the small box:
 
 - With allies: Astra: "That's his flagship. And Ada, look." Ada: "Everyone came!" (happy)
-- Without allies: Astra: "That's his flagship. It's just us." Ada: "Just us is enough."
+- Without allies: Astra: "That's his flagship. It's just us." Ada: "We can do this."
 - Admiral Archie, as the flagship attacks: "Astra. Come home, and bring my disks. No one needs to get hurt." Astra: "Then call off your drones. I'm staying with Ada."
 - Wave launch, Admiral Archie: "Release the drones! Defend your Admiral!"
 
 On surrender, play these lines in order in the in-flight overlay.
 
-1. Ada: "Archie, stand down. This is over."
+1. Ada: "Archie, stop. It's over."
 2. Admiral Archie: "All right. Take the disk."
 
 Award the last holodisk and the Stardust in the table once. Keep the existing
@@ -1086,14 +1085,14 @@ holodisk outcome and sixth memory line, then play the map-and-docks exchange.
 ### Phantom copy anchor: map and docks: PARTY Admiral Archie
 
 - Ada: "Astra, show him your map."
-- Astra: "All six disks, Admiral. There are galaxies beyond these, and more beyond those."
-- Admiral Archie: "No end... No one could hold all of that."
-- Ada: "No one has to. You could start by helping the people here."
+- Astra: "All six disks, Admiral. See those galaxies? There are more beyond them, and more beyond those."
+- Admiral Archie: "It just keeps going... No one could control all that."
+- Ada: "You don't have to. Why not start by helping the people here?"
 - Admiral Archie: "The Blurbs' docks. My blockades cracked them. I'll start there."
 
 Optional topics:
 
-- "What is on the map?" Astra: "Every coordinate I recovered, and routes far beyond these galaxies."
+- "What's on the map?" Astra: "Every coordinate I recovered, and routes far beyond these galaxies."
 - "Where will you start?" Admiral Archie: "The Blurbs' docks. My blockades cracked them."
 
 Home resolution: "Rain pours into the garden on party day. The schedule goes soft in Ada's hand.
@@ -1115,7 +1114,7 @@ Rejoin: "Everyone crowds together. Mom passes the cake. Penny shakes water all
 over them. Nobody minds."
 
 Closing: "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada
-tells Astra, 'Nothing went the way I'd planned. It was such a good day.'"
+tells Astra, 'Not one thing went the way I planned. I had the best day.'"
 Astra: "I'm whole now, Ada. I could fly anywhere. I'd like to keep flying with
 you." Ada: "Always." (happy)
 
@@ -1149,7 +1148,7 @@ at the destination. Reuse an authored Astra instruction that already fits.
 | Search an area         | Let’s check the marked search area for a glint.                     |
 | Visit or reach a place | Next stop, {destination}.                                           |
 
-For example, after “Tow line attached. We’ll be slow and heavy,” Astra says
+For example, Astra says “Tow line's attached. We'll fly slower with the extra weight.” Then she adds
 “Let’s tow the seed pod to {destination}. Use Deliver when we get there.”
 The destination is the eligible station or outpost the rescue guidance is
 pointing to. An ordinary completed Survey pays out as usual. It needs a
@@ -1183,11 +1182,11 @@ When a conversation puts a carried item aboard, its story option's thread ends o
 one added page, spoken by Astra, after the last authored line and any choice
 ([Returning to the topic list](rules.md#returning-to-the-topic-list)):
 
-| Conversation | End screen                                                     |
-| ------------ | -------------------------------------------------------------- |
-| `1.grower`   | "The food is aboard. Let's take it to the workshop."           |
-| `1.workshop` | "The tool kit is aboard. Let's take it to the salvagers."      |
-| `1.salvager` | "The spare parts are aboard. Let's take them to the workshop." |
+| Conversation | End screen                                                |
+| ------------ | --------------------------------------------------------- |
+| `1.grower`   | "The food's aboard. Next stop, the workshop."             |
+| `1.workshop` | "We've got the tool kit. Let's take it to the salvagers." |
+| `1.salvager` | "Spare parts aboard. Back to the workshop!"               |
 
 ## Repeated mechanical Use briefs
 
@@ -1206,13 +1205,13 @@ outcome.
 
 ### Ore Deposit: PARTY Astra
 
-- Astra: "Ore deposited at the hub. Partial loads count."
-- Ada: "Let's keep ore for your shield too."
+- Astra: "We've deposited the ore at the hub. Even a small load counts."
+- Ada: "Let's save some ore for your shield too."
 
 Optional topics:
 
-- "Why keep ore?" Astra: "Above twenty percent shield, recharge needs ore. Without ore, it won't charge higher."
-- "When does recharge start?" Astra: "Fifteen seconds after our last hit. Keep ore for recharge above twenty percent."
+- "Why keep ore?" Astra: "Without ore, my shield can only recharge up to ten percent."
+- "When does recharge start?" Astra: "Fifteen seconds after our last hit. Save ore to get past ten percent."
 
 Deposit keeps its existing cargo and milestone outcome. Its brief never speaks
 as Quartz. If a deposit triggers a named NPC scene, that scene follows with its
@@ -1232,8 +1231,8 @@ done. On touch, each named stick's icon follows its name.
 - Astra: "Aim and fire with the right stick." (desktop: "Left-click to aim and fire.
   Hold to keep firing.")
 - Astra: "That's Stardust. Fly close and I'll pull it in." Ada: "Like a magnet!" (happy)
-- Astra: "A station! Come close and tap Use to dock." (desktop: "A station! Come
-  close and press E to dock.") Ada: "Shopping in space!" (happy)
+- Astra: "A station! Fly closer and tap Use to dock." (desktop: "A station! Fly
+  closer and press E to dock.") Ada: "Shopping in space!" (happy)
 
 Repeating triggers draw one variant from their pool, as the rules describe.
 See [Finale and in-flight copy](finale-flight-copy.md) for the source-keyed
@@ -1250,8 +1249,8 @@ Shield low, once per fight (every variant opens with "Shield low!"):
 Drones arrive:
 
 - Astra: "Drones ahead." Ada: "I see them."
-- Astra: "Drones, coming our way." Ada: "Stay close, Penny."
-- Ada: "Drones!" Astra: "Shield's ready. Steady aim."
+- Astra: "Drones coming our way." Ada: "Stay close, Penny."
+- Ada: "Drones!" Astra: "Shield's ready. Hold your aim steady."
 - Astra: "Incoming drones." Penny: "Grr..." (upset)
 - Astra: "Here they come." Ada: "We can handle this."
 
@@ -1265,7 +1264,7 @@ Capital ship sighted:
 
 - Ada: "That ship is huge!" Astra: "Keep moving. It has a lot of guns."
 - Ada: "Look at the size of that!" Astra: "Stay clear of its fire."
-- Astra: "A capital ship. Its hull can take a lot of damage." Ada: "Then I’ll keep moving."
+- Astra: "That's a capital ship. It'll take a lot of hits." Ada: "Then I’ll keep moving."
 
 | In-flight value           | Value                                                |
 | ------------------------- | ---------------------------------------------------- |
@@ -1283,13 +1282,13 @@ the table; Search sensing keeps its existing once-per-target and cooldown rules.
 Marker retention, wrapped direction and HUD clearance follow
 [Rules](rules.md#astra-and-penny-in-flight):
 
-- Penny: "Woof! Woof!" (happy) Ada: "Penny, did you sense something, girl?"
+- Penny: "Woof! Woof!" (happy) Ada: "What did you find, girl?"
   (happy)
 - Penny: "Woof! Woof!" (happy) Ada: "What is it, Penny? Something out there?"
 - Penny: "Woof! Woof!" (happy) Ada: "Your nose is never wrong. Let's look
   around." (happy)
 - Penny: "Woof! Woof!" (happy) Ada: "Okay, okay! I'll find it." (happy)
-- Penny: "Woof! Woof!" (happy) Ada: "Ears up! Astra, Penny found something."
+- Penny: "Woof! Woof!" (happy) Ada: "Look at those ears! Astra, Penny found something."
 
 Landmark Scan instruction, Astra: "Fly closer, then press {useIcon} to scan it."
 Render `{useIcon}` as the actual inline Use control glyph, not literal
@@ -1329,23 +1328,23 @@ Not yet seen. These hint at the place without naming it:
 
 Sunflower:
 
-- Astra: "There's a strange waypoint on our map. Something is growing there, I
-  think." Ada: "Growing? In space? Let's go and see!" (happy)
+- Astra: "There's a strange waypoint on our map. I think something's
+  growing there." Ada: "Growing? In space? Let's go and see!" (happy)
 - Astra: "I'm picking up starlight, all gathered in one spot. I don't know why."
   Ada: "Then let's investigate!" (happy)
 
 Whirlpool:
 
-- Astra: "I hear one long, low note, over and over. I've marked where it
-  starts." Ada: "It sounds sad. Let's find out who it is."
-- Astra: "The currents carry a song from this spot. It never moves." Ada: "Maybe
+- Astra: "One long, low note, over and over. I've marked where it's
+  coming from." Ada: "It sounds sad. Let's find out who it is."
+- Astra: "The currents keep carrying a song from the same spot." Ada: "Maybe
   someone's stuck. Let's go!"
 
 Needle:
 
-- Astra: "Someone out there is flying the same slow line, again and again. I've
+- Astra: "Someone keeps flying the same slow path. I've
   marked it." Ada: "Like practicing a song. Let's go and watch!" (happy)
-- Astra: "A strange waypoint, Navigator. Everything near it moves very slowly
+- Astra: "Odd waypoint, Navigator. Everything nearby moves slowly
   and carefully." Ada: "Then we'll go carefully, too."
 
 Andromeda:
@@ -1364,9 +1363,9 @@ Cartwheel:
 
 Phantom:
 
-- Astra: "Drones are circling one spot and not leaving. I've marked it. Be
+- Astra: "Drones keep circling the same spot. I've marked it. Be
   careful." Ada: "They're guarding something. Let's find out what."
-- Astra: "A faint call for help, Navigator. Something is blocking the rest of
+- Astra: "A faint call for help. Something's blocking the rest of
   it." Ada: "Then we'll go to them."
 
 Already seen, with the quest not started:
@@ -1382,7 +1381,7 @@ Whirlpool:
 
 - Astra: "That whale we passed hasn't moved at all. I'm a little worried." Ada:
   "Me too. Let's go back."
-- Astra: "The whale we saw has rocks on every side, Navigator." Ada: "Then they
+- Astra: "That whale we saw is surrounded by rocks, Navigator." Ada: "Then they
   can't get out! Let's help."
 
 Needle:
@@ -1422,14 +1421,14 @@ New station mapped:
 
 - Astra: "A station. Shops, jobs and friendly faces." Ada: "Let's say hello."
   (happy)
-- Astra: "Station on the map. A good place to rest." Ada: "And to shop!" (happy)
-- Ada: "Look, a station!" (happy) Astra: "Mapped. Come close and we can dock."
+- Astra: "I've marked the station. It's a good place to rest." Ada: "And to shop!" (happy)
+- Ada: "Look, a station!" (happy) Astra: "It's on the map. Fly closer and we can dock."
 - Astra: "Another station. Someone always has a job for us." Ada: "I like
   helping." (happy)
 
 Back at a mapped station, once per station each flight:
 
-- Astra: "Our station again." Ada: "It feels like a second home." (happy)
+- Astra: "There's our station!" Ada: "It feels like a second home." (happy)
 - Ada: "I wonder what jobs they have today." Astra: "Let's dock and see."
 - Astra: "Welcome back, Navigator. The dock is waiting." Ada: "Thanks, Astra."
   (happy)
@@ -1456,7 +1455,7 @@ Sunflower:
   things and use them again."
 - Quiet stretch: Ada: "Astra, do you ever get lonely?" Astra: "Not with a
   navigator aboard."
-- Quiet stretch: Astra: "Penny's tail is wagging at my console lights." Ada: "She
+- Quiet stretch: Astra: "Penny's wagging her tail at my console lights." Ada: "She
   thinks you're fun." (happy)
 - Quiet stretch: Ada: "Why is it called Sunflower?" Astra: "Its arms spiral like
   the seeds of a sunflower."
@@ -1466,19 +1465,19 @@ surer through the middle of the route, and worried but steady from the fifth on.
 
 Cartwheel:
 
-- First arrival: Astra: "Cartwheel. I remember the noise of this place." Ada:
-  "Noisy is good. Busy means people." (happy)
+- First arrival: Astra: "Cartwheel. I remember how noisy it is here." Ada:
+  "Good! That means there are people here." (happy)
 - Meeting the Cobbles, when Ada first nears the mining hub: Ada: "Astra, are
   they really made of rock?" (happy) Astra: "That's a Cobble. They're made of
   stone, and they eat the ore they mine." Ada: "Rocks that eat rocks!" (happy)
 - Quiet stretch: Astra: "I used to rush everywhere. With you, I notice more."
-  Ada: "That's what exploring is for." (happy)
-- Quiet stretch: Astra: "Almost whole. I'm a little scared of that." Ada: "We'll
-  do it together."
+  Ada: "I like having time to look around." (happy)
+- Quiet stretch: Astra: "I'm almost whole again. That scares me a little." Ada: "We'll
+  get there together."
 
 Whirlpool:
 
-- First arrival: Astra: "Whirlpool. I'm sure of my course now, Navigator." Ada:
+- First arrival: Astra: "Whirlpool. I know the way now, Navigator." Ada:
   "You sound more like yourself." (happy)
 - Meeting the whale family, when Ada first sees them: Ada: "So many whales! Why
   do they sing like that?" (happy) Astra: "Whale songs carry far. It's how
@@ -1490,7 +1489,7 @@ Whirlpool:
 - Quiet stretch: Astra: "I'm glad it was you who found the rock." Ada: "Me too."
   (happy)
 - First space current, once per save when Ada first enters a current: Astra: "A
-  space current. Ride it for speed, or push across it." Ada: "Like a river in
+  space current. Ride it to pick up speed, or push across it." Ada: "Like a river in
   space!" (happy)
 
 Needle:
@@ -1498,9 +1497,9 @@ Needle:
 - First arrival: Astra: "Needle. So thin, and so long." Ada: "Like a road made of
   stars."
 - Meeting the Avi, as Elder Loom comes into view, before Elder Loom's arrival
-  line: Ada: "Who's that ahead?" Astra: "An Avi. They wait and
-  watch before they move. That's Elder Loom." Astra: "The young Avi pilots
-  learn their channels from Elder Loom."
+  line: Ada: "Who's that ahead?" Astra: "That's Elder Loom, an Avi. The Avi wait and
+  watch before they move." Astra: "Elder Loom teaches young Avi pilots
+  to fly the channels."
 - Quiet stretch: Astra: "I used to jump without thinking. Now I like to look
   first." Ada: "Me too." (happy)
 - Quiet stretch: Ada: "Do you dream, Astra?" Astra: "Not yet. Maybe I'll learn."
@@ -1553,11 +1552,11 @@ cue for sensing a point of interest.
 | Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”           |
 | Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”            |
 | Needle    | Ada: “I made it through all four!” Penny: “Huff.”                                         |
-| Needle    | Astra: “Four gates clear, Navigator.” Ada: “One at a time worked.”                        |
+| Needle    | Astra: “Four gates clear, Navigator.” Ada: “One at a time really works!”                  |
 | Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”                     |
 | Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.” |
 | Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                |
-| Cartwheel | Ada: “I could get the hang of this.” Astra: “We've got the ore aboard.”                   |
+| Cartwheel | Ada: “I could get the hang of this.” Astra: “The ore's in the hold.”                      |
 | Phantom   | Penny: “Huff.” Astra: “The routes are open. We can stay a little longer.”                 |
 | Phantom   | Ada: “I like it better without blockades.” Astra: “So do the crews going home.”           |
 
@@ -1596,20 +1595,20 @@ saved: one still waiting when the flight ends or the game reloads is lost for
 that save. Penny's dialogue is dog sound or a narrated reaction. Her sound
 varies with the moment.
 
-| Galaxy    | Event                                                                     | Exchange                                                                                                     |
-| --------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Sunflower | First story cargo delivery has been handed over                           | Penny: “Sniff, sniff.” Ada: “All delivered, Penny. You can stop checking the hold.”                          |
-| Sunflower | First paid chart sale, on returning to flight                             | Penny: “Ruff!” Ada: “If they paid for sniffing, you'd be rich.”                                              |
-| Whirlpool | First safe exit after riding with a current                               | Penny: “Huff.” Ada: “I think you wanted another lap.”                                                        |
-| Whirlpool | Marlo has rejoined the family and the reunion conversation is over        | Ada: “They found each other. I hope we see them again.” Astra: “We can visit whenever you're ready.”         |
-| Needle    | First clean completed repeatable course, after the finish notice          | Penny: “Huff.” Ada: “I know. I held my breath through that last ring too.”                                   |
-| Needle    | Ada has cleared the required Eye course and its finish exchange has ended | Ada: “I looked at one ring at a time. Then there weren't any left.” Astra: “Well flown, Navigator.”          |
-| Andromeda | First completed repeatable parcel run with Pip                            | Penny: “Ruff!” Ada: “Pip makes that look easy. I still had to check every turn.”                             |
-| Andromeda | First new chart after the guide beacon repair                             | Astra: “Another point on the chart.” Ada: “Maybe it’ll help someone find their way home.”                    |
-| Cartwheel | First required ore deposit milestone, after the receipt                   | Penny: “Sniff, sniff.” Ada: “That's ore dust. Let me wipe your nose.”                                        |
-| Cartwheel | First completed single-load Mining contract                               | Ada: “That's a lot of ore to get in one trip.” Astra: “The dock crew can take it from here.”                 |
-| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “On the map that's one little dot. A whole settlement lives there.” Astra: “And now they can get home.” |
-| Phantom   | First completed Dock repair run, after the delivery receipt               | Penny: “Ruff!” Ada: “One crate down. I'd help again.”                                                        |
+| Galaxy    | Event                                                                     | Exchange                                                                                             |
+| --------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Sunflower | First story cargo delivery has been handed over                           | Penny: “Sniff, sniff.” Ada: “All delivered, Penny. You can stop checking the hold.”                  |
+| Sunflower | First paid chart sale, on returning to flight                             | Penny: “Ruff!” Ada: “If they paid for sniffing, you'd be rich.”                                      |
+| Whirlpool | First safe exit after riding with a current                               | Penny: “Huff.” Ada: “I think you wanted another lap.”                                                |
+| Whirlpool | Marlo has rejoined the family and the reunion conversation is over        | Ada: “They found each other. I hope we see them again.” Astra: “We can visit whenever you're ready.” |
+| Needle    | First clean completed repeatable course, after the finish notice          | Penny: “Huff.” Ada: “I know. I held my breath through that last ring too.”                           |
+| Needle    | Ada has cleared the required Eye course and its finish exchange has ended | Ada: “I looked at one ring at a time. Then there weren't any left.” Astra: “Well flown, Navigator.”  |
+| Andromeda | First completed repeatable parcel run with Pip                            | Penny: “Ruff!” Ada: “Pip makes that look easy. I still had to check every turn.”                     |
+| Andromeda | First new chart after the guide beacon repair                             | Astra: “Another point on the chart.” Ada: “Maybe it’ll help someone find their way home.”            |
+| Cartwheel | First required ore deposit milestone, after the receipt                   | Penny: “Sniff, sniff.” Ada: “That's ore dust. Let me wipe your nose.”                                |
+| Cartwheel | First completed single-load Mining contract                               | Ada: “That's a lot of ore to get in one trip.” Astra: “The dock crew can take it from here.”         |
+| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “That whole settlement's just one little dot on the map.” Astra: “And now they can get home.”   |
+| Phantom   | First completed Dock repair run, after the delivery receipt               | Penny: “Ruff!” Ada: “That's one crate delivered. I'd do that again.”                                 |
 
 After the first successfully completed ordinary Rescue job, Penny can give
 a short relieved “Huff.” after the job receipt in safe flight. Ada replies,
@@ -1638,7 +1637,7 @@ Formation positions, firing warnings and route markers carry the timing.
 | Needle    | First charged-lance tell, any ship   | "Wait for the aim line to stop moving. Then dodge."                      |
 | Andromeda | Courier ambush warning               | "Fighters on both sides."                                                |
 | Cartwheel | Mining approach warning              | "Patrol ahead. Use the rocks for cover or take the marked route around." |
-| Phantom   | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate waits ahead."        |
+| Phantom   | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate's up ahead."         |
 
 Each cue shows once in the small conversation box. Runtime strings are in
 `src/model/earlyEncounterRuntime.ts` (Needle),
@@ -1664,7 +1663,7 @@ The galaxy flavor can also appear on later visits.
 | Galaxy    | Flavor                                      | Alternate                                              | Alternate                                            |
 | --------- | ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
 | Sunflower | We hum while we work.                       | I'm keeping an eye on the growers' next harvest.       | We see a lot of tool kits coming through here.       |
-| Whirlpool | The currents are calmer by the docks.       | We get used to hearing the whales from here.           | I like watching the debris go by from inside.        |
+| Whirlpool | The currents are calmer by the docks.       | You get used to hearing the whales out here.           | I like watching the debris go by from inside.        |
 | Needle    | Take your time. There’s no hurry here.      | The first slow turn is the hardest one.                | New pilots practice their braking right out there.   |
 | Andromeda | We leave a light on for travelers.          | There’s usually a courier passing through.             | The settlers know which beacons to follow home.      |
 | Cartwheel | Mind the dust. It gets into everything.     | Miners can tell where a ship’s been by the dust on it. | We hear about new ore seams before the charts do.    |
@@ -1683,8 +1682,8 @@ adds one line before the specialty line: after the flavor line on a first
 docking, after the later-docking line otherwise, and after the greeting at a
 station with no specialty line, such as the Cartwheel hub:
 
-- One chart: "You charted {landmark}! Here's {amount} Stardust for that chart."
-- Several: "You've been charting! Here's {amount} Stardust for your {count} new
+- One chart: "A chart of {landmark}! Here's your {amount} Stardust."
+- Several: "You've been busy! Here's {amount} Stardust for your {count} new
   charts."
 
 In displayed dialogue, use the Stardust icon and an unsigned number for the
@@ -1720,12 +1719,12 @@ projects invitation requires unlocked community projects at that station.
 | Survey                | That survey helped us update the local chart.             | We've been using your survey to show pilots where to look. |
 | Delivery              | We heard your delivery made it through.                   | The crew at the other end sends their thanks.              |
 | Rescue and tow        | Word got back that you brought a stranded crew to safety. | The rescue crews were glad to hear you got there in time.  |
-| Search                | The person who lost that item came by to thank us.        | Word is Ada found what they were missing.                  |
+| Search                | The owner came by to say thanks.                          | I hear you tracked down a missing item.                    |
 
-| Available board    | Invitation                                               | Alternate                                                  |
-| ------------------ | -------------------------------------------------------- | ---------------------------------------------------------- |
-| Jobs               | If you have time, take a look at the job board.          | Someone on the board could use a pilot who knows the area. |
-| Community projects | Have a look at what we're building on the project board. | If you're staying a while, come see what we're funding.    |
+| Available board    | Invitation                                          | Alternate                                                  |
+| ------------------ | --------------------------------------------------- | ---------------------------------------------------------- |
+| Jobs               | If you have time, take a look at the job board.     | There's a job on the board for a pilot who knows the area. |
+| Community projects | Check the project board to see what we're building. | If you're staying a while, come see what we're funding.    |
 
 | Galaxy    | After its main space quest                                         | Alternate                                                         |
 | --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -1750,7 +1749,7 @@ projects invitation requires unlocked community projects at that station.
 | Courier school     | Pip sent out a new courier on their first route today.       | The new couriers know where to ask for help before they leave. |
 | Spare beacon       | The backup light came on during yesterday's repair.          | There's a spare light waiting if we ever need it again.        |
 | Route exchange     | A courier's note saved me a trip down the wrong lane.        | Check the route rack if you get a chance. It's filling up.     |
-| Second docking bay | We unloaded two crews at once this morning.                  | Mica has company at the dock every day now.                    |
+| Second docking bay | Two crews unloaded at once this morning.                     | Mica has company at the dock every day now.                    |
 | Hub repairs        | You can see the hub lights from the ore fields again.        | We finished the morning shift without a single power cut.      |
 
 ### Projects introduction
@@ -1763,18 +1762,18 @@ friend out here."
 
 On the first flight in that galaxy after they unlock, Astra speaks the whole
 relay: "Message from {name}.", then the character's lines below as consecutive
-Astra lines, then Astra's own: "People remember who helped them, Ada. You might need
-friends later.", then Ada: "Count me in!" (happy). Each line fits the conversation
+Astra lines, then Astra's own: "They'll remember you helped, Ada. You might need
+a friend later.", then Ada: "Count me in!" (happy). Each line fits the conversation
 box's line limit (see the in-flight values table under
 [In-flight conversations](#in-flight-conversations)).
 
-| Galaxy    | Name        | First line                                                       | Second line                                                                          |
-| --------- | ----------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Sunflower | the growers | "Our exchange is running, thanks to you!"                        | "Every station here is saving Stardust to build something new. Want to help?"        |
-| Whirlpool | Marlo       | "I'm home with my family again."                                 | "The stations here are gathering Stardust for things that keep our young ones safe." |
-| Needle    | Elder Loom  | "You threaded the Eye with patience. Now help our young pilots." | "The stations are gathering Stardust for the practice channel."                      |
-| Andromeda | Pip         | "The beacon's lit and the routes are safe again."                | "The stations are collecting Stardust to keep them that way. Want to pitch in?"      |
-| Cartwheel | Quartz      | "The hub is open to everyone now."                               | "Every station is taking Stardust to make room for all of us."                       |
+| Galaxy    | Name        | First line                                                            | Second line                                                                     |
+| --------- | ----------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Sunflower | the growers | "You got us trading with each other!"                                 | "Every station here is saving Stardust to build something new. Want to help?"   |
+| Whirlpool | Marlo       | "I'm home with my family again."                                      | "The stations here are collecting Stardust to keep our young ones safe."        |
+| Needle    | Elder Loom  | "It took patience to thread the Eye. Will you help our young pilots?" | "The stations are gathering Stardust for the practice channel."                 |
+| Andromeda | Pip         | "The beacon's lit and the routes are safe again."                     | "The stations are collecting Stardust to keep them that way. Want to pitch in?" |
+| Cartwheel | Quartz      | "The hub is open to everyone now."                                    | "Every station's collecting Stardust to make room for all of us."               |
 
 ### Project ally names
 
@@ -1807,7 +1806,7 @@ Greenhouse ring:
 
 - Grower: "Ada! Look, we're flying our first harvest out!"
 - Ada: "It smells like tomatoes!" (happy)
-- Grower: "You helped us grow. If you ever need us, call and we'll come."
+- Grower: "You helped us grow them! If you ever need us, call and we'll come."
 - Ada: "I will. Thank you!" (happy)
 
 Workshop crane:
@@ -1826,13 +1825,13 @@ Nursery beacon:
 
 - Marlo: "Ada, this is my aunt. She watches over the calves."
 - Ada: "Hello! Are they sleeping well?" (happy)
-- Marlo: "Very well, by your light. She says she'll sing for you if you need her."
+- Marlo: "Yes, by your light. She says she'll sing for you if you need her."
 
 Current-map buoys:
 
 - Whale family: "This little ship looks after the buoys, Ada."
 - Ada: "I can hear them humming!" (happy)
-- Whale family: "So can we. If you lose your way, it will come and find you."
+- Whale family: "So can we. If you lose your way, the ship will come find you."
 
 Quiet crossing:
 
@@ -1848,7 +1847,7 @@ Channel lights:
 
 Loom hall:
 
-- Avi: "We wove this ship in the new hall. Everyone did a piece."
+- Avi: "We wove this ship in the new hall. We each did a bit."
 - Ada: "It's beautiful!" (happy)
 - Avi: "It's tough, too. If you need us, we'll bring it."
 
@@ -1863,7 +1862,7 @@ Courier school:
 
 - Pip: "Ada, meet our newest courier! It's their first day."
 - Ada: "Welcome! You'll be great." (happy)
-- Pip: "I told them to ask for help, and to give it. So call us, okay?"
+- Pip: "I told them to ask for help and offer it, too. So call us, okay?"
 
 Spare beacon:
 
@@ -1894,11 +1893,11 @@ Hub repairs:
 The speaker is the one from the ally's first meeting. Each visit draws one arrival and
 one farewell.
 
-| Arrival                           | Ada's answer                      |
-| --------------------------------- | --------------------------------- |
-| "Need a hand, Ada?"               | "Yes, please!" (happy)            |
-| "We saw the fight. Help is here!" | "You came!" (happy)               |
-| "You're not alone out here, Ada!" | "Let's do this together!" (happy) |
+| Arrival                                  | Ada's answer                      |
+| ---------------------------------------- | --------------------------------- |
+| "Need a hand, Ada?"                      | "Yes, please!" (happy)            |
+| "We saw the fight. We've got your back!" | "You came!" (happy)               |
+| "You're not alone out here, Ada!"        | "Let's do this together!" (happy) |
 
 | Farewell                          | Ada's answer                   |
 | --------------------------------- | ------------------------------ |
@@ -1940,14 +1939,14 @@ Needle, an Avi keeper:
 
 - "Welcome, young pilot. Rest your wings. Well, your engines."
 - "We Avi stand still a long time before we move. It helps us see clearly."
-- "Trade, or take a job. There is no hurry here."
-- Later: "Welcome back. Slowly in, slowly out." / "Ah, the young pilot. Your
-  docking was very smooth." / "Hello again. Stay as long as you need."
+- "Trade or take a job. There's no hurry here."
+- Later: "Welcome back. Slowly in, slowly out." / "Ah, the young pilot. You
+  docked beautifully." / "Hello again. Stay as long as you need."
 
 Andromeda, a Munix keeper:
 
 - "Hello, traveler! Come into the light. I'm the keeper of this station."
-- "We Munix were built to follow the beacons. Their light shows us home."
+- "We Munix were built to follow the beacons. They light our way home."
 - "Trade your Stardust, or take a job. We trade fairly here."
 - Later: "Welcome back! Our lamps are always lit for you." / "Hello again,
   traveler. Safe flying out there?" / "Back again! Come in, out of the dark."
@@ -1972,13 +1971,13 @@ Cartwheel, Slate or Garnet:
 Phantom, Admiral Archie’s post-chapter keeper data:
 
 - "Ah. The navigator. Welcome to the Blurbs' station."
-- "I am helping mend their docks. It is slower than conquering, and better."
+- "I'm helping fix their docks. Slower than conquering. I prefer it."
 - "Trade, or take a job. The Blurbs insist I say please."
-- Later: "Welcome back, Navigator." / "The docks take patience. I'm learning." / "Astra still flies with you, I see. Good."
+- Later: "Welcome back, Navigator." / "I'm learning to take my time with these docks." / "Astra still flies with you, I see. Good."
 
 Andromeda settler, first approach to a settlement: Settler: "Hello! You found
-our little settlement." Settler: "Mail comes by courier, and visitors come by
-beacon light. Welcome!"
+our little settlement." Settler: "Couriers bring the mail. The beacons bring us
+visitors. Welcome!"
 
 ## Canonical Astra outcome copy
 
@@ -1990,7 +1989,7 @@ Runtime strings are in `src/data/landmarkScanCopy.ts`.
 | `outcomeRemembered` | `We've already scanned {target}.`               | `ScanOutcome.target.name`                          |
 | `outcomeTask`       | `Task complete: {task}.`                        | `ScanCompletion.task.text`, only for kind `task`   |
 | `outcomeQuest`      | `Quest complete: {quest}.`                      | `ScanCompletion.quest.name`, only for kind `quest` |
-| `outcomeLead`       | `A job is waiting at {station}.`                | The posted lead's issuing station display name     |
+| `outcomeLead`       | `There's a job waiting at {station}.`           | The posted lead's issuing station display name     |
 | `outcomePatrol`     | `Drones are patrolling nearby. Give them room.` | None                                               |
 
 Astra receives one dialogue receipt per actual outcome. Select exactly one intro
@@ -2012,12 +2011,12 @@ range of both the site and Ada
 
 A Scan at a job-lead site that cannot post its lead, such as a Search
 with no safe search area, gives Astra's in-flight line "I couldn't find a safe
-search area. Try scanning again later." (runtime key `searchScanRetry`). The site
+place to search. Try scanning again later." (runtime key `searchScanRetry`). The site
 records nothing, and Scan stays available to retry
 ([Posted leads](quests.md#posted-leads)).
 
 A first Scan that recovers an environmental wreck's existing loot uses Astra's
-brief in-flight receipt “I recovered supplies from the wreck.” A repeat Scan
+brief in-flight receipt “I got some supplies out of the wreck.” A repeat Scan
 uses the same guidance as any other eligible scanned point.
 
 When a repeat Scan has no active objective or chart sale, Astra says
@@ -2336,14 +2335,14 @@ draws one other than the last shown.
 
 | Case                                          | Astra's lines                                                                                                                                                                                                                  | Replaces                                   |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's clear these attackers before we stop." / "Break away from the fight first. Then we can stop." | `travelUnavailable`, `dockCombat`          |
-| Required guards still near the place          | "Those guards won't let us near. Let's clear them first." / "The guards are still out there. Let's deal with them, then dock."                                                                                                 | `dockGuarded`                              |
+| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's shake these attackers before we stop." / "Break away from the fight first. Then we can stop." | `travelUnavailable`, `dockCombat`          |
+| Required guards still near the place          | "Those guards won't let us through. Let's take them out first." / "The guards are still out there. Let's deal with them, then dock."                                                                                           | `dockGuarded`                              |
 | Outside Talk range                            | "We're a bit far out. Let's fly closer." / "Closer, Ada. We're not in range yet."                                                                                                                                              | `dockRange`                                |
 | Another interaction already open              | "One thing at a time. Let's finish this first."                                                                                                                                                                                | `dockUnavailable`                          |
 | Travel here while towing                      | "Let's get this craft to safety first." / "A jump would leave this craft behind. Let's tow it home first."                                                                                                                     | `towTravel`                                |
 | Travel here while carrying a delivery         | "Let's deliver this first, then we can jump." / "Someone's waiting for this cargo. Let's drop it off first."                                                                                                                   | `carryTravel`                              |
-| A locked galaxy on the galaxy map             | "My memory of that galaxy isn't back yet. Let's keep helping here."                                                                                                                                                            | `galaxyLockedAction` as a press answer     |
-| A locked galaxy that a visit home unlocks     | "My memory of that galaxy isn't back yet. Let's go home to Earth first."                                                                                                                                                       | `galaxyLockedHomeAction` as a press answer |
+| A locked galaxy on the galaxy map             | "I still can't remember that galaxy. Let's keep helping here."                                                                                                                                                                 | `galaxyLockedAction` as a press answer     |
+| A locked galaxy that a visit home unlocks     | "I still can't remember that galaxy. Let's go home to Earth first."                                                                                                                                                            | `galaxyLockedHomeAction` as a press answer |
 
 The maps keep a short disabled label on the refused row, reworded to say what
 to do:
