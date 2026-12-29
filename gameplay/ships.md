@@ -961,9 +961,9 @@ Encounter values by galaxy:
 |        1 | Sunflower |          1.725 |                            1559 |                   1370 |              189 |           0.20 |           0.15 | 2 / 3 / 4                     | 2               |
 |        2 | Whirlpool |         1.8975 |                            1487 |                   1307 |              180 |          16/75 |           0.16 | 2 / 3 / 4                     | 2               |
 |        3 | Needle    |           2.07 |                            1423 |                   1251 |              172 |          17/75 |           0.17 | 3 / 4 / 5                     | 3               |
-|        4 | Andromeda |         2.2425 |                            1368 |                   1202 |              166 |           0.24 |           0.18 | 4 / 5 / 6                     | 3               |
+|        4 | Andromeda |         2.2425 |                            1368 |                   1202 |              166 |           0.24 |           0.18 | 3 / 4 / 5                     | 3               |
 |        5 | Cartwheel |          2.415 |                            1318 |                   1158 |              160 |          19/75 |           0.19 | 5 / 6 / 7                     | 4               |
-|        6 | Phantom   |         2.5875 |                            1273 |                   1119 |              154 |           4/15 |           0.20 | 6 / 7 / 8                     | 4               |
+|        6 | Phantom   |         2.5875 |                            1273 |                   1119 |              154 |           4/15 |           0.20 | 5 / 6 / 7                     | 4               |
 
 Sunflower retains its stage-specific roster and type gates below. Later
 galaxies retain their other encounter groups, heavy weights and archetype limits.
