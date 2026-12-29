@@ -386,7 +386,7 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
     const base = armed(1);
     expect(base.packPrice).toEqual(ECONOMY.ammo.packPrice);
     expect(base.packsPerHour).toBeGreaterThan(0);
-    // Its packs cost 25 or 50 each.
+    // Its packs cost 25 to 50 each.
     const spentPerPack = (base.ammoSpentPerMinute * 60) / base.packsPerHour;
     expect(spentPerPack).toBeGreaterThanOrEqual(25);
     expect(spentPerPack).toBeLessThanOrEqual(50);
@@ -394,7 +394,7 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
     expect(base.ammoShareOfIncome).toBeCloseTo(base.ammoSpentPerMinute / income, 6);
     // A higher price can change the number of packs the pilot can afford to buy.
     const dearer = armed(2);
-    expect(dearer.packPrice).toMatchObject({ multiLaser: 50, phaser: 100 });
+    expect(dearer.packPrice).toMatchObject({ multiLaser: 50, phaser: 70 });
     // It never buys more packs, and a pilot whose budget binds spends the same Stardust.
     expect(dearer.packsPerHour).toBeLessThanOrEqual(base.packsPerHour);
     expect(dearer.ammoSpentPerMinute).toBeGreaterThanOrEqual(base.ammoSpentPerMinute);

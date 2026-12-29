@@ -1717,11 +1717,11 @@ describe("shop purchases", () => {
     for (let count = 1; count <= 3; count++) {
       expect(buy(ECONOMY, pack, economy)).toEqual({
         kind: "bought",
-        price: 50,
+        price: 35,
       });
       expect(economy.ammo.phaser).toBe(count * 45);
     }
-    expect(shopRow(ECONOMY, economy, pack)).toMatchObject({ owned: false, price: 50 });
+    expect(shopRow(ECONOMY, economy, pack)).toMatchObject({ owned: false, price: 35 });
     expect(itemName(ECONOMY, CONTENT.labels, pack)).toBe("Phaser ammo");
     expect(packCount(ECONOMY, CONTENT.labels, "phaser")).toBe("×45");
   });

@@ -20,11 +20,11 @@ import {
 } from "./weapons.ts";
 
 const PACKS = [
-  ["multiLaser", 90, 30, 180],
-  ["rapidMissile", 90, 30, 180],
-  ["heavyMissile", 45, 15, 90],
-  ["scattershot", 45, 15, 90],
-  ["phaser", 45, 15, 90],
+  ["multiLaser", 90, 30, 180, 25],
+  ["rapidMissile", 90, 30, 180, 25],
+  ["heavyMissile", 45, 15, 90, 50],
+  ["scattershot", 45, 15, 90, 50],
+  ["phaser", 45, 15, 90, 35],
 ] as const;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -146,8 +146,7 @@ describe("world ammunition quantities", () => {
 
   it.each(PACKS)(
     "shows and sells %s shop packs at their own price while preserving acquisition and duplicate grants",
-    (weapon, shop, _world, grant) => {
-      const price = weapon === "multiLaser" || weapon === "rapidMissile" ? 25 : 50;
+    (weapon, shop, _world, grant, price) => {
       const economy = newEconomy(ECONOMY);
       economy.stardust = 10000;
       expect(buy(ECONOMY, { kind: "weapon", weapon }, economy).kind).toBe("bought");
