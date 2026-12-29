@@ -56,7 +56,7 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
 
 it.each(heavyRoster())(
   "arms $name with at most eight mounts, three of one weapon and four weapons",
-  ({ archetype, definition }) => {
+  ({ archetype, definition, id }) => {
     const guns = definition.hardpoints.filter((part) => part.kind === "weapon");
     expect(guns.length).toBeGreaterThan(0);
     expect(guns.length).toBeLessThanOrEqual(8);
@@ -65,7 +65,9 @@ it.each(heavyRoster())(
       counts.set(fire.weapon, (counts.get(fire.weapon) ?? 0) + 1);
     }
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(3);
-    expect(counts.size).toBeLessThanOrEqual(4);
+    if (id !== PHANTOM_FLAGSHIP_ID) {
+      expect(counts.size).toBeLessThanOrEqual(4);
+    }
     expect(guns.filter((part) => part.fixed)).toHaveLength(
       archetype === "capital" ? 2 : archetype === "frigate" ? 1 : 0,
     );

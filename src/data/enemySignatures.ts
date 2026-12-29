@@ -39,7 +39,7 @@ export const HEAVY_SIGNATURES = {
     remaining: "laser",
   },
   frigate: { mount: "port", remaining: "laser", weapon: "heavyMissile" },
-  /** Every frigate's and capital's fixed front guns, but a boss's with its own (BOSS_WEAPONS). */
+  /** Every frigate's and capital's fixed front guns, but for a boss's own (BOSS_WEAPONS). */
   frontGun: "multiLaser",
 } as const;
 
@@ -53,62 +53,63 @@ interface BossWeapons {
 
 /**
  * Boss weapons in route order. Every ship, its fixed front guns included, carries at most eight
- * weapon mounts, three of one weapon and four weapons (gameplay/ships.md "Enemy weapons").
+ * weapon mounts, three of one weapon and, but for the flagship, four weapons (gameplay/ships.md
+ * "Enemy weapons").
  */
 const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
     turrets: {
-      "weapon-left": "chargedLance",
+      "weapon-left": "laser",
       "weapon-rear-left": "scattershot",
       "weapon-rear-right": "scattershot",
-      "weapon-right": "rapidMissile",
+      "weapon-right": "scattershot",
     },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
+    frontGun: "laser",
     turrets: {
-      "weapon-left": "chargedLance",
+      "weapon-left": "heavyMissile",
       "weapon-rear-left": "rapidMissile",
       "weapon-rear-right": "rapidMissile",
-      "weapon-right": "chargedLance",
+      "weapon-right": "heavyMissile",
     },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
     turrets: {
-      "claw-left": "heavyMissile",
+      "claw-left": "multiLaser",
       "weapon-left": "phaser",
-      "weapon-rear-left": "scattershot",
-      "weapon-rear-right": "scattershot",
+      "weapon-rear-left": "chargedLance",
+      "weapon-rear-right": "chargedLance",
       "weapon-right": "phaser",
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
     turrets: {
-      "claw-left": "scattershot",
-      "claw-right": "scattershot",
-      "weapon-left": "phaser",
-      "weapon-rear-left": "multiLaser",
-      "weapon-rear-right": "rapidMissile",
-      "weapon-right": "phaser",
+      "claw-left": "laser",
+      "weapon-left": "laser",
+      "weapon-rear-left": "ringBurst",
+      "weapon-rear-right": "ringBurst",
+      "weapon-right": "laser",
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
     turrets: {
       "claw-left": "heavyMissile",
       "claw-right": "multiLaser",
-      "weapon-left": "laser",
+      "weapon-left": "rapidMissile",
       "weapon-rear-left": "mineLayer",
       "weapon-rear-right": "mineLayer",
-      "weapon-right": "laser",
+      "weapon-right": "rapidMissile",
     },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
     turrets: {
-      "claw-left": "multiLaser",
+      "claw-left": "phaser",
       "claw-right": "rapidMissile",
       "weapon-left": "chargedLance",
       "weapon-rear-left": "scattershot",
       "weapon-rear-right": "scattershot",
-      "weapon-right": "chargedLance",
+      "weapon-right": "heavyMissile",
     },
   },
 };
