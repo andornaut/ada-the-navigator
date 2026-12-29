@@ -491,7 +491,8 @@ retaliator and interceptor with their two hull weapons.
   pause together when none can. A gun that cannot fire on its turn skips that turn, so
   the spacing holds for the whole fight.
 - **Two hull weapons:** the retaliator's and interceptor's two guns share one clock,
-  which runs while Ada is in reach of either and pauses otherwise. A gun due while the
+  which runs while Ada is in reach of either and pauses otherwise. The second gun first
+  fires half the shorter interval after the first. A gun due while the
   nose is off her waits for it, and the other gun's clock waits too, so they never
   catch up together.
 - **Coincidence:** groups with different intervals can sometimes fire together.

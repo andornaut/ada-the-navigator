@@ -1560,12 +1560,8 @@ function computeFireOrder(definition: EnemyDefinition): readonly WeaponHardpoint
 
 const firePhaseMaps = new WeakMap<EnemyDefinition, ReadonlyMap<string, number>>();
 
-/** The firePhases ids of a craft's hull weapon and second hull weapon (secondFire). */
-const HULL_GUN = "hull";
-const SECOND_GUN = "second";
-
 /**
- * The share of its interval each of a ship's guns waits before its first shot: guns with one
+ * The share of its interval each weapon hardpoint waits before its first shot: guns with one
  * interval form a group, and gun j of k in group g of G waits (j + g / G) / k (gameplay/ships.md
  * "Enemy weapons"). A group so fires every interval / k, and the groups start apart.
  */
@@ -1575,13 +1571,7 @@ export function firePhases(definition: EnemyDefinition): ReadonlyMap<string, num
 
 function computeFirePhases(definition: EnemyDefinition): ReadonlyMap<string, number> {
   const groups = new Map<number, string[]>();
-  const guns = definition.hardpoints.length
-    ? fireOrder(definition)
-    : [
-        { fire: definition.fire, id: HULL_GUN },
-        ...(definition.secondFire ? [{ fire: definition.secondFire, id: SECOND_GUN }] : []),
-      ];
-  for (const { fire, id } of guns) {
+  for (const { fire, id } of fireOrder(definition)) {
     // Equal intervals reached by different divisions differ in their last digits.
     const interval = Math.round(firingInterval(fire) * 1e6);
     groups.set(interval, [...(groups.get(interval) ?? []), id]);
@@ -2096,9 +2086,9 @@ export function stepEnemy(
         : canFire) && covers(origin, part.fire);
     return [{ armed, origin, part }];
   });
-  const primaryCovers = covers(state.position, definition.fire);
+  const primaryCovers = engagedFire && covers(state.position, definition.fire);
   const primaryArmed = canFire && primaryCovers;
-  const secondCovers = second !== undefined && covers(state.position, second);
+  const secondCovers = second !== undefined && engagedFire && covers(state.position, second);
   const secondArmed =
     canFire &&
     secondCovers &&
@@ -2118,8 +2108,8 @@ export function stepEnemy(
     if (!resumed) {
       const phases = firePhases(definition);
       if (second) {
-        primaryCooldown = phases.get(HULL_GUN)! * firingInterval(definition.fire);
-        secondCooldown = phases.get(SECOND_GUN)! * firingInterval(second);
+        // Half the shorter interval keeps an interval that is a multiple of the other apart too.
+        secondCooldown = Math.min(firingInterval(definition.fire), firingInterval(second)) / 2;
       }
       for (const { part } of mounts) {
         const value = next.hardpoints.find((value) => value.id === part.id);
@@ -2254,7 +2244,6 @@ export function stepEnemy(
   const hullClockRuns =
     second !== undefined &&
     next.firePhasesInitialized === true &&
-    engagedFire &&
     !waiting &&
     (primaryCovers || secondCovers);
   const primaryFires = primaryArmed && (!waiting || due(primaryCooldown));

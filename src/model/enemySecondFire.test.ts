@@ -79,7 +79,7 @@ it("fires the Multi-Laser from Art's prow port and the Rapid Missile from the la
 });
 
 it.each(["interceptor", "retaliator"] as const)(
-  "opens fire with the %s's first weapon, then the second half its interval later",
+  "opens fire with one of the %s's two ready weapons, then the other",
   (archetype) => {
     const craft = enemyDefinition(6, archetype, `opening:${archetype}`);
     let state: EnemyState = {
@@ -91,7 +91,7 @@ it.each(["interceptor", "retaliator"] as const)(
       engaged: true,
     };
     const first = new Map<string, number>();
-    for (let frame = 0; frame < 300; frame++) {
+    for (let frame = 0; frame < 120; frame++) {
       state = { ...state, facing: { x: 1, y: 0 }, position: { x: -150, y: 0 } };
       const { fire, state: next } = stepEnemy(craft, context(state), state);
       for (const { weapon } of fire) {
@@ -100,7 +100,7 @@ it.each(["interceptor", "retaliator"] as const)(
       state = next;
     }
     expect(first.get(craft.fire.weapon)).toBe(0);
-    const apart = craft.secondFire!.interval / 2;
+    const apart = Math.min(craft.fire.interval, craft.secondFire!.interval) / 2;
     expect(Math.abs(first.get(craft.secondFire!.weapon)! - apart)).toBeLessThanOrEqual(1 / 60);
   },
 );
@@ -177,13 +177,19 @@ it("fires the interceptor's Laser through its Phaser's aim line and beam, never 
   const lasers = shots.filter(({ weapon }) => weapon === "laser");
   const phasers = shots.filter(({ weapon }) => weapon === "phaser");
   expect(phasers.length).toBeGreaterThan(3);
-  const during = phasers.filter((phaser) =>
+  // While it fights on: a loop pauses its clocks.
+  const steady = phasers.filter(
+    ({ seconds }) =>
+      !looping.some((at) => at > seconds && at <= seconds + craft.fire.interval + 1 / 60),
+  );
+  expect(steady.length).toBeGreaterThan(0);
+  const during = steady.filter((phaser) =>
     lasers.some(
       ({ seconds }) =>
         seconds > phaser.seconds && seconds <= phaser.seconds + craft.fire.interval + 1 / 60,
     ),
   );
-  expect(during.length).toBeGreaterThan(phasers.length / 2);
+  expect(during.length).toBeGreaterThan(steady.length / 2);
   expect(looping.length).toBeGreaterThan(0);
   expect(shots.filter(({ seconds }) => looping.includes(seconds))).toEqual([]);
 });

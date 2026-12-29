@@ -300,7 +300,13 @@ describe("platform", () => {
     const shots: { at: number; hardpoint: string | null }[] = [];
     for (let step = 0; step < seconds * 60; step++) {
       const result = stepEnemy(definition, context(state, away), state);
+      const volleys = new Set<string | null>();
       for (const shot of result.fire) {
+        // One entry a volley: a Scattershot's pellets leave a little apart.
+        if (volleys.has(shot.hardpointId)) {
+          continue;
+        }
+        volleys.add(shot.hardpointId);
         shots.push({ at: step / 60 + shot.delay, hardpoint: shot.hardpointId });
       }
       expect(result.velocity).toEqual({ x: 0, y: 0 });
