@@ -323,7 +323,7 @@ describe("Phantom flight chatter", () => {
     initial.talk.step(0.01, null, calm);
     expect(initial.talk.showing?.line).toMatchObject({
       speaker: "ada",
-      text: "Archie, stand down. This is over.",
+      text: "Archie, stop. It's over.",
     });
     expect(pending).toEqual(["flagshipSurrender"]);
 
@@ -2356,12 +2356,14 @@ describe("Use copy resolution", () => {
     run.topicExitAction()();
     expect(run.line).toMatchObject({
       speaker: "Wick",
-      text: "They keep getting lost. It must be Archie's drones. Everyone is scared to fly.",
+      text: "They keep getting lost. It must be Archie's drones. Everyone's scared to fly.",
     });
     run.advance();
-    expect(run.line?.text).toBe("Without the beacons, the bright spiral is easy to get lost in.");
+    expect(run.line?.text).toBe(
+      "See that bright spiral? It's easy to get lost there without beacons.",
+    );
     run.advance();
-    expect(run.line?.text).toBe("I'll look at the beacon.");
+    expect(run.line?.text).toBe("I'll go take a look at that beacon.");
     expect(run.choices).toEqual(arrival.choices);
     expect(run.atOutcome).toBe(true);
     run.previous();
@@ -2435,7 +2437,9 @@ describe("Use copy resolution", () => {
     const first = interactionCopy(3, { ...panel, context: "holodiskLead" });
     const last = interactionCopy(3, { ...panel, context: "holodiskLeadSong" });
     expect(first.lines.length + last.lines.length).toBe(4);
-    expect(first.lines[0]?.text).toBe("You listened when we needed help. Now listen to us.");
+    expect(first.lines[0]?.text).toBe(
+      "You heard us when we needed help. Now we have a song for you.",
+    );
     expect(last.lines[0]?.text).toContain("A shining disk");
   });
   it("preserves authored item spans through renamed, sliced and conditional story copies", () => {

@@ -318,8 +318,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     lines: [
       line(
         "astra",
-        "A station! Come close and tap {use} to dock.",
-        "A station! Come close and press E to dock.",
+        "A station! Fly closer and tap {use} to dock.",
+        "A station! Fly closer and press E to dock.",
       ),
       happy("ada", "Shopping in space!"),
     ],
@@ -345,8 +345,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     { priority: "warning", repeat: "flight", trigger: { kind: "drones" } },
     [
       [line("astra", "Drones ahead."), line("ada", "I see them.")],
-      [line("astra", "Drones, coming our way."), line("ada", "Stay close, Penny.")],
-      [line("ada", "Drones!"), line("astra", "Shield's ready. Steady aim.")],
+      [line("astra", "Drones coming our way."), line("ada", "Stay close, Penny.")],
+      [line("ada", "Drones!"), line("astra", "Shield's ready. Hold your aim steady.")],
       [line("astra", "Incoming drones."), upset("penny", "Grr...")],
       [line("astra", "Here they come."), line("ada", "We can handle this.")],
     ],
@@ -370,18 +370,18 @@ export const CONVERSATIONS: readonly Conversation[] = [
       [line("ada", "That ship is huge!"), line("astra", "Keep moving. It has a lot of guns.")],
       [line("ada", "Look at the size of that!"), line("astra", "Stay clear of its fire.")],
       [
-        line("astra", "A capital ship. Its hull can take a lot of damage."),
+        line("astra", "That's a capital ship. It'll take a lot of hits."),
         line("ada", "Then I’ll keep moving."),
       ],
     ],
   ),
   // Penny's line is always the same, so players learn it.
   ...pool("penny", { priority: "penny", repeat: "never", trigger: { kind: "penny" } }, [
-    [WOOF, happy("ada", "Penny, did you sense something, girl?")],
+    [WOOF, happy("ada", "What did you find, girl?")],
     [WOOF, line("ada", "What is it, Penny? Something out there?")],
     [WOOF, happy("ada", "Your nose is never wrong. Let's look around.")],
     [WOOF, happy("ada", "Okay, okay! I'll find it.")],
-    [WOOF, line("ada", "Ears up! Astra, Penny found something.")],
+    [WOOF, line("ada", "Look at those ears! Astra, Penny found something.")],
   ]),
   ...pool("reaction:mapped", { priority: "lore", repeat: "always", trigger: { kind: "mapped" } }, [
     [line("astra", "New place mapped."), happy("ada", "Our map is growing!")],
@@ -407,8 +407,14 @@ export const CONVERSATIONS: readonly Conversation[] = [
         line("astra", "A station. Shops, jobs and friendly faces."),
         happy("ada", "Let's say hello."),
       ],
-      [line("astra", "Station on the map. A good place to rest."), happy("ada", "And to shop!")],
-      [happy("ada", "Look, a station!"), line("astra", "Mapped. Come close and we can dock.")],
+      [
+        line("astra", "I've marked the station. It's a good place to rest."),
+        happy("ada", "And to shop!"),
+      ],
+      [
+        happy("ada", "Look, a station!"),
+        line("astra", "It's on the map. Fly closer and we can dock."),
+      ],
       [
         line("astra", "Another station. Someone always has a job for us."),
         happy("ada", "I like helping."),
@@ -419,7 +425,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
     "reaction:return",
     { priority: "lore", repeat: "flight", trigger: { kind: "stationReturn" } },
     [
-      [line("astra", "Our station again."), happy("ada", "It feels like a second home.")],
+      [line("astra", "There's our station!"), happy("ada", "It feels like a second home.")],
       [line("ada", "I wonder what jobs they have today."), line("astra", "Let's dock and see.")],
       [
         line("astra", "Welcome back, Navigator. The dock is waiting."),
@@ -512,7 +518,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "quiet:1:tail",
     lines: [
-      line("astra", "Penny's tail is wagging at my console lights."),
+      line("astra", "Penny's wagging her tail at my console lights."),
       happy("ada", "She thinks you're fun."),
     ],
     priority: "lore",
@@ -533,8 +539,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "arrival:2",
     lines: [
-      line("astra", "Cartwheel. I remember the noise of this place."),
-      happy("ada", "Noisy is good. Busy means people."),
+      line("astra", "Cartwheel. I remember how noisy it is here."),
+      happy("ada", "Good! Noisy means people."),
     ],
     priority: "lore",
     repeat: "never",
@@ -555,7 +561,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
     id: "quiet:2:notice",
     lines: [
       line("astra", "I used to rush everywhere. With you, I notice more."),
-      happy("ada", "That's what exploring is for."),
+      happy("ada", "I like having time to look around."),
     ],
     priority: "lore",
     repeat: "never",
@@ -565,8 +571,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     eligibility: { maxHolodisks: 5 },
     id: "quiet:2:whole",
     lines: [
-      line("astra", "Almost whole. I'm a little scared of that."),
-      line("ada", "We'll do it together."),
+      line("astra", "I'm almost whole again. That scares me a little."),
+      line("ada", "We'll get there together."),
     ],
     priority: "lore",
     repeat: "never",
@@ -576,7 +582,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "arrival:3",
     lines: [
-      line("astra", "Whirlpool. I'm sure of my course now, Navigator."),
+      line("astra", "Whirlpool. I know the way now, Navigator."),
       happy("ada", "You sound more like yourself."),
     ],
     priority: "lore",
@@ -614,7 +620,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "current:first",
     lines: [
-      line("astra", "A space current. Ride it for speed, or push across it."),
+      line("astra", "A space current. Ride it to pick up speed, or push across it."),
       happy("ada", "Like a river in space!"),
     ],
     priority: "lore",
@@ -642,8 +648,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     id: "meeting:4:avi",
     lines: [
       line("ada", "Who's that ahead?"),
-      line("astra", "An Avi. They wait and watch before they move. That's Elder Loom."),
-      line("astra", "The young Avi pilots learn their channels from Elder Loom."),
+      line("astra", "That's Elder Loom, an Avi. The Avi wait and watch before they move."),
+      line("astra", "Elder Loom teaches young Avi pilots to fly the channels."),
     ],
     priority: "lore",
     repeat: "never",
@@ -800,7 +806,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "job:towAttached",
     lines: [
-      line("astra", "Tow line attached. We'll be slow and heavy."),
+      line("astra", "Tow line's attached. We'll fly slower with the extra weight."),
       happy("ada", "Hold on, we've got you!"),
     ],
     priority: "lore",
@@ -871,7 +877,7 @@ export const SUNFLOWER_APPROACH_COPY = {
 /** What "2.miner" goes on to say when the talk charts Outrigger Carrier. */
 export const MINER_CARRIER_LINES: readonly InteractionLine[] = [
   { speaker: "Mica", text: "Drones took over one of our ore fields. They have a carrier." },
-  { speaker: "Ada", text: "That's not fair. I'll go and see." },
+  { speaker: "Ada", text: "They can't just take it! I'll go have a look." },
   { speaker: "Mica", text: "Then you'll want company too. I'll meet you there." },
 ];
 
@@ -889,7 +895,7 @@ const FREED_CONVERSATION: InteractionCopy = {
     },
     {
       speaker: "Ada",
-      text: "I'll look. Then I'll bring you their coordinates.",
+      text: "I will. I'll bring you their coordinates.",
     },
   ],
   party: "Marlo",
@@ -912,7 +918,7 @@ const FREED_CONVERSATION: InteractionCopy = {
       lines: [
         {
           speaker: "Marlo",
-          text: "Familiar voices and finding places I haven't seen before. The young ones learn our routes from us.",
+          text: "Hearing voices I know. Finding new places, too. We teach the young ones the way.",
         },
       ],
       returnTo: "topics",
@@ -984,15 +990,15 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         id: "repairs",
         speaker: "Rivet",
-        text: "Now we can repair the growers' equipment.",
+        text: "Just what we need to fix the growers' equipment!",
       },
       {
         speaker: "Ada",
-        text: "And the salvagers will contact the growers for food.",
+        text: "And the salvagers are going to ask the growers for food.",
       },
       {
         speaker: "Rivet",
-        text: "We'll arrange the next exchange ourselves. Thank you for introducing us!",
+        text: "We can set up the next trade ourselves. Thanks for introducing us!",
       },
     ],
     party: "Rivet",
@@ -1004,7 +1010,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Rivet",
-            text: "Not for this repair. We can arrange the next exchange ourselves.",
+            text: "We're all set for this repair. We'll handle the next trade.",
           },
         ],
         returnTo: "topics",
@@ -1017,13 +1023,13 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       ...authoredDialogue(
         "The ",
         { icon: "cargo", text: "food" },
-        " is aboard. Let's take it to the workshop.",
+        "'s aboard. Next stop, the workshop.",
       ),
     },
     lines: [
       {
         speaker: "Clover",
-        text: "A visitor! We grow food here, but our equipment needs repairs.",
+        text: "Oh, a visitor! Welcome! We grow food here, but our equipment's broken.",
       },
       {
         id: "ask-for-help",
@@ -1033,14 +1039,18 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         speaker: "Clover",
         ...authoredDialogue(
-          "There's a workshop out here somewhere. Would you take them some ",
+          "There's a workshop out here somewhere. Could you take them some ",
           { icon: "cargo", text: "food" },
           " and ask for help?",
         ),
       },
       {
         speaker: "Ada",
-        ...authoredDialogue("I'll take the ", { icon: "cargo", text: "food" }, " and ask."),
+        ...authoredDialogue(
+          "Sure! I'll ask when I drop off the ",
+          { icon: "cargo", text: "food" },
+          ".",
+        ),
       },
     ],
     party: "Clover",
@@ -1052,7 +1062,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Clover",
-            text: "Help with the equipment. We could grow more if it worked.",
+            text: "Someone to fix our equipment. We could grow so much more!",
           },
         ],
         returnTo: "topics",
@@ -1063,7 +1073,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Clover",
-            text: "We haven't spoken much with the other outposts.",
+            text: "Not really. We hardly ever talk to the other outposts.",
           },
         ],
         returnTo: "topics",
@@ -1102,27 +1112,23 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
   "1.salvager": {
     end: {
       speaker: "Astra",
-      ...authoredDialogue(
-        "The ",
-        { icon: "cargo", text: "spare parts" },
-        " are aboard. Let's take them to the workshop.",
-      ),
+      ...authoredDialogue({ icon: "cargo", text: "Spare parts" }, " aboard. Back to the workshop!"),
     },
     lines: [
       {
         speaker: "Ada",
         ...authoredDialogue(
-          "The workshop sent this ",
+          "This ",
           { icon: "cargo", text: "tool kit" },
-          ". They need ",
+          "'s from the workshop. Got any ",
           { icon: "cargo", text: "spare parts" },
-          ".",
+          " for them?",
         ),
       },
       {
         id: "spare-parts",
         speaker: "Patch",
-        text: "Useful tools! We have parts to spare, but our food is running low.",
+        text: "We can use these! We've got plenty of parts. It's food we're short on.",
       },
       {
         speaker: "Ada",
@@ -1137,7 +1143,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         ...authoredDialogue(
           "Take these ",
           { icon: "cargo", text: "parts" },
-          " to the workshop. We'll contact the growers.",
+          " to the workshop. We'll get in touch with the growers.",
         ),
       },
     ],
@@ -1150,18 +1156,18 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Patch",
-            text: "Things people have lost or left behind. Plenty can be used again.",
+            text: "Things people lose or leave behind. A lot of it still works.",
           },
         ],
         returnTo: "topics",
       },
       {
         id: "food-contact",
-        label: "Who will ask for food?",
+        label: "Who'll ask for food?",
         lines: [
           {
             speaker: "Patch",
-            text: "We will. You've shown us who to ask.",
+            text: "We will. Thanks for telling us where to go!",
           },
         ],
         returnTo: "topics",
@@ -1172,23 +1178,24 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     end: {
       speaker: "Astra",
       ...authoredDialogue(
-        "The ",
+        "We've got the ",
         { icon: "cargo", text: "tool kit" },
-        " is aboard. Let's take it to the salvagers.",
+        ". Let's take it to the salvagers.",
       ),
     },
     lines: [
       {
         speaker: "Ada",
         ...authoredDialogue(
-          { icon: "cargo", text: "Food" },
-          " from the growers. Their equipment needs repairs.",
+          "The growers sent you some ",
+          { icon: "cargo", text: "food" },
+          ". Could you fix their equipment?",
         ),
       },
       {
         id: "repair",
         speaker: "Rivet",
-        text: "We can repair it. We're short of parts, though.",
+        text: "We can. We're short on parts, though.",
       },
       {
         speaker: "Ada",
@@ -1223,7 +1230,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Rivet",
-            text: "Useful tools for them, spare parts for us.",
+            text: "They can use the tools. We could use the parts.",
           },
         ],
         returnTo: "topics",
@@ -1247,7 +1254,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Jasper",
-        text: "We are staying.",
+        text: "We're staying right here.",
       },
     ],
     party: "Jasper",
@@ -1259,7 +1266,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Ada",
-            text: "Room to dock and company on the approach.",
+            text: "Room to dock. And someone to fly in with.",
           },
         ],
         returnTo: "topics",
@@ -1270,7 +1277,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Quartz",
-        text: "Welcome. Independent miners bring ore here for transport.",
+        text: "Welcome! Independent miners bring us their ore. We ship it out.",
       },
       {
         id: "find-ore",
@@ -1280,9 +1287,9 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         speaker: "Quartz",
         ...authoredDialogue(
-          "Shoot asteroids and collect the ",
+          "Shoot asteroids, collect the ",
           { icon: "ore", text: "ore" },
-          " they release. Bring it here to deposit it.",
+          " that breaks loose and deposit it here.",
         ),
       },
       {
@@ -1291,7 +1298,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Quartz",
-        text: "Partial loads count, and you can travel back when you're out of danger.",
+        text: "Yes, any amount counts. You can travel back once you're safe.",
       },
     ],
     party: "Quartz",
@@ -1303,7 +1310,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Yes. Above twenty percent shield, recharge needs ore.",
+            text: "Yes. I need ore to recharge the shield past ten percent.",
           },
         ],
         returnTo: "topics",
@@ -1314,16 +1321,16 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Ada",
-        text: "That pilot keeps blocking you. Does it happen often?",
+        text: "Does that pilot get in your way a lot?",
       },
       {
         id: "mica-explains",
         speaker: "Mica",
-        text: "It keeps happening. I've started waiting until they're gone.",
+        text: "A lot. I've started waiting until they're gone.",
       },
       {
         speaker: "Ada",
-        text: "Would you like company next time?",
+        text: "Want me to come with you?",
       },
       {
         speaker: "Mica",
@@ -1335,7 +1342,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topics: [
       {
         id: "docking-help",
-        label: "Do you need docking help?",
+        label: "Need help docking?",
         lines: [
           {
             speaker: "Mica",
@@ -1350,7 +1357,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Mica",
-            text: "Company on the approach. Stay nearby.",
+            text: "Stay close while I fly in.",
           },
         ],
         returnTo: "topics",
@@ -1370,11 +1377,11 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Ada",
-        text: "Mica would like company next time. Will you come?",
+        text: "Mica wants some company next time. Will you come too?",
       },
       {
         speaker: "Opal",
-        text: "I'll come in with you. We can make room and stay nearby.",
+        text: "I'll fly in with you. We can make room and stay close.",
       },
     ],
     party: "Opal",
@@ -1397,7 +1404,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Opal",
-            text: "Come in together. Make room and stay nearby.",
+            text: "We'll fly in together, make room and stay close.",
           },
         ],
         returnTo: "topics",
@@ -1408,16 +1415,16 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Whale family",
-        text: "Have you seen someone traveling alone? We've been searching.",
+        text: "Have you seen a whale traveling alone? We've been looking everywhere.",
       },
       {
         id: "marlo-news",
         speaker: "Ada",
-        text: "Marlo was stuck behind some rocks. I've cleared a way.",
+        text: "I found Marlo trapped in some rocks. I got them out.",
       },
       {
         speaker: "Whale family",
-        text: "They're safe? Please share our coordinates so they can find us.",
+        text: "They're safe? Please give them our coordinates so they can find us.",
       },
       {
         speaker: "Ada",
@@ -1429,18 +1436,18 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topics: [
       {
         id: "missing-whale",
-        label: "Who are you seeking?",
+        label: "Who's missing?",
         lines: [
           {
             speaker: "Whale family",
-            text: "The whale traveling alone. We want to be together again.",
+            text: "Marlo. They're all alone out there. We want them back with us.",
           },
         ],
         returnTo: "topics",
       },
       {
         id: "shared-coordinates",
-        label: "What should I share?",
+        label: "What do I tell them?",
         lines: [
           {
             speaker: "Whale family",
@@ -1477,7 +1484,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Marlo",
-        text: "Yes, and thank you. The rocks closed in around me, and I couldn't swim out.",
+        text: "I can! Thanks for getting me out. The rocks closed in and I was stuck.",
       },
       ...FREED_CONVERSATION.lines,
     ],
@@ -1486,18 +1493,18 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Whale family",
-        text: "You listened when we needed help. Now listen to us.",
+        text: "You heard us when we needed help. Now we have a song for you.",
       },
       {
         speaker: "Ada",
-        text: "What can you hear?",
+        text: "Where does it lead?",
       },
       {
         speaker: "Whale family",
         ...authoredDialogue(
-          "A ",
+          "To a ",
           { icon: "holodisk", text: "shining disk" },
-          " drifts on the current ahead. Drones guard it. Follow our song.",
+          " drifting in the current ahead. Drones guard it. Follow our song.",
         ),
       },
       {
@@ -1524,7 +1531,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Whale family",
-            text: "Drones guard it. Take care on your way.",
+            text: "Yes, by drones. Be careful.",
           },
         ],
         returnTo: "topics",
@@ -1535,18 +1542,18 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Whale family",
-        text: "You listened when we needed help. Now listen to us.",
+        text: "You heard us when we needed help. Now we have a song for you.",
       },
       {
         speaker: "Ada",
-        text: "What can you hear?",
+        text: "Where does it lead?",
       },
       {
         speaker: "Whale family",
         ...authoredDialogue(
-          "A ",
+          "To a ",
           { icon: "holodisk", text: "shining disk" },
-          " drifts on the current ahead. Drones guard it. Follow our song.",
+          " drifting in the current ahead. Drones guard it. Follow our song.",
         ),
       },
       {
@@ -1575,7 +1582,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Whale family",
-            text: "Drones guard it. Take care on your way.",
+            text: "Yes, by drones. Be careful.",
           },
         ],
         returnTo: "topics",
@@ -1591,7 +1598,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         id: "marlo-reacts",
         speaker: "Marlo",
-        text: "You found my family! Now I know where to go.",
+        text: "You found them! Now I know which way to swim.",
       },
       {
         speaker: "Ada",
@@ -1599,7 +1606,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Marlo",
-        text: "Thank you for listening.",
+        text: "I'm glad you heard me. Thank you.",
       },
     ],
     party: "Marlo",
@@ -1642,7 +1649,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Marlo",
-        text: "Yes, and I'd like to get through. Could you help clear a way?",
+        text: "I can. Could you help me get through, please?",
       },
       {
         speaker: "Ada",
@@ -1654,11 +1661,11 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topics: [
       {
         id: "travel-routes",
-        label: "Where do you travel?",
+        label: "Where do you go?",
         lines: [
           {
             speaker: "Marlo",
-            text: "We travel through space together. There are places we visit and currents we follow.",
+            text: "We follow the currents through space. We have places we like to visit together.",
           },
         ],
         returnTo: "topics",
@@ -1669,7 +1676,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Marlo",
-            text: "These rocks block my way. Clear them so I can move again.",
+            text: "Yes. If you clear these rocks, I can swim out.",
           },
         ],
         returnTo: "topics",
@@ -1689,7 +1696,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Marlo",
-        text: "Yes, and I'd like to get through. Could you help clear a way?",
+        text: "I can. Could you help me get through, please?",
       },
       {
         speaker: "Ada",
@@ -1701,11 +1708,11 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topics: [
       {
         id: "travel-routes",
-        label: "Where do you travel?",
+        label: "Where do you go?",
         lines: [
           {
             speaker: "Marlo",
-            text: "We travel through space together. There are places we visit and currents we follow.",
+            text: "We follow the currents through space. We have places we like to visit together.",
           },
         ],
         returnTo: "topics",
@@ -1716,7 +1723,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Marlo",
-            text: "These rocks block my way. Clear them so I can move again.",
+            text: "Yes. If you clear these rocks, I can swim out.",
           },
         ],
         returnTo: "topics",
@@ -1727,12 +1734,12 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Astra",
-        text: "Ore deposited at the hub. Partial loads count.",
+        text: "We've deposited the ore at the hub. Even a small load counts.",
       },
       {
         id: "shield-ore",
         speaker: "Ada",
-        text: "Let's keep ore for your shield too.",
+        text: "Let's save some ore for your shield too.",
       },
     ],
     party: "Astra",
@@ -1744,7 +1751,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Above twenty percent shield, recharge needs ore. Without ore, it won't charge higher.",
+            text: "Without ore, my shield can only recharge up to ten percent.",
           },
         ],
         returnTo: "topics",
@@ -1755,7 +1762,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Fifteen seconds after our last hit. Keep ore for recharge above twenty percent.",
+            text: "Fifteen seconds after our last hit. Save ore to get past ten percent.",
           },
         ],
         returnTo: "topics",

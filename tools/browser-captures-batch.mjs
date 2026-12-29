@@ -5815,7 +5815,7 @@ export function batchCaptures(ctx) {
       await page.locator('[data-dialog="conversation"][data-topic-page]').waitFor();
       assert.match(
         await card.locator(".ada-story-paragraph").first().textContent(),
-        /^A visitor! We grow food here/u,
+        /^Oh, a visitor! Welcome! We grow food here/u,
         "The card opens on Clover's greeting",
       );
       const next = card.getByRole("button", { exact: true, name: CONTENT.labels.next });

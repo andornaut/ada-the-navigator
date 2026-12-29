@@ -323,7 +323,7 @@ describe("new galaxy announcement", () => {
     expect(saved.state.announceGalaxy).toBe(true);
     saved.continueGame();
     expect(saved.storyView?.page.id).toBe("opening");
-    expect(welcome(saved)).toBe("Welcome aboard, Navigator. A new galaxy is ready.");
+    expect(welcome(saved)).toBe("Welcome aboard, Navigator. We can jump to a new galaxy.");
     expect(saved.state.announceGalaxy).toBe(false);
     expect(welcome(saved)).toBe("Welcome aboard, Navigator.");
   });

@@ -619,7 +619,7 @@ describe("story and persistence", () => {
     model.interact();
     expect(model.state.dialogue).toMatchObject({
       context: "grower",
-      text: expect.stringContaining("Would you take them some food and ask for help?"),
+      text: expect.stringContaining("Could you take them some food and ask for help?"),
     });
     const receipts = model.state.flight!.taskGuidance;
     expect(receipts?.completed).toContainEqual({ object: "growers", task: "story:1" });

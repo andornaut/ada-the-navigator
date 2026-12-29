@@ -22,7 +22,7 @@ type Exchanges = Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
 const unseen: Exchanges = {
   1: [
     exchange(
-      "There's a strange waypoint on our map. Something is growing there, I think.",
+      "There's a strange waypoint on our map. I think something's growing there.",
       "Growing? In space? Let's go and see!",
       "happy",
     ),
@@ -46,22 +46,22 @@ const unseen: Exchanges = {
   ],
   3: [
     exchange(
-      "I hear one long, low note, over and over. I've marked where it starts.",
+      "One long, low note, over and over. I've marked where it's coming from.",
       "It sounds sad. Let's find out who it is.",
     ),
     exchange(
-      "The currents carry a song from this spot. It never moves.",
+      "The currents keep carrying a song from the same spot.",
       "Maybe someone's stuck. Let's go!",
     ),
   ],
   4: [
     exchange(
-      "Someone out there is flying the same slow line, again and again. I've marked it.",
+      "Someone keeps flying the same slow path. I've marked it.",
       "Like practicing a song. Let's go and watch!",
       "happy",
     ),
     exchange(
-      "A strange waypoint, Navigator. Everything near it moves very slowly and carefully.",
+      "Odd waypoint, Navigator. Everything nearby moves slowly and carefully.",
       "Then we'll go carefully, too.",
     ),
   ],
@@ -77,11 +77,11 @@ const unseen: Exchanges = {
   ],
   6: [
     exchange(
-      "Drones are circling one spot and not leaving. I've marked it. Be careful.",
+      "Drones keep circling the same spot. I've marked it. Be careful.",
       "They're guarding something. Let's find out what.",
     ),
     exchange(
-      "A faint call for help, Navigator. Something is blocking the rest of it.",
+      "A faint call for help. Something's blocking the rest of it.",
       "Then we'll go to them.",
     ),
   ],
@@ -117,7 +117,7 @@ const seen: Exchanges = {
       "Me too. Let's go back.",
     ),
     exchange(
-      "The whale we saw has rocks on every side, Navigator.",
+      "That whale we saw is surrounded by rocks, Navigator.",
       "Then they can't get out! Let's help.",
     ),
   ],

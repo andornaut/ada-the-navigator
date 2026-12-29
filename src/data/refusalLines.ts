@@ -14,18 +14,18 @@ export const REFUSAL_LINES = {
   danger: [
     "They're still on us. Let's deal with them first.",
     "Drones on our tail. Lose them or take them out, then we'll stop.",
-    "Let's clear these attackers before we stop.",
+    "Let's shake these attackers before we stop.",
     "Break away from the fight first. Then we can stop.",
   ],
   /** Required guards still near the place. */
   guarded: [
-    "Those guards won't let us near. Let's clear them first.",
+    "Those guards won't let us through. Let's take them out first.",
     "The guards are still out there. Let's deal with them, then dock.",
   ],
   /** A locked galaxy on the galaxy map. */
-  locked: ["My memory of that galaxy isn't back yet. Let's keep helping here."],
+  locked: ["I still can't remember that galaxy. Let's keep helping here."],
   /** A locked galaxy that a visit home unlocks. */
-  lockedHome: ["My memory of that galaxy isn't back yet. Let's go home to Earth first."],
+  lockedHome: ["I still can't remember that galaxy. Let's go home to Earth first."],
   /** Outside Talk range. */
   range: ["We're a bit far out. Let's fly closer.", "Closer, Ada. We're not in range yet."],
   /** Travel here while towing. */

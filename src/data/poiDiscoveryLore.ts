@@ -79,13 +79,13 @@ const APPROACH_COPY: Readonly<Record<PoiApproachKind, readonly ConversationLine[
 const AMBIENT_COPY = {
   1: [
     [
-      "The growers have food. The workshop knows what to do with tools.",
+      "The growers have food, and the folks at the workshop can fix tools.",
       "I bet they'd get a lot done together.",
     ],
     "I wonder who fixes things when the growers' tools break.",
   ],
   2: [
-    "One haul is a lot of work before anyone even gets to the dock.",
+    "Just getting one load to the dock sounds like a lot of work.",
     "I wonder how the crews take turns when the dock gets busy.",
   ],
   3: [

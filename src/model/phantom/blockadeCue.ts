@@ -8,7 +8,7 @@ import {
 
 const recoveryLine = {
   speaker: "astra",
-  text: "Pull back and recharge if you need to. The frigate waits ahead.",
+  text: "Pull back and recharge if you need to. The frigate's up ahead.",
 } as const;
 
 /** Uses the nonmodal box's ordinary warning priority and first-showing receipt. */

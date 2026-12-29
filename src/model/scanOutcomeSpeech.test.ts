@@ -81,7 +81,7 @@ it("speaks the committed wreck recovery once and keeps repeat Scan feedback", ()
   talk.scanOutcome(recovery);
   expect(talk.showing?.line).toEqual({
     speaker: "astra",
-    text: "I recovered supplies from the wreck.",
+    text: "I got some supplies out of the wreck.",
   });
   talk.advance();
   step(talk);

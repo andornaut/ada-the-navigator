@@ -84,7 +84,7 @@ function acceptCourier(model: GameModel, approach: "escort" | "scout"): HeldActi
       { id: "skip", label: "Not now" },
     ],
     context: "activity:courier",
-    text: "Drones patrol the way to the outpost. How should we get past them?",
+    text: "Drones patrol the way to the settlement. How should we get past them?",
   });
   model.choose(approach);
   expect(model.state.dialogue).toBeNull();

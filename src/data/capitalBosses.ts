@@ -57,7 +57,7 @@ export const CARTWHEEL_CLAIM = {
 export const CARTWHEEL_CLAIM_CUES = {
   approach: {
     speaker: "captainClaim",
-    text: "This field is under fleet claim. Miners, clear the area.",
+    text: "This field belongs to the fleet. Miners, clear the area.",
   },
   resolved: {
     speaker: "astra",
@@ -73,12 +73,12 @@ interface ClaimAllyLine extends ConversationLine {
 /** What the allies of the Captain Claim fight say as they arrive, and with Ada before they leave. */
 export const CLAIM_ALLY_COPY = {
   arrival: [
-    { speaker: "miner", text: "You offered me company, Ada. Here's yours." },
+    { speaker: "miner", text: "You offered to fly with me, Ada. Now it's my turn." },
     { speaker: "pip", text: "Me too! And I flew carefully this time.", withPip: true },
   ],
   farewell: [
     { speaker: "ada", text: "We did it! Thanks for coming with me." },
-    { speaker: "miner", text: "It's easier with friends beside you." },
+    { speaker: "miner", text: "I'm glad we could fly together." },
     { speaker: "pip", text: "And I didn't bump into anything! Not even once!", withPip: true },
     { speaker: "ada", text: "That was great flying, Pip.", withPip: true },
     { speaker: "miner", text: "If you need company again, Ada, just call." },
@@ -111,6 +111,6 @@ export const WHIRLPOOL_BOSS_CUES = {
   },
   resolved: {
     speaker: "astra",
-    text: "Sounder's out of the way. The disk is where the family said it would be.",
+    text: "Sounder's out of the way. The disk's right where the family said it was.",
   },
 } as const satisfies Record<string, ConversationLine>;

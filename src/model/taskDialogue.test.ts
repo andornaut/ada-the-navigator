@@ -32,7 +32,7 @@ describe("task dialogue decoration", () => {
       spans(
         taskPanelInlineText(1, {
           context: "activity:growers",
-          text: "Fresh food for the station traders. Would you carry it?\n\n150 Stardust",
+          text: "Could you take this fresh food to the traders at the station?\n\n150 Stardust",
         }),
       ),
     ).toEqual([

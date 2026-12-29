@@ -159,7 +159,7 @@ export const JOB_POOL: Readonly<
 /** Astra's lore lines after a job completes, one unseen line per job, for each built galaxy. */
 export const JOB_LORE: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
   1: [
-    "Some nebulae are where new stars get their start.",
+    "New stars are born inside some nebulae.",
     "The growers trade seeds the way some people trade stories.",
   ],
   2: [
@@ -167,16 +167,16 @@ export const JOB_LORE: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>
     "Miners name their drills. I'd like a name for my drive.",
   ],
   3: [
-    "Whales sing to map the currents. We are both mapmakers.",
+    "Whales sing to map the currents. We're both mapmakers, then.",
     "Currents carry seeds, rocks and songs from one side of Whirlpool to the other.",
   ],
   4: [
-    "We see Needle from its edge, like a plate held sideways.",
-    "The Avi say a channel is learned, not won.",
+    "We see Needle edge-on, like a plate held sideways.",
+    "The Avi say you learn a channel. You don't win it.",
   ],
   5: [
     "Andromeda is so bright that people on Earth can see it without a telescope.",
-    "A beacon only helps if it tells the truth about where it is.",
+    "A beacon's no help if it gives you the wrong location.",
   ],
   6: ["Not every traveler here chose to stay.", "A light on the map can mean a way home."],
 };

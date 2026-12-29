@@ -252,7 +252,7 @@ describe("Phantom full route", () => {
       }
       expect(model.conversation).toMatchObject({ speaker, text });
     };
-    hear("ada", "Archie, stand down. This is over.");
+    hear("ada", "Archie, stop. It's over.");
     expect(model.state.dialogue).toBeNull();
     expect(model.state.flight?.phantom?.chatter).toContain("flagshipSurrender");
     // Saves load with the flagship's hull above its maximum or its surrender at another threshold.

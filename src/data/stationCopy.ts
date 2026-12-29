@@ -85,17 +85,17 @@ export const STATION_KEEPER_COPY = {
   board: {
     jobs: [
       "If you have time, take a look at the job board.",
-      "Someone on the board could use a pilot who knows the area.",
+      "There's a job on the board for a pilot who knows the area.",
     ],
     projects: [
-      "Have a look at what we're building on the project board.",
+      "Check the project board to see what we're building.",
       "If you're staying a while, come see what we're funding.",
     ],
   },
   /** The keeper's line when a docking sells charts (gameplay/quests.md "Chart sales"). */
   charts: {
-    one: "You charted {landmark}! Here's {amount} Stardust for that chart.",
-    several: "You've been charting! Here's {amount} Stardust for your {count} new charts.",
+    one: "A chart of {landmark}! Here's your {amount} Stardust.",
+    several: "You've been busy! Here's {amount} Stardust for your {count} new charts.",
   },
   flavor: {
     1: "We hum while we work.",
@@ -115,7 +115,7 @@ export const STATION_KEEPER_COPY = {
       "We hear about new ore seams before the charts do.",
     ],
     3: [
-      "We get used to hearing the whales from here.",
+      "You get used to hearing the whales out here.",
       "I like watching the debris go by from inside.",
     ],
     4: [
@@ -145,7 +145,7 @@ export const STATION_KEEPER_COPY = {
       "Travelers can follow the current without asking for a guide.",
     ],
     dockingBay: [
-      "We unloaded two crews at once this morning.",
+      "Two crews unloaded at once this morning.",
       "Mica has company at the dock every day now.",
     ],
     greenhouseRing: [
@@ -199,10 +199,7 @@ export const STATION_KEEPER_COPY = {
       "Word got back that you brought a stranded crew to safety.",
       "The rescue crews were glad to hear you got there in time.",
     ],
-    search: [
-      "The person who lost that item came by to thank us.",
-      "Word is Ada found what they were missing.",
-    ],
+    search: ["The owner came by to say thanks.", "I hear you tracked down a missing item."],
     survey: [
       "That survey helped us update the local chart.",
       "We've been using your survey to show pilots where to look.",

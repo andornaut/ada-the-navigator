@@ -606,7 +606,7 @@ describe("chart sales", () => {
     expect(model.state.progress[3].unsoldCharts).toEqual([whirlpool.id]);
     const greeting = model.stationGreeting!;
     expect(greeting.count).toBe(3);
-    const receipt = `You've been charting! Here's ${paid} Stardust for your 2 new charts.`;
+    const receipt = `You've been busy! Here's ${paid} Stardust for your 2 new charts.`;
     const plural = model.dockWelcome()!;
     expect(plural.line).toContain(`Come on in. ${receipt} `);
     expect(plural.line.slice(...plural.chartPayout!)).toBe(`${paid} Stardust`);
@@ -628,7 +628,7 @@ describe("chart sales", () => {
     const name = landmarkLabel(label, landmarkSites(1)[2]!);
     const singular = model.dockWelcome()!;
     expect(singular.line).toContain(
-      `Good to see you again. You charted ${name}! Here's ${price} Stardust for that chart.`,
+      `Good to see you again. A chart of ${name}! Here's your ${price} Stardust.`,
     );
     expect(singular.line.slice(...singular.chartPayout!)).toBe(`${price} Stardust`);
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(singular);

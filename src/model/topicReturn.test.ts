@@ -103,7 +103,7 @@ it("ends the spare parts on Astra's line and passes over the answered route", ()
   const pages = readStory();
   expect(pages.at(-1)).toBe("Which way will you fly?");
   choose("viaGrowers");
-  const end = "The spare parts are aboard. Let's take them to the workshop.";
+  const end = "Spare parts aboard. Back to the workshop!";
   expect([run.line, run.forwardLabel]).toMatchObject([{ speaker: "Astra", text: end }, "done"]);
   expect(model.state.progress[1].sunflowerViaGrowers).toBe(true);
 
@@ -132,7 +132,7 @@ it("moves from Loom's welcome to the practice list and returns there after the l
   choose("show");
   expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Ask for a shorter course", true]);
   expect(model.state.progress[4].needle).toMatchObject({ approach: "show", briefed: true });
-  expect(readStory().at(-1)).toBe("Four gates first. I'll take my time.");
+  expect(readStory().at(-1)).toBe("Okay. Four gates. I can take my time.");
   for (let page = 0; page < 9 && run.hasPrevious; page++) {
     run.previous();
   }

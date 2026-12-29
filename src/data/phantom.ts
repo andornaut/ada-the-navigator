@@ -49,7 +49,7 @@ export const PHANTOM_TUNING = {
 export const PHANTOM_CHAPTER: ChapterContent = {
   closing:
     "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells " +
-    "Astra, 'Nothing went the way I'd planned. It was such a good day.'",
+    "Astra, 'Not one thing went the way I planned. I had the best day.'",
   dialogue: {},
   earthTitle: "The Garden Party",
   name: "The Garden Party",
@@ -127,12 +127,12 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       {
         ...line(
           "astra",
-          "All six disks, Admiral. There are galaxies beyond these, and more beyond those.",
+          "All six disks, Admiral. See those galaxies? There are more beyond them, and more beyond those.",
         ),
         id: "show-map",
       },
-      line("archie", "No end... No one could hold all of that."),
-      line("ada", "No one has to. You could start by helping the people here."),
+      line("archie", "It just keeps going... No one could control all that."),
+      line("ada", "You don't have to. Why not start by helping the people here?"),
       line("archie", "The Blurbs' docks. My blockades cracked them. I'll start there."),
     ],
     topicExit: { label: "Show the Admiral the map", target: "show-map" },
@@ -142,7 +142,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
         lines: [
           line("astra", "Every coordinate I recovered, and routes far beyond these galaxies."),
         ],
-        question: "What is on the map?",
+        question: "What's on the map?",
         returnTo: "topics",
       },
       {
@@ -160,7 +160,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
     ],
   },
   battleAlone: {
-    lines: [line("astra", "That's his flagship. It's just us."), line("ada", "Just us is enough.")],
+    lines: [line("astra", "That's his flagship. It's just us."), line("ada", "We can do this.")],
   },
   flagshipAttack: {
     lines: [
@@ -202,7 +202,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       },
     ],
   },
-  flagshipStandDown: { lines: [line("ada", "Archie, stand down. This is over.")] },
+  flagshipStandDown: { lines: [line("ada", "Archie, stop. It's over.")] },
   flagshipSurrender: {
     lines: [
       {
@@ -214,15 +214,15 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   phantomSettlement1: {
     lines: [
       line("blurbs", "Blub! The drones are gone!"),
-      { ...line("ada", "Can everyone in the settlement come out now?"), id: "leave-homes" },
+      { ...line("ada", "Can you all come out now?"), id: "leave-homes" },
       line("blurbs", "We haven't left since the Admiral came."),
-      line("ada", "The way out is open now."),
+      line("ada", "You can get through now."),
     ],
     topicExit: { label: "Ask if they can leave", target: "leave-homes" },
     topics: [
       {
         id: "blurb-neighbors",
-        lines: [line("blurbs", "We Blurbs wobble, but we always hold together.")],
+        lines: [line("blurbs", "We do! We're Blurbs. We wobble, but we stick together.")],
         question: "Who lives here?",
         returnTo: "topics",
       },
@@ -237,16 +237,16 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   phantomSettlement2: {
     lines: [
       line("blurbs", "You broke the blockade!"),
-      { ...line("ada", "Were travelers stuck away from home?"), id: "ask-travelers" },
-      line("blurbs", "Yes. The stranded travelers can come home now."),
-      line("ada", "I hope they get home soon."),
+      { ...line("ada", "Were people stuck out there?"), id: "ask-travelers" },
+      line("blurbs", "Yes! Now they can finally come home."),
+      line("ada", "I hope they're back soon."),
     ],
     topicExit: { label: "Ask about stranded travelers", target: "ask-travelers" },
     topics: [
       {
         id: "travel-home",
-        lines: [line("blurbs", "Yes. The blockade is broken.")],
-        question: "Can travelers return?",
+        lines: [line("blurbs", "Yes! You cleared the way.")],
+        question: "Can they come back?",
         returnTo: "topics",
       },
       {
@@ -260,7 +260,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   phantomSettlement3: {
     lines: [
       line("dollop", "Thank you, Navigator."),
-      { ...line("ada", "Where is the Admiral's flagship?"), id: "find-flagship" },
+      { ...line("ada", "Where's the Admiral's flagship?"), id: "find-flagship" },
       line("dollop", "Past the dark nebula."),
       line("dollop", "We'll send word to everyone you've helped."),
     ],
@@ -268,7 +268,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
     topics: [
       {
         id: "flagship-location",
-        lines: [line("dollop", "Past the dark nebula. His flagship waits there.")],
+        lines: [line("dollop", "Just past the dark nebula. You'll find his flagship there.")],
         question: "Where should I look?",
         returnTo: "topics",
       },

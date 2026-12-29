@@ -41,10 +41,10 @@ export const NEEDLE_CHAPTER: ChapterContent = {
 function practiceComplete(next: string): InteractionCopy {
   return {
     lines: [
-      { speaker: "loom", text: "There. You learned it one gate at a time." },
+      { speaker: "loom", text: "There. Four gates, one at a time." },
       { id: "short-channel-helped", speaker: "ada", text: "The short channel helped." },
       { speaker: "loom", text: next },
-      { speaker: "ada", text: "I'll go slowly through each gate." },
+      { speaker: "ada", text: "I'll take each gate nice and slow." },
     ],
     party: "loom",
     topicExit: { label: "Talk about the Eye", target: "short-channel-helped" },
@@ -57,8 +57,8 @@ function practiceComplete(next: string): InteractionCopy {
       },
       {
         id: "safe-pace",
-        label: "Should I hurry now?",
-        lines: [{ speaker: "loom", text: "No. The channels cannot be rushed." }],
+        label: "Can I go faster?",
+        lines: [{ speaker: "loom", text: "No. Take your time through every channel." }],
         returnTo: "topics",
       },
     ],
@@ -70,7 +70,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "loom",
-        text: "Welcome to Needle, young pilot. Our channels are narrow, and they cannot be rushed.",
+        text: "Welcome to Needle, young pilot. Take your time here. Our channels are narrow.",
       },
       {
         id: "looking-for-disk",
@@ -78,7 +78,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
         ...authoredDialogue("I'm looking for a ", { icon: "holodisk", text: "shining disk" }, "."),
       },
       { speaker: "loom", text: "It drifted into the Eye, our narrowest channel." },
-      { speaker: "ada", text: "How do I reach it?" },
+      { speaker: "ada", text: "How do I get to it?" },
     ],
     party: "loom",
     topicExit: { label: "Ask about the disk", target: "looking-for-disk" },
@@ -97,7 +97,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         id: "pilot-training",
         label: "How do pilots learn?",
-        lines: [{ speaker: "loom", text: "Every pilot learns them one gate at a time." }],
+        lines: [{ speaker: "loom", text: "One gate at a time." }],
         returnTo: "topics",
       },
     ],
@@ -117,9 +117,9 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         speaker: "loom",
         ...authoredDialogue(
-          "To reach the ",
+          "Go slowly. You'll need to thread every gate to reach the ",
           { icon: "holodisk", text: "disk" },
-          " you must thread every gate, slowly.",
+          ".",
         ),
       },
       { id: "shorter-course", speaker: "ada", text: "Can I try a shorter channel first?" },
@@ -127,7 +127,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
         speaker: "loom",
         text: "Follow the green flag to the Practice Channel. That's where the first ring is.",
       },
-      { speaker: "ada", text: "Four gates first. I'll take my time." },
+      { speaker: "ada", text: "Okay. Four gates. I can take my time." },
     ],
     party: "loom",
     topicExit: { label: "Ask for a shorter course", target: "shorter-course" },
@@ -153,7 +153,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
   },
   practiceComplete: practiceComplete("The Eye is waiting."),
   practiceCompleteBobbin: practiceComplete(
-    "Two longer channels come before the Eye. The Bobbin is first.",
+    "Two longer channels to go before the Eye. First, the Bobbin.",
   ),
   practiceCompleteBraid: practiceComplete("The Braid is next. After that, the Eye."),
 };
@@ -170,11 +170,11 @@ export const NEEDLE_LEARNING = {
     bobbin: "Six rings, and you never rushed. Now find the Braid. It has eight.",
     braid: "Eight rings. You're ready, young pilot. The Eye is waiting.",
     practice:
-      "There. You learned it one gate at a time. The Bobbin is next. Six rings, far from here. " +
+      "There. Four gates, one at a time. Next, the Bobbin. Six rings, far from here. " +
       "I've marked it for you.",
   },
   drones: "Drones ahead, Navigator. They've been waiting for us.",
-  eyeComplete: "Ten gates! I did it, one at a time.",
+  eyeComplete: "I did it! One at a time, all ten gates!",
   feedback: {
     label: "Tell me how I did.",
     response: "Try the first gate. I'll tell you what I notice.",

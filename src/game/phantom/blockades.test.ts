@@ -20,7 +20,7 @@ import { scenarioStages } from "../../testing/stages.ts";
 import { drawPhantomBlockades } from "./blockades.ts";
 
 const settlement = PHANTOM_DESTINATIONS[0];
-const line = "Pull back and recharge if you need to. The frigate waits ahead.";
+const line = "Pull back and recharge if you need to. The frigate's up ahead.";
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 function launchBlockade() {

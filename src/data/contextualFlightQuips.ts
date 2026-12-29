@@ -18,7 +18,7 @@ const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
   ],
   2: [
     lines("penny", "Ruff!", "ada", "That's a rock we get to keep, Penny."),
-    lines("ada", "I could get the hang of this.", "astra", "We've got the ore aboard."),
+    lines("ada", "I could get the hang of this.", "astra", "The ore's in the hold."),
   ],
   3: [
     lines("astra", "The current’s doing some of the work.", "ada", "I could get used to this."),
@@ -26,7 +26,7 @@ const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
   ],
   4: [
     lines("ada", "I made it through all four!", "penny", "Huff."),
-    lines("astra", "Four gates clear, Navigator.", "ada", "One at a time worked."),
+    lines("astra", "Four gates clear, Navigator.", "ada", "One at a time really works!"),
   ],
   5: [
     lines("astra", "The beacon’s holding steady.", "ada", "It’s good to see it lit."),
@@ -94,10 +94,10 @@ const reactions = {
     "astra",
     "Well flown, Navigator.",
   ),
-  phantomRepair: lines("penny", "Ruff!", "ada", "One crate down. I'd help again."),
+  phantomRepair: lines("penny", "Ruff!", "ada", "That's one crate delivered. I'd do that again."),
   phantomSettlement: lines(
     "ada",
-    "On the map that's one little dot. A whole settlement lives there.",
+    "That whole settlement's just one little dot on the map.",
     "astra",
     "And now they can get home.",
   ),

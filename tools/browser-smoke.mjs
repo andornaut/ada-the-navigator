@@ -4802,7 +4802,7 @@ try {
   const back = await storyPage();
   // On to a page aboard, Astra asking Ada's name, then Skip.
   const named = CONTENT.premise.prologue.find(
-    ({ text }) => text === "What is your name, explorer?",
+    ({ text }) => text === "And what's your name, explorer?",
   );
   assert.ok(named, "Astra asks Ada's name aboard in the prologue");
   await nextTo(named.text);

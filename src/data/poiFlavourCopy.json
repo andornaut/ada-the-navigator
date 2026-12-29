@@ -19,7 +19,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "The Petal Nebula. The growers have a good eye for names."
+            "text": "The Petal Nebula. The growers sure know how to pick a name."
           },
           {
             "speaker": "astra",
@@ -32,7 +32,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Daisy Beacon. A light for the trips between outposts."
+            "text": "Daisy Beacon. Handy for finding your way between outposts."
           },
           {
             "speaker": "astra",
@@ -45,7 +45,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Bee Light. A useful name in a galaxy full of growers."
+            "text": "Bee Light. Of course there's a bee among all these growers."
           },
           {
             "speaker": "astra",
@@ -58,11 +58,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "A planter ship. Here, some of the farm work happens in flight."
+            "text": "A planter ship. They even do some of their farming in flight."
           },
           {
             "speaker": "astra",
-            "text": "The growers might know what could still be put to use."
+            "text": "I wonder which parts the growers could still use."
           }
         ]
       },
@@ -88,7 +88,7 @@
           },
           {
             "speaker": "astra",
-            "text": "A good tug makes the heavy jobs everyone's work."
+            "text": "With a tug like that, even a little ship could help move a big load."
           }
         ]
       },
@@ -110,11 +110,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Sunrise Buoy. A good place to agree where the day begins."
+            "text": "Sunrise Buoy. We could start the day here."
           },
           {
             "speaker": "astra",
-            "text": "A shared waypoint helps when crews set out from different docks."
+            "text": "If we left from different docks, we could meet here."
           }
         ]
       },
@@ -153,7 +153,7 @@
           },
           {
             "speaker": "astra",
-            "text": "I wonder how many trips a good repair gave this shuttle."
+            "text": "I wonder how many extra trips this shuttle made after its last repair."
           }
         ]
       }
@@ -216,7 +216,7 @@
       "workshop": [
         {
           "speaker": "ada",
-          "text": "A workshop! I bet the growers could use a hand from here."
+          "text": "A workshop! Maybe they can help the growers."
         },
         {
           "speaker": "ada",
@@ -262,11 +262,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "A drill ship. The crews need more than a strong hull to work out here."
+            "text": "A drill ship. A tough hull's only part of what you need out here."
           },
           {
             "speaker": "astra",
-            "text": "When equipment fails, it takes a whole crew to get mining again."
+            "text": "It takes a whole crew to get a broken drill going again."
           }
         ]
       },
@@ -275,7 +275,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Ring Light. A waypoint for a galaxy that moves a lot of cargo."
+            "text": "Ring Light. I wonder how many haulers pass this way."
           },
           {
             "speaker": "astra",
@@ -288,11 +288,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "An ore hauler. The trip to the dock is part of the work too."
+            "text": "An ore hauler. Getting the ore out is only half the job."
           },
           {
             "speaker": "astra",
-            "text": "A full hold makes a pilot plan each turn."
+            "text": "I'd plan my turns well ahead with a full hold."
           }
         ]
       },
@@ -301,11 +301,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Miner's Lamp. A light is a welcome sight after a long haul."
+            "text": "Miner's Lamp. I'd be glad to see that after a long haul."
           },
           {
             "speaker": "astra",
-            "text": "A marker like this can help a crew agree where to meet."
+            "text": "I'd tell the crew to meet me here."
           }
         ]
       },
@@ -314,7 +314,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Ember Cloud. A fitting name for a mining galaxy."
+            "text": "Ember Cloud. Sounds about right for a mining galaxy."
           },
           {
             "speaker": "astra",
@@ -344,7 +344,7 @@
           },
           {
             "speaker": "astra",
-            "text": "Mining gets the ore out. Someone still has to make something of it."
+            "text": "I wonder what they made with all that ore."
           }
         ]
       },
@@ -366,11 +366,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Spoke Beacon. A useful reference on a route back to the hub."
+            "text": "Spoke Beacon. I'd look for that on my way back to the hub."
           },
           {
             "speaker": "astra",
-            "text": "A hauler should be able to find the turn before it needs to make it."
+            "text": "In a hauler, I'd want to see that turn coming a long way off."
           }
         ]
       },
@@ -392,11 +392,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Hub Marker. The hub gives all those mining runs somewhere to end."
+            "text": "Hub Marker. I bet a lot of mining trips end here."
           },
           {
             "speaker": "astra",
-            "text": "A shared marker helps crews take turns on the way in."
+            "text": "I wonder if the crews wait here for their turn to dock."
           }
         ]
       },
@@ -405,7 +405,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Furnace Glow. It makes sense that miners would name a cloud for their work."
+            "text": "Furnace Glow. You can tell the miners named this one."
           },
           {
             "speaker": "astra",
@@ -432,7 +432,7 @@
         },
         {
           "speaker": "astra",
-          "text": "The ship may be gone, but the miners still have routes through here."
+          "text": "The miners still fly this way, even if this ship doesn't."
         }
       ],
       "beacon": [
@@ -442,7 +442,7 @@
         },
         {
           "speaker": "astra",
-          "text": "A fixed light is useful when you're coming in with a load."
+          "text": "I'd be glad to see that light coming in with a full load."
         }
       ],
       "spentMine": [
@@ -544,7 +544,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Bubble Cloud. I can see why Whirlpool's pilots think in water."
+            "text": "Bubble Cloud. Even the clouds here remind me of the sea."
           },
           {
             "speaker": "astra",
@@ -557,7 +557,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Wave Light. A fixed point can help when the current is moving you."
+            "text": "Wave Light. I can tell how far I'm drifting if I watch that light."
           },
           {
             "speaker": "astra",
@@ -583,7 +583,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Current Marker. Useful when you need time to pick your crossing."
+            "text": "Current Marker. That gives me time to decide where to cross."
           },
           {
             "speaker": "astra",
@@ -609,11 +609,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Sunken Skimmer. A skimmer would be useful where the currents run strong."
+            "text": "Sunken Skimmer. Just the ship for a strong current."
           },
           {
             "speaker": "astra",
-            "text": "A pilot needs to know when to ride the flow and when to leave it."
+            "text": "The tricky part is knowing when to slip out of the current."
           }
         ]
       },
@@ -635,7 +635,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Driftwood Hull. I'd put that on a chart as a good place to check our course."
+            "text": "Driftwood Hull. I'd mark that as a spot to check our course."
           },
           {
             "speaker": "astra",
@@ -648,7 +648,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Old Diving Bell. A name from the water, for a wreck in space."
+            "text": "Old Diving Bell. What's a diving bell doing out in space?"
           },
           {
             "speaker": "astra",
@@ -688,7 +688,7 @@
         },
         {
           "speaker": "astra",
-          "text": "A wreck is a good point to steer by if the current carries you off course."
+          "text": "If the current pushes us off course, we can steer by that wreck."
         }
       ],
       "beacon": [
@@ -698,7 +698,7 @@
         },
         {
           "speaker": "astra",
-          "text": "A useful fixed point when the rest of the route feels like it's moving."
+          "text": "At least that light stays put when everything else seems to move."
         }
       ],
       "iceComet": [
@@ -787,11 +787,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Gate Light. A point to aim for can make the next turn clearer."
+            "text": "Gate Light. Now I know where to aim for the next turn."
           },
           {
             "speaker": "astra",
-            "text": "A learner needs the next gate more than the whole course at once."
+            "text": "When you're learning, it helps to look just one gate ahead."
           }
         ]
       },
@@ -843,7 +843,7 @@
           },
           {
             "speaker": "astra",
-            "text": "I'd pick one point to steer by until the turn is finished."
+            "text": "I'd keep my eye on that marker through the turn."
           }
         ]
       },
@@ -865,7 +865,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Stitch Beacon. A useful reference when turns come close together."
+            "text": "Stitch Beacon. Handy when one turn comes right after another."
           },
           {
             "speaker": "astra",
@@ -878,7 +878,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Pin Lamp. A small point can give a pilot a precise heading."
+            "text": "Pin Lamp. Even a tiny light can show me exactly where to aim."
           },
           {
             "speaker": "astra",
@@ -944,7 +944,7 @@
         },
         {
           "speaker": "astra",
-          "text": "A retired flight craft makes a useful point to practice a turn around."
+          "text": "I could practice flying turns around that old ship."
         }
       ],
       "beacon": [
@@ -1008,7 +1008,7 @@
         },
         {
           "speaker": "ada",
-          "text": "A braid is just one careful turn after another."
+          "text": "It's like making a braid. One careful turn, then another."
         }
       ],
       "needleEye": [
@@ -1049,7 +1049,7 @@
       },
       {
         "speaker": "ada",
-        "text": "A little Stardust. Slow and steady, like a practice gate."
+        "text": "A little Stardust. Nice and slow, like flying through a gate."
       }
     ]
   },
@@ -1060,7 +1060,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Guide Light. A useful reference on a long courier run."
+            "text": "Guide Light. I bet couriers are glad to see that on a long run."
           },
           {
             "speaker": "astra",
@@ -1073,11 +1073,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "An old mail ship. The route mattered as much as the cargo."
+            "text": "An old mail ship. No use having the mail if you can't find the stop."
           },
           {
             "speaker": "astra",
-            "text": "Every stop on a courier's chart was someone waiting."
+            "text": "Someone was waiting at every stop on that courier's chart."
           }
         ]
       },
@@ -1116,7 +1116,7 @@
           },
           {
             "speaker": "astra",
-            "text": "I'd mark this cloud as a reference between stops."
+            "text": "I'd put this cloud on my chart to help me find the next stop."
           }
         ]
       },
@@ -1129,7 +1129,7 @@
           },
           {
             "speaker": "astra",
-            "text": "A wreck like this is a reason to keep the route lights working."
+            "text": "Now I see why it's so important to keep the route lights working."
           }
         ]
       },
@@ -1142,7 +1142,7 @@
           },
           {
             "speaker": "astra",
-            "text": "A guide light is only useful if it's right."
+            "text": "What good's a guide light if it's in the wrong place?"
           }
         ]
       },
@@ -1155,7 +1155,7 @@
           },
           {
             "speaker": "astra",
-            "text": "A beacon starts with a crew willing to get a lamp to the right place."
+            "text": "I wonder how the crew got each lamp just where it needed to go."
           }
         ]
       },
@@ -1203,7 +1203,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Courier Marker. A clear waypoint is a gift when you're running late."
+            "text": "Courier Marker. Just what you need when you're running late!"
           },
           {
             "speaker": "astra",
@@ -1260,7 +1260,7 @@
       "darkBeacon": [
         {
           "speaker": "ada",
-          "text": "So this is the guide beacon. That's a useful point on the route."
+          "text": "So this is the guide beacon. I'd mark this spot on my chart."
         },
         {
           "speaker": "ada",
@@ -1316,7 +1316,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "A broken drone. One less machine to close a route."
+            "text": "A broken drone. That's one less drone blocking the way."
           },
           {
             "speaker": "astra",
@@ -1394,11 +1394,11 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Watch Light. A reference for whoever makes the next crossing."
+            "text": "Watch Light. The next pilot to cross can steer by that."
           },
           {
             "speaker": "astra",
-            "text": "A pilot could leave this light on the chart for someone else."
+            "text": "I'd mark this light on the chart for the next pilot."
           }
         ]
       },
@@ -1424,7 +1424,7 @@
           },
           {
             "speaker": "astra",
-            "text": "I'd rather a patrol kept the way open."
+            "text": "I'd rather see a patrol keeping the way open."
           }
         ]
       },
@@ -1459,7 +1459,7 @@
         "variants": [
           {
             "speaker": "astra",
-            "text": "Smoke Haze. The name makes the distance feel a little less empty."
+            "text": "Smoke Haze. Just saying that makes it feel less empty out here."
           },
           {
             "speaker": "astra",
@@ -1482,7 +1482,7 @@
       "wreck": [
         {
           "speaker": "astra",
-          "text": "A quiet wreck. It could be a point to steer by."
+          "text": "It's quiet now, but we can still steer by that wreck."
         },
         {
           "speaker": "astra",
@@ -1492,7 +1492,7 @@
       "beacon": [
         {
           "speaker": "astra",
-          "text": "One light makes a useful waypoint in Phantom."
+          "text": "Out here, even one light helps me find my way."
         },
         {
           "speaker": "astra",

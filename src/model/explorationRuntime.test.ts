@@ -296,7 +296,7 @@ it.each([false, true])(
       wreckRecovered: true,
     });
     expect(scanOutcomeLines(outcomes[0]!)).toEqual([
-      { speaker: "astra", text: "I recovered supplies from the wreck." },
+      { speaker: "astra", text: "I got some supplies out of the wreck." },
     ]);
     expect(resumed.state.progress[5].explorationSites?.[candidate.id]).toEqual({
       kind: "salvage",
@@ -314,7 +314,7 @@ it.each([false, true])(
     expect(resumed.contextAction).toBe("scan");
     resumed.interact();
     expect(resumed.state.notice).toBe("");
-    expect(resumed.conversation?.text).toBe("I recovered supplies from the wreck.");
+    expect(resumed.conversation?.text).toBe("I got some supplies out of the wreck.");
     for (let line = 0; line < 8; line++) {
       if (resumed.conversation?.text.startsWith("We’ve already scanned this spot.")) {
         break;
@@ -461,7 +461,7 @@ it("posts an admitted near-route search on Scan, then accepts and pays through t
     const [outcome] = model.drainScanOutcomes();
     expect(outcome).toMatchObject({ completions: [], targetId: site.id });
     expect(scanOutcomeLines(outcome!).at(-1)?.text).toBe(
-      `A job is waiting at ${outcome!.leadStation}.`,
+      `There's a job waiting at ${outcome!.leadStation}.`,
     );
     const [offer] = model.state.jobs.boards[1]![issuer.id]!;
     expect(offer).toMatchObject({ id, station: issuer.id, type: "search" });
@@ -707,7 +707,7 @@ it("keeps an unsuccessful Search scan available to retry, then posts the seeded 
   const [receipt] = model.drainScanOutcomes();
   expect(receipt).toMatchObject({ completions: [], targetId: site.id });
   expect(scanOutcomeLines(receipt!).at(-1)?.text).toBe(
-    `A job is waiting at ${receipt!.leadStation}.`,
+    `There's a job waiting at ${receipt!.leadStation}.`,
   );
   const posted = [{ id, station: issuer!.id, target: { id: "", ...centres[17]! }, type: "search" }];
   expect(model.state.jobs.boards[1]?.[issuer!.id]).toMatchObject(posted);

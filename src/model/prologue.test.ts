@@ -121,7 +121,7 @@ describe("prologue", () => {
       [
         "adaRoom",
         "",
-        "The lines begin to glow. The pattern pulses softly, as if it is waiting for her.",
+        "The lines start to glow. They pulse softly, as if they're waiting for her.",
         "Pick up the rock.",
       ],
       [
@@ -142,10 +142,10 @@ describe("prologue", () => {
       [
         "aboard",
         "Astra",
-        "All around you. I'm the AI that runs this ship. You're standing inside it. Inside me, in a way.",
+        "All around you. I'm the AI that runs this ship. So you're standing inside me, in a way.",
         "Next",
       ],
-      ["aboard", "Astra", "What is your name, explorer?", "Next"],
+      ["aboard", "Astra", "And what's your name, explorer?", "Next"],
       ["aboard", "Ada", "Ada. And this is Penny.", "Next"],
       [
         "aboard",
@@ -158,15 +158,15 @@ describe("prologue", () => {
       [
         "aboard",
         "Astra",
-        "Between dimensions. While you are aboard, no time passes on Earth. Your family won't " +
+        "Between dimensions. While you're aboard, no time passes on Earth. Your family won't " +
           "even know you left.",
         "Next",
       ],
       [
         "aboard",
         "Astra",
-        "I was made to explore and map new places. But my memory is damaged. Pieces of it are " +
-          "stored on holodisks, and they were scattered across the galaxies.",
+        "I was built to explore and map new places. But my memory's damaged. Parts of it are " +
+          "on holodisks scattered across the galaxies.",
         "Next",
       ],
       [
@@ -179,7 +179,7 @@ describe("prologue", () => {
       [
         "aboard",
         "Astra",
-        "In space. I'll fly where you steer. You choose where we go, and tell me what you see.",
+        "In space. You steer and I'll fly. You choose where we go and tell me what you see.",
         "Sit down",
         questions,
       ],
@@ -193,7 +193,7 @@ describe("prologue", () => {
       [
         "aboard",
         "Astra",
-        "I remember one galaxy: Sunflower. Its holodisk is somewhere there. Quantum jump ready.",
+        "I remember one galaxy: Sunflower. There's a holodisk there somewhere. Quantum jump ready.",
         "Let's find your holodisk.",
       ],
     ]);
@@ -253,8 +253,8 @@ describe("prologue", () => {
     }
     expect(answers).toEqual([
       "Can Penny come? Of course. There's a seat beside yours. Please strap her in.",
-      "What's a holodisk? A disk that holds part of my memory. Each one you find helps me " +
-        "remember, maybe even how I came to Earth, and shows me new places to jump.",
+      "What's a holodisk? It holds part of my memory. Each disk you find shows me new places " +
+        "to jump and helps me remember. I might even remember how I came to Earth.",
       "How do I get home? Ask me any time you're safe. I'll jump you back to the moment you left.",
     ]);
     for (let replay = 0; replay < 40; replay++) {

@@ -25,20 +25,20 @@ export const CONTENT: GameContent = {
           action: "Is there anything else?",
           speaker: "Workshop",
           text: [
-            "Now we can repair the growers' equipment. We'll arrange the next ",
-            "exchange ourselves. Thank you for introducing us!",
+            "Just what we need to fix the growers' equipment! We can set up the ",
+            "next trade ourselves. Thanks for introducing us!",
           ].join(""),
           then: "holodiskHandover",
         },
         grower: {
           optional: [
-            "We could grow more with help. We haven't spoken much with the other ",
+            "We could grow more with help. We hardly ever talk to the other ",
             "outposts.",
           ].join(""),
           speaker: "Grower",
           text: [
-            "A visitor! We grow food here, but our equipment needs repairs. ",
-            "There's a workshop out here somewhere. Would you take them some food ",
+            "Oh, a visitor! Welcome! We grow food here, but our equipment's broken. ",
+            "There's a workshop out here somewhere. Could you take them some food ",
             "and ask for help?",
           ].join(""),
         },
@@ -53,9 +53,9 @@ export const CONTENT: GameContent = {
           ].join(""),
           speaker: "Salvager",
           text: [
-            "Useful tools! We have parts to spare, but our food is running low. ",
+            "We can use these! We've got plenty of parts. It's food we're short on. ",
             "You know some growers? Take these parts to the workshop. We'll ",
-            "contact the growers.",
+            "get in touch with the growers.",
           ].join(""),
         },
         workshop: {
@@ -65,7 +65,7 @@ export const CONTENT: GameContent = {
           ].join(""),
           speaker: "Workshop",
           text: [
-            "We can repair their equipment. We're short of parts, though. The ",
+            "We can repair their equipment. We're short on parts, though. The ",
             "salvagers might have what we need. Take them this tool kit.",
           ].join(""),
         },
@@ -84,8 +84,8 @@ export const CONTENT: GameContent = {
         "community garden that never got started. There's too much for the organizer to do " +
         "alone.",
       openingBranches: [
-        "Grandma smiles. 'Planting, watering, finding tools. I'd run out of hands before I'd even found a spade.'",
-        "'They'd love that,' Grandma says. 'Some people are just waiting to be asked.'",
+        "Grandma smiles. 'Planting, watering, finding tools. And I've only got two hands!'",
+        "'They'd love that,' Grandma says. 'I bet a few others are waiting for someone to ask.'",
       ],
       openingChoices: ["What kind of help do they need?", "I'd like to meet the organizer."],
       resolution:
@@ -96,8 +96,8 @@ export const CONTENT: GameContent = {
         "One neighbor can water on weekends. Another has tools to lend. Grandma can teach. " +
           "Ada looks down at the list. There are names next to jobs now.",
         [
-          "Ada writes each job on a card: plant, water, fetch tools, teach. Small jobs are ",
-          "easier to say yes to, and soon every card has a name.",
+          "Ada writes each job on a card: plant, water, fetch tools, teach. One by one, ",
+          "the neighbors pick a job. Soon every card has a name.",
         ].join(""),
       ],
       resolutionChoices: ["Ask what each person can offer.", "Divide the work into smaller jobs."],
@@ -110,11 +110,11 @@ export const CONTENT: GameContent = {
       dialogue: {
         approach: {
           speaker: "Regular visitor",
-          text: "There's room for everyone here. Let them dock. We are staying.",
+          text: "There's room for everyone here. Let them dock. We're staying right here.",
           then: "approachDocking",
         },
         approachDocking: {
-          text: "The miner flies in with company, docks and unloads.",
+          text: "With the others alongside, the miner flies in, docks and unloads.",
           then: "approachThanks",
         },
         approachThanks: {
@@ -124,35 +124,35 @@ export const CONTENT: GameContent = {
         firstDeposit: {
           speaker: "Ada",
           text: [
-            "That pilot cut right in front of the miner! There's plenty of room. ",
-            "Why block them?",
+            "Hey, that pilot cut the miner off! There's plenty of room. ",
+            "Why do that?",
           ].join(""),
         },
         hub: {
           optional: [
-            "Independent miners bring ore here for transport. There's docking ",
-            "space for everyone.",
+            "Independent miners bring us their ore. We ship it out. There's ",
+            "docking space for everyone.",
           ].join(""),
           speaker: "Station",
           text: [
-            "Welcome. Shoot asteroids and collect the ore they release. Bring it ",
-            "here to deposit it. Partial loads count, and you can travel back ",
-            "when you're out of danger.",
+            "Welcome! Shoot asteroids, collect the ore that breaks loose and ",
+            "deposit it here. Yes, any amount counts. You can travel back once ",
+            "you're safe.",
           ].join(""),
         },
         miner: {
           optional: "I know how to dock. I just need them to stop blocking me.",
           speaker: "Miner",
           text: [
-            "It keeps happening. I've started waiting until they're gone. I'd like ",
+            "A lot. I've started waiting until they're gone. I'd like ",
             "some company next time. That would help.",
           ].join(""),
         },
         visitors: {
           speaker: "Regular visitor",
           text: [
-            "I've seen it. I didn't know what to do. I'll come in with you. We ",
-            "can make room and stay nearby.",
+            "I've seen it. I didn't know what to do. I'll fly in with you. We ",
+            "can make room and stay close.",
           ].join(""),
         },
       },
@@ -206,8 +206,8 @@ export const CONTENT: GameContent = {
         family: {
           speaker: "Whale family",
           text: [
-            "Have you seen someone traveling alone? We've been searching. They're ",
-            "safe? Please share our coordinates so they can find us.",
+            "Have you seen a whale traveling alone? We've been looking everywhere. They're ",
+            "safe? Please give them our coordinates so they can find us.",
           ].join(""),
         },
         freed: {
@@ -235,7 +235,7 @@ export const CONTENT: GameContent = {
           ].join(""),
           speaker: "Marlo",
           text: [
-            "Yes, and thank you. The rocks closed in around me, and I couldn't swim out. ",
+            "I can! Thanks for getting me out. The rocks closed in and I was stuck. ",
             "I don't know where my family went. Would you look for them? ",
             "They'll be searching for me too.",
           ].join(""),
@@ -243,16 +243,16 @@ export const CONTENT: GameContent = {
         // The family's lead as the holodisk waypoint appears, after the reunion.
         holodiskLead: {
           speaker: "Whale family",
-          text: "You listened when we needed help. Now listen to us.",
+          text: "You heard us when we needed help. Now we have a song for you.",
           then: "holodiskLeadSong",
         },
         holodiskLeadSong: {
           speaker: "Whale family",
-          text: "A shining disk drifts on the current ahead. Drones guard it. Follow our song.",
+          text: "To a shining disk drifting in the current ahead. Drones guard it. Follow our song.",
         },
         reunion: {
           speaker: "Marlo",
-          text: "You found my family! Now I know where to go. Thank you for listening.",
+          text: "You found them! Now I know which way to swim. I'm glad you heard me. Thank you.",
           then: "reunionDeparture",
         },
         reunionDeparture: {
@@ -265,13 +265,13 @@ export const CONTENT: GameContent = {
         },
         whale: {
           optional: [
-            "We travel through space together. There are places we visit and ",
-            "currents we follow.",
+            "We follow the currents through space. We have places we like to ",
+            "visit together.",
           ].join(""),
           speaker: "Marlo",
           text: [
             "Can you hear me? I can't get through these rocks. Yes, I'm a whale, ",
-            "and I can talk. Could you help clear a way?",
+            "and I can talk. Could you help me get through, please?",
           ].join(""),
         },
       },

@@ -562,7 +562,7 @@ it("uses the existing quiet window, and revalidates speculative and known wordin
   talk.step(CONVERSATION_TUNING.quietSeconds, null, { ...facts, poiAmbient });
   expect(talk.showing?.line).toEqual({
     speaker: "ada",
-    text: "The growers have food. The workshop knows what to do with tools.",
+    text: "The growers have food, and the folks at the workshop can fix tools.",
   });
   talk.advance();
   expect(talk.showing?.line).toEqual({
@@ -715,7 +715,7 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
   expect(model.state.dialogue).toBeNull();
   expect(model.state.progress[5].stage).toBe(1);
   expect(hear(model)).toContain(
-    "This beacon isn't shot. It's dented, like something bumped into it.",
+    "No one shot this beacon. It's dented, like something bumped into it.",
   );
   model.interact();
   expect(model.state.dialogue?.context).toBe("andromeda:dent");

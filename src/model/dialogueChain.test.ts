@@ -35,23 +35,29 @@ function walk(galaxy: GalaxyNumber, key: string): (readonly [string, string])[] 
 describe("space dialogue panels", () => {
   it("shows the whale's thanks, the narration of its leaving, then the family's holodisk lead", () => {
     expect(walk(3, "reunion")).toEqual([
-      ["Marlo", "You found my family! Now I know where to go. Thank you for listening."],
+      ["Marlo", "You found them! Now I know which way to swim. I'm glad you heard me. Thank you."],
       [
         CONTENT.chapters[3]!.name,
         "The whale swims off, and soon the family is traveling together again.",
       ],
-      ["Whale family", "You listened when we needed help. Now listen to us."],
+      ["Whale family", "You heard us when we needed help. Now we have a song for you."],
       [
         "Whale family",
-        "A shining disk drifts on the current ahead. Drones guard it. Follow our song.",
+        "To a shining disk drifting in the current ahead. Drones guard it. Follow our song.",
       ],
     ]);
   });
 
   it("shows the regular visitor, the narration of the docking, then the miner's thanks", () => {
     expect(walk(2, "approach")).toEqual([
-      ["Regular visitor", "There's room for everyone here. Let them dock. We are staying."],
-      [CONTENT.chapters[2]!.name, "The miner flies in with company, docks and unloads."],
+      [
+        "Regular visitor",
+        "There's room for everyone here. Let them dock. We're staying right here.",
+      ],
+      [
+        CONTENT.chapters[2]!.name,
+        "With the others alongside, the miner flies in, docks and unloads.",
+      ],
       ["Miner", "Thank you for staying. See you next trip."],
     ]);
   });

@@ -85,11 +85,11 @@ export const KEEPERS: Readonly<Partial<Record<GalaxyNumber, GalaxyKeepers>>> = {
       first: [
         "Welcome, young pilot. Rest your wings. Well, your engines.",
         "We Avi stand still a long time before we move. It helps us see clearly.",
-        "Trade, or take a job. There is no hurry here.",
+        "Trade or take a job. There's no hurry here.",
       ],
       later: [
         "Welcome back. Slowly in, slowly out.",
-        "Ah, the young pilot. Your docking was very smooth.",
+        "Ah, the young pilot. You docked beautifully.",
         "Hello again. Stay as long as you need.",
       ],
     },
@@ -99,7 +99,7 @@ export const KEEPERS: Readonly<Partial<Record<GalaxyNumber, GalaxyKeepers>>> = {
     greetings: {
       first: [
         "Hello, traveler! Come into the light. I'm the keeper of this station.",
-        "We Munix were built to follow the beacons. Their light shows us home.",
+        "We Munix were built to follow the beacons. They light our way home.",
         "Trade your Stardust, or take a job. We trade fairly here.",
       ],
       later: [
@@ -116,12 +116,12 @@ export const KEEPERS: Readonly<Partial<Record<GalaxyNumber, GalaxyKeepers>>> = {
 export const PHANTOM_KEEPER_GREETINGS: KeeperGreetings = {
   first: [
     "Ah. The navigator. Welcome to the Blurbs' station.",
-    "I am helping mend their docks. It is slower than conquering, and better.",
+    "I'm helping fix their docks. Slower than conquering. I prefer it.",
     "Trade, or take a job. The Blurbs insist I say please.",
   ],
   later: [
     "Welcome back, Navigator.",
-    "The docks take patience. I'm learning.",
+    "I'm learning to take my time with these docks.",
     "Astra still flies with you, I see. Good.",
   ],
 };
@@ -129,7 +129,7 @@ export const PHANTOM_KEEPER_GREETINGS: KeeperGreetings = {
 /** An Andromeda settler's two lines, the first time Ada comes within Talk range of a settlement. */
 export const SETTLER_GREETING: readonly [string, string] = [
   "Hello! You found our little settlement.",
-  "Mail comes by courier, and visitors come by beacon light. Welcome!",
+  "Couriers bring the mail. The beacons bring us visitors. Welcome!",
 ];
 
 /** The seen-conversations id under which one settlement's greeting is saved. */

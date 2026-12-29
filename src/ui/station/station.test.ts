@@ -1131,7 +1131,7 @@ it("names the Trade tab and page Trade", () => {
 });
 
 it("shows the chart sale grant amount with one visible icon and its spoken label", () => {
-  const receipt = "You've been charting! Here's 100 Stardust for your 2 new charts.";
+  const receipt = "You've been busy! Here's 100 Stardust for your 2 new charts.";
   const amount = "100";
   const f = constructedStation();
   const before = "Come on in. ";
@@ -2024,7 +2024,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.press(f.button("Are the ships all right?"));
   expect(f.panel.showLine).toHaveBeenLastCalledWith(
     "Wick",
-    "They keep getting lost. It must be Archie's drones. Everyone is scared to fly.",
+    "They keep getting lost. It must be Archie's drones. Everyone's scared to fly.",
     "story",
   );
   f.press(f.button("Next"));
@@ -2032,7 +2032,11 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   // The end screen commits the outcome as it shows, and Done returns to the topic list.
   f.press(f.button("Next"));
   expect(choose).toHaveBeenCalledExactlyOnceWith(arrival, "continue");
-  expect(f.panel.showLine).toHaveBeenLastCalledWith("Ada", "I'll look at the beacon.", "story");
+  expect(f.panel.showLine).toHaveBeenLastCalledWith(
+    "Ada",
+    "I'll go take a look at that beacon.",
+    "story",
+  );
   expect(readTopics).toHaveBeenLastCalledWith(live, ["beacon-purpose"]);
   f.press(f.button("Done"));
   const labels = () => [...f.panel.choices.children].map((row) => row.getAttribute("aria-label"));

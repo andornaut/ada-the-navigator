@@ -15,7 +15,7 @@ const BEACON_PARTS_DELIVERY = authoredDialogue(...BEACON_PARTS_STEP, ".");
 export const ANDROMEDA_CHAPTER: ChapterContent = {
   closing:
     "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma " +
-    "says. 'Accidents happen. I'm glad you told me.' Ada feels lighter.",
+    "says. 'These things happen. I'm glad you told me.' Ada feels lighter.",
   dialogue: {},
   earthTitle: "Grandma's Seedlings",
   name: "The Dark Beacon",
@@ -46,8 +46,8 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a " +
     "breath. This time she tells Grandma what happened.",
   resolutionBranches: [
-    "'I'm sorry, Grandma. I knocked it over. Can I help replant them?' Grandma hands her a trowel.",
-    "'I was scared you'd be upset,' Ada says. Grandma nods. 'I'd rather you told me, love. I'm glad you did.'",
+    "'I'm sorry, Grandma. I knocked the tray over. Can I help replant the seedlings?' Grandma hands her a trowel.",
+    "'I was scared you'd be upset,' Ada says. Grandma nods. 'I'd rather know, love, even when it's hard to tell me.'",
   ],
   resolutionChoices: ["Say sorry and offer to help.", "Explain why she stayed quiet."],
 };
@@ -82,13 +82,13 @@ export const ANDROMEDA_CONVERSATIONS = {
       {
         id: "ships",
         speaker: "Wick",
-        text: "They keep getting lost. It must be Archie's drones. Everyone is scared to fly.",
+        text: "They keep getting lost. It must be Archie's drones. Everyone's scared to fly.",
       },
       {
         speaker: "Wick",
-        text: "Without the beacons, the bright spiral is easy to get lost in.",
+        text: "See that bright spiral? It's easy to get lost there without beacons.",
       },
-      { speaker: "Ada", text: "I'll look at the beacon." },
+      { speaker: "Ada", text: "I'll go take a look at that beacon." },
     ],
     party: "Wick",
     questions: [
@@ -108,21 +108,21 @@ export const ANDROMEDA_CONVERSATIONS = {
       {
         id: "pip-confesses",
         speaker: "Pip",
-        text: "You saw the dent? It was me. I was late, I flew too fast, and I clipped it.",
+        text: "You noticed? I did it. I was late, so I flew too fast and I clipped it.",
       },
       { speaker: "Ada", text: "Have you told anyone?" },
-      { speaker: "Pip", text: "I've been too scared to tell anyone." },
+      { speaker: "Pip", text: "No. I was too scared." },
       {
         speaker: "Pip",
         ...authoredDialogue(
-          "There's something else. I found this ",
+          "And, um... I found this ",
           { icon: "holodisk", text: "disk" },
-          " floating by the beacon. It's so strange and shiny. I kept it.",
+          " floating by the beacon. It was so strange and shiny. I kept it.",
         ),
       },
       {
         speaker: "Ada",
-        text: "I won't tell on you, Pip. But I'll come with you while you tell them.",
+        text: "I won't tell on you, Pip. I'll go with you when you tell them.",
       },
     ],
     party: "Pip",
@@ -132,7 +132,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         label: "What do you carry?",
         returnTo: "topics",
         speaker: "Pip",
-        text: "Mail between the settlements. I'm good at it, mostly. I just hurry.",
+        text: "Mail between settlements. I'm good at it! Mostly. Sometimes I rush.",
       },
       {
         id: "pip-company",
@@ -148,7 +148,7 @@ export const ANDROMEDA_CONVERSATIONS = {
     lines: [
       {
         speaker: "Ada",
-        text: "This beacon isn't shot. It's dented, like something bumped into it.",
+        text: "No one shot this beacon. It's dented, like something bumped into it.",
       },
     ],
     party: "Astra",
@@ -161,7 +161,7 @@ export const ANDROMEDA_CONVERSATIONS = {
       },
       { speaker: "Ada", text: "They're gone now. Are you all right?" },
       { speaker: "Lost pilot", text: "I am now. Which way is home?" },
-      { speaker: "Astra", text: "I've sent you the way to the settlers' station." },
+      { speaker: "Astra", text: "I've sent you a route to the settlers' station." },
     ],
     party: "Lost pilot",
   },
@@ -169,7 +169,7 @@ export const ANDROMEDA_CONVERSATIONS = {
     lines: [
       { speaker: "Pip", text: "This belongs to your ship, doesn't it?" },
       { id: "astra-memory", speaker: "Ada", text: "Yes. It's part of Astra's memory." },
-      { speaker: "Pip", text: "I should have given it back right away. Here." },
+      { speaker: "Pip", text: "I should've given it back right away. Here." },
       { speaker: "Ada", text: "Thank you, Pip." },
     ],
     party: "Pip",
@@ -186,7 +186,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         label: "Why did you keep it?",
         returnTo: "topics",
         speaker: "Pip",
-        text: "It was so strange and shiny. I should have given it back.",
+        text: "It was so strange and shiny. I know I should've given it back.",
       },
     ],
     topicExit: { label: "Tell Pip about the disk", target: "astra-memory" },
@@ -197,13 +197,13 @@ export const ANDROMEDA_CONVERSATIONS = {
       {
         id: "wick-responds",
         speaker: "Wick",
-        text: "So it wasn't the drones at all. Thank you for telling us, Pip.",
+        text: "Oh! So it wasn't the drones. Thanks for telling us, Pip.",
       },
       { speaker: "Wick", text: "Two ships are still lost out there. Can you find them?" },
       { speaker: "Ada", text: "We'll find them." },
       {
         speaker: "Pip",
-        text: "They got lost because of me. Find them first. Then I'll help fix the beacon.",
+        text: "It's my fault. Find them first, please. Then I'll help fix the beacon.",
       },
     ],
     party: "Wick",
@@ -213,7 +213,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         label: "What needs fixing?",
         returnTo: "topics",
         speaker: "Wick",
-        text: "The dark guide beacon. Ships need its light.",
+        text: "The beacon that went dark. Ships need that light.",
       },
     ],
     topicExit: { label: "Talk about fixing the beacon", target: "wick-responds" },
@@ -233,9 +233,9 @@ export const ANDROMEDA_CONVERSATIONS = {
         speaker: "Ada",
         ...authoredDialogue("We brought the ", { icon: "cargo", text: "beacon parts" }, "."),
       },
-      { id: "fix-beacon", speaker: "Pip", text: "Let's fix the beacon." },
-      { speaker: "Wick", text: "There. The beacon is lit again, and ships can find their way." },
-      { speaker: "Ada", text: "I can see its light!" },
+      { id: "fix-beacon", speaker: "Pip", text: "Let's get that beacon working!" },
+      { speaker: "Wick", text: "It's back on! Now the ships can find their way." },
+      { speaker: "Ada", text: "I see it!" },
     ],
     party: "Wick",
     questions: [
@@ -266,9 +266,9 @@ export const ANDROMEDA_CONVERSATIONS = {
       { speaker: "Lost pilot", text: "Did the drones break it?" },
       {
         speaker: "Ada",
-        text: "No. It was an accident, and the pilot who did it told everyone.",
+        text: "No, it was an accident. The pilot told everyone what happened.",
       },
-      { speaker: "Astra", text: "I've sent you the way home." },
+      { speaker: "Astra", text: "I've sent you a route home." },
     ],
     party: "Lost pilot",
   },
@@ -312,7 +312,7 @@ export type AndromedaLostShip = (typeof ANDROMEDA_LOST_SHIPS)[number];
 export const ANDROMEDA_SEARCH_LINES = {
   firstLostShip: {
     speaker: "astra",
-    text: "There's the other ship's call. I've marked it on the map.",
+    text: "I hear the other ship! I've marked it on the map.",
   },
   ownsUp: {
     speaker: "astra",

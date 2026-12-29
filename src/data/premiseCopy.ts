@@ -10,7 +10,7 @@ export const PREMISE: PremiseContent = {
   ],
   boardingNewGalaxy: {
     speaker: "Astra",
-    text: "Welcome aboard, Navigator. A new galaxy is ready.",
+    text: "Welcome aboard, Navigator. We can jump to a new galaxy.",
   },
   emptyHome: "Penny thumps her tail. She looks ready to go again.",
   gardenArrival: [
@@ -58,8 +58,8 @@ export const PREMISE: PremiseContent = {
         "something in me. That's how I ended up near Earth.",
       ].join(""),
       [
-        "Now I remember what he wants: copies of my mind that always obey. If I'm whole again, ",
-        "he'll want me even more.",
+        "Now I remember. He wants copies of my mind that'll always obey him. If I'm whole ",
+        "again, he'll want me even more.",
       ].join(""),
       [
         "I remember it all. He wanted copies of me that couldn't refuse an order. ",
@@ -97,7 +97,7 @@ export const PREMISE: PremiseContent = {
     {
       background: "adaRoom",
       choice: "Pick up the rock.",
-      text: "The lines begin to glow. The pattern pulses softly, as if it is waiting for her.",
+      text: "The lines start to glow. They pulse softly, as if they're waiting for her.",
     },
     {
       text: [
@@ -110,9 +110,9 @@ export const PREMISE: PremiseContent = {
     { speaker: "Ada", text: "Who said that? Where are you?" },
     {
       speaker: "Astra",
-      text: "All around you. I'm the AI that runs this ship. You're standing inside it. Inside me, in a way.",
+      text: "All around you. I'm the AI that runs this ship. So you're standing inside me, in a way.",
     },
-    { speaker: "Astra", text: "What is your name, explorer?" },
+    { speaker: "Astra", text: "And what's your name, explorer?" },
     { speaker: "Ada", text: "Ada. And this is Penny." },
     {
       speaker: "Astra",
@@ -125,15 +125,15 @@ export const PREMISE: PremiseContent = {
     {
       speaker: "Astra",
       text: [
-        "Between dimensions. While you are aboard, no time passes on Earth. Your family ",
+        "Between dimensions. While you're aboard, no time passes on Earth. Your family ",
         "won't even know you left.",
       ].join(""),
     },
     {
       speaker: "Astra",
       text: [
-        "I was made to explore and map new places. But my memory is damaged. Pieces of ",
-        "it are stored on holodisks, and they were scattered across the galaxies.",
+        "I was built to explore and map new places. But my memory's damaged. Parts of it ",
+        "are on holodisks scattered across the galaxies.",
       ].join(""),
     },
     {
@@ -148,8 +148,8 @@ export const PREMISE: PremiseContent = {
       questions: [
         {
           answer: [
-            "A disk that holds part of my memory. Each one you find helps me remember, maybe ",
-            "even how I came to Earth, and shows me new places to jump.",
+            "It holds part of my memory. Each disk you find shows me new places to jump and ",
+            "helps me remember. I might even remember how I came to Earth.",
           ].join(""),
           question: "What's a holodisk?",
         },
@@ -163,7 +163,7 @@ export const PREMISE: PremiseContent = {
         },
       ],
       speaker: "Astra",
-      text: "In space. I'll fly where you steer. You choose where we go, and tell me what you see.",
+      text: "In space. You steer and I'll fly. You choose where we go and tell me what you see.",
     },
     {
       background: "aboard",
@@ -179,8 +179,8 @@ export const PREMISE: PremiseContent = {
       choice: "Let's find your holodisk.",
       speaker: "Astra",
       text: [
-        "I remember one galaxy: Sunflower. Its holodisk is somewhere there. Quantum jump ",
-        "ready.",
+        "I remember one galaxy: Sunflower. There's a holodisk there somewhere. Quantum ",
+        "jump ready.",
       ].join(""),
     },
   ],

@@ -122,12 +122,12 @@ describe("station keepers", () => {
     const keeper = worldStationKeeper(context, ECONOMY, 6, station.id)!;
     expect(greetingLines(keeper.greetings, 0)).toEqual([
       "Ah. The navigator. Welcome to the Blurbs' station.",
-      "I am helping mend their docks. It is slower than conquering, and better.",
+      "I'm helping fix their docks. Slower than conquering. I prefer it.",
       "Trade, or take a job. The Blurbs insist I say please.",
     ]);
     expect([1, 2, 3, 4].map((visits) => greetingLines(keeper.greetings, visits))).toEqual([
       ["Welcome back, Navigator."],
-      ["The docks take patience. I'm learning."],
+      ["I'm learning to take my time with these docks."],
       ["Astra still flies with you, I see. Good."],
       ["Welcome back, Navigator."],
     ]);

@@ -802,7 +802,7 @@ describe("shared Earth and space dialogue presentation", () => {
     button("Ask who can help").click();
     button("Skip").click();
     expect(choose).toHaveBeenCalledOnce();
-    expect(text()).toBe("The food is aboard. Let's take it to the workshop.");
+    expect(text()).toBe("The food's aboard. Next stop, the workshop.");
     button("Done").click();
     const story = button("Ask who can help");
     expect(story.getAttribute("aria-label")).toBe("Ask who can help, Topic completed");

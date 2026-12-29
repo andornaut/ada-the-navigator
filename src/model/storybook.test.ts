@@ -180,7 +180,7 @@ describe("home visits", () => {
       "",
       "Astra",
     ]);
-    expect(pages.at(-1)?.text).toBe("Welcome aboard, Navigator. A new galaxy is ready.");
+    expect(pages.at(-1)?.text).toBe("Welcome aboard, Navigator. We can jump to a new galaxy.");
     expect(model.state.progress[1].resolved).toBe(true);
     expect(model.state.progress[3].opened).toBe(true);
     expect(model.screen).toBe("selector");
@@ -607,7 +607,7 @@ describe("start flow", () => {
     expect(readStory(reloaded).map(({ text }) => text)).toEqual([
       CONTENT.premise.emptyHome,
       CONTENT.premise.boarding[0]?.text,
-      "Welcome aboard, Navigator. A new galaxy is ready.",
+      "Welcome aboard, Navigator. We can jump to a new galaxy.",
     ]);
     expect(reloaded.state.announceGalaxy).toBe(false);
   });

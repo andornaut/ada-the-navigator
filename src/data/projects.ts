@@ -60,7 +60,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       previousCost: 265,
       site: "workshop",
       speaker: "workshop",
-      thanks: "With this crane we can lift whole ships. Thank you for building with us.",
+      thanks: "We can lift whole ships now! Thanks for helping us build the crane.",
     },
     {
       ally: "escort",
@@ -72,7 +72,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       previousCost: 225,
       site: "salvagers",
       speaker: "salvager",
-      thanks: "These beacons will help us find lost things. Nothing out here stays lost for long.",
+      thanks: "With these beacons, nothing out here will stay lost for long.",
     },
   ],
   2: [
@@ -98,7 +98,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       previousCost: 450,
       site: "hub",
       speaker: "station",
-      thanks: "The hub is good as new. There is room for everyone, and now it shows.",
+      thanks: "The hub's as good as new. Now you can see there's room for everyone.",
     },
   ],
   3: [
@@ -150,7 +150,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       previousCost: 525,
       site: "needlePractice",
       speaker: "elderLoom",
-      thanks: "Young pilots can practice even in the dark now. Patience needs light.",
+      thanks: "Now our young pilots can practice at their own pace, even after dark.",
     },
     {
       ally: "chase",
@@ -162,7 +162,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       previousCost: 375,
       site: "station",
       speaker: "avi",
-      thanks: "A hall for teaching. Every pilot here started with a wobbly first gate.",
+      thanks: "Now we've got a place to teach! We all wobbled through our first gate.",
     },
     {
       ally: "escort",
@@ -212,8 +212,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       previousCost: 400,
       site: "pip",
       speaker: "pip",
-      thanks:
-        "Someone left a note about a turn they missed. It saved the next pilot the same trip.",
+      thanks: "Someone left a note about a missed turn. The next pilot got it right!",
     },
   ],
 };
@@ -235,7 +234,7 @@ export const PROJECT_INTRODUCTIONS: Readonly<
 > = {
   1: {
     lines: [
-      "Our exchange is running, thanks to you!",
+      "You got us trading with each other!",
       "Every station here is saving Stardust to build something new. Want to help?",
     ],
     name: "the growers",
@@ -243,20 +242,20 @@ export const PROJECT_INTRODUCTIONS: Readonly<
   2: {
     lines: [
       "The hub is open to everyone now.",
-      "Every station is taking Stardust to make room for all of us.",
+      "Every station's collecting Stardust to make room for all of us.",
     ],
     name: "Quartz",
   },
   3: {
     lines: [
       "I'm home with my family again.",
-      "The stations here are gathering Stardust for things that keep our young ones safe.",
+      "The stations here are collecting Stardust to keep our young ones safe.",
     ],
     name: "Marlo",
   },
   4: {
     lines: [
-      "You threaded the Eye with patience. Now help our young pilots.",
+      "It took patience to thread the Eye. Will you help our young pilots?",
       "The stations are gathering Stardust for the practice channel.",
     ],
     name: "Elder Loom",
