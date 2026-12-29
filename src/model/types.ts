@@ -257,7 +257,7 @@ export interface FlightState {
   allyVisit?: AllyVisit;
   /** The groups that have engaged Ada and had their one roll for a visit (allyVisits.ts). */
   engagedGroups?: string[];
-  /** Travel arrival points; encounters stay clear of them as of the flight's start. */
+  /** Station starts and Travel arrivals; encounters stay clear of them as of the origin. */
   arrivals?: Vec[];
   world: PersistentWorldState;
   visited: Record<string, string>;
@@ -439,6 +439,8 @@ export interface GalaxyProgress {
    * has crossed, run-length encoded (model/explored.ts). Restart clears it.
    */
   explored: string;
+  /** Where Ada was when her last flight here ended, whose nearest known station the next starts at. */
+  leftAt?: Vec;
   /** A story ship scene cut short by the end of a flight, replayed at the hub. */
   replayScene?: StorySceneId;
   /** Guides of the calf accepted so far, which seed the next calf's start; absent before one. */

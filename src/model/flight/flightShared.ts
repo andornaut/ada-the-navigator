@@ -97,11 +97,12 @@ export function questGuardPlacementContext(content: GameContent, flight: FlightS
   };
 }
 
-/** Flight starts and Travel arrivals, which encounters keep clear of. */
+/** The origin, and the stations Ada started or arrived by Travel at, which encounters keep clear of. */
 export function arrivalPoints(flight: FlightState): Vec[] {
   return [FLIGHT_START, ...(flight.arrivals ?? [])];
 }
 
+/** The origin: a first flight's start, which every layout is measured from. */
 export const FLIGHT_START: Vec = { x: 0, y: 0 };
 
 /**

@@ -183,3 +183,26 @@ export function travelStationSite(
     (flight.galaxy === 2 && id === HUB_STATION && progress.known.includes(id));
   return discovered ? stationSite(flight, id) : null;
 }
+
+/** The known station nearest where Ada left the galaxy, where her next flight there starts. */
+export function returnStationSite(
+  flight: FlightState,
+  progress: Pick<GalaxyProgress, "known" | "leftAt" | "stations">,
+): StationSite | null {
+  const { leftAt } = progress;
+  if (!leftAt) {
+    return null;
+  }
+  const world = flightWorldContext(flight);
+  let nearest: StationSite | null = null;
+  let least = Infinity;
+  for (const id of new Set([...progress.stations, HUB_STATION])) {
+    const site = travelStationSite(flight, progress, id);
+    const distance = site ? worldDistance(world, leftAt, site) : Infinity;
+    if (distance < least) {
+      nearest = site;
+      least = distance;
+    }
+  }
+  return nearest;
+}

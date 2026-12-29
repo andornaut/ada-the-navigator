@@ -1590,6 +1590,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
         isRecord(p.requiredSites) &&
         Object.hasOwn(p.requiredSites, p.storyLead)
       )) ||
+    (p.leftAt !== undefined && !vector(p.leftAt)) ||
     !validHostileStationSites(id, p.hostileSites) ||
     (isRecord(p.hostileSites) &&
       Object.keys(p.hostileSites).length > 0 &&

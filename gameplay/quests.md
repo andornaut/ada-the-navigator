@@ -413,7 +413,7 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
 ### Lead pacing
 
 - The near-route envelope is every point within the envelope radius, the shared
-  marker range, of the galaxy's story route: the legs from the flight's arrival
+  marker range, of the galaxy's story route: the legs from the galaxy's origin
   through each placed story destination in route order. Distances use the
   shortest wrapped displacement.
 - One counter paces sites by piloted fresh travel. Inside the envelope, the
@@ -635,7 +635,7 @@ are old hulls with no one aboard.
 Landmarks spread evenly. The table's first landmarks take random positions in the
 galactic-center progress circle, and the rest take random positions out to the
 maximum placement radius from the galaxy's origin. Every landmark keeps the
-landmark spacing from the others, the start distance from where flights start and
+landmark spacing from the others, the start distance from the origin and
 the clearance from stations and story destinations, so no more than one lies within half the spacing of any point. The
 positions come from the galaxy's [layout](rules.md#persistence-and-regeneration), so
 they differ between games and stay the same on every flight. The layout also draws

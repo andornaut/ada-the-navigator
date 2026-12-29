@@ -86,7 +86,7 @@ describe("persistent geography fresh entry", () => {
     const after = game.state.flight!;
     expect(after.seed).toBe(before.seed);
     expect(flightEncounterSeed(after)).not.toBe(identity);
-    expect(game.state.progress[1]).toEqual(chart);
+    expect(game.state.progress[1]).toEqual({ ...chart, leftAt: { x: 0, y: 0 } });
     expect(game.map!.mapped).toBe(mapped);
     expect(after.objects.some((object) => object.id === "old-enemy")).toBe(false);
     expect(Object.hasOwn(after.world.notables, "old-enemy")).toBe(false);
@@ -132,7 +132,7 @@ describe("persistent geography fresh entry", () => {
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, game.save());
     resumed.startGalaxy(1);
     expect(resumed.state.flight!.seed).toBe(first.seed);
-    expect(resumed.state.progress[1]).toEqual(chart);
+    expect(resumed.state.progress[1]).toEqual({ ...chart, leftAt: { x: 0, y: 0 } });
     expect(flightEncounterSeed(resumed.state.flight!)).not.toBe(flightEncounterSeed(first));
     resumed.returnHome();
     resumed.startGalaxy(3);

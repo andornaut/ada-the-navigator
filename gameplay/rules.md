@@ -2067,8 +2067,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup            |
   | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup            |
 
-- No encounter is placed within the calm radius ([Ranges](#ranges)) of a flight's
-  start or any quantum jump arrival, Travel included, so every launch begins calm.
+- No encounter is placed within the calm radius ([Ranges](#ranges)) of the galaxy's
+  origin, a flight's start or any quantum jump arrival, Travel included, so every
+  launch begins calm.
 - Ambient enemy group densities follow [Spawn targets](#spawn-targets), and the
   three capped fresh-exploration budget stages in every galaxy follow
   [Ships](ships.md#ambient-admission). Fresh flights reset the stage; roster and
@@ -2140,7 +2141,7 @@ wrapped displacement.
 | Destination exclusion zone |                     150 | Placement and enemy movement around a friendly destination                                                                                               |
 | Marlo's ring zone          |                     228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo                                                                                |
 | Arrival clearance          |                     150 | Keeps rocks off each launch and arrival point                                                                                                            |
-| Calm radius                |                    2000 | No encounter but Captain Sounder's is placed within it of a flight's start or any jump arrival                                                           |
+| Calm radius                |                    2000 | No encounter but Captain Sounder's is placed within it of the origin, a flight's start or any jump arrival                                               |
 | Discovery cache light      |                     160 | A discovery cache lights within it                                                                                                                       |
 | Station exclusion zone     |                     320 | Placement and enemy movement around a station                                                                                                            |
 | Station discovery          |                     320 | Discovering a station                                                                                                                                    |
@@ -2275,6 +2276,22 @@ galaxy. Discovered locations, station coordinates, explored paths, map completio
 and story progress remain. Restart clears the playthrough's geography; first entry
 in the new game receives a fresh seed.
 
+### Flight start
+
+Ada's first flight in a galaxy starts at its origin. Each later one starts at the
+known station nearest to where her last flight there ended, by the shortest wrapped
+distance, whether that flight ended by Earth, a shield-failure jump or Jump.
+
+- A known station is one the local map offers Travel to, Cartwheel's hub included.
+  An undiscovered station never counts, and with none known she starts at the origin.
+- She arrives as Travel here does: at the station and not docked, with the arrival
+  grace and the calm radius around her ([Protection](#protection)). It costs nothing.
+- A boss that had followed her there is back at its home.
+- The galaxy's layout is measured from its origin wherever she starts: stations and
+  the near-start shops, story places, guards and currents do not move.
+- Continue resumes the exact flight instead. A galaxy reset or Restart forgets the
+  place and the stations, so the next flight starts at the origin.
+
 A galaxy's seed also lays out its stations, landmarks, unnamed sites, currents, ore
 fields and Andromeda's settlements, so their places and totals differ from game to
 game. It draws the landmarks' kinds and names, the station keepers' names and the
@@ -2340,6 +2357,7 @@ holodisks, seen conversations and greetings.
 | State                               | Closing the app | Back to title | Earth                           | Shield-failure jump             | Jump                            | Restart |
 | ----------------------------------- | --------------- | ------------- | ------------------------------- | ------------------------------- | ------------------------------- | ------- |
 | Galaxy geography                    | Resumes         | Resumes       | Kept                            | Kept                            | Kept                            | Cleared |
+| [Ada's place](#flight-start)        | Resumes         | Resumes       | Nearest known station           | Nearest known station           | Nearest known station           | Cleared |
 | Enemy population and combat state   | Resumes         | Resumes       | Reset on fresh entry            | Reset on fresh entry            | Reset on fresh entry            | Cleared |
 | Stardust                            | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
 | Owned weapons, upgrades, ammunition | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
@@ -2936,8 +2954,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   requests. Later placement can still leave requests unfilled.
 - Cartwheel's claim jumpers gather at ore fields ([Ships](ships.md#cartwheel-roster)).
 - A solo rock or cluster launches from a starting footprint that clears
-  stations, destinations present in flight, the flight start, Travel arrivals
-  and the Needle channel. Its path is not checked: a moving rock may cross any
+  stations, destinations present in flight, the origin, the flight start, Travel
+  arrivals and the Needle channel. Its path is not checked: a moving rock may cross any
   of them.
 - Once moving, a rock may hit any object near the view and ricochets off eligible asteroids,
   including ore-field rocks. Legacy orbiting rocks become eligible as static

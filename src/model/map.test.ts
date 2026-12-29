@@ -762,7 +762,7 @@ describe("galaxy map", () => {
     flight.dangerFor = 0;
     model.returnHome();
     model.startGalaxy(1);
-    // A new flight starts at the origin, and the record still reveals the far area.
+    // With no station known, a new flight starts at the origin, and the record still reveals the far area.
     expect(model.state.flight!.player).toEqual({ x: 0, y: 0 });
     expect(flownAt(model.state.progress[1].explored)).toBe(true);
     expect(model.map?.explored.length).toBe(

@@ -43,6 +43,10 @@ of leaving a flight.
   and restock slots are saved under that ID. Changing the word lists renames stations in existing
   saves; changing the cell size also moves saved records to other stations. The mining hub's name
   and ID are fixed ([identity](../../src/model/stations/identity.ts)).
+- The save keeps the point where Ada left each galaxy, not a station, and the next launch finds the
+  nearest known station to it. A station that no longer exists therefore cannot reject the save. The
+  world is laid out from the origin first, and she then arrives by the Travel code (ada-0918,
+  [flight start](../../gameplay/rules.md#flight-start)).
 - Achievements, their lifetime counters and device settings survive Restart; the playthrough's
   geography does not. A retired achievement that was earned stays in the save as history and is left
   out of the card and its percentage (ada-0552,

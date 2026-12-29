@@ -27,8 +27,8 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
   [persistence](../../gameplay/rules.md#persistence-and-regeneration)).
 - Place landmarks and rocks by the greatest reach of their drawn silhouette over all frames
   (ada-0069).
-- The flight start's own station cell always holds a station, close enough for Penny to sense at
-  launch. It is one of the two shops guaranteed near the start (ada-0502,
+- The galaxy origin's own station cell always holds a station, close enough for Penny to sense at
+  the first launch. It is one of the two shops guaranteed near the start (ada-0502,
   [stations](../../gameplay/economy.md#stations)).
 - Drawn details of a rock come from its identity alone ([scenery](../../src/art/scenery.ts)).
 - One planner places wrecks, ambient enemy groups and rocks. It drops what has no clear position

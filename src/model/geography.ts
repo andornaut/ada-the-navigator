@@ -3,7 +3,7 @@ import { AMBIENT_PACK_PREFIX, ordinaryHeavy } from "../data/enemyIdentity.ts";
 import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
 import { SLOT_ROCK_CLUMPS } from "../data/spawnTargets.ts";
 import type { GameContent, Vec } from "../data/types.ts";
-import { enemyDefeated } from "./ai/index.ts";
+import { enemyDefeated, type EnemyState } from "./ai/index.ts";
 import { markerActorTracked } from "./markerKnowledge.ts";
 import { stationGuardSite, worldStationById } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
@@ -110,6 +110,13 @@ function settleAtHome(context: GeographyContext, flight: FlightState, object: Sp
   ) {
     return;
   }
+  settle(enemy);
+  if (worldDistance(context, enemy.home, flight.player) > SIMULATION_RADIUS) {
+    moveHome(object, enemy);
+  }
+}
+/** Ends a ship's fight: its latches, last-seen position and pursuit clocks clear. */
+function settle(enemy: EnemyState): void {
   enemy.engaged = false;
   enemy.lastSeen = null;
   enemy.lastSeenAge = 0;
@@ -123,12 +130,34 @@ function settleAtHome(context: GeographyContext, flight: FlightState, object: Sp
   delete enemy.retreat;
   delete enemy.circleFlip;
   delete enemy.lineOfSight;
-  if (worldDistance(context, enemy.home, flight.player) > SIMULATION_RADIUS) {
-    object.x = enemy.home.x;
-    object.y = enemy.home.y;
-    enemy.position = { ...enemy.home };
-    enemy.velocity = { x: 0, y: 0 };
-    enemy.heading = null;
+}
+function moveHome(object: SpaceObject, enemy: EnemyState): void {
+  object.x = enemy.home.x;
+  object.y = enemy.home.y;
+  enemy.position = { ...enemy.home };
+  enemy.velocity = { x: 0, y: 0 };
+  enemy.heading = null;
+}
+/**
+ * Sends home each fighting ship within `radius` of `point` whose home is farther from it, before
+ * the flight's first frame: a boss that followed Ada into an earlier flight's end does not meet her.
+ */
+export function clearShipsHome(
+  context: GeographyContext,
+  point: Vec,
+  radius: number,
+  flight: FlightState,
+): void {
+  for (const object of flight.objects) {
+    const { enemy } = object;
+    if (!enemy || enemy.disabled || enemy.salvaged || enemy.archetype === "hostileStation") {
+      continue;
+    }
+    const near = worldDistance(context, object, point);
+    if (near < radius + object.radius && worldDistance(context, enemy.home, point) > near) {
+      settle(enemy);
+      moveHome(object, enemy);
+    }
   }
 }
 /** Forgets an ambient actor's marker knowledge, so it must be seen again to be marked. */

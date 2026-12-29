@@ -61,8 +61,8 @@ and fight is in [flight and combat](flight-and-combat.md), and
   [difficulty](../../gameplay/ships.md#difficulty)).
 - Near a capital or hostile station the local budget rises once, however many are near (ada-0113,
   [ambient admission](../../gameplay/ships.md#ambient-admission)).
-- A flight starts calm: no encounter except Captain Sounder's is placed near a flight's start or a
-  jump arrival. A required guard whose whole patrol area is calm still enters, as far from the
+- A flight starts calm: no encounter except Captain Sounder's is placed near the origin, a flight's
+  start or a jump arrival. A required guard whose whole patrol area is calm still enters, as far from the
   arrival as it can (ada-0045,
   [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
 - An enemy keeps its equipped weapon level and firing phase through a save. A save without a level

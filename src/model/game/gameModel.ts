@@ -197,6 +197,7 @@ import {
   releaseBounty,
   reserveAndromedaRelaySite,
   routeBlocked,
+  startAtStation,
   stepFlight,
   syncFlightRegion,
   teleport as teleportFlight,
@@ -501,6 +502,7 @@ import {
   hubIntroductionDue,
   hubSceneDue,
   readyHubDockingScene,
+  returnStationSite,
   stationSite,
   storyCardDue,
   travelStationSite,
@@ -4776,6 +4778,10 @@ export class GameModel {
     if (this.state.flight) {
       ensureWhaleDebris(this.content, this.state, this.state.flight);
     }
+    const station = returnStationSite(flight, this.current);
+    if (station) {
+      startAtStation(this.content, station, flight);
+    }
     this.beginConversations();
     const context = this.chapterContext();
     if (context) {
@@ -4904,6 +4910,7 @@ export class GameModel {
     dropAllyVisit(this.state);
     const flight = this.state.flight;
     if (flight) {
+      this.current.leftAt = { x: flight.player.x, y: flight.player.y };
       const boss = this.current.capitalBoss;
       if ((flight.galaxy === 1 || flight.galaxy === 4) && boss?.phase === "active") {
         const identity = flight.galaxy === 4 ? NEEDLE_CADENCE : SUNFLOWER_CAPITAL_BOSS;

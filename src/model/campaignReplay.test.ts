@@ -158,6 +158,8 @@ function playCampaign(): ReadonlyMap<string, string> {
   model.openGalaxyMap();
   model.viewGalaxy(ROUTE_POSITION[1]);
   model.jump();
+  // She starts at the station she visited here; clear of it, Use does not dock.
+  model.state.flight!.player.x += 2000;
   fly(model, 1);
   stage("galaxy map in flight");
   model.backToTitle();

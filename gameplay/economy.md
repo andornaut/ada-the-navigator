@@ -33,7 +33,8 @@ the median above, alone and with jobs added, in minutes of play in that galaxy.
 | All three projects   | Sunflower | project total |            - |  about 32 |
 
 In the pacing simulation, exploring finds another station after a median of 14 to 25
-minutes, by galaxy. The starter station stands near each flight's start.
+minutes, by galaxy. The starter station stands near each galaxy's origin, where
+its first flight starts.
 
 ## Earning Stardust
 
@@ -344,11 +345,11 @@ beyond the circle fill it: a cell whose centre is r from the galactic center
 holds one with a chance in proportion to `(reference radius / r) ^ exponent`.
 The table gives the constants and the resulting counts. Distances are shortest
 wrapped distances.
-The flight start's own cell always holds the starter station, placed within the
-starter distance of the flight start so Penny senses it at launch. It is one of
+The galaxy origin's own cell always holds the starter station, placed within the
+starter distance of the origin so Penny senses it at the first launch. It is one of
 the two near-start shops, and no other grid station or settlement lies closer
-to the flight start.
-The other cells nearest the flight start that the near-start shop rule below
+to the origin.
+The other cells nearest the origin that the near-start shop rule below
 needs always hold a station. A station keeps the landmark map spacing from every
 landmark; a cell whose station cannot is left empty.
 
@@ -372,8 +373,8 @@ landmark; a cell whose station cannot is left empty.
 | Direction indicator range for undiscovered stations | [Radar](rules.md#radar) range for points of interest  |
 | Dock (Talk) range from the station's centre         | 150 world units                                       |
 | Arrival grace after undocking                       | 3 seconds                                             |
-| Near-start shop distance from the flight start      | 1.5 station cells                                     |
-| Starter station distance from the flight start      | 1,500 to 2,500 world units                            |
+| Near-start shop distance from the galaxy origin     | 1.5 station cells                                     |
+| Starter station distance from the galaxy origin     | 1,500 to 2,500 world units                            |
 
 The starter station and Cartwheel's mining hub are placed first and count
 toward the charting circle's average and the galaxy's total. Named story
@@ -408,7 +409,7 @@ panes, without tabs, scrolling or pagination: Gear on the left and Ammo on the
 right. Gear follows [Shop stock](#shop-stock). The Ammo pane shows two to four of
 the weapons unlocked in the galaxy, or all of them if fewer than two are, fixed
 by stable station identity. At least two shops lie within the near-start shop
-distance of each galaxy's flight start. Every station has an
+distance of each galaxy's origin. Every station has an
 individual keeper identity and galaxy-specific welcome variants. The card's
 close X, an outside tap, back and Escape all undock.
 
@@ -815,8 +816,9 @@ When the shield is depleted, Astra quantum jumps the ship home to Earth so it
 can recharge overnight. The cost is only the inconvenience: the flight ends, and
 open-space enemies, pickups, all undeposited ore and a towed pod are lost. The
 galaxy keeps its geography, and its enemies are placed afresh on the next flight
-([Persistence](rules.md#persistence-and-regeneration)). The jump-home page says
-when ore was lost. Going home or jumping to another galaxy by choice keeps all ore.
+([Persistence](rules.md#persistence-and-regeneration)), which starts at the known
+station nearest to where the shield failed ([Flight start](rules.md#flight-start)).
+The jump-home page says when ore was lost. Going home or jumping to another galaxy by choice keeps all ore.
 Accepted jobs stay open, each with its carried item (see [Rules](rules.md)). Ada
 keeps every weapon, upgrade level, Stardust, purchase, charted landmark and
 story progress.

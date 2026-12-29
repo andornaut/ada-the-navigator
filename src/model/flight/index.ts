@@ -18,6 +18,7 @@ export { rollEncounter } from "../encounterRoll.ts";
 
 import {
   beginFlightStep,
+  clearShipsHome,
   liveEnemy,
   worldActivateFlightRegion,
   worldActivateRouteEncounter,
@@ -89,7 +90,7 @@ import { enemyFireEnds } from "../bounty.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
 import { turnToward } from "../shipPhysics.ts";
-import { flightStationContext, worldStationById } from "../stations/index.ts";
+import { flightStationContext, type StationSite, worldStationById } from "../stations/index.ts";
 import type {
   FlightEvent,
   FlightInput,
@@ -834,6 +835,19 @@ export function teleport(content: GameContent, target: string | Vec, flight: Fli
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
   meetFirstView(content, flight);
   return true;
+}
+
+/**
+ * Moves a new flight's start from the origin to a station, as Travel arrives there. The world is
+ * laid out from the origin first, so nothing in it depends on where Ada starts.
+ */
+export function startAtStation(content: GameContent, site: StationSite, flight: FlightState): void {
+  ensureStation(content, site.id, flight);
+  worldActivateFlightRegion(flightWorldContext(flight), content, site, flight);
+  clearShipsHome(flightWorldContext(flight), site, content.tuning.flight.arrivalCalm, flight);
+  // She has not been at the origin in this flight.
+  flight.visited = {};
+  teleport(content, site.id, flight);
 }
 
 /**
