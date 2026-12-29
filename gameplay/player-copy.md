@@ -904,7 +904,7 @@ Deposit uses Astra's short brief below.
 
 Optional topics:
 
-- "Should I keep some ore?" Astra: "Yes. I need ore to recharge the shield past ten percent."
+- "Should I keep some ore?" Astra: "Yes. I need ore to recharge the shield past twenty percent."
 
 Ada, first deposit milestone: "Hey, that pilot cut the miner off!
 There's plenty of room. Why do that?"
@@ -1210,8 +1210,8 @@ outcome.
 
 Optional topics:
 
-- "Why keep ore?" Astra: "Without ore, my shield can only recharge up to ten percent."
-- "When does recharge start?" Astra: "Fifteen seconds after our last hit. Save ore to get past ten percent."
+- "Why keep ore?" Astra: "Without ore, my shield can only recharge up to twenty percent."
+- "When does recharge start?" Astra: "Fifteen seconds after our last hit. Save ore to get past twenty percent."
 
 Deposit keeps its existing cargo and milestone outcome. Its brief never speaks
 as Quartz. If a deposit triggers a named NPC scene, that scene follows with its
@@ -2227,7 +2227,7 @@ Exact values for the list above:
 | Trade price to buy ore                     | 2 Stardust per ore |
 | Trade price to buy Stardust                | 2 ore per Stardust |
 | Shield `{delay}` (seconds)                 | 15                 |
-| Shield `{freePercent}` (percent)           | 10                 |
+| Shield `{freePercent}` (percent)           | 20                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |
 
 | Map distance in kilometers | Display rule                         | Examples                |
