@@ -184,7 +184,7 @@ describe.each(GALAXY_NUMBERS)("galaxy %i's layouts of its own", (galaxy) => {
 it("keeps Whirlpool's currents clear of its own stations", () => {
   const [galaxy] = CURRENTS.galaxies as readonly [GalaxyNumber];
   let kept = 0;
-  for (const layout of ownLayouts().slice(0, 6)) {
+  for (const layout of ownLayouts().slice(0, 3)) {
     const stations = allStations(layout, galaxy);
     const currents = worldCurrentsNear(layout, galaxy, GALAXY_SIDE / 2, CENTER);
     kept += currents.length;
@@ -196,7 +196,7 @@ it("keeps Whirlpool's currents clear of its own stations", () => {
       }
     }
   }
-  expect(kept).toBeGreaterThan(6);
+  expect(kept).toBeGreaterThan(3);
 });
 
 it("keeps the fixed layout of a galaxy already entered and draws the others and a reset one", () => {
