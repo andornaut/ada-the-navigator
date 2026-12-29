@@ -1155,8 +1155,9 @@ his fleet.
 
 ## Finale allies
 
-These allies join only the Phantom fleet battle and flagship fight; two friends
-also join one earlier fight ([Cartwheel allies](#cartwheel-allies)). Each funded
+These allies join the Phantom fleet battle and flagship fight. Project allies also
+visit Ada in their own galaxy ([Project ally visits](#project-ally-visits)), and two
+friends join one earlier fight ([Cartwheel allies](#cartwheel-allies)). Each funded
 community project makes one project ally ([Economy](economy.md#donations)), and
 completing a galaxy's repeatable activity at least once makes its quest ally:
 
@@ -1232,8 +1233,7 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
 
 ## Cartwheel allies
 
-Mica and Pip join Ada for the [Captain Claim](rules.md#captain-claim) fight, the
-first time in the game that allies fly with her. They follow every rule in
+Mica and Pip join Ada for the [Captain Claim](rules.md#captain-claim) fight. They follow every rule in
 [Finale allies](#finale-allies) for safety, look, fire, targets and roaming, with
 Cartwheel's weapon level. The differences are below.
 
@@ -1259,6 +1259,46 @@ Cartwheel's weapon level. The differences are below.
   play once per save.
 
 The fight stays winnable without them.
+
+## Project ally visits
+
+A funded project's ally flies with Ada in the galaxy of its project: once when they
+meet, then on rare visits during fights. It follows every rule in
+[Finale allies](#finale-allies) for behaviour, safety, look, fire, targets and roaming,
+with its galaxy's weapon level. The differences are below.
+
+- **First meeting:** when Ada undocks after funding a project, its ally waits beside the
+  station and its [first conversation](player-copy.md#project-ally-first-meetings) plays,
+  once per save. The ally then flies with her for the meeting time below and helps in any
+  fight. With several allies to meet, one meets her at each undocking in that galaxy, in
+  project table order. An ally whose project was funded on an older save meets her the
+  same way.
+- **Visits:** when an ordinary enemy group engages Ada, one ally she has met in that
+  galaxy may jump in, by the visit chance below. The chance is rolled once per group and
+  does not grow with the number of allies.
+- **Which ally:** the one she has not flown with for longest, in project table order
+  between equals.
+- **Spacing:** no visit is rolled while an ally is with her, or until the visit interval
+  below has passed since the last one left. A first meeting counts as a visit. The
+  interval counts running flight time in any galaxy and carries across flights and saves.
+- **No visits:** in a boss fight, the Phantom finale or a galaxy other than the ally's.
+  An ally already with her jumps out when a boss engages.
+- **Leaving:** a visiting ally stays until no enemy is engaged. An ally at its first
+  meeting stays for the meeting time, then until no enemy is engaged. It then says its
+  farewell and jumps out. It leaves without one when Ada docks, jumps or ends the flight.
+- **Whale:** the nursery whale never fires. On a visit she sings alone, with the song
+  reach and song slow in [Finale allies](#finale-allies), without Marlo's extra half.
+- **Lines:** [visit lines](player-copy.md#project-ally-visit-lines) are one line each way
+  on arrival and on farewell. They and the first conversation are exempt from the
+  conversation gap; a farewell waits while an enemy is engaged.
+- **Continue:** a save made with an ally present keeps it there.
+
+| Value          | Setting                                           |
+| -------------- | ------------------------------------------------- |
+| Visit chance   | 1 in 10 for each ordinary enemy group             |
+| Visit interval | 10 minutes of running flight time                 |
+| Allies a visit | 1                                                 |
+| Meeting time   | 60 seconds of running flight time after the lines |
 
 ## Presentation
 

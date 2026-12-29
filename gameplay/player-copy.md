@@ -1758,11 +1758,13 @@ projects invitation requires unlocked community projects at that station.
 On the first docking in a galaxy after its projects unlock
 ([Donations](economy.md#donations)), the keeper adds this line in the same place
 as the chart line, before it when both apply: "We're building again! Our
-community projects are posted beside the job board."
+community projects are posted beside the job board. Lend a hand, and you'll make a
+friend out here."
 
 On the first flight in that galaxy after they unlock, Astra speaks the whole
 relay: "Message from {name}.", then the character's lines below as consecutive
-Astra lines, then Ada: "Count me in!" (happy). Each line fits the conversation
+Astra lines, then Astra's own: "People remember who helped them, Ada. You might need
+friends later.", then Ada: "Count me in!" (happy). Each line fits the conversation
 box's line limit (see the in-flight values table under
 [In-flight conversations](#in-flight-conversations)).
 
@@ -1773,6 +1775,143 @@ box's line limit (see the in-flight values table under
 | Needle    | Elder Loom  | "You threaded the Eye with patience. Now help our young pilots." | "The stations are gathering Stardust for the practice channel."                      |
 | Andromeda | Pip         | "The beacon's lit and the routes are safe again."                | "The stations are collecting Stardust to keep them that way. Want to pitch in?"      |
 | Cartwheel | Quartz      | "The hub is open to everyone now."                               | "Every station is taking Stardust to make room for all of us."                       |
+
+### Project ally names
+
+An unfunded project's details show "New friend: {ally}", with the name in lower case
+except for "Avi".
+
+| Project            | Ally               |
+| ------------------ | ------------------ |
+| Greenhouse ring    | Grower ship        |
+| Workshop crane     | Crane ship         |
+| Salvage beacons    | Salvager ship      |
+| Nursery beacon     | Nursery whale      |
+| Current-map buoys  | Buoy tender        |
+| Quiet crossing     | Guide craft        |
+| Channel lights     | Young Avi's glider |
+| Loom hall          | Loom ship          |
+| Practice berth     | Practice glider    |
+| Courier school     | Trainee's ship     |
+| Spare beacon       | Beacon tender      |
+| Route exchange     | Courier runner     |
+| Second docking bay | Miner ship         |
+| Hub repairs        | Hub tug            |
+
+### Project ally first meetings
+
+Each plays once per save, when Ada first undocks after funding the project
+([Project ally visits](ships.md#project-ally-visits)).
+
+Greenhouse ring:
+
+- Grower: "Ada! Look, we're flying our first harvest out!"
+- Ada: "It smells like tomatoes!" (happy)
+- Grower: "You helped us grow. If you ever need us, call and we'll come."
+- Ada: "I will. Thank you!" (happy)
+
+Workshop crane:
+
+- Workshop: "Like the crane ship? She can lift a whole hauler."
+- Ada: "She's huge!" (happy)
+- Workshop: "She's strong, too. If something big gets in your way, call us."
+
+Salvage beacons:
+
+- Salvager: "The beacons work, Ada! We found three lost crates already."
+- Ada: "What was in them?"
+- Salvager: "Socks. So many socks. If you're ever in trouble, we'll find you, too."
+
+Nursery beacon:
+
+- Marlo: "Ada, this is my aunt. She watches over the calves."
+- Ada: "Hello! Are they sleeping well?" (happy)
+- Marlo: "Very well, by your light. She says she'll sing for you if you need her."
+
+Current-map buoys:
+
+- Whale family: "This little ship looks after the buoys, Ada."
+- Ada: "I can hear them humming!" (happy)
+- Whale family: "So can we. If you lose your way, it will come and find you."
+
+Quiet crossing:
+
+- Whale family: "Our Voron friends guide ships past the calves now."
+- Ada: "Thank you for looking out for them."
+- Whale family: "They'll look out for you, too. You only have to call."
+
+Channel lights:
+
+- Avi: "Ada! I flew the whole channel in the dark!"
+- Ada: "All of it? Were you scared?"
+- Avi: "A little. Then I saw the lights. Now I can help you, too!"
+
+Loom hall:
+
+- Avi: "We wove this ship in the new hall. Everyone did a piece."
+- Ada: "It's beautiful!" (happy)
+- Avi: "It's tough, too. If you need us, we'll bring it."
+
+Practice berth:
+
+- Avi: "I missed the first turn six times, Ada."
+- Ada: "What did you do?"
+- Avi: "I sat at the berth and watched. Then I made it! Can I fly with you?"
+- Ada: "I'd love that." (happy)
+
+Courier school:
+
+- Pip: "Ada, meet our newest courier! It's their first day."
+- Ada: "Welcome! You'll be great." (happy)
+- Pip: "I told them to ask for help, and to give it. So call us, okay?"
+
+Spare beacon:
+
+- Settler: "This ship keeps both beacons lit now, Ada."
+- Ada: "So nobody gets lost again." (happy)
+- Settler: "Nobody. And if you need a light out there, we'll bring one."
+
+Route exchange:
+
+- Pip: "Our runner carries the route notes, Ada. There's one for you!"
+- Ada: "What does it say?"
+- Pip: "It says, 'If you need help, we know the way.' I wrote it!"
+
+Second docking bay:
+
+- Miner: "First ship out of the new bay, Ada! No waiting."
+- Ada: "It looks great!" (happy)
+- Miner: "You made room for us. If you need company out there, we'll come."
+
+Hub repairs:
+
+- Station: "Our tug is running again, Ada. It fixed half the hub itself."
+- Ada: "Good work, tug!" (happy)
+- Station: "It pulls, it pushes and it never gives up. Call if you need it."
+
+### Project ally visit lines
+
+The speaker is the one from the ally's first meeting. Each visit draws one arrival and
+one farewell.
+
+| Arrival                           | Ada's answer                      |
+| --------------------------------- | --------------------------------- |
+| "Need a hand, Ada?"               | "Yes, please!" (happy)            |
+| "We saw the fight. Help is here!" | "You came!" (happy)               |
+| "You're not alone out here, Ada!" | "Let's do this together!" (happy) |
+
+| Farewell                          | Ada's answer                   |
+| --------------------------------- | ------------------------------ |
+| "Fly safe, Ada!"                  | "You too! Thank you!" (happy)  |
+| "All clear! Back to work for us." | "Thanks for the help!" (happy) |
+| "Good flying, Ada. See you soon!" | "See you!" (happy)             |
+
+The nursery whale has her own lines, spoken by Marlo:
+
+| Moment   | Marlo                                           | Ada's answer                   |
+| -------- | ----------------------------------------------- | ------------------------------ |
+| Arrival  | "My aunt heard you, Ada. She's coming to sing." | "Thank you both!" (happy)      |
+| Farewell | "She's going back to the calves now."           | "Tell them I said hi!" (happy) |
 
 ### Retained keeper and scene copy
 

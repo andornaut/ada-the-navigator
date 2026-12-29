@@ -695,8 +695,11 @@ the projects, reopens both, as it does the funded thank-you lines. The copy is i
 [Projects introduction](player-copy.md#projects-introduction). Jobs and
 held-task access follow their existing rules. A funded project visibly changes
 the galaxy, plays its thank-you line, counts toward achievements and makes one
-ally who joins the Phantom finale (see [Ships](ships.md#finale-allies)).
-Projects give no combat power outside the finale. Each galaxy's combined cost adds
+ally, who meets Ada at once, sometimes helps her in that galaxy
+([Project ally visits](ships.md#project-ally-visits)) and joins the Phantom finale
+([Finale allies](ships.md#finale-allies)). Projects give no other combat power. An
+unfunded project's details name the ally on a line of their own, such as "New friend:
+grower ship" ([names](player-copy.md#project-ally-names)). Each galaxy's combined cost adds
 about 30% of Sunflower's to the galaxy before it. The table holds the exact prices.
 
 | Galaxy    | Projects | Total Stardust |
