@@ -550,7 +550,7 @@ means that the galaxy's capitals have no turrets there.
 | ------------------------- | ------------------------------------------------- | ------------- | ----------------------- | ---------------------------- | -------------------------- |
 | Hammer                    | 150                                               | 2 Multi-Laser | -                       | 2 Rapid Missile              | 2 Scattershot              |
 | Manta Dreadnought         | 180                                               | 2 Laser       | -                       | 2 Charged Lance              | 2 Rapid Missile            |
-| Crossbow                  | 210                                               | 2 Multi-Laser | Both capped             | 2 Phaser                     | 2 Charged Lance            |
+| Crossbow                  | 210                                               | 2 Multi-Laser | Laser, capped           | 2 Phaser                     | 2 Charged Lance            |
 | Broad Wing                | 240                                               | 2 Multi-Laser | Scattershot, capped     | 2 Heavy Missile              | 2 Rapid Missile            |
 | Outrigger Carrier         | 270                                               | 2 Multi-Laser | 2 Scattershot           | 2 Rapid Missile              | 2 Mine Layer               |
 | Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Multi-Laser | Multi-Laser, Phaser     | Charged Lance, Heavy Missile | Scattershot, Rapid Missile |
