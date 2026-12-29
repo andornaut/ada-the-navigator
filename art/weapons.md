@@ -176,8 +176,9 @@ independent destruction.
 
 ## Phaser beam
 
-The full collision width is 12 world units (half-width 6). Impact sparks use
-the contact edge; whole-object destruction effects remain at the object pivot.
+Ada's Phaser and the [enemy Phaser](#enemy-phaser) share one shape, each in its
+own colours. The full collision width is 10 world units, and the outer band is
+drawn that wide at every heading. Impact sparks use the contact edge; whole-object destruction effects remain at the object pivot.
 
 The beam runs from the nose through every object to the Phaser's full
 [reach](../gameplay/rules.md#flight-and-combat), whether or not it hits, and
@@ -187,21 +188,22 @@ The drawn beam starts at Ada's current nose for as long as it shows. Its endpoin
 is fixed in world coordinates at fire time. `L` is the current drawn length
 between those points.
 
+The width holds for as long as the beam shows, because it hits for that long.
 Keyframes for width factor `w` and keyed alpha `a`, linear between keys: 0 ms
-`w` 0.55 `a` 0.85; 20 ms `w` 1 `a` 1; 220 ms `w` 1 `a` 1; 300 ms `w` 0.4 `a` 0.
+`w` 1 `a` 1; 220 ms `w` 1 `a` 1; 300 ms `w` 1 `a` 0.
 The beam ends at 300 ms, Tech's `BEAM.flashSeconds`.
 
-- Bands: three opaque bands along `u` from 0 (nose) to `L`, butt ends, each
-  width running linearly from the nose value to the end value over the whole
-  beam: amber 6 to 3.75, cream 3.45 to 2.1, white 1.65 to 0.975, each times
-  `w`. The [enemy Phaser](#enemy-phaser) keeps its own wider bands; the
-  collision width and piercing are unchanged.
+- Band scale `b`: the px a band one world unit wide covers across its screen
+  direction, 0.71 for a beam across the screen and 1.41 for one up or down it
+  (`bandScale`).
+- Bands: three opaque bands along `u` from 0 (nose) to `L`, butt ends, of one
+  width along the whole beam: amber 10, cream 5.8, white 2.8, each times `w b`.
 - Alpha: one alpha for all bands and bloom, `a` by the
   [held fade](#conventions).
 - Miss end: each band tapers to a point over the last 28 px; a hit ends hard at
   the contact.
-- Muzzle bloom: opaque discs of radius `5 w`, `3.1 w` and `1.6 w` in the three
-  band colours.
+- Muzzle bloom: opaque discs of radius 6.2, 3.9 and 2, each times `w b`, in the
+  three band colours.
 - Light field and Phantom: the amber band and the amber bloom disc draw over
   their silhouettes grown by 1 px in ink (`phaser.edge` in
   [Light fields](galaxies.md#light-fields)); the inner bands and discs take
@@ -240,8 +242,8 @@ four-point burst has its notches at 0.3 of its point radius, as the
 
 ## Enemy shots
 
-Every enemy shot is coral, the palette's `obstacle`, in every galaxy, so an
-enemy's shot never takes its fleet family's colour. The shapes and colours are
+Every enemy shot but the red [charged lance](#charged-lance) is coral, the
+palette's `obstacle`, in every galaxy, so an enemy's shot never takes its fleet family's colour. The shapes and colours are
 in [enemy-weapons.json](../public/art/enemy-weapons.json); the
 [enemy-only conventions](#enemy-only-conventions) apply, and each shape turns
 to its projected heading as Ada's shots do.
@@ -300,10 +302,8 @@ miss taper, field edge and reduced-motion rule. The beam starts at the gun's cur
 aim line does, and keeps the aim line's heading and length. It never turns with
 the gun's aim.
 
-- Bands (`layers`): coral 8 to 5, plate 4.6 to 2.8, white 2.2 to 1.3, each
-  times `w`.
-- Muzzle bloom (`bloom`): opaque discs of radius `5 w` coral, `3.1 w` plate and
-  `1.6 w` white.
+- Bands (`layers`) and muzzle bloom (`bloom`): Ada's sizes, in coral, plate and
+  white.
 - A hit uses the shared `compactBright` contact at the contact point, played
   from the moment of contact, which can come at any time while the beam shows.
 - Light field and Phantom: the coral band and the coral bloom disc draw over
@@ -335,8 +335,9 @@ their damage, intervals, speeds, counts and lifetimes
 - Colours by key in `colours`: `obstacle` coral `#D68B72` and `weapon` amber
   `#F0BD68` (space palette), `coralSide` `#A8654F` and `plate` pale coral
   `#E6A890` (the [coral family](enemies.md#family-style)), white and ink
-  `#181425`. Coral marks every enemy shot, so the enemy beams are coral where
-  Ada's are amber and cream.
+  `#181425`. Coral marks every enemy shot but the charged lance, which is
+  `lance` red `#E4574E` (the space palette's `threat`) with `lancePale`
+  `#F6B0A6`. The enemy Phaser is coral where Ada's is amber and cream.
 - Every shape that has to be seen draws at alpha 1 in `obstacle`, `plate`,
   `weapon` or white, over the ink edge. Fades hold steps, and a
   fill inside an edged stroke, such as the shockwave's cream ellipse, carries
@@ -439,26 +440,27 @@ locked line. Gameplay sets its length: as long as the game area is wide, in
 on-screen px. The line runs from the turret's muzzle for that length, or to the
 first obstacle on it.
 
-| Time        | Line                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| 0-700 ms    | Tracking: 1 px coral dashes, 6 on 4 off, marching outward at 60 px/s, aimed at Ada each frame |
-| 700-1000 ms | Locked: still, 1.5 px solid `plate`; white for 0-60 ms and 200-260 ms of the lock             |
+| Time        | Line                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 0-700 ms    | Tracking: 3 px red dashes, 6 on 4 off, marching outward at 60 px/s, aimed at Ada each frame                                          |
+| 700-1000 ms | Locked: still, 2 px solid red, with a 1.5 px red line along each edge of the hit width; white for 0-60 ms and 200-260 ms of the lock |
 
-- Charge: a coral disc at the muzzle, radius 1 to 3.5 over the 1000 ms, with a
-  white core of radius 0.5 to 1.5. During each white pulse a `plate` disc of
-  radius 4.5 at alpha 0.5 sits under it.
+- Charge: a red disc at the muzzle, radius 2 to 6 over the 1000 ms, with a
+  white core of radius 1 to 2.6. During each white pulse a `lancePale` disc of
+  radius 7 at alpha 0.5 sits under it.
 - Beam, 300 ms from the end of the lock. Keys for `w` and `a`, linear between
-  keys: 0 ms `w` 0.5 `a` 0.9; 30 ms `w` 1.2 `a` 1; 120 ms `w` 1 `a` 1; 300 ms
-  `w` 0.35 `a` 0. Bands as for the enemy Phaser: coral 9 to 6.8, plate 5.4 to
-  4, white 2.4 to 1.6, each times `w`, at the held alpha of `a`.
-- Muzzle bloom: opaque discs of radius `6.5 w` coral, `4.2 w` plate and
-  `2.3 w` white. A beam at full length tapers every band to a point over its
+  keys: 0 ms `w` 1 `a` 1; 120 ms `w` 1 `a` 1; 300 ms `w` 1 `a` 0. The lance
+  hits 20 world units wide, and the red band is drawn that wide at every heading:
+  red 20, `lancePale` 12, white 5.2, each times `w` and the Phaser beam's
+  [band scale](#phaser-beam) `b`, at the held alpha of `a`.
+- Muzzle bloom: opaque discs of radius 12.4 red, 7.8 `lancePale` and 4 white,
+  each times `w b`. A beam at full length tapers every band to a point over its
   last 28 px, as a Phaser miss does; one stopped by an obstacle ends hard there
   with the shared `lance` contact: a white dart `(-20 a, 0) (0, -2.2 a)
 (4 a, 0) (0, 2.2 a)` and a cream four-point burst `4.5 a` with a 0.3 waist
   for `a = 1 - p`, at alpha 1 to `p` 0.5, then 0.6.
 
-Light field and Phantom: as for the enemy Phaser, the coral band and the coral
+Light field and Phantom: as for the enemy Phaser, the outer band and the outer
 bloom disc take a 1 px field edge. The lines and the charge disc follow the
 edge rule.
 

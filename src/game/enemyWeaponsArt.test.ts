@@ -29,6 +29,8 @@ import {
 const art = readEnemyWeaponsArt(file)!;
 const CORAL = 0xd68b72;
 const PLATE = 0xe6a890;
+const LANCE_RED = 0xe4574e;
+const LANCE_PALE = 0xf6b0a6;
 const WHITE = 0xffffff;
 const INK = 0x181425;
 const lines = (shapes: readonly EffectShape[]) =>
@@ -46,6 +48,8 @@ describe("enemy weapons art", () => {
     expect(art.colours).toEqual({
       coralSide: 0xa8654f,
       ink: INK,
+      lance: LANCE_RED,
+      lancePale: LANCE_PALE,
       obstacle: CORAL,
       plate: PLATE,
       weapon: 0xf0bd68,
@@ -221,30 +225,35 @@ describe("charged lance", () => {
     // 100 ms marches 6 px: the first full dash starts at 6.
     expect(at(100).to.x).toBeCloseTo(2, 9);
     expect(at(100, true).to.x).toBeCloseTo(6, 9);
-    expect(lines(lance(art, view(0), false).shapes).every((line) => line.colour === CORAL)).toBe(
-      true,
-    );
+    expect(
+      lines(lance(art, view(0), false).shapes).every((line) => line.colour === LANCE_RED),
+    ).toBe(true);
   });
 
-  it("locks to a still pale-coral line with white pulses, none under reduced motion", () => {
+  it("locks to a still red line and its hit width's edges with white pulses, none under reduced motion", () => {
     const locked = (ms: number, reduced = false) => lines(lance(art, view(ms), reduced).shapes);
-    expect(locked(800)).toHaveLength(1);
-    expect(locked(800)[0]).toMatchObject({ colour: PLATE, width: 1.5 });
+    const [left, right, centre] = locked(800);
+    expect(locked(800)).toHaveLength(3);
+    expect(centre).toMatchObject({ colour: LANCE_RED, width: 2 });
+    // The outer sides of the edge lines are as far apart as the 20 world units the lance hits.
+    expect(right!.from.y + 0.75 - (left!.from.y - 0.75)).toBeCloseTo(20 / Math.SQRT2, 9);
     expect(locked(730)[0]!.colour).toBe(WHITE);
     expect(locked(930)[0]!.colour).toBe(WHITE);
-    expect(locked(730, true)[0]!.colour).toBe(PLATE);
+    expect(locked(730, true)[0]!.colour).toBe(LANCE_RED);
   });
 
-  it("fires opaque coral, plate and white bands for 300 ms, tapering at full length", () => {
-    expect(beamAt(art.lance, 30)).toEqual({ a: 1, w: 1.2 });
+  it("fires opaque red, pale red and white bands for 300 ms, tapering at full length", () => {
+    expect(beamAt(art.lance, 30)).toEqual({ a: 1, w: 1 });
     const beam = lance(art, view(1030), false).shapes;
     const bands = polygons(beam);
-    expect(bands.map(({ colour }) => colour)).toEqual([CORAL, PLATE, WHITE]);
+    expect(bands.map(({ colour }) => colour)).toEqual([LANCE_RED, LANCE_PALE, WHITE]);
     expect(bands.every(({ alpha }) => alpha === 1)).toBe(true);
-    // Coral 9 px times w at the nose, and opaque bloom discs 6.5, 4.2 and 2.3 times w.
-    expect(bands[0]!.points[0]!.y).toBeCloseTo((-9 * 1.2) / 2, 9);
+    // A band 20 world units wide, 14.1 px across the screen, and its opaque bloom discs.
+    expect(bands[0]!.points[0]!.y).toBeCloseTo(-10 / Math.SQRT2, 9);
     const bloom = beam.flatMap((shape) => (shape.kind === "disc" ? [shape.radius] : []));
-    expect(bloom).toEqual([6.5 * 1.2, 4.2 * 1.2, 2.3 * 1.2]);
+    [12.4, 7.8, 4].forEach((radius, index) => {
+      expect(bloom[index]).toBeCloseTo(radius / Math.SQRT2, 9);
+    });
     // At full length every band tapers to a point over the last 28 px.
     expect(tapered(beam)).toHaveLength(3);
     for (const band of tapered(beam)) {
@@ -257,12 +266,12 @@ describe("charged lance", () => {
     expect(lance(art, view(1300), false).shapes).toEqual([]);
   });
 
-  it("edges its coral band and coral bloom disc, never ink in its own colours", () => {
+  it("edges its red band and red bloom disc, never ink in its own colours", () => {
     const beam = lance(art, view(1030), false);
     const [band] = polygons(beam.shapes);
     const [disc] = beam.shapes.filter((shape) => shape.kind === "disc");
     expect(beam.edged).toEqual([band, disc]);
-    expect(beam.edged.every((shape) => shape.colour === CORAL)).toBe(true);
+    expect(beam.edged.every((shape) => shape.colour === LANCE_RED)).toBe(true);
     expect(beam.shapes.filter((shape) => shape.colour === INK)).toEqual([]);
   });
 });
@@ -300,8 +309,8 @@ describe("enemy Phaser", () => {
     const miss = enemyPhaser(art, view(420), false).shapes;
     expect(tapered(miss)).toHaveLength(3);
     expect(polygons(miss).map(({ colour }) => colour)).toEqual([CORAL, PLATE, WHITE]);
-    // Coral 8 to 5, plate 4.6 to 2.8 and white 2.2 to 1.3 times w.
-    expect(polygons(miss)[1]!.points[0]!.y).toBeCloseTo(-2.3, 9);
+    // A plate band 5.8 world units wide, 4.1 px across the screen.
+    expect(polygons(miss)[1]!.points[0]!.y).toBeCloseTo(-2.9 / Math.SQRT2, 9);
     const hit = enemyPhaser(art, view(420, true), false).shapes;
     expect(tapered(hit)).toEqual(tapered(miss));
     expect(hit.length).toBeGreaterThan(miss.length);
@@ -312,7 +321,7 @@ describe("enemy Phaser", () => {
     const beam = (ms: number) => enemyPhaser(art, view(400 + ms), true);
     const bands = polygons(beam(50).shapes);
     expect(bands.map(({ colour }) => colour)).toEqual([CORAL, PLATE, WHITE]);
-    expect(bands[0]!.points[0]!.y).toBeCloseTo(-4, 9);
+    expect(bands[0]!.points[0]!.y).toBeCloseTo(-5 / Math.SQRT2, 9);
     expect(beam(50).shapes.some((shape) => shape.kind === "disc")).toBe(false);
     expect(beam(50).edged).toEqual([bands[0]]);
     expect(bands.every(({ alpha }) => alpha === 1)).toBe(true);

@@ -10,6 +10,7 @@ import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 import type { Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
 import {
+  bandScale,
   type BeamBands,
   type EdgedShapes,
   type EffectShape,
@@ -40,15 +41,18 @@ export type EnemyEffect = EdgedShapes;
 const NONE: EnemyEffect = { edged: [], shapes: [] };
 
 type Colours = Readonly<
-  Record<"coralSide" | "ink" | "obstacle" | "plate" | "weapon" | "white", number>
+  Record<
+    "coralSide" | "ink" | "lance" | "lancePale" | "obstacle" | "plate" | "weapon" | "white",
+    number
+  >
 >;
 
 /** (u, v) points in logical px: u along the heading, v across it. */
 type Points = readonly (readonly [number, number])[];
 
 /**
- * A beam's timing, its opaque bands (width at the nose and at the end, in px times `w`) and
- * bloom discs, and its reduced-motion bands: at `widthFactor`, with or without bloom, alpha 1
+ * A beam's timing, its opaque bands (width at the nose and at the end, in world units times `w`)
+ * and bloom discs, and its reduced-motion bands: at `widthFactor`, with or without bloom, alpha 1
  * to `holdMs`, then the held fade.
  */
 interface BeamArt extends BeamBands {
@@ -85,6 +89,8 @@ export interface EnemyWeaponsArt {
   readonly lance: BeamArt & {
     readonly charge: { radius: readonly [number, number]; core: readonly [number, number] };
     readonly locked: {
+      /** The width of the line along each edge of the hit width. */
+      readonly edgeWidth: number;
       readonly halo: { alpha: number; colour: number; radius: number };
       readonly pulses: readonly (readonly [number, number])[];
       readonly width: number;
@@ -202,7 +208,16 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
     if (at(value, "version") !== 1) {
       return undefined;
     }
-    const names = ["coralSide", "ink", "obstacle", "plate", "weapon", "white"] as const;
+    const names = [
+      "coralSide",
+      "ink",
+      "lance",
+      "lancePale",
+      "obstacle",
+      "plate",
+      "weapon",
+      "white",
+    ] as const;
     const colours = Object.fromEntries(
       names.map((name) => {
         const hex = at(value, `colours.${name}`);
@@ -286,6 +301,7 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
         charge: { core: pair(lance, "charge.core"), radius: pair(lance, "charge.radius") },
         lockMs: num(lance, "lockMs"),
         locked: {
+          edgeWidth: num(lance, "locked.edgeWidth"),
           halo: {
             alpha: num(lance, "locked.pulseHalo.alpha"),
             colour: colour(lance, "locked.pulseHalo.colour"),
@@ -860,12 +876,13 @@ function charge(
   spec: { core: readonly [number, number]; radius: readonly [number, number] },
   muzzle: Vec,
   progress: number,
+  colour = art.colours.obstacle,
 ): EffectShape[] {
   return [
     {
       alpha: 1,
       at: muzzle,
-      colour: art.colours.obstacle,
+      colour,
       kind: "disc",
       radius: lerp(spec.radius[0], spec.radius[1], progress),
     },
@@ -900,14 +917,15 @@ export interface TellView {
 }
 
 /**
- * A charged lance (art/weapons.md "Charged lance"): marching coral dashes tracking for 700 ms,
- * the still pale-coral locked line with its white pulses for 300 ms, the growing charge at the
- * muzzle, then the beam for 300 ms, ending hard with the enemy spark where an obstacle stops it.
+ * A charged lance (art/weapons.md "Charged lance"): marching red dashes tracking for 700 ms,
+ * the still red locked line and the two edges of its hit width, with white pulses, for
+ * 300 ms, the growing charge at the muzzle, then the beam for 300 ms, ending hard with the enemy
+ * spark where an obstacle stops it.
  */
 export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boolean): EnemyEffect {
   const spec = art.lance;
   const { end, muzzle } = view;
-  const { obstacle, white } = art.colours;
+  const { lance: red, white } = art.colours;
   const t = view.ageMs;
   const tell = spec.trackMs + spec.lockMs;
   if (t < 0) {
@@ -921,7 +939,7 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
       const march = reducedMotion ? 0 : (spec.tracking.march * t) / 1000;
       const line = dashes(muzzle, end, spec.tracking.dash[0], spec.tracking.dash[1], march, {
         alpha: 1,
-        colour: obstacle,
+        colour: red,
         width: spec.tracking.width,
       });
       shapes.push(...line);
@@ -929,23 +947,35 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
     } else {
       const lock = t - spec.trackMs;
       pulse = !reducedMotion && spec.locked.pulses.some(([from, to]) => lock >= from && lock < to);
-      const line: LineShape = {
+      const colour = pulse ? white : red;
+      const length = Math.hypot(end.x - muzzle.x, end.y - muzzle.y);
+      const half = (spec.layers[0]!.width[0] * bandScale(muzzle, end) - spec.locked.edgeWidth) / 2;
+      const normal =
+        length > 0
+          ? { x: (muzzle.y - end.y) / length, y: (end.x - muzzle.x) / length }
+          : { x: 0, y: 0 };
+      const line = (offset: number, width: number): LineShape => ({
         alpha: 1,
-        colour: pulse ? white : art.colours.plate,
-        from: muzzle,
+        colour,
+        from: { x: muzzle.x + normal.x * offset, y: muzzle.y + normal.y * offset },
         kind: "line",
         round: false,
-        to: end,
-        width: spec.locked.width,
-      };
-      shapes.push(line);
-      edged.push(line);
+        to: { x: end.x + normal.x * offset, y: end.y + normal.y * offset },
+        width,
+      });
+      const lines = [
+        line(-half, spec.locked.edgeWidth),
+        line(half, spec.locked.edgeWidth),
+        line(0, spec.locked.width),
+      ];
+      shapes.push(...lines);
+      edged.push(...lines);
     }
     if (pulse) {
       const { alpha, colour, radius } = spec.locked.halo;
       shapes.push({ alpha, at: muzzle, colour, kind: "disc", radius });
     }
-    const disc = charge(art, spec.charge, muzzle, t / tell);
+    const disc = charge(art, spec.charge, muzzle, t / tell, red);
     shapes.push(...disc);
     edged.push(disc[0]!);
     return { edged, shapes };

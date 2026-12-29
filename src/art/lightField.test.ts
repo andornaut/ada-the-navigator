@@ -15,7 +15,7 @@ import {
   readLightGalaxies,
   thresholdSilhouette,
 } from "./index.ts";
-import { beam, beamKeys, blast, EFFECT_COLOURS } from "./weaponEffects.ts";
+import { beam, blast, EFFECT_COLOURS } from "./weaponEffects.ts";
 
 const galaxies: unknown = JSON.parse(
   readFileSync(new URL("../../public/art/galaxies.json", import.meta.url), "utf8"),
@@ -157,9 +157,8 @@ describe("light-field rule", () => {
   it("grows the Phaser's amber band and outer bloom disc by the field edge, at every motion", () => {
     const from = { x: 0, y: 0 };
     const to = { x: 100, y: 0 };
-    const { w } = beamKeys(40);
     const full = beam(from, to, true, false, 40);
-    // The amber band and the 5 w amber bloom disc take the edge; cream and white take none.
+    // The amber band and the amber bloom disc take the edge; cream and white take none.
     expect(full.edged).toEqual([full.shapes[0], full.shapes[3]]);
     expect(full.edged.every((shape) => shape.colour === EFFECT_COLOURS.amber)).toBe(true);
     const [band, side] = inkEdges(INK, LIGHT_FIELD.phaser.edge, full.edged);
@@ -167,7 +166,7 @@ describe("light-field rule", () => {
     expect(inkEdges(INK, LIGHT_FIELD.phaser.edge, full.edged).at(-1)).toEqual({
       ...full.shapes[3],
       colour: INK,
-      radius: 5 * w + 1,
+      radius: (full.shapes[3] as { radius: number }).radius + 1,
     });
     expect(side).toMatchObject({ colour: INK, kind: "line", width: 2 });
     // Reduced motion keeps the edge on its amber band and draws no bloom.

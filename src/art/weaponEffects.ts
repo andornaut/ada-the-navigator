@@ -4,7 +4,7 @@ import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
 import { BEAM, missileOfBlast } from "../data/weaponCatalog.ts";
-import { headingIndex, toScreen } from "../lib/index.ts";
+import { fromScreen, headingIndex, toScreen } from "../lib/index.ts";
 import type { WeaponImpact } from "../model/index.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Conventions") as screen-space shapes in
@@ -711,10 +711,9 @@ export const SPARK_MS = BEAM.sparkSeconds * 1000;
 
 /** The beam's width factor and alpha keys over its flash. */
 const BEAM_KEYS = [
-  { a: 0.85, ms: 0, w: 0.55 },
-  { a: 1, ms: 20, w: 1 },
+  { a: 1, ms: 0, w: 1 },
   { a: 1, ms: 220, w: 1 },
-  { a: 0, ms: BEAM_MS, w: 0.4 },
+  { a: 0, ms: BEAM_MS, w: 1 },
 ] as const;
 /** A miss tapers every band to a point over its last this many px. */
 export const BEAM_MISS_FADE = 28;
@@ -784,7 +783,10 @@ function beamBand(
   );
 }
 
-/** A beam's opaque bands, nose and end widths in px times `w`, and its bloom discs, outermost first. */
+/**
+ * A beam's opaque bands, nose and end widths in world units times `w`, and its bloom discs,
+ * outermost first. The outermost band is as wide as the beam hits.
+ */
 export interface BeamBands {
   readonly bloom: readonly { readonly colour: Colour; readonly radius: number }[];
   readonly layers: readonly {
@@ -800,9 +802,19 @@ export interface EdgedShapes {
 }
 
 /**
- * A beam from `from` to `to` on screen: its bands at width factor `w` and one `alpha`, tapering
- * over the last `taper` px, then its bloom discs when `bloom`. The outermost band and bloom disc
- * take the field edge.
+ * The on-screen width in px of a band one world unit wide that runs from `from` to `to` on screen:
+ * 0.71 across the screen, 1.41 up or down it.
+ */
+export function bandScale(from: Vec, to: Vec): number {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const world = fromScreen({ x: to.x - from.x, y: to.y - from.y });
+  return length > 0 ? Math.hypot(world.x, world.y) / length : 1;
+}
+
+/**
+ * A beam from `from` to `to` on screen: its bands at width factor `w` and one `alpha`, as wide as
+ * a band on the world plane, tapering over the last `taper` px, then its bloom discs when `bloom`. The
+ * outermost band and bloom disc take the field edge.
  */
 export function flatBeam(
   bands: BeamBands,
@@ -818,12 +830,13 @@ export function flatBeam(
     return { edged: [], shapes: [] };
   }
   const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const scale = w * bandScale(from, to);
   const layers = bands.layers.map(({ colour, width }) =>
     beamBand(
       from,
       angle,
       length,
-      [width[0] * w, width[1] * w],
+      [width[0] * scale, width[1] * scale],
       Math.min(taper, length),
       colour,
       alpha,
@@ -835,7 +848,7 @@ export function flatBeam(
         at: from,
         colour,
         kind: "disc",
-        radius: radius * w,
+        radius: radius * scale,
       }))
     : [];
   return {
@@ -844,20 +857,17 @@ export function flatBeam(
   };
 }
 
-/**
- * Ada's Phaser: amber 6 to 3.75, cream 3.45 to 2.1 and white 1.65 to 0.975, blooms 5, 3.1 and
- * 1.6. The enemy Phaser keeps its own bands (enemyWeaponsArt.ts).
- */
+/** Ada's Phaser: the enemy Phaser's bands and bloom (enemy-weapons.json) in her own colours. */
 export const PHASER_BANDS: BeamBands = {
   bloom: [
-    { colour: EFFECT_COLOURS.amber, radius: 5 },
-    { colour: EFFECT_COLOURS.cream, radius: 3.1 },
-    { colour: EFFECT_COLOURS.white, radius: 1.6 },
+    { colour: EFFECT_COLOURS.amber, radius: 6.2 },
+    { colour: EFFECT_COLOURS.cream, radius: 3.9 },
+    { colour: EFFECT_COLOURS.white, radius: 2 },
   ],
   layers: [
-    { colour: EFFECT_COLOURS.amber, width: [6, 3.75] },
-    { colour: EFFECT_COLOURS.cream, width: [3.45, 2.1] },
-    { colour: EFFECT_COLOURS.white, width: [1.65, 0.975] },
+    { colour: EFFECT_COLOURS.amber, width: [10, 10] },
+    { colour: EFFECT_COLOURS.cream, width: [5.8, 5.8] },
+    { colour: EFFECT_COLOURS.white, width: [2.8, 2.8] },
   ],
 };
 

@@ -35,6 +35,9 @@ const COLOURS = {
   weapon: space.colors.weapon!,
   coralSide: "#A8654F",
   plate: "#E6A890",
+  // The Charged Lance: the palette's threat red and its pale tone.
+  lance: space.colors.threat!,
+  lancePale: "#F6B0A6",
   white: "#FFFFFF",
   ink: fields.lightField.ink,
 } as const;
@@ -55,12 +58,17 @@ const point = (x: number, y: number): V2 => [round(x), round(y)];
 // The aim grammar shared by the lance and the Phaser: dashed while aiming, solid when it will fire.
 const TELL = { width: 1, dash: [6, 4] } as const;
 
-// A beam's opaque bands in coral, plate and white, each `width` px at the nose then the end times
-// `w`, and its opaque muzzle bloom discs in the same order (art/weapons.md, Beams).
+// A beam's opaque bands, coral, plate and white unless `colours` names others, each `width` world units at the nose then the
+// end times `w`, and its opaque muzzle bloom discs in the same order (art/weapons.md, Beams). The
+// outer band is as wide as the beam hits.
 const BAND_COLOURS = ["obstacle", "plate", "white"] as const;
-const flatBeam = (widths: readonly V2[], radii: readonly number[]) => ({
-  layers: widths.map((width, i) => ({ colour: BAND_COLOURS[i]!, width })),
-  bloom: radii.map((radius, i) => ({ colour: BAND_COLOURS[i]!, radius })),
+const flatBeam = (
+  widths: readonly V2[],
+  radii: readonly number[],
+  colours: readonly (keyof typeof COLOURS)[] = BAND_COLOURS,
+) => ({
+  layers: widths.map((width, i) => ({ colour: colours[i]!, width })),
+  bloom: radii.map((radius, i) => ({ colour: colours[i]!, radius })),
 });
 
 // Every linear fade (ripple, mine fizzle, Scattershot range fade) holds steps: a linear value
@@ -287,29 +295,31 @@ const LANCE = {
   trackMs: 700,
   lockMs: 300,
   flashMs: 300,
-  tracking: { ...TELL, marchPxPerSecond: 60 },
+  tracking: { ...TELL, width: 3, marchPxPerSecond: 60 },
+  // The solid centre line and the line along each edge of the hit width.
   locked: {
-    width: 1.5,
+    width: 2,
+    edgeWidth: 1.5,
     pulses: [
       [0, 60],
       [200, 260],
     ],
-    pulseHalo: { radius: 4.5, alpha: 0.5, colour: "plate" },
+    pulseHalo: { radius: 7, alpha: 0.5, colour: "lancePale" },
   },
-  charge: { radius: [1, 3.5], core: [0.5, 1.5] },
+  charge: { radius: [2, 6], core: [1, 2.6] },
   keys: [
-    [0, 0.5, 0.9],
-    [30, 1.2, 1],
+    [0, 1, 1],
     [120, 1, 1],
-    [300, 0.35, 0],
+    [300, 1, 0],
   ],
   ...flatBeam(
     [
-      [9, 6.8],
-      [5.4, 4],
-      [2.4, 1.6],
+      [20, 20],
+      [12, 12],
+      [5.2, 5.2],
     ],
-    [6.5, 4.2, 2.3],
+    [12.4, 7.8, 4],
+    ["lance", "lancePale", "white"],
   ),
   spark: SPARK,
   reducedMotion: {
@@ -329,18 +339,17 @@ const PHASER = {
   chevron: [point(3, 0), point(-1, -3), point(-1, 3)],
   charge: { radius: [1, 2.5], core: [0.5, 1.1] },
   keys: [
-    [0, 0.55, 0.85],
-    [20, 1, 1],
+    [0, 1, 1],
     [220, 1, 1],
-    [300, 0.4, 0],
+    [300, 1, 0],
   ],
   ...flatBeam(
     [
-      [8, 5],
-      [4.6, 2.8],
-      [2.2, 1.3],
+      [10, 10],
+      [5.8, 5.8],
+      [2.8, 2.8],
     ],
-    [5, 3.1, 1.6],
+    [6.2, 3.9, 2],
   ),
   missFade: 28,
   spark: SPARK,

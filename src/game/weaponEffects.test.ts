@@ -1,6 +1,8 @@
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { describe, expect, it } from "vitest";
 
+import ENEMY_WEAPONS from "../../public/art/enemy-weapons.json";
+import { readEnemyWeaponsArt } from "../art/enemyWeaponsArt.ts";
 import {
   beam,
   BEAM_MISS_FADE,
@@ -374,12 +376,12 @@ describe("the Phaser beam", () => {
   });
 
   it("keys its width and alpha over 300 ms and holds one alpha by the held fade", () => {
-    expect(beamKeys(0)).toEqual({ a: 0.85, w: 0.55 });
+    expect(beamKeys(0)).toEqual({ a: 1, w: 1 });
     expect(beamKeys(20)).toEqual({ a: 1, w: 1 });
     expect(beamKeys(220)).toEqual({ a: 1, w: 1 });
     const fading = beamKeys(260);
     expect(fading.a).toBeCloseTo(0.5, 9);
-    expect(fading.w).toBeCloseTo(0.7, 9);
+    expect(fading.w).toBe(1);
     expect([1, 0.61, 0.6, 0.31, 0.3, 0.01].map((x) => heldFade(x))).toEqual([
       1, 1, 0.6, 0.6, 0.3, 0.3,
     ]);
@@ -396,25 +398,26 @@ describe("the Phaser beam", () => {
       EFFECT_COLOURS.white,
     ]);
     expect(bands.every(({ alpha }) => alpha === 1)).toBe(true);
-    // Butt ends: four corners, widths 6 to 3.75, 3.45 to 2.1 and 1.65 to 0.975 at w 1.
+    // Butt ends: four corners, 10, 5.8 and 2.8 world units wide, 0.71 px each across the screen.
+    const px = Math.SQRT1_2;
     const corners = [
-      [0, -3],
-      [100, -1.875],
-      [100, 1.875],
-      [0, 3],
+      [0, -5 * px],
+      [100, -5 * px],
+      [100, 5 * px],
+      [0, 5 * px],
     ];
     expect(bands[0]!.points).toHaveLength(4);
     bands[0]!.points.forEach(({ x, y }, index) => {
       expect(x).toBeCloseTo(corners[index]![0]!, 9);
       expect(y).toBeCloseTo(corners[index]![1]!, 9);
     });
-    expect(bands[1]!.points[0]!.y).toBeCloseTo(-1.725, 9);
-    expect(bands[2]!.points[1]!.y).toBeCloseTo(-0.4875, 9);
-    expect(ofKind(hit.shapes, "disc").map(({ alpha, radius }) => [radius, alpha])).toEqual([
-      [5, 1],
-      [3.1, 1],
-      [1.6, 1],
-    ]);
+    expect(bands[1]!.points[0]!.y).toBeCloseTo(-2.9 * px, 9);
+    expect(bands[2]!.points[1]!.y).toBeCloseTo(-1.4 * px, 9);
+    const discs = ofKind(hit.shapes, "disc");
+    expect(discs.map(({ alpha }) => alpha)).toEqual([1, 1, 1]);
+    [6.2, 3.9, 2].forEach((radius, index) => {
+      expect(discs[index]!.radius).toBeCloseTo(radius * px, 9);
+    });
     // The amber band and the amber bloom disc take the field edge.
     expect(hit.edged).toEqual([bands[0], ofKind(hit.shapes, "disc")[0]]);
     // Late in the flash every band and disc drops to the same held alpha.
@@ -424,22 +427,22 @@ describe("the Phaser beam", () => {
     );
   });
 
-  it("draws its bands a quarter narrower than 8 to 5, 4.6 to 2.8 and 2.2 to 1.3, blooms unchanged", () => {
-    expect(PHASER_BANDS.layers.map(({ colour, width }) => [colour, ...width])).toEqual([
-      [EFFECT_COLOURS.amber, 6, 3.75],
-      [EFFECT_COLOURS.cream, 3.45, 2.1],
-      [EFFECT_COLOURS.white, 1.65, 0.975],
-    ]);
-    const before = [
-      [8, 5],
-      [4.6, 2.8],
-      [2.2, 1.3],
-    ];
-    PHASER_BANDS.layers.forEach(({ width }, index) => {
-      expect(width[0]).toBeCloseTo(0.75 * before[index]![0]!, 9);
-      expect(width[1]).toBeCloseTo(0.75 * before[index]![1]!, 9);
-    });
-    expect(PHASER_BANDS.bloom.map(({ radius }) => radius)).toEqual([5, 3.1, 1.6]);
+  it("draws the enemy Phaser's bands and bloom, as wide as the 10 world units it hits", () => {
+    const enemy = readEnemyWeaponsArt(ENEMY_WEAPONS)!.phaser;
+    expect(PHASER_BANDS.layers.map(({ width }) => width)).toEqual(
+      enemy.layers.map(({ width }) => width),
+    );
+    expect(PHASER_BANDS.bloom.map(({ radius }) => radius)).toEqual(
+      enemy.bloom.map(({ radius }) => radius),
+    );
+    const width = (to: { x: number; y: number }) => {
+      const [first, , , last] = ofKind(beam(origin, to, true, false, 30).shapes, "polygon")[0]!
+        .points;
+      return Math.hypot(last!.x - first!.x, last!.y - first!.y);
+    };
+    // Across the screen, then down it.
+    expect(width({ x: 100, y: 0 })).toBeCloseTo(10 / Math.SQRT2, 9);
+    expect(width({ x: 0, y: 100 })).toBeCloseTo(10 * Math.SQRT2, 9);
   });
 
   it("tapers every band of a miss to a point over its last 28 px", () => {
@@ -455,13 +458,15 @@ describe("the Phaser beam", () => {
   it("draws its own bands at w 1 without bloom under reduced motion, held to 240 ms", () => {
     const steady = beam(origin, { x: 100, y: 0 }, true, true, 60);
     const bands = ofKind(steady.shapes, "polygon");
-    expect(
-      bands.map(({ alpha, colour, points }) => [colour, points[3]!.y - points[0]!.y, alpha]),
-    ).toEqual([
-      [EFFECT_COLOURS.amber, 6, 1],
-      [EFFECT_COLOURS.cream, 3.45, 1],
-      [EFFECT_COLOURS.white, 1.65, 1],
+    expect(bands.map(({ alpha, colour }) => [colour, alpha])).toEqual([
+      [EFFECT_COLOURS.amber, 1],
+      [EFFECT_COLOURS.cream, 1],
+      [EFFECT_COLOURS.white, 1],
     ]);
+    [10, 5.8, 2.8].forEach((width, index) => {
+      const { points } = bands[index]!;
+      expect(points[3]!.y - points[0]!.y).toBeCloseTo(width * Math.SQRT1_2, 9);
+    });
     expect(ofKind(steady.shapes, "disc")).toEqual([]);
     expect(steady.edged).toEqual([bands[0]]);
     // From 240 ms the held fade of 1 - (t - 240) / 60: 0.6 at 270 ms, 0.3 at 290 ms.
