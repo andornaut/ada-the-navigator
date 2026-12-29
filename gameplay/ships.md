@@ -859,7 +859,7 @@ excluded rather than trimmed, and admission never raises the cap.
 
 ### Required guard frigates and support fighters
 
-Each ambient heavy group has one escort complement, shared by both hulls in a pair.
+Each ambient heavy group has one escort complement, shared by both frigates in a pair.
 
 | Heavy                  | Escorts                                                                                                         | Hulls counted                        |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
