@@ -853,6 +853,7 @@ export const CAPITAL_TOP_BUILDERS = {
   pod: podTop,
   rail: railTop,
   dish: dishTop,
+  dome: domeTop,
 } as Readonly<Record<string, TopBuilder>>;
 export const HEAVY_MOUNT_RADIUS = MOUNT_RADIUS;
 
