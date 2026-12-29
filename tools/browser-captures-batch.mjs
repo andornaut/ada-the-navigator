@@ -14,6 +14,7 @@ import {
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { UNLISTED_COLOURS } from "../src/data/uiColours.ts";
+import { toScreen } from "../src/lib/vector.ts";
 import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { dialogueChoiceWidth, STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
@@ -11039,6 +11040,43 @@ export function batchCaptures(ctx) {
     model.undock();
     assert.equal(flight.allyVisit?.project, crane, "The crane ship waits for Ada");
     await line("meeting", PROJECT_FRIENDS[crane].meeting[0].text, model);
+    // Ada holds the centre of the page, and the ally's sprite stands at its offset from her.
+    const [waiting] = flight.allyVisit.allies;
+    const offset = toScreen({ x: waiting.x - flight.player.x, y: waiting.y - flight.player.y });
+    const { assets } = await ctx.served("/art/phantom/manifest.json");
+    const frames = assets.filter(({ id }) => /^craft-crane-\d+$/u.test(id));
+    assert.ok(frames.length > 0, "The crane ship has frames");
+    const covered = await ctx.page().evaluate(
+      ({ height, width, x, y }) => {
+        const app = document.querySelector("#app");
+        const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+        const across = innerWidth / 2 + x * unit;
+        const down = innerHeight / 2 + y * unit;
+        const sprite = {
+          bottom: down + (height / 2) * unit,
+          left: across - (width / 2) * unit,
+          right: across + (width / 2) * unit,
+          top: down - (height / 2) * unit,
+        };
+        return [...document.querySelectorAll(".ada-conversation, .ada-conversation *")]
+          .filter((node) => node.checkVisibility())
+          .map((node) => node.getBoundingClientRect())
+          .some(
+            (box) =>
+              box.width > 0 &&
+              box.left < sprite.right &&
+              box.right > sprite.left &&
+              box.top < sprite.bottom &&
+              box.bottom > sprite.top,
+          );
+      },
+      {
+        ...offset,
+        height: Math.max(...frames.map(({ displayHeight }) => displayHeight)),
+        width: Math.max(...frames.map(({ displayWidth }) => displayWidth)),
+      },
+    );
+    assert.equal(covered, false, "The speech box leaves the waiting ally in view");
 
     await held("jump-in", visitModel(1, crane, 0.08).model);
     await held("fight", visitModel(1, crane, 10).model);

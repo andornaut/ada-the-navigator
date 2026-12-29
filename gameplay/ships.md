@@ -1271,8 +1271,8 @@ meet, then on rare visits during fights. It follows every rule in
 [Finale allies](#finale-allies) for behaviour, safety, look, fire, targets and roaming,
 with its galaxy's weapon level. The differences are below.
 
-- **First meeting:** when Ada undocks after funding a project, its ally waits beside the
-  station and its [first conversation](player-copy.md#project-ally-first-meetings) plays,
+- **First meeting:** when Ada undocks after funding a project, its ally waits beside
+  her, on the side away from the station and clear of the speech box, and its [first conversation](player-copy.md#project-ally-first-meetings) plays,
   once per save. The ally then flies with her for the meeting time below and helps in any
   fight. With several allies to meet, one meets her at each undocking in that galaxy, in
   project table order. An ally whose project was funded on an older save meets her the

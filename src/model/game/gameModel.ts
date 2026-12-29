@@ -4194,7 +4194,7 @@ export class GameModel {
 
   /**
    * Undocking leaves Ada at rest where she docked (gameplay/economy.md), with the ally of a funded
-   * project she has yet to meet beside the station.
+   * project she has yet to meet waiting beside her.
    */
   undock(): void {
     if (this.state.docked && this.state.flight) {

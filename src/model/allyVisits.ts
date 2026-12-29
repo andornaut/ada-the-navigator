@@ -8,6 +8,7 @@ import {
 } from "../data/projectAllies.ts";
 import { type CommunityProject, galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { add, fromScreen, toScreen } from "../lib/index.ts";
 import type { EnemyState } from "./ai/index.ts";
 import type { AllyVisit } from "./allyVisitState.ts";
 import { bossEngaged, bossFormation } from "./bossPursuit.ts";
@@ -73,9 +74,29 @@ export function dropAllyVisit(state: VisitState): void {
 }
 
 /**
- * As Ada undocks, places the first funded project's ally she has not met beside the station, on
- * the side across her line to it.
+ * Where an ally waits for Ada: a little below her on the screen, clear of the speech box above her
+ * and of the controls in the corners, on the side away from the station. It takes the first of a
+ * few such places clear of rocks and everything else, or the nearest one.
  */
+function waitingPlace(reach: number, station: string, flight: FlightState): Vec {
+  const { objects, player } = flight;
+  const world = flightWorldContext(flight);
+  const berth = objects.find(({ id }) => id === station);
+  const away = berth && toScreen(worldDelta(world, player, berth)).x > 0 ? -1 : 1;
+  const places = [away, -away].flatMap((side) =>
+    [0, 1, 2, 3].map((step) => {
+      const across = side * (ALLY_VISITS.waitAcross + reach + step * reach);
+      return add(player, fromScreen({ x: across, y: ALLY_VISITS.waitBelow }));
+    }),
+  );
+  return (
+    places.find((place) =>
+      objects.every((object) => worldDistance(world, object, place) > object.radius + reach),
+    ) ?? places[0]!
+  );
+}
+
+/** As Ada undocks, the first funded project's ally she has not met waits beside her. */
 export function awaitAda(
   { draw, radius, state }: Pick<AllyVisitHost, "draw" | "radius" | "state">,
   station: string,
@@ -90,17 +111,9 @@ export function awaitAda(
     return;
   }
   const [ally] = rotatePhantomAllies([visitorSpec(radius, galaxy, project)], 0, flight);
-  const berth = flight.objects.find(({ id }) => id === station);
-  if (berth) {
-    const across = worldDelta(flightWorldContext(flight), flight.player, berth);
-    const length = Math.hypot(across.x, across.y);
-    const side = length ? { x: -across.y / length, y: across.x / length } : { x: 1, y: 0 };
-    const reach = whaleAlly(ally!.id) ? phantomWhaleReach(phantomWhaleKind(ally!)) : radius;
-    const gap = berth.radius + reach;
-    ally!.x = flight.player.x + across.x + side.x * gap;
-    ally!.y = flight.player.y + across.y + side.y * gap;
-    ally!.facing = facing(ally!, flight.player);
-  }
+  const reach = whaleAlly(ally!.id) ? phantomWhaleReach(phantomWhaleKind(ally!)) : radius;
+  Object.assign(ally!, waitingPlace(reach, station, flight));
+  ally!.facing = facing(ally!, flight.player);
   // It is there already, with no jump in.
   ally!.jumpAge = jumpData.durationMs / 1000;
   flight.allyVisit = {

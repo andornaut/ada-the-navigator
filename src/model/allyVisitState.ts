@@ -16,7 +16,7 @@ export interface AllyVisit extends AllyWing {
   readonly since: number;
   /** Seconds a first meeting has left once its lines end; absent on a later visit. */
   meeting?: number;
-  /** The ally still waits beside the station where it met Ada. */
+  /** The ally still waits where it met Ada. */
   waiting?: true;
   /** The draw in [0, 1) for its arrival line, until the line shows; absent at a first meeting. */
   arrival?: number;

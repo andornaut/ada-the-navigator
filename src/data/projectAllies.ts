@@ -10,7 +10,11 @@ export const ALLY_VISITS = {
   intervalSeconds: 600,
   /** Running flight time an ally stays after the lines of its first meeting. */
   meetingSeconds: 60,
-  /** An ally waiting beside the station follows Ada once she is this far from it, in world units. */
+  /** Where an ally waits as Ada undocks, in logical pixels: this far across from her, plus its reach. */
+  waitAcross: 90,
+  /** How far below her it waits, so that the speech box above her does not cover it. */
+  waitBelow: 24,
+  /** A waiting ally follows Ada once she is this far from it, in world units. */
   waitRange: 300,
 } as const;
 

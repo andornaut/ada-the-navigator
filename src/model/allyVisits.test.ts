@@ -15,11 +15,12 @@ import {
 } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { fromScreen, toScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc } from "../testing/markdownTable.ts";
 import { createEnemy } from "./ai/index.ts";
-import { type AllyVisitHost, dropAllyVisit, stepAllyVisits } from "./allyVisits.ts";
+import { type AllyVisitHost, awaitAda, dropAllyVisit, stepAllyVisits } from "./allyVisits.ts";
 import { ensureStation } from "./flight/index.ts";
 import { resetGalaxy } from "./game/galaxyReset.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -278,6 +279,41 @@ describe("a project ally's first meeting", () => {
     undock(model);
     expect(visit()?.project).toBe(second);
   });
+
+  it.each([
+    { side: 1, x: -60 },
+    { side: -1, x: 60 },
+  ])(
+    "waits below Ada on side $side, away from a station at $x and clear of a rock",
+    ({ side, x }) => {
+      const model = flying(1);
+      const id = undock(model);
+      const flight = model.state.flight!;
+      const station = flight.objects.find((object) => object.id === id)!;
+      const offset = fromScreen({ x, y: 0 });
+      flight.player = { x: station.x - offset.x, y: station.y - offset.y };
+      const wait = () => {
+        delete flight.allyVisit;
+        awaitAda({ draw: () => 0, radius: 21, state: model.state }, id, flight);
+        const ally = flight.allyVisit!.allies[0]!;
+        const { player } = flight;
+        return { ally, screen: toScreen({ x: ally.x - player.x, y: ally.y - player.y }) };
+      };
+      flight.objects = [station];
+      const open = wait();
+      expect(open.screen.x * side).toBeCloseTo(ALLY_VISITS.waitAcross + 21);
+      expect(open.screen.y).toBeCloseTo(ALLY_VISITS.waitBelow);
+
+      const rock = { ...station, id: "rock", kind: "rock" as const, radius: 10 };
+      flight.objects.push({ ...rock, x: open.ally.x, y: open.ally.y });
+      const moved = wait();
+      expect(moved.screen.x * side).toBeGreaterThan(open.screen.x * side);
+      expect(moved.screen.y).toBeCloseTo(ALLY_VISITS.waitBelow);
+      expect(Math.hypot(moved.ally.x - open.ally.x, moved.ally.y - open.ally.y)).toBeGreaterThan(
+        31,
+      );
+    },
+  );
 
   it("refuses a save whose visit or met allies are not the galaxy's own", () => {
     const model = flying(1);
