@@ -1058,6 +1058,25 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The next ring's speed sign in each band, with Ada short of the practice course's first ring.
+  async function ringSpeedSigns() {
+    await inTurn(Object.entries({ green: 40, red: 150, yellow: 105 }), async ([band, speed]) => {
+      const model = flightModel(4);
+      const { flight } = model.state;
+      const [gate] = needleCourses(flight).practice.gates;
+      flight.player = {
+        x: gate.point.x - gate.tangent.x * 90,
+        y: gate.point.y - gate.tangent.y * 90,
+      };
+      flight.facing = { ...gate.tangent };
+      flight.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
+      underPower(flight);
+      ensureNeedleDebris(CONTENT, flight);
+      withoutEnemies(flight);
+      await still(`ring-speed-signs-${band}`, model);
+    });
+  }
+
   // Friendly craft and whales: Whirlpool's Marlo and the whale family, Cartwheel's blocking
   // pilot, and Phantom's allies in three turns of eight, each with Marlo.
   async function craft() {
@@ -11296,6 +11315,7 @@ export function batchCaptures(ctx) {
     "nose-scattershot": noseSet("scattershot", 1),
     "phaser-ring": phaserRing,
     "ring-gate-axes": ringGateAxes,
+    "ring-speed-signs": ringSpeedSigns,
     "phaser-ring-720": () => phaserRingHud({ height: 360, width: 720 }),
     pickups,
     placements,

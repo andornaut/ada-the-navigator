@@ -786,7 +786,9 @@ A gate run is a chain of ring gates along a narrow channel. Ada clears the gates
 in order by crossing their openings below the clearing speed in the gate run
 table, a share of her current engine's top speed. For the next uncleared gate on
 screen, the rim immediately shows red, yellow or green by the table's speed
-bands. These colors reflect current speed. Ada can stop in front of the ring or glide through while
+bands. These colors reflect current speed. A round sign over that ring says the
+same by shape: two down chevrons for red, one for yellow and a check mark for
+green. Ada can stop in front of the ring or glide through while
 it is green. A gate passed too fast stays uncleared. Guide Ada back to that
 ring and keep all earlier cleared rings.
 

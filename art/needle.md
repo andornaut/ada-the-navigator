@@ -159,6 +159,10 @@ hoop. They mark the gate's field and have no collision.
   | Up to `NEEDLE.fastFraction`      | `needleGateCaution` | `#f2d15a` |
   | At or over `NEEDLE.fastFraction` | `refusalRed`        | `#e4574e` |
 
+- The next gate also carries a speed sign, so the band does not depend on colour:
+  an ink disc of radius 9 with a 1.5 px edge in the band's tint and a 2 px white
+  mark, centred on the top of the gate's frame, on the field below play objects.
+  Red shows two down chevrons, yellow one and green a check mark.
 - A too-fast pass leaves existing lit gates unchanged. Guidance returns to the last
   lit gate, or the first when none is lit; the ship is never teleported or reset.
 - `rim` gives `inner` 33, `outer` 40 and `depth` 7 in world units: on the

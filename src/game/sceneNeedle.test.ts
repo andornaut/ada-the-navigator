@@ -166,6 +166,7 @@ function fixture() {
   const course = createNeedleCourse({ anchor: { x: 0, y: 0 } }, "practice");
   const first = course.gates[0]!.point;
   const images: Image[] = [];
+  const circles: number[][] = [];
   const lines: number[][] = [];
   const fills: number[][] = [];
   const rectangles: number[][] = [];
@@ -181,6 +182,7 @@ function fixture() {
     },
     chipColor: 0x766f66,
     ink: {
+      fillCircle: (...values: number[]) => circles.push(values),
       fillRect: (...values: number[]) => rectangles.push(values),
       fillStyle: (...values: number[]) => fills.push(values),
       lineBetween: (...values: number[]) => lines.push(values),
@@ -204,6 +206,7 @@ function fixture() {
     timeMs: 0,
   };
   return {
+    circles,
     context,
     course,
     fills,
@@ -258,6 +261,8 @@ describe("Needle renderer lifecycle and published gate art", () => {
     expect(f.styles).toEqual([
       [4, 0x181425, 1],
       [2, 0xf4e9ff, 1],
+      // The speed sign's mark.
+      [2, 0xffffff, 1],
     ]);
     expect(f.lines.length).toBeGreaterThan(0);
     expect(f.lines.slice(f.lines.length / 2)).toEqual(f.lines.slice(0, f.lines.length / 2));
@@ -296,6 +301,31 @@ describe("Needle renderer lifecycle and published gate art", () => {
         expect(layer.tint).toBe(Number.parseInt(colour.slice(1), 16));
       }
     }
+  });
+
+  it("says each speed band by its own shape over the next gate alone", () => {
+    const f = fixture();
+    const marks = (["red", "yellow", "green"] as const).map((readiness) => {
+      f.circles.length = 0;
+      f.lines.length = 0;
+      f.renderer.draw({ ...f.frame, readiness });
+      // One edged disc, on the top of the first gate's 126 px frame.
+      expect(f.circles.map(([x, y]) => [x, y])).toEqual([
+        [360, 117],
+        [360, 117],
+      ]);
+      return JSON.stringify(
+        f.lines.filter((line) =>
+          [0, 2].every((at) => Math.hypot(line[at]! - 360, line[at + 1]! - 117) < 9),
+        ),
+      );
+    });
+    expect(new Set(marks).size).toBe(3);
+    expect(marks).not.toContain("[]");
+    f.circles.length = 0;
+    f.renderer.draw({ ...f.frame, activeCourse: "eye" });
+    f.renderer.draw({ ...f.frame, lit: ({ gates }) => gates.length });
+    expect(f.circles).toEqual([]);
   });
 
   it("keeps cleared and inactive gates distinct and untinted, including in reduced motion", () => {

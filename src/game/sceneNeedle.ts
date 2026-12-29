@@ -150,6 +150,7 @@ interface NeedleRenderContext {
   /** The scene's current canonical stone chip colour. */
   readonly chipColor: number;
   readonly ink: {
+    fillCircle(x: number, y: number, radius: number): unknown;
     fillRect(x: number, y: number, width: number, height: number): unknown;
     fillStyle(color: number, alpha: number): unknown;
     lineBetween(x1: number, y1: number, x2: number, y2: number): unknown;
@@ -265,6 +266,46 @@ const gateTint = {
 };
 const untinted = hexColour(COLOURS.white);
 
+/**
+ * The next gate's speed sign, over its hoop: the rim's meaning as a shape, for pilots who cannot
+ * tell the tints apart. Logical px from the sign's centre, each path one stroke.
+ */
+const SPEED_SIGN = {
+  edge: 1.5,
+  marks: {
+    green: [[-4, 0, -1, 3.5, 4.5, -3.5]],
+    red: [
+      [-4, -4.5, 0, -1, 4, -4.5],
+      [-4, 1, 0, 4.5, 4, 1],
+    ],
+    yellow: [[-4, -1.75, 0, 1.75, 4, -1.75]],
+  },
+  radius: 9,
+  stroke: 2,
+} as const satisfies {
+  readonly marks: Record<NeedleRenderFrame["readiness"], readonly (readonly number[])[]>;
+  readonly [size: string]: unknown;
+};
+const SIGN_FACE = hexColour(COLOURS.ink);
+
+function drawSpeedSign(
+  ink: NeedleRenderContext["ink"],
+  readiness: NeedleRenderFrame["readiness"],
+  { x, y }: Vec,
+): void {
+  const { edge, marks, radius, stroke } = SPEED_SIGN;
+  ink.fillStyle(gateTint[readiness], 1);
+  ink.fillCircle(x, y, radius + edge);
+  ink.fillStyle(SIGN_FACE, 1);
+  ink.fillCircle(x, y, radius);
+  ink.lineStyle(stroke, untinted, 1);
+  for (const path of marks[readiness]) {
+    for (let at = 0; at + 3 < path.length; at += 2) {
+      ink.lineBetween(x + path[at]!, y + path[at + 1]!, x + path[at + 2]!, y + path[at + 3]!);
+    }
+  }
+}
+
 /** Own only current visible sprites; the caller owns physics. */
 export function createNeedleRenderer(context: NeedleRenderContext) {
   const images = new Map<string, NeedleImage>();
@@ -374,6 +415,9 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
             context.textures.exists(litPair.front);
           const pair = useLit ? litPair : dark;
           const tint = next && useLit ? gateTint[frame.readiness] : untinted;
+          if (next) {
+            drawSpeedSign(context.ink, frame.readiness, { x: at.x, y: at.y - size / 2 });
+          }
           const tracked = frame.trackedObjective;
           const targetId =
             course.kind === "activity" && index === lit
