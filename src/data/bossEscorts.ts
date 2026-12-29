@@ -81,12 +81,12 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
   [
     PHANTOM_FLAGSHIP,
     {
-      initial: 4,
+      initial: 3,
       waveLine: { speaker: "archie", text: "Release the drones! Defend your Admiral!" },
       waves: [
-        { hull: 0.75, ships: 3 },
-        { hull: 0.5, ships: 3 },
-        { hull: 0.25, ships: 3 },
+        { hull: 0.75, ships: 2 },
+        { hull: 0.5, ships: 2 },
+        { hull: 0.25, ships: 2 },
       ],
     },
   ],
