@@ -22,9 +22,9 @@ import {
 const PACKS = [
   ["multiLaser", 90, 30, 180],
   ["rapidMissile", 90, 30, 180],
-  ["heavyMissile", 60, 20, 120],
+  ["heavyMissile", 45, 15, 90],
   ["scattershot", 60, 20, 120],
-  ["phaser", 60, 20, 120],
+  ["phaser", 45, 15, 90],
 ] as const;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -75,10 +75,10 @@ describe("world ammunition quantities", () => {
         worldPack: { ...ECONOMY.ammo.worldPack, phaser: 12 },
       },
     };
-    expect(worldAmmoPack(catalog, "heavyMissile")).toBe(20);
+    expect(worldAmmoPack(catalog, "heavyMissile")).toBe(15);
     expect(worldAmmoPack(catalog, "phaser")).toBe(12);
     expect(addPacks(catalog, "heavyMissile", 1, noAmmo())).toBe(99);
-    expect(addPacks(catalog, "phaser", 1, noAmmo())).toBe(60);
+    expect(addPacks(catalog, "phaser", 1, noAmmo())).toBe(45);
   });
 
   it("returns the immediate grant rather than the net frame delta while firing", () => {

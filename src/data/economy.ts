@@ -255,9 +255,9 @@ const UPGRADE_PRICES: Readonly<Record<Weapon, readonly number[]>> = {
 };
 /** The world pickup, each weapon's one authored ammunition size (gameplay/economy.md). */
 const AMMO_PICKUP: Readonly<Record<UpgradeWeapon, number>> = {
-  heavyMissile: 20,
+  heavyMissile: 15,
   multiLaser: 30,
-  phaser: 20,
+  phaser: 15,
   rapidMissile: 30,
   scattershot: 20,
 };
