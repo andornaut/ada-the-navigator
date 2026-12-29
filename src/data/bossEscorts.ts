@@ -86,7 +86,7 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
       waves: [
         { hull: 0.75, ships: 2 },
         { hull: 0.5, ships: 2 },
-        { hull: 0.25, ships: 2 },
+        { hull: 0.25, ships: 3 },
       ],
     },
   ],
