@@ -98,8 +98,8 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
       ["capitalManta", 120, 4],
       ["capitalCrossbow", 140, 6],
       ["capitalBroad", 160, 6],
-      ["capitalOutrigger", 180, 8],
-      ["capitalForked", 200, 8],
+      ["capitalOutrigger", 180, 6],
+      ["capitalForked", 200, 6],
     ] as const;
     const phantom = GALAXY_ID[6];
     for (const [hull, hp, turrets] of stats) {

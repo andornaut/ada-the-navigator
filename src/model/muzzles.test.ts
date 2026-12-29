@@ -107,21 +107,21 @@ describe("drawn muzzles", () => {
   it("fires each weapon from the top it draws on its mount, the mine layer's held aft", () => {
     const layout = muzzleLayout(
       armed({
-        "stern-right": "mineLayer",
+        "claw-left": "scattershot",
         "weapon-rear-left": "scattershot",
-        "weapon-rear-right": "scattershot",
+        "weapon-rear-right": "mineLayer",
       }),
       MUZZLE_ART.capitalOutrigger,
     )!;
     const tips = (top: string, aim: number) =>
       capitalFile.tops[top as keyof typeof capitalFile.tops][aim]!.muzzles.length;
-    expect(layout.turrets.get("weapon-rear-right")!.tips[4]).toHaveLength(tips("spread", 4));
+    expect(layout.turrets.get("claw-left")!.tips[4]).toHaveLength(tips("spread", 4));
     expect(layout.turrets.get("weapon-rear-left")!.tips[4]).toHaveLength(tips("spread", 4));
-    expect(layout.turrets.get("stern-right")!.aft).toBe(true);
+    expect(layout.turrets.get("weapon-rear-right")!.aft).toBe(true);
     // Whatever the aim, the hopper's chute is the aim frame opposite the hull heading.
     const heading = 3;
     const pivot = outriggerFile.headings[heading]!.hardpoints.find(
-      (part) => part.id === "stern-right",
+      (part) => part.id === "weapon-rear-right",
     )!.pivot!;
     const [tip] = outriggerFile.tops.hopper[(heading + 8) % 16]!.muzzles;
     const half = outriggerFile.frame / 2;
@@ -130,7 +130,7 @@ describe("drawn muzzles", () => {
       (pivot[1]! + tip![1]! - half) * ENEMY_DISPLAY_SCALE,
     );
     for (const aim of [0, 90, 250]) {
-      const offset = muzzleOffset(layout, "stern-right", at(heading * 22.5), at(aim), 0)!;
+      const offset = muzzleOffset(layout, "weapon-rear-right", at(heading * 22.5), at(aim), 0)!;
       expect(offset.x).toBeCloseTo(expected.x, 9);
       expect(offset.y).toBeCloseTo(expected.y, 9);
     }
@@ -140,7 +140,7 @@ describe("drawn muzzles", () => {
     )!;
     expect(lance.turrets.get("weapon-left")!.aft).toBe(false);
     expect(lance.turrets.get("weapon-left")!.tips[4]).toHaveLength(tips("lance", 4));
-    expect(lance.turrets.has("stern-right")).toBe(false);
+    expect(lance.turrets.has("weapon-rear-right")).toBe(false);
     expect(layout.turrets.has("weapon-left")).toBe(false);
   });
 

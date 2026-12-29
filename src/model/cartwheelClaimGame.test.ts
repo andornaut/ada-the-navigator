@@ -10,6 +10,7 @@ import {
   SPEAKERS,
 } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { heavyLoadout } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
@@ -181,7 +182,9 @@ it("keeps both Mine Layers intact and firing after a real hull hit", () => {
   endArrivalGrace(flight);
   model.step(0.01, idle);
   hearCue(model, CARTWHEEL_CLAIM_CUES.approach);
-  const mineLayers = ["stern-left", "stern-right"];
+  const mineLayers = [...heavyLoadout("capital", ROUTE_POSITION[2], id)!].flatMap(
+    ([mount, weapon]) => (weapon === "mineLayer" ? [mount] : []),
+  );
   const hp = actor.hp;
   const mountHp = actor.enemy!.hardpoints.map(({ hp }) => hp);
   const oldMine = {
@@ -215,7 +218,8 @@ it("keeps both Mine Layers intact and firing after a real hull hit", () => {
   for (const id of mineLayers) {
     expect(actor.enemy!.hardpoints.find((part) => part.id === id)?.cooldown).toBeGreaterThan(1);
   }
-  expect(flight.mines.filter(({ id }) => !existing.has(id))).toHaveLength(2);
+  expect(flight.mines.filter(({ id }) => !existing.has(id))).toHaveLength(mineLayers.length);
+  expect(mineLayers.length).toBeGreaterThan(0);
 });
 
 it("keeps the boss's escorts and its released wave through a reload and a return home", () => {

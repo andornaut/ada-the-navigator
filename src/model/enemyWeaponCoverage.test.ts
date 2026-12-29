@@ -6,6 +6,7 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
+import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { enemySharedMountRate } from "../data/enemySignatures.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { EnemyWeapon, GalaxyNumber, Weapon } from "../data/types.ts";
@@ -25,6 +26,14 @@ import {
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { SpaceObject } from "./types.ts";
+
+/** The weapons a galaxy's capital `id` is defined with. */
+const carried = (galaxy: GalaxyNumber, id: string) =>
+  new Set(
+    enemyDefinition(galaxy, "capital", id).hardpoints.flatMap((part) =>
+      part.kind === "weapon" ? [part.fire.weapon] : [],
+    ),
+  );
 
 it("materializes signature and boss weapons through admitted production actors", () => {
   const witnessed = new Set<EnemyWeapon>();
@@ -91,7 +100,7 @@ it("materializes signature and boss weapons through admitted production actors",
   const hammer = capitalBossActor(sunflower, SUNFLOWER_CAPITAL_BOSS.id);
   expect(hammer?.enemy?.archetype).toBe("capital");
   expect(observe(1, hammer!, ["multiLaser", "rapidMissile", "scattershot"])).toEqual(
-    new Set(["chargedLance", "multiLaser", "rapidMissile", "scattershot"]),
+    carried(1, SUNFLOWER_CAPITAL_BOSS.id),
   );
 
   // Materialize the other authored hulls through their production placement functions.
@@ -99,7 +108,7 @@ it("materializes signature and boss weapons through admitted production actors",
   admitRedactEncounter(CONTENT, andromeda, { x: 1000, y: 0 }, { x: 2000, y: 0 });
   const redact = capitalBossActor(andromeda, ANDROMEDA_REDACT.id);
   expect(redact?.enemy?.archetype).toBe("capital");
-  expect(observe(5, redact!, ["multiLaser", "phaser"])).toEqual(new Set(["multiLaser", "phaser"]));
+  expect(observe(5, redact!, ["multiLaser", "phaser"])).toEqual(carried(5, ANDROMEDA_REDACT.id));
 
   const seeds = [173, 301];
   const cartwheelModel = new GameModel(CONTENT, () => seeds.shift() ?? 503, SAVE_RESTORE);
@@ -113,7 +122,7 @@ it("materializes signature and boss weapons through admitted production actors",
   const claim = capitalBossActor(cartwheel, CARTWHEEL_CLAIM.id);
   expect(claim?.enemy?.archetype).toBe("capital");
   expect(observe(2, claim!, ["heavyMissile", "laser", "multiLaser"])).toEqual(
-    new Set(["heavyMissile", "laser", "multiLaser", "mineLayer"]),
+    carried(2, CARTWHEEL_CLAIM.id),
   );
 
   // An explicit accepted plan proves station capability, not a default site distribution.

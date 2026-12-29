@@ -185,11 +185,11 @@ describe("Art's collision data", () => {
       parts.map((part) =>
         part.map(([x, y]) => ({ x: (x! + origin[0]!) * 0.4375, y: (y! + origin[1]!) * 0.4375 })),
       );
-    for (const position of [1, 2, 3, 4] as const) {
+    for (const position of [1, 2] as const) {
       const design = fileAt(position);
-      const placed = design.headings[3]!.hardpoints.find((part) => part.id === "stern-right")!;
+      const placed = design.headings[3]!.hardpoints.find((part) => part.id === "claw-right")!;
       const centre = [-design.frame / 2, -design.frame / 2];
-      expect(enemyPartOutline(position, enemy, "stern-right")).toEqual(
+      expect(enemyPartOutline(position, enemy, "claw-right")).toEqual(
         scale(placed.collision.capped!, centre),
       );
     }

@@ -399,7 +399,7 @@ async function captureHeavies() {
       { archetype: "frigate", fire: ["bow"], screen: { x: -170, y: -60 } },
       {
         archetype: "capital",
-        fire: ["claw-left", "stern-left", "stern-right"],
+        fire: ["claw-left", "weapon-rear-left", "weapon-rear-right"],
         screen: { x: 150, y: -40 },
       },
     ],

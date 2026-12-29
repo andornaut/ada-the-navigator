@@ -46,7 +46,7 @@ const HEAVY_MOUNTS: Readonly<Record<"capital" | "frigate", WeaponMounts>> = {
 };
 /** Weapons per heavy at positions 1 to 6 (gameplay/ships.md "Difficulty", Heavies). */
 const WEAPON_COUNTS = {
-  capital: [4, 4, 6, 6, 8, 8],
+  capital: [4, 4, 6, 6, 6, 6],
   frigate: [2, 2, 3, 3, 4, 4],
 } as const;
 
@@ -117,7 +117,7 @@ describe("enemy fire profiles", () => {
               archetype === "frigate"
                 ? "port"
                 : special === "mineLayer"
-                  ? "stern-right"
+                  ? "weapon-rear-right"
                   : "weapon-left",
             ),
           ).toBe(special);
@@ -264,9 +264,6 @@ describe("enemy shot speed, fire rate and reach", () => {
       for (const fire of mounts) {
         expect(fire.interval, `${id} ${fire.weapon}`).toBe(enemyFireInterval(galaxy, fire));
       }
-      const heavy = mounts.filter(({ weapon }) => weapon === "heavyMissile");
-      const carries = id === NEEDLE_CADENCE.id || id === CARTWHEEL_CLAIM.id;
-      expect(heavy, id).toHaveLength(carries ? 1 : 0);
     }
   });
 

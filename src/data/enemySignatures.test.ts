@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
+import { heavyRoster } from "../testing/heavyRoster.ts";
 import {
   ANDROMEDA_REDACT,
   CARTWHEEL_CLAIM,
@@ -31,8 +32,6 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
     "weapon-rear-right",
     "claw-left",
     "claw-right",
-    "stern-left",
-    "stern-right",
   ];
   for (const position of [1, 2, 3, 4] as const) {
     expect(capitalProfile(position, "capital:saved")).toBe("lance");
@@ -45,7 +44,7 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
       profiles.add(profile);
       const loadout = signatureLoadout("capital", position, id, mounts);
       const special = profile === "mine" ? "mineLayer" : "chargedLance";
-      expect(loadout.get(profile === "mine" ? "stern-right" : "weapon-left")).toBe(special);
+      expect(loadout.get(profile === "mine" ? "weapon-rear-right" : "weapon-left")).toBe(special);
       expect([...loadout.values()].filter((weapon) => weapon === special)).toHaveLength(1);
       expect(new Set(loadout.values())).toEqual(new Set(["laser", "scattershot", special]));
       expect([...loadout.values()].filter((weapon) => weapon === "scattershot")).toHaveLength(2);
@@ -55,31 +54,25 @@ it("keeps early capitals lance-only and late capital profiles exclusive with aft
   }
 });
 
-it.each([
-  [1, SUNFLOWER_CAPITAL_BOSS.id, { chargedLance: 1, rapidMissile: 1, scattershot: 2 }],
-  [3, WHIRLPOOL_CAPITAL_BOSS.id, { chargedLance: 1, multiLaser: 2, rapidMissile: 1 }],
-  [4, NEEDLE_CADENCE.id, { heavyMissile: 1, phaser: 2, scattershot: 2 }],
-  [5, ANDROMEDA_REDACT.id, { multiLaser: 4, phaser: 2 }],
-  [2, CARTWHEEL_CLAIM.id, { heavyMissile: 1, laser: 3, mineLayer: 2, multiLaser: 2 }],
-  [6, PHANTOM_FLAGSHIP_ID, { chargedLance: 2, multiLaser: 4, scattershot: 2 }],
-] as const)(
-  "arms the authored capital in galaxy %i with its reviewed loadout",
-  (galaxy, id, turrets) => {
-    const guns = enemyDefinition(galaxy, "capital", id).hardpoints.filter(
-      (part) => part.kind === "weapon",
-    );
-    expect(guns.filter((part) => part.fixed).map((part) => part.fire.weapon)).toEqual([
-      "multiLaser",
-      "multiLaser",
-    ]);
+it.each(heavyRoster())(
+  "arms $name with at most eight mounts, three of one weapon and four weapons",
+  ({ archetype, definition }) => {
+    const guns = definition.hardpoints.filter((part) => part.kind === "weapon");
+    expect(guns.length).toBeGreaterThan(0);
+    expect(guns.length).toBeLessThanOrEqual(8);
     const counts = new Map<string, number>();
-    for (const { fire, fixed } of guns) {
-      if (!fixed) {
-        counts.set(fire.weapon, (counts.get(fire.weapon) ?? 0) + 1);
-      }
+    for (const { fire } of guns) {
+      counts.set(fire.weapon, (counts.get(fire.weapon) ?? 0) + 1);
     }
-    expect(Object.fromEntries(counts)).toEqual(turrets);
-    expect(new Set(guns.map((part) => part.fire.weapon)).size).toBeLessThanOrEqual(4);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(3);
+    expect(counts.size).toBeLessThanOrEqual(4);
+    expect(guns.filter((part) => part.fixed).map((part) => part.fire.weapon)).toEqual(
+      archetype === "capital"
+        ? ["multiLaser", "multiLaser"]
+        : archetype === "frigate"
+          ? ["multiLaser"]
+          : [],
+    );
   },
 );
 

@@ -384,7 +384,7 @@ describe("Captain Cadence admission and outcome", () => {
       const resumed = relaunch(CONTENT, withExtra("claw-right"));
       resumed.step(SIMULATION_STEP_SECONDS, idle);
       expect(resumed.bossHud()).toMatchObject({ id });
-      // Needle's capitals never arm the stern, and no hardpoint is there twice.
+      // No capital has a stern mount, and no hardpoint is there twice.
       expect(restoreSave(withExtra("stern-left"))).toBeNull();
       expect(restoreSave(withExtra("command"))).toBeNull();
     });
