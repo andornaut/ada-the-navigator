@@ -819,7 +819,7 @@ Full all-edge rendered acceptance remains unverified here.
   only; hidden items stay undisclosed. A step that explores for a story place
   names no destination until Ada has seen the place. From then on, later flights
   included, the place is the step's destination and tracking marks it at any
-  distance. This covers the whale family and Andromeda's second step. Astra's
+  distance. This covers the whale family. Astra's
   line about an [unfound story place](rules.md#unfound-story-place) also counts
   as a quest reveal, but the place shows `?` until Ada identifies it. Places no current or
   completed step has named keep the discoverability rules: unknown sensed places

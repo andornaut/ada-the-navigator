@@ -21,7 +21,7 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
   name: "The Dark Beacon",
   objectives: [
     "Explore the galaxy",
-    "Find out why ships are getting lost",
+    "Check the dark guide beacon",
     "Talk with Pip",
     "Follow Pip to the settlers’ station",
     "Help the two lost ships get home",

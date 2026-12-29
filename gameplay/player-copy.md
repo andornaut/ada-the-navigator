@@ -838,7 +838,7 @@ says. 'These things happen. I'm glad you told me.' Ada feels lighter."
 Objectives, in order:
 
 1. Explore the galaxy
-2. Find out why ships are getting lost
+2. Check the dark guide beacon
 3. Talk with Pip
 4. Follow Pip to the settlers’ station
 5. Help the two lost ships get home

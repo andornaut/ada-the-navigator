@@ -870,7 +870,7 @@ treasure. Ada does not tell on him: she offers to go with him while he tells the
 settlers. He owns up and the settlers' fear eases. Ada helps two ships that lost their
 way find home, then she and Pip gather the parts to relight the beacon. Pip then hands Ada the holodisk himself.
 
-Objectives: explore; find out why ships are getting lost; talk with Pip; go with
+Objectives: explore; check the dark guide beacon; talk with Pip; go with
 Pip to the settlers; help the two lost ships get home; meet Pip at the settlement for beacon parts; bring beacon parts to the dark beacon, where Pip hands
 over the holodisk in the same conversation; return to Earth. Archie's drones are hunting here openly. Andromeda's drones patrol in larger
 groups with more frigates than Needle's; its roster is tuned like the others.

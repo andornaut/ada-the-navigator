@@ -27,7 +27,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 function flying(galaxy: GalaxyNumber = 1): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  model.state.unlocked = [1, 2, 3];
+  model.state.unlocked = [1, 2, 3, 4, 5];
   model.startGalaxy(galaxy);
   model.state.dialogue = null;
   return model;
@@ -184,6 +184,27 @@ describe("a quest step reveals its destination when it becomes current", () => {
     expect(flight.markerActors?.knowledge.workshop).toBeUndefined();
     expect(model.state.progress[1].markerKnowledge?.workshop).toBe("identified");
     expect(inspectAdaSave(model.save()).status).toBe("valid");
+  });
+
+  it("marks Andromeda's dark beacon once the settlers have told Ada about it", () => {
+    const model = flying(5);
+    const flight = model.state.flight!;
+    const beacon = ensureDestination(CONTENT, "darkBeacon", flight);
+    flight.player = { x: beacon.x + 20000, y: beacon.y };
+    syncFlightRegion(CONTENT, flight);
+    expect(place(model, "darkBeacon")).toBeUndefined();
+
+    Object.assign(model.state.progress[5], { introduced: true, stage: 1 });
+    expect(model.objective).toBe("Check the dark guide beacon");
+    expect(place(model, "darkBeacon")).toMatchObject({ objective: true, x: beacon.x, y: beacon.y });
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+      target: "darkBeacon",
+    });
+    model.step(1 / 60, idle);
+    expect(marker(model, "darkBeacon")).toMatchObject({
+      identified: true,
+      trackedLabel: "Dark beacon",
+    });
   });
 
   it("keeps a search step's destination undisclosed", () => {
