@@ -41,8 +41,3 @@ it("preserves ship profiles and rejects unsupported station definitions before m
     expect(() => enemyActorDefinition(galaxy, "hostileStation")).toThrow(RangeError);
   }
 });
-
-it("uses phased station clocks although the platform it builds on fires continuously", () => {
-  expect(enemyCatalog.platform.fireClockPolicy).not.toBe("staggered-and-paused");
-  expect(enemyActorDefinition(2, "hostileStation").fireClockPolicy).toBe("staggered-and-paused");
-});

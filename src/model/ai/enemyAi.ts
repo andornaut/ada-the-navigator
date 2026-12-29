@@ -393,8 +393,8 @@ const MISSILES: ReadonlySet<FireProfile["weapon"]> = new Set(["heavyMissile", "r
 
 /**
  * The aim of the ship's next volley from the weapon `hardpointId` (null for its hull weapon), due
- * once `cooldown` runs out, with its round on the weapon's clock, staggered like a staggered
- * heavy's clocks, and its slot: its place in fire order among the weapons on its mode wheel.
+ * once `cooldown` runs out, with its round on the weapon's clock, offset by its firePhases share,
+ * and its slot: its place in fire order among the weapons on its mode wheel.
  */
 export function nextVolleyAim(
   aim: number,
@@ -422,9 +422,8 @@ export function nextVolleyAim(
               MISSILES.has(entry.fire.weapon) === missile,
           ).length
       : 0;
-  const stagger =
-    definition.fireClockPolicy === "staggered-and-paused" && index >= 0 ? index / order.length : 0;
-  const round = volleyRound(interval, stagger, state.age + Math.max(0, cooldown));
+  const phase = (hardpointId !== null && firePhases(definition).get(hardpointId)) || 0;
+  const round = volleyRound(interval, phase, state.age + Math.max(0, cooldown));
   const clock = `${state.id}:${interval}`;
   const drawn = volleyAim(aim, clock, profile.weapon, round, slot, definition.bossAim);
   return { ...drawn, round, slot };
@@ -438,11 +437,11 @@ export interface VolleyAim {
 
 /**
  * The volley round of a weapon's volley at `time` seconds of the ship's age: its interval count,
- * less `stagger`, its fire-order share of a staggered heavy's cycle, so one cycle of every mount
- * shares a round.
+ * less `phase`, its share of the interval (firePhases), so one cycle of every gun on a clock shares
+ * a round.
  */
-export function volleyRound(interval: number, stagger: number, time: number): number {
-  return Math.floor(time / interval - stagger);
+export function volleyRound(interval: number, phase: number, time: number): number {
+  return Math.floor(time / interval - phase);
 }
 
 /**
@@ -1551,7 +1550,7 @@ const fireOrders = new WeakMap<EnemyDefinition, readonly WeaponHardpoint[]>();
 
 /**
  * A ship's weapon hardpoints in fire order: a mounted heavy's fill order, then its fixed front
- * guns; otherwise their hardpoint order. A staggered heavy phases its clocks in this order.
+ * guns; otherwise their hardpoint order. Its clocks take their phases in this order (firePhases).
  */
 export function fireOrder(definition: EnemyDefinition): readonly WeaponHardpoint[] {
   return getOrInsertComputed(definition, computeFireOrder, fireOrders);
@@ -1570,6 +1569,30 @@ function computeFireOrder(definition: EnemyDefinition): readonly WeaponHardpoint
     const part = definition.hardpoints.find((part) => part.id === id);
     return part?.kind === "weapon" ? [part] : [];
   });
+}
+
+const firePhaseMaps = new WeakMap<EnemyDefinition, ReadonlyMap<string, number>>();
+
+/**
+ * The share of its interval each weapon hardpoint waits before its first shot: guns with one
+ * interval form a group, and gun j of k in group g of G waits (j + g / G) / k (gameplay/ships.md
+ * "Enemy weapons"). A group so fires every interval / k, and the groups start apart.
+ */
+export function firePhases(definition: EnemyDefinition): ReadonlyMap<string, number> {
+  return getOrInsertComputed(definition, computeFirePhases, firePhaseMaps);
+}
+
+function computeFirePhases(definition: EnemyDefinition): ReadonlyMap<string, number> {
+  const groups = new Map<number, string[]>();
+  for (const { fire, id } of fireOrder(definition)) {
+    const interval = firingInterval(fire);
+    groups.set(interval, [...(groups.get(interval) ?? []), id]);
+  }
+  return new Map(
+    [...groups.values()].flatMap((guns, group) =>
+      guns.map((id, gun) => [id, (gun + group / groups.size) / guns.length] as const),
+    ),
+  );
 }
 
 function firingInterval(profile: Pick<FireProfile, "interval">): number {
@@ -2081,13 +2104,13 @@ export function stepEnemy(
     // A legacy active clock or burst resumes as saved rather than receiving a second phase.
     const resumed = state.hardpoints.some((part) => part.cooldown > 0 || (part.burst ?? 0) > 0);
     if (!resumed) {
-      const order = fireOrder(definition);
-      order.forEach((part, index) => {
+      const phases = firePhases(definition);
+      for (const { part } of mounts) {
         const value = next.hardpoints.find((value) => value.id === part.id);
         if (value) {
-          value.cooldown = (index / order.length) * firingInterval(part.fire);
+          value.cooldown = phases.get(part.id)! * firingInterval(part.fire);
         }
-      });
+      }
     }
     next.firePhasesInitialized = true;
   }
@@ -2123,7 +2146,7 @@ export function stepEnemy(
   /**
    * Fires each volley due this step while `armed` and returns the next cooldown and burst
    * position. A burst's bolts follow `gap` apart and its next burst starts `interval` after its
-   * first.
+   * first. While `running`, an unarmed weapon's clock goes on and skips its volleys.
    */
   const cycle = (
     armed: boolean,
@@ -2134,11 +2157,12 @@ export function stepEnemy(
     cooldown: number,
     burst = 0,
     port?: string,
+    running = armed,
   ): { burst: number; cooldown: number } => {
     const interval = firingInterval(profile);
     const count = Math.max(1, profile.burst?.count ?? 1);
     const gap = clamp(0, interval / count, profile.burst?.gap ?? 0);
-    if (!armed) {
+    if (!running) {
       return phasedHeavy
         ? { burst, cooldown }
         : { burst: 0, cooldown: Math.max(0, cooldown - context.dt) };
@@ -2149,14 +2173,16 @@ export function stepEnemy(
       const volley = Math.floor((state.age + delay) / interval) * count + bolt;
       const from = spawn(origin, hardpointId, profile.weapon, muzzleAim, volley, port);
       const allowed =
-        context.allowAttack?.({
+        armed &&
+        (context.allowAttack?.({
           aim: muzzleAim,
           delay,
           hardpointId,
           launchVelocity: next.velocity,
           origin: from,
           profile,
-        }) ?? true;
+        }) ??
+          true);
       if (allowed) {
         if (bolt === 0) {
           volleys++;
@@ -2210,31 +2236,44 @@ export function stepEnemy(
     ? { ...next.facing }
     : track(state.position, state.aim, definition.fire, nextVolley(null, state.primaryCooldown));
   const hullAim = next.aim ?? { x: 0, y: 0 };
+  const primaryArmed = canFire && covers(state.position, definition.fire);
   next.primaryCooldown = definition.hardpoints.length
     ? 0
-    : cycle(
-        canFire && covers(state.position, definition.fire),
-        definition.fire,
-        state.position,
-        hullAim,
-        null,
-        state.primaryCooldown,
-      ).cooldown;
-  // A second forward weapon fires along the facing on its own clock.
+    : cycle(primaryArmed, definition.fire, state.position, hullAim, null, state.primaryCooldown)
+        .cooldown;
+  // A second forward weapon fires along the facing on its own clock. When both are ready at once,
+  // it waits half the shorter interval, so they do not open fire together.
   if (second) {
-    next.secondCooldown = cycle(
+    const armed =
       canFire &&
-        covers(state.position, second) &&
-        (second.projectile !== "beam" || withinNoseArc(NOSE_BEAM.arcRadians, next.facing, aim)),
+      covers(state.position, second) &&
+      (second.projectile !== "beam" || withinNoseArc(NOSE_BEAM.arcRadians, next.facing, aim));
+    const opening = primaryArmed && armed && !state.primaryCooldown && !state.secondCooldown;
+    next.secondCooldown = cycle(
+      armed,
       second,
       state.position,
       hullAim,
       null,
-      state.secondCooldown ?? 0,
+      opening
+        ? Math.min(firingInterval(definition.fire), firingInterval(second)) / 2
+        : (state.secondCooldown ?? 0),
       0,
       definition.secondPort,
     ).cooldown;
   }
+  /**
+   * Whether any gun with this interval may fire. Such guns share a clock that runs while one of
+   * them can, so they stay evenly apart.
+   */
+  const clockRuns = (interval: number): boolean => {
+    for (const { armed, part } of mounts) {
+      if (armed && firingInterval(part.fire) === interval) {
+        return true;
+      }
+    }
+    return false;
+  };
   for (const { armed, origin, part } of mounts) {
     const value = next.hardpoints.find((entry) => entry.id === part.id);
     if (value) {
@@ -2250,6 +2289,8 @@ export function stepEnemy(
         part.id,
         value.cooldown,
         value.burst,
+        undefined,
+        armed || (phasedHeavy && clockRuns(firingInterval(part.fire))),
       );
       value.cooldown = fired.cooldown;
       if (part.fire.burst) {

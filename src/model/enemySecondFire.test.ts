@@ -59,7 +59,8 @@ it("fires the retaliator's Multi-Laser and Rapid Missile from one port on separa
 });
 
 it("fires the Multi-Laser from Art's prow port and the Rapid Missile from the launcher", () => {
-  const state = engaged();
+  // Both weapons are due in this step.
+  const state = { ...engaged(), primaryCooldown: 0.001 };
   const step = stepEnemy(definition, context(state), state);
   const lasers = step.fire.filter((shot) => shot.weapon === "multiLaser");
   expect(lasers).toHaveLength(definition.secondFire!.angles.length);
@@ -76,6 +77,33 @@ it("fires the Multi-Laser from Art's prow port and the Rapid Missile from the la
   const missile = step.fire.find((shot) => shot.weapon === "rapidMissile")!;
   expect(missile.origin).not.toEqual(lasers[0]!.origin);
 });
+
+it.each(["interceptor", "retaliator"] as const)(
+  "opens fire with one of the %s's two ready weapons, then the other",
+  (archetype) => {
+    const craft = enemyDefinition(6, archetype, `opening:${archetype}`);
+    let state: EnemyState = {
+      ...createEnemy(
+        craft,
+        { archetype, id: `opening:${archetype}`, packId: null, phase: 0 },
+        { x: -150, y: 0 },
+      ),
+      engaged: true,
+    };
+    const first = new Map<string, number>();
+    for (let frame = 0; frame < 120; frame++) {
+      state = { ...state, facing: { x: 1, y: 0 }, position: { x: -150, y: 0 } };
+      const { fire, state: next } = stepEnemy(craft, context(state), state);
+      for (const { weapon } of fire) {
+        first.set(weapon, first.get(weapon) ?? frame / 60);
+      }
+      state = next;
+    }
+    expect(first.get(craft.fire.weapon)).toBe(0);
+    const apart = Math.min(craft.fire.interval, craft.secondFire!.interval) / 2;
+    expect(Math.abs(first.get(craft.secondFire!.weapon)! - apart)).toBeLessThanOrEqual(1 / 60);
+  },
+);
 
 it("resumes the second clock exactly across a JSON round trip", () => {
   const middle = fly(1.3, engaged()).state;
@@ -151,6 +179,8 @@ it("fires the interceptor's Laser and Phaser each from its own port", () => {
     ),
     engaged: true,
     facing: { x: 1, y: 0 },
+    // Both weapons are due in this step.
+    primaryCooldown: 0.001,
   };
   const { fire } = stepEnemy(craft, context(state), state);
   expect(fire.map(({ weapon }) => weapon).sort()).toEqual(["laser", "phaser"]);

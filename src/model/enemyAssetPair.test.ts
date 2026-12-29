@@ -63,6 +63,8 @@ it("uses each industrial primary turret while emitting one canonical Rapid shot"
     const range = Math.hypot(250 - hit.position.x, 40 - hit.position.y);
     const facing = { x: (250 - hit.position.x) / range, y: (40 - hit.position.y) / range };
     const state = { ...hit, facing };
+    // Both weapons are due in this step.
+    state.primaryCooldown = 0.001;
     const result = stepEnemy(
       definition,
       {

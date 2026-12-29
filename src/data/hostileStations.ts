@@ -73,7 +73,6 @@ export function hostileStationDefinition(
     ...context.base,
     assetKey,
     fire: fire(signature.fill[0]),
-    fireClockPolicy: "staggered-and-paused",
     hardpoints: signature.fill.flatMap((id) =>
       tier.mounts[id]
         ? [

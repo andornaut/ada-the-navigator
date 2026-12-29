@@ -24,6 +24,7 @@ export {
   enemySpeedFraction,
   type EnemyState,
   type FireIntent,
+  firePhases,
   hardpointOffset,
   type HardpointState,
   heldRange,

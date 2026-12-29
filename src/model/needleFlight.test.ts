@@ -416,7 +416,8 @@ describe("mounted Needle flight physics", () => {
       { archetype: "interceptor", id, packId: null, phase: 0 },
       point,
     );
-    enemy.primaryCooldown = 0;
+    // Its Laser has fired, so its Phaser does not wait for it.
+    enemy.primaryCooldown = 0.1;
     // The Phaser fires along the facing, so the nose starts on Ada at the origin.
     enemy.facing = { x: -1, y: 0 };
     flight.objects = [

@@ -62,6 +62,9 @@ it.each([
           for (const part of enemy.hardpoints) {
             part.cooldown = part.id === mount!.id ? 0 : 999;
           }
+        } else {
+          // Its Laser has fired, so its Phaser does not wait for it.
+          enemy.primaryCooldown = 0.1;
         }
         // Start with an engaged opponent so regional admission does not decide this test.
         enemy.facing = { x: -1, y: 0 };

@@ -5,6 +5,7 @@ import {
   type EnemyDefinition,
   enemyDefinition,
   fightingRange,
+  LANCE_TELL,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
 import { enemySharedMountRate, hostileStationWeapon } from "../data/enemySignatures.ts";
@@ -12,6 +13,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { heavyRoster } from "../testing/heavyRoster.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -23,7 +25,8 @@ function fixture(archetype: "capital" | "frigate" = "frigate", flagship = false)
   const state = createEnemy(
     definition,
     { archetype, id, packId: null, phase: 0 },
-    { x: 300, y: 0 },
+    // Within every mount's reach.
+    { x: 150, y: 0 },
   );
   state.engaged = true;
   // Its nose on Ada, so the front Lasers' clocks run with the mounts'.
@@ -59,17 +62,24 @@ function mounts(definition: EnemyDefinition) {
   ];
 }
 
+/** Whether `times` holds a shot of the volley that a pellet at `at` belongs to. */
+const hasRecent = (at: number, times: ReadonlySet<number>) =>
+  [...times].some((time) => at - time < 0.3);
+
 describe("heavy fire clocks", () => {
   it("leaves a full warning between the flagship's paired lances", () => {
     const { definition, state } = fixture("capital", true);
+    const [first, second] = mounts(definition).filter(({ fire }) => fire.weapon === "chargedLance");
     const next = stepEnemy(definition, context(state), state);
     const lances = next.fire.filter(({ weapon }) => weapon === "chargedLance");
-    expect(lances.map(({ hardpointId }) => hardpointId)).toEqual(["weapon-left"]);
+    expect(lances.map(({ hardpointId }) => hardpointId)).toEqual([first!.id]);
     const cooldown = (hardpoint: string) =>
       next.state.hardpoints.find(({ id }) => id === hardpoint)!.cooldown;
-    // One second apart, less the step.
-    expect(cooldown("claw-right")).toBeCloseTo(0.99, 9);
-    expect(cooldown("weapon-left") - cooldown("claw-right")).toBeCloseTo(1, 9);
+    // Half an interval apart, longer than one lance's warning.
+    const apart = second!.fire.interval / 2;
+    expect(cooldown(second!.id)).toBeCloseTo(apart - 0.01, 9);
+    expect(cooldown(first!.id) - cooldown(second!.id)).toBeCloseTo(apart, 9);
+    expect(apart).toBeGreaterThanOrEqual(LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds);
   });
 
   it.each(["frigate", "capital", "flagship"] as const)(
@@ -90,14 +100,15 @@ describe("heavy fire clocks", () => {
       expect(new Set(first.fire.map((shot) => shot.hardpointId))).toEqual(
         new Set([ordered[0]!.id]),
       );
-      ordered.forEach((part, index) => {
+      // Gun j of k in interval group g of G waits (j + g / G) / k of its interval.
+      const intervals = [...new Set(ordered.map(({ fire }) => fire.interval))];
+      ordered.forEach((part) => {
+        const { interval } = part.fire;
+        const group = ordered.filter(({ fire }) => fire.interval === interval);
+        const phase =
+          (group.indexOf(part) + intervals.indexOf(interval) / intervals.length) / group.length;
         const remaining = first.state.hardpoints.find((value) => value.id === part.id)!.cooldown;
-        // A capital's Scattershots, whose reach does not cover Ada at 300, hold.
-        const held = part.fire.weapon === "scattershot";
-        expect(remaining).toBeCloseTo(
-          (index ? index / ordered.length : 1) * part.fire.interval - (held ? 0 : 0.01),
-          9,
-        );
+        expect(remaining, part.id).toBeCloseTo((phase || 1) * interval - 0.01, 9);
       });
       expect(state.firePhasesInitialized).toBeUndefined();
     },
@@ -295,23 +306,57 @@ describe("heavy fire clocks", () => {
     expect(restoreSave(saved)).not.toBeNull();
   });
 
-  it("leaves platform clocks continuous", () => {
-    const archetype = "platform";
-    const definition = enemyDefinition(6, archetype, "continuous-clock");
-    const state = createEnemy(
-      definition,
-      { archetype, id: "continuous-clock", packId: null, phase: 0 },
-      { x: 300, y: 0 },
-    );
-    for (const part of state.hardpoints) {
-      part.cooldown = 0.3;
-    }
-    const next = stepEnemy(definition, { ...context(state, 0.1), targetable: false }, state);
-    expect(next.state.firePhasesInitialized).toBeUndefined();
-    for (const part of definition.hardpoints.filter((part) => part.kind === "weapon")) {
-      expect(next.state.hardpoints.find((value) => value.id === part.id)!.cooldown).toBeCloseTo(
-        0.2,
+  it.each(heavyRoster())(
+    "spaces the guns of $name evenly, also after some could not fire",
+    ({ archetype, definition, id }) => {
+      let state = createEnemy(
+        definition,
+        { archetype, id, packId: null, phase: 0 },
+        { x: 0, y: 0 },
       );
-    }
-  });
+      state.engaged = true;
+      const guns = definition.hardpoints.flatMap((part) => (part.kind === "weapon" ? [part] : []));
+      const longest = Math.max(...guns.map(({ fire }) => fire.interval));
+      const dt = 1 / 60;
+      let time = 0;
+      /** Fights Ada at `distance`, the hull facing her or away, and returns each gun's shots. */
+      const fight = (seconds: number, distance: number, facing: 1 | -1) => {
+        const shots = new Map<string, Set<number>>(guns.map((gun) => [gun.id, new Set()]));
+        for (const end = time + seconds; time < end; time += dt) {
+          state = { ...state, facing: { x: facing, y: 0 }, position: { x: 0, y: 0 } };
+          const player = { x: distance, y: 0 };
+          const result = stepEnemy(definition, { ...context(state, dt), player }, state);
+          for (const { delay, hardpointId, weapon } of result.fire) {
+            // A Scattershot's later pellet rows belong to its volley.
+            if (weapon !== "scattershot" || !hasRecent(time + delay, shots.get(hardpointId!)!)) {
+              shots.get(hardpointId!)!.add(time + delay);
+            }
+          }
+          state = result.state;
+        }
+        return shots;
+      };
+      const near = 120;
+      fight(longest, near, 1);
+      // Front guns point away and short reaches fall short, in turn and together.
+      fight(1.3, near, -1);
+      fight(2.9, 260, 1);
+      fight(0.7, 320, -1);
+      fight(1.9, 2000, 1);
+      const shots = fight(3 * longest, near, 1);
+      for (const [gun, times] of shots) {
+        expect(times.size, gun).toBeGreaterThan(0);
+      }
+      for (const interval of new Set(guns.map(({ fire }) => fire.interval))) {
+        const group = guns.filter(({ fire }) => fire.interval === interval);
+        const times = group.flatMap((gun) => [...shots.get(gun.id)!]).sort((a, b) => a - b);
+        for (const [index, at] of times.slice(1).entries()) {
+          // A front gun whose aim point leaves the nose arc skips its turn.
+          const turns = ((at - times[index]!) / interval) * group.length;
+          expect(Math.round(turns), `${interval}`).toBeGreaterThan(0);
+          expect(turns, `${interval}`).toBeCloseTo(Math.round(turns), 6);
+        }
+      }
+    },
+  );
 });

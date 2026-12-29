@@ -185,6 +185,11 @@ export interface EnemyDefinition {
   /** An escort's behaviour once its capital is gone or disabled (gameplay/ships.md "Behaviours"). */
   escortFallback: Extract<Behaviour, { kind: "hitAndRun" }>;
   fire: FireProfile;
+  /**
+   * How its weapon clocks run. `staggered-and-paused`, for every ship with weapon hardpoints: guns
+   * with one interval take turns on a shared clock that pauses while none of them can fire.
+   * `continuous`: a hull weapon recovers whether or not it can fire.
+   */
   fireClockPolicy: "continuous" | "staggered-and-paused";
   guns: EnemyGuns;
   hardpoints: HardpointDefinition[];
@@ -646,6 +651,7 @@ export const enemyCatalog = {
   platform: {
     ...base,
     behaviour: { kind: "stationary" },
+    fireClockPolicy: "staggered-and-paused",
     guns: TURRETS,
     hardpoints: mountedHardpoints(platformMounts, platformMounts.tiers[0]!, 6),
     hp: 12,

@@ -26,7 +26,7 @@ import { WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { scatterRowCounts } from "../testing/scatterRows.ts";
-import { createEnemy } from "./ai/index.ts";
+import { createEnemy, firePhases } from "./ai/index.ts";
 import { sceneryBodyContact } from "./asteroids.ts";
 import { outlineContact, outlinesContact, type Parts } from "./convex.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
@@ -221,7 +221,7 @@ describe("integrated combat", () => {
     // Within every turret's reach from its muzzle.
     const target = ship("frigate", { x: 250, y: 0 }, definition, id);
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
-    // The mounts take their phases in fill order, then the front Laser, its nose on Ada.
+    // The mounts take their phases in fill order, then the front gun.
     const ordered = [
       ...definition.mounts!.fill.flatMap((mount) =>
         definition.hardpoints.flatMap((part) =>
@@ -232,11 +232,12 @@ describe("integrated combat", () => {
         part.kind === "weapon" && part.fixed ? [part] : [],
       ),
     ];
-    // Ada lies off its nose, so the front Laser holds its phase while the turrets fire.
+    // Ada lies off its nose, so the front gun, alone on its clock, holds its phase while the
+    // turrets fire.
     const phases = ordered.map((part, index) => ({
       index,
       part,
-      phase: (index / ordered.length) * part.fire.interval,
+      phase: firePhases(definition).get(part.id)! * part.fire.interval,
     }));
     const turrets = phases.filter(({ part }) => !part.fixed);
     const dt = 0.01;
@@ -607,6 +608,8 @@ describe("integrated combat", () => {
         "phaser-proof",
       );
       target.enemy!.facing = { x: -1, y: 0 };
+      // Its Laser has fired, so its Phaser does not wait for it.
+      target.enemy!.primaryCooldown = 0.1;
       flight.objects.push(target);
       stepFlight(CONTENT, 1 / 60, idle, flight);
       const reach = ({ end, muzzle }: ReturnType<typeof activeEnemyBeams>[number]) =>
