@@ -177,7 +177,7 @@ state and the `pod` top, named `turret` in its rows and file:
   visible at that heading.
 - `{key}-turret-top-sheet.svg`: the top at 16 aims, centred on its pivot. It
   draws over the hull and collar at every heading.
-- `{key}-prow-intact-sheet.svg`: the fixed front Multi-Laser's flush port
+- `{key}-prow-intact-sheet.svg`: a fixed front gun's flush port
   (`prow`, [Fixed front guns](#fixed-front-guns)) at the 16 hull headings,
   centred on its anchor and cut by the hull. It is never destroyed, so its one
   state is `intact`.
@@ -350,11 +350,11 @@ dreadnought and the Forked fortress are the new frame keys `capitalManta` and
 ### Fixed front guns
 
 Each frigate and retaliator carries one fixed front gun and each capital two,
-all firing the Multi-Laser (`HEAVY_SIGNATURES.frontGun` and
-`SMALL_CRAFT_SECOND_WEAPONS` in `src/data/enemySignatures.ts`). Each is a
+all firing the Multi-Laser but Manta dreadnought's and Crossbow's boss pairs,
+which fire the Laser (`src/data/enemySignatures.ts`). Each is a
 weapon hardpoint at the prow that fires along the facing only: a flush port, a
 bright emitter panel in a thin dark rim let into the prow deck and following
-its slope, with no barrel. As with the fighter's nose port, the Multi-Laser's
+its slope, with no barrel. It looks the same for either weapon. As with the fighter's nose port, the Multi-Laser's
 fan leaves from the port's one shot origin, so the port draws as before.
 Destroyed, the rim is a low cut-back stump with a dark breach and no emitter;
 a retaliator's port is never destroyed. One port sits on the centreline
@@ -400,7 +400,7 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 | `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile, Manta dreadnought, Outrigger carrier | Low flat box, two bright cells on the face           |
 | `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing, Outrigger carrier  | Dark sled carrying one large missile                 |
 | `scattershot`  | `spread` |    56 |            5 | Capital mounts                                                                                      | Flared fan with a wide bright mouth                  |
-| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`, Crossbow's `weapon-rear-left`                                                | Capacitor block, two short broad rails round a slot  |
+| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`, Crossbow's `weapon-rear` pair                                                | Capacitor block, two short broad rails round a slot  |
 | `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft                       | Square tray holding two round mines                  |
 | `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear-left`                                   | Dome over a bright ring, no barrel                   |
 
