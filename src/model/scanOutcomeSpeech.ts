@@ -5,12 +5,17 @@ import { fill } from "./shop.ts";
 
 /** Speech uses committed outcome snapshots, never the current target or quest selection. */
 export function scanOutcomeLines(outcome: ScanOutcome): readonly ConversationLine[] {
-  const recoveredWreck = outcome.source === "scan" && outcome.wreckRecovered === true;
+  const wreckDrop = outcome.source === "scan" ? outcome.wreckDrop : undefined;
   const intro =
     outcome.source === "remembered"
       ? LANDMARK_SCAN_COPY.outcomeRemembered
-      : recoveredWreck
-        ? LANDMARK_SCAN_COPY.outcomeRecoveredWreck
+      : wreckDrop
+        ? fill(
+            wreckDrop.upgrade
+              ? LANDMARK_SCAN_COPY.outcomeWreckUpgrade
+              : LANDMARK_SCAN_COPY.outcomeWreck,
+            { amount: wreckDrop.stardust },
+          )
         : LANDMARK_SCAN_COPY.outcomeScan;
   const lead =
     outcome.leadStation !== undefined
@@ -20,7 +25,7 @@ export function scanOutcomeLines(outcome: ScanOutcome): readonly ConversationLin
         : undefined;
   return [
     fill(intro, { target: outcome.target.name }),
-    ...(recoveredWreck || lead === undefined ? [] : [lead]),
+    ...(wreckDrop || lead === undefined ? [] : [lead]),
     ...outcome.completions.map((completion) =>
       completion.kind === "task"
         ? fill(LANDMARK_SCAN_COPY.outcomeTask, { task: completion.task.text })

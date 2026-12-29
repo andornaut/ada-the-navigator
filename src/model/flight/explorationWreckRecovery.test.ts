@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
+import { ECONOMY } from "../../data/economy.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { relaunch, supportEntropy } from "../../testing/launch.ts";
+import { rollSalvageDrop } from "../drops.ts";
 import { GameModel } from "../game/gameModel.ts";
 import { proceduralPoisNear } from "../proceduralPois.ts";
 import type { FlightEvent, Shot, SpaceObject } from "../types.ts";
@@ -65,11 +67,11 @@ it("keeps a real admitted wreck inert and protected on the first step after Cont
   expect(flight.objects).toContain(saved);
   expect(flight.objects.some(({ id }) => id === wreckId(saved.id))).toBe(false);
   expect(events).toEqual([]);
-  expect(recoverExplorationWreck(CONTENT, flight, candidate.id)).toBe(true);
+  expect(recoverExplorationWreck(CONTENT, flight, candidate.id)).toBeDefined();
   expect(saved.enemy?.salvaged).toBe(true);
   const retained = relaunch(CONTENT, resumed.save()).state.flight!;
   expect(retained.objects.find(({ id }) => id === saved.id)).toEqual(saved);
-  expect(recoverExplorationWreck(CONTENT, retained, candidate.id)).toBe(false);
+  expect(recoverExplorationWreck(CONTENT, retained, candidate.id)).toBeUndefined();
 });
 
 it("rejects wrong identities and preserves the exact legacy payout for the requested wreck", () => {
@@ -82,14 +84,14 @@ it("rejects wrong identities and preserves the exact legacy payout for the reque
   nearer.y = flight.player.y;
   flight.objects.unshift(nearer);
   const before = structuredClone(flight);
-  expect(recoverExplorationWreck(CONTENT, flight, "poi:5:999999,999999:0")).toBe(false);
-  expect(recoverExplorationWreck(CONTENT, flight, wreck.id)).toBe(false);
+  expect(recoverExplorationWreck(CONTENT, flight, "poi:5:999999,999999:0")).toBeUndefined();
+  expect(recoverExplorationWreck(CONTENT, flight, wreck.id)).toBeUndefined();
   expect(flight).toEqual(before);
-  expect(recoverExplorationWreck(CONTENT, flight, candidate.id)).toBe(true);
+  expect(recoverExplorationWreck(CONTENT, flight, candidate.id)).toBeDefined();
   expect(nearer.enemy?.salvaged).toBe(false);
   flight.objects.shift();
   expect(flight).toEqual(legacy);
-  expect(recoverExplorationWreck(CONTENT, flight, candidate.id)).toBe(false);
+  expect(recoverExplorationWreck(CONTENT, flight, candidate.id)).toBeUndefined();
   expect(flight).toEqual(legacy);
 });
 
@@ -194,4 +196,14 @@ it("keeps a destroyed legacy site drawable and scannable after Continue", () => 
   expect(resumed.drainScanOutcomes()).toEqual([
     expect.objectContaining({ source: "scan", targetId: candidate.id }),
   ]);
+});
+
+it("pays 15 to 25 Stardust, both ends reached", () => {
+  const paid = Array.from(
+    { length: 200 },
+    (_, seed) =>
+      rollSalvageDrop(ECONOMY, { id: "poi:2:0,0:0:salvage", seed }, "frigate", () => 1).stardust,
+  );
+  expect(Math.min(...paid)).toBe(15);
+  expect(Math.max(...paid)).toBe(25);
 });

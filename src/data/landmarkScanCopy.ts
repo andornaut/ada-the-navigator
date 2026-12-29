@@ -5,9 +5,10 @@ export const LANDMARK_SCAN_COPY = {
   outcomeLead: "There's a job waiting at {station}.",
   outcomePatrol: "Drones are patrolling nearby. Give them room.",
   outcomeQuest: "Quest complete: {quest}.",
-  outcomeRecoveredWreck: "I got some supplies out of the wreck.",
   outcomeRemembered: "We've already scanned {target}.",
   outcomeScan: "Scan complete: {target}.",
   outcomeTask: "Task complete: {task}.",
+  outcomeWreck: "I got {amount} Stardust out of the wreck.",
+  outcomeWreckUpgrade: "I got {amount} Stardust and an upgrade out of the wreck.",
   surveyAbout: "Fly close and scan it.",
 } as const;

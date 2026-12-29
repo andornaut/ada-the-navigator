@@ -26,6 +26,7 @@ import {
   MINER_CARRIER_LINES,
   SPEAKERS,
 } from "../../data/conversations.ts";
+import { ECONOMY } from "../../data/economy.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { SETTLER_GREETING } from "../../data/keepers.ts";
@@ -103,7 +104,7 @@ const SCAN_LINES = [
   fill(LANDMARK_SCAN_COPY.outcomeQuest, {
     quest: fill(LABELS.surveyTitle, { landmark: LANDMARK }),
   }),
-  LANDMARK_SCAN_COPY.outcomeRecoveredWreck,
+  fill(LANDMARK_SCAN_COPY.outcomeWreckUpgrade, { amount: ECONOMY.salvageStardust[1] }),
   fill(LANDMARK_SCAN_COPY.outcomeRemembered, { target: LANDMARK }),
   fill(LANDMARK_SCAN_COPY.outcomeScan, { target: LANDMARK }),
 ];

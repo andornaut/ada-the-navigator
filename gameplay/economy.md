@@ -98,12 +98,13 @@ awards the last holodisk and its flagship payout once per completed surrender,
 outside the ordinary heavy roll. A galaxy reset restores the encounter and
 allows the next completed surrender to pay again. Existing environmental
 wrecks yield their site's existing
-loot once through [Scan](quests.md#actionable-scan-results). A discovery cache
-pays its cache payout.
+loot once through [Scan](quests.md#actionable-scan-results): Stardust, and
+at times an upgrade pickup. A discovery cache pays its cache payout.
 
 | Pickup and drop value                       |                 Amount |
 | ------------------------------------------- | ---------------------: |
 | Pickup collection distance                  |         20 world units |
+| Environmental wreck payout                  |      15 to 25 Stardust |
 | Discovery cache payout                      |            10 Stardust |
 | Finale flagship payout (with last holodisk) |           100 Stardust |
 | Asteroid drop delay after destruction       |                 240 ms |

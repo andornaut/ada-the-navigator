@@ -76,13 +76,16 @@ it("speaks the committed wreck recovery once and keeps repeat Scan feedback", ()
   const { talk } = director();
   const recovery = immutableScanOutcome({
     ...outcome(),
-    wreckRecovered: true,
+    wreckDrop: { stardust: 18, upgrade: false },
   });
+  expect(
+    scanOutcomeLines({ ...outcome(), wreckDrop: { stardust: 18, upgrade: true } })[0]?.text,
+  ).toBe("I got 18 Stardust and an upgrade out of the wreck.");
   talk.scanOutcome(recovery);
   talk.scanOutcome(recovery);
   expect(talk.showing?.line).toEqual({
     speaker: "astra",
-    text: "I got some supplies out of the wreck.",
+    text: "I got 18 Stardust out of the wreck.",
   });
   talk.advance();
   step(talk);

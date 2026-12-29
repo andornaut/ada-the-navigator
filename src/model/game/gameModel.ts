@@ -160,7 +160,7 @@ import {
   LATE_GIFT_CONTEXT,
 } from "../conversations/interaction/index.ts";
 import { worldInCurrent } from "../currents.ts";
-import { carriesStardust, isDiscoveryCache } from "../drops.ts";
+import { carriesStardust, type Drop, isDiscoveryCache } from "../drops.ts";
 import { FIRST_LANCE_CUE, markTaughtLance } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import type {
@@ -3797,16 +3797,14 @@ export class GameModel {
     completions: readonly ScanCompletion[],
     site = landmarkById(flightWorldContext(flight), flight.galaxy, targetId),
     leadStation?: string,
-    wreckRecovered?: true,
+    wreckDrop?: Drop,
     chartAcquired?: true,
   ): void {
     if (!site) {
       return;
     }
     const actionLead =
-      source === "scan" && !wreckRecovered
-        ? this.scanActionLead(flight, site, leadStation)
-        : undefined;
+      source === "scan" && !wreckDrop ? this.scanActionLead(flight, site, leadStation) : undefined;
     if (source === "scan") {
       if (actionLead) {
         this.scanLeads.set(flight, { ...actionLead, origin: { x: site.x, y: site.y } });
@@ -3827,7 +3825,7 @@ export class GameModel {
         symbol: site.kind,
       },
       targetId,
-      ...(wreckRecovered ? { wreckRecovered } : {}),
+      ...(wreckDrop ? { wreckDrop } : {}),
     });
     this.scanOutcomes.push(outcome);
     this.talk.scanOutcome(outcome);
@@ -6468,7 +6466,7 @@ export class GameModel {
       const wreck = explorationSites(this.current, flight).some(
         ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
       );
-      const recovered = wreck && recoverExplorationWreck(this.content, flight, scan.id);
+      const recovered = wreck ? recoverExplorationWreck(this.content, flight, scan.id) : undefined;
       const charted = this.scannedSite(scan.id);
       const paid =
         wreck &&
@@ -6488,7 +6486,7 @@ export class GameModel {
         [],
         scan,
         leadStation,
-        recovered ? true : undefined,
+        recovered,
       );
       return;
     }

@@ -94,7 +94,7 @@ export interface EconomyCatalog {
    * Chance by enemy kind, the same in every galaxy, of a free upgrade pickup
    * (gameplay/economy.md "Earning Stardust"). A destroyed small craft rolls it besides its
    * Stardust; a destroyed heavy's success replaces its Stardust, and a salvaged heavy rolls it
-   * besides half its Stardust. Named bosses are capitals.
+   * besides its Stardust. Named bosses are capitals.
    */
   upgradeDropChance: Readonly<Record<EnemyActorKind, number>>;
   /**
@@ -154,6 +154,8 @@ export interface EconomyCatalog {
   defaultPaint: string;
   /** Stardust in a discovery cache. */
   discoveryStardust: number;
+  /** The Stardust range of a salvaged wreck, both ends included. */
+  salvageStardust: readonly [number, number];
   /**
    * Each archetype's destruction, from Art's destruction guide: the wreck releases its drops
    * at `releaseSeconds`, spread up to `spread` world units, and is gone at `durationSeconds`.
@@ -341,6 +343,7 @@ export const ECONOMY: EconomyCatalog = {
     seafoam: { label: "paintSeafoam", top: "#282d36" },
   },
   rockRelease: { releaseSeconds: 0.24, spread: 7.68 },
+  salvageStardust: [15, 25],
   // Shield upgrades add capacity. All levels share the content's recharge timing.
   shieldLevels: { capacity: [15, 20, 25, 30] },
   shieldRecharge: { capacityPerOre: 0.02, freeCapacity: 0.2 },

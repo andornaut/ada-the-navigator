@@ -2039,7 +2039,8 @@ records nothing, and Scan stays available to retry
 ([Posted leads](quests.md#posted-leads)).
 
 A first Scan that recovers an environmental wreck's existing loot uses Astra's
-brief in-flight receipt “I got some supplies out of the wreck.” A repeat Scan
+brief in-flight receipt “I got {amount} Stardust out of the wreck.”, or “I got {amount} Stardust and
+an upgrade out of the wreck.” when it also drops an upgrade pickup. A repeat Scan
 uses the same guidance as any other eligible scanned point.
 
 When a repeat Scan has no active objective or chart sale, Astra says

@@ -1,6 +1,7 @@
 import type { MapSymbol } from "../data/destinations.ts";
 import type { JobType } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import type { Drop } from "./drops.ts";
 
 export interface ScanActionLead {
   readonly kind: "patrol";
@@ -27,7 +28,8 @@ export interface ScanOutcome {
   readonly completions: readonly ScanCompletion[];
   readonly leadStation?: string;
   readonly actionLead?: ScanActionLead;
-  readonly wreckRecovered?: true;
+  /** What a first Scan got out of a wreck. */
+  readonly wreckDrop?: Readonly<Drop>;
   readonly chartAcquired?: true;
 }
 
@@ -49,6 +51,7 @@ export function immutableScanOutcome(value: ScanOutcome): ScanOutcome {
   return Object.freeze({
     ...value,
     ...(value.actionLead ? { actionLead: Object.freeze({ ...value.actionLead }) } : {}),
+    ...(value.wreckDrop ? { wreckDrop: Object.freeze({ ...value.wreckDrop }) } : {}),
     completions: Object.freeze(completions),
     target: Object.freeze({ ...value.target }),
   });

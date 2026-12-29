@@ -84,7 +84,7 @@ describe("exploration wreck sites", () => {
       return { landmarks, objects, state };
     };
     expect(covering("disabled")).toEqual({ landmarks: [], objects: [], state: "disabled" });
-    expect(recoverExplorationWreck(CONTENT, flight, site.id)).toBe(true);
+    expect(recoverExplorationWreck(CONTENT, flight, site.id)).toBeDefined();
     expect(frigate.enemy?.salvaged).toBe(true);
     expect(liveHeavy("frigate", frigate)).toBe(false);
     expect(covering("recovered")).toEqual({ landmarks: [], objects: [], state: "recovered" });

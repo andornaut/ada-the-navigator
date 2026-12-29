@@ -6,6 +6,7 @@ import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec, Weapon } from "../../data/types.ts";
 import { asteroidSize } from "../asteroids.ts";
 import {
+  type Drop,
   rollAmmoDrop,
   rollEnemyDrop,
   rollRockAmmoDrop,
@@ -216,11 +217,11 @@ export function salvageTarget(content: GameContent, flight: FlightState): SpaceO
 }
 
 /**
- * Salvages the disabled heavy nearest Ada within Talk range: it drops half its rolled Stardust
+ * Salvages the disabled heavy nearest Ada within Talk range: it drops Stardust
  * and rolls for a heavy upgrade, then powers down, spared. Returns whether one was.
  */
 export function salvage(content: GameContent, flight: FlightState): boolean {
-  return claimSalvage(content, flight, salvageTarget(content, flight));
+  return claimSalvage(content, flight, salvageTarget(content, flight)) !== undefined;
 }
 
 /** Recognizes the procedural site's disabled frigate at its original home. */
@@ -249,31 +250,30 @@ export function isExplorationWreck(flight: FlightState, wreck: SpaceObject): boo
   return site?.opportunity.kind === "salvage" && worldDistance(world, site, enemy.home) === 0;
 }
 
-/** Recovers only the loaded frigate for the caller's admitted exploration site. */
+/** Recovers only the loaded frigate for the caller's admitted exploration site: its drop. */
 export function recoverExplorationWreck(
   content: GameContent,
   flight: FlightState,
   siteId: string,
-): boolean {
+): Drop | undefined {
   const id = explorationWreckId(siteId);
   const wreck = flight.objects.find((object) => object.id === id);
-  return Boolean(
-    wreck &&
+  return wreck &&
     !wreck.enemy?.salvaged &&
     isExplorationWreck(flight, wreck) &&
-    worldDistance(flightWorldContext(flight), flight.player, wreck) <= content.tuning.talkRange &&
-    claimSalvage(content, flight, wreck),
-  );
+    worldDistance(flightWorldContext(flight), flight.player, wreck) <= content.tuning.talkRange
+    ? claimSalvage(content, flight, wreck)
+    : undefined;
 }
 
 function claimSalvage(
   content: GameContent,
   flight: FlightState,
   object: SpaceObject | undefined,
-): boolean {
+): Drop | undefined {
   const enemy = object?.enemy;
   if (!object || !enemy || enemy.archetype === "hostileStation") {
-    return false;
+    return undefined;
   }
   enemy.salvaged = true;
   enemy.engaged = false;
@@ -306,7 +306,7 @@ function claimSalvage(
       y: object.y,
     });
   }
-  return true;
+  return drop;
 }
 
 /** Advance defeat and release from the same wreck clock. */

@@ -411,7 +411,8 @@ salvage state.
 
 Astra gives one actionable cue per scan. At an existing environmental wreck,
 one Scan recovers that site's existing loot and shows Astra's brief in-flight
-receipt, “I got some supplies out of the wreck.” There is no modal. A repeat
+receipt, “I got {amount} Stardust out of the wreck.”, or “I got {amount} Stardust and
+an upgrade out of the wreck.” when it also drops an upgrade pickup. There is no modal. A repeat
 uses the existing remembered receipt and pays nothing. A scan that posts a
 station job uses its existing issuer cue and marks that known station's Jobs &
 Projects entry. If neither a wreck recovery nor a job lead applies and an

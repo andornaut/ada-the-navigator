@@ -43,7 +43,14 @@ interface EnemyPayoutIdentity {
 
 /** One payout per original actor and flight seed, independent of the upgrade and ammo streams. */
 export function enemyStardust(identity: EnemyPayoutIdentity, archetype: EnemyActorKind): number {
-  const [low, high] = ENEMY_STARDUST_RANGES[archetype];
+  return payoutWithin(ENEMY_STARDUST_RANGES[archetype], identity);
+}
+
+/** A payout drawn evenly from an inclusive range. */
+function payoutWithin(
+  [low, high]: readonly [number, number],
+  identity: EnemyPayoutIdentity,
+): number {
   const count = high - low + 1;
   const next = randomStream(identity.seed, `enemy-stardust:${wreckEnemyId(identity.id)}`);
   // Reject the short final bucket so each integer has exactly the same number of source draws.
@@ -121,8 +128,8 @@ export function rollRockAmmoDrop(
 }
 
 /**
- * A salvaged heavy's drop: its Stardust, half what destroying it gives, and an upgrade pickup
- * at its kind's chance.
+ * A salvaged heavy's drop: Stardust within the salvage range, and an upgrade pickup at its
+ * kind's chance.
  */
 export function rollSalvageDrop(
   catalog: EconomyCatalog,
@@ -131,7 +138,7 @@ export function rollSalvageDrop(
   next: () => number,
 ): Drop {
   return {
-    stardust: Math.floor(enemyStardust(identity, archetype) / 2),
+    stardust: payoutWithin(catalog.salvageStardust, identity),
     upgrade: chance(next, catalog.upgradeDropChance[archetype]),
   };
 }

@@ -13,7 +13,6 @@ import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { seedLaunches, supportEntropy } from "../testing/launchSeeds.ts";
 import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
-import { enemyStardust } from "./drops.ts";
 import { ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
 import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -291,31 +290,30 @@ it.each([false, true])(
     expect(resumed.state.dialogue).toBeNull();
     const outcomes = resumed.drainScanOutcomes();
     expect(outcomes).toHaveLength(1);
+    const { stardust } = outcomes[0]!.wreckDrop!;
     expect(outcomes[0]).toMatchObject({
       source: "scan",
       targetId: candidate.id,
-      wreckRecovered: true,
+      wreckDrop: { stardust, upgrade: false },
     });
     expect(scanOutcomeLines(outcomes[0]!)).toEqual([
-      { speaker: "astra", text: "I got some supplies out of the wreck." },
+      { speaker: "astra", text: `I got ${stardust} Stardust out of the wreck.` },
     ]);
     expect(resumed.state.progress[5].explorationSites?.[candidate.id]).toEqual({
       kind: "salvage",
       scanned: true,
     });
-    const stardust = () =>
+    const pickups = () =>
       restored.objects.filter(
         ({ id, kind, role }) => kind === "pickup" && role === "stardust" && !existing.has(id),
       );
-    const drops = structuredClone(stardust());
-    expect(drops.reduce((total, pickup) => total + (pickup.amount ?? 0), 0)).toBe(
-      Math.floor(enemyStardust({ id, seed: restored.seed }, "frigate") / 2),
-    );
+    const drops = structuredClone(pickups());
+    expect(drops.reduce((total, pickup) => total + (pickup.amount ?? 0), 0)).toBe(stardust);
 
     expect(resumed.contextAction).toBe("scan");
     resumed.interact();
     expect(resumed.state.notice).toBe("");
-    expect(resumed.conversation?.text).toBe("I got some supplies out of the wreck.");
+    expect(resumed.conversation?.text).toBe(`I got ${stardust} Stardust out of the wreck.`);
     for (let line = 0; line < 8; line++) {
       if (resumed.conversation?.text.startsWith("We’ve already scanned this spot.")) {
         break;
@@ -328,7 +326,7 @@ it.each([false, true])(
       text: expect.stringContaining("We’ve already scanned this spot."),
     });
     expect(resumed.drainScanOutcomes()).toEqual([]);
-    expect(stardust()).toEqual(drops);
+    expect(pickups()).toEqual(drops);
 
     restored.objects.splice(restored.objects.indexOf(decoy), 1);
     const continued = resume(resumed.save());
