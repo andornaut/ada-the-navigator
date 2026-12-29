@@ -1070,8 +1070,12 @@ Optional topics:
 
 Battle chatter stays in the small box:
 
-- With allies: Astra: "That's his flagship. And Ada, look." Ada: "Everyone came!" (happy)
-- Without allies: Astra: "That's his flagship. It's just us." Ada: "We can do this."
+- Allies arrive, as the fleet battle begins:
+  - Astra: "That's his flagship. And Ada, look."
+  - Ada, with any optional ally: "Everyone came!" (happy) With only Marlo and Pip:
+    "Marlo! Pip! You came!" (happy)
+  - Pip: "We came as fast as we could! Well, as fast as was safe."
+  - Marlo: "You cleared the way for me, Ada. Now let us help you."
 - Admiral Archie, as the flagship attacks: "Astra. Come home, and bring my disks. No one needs to get hurt." Astra: "Then call off your drones. I'm staying with Ada."
 - Wave launch, Admiral Archie: "Release the drones! Defend your Admiral!"
 

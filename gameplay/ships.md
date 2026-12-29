@@ -1157,19 +1157,23 @@ his fleet.
 
 These allies join the Phantom fleet battle and flagship fight. Project allies also
 visit Ada in their own galaxy ([Project ally visits](#project-ally-visits)), and two
-friends join one earlier fight ([Cartwheel allies](#cartwheel-allies)). Each funded
-community project makes one project ally ([Economy](economy.md#donations)), and
-completing a galaxy's repeatable activity at least once makes its quest ally:
+friends join one earlier fight ([Cartwheel allies](#cartwheel-allies)).
 
-| Galaxy    | Quest ally         | Behaviour               |
-| --------- | ------------------ | ----------------------- |
-| Sunflower | Clover's barge     | `escort`                |
-| Whirlpool | Marlo, the whale   | Whale, with song        |
-| Needle    | Reed's glider      | `escort`                |
-| Andromeda | Pip's courier ship | `escort`                |
-| Cartwheel | Mica's mining ship | `chase` against turrets |
+Marlo and Pip, the story friends, always join: Ada helped both on the way to Phantom.
+They need no project and no repeatable activity, and a galaxy reset does not remove
+them. The other allies are optional. Each funded community project makes one project ally
+([Economy](economy.md#donations)), and completing the repeatable activity of Sunflower,
+Needle or Cartwheel at least once makes its quest ally:
 
-- **Arrival:** the allies Ada has made jump in beside her with the usual jump
+| Galaxy    | Ally               | Joins              | Behaviour               |
+| --------- | ------------------ | ------------------ | ----------------------- |
+| Sunflower | Clover's barge     | After its activity | `escort`                |
+| Whirlpool | Marlo, the whale   | Always             | Whale, with song        |
+| Needle    | Reed's glider      | After its activity | `escort`                |
+| Andromeda | Pip's courier ship | Always             | `escort`                |
+| Cartwheel | Mica's mining ship | After its activity | `chase` against turrets |
+
+- **Arrival:** Ada's allies, Marlo and Pip always among the first, jump in beside her with the usual jump
   effect when the battle begins. Incoming craft start in their existing escort
   ring slots, including chasers. Incoming whales start at their follow positions.
   These positions apply to the first arrival and each rotation, in normal and

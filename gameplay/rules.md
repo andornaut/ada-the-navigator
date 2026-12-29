@@ -1279,8 +1279,8 @@ space story runs in three acts:
 
 If the shield fails during the fleet battle or the flagship fight, the emergency
 jump works as usual: broken blockades and freed settlements stay, and the battle
-restarts in full on the next approach. Allies help but are never required; the
-battle is tuned to be winnable with none. Objectives are in
+restarts in full on the next approach. Marlo and Pip always help.
+Optional allies are never required; the battle is tuned to be winnable without them. Objectives are in
 [the player copy](player-copy.md#chapter-six-the-garden-party).
 
 Once the chapter is complete, Phantom's drones stand down: it places no new

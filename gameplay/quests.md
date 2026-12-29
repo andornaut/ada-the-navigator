@@ -1418,8 +1418,8 @@ count distinct funded projects. Phantom has no community projects or funding
 badge. Each project retains its thank-you, world change and optional finale
 ally, including the first project Ada funds.
 
-Friends Everywhere counts the distinct allies in the eligible finale roster,
-from fully funded projects and the first completion of activities that supply
+Friends Everywhere counts the distinct optional allies in the eligible finale roster.
+Marlo and Pip always join, so they do not count. Optional allies come from fully funded projects and the first completion of activities that supply
 an ally. Count eligibility even before the finale or when only some allies can
 appear at once.
 Home Again celebrates Phantom’s final quest. After Archie surrenders and the
