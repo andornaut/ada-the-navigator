@@ -77,9 +77,9 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`3:${NEEDLE_CADENCE.id}`]: {
     frontGun: "laser",
     turrets: {
-      "claw-left": "laser",
       "weapon-left": "phaser",
       "weapon-rear-left": "chargedLance",
+      "weapon-rear-right": "laser",
       "weapon-right": "phaser",
     },
   },

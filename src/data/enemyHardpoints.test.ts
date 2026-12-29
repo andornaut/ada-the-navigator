@@ -13,7 +13,7 @@ import { exportHardpoints } from "./enemyHardpoints.ts";
 interface ArtFile {
   fill: string[];
   frame: number;
-  hardpoints: { aim?: string; id: string; role: string }[];
+  hardpoints: { aim?: string; capped?: boolean; id: string; role: string }[];
   tiers: { mounts: Record<string, { armed: true } | null>; positions: number[] }[];
   weaponTops: Record<string, { aim: string; top: string }>;
 }
@@ -90,6 +90,22 @@ describe("hardpoint export for Art", () => {
           expect(Object.keys(weaponTops), `${name} ${part.id}`).toContain(part.fire.weapon);
         }
       }
+    }
+  });
+
+  it("draws a capped plate on every mount a frigate or capital leaves unarmed", () => {
+    for (const { archetype, definition, name } of heavyRoster()) {
+      if (archetype !== "capital" && archetype !== "frigate") {
+        continue;
+      }
+      const { fill, hardpoints } = hullFile(definition.assetKey ?? archetype);
+      const armed = new Set(definition.hardpoints.map(({ id }) => id));
+      const drawn = new Set(hardpoints.filter(({ capped }) => capped).map(({ id }) => id));
+      const unarmed = fill.filter((id) => !armed.has(id));
+      expect(
+        unarmed.filter((id) => !drawn.has(id)),
+        name,
+      ).toEqual([]);
     }
   });
 
