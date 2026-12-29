@@ -348,7 +348,7 @@ dark and a light field and every UI view that draws their icons. `claim-allies-<
 (views `720x360` and `874x402-notch`) takes Mica and Pip in the Captain Claim fight: the jump in, their
 slots, the fight, the arrival and farewell lines, the jump out and the hub with and without Mica's
 ship. `ally-visits-<view>` takes a project's details with the longest new friend line, which fail if
-they scroll, the crane ship's first meeting, visit, farewell and jump out in Sunflower, and the
+they scroll, the crane ship's first meeting, which fails if the speech box covers her, visit, farewell and jump out in Sunflower, and the
 nursery whale's song in Whirlpool. `claim-talk-<view>` takes each page of the talk that charts the carrier. `jobs-board`
 opens the hub's Jobs pane on a full board (a held job, the mining contract, a
 posted lead and three offers) beside its unfunded projects at 720x360 and
