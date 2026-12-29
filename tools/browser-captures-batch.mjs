@@ -1063,6 +1063,18 @@ export function batchCaptures(ctx) {
     await inTurn(Object.entries({ green: 40, red: 150, yellow: 105 }), async ([band, speed]) => {
       const model = flightModel(4);
       const { flight } = model.state;
+      // The course is the current one, so its next ring shows its speed.
+      model.state.progress[4].known = ["elderLoom", "needlePractice"];
+      model.state.progress[4].needle = {
+        approach: "independent",
+        briefed: true,
+        bobbinLit: 0,
+        braidLit: 0,
+        eyeLit: 0,
+        met: true,
+        practiceLit: 0,
+        practiceThanked: false,
+      };
       const [gate] = needleCourses(flight).practice.gates;
       flight.player = {
         x: gate.point.x - gate.tangent.x * 90,
