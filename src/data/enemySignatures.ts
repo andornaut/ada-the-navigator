@@ -80,7 +80,6 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
       "claw-left": "laser",
       "weapon-left": "phaser",
       "weapon-rear-left": "chargedLance",
-      "weapon-rear-right": "chargedLance",
       "weapon-right": "phaser",
     },
   },
