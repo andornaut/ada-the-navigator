@@ -79,7 +79,7 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
     turrets: {
       "weapon-left": "chargedLance",
       "weapon-rear-left": "scattershot",
-      "weapon-rear-right": "laser",
+      "weapon-rear-right": "scattershot",
       "weapon-right": "phaser",
     },
   },
@@ -94,12 +94,12 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
     turrets: {
-      "claw-left": "heavyMissile",
-      "claw-right": "heavyMissile",
-      "weapon-left": "laser",
+      "claw-left": "rapidMissile",
+      "claw-right": "rapidMissile",
+      "weapon-left": "scattershot",
       "weapon-rear-left": "mineLayer",
       "weapon-rear-right": "mineLayer",
-      "weapon-right": "laser",
+      "weapon-right": "scattershot",
     },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {

@@ -566,9 +566,9 @@ means that the galaxy's capitals have no turrets there.
 | ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ----------------------- |
 | Hammer                    | 125     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot           |
 | Manta Dreadnought         | 135     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
-| Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | Scattershot, Laser      |
+| Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
 | Broad Wing                | 155     | 2 Multi-Laser | Laser, capped           | 2 Heavy Missile              | 2 Ring burst            |
-| Outrigger Carrier         | 165     | 2 Multi-Laser | 2 Heavy Missile         | 2 Laser                      | 2 Mine Layer            |
+| Outrigger Carrier         | 165     | 2 Multi-Laser | 2 Rapid Missile         | 2 Scattershot                | 2 Mine Layer            |
 | Admiral Archie's flagship | 180     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
@@ -595,14 +595,14 @@ the heading the aim line started with. Neither turns toward Ada, so she can move
 the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Notes                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Laser         | Damage and speed by level                                                                                                                             |
-| Multi-Laser   | The equipped level's fan, centred on the facing                                                                                                       |
-| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                                                |
-| Heavy Missile | Frigates, Manta Dreadnought, Broad Wing, Outrigger Carrier, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   | Capitals and platforms only; equipped-level pellet count, damage, range and fade                                                                      |
-| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                                      |
+| Enemy weapon  | Notes                                                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Laser         | Damage and speed by level                                                                                                          |
+| Multi-Laser   | The equipped level's fan, centred on the facing                                                                                    |
+| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                             |
+| Heavy Missile | Frigates, Manta Dreadnought, Broad Wing, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   | Capitals and platforms only; equipped-level pellet count, damage, range and fade                                                   |
+| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                   |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:

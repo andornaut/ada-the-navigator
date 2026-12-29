@@ -130,7 +130,7 @@ it("materializes signature and boss weapons through admitted production actors",
   expect(placeCartwheelClaim(CONTENT, cartwheel, hub)).not.toBeNull();
   const claim = capitalBossActor(cartwheel, CARTWHEEL_CLAIM.id);
   expect(claim?.enemy?.archetype).toBe("capital");
-  expect(observe(2, claim!, ["heavyMissile", "laser", "multiLaser"])).toEqual(
+  expect(observe(2, claim!, ["multiLaser", "rapidMissile", "scattershot"])).toEqual(
     carried(2, CARTWHEEL_CLAIM.id),
   );
 
