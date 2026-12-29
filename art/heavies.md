@@ -518,10 +518,11 @@ drawn by the [hostile station producer](station-redesign.md#hostile-stations)
 as `platformWheel`. Its body spans 4 Ada widths.
 
 - Archetype `platform`. The hull turns with its heading: 16 rows
-  `enemy-claim-platform-{k}` in `platformWheel-sheet.svg`, frame 232 (display
-  101.5).
-- Hardpoints `port`, `starboard` and `aft` on the wheel's corners, all
-  `turret` role. Bases `enemy-claim-platform-{mount}-{state}-{k}` in
+  `enemy-claim-platform-{k}` in `platformWheel-sheet.svg`, frame 224 (display
+  98).
+- Hardpoints `port`, `starboard` and `aft` on the wheel's rim, 120
+  degrees apart at one radius with `aft` astern, so all three stand at equal
+  distances; all `turret` role. Bases `enemy-claim-platform-{mount}-{state}-{k}` in
   `platformWheel-bases-sheet.svg`, frame 32 (display 14), in the `intact`,
   `capped` and `destroyed` states. There are no engines.
 - `port` carries the platform's variant, Multi-Laser or Rapid Missile, drawn

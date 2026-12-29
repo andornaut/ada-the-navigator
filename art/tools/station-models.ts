@@ -781,24 +781,25 @@ export function hostileCoral(light?: Point): Hostile {
 }
 
 // Claim turret platform: one open eight-sided wheel on a heavy hub, with port, starboard and aft
-// mounts on its corners.
+// mounts on its rim 120 degrees apart at one radius, `aft` astern. The rim is wide enough to hold
+// a whole collar both at mid-flat (`aft`) and near a corner.
 export function hostilePlatform(): Hostile {
   const amber = lamp("#ffb02e", true);
   const hull: Mesh = [];
-  meshRing(hull, ORIGIN, 0, 10, 64, 46, CLAIM_RIM, 8);
+  meshRing(hull, ORIGIN, 0, 10, 64, 45, CLAIM_RIM, 8);
   cyl(hull, ORIGIN, -6, 14, 18, CLAIM_HUB, 28);
   for (let j = 0; j < 4; j++) {
-    bar(hull, ORIGIN, j * 90, 17, 46 * Math.cos(Math.PI / 8) + 1, 9, 2, 8, CLAIM_HUB);
+    bar(hull, ORIGIN, j * 90, 17, 45 * Math.cos(Math.PI / 8) + 1, 9, 2, 8, CLAIM_HUB);
   }
   cyl(hull, ORIGIN, 14, 17, 11, amber, 24);
   drum(hull, ORIGIN, -6, -22, 15, 6, CLAIM_HUB, 20);
-  const at = (degrees: number): Point => [...pol(55, degrees), 10];
+  const at = (degrees: number): Point => [...pol(51.25, degrees), 10];
   return {
     hull,
     mounts: [
-      { id: "port", at: at(112.5) },
-      { id: "starboard", at: at(-67.5) },
-      { id: "aft", at: at(202.5) },
+      { id: "port", at: at(-60) },
+      { id: "starboard", at: at(60) },
+      { id: "aft", at: at(180) },
     ],
   };
 }

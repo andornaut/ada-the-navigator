@@ -407,16 +407,18 @@ const capitalMounts = {
  */
 const CATALOG_PLATFORM_WEAPON: PlatformWeapon = PLATFORM_SIGNATURE.variants[0];
 /**
- * Cartwheel's fixed ore-field guard: turrets at Art's offsets (art/heavies.md "Turret
- * platform"), as in tools/enemy-hardpoints.json, each firing its platformMountWeapon.
+ * Cartwheel's fixed ore-field guard: turrets 120 degrees apart at Art's offsets
+ * (art/heavies.md "Turret platform"), as in tools/enemy-hardpoints.json, each firing its
+ * platformMountWeapon.
  */
-const PLATFORM_MOUNT_OFFSET = 0.2899999999999999;
+const PLATFORM_MOUNT_RADIUS = 0.29;
+const PLATFORM_MOUNT_SIDE = (PLATFORM_MOUNT_RADIUS * Math.sqrt(3)) / 2;
 const platformMounts = {
   fill: PLATFORM_SIGNATURE.fill,
   offsets: {
-    aft: { x: 0, y: PLATFORM_MOUNT_OFFSET },
-    port: { x: -PLATFORM_MOUNT_OFFSET, y: 0 },
-    starboard: { x: PLATFORM_MOUNT_OFFSET, y: 0 },
+    aft: { x: 0, y: PLATFORM_MOUNT_RADIUS },
+    port: { x: -PLATFORM_MOUNT_SIDE, y: -PLATFORM_MOUNT_RADIUS / 2 },
+    starboard: { x: PLATFORM_MOUNT_SIDE, y: -PLATFORM_MOUNT_RADIUS / 2 },
   },
   tiers: platformSignatureTiers().map((tier) => ({
     mounts: Object.fromEntries(

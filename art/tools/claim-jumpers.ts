@@ -222,12 +222,9 @@ export const platform: HeavyCraft = normalizeHeavy({
   hardpoints: PLATFORM_FILL.map((id, index) => {
     const model = platformTurret();
     delete model.top;
-    const offsets: [number, number][] = [
-      [-0.29, 0],
-      [0.29, 0],
-      [0, 0.29],
-    ];
-    return { id, offset: offsets[index]!, model };
+    // Port, starboard and aft, 120 degrees apart at one radius.
+    const angle = ([-60, 60, 180][index]! * Math.PI) / 180;
+    return { id, offset: [0.29 * Math.sin(angle), -0.29 * Math.cos(angle)], model };
   }),
   mounts: {
     fill: PLATFORM_FILL,

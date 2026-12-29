@@ -117,20 +117,20 @@
         {
           "fire": "bolt",
           "id": "port",
-          "offset": [-0.2899999999999999, 0],
+          "offset": [-0.2511473670974872, -0.145],
           "order": 0,
           "role": "turret"
         },
         {
           "fire": "dot",
           "id": "starboard",
-          "offset": [0.2899999999999999, 0],
+          "offset": [0.2511473670974872, -0.145],
           "order": 1,
           "role": "turret"
         },
         {
           "id": "aft",
-          "offset": [0, 0.2899999999999999],
+          "offset": [0, 0.29],
           "order": 2,
           "role": "turret"
         }
