@@ -60,9 +60,9 @@ describe("spawner admission", () => {
     const caps = {
       1: [2, 3, 4],
       2: [5, 6, 7],
-      3: [3, 4, 5],
-      4: [4, 5, 6],
-      5: [5, 6, 7],
+      3: [2, 3, 4],
+      4: [3, 4, 5],
+      5: [4, 5, 6],
       6: [6, 7, 8],
     };
     for (const galaxy of GALAXY_NUMBERS) {
@@ -229,7 +229,7 @@ describe("spawner admission", () => {
   });
 
   it("budgets an ambient capital as one hull, its escorts uncounted, under the capital count", () => {
-    // Needle's inner region: a budget of 4, plus the capital's allowance of 2.
+    // Needle's inner region: a budget of 3, plus the capital's allowance of 2.
     const needle = SPAWNER_POLICIES[4];
     const stage = needle.stages[0]!;
     const plan = {
@@ -237,10 +237,10 @@ describe("spawner admission", () => {
       count: 1,
       escorts: { archetype: "interceptor", count: 2 },
     } as const;
-    const objects = Array.from({ length: 5 }, (_, index) => occupant(`old:${index}`, centre));
+    const objects = Array.from({ length: 4 }, (_, index) => occupant(`old:${index}`, centre));
     expect(fitsEncounter(needle, stage, objects, plan)).toBe(true);
-    expect(fitsEncounter(needle, stage, [...objects, occupant("old:5", centre)], plan)).toBe(false);
-    // A frigate's escorts take no slot and no archetype either: its hull fills the budget of four.
+    expect(fitsEncounter(needle, stage, [...objects, occupant("old:4", centre)], plan)).toBe(false);
+    // A frigate's escorts take no slot and no archetype either: its hull fills the budget of three.
     const frigate: Parameters<typeof fitsEncounter>[3] = {
       archetype: "frigate",
       count: 1,

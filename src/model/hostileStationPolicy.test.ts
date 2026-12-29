@@ -71,15 +71,15 @@ it("requires a defender count within the galaxy's swarm range at the station", (
 
 it("counts reserved required occupants once and rejects the entire station without consuming them", () => {
   const flight = createUnpopulatedFlight(CONTENT, 5, 173);
-  // Andromeda's outer budget of 7 and the allowance of 2 hold the body beside eight occupants.
-  for (let index = 0; index < 8; index++) {
+  // Andromeda's outer budget of 6 and the allowance of 2 hold the body beside seven occupants.
+  for (let index = 0; index < 7; index++) {
     flight.objects.push(occupied(flight, `existing:${index}`));
   }
   const control = structuredClone(flight);
   expect(materializeHostileStation(context(control), plan).status).toBe("created");
   const reserved = occupied(flight, "required:reserved");
   const population = requiredWorldOccupantsPopulation(flight, [reserved, reserved]);
-  expect(population).toHaveLength(9);
+  expect(population).toHaveLength(8);
   const before = structuredClone(flight);
   expect(materializeHostileStation({ ...context(flight), population }, plan).status).toBe(
     "rejected",

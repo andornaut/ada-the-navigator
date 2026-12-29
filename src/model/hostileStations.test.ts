@@ -111,18 +111,18 @@ it("materializes one persistent body and only the explicit swarm plan, then repe
 it("uses the same nonstacking station allowance for whole-plan spawn and sight engagement", () => {
   const f = flight();
   // The body takes the last slot of the budget and allowance; its defenders take none.
-  occupied(f, 6);
+  occupied(f, 5);
   const stage = worldSpawnerStage(flightWorldContext(f), SPAWNER_POLICIES[5], plan.point);
-  expect(stage.localCap + HOSTILE_LOCAL_ALLOWANCE).toBe(7);
+  expect(stage.localCap + HOSTILE_LOCAL_ALLOWANCE).toBe(6);
   const { defenders, station } = create(f);
-  expect(f.objects).toHaveLength(7 + plan.defenders.length);
+  expect(f.objects).toHaveLength(6 + plan.defenders.length);
   const context = hostileStationContext(f);
   expect(context.hostileStationIds).toEqual(new Set([plan.id]));
   const eligible = new Set(f.objects.map(({ id }) => id));
   const defenderIds = new Set(defenders.map(({ id }) => id));
   for (const [admissionContext, slots] of [
-    [context, 7],
-    [{ ...context, hostileStationIds: new Set<string>() }, 5],
+    [context, 6],
+    [{ ...context, hostileStationIds: new Set<string>() }, 4],
   ] as const) {
     const admitted = worldRegionalEngagementAdmissions(
       admissionContext,
@@ -136,7 +136,7 @@ it("uses the same nonstacking station allowance for whole-plan spawn and sight e
     expect(defenders.every(({ id }) => admitted.has(id))).toBe(true);
   }
   const over = flight();
-  occupied(over, 7);
+  occupied(over, 6);
   const before = structuredClone(over);
   expect(spawnPlannedHostileStation(CONTENT, over, plan).status).toBe("rejected");
   expect(over).toEqual(before);

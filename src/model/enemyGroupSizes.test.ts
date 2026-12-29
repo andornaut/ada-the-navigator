@@ -36,9 +36,9 @@ const SUNFLOWER = 1,
 const BUDGETS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
   1: [2, 3, 4],
   2: [5, 6, 7],
-  3: [3, 4, 5],
-  4: [4, 5, 6],
-  5: [5, 6, 7],
+  3: [2, 3, 4],
+  4: [3, 4, 5],
+  5: [4, 5, 6],
   6: [6, 7, 8],
 };
 const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
@@ -355,7 +355,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
   });
 
   it("draws each ambient frigate group's escorts within the fighter range, spread evenly and uncounted", () => {
-    // Whirlpool's inner budget of 3 admits a frigate with three escorts only because they take
+    // Whirlpool's inner budget of 2 admits a frigate with three escorts only because they take
     // no slot.
     for (const galaxy of [CARTWHEEL, WHIRLPOOL, NEEDLE, ANDROMEDA, PHANTOM] as const) {
       const [least, most] = RANGES[galaxy][0]!.fighter!;
