@@ -567,24 +567,23 @@ Scattershot fires all three rows of its volley for one shell.
 
 Ammunition is sold per weapon in the shop. The world pickup is each weapon's one
 authored ammunition size: a shop pack is three pickups and starting ammo is two shop
-packs, both derived from it. Every shop pack costs the same. A new weapon includes
+packs, both derived from it. The table gives each pack's price in Stardust. A new weapon includes
 its starting ammo. The shop shows the ammo name and its pack size on separate
 lines, for example "Rapid Missile ammo" and "×90". A pack that would pass the
 ammunition cap fills the weapon to the cap at the full pack price. Ammunition
 persists across flights and the jump home. Finding a weapon Ada already owns
 grants one shop pack of its ammo instead.
 
-| Weapon        | Unit     | Drop weight | World pickup | Shop pack | Starting ammo |
-| ------------- | -------- | ----------: | -----------: | --------: | ------------: |
-| Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |
-| Rapid Missile | missiles |          12 |           30 |        90 |           180 |
-| Heavy Missile | missiles |           9 |           15 |        45 |            90 |
-| Scattershot   | volleys  |           7 |           15 |        45 |            90 |
-| Phaser        | shots    |           5 |           15 |        45 |            90 |
+| Weapon        | Unit     | Drop weight | World pickup | Shop pack | Starting ammo | Pack price |
+| ------------- | -------- | ----------: | -----------: | --------: | ------------: | ---------: |
+| Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |         25 |
+| Rapid Missile | missiles |          12 |           30 |        90 |           180 |         25 |
+| Heavy Missile | missiles |           9 |           15 |        45 |            90 |         50 |
+| Scattershot   | volleys  |           7 |           15 |        45 |            90 |         50 |
+| Phaser        | shots    |           5 |           15 |        45 |            90 |         50 |
 
 | Ammunition value                         |         Amount |
 | ---------------------------------------- | -------------: |
-| Pack price (every weapon)                |    25 Stardust |
 | Ammunition cap per weapon                |    9,999 shots |
 | Multi-Laser bolts per fan, levels 1 to 5 | 3, 5, 7, 9, 11 |
 
