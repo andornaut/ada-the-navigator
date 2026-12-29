@@ -336,7 +336,7 @@ describe("approved enemy health and independent rewards", () => {
     const hulls = {
       capital: [90, 100, 110, 120, 130, 140],
       frigate: [60, 65, 70, 75, 80, 85],
-      platform: [75, 85, 95, 105, 115, 125],
+      platform: [75, 80, 85, 90, 95, 100],
     };
     for (const galaxy of GALAXY_NUMBERS) {
       const index = ROUTE_POSITION[galaxy] - 1;

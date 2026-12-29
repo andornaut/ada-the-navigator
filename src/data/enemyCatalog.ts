@@ -821,11 +821,11 @@ const position = (
 /** Difficulty by route position (gameplay/ships.md "Difficulty"). */
 const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficulty>> = {
   1: position([2, 4, 20], 1.725, 10, [60, 90, 75]),
-  2: position([2, 4, 20], 1.8975, 10, [65, 100, 85]),
-  3: position([4, 7, 25], 2.07, 12, [70, 110, 95]),
-  4: position([4, 7, 25], 2.2425, 12, [75, 120, 105]),
-  5: position([6, 10, 30], 2.415, 14, [80, 130, 115]),
-  6: position([6, 10, 30], 2.5875, 14, [85, 140, 125]),
+  2: position([2, 4, 20], 1.8975, 10, [65, 100, 80]),
+  3: position([4, 7, 25], 2.07, 12, [70, 110, 85]),
+  4: position([4, 7, 25], 2.2425, 12, [75, 120, 90]),
+  5: position([6, 10, 30], 2.415, 14, [80, 130, 95]),
+  6: position([6, 10, 30], 2.5875, 14, [85, 140, 100]),
 };
 
 /** A galaxy's difficulty, by its route position. */
