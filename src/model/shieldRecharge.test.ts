@@ -288,7 +288,7 @@ describe("shield recharge ore guidance", () => {
     expect(shieldRechargeNeedsOre(ship, state)).toBe(false);
     advance(0.2);
     expect(shieldRechargeNeedsOre(ship, state)).toBe(false);
-    advance(2);
+    advance(4);
     expect(state.shield).toBe(ship.shieldMax * ECONOMY.shieldRecharge.freeCapacity);
     expect(shieldRechargeNeedsOre(ship, state)).toBe(true);
     expect(shieldRechargeNeedsOre(ship, { ...state, shieldRechargeCredit: 0.005 })).toBe(false);
