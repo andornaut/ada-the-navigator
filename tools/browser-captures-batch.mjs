@@ -10999,8 +10999,13 @@ export function batchCaptures(ctx) {
         resolved: true,
       });
       model.state.economy.stardust = state === "affordable" ? 9000 : 0;
+      const lessons = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
+      model.state.seenConversations.push(...lessons, "arrival:4", "projects:relay:4");
       const page = await openClaim(view, nameOf(`details-${state}`), true, model);
+      await page.clock.resume();
+      await page.evaluate(() => document.activeElement?.blur());
       await page.keyboard.press("KeyE");
+      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
       await page.locator('[data-station] [data-action="open-projects"] >> visible=true').click();
       await page.locator(`[data-item="project:${longest}"] >> visible=true`).click();
       const card = page.locator("[data-station-confirm]:visible");
