@@ -1117,12 +1117,12 @@ shows its actual speaker and portrait. The speaker tab stays on one line.
 Narration has no portrait or tab. The close X is the only Close control. Mom and Dad keep their authored family
 addresses in text; their tabs and portraits identify Trista and Bini.
 
-| Page                  | Choice column                                                                                                                                                                                                                                        |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linear line or brief  | Next as the primary page control, with Previous when history exists                                                                                                                                                                                  |
-| Last page of a thread | Done as the primary page control, with Previous                                                                                                                                                                                                      |
-| Topic list            | Selectable topics and the story option, the named action that resumes the main dialogue. Outside a station, the next step's label or Done, with the [exit icon](controls.md#exit-icon), as the primary page control once the story option is checked |
-| Authored fork         | The authored choices, with Previous when history exists                                                                                                                                                                                              |
+| Page                  | Choice column                                                                                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linear line or brief  | Next as the primary page control, with Previous when history exists                                                                                                                                                               |
+| Last page of a thread | Done as the primary page control, with Previous                                                                                                                                                                                   |
+| Topic list            | Selectable topics and the story option, the named action that resumes the main dialogue. The next step's label or Done, with the [exit icon](controls.md#exit-icon), as the primary page control once the story option is checked |
+| Authored fork         | The authored choices, with Previous when history exists                                                                                                                                                                           |
 
 Previous retraces the pages visited in the open dialogue. Topic lists and
 forks use authored options in place of Next. Finishing any thread, the story
@@ -1154,7 +1154,8 @@ choice that advances the quest.
 | Other choice off the route                                            | Secondary `ui-button`, unchanged            |
 | Named action or sole choice off the route                             | Primary `ui-button-primary`, unchanged      |
 | Previous                                                              | Secondary `ui-button`, unchanged            |
-| Next or Done                                                          | Primary `ui-button-primary`, unchanged      |
+| Next on a page toward the quest outcome                               | Story `ui-button-story`                     |
+| Any other Next, and Done                                              | Primary `ui-button-primary`, unchanged      |
 | Undock, in the Station footer                                         | Primary `ui-button-primary`, unchanged      |
 | Disabled or unavailable choice                                        | Disabled face `#2f2d3d`, whatever its route |
 

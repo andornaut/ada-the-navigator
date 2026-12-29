@@ -588,6 +588,15 @@ export class InteractionConversation {
     return this.topicExitLabel !== undefined && this.category === "story";
   }
 
+  /** Whether Next leads on through a story panel toward its quest outcome. */
+  get routeNext(): boolean {
+    return (
+      this.category === "story" &&
+      this.forwardLabel === "next" &&
+      !OFF_ROUTE_PANELS.has(this.panel?.context ?? "")
+    );
+  }
+
   /** Whether the shown topic list belongs to the live panel and has its story option read. */
   get canFinish(): boolean {
     return this.completedTopicExit && !this.afterAppliedOutcome;

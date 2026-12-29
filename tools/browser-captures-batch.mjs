@@ -5490,8 +5490,8 @@ export function batchCaptures(ctx) {
   // rows"): Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up
   // exchanges at an Andromeda settlers' station, each docked with the exchange due, at 720x360
   // (station-talk-720x360) or on the notched phone (station-talk-874x402-notch). Each exchange is
-  // taken on its first line, which offers its topic list, and on that list again after its first
-  // topic's answer. station-talk-<view>.json records, per shot in
+  // taken on its first line, which offers its topic list, on that list again after its first
+  // topic's answer, and on the finished list with its next step. station-talk-<view>.json records, per shot in
   // logical px, the panel's computed fill and outline, its edges and its
   // speaker tab's, portrait's and words' from the body's content box, every choice and paging face,
   // each choice label's line count, the choice column and its widest face, and every box in the
@@ -5590,12 +5590,26 @@ export function batchCaptures(ctx) {
         await page.waitForTimeout(150);
         await readAnswer(left - 1);
       };
-      await inTurn(["topics", "return"], async (step) => {
+      const readStory = async (left) => {
+        if ((await panel.locator(".ada-leave >> visible=true").count()) > 0) {
+          return;
+        }
+        assert.ok(left > 0, `${name}'s story option returns to its list within eight pages`);
+        const onward = (await next.count()) > 0 ? next : panel.locator(".ada-story-route").first();
+        await onward.click();
+        await page.waitForTimeout(150);
+        await readStory(left - 1);
+      };
+      await inTurn(["topics", "return", "done"], async (step) => {
         if (step === "topics") {
           assert.equal(await next.count(), 0, `${name}'s first line offers its topics, not Next`);
-        } else {
+        } else if (step === "return") {
           await panel.locator(".ui-dialogue-choice-stack button >> visible=true").first().click();
           await readAnswer(6);
+        } else {
+          // Through the story option to its end, where the list shows the next step.
+          await panel.locator(".ada-story-route >> visible=true").first().click();
+          await readStory(8);
         }
         assert.equal(
           await panel.locator('[data-dialogue-edge="start"] button >> visible=true').count(),

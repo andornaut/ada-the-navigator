@@ -1966,6 +1966,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   const f = stationWithTalk(() => ({
     choose,
     context,
+    nextStep: "Go to the beacon",
     panel: live,
     readTopics,
     stationId: "station:0,0",
@@ -2029,6 +2030,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "They keep getting lost. It must be Archie's drones. Everyone's scared to fly.",
     "story",
   );
+  expect(next.classList.contains("ada-story-route")).toBe(true);
   f.press(f.button("Next"));
   expect(choose).not.toHaveBeenCalled();
   // The end screen commits the outcome as it shows, and Done returns to the topic list.
@@ -2053,6 +2055,22 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.press(f.button("Next"));
   f.press(f.button("Done"));
   expect(choose).toHaveBeenCalledOnce();
+
+  // The finished list's own button closes the conversation onto the keeper's welcome.
+  const leave = f.button("Go to the beacon");
+  expect(leave).toBe(next);
+  expect(["ada-leave", "ada-story-route"].map((name) => leave.classList.contains(name))).toEqual([
+    true,
+    false,
+  ]);
+  f.press(leave);
+  expect(f.undock).not.toHaveBeenCalled();
+  expect(f.panel.choices.children).toHaveLength(0);
+  expect(talk.getAttribute("aria-current")).toBe("false");
+  expect(f.panel.showLine).toHaveBeenLastCalledWith(
+    { displayName: "Slate", portraitName: "Slate" },
+    "Greeting",
+  );
 
   // The next docking opens on the keeper and leaves the finished conversation behind Talk.
   f.press(f.action("undock"));

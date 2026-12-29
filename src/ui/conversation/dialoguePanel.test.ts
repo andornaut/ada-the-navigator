@@ -1590,6 +1590,7 @@ describe("Station Talk task glyph", () => {
       () => true,
       () => {},
       greet,
+      greet,
     );
     const render = () => {
       if (!talk.render(visit())) {

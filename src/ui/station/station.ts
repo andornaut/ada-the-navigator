@@ -533,7 +533,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const readTalk = () => (options.talk && options.services() ? options.talk() : null);
   const talk =
     options.talk &&
-    createStationTalk(parent, panel, talkPaging, readTalk, canUse, audit, showWelcome);
+    createStationTalk(parent, panel, talkPaging, readTalk, canUse, audit, showWelcome, () =>
+      finishTalk(),
+    );
   const balances = document.createElement("div");
   balances.className = "ada-station-balances";
   const balanceParts = {
@@ -1615,6 +1617,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     view = "card";
     render();
     focusTarget(openTalk);
+  };
+  const finishTalk = (): void => {
+    talk?.reset();
+    talkOpen = false;
+    render();
+    focusWelcome();
   };
   const showJobs = (): void => {
     if (!stationJobsShown(options.services())) {

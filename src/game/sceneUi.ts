@@ -800,6 +800,7 @@ export function buildScene(scene: UiContext): void {
               progress: progress[flight.galaxy],
             },
             continues: visit.panel !== null && scene.model.dialogueContinues(visit.panel),
+            nextStep: scene.model.nextStep,
             readTopics: (panel, read) =>
               apply(() => scene.model.readStationTopics(panel, read), { preserveInput: true }),
           }

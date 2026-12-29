@@ -13,6 +13,7 @@ import { UNLISTED_COLOURS } from "../data/uiColours.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { createFooterFace } from "./actionFooter.ts";
 import { adaActions } from "./actions/index.ts";
+import { showStoryRoute } from "./dialogueChoice.ts";
 import {
   portraitBackground,
   selectPortraitCrop,
@@ -174,6 +175,8 @@ export interface DialoguePageAction {
   readonly current?: (button: HTMLButtonElement) => boolean;
   /** Whether it ends the conversation, which its button marks with the exit icon. */
   readonly leaves?: boolean;
+  /** Whether it leads on toward a quest outcome, which draws its button's story face. */
+  readonly route?: boolean;
 }
 
 /**
@@ -218,6 +221,7 @@ export function createDialoguePaging(
           view.setContent({ kind: "text", label: page.label });
         }
         button.classList.toggle(LEAVE_MARK, page?.leaves === true);
+        showStoryRoute(button, page?.route === true);
         button.hidden = !page;
       },
     };

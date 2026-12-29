@@ -791,13 +791,17 @@ export function createInteractionCard(
           };
         }
       } else if (state.nextAction === "page") {
-        navigation.next = page(CONTENT.labels[state.forwardLabel!], () => state.advance());
+        navigation.next = {
+          ...page(CONTENT.labels[state.forwardLabel!], () => state.advance()),
+          route: state.routeNext,
+        };
       } else if (state.nextAction === "continue") {
         navigation.next = {
           ...page(CONTENT.labels[state.forwardLabel!], () =>
             state.choose("continue", () => options.choose("continue")),
           ),
           leaves: state.forwardLabel === "done",
+          route: state.routeNext,
         };
       } else {
         for (const choice of state.choices) {

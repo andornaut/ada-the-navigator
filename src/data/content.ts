@@ -171,7 +171,7 @@ export const CONTENT: GameContent = {
         "Go mine ore",
         "Find the regulars",
         "Go to the hub",
-        "Go to the hub",
+        "Buy the holodisk",
         "Head home",
       ],
       objectives: [

@@ -21,6 +21,8 @@ export interface StationTalkVisit {
   readonly context: InteractionContext;
   readonly continues?: boolean;
   readonly panel: DialogueState | null;
+  /** The label that leaves a finished story conversation, else Done. */
+  readonly nextStep?: string | undefined;
   readonly choose: (panel: DialogueState, id: string) => void;
   /** Keeps the ids of the topics read in a finished conversation. */
   readonly readTopics: (panel: DialogueState, read: readonly string[]) => void;
@@ -41,6 +43,8 @@ export function createStationTalk(
   canUse: (button: HTMLButtonElement) => boolean,
   audit: (scope: HTMLElement) => void,
   showWelcome: () => void,
+  /** Closes a finished conversation onto the station's welcome. */
+  finish: () => void,
 ) {
   const state = new InteractionConversation();
   let stationId: string | undefined;
@@ -142,7 +146,7 @@ export function createStationTalk(
       };
       if (placement !== "choice") {
         const edge = placement === "start" ? "previous" : "next";
-        navigation[edge] = { activate, current, label };
+        navigation[edge] = { activate, current, label, route };
         if (preferFocus || preferred === undefined) {
           preferred = paging[edge];
         }
@@ -193,10 +197,35 @@ export function createStationTalk(
         false,
         state.routeTopicExit,
       );
+      if (state.canFinish) {
+        navigation.next = {
+          activate: finish,
+          current: canUse,
+          label: (state.category === "story" ? visit.nextStep : undefined) ?? CONTENT.labels.done,
+          leaves: true,
+        };
+        preferred = paging.next;
+      }
     } else if (state.nextAction === "page") {
-      add(CONTENT.labels[state.forwardLabel!], () => state.advance(), "end", true);
+      add(
+        CONTENT.labels[state.forwardLabel!],
+        () => state.advance(),
+        "end",
+        true,
+        undefined,
+        false,
+        state.routeNext,
+      );
     } else if (state.nextAction === "continue") {
-      add(CONTENT.labels[state.forwardLabel!], () => choose("continue"), "end", true);
+      add(
+        CONTENT.labels[state.forwardLabel!],
+        () => choose("continue"),
+        "end",
+        true,
+        undefined,
+        false,
+        state.routeNext,
+      );
     } else {
       for (const choice of state.choices) {
         add(

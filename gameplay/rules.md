@@ -381,12 +381,13 @@ own flow:
 - A named action that opens a conversation with its own topic list moves Ada to
   that list, and Done returns there. Previous still leads back to the earlier
   list, where the story option is checked.
-- Once the story option is checked, the topic list of a standalone conversation
-  shows a button that closes the conversation as X does, with the
+- Once the story option is checked, the topic list shows a button that closes the
+  conversation, with the
   [exit icon](../art/controls.md#exit-icon). In a story conversation its label is
   the story's current objective in a few words
   ([Next step labels](player-copy.md#next-step-labels)); otherwise it is Done. The remaining topics stay
-  optional. At a station, Ada leaves with another service tab or Undock.
+  optional. In a Talk tab it returns to the station's welcome. Ada can also leave
+  with X, another service tab or Undock.
 
 At a station with services, the Talk tab keeps the last finished story
 conversation, with its checkmarks, until a newer one is due there. It stays across
@@ -567,7 +568,8 @@ normal docking checks and refusal feedback.
 
 A quest icon identifies a choice that advances the quest. Every choice on the
 route to the conversation's quest outcome, including the story option, checked or
-not, also takes the story tint on its button face; optional topics stay neutral, and Undock keeps the primary style. A conversation that completes a quest
+not, also takes the story tint on its button face, and so does Next on the pages
+of that route; Done keeps the primary style, optional topics stay neutral, and Undock keeps the primary style. A conversation that completes a quest
 step whose reward the same place can give carries straight into the reward
 handover; Ada never needs a second conversation there to collect it. Close and
 Skip reach that outcome too. A checkmark identifies a thread read to its end

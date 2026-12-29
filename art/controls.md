@@ -136,7 +136,7 @@ decimals.
 
 ### Exit icon
 
-A text button that ends its conversation, and Undock in the station footer, end
+A text button that closes its conversation, and Undock in the station footer, end
 with the start screen's door and arrow glyph (`exit`), drawn as a mask in the
 label's colour, 16 square and `SPACING.markGap` (6) after the label. A Done that
 returns to a topic list has none.
