@@ -1,5 +1,5 @@
 import { ENEMY_RECOVERY_DELAY } from "../data/enemyNavigation.ts";
-import type { GameContent } from "../data/types.ts";
+import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
@@ -20,8 +20,6 @@ export function recoverHull(content: GameContent, clock: Clock, object: SpaceObj
   }
   const max = enemyEquipmentDefinition(clock.galaxy, enemy).hp;
   if (enemy.hp >= max) {
-    // An older save may hold more than the ship's hull has now.
-    object.hp = enemy.hp = max;
     return;
   }
   // A damaged ship without a time, as in an older save, counts as hit now.
@@ -42,5 +40,15 @@ export function rebaseHullRecovery(content: GameContent, clock: Clock, object: S
   const enemy = object.enemy;
   if (enemy?.hullRecoversAt !== undefined) {
     enemy.hullRecoversAt = Math.max(0, enemy.hullRecoversAt - clock.time);
+  }
+}
+
+/** Lowers a saved ship's hull to what the ship has now, so a tuning change keeps the save. */
+export function capHull(galaxy: GalaxyNumber, object: SpaceObject): void {
+  const { enemy } = object;
+  if (enemy && object.kind === "enemy") {
+    const max = enemyEquipmentDefinition(galaxy, enemy).hp;
+    object.hp = Math.min(object.hp, max);
+    enemy.hp = Math.min(enemy.hp, max);
   }
 }

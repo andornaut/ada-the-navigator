@@ -7,7 +7,7 @@ import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
-import { rebaseHullRecovery, recoverHull } from "./enemyHullRecovery.ts";
+import { capHull, rebaseHullRecovery, recoverHull } from "./enemyHullRecovery.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { createUnpopulatedFlight, stepFlight, syncFlightRegion } from "./flight/index.ts";
 import type { SpaceObject } from "./types.ts";
@@ -109,8 +109,8 @@ it.each(["defeated", "disabled", "surrendered", "salvaged"] as const)(
 );
 
 it("lowers a saved hull that holds more than the ship's hull has now", () => {
-  const { object, recoverAt } = fixture("capital", PHANTOM_FLAGSHIP, 6);
+  const { object } = fixture("capital", PHANTOM_FLAGSHIP, 6);
   object.hp = object.enemy!.hp = 280;
-  expect(recoverAt(0)).toBe(1);
-  expect(object.hp).toBe(250);
+  capHull(6, object);
+  expect([object.hp, object.enemy!.hp]).toEqual([250, 250]);
 });

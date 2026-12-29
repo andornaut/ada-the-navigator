@@ -358,7 +358,7 @@ describe("Captain Cadence admission and outcome", () => {
       expect(model.bossHud()).toMatchObject({
         captain: "Captain Cadence",
         id,
-        maxHull: 210,
+        maxHull: 190,
         ship: "Crossbow",
       });
       clocks = structuredClone(boss.enemy!.hardpoints);

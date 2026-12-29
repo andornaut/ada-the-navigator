@@ -51,6 +51,16 @@ function context(state: EnemyState, dt = 0.01): EnemyContext {
   };
 }
 /** The weapons in phase order: the mounts in fill order, then the front Lasers. */
+/** Gun j of k in interval group g of G waits (j + g / G) / k of its interval. */
+function firstWaits(ordered: ReturnType<typeof mounts>) {
+  const key = ({ fire }: (typeof ordered)[number]) => fire.interval.toFixed(6);
+  const groups = [...new Set(ordered.map(key))];
+  return ordered.map((part) => {
+    const guns = ordered.filter((other) => key(other) === key(part));
+    const phase = (guns.indexOf(part) + groups.indexOf(key(part)) / groups.length) / guns.length;
+    return [part, phase * part.fire.interval] as const;
+  });
+}
 function mounts(definition: EnemyDefinition) {
   return [
     ...definition.mounts!.fill.flatMap((id) => {
@@ -100,16 +110,10 @@ describe("heavy fire clocks", () => {
       expect(new Set(first.fire.map((shot) => shot.hardpointId))).toEqual(
         new Set([ordered[0]!.id]),
       );
-      // Gun j of k in interval group g of G waits (j + g / G) / k of its interval.
-      const intervals = [...new Set(ordered.map(({ fire }) => fire.interval))];
-      ordered.forEach((part) => {
-        const { interval } = part.fire;
-        const group = ordered.filter(({ fire }) => fire.interval === interval);
-        const phase =
-          (group.indexOf(part) + intervals.indexOf(interval) / intervals.length) / group.length;
+      for (const [part, wait] of firstWaits(ordered)) {
         const remaining = first.state.hardpoints.find((value) => value.id === part.id)!.cooldown;
-        expect(remaining, part.id).toBeCloseTo((phase || 1) * interval - 0.01, 9);
-      });
+        expect(remaining, part.id).toBeCloseTo((wait || part.fire.interval) - 0.01, 9);
+      }
       expect(state.firePhasesInitialized).toBeUndefined();
     },
   );
@@ -141,14 +145,18 @@ describe("heavy fire clocks", () => {
       expect(first.state.firePhasesInitialized).toBe(true);
       expect(first.fire.map(({ hardpointId }) => hardpointId)).toEqual(["weapon-0"]);
       expect(first.state.hardpoints).toHaveLength(count);
-      for (const [index, mount] of first.state.hardpoints.entries()) {
+      const parts = definition.hardpoints.flatMap((part) => (part.kind === "weapon" ? [part] : []));
+      for (const [index, [part, wait]] of firstWaits(parts).entries()) {
+        const mount = first.state.hardpoints[index]!;
         expect(mount.id).toBe(`weapon-${index}`);
         const weapon = hostileStationWeapon(mount.id);
-        const interval =
+        expect(part.fire.interval).toBeCloseTo(
           weapon === "ringBurst"
             ? ENEMY_FIRE.ringBurst.interval
-            : weaponAt(weapon as Weapon, 3).intervalSeconds / share;
-        expect(mount.cooldown).toBeCloseTo((index ? index / count : 1) * interval - 0.01, 9);
+            : weaponAt(weapon as Weapon, 3).intervalSeconds / share,
+          9,
+        );
+        expect(mount.cooldown).toBeCloseTo((wait || part.fire.interval) - 0.01, 9);
       }
       first.state.hardpoints[0]!.hp = 0;
       const paused = stepEnemy(

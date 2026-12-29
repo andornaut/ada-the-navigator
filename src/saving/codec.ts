@@ -53,6 +53,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
+import { capHull } from "../model/enemyHullRecovery.ts";
 import {
   validHostileStationEncounters,
   validHostileStationSites,
@@ -2206,6 +2207,9 @@ function normalizeRestored(content: GameContent, restored: GameSave): void {
     ]) {
       if (object && object.hp > 0 && object.amount === 4 && isDiscoveryCache(object)) {
         object.amount = ECONOMY.discoveryStardust;
+      }
+      if (object) {
+        capHull(flight.galaxy, object);
       }
     }
     const { track } = restored.flight;

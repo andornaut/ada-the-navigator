@@ -21,7 +21,7 @@ import { bossFights, inFormation } from "../bossPursuit.ts";
 import { type Contact, hull, type Parts, partsReach, unionContact, worldParts } from "../convex.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
-import { rebaseHullRecovery } from "../enemyHullRecovery.ts";
+import { capHull, rebaseHullRecovery } from "../enemyHullRecovery.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { frigateEscortStation, requiredFrigateEscortId } from "../frigateEscorts.ts";
 import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
@@ -94,7 +94,10 @@ export function enterFlight(
   flight: FlightState,
 ): void {
   const sizes = combat(flight).initialPackSizes;
-  for (const { enemy } of ships) {
+  for (const ship of ships) {
+    // A boss carried from an earlier flight may come from an older save.
+    capHull(flight.galaxy, ship);
+    const { enemy } = ship;
     if (enemy?.packId) {
       sizes[enemy.packId] = (sizes[enemy.packId] ?? 0) + 1;
     }
