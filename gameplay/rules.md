@@ -1726,14 +1726,14 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     Normal target eligibility and protection still apply. A galaxy-map jump ends
     Ada's beams.
 
-  | Weapon        | Fire interval, levels 1 to 5 (s) | Damage per hit, levels 1 to 5           | Projectile speed, levels 1 to 5 | Shape and size                                                                          |
-  | ------------- | -------------------------------- | --------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
-  | Laser         | 0.30                             | 1, 1.35, 1.70, 2.05, 2.40               | 450, 500, 550, 600, 650         | Single bolt                                                                             |
-  | Multi-Laser   | 0.40                             | 0.80, 0.725, 0.65, 0.575, 0.50 per bolt | 400                             | 3, 5, 7, 9, 11 bolts across ±8°                                                         |
-  | Rapid Missile | 0.50, 0.435, 0.37, 0.305, 0.24   | 2, 2.50, 3, 3.50, 4                     | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                     |
-  | Heavy Missile | 1.50                             | 6, 8, 10, 12, 14                        | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
-  | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 13, 15, 17, 19 pellets; range 150                                                   |
-  | Phaser        | 1.50, 1.35, 1.20, 1.05, 0.90     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 10 (radius 5)                                                            |
+  | Weapon        | Fire interval, levels 1 to 5 (s) | Damage per hit, levels 1 to 5           | Projectile speed, levels 1 to 5 | Shape and size                                                                        |
+  | ------------- | -------------------------------- | --------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+  | Laser         | 0.30                             | 1, 1.35, 1.70, 2.05, 2.40               | 450, 500, 550, 600, 650         | Single bolt                                                                           |
+  | Multi-Laser   | 0.40                             | 0.80, 0.725, 0.65, 0.575, 0.50 per bolt | 400                             | 3, 5, 7, 9, 11 bolts across ±8°                                                       |
+  | Rapid Missile | 0.50, 0.435, 0.37, 0.305, 0.24   | 2, 2.50, 3, 3.50, 4                     | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                   |
+  | Heavy Missile | 1.50                             | 6, 8, 10, 12, 14                        | 350                             | Blast radius 60, 70, 80, 90, 100 at levels 1 to 5; full collision width 12 (radius 6) |
+  | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 13, 15, 17, 19 pellets; range 150                                                 |
+  | Phaser        | 1.50, 1.35, 1.20, 1.05, 0.90     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 10 (radius 5)                                                          |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same
