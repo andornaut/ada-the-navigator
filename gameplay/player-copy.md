@@ -922,7 +922,7 @@ Deposit uses Astra's short brief below.
 
 Optional topics:
 
-- "Should I keep some ore?" Astra: "Yes. I need ore to recharge the shield past twenty percent."
+- "Should I keep some ore?" Astra: "The hub takes the whole load. Afterward, we can collect more ore for my shield."
 
 Ada, first deposit milestone: "Hey, that pilot cut the miner off!
 There's plenty of room. Why do that?"
@@ -1229,11 +1229,11 @@ outcome.
 ### Ore Deposit: PARTY Astra
 
 - Astra: "We've deposited the ore at the hub. Even a small load counts."
-- Ada: "Let's save some ore for your shield too."
+- Ada: "Now let's find some more ore for your shield."
 
 Optional topics:
 
-- "Why keep ore?" Astra: "Without ore, my shield can only recharge up to twenty percent."
+- "Why more ore?" Astra: "Without ore, my shield can only recharge up to twenty percent."
 - "When does recharge start?" Astra: "Fifteen seconds after our last hit. Save ore to get past twenty percent."
 
 Deposit keeps its existing cargo and milestone outcome. Its brief never speaks

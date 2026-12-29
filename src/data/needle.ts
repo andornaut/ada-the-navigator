@@ -42,7 +42,7 @@ export const NEEDLE_SHORT_COURSES = {
     end: 1780,
     gates: 3,
     last: 1612,
-    turn: 90,
+    turn: 50,
   },
   braid: {
     bends: [

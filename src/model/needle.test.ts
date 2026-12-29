@@ -204,7 +204,7 @@ describe("Needle course geometry", () => {
       expect(inNeedleChannel({}, course(), gate.point)).toBe(false);
     }
   });
-  it.each(["practice", "braid", "eye", "activity"] as const)(
+  it.each(["practice", "bobbin", "braid", "eye", "activity"] as const)(
     "keeps every %s gate at least 30 degrees off projected horizontal",
     (kind) => {
       for (const gate of course(kind).gates) {

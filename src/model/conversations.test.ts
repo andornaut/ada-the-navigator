@@ -2400,7 +2400,7 @@ describe("Use copy resolution", () => {
     const staleExit = run.topicExitAction();
     stale();
     expect(run.line?.speaker).toBe("Astra");
-    expect(run.line?.text).toContain("past twenty percent");
+    expect(run.line?.text).toContain("the whole load");
     run.advance();
     run.hide();
     run.show({ ...copy, topics: [...copy.topics].reverse() }, { ...hub });

@@ -1360,7 +1360,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Yes. I need ore to recharge the shield past twenty percent.",
+            text: "The hub takes the whole load. Afterward, we can collect more ore for my shield.",
           },
         ],
         returnTo: "topics",
@@ -1789,7 +1789,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         id: "shield-ore",
         speaker: "Ada",
-        text: "Let's save some ore for your shield too.",
+        text: "Now let's find some more ore for your shield.",
       },
     ],
     party: "Astra",
@@ -1797,7 +1797,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topics: [
       {
         id: "keep-ore",
-        label: "Why keep ore?",
+        label: "Why more ore?",
         lines: [
           {
             speaker: "Astra",
