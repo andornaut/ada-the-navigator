@@ -737,8 +737,7 @@
       "marchPxPerSecond": 60
     },
     "locked": {
-      "width": 2,
-      "edgeWidth": 1.5,
+      "width": 3,
       "pulses": [
         [0, 60],
         [200, 260]

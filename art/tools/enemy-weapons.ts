@@ -296,10 +296,8 @@ const LANCE = {
   lockMs: 300,
   flashMs: 300,
   tracking: { ...TELL, width: 3, marchPxPerSecond: 60 },
-  // The solid centre line and the line along each edge of the hit width.
   locked: {
-    width: 2,
-    edgeWidth: 1.5,
+    width: 3,
     pulses: [
       [0, 60],
       [200, 260],

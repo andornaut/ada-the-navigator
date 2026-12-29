@@ -290,7 +290,7 @@ It moves with the muzzle and keeps the heading it started with.
 | Time       | Line                                                |
 | ---------- | --------------------------------------------------- |
 | 0-300 ms   | 1.5 px coral (`obstacle`), dashes 6 on 4 off, still |
-| 300-400 ms | 1.5 px solid pale coral (`plate`)                   |
+| 300-400 ms | 1.5 px solid coral (`obstacle`)                     |
 
 - Chevron: `(L + 3, 0) (L - 1, -3) (L - 1, 3)` at the aim's end `L`, in the
   line's colour (`chevron`, `u` from the end).
@@ -440,10 +440,10 @@ locked line. Gameplay sets its length: as long as the game area is wide, in
 on-screen px. The line runs from the turret's muzzle for that length, or to the
 first obstacle on it.
 
-| Time        | Line                                                                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 0-700 ms    | Tracking: 3 px red dashes, 6 on 4 off, marching outward at 60 px/s, aimed at Ada each frame                                          |
-| 700-1000 ms | Locked: still, 2 px solid red, with a 1.5 px red line along each edge of the hit width; white for 0-60 ms and 200-260 ms of the lock |
+| Time        | Line                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| 0-700 ms    | Tracking: 3 px red dashes, 6 on 4 off, marching outward at 60 px/s, aimed at Ada each frame |
+| 700-1000 ms | Locked: still, 3 px solid red; white for 0-60 ms and 200-260 ms of the lock                 |
 
 - Charge: a red disc at the muzzle, radius 2 to 6 over the 1000 ms, with a
   white core of radius 1 to 2.6. During each white pulse a `lancePale` disc of

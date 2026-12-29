@@ -230,13 +230,10 @@ describe("charged lance", () => {
     ).toBe(true);
   });
 
-  it("locks to a still red line and its hit width's edges with white pulses, none under reduced motion", () => {
+  it("locks to one still red line with white pulses, none under reduced motion", () => {
     const locked = (ms: number, reduced = false) => lines(lance(art, view(ms), reduced).shapes);
-    const [left, right, centre] = locked(800);
-    expect(locked(800)).toHaveLength(3);
-    expect(centre).toMatchObject({ colour: LANCE_RED, width: 2 });
-    // The outer sides of the edge lines are as far apart as the 20 world units the lance hits.
-    expect(right!.from.y + 0.75 - (left!.from.y - 0.75)).toBeCloseTo(20 / Math.SQRT2, 9);
+    expect(locked(800)).toHaveLength(1);
+    expect(locked(800)[0]).toMatchObject({ colour: LANCE_RED, width: 3 });
     expect(locked(730)[0]!.colour).toBe(WHITE);
     expect(locked(930)[0]!.colour).toBe(WHITE);
     expect(locked(730, true)[0]!.colour).toBe(LANCE_RED);
@@ -285,7 +282,7 @@ describe("enemy Phaser", () => {
     stopped: false,
   });
 
-  it("shows a still 1.5 px dashed aim line, solid pale coral for its last 100 ms, and a chevron", () => {
+  it("shows a still 1.5 px dashed aim line, solid for its last 100 ms, and a chevron", () => {
     const aiming = enemyPhaser(art, view(100), false);
     const dashed = lines(aiming.shapes);
     expect(dashed.length).toBeGreaterThan(2);
@@ -300,9 +297,9 @@ describe("enemy Phaser", () => {
     expect(aiming.edged).toContain(chevron);
     const solid = enemyPhaser(art, view(350), false);
     expect(lines(solid.shapes)).toHaveLength(1);
-    expect(lines(solid.shapes)[0]).toMatchObject({ colour: PLATE, width: 1.5 });
+    expect(lines(solid.shapes)[0]).toMatchObject({ colour: CORAL, width: 1.5 });
     expect(length(lines(solid.shapes)[0]!)).toBeCloseTo(100, 9);
-    expect(polygons(solid.shapes)[0]).toMatchObject({ colour: PLATE });
+    expect(polygons(solid.shapes)[0]).toMatchObject({ colour: CORAL });
   });
 
   it("tapers the full beam over its last 28 px and sparks a separate hit", () => {

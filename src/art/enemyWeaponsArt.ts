@@ -10,7 +10,6 @@ import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 import type { Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
 import {
-  bandScale,
   type BeamBands,
   type EdgedShapes,
   type EffectShape,
@@ -89,8 +88,6 @@ export interface EnemyWeaponsArt {
   readonly lance: BeamArt & {
     readonly charge: { radius: readonly [number, number]; core: readonly [number, number] };
     readonly locked: {
-      /** The width of the line along each edge of the hit width. */
-      readonly edgeWidth: number;
       readonly halo: { alpha: number; colour: number; radius: number };
       readonly pulses: readonly (readonly [number, number])[];
       readonly width: number;
@@ -301,7 +298,6 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
         charge: { core: pair(lance, "charge.core"), radius: pair(lance, "charge.radius") },
         lockMs: num(lance, "lockMs"),
         locked: {
-          edgeWidth: num(lance, "locked.edgeWidth"),
           halo: {
             alpha: num(lance, "locked.pulseHalo.alpha"),
             colour: colour(lance, "locked.pulseHalo.colour"),
@@ -918,9 +914,8 @@ export interface TellView {
 
 /**
  * A charged lance (art/weapons.md "Charged lance"): marching red dashes tracking for 700 ms,
- * the still red locked line and the two edges of its hit width, with white pulses, for
- * 300 ms, the growing charge at the muzzle, then the beam for 300 ms, ending hard with the enemy
- * spark where an obstacle stops it.
+ * the still red locked line with its white pulses for 300 ms, the growing charge at
+ * the muzzle, then the beam for 300 ms, ending hard with the enemy spark where an obstacle stops it.
  */
 export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boolean): EnemyEffect {
   const spec = art.lance;
@@ -947,29 +942,17 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
     } else {
       const lock = t - spec.trackMs;
       pulse = !reducedMotion && spec.locked.pulses.some(([from, to]) => lock >= from && lock < to);
-      const colour = pulse ? white : red;
-      const length = Math.hypot(end.x - muzzle.x, end.y - muzzle.y);
-      const half = (spec.layers[0]!.width[0] * bandScale(muzzle, end) - spec.locked.edgeWidth) / 2;
-      const normal =
-        length > 0
-          ? { x: (muzzle.y - end.y) / length, y: (end.x - muzzle.x) / length }
-          : { x: 0, y: 0 };
-      const line = (offset: number, width: number): LineShape => ({
+      const line: LineShape = {
         alpha: 1,
-        colour,
-        from: { x: muzzle.x + normal.x * offset, y: muzzle.y + normal.y * offset },
+        colour: pulse ? white : red,
+        from: muzzle,
         kind: "line",
         round: false,
-        to: { x: end.x + normal.x * offset, y: end.y + normal.y * offset },
-        width,
-      });
-      const lines = [
-        line(-half, spec.locked.edgeWidth),
-        line(half, spec.locked.edgeWidth),
-        line(0, spec.locked.width),
-      ];
-      shapes.push(...lines);
-      edged.push(...lines);
+        to: end,
+        width: spec.locked.width,
+      };
+      shapes.push(line);
+      edged.push(line);
     }
     if (pulse) {
       const { alpha, colour, radius } = spec.locked.halo;
@@ -1003,7 +986,7 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
 
 /**
  * An enemy Phaser shot (art/weapons.md "Enemy Phaser"): the aim line, coral dashes then
- * solid pale coral for its last 100 ms, its end chevron and the muzzle charge for 400 ms, then
+ * solid for its last 100 ms, its end chevron and the muzzle charge for 400 ms, then
  * the coral beam for 300 ms with a miss taper, and the shared contact from when it hits.
  */
 export function enemyPhaser(
@@ -1019,7 +1002,7 @@ export function enemyPhaser(
   }
   if (t < spec.aimMs) {
     const solid = t >= spec.solidFromMs;
-    const colour = solid ? art.colours.plate : art.colours.obstacle;
+    const colour = art.colours.obstacle;
     const width = solid ? spec.solidWidth : spec.aiming.width;
     const line: LineShape[] = solid
       ? [{ alpha: 1, colour, from: muzzle, kind: "line", round: false, to: end, width }]
