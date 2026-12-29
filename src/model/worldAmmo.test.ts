@@ -22,9 +22,9 @@ import {
 const PACKS = [
   ["multiLaser", 90, 30, 180],
   ["rapidMissile", 90, 30, 180],
-  ["heavyMissile", 75, 25, 150],
-  ["scattershot", 75, 25, 150],
-  ["phaser", 75, 25, 150],
+  ["heavyMissile", 60, 20, 120],
+  ["scattershot", 60, 20, 120],
+  ["phaser", 60, 20, 120],
 ] as const;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -48,12 +48,14 @@ describe("world ammunition quantities", () => {
     expect(ammo[weapon]).toBe(7 + world + shop);
   });
 
-  it.each(UPGRADE_WEAPONS)("starts %s with two shop packs and drops a third of one", (weapon) => {
-    const pack = ECONOMY.ammo.pack[weapon];
-    expect(ECONOMY.ammo.grant[weapon]).toBe(pack * 2);
-    expect(ECONOMY.ammo.worldPack[weapon]).toBe(pack / 3);
-    expect(Number.isInteger(pack / 3)).toBe(true);
-  });
+  it.each(UPGRADE_WEAPONS)(
+    "sells %s in packs of three pickups and starts it with two",
+    (weapon) => {
+      const pickup = ECONOMY.ammo.worldPack[weapon];
+      expect(ECONOMY.ammo.pack[weapon]).toBe(3 * pickup);
+      expect(ECONOMY.ammo.grant[weapon]).toBe(6 * pickup);
+    },
+  );
 
   it.each(PACKS)("grants one %s shop pack for a found weapon Ada already owns", (weapon, shop) => {
     const flight = createFlight(CONTENT, 1, 7, { known: [] });
@@ -73,10 +75,10 @@ describe("world ammunition quantities", () => {
         worldPack: { ...ECONOMY.ammo.worldPack, phaser: 12 },
       },
     };
-    expect(worldAmmoPack(catalog, "heavyMissile")).toBe(25);
+    expect(worldAmmoPack(catalog, "heavyMissile")).toBe(20);
     expect(worldAmmoPack(catalog, "phaser")).toBe(12);
     expect(addPacks(catalog, "heavyMissile", 1, noAmmo())).toBe(99);
-    expect(addPacks(catalog, "phaser", 1, noAmmo())).toBe(75);
+    expect(addPacks(catalog, "phaser", 1, noAmmo())).toBe(60);
   });
 
   it("returns the immediate grant rather than the net frame delta while firing", () => {

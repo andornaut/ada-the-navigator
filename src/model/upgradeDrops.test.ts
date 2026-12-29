@@ -247,7 +247,7 @@ describe("upgrade drop selection", () => {
     expect([...sunflower].sort()).toEqual([...UPGRADE_WEAPONS].sort());
     const before = economy.ammo.phaser;
     applyUpgrade(ECONOMY, { kind: "ammo", weapon: "phaser" }, economy);
-    expect(economy.ammo.phaser).toBe(before + 25);
+    expect(economy.ammo.phaser).toBe(before + 20);
   });
 
   it("gives the same gift for the same seed", () => {
@@ -261,7 +261,7 @@ describe("upgrade drop selection", () => {
     const economy = newEconomy(ECONOMY);
     applyUpgrade(ECONOMY, { kind: "weapon", weapon: "heavyMissile" }, economy);
     expect(economy.ownedWeapons).toEqual(["heavyMissile"]);
-    expect(economy.ammo.heavyMissile).toBe(150);
+    expect(economy.ammo.heavyMissile).toBe(120);
     applyUpgrade(ECONOMY, { kind: "track", level: 2, track: "shield" }, economy);
     expect(economy.levels.shield).toBe(2);
     applyUpgrade(ECONOMY, { kind: "weaponLevel", level: 2, weapon: "laser" }, economy);

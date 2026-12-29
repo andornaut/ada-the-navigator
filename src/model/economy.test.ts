@@ -1702,11 +1702,11 @@ describe("shop purchases", () => {
   it("sells packs of an owned weapon's ammunition, never sold out, and none for others", () => {
     const economy = rich();
     expect(ECONOMY.ammo.pack).toEqual({
-      heavyMissile: 75,
+      heavyMissile: 60,
       multiLaser: 90,
-      phaser: 75,
+      phaser: 60,
       rapidMissile: 90,
-      scattershot: 75,
+      scattershot: 60,
     });
     const pack = { kind: "ammo", weapon: "phaser" } as const;
     expect(requestPurchase(ECONOMY, economy, pack)).toEqual({
@@ -1719,11 +1719,11 @@ describe("shop purchases", () => {
         kind: "bought",
         price: ECONOMY.ammo.packPrice,
       });
-      expect(economy.ammo.phaser).toBe(count * 75);
+      expect(economy.ammo.phaser).toBe(count * 60);
     }
     expect(shopRow(ECONOMY, economy, pack)).toMatchObject({ owned: false, price: 25 });
     expect(itemName(ECONOMY, CONTENT.labels, pack)).toBe("Phaser ammo");
-    expect(packCount(ECONOMY, CONTENT.labels, "phaser")).toBe("×75");
+    expect(packCount(ECONOMY, CONTENT.labels, "phaser")).toBe("×60");
   });
 
   it.each([
@@ -1911,7 +1911,7 @@ describe("shop purchases", () => {
     expect(about("scattershot")).toBe("A shotgun spread, strongest up close.");
     expect(about("phaser")).toBe("An instant beam that pierces targets in its path.");
     expect(itemAbout(ECONOMY, labels, { kind: "track", track: "shield" })).toBe("");
-    expect(itemAbout(ECONOMY, labels, { kind: "ammo", weapon: "heavyMissile" })).toBe("×75");
+    expect(itemAbout(ECONOMY, labels, { kind: "ammo", weapon: "heavyMissile" })).toBe("×60");
     expect(isLabelKey("aboutMissiles")).toBe(false);
     expect(isLabelKey("aboutTripleLaser")).toBe(false);
   });

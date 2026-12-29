@@ -253,22 +253,25 @@ const UPGRADE_PRICES: Readonly<Record<Weapon, readonly number[]>> = {
   rapidMissile: tierPrices(500),
   scattershot: tierPrices(800),
 };
-const SHOP_AMMO_PACK = {
-  heavyMissile: 75,
-  multiLaser: 90,
-  phaser: 75,
-  rapidMissile: 90,
-  scattershot: 75,
+/** The world pickup, each weapon's one authored ammunition size (gameplay/economy.md). */
+const AMMO_PICKUP: Readonly<Record<UpgradeWeapon, number>> = {
+  heavyMissile: 20,
+  multiLaser: 30,
+  phaser: 20,
+  rapidMissile: 30,
+  scattershot: 20,
 };
+const PICKUPS_PER_SHOP_PACK = 3;
+const SHOP_PACKS_PER_GRANT = 2;
 
-/** Derives a per-weapon quantity from each shop pack, so starting and world ammo track packs. */
-function fromAmmoPacks(scale: (pack: number) => number): Record<UpgradeWeapon, number> {
+/** Each weapon's ammunition in `count` pickups. */
+function ammoPickups(count: number): Record<UpgradeWeapon, number> {
   return {
-    heavyMissile: scale(SHOP_AMMO_PACK.heavyMissile),
-    multiLaser: scale(SHOP_AMMO_PACK.multiLaser),
-    phaser: scale(SHOP_AMMO_PACK.phaser),
-    rapidMissile: scale(SHOP_AMMO_PACK.rapidMissile),
-    scattershot: scale(SHOP_AMMO_PACK.scattershot),
+    heavyMissile: count * AMMO_PICKUP.heavyMissile,
+    multiLaser: count * AMMO_PICKUP.multiLaser,
+    phaser: count * AMMO_PICKUP.phaser,
+    rapidMissile: count * AMMO_PICKUP.rapidMissile,
+    scattershot: count * AMMO_PICKUP.scattershot,
   };
 }
 
@@ -292,11 +295,11 @@ export const ECONOMY: EconomyCatalog = {
     dropChance: 0.15,
     // Each weapon about three quarters as likely as the one before it in weapon order.
     dropWeights: { heavyMissile: 9, multiLaser: 16, phaser: 5, rapidMissile: 12, scattershot: 7 },
-    grant: fromAmmoPacks((pack) => pack * 2),
-    pack: SHOP_AMMO_PACK,
+    grant: ammoPickups(SHOP_PACKS_PER_GRANT * PICKUPS_PER_SHOP_PACK),
+    pack: ammoPickups(PICKUPS_PER_SHOP_PACK),
     packPrice: 25,
     rockDropChance: { huge: 0.09, large: 0.06, medium: 0.03, small: 0.01 },
-    worldPack: fromAmmoPacks((pack) => pack / 3),
+    worldPack: ammoPickups(1),
   },
   defaultPaint: "classic",
   destruction: {

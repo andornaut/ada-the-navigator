@@ -114,12 +114,12 @@ describe("shop rows on the station view", () => {
       level: null,
     } as const;
     const pack = shopItemDetail(ECONOMY, labels, ammo);
-    expect(pack).toEqual({ description: "", name: "Heavy Missile ammo", quantity: "×75" });
+    expect(pack).toEqual({ description: "", name: "Heavy Missile ammo", quantity: "×60" });
     if ("identity" in pack) {
       throw new Error("Ammo packs are not upgrades");
     }
-    expect(itemDetailName(pack)).toBe("Heavy Missile ammo [×75]");
-    expect(stationRow(ECONOMY, labels, 900, ammo)).toMatchObject({ level: "×75" });
+    expect(itemDetailName(pack)).toBe("Heavy Missile ammo [×60]");
+    expect(stationRow(ECONOMY, labels, 900, ammo)).toMatchObject({ level: "×60" });
     expect(stationRow(ECONOMY, labels, 900, ammo).tier).toBeUndefined();
   });
 
