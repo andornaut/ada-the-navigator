@@ -2010,5 +2010,5 @@ describe("ship contact", () => {
 
 it("takes turns between the flagship's Phaser and its Charged Lance, which share an interval", () => {
   const phases = firePhases(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID));
-  expect(Math.abs(phases.get("weapon-left")! - phases.get("claw-left")!)).toBeCloseTo(1 / 2, 9);
+  expect(Math.abs(phases.get("claw-right")! - phases.get("claw-left")!)).toBeCloseTo(1 / 2, 9);
 });

@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import {
   ANDROMEDA_REDACT,
   CARTWHEEL_CLAIM,
+  NEEDLE_CADENCE,
   SUNFLOWER_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
@@ -20,6 +21,7 @@ import {
   createFlight,
   createUnpopulatedFlight,
   placeCartwheelClaim,
+  placeNeedleCadence,
   placeSunflowerCapitalBoss,
   spawnPlannedHostileStation,
   stepFlight,
@@ -101,6 +103,14 @@ it("materializes signature and boss weapons through admitted production actors",
   expect(hammer?.enemy?.archetype).toBe("capital");
   expect(observe(1, hammer!, ["multiLaser", "rapidMissile", "scattershot"])).toEqual(
     carried(1, SUNFLOWER_CAPITAL_BOSS.id),
+  );
+
+  const needle = createUnpopulatedFlight(CONTENT, 4, 173);
+  expect(placeNeedleCadence(CONTENT, needle, () => ({ x: 3600, y: 0 }))).not.toBeNull();
+  const crossbow = capitalBossActor(needle, NEEDLE_CADENCE.id);
+  expect(crossbow?.enemy?.archetype).toBe("capital");
+  expect(observe(4, crossbow!, ["laser", "phaser", "scattershot"])).toEqual(
+    carried(4, NEEDLE_CADENCE.id),
   );
 
   const andromeda = createUnpopulatedFlight(CONTENT, 5, 173);

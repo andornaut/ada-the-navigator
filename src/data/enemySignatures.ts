@@ -78,17 +78,17 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
     frontGun: "laser",
     turrets: {
       "weapon-left": "chargedLance",
-      "weapon-rear-left": "laser",
+      "weapon-rear-left": "scattershot",
       "weapon-rear-right": "laser",
       "weapon-right": "phaser",
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
     turrets: {
-      "claw-left": "heavyMissile",
+      "claw-left": "ringBurst",
+      "claw-right": "ringBurst",
       "weapon-left": "heavyMissile",
-      "weapon-rear-left": "ringBurst",
-      "weapon-rear-right": "chargedLance",
+      "weapon-rear-left": "laser",
       "weapon-right": "heavyMissile",
     },
   },
@@ -96,20 +96,20 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
     turrets: {
       "claw-left": "heavyMissile",
       "claw-right": "heavyMissile",
-      "weapon-left": "rapidMissile",
+      "weapon-left": "laser",
       "weapon-rear-left": "mineLayer",
       "weapon-rear-right": "mineLayer",
-      "weapon-right": "rapidMissile",
+      "weapon-right": "laser",
     },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
     turrets: {
       "claw-left": "phaser",
-      "claw-right": "rapidMissile",
-      "weapon-left": "chargedLance",
+      "claw-right": "chargedLance",
+      "weapon-left": "heavyMissile",
       "weapon-rear-left": "scattershot",
       "weapon-rear-right": "scattershot",
-      "weapon-right": "heavyMissile",
+      "weapon-right": "rapidMissile",
     },
   },
 };

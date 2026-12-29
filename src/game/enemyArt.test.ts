@@ -539,11 +539,11 @@ const LOADOUT: Readonly<Record<string, string>> = {
 /** A loadout for every flagship mount from the tops its art file carries. */
 const FLAGSHIP_LOADOUT = {
   "claw-left": "phaser",
-  "claw-right": "rapidMissile",
-  "weapon-left": "chargedLance",
+  "claw-right": "chargedLance",
+  "weapon-left": "heavyMissile",
   "weapon-rear-left": "scattershot",
   "weapon-rear-right": "scattershot",
-  "weapon-right": "heavyMissile",
+  "weapon-right": "rapidMissile",
 };
 const pose = (
   destroyed: readonly string[] = [],
@@ -662,11 +662,11 @@ describe("composed heavies", () => {
         sprites.find((part) => part.hardpoint === id && part.layer === "top")?.frame.id;
       expect(Object.fromEntries(archieHardpoints.fill.map((id) => [id, top(id)]))).toEqual({
         "claw-left": "enemy-archie-dish-top-9",
-        "claw-right": "enemy-archie-pod-top-9",
-        "weapon-left": "enemy-archie-lance-top-9",
+        "claw-right": "enemy-archie-lance-top-9",
+        "weapon-left": "enemy-archie-rail-top-9",
         "weapon-rear-left": `enemy-archie-pod-top-${(heading + 8) % 16}`,
         "weapon-rear-right": "enemy-archie-spread-top-9",
-        "weapon-right": "enemy-archie-rail-top-9",
+        "weapon-right": "enemy-archie-pod-top-9",
       });
     }
     // A capped plate never draws a top, whatever its hardpoint state.

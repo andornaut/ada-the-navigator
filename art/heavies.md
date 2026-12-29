@@ -125,7 +125,7 @@ draws the tops of the weapons it can hold.
 | `heavyMissile` | `rail`   |   yes   | Manta, Broad wing, Outrigger |  yes   |
 | `multiLaser`   | `triple` |   yes   |                              |        |
 | `phaser`       | `dish`   |         |           Crossbow           |  yes   |
-| `rapidMissile` | `pod`    |         |       Manta, Outrigger       |  yes   |
+| `rapidMissile` | `pod`    |         |            Manta             |  yes   |
 | `ringBurst`    | `dome`   |         |          Broad wing          |        |
 | `scattershot`  | `spread` |         |             yes              |  yes   |
 | `chargedLance` | `lance`  |         |             yes              |  yes   |
