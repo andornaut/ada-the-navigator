@@ -6,7 +6,8 @@ import {
   type PhantomContext,
 } from "./chapter.ts";
 
-const recoveryLine = {
+/** Astra's cue between a blockade's fighter groups and its frigate. */
+export const PHANTOM_BLOCKADE_RECOVERY_LINE = {
   speaker: "astra",
   text: "Pull back and recharge if you need to. The frigate's up ahead.",
 } as const;
@@ -27,7 +28,7 @@ export function queuePhantomBlockadeCue(
     if (seen.includes(key)) {
       acknowledge();
     } else {
-      talk.authoredCue(key, recoveryLine, {
+      talk.authoredCue(key, PHANTOM_BLOCKADE_RECOVERY_LINE, {
         onFirstShowing: acknowledge,
         relevant: () => phantomBlockadeSignal(context, id)?.phase === "recovery",
       });

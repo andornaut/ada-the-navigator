@@ -36,8 +36,15 @@ import { poiAmbientLine, poiApproachPool } from "../../data/poiDiscoveryLore.ts"
 import deck from "../../data/poiFlavourCopy.json" with { type: "json" };
 import { PROJECT_RELAYS, PROJECT_THANKS } from "../../data/projects.ts";
 import { REFUSAL_LINES } from "../../data/refusalLines.ts";
-import { MINING_HUB_NAME } from "../../data/stationCopy.ts";
+import {
+  MINING_HUB_NAME,
+  STATION_ALTERNATE_COLUMN_WORDS,
+  STATION_NAME_WORDS,
+} from "../../data/stationCopy.ts";
 import { storyLeadPool } from "../../data/storyLeads.ts";
+import { landmarkLabel, landmarkSites } from "../../model/landmarks.ts";
+import { PHANTOM_BLOCKADE_RECOVERY_LINE } from "../../model/phantom/blockadeCue.ts";
+import { fill } from "../../model/shop.ts";
 import { BASE_VIEW, deviceLayout, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import {
@@ -56,11 +63,7 @@ import {
 
 const VIEWS = [BASE_VIEW, NOTCH_VIEW];
 /** The width table has the straight apostrophe, and a control's name measures as its key. */
-const drawn = (text: string) =>
-  text
-    .replaceAll("\u2019", "'")
-    .replace(/\{station\}/gu, MINING_HUB_NAME)
-    .replace(/\{(\w+)\}/gu, "$1");
+const drawn = (text: string) => text.replaceAll("\u2019", "'").replace(/\{(\w+)\}/gu, "$1");
 
 type FlightLine = Pick<ConversationLine, "desktop" | "speaker" | "text">;
 /** Every authored line under a `text` key of the flight copy deck, with its speaker. */
@@ -73,6 +76,34 @@ function deckLines(value: unknown): FlightLine[] {
     : Object.values(value).flatMap(deckLines);
 }
 const astra = (text: string): FlightLine => ({ speaker: "astra", text });
+const widest = (names: readonly string[]) =>
+  names.reduce((a, b) =>
+    measure(b, CONVERSATION_BOX.text.size, "bold") > measure(a, CONVERSATION_BOX.text.size, "bold")
+      ? b
+      : a,
+  );
+/** A scan names the widest landmark, and its lead the widest station. */
+const LANDMARK = widest(
+  GALAXY_NUMBERS.flatMap((galaxy) =>
+    landmarkSites(galaxy).map((site) => landmarkLabel((key) => LABELS[key], site)),
+  ),
+);
+const STATION = widest([
+  MINING_HUB_NAME,
+  ...[...STATION_NAME_WORDS, ...STATION_ALTERNATE_COLUMN_WORDS].flatMap((column) =>
+    STATION_NAME_WORDS.map((row) => `${column} ${row} Station`),
+  ),
+]);
+const SCAN_LINES = [
+  fill(LANDMARK_SCAN_COPY.outcomeLead, { station: STATION }),
+  LANDMARK_SCAN_COPY.outcomePatrol,
+  fill(LANDMARK_SCAN_COPY.outcomeQuest, {
+    quest: fill(LABELS.surveyTitle, { landmark: LANDMARK }),
+  }),
+  LANDMARK_SCAN_COPY.outcomeRecoveredWreck,
+  fill(LANDMARK_SCAN_COPY.outcomeRemembered, { target: LANDMARK }),
+  fill(LANDMARK_SCAN_COPY.outcomeScan, { target: LANDMARK }),
+];
 const FLIGHT_LINES: readonly FlightLine[] = [
   ...GALAXY_NUMBERS.flatMap((galaxy) => [
     ...storyLeadPool(galaxy, false),
@@ -99,12 +130,8 @@ const FLIGHT_LINES: readonly FlightLine[] = [
     WHIRLPOOL_BOSS_CUES,
   ]),
   ...SETTLER_GREETING.map((text) => ({ speaker: "settler", text }) as FlightLine),
-  ...[
-    ...Object.values(REFUSAL_LINES).flat(),
-    LABELS.searchScanRetry,
-    LANDMARK_SCAN_COPY.outcomeLead,
-    LANDMARK_SCAN_COPY.outcomeRecoveredWreck,
-  ].map(astra),
+  ...[...Object.values(REFUSAL_LINES).flat(), LABELS.searchScanRetry, ...SCAN_LINES].map(astra),
+  PHANTOM_BLOCKADE_RECOVERY_LINE,
 ];
 
 interface CardCopy {
