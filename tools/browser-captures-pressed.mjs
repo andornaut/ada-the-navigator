@@ -22,6 +22,7 @@ const [
   { CONTENT },
   { ECONOMY },
   { supportEntropy },
+  { onFixedLayouts },
   { SAVE_RESTORE, restoreSave },
   { ensureStation },
   { flightStationContext, worldStationsNear },
@@ -30,6 +31,7 @@ const [
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/data/economy.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
   import(new URL("../src/saving/index.ts", import.meta.url)),
   import(new URL("../src/model/flight/index.ts", import.meta.url)),
   import(new URL("../src/model/stations/index.ts", import.meta.url)),
@@ -55,7 +57,7 @@ const VIEWS = {
 
 /** Sunflower's flight with its lessons, prologue and opening seen, no enemies, Scattershot owned. */
 function flightModel() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 3];
   model.startGalaxy(GALAXY);
   const flight = model.state.flight;

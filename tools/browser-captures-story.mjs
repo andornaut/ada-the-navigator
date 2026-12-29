@@ -45,6 +45,7 @@ const [
   { GameModel },
   { CONTENT },
   { supportEntropy },
+  { onFixedLayouts },
   { SAVE_RESTORE },
   { BACKGROUND_ART },
   { resolveStoryScene },
@@ -54,6 +55,7 @@ const [
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
   import(new URL("../src/saving/index.ts", import.meta.url)),
   import(new URL("../src/data/storybook.ts", import.meta.url)),
   import(new URL("../src/model/storyScenes.ts", import.meta.url)),
@@ -110,7 +112,7 @@ export function storyReferences() {
  * `edit`.
  */
 export function heldStorySave({ earlier = [], page, reference }, edit = () => {}) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.start();
   const document = model.saveDocument();
   edit(document);
@@ -389,7 +391,7 @@ export function storyCaptures(ctx) {
         ...(await measure(aboard)),
       });
       // The galaxy's flight after its opening, as the smoke launches one.
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
       model.state.unlocked = [...GALAXIES];
       model.startGalaxy(galaxy);
       const flight = await ctx.openHome(model.save(), { viewport: view.viewport });

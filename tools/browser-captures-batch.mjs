@@ -39,6 +39,7 @@ const [
   { CONTENT },
   { ECONOMY },
   { supportEntropy },
+  { onFixedLayouts },
   { SAVE_RESTORE, restoreSave },
   { enemyActorDefinition },
   { createEnemy, enemyEffects },
@@ -93,6 +94,7 @@ const [
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/data/economy.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
   import(new URL("../src/saving/index.ts", import.meta.url)),
   import(new URL("../src/data/enemyActorDefinition.ts", import.meta.url)),
   import(new URL("../src/model/ai/index.ts", import.meta.url)),
@@ -330,7 +332,7 @@ function located(model, id) {
 }
 /** A flight in `galaxy` with its opening played, no dialogue and no shots, held at rest. */
 function flightModel(galaxy, { entropy = supportEntropy, unlocked = ALL } = {}) {
-  const model = new GameModel(CONTENT, entropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, entropy, SAVE_RESTORE));
   model.state.unlocked = unlocked;
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
@@ -635,7 +637,7 @@ export function batchCaptures(ctx) {
   }
   /** Cartwheel's hub with its story resolved, Ada below it, with the projects funded. */
   function hubModel(projects) {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [1, 2];
     Object.assign(model.state.progress[2], {
       introduced: true,
@@ -771,7 +773,7 @@ export function batchCaptures(ctx) {
     await still("stations-andromeda-station", stationModel(5));
     const model = flightModel(5);
     const flight = model.state.flight;
-    const sites = settlementsNear(ECONOMY, 20000, flight.player);
+    const sites = settlementsNear({}, ECONOMY, 20000, flight.player);
     await inTurn([0, 1], async (parity) => {
       const site = sites.find((entry) => {
         const [cx, cy] = entry.id.slice("settlement:".length).split(",").map(Number);
@@ -952,9 +954,9 @@ export function batchCaptures(ctx) {
   // and quiet crossing.
   async function landmarks() {
     await inTurn(["beacon", "wreck", "nebula"], async (kind) => {
-      const galaxy = [1, 2, 3, 4, 5].find((g) => landmarkSites(g).some((s) => s.kind === kind));
+      const galaxy = [1, 2, 3, 4, 5].find((g) => landmarkSites({}, g).some((s) => s.kind === kind));
       assert.ok(galaxy, `Some galaxy has a ${kind} landmark`);
-      const site = landmarkSites(galaxy).find((entry) => entry.kind === kind);
+      const site = landmarkSites({}, galaxy).find((entry) => entry.kind === kind);
       const model = flightModel(galaxy);
       const flight = model.state.flight;
       beside(flight, site, { x: -110, y: -20 });
@@ -1063,7 +1065,7 @@ export function batchCaptures(ctx) {
       await settle();
       await ctx.frames(`craft-whirlpool-${id}`, { every: 250, shots: 3 });
     });
-    const story = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const story = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     story.state.unlocked = [1, 2];
     story.startGalaxy(2);
     story.state.progress[2].introduced = true;
@@ -1323,7 +1325,7 @@ export function batchCaptures(ctx) {
       const model = flightModel(galaxy);
       model.state.prologueSeen = true;
       model.state.progress[galaxy].opened = true;
-      model.state.progress[galaxy].charted = landmarkSites(galaxy).map(({ id }) => id);
+      model.state.progress[galaxy].charted = landmarkSites({}, galaxy).map(({ id }) => id);
       model.state.flight.objects = [];
       const name = `map-bounds-${GALAXY_ID[galaxy]}`;
       await ctx.openFixture(canonical(model, name), {
@@ -1449,7 +1451,7 @@ export function batchCaptures(ctx) {
     // Docked at Cartwheel's hub with its introduction due in Talk, as
     // src/model/cartwheelHubLifecycle.test.ts reaches it: a focused Talk choice, then a focused
     // Cancel and Buy in a purchase confirmation.
-    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     hub.state.progress[2].opened = true;
     hub.startGalaxy(2);
@@ -1715,7 +1717,7 @@ export function batchCaptures(ctx) {
     });
     // Docked at Cartwheel's hub as focus-and-galaxy-action docks there, with its docking bay
     // funded and no Stardust.
-    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     hub.state.progress[2].opened = true;
     hub.startGalaxy(2);
@@ -4403,7 +4405,7 @@ export function batchCaptures(ctx) {
       new URL("../src/model/edgeMarkers.ts", import.meta.url)
     );
     const { worldPoint } = await import(new URL("../src/model/world/index.ts", import.meta.url));
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
     model.state.dialogue = null;
@@ -4589,7 +4591,7 @@ export function batchCaptures(ctx) {
   /** A first Sunflower flight and a way to reach each outpost's Talk range, its guard defeated. */
   function sunflowerOutposts() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.economy.levels.shield = 3;
     model.state.economy.stardust = 200;
     model.startGalaxy(1);
@@ -5034,7 +5036,7 @@ export function batchCaptures(ctx) {
   ];
   const viewName = ({ height, width }) => `${width}x${height}`;
   function storyResizeModel() {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     Object.assign(model.state.progress[1], {
       discoveries: 3,
@@ -5417,7 +5419,7 @@ export function batchCaptures(ctx) {
   // Docked at Cartwheel's hub with its introduction due in Talk: the welcome's greeting with its
   // lone Next, then Talk's first page and the page after it, Previous and Next.
   const stationSteps = () => {
-    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     hub.state.progress[2].opened = true;
     hub.startGalaxy(2);
@@ -5469,7 +5471,7 @@ export function batchCaptures(ctx) {
   const STATION_TALK_VIEWS = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
   /** Galaxy 5 docked at its settlers' station nearest Ada with Wick's `topic` exchange due. */
   function andromedaTalkModel(topic) {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(model.state, { prologueSeen: true, started: true, unlocked: ALL });
     for (const progress of Object.values(model.state.progress)) {
       progress.opened = true;
@@ -5891,7 +5893,7 @@ export function batchCaptures(ctx) {
         NOTCH_INSET_VIEW,
       ],
       async ({ insets, viewport }) => {
-        const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+        const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
         Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
         hub.state.progress[2].opened = true;
         hub.startGalaxy(2);
@@ -6276,7 +6278,7 @@ export function batchCaptures(ctx) {
         };
       });
     await inTurn(["locked", "projects"], async (state) => {
-      const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
       Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
       hub.state.progress[2].opened = true;
       hub.startGalaxy(2);
@@ -6666,7 +6668,7 @@ export function batchCaptures(ctx) {
       return model;
     };
     const hub = () => {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
       Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
       model.state.progress[2].opened = true;
       model.startGalaxy(2);
@@ -6842,7 +6844,7 @@ export function batchCaptures(ctx) {
       return dockAt(1, station, model);
     };
     const hub = () => {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
       Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
       model.state.progress[2].opened = true;
       model.startGalaxy(2);
@@ -7414,7 +7416,7 @@ export function batchCaptures(ctx) {
   // track, the Shield upgrade, an owned weapon's next level and Iris last; Ammo an owned weapon's pack, a full
   // pack and a pack that Requires its weapon.
   function shopStockHub(stardust) {
-    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     hub.state.progress[2].opened = true;
     hub.startGalaxy(2);
@@ -7746,7 +7748,7 @@ export function batchCaptures(ctx) {
       ["after", null],
     ];
     await inTurn(layouts, async ([level, sites]) => {
-      const model = new GameModel(CONTENT, () => 7, SAVE_RESTORE);
+      const model = onFixedLayouts(new GameModel(CONTENT, () => 7, SAVE_RESTORE));
       model.state.unlocked = ALL;
       model.state.economy.levels.shield = 3;
       // Known outposts stand on the map wherever Ada has explored.
@@ -8236,7 +8238,7 @@ export function batchCaptures(ctx) {
       assert.ok(site, "Sunflower has a seeded station");
       const station = ensureStation(CONTENT, site.id, flight);
       model.state.progress[1].stations.push(site.id);
-      const [first, second] = landmarkSites(1);
+      const [first, second] = landmarkSites({}, 1);
       const charts = [first.id, second.id];
       model.state.progress[1].charted.push(...charts);
       if (unsold) {
@@ -8326,7 +8328,7 @@ export function batchCaptures(ctx) {
           ),
         ),
         ...ALL.flatMap((galaxy) =>
-          landmarkSites(galaxy).map((site) => landmarkLabel((key) => labels[key] ?? "", site)),
+          landmarkSites({}, galaxy).map((site) => landmarkLabel((key) => labels[key] ?? "", site)),
         ),
       ]),
     ].filter(Boolean);
@@ -8639,7 +8641,7 @@ export function batchCaptures(ctx) {
     const { flight } = model.state;
     const progress = model.state.progress[1];
     progress.stations = [];
-    const [first, second] = landmarkSites(1);
+    const [first, second] = landmarkSites({}, 1);
     progress.charted.push(first.id, second.id);
     progress.unsoldCharts = [first.id, second.id];
     withoutEnemies(flight);
@@ -8973,7 +8975,7 @@ export function batchCaptures(ctx) {
   // at Sunflower's nearest station.
   async function focusOrderStation() {
     const run = focusOrderRun("focus-order-station");
-    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     hub.state.progress[2].opened = true;
     hub.startGalaxy(2);
@@ -9292,7 +9294,7 @@ export function batchCaptures(ctx) {
   // (art/shop.md), then Escape in flight opening Pause.
   async function pauseKeyboardStation() {
     const run = pauseKeyboardRun("pause-keyboard-station");
-    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const hub = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     hub.state.progress[2].opened = true;
     hub.startGalaxy(2);
@@ -9829,7 +9831,7 @@ export function batchCaptures(ctx) {
 
   /** A galaxy's own kind's landmark by its permanent id (GALAXY_KIND_SITES). */
   function kindSite(galaxy, id) {
-    const site = landmarkSites(galaxy).find((entry) => entry.id === id);
+    const site = landmarkSites({}, galaxy).find((entry) => entry.id === id);
     assert.ok(site, `Galaxy ${galaxy} has landmark ${id}`);
     return site;
   }
@@ -10722,7 +10724,7 @@ export function batchCaptures(ctx) {
   const REST = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
   /** Cartwheel with Mica's talk open, played there from the hub, the carrier charted by it. */
   function claimTalkModel() {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(model.state, { prologueSeen: true, started: true, unlocked: ALL });
     model.state.economy.levels.shield = 3;
     model.state.progress[2].opened = true;

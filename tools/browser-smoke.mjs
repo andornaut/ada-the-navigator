@@ -1145,6 +1145,7 @@ try {
     { MAP_JUMP_COST },
     { ensureDestination, populateFlight, routeBlocked, teleport: teleportFlight },
     { pinnedRandomValues, relaunch, seedLaunches, supportEntropy },
+    { onFixedLayouts },
     { SAVE_RESTORE, SAVE_VERSION, restoreSave: restoreCalm },
     { ACHIEVEMENTS },
     { ACHIEVEMENTS_PER_PAGE },
@@ -1154,6 +1155,7 @@ try {
     import(new URL("../src/data/mapJump.ts", import.meta.url)),
     import(new URL("../src/model/flight/index.ts", import.meta.url)),
     import(new URL("../src/testing/launch.ts", import.meta.url)),
+    import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
     import(new URL("../src/saving/index.ts", import.meta.url)),
     import(new URL("../src/data/achievements.ts", import.meta.url)),
     import(new URL("../src/ui/achievements/achievementsCard.ts", import.meta.url)),
@@ -1674,7 +1676,7 @@ try {
   await waitForWarpEnd(page);
   // A flight whose arrival lines have played, so the move lesson opens it without the wait that
   // follows them.
-  const lessonModel = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const lessonModel = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   lessonModel.state.prologueSeen = true;
   lessonModel.state.achievements.unlocked.push("newNavigator");
   lessonModel.state.seenConversations.push(
@@ -2158,7 +2160,7 @@ try {
 
   // Ada at the Growers on an open route, in a world made from `entropy`.
   function safeFlight(entropy) {
-    const safeInput = new GameModel(CONTENT, entropy, SAVE_RESTORE);
+    const safeInput = onFixedLayouts(new GameModel(CONTENT, entropy, SAVE_RESTORE));
     safeInput.startGalaxy(1);
     Object.assign(safeInput.state.progress[1], {
       introduced: true,
@@ -3403,8 +3405,8 @@ try {
   const pipsInput = relaunch(CONTENT, safeSerialized);
   const pipsGalaxy = pipsInput.state.flight.galaxy;
   const pipsProgress = pipsInput.state.progress[pipsGalaxy];
-  chartLandmarks(pipsGalaxy, pipsProgress, pipsInput.state.flight.player);
-  for (const site of landmarkSites(pipsGalaxy).filter(withinChartingRadius)) {
+  chartLandmarks({}, pipsGalaxy, pipsProgress, pipsInput.state.flight.player);
+  for (const site of landmarkSites({}, pipsGalaxy).filter(withinChartingRadius)) {
     if (pipsInput.map.surveyed >= 0.35) {
       break;
     }
@@ -3793,7 +3795,7 @@ try {
   // with the holodisk.
   // Cartwheel's story is resolved before its flight starts, as src/model/hubStation.test.ts does,
   // so the world holds the hub with no capital encounter planned around it.
-  const hubInput = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const hubInput = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   function prepareDockFixture(flight, keep) {
     // Prepopulate the exact area before clearing fixture combat. Otherwise the first live
     // step places fresh attackers and docking correctly refuses their danger.
@@ -5078,8 +5080,8 @@ try {
     [NOTCH_VIEW.name, NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets, NOTCH_VIEW],
     ["844", { height: 390, width: 844 }, {}],
   ];
-  const fresh = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const fresh = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+  const saved = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   saved.state.started = true;
   const startScreens = {};
   // One at a time, in order: each seeds or resizes the one page.
@@ -5356,7 +5358,7 @@ try {
 
   // As the hub station fixture: Cartwheel's story resolves before its flight starts, so the hub
   // is in the flight with no capital encounter planned around it.
-  const cargoSetup = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const cargoSetup = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   cargoSetup.state.unlocked = [1, 2];
   Object.assign(cargoSetup.state.progress[2], {
     introduced: true,
@@ -5437,7 +5439,7 @@ try {
   );
 
   // This fixture proves only the saved-state UI boundary, not completion of the quest in a browser.
-  const fixture = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const fixture = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   fixture.startGalaxy(1);
   assert.ok(fixture.state.flight, "The real model must create a valid flight");
   Object.assign(fixture.state.progress[1], {
@@ -5673,7 +5675,7 @@ try {
   ]);
   // A claim platform beside Ada in Cartwheel: its hull is in Cartwheel's manifest and its turret
   // and port frames load when it first draws, after that manifest has loaded.
-  const claimModel = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const claimModel = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   claimModel.state.unlocked = [1, 2];
   claimModel.state.prologueSeen = true;
   claimModel.startGalaxy(2);
@@ -5752,7 +5754,7 @@ try {
   // Live capitals keep a viewport-sized gap, so each large enemy renders from its own canonical
   // save at the offset its sampled screen region expects.
   function combatFixture(archetype, offset, missile) {
-    const combat = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const combat = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     combat.startGalaxy(1);
     asLaterFlight(combat.state.flight);
     assert.ok(combat.state.flight, "Combat fixture requires a canonical flight");
@@ -6156,7 +6158,7 @@ try {
     { x: -1.6, y: -0.9 },
   ];
   function blastFixture(weapon) {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const flight = model.state.flight;
     assert.ok(flight, "The blast proof requires galaxy one's flight");
@@ -6423,7 +6425,7 @@ try {
   // turning right, so her beam stays on her nose and turns with her aim while its spark stays
   // where it hit. The page clock is paused, so the frames fall at fire, mid-flash and late flash.
   async function provePhaserFollow() {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     asLaterFlight(model.state.flight);
     const flight = model.state.flight;
@@ -6561,7 +6563,7 @@ try {
       import(new URL("../src/model/landmarks.ts", import.meta.url)),
       import(new URL("../src/data/landmarkScanCopy.ts", import.meta.url)),
     ]);
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     asLaterFlight(model.state.flight);
     const flight = model.state.flight;

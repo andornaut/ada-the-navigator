@@ -19,6 +19,7 @@ const [
   { GameModel },
   { CONTENT },
   { supportEntropy },
+  { onFixedLayouts },
   { SAVE_RESTORE, restoreSave },
   { ECONOMY },
   { ensureStation },
@@ -29,6 +30,7 @@ const [
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
   import(new URL("../src/saving/index.ts", import.meta.url)),
   import(new URL("../src/data/economy.ts", import.meta.url)),
   import(new URL("../src/model/flight/index.ts", import.meta.url)),
@@ -54,7 +56,7 @@ const OPEN = { countFrames: true, fpsCounter: true, viewport: VIEWPORT };
 /** Sunflower's flight, enemies cleared and lessons seen, with Map on the Paused card. */
 function flightModel() {
   const galaxy = 1;
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 3];
   model.startGalaxy(galaxy);
   const flight = model.state.flight;

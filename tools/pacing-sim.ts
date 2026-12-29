@@ -1029,7 +1029,7 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
         : null;
     }
     if (held.type === "survey") {
-      const site = landmarkById(galaxy, held.target.id)!;
+      const site = landmarkById({}, galaxy, held.target.id)!;
       return { reach: 0, x: site.x, y: site.y };
     }
     if (held.type === "delivery") {
@@ -1068,7 +1068,7 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
   };
   /** The held job's progress after a move: charting, docking, Use, the tow line and the search area. */
   const stepJob = (goal: ReturnType<typeof jobGoal>) => {
-    chartLandmarks(galaxy, progress, position);
+    chartLandmarks({}, galaxy, progress, position);
     const held = heldJob(galaxy, book);
     if (!held) {
       if (goal?.station && distance(goal, position) <= goal.reach) {

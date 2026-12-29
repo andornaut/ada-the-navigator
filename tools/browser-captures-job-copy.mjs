@@ -23,6 +23,7 @@ const [
   { CONTENT },
   { ECONOMY },
   { supportEntropy },
+  { onFixedLayouts },
   { SAVE_RESTORE, restoreSave },
   { ensureDestination, ensureStation },
   { flightStationContext, settlementsNear, worldStationsNear },
@@ -43,6 +44,7 @@ const [
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/data/economy.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
   import(new URL("../src/saving/index.ts", import.meta.url)),
   import(new URL("../src/model/flight/index.ts", import.meta.url)),
   import(new URL("../src/model/stations/index.ts", import.meta.url)),
@@ -83,7 +85,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
  * known.
  */
 function dockedModel(galaxy) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = GALAXIES;
   model.startGalaxy(galaxy);
   const flight = model.state.flight;
@@ -134,7 +136,7 @@ function copyBoard(galaxy, model, issuer, sites) {
   const withType = (type) => made.filter((offer) => offer.type === type);
   const survey = withType("survey")[0];
   if (survey) {
-    const eligible = model.jobContext(flight).landmarks ?? landmarkSites(galaxy);
+    const eligible = model.jobContext(flight).landmarks ?? landmarkSites({}, galaxy);
     const site = longest(eligible, (entry) => title({ ...survey, target: { id: entry.id } }));
     offers.push({ ...survey, target: { id: site.id, x: site.x, y: site.y } });
   }
@@ -252,7 +254,7 @@ function heldActivities(galaxy, model, issuer, sites) {
     ];
   }
   if (activity.id === "courierRun") {
-    const settlement = longest(settlementsNear(ECONOMY, 20000, flight.player), (site) =>
+    const settlement = longest(settlementsNear({}, ECONOMY, 20000, flight.player), (site) =>
       model.placeLabel(site.id),
     );
     const start = { x: flight.player.x, y: flight.player.y };

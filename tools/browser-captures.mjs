@@ -64,6 +64,7 @@ const [
   { GameModel },
   { CONTENT },
   { supportEntropy },
+  { onFixedLayouts },
   { SAVE_RESTORE, restoreSave },
   { enemyActorDefinition },
   { enemyActorAvailable },
@@ -76,6 +77,7 @@ const [
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/testing/fixedLayouts.ts", import.meta.url)),
   import(new URL("../src/saving/index.ts", import.meta.url)),
   import(new URL("../src/data/enemyActorDefinition.ts", import.meta.url)),
   import(new URL("../src/data/enemyActors.ts", import.meta.url)),
@@ -279,7 +281,7 @@ function fixtureFile(name, scope, serialized) {
  * `destroyed` heavy has its weapons destroyed (destroyWeapons), checked again after restore.
  */
 function heavyFixture(galaxy, heavies, pickups = []) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 2, 3, 4, 5, 6];
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
