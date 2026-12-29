@@ -769,9 +769,6 @@ export function buildScene(scene: UiContext): void {
         price: project.funded ? null : project.remaining,
         project: true,
         projectDetails: label(`projectAbout${project.copy}`),
-        ...(project.funded || canFundProject(project, scene.model.state.economy.stardust)
-          ? {}
-          : { reason: label("projectNotEnoughStardust") }),
         projectFriend: fill(label("projectFriend"), { ally: PROJECT_FRIENDS[project.id]!.name }),
         state: project.funded
           ? "owned"

@@ -1493,7 +1493,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         brief: row.projectFriend,
         description: { emphasis: true, text: row.projectDetails ?? row.level },
         glyph: row.glyph,
-        reason: row.reason ?? CONTENT.labels.projectUnavailable,
+        reason:
+          row.state === "unaffordable"
+            ? CONTENT.labels.projectNotEnoughStardust
+            : CONTENT.labels.projectUnavailable,
         title: row.name,
       },
     );
