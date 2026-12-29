@@ -25,12 +25,13 @@
       "enemy-archie-claw-right-capped",
       "enemy-archie-pod-top",
       "enemy-archie-rail-top",
-      "enemy-archie-dish-top"
+      "enemy-archie-dish-top",
+      "enemy-archie-dome-top"
     ]
   },
   {
     "before": "enemy-capital-gun-top-0",
-    "groups": ["enemy-archie-lance-top", "enemy-archie-spread-top"]
+    "groups": ["enemy-archie-lance-top"]
   },
   {
     "before": null,

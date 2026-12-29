@@ -119,21 +119,21 @@ One top per weapon, the same design on every mount and class, so a turret reads
 its weapon and echoes the player weapon's glyph (`{a}-{t}-top-{i}`). Each class
 draws the tops of the weapons it can hold.
 
-| Weapon         | Top      | Frigate |       Capital        | Archie |
-| -------------- | -------- | :-----: | :------------------: | :----: |
-| `laser`        | `gun`    |   yes   |         yes          |        |
-| `heavyMissile` | `rail`   |   yes   |  Manta, Broad wing   |  yes   |
-| `multiLaser`   | `triple` |   yes   |      Outrigger       |        |
-| `phaser`       | `dish`   |         |       Crossbow       |  yes   |
-| `rapidMissile` | `pod`    |         |        Manta         |  yes   |
-| `ringBurst`    | `dome`   |         | Crossbow, Broad wing |        |
-| `scattershot`  | `spread` |         |         yes          |  yes   |
-| `chargedLance` | `lance`  |         |         yes          |  yes   |
-| `mineLayer`    | `hopper` |         |  positions 5 and 6   |        |
+| Weapon         | Top      | Frigate |      Capital      | Archie |
+| -------------- | -------- | :-----: | :---------------: | :----: |
+| `laser`        | `gun`    |   yes   |        yes        |        |
+| `heavyMissile` | `rail`   |   yes   | Manta, Broad wing |  yes   |
+| `multiLaser`   | `triple` |   yes   |     Outrigger     |        |
+| `phaser`       | `dish`   |         |     Crossbow      |  yes   |
+| `rapidMissile` | `pod`    |         | Manta, Outrigger  |  yes   |
+| `ringBurst`    | `dome`   |         |    Broad wing     |  yes   |
+| `scattershot`  | `spread` |         |        yes        |        |
+| `chargedLance` | `lance`  |         |        yes        |  yes   |
+| `mineLayer`    | `hopper` |         | positions 5 and 6 |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
 one Charged Lance, one Heavy Missile, one Phaser, one Rapid Missile and two
-Scattershots.
+Ring bursts.
 
 The Heavy Missile pairs a dark housing with a broad plate face. The Charged
 Lance has continuous bright rails and a dark centre. The Mine Layer has two

@@ -562,14 +562,14 @@ these fixed loadouts. Where the table shows a capped mount, the boss has fewer t
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
 means that the galaxy's capitals have no turrets there.
 
-| Boss                      | Hull HP | Front guns      | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
-| ------------------------- | ------- | --------------- | ----------------------- | ---------------------------- | ----------------------- |
-| Hammer                    | 125     | 2 Multi-Laser   | -                       | 2 Laser                      | 2 Scattershot           |
-| Manta Dreadnought         | 135     | 2 Laser         | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
-| Crossbow                  | 145     | 2 Laser         | Both capped             | Charged Lance, Phaser        | 2 Ring burst            |
-| Broad Wing                | 155     | 2 Multi-Laser   | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
-| Outrigger Carrier         | 165     | 2 Rapid Missile | 2 Scattershot           | 2 Multi-Laser                | 2 Mine Layer            |
-| Admiral Archie's flagship | 180     | 2 Multi-Laser   | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
+| Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
+| ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ----------------------- |
+| Hammer                    | 125     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot           |
+| Manta Dreadnought         | 135     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
+| Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
+| Broad Wing                | 155     | 2 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
+| Outrigger Carrier         | 165     | 2 Scattershot | 2 Rapid Missile         | 2 Multi-Laser                | 2 Mine Layer            |
+| Admiral Archie's flagship | 175     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Ring burst            |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -813,8 +813,8 @@ from the start, and more that come in one to three waves.
 | Manta Dreadnought         |             2 |   2 at 66% |        None |       None |
 | Crossbow                  |             2 |   2 at 50% |        None |       None |
 | Broad Wing                |             3 |   1 at 75% |    1 at 50% |   1 at 25% |
-| Outrigger Carrier         |             3 |   2 at 75% |    2 at 50% |       None |
-| Admiral Archie's flagship |             3 |   2 at 75% |    2 at 50% |   3 at 25% |
+| Outrigger Carrier         |             2 |   2 at 75% |    2 at 50% |   2 at 25% |
+| Admiral Archie's flagship |             4 |   2 at 75% |    2 at 50% |   3 at 25% |
 
 Each wave cell gives its ships and its hull share: the share of the boss's full hull
 at which it is due.
@@ -1178,9 +1178,9 @@ his fleet.
 
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
-| Hull HP              | 180                        |
+| Hull HP              | 175                        |
 | Turret mounts        | 6                          |
-| Surrender threshold  | 9 HP (5% of hull HP)       |
+| Surrender threshold  | 8.75 HP (5% of hull HP)    |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
 | Stardust on handover | 100                        |

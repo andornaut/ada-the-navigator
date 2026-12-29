@@ -26163,6 +26163,278 @@
       "svgSheet": true
     },
     {
+      "id": "enemy-archie-dome-top-0",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-1",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-2",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-3",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-4",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-5",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-6",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-7",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-8",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-9",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-10",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-11",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-12",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-13",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-14",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-dome-top-15",
+      "path": "/art/enemies/archie-parts-batch-48-1.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
       "id": "ore-nugget",
       "path": "/art/ore-nugget.png",
       "width": 9,
@@ -32211,278 +32483,6 @@
       "facing": "world-15",
       "aimIndex": 15,
       "top": "lance",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-0",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-0",
-      "aimIndex": 0,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-1",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-1",
-      "aimIndex": 1,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-2",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-2",
-      "aimIndex": 2,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-3",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-3",
-      "aimIndex": 3,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-4",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-4",
-      "aimIndex": 4,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-5",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-5",
-      "aimIndex": 5,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-6",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-6",
-      "aimIndex": 6,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-7",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-7",
-      "aimIndex": 7,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-8",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-8",
-      "aimIndex": 8,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-9",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-9",
-      "aimIndex": 9,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-10",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-10",
-      "aimIndex": 10,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-11",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-11",
-      "aimIndex": 11,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-12",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-12",
-      "aimIndex": 12,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-13",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-13",
-      "aimIndex": 13,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-14",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-14",
-      "aimIndex": 14,
-      "top": "spread",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-spread-top-15",
-      "path": "/art/enemies/archie-parts-batch-56-1.svg",
-      "width": 56,
-      "height": 56,
-      "displayWidth": 24.5,
-      "displayHeight": 24.5,
-      "facing": "world-15",
-      "aimIndex": 15,
-      "top": "spread",
       "pivot": {
         "x": 0.5,
         "y": 0.5

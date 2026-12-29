@@ -13,7 +13,7 @@ const BOSS_HULL_HP = {
   3: 145,
   4: 155,
   5: 165,
-  6: 180,
+  6: 175,
 } as const satisfies Record<RoutePosition, number>;
 
 /** The hull HP of the boss at a route position, Archie's flagship included. */

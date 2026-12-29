@@ -18039,6 +18039,294 @@
       "svgSheet": true
     },
     {
+      "id": "enemy-claim-capital-pod-top-0",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-1",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-2",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-3",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-4",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-5",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-6",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-7",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-8",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-9",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-10",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-11",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-12",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-13",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-14",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-claim-capital-pod-top-15",
+      "path": "/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "pod",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "claim",
+      "svgSheet": true
+    },
+    {
       "id": "enemy-claim-retaliator-turret-intact-0",
       "path": "/art/cartwheel/enemies/fleetRetaliator-turret-intact-sheet.svg",
       "width": 32,
