@@ -23,7 +23,7 @@ import {
 } from "./index.ts";
 import { phantomAllyCraft } from "./render.ts";
 const calls = vi.hoisted(() => ({
-  borrow: vi.fn(() => true),
+  borrow: vi.fn<(scene: unknown, craft: string) => boolean>(() => true),
   enemy: vi.fn(),
   family: vi.fn(),
   outpost: vi.fn(),
