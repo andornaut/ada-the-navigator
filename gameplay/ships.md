@@ -607,7 +607,7 @@ these values:
 | Charged lance     | Tracking line | 0.7 seconds                                                                                                 |
 | Charged lance     | Fixed hold    | 0.3 seconds                                                                                                 |
 | Charged lance     | Damage        | 6 per hit                                                                                                   |
-| Charged lance     | Hit width     | 16 world units, full                                                                                        |
+| Charged lance     | Hit width     | 20 world units, full                                                                                        |
 
 - **Ring burst:** carried by hostile stations and Broad Wing. The bolts start at the hull edge,
   on a circle around the whole ship, and fly outward in a ring.
