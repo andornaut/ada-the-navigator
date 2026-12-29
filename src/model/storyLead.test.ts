@@ -159,6 +159,17 @@ beforeEach(() => {
   seedLaunches(839);
 });
 
+describe("a lost pilot who flies straight out", () => {
+  it.each([true, false])("gets the lead beyond the charting circle only: %s", (beyond) => {
+    const model = flying(1);
+    const flight = model.state.flight!;
+    const { x, y } = flight.player;
+    const scale = (CHARTING_RADIUS + (beyond ? 50 : -50)) / Math.hypot(x, y);
+    flight.player = { x: x * scale, y: y * scale };
+    expect(awaitLead(model)).toBe(beyond);
+  });
+});
+
 describe("the drawn percentage", () => {
   it("takes every whole number of rules.md's range about equally often", () => {
     const row = namedRow(gameplayDoc("rules.md"), "Astra's lead line");

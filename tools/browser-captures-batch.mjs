@@ -7868,14 +7868,14 @@ export function batchCaptures(ctx) {
     };
   }
 
-  // The faint buoys on the charting circle, with Ada crossing it in each galaxy.
-  async function chartingBuoys() {
+  // The charting line, with Ada crossing it in each galaxy.
+  async function chartingLine() {
     await inTurn(ALL, async (galaxy) => {
       const model = flightModel(galaxy);
       const { flight } = model.state;
       flight.player = { x: CHARTING_RADIUS * Math.SQRT1_2, y: CHARTING_RADIUS * Math.SQRT1_2 };
       withoutEnemies(flight);
-      await still(`charting-buoys-${galaxy}`, model);
+      await still(`charting-line-${galaxy}`, model);
     });
   }
 
@@ -11270,7 +11270,7 @@ export function batchCaptures(ctx) {
     landmarks,
     "landmark-kinds": landmarkKinds,
     "map-bounds": mapBounds,
-    "charting-buoys": chartingBuoys,
+    "charting-line": chartingLine,
     "map-currents": mapCurrents,
     "map-explored-phantom": mapExplored(6),
     "map-explored-sunflower": mapExplored(1),

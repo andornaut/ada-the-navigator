@@ -10,7 +10,7 @@ import {
   buoyPlaces,
   craftFrame,
   craftHeading,
-  dashes,
+  dots,
   type EffectShape,
   enemyJetTriangles,
   frameBounds,
@@ -45,8 +45,9 @@ import { type GalaxyLandmarkKind, JOB_TUNING } from "../data/jobs.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
+import { COLOURS } from "../data/uiColours.ts";
 import {
-  chartingBuoysNear,
+  chartingDashesNear,
   drawnHeading,
   type FlightState,
   flowFraction,
@@ -301,42 +302,35 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
   }
 }
 
-const CHARTING_BUOY = {
-  blinkSeconds: 4,
+/** The charting line: the galaxy map's own colours for the circle, 2 px over 4 px of ink. */
+const CHARTING_LINE = {
+  alpha: 0.8,
+  colour: hexColour(COLOURS.supporting),
   ink: LIGHT_FIELD.ink,
-  lamp: 0xd7dcec,
-  /** The lamp's alpha at its dimmest and brightest; reduced motion holds the middle. */
-  lampAlpha: [0.25, 0.75],
+  inkWidth: 4,
+  width: 2,
 } as const;
 
 /**
- * The faint marker buoys along the charting circle (gameplay/rules.md "Charting circle buoys"):
- * ink on the field below every play object, in the galaxy's muted detail colour. Nothing in the
- * model knows of them, so they never collide, mark or map.
+ * The dashed line of the charting circle (gameplay/rules.md "Charting line"), on the field below
+ * every play object. Nothing in the model knows of it, so it never collides, marks or maps.
  */
-export function drawChartingBuoys(
-  scene: Pick<WorldContext, "ink" | "palette" | "project" | "reducedMotion">,
-  flight: Pick<FlightState, "player" | "time">,
+export function drawChartingLine(
+  scene: Pick<WorldContext, "ink" | "project">,
+  flight: Pick<FlightState, "player">,
 ): void {
-  const { blinkSeconds, ink, lamp, lampAlpha } = CHARTING_BUOY;
-  const glow = scene.reducedMotion
-    ? 0.5
-    : 0.5 + 0.5 * Math.sin((2 * Math.PI * flight.time) / blinkSeconds);
-  const alpha = lerp(lampAlpha[0], lampAlpha[1], glow);
-  for (const buoy of chartingBuoysNear(flight.player)) {
-    const { x, y } = scene.project(buoy);
-    // The outline is the same shape 1 px larger, under the fill.
-    for (const [color, edge] of [
-      [ink, 1],
-      [scene.palette.environmentDetail, 0],
-    ] as const) {
-      scene.ink.fillStyle(color);
-      scene.ink.fillEllipse(x, y, 12 + 2 * edge, 6 + 2 * edge);
-      scene.ink.fillRect(x - 1.5 - edge, y - 11, 3 + 2 * edge, 11);
-      scene.ink.fillCircle(x, y - 12, 2.5 + edge);
+  const { alpha, colour, ink, inkWidth, width } = CHARTING_LINE;
+  const dashes = chartingDashesNear(flight.player).map(
+    ([from, to]) => [scene.project(from), scene.project(to)] as const,
+  );
+  for (const [size, tint] of [
+    [inkWidth, ink],
+    [width, colour],
+  ] as const) {
+    scene.ink.lineStyle(size, tint, alpha);
+    for (const [from, to] of dashes) {
+      scene.ink.lineBetween(from.x, from.y, to.x, to.y);
     }
-    scene.ink.fillStyle(lamp, alpha);
-    scene.ink.fillCircle(x, y - 12, 2.5);
   }
 }
 
@@ -638,22 +632,18 @@ export function drawJobs(scene: WorldContext): void {
     });
     const rim = art?.searchArea;
     if (rim) {
-      const runs = dashes(points, rim.dash);
-      const stroke = (width: number, colour: number, alpha: number) => {
-        scene.ink.lineStyle(width, colour, alpha);
-        for (const run of runs) {
-          scene.ink.strokePoints(
-            run.map(({ x: px, y: py }) => new PhaserMath.Vector2(px, py)),
-            false,
-            false,
-          );
+      const spots = dots(points, rim.spacing);
+      const dotted = (width: number, colour: number, alpha: number) => {
+        scene.ink.fillStyle(colour, alpha);
+        for (const { x: px, y: py } of spots) {
+          scene.ink.fillCircle(px, py, width / 2);
         }
       };
-      // On a light field the rim draws over an ink dash on the same path.
+      // On a light field the dots draw over larger ink ones.
       if (scene.light) {
-        stroke(rim.lightInk.width, LIGHT_FIELD.ink, rim.lightInk.alpha);
+        dotted(rim.lightInk.width, LIGHT_FIELD.ink, rim.lightInk.alpha);
       }
-      stroke(rim.width, scene.palette.pointOfInterest, rim.alpha);
+      dotted(rim.width, scene.palette.pointOfInterest, rim.alpha);
     } else {
       scene.ink.lineStyle(1, scene.palette.pointOfInterest, 0.45);
       scene.ink.strokePoints(

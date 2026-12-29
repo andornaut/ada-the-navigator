@@ -392,12 +392,12 @@ const data = {
   tints: TINTS,
   searchArea: {
     colour: "pointOfInterest",
-    width: 2,
+    width: 3,
     alpha: 0.8,
-    dash: [12, 8],
-    lightInk: { width: 4, alpha: 0.8 },
+    spacing: 10,
+    lightInk: { width: 5, alpha: 0.8 },
   },
-  mapArea: { colour: "#feae34", width: 2, ink: 4, dash: [6, 4], minRadius: 19 },
+  mapArea: { colour: "#feae34", width: 2, ink: 4, spacing: 7, minRadius: 19 },
   glint: {
     id: "hunt-glint",
     keyline: "huntGlint",

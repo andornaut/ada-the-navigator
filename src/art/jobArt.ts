@@ -79,7 +79,8 @@ export interface JobArt<T extends JobFrame = JobFrame> {
   readonly nebula?: readonly LandmarkLayer<T>[];
   readonly searchArea?: {
     readonly alpha: number;
-    readonly dash: readonly [number, number];
+    /** From one dot to the next along the path. */
+    readonly spacing: number;
     readonly lightInk: { readonly alpha: number; readonly width: number };
     readonly width: number;
   };
@@ -93,16 +94,14 @@ export interface JobArt<T extends JobFrame = JobFrame> {
 /** The Map's search area (art/map.md "Search area"). */
 export interface MapArea {
   readonly colour: string;
-  readonly dash: readonly [number, number];
+  /** From one dot to the next along the path. */
+  readonly spacing: number;
   readonly ink: number;
   readonly minRadius: number;
   readonly width: number;
 }
 
 type Fields = Record<string, unknown>;
-
-const dashPair = (value: unknown): value is [number, number] =>
-  Array.isArray(value) && value.length === 2 && value.every(isPositive);
 
 function frameOf<T extends JobFrame>(assets: readonly T[], id: unknown): T | undefined {
   const asset = assets.find((entry) => entry.id === id);
@@ -249,13 +248,13 @@ export function readMapArea(value: unknown): MapArea | undefined {
     isHexColour(area.colour) &&
     isPositive(area.width) &&
     isPositive(area.ink) &&
-    dashPair(area.dash) &&
+    isPositive(area.spacing) &&
     isPositive(area.minRadius)
     ? {
         colour: area.colour,
-        dash: [area.dash[0], area.dash[1]],
         ink: area.ink,
         minRadius: area.minRadius,
+        spacing: area.spacing,
         width: area.width,
       }
     : undefined;
@@ -294,13 +293,13 @@ export function readJobArt<T extends JobFrame>(
     area &&
     isPositive(area.width) &&
     isFiniteNumber(area.alpha) &&
-    dashPair(area.dash) &&
+    isPositive(area.spacing) &&
     isPositive(ink?.width) &&
     isFiniteNumber(ink.alpha)
       ? {
           alpha: area.alpha,
-          dash: [area.dash[0], area.dash[1]] as const,
           lightInk: { alpha: ink.alpha, width: ink.width },
+          spacing: area.spacing,
           width: area.width,
         }
       : undefined;
@@ -386,41 +385,20 @@ export function glintPing(
   };
 }
 
-/**
- * A closed path cut into dashes `on` long and `off` apart along its length, as the runs of points
- * each dash covers (Phaser's Graphics draws no dashes of its own).
- */
-export function dashes(points: readonly Vec[], [on, off]: readonly [number, number]): Vec[][] {
-  const runs: Vec[][] = [];
-  const period = on + off;
-  let travelled = 0;
-  let run: Vec[] | null = null;
-  for (let index = 0; index < points.length; index++) {
-    const a = points[index]!;
+/** Points `spacing` apart along a closed path, for a dotted line. */
+export function dots(points: readonly Vec[], spacing: number): Vec[] {
+  const spots: Vec[] = [];
+  let next = 0;
+  for (const [index, a] of points.entries()) {
     const b = points[(index + 1) % points.length]!;
     const length = Math.hypot(b.x - a.x, b.y - a.y);
-    let at = 0;
-    while (at < length) {
-      const phase = travelled % period;
-      const drawing = phase < on;
-      const step = Math.min(length - at, drawing ? on - phase : period - phase);
-      const from = { x: a.x + ((b.x - a.x) * at) / length, y: a.y + ((b.y - a.y) * at) / length };
-      const to = {
-        x: a.x + ((b.x - a.x) * (at + step)) / length,
-        y: a.y + ((b.y - a.y) * (at + step)) / length,
-      };
-      if (drawing) {
-        if (!run) {
-          run = [from];
-          runs.push(run);
-        }
-        run.push(to);
-      } else {
-        run = null;
-      }
-      at += step;
-      travelled += step;
+    for (; next < length; next += spacing) {
+      spots.push({
+        x: a.x + ((b.x - a.x) * next) / length,
+        y: a.y + ((b.y - a.y) * next) / length,
+      });
     }
+    next -= length;
   }
-  return runs;
+  return spots;
 }

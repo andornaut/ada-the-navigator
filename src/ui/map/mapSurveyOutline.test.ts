@@ -65,8 +65,8 @@ describe("central survey outline", () => {
     ]);
     expect(commands.find(({ name }) => name === "dash")?.args).toEqual([6 * px, 4 * px]);
     expect(commands.filter(({ name }) => name === "stroke").map(({ args }) => args)).toEqual([
-      [3 * px, MAP_COLORS.ink],
-      [px, MAP_COLORS.supporting],
+      [4 * px, MAP_COLORS.ink],
+      [2 * px, MAP_COLORS.supporting],
     ]);
     expect(commands.at(-1)?.name).toBe("restore");
     expect(context.fill).not.toHaveBeenCalled();

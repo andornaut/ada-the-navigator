@@ -49,7 +49,9 @@ side inset) where that is larger:
 The approved Local Map design uses near-black `#131119` beyond the full
 playable boundary, the diamond formed by projecting the wrapped galaxy square.
 The boundary follows the field as it pans and zooms. Keep the dashed charting
-oval as a distinct marker inside the playable field.
+oval as a distinct marker inside the playable field: a 2 px supporting
+`#B8B3C9` dash over 4 px of ink at alpha 0.8, 6 on and 4 off, as the
+[charting line](../gameplay/rules.md#charting-line) in flight.
 
 ### Header
 
@@ -598,9 +600,9 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | Token               | Value   | Rule                                                                       |
 | ------------------- | ------- | -------------------------------------------------------------------------- |
 | Shape               | Ellipse | The world circle projected: `rx = radius * sqrt(2) * scale`, `ry = rx / 2` |
-| `mapArea.width`     | 2       | Job-orange `#FEAE34` dash                                                  |
-| `mapArea.ink`       | 4       | Ink `#181425` dash under it on the same path, on every field               |
-| `mapArea.dash`      | 6, 4    | On, off, in logical px along the path; butt caps                           |
+| `mapArea.width`     | 2       | Job-orange `#FEAE34` dots                                                  |
+| `mapArea.ink`       | 4       | Ink `#181425` dots under them on the same path, on every field             |
+| `mapArea.spacing`   | 7       | From one dot to the next, in logical px along the path                     |
 | `mapArea.minRadius` | 19      | Hidden while `rx` is below 19                                              |
 
 - It draws over the fog and under every chip, so the hunt's chip sits on top.
@@ -665,7 +667,7 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Job face, chip and indicator                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Threat face                                   | `#E4574E` | 2.20                | 1.45                | 2.19                | 2.37              |
 | Threat chip edge on a dark field              | `#FFFFFF` | Ink edge            | Ink edge            | Ink edge            | 8.63              |
-| Search area dash                              | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Search area dots                              | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge rim                                | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge disc                               | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
 | Repeat badge rim                              | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
@@ -684,8 +686,8 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
   white there, 8.63:1. Every mark draws its ink parts on
   every field, so a mark has one look across galaxies; a map mark with no ink
   edge is not allowed. [Currents](#currents) are scenery, not marks.
-- The search area's ink dash carries it on the light fields, 7.17:1 or more on
-  the field and 4.93:1 or more on the fog (Cartwheel); its orange dash carries
+- The search area's ink dots carry it on the light fields, 7.17:1 or more on
+  the field and 4.93:1 or more on the fog (Cartwheel); its orange dots carry
   it on Phantom, 4.64:1 on the field and 3.18:1 on the fog.
 - The lead badge's ink disc carries it on the light fields, 7.17:1 or more on
   the field and 4.93:1 or more on the fog (Cartwheel); its orange rim carries

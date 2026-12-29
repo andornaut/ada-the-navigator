@@ -1074,8 +1074,8 @@ export function placeName(place: Pick<MapPlace, "identified" | "label">): string
 const MAP_AREA = readMapArea(JOBS);
 
 /**
- * The held Search area: the 900-unit world circle projected to an ellipse, an orange dash over
- * an ink dash on the same path, over the fog and under every chip, hidden while it is smaller than
+ * The held Search area: the 900-unit world circle projected to an ellipse, orange dots over
+ * ink dots on the same path, over the fog and under every chip, hidden while it is smaller than
  * the selection ring. Sizes are logical px, `px` canvas px each.
  */
 function drawSearchArea(
@@ -1095,8 +1095,9 @@ function drawSearchArea(
   }
   const at = toScreen(inner, view, area);
   context.save();
-  context.setLineDash(MAP_AREA.dash.map((length) => length * px));
-  context.lineCap = "butt";
+  // Round caps on dashes of no length draw dots.
+  context.setLineDash([0, MAP_AREA.spacing * px]);
+  context.lineCap = "round";
   for (const [width, colour] of [
     [MAP_AREA.ink, MAP_COLORS.ink],
     [MAP_AREA.width, MAP_AREA.colour],

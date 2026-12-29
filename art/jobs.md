@@ -103,11 +103,12 @@ A held hunt's search area, the circle Gameplay marks (900 world units in
 radius), projects to an ellipse of 1273 x 636 logical px, so in flight only an
 arc of it shows, and the rim tells inside from outside. From `searchArea`:
 
-- The projected circle, a 2 px `pointOfInterest` dash, 12 on and 8 off along
-  the path, butt caps, at alpha 0.8: 5.11:1 on Whirlpool and 5.21:1 on
+- The projected circle in round 3 px `pointOfInterest` dots, 10 apart along the
+  path (`spacing`), at alpha 0.8, so it differs from the dashed
+  [charting line](../gameplay/rules.md#charting-line): 5.11:1 on Whirlpool and 5.21:1 on
   Cartwheel.
-- On a light field it draws over a 4 px ink dash at alpha 0.8 on the same
-  path (`lightInk`): 6.92:1 on Sunflower.
+- On a light field it draws over 5 px ink dots at alpha 0.8 on the same
+  spots (`lightInk`): 6.92:1 on Sunflower.
 - Ground layer, under play objects. Rim only: no fill inside.
 
 ## Lost item glint

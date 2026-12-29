@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  dashes,
+  dots,
   glintFrame,
   glintPing,
   type JobFrame,
@@ -81,44 +81,40 @@ describe("the station jobs' art in flight", () => {
     expect(glintPing(glint, true, 600)).toBeNull();
   });
 
-  it("rims the search area in 12 on and 8 off dashes, with the ink underlay for a light field", () => {
+  it("rims the search area in dots 10 apart, with larger ink ones for a light field", () => {
     expect(art.searchArea).toEqual({
       alpha: 0.8,
-      dash: [12, 8],
-      lightInk: { alpha: 0.8, width: 4 },
-      width: 2,
+      lightInk: { alpha: 0.8, width: 5 },
+      spacing: 10,
+      width: 3,
     });
     const square = [
       { x: 0, y: 0 },
-      { x: 40, y: 0 },
-      { x: 40, y: 40 },
-      { x: 0, y: 40 },
+      { x: 25, y: 0 },
+      { x: 25, y: 25 },
+      { x: 0, y: 25 },
     ];
-    const runs = dashes(square, [12, 8]);
-    // 160 around, a dash every 20: eight dashes, each 12 long.
-    expect(runs).toHaveLength(8);
-    const length = (run: { x: number; y: number }[]) =>
-      run.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - run[i]!.x, p.y - run[i]!.y), 0);
-    for (const run of runs) {
-      expect(length(run)).toBeCloseTo(12);
-    }
-    // The third dash turns the first corner.
-    expect(runs[2]).toEqual([
-      { x: 40, y: 0 },
-      { x: 40, y: 12 },
-    ]);
-    expect(runs[1]).toEqual([
+    // 100 around, the spacing carried round each corner.
+    expect(dots(square, 10)).toEqual([
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
       { x: 20, y: 0 },
-      { x: 32, y: 0 },
+      { x: 25, y: 5 },
+      { x: 25, y: 15 },
+      { x: 25, y: 25 },
+      { x: 15, y: 25 },
+      { x: 5, y: 25 },
+      { x: 0, y: 20 },
+      { x: 0, y: 10 },
     ]);
   });
 
   it("reads the Map's search area tokens", () => {
     expect(readMapArea(FILE)).toEqual({
       colour: "#feae34",
-      dash: [6, 4],
       ink: 4,
       minRadius: 19,
+      spacing: 7,
       width: 2,
     });
   });

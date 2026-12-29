@@ -287,7 +287,8 @@ All values are provisional tuning, in world units:
 Astra points Ada to a galaxy's story when exploring alone has not started it.
 The line plays when all of these hold:
 
-- The local map shows at least the galaxy's lead percentage in the table below.
+- The local map shows at least the galaxy's lead percentage in the table below,
+  or Ada has flown out of the charting circle in this flight.
 - The galaxy's story objective is still its first, "Explore the galaxy".
 - The [first story place](#first-story-place) is not on screen.
 
@@ -2616,7 +2617,7 @@ Only flying counts. An emergency jump, Travel here, a quantum jump, an arrival,
 a restart and loading a save are not crossings, nor is flying into the circle.
 Friendly stations are sparser outside the circle, and landmarks and hostile
 stations lie there too, so no line says the outer galaxy is empty. The
-[charting circle buoys](#charting-circle-buoys) mark the leaving line; the wrap
+the [charting line](#charting-line) marks the leaving line; the wrap
 edge has no visual cue. Exact lines are in
 [the player copy](player-copy.md#in-flight-conversations).
 
@@ -2643,22 +2644,19 @@ collected cache can return when its chunk regenerates. Weapons come only from sh
 friendly station has Jobs, Trade and a Shop, at the density in
 [Economy](economy.md#stations).
 
-### Charting circle buoys
+### Charting line
 
-Small, faint marker buoys stand evenly along the charting circle in every
-galaxy, so Ada sees where the known middle ends. They are decoration: no
-collision, Use, edge marker, map chip, Penny sense or chart, shots pass over
-them, and no placement rule counts them. They draw on the field below every
-ship, shot, pickup and place, in the galaxy's muted detail colour with a 1 px
-ink outline. A place on the circle covers any buoy under it. Their lamps blink
-slowly together; reduced motion holds them steady. They come from Ada's position
-alone and are never saved.
+A dashed line follows the charting circle in every galaxy, so Ada sees where the
+known middle ends. Its colours are those of the circle on the local map. The
+dotted line is a [search area](../art/jobs.md#search-area), so the two never
+look alike. The line is decoration: no collision, Use, edge marker, chip or
+Penny sense, and shots pass over it. It draws on the field below every ship,
+shot, pickup and place. It is never saved.
 
-| Value     | Setting                                                   | Used by               |
-| --------- | --------------------------------------------------------- | --------------------- |
-| 628       | Buoys round the whole circle, about 250 world units apart | Charting circle buoys |
-| 2 to 3    | Buoys in the 720 by 360 view with Ada on the circle       | Charting circle buoys |
-| 4 seconds | Lamp blink period                                         | Charting circle buoys |
+| Value    | Setting                                     | Used by       |
+| -------- | ------------------------------------------- | ------------- |
+| 12 and 8 | Dash and gap along the line, logical px     | Charting line |
+| 2 over 4 | Line over its ink, logical px, at alpha 0.8 | Charting line |
 
 Visual effects distinguish hits, shield damage, destroyed ships, pickups and
 deposits. Sound effects remain restrained. Music is ambient and gains a tension

@@ -276,7 +276,7 @@ import {
 import { acknowledgeTargetDraws, beginPoiArtFrame } from "./sceneTargetMarkers.ts";
 import { buildScene } from "./sceneUi.ts";
 import {
-  drawChartingBuoys,
+  drawChartingLine,
   drawCurrents,
   drawJobs,
   drawRescueHandoff,
@@ -1611,7 +1611,7 @@ export class GameScene extends Scene {
     loadProjectAllies(this);
     drawFeatureTrails(this, flight);
     drawCurrents(this, flight);
-    drawChartingBuoys(this, flight);
+    drawChartingLine(this, flight);
     drawWhirlpoolProjects(this, flight);
     const guideLights = this.drawGuideLights(this, flight);
     drawJobs(this);

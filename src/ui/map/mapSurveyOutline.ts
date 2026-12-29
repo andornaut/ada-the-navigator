@@ -16,12 +16,12 @@ export function drawMapSurveyOutline(
   context.clip();
   context.filter = "none";
   context.globalCompositeOperation = "source-over";
-  context.globalAlpha = 0.6;
+  context.globalAlpha = 0.8;
   context.setLineDash([6 * px, 4 * px]);
   context.lineCap = "butt";
   for (const [width, colour] of [
-    [3, MAP_COLORS.ink],
-    [1, MAP_COLORS.supporting],
+    [4, MAP_COLORS.ink],
+    [2, MAP_COLORS.supporting],
   ] as const) {
     context.lineWidth = width * px;
     context.strokeStyle = colour;

@@ -189,7 +189,7 @@ export { SALVAGED, salvagedMatrix, spritesBounds } from "./heavyStates.ts";
 export { readHullScrap } from "./hullScrap.ts";
 export { AUTHORED_JET_LENGTH, jetShapePolygons, layerAlpha } from "./jetGeometry.ts";
 export {
-  dashes,
+  dots,
   glintFrame,
   glintPing,
   type JobArt,

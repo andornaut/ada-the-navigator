@@ -242,6 +242,7 @@ import {
   type RevealedMapPlace,
   stationForMapDestination,
   UNKNOWN_SIGNAL_LABEL,
+  withinChartingRadius,
 } from "../map.ts";
 import { markerKnowledgeStore } from "../markerBindings.ts";
 import { markerActorTracked } from "../markerKnowledge.ts";
@@ -7851,8 +7852,8 @@ export class GameModel {
   }
 
   /**
-   * Astra's lead to the first story place, once the mapped share reaches the galaxy's draw. The
-   * share is measured only as the explored record or the radar's reveal grows.
+   * Astra's lead to the first story place, once the mapped share reaches the galaxy's draw or Ada
+   * flies out of the charting circle, where the share stops growing. The share is measured only as the explored record or the radar's reveal grows.
    */
   private offerStoryLead(f: FlightState): void {
     const progress = this.state.progress[f.galaxy];
@@ -7863,8 +7864,9 @@ export class GameModel {
     const { places } = radarRanges(f.levels.radar);
     if (explored !== this.storyLeadChecked?.explored || places !== this.storyLeadChecked.places) {
       this.storyLeadChecked = { explored, places };
-      this.storyLeadDue = exploredPercent(places, explored) >= storyLeadPercent(f.galaxy, f.seed);
+      this.storyLeadDue ||= exploredPercent(places, explored) >= storyLeadPercent(f.galaxy, f.seed);
     }
+    this.storyLeadDue ||= !withinChartingRadius(f.player);
     const place = this.storyLeadDue ? this.leadPlace(f) : undefined;
     if (!place) {
       return;
