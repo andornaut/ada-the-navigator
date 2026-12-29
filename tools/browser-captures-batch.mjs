@@ -3672,7 +3672,7 @@ export function batchCaptures(ctx) {
       },
     };
     const expected = {
-      [contact.id]: { identified: false },
+      [contact.id]: { identified: true, symbol: "enemy" },
       [enemy.id]: { identified: true, symbol: "enemy" },
       [heavy.id]: { identified: true, symbol: "heavy" },
       [station.id]: { identified: true, symbol: "hostileStation" },
