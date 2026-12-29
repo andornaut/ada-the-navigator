@@ -305,6 +305,19 @@ Optional topics:
 - Rivet: "We can. We're short on parts, though."
 - Ada: "Where could we find some?"
 - Rivet: "The salvagers might have what we need. Take them this tool kit."
+- Rivet: "And take this Multi-Laser. It's yours. There are drones out there."
+- Ada: "Wow! Thank you!" (happy)
+
+If Ada already owns a Multi-Laser, the last two lines are:
+
+- Rivet: "And take this Multi-Laser ammo. There are drones out there."
+- Ada: "Thank you! That'll help." (happy)
+
+On a save already past this delivery, the next talk with Rivet opens with:
+
+- Rivet: "Ada! I've been saving something for you. Here, a Multi-Laser!" With one
+  already owned: "Ada! I've been saving something for you. Here, Multi-Laser ammo!"
+- Ada: "Wow! Thank you!" (happy)
 
 Optional topics:
 

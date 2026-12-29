@@ -611,6 +611,13 @@ They are not enemies; lack of coordination is the obstacle. Once their exchange
 is running, the workshop hands Ada the galaxy's holodisk as thanks, in the
 same conversation as the spare-parts delivery.
 
+When Ada delivers the growers' food, Rivet also gives her a Multi-Laser, free, in the
+same conversation as the tool kit. It is an ordinary level 1 Multi-Laser with its
+starting ammo, equipped at once. If she already owns one, she gets one shop pack of its
+ammo instead, as for any weapon found twice. The gift comes once per save, so a galaxy
+reset does not repeat it. On a save that is already past this delivery, Rivet gives it
+the next time she talks at the workshop.
+
 ### Galaxy two, Whirlpool: whale family
 
 Ada loves her dog but resents walking it and overlooks its dependence on her for
@@ -1682,7 +1689,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Laser is the starter weapon. The other weapons are Multi-Laser, Rapid
   Missile, Heavy Missile, Scattershot and Phaser, bought at station shops or found as rare drops, one
   more unlocked in each galaxy along the route; see
-  [Economy](economy.md#shop-stock). The shared upgrade pickup, presented like Chibi's
+  [Economy](economy.md#shop-stock). The Multi-Laser is also
+  [Rivet's gift](#galaxy-one-sunflower-cooperating-outposts). The shared upgrade pickup, presented like Chibi's
   power-ups, gives its upgrade on collection (see
   [Economy](economy.md#earning-stardust)). A new weapon from it is equipped at
   once. Ada keeps her other owned weapons.

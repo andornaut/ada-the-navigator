@@ -26,7 +26,7 @@ Pacing, kill-time and ore-income simulations remain deferred.
 
 | Target               | Galaxy    |         Price | Without jobs | With jobs |
 | -------------------- | --------- | ------------: | -----------: | --------: |
-| First weapon         | Sunflower |           400 |     about 50 |  about 19 |
+| First weapon upgrade | Sunflower |           400 |     about 50 |  about 19 |
 | First weapon         | Cartwheel |           400 |            - |   about 9 |
 | Cartwheel's holodisk | Cartwheel |           500 |     about 30 |  about 10 |
 | All three projects   | Sunflower | project total |            - |  about 22 |
