@@ -638,13 +638,11 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
   scene.load.start();
 }
 
-/** The hulls a flight borrows from another galaxy's manifest, by that galaxy. */
+/** The hulls and craft a flight borrows from another galaxy's manifest, by that galaxy. */
 const borrowedArt = new WeakMap<AssetsContext, Set<string>>();
 
-const borrowedKey = (
-  galaxy: GalaxyNumber,
-  { archetype, family }: { readonly archetype?: string; readonly family?: string | undefined },
-): string => [galaxy, family, archetype].join(":");
+const borrowedKey = (galaxy: GalaxyNumber, { archetype, craft, family }: ArtSubset): string =>
+  [galaxy, family, archetype, craft].join(":");
 
 /** The textures the scene's objects use, shown or not. */
 function usedTextures(objects: readonly GameObjects.GameObject[]): string[] {
@@ -825,7 +823,11 @@ export function loadGalaxyAsset(scene: AssetsContext, asset: Asset): void {
 const PHANTOM_CRAFT_JETS_PATH = "/art/phantom/friendly-craft-jets.json";
 const PHANTOM_CRAFT_JETS_KEY = "phantom-friendly-craft-jets";
 
-function queuePhantomCraftJets(scene: AssetsContext, craft: readonly string[]): void {
+function queuePhantomCraftJets(
+  scene: AssetsContext,
+  flown: () => boolean,
+  craft: readonly string[],
+): void {
   if (craft.length === 0 || craft.every((id) => scene.cache.json.exists(`craft-jets-${id}`))) {
     return;
   }
@@ -856,7 +858,7 @@ function queuePhantomCraftJets(scene: AssetsContext, craft: readonly string[]): 
       for (const id of craft) {
         scene.cache.json.add(`craft-jets-${id}`, records[id]);
       }
-      if (initialLoadFinished && scene.galaxyLoads.has(6)) {
+      if (initialLoadFinished && flown()) {
         scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
       }
     },
@@ -871,17 +873,15 @@ export function queueEnemyJets(scene: Pick<AssetsContext, "load">, path: string)
   scene.load.json(enemyJetCacheKey(path), path);
 }
 
-interface FamilySubset {
-  readonly archetype: string;
-  readonly family: string | undefined;
+/** Part of a galaxy's art: one enemy's rows, or one story craft's frames. */
+interface ArtSubset {
+  readonly archetype?: string | undefined;
+  readonly craft?: string | undefined;
+  readonly family?: string | undefined;
 }
 
-function queueGalaxyAssets(
-  scene: AssetsContext,
-  familySubset: FamilySubset,
-  galaxy: GalaxyNumber,
-): void {
-  const pieces = galaxyPieces(scene, familySubset, galaxy);
+function queueGalaxyAssets(scene: AssetsContext, subset: ArtSubset, galaxy: GalaxyNumber): void {
+  const pieces = galaxyPieces(scene, subset, galaxy);
   runEveryPiece(pieces);
 }
 
@@ -892,7 +892,7 @@ function queueGalaxyAssets(
  */
 function* galaxyPieces(
   scene: AssetsContext,
-  familySubset: FamilySubset | undefined,
+  subset: ArtSubset | undefined,
   galaxy: GalaxyNumber,
 ): Generator<void, void> {
   const manifest =
@@ -926,16 +926,18 @@ function* galaxyPieces(
     yield;
   }
   const allies = manifest.links.allies;
-  if (!familySubset && allies && !scene.cache.json.exists(PHANTOM_ALLIES_ART)) {
+  if (!subset && allies && !scene.cache.json.exists(PHANTOM_ALLIES_ART)) {
     scene.load.json(PHANTOM_ALLIES_ART, allies);
   }
-  const assets = familySubset
+  const assets = subset
     ? manifest.assets.filter(
         (asset) =>
-          asset.family === familySubset.family && asset.archetype === familySubset.archetype,
+          asset.family === subset.family &&
+          asset.archetype === subset.archetype &&
+          (subset.archetype !== undefined || asset.craft === subset.craft),
       )
     : manifest.assets;
-  if (!familySubset) {
+  if (!subset) {
     // First, with the feature sheets: what they draw can lie in the flight's first view.
     // The galaxy's own data files, named by its manifest's links, and its stranded craft data.
     for (const [key, path] of [
@@ -982,7 +984,7 @@ function* galaxyPieces(
     scene.load.once(Loader.Events.COMPLETE, () => {
       batchFinished = true;
     });
-    const flown = () => familySubset !== undefined || scene.galaxyLoads.has(galaxy);
+    const flown = () => subset !== undefined || scene.galaxyLoads.has(galaxy);
     const queued = () => {
       if (batchFinished && flown()) {
         // A transport retry can deliver the sheet after the first galaxy read.
@@ -1012,16 +1014,25 @@ function* galaxyPieces(
   const { sidecars } = manifest;
   const core = scene.cache.json.get("art-manifest") as CoreManifest<Asset> | undefined;
   const coreSidecars = readSidecars(core?.sidecars);
-  const packedCraft: string[] = [];
+  let packedJets = false;
   for (const craft of craftFrameSets(assets).keys()) {
     const jets = enemyJetsPath(sidecars, craft);
-    if (jets === PHANTOM_CRAFT_JETS_PATH && galaxy === 6 && !familySubset) {
-      packedCraft.push(craft);
+    if (jets === PHANTOM_CRAFT_JETS_PATH && galaxy === 6) {
+      packedJets = true;
     } else if (jets && !scene.cache.json.exists(`craft-jets-${craft}`)) {
       scene.load.json(`craft-jets-${craft}`, jets);
     }
   }
-  queuePhantomCraftJets(scene, packedCraft);
+  if (packedJets) {
+    // The file holds every packed craft, whichever of them this flight flies.
+    queuePhantomCraftJets(
+      scene,
+      () => subset !== undefined || scene.galaxyLoads.has(galaxy),
+      [...craftFrameSets(manifest.assets).keys()].filter(
+        (craft) => enemyJetsPath(sidecars, craft) === PHANTOM_CRAFT_JETS_PATH,
+      ),
+    );
+  }
   for (const { family, prefix, wired } of GALAXY_FAMILIES) {
     for (const [archetype, frames] of enemyFrameSets(assets, prefix)) {
       if (!wired.has(archetype)) {
@@ -1058,7 +1069,7 @@ function* galaxyPieces(
       }
     }
   }
-  if (!familySubset) {
+  if (!subset) {
     yield;
     queueBackdrop(scene, galaxy, manifest);
   }
@@ -1531,6 +1542,18 @@ export function ensureEnemyFamilyManifest(
 }
 
 /**
+ * Loads a story craft of Phantom's manifest for a flight in another galaxy: true once it is asked
+ * for, false while the manifest loads for something else.
+ */
+export function borrowCraft(scene: AssetsContext, craft: string): boolean {
+  const asked = () => borrowedArt.get(scene)?.has(borrowedKey(6, { craft })) === true;
+  if (!asked()) {
+    borrowGalaxyArt(scene, { craft }, 6);
+  }
+  return asked();
+}
+
+/**
  * Loads one archetype's rows of another galaxy's manifest, in `source.family` or its coral rows
  * when that is undefined, as a borrowed hull needs: true once they are known.
  */
@@ -1540,11 +1563,20 @@ function ensureEnemySourceManifest(
   archetype: string,
 ): boolean {
   const galaxy = galaxyNumber(source.galaxy);
-  if (galaxy === undefined) {
+  return (
+    galaxy !== undefined && borrowGalaxyArt(scene, { archetype, family: source.family }, galaxy)
+  );
+}
+
+/**
+ * Loads part of another galaxy's art for this flight: true once its rows are known. While that
+ * galaxy's manifest loads for something else, the part waits to be asked for again.
+ */
+function borrowGalaxyArt(scene: AssetsContext, subset: ArtSubset, galaxy: GalaxyNumber): boolean {
+  const borrowed = getOrInsertComputed(scene, () => new Set(), borrowedArt);
+  if (!scene.galaxyManifests.has(galaxy) && scene.galaxyLoads.has(galaxy)) {
     return false;
   }
-  const subset = { archetype, family: source.family };
-  const borrowed = getOrInsertComputed(scene, () => new Set(), borrowedArt);
   const first = !borrowed.has(borrowedKey(galaxy, subset));
   borrowed.add(borrowedKey(galaxy, subset));
   if (scene.galaxyManifests.has(galaxy)) {
@@ -1567,7 +1599,7 @@ function ensureEnemySourceManifest(
     return scene.galaxyManifests.has(galaxy);
   }
   const path = scene.galaxyManifestPaths[galaxy];
-  if (!path || scene.galaxyLoads.has(galaxy)) {
+  if (!path) {
     return false;
   }
   // Share the existing in-flight manifest marker; a later own flight still queues its world art.

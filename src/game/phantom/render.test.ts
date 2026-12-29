@@ -19,17 +19,26 @@ import {
   drawPhantomAllies,
   drawPhantomFlagship,
   drawPhantomSettlement,
+  loadProjectAllies,
 } from "./index.ts";
 import { phantomAllyCraft } from "./render.ts";
 const calls = vi.hoisted(() => ({
+  borrow: vi.fn(() => true),
   enemy: vi.fn(),
   family: vi.fn(),
   outpost: vi.fn(),
   parts: vi.fn(),
+  whale: vi.fn(),
+  whaleTexture: vi.fn(),
 }));
-vi.mock("../sceneObjects.ts", () => ({ drawOutpost: calls.outpost, drawWhale: vi.fn() }));
+vi.mock("../sceneObjects.ts", () => ({ drawOutpost: calls.outpost, drawWhale: calls.whale }));
 vi.mock("../sceneEnemies.ts", () => ({ drawEnemySprite: calls.enemy }));
-vi.mock("../sceneAssets.ts", () => ({ familyArt: calls.family, loadEnemyParts: calls.parts }));
+vi.mock("../sceneAssets.ts", () => ({
+  borrowCraft: calls.borrow,
+  familyArt: calls.family,
+  loadEnemyParts: calls.parts,
+  whaleTexture: calls.whaleTexture,
+}));
 vi.mock("../sceneSprites.ts", () => ({ objectSprite: vi.fn() }));
 vi.mock("../sceneHud.ts", () => ({ drawCraftJets: vi.fn(), keylineSprite: vi.fn() }));
 function scene(complete = false): ObjectsContext {
@@ -199,6 +208,62 @@ it("draws the Captain Claim fight's allies in Cartwheel, each in its own craft",
     reducedMotion: false,
   } as unknown as ObjectsContext);
   expect(craftArt.get.mock.calls).toEqual([["miner"], ["pip"]]);
+});
+
+describe("project ally visits", () => {
+  const visitScene = (galaxy: 1 | 3, wing: object, extra: object = {}) =>
+    ({
+      cache: { json: { get: () => phantomAllies } },
+      craftArt: { get: vi.fn() },
+      load: { isLoading: () => false },
+      model: {
+        state: {
+          docked: null,
+          flight: { allyVisit: wing, galaxy, objects: [], player: { x: 0, y: 0 } },
+          progress: { [galaxy]: { donated: { nurseryBeacon: 1000, workshopCrane: 1000 } } },
+        },
+      },
+      project: toScreen,
+      reducedMotion: false,
+      whaleArt: {
+        kinds: new Map([["adult", { frames: [["adult-0-0", "adult-0-1"], ["adult-1-0"]] }]]),
+      },
+      ...extra,
+    }) as unknown as ObjectsContext;
+
+  it("draws the nursery whale's jump out as a whale", () => {
+    const departures = [
+      { age: 0, facing: { x: 1, y: 0 }, id: "project:3:nurseryBeacon", x: 0, y: 0 },
+    ];
+    drawPhantomAllies(visitScene(3, { allies: [], departures }));
+    expect(calls.whale.mock.lastCall![1]).toBe("adult");
+  });
+
+  it("loads the allies who can come once the galaxy's art is here, and all while Ada is docked", () => {
+    const busy = { load: { isLoading: () => true } };
+    const idle = visitScene(1, {});
+    delete idle.model.state.flight!.allyVisit;
+    loadProjectAllies(Object.assign({ ...idle }, busy) as ObjectsContext);
+    expect(calls.borrow).not.toHaveBeenCalled();
+    loadProjectAllies(idle);
+    expect(calls.borrow.mock.calls.map(([, craft]) => craft)).toEqual(["crane"]);
+    calls.borrow.mockClear();
+    loadProjectAllies(idle);
+    expect(calls.borrow).not.toHaveBeenCalled();
+    idle.model.state.docked = "station:0,0";
+    loadProjectAllies(idle);
+    expect(calls.borrow.mock.calls.map(([, craft]) => craft)).toEqual([
+      "grower",
+      "crane",
+      "salvager",
+    ]);
+
+    loadProjectAllies(visitScene(3, {}));
+    expect(calls.whaleTexture.mock.calls.map(([, frame]) => frame)).toEqual([
+      "adult-0-0",
+      "adult-1-0",
+    ]);
+  });
 });
 
 describe("Phantom song rendering", () => {

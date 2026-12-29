@@ -91,7 +91,9 @@ const names = new Set([
   "coralSidecars",
   "enemyArtKey",
   "borrowedArt",
+  "borrowCraft",
   "borrowedKey",
+  "borrowGalaxyArt",
   "enemyJetCacheKey",
   "forgetBackdrop",
   "forgetFailed",
@@ -311,6 +313,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
   return {
     artKey: context.enemyArtKey as (value: typeof scene, archetype: string, id?: string) => string,
     backdrop,
+    borrowCraft: context.borrowCraft as (value: typeof scene, craft: string) => void,
     cache,
     documents,
     events,
@@ -1275,6 +1278,30 @@ describe("a sheet's art", () => {
     f.loadWorld(f.scene, 4);
     expect(f.scene.craftArt.has("glider")).toBe(true);
   });
+});
+
+it("borrows one visiting craft's frames and jets from Phantom's manifest", () => {
+  const f = fixture(undefined, true);
+  f.scene.galaxyManifests.clear();
+  f.cache.set("art-manifest", core);
+  f.scene.galaxyLoads.add(1);
+  f.borrowCraft(f.scene, "crane");
+  f.borrowCraft(f.scene, "grower");
+  expect(f.json.mock.calls.map(([key]) => key as string)).toEqual([galaxyManifestKey(6)]);
+  f.cache.set(galaxyManifestKey(6), phantom);
+  f.events.emit(`filecomplete-json-${galaxyManifestKey(6)}`);
+  expect(f.xml.mock.calls.map(([, path]) => path as string)).toEqual([
+    "/art/phantom/friendly-crane-sheet.svg",
+  ]);
+  expect(f.json.mock.calls.map(([key]) => key as string)).toContain("phantom-friendly-craft-jets");
+  // A craft asked for while the manifest loaded is taken when it is asked for again, once.
+  f.borrowCraft(f.scene, "grower");
+  f.borrowCraft(f.scene, "grower");
+  expect(f.xml.mock.calls.map(([, path]) => path as string)).toEqual([
+    "/art/phantom/friendly-crane-sheet.svg",
+    "/art/phantom/friendly-grower-sheet.svg",
+  ]);
+  expect(f.backdrop).not.toHaveBeenCalled();
 });
 
 describe("a galaxy loaded ahead of its flight", () => {

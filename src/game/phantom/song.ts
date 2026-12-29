@@ -1,7 +1,7 @@
 import { type PhantomAllyArt, playDepth } from "../../art/index.ts";
 import { enemyActorLoadout } from "../../data/enemyActorDefinition.ts";
 import { enemyAssetKey } from "../../data/enemyIdentity.ts";
-import { ROUTE_POSITION } from "../../data/galaxies.ts";
+import { ROUTE_POSITION, type RoutePosition } from "../../data/galaxies.ts";
 import type { Vec } from "../../data/types.ts";
 import { toScreen } from "../../lib/index.ts";
 import {
@@ -31,11 +31,11 @@ const directions = Array.from({ length: 16 }, (_, index) => {
 });
 const reaches = new Map<string, number>();
 
-function drawnReach(actor: SpaceObject): number {
+function drawnReach(position: RoutePosition, actor: SpaceObject): number {
   const enemy = actor.enemy!;
-  const position = ROUTE_POSITION[6];
   const weapons = enemyActorLoadout(enemy.archetype, position, enemy.id, enemy.platformWeapon);
   const key = JSON.stringify([
+    position,
     enemyAssetKey(enemy),
     [...(weapons?.values() ?? [])],
     enemy.hardpoints.map(({ hp, id }) => [id, hp > 0]),
@@ -130,6 +130,11 @@ export function drawPhantomSong(
     ring
       .setDepth(playDepth(point.y) - 3e-6)
       .lineStyle(song.droneRing.width, colour, song.droneRing.alpha);
-    circle(ring, point, drawnReach(object) + song.droneRing.margin, false);
+    circle(
+      ring,
+      point,
+      drawnReach(ROUTE_POSITION[flight.galaxy], object) + song.droneRing.margin,
+      false,
+    );
   }
 }

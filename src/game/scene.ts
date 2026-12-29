@@ -191,6 +191,7 @@ import {
   drawPhantomAllies,
   drawPhantomFlagship,
   drawPhantomSettlement,
+  loadProjectAllies,
 } from "./phantom/index.ts";
 import { setRendering } from "./renderLoop.ts";
 import { aheadGalaxy, aheadPage, aheadPieces, heldFiles } from "./sceneAhead.ts";
@@ -1606,6 +1607,7 @@ export class GameScene extends Scene {
       }
     }
     loadGalaxyArt(this, flight.galaxy);
+    loadProjectAllies(this);
     drawFeatureTrails(this, flight);
     drawCurrents(this, flight);
     drawWhirlpoolProjects(this, flight);

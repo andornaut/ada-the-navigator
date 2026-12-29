@@ -14,9 +14,11 @@ import {
 import { CONTENT } from "../../data/content.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import { projectAllyId } from "../../data/projectAllies.ts";
+import { galaxyProjects } from "../../data/projects.ts";
 import type { Vec } from "../../data/types.ts";
 import { headingIndex } from "../../lib/index.ts";
-import type { SpaceObject } from "../../model/index.ts";
+import { projectFunded, type SpaceObject } from "../../model/index.ts";
 import {
   activePhantomSong,
   allyWing,
@@ -24,9 +26,10 @@ import {
   type PhantomAllySpec,
   phantomSongSpeed,
   phantomWhaleKind,
+  whaleAlly,
 } from "../../model/phantom/allies/index.ts";
 import type { PhantomDeparture } from "../../model/phantom/index.ts";
-import { familyArt, loadEnemyParts } from "../sceneAssets.ts";
+import { borrowCraft, familyArt, loadEnemyParts, whaleTexture } from "../sceneAssets.ts";
 import { drawEnemySprite } from "../sceneEnemies.ts";
 import { drawCraftJets, keylineSprite } from "../sceneHud.ts";
 import { drawOutpost, drawWhale, type ObjectsContext } from "../sceneObjects.ts";
@@ -52,6 +55,53 @@ function readAllyArt(scene: ObjectsContext): PhantomAllyArt | undefined {
     allyArt.set(value, readPhantomAllyArt(value));
   }
   return allyArt.get(value);
+}
+
+/** What each scene has asked for: a galaxy's funded allies, or all of them. */
+const alliesAsked = new WeakMap<object, { readonly all: boolean; readonly progress: object }>();
+
+/**
+ * Loads the art of the project allies who can fly with Ada in the flight's galaxy: those whose
+ * projects are funded and, while she is docked, those she could fund there. It waits for the
+ * galaxy's own art, unless one already flies with her.
+ */
+export function loadProjectAllies(scene: ObjectsContext): void {
+  const { docked, flight, progress } = scene.model.state;
+  if (!flight || flight.galaxy === 6 || (!flight.allyVisit && scene.load.isLoading())) {
+    return;
+  }
+  const { galaxy } = flight;
+  const all = docked !== null;
+  const asked = alliesAsked.get(scene);
+  if (asked?.progress === progress[galaxy] && (asked.all || !all)) {
+    return;
+  }
+  const art = readAllyArt(scene);
+  if (!art) {
+    return;
+  }
+  let complete = true;
+  for (const project of galaxyProjects(galaxy)) {
+    if (!all && !projectFunded(project, progress[galaxy])) {
+      continue;
+    }
+    const id = projectAllyId(galaxy, project.id);
+    if (whaleAlly(id)) {
+      const whale = scene.whaleArt?.kinds.get(phantomWhaleKind({ id }));
+      for (const [frame] of whale?.frames ?? []) {
+        whaleTexture(scene, frame!);
+      }
+      complete &&= whale !== undefined;
+      continue;
+    }
+    const craft = finaleAllyCraft(art, { galaxy, id });
+    if (craft) {
+      complete = borrowCraft(scene, craft) && complete;
+    }
+  }
+  if (complete) {
+    alliesAsked.set(scene, { all, progress: progress[galaxy] });
+  }
 }
 
 /** Friendly frames remain in their authored species and retain their published craft ids. */
@@ -200,8 +250,8 @@ function drawAuthoredDeparture(
     }
     return true;
   };
-  if (ally.id === "marlo") {
-    drawWhale(scene, "whale", id, ally, {
+  if (whaleAlly(ally.id)) {
+    drawWhale(scene, phantomWhaleKind(ally), id, ally, {
       heading: headingIndex(16, facing),
       moving: false,
       present,
