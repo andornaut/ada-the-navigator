@@ -2045,7 +2045,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "Are the ships all right?, Topic completed",
   ];
   expect(labels()).toEqual(read);
-  expect(f.button("Are the ships all right?").classList.contains("ada-story-route")).toBe(false);
+  expect(f.button("Are the ships all right?").classList.contains("ada-story-route")).toBe(true);
   f.press(f.button("Are the ships all right?"));
   f.press(f.button("Next"));
   f.press(f.button("Next"));
