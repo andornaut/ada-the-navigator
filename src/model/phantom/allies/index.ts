@@ -62,12 +62,13 @@ export const allyWing = (
   flight: Pick<FlightState, "allyVisit" | "claimAllies" | "phantom">,
 ): AllyWing | undefined => flight.phantom ?? flight.claimAllies ?? flight.allyVisit;
 
-/** Every ally jumps out from where it flies. */
-export function departAllies(wing: AllyWing): void {
-  const leaving = new Set(wing.allies.map((ally) => ally.id));
+/** Every ally, except those of `staying`, jumps out from where it flies. */
+export function departAllies(wing: AllyWing, staying: readonly PhantomAlly[] = []): void {
+  const going = wing.allies.filter((ally) => !staying.includes(ally));
+  const leaving = new Set(going.map((ally) => ally.id));
   wing.departures = [
     ...(wing.departures ?? []).filter((ally) => !leaving.has(ally.id)),
-    ...wing.allies.map((ally) => ({
+    ...going.map((ally) => ({
       age: 0,
       facing: { ...ally.facing },
       id: ally.id,
@@ -75,7 +76,7 @@ export function departAllies(wing: AllyWing): void {
       y: ally.y,
     })),
   ].slice(-T.allies * 4);
-  wing.allies = [];
+  wing.allies = [...staying];
 }
 /** Ages the jumps out and drops the finished ones. */
 export function ageDepartures(seconds: number, wing: AllyWing): void {
@@ -158,27 +159,39 @@ function allyAim(
   });
   return rotate(aimDrift(ally.id, ally.jumpAge) + error, direction(subtract(point, ally)));
 }
-/** The first eight slots advance through the roster at each wave boundary. */
+/**
+ * The allies of a turn: Marlo in every one, so that his song never stops, and the other slots
+ * advancing through the rest of the roster. An ally of `flying` that stays keeps its flight.
+ */
 export function rotatePhantomAllies(
   roster: readonly PhantomAllySpec[],
   turn: number,
   flight: Pick<FlightState, "player" | "facing">,
+  flying: readonly PhantomAlly[] = [],
 ): PhantomAlly[] {
-  if (!roster.length) {
-    return [];
-  }
-  const count = Math.min(T.allies, roster.length);
-  const allies: PhantomAlly[] = Array.from({ length: count }, (_, index) => ({
-    ...roster[(turn * T.allies + index) % roster.length]!,
-    ...flight.player,
-    facing: { x: 0, y: -1 },
-    fireIn: 0,
-    jumpAge: 0,
-    velocity: { x: 0, y: 0 },
-  }));
+  const constant = roster.filter(({ id }) => id === "marlo");
+  const rotating = roster.filter(({ id }) => id !== "marlo");
+  const slots = T.allies - constant.length;
+  const turnSpecs = Array.from(
+    { length: Math.min(slots, rotating.length) },
+    (_, index) => rotating[(turn * slots + index) % rotating.length]!,
+  );
+  const allies = [...constant, ...turnSpecs].map(
+    (spec): PhantomAlly =>
+      flying.find(({ id }) => id === spec.id) ?? {
+        ...spec,
+        ...flight.player,
+        facing: { x: 0, y: -1 },
+        fireIn: 0,
+        jumpAge: 0,
+        velocity: { x: 0, y: 0 },
+      },
+  );
   const restingSlot = phantomAllyFormation(flight, allies);
   for (const ally of allies) {
-    Object.assign(ally, restingSlot(ally));
+    if (!flying.includes(ally)) {
+      Object.assign(ally, restingSlot(ally));
+    }
   }
   return allies;
 }

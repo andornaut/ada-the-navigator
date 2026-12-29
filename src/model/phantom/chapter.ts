@@ -34,6 +34,7 @@ import {
 } from "../flight/index.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
+import { optionalAlly } from "../phantomAllyRoster.ts";
 import type {
   DialogueState,
   FlightEvent,
@@ -626,7 +627,6 @@ function activateNextPhantomEncounter(context: PhantomContext): boolean {
     throw new Error("Pending Phantom ownership changed during synchronous activation");
   }
   const state = stateOf(context)!;
-  departAllies(state);
   context.flight.objects.push(...batch.actors);
   const combat = (context.flight.combat ??= { initialPackSizes: {}, routeEncounters: [] });
   for (const actor of batch.actors) {
@@ -644,7 +644,13 @@ function activateNextPhantomEncounter(context: PhantomContext): boolean {
     state.phase = "flagship";
   }
   state.enemyIds = [...batch.enemyIds];
-  state.allies = rotatePhantomAllies(context.allies ?? [], state.allyTurn, context.flight);
+  const { allies: roster = [], flight } = context;
+  const allies = rotatePhantomAllies(roster, state.allyTurn, flight, state.allies);
+  departAllies(
+    state,
+    allies.filter((ally) => state.allies.includes(ally)),
+  );
+  state.allies = allies;
   syncFlightRegion(context.content, context.flight);
   prepareNextPhantomEncounter(context);
   return true;
@@ -663,7 +669,7 @@ export function beforeStepPhantom(context: PhantomContext, seconds = 0): void {
     distance(context.flight.player, state.waypoint) <= T.battleReach
   ) {
     if (activateNextPhantomEncounter(context)) {
-      state.chatter.push(state.allies.length ? "battleAllies" : "battleAlone");
+      state.chatter.push(state.allies.some(optionalAlly) ? "battleAllies" : "battleAlone");
     }
   }
 }

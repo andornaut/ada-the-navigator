@@ -378,7 +378,7 @@ export interface GalaxyProgress {
   /** The third disk's memory finished on the Needle flight. */
   needleMemoryRead?: boolean;
   phantom?: PhantomProgress;
-  /** At least one repeatable activity completed here, for this galaxy's finale ally. */
+  /** At least one repeatable activity completed here, for this galaxy's quest ally, if it has one. */
   activityCompleted?: boolean;
   /** The last station job completed in this galaxy. Missing legacy history stays unknown. */
   lastCompletedStationJob?: JobType;

@@ -445,7 +445,7 @@ describe("collections and helping", () => {
 
   it("counts landmarks and projects toward their own catalogs", () => {
     expect(ACHIEVEMENT_TOTALS).toEqual({
-      allies: 19,
+      allies: 17,
       landmarks: Object.fromEntries(
         GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites(galaxy).length]),
       ),
@@ -764,7 +764,7 @@ describe("notices and persistence", () => {
     const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     const saved = JSON.parse(old.save()) as GameSave;
     saved.achievements.activities = 80;
-    saved.achievements.allies = ["not-in-roster"];
+    saved.achievements.allies = ["not-in-roster", "marlo", "pip"];
     saved.achievements.unlocked = ["grandfathered", "project:greenhouseRing", "communityBuilder"];
     for (const galaxy of [4, 5] as const) {
       Object.assign(saved.progress[galaxy], {
@@ -778,7 +778,7 @@ describe("notices and persistence", () => {
         saved.progress[galaxy].donated[project.id] = project.cost;
       }
     }
-    for (const galaxy of [1, 2, 3, 4] as const) {
+    for (const galaxy of [1, 3, 4, 5] as const) {
       saved.progress[galaxy].activityCompleted = true;
     }
     expect(restoreSave(saved)).not.toBeNull();
@@ -800,18 +800,18 @@ describe("notices and persistence", () => {
       "project:greenhouseRing",
     ]);
     expect(model.achievements.some(({ id }) => id.startsWith("project:"))).toBe(false);
-    expect(view(model, "Friends Everywhere").progress).toEqual({ have: 18, need: 19 });
+    expect(view(model, "Friends Everywhere").progress).toEqual({ have: 16, need: 17 });
     expect(model.state.achievements.activities).toBe(80);
     const silentlyRestored = model.save();
     model.startGalaxy(1);
     model.step(0.05, idle);
     expect(model.achievementNotice).toBeUndefined();
     const last = relaunch(CONTENT, silentlyRestored);
-    last.state.progress[5].activityCompleted = true;
+    last.state.progress[2].activityCompleted = true;
     last.recordAchievement({ id: "courierRun", kind: "activityCompleted" });
     expect(view(last, "Friends Everywhere").unlocked).toBe(true);
     last.recordAchievement({ id: "courierRun", kind: "activityCompleted" });
-    expect(last.state.achievements.allies.filter((id) => id === "pip")).toHaveLength(1);
+    expect(last.state.achievements.allies.filter((id) => id === "mica")).toHaveLength(1);
     last.restart();
     expect(view(last, "Friends Everywhere").unlocked).toBe(true);
     expect(last.state.achievements.activities).toBe(82);

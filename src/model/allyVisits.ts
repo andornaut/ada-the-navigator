@@ -22,7 +22,7 @@ import {
   rotatePhantomAllies,
   whaleAlly,
 } from "./phantom/allies/index.ts";
-import { phantomAllyRoster, type PhantomAllySpec } from "./phantomAllyRoster.ts";
+import { type PhantomAllySpec, projectAllySpec } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
 import type { FlightState, GameState } from "./types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "./world/index.ts";
@@ -47,11 +47,8 @@ function visitorSpec(
   galaxy: GalaxyNumber,
   { ally, id }: CommunityProject,
 ): PhantomAllySpec {
-  const [spec] = phantomAllyRoster(
-    [{ activityCompleted: false, galaxy, projects: [{ ally, project: id }] }],
-    radius,
-  );
-  return { ...spec!, ...(spec!.behavior === "whale" ? { song: true } : {}) };
+  const spec = projectAllySpec(radius, galaxy, { ally, project: id });
+  return { ...spec, ...(spec.behavior === "whale" ? { song: true } : {}) };
 }
 
 /** Records that a project's ally flies with Ada now, last in the order that visits follow. */

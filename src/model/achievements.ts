@@ -17,7 +17,7 @@ import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import { exploredPercent } from "./explored.ts";
 import { defeatedHostileStationSites } from "./hostileStations/index.ts";
 import { landmarkSites } from "./landmarks.ts";
-import { campaignAllyRoster, FINALE_ALLY_IDS } from "./phantomAllyRoster.ts";
+import { campaignAllyRoster, FINALE_ALLY_IDS, optionalAlly } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
 import type { FlightState, GameState } from "./types.ts";
@@ -327,7 +327,7 @@ export function recordCampaignAchievementFacts(
       addOnce(achievements.projects, id);
     }
   }
-  for (const { id } of campaignAllyRoster(progress, 0)) {
+  for (const { id } of campaignAllyRoster(progress, 0).filter(optionalAlly)) {
     addOnce(achievements.allies, id);
   }
 }

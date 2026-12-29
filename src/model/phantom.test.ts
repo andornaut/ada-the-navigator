@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { encounterTable, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "../data/enemyCatalog.ts";
 import { FLAGSHIP_SURRENDER_HP } from "../data/enemyIdentity.ts";
-import { PHANTOM_DESTINATIONS, PHANTOM_FINALE_CHATTER, PHANTOM_TUNING } from "../data/phantom.ts";
+import {
+  PHANTOM_COPY,
+  PHANTOM_DESTINATIONS,
+  PHANTOM_FINALE_CHATTER,
+  PHANTOM_TUNING,
+} from "../data/phantom.ts";
+import { gameplayDoc } from "../testing/markdownTable.ts";
 import * as enemyAi from "./ai/index.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
 import { hit } from "./flight/hitResolution.ts";
@@ -443,7 +449,10 @@ describe("Phantom allies", () => {
       [1, 2, 3, 4, 5].map((galaxy) => ({
         activityCompleted: true,
         galaxy: galaxy as 1 | 2 | 3 | 4 | 5,
-        projects: [{ ally: "escort", project: "friend" }],
+        projects: [
+          { ally: "escort", project: "friend" },
+          { ally: "escort", project: "other" },
+        ],
       })),
       21,
     );
@@ -468,37 +477,50 @@ describe("Phantom allies", () => {
         x: player.x - PHANTOM_TUNING.whaleFollow,
         y: player.y,
       });
-      expect(
-        allies.every(({ jumpAge, velocity }) => jumpAge === 0 && !velocity.x && !velocity.y),
-      ).toBe(true);
+      expect(allies.every(({ velocity }) => !velocity.x && !velocity.y)).toBe(true);
+      const arrived = allies.filter(({ jumpAge }) => jumpAge === 0).map(({ id }) => id);
       // Hold a separate target-free flight to compare the existing idle step against the entry.
       expect(
         stepPhantomAllies(CONTENT.tuning.physics, 0.1, { ...context.flight, objects: [] }, allies),
       ).toEqual([]);
       expect(allies.map(({ x, y }) => ({ x, y }))).toEqual(positions);
-      return allies.map(({ id }) => id);
+      return arrived;
     }
 
     const first = checkEntry();
+    expect(first).toHaveLength(8);
+    expect(first).toEqual(expect.arrayContaining(["marlo", "pip"]));
     disable(context, state(context).enemyIds);
     afterStepPhantom(withAllies);
     expect(state(context).wave).toBe(2);
-    expect(checkEntry()).not.toEqual(first);
+    // Marlo flies on without a jump, and seven who have not flown yet replace the others.
+    const second = checkEntry();
+    expect(second).toHaveLength(7);
+    expect(second.filter((id) => first.includes(id))).toEqual([]);
+    expect(state(context).departures?.map(({ id }) => id)).toEqual(
+      first.filter((id) => id !== "marlo"),
+    );
   });
   it("retains only bounded departure effects through the published jump duration, including after completion", () => {
     const context = fixture();
-    const roster = phantomAllyRoster([{ activityCompleted: true, galaxy: 1, projects: [] }], 21);
+    // Two full groups, so that every ally of the first jumps out.
+    const roster = Array.from({ length: 16 }, (_, index) => ({
+      behavior: "escort" as const,
+      galaxy: 1 as const,
+      id: index ? `project:1:friend${index}` : "clover",
+      radius: 21,
+    }));
     const withAllies = { ...context, allies: roster };
     freeSettlements(withAllies);
     context.flight.player = { ...state(context).waypoint };
     beforeStepPhantom(withAllies);
-    expect(state(context).allies).toHaveLength(1);
     const ally = state(context).allies[0]!;
     ally.facing = { x: 0.6, y: -0.8 };
     const departure = { age: 0, id: "clover", x: ally.x, y: ally.y };
     disable(context, state(context).enemyIds);
     afterStepPhantom(withAllies);
-    expect(state(context).departures).toEqual([{ ...departure, facing: { x: 0.6, y: -0.8 } }]);
+    expect(state(context).departures).toHaveLength(8);
+    expect(state(context).departures![0]).toEqual({ ...departure, facing: { x: 0.6, y: -0.8 } });
     expect(state(context).departures?.[0]?.facing).not.toBe(ally.facing);
     expect(validPhantomFlight(state(context))).toBe(true);
     expect(validPhantomFlight({ ...state(context), departures: [departure] })).toBe(true);
@@ -510,10 +532,10 @@ describe("Phantom allies", () => {
     ).toBe(false);
     context.progress.questComplete = true;
     beforeStepPhantom(withAllies, 0.5);
-    expect(state(context).departures).toHaveLength(1);
+    expect(state(context).departures).toHaveLength(8);
     beforeStepPhantom(withAllies, 0.5);
     expect(state(context).departures).toEqual([]);
-    expect(state(context).allies).toHaveLength(1);
+    expect(state(context).allies).toHaveLength(8);
   });
   it("uses only explicit completed activities and funded projects, and rotates every eligible ally", () => {
     const roster = phantomAllyRoster(
@@ -535,12 +557,31 @@ describe("Phantom allies", () => {
         player: { x: 0, y: 0 },
       });
       expect(active).toHaveLength(8);
+      expect(active.some(({ id }) => id === "marlo")).toBe(true);
       active.forEach((ally) => seen.add(ally.id));
     }
     expect(seen.size).toBe(roster.length);
-    expect(phantomAllyRoster([{ activityCompleted: false, galaxy: 1, projects: [] }], 21)).toEqual(
-      [],
-    );
+  });
+  it.each([
+    { allies: ["marlo", "pip"], chatter: "battleAlone", completed: false },
+    { allies: ["marlo", "pip", "clover"], chatter: "battleAllies", completed: true },
+  ])("brings $allies and plays $chatter", ({ allies, chatter, completed }) => {
+    const context = fixture();
+    const galaxies = ([1, 3, 5] as const).map((galaxy) => ({
+      activityCompleted: completed && galaxy === 1,
+      galaxy,
+      projects: [],
+    }));
+    const withAllies = { ...context, allies: phantomAllyRoster(galaxies, 21) };
+    freeSettlements(withAllies);
+    context.flight.player = { ...state(context).waypoint };
+    beforeStepPhantom(withAllies);
+    expect(state(context).allies.map(({ id }) => id)).toEqual(allies);
+    expect(state(context).chatter).toEqual([chatter]);
+    const copy = gameplayDoc("player-copy.md").replaceAll(/\s+/gu, " ");
+    for (const { text } of PHANTOM_COPY[chatter]!.lines) {
+      expect(copy).toContain(`"${text}"`);
+    }
   });
   it("keeps drawn escort footprints apart and turns all slots with Ada", () => {
     const roster = Array.from({ length: 8 }, (_, i) => ({

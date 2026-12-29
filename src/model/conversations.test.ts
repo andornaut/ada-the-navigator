@@ -12,7 +12,7 @@ import {
 } from "../data/conversations.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
 import { visualNoticeTiming } from "../data/noticeTiming.ts";
-import { PHANTOM_SURRENDER_CHATTER } from "../data/phantom.ts";
+import { PHANTOM_COPY, PHANTOM_SURRENDER_CHATTER } from "../data/phantom.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -381,6 +381,30 @@ describe("Phantom flight chatter", () => {
         talk.skip();
       }
       expect(pending).toEqual([]);
+    },
+  );
+
+  it.each(["battleAllies", "battleAlone"] as const)(
+    "ends every line of %s before an early flagship attack speaks",
+    (approach) => {
+      const { talk } = director(6);
+      const heard: string[] = [];
+      talk.queuePhantomChatter([approach]);
+      for (let step = 0; step < lineSteps(30); step++) {
+        if (step === lineSteps(2)) {
+          talk.queuePhantomChatter(["flagshipAttack"]);
+        }
+        run(talk, 0.05);
+        const text = talk.showing?.line.text;
+        if (text && heard.at(-1) !== text) {
+          heard.push(text);
+        }
+      }
+      expect(heard.slice(0, 5)).toEqual(
+        [...PHANTOM_COPY[approach]!.lines, PHANTOM_COPY["flagshipAttack"]!.lines[0]!].map(
+          ({ text }) => text,
+        ),
+      );
     },
   );
 });

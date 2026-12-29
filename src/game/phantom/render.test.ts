@@ -264,6 +264,25 @@ describe("project ally visits", () => {
       "adult-1-0",
     ]);
   });
+
+  it("loads every heading of Marlo ahead of a finale without a project", () => {
+    const phantom = visitScene(3, {});
+    Object.assign(phantom.model.state, {
+      flight: { galaxy: 6 },
+      progress: { 6: { questComplete: false } },
+    });
+    phantom.whaleArt = undefined;
+    loadProjectAllies(phantom);
+    Object.assign(phantom, {
+      whaleArt: { kinds: new Map([["whale", { frames: [["whale-0-0"], ["whale-1-0"]] }]]) },
+    });
+    loadProjectAllies(phantom);
+    loadProjectAllies(phantom);
+    expect(calls.whaleTexture.mock.calls.map(([, frame]) => frame)).toEqual([
+      "whale-0-0",
+      "whale-1-0",
+    ]);
+  });
 });
 
 describe("Phantom song rendering", () => {
@@ -279,7 +298,7 @@ describe("Phantom song rendering", () => {
           },
         ],
         21,
-      );
+      ).filter(({ behavior }) => behavior === "whale");
       const player = { x: 40, y: 80 };
       const allies = rotatePhantomAllies(roster, 0, { facing: { x: 0, y: -1 }, player });
       const marlo = allies.find(({ id }) => id === "marlo")!;

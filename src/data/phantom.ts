@@ -120,6 +120,12 @@ const PHANTOM_FIRST_HARDPOINT_LINE = {
 const flagshipMemory = PREMISE.holodisk.memories[5]!;
 const memorySentenceEnd = flagshipMemory.lastIndexOf(". ") + 1;
 
+/** How Pip and Marlo, who always come, end the arrival of Ada's allies. */
+const STORY_FRIENDS_ARRIVE = [
+  line("pip", "We came as fast as we could! Well, as fast as was safe."),
+  line("marlo", "You cleared the way for me, Ada. Now let us help you."),
+];
+
 export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   aftermath: {
     lines: [
@@ -157,10 +163,16 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
     lines: [
       line("astra", "That's his flagship. And Ada, look."),
       line("ada", "Everyone came!", "happy"),
+      ...STORY_FRIENDS_ARRIVE,
     ],
   },
+  /** With only Marlo and Pip. Saved flights hold this id. */
   battleAlone: {
-    lines: [line("astra", "That's his flagship. It's just us."), line("ada", "We can do this.")],
+    lines: [
+      line("astra", "That's his flagship. And Ada, look."),
+      line("ada", "Marlo! Pip! You came!", "happy"),
+      ...STORY_FRIENDS_ARRIVE,
+    ],
   },
   flagshipAttack: {
     lines: [

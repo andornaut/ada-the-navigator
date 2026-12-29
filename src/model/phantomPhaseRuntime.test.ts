@@ -2,8 +2,9 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
+import { galaxyProjects } from "../data/projects.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
@@ -26,7 +27,15 @@ function launched(withAlly = false) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   if (withAlly) {
-    model.state.progress[1].activityCompleted = true;
+    // Every ally, so that the first group makes way for the next.
+    for (const galaxy of ROUTE) {
+      const progress = model.state.progress[galaxy];
+      progress.activityCompleted = true;
+      progress.resolved = true;
+      for (const { cost, id } of galaxyProjects(galaxy)) {
+        progress.donated[id] = cost;
+      }
+    }
   }
   model.state.progress[6].opened = true;
   model.startGalaxy(6);
@@ -102,6 +111,27 @@ it("saves the actual departing ally heading and restores older departures withou
   expect(restoreSave(model.save())?.flight?.phantom?.departures).toEqual(state.departures);
   delete current.facing;
   expect(restoreSave(model.save())?.flight?.phantom?.departures).toEqual(state.departures);
+});
+
+it("brings Marlo and Pip to flights saved before the battle and inside it without them", () => {
+  const input = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+  const ids = (model: GameModel) => model.state.flight!.phantom!.allies.map(({ id }) => id);
+  const before = launched();
+  freeSettlements(before);
+  const saved = relaunch(CONTENT, before.save());
+  const flight = saved.state.flight!;
+  flight.player = { ...flight.phantom!.waypoint };
+  saved.step(0.001, input);
+  expect(ids(saved)).toEqual(["marlo", "pip"]);
+
+  Object.assign(flight.phantom!, { allies: [], chatter: ["battleAlone"] });
+  expect(restoreSave(saved.save())).not.toBeNull();
+  const inside = relaunch(CONTENT, saved.save());
+  expect(ids(inside)).toEqual([]);
+  defeatPrimary(inside, inside.state.flight!.phantom!.enemyIds);
+  inside.step(0.001, input);
+  expect(inside.state.flight!.phantom!.wave).toBe(2);
+  expect(ids(inside)).toEqual(["marlo", "pip"]);
 });
 
 it("transfers the real batches after hull defeat and clears a fixed-waypoint obstruction", () => {

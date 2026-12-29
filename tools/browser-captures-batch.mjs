@@ -1054,7 +1054,7 @@ export function batchCaptures(ctx) {
   }
 
   // Friendly craft and whales: Whirlpool's Marlo and the whale family, Cartwheel's blocking
-  // pilot, and Phantom's allies in three turns of eight, the last with the finale whale pair.
+  // pilot, and Phantom's allies in three turns of eight, each with Marlo.
   async function craft() {
     await inTurn(["whale", "family"], async (id) => {
       const model = destinationModel(3, id, { screen: { x: -40, y: -40 } });

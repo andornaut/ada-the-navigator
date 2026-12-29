@@ -60,6 +60,26 @@ function readAllyArt(scene: ObjectsContext): PhantomAllyArt | undefined {
 /** What each scene has asked for: a galaxy's funded allies, or all of them. */
 const alliesAsked = new WeakMap<object, { readonly all: boolean; readonly progress: object }>();
 
+/** Requests the still frame of every heading of a whale ally, and returns whether it can. */
+function loadWhaleAlly(scene: ObjectsContext, id: string): boolean {
+  const whale = scene.whaleArt?.kinds.get(phantomWhaleKind({ id }));
+  for (const [frame] of whale?.frames ?? []) {
+    whaleTexture(scene, frame!);
+  }
+  return whale !== undefined;
+}
+
+/** Loads Marlo ahead of the finale, which he always joins; Phantom's other craft load with it. */
+function loadMarlo(scene: ObjectsContext, progress: { readonly questComplete: boolean }): void {
+  if (
+    !progress.questComplete &&
+    alliesAsked.get(scene)?.progress !== progress &&
+    loadWhaleAlly(scene, "marlo")
+  ) {
+    alliesAsked.set(scene, { all: true, progress });
+  }
+}
+
 /**
  * Loads the art of the project allies who can fly with Ada in the flight's galaxy: those whose
  * projects are funded and, while she is docked, those she could fund there. It waits for the
@@ -67,10 +87,14 @@ const alliesAsked = new WeakMap<object, { readonly all: boolean; readonly progre
  */
 export function loadProjectAllies(scene: ObjectsContext): void {
   const { docked, flight, progress } = scene.model.state;
-  if (!flight || flight.galaxy === 6 || (!flight.allyVisit && scene.load.isLoading())) {
+  if (!flight || (!flight.allyVisit && scene.load.isLoading())) {
     return;
   }
   const { galaxy } = flight;
+  if (galaxy === 6) {
+    loadMarlo(scene, progress[6]);
+    return;
+  }
   const all = docked !== null;
   const asked = alliesAsked.get(scene);
   if (asked?.progress === progress[galaxy] && (asked.all || !all)) {
@@ -87,11 +111,7 @@ export function loadProjectAllies(scene: ObjectsContext): void {
     }
     const id = projectAllyId(galaxy, project.id);
     if (whaleAlly(id)) {
-      const whale = scene.whaleArt?.kinds.get(phantomWhaleKind({ id }));
-      for (const [frame] of whale?.frames ?? []) {
-        whaleTexture(scene, frame!);
-      }
-      complete &&= whale !== undefined;
+      complete = loadWhaleAlly(scene, id) && complete;
       continue;
     }
     const craft = finaleAllyCraft(art, { galaxy, id });

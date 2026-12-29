@@ -78,6 +78,12 @@ and fight is in [flight and combat](flight-and-combat.md), and
   The flight holds them, so a save keeps them, and a save without them gains them at the next step
   of the fight (ada-0864, [Cartwheel allies](../../gameplay/ships.md#cartwheel-allies),
   [allies](../../src/model/cartwheel/allies/index.ts)).
+- Marlo and Pip join every finale; the other allies need their project or activity, and only those
+  count for Friends Everywhere. Marlo stays through every turn and the others rotate through seven
+  slots. An ally that stays flies on without a jump. A flight saved in the
+  battle without the two gains them at a later turn (ada-0886,
+  [Finale allies](../../gameplay/ships.md#finale-allies),
+  [roster](../../src/model/phantomAllyRoster.ts)).
 - A project's ally flies with Ada in its own galaxy on the same code, one at a time. It meets her
   once as she undocks, then may join when an ordinary group engages her: each group gets one roll,
   and one that engages while no visit can come is spent. Mica and Pip come only once a visiting ally
