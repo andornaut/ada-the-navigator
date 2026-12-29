@@ -69,7 +69,8 @@ the jobs.
   repair run between freed settlements after the finale. Neither changes the recorded story outcome
   (ada-0536, ada-0538, [repeatable activities](../../gameplay/quests.md#repeatable-activities)).
 - Scanning a job lead posts it on the board of the nearest station Ada has discovered. It does not
-  accept the job (ada-0369, [posted leads](../../gameplay/quests.md#posted-leads)).
+  accept the job. Ada can accept a rescue at its craft or on that board (ada-0369, ada-0917,
+  [posted leads](../../gameplay/quests.md#posted-leads)).
 - The Jobs page shows at most four rows, and an offer that does not fit waits on the board. A held
   job stays visible on every board of its galaxy, so Drop can always be reached (ada-0468,
   [job board](../../gameplay/quests.md#job-board)).

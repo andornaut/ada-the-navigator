@@ -1905,8 +1905,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   station, outpost and settlement actions, and Talk with friendly ships.
   Conversations with the attackers themselves (a captain or the flagship) and
   story beats are exempt. Tow attach, Scan and pickups stay available, because
-  they do not pause the fight. Back to title stays available. Ada must break
-  contact before she stops to talk.
+  they do not pause the fight. The [offer at a found
+  rescue](quests.md#posted-leads) is refused like Talk. Back to title
+  stays available. Ada must break contact before she stops to talk.
 - A refused press in flight or on the maps (Use, Dock, Travel here, Galaxies or
   a locked galaxy) keeps its control visible, gives the shared refusal feedback
   and answers at once in the speech box with Astra's line for its case from

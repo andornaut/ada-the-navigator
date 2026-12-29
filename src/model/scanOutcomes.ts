@@ -27,6 +27,8 @@ export interface ScanOutcome {
   readonly target: { readonly id: string; readonly name: string; readonly symbol: MapSymbol };
   readonly completions: readonly ScanCompletion[];
   readonly leadStation?: string;
+  /** Ada can take the posted lead at the scanned craft. */
+  readonly leadHere?: true;
   readonly actionLead?: ScanActionLead;
   /** What a first Scan got out of a wreck. */
   readonly wreckDrop?: Readonly<Drop>;

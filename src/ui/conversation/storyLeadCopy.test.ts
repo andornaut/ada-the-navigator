@@ -29,6 +29,7 @@ import {
 } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
+import { JOB_POOL } from "../../data/jobs.ts";
 import { SETTLER_GREETING } from "../../data/keepers.ts";
 import { LABELS } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
@@ -94,6 +95,7 @@ const STATION = widest([
 ]);
 const SCAN_LINES = [
   fill(LANDMARK_SCAN_COPY.outcomeLead, { station: STATION }),
+  fill(LANDMARK_SCAN_COPY.outcomeLeadHere, { station: STATION }),
   LANDMARK_SCAN_COPY.outcomePatrol,
   fill(LANDMARK_SCAN_COPY.outcomeQuest, {
     quest: fill(LABELS.surveyTitle, { landmark: LANDMARK }),
@@ -173,6 +175,9 @@ const CARDS: readonly CardCopy[] = [
         LABELS.activityPipChoice,
         LABELS.activitySalvager,
         LABELS.activityWorkshop,
+        ...Object.values(JOB_POOL).flatMap(({ craft }) =>
+          craft.map((item) => fill(LABELS.rescueOffer, { craft: item })),
+        ),
       ].map((text) => ({ text })),
     ],
   },

@@ -360,7 +360,7 @@ import {
   siteIndexesNear,
   type TargetSensing,
 } from "../targetSensing.ts";
-import { payoutDialogue, savedPayoutText } from "../taskDialogue.ts";
+import { payoutDialogue, RESCUE_LEAD_CONTEXT, savedPayoutText } from "../taskDialogue.ts";
 import type {
   Aboard,
   CourierApproach,
@@ -629,6 +629,12 @@ type ContextOffer =
       readonly scan: ScanTarget;
     }
   | { readonly action: UseAction; readonly id: string; readonly kind: "place" }
+  | {
+      readonly action: "tow";
+      readonly id: string;
+      readonly kind: "rescueLead";
+      readonly lead: JobOffer;
+    }
   | { readonly action: "scan" | "use"; readonly id: string; readonly kind: "hint" }
   | {
       readonly action: "scan" | "use";
@@ -640,9 +646,9 @@ const NO_OFFER: ContextOffer = { kind: "none" };
 const GO_HOME_OFFER: ContextOffer = { action: "home", kind: "home" };
 /**
  * Whether Use stops to talk, which danger refuses (rules.md "Flight and combat"): Dock, Talk,
- * Deliver or Deposit at a place, a hand-off, a delivery or a closed card reopened. A story
- * object's own Use (a holodisk, a course gate, a beacon to mend) is a story beat; Tow attach,
- * Scan, guidance and Quest details do not pause the fight.
+ * Deliver or Deposit at a place, a hand-off, a delivery, a found rescue's offer or a closed
+ * card reopened. A story object's own Use (a holodisk, a course gate, a beacon to mend) is a story
+ * beat; Tow attach, Scan, guidance and Quest details do not pause the fight.
  */
 function opensConversation(offer: ContextOffer): boolean {
   switch (offer.kind) {
@@ -650,6 +656,7 @@ function opensConversation(offer: ContextOffer): boolean {
       return offer.action !== "use";
     case "reopen":
     case "rescueDelivery":
+    case "rescueLead":
       return true;
     case "job":
       return offer.action === "deliver";
@@ -2236,7 +2243,7 @@ export class GameModel {
     const readOffer = () => {
       const offer = this.contextOffer();
       const id =
-        offer.action === "tow"
+        offer.kind === "job" && offer.action === "tow"
           ? this.rescueCraftId()
           : offer.kind === "reopen"
             ? this.suspendedInteraction?.place
@@ -3207,7 +3214,59 @@ export class GameModel {
       return { action: "scan", id: scan.id, kind: "scan", scan };
     }
     const action = id === undefined ? undefined : this.availablePlaceAction(id);
-    return id === undefined || action === undefined ? NO_OFFER : { action, id, kind: "place" };
+    if (id !== undefined && action !== undefined) {
+      return { action, id, kind: "place" };
+    }
+    const lead = this.rescueLeadInRange();
+    return lead
+      ? { action: "tow", id: lead.id.slice("lead:".length), kind: "rescueLead", lead }
+      : NO_OFFER;
+  }
+
+  /** The untaken posted rescue whose stranded craft Ada can take on here (quests.md "Posted leads"). */
+  private rescueLeadInRange(): JobOffer | undefined {
+    const f = this.state.flight;
+    const boards = f && this.state.jobs.boards[f.galaxy];
+    if (!boards || this.screen !== "space" || this.state.dialogue || this.state.docked) {
+      return undefined;
+    }
+    const world = flightWorldContext(f);
+    return Object.values(boards)
+      .flat()
+      .find(
+        (offer) =>
+          offer.type === "rescue" &&
+          isPostedLead(offer) &&
+          offer.id !== this.held?.id &&
+          worldDistance(world, offer.target, f.player) <= JOB_TUNING.tow.attach,
+      );
+  }
+  /** The found rescue's offer: Accept takes it and starts the tow, or refuses while Ada is busy. */
+  private offerRescueLead(lead: JobOffer): void {
+    const busy = this.state.tasks[this.state.selectedGalaxy];
+    this.state.dialogue = {
+      choices: [
+        { id: "take", label: this.label("jobAccept"), ...(busy ? { refused: true } : {}) },
+        { id: "skip", label: this.label("activitySkip") },
+      ],
+      context: `${RESCUE_LEAD_CONTEXT}${lead.id}`,
+      presentation: { category: "job" },
+      text: [
+        fill(this.label("rescueOffer"), { craft: lead.item }),
+        fill(this.label("jobReward"), { amount: lead.reward }),
+      ].join("\n\n"),
+      title: SPEAKERS.astra.name,
+    };
+  }
+  /** Accepts the found rescue from its issuer's board and attaches the tow line. */
+  private takeRescueLead(id: string): void {
+    this.state.dialogue = null;
+    const f = this.state.flight;
+    const lead = this.rescueLeadInRange();
+    if (f && lead?.id === id && acceptJob(f.galaxy, lead.station, id, this.state) === "accepted") {
+      this.trackAccepted(f);
+      this.useJob(undefined);
+    }
   }
 
   private availablePlaceAction(id: string): UseAction | undefined {
@@ -3509,7 +3568,7 @@ export class GameModel {
     }
     const { action } = offer;
     const targetId =
-      action === "tow"
+      offer.kind === "job" && action === "tow"
         ? this.rescueCraftId()
         : offer.kind === "reopen"
           ? this.suspendedInteraction?.place
@@ -3807,6 +3866,7 @@ export class GameModel {
     leadStation?: string,
     wreckDrop?: Drop,
     chartAcquired?: true,
+    leadHere?: true,
   ): void {
     if (!site) {
       return;
@@ -3825,6 +3885,7 @@ export class GameModel {
       ...(chartAcquired ? { chartAcquired } : {}),
       completions,
       galaxy: flight.galaxy,
+      ...(leadHere ? { leadHere } : {}),
       ...(leadStation === undefined ? {} : { leadStation }),
       source,
       target: {
@@ -6444,6 +6505,9 @@ export class GameModel {
           this.usePlace(flight, offer.id, offer.action);
         });
         return;
+      case "rescueLead":
+        this.offerRescueLead(offer.lead);
+        return;
       case "guidance":
         if (offer.action === "scan" && this.notices.noticeRank === "refusal") {
           this.dismissNotice();
@@ -6485,6 +6549,7 @@ export class GameModel {
     const site = sites?.[scan.id];
     if (sites && site !== undefined) {
       let leadStation: string | undefined;
+      let leadHere: true | undefined;
       if (typeof site !== "boolean" && (site.kind === "rescue" || site.kind === "search")) {
         const stations = discoveredJobStations(this.current, flight);
         const lead = explorationOffer(
@@ -6501,6 +6566,7 @@ export class GameModel {
         }
         postExplorationLead(flight.galaxy, this.state, lead);
         leadStation = this.placeLabelIn(flight.galaxy, lead.station);
+        leadHere = lead.type === "rescue" && !this.state.tasks[flight.galaxy] ? true : undefined;
       }
       const wreck = explorationSites(this.current, flight).some(
         ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
@@ -6526,6 +6592,8 @@ export class GameModel {
         scan,
         leadStation,
         recovered,
+        undefined,
+        leadHere,
       );
       return;
     }
@@ -8123,7 +8191,11 @@ export class GameModel {
     }
     if (selected.refused) {
       const busy = this.state.tasks[this.state.selectedGalaxy];
-      if (busy && dialogue.context.startsWith("activity:")) {
+      if (
+        busy &&
+        (dialogue.context.startsWith("activity:") ||
+          dialogue.context.startsWith(RESCUE_LEAD_CONTEXT))
+      ) {
         this.notices.refuse(
           this.label(busy.kind === "job" ? "jobBusy" : "activityBusy"),
           "reading",
@@ -8199,6 +8271,10 @@ export class GameModel {
     }
     if (dialogue.context === "activity:courier" && (id === "scout" || id === "escort")) {
       this.takeActivity(ANDROMEDA_PLACES.pip, id);
+      return;
+    }
+    if (dialogue.context.startsWith(RESCUE_LEAD_CONTEXT) && id === "take") {
+      this.takeRescueLead(dialogue.context.slice(RESCUE_LEAD_CONTEXT.length));
       return;
     }
     const offered = /^activity:(.+)$/.exec(dialogue.context);

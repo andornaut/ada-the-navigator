@@ -1226,6 +1226,10 @@ Tow attaches at once and shows the "Tow attached" lines in the
 [job dialogue](quests.md#player-strings). It keeps its existing attach and rescue
 outcome.
 
+At an untaken [rescue lead](quests.md#posted-leads)'s craft, Tow first asks
+`rescueOffer` with the reward, Accept and Not now. Accept leads to the "Tow
+attached" lines.
+
 ### Ore Deposit: PARTY Astra
 
 - Astra: "We've deposited the ore at the hub. Even a small load counts."
@@ -2007,14 +2011,15 @@ visitors. Welcome!"
 
 Runtime strings are in `src/data/landmarkScanCopy.ts`.
 
-| Key                 | Exact copy                                      | Token source                                       |
-| ------------------- | ----------------------------------------------- | -------------------------------------------------- |
-| `outcomeScan`       | `Scan complete: {target}.`                      | `ScanOutcome.target.name`                          |
-| `outcomeRemembered` | `We've already scanned {target}.`               | `ScanOutcome.target.name`                          |
-| `outcomeTask`       | `Task complete: {task}.`                        | `ScanCompletion.task.text`, only for kind `task`   |
-| `outcomeQuest`      | `Quest complete: {quest}.`                      | `ScanCompletion.quest.name`, only for kind `quest` |
-| `outcomeLead`       | `There's a job waiting at {station}.`           | The posted lead's issuing station display name     |
-| `outcomePatrol`     | `Drones are patrolling nearby. Give them room.` | None                                               |
+| Key                 | Exact copy                                          | Token source                                          |
+| ------------------- | --------------------------------------------------- | ----------------------------------------------------- |
+| `outcomeScan`       | `Scan complete: {target}.`                          | `ScanOutcome.target.name`                             |
+| `outcomeRemembered` | `We've already scanned {target}.`                   | `ScanOutcome.target.name`                             |
+| `outcomeTask`       | `Task complete: {task}.`                            | `ScanCompletion.task.text`, only for kind `task`      |
+| `outcomeQuest`      | `Quest complete: {quest}.`                          | `ScanCompletion.quest.name`, only for kind `quest`    |
+| `outcomeLead`       | `There's a job waiting at {station}.`               | The posted lead's issuing station display name        |
+| `outcomeLeadHere`   | `We can take this job here, or later at {station}.` | The posted rescue lead's issuing station display name |
+| `outcomePatrol`     | `Drones are patrolling nearby. Give them room.`     | None                                                  |
 
 Astra receives one dialogue receipt per actual outcome. Select exactly one intro
 from source `scan` or `remembered`, using the wreck recovery receipt below
@@ -2026,7 +2031,9 @@ completion only, never a synthetic task completion.
 
 A Scan that posts an [exploration lead](quests.md#posted-leads) appends
 `outcomeLead` after the intro. It names the station whose board now holds the
-job and claims no acceptance or reward.
+job and claims no acceptance or reward. For a rescue while the galaxy's task
+slot is empty, it appends `outcomeLeadHere` instead, because Ada can accept that
+job at the craft.
 
 A Scan that neither recovers a wreck nor posts a lead appends `outcomePatrol`
 after the intro when an identified drone patrol is within the known-target

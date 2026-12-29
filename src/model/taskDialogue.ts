@@ -6,6 +6,9 @@ import { sentence } from "./sentence.ts";
 import { fill } from "./shop.ts";
 import type { DialogueState } from "./types.ts";
 
+/** Starts the card context of a rescue offered at its craft, before the job's id. */
+export const RESCUE_LEAD_CONTEXT = "rescueLead:";
+
 type MarkedText = Exclude<DialogueText, string>;
 type Values = Readonly<Record<string, string | number>>;
 
@@ -89,6 +92,18 @@ function namedCargo(
   return { end: start + phrase.length, icon: "cargo", start };
 }
 
+/** The reward icon of an offer whose text ends with its reward on a line of its own. */
+function quotedReward(text: string): readonly DialogueInlineIcon[] | undefined {
+  const offset = text.lastIndexOf("\n\n") + 2;
+  return offset < 2
+    ? undefined
+    : savedPayoutText(CONTENT.labels.jobReward, text.slice(offset))?.icons.map((span) => ({
+        ...span,
+        end: span.end + offset,
+        start: span.start + offset,
+      }));
+}
+
 function deliveryActivityText(
   galaxy: number,
   context: string,
@@ -137,19 +152,11 @@ function deliveryActivityText(
     icons = item ? [item] : [];
   }
   if (!active) {
-    const offset = divider + 2;
-    const quote = savedPayoutText(CONTENT.labels.jobReward, text.slice(offset));
+    const quote = quotedReward(text);
     if (!quote) {
       return undefined;
     }
-    icons = [
-      ...icons,
-      ...quote.icons.map(({ end, icon, start }) => ({
-        end: end + offset,
-        icon,
-        start: start + offset,
-      })),
-    ];
+    icons = [...icons, ...quote];
   }
   return icons.length ? { icons, text } : undefined;
 }
@@ -159,6 +166,10 @@ export function taskPanelInlineText(
   galaxy: number,
   panel: Pick<DialogueState, "context" | "text">,
 ): MarkedText | undefined {
+  if (panel.context.startsWith(RESCUE_LEAD_CONTEXT)) {
+    const icons = quotedReward(panel.text);
+    return icons && { icons, text: panel.text };
+  }
   return panel.context === "deliver"
     ? savedPayoutText(CONTENT.labels.jobComplete, panel.text)
     : deliveryActivityText(galaxy, panel.context, panel.text);

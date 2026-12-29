@@ -420,6 +420,7 @@ export const LABELS = {
   requiresWeapon: "Requires {weapon}",
   rescueAbout: "Tow to safety.",
   rescueAstraThanks: "We brought {craft} to safety.",
+  rescueOffer: "Want to tow {craft} to safety? Any station we know will do.",
   rescueSeedPodThanks: "You brought {craft} back! We can get planting.",
   rescueThanks: "Thanks for bringing {craft} to safety.",
   rescueTitle: "Tow {craft} to safety",

@@ -19,7 +19,9 @@ export function scanOutcomeLines(outcome: ScanOutcome): readonly ConversationLin
         : LANDMARK_SCAN_COPY.outcomeScan;
   const lead =
     outcome.leadStation !== undefined
-      ? fill(LANDMARK_SCAN_COPY.outcomeLead, { station: outcome.leadStation })
+      ? fill(LANDMARK_SCAN_COPY[outcome.leadHere ? "outcomeLeadHere" : "outcomeLead"], {
+          station: outcome.leadStation,
+        })
       : outcome.actionLead?.kind === "patrol"
         ? LANDMARK_SCAN_COPY.outcomePatrol
         : undefined;

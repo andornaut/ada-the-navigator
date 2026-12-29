@@ -802,6 +802,68 @@ it("admits a far rescue after Continue and places its craft at the scanned lead"
   expect(restored.tow).toEqual({ x: site.x, y: site.y });
 });
 
+/** A far rescue Ada has just scanned, still beside its craft, out of danger. */
+function scannedFarRescue(busy = false) {
+  const { issuer, restored, resumed, site } = admittedFarRescue();
+  const target = { id: "", x: site.x + 5_000, y: site.y };
+  const other = { id: "job:900", item: "a seed pod", reward: 50, rewardIsFinal: true as const };
+  if (busy) {
+    resumed.state.tasks[1] = { ...other, kind: "job", station: issuer.id, target, type: "rescue" };
+  }
+  restored.player = { x: site.x + 100, y: site.y };
+  restored.dangerFor = 0;
+  resumed.interact();
+  const [offer] = resumed.state.jobs.boards[1]![issuer.id]!;
+  const receipt = scanOutcomeLines(resumed.drainScanOutcomes()[0]!).at(-1)!.text;
+  return { issuer, model: resumed, offer: offer!, receipt, site };
+}
+
+it("takes a scanned rescue at its craft across Continue, and Drop returns it to its board", () => {
+  const { issuer, model: scanned, offer, receipt, site } = scannedFarRescue();
+  expect(receipt).toMatch(/^We can take this job here, or later at .+\.$/u);
+  // The lead is on the board alone, as an earlier save holds it.
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, scanned.save());
+  model.continueGame();
+  expect(model.useTarget).toEqual({ action: "tow", id: site.id });
+  model.interact();
+  expect(model.state.dialogue?.text).toContain(`${offer.reward} Stardust`);
+  expect(model.state.tasks[1]).toBeUndefined();
+  model.choose("skip");
+  expect(model.state.tasks[1]).toBeUndefined();
+  model.interact();
+
+  const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+  resumed.continueGame();
+  resumed.choose("take");
+  const flight = resumed.state.flight!;
+  expect(resumed.state.tasks[1]).toEqual({ ...offer, kind: "job" });
+  expect(flight.tow).toEqual({ x: site.x, y: site.y });
+  expect(resumed.state.dialogue?.context).toBe("tow");
+  resumed.choose("continue");
+  expect(resumed.contextAction).not.toBe("tow");
+
+  resumed.state.docked = issuer.id;
+  const row = () => resumed.jobBoard().filter(({ id }) => id === offer.id);
+  expect(row()).toMatchObject([{ state: "held" }]);
+  expect(resumed.dropJob()).toBe(true);
+  expect(row()).toMatchObject([{ reward: offer.reward, state: "offer" }]);
+  resumed.state.docked = null;
+  expect(flight.tow ?? null).toBeNull();
+  expect(resumed.useTarget).toEqual({ action: "tow", id: site.id });
+});
+
+it("refuses a found rescue while another job is held and leaves it on its board", () => {
+  const { issuer, model, offer, receipt } = scannedFarRescue(true);
+  expect(receipt).toMatch(/^There's a job waiting at /u);
+  const held = structuredClone(model.state.tasks[1]);
+  model.interact();
+  model.choose("take");
+  expect(model.state.notice).toBe(CONTENT.labels.jobBusy);
+  expect(model.state.tasks[1]).toEqual(held);
+  expect(model.state.flight!.tow ?? null).toBeNull();
+  expect(model.state.jobs.boards[1]![issuer.id]).toContainEqual(offer);
+});
+
 it("posts a saved rescue at its admitted site after a heavy enters clearance range", () => {
   const { closer, issuer, restored, resumed, site, world } = admittedFarRescue();
   const id = `lead:${site.id}`;

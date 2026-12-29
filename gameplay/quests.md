@@ -462,7 +462,8 @@ Projects entry. If neither a wreck recovery nor a job lead applies and an
 existing known patrol is nearby, point to its known area and say “Drones are
 patrolling nearby. Give them room.” Use only the normal known-target range.
 Drop the cue when the patrol is no longer there. Other sites keep their
-ordinary scan receipt. Scan exposes no hidden target and accepts no job.
+ordinary scan receipt. Scan exposes no hidden target and accepts no job; a
+rescue lead's craft then offers [its job on the spot](#posted-leads).
 
 ### Site kinds
 
@@ -485,8 +486,9 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
   station Ada has discovered nearest the site, by wrapped
   distance, when she scans it. Astra's scan receipt names that station.
 - Scanning never accepts the job. Ada docks at the issuer and accepts it on the
-  board into the galaxy's one optional task slot. Accept, the busy refusals,
-  Drop, completion, payment and the lore line follow [Station jobs](#station-jobs).
+  board into the galaxy's one optional task slot, or accepts a rescue at its
+  craft. Accept, the busy refusals, Drop, completion, payment and the lore line
+  follow [Station jobs](#station-jobs).
 - A posted lead shows on its board beyond the ordinary offers, with the
   title and the galaxy's reward of its job type. A board holds at most one
   untaken lead; a newer lead for that board replaces it. An untaken lead stays
@@ -496,6 +498,13 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
 - A rescue lead's stranded craft waits at the lead site, not at the rescue
   distance from the issuer. Tow handling and completion at any known station or
   outpost are unchanged.
+- While a rescue lead is untaken, Use (Tow) within the attach range of its craft
+  opens a conversation card from Astra (`rescueOffer`): "Want to tow {craft} to
+  safety? Any station we know will do." It shows the reward, Accept and Not now.
+  Accept takes the job from the issuer's board and attaches the tow line at
+  once. Not now leaves the job on the board, and Use offers it again. While the task slot is taken, Accept gives the board's busy refusal.
+  Danger refuses the card, as it does Talk. A lead in an earlier save works the
+  same way.
 - A lost-item lead's search area lies at the search distance from the issuer, as
   for a Search job on the board. When placing the lead and again on Scan, use the first of
   the seeded candidates at least the minimum heavy distance from every frigate,
@@ -1101,7 +1110,8 @@ hold applies.
 
 ### Repeat Scan and Use guidance
 
-An eligible scanned point still offers Scan within Talk range. Astra
+An eligible scanned point still offers Scan within Talk range, except that an
+untaken rescue lead's craft offers [Tow](#posted-leads) first. Astra
 acknowledges the completed scan and gives the applicable live guidance. An
 unsold chart keeps its station-sale instruction. Other scanned points give
 the linked task's next step when available, then the current job or story
