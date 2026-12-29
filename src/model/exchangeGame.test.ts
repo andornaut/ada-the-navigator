@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { MINING_CONTRACT_REWARD } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -127,6 +128,6 @@ describe("confirmed station ore Exchange", () => {
     expect(model.state.progress[2].deposited).toBe(before);
     expect(model.state.tasks[2]).toBeUndefined();
     expect(flight.cargo).toBe(0);
-    expect(model.state.economy.stardust).toBe(afterPurchase + 100);
+    expect(model.state.economy.stardust).toBe(afterPurchase + MINING_CONTRACT_REWARD);
   });
 });

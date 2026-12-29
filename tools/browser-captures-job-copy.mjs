@@ -28,10 +28,16 @@ const [
   { flightStationContext, settlementsNear, worldStationsNear },
   { landmarkSites },
   { JOB_POOL, JOB_REWARDS, JOB_TUNING },
-  { ACTIVITIES, DOCK_REPAIR_REWARD, MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS },
+  {
+    ACTIVITIES,
+    DOCK_REPAIR_REWARD,
+    MINING_CONTRACT_REWARD,
+    MINING_CONTRACT_SHIPMENT,
+    SUPPLY_ITEMS,
+  },
   { PHANTOM_DESTINATIONS },
   { deliveryDestination },
-  { GALAXY_ID },
+  { GALAXY_ID, ROUTE_POSITION },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -150,7 +156,7 @@ function copyBoard(galaxy, model, issuer, sites) {
       ...delivery,
       item,
       // The range's widest amount, for copy fit.
-      reward: JOB_REWARDS[galaxy][long ? "deliveryLong" : "deliveryShort"][1],
+      reward: JOB_REWARDS[ROUTE_POSITION[galaxy]][long ? "deliveryLong" : "deliveryShort"][1],
       target: { id: target.id, x: target.x, y: target.y },
     });
   }
@@ -201,7 +207,7 @@ function heldActivities(galaxy, model, issuer, sites) {
         id: activity.id,
         kind: "activity",
         place,
-        reward: JOB_REWARDS[galaxy].deliveryShort[1],
+        reward: JOB_REWARDS[ROUTE_POSITION[galaxy]].deliveryShort[1],
         rewardIsFinal: true,
         target: { id: target.id, x: target.x, y: target.y },
       },
@@ -213,7 +219,7 @@ function heldActivities(galaxy, model, issuer, sites) {
         id: activity.id,
         kind: "activity",
         place: "hub",
-        reward: MINING_CONTRACT_SHIPMENT,
+        reward: MINING_CONTRACT_REWARD,
         rewardIsFinal: true,
         shipmentOre: MINING_CONTRACT_SHIPMENT,
       },

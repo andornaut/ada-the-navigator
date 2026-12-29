@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../data/activities.ts";
+import {
+  MINING_CONTRACT_REWARD,
+  MINING_CONTRACT_SHIPMENT,
+  SUPPLY_ITEMS,
+} from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TYPES } from "../data/jobs.ts";
@@ -366,14 +370,14 @@ describe("accepted optional task facts", () => {
       id: "miningContract",
       kind: "activity",
       place: "hub",
-      reward: MINING_CONTRACT_SHIPMENT,
+      reward: MINING_CONTRACT_REWARD,
       rewardIsFinal: true,
       shipmentOre: MINING_CONTRACT_SHIPMENT,
     } as const;
     const view = questDetails(context(2), snapshot(model, task)).jobDetails!;
     expect(view.progress).toBe(`7/${MINING_CONTRACT_SHIPMENT}`);
     expect(view.description).toBe(`Deliver ${MINING_CONTRACT_SHIPMENT} ore in one load.`);
-    expect(view.reward).toBe(`${MINING_CONTRACT_SHIPMENT} Stardust`);
+    expect(view.reward).toBe(`${MINING_CONTRACT_REWARD} Stardust`);
   });
 
   it("changes the calf step only with actual following state", () => {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_REWARDS } from "../data/jobs.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { inRewardRange } from "../data/questRewards.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -71,8 +72,9 @@ describe("saved quest reward boundaries", () => {
     [3, "guideCalf", "family", 150],
     [4, "threadNeedle", "elderLoom", 110],
     [5, "courierRun", "pip", 180],
+    [6, "dockRepairRun", PHANTOM_DESTINATIONS[0]!, 125],
   ] as const)(
-    "keeps galaxy %i's accepted activity quote valid through save and completion",
+    "keeps galaxy %i's accepted activity quote, below the current reward, valid through save and completion",
     (galaxy, id, place, reward) => {
       const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       game.state.tasks[galaxy] = {
@@ -84,6 +86,9 @@ describe("saved quest reward boundaries", () => {
         ...(id === "miningContract" ? { shipmentOre: reward } : {}),
         ...(id === "threadNeedle" ? { lit: 0 } : {}),
         ...(id === "guideCalf" || id === "courierRun" ? { start: { x: 100, y: 100 } } : {}),
+        ...(id === "dockRepairRun"
+          ? { carrying: true, target: { id: PHANTOM_DESTINATIONS[1]!, x: 1000, y: 0 } }
+          : {}),
         ...(id === "courierRun"
           ? {
               courier: { patrolSpawned: false, position: { x: 100, y: 100 } },

@@ -3777,15 +3777,15 @@ try {
       "Continue resumes it; the galaxy map's Earth lands on Ada's room page, whose Menu holds " +
       "Achievements, Settings and Back to title above Close, closing on Escape and its X",
   );
-  // A held mining contract: one shipment of MINING_CONTRACT_SHIPMENT ore, one Stardust per ore.
-  const { MINING_CONTRACT_SHIPMENT } = await import(
+  // A held mining contract: one shipment of MINING_CONTRACT_SHIPMENT ore.
+  const { MINING_CONTRACT_REWARD, MINING_CONTRACT_SHIPMENT } = await import(
     new URL("../src/data/activities.ts", import.meta.url)
   );
   const miningContract = {
     id: "miningContract",
     kind: "activity",
     place: "hub",
-    reward: MINING_CONTRACT_SHIPMENT,
+    reward: MINING_CONTRACT_REWARD,
     rewardIsFinal: true,
     shipmentOre: MINING_CONTRACT_SHIPMENT,
   };

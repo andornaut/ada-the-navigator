@@ -675,8 +675,8 @@ describe("mounted Needle interactions", () => {
       expect(model.state.economy.stardust).toBe(reward);
       expect(model.state.notice).toBe(
         run === "clean"
-          ? "Job complete: +110 Stardust Clean run! Every ring on the first try."
-          : "Job complete: +110 Stardust",
+          ? "Job complete: +220 Stardust Clean run! Every ring on the first try."
+          : "Job complete: +220 Stardust",
       );
       expect(model.state.progress[4].needle).toEqual(story);
       expect(marker()).toBeUndefined();

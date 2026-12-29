@@ -4,7 +4,7 @@ import { byPosition } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
-import { drawReward, inRewardRange } from "../data/questRewards.ts";
+import { drawReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { namesSavedStation, settlementById, type StationSite } from "./stations/index.ts";
@@ -293,36 +293,19 @@ function validCourier(value: Record<string, unknown>): boolean {
   );
 }
 
+/** An accepted activity keeps its quoted reward and shipment, whatever the current ones are. */
 function validActivityReward(
-  galaxy: GalaxyNumber,
   activity: ActivityDefinition,
-  value: Record<string, unknown>,
+  { reward, rewardIsFinal, shipmentOre }: Record<string, unknown>,
 ): boolean {
-  const { reward, rewardIsFinal, shipmentOre } = value;
-  if (rewardIsFinal !== true) {
-    return false;
-  }
-  if (activity.id === "miningContract") {
-    return (
-      typeof shipmentOre === "number" &&
-      Number.isSafeInteger(shipmentOre) &&
-      shipmentOre > 0 &&
-      shipmentOre === reward
-    );
-  }
-  if (shipmentOre !== undefined) {
-    return false;
-  }
-  if (activity.id === "supplyRun") {
-    const current = byPosition(JOB_REWARDS, galaxy);
-    return [current.deliveryShort, current.deliveryLong].some(
-      (range) => range !== undefined && inRewardRange(range, reward),
-    );
-  }
-  return reward === activity.reward;
+  return (
+    rewardIsFinal === true &&
+    positiveInteger(reward) &&
+    (activity.id === "miningContract" ? positiveInteger(shipmentOre) : shipmentOre === undefined)
+  );
 }
 
-/** Whether a saved activity is the galaxy's, offered by one of its places, with its reward. */
+/** Whether a saved activity is the galaxy's, offered by one of its places, with a final reward. */
 export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknown>): boolean {
   const activity = ACTIVITIES[galaxy];
   return (
@@ -330,7 +313,7 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
     value.id === activity.id &&
     typeof value.place === "string" &&
     Object.hasOwn(activity.places, value.place) &&
-    validActivityReward(galaxy, activity, value) &&
+    validActivityReward(activity, value) &&
     (activity.id === "supplyRun"
       ? vector(value.target) &&
         namesSavedStation(ECONOMY, galaxy, String((value.target as JobTarget).id))
@@ -360,6 +343,9 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
     (activity.id === "courierRun" ? validCourier(value) : value.courier === undefined)
   );
 }
+
+const positiveInteger = (value: unknown): boolean =>
+  Number.isSafeInteger(value) && Number(value) > 0;
 
 const vector = (value: unknown): boolean =>
   typeof value === "object" &&

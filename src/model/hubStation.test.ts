@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { MINING_CONTRACT_REWARD } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -189,7 +190,7 @@ describe("the mining hub as a station", () => {
       detail: "Deliver 100 ore in one load.",
       id: "miningContract",
       kind: "activity",
-      reward: 100,
+      reward: MINING_CONTRACT_REWARD,
       state: "offer",
       title: "Mining contract",
       type: "activity",

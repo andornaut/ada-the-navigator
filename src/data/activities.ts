@@ -21,10 +21,13 @@ export interface ActivityDefinition {
   readonly reward?: number;
 }
 
-/** Each Cartwheel contract requires a single shipment and pays one Stardust per ore. */
+/** The ore in the single shipment each Cartwheel contract requires. */
 export const MINING_CONTRACT_SHIPMENT = 100;
 
-export const DOCK_REPAIR_REWARD = 125;
+/** At most what the shipment's ore costs in Trade, so buying ore for contracts earns nothing. */
+export const MINING_CONTRACT_REWARD = 200;
+
+export const DOCK_REPAIR_REWARD = 250;
 
 /** Each galaxy's repeatable activity. */
 export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinition>>> = {
@@ -44,28 +47,28 @@ export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinitio
     name: "Mining contract",
     // The hub is a station: its board offers the contract, with no Talk line.
     places: { hub: "" },
-    reward: MINING_CONTRACT_SHIPMENT,
+    reward: MINING_CONTRACT_REWARD,
   },
   3: {
     goal: "calfGoal",
     id: "guideCalf",
     name: "Guide a calf",
     places: { family: "activityFamily" },
-    reward: 150,
+    reward: 225,
   },
   4: {
     goal: "needleGoal",
     id: "threadNeedle",
     name: "Thread the needle",
     places: { elderLoom: "activityLoom" },
-    reward: 110,
+    reward: 220,
   },
   5: {
     goal: "courierGoal",
     id: "courierRun",
     name: "Courier run",
     places: { pip: "activityPip" },
-    reward: 180,
+    reward: 270,
   },
   6: {
     goal: "dockRepairGoal",

@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ACTIVITIES, CALF } from "../data/activities.ts";
+import {
+  ACTIVITIES,
+  CALF,
+  MINING_CONTRACT_REWARD,
+  MINING_CONTRACT_SHIPMENT,
+} from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS, lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { EXCHANGE_RATES } from "../data/exchange.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { inRewardRange } from "../data/questRewards.ts";
@@ -26,6 +32,7 @@ import {
 import { calfRouteMidpoint, calfStart, crossesCurrent } from "./calf.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { inCurrent, pointOnCurrent, worldCurrentsNear, worldFlowAt } from "./currents.ts";
+import { quoteExchange } from "./exchange.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -336,20 +343,29 @@ describe("repeatable activities", () => {
   });
 
   it("pays the approved rewards across the repeatable activities", () => {
-    expect(ACTIVITIES[3]?.reward).toBe(150);
-    expect(ACTIVITIES[2]?.reward).toBe(100);
+    expect(ACTIVITIES[3]?.reward).toBe(225);
+    expect(ACTIVITIES[2]?.reward).toBe(200);
     expect(ACTIVITIES[1]?.reward).toBeUndefined();
     expect(ACTIVITIES[4]).toMatchObject({
       id: "threadNeedle",
       places: { elderLoom: "activityLoom" },
-      reward: 110,
+      reward: 220,
     });
     expect(ACTIVITIES[5]).toMatchObject({
       id: "courierRun",
       places: { pip: "activityPip" },
-      reward: 180,
+      reward: 270,
     });
-    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 125 });
+    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 250 });
+  });
+
+  it("pays at most what the mining contract's ore costs in Trade", () => {
+    const quote = quoteExchange(
+      EXCHANGE_RATES,
+      { ore: 0, stardust: 10000 },
+      { amount: MINING_CONTRACT_SHIPMENT, direction: "buy" },
+    );
+    expect(quote.kind === "quote" && MINING_CONTRACT_REWARD <= quote.totalPrice).toBe(true);
   });
 
   it.each(OFFERS)(
@@ -599,7 +615,7 @@ describe("repeatable activities", () => {
       expect(rows[0]).toMatchObject({
         detail: "Deliver 100 ore in one load.",
         kind: "activity",
-        reward: 100,
+        reward: 200,
         state: "held",
         title: "Mining contract",
       });
@@ -732,14 +748,14 @@ describe("repeatable activities", () => {
       id: "miningContract",
       kind: "activity",
       place: "hub",
-      reward: 100,
+      reward: 200,
       rewardIsFinal: true,
       shipmentOre: 100,
     });
     expect(model.jobObjective).toBe("Deliver ore to the hub: 99 of 100 aboard");
     expect(model.contextAction).toBe("dock");
     model.interact();
-    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", reward: 100, state: "held" });
+    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", reward: 200, state: "held" });
     expect(flight.cargo).toBe(99);
     model.undock();
     flight.cargo = 137;
@@ -747,28 +763,28 @@ describe("repeatable activities", () => {
     const resumed = relaunch(CONTENT, model.save());
     const before = resumed.state.economy.stardust;
     expect(resumed.quests.find(({ id }) => id.includes("miningContract"))?.line.reward).toBe(
-      "100 Stardust",
+      "200 Stardust",
     );
     expect(resumed.contextAction).toBe("deposit");
     resumed.interact();
     expect(resumed.state.flight?.cargo).toBe(37);
     expect(resumed.state.tasks[2]).toBeUndefined();
     expect(resumed.state.progress[2].deposited).toBe(story);
-    expect(resumed.state.economy.stardust).toBe(before + 100);
-    expect(resumed.state.notice).toBe("Job complete: +100 Stardust");
+    expect(resumed.state.economy.stardust).toBe(before + 200);
+    expect(resumed.state.notice).toBe("Job complete: +200 Stardust");
     expect(resumed.contextAction).toBe("dock");
     resumed.interact();
-    expect(resumed.state.economy.stardust).toBe(before + 100);
+    expect(resumed.state.economy.stardust).toBe(before + 200);
     expect(resumed.jobBoard()[0]).toMatchObject({
       id: "miningContract",
-      reward: 100,
+      reward: 200,
       state: "offer",
     });
     expect(resumed.acceptJob("miningContract")).toBe("accepted");
     expect(resumed.state.flight?.cargo).toBe(37);
 
     const next = relaunch(CONTENT, resumed.save());
-    expect(next.state.economy.stardust).toBe(before + 100);
+    expect(next.state.economy.stardust).toBe(before + 200);
     expect(next.state.tasks[2]).toEqual(resumed.state.tasks[2]);
   });
 
@@ -969,7 +985,9 @@ describe("repeatable activities", () => {
     for (const bad of [
       { ...held, id: "supplyRun" },
       { ...held, place: "growers" },
-      { ...held, reward: 50 },
+      { ...held, reward: 0 },
+      { ...held, reward: 50.5 },
+      { ...held, shipmentOre: 0 },
       without("rewardIsFinal"),
       without("shipmentOre"),
       { ...held, carrying: true },
@@ -1123,15 +1141,15 @@ describe("Guide a calf", () => {
     flight.player = { x: flight.calf!.x + CALF.release + 10, y: flight.calf!.y };
     model.step(0.05, idle);
     expect(flight.calf!.following).toBe(false);
-    // Home with the family completes the guide, paying 150 with the notice alone.
+    // Home with the family completes the guide, paying 225 with the notice alone.
     const before = model.state.economy.stardust;
     Object.assign(flight.calf!, { x: family.x + CALF.home - 1, y: family.y });
     model.step(0.05, idle);
     expect(model.state.tasks[3]).toBeUndefined();
     expect(flight.calf).toBeUndefined();
     expect(model.calfAway).toBe(false);
-    expect(model.state.economy.stardust).toBe(before + 150);
-    expect(model.state.notice).toBe("Job complete: +150 Stardust");
+    expect(model.state.economy.stardust).toBe(before + 225);
+    expect(model.state.notice).toBe("Job complete: +225 Stardust");
   });
 
   it("drifts the waiting calf with the currents of the flight's chart", () => {
