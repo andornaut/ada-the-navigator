@@ -4,7 +4,7 @@ import { MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../../data/activities.ts
 import { CONTENT } from "../../data/content.ts";
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
-import { JOB_POOL } from "../../data/jobs.ts";
+import { JOB_POOL, LANDMARK_TUNING } from "../../data/jobs.ts";
 import { labelKey } from "../../data/labels.ts";
 import { TYPE } from "../../data/layout.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
@@ -13,7 +13,7 @@ import { galaxyProjects } from "../../data/projects.ts";
 import { GALAXIES } from "../../data/storybook.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../../model/campaignState.ts";
-import { landmarkLabel, landmarkSites } from "../../model/landmarks.ts";
+import { landmarkLabel, placeLandmarks } from "../../model/landmarks.ts";
 import { canonicalPoiName } from "../../model/poiNames.ts";
 import { fill } from "../../model/shop.ts";
 import { stationDisplayName } from "../../model/stations/index.ts";
@@ -47,7 +47,9 @@ const places = (galaxy: GalaxyNumber) => [
 ];
 const settlements = PHANTOM_DESTINATIONS.map((id) => label(id));
 const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
-  landmarkSites({}, galaxy).map((site) => landmarkLabel(label, site)),
+  placeLandmarks({ layoutSeed: 1 }, LANDMARK_TUNING.count.own.max, galaxy).map((site) =>
+    landmarkLabel(label, site),
+  ),
 );
 const cells = Array.from({ length: 2 * CELL_REACH + 1 }, (_, index) => index - CELL_REACH);
 /** Every grid station's display name, each once. */
@@ -68,7 +70,7 @@ const supplyRuns = Object.entries(SUPPLY_ITEMS).flatMap(([source, item]) =>
     source: canonicalPoiName(CONTENT, {}, 1, source) ?? source,
   })),
 );
-const chartCount = Math.max(...GALAXY_NUMBERS.map((galaxy) => landmarkSites({}, galaxy).length));
+const chartCount = LANDMARK_TUNING.count.own.max;
 
 /** The width model sums character advances, so the widest independent fields bound a template. */
 const GENERATED: readonly (readonly [string, string])[] = [
