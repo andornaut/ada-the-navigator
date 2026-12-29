@@ -806,7 +806,7 @@ from the start, and more that come in one to three waves.
 | Crossbow                  |             3 |   2 at 50% |        None |       None |
 | Broad Wing                |             3 |   1 at 75% |    1 at 50% |   1 at 25% |
 | Outrigger Carrier         |             3 |   2 at 75% |    2 at 50% |       None |
-| Admiral Archie's flagship |             4 |   3 at 75% |    3 at 50% |   3 at 25% |
+| Admiral Archie's flagship |             3 |   2 at 75% |    2 at 50% |   2 at 25% |
 
 Each wave cell gives its ships and its hull share: the share of the boss's full hull
 at which it is due.
