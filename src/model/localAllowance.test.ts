@@ -37,11 +37,11 @@ const station = (id: string): SpaceObject => ({
 });
 
 it("applies a single two-slot allowance without changing geographic caps or stacking sources", () => {
-  expect(stage.localCap).toBe(6);
+  expect(stage.localCap).toBe(5);
   const capital = ship("capital", "capital");
   const stations = [station("hostile-a"), station("hostile-b")];
-  expect(worldLocalCap({}, policy, stage, 10, point, false, [])).toBe(6);
-  expect(worldLocalCap({}, policy, stage, 10, point, false, [capital])).toBe(8);
+  expect(worldLocalCap({}, policy, stage, 10, point, false, [])).toBe(5);
+  expect(worldLocalCap({}, policy, stage, 10, point, false, [capital])).toBe(7);
   expect(
     worldLocalCap(
       { hostileStationIds: new Set(stations.map((station) => station.id)) },
@@ -52,8 +52,8 @@ it("applies a single two-slot allowance without changing geographic caps or stac
       true,
       [capital, ...stations],
     ),
-  ).toBe(8);
-  expect(stage.localCap).toBe(6);
+  ).toBe(7);
+  expect(stage.localCap).toBe(5);
 });
 
 const fighters = (count: number) =>
@@ -107,15 +107,15 @@ it("reports the first population refusal in encounter and hostile station admiss
   expect(
     worldHostileStationPopulationRefusal(registered, policy, narrow, fighters(8), point, station),
   ).toBe("local-cap");
-  // Defenders take no slot and no archetype: the body fills the last of the 6 + 2 slots.
-  expect(worldFitsHostileStation(registered, policy, stage, fighters(7), point, station)).toBe(
+  // Defenders take no slot and no archetype: the body fills the last of the 5 + 2 slots.
+  expect(worldFitsHostileStation(registered, policy, stage, fighters(6), point, station)).toBe(
     true,
   );
 });
 
 it("shares spawn and engagement budgets around capitals and explicit hostile stations", () => {
   for (const qualifying of ["capital", "hostileStation", "friendlyStation"] as const) {
-    const old = Array.from({ length: 6 }, (_, index) => ship(`old:${index}`));
+    const old = Array.from({ length: 5 }, (_, index) => ship(`old:${index}`));
     if (qualifying === "capital") {
       old[0] = ship("capital", "capital");
     }
@@ -191,15 +191,15 @@ it("uses the existing inclusive neighbourhood boundary and shortest wrapping dis
   const capital = ship("capital", "capital");
   const boundary = policy.localRadius * 2 + reach + capital.radius;
   capital.x = boundary;
-  expect(worldLocalCap({}, policy, stage, reach, point, false, [capital])).toBe(8);
+  expect(worldLocalCap({}, policy, stage, reach, point, false, [capital])).toBe(7);
   capital.x++;
-  expect(worldLocalCap({}, policy, stage, reach, point, false, [capital])).toBe(6);
+  expect(worldLocalCap({}, policy, stage, reach, point, false, [capital])).toBe(5);
   const centre = { x: GALAXY_SIDE / 2 - 10, y: 0 };
   capital.x = -GALAXY_SIDE / 2 + 10;
   expect(
     worldLocalCap({ worldSide: GALAXY_SIDE }, policy, stage, reach, centre, false, [capital]),
-  ).toBe(8);
-  expect(worldLocalCap({}, policy, stage, reach, centre, false, [capital])).toBe(6);
+  ).toBe(7);
+  expect(worldLocalCap({}, policy, stage, reach, centre, false, [capital])).toBe(5);
 });
 
 it("does not grant a frigate an allowance or use destroyed and salvaged capitals", () => {
@@ -214,8 +214,8 @@ it("does not grant a frigate an allowance or use destroyed and salvaged capitals
   };
   const capital = ship("capital", "capital");
   capital.enemy!.salvaged = true;
-  expect(worldLocalCap({}, policy, stage, 10, point, false, [frigate, capital])).toBe(6);
+  expect(worldLocalCap({}, policy, stage, 10, point, false, [frigate, capital])).toBe(5);
   capital.enemy!.salvaged = false;
   capital.hp = 0;
-  expect(worldLocalCap({}, policy, stage, 10, point, false, [capital])).toBe(6);
+  expect(worldLocalCap({}, policy, stage, 10, point, false, [capital])).toBe(5);
 });

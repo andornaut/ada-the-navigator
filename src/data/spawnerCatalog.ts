@@ -90,14 +90,14 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(2, 4, [5, 6, 7]),
+    stages: laterStages(2, 4, [4, 5, 6]),
   },
   // Whirlpool
   3: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 110,
-    stages: laterStages(3, 2, [2, 3, 4]),
+    stages: laterStages(3, 2, [3, 4, 5]),
   },
   // Needle
   4: {
@@ -111,7 +111,7 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(5, 3, [3, 4, 5]),
+    stages: laterStages(5, 3, [4, 5, 6]),
   },
   // Phantom
   6: {

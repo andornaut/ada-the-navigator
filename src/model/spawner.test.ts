@@ -59,10 +59,10 @@ describe("spawner admission", () => {
     const approved = [0, 15000, 35000] as const;
     const caps = {
       1: [2, 3, 4],
-      2: [5, 6, 7],
-      3: [2, 3, 4],
+      2: [4, 5, 6],
+      3: [3, 4, 5],
       4: [3, 4, 5],
-      5: [3, 4, 5],
+      5: [4, 5, 6],
       6: [5, 6, 7],
     };
     for (const galaxy of GALAXY_NUMBERS) {
