@@ -353,9 +353,9 @@ Heavies:
 |        1 |             60 |               2 |             90 |               4 |                   75 |               Absent |
 |        2 |             65 |               2 |            105 |               4 |                   85 |               Absent |
 |        3 |             70 |               3 |            120 |               6 |                   95 |               Absent |
-|        4 |             75 |               3 |            135 |               6 |                  105 |                  200 |
-|        5 |             80 |               4 |            150 |               6 |                  115 |                  225 |
-|        6 |             85 |               4 |            165 |               6 |                  125 |                  250 |
+|        4 |             75 |               3 |            135 |               6 |                  105 |                  160 |
+|        5 |             80 |               4 |            150 |               6 |                  115 |                  170 |
+|        6 |             85 |               4 |            165 |               6 |                  125 |                  180 |
 
 - Small-craft columns are hull HP. Group sizes are each roster's exact
   ranges, with no route-position bonus. Aim is the galaxy's enemy aiming skill and Volley error the
