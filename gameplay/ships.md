@@ -440,6 +440,13 @@ ally aims at its target instead of Ada:
 
 ### Enemy weapons
 
+**No one-off weapon changes.** A weapon works the same on every ship that carries it. Its
+damage, blast, speed, reach, interval and warning come from the weapon, the galaxy's
+equipped level and the shared multipliers, never from the ship: no boss, flagship, station
+or escort has weapon values of its own. Tune a weapon for every ship at once, or tune a
+fight through its loadout, hull HP, escorts, waves, aim or movement, or through Ada's
+shield and gear.
+
 Every enemy, including swarms, escorts, heavies, hostile stations and the
 flagship, and every [ally](#finale-allies) that fires, uses its galaxy's equipped
 weapon level for all six shared weapons (table below). The Charged Lance, Ring burst
