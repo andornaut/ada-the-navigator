@@ -531,21 +531,18 @@ const LOADOUT: Readonly<Record<string, string>> = {
   port: "heavyMissile",
   spine: "laser",
   starboard: "laser",
-  "stern-left": "scattershot",
-  "stern-right": "scattershot",
   "weapon-left": "chargedLance",
   "weapon-rear-left": "scattershot",
   "weapon-rear-right": "scattershot",
   "weapon-right": "scattershot",
 };
+/** A loadout for every flagship mount from the tops its art file carries. */
 const FLAGSHIP_LOADOUT = {
   "claw-left": "multiLaser",
   "claw-right": "chargedLance",
-  "stern-left": "scattershot",
-  "stern-right": "scattershot",
   "weapon-left": "chargedLance",
-  "weapon-rear-left": "multiLaser",
-  "weapon-rear-right": "multiLaser",
+  "weapon-rear-left": "scattershot",
+  "weapon-rear-right": "scattershot",
   "weapon-right": "multiLaser",
 };
 const pose = (
@@ -654,7 +651,7 @@ describe("composed heavies", () => {
     const flagship = build(assets, (name) => (name === "archie" ? layout : layouts[name])).get(
       "archie",
     )!;
-    const loadout = { ...FLAGSHIP_LOADOUT, "stern-left": "mineLayer" };
+    const loadout = { ...FLAGSHIP_LOADOUT, "weapon-rear-left": "mineLayer" };
     for (const heading of [0, 5, 12]) {
       const sprites = composeEnemy(
         flagship,
@@ -666,11 +663,9 @@ describe("composed heavies", () => {
       expect(Object.fromEntries(archieHardpoints.fill.map((id) => [id, top(id)]))).toEqual({
         "claw-left": "enemy-archie-triple-top-9",
         "claw-right": "enemy-archie-lance-top-9",
-        "stern-left": `enemy-archie-triple-top-${(heading + 8) % 16}`,
-        "stern-right": "enemy-archie-spread-top-9",
         "weapon-left": "enemy-archie-lance-top-9",
-        "weapon-rear-left": "enemy-archie-triple-top-9",
-        "weapon-rear-right": "enemy-archie-triple-top-9",
+        "weapon-rear-left": `enemy-archie-triple-top-${(heading + 8) % 16}`,
+        "weapon-rear-right": "enemy-archie-spread-top-9",
         "weapon-right": "enemy-archie-triple-top-9",
       });
     }
@@ -709,7 +704,7 @@ describe("composed heavies", () => {
     );
     expect(turretMuzzles(capital, pose(["weapon-right"]), hull, "weapon-right")).toEqual([]);
     expect(turretMuzzles(capital, pose(), hull, "command")).toEqual([]);
-    // The claw's capped plate has no top, and the flagship's stern mount has its own.
+    // The claw's capped plate has no top, and the flagship's rear mount has its own.
     expect(turretMuzzles(capital, pose(), hull, "claw-left")).toEqual([]);
     const flagship = galaxy("archie");
     const spread = archieHardpoints.tops.spread[3]!.muzzles;
@@ -717,7 +712,7 @@ describe("composed heavies", () => {
       flagship,
       pose([], world(22.5 * 3), 6, FLAGSHIP_LOADOUT),
       flagship.frames[2]!,
-      "stern-right",
+      "weapon-rear-right",
     );
     expect(rear).toHaveLength(spread.length);
   });

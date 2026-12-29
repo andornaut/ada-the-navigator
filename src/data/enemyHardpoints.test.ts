@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import archieFile from "../../public/art/enemies/archie-hardpoints.json";
 import capitalFile from "../../public/art/enemies/fleetCapital-hardpoints.json";
 import frigateFile from "../../public/art/enemies/fleetFrigate-hardpoints.json";
 import exported from "../../tools/enemy-hardpoints.json";
+import { heavyRoster } from "../testing/heavyRoster.ts";
 import { enemyCatalog, type EnemyDefinition } from "./enemyCatalog.ts";
 import { exportHardpoints } from "./enemyHardpoints.ts";
 
@@ -17,6 +20,14 @@ interface ArtFile {
 const art: Record<"capital" | "frigate", ArtFile> = {
   capital: capitalFile as ArtFile,
   frigate: frigateFile as ArtFile,
+};
+
+/** The hardpoints file of a frigate or capital hull design; Archie's has no fleet name. */
+const hullFile = (assetKey: string): ArtFile => {
+  const file =
+    assetKey === "archie" ? assetKey : `fleet${assetKey[0]!.toUpperCase()}${assetKey.slice(1)}`;
+  const url = new URL(`../../public/art/enemies/${file}-hardpoints.json`, import.meta.url);
+  return JSON.parse(readFileSync(url, "utf8")) as ArtFile;
 };
 
 describe("hardpoint export for Art", () => {
@@ -49,7 +60,7 @@ describe("hardpoint export for Art", () => {
   );
 
   it.each(["frigate", "capital"] as const)(
-    "arms each %s mount where Art arms it at every tier, and Art draws a top for each weapon",
+    "arms each %s mount where Art arms it at every tier",
     (archetype) => {
       const file = art[archetype];
       const mounts = (enemyCatalog[archetype] as EnemyDefinition).mounts!;
@@ -65,23 +76,26 @@ describe("hardpoint export for Art", () => {
           );
         }
       });
-      // The core capital serves Hammer and the ordinary Sunflower loadouts.
-      const required =
-        archetype === "capital"
-          ? ["chargedLance", "laser", "rapidMissile", "scattershot"]
-          : ["laser", "heavyMissile"];
-      expect(Object.keys(file.weaponTops)).toEqual(expect.arrayContaining(required));
     },
   );
+
+  it("draws a top on each frigate's and capital's own hull for every turret weapon it carries", () => {
+    for (const { archetype, definition, name } of heavyRoster()) {
+      if (archetype !== "capital" && archetype !== "frigate") {
+        continue;
+      }
+      const { weaponTops } = hullFile(definition.assetKey ?? archetype);
+      for (const part of definition.hardpoints) {
+        if (part.kind === "weapon" && !part.fixed) {
+          expect(Object.keys(weaponTops), `${name} ${part.id}`).toContain(part.fire.weapon);
+        }
+      }
+    }
+  });
 
   it("gives Archie's capital the capital's mounts and tiers", () => {
     const archie = archieFile as ArtFile;
     expect(archie.fill).toEqual(art.capital.fill);
     expect(archie.tiers).toEqual(art.capital.tiers);
-    expect(archie.weaponTops).toEqual({
-      chargedLance: { aim: "target", top: "lance" },
-      multiLaser: { aim: "target", top: "triple" },
-      scattershot: { aim: "target", top: "spread" },
-    });
   });
 });
