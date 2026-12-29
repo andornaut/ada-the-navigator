@@ -227,7 +227,7 @@ const rockVoices = {
   small: ["smallRock", 0.0153],
 } as const satisfies Record<AsteroidSize, readonly [SteppedVoice, number]>;
 // art/flight-sound.md "Missile voice".
-const missileGains = { heavyMissile: 0.0406, rapidMissile: 0.0571 };
+const missileGains = { heavyMissile: 0.0201, rapidMissile: 0.00478 };
 // art/flight-sound.md "Missile explosion voice", in Hz and seconds: each missile's noise and gain,
 // its low tone, and the level of each side's.
 const explosionTone = (from: number, gain: number, decay: number, duration: number): Tone =>

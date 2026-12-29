@@ -1,7 +1,18 @@
 // The noise voices of art/flight-sound.md that hold -1 or 1 at random for one tick, rendered once
 // each because Web Audio has neither stepped noise nor a one-pole filter. Hz and seconds.
 
+/** A resonant band-pass whose centre glides exponentially between two frequencies. */
+interface GlidingBand {
+  readonly from: number;
+  readonly to: number;
+  /** The time constant of the glide. */
+  readonly glide: number;
+  readonly q: number;
+}
+
 interface SteppedNoise {
+  /** Comes before the one-pole filters. */
+  readonly band?: GlidingBand;
   readonly duration: number;
   readonly fadeIn: number;
   /** One-pole filters, in the order the noise passes them, before the high-pass. */
@@ -24,12 +35,20 @@ const rock = (duration: number, rate: number): SteppedNoise => ({
   volume: (at) => 1 - Math.floor((at / duration) * 15) / 15,
 });
 
-const missile = (duration: number, swell: number, decay: number): SteppedNoise => ({
+/** A whoosh: noise in a band that sweeps up as the missile flies off. */
+const missile = (
+  duration: number,
+  swell: number,
+  decay: number,
+  band: GlidingBand,
+): SteppedNoise => ({
+  band,
   duration,
   fadeIn: 0,
-  lowpass: [160, 420],
+  lowpass: [band.to * 2],
   ticks: (at) => at * 12000,
-  volume: (at) => (at < swell ? at / swell : Math.exp((swell - at) / decay)),
+  volume: (at) =>
+    at < swell ? Math.sin((Math.PI / 2) * (at / swell)) ** 2 : Math.exp((swell - at) / decay),
 });
 
 const hitNoise = (
@@ -62,14 +81,14 @@ const blast = (duration: number, from: number, to: number): SteppedNoise => {
 export const STEPPED_NOISES = {
   bigRock: rock(0.8, 1000),
   heavyExplosion: hitNoise(0.32, 3000, 0.07, 0.012, [300, 300]),
-  heavyMissile: missile(0.9, 0.08, 0.28),
+  heavyMissile: missile(0.95, 0.12, 0.3, { from: 110, glide: 0.43, q: 2, to: 330 }),
   largeBeat: blast(0.3, 5500, 300),
   largeBlast: blast(1.12, 5500, 300),
   mediumBeat: blast(0.3, 7000, 450),
   mediumBlast: blast(0.82, 7000, 450),
   mediumRock: rock(0.75, 1190),
   rapidExplosion: hitNoise(0.2, 3000, 0.045, 0.012, [300, 300]),
-  rapidMissile: missile(0.3, 0.03, 0.085),
+  rapidMissile: missile(0.34, 0.05, 0.1, { from: 420, glide: 0.15, q: 2.2, to: 1250 }),
   rockHit: hitNoise(0.11, 3500, 0.028, 0.01, [380, 380]),
   smallBlast: blast(0.54, 9000, 700),
   smallRock: rock(0.7, 1410),
@@ -93,7 +112,7 @@ export function whiteNoise(start = 1): () => number {
 export function steppedNoise(
   samples: Float32Array,
   sampleRate: number,
-  { duration, fadeIn, highpass, lowpass, ticks, volume }: SteppedNoise,
+  { band, duration, fadeIn, highpass, lowpass, ticks, volume }: SteppedNoise,
 ): (end: number) => void {
   const pole = (frequency: number) => ({
     level: 0,
@@ -102,6 +121,8 @@ export function steppedNoise(
   const poles = lowpass.map(pole);
   // A high-pass is what its low-pass leaves out.
   const removed = highpass === undefined ? undefined : pole(highpass);
+  // A state-variable filter, whose band output is the band-pass.
+  const swept = { band: 0, low: 0 };
   const next = whiteNoise();
   let tick = -1;
   let held = 0;
@@ -115,6 +136,13 @@ export function steppedNoise(
         held = next() < 0 ? -1 : 1;
       }
       let value = held * volume(at);
+      if (band) {
+        const centre = band.to + (band.from - band.to) * Math.exp(-at / band.glide);
+        const step = 2 * Math.sin((Math.PI * centre) / sampleRate);
+        swept.low += step * swept.band;
+        swept.band += step * (value - swept.low - swept.band / band.q);
+        value = swept.band;
+      }
       for (const stage of poles) {
         value = stage.level += stage.smoothing * (value - stage.level);
       }

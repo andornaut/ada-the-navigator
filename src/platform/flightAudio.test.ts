@@ -564,7 +564,7 @@ it("renders each rock size at its documented noise rate, length and level", () =
   }
 });
 
-it("plays the documented burn for a missile launch, Ada's and an enemy's alike", () => {
+it("plays the documented whoosh for a missile launch, Ada's and an enemy's alike", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Missile voice"), "Missile"));
   const sampleRate = 48000;
   const seconds = (cell: string) => parseFloat(cell) / 1000;
@@ -586,18 +586,27 @@ it("plays the documented burn for a missile launch, Ada's and an enemy's alike",
 
     const samples = new Float32Array(sampleRate * duration);
     renderSteppedNoise(samples, sampleRate, STEPPED_NOISES[weapon]);
-    // Undo both one-pole filters to read the noise that entered them, clear of the last fade.
-    const undo = (output: ArrayLike<number>, lowpass: number) => {
-      const smoothing = 1 - Math.exp((-2 * Math.PI * lowpass) / sampleRate);
-      return Array.from(output, (value, index) => {
-        const last = index ? output[index - 1]! : 0;
-        return (value - last) / smoothing + last;
-      });
-    };
-    const entered = undo(undo(samples, 420), 160);
+    // Undo the one-pole filter, then the sweeping band-pass, to read the noise that entered them,
+    // clear of the last fade.
+    const [from, to] = row.Sweep!.split(" to ").map(parseFloat) as [number, number];
+    const glide = seconds(row["Sweep time constant"]!);
+    const smoothing = 1 - Math.exp((-2 * Math.PI * to * 2) / sampleRate);
+    let band = 0;
+    let low = 0;
+    const entered = Array.from(samples, (value, index) => {
+      const last = index ? samples[index - 1]! : 0;
+      const passed = (value - last) / smoothing + last;
+      const centre = to + (from - to) * Math.exp(-index / sampleRate / glide);
+      const step = 2 * Math.sin((Math.PI * centre) / sampleRate);
+      low += step * band;
+      const input = (passed - band) / step + low + band / Number(row.Q);
+      band = passed;
+      return input;
+    });
     const swell = seconds(row.Swell!);
     const decay = seconds(row["Decay time constant"]!);
-    const volume = (at: number) => (at < swell ? at / swell : Math.exp((swell - at) / decay));
+    const volume = (at: number) =>
+      at < swell ? Math.sin((Math.PI / 2) * (at / swell)) ** 2 : Math.exp((swell - at) / decay);
     const shares = Array.from({ length: (duration - 0.01) * 12000 }, (_, tick) => {
       // Each value holds for four samples.
       const [first, last] = [4 * tick + 1, 4 * tick + 3].map(
