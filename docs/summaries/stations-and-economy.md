@@ -35,8 +35,8 @@ the jobs.
   (ada-0080, [economy](../../gameplay/economy.md)).
 - Paint costs more with each purchase, whichever scheme is chosen (ada-0080,
   [prices](../../gameplay/economy.md#prices)).
-- An upgrade level costs half as much again as the level before it, so only level 2 has its own price in the table
-  (ada-0523, [prices](../../gameplay/economy.md#prices)).
+- Each upgrade level adds half the level 2 price, so only level 2 has its own price in the table
+  (ada-0880, [prices](../../gameplay/economy.md#prices)).
 - Shops and upgrade drops share one set of weapons, equipment and highest levels for each galaxy.
   Ammunition packs drop for any weapon Ada owns (ada-0079,
   [shop stock](../../gameplay/economy.md#shop-stock)).

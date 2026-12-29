@@ -980,7 +980,6 @@ describe("optional saved fields", () => {
       "a played chart reminder",
       progress(1, { ...charts, chartSaleReminder: { played: true, remaining: 0 } }),
     ],
-    ["Cartwheel project pricing", progress(2, { cartwheelProjectPricing: { version: 1 } })],
   ])("restores %s unchanged", (_name, edit) => {
     const save = launched();
     edit(save);
@@ -1010,15 +1009,6 @@ describe("optional saved fields", () => {
     [
       "a played chart reminder with time left",
       progress(1, { ...charts, chartSaleReminder: { played: true, remaining: 5 } }),
-    ],
-    ["project pricing outside Cartwheel", progress(1, { cartwheelProjectPricing: { version: 1 } })],
-    [
-      "an unknown project pricing version",
-      progress(2, { cartwheelProjectPricing: { version: 2 } }),
-    ],
-    [
-      "project pricing crediting an unknown project",
-      progress(2, { cartwheelProjectPricing: { grandfathered: ["?"], version: 1 } }),
     ],
     ["a negative shield", flight({ shield: -1 })],
     ["an unbounded shield", flight({ shield: Infinity })],

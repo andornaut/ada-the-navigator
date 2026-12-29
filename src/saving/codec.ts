@@ -42,7 +42,7 @@ import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { CHART_SALE_REMINDER_SECONDS, JOB_TYPES } from "../data/jobs.ts";
 import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
-import { CARTWHEEL_PREVIOUS_PROJECT_COSTS, galaxyProjects } from "../data/projects.ts";
+import { galaxyProjects } from "../data/projects.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
@@ -1118,41 +1118,10 @@ function donations(galaxy: GalaxyNumber, value: unknown): value is Record<string
     )
   );
 }
-/** A versioned record is Cartwheel-only and can credit only an exact, fully paid old price. */
-function validCartwheelProjectPricing(
-  galaxy: GalaxyNumber,
-  donated: Record<string, number>,
-  value: unknown,
-): value is GalaxyProgress["cartwheelProjectPricing"] {
-  if (value === undefined) {
-    return true;
-  }
-  if (
-    galaxy !== 2 ||
-    !isRecord(value) ||
-    value.version !== 1 ||
-    Object.keys(value).some((key) => key !== "version" && key !== "grandfathered")
-  ) {
-    return false;
-  }
-  const { grandfathered } = value;
-  return (
-    grandfathered === undefined ||
-    (Array.isArray(grandfathered) &&
-      new Set(grandfathered).size === grandfathered.length &&
-      grandfathered.every(
-        (id) =>
-          typeof id === "string" &&
-          Object.hasOwn(CARTWHEEL_PREVIOUS_PROJECT_COSTS, id) &&
-          donated[id] === CARTWHEEL_PREVIOUS_PROJECT_COSTS[id],
-      ))
-  );
-}
-
 /** Each revealed project appears once and is one of the galaxy's projects, fully paid. */
 function revealedProjects(
   galaxy: GalaxyNumber,
-  funding: Pick<GalaxyProgress, "cartwheelProjectPricing" | "donated">,
+  funding: Pick<GalaxyProgress, "donated">,
   value: unknown,
 ): boolean {
   return (
@@ -1495,14 +1464,9 @@ type SavedRoot = Record<string, unknown> & { progress: Record<string, unknown> }
 /** One galaxy's progress: converts its superseded forms in place, then validates it. */
 function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyNumber): boolean {
   const p = value.progress[id];
-  if (id === 2 && isRecord(p) && p.cartwheelProjectPricing === undefined && isRecord(p.donated)) {
-    const donated = p.donated;
-    const grandfathered = Object.entries(CARTWHEEL_PREVIOUS_PROJECT_COSTS)
-      .filter(([project, price]) => donated[project] === price)
-      .map(([project]) => project);
-    if (grandfathered.length > 0) {
-      p.cartwheelProjectPricing = { grandfathered, version: 1 };
-    }
+  if (isRecord(p)) {
+    // Earlier saves recorded which Cartwheel prices their donations met; the donations suffice.
+    delete p.cartwheelProjectPricing;
   }
   if (
     id === 4 &&
@@ -1605,7 +1569,6 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !["holodisk", "opened"].every((k) => typeof p[k] === "boolean") ||
     !stationIds(id as GalaxyNumber, p.stations) ||
     !donations(id as GalaxyNumber, p.donated) ||
-    !validCartwheelProjectPricing(id, p.donated, p.cartwheelProjectPricing) ||
     !greetingCounts(id as GalaxyNumber, p.greetings) ||
     (p.talks !== undefined && !stationTalks(id as GalaxyNumber, p.talks)) ||
     (p.lastCompletedStationJob !== undefined &&
@@ -1619,16 +1582,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
         !isNonnegative(p.chartSaleReminder.remaining) ||
         (p.chartSaleReminder.played !== undefined &&
           (p.chartSaleReminder.played !== true || p.chartSaleReminder.remaining !== 0)))) ||
-    !revealedProjects(
-      id,
-      {
-        donated: p.donated,
-        ...(p.cartwheelProjectPricing
-          ? { cartwheelProjectPricing: p.cartwheelProjectPricing }
-          : {}),
-      },
-      p.revealed,
-    ) ||
+    !revealedProjects(id, { donated: p.donated }, p.revealed) ||
     !validExploredRecord(p.explored) ||
     (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
     (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||

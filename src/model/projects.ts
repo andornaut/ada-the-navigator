@@ -1,9 +1,4 @@
-import {
-  CARTWHEEL_PREVIOUS_PROJECT_COSTS,
-  type CommunityProject,
-  type ProjectAlly,
-  type ProjectCopy,
-} from "../data/projects.ts";
+import type { CommunityProject, ProjectAlly, ProjectCopy } from "../data/projects.ts";
 import type { GalaxyProgress } from "./types.ts";
 
 // Community projects (gameplay/economy.md "Donations"): once a galaxy's chapter is complete, its
@@ -11,7 +6,7 @@ import type { GalaxyProgress } from "./types.ts";
 // A funded project plays its thank-you line, changes the world at its site, counts
 // toward achievements and makes one ally for the finale. No project changes combat outside it.
 
-type ProjectFunding = Pick<GalaxyProgress, "cartwheelProjectPricing" | "donated">;
+type ProjectFunding = Pick<GalaxyProgress, "donated">;
 export type ProjectProgress = ProjectFunding & Pick<GalaxyProgress, "resolved" | "revealed">;
 
 /** A funded project's world change at its site, and whether its reveal has played. */
@@ -54,24 +49,12 @@ export function projectsOffered(progress: ProjectProgress): boolean {
 }
 
 /**
- * The cost a project is funded at: an earlier, lower one where the save paid exactly that. A
- * donation pays the whole remaining cost, so no unfinished project holds exactly that amount.
+ * Whether the paid amount covers the cost, or a lower one it had before. A donation pays the whole
+ * remaining cost, so any amount that reaches the earlier cost paid for the project.
  */
-function fundedPrice(project: CommunityProject, progress: ProjectFunding): number {
-  const { cost, id, previousCost } = project;
-  const grandfathered = CARTWHEEL_PREVIOUS_PROJECT_COSTS[id];
-  if (
-    grandfathered !== undefined &&
-    progress.cartwheelProjectPricing?.grandfathered?.includes(id)
-  ) {
-    return grandfathered;
-  }
-  return progress.donated[id] === previousCost ? Math.min(previousCost, cost) : cost;
-}
-
-/** Whether the paid amount covers the cost; a save from a higher cost may have paid more. */
 export function projectFunded(project: CommunityProject, progress: ProjectFunding): boolean {
-  return (progress.donated[project.id] ?? 0) >= fundedPrice(project, progress);
+  const { cost, id, previousCost } = project;
+  return (progress.donated[id] ?? 0) >= Math.min(cost, previousCost);
 }
 
 /** Each of a galaxy's projects with its progress. */
@@ -80,10 +63,10 @@ export function projectViews(
   progress: ProjectProgress,
 ): ProjectView[] {
   return projects.map((project) => {
-    const { copy, icon, id, name } = project;
-    const cost = fundedPrice(project, progress);
-    const paid = Math.min(cost, progress.donated[id] ?? 0);
-    return { copy, cost, funded: paid >= cost, icon, id, name, paid, remaining: cost - paid };
+    const { copy, cost, icon, id, name } = project;
+    const funded = projectFunded(project, progress);
+    const paid = funded ? cost : (progress.donated[id] ?? 0);
+    return { copy, cost, funded, icon, id, name, paid, remaining: cost - paid };
   });
 }
 
@@ -117,9 +100,6 @@ export function donate(
   const request = donationRequest(projects, progress, balance, id);
   if (request.kind === "refused") {
     return request;
-  }
-  if (Object.hasOwn(CARTWHEEL_PREVIOUS_PROJECT_COSTS, id)) {
-    progress.cartwheelProjectPricing ??= { version: 1 };
   }
   progress.donated[id] = (progress.donated[id] ?? 0) + request.amount;
   return { amount: request.amount, funded: true, kind: "paid" };

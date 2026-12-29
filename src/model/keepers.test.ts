@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { KEEPERS, PHANTOM_KEEPER_GREETINGS, SETTLER_GREETING } from "../data/keepers.ts";
-import { projectsWelcomeKey } from "../data/projects.ts";
+import { galaxyProjects, projectsWelcomeKey } from "../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -293,7 +293,7 @@ describe("a keeper's greeting at the station card", () => {
       lastCompletedStationJob: "search",
       questComplete: true,
     });
-    Object.assign(local, { donated: { greenhouseRing: 299 }, questComplete: true, resolved: true });
+    Object.assign(local, { donated: { greenhouseRing: 1 }, questComplete: true, resolved: true });
     model.state.seenConversations.push(projectsWelcomeKey(1));
     const neutral = dockAndRead(model);
     expect([copy.flavor[1], ...copy.flavorAlternates[1]]).toContain(neutral[1]);
@@ -302,7 +302,7 @@ describe("a keeper's greeting at the station card", () => {
     const story = dockAndRead(model);
     expect(copy.story[1]).toContain(story[1]);
     model.undock();
-    local.donated.greenhouseRing = 300;
+    local.donated.greenhouseRing = galaxyProjects(1)[0]!.cost;
     local.lastCompletedStationJob = "delivery";
     const eligible = new Set([
       ...copy.story[1],

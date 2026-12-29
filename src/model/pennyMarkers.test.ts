@@ -6,6 +6,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { isNeedleCourseStart, NEEDLE } from "../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import { galaxyProjects } from "../data/projects.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -651,7 +652,7 @@ describe("production unified marker facade", () => {
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       { id: "workshop", taskCategory: "generic" },
     ]);
-    progress.donated.workshopCrane = 265;
+    progress.donated.workshopCrane = galaxyProjects(1)[1]!.cost;
     expect(model.targetMarkers(GAME_AREA)[0]).toMatchObject({ taskCategory: "generic" });
     expect(model.map!.places.find(({ id }) => id === "workshop")).toMatchObject({
       taskCategory: "generic",
