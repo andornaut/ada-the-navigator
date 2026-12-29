@@ -342,7 +342,7 @@
     "src/model/conversationPacing.test.ts": "aba754e13cd23e077ded16a2f6c340eb76df8627190dcb4e7e304c639be3851e",
     "src/model/conversations.test.ts": "47658feb796372f95d860baa2b2622f79845f043d9e41c9819dd77b54563b876",
     "src/model/conversations/flight/index.ts": "015657d675f623280418ba93b5c96a893bdc638983e8d6b1171782f8c92b9c0c",
-    "src/model/conversations/interaction/index.ts": "7c14ade4b6c1b103c6f53e3195c8cf76ed8e8b9d582c386d2aadf90ee0b04a22",
+    "src/model/conversations/interaction/index.ts": "ece85424097557248650589ba4dac01792fbed2aa8eefc4538b573023fd16c97",
     "src/model/convex.ts": "c35c85bbd76836f5f45ef0709e19330bfd80f7ac7c0f443f59b9b7cd722cc44c",
     "src/model/convexReach.test.ts": "abe2f6494529c0e352ab1254b4ebe85a446502a100be46e9f6988eacf2bdcb5e",
     "src/model/convexSeams.test.ts": "ac4ecc7e114b342ce6028dbb5e683b1e3c823e9125ebf3d3fe982d00944f5421",
