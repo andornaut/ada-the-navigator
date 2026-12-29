@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import platformHardpoints from "../../public/art/cartwheel/enemies/platformWheel-hardpoints.json";
 import capitalHardpoints from "../../public/art/enemies/fleetCapital-hardpoints.json";
 import {
+  CLAIM,
   composedArchetypes,
   enemyArt,
   type EnemyFrame,
@@ -15,6 +17,7 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { createEnemy } from "../model/ai/index.ts";
 import { ART_MANIFEST } from "../testing/publicArt.ts";
 import { drawEnemySprite, type EnemiesContext } from "./sceneEnemies.ts";
+import { frameTop } from "./sceneHud.ts";
 import { objectSprite } from "./sceneSprites.ts";
 
 vi.mock("phaser", () => ({ Math: {}, TintModes: { FILL: 1 } }));
@@ -46,6 +49,15 @@ const capital = enemyArt(
   assets,
   enemyFrameSets(assets),
 ).get("capital")!;
+const platform = enemyArt(
+  () => undefined,
+  (archetype) => (archetype === "platform" ? platformHardpoints : undefined),
+  composedArchetypes(assets.filter(({ family }) => family === "claim")),
+  assets,
+  enemyFrameSets(assets, CLAIM),
+  CLAIM,
+  "claim",
+).get("platform")!;
 
 /** Applies a 4 x 5 row-major colour matrix to an opaque RGB colour. */
 const apply = (matrix: readonly number[], rgb: readonly number[]) =>
@@ -78,6 +90,56 @@ describe("disabled heavy", () => {
     const keys = vi.mocked(objectSprite).mock.calls.map(([, key]) => key);
     expect(keys).toContain(enemy.id);
     expect(keys.every((key) => spriteOwner(key) === enemy.id)).toBe(true);
+  });
+});
+
+describe("hull bar", () => {
+  it("keeps its height over a stationary heavy whose turrets turn, and follows a moving one", () => {
+    const sprite: Record<string, unknown> = {
+      displayHeight: 40,
+      frame: { cutHeight: 40 },
+      originY: 0.5,
+      y: 80,
+    };
+    for (const method of ["setDepth", "setDisplaySize", "setOrigin", "setPosition"]) {
+      sprite[method] = () => sprite;
+    }
+    vi.mocked(objectSprite).mockReturnValue(sprite as never);
+    const barTops = (archetype: "capital" | "platform") => {
+      const id = `enemy:${archetype}`;
+      const enemy = createEnemy(
+        enemyActorDefinition(6, archetype, id),
+        { archetype, id, packId: null, phase: 0 },
+        { x: 0, y: 0 },
+      );
+      enemy.engaged = true;
+      return [0, 0.2].map((top) => {
+        vi.mocked(frameTop).mockReturnValue(top);
+        const fillRect = vi.fn();
+        const ink: Record<string, unknown> = { fillRect };
+        ink.fillStyle = () => ink;
+        const scene = {
+          hitFlashes: { observe: () => false },
+          indicatorInk: ink,
+          light: true,
+          model: { state: { docked: false, flight: { galaxy: 6 } } },
+          scale: { height: 360, width: 720 },
+          time: { now: 0 },
+        } as unknown as EnemiesContext;
+        drawEnemySprite(
+          scene,
+          (archetype === "capital" ? capital : platform) as never,
+          { x: 300, y: 180 },
+          id,
+          enemy,
+        );
+        return fillRect.mock.calls[0]![1] as number;
+      });
+    };
+    const [still, turned] = barTops("platform");
+    expect(turned).toBe(still);
+    const [level, lower] = barTops("capital");
+    expect(lower).toBeGreaterThan(level!);
   });
 });
 

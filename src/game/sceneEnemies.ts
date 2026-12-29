@@ -356,11 +356,12 @@ export function drawEnemySprite(
   const drawn: { displayHeight: number; frame: Textures.Frame; originY: number; y: number }[] = [];
   // Its pin holds one height while the hull turns and its turrets aim. A wreck site does neither.
   const turns = !explorationWreckSite(id);
+  const highest = () => {
+    const reach = enemyReachAbove(position, enemy);
+    return reach === null ? Infinity : point.y - reach - keylineReach(scene, enemy.archetype);
+  };
   if (turns) {
-    recordTargetArtLayer(scene, id, () => {
-      const reach = enemyReachAbove(position, enemy);
-      return reach === null ? Infinity : point.y - reach - keylineReach(scene, enemy.archetype);
-    });
+    recordTargetArtLayer(scene, id, highest);
   }
   sprites.forEach((part, index) => {
     const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
@@ -393,17 +394,20 @@ export function drawEnemySprite(
     // the keyline its alpha-0.5 silhouette grows by. Linear filtering spreads each texture row
     // half a texel further as drawn at game scale.
     const keyline = keylineReach(scene, enemy.archetype);
-    const visibleTop = Math.min(
-      ...drawn.map((sprite) => {
-        const texel = sprite.displayHeight / Math.max(1, sprite.frame.cutHeight);
-        const rowAt = (fraction: number) =>
-          sprite.y + (fraction - sprite.originY) * sprite.displayHeight - texel / 2;
-        return Math.min(
-          rowAt(frameTop(scene, sprite.frame, VISIBLE_ALPHA)),
-          rowAt(frameTop(scene, sprite.frame)) - keyline,
-        );
-      }),
-    );
+    const drawnTop = () =>
+      Math.min(
+        ...drawn.map((sprite) => {
+          const texel = sprite.displayHeight / Math.max(1, sprite.frame.cutHeight);
+          const rowAt = (fraction: number) =>
+            sprite.y + (fraction - sprite.originY) * sprite.displayHeight - texel / 2;
+          return Math.min(
+            rowAt(frameTop(scene, sprite.frame, VISIBLE_ALPHA)),
+            rowAt(frameTop(scene, sprite.frame)) - keyline,
+          );
+        }),
+      );
+    // A stationary heavy's bar keeps one height while its turrets turn.
+    const visibleTop = definition.behaviour.kind === "stationary" ? highest() : drawnTop();
     drawCompactHullHud(
       scene.indicatorInk,
       (scene.fieldLight ?? scene.light) ? undefined : DARK_FIELD.markerOutline,
