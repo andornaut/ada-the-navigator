@@ -1266,7 +1266,7 @@ accepted activity keeps the amount it was offered at.
   way. Pip reaching the settlement completes the activity. Leaving the galaxy or a
   shield-depletion jump returns Pip to his start; closing the game or Back to
   title keeps the run for Continue. Before accepting, Pip names the route's
-  existing patrol complication: “Drones patrol the way to the outpost. How
+  existing patrol complication: “Drones patrol the way to the settlement. How
   should we get past them?” Offer “Scout ahead”, “Stay with Pip” and “Not now”
   once valid route terms exist. Both approaches use the same destination and
   reward. The escort keeps the existing follow rule. On Scout ahead,

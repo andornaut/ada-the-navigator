@@ -810,7 +810,7 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "Say sorry and offer to help.": "'I'm sorry, Grandma. I knocked the tray over. Can I help put them back?' Grandma hands her a trowel."
+- "Say sorry and offer to help.": "'I'm sorry, Grandma. I knocked the tray over. Can I help replant the seedlings?' Grandma hands her a trowel."
 - "Explain why she stayed quiet.": "'I was scared you'd be upset,' Ada says.
   Grandma nods. 'I'd rather know, love, even when it's hard to tell me.'"
 
@@ -1466,7 +1466,7 @@ surer through the middle of the route, and worried but steady from the fifth on.
 Cartwheel:
 
 - First arrival: Astra: "Cartwheel. I remember how noisy it is here." Ada:
-  "Good! That means there are people here." (happy)
+  "Good! Noisy means people." (happy)
 - Meeting the Cobbles, when Ada first nears the mining hub: Ada: "Astra, are
   they really made of rock?" (happy) Astra: "That's a Cobble. They're made of
   stone, and they eat the ore they mine." Ada: "Rocks that eat rocks!" (happy)
@@ -2226,8 +2226,8 @@ Exact values for the list above:
 | Trade immediate amounts (units bought)     | 1, 10 and 100      |
 | Trade price to buy ore                     | 2 Stardust per ore |
 | Trade price to buy Stardust                | 2 ore per Stardust |
-| Shield `{delay}` (seconds)                 | 30                 |
-| Shield `{freePercent}` (percent)           | 20                 |
+| Shield `{delay}` (seconds)                 | 15                 |
+| Shield `{freePercent}` (percent)           | 10                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |
 
 | Map distance in kilometers | Display rule                         | Examples                |
