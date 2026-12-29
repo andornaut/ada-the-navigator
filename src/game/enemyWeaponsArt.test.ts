@@ -218,25 +218,30 @@ describe("charged lance", () => {
     stopped,
   });
 
-  it("marches its tracking dashes outward at 60 px/s, still under reduced motion", () => {
-    const at = (ms: number, reduced = false) => lines(lance(art, view(ms), reduced).shapes)[0]!;
-    expect(at(0).from.x).toBeCloseTo(0, 9);
-    expect(at(0).to.x).toBeCloseTo(6, 9);
-    // 100 ms marches 6 px: the first full dash starts at 6.
-    expect(at(100).to.x).toBeCloseTo(2, 9);
-    expect(at(100, true).to.x).toBeCloseTo(6, 9);
-    expect(
-      lines(lance(art, view(0), false).shapes).every((line) => line.colour === LANCE_RED),
-    ).toBe(true);
+  it("draws one solid red line, white only in the lock's two pulses", () => {
+    const line = (ms: number) => lines(lance(art, view(ms), false).shapes);
+    for (const ms of [0, 400, 800]) {
+      expect(line(ms)).toHaveLength(1);
+      expect(line(ms)[0]).toMatchObject({ colour: LANCE_RED, width: 3 });
+      expect(length(line(ms)[0]!)).toBeCloseTo(200, 9);
+    }
+    expect([699, 700, 759, 760, 899, 900, 959, 960].map((ms) => line(ms)[0]!.colour)).toEqual([
+      LANCE_RED,
+      WHITE,
+      WHITE,
+      LANCE_RED,
+      LANCE_RED,
+      WHITE,
+      WHITE,
+      LANCE_RED,
+    ]);
   });
 
-  it("locks to one still red line with white pulses, none under reduced motion", () => {
-    const locked = (ms: number, reduced = false) => lines(lance(art, view(ms), reduced).shapes);
-    expect(locked(800)).toHaveLength(1);
-    expect(locked(800)[0]).toMatchObject({ colour: LANCE_RED, width: 3 });
-    expect(locked(730)[0]!.colour).toBe(WHITE);
-    expect(locked(930)[0]!.colour).toBe(WHITE);
-    expect(locked(730, true)[0]!.colour).toBe(LANCE_RED);
+  it("marks the lock by a wider red line under reduced motion, with no pulses", () => {
+    const line = (ms: number) => lines(lance(art, view(ms), true).shapes)[0]!;
+    expect(line(699)).toMatchObject({ colour: LANCE_RED, width: 3 });
+    expect(line(730)).toMatchObject({ colour: LANCE_RED, width: 5 });
+    expect(line(930)).toMatchObject({ colour: LANCE_RED, width: 5 });
   });
 
   it("fires opaque red, pale red and white bands for 300 ms, tapering at full length", () => {
@@ -282,7 +287,7 @@ describe("enemy Phaser", () => {
     stopped: false,
   });
 
-  it("shows a still 1.5 px dashed aim line, solid for its last 100 ms, and a chevron", () => {
+  it("shows a still 1.5 px dashed aim line and a chevron until it fires", () => {
     const aiming = enemyPhaser(art, view(100), false);
     const dashed = lines(aiming.shapes);
     expect(dashed.length).toBeGreaterThan(2);
@@ -295,11 +300,7 @@ describe("enemy Phaser", () => {
       [99, 3],
     ]);
     expect(aiming.edged).toContain(chevron);
-    const solid = enemyPhaser(art, view(350), false);
-    expect(lines(solid.shapes)).toHaveLength(1);
-    expect(lines(solid.shapes)[0]).toMatchObject({ colour: CORAL, width: 1.5 });
-    expect(length(lines(solid.shapes)[0]!)).toBeCloseTo(100, 9);
-    expect(polygons(solid.shapes)[0]).toMatchObject({ colour: CORAL });
+    expect(enemyPhaser(art, view(399), false).shapes.slice(0, dashed.length)).toEqual(dashed);
   });
 
   it("tapers the full beam over its last 28 px and sparks a separate hit", () => {
@@ -412,19 +413,13 @@ describe("enemy shots", () => {
 });
 
 describe("light-field edges and dashes", () => {
-  it("dashes a line 6 on 4 off, shifted by the march offset", () => {
+  it("dashes a line 6 on 4 off, the last dash cut at its end", () => {
     const stroke = { alpha: 1, colour: CORAL, width: 1 };
-    const plain = dashes({ x: 0, y: 0 }, { x: 25, y: 0 }, 6, 4, 0, stroke);
+    const plain = dashes({ x: 0, y: 0 }, { x: 25, y: 0 }, 6, 4, stroke);
     expect(plain.map(({ from, to }) => [from.x, to.x])).toEqual([
       [0, 6],
       [10, 16],
       [20, 25],
-    ]);
-    const marched = dashes({ x: 0, y: 0 }, { x: 25, y: 0 }, 6, 4, 3, stroke);
-    expect(marched.map(({ from, to }) => [from.x, to.x])).toEqual([
-      [3, 9],
-      [13, 19],
-      [23, 25],
     ]);
   });
 

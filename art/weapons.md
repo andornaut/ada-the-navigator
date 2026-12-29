@@ -287,11 +287,8 @@ heading. The values are in `phaser` in
 Aim line, from the gun's current muzzle to the beam's reach (`|P(d x range)|` px).
 It moves with the muzzle and keeps the heading it started with.
 
-| Time       | Line                                                |
-| ---------- | --------------------------------------------------- |
-| 0-300 ms   | 1.5 px coral (`obstacle`), dashes 6 on 4 off, still |
-| 300-400 ms | 1.5 px solid coral (`obstacle`)                     |
-
+- Line (`aiming`): 1.5 px coral (`obstacle`), dashes 6 on 4 off, still, for all
+  0.4 s.
 - Chevron: `(L + 3, 0) (L - 1, -3) (L - 1, 3)` at the aim's end `L`, in the
   line's colour (`chevron`, `u` from the end).
 - Charge: a coral disc at the muzzle, radius 1 to 2.5 over the 400 ms, with a
@@ -440,10 +437,10 @@ locked line. Gameplay sets its length: as long as the game area is wide, in
 on-screen px. The line runs from the turret's muzzle for that length, or to the
 first obstacle on it.
 
-| Time        | Line                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| 0-700 ms    | Tracking: 3 px red dashes, 6 on 4 off, marching outward at 60 px/s, aimed at Ada each frame |
-| 700-1000 ms | Locked: still, 3 px solid red; white for 0-60 ms and 200-260 ms of the lock                 |
+| Time        | Line                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
+| 0-700 ms    | Tracking: 3 px solid red, aimed at Ada each frame                          |
+| 700-1000 ms | Locked: the same line, still; white for 0-60 ms and 200-260 ms of the lock |
 
 - Charge: a red disc at the muzzle, radius 2 to 6 over the 1000 ms, with a
   white core of radius 1 to 2.6. During each white pulse a `lancePale` disc of
@@ -464,9 +461,9 @@ Light field and Phantom: as for the enemy Phaser, the outer band and the outer
 bloom disc take a 1 px field edge. The lines and the charge disc follow the
 edge rule.
 
-Reduced motion: the dashes do not march and the lock has no white pulses. The
-beam is its own bands at `w` 1 without bloom, alpha 1 to 180 ms (`holdMs`),
-then the held fade of `1 - (t - 180) / 120`, with the 1 px field edge. The
+Reduced motion: the lock has no white pulses; its line is 5 px wide instead
+(`locked.reducedWidth`). The beam is its own bands at `w` 1 without bloom, alpha
+1 to 180 ms (`holdMs`), then the held fade of `1 - (t - 180) / 120`, with the 1 px field edge. The
 contact uses the shared reduced-motion ring over the existing lance hit window.
 
 ## Missile and mine frames
@@ -557,15 +554,15 @@ markers.
 
 ## Reduced motion summary
 
-| Effect   | Full                            | Reduced                                       |
-| -------- | ------------------------------- | --------------------------------------------- |
-| Missiles | Two-frame flame flicker         | Frame 0 held, no flicker                      |
-| Blasts   | Flash, growing ring, debris     | Still 3 px ring at `R`, held fade             |
-| Beams    | Width keys, taper, bloom        | Their own bands at `w` 1, no bloom, held fade |
-| Spark    | Rays, core, flecks              | Still cream ring of radius 3, held fade       |
-| Ripple   | Growing amber ripple, thinning  | Still 2 px ripple at `R`, held fade           |
-| Tells    | Lance dashes march, lock pulses | Still dashes, no pulses                       |
-| Ring     | Emission ring and muzzle discs  | Emission ring only                            |
-| Mine     | Spin, blink, fizzle, pop        | Still frame, no blink, held fade, still pop   |
-| Pickup   | Chevron climb                   | Still frame, both chevrons amber              |
-| Ammo     | Glint across the crate          | `rest` frame                                  |
+| Effect   | Full                           | Reduced                                       |
+| -------- | ------------------------------ | --------------------------------------------- |
+| Missiles | Two-frame flame flicker        | Frame 0 held, no flicker                      |
+| Blasts   | Flash, growing ring, debris    | Still 3 px ring at `R`, held fade             |
+| Beams    | Width keys, taper, bloom       | Their own bands at `w` 1, no bloom, held fade |
+| Spark    | Rays, core, flecks             | Still cream ring of radius 3, held fade       |
+| Ripple   | Growing amber ripple, thinning | Still 2 px ripple at `R`, held fade           |
+| Tells    | Lance lock pulses white        | Wider lock line, no pulses                    |
+| Ring     | Emission ring and muzzle discs | Emission ring only                            |
+| Mine     | Spin, blink, fizzle, pop       | Still frame, no blink, held fade, still pop   |
+| Pickup   | Chevron climb                  | Still frame, both chevrons amber              |
+| Ammo     | Glint across the crate         | `rest` frame                                  |

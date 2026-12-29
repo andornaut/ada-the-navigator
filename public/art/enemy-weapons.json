@@ -731,13 +731,11 @@
     "trackMs": 700,
     "lockMs": 300,
     "flashMs": 300,
-    "tracking": {
-      "width": 3,
-      "dash": [6, 4],
-      "marchPxPerSecond": 60
+    "line": {
+      "width": 3
     },
     "locked": {
-      "width": 3,
+      "reducedWidth": 5,
       "pulses": [
         [0, 60],
         [200, 260]
@@ -796,14 +794,10 @@
   },
   "phaser": {
     "aimMs": 400,
-    "solidFromMs": 300,
     "flashMs": 300,
     "aiming": {
       "width": 1.5,
       "dash": [6, 4]
-    },
-    "solid": {
-      "width": 1.5
     },
     "chevron": [
       [3, 0],

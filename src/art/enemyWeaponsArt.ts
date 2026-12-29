@@ -5,7 +5,7 @@ import {
   isHexColour,
   isNonEmptyString,
 } from "@andornaut/game-kit/runtime/json";
-import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
@@ -90,11 +90,12 @@ export interface EnemyWeaponsArt {
     readonly locked: {
       readonly halo: { alpha: number; colour: number; radius: number };
       readonly pulses: readonly (readonly [number, number])[];
-      readonly width: number;
+      /** The line's width under reduced motion, which has no pulses. */
+      readonly reducedWidth: number;
     };
+    readonly lineWidth: number;
     readonly lockMs: number;
     readonly trackMs: number;
-    readonly tracking: { dash: readonly [number, number]; march: number; width: number };
   };
   readonly lightField: { readonly dash: readonly [number, number]; readonly edge: number };
   /** Enemy missiles: their frames' projectile names and their flame colours. */
@@ -121,8 +122,6 @@ export interface EnemyWeaponsArt {
     /** The aim's end chevron, u measured from the aim's end. */
     readonly chevron: Points;
     readonly missFade: number;
-    readonly solidFromMs: number;
-    readonly solidWidth: number;
   };
   /** The enemy Scattershot pellet: a diamond over its core. */
   readonly pellet: Dart;
@@ -296,6 +295,7 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
       lance: {
         ...beam("lance"),
         charge: { core: pair(lance, "charge.core"), radius: pair(lance, "charge.radius") },
+        lineWidth: num(lance, "line.width"),
         lockMs: num(lance, "lockMs"),
         locked: {
           halo: {
@@ -304,14 +304,9 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
             radius: num(lance, "locked.pulseHalo.radius"),
           },
           pulses: list(lance, "locked.pulses", (entry) => pair(entry, "")),
-          width: num(lance, "locked.width"),
+          reducedWidth: num(lance, "locked.reducedWidth"),
         },
         trackMs: num(lance, "trackMs"),
-        tracking: {
-          dash: pair(lance, "tracking.dash"),
-          march: num(lance, "tracking.marchPxPerSecond"),
-          width: num(lance, "tracking.width"),
-        },
       },
       lightField: { dash: pair(value, "lightField.dash"), edge: num(value, "lightField.edge") },
       mine: {
@@ -353,8 +348,6 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
         charge: { core: pair(phaser, "charge.core"), radius: pair(phaser, "charge.radius") },
         chevron: points(phaser, "chevron"),
         missFade: num(phaser, "missFade"),
-        solidFromMs: num(phaser, "solidFromMs"),
-        solidWidth: num(phaser, "solid.width"),
       },
       ringBurst: {
         dart: { ...dart(at(ring, "dart")), tail: tail(at(ring, "dart")) },
@@ -399,16 +392,12 @@ function frame(origin: Vec, angle: number) {
   });
 }
 
-/**
- * Dashes `on` px long and `off` px apart from `from` to `to`, the pattern shifted forward by
- * `offset` px so a positive offset marches the dashes outward.
- */
+/** Dashes `on` px long and `off` px apart from `from` to `to`. */
 export function dashes(
   from: Vec,
   to: Vec,
   on: number,
   off: number,
-  offset: number,
   stroke: Omit<LineShape, "from" | "kind" | "round" | "to">,
 ): LineShape[] {
   const length = Math.hypot(to.x - from.x, to.y - from.y);
@@ -419,15 +408,10 @@ export function dashes(
     x: from.x + ((to.x - from.x) * u) / length,
     y: from.y + ((to.y - from.y) * u) / length,
   });
-  const period = on + off;
-  const shift = modulo(period, offset);
   const segments: LineShape[] = [];
-  for (let start = shift - period; start < length; start += period) {
-    const a = Math.max(0, start);
-    const b = Math.min(length, start + on);
-    if (b > a) {
-      segments.push({ ...stroke, from: along(a), kind: "line", round: false, to: along(b) });
-    }
+  for (let start = 0; start < length; start += on + off) {
+    const end = Math.min(length, start + on);
+    segments.push({ ...stroke, from: along(start), kind: "line", round: false, to: along(end) });
   }
   return segments;
 }
@@ -913,9 +897,9 @@ export interface TellView {
 }
 
 /**
- * A charged lance (art/weapons.md "Charged lance"): marching red dashes tracking for 700 ms,
- * the still red locked line with its white pulses for 300 ms, the growing charge at
- * the muzzle, then the beam for 300 ms, ending hard with the enemy spark where an obstacle stops it.
+ * A charged lance (art/weapons.md "Charged lance"): one solid red line that tracks for
+ * 700 ms, then holds still with white pulses for 300 ms, the growing charge at the muzzle, then
+ * the beam for 300 ms, ending hard with the enemy spark where an obstacle stops it.
  */
 export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boolean): EnemyEffect {
   const spec = art.lance;
@@ -927,33 +911,20 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
     return NONE;
   }
   if (t < tell) {
-    const shapes: EffectShape[] = [];
-    const edged: EffectShape[] = [];
-    let pulse = false;
-    if (t < spec.trackMs) {
-      const march = reducedMotion ? 0 : (spec.tracking.march * t) / 1000;
-      const line = dashes(muzzle, end, spec.tracking.dash[0], spec.tracking.dash[1], march, {
-        alpha: 1,
-        colour: red,
-        width: spec.tracking.width,
-      });
-      shapes.push(...line);
-      edged.push(...line);
-    } else {
-      const lock = t - spec.trackMs;
-      pulse = !reducedMotion && spec.locked.pulses.some(([from, to]) => lock >= from && lock < to);
-      const line: LineShape = {
-        alpha: 1,
-        colour: pulse ? white : red,
-        from: muzzle,
-        kind: "line",
-        round: false,
-        to: end,
-        width: spec.locked.width,
-      };
-      shapes.push(line);
-      edged.push(line);
-    }
+    const lock = t - spec.trackMs;
+    const pulse =
+      !reducedMotion && spec.locked.pulses.some(([from, to]) => lock >= from && lock < to);
+    const line: LineShape = {
+      alpha: 1,
+      colour: pulse ? white : red,
+      from: muzzle,
+      kind: "line",
+      round: false,
+      to: end,
+      width: reducedMotion && lock >= 0 ? spec.locked.reducedWidth : spec.lineWidth,
+    };
+    const shapes: EffectShape[] = [line];
+    const edged: EffectShape[] = [line];
     if (pulse) {
       const { alpha, colour, radius } = spec.locked.halo;
       shapes.push({ alpha, at: muzzle, colour, kind: "disc", radius });
@@ -985,8 +956,8 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
 }
 
 /**
- * An enemy Phaser shot (art/weapons.md "Enemy Phaser"): the aim line, coral dashes then
- * solid for its last 100 ms, its end chevron and the muzzle charge for 400 ms, then
+ * An enemy Phaser shot (art/weapons.md "Enemy Phaser"): the aim line, still coral
+ * dashes, its end chevron and the muzzle charge for 400 ms, then
  * the coral beam for 300 ms with a miss taper, and the shared contact from when it hits.
  */
 export function enemyPhaser(
@@ -1001,16 +972,12 @@ export function enemyPhaser(
     return NONE;
   }
   if (t < spec.aimMs) {
-    const solid = t >= spec.solidFromMs;
     const colour = art.colours.obstacle;
-    const width = solid ? spec.solidWidth : spec.aiming.width;
-    const line: LineShape[] = solid
-      ? [{ alpha: 1, colour, from: muzzle, kind: "line", round: false, to: end, width }]
-      : dashes(muzzle, end, spec.aiming.dash[0], spec.aiming.dash[1], 0, {
-          alpha: 1,
-          colour,
-          width,
-        });
+    const line = dashes(muzzle, end, spec.aiming.dash[0], spec.aiming.dash[1], {
+      alpha: 1,
+      colour,
+      width: spec.aiming.width,
+    });
     // The chevron at the aim's end.
     const length = Math.hypot(end.x - muzzle.x, end.y - muzzle.y);
     const chevron = turned(

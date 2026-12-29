@@ -55,9 +55,6 @@ for (const [id, { tint, colors }] of Object.entries(fields.galaxies)) {
 const round = (value: number) => Math.round(value * 1000) / 1000;
 const point = (x: number, y: number): V2 => [round(x), round(y)];
 
-// The aim grammar shared by the lance and the Phaser: dashed while aiming, solid when it will fire.
-const TELL = { width: 1, dash: [6, 4] } as const;
-
 // A beam's opaque bands, coral, plate and white unless `colours` names others, each `width` world units at the nose then the
 // end times `w`, and its opaque muzzle bloom discs in the same order (art/weapons.md, Beams). The
 // outer band is as wide as the beam hits.
@@ -295,9 +292,10 @@ const LANCE = {
   trackMs: 700,
   lockMs: 300,
   flashMs: 300,
-  tracking: { ...TELL, width: 3, marchPxPerSecond: 60 },
+  // One solid line; `reducedWidth` marks the lock where reduced motion has no white pulses.
+  line: { width: 3 },
   locked: {
-    width: 3,
+    reducedWidth: 5,
     pulses: [
       [0, 60],
       [200, 260],
@@ -329,10 +327,8 @@ const LANCE = {
 
 const PHASER = {
   aimMs: 400,
-  solidFromMs: 300,
   flashMs: 300,
-  aiming: { ...TELL, width: 1.5 },
-  solid: { width: 1.5 },
+  aiming: { width: 1.5, dash: [6, 4] },
   // The aim's end chevron, `u` from the aim's end.
   chevron: [point(3, 0), point(-1, -3), point(-1, 3)],
   charge: { radius: [1, 2.5], core: [0.5, 1.1] },
