@@ -401,7 +401,7 @@ describe("Phantom flight chatter", () => {
         }
       }
       expect(heard.slice(0, 5)).toEqual(
-        [...PHANTOM_COPY[approach]!.lines, PHANTOM_COPY["flagshipAttack"]!.lines[0]!].map(
+        [...PHANTOM_COPY[approach]!.lines, PHANTOM_COPY.flagshipAttack!.lines[0]!].map(
           ({ text }) => text,
         ),
       );

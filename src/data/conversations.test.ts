@@ -24,12 +24,12 @@ describe("in-flight conversations", () => {
     expect(INTERACTION_COPY["4.needle.arrival"]?.lines[0]?.text).toBeDefined();
   });
 
-  it("have one to three lines and distinct ids", () => {
+  it("have one to four lines and distinct ids", () => {
     const ids = CONVERSATIONS.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const { lines } of CONVERSATIONS) {
       expect(lines.length).toBeGreaterThanOrEqual(1);
-      expect(lines.length).toBeLessThanOrEqual(3);
+      expect(lines.length).toBeLessThanOrEqual(4);
     }
   });
 

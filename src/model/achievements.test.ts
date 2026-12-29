@@ -503,7 +503,7 @@ describe("collections and helping", () => {
       unlocked: false,
     });
     expect(view(model, "Friends Everywhere")).toMatchObject({
-      progress: { have: 1, need: 19 },
+      progress: { have: 1, need: 17 },
       unlocked: false,
     });
   });

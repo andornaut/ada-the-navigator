@@ -28,10 +28,14 @@ function launched(withAlly = false) {
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   if (withAlly) {
     // Every ally, so that the first group makes way for the next.
-    for (const galaxy of ROUTE) {
+    for (const galaxy of ROUTE.filter((id) => id !== 6)) {
       const progress = model.state.progress[galaxy];
-      progress.activityCompleted = true;
-      progress.resolved = true;
+      Object.assign(progress, {
+        activityCompleted: true,
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+      });
       for (const { cost, id } of galaxyProjects(galaxy)) {
         progress.donated[id] = cost;
       }
