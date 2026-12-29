@@ -549,7 +549,7 @@ capped plate.
 | Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                        |
 | ------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
 | Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile                |
-| Manta Dreadnought         | 180                                               | 2 Charged Lance, 1 Heavy Missile, 1 Multi-Laser                |
+| Manta Dreadnought         | 180                                               | 2 Charged Lance, 2 Rapid Missile                               |
 | Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot                       |
 | Broad Wing                | 240                                               | 2 Phaser, 2 Scattershot, 1 Rapid Missile, 1 Multi-Laser        |
 | Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 1 Multi-Laser, 1 Heavy Missile          |
@@ -579,14 +579,14 @@ the heading the aim line started with. Neither turns toward Ada, so she can move
 the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Notes                                                                                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Laser         | Damage and speed by level                                                                                                        |
-| Multi-Laser   | The equipped level's fan, centred on the facing                                                                                  |
-| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                           |
-| Heavy Missile | Frigates, Manta Dreadnought, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                                                |
-| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                 |
+| Enemy weapon  | Notes                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| Laser         | Damage and speed by level                                                                                     |
+| Multi-Laser   | The equipped level's fan, centred on the facing                                                               |
+| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                        |
+| Heavy Missile | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                             |
+| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)              |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
