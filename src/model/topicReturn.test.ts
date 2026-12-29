@@ -132,7 +132,7 @@ it("moves from Loom's welcome to the practice list and returns there after the l
   choose("show");
   expect([run.topicExitLabel, run.completedTopicExit]).toEqual(["Ask for a shorter course", true]);
   expect(model.state.progress[4].needle).toMatchObject({ approach: "show", briefed: true });
-  expect(readStory().at(-1)).toBe("Okay. Four gates. I can take my time.");
+  expect(readStory().at(-1)).toBe("Okay. Two gates. I can take my time.");
   for (let page = 0; page < 9 && run.hasPrevious; page++) {
     run.previous();
   }

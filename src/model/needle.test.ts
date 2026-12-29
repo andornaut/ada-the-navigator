@@ -62,51 +62,46 @@ const pass = (gate: NeedleGate, speed: number, across = 0) => ({
   velocity: { x: speed, y: 0 },
 });
 describe("Needle course geometry", () => {
-  it("keeps Practice and the ten-ring activity at their original spacings", () => {
-    expect(course("practice").gates.map(({ point }) => point)).toEqual(
-      NEEDLE.eye.gates.slice(0, 4).map(({ point: [x, y] }) => ({
-        x: anchor.x + NEEDLE.practiceOffset.x + x!,
-        y: anchor.y + NEEDLE.practiceOffset.y + y!,
-      })),
-    );
-    const activity = createNeedleCourse({ anchor, seed: 42 }, "activity");
-    const authored = NEEDLE.eye.gates;
-    expect(activity.gates).toHaveLength(10);
-    for (let index = 1; index < activity.gates.length; index++) {
-      const original = Math.min(index, authored.length - 1);
-      const [x, y] = authored[original]!.point;
-      const [previousX, previousY] = authored[original - 1]!.point;
-      const { point: a } = activity.gates[index - 1]!;
-      const { point: b } = activity.gates[index]!;
-      expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(
-        Math.hypot(x! - previousX!, y! - previousY!) * 1.3,
-        9,
-      );
+  it.each([
+    ["practice", 2, 546],
+    ["bobbin", 3, 537],
+    ["braid", 5, 426],
+    ["eye", 6, 575],
+    ["activity", 6, 575],
+  ] as const)("spaces the %s's %i rings about %i apart from its flag", (kind, count, apart) => {
+    const drawn = course(kind);
+    expect(drawn.gates).toHaveLength(count);
+    // The distance along the channel from its flag to a ring, which stands on one of its segments.
+    const along = ({ x, y }: Vec) => {
+      let flown = 0;
+      for (const [index, to] of drawn.path.slice(1).entries()) {
+        const from = drawn.path[index]!;
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        const reached = Math.hypot(x - from.x, y - from.y);
+        if (Math.abs(reached + Math.hypot(to.x - x, to.y - y) - length) < 1e-6) {
+          return flown + reached;
+        }
+        flown += length;
+      }
+      return NaN;
+    };
+    for (const [index, gate] of drawn.gates.entries()) {
+      expect(Math.abs(along(gate.point) - apart * (index + 1))).toBeLessThan(5);
+      expect(inNeedleChannel({}, drawn, gate.point)).toBe(true);
+      // Each ring faces along the channel, so flying it in order lights every one.
+      expect(stepNeedleCourse(pass(gate, 60), drawn, index).lit).toBe(index + 1);
     }
+  });
+  it("lays the short courses from their flag and each seed's long course apart from the others", () => {
+    expect(course("bobbin").path[0]).toEqual(anchor);
+    expect(course("braid").path[0]).toEqual(anchor);
+    expect(course("bobbin").width).toBe(course("practice").width);
+    const activity = createNeedleCourse({ anchor, seed: 42 }, "activity");
     expect(activity).toEqual(createNeedleCourse({ anchor, seed: 42 }, "activity"));
     expect(activity.path).not.toEqual(createNeedleCourse({ anchor, seed: 43 }, "activity").path);
     for (const gate of activity.gates) {
-      expect(inNeedleChannel({}, activity, gate.point)).toBe(true);
       expect(inNeedleChannel({}, course("practice"), gate.point)).toBe(false);
       expect(inNeedleChannel({}, course(), gate.point)).toBe(false);
-    }
-  });
-  it.each([
-    ["bobbin", 6],
-    ["braid", 8],
-  ] as const)("lays the %s's %i rings from its flag at the practice spacing", (kind, count) => {
-    const drawn = course(kind);
-    expect(drawn.path[0]).toEqual(anchor);
-    expect(drawn.gates).toHaveLength(count);
-    expect(drawn.width).toBe(course("practice").width);
-    for (const [index, gate] of drawn.gates.entries()) {
-      expect(inNeedleChannel({}, drawn, gate.point)).toBe(true);
-      const { point } = drawn.gates[index - 1] ?? { point: drawn.path[0]! };
-      const apart = Math.hypot(gate.point.x - point.x, gate.point.y - point.y);
-      expect(apart).toBeGreaterThan(230);
-      expect(apart).toBeLessThan(330);
-      // Each ring faces along the channel, so flying it in order lights every one.
-      expect(stepNeedleCourse(pass(gate, 60), drawn, index).lit).toBe(index + 1);
     }
   });
   it("describes bounded deterministic almond and channel debris using the authored drift and tumble ranges", () => {
@@ -161,7 +156,7 @@ describe("Needle course geometry", () => {
     expect(distance(entry, practice.path.at(-1)!)).toBeLessThan(
       distance(legacy.path[0]!, practice.path.at(-1)!) * 0.75,
     );
-    expect(eye.gates).toHaveLength(10);
+    expect(eye.gates).toHaveLength(6);
     for (const gate of eye.gates) {
       expect(inNeedleChannel({}, eye, gate.point)).toBe(true);
     }
@@ -175,7 +170,7 @@ describe("Needle course geometry", () => {
     expect(inNeedleChannel({}, eye, eye.pack)).toBe(false);
     expect(inNeedleChannel({}, eye, eye.holodisk)).toBe(true);
   });
-  it("turns the corridor visibly and makes a straight run past ring four miss ring five", () => {
+  it("turns the corridor visibly and makes a straight run past ring two miss ring three", () => {
     const eye = course();
     const index = NEEDLE.eyeBend.pivotPathIndex;
     const before = eye.path[index - 1]!;
@@ -185,31 +180,31 @@ describe("Needle course geometry", () => {
     const outgoing = toScreen({ x: after.x - pivot.x, y: after.y - pivot.y });
     expect(incoming.x).toBeLessThan(0);
     expect(outgoing.x).toBeGreaterThan(0);
-    const last = eye.gates[3]!;
-    const next = eye.gates[4]!;
-    const straight = { ...pass(next, 60), from: last.point, to: at(last, 450) };
-    expect(stepNeedleCourse(straight, eye, 4)).toEqual({ lit: 4, missed: false, passed: [] });
-    expect(stepNeedleCourse(pass(next, 120), eye, 4)).toEqual({
-      lit: 4,
+    const last = eye.gates[1]!;
+    const next = eye.gates[2]!;
+    const straight = { ...pass(next, 60), from: last.point, to: at(last, 700) };
+    expect(stepNeedleCourse(straight, eye, 2)).toEqual({ lit: 2, missed: false, passed: [] });
+    expect(stepNeedleCourse(pass(next, 120), eye, 2)).toEqual({
+      lit: 2,
       missed: true,
       passed: [],
     });
-    expect(stepNeedleCourse(pass(next, 60), eye, 4)).toEqual({
-      lit: 5,
+    expect(stepNeedleCourse(pass(next, 60), eye, 2)).toEqual({
+      lit: 3,
       missed: false,
-      passed: [4],
+      passed: [2],
     });
   });
-  it("uses four practice gates in the wider separate channel", () => {
+  it("uses two practice gates in the wider separate channel", () => {
     const practice = course("practice");
     expect(practice.width).toBe(210);
-    expect(practice.gates).toHaveLength(4);
+    expect(practice.gates).toHaveLength(2);
     for (const gate of practice.gates) {
       expect(inNeedleChannel({}, practice, gate.point)).toBe(true);
       expect(inNeedleChannel({}, course(), gate.point)).toBe(false);
     }
   });
-  it.each(["practice", "eye", "activity"] as const)(
+  it.each(["practice", "braid", "eye", "activity"] as const)(
     "keeps every %s gate at least 30 degrees off projected horizontal",
     (kind) => {
       for (const gate of course(kind).gates) {
@@ -285,8 +280,8 @@ describe("Needle actual centre crossings", () => {
     for (const gate of eye.gates) {
       lit = stepNeedleCourse(pass(gate, 20), eye, lit).lit;
     }
-    expect(lit).toBe(10);
-    expect(stepNeedleCourse(pass(eye.gates[9]!, 20), eye, lit).passed).toEqual([]);
+    expect(lit).toBe(6);
+    expect(stepNeedleCourse(pass(eye.gates[5]!, 20), eye, lit).passed).toEqual([]);
   });
   it("uses actual resultant velocity including diagonal movement and the current engine top speed", () => {
     expect(needleSlow({ topSpeed: 200, velocity: { x: 80, y: 80 } })).toBe(false);
@@ -315,23 +310,23 @@ describe("Needle saved practice choice and real guidance", () => {
       eyeLit: 0,
       practiceLit: 0,
     });
-    expect(readNeedleProgress({ approach: "show", eyeLit: 10, practiceLit: 4 })).toEqual({
+    expect(readNeedleProgress({ approach: "show", eyeLit: 6, practiceLit: 2 })).toEqual({
       approach: "show",
-      eyeLit: 10,
-      practiceLit: 4,
+      eyeLit: 6,
+      practiceLit: 2,
     });
     for (const value of [
       null,
       {},
-      { eyeLit: 0, practiceLit: 5 },
+      { eyeLit: 0, practiceLit: 3 },
       { eyeLit: 0, practiceLit: 1.5 },
       { eyeLit: 1, practiceLit: 0 },
       { eyeLit: 0, practiceLit: 1 },
       { approach: "skip", eyeLit: 0, practiceLit: 0 },
-      { approach: "show", bobbinLit: 0, eyeLit: 0, practiceLit: 4 },
-      { approach: "show", bobbinLit: 1, braidLit: 0, eyeLit: 0, practiceLit: 3 },
-      { approach: "show", bobbinLit: 5, braidLit: 1, eyeLit: 0, practiceLit: 4 },
-      { approach: "show", bobbinLit: 6, braidLit: 7, eyeLit: 1, practiceLit: 4 },
+      { approach: "show", bobbinLit: 0, eyeLit: 0, practiceLit: 2 },
+      { approach: "show", bobbinLit: 1, braidLit: 0, eyeLit: 0, practiceLit: 1 },
+      { approach: "show", bobbinLit: 2, braidLit: 1, eyeLit: 0, practiceLit: 2 },
+      { approach: "show", bobbinLit: 3, braidLit: 4, eyeLit: 1, practiceLit: 2 },
     ]) {
       expect(readNeedleProgress(value)).toBeNull();
     }
@@ -566,7 +561,7 @@ describe("Needle chapter runtime", () => {
       }
     }
     expect(needleObjectiveIndex(context)).toBe(6);
-    expect(chapterProgress(context)).toMatchObject({ eyeLit: 10, practiceLit: 4 });
+    expect(chapterProgress(context)).toMatchObject({ eyeLit: 6, practiceLit: 2 });
     initNeedle(context);
     expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
     context.flight.player = { ...layout.eye.holodisk };
@@ -867,12 +862,12 @@ describe("Needle's drawn courses", () => {
       briefed: true,
       eyeLit: 0,
       met: true,
-      practiceLit: 2,
+      practiceLit: 1,
       practiceThanked: false,
     };
     const { flight } = launch(1, progress);
     expect(flight.needle!.sites).toBeDefined();
-    expect(progress.needle).toMatchObject({ bobbinLit: 0, braidLit: 0, practiceLit: 2 });
+    expect(progress.needle).toMatchObject({ bobbinLit: 0, braidLit: 0, practiceLit: 1 });
     expect(readNeedleChapterProgress(progress.needle)).toEqual(progress.needle);
   });
 });

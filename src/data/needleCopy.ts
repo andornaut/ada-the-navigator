@@ -11,10 +11,10 @@ export const NEEDLE_CHAPTER: ChapterContent = {
   objectives: [
     "Explore the galaxy",
     "Meet Elder Loom",
-    "Clear the Practice Channel’s four rings",
-    "Clear the Bobbin’s six rings",
-    "Clear the Braid’s eight rings",
-    "Clear the Eye’s ten rings",
+    "Clear the Practice Channel’s two rings",
+    "Clear the Bobbin’s three rings",
+    "Clear the Braid’s five rings",
+    "Clear the Eye’s six rings",
     "Collect the holodisk",
     "Go home to Earth when ready",
   ],
@@ -41,7 +41,7 @@ export const NEEDLE_CHAPTER: ChapterContent = {
 function practiceComplete(next: string): InteractionCopy {
   return {
     lines: [
-      { speaker: "loom", text: "There. Four gates, one at a time." },
+      { speaker: "loom", text: "There. Two gates, one at a time." },
       { id: "short-channel-helped", speaker: "ada", text: "The short channel helped." },
       { speaker: "loom", text: next },
       { speaker: "ada", text: "I'll take each gate nice and slow." },
@@ -127,7 +127,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
         speaker: "loom",
         text: "Follow the green flag to the Practice Channel. That's where the first ring is.",
       },
-      { speaker: "ada", text: "Okay. Four gates. I can take my time." },
+      { speaker: "ada", text: "Okay. Two gates. I can take my time." },
     ],
     party: "loom",
     topicExit: { label: "Ask for a shorter course", target: "shorter-course" },
@@ -146,7 +146,7 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         id: "practice-gate-count",
         label: "How many practice gates?",
-        lines: [{ speaker: "loom", text: "Four. One gate at a time." }],
+        lines: [{ speaker: "loom", text: "Two. One gate at a time." }],
         returnTo: "topics",
       },
     ],
@@ -167,14 +167,14 @@ export const NEEDLE_LEARNING = {
   changeLabel: "Change practice approach",
   /** Elder Loom's words over the radio after each course's last ring, naming the next one. */
   courseComplete: {
-    bobbin: "Six rings, and you never rushed. Now find the Braid. It has eight.",
-    braid: "Eight rings. You're ready, young pilot. The Eye is waiting.",
+    bobbin: "Three rings, and you never rushed. Now find the Braid. It has five.",
+    braid: "Five rings. You're ready, young pilot. The Eye is waiting.",
     practice:
-      "There. Four gates, one at a time. Next, the Bobbin. Six rings, far from here. " +
+      "There. Two gates, one at a time. Next, the Bobbin. Three rings, far from here. " +
       "I've marked it for you.",
   },
   drones: "Drones ahead, Navigator. They've been waiting for us.",
-  eyeComplete: "I did it! One at a time, all ten gates!",
+  eyeComplete: "I did it! One at a time, all six gates!",
   feedback: {
     label: "Tell me how I did.",
     response: "Try the first gate. I'll tell you what I notice.",

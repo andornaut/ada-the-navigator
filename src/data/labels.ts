@@ -19,7 +19,7 @@ export const LABELS = {
     "One of our young ones swam off to play. Could you guide them home? Stay close and they'll follow you.",
   activityGrower: "Could you take this fresh food to the traders at the station?",
   activityKeep: "Keep activity",
-  activityLoom: "The long course is open. Ten rings. Slow down before each one.",
+  activityLoom: "The long course is open. Six rings. Slow down before each one.",
   activityPip:
     "I've got a parcel for the far settlement. Fly with me? It's less scary with company.",
   activityPipChoice: "Drones patrol the way to the settlement. How should we get past them?",
@@ -302,7 +302,7 @@ export const LABELS = {
   needleBobbin: "The Bobbin",
   needleBraid: "The Braid",
   needleEye: "The Eye",
-  needleGoal: "Clear the 10 rings of the long course",
+  needleGoal: "Clear the 6 rings of the long course",
   needlePractice: "Practice channel",
   next: "Next",
   nextLine: "Next line",

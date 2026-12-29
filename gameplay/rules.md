@@ -141,7 +141,7 @@ through skilled play. Normal map travel stays available under its own rules.
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sunflower | Give the final spare-parts delivery a choice of approach with different navigation demands. Both paths end at the Workshop and retain its required guard and handoff.                                                                                   |
 | Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                                                              |
-| Needle    | Keep practice at four rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake.           |
+| Needle    | Keep practice at two rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake.            |
 | Andromeda | After Pip owns up, send Ada across the galaxy to two lost ships. Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover. |
 | Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                             |
 | Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                                                               |
@@ -808,9 +808,8 @@ The Bobbin and the Braid each take a random position, drawn once per save:
   courses and continues with the Eye. Any other save draws them on its next flight.
 
 Debris in the channel drifts slowly and deals bump damage. The practice run, the
-Bobbin and the Braid have the table's gate counts at the original practice spacing. The Eye has its
-own gate count, spaced the table's share farther apart than in its previous
-layout, with the holodisk beyond the last. No enemies
+Bobbin, the Braid and the Eye have the table's gate counts. A course's gates are evenly
+spaced along its channel from the green flag, and the Eye's holodisk lies beyond the last. No enemies
 enter a gate run. Archie's drones wait outside the Eye's exit, so Ada leaves
 with the holodisk and fights her way clear.
 
@@ -834,21 +833,21 @@ an almond of drifting debris around its channel, with its gates along it and the
 holodisk past the last. The drone pack waits beyond the exit, outside the
 channel.
 
-| Value            | Setting                                           | Used by       |
-| ---------------- | ------------------------------------------------- | ------------- |
-| below 50%        | Share of current engine top speed to clear a gate | Gate clearing |
-| 75% or faster    | Speed at which the next gate's rim shows red      | Gate rim      |
-| 50% to below 75% | Speed at which the next gate's rim shows yellow   | Gate rim      |
-| below 50%        | Speed at which the next gate's rim shows green    | Gate rim      |
-| 4                | Gates in the practice run                         | Practice run  |
-| 6                | Gates in the Bobbin                               | The Bobbin    |
-| 8                | Gates in the Braid                                | The Braid     |
-| 10               | Gates in the Eye                                  | The Eye       |
-| 30% farther      | Eye gate spacing relative to its previous layout  | The Eye       |
-| 210              | Channel width, world units                        | Channels      |
-| 150              | Eye channel width, world units                    | The Eye       |
-| 66               | Ring gate opening, world units                    | Gates         |
-| 30 degrees       | Minimum gate angle off screen horizontal          | Gates         |
+| Value              | Setting                                                              | Used by       |
+| ------------------ | -------------------------------------------------------------------- | ------------- |
+| below 50%          | Share of current engine top speed to clear a gate                    | Gate clearing |
+| 75% or faster      | Speed at which the next gate's rim shows red                         | Gate rim      |
+| 50% to below 75%   | Speed at which the next gate's rim shows yellow                      | Gate rim      |
+| below 50%          | Speed at which the next gate's rim shows green                       | Gate rim      |
+| 2                  | Gates in the practice run                                            | Practice run  |
+| 3                  | Gates in the Bobbin                                                  | The Bobbin    |
+| 5                  | Gates in the Braid                                                   | The Braid     |
+| 6                  | Gates in the Eye                                                     | The Eye       |
+| 546, 537, 426, 575 | Gate spacing in the practice run, Bobbin, Braid and Eye, world units | Gates         |
+| 210                | Channel width, world units                                           | Channels      |
+| 150                | Eye channel width, world units                                       | The Eye       |
+| 66                 | Ring gate opening, world units                                       | Gates         |
+| 30 degrees         | Minimum gate angle off screen horizontal                             | Gates         |
 
 ### Galaxy four, Andromeda: the dark beacon
 

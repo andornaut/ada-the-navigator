@@ -3,21 +3,21 @@ import EYE from "../../public/art/needle/eye.json" with { type: "json" };
 import GATES from "../../public/art/needle/ring-gates.json" with { type: "json" };
 /** Chapter rules and bounded placement tuning, in world units and seconds. */
 export const NEEDLE = {
-  activityGates: EYE.gates.length + 2,
+  activityGates: 6,
   activityJitter: 200,
   activityOffset: { x: -2000, y: 1000 },
-  activityPatrolGates: [1, 3, 6, 8],
+  activityPatrolGates: [1, 2, 3, 4],
   channels: CHANNELS,
   debrisRadius: 10,
   exitPackRadius: 110,
   eye: EYE,
-  /** Turn the entry leg about an authored point between rings four and five. */
+  /** Turn the entry leg about an authored point between rings two and three. */
   eyeBend: {
     degrees: 48,
     offset: { x: 5750, y: 1650 },
     pivotPathIndex: 28,
   },
-  eyeGates: EYE.gates.length + 2,
+  eyeGates: 6,
   /** Kept for flights already saved with the original Eye. */
   eyeOffset: { x: 5000, y: -5000 },
   fastFraction: 0.75,
@@ -25,28 +25,36 @@ export const NEEDLE = {
   insideDebrisEvery: 10,
   insideDebrisOffset: 5,
   longSpacing: 1.3,
-  practiceGates: 4,
+  practiceGates: 2,
   practiceOffset: { x: 500, y: 500 },
   speedFraction: 0.5,
 } as const;
 
 /**
- * The courses that follow the Eye's authored path at its original spacing. `end` is how far along
- * it each runs, which leaves a runout after its last gate. `bends` turn everything before a path
- * point about that point, and `turn` then turns the whole course; both in degrees.
+ * The courses that follow the Eye's authored path. `last` is how far along it the last of a
+ * course's evenly spaced gates stands and `end` how far the course runs, which leaves a runout.
+ * `bends` turn everything before a path point about that point, and `turn` then turns the whole
+ * course; both in degrees.
  */
 export const NEEDLE_SHORT_COURSES = {
-  bobbin: { bends: [{ degrees: -45, pivotPathIndex: 22 }], end: 1780, gates: 6, turn: 90 },
+  bobbin: {
+    bends: [{ degrees: -45, pivotPathIndex: 22 }],
+    end: 1780,
+    gates: 3,
+    last: 1612,
+    turn: 90,
+  },
   braid: {
     bends: [
       { degrees: 45, pivotPathIndex: 34 },
       { degrees: -45, pivotPathIndex: 22 },
     ],
     end: 2300,
-    gates: 8,
+    gates: 5,
+    last: 2132,
     turn: 180,
   },
-  practice: { bends: [], end: 1260, gates: NEEDLE.practiceGates, turn: 0 },
+  practice: { bends: [], end: 1260, gates: NEEDLE.practiceGates, last: 1092, turn: 0 },
 } as const;
 export const NEEDLE_SHORT_WIDTH = 210;
 

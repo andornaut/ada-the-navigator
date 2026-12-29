@@ -35,8 +35,38 @@ const unit = (v: Vec): Vec => {
   return { x: v.x / length, y: v.y / length };
 };
 
-/** Add two trailing rings, then carry the authored exit through the same widened interval. */
-function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
+/** How far along a long course's path its last ring stands. */
+const LONG_LAST = (() => {
+  const [before, last] = NEEDLE.eye.gates.slice(-2);
+  const { x, y } = subtract(point(last!.point), point(before!.point));
+  return NEEDLE.longSpacing * (last!.along + 2 * Math.hypot(x, y));
+})();
+
+/** A course before its rings stand along its path. */
+type NeedleChannel = Omit<NeedleCourse, "gates">;
+
+/** `count` rings evenly spaced along the channel's path from its flag, the last at `last`. */
+function withRings(count: number, last: number, channel: NeedleChannel): NeedleCourse {
+  const gates: NeedleGate[] = [];
+  let along = 0;
+  for (const [index, from] of channel.path.slice(0, -1).entries()) {
+    const segment = subtract(channel.path[index + 1]!, from);
+    const length = Math.hypot(segment.x, segment.y);
+    const tangent = unit(segment);
+    for (
+      let at = ((gates.length + 1) * last) / count - along;
+      gates.length < count && at < length;
+      at += last / count
+    ) {
+      gates.push({ point: add(from, scale(at, tangent)), tangent });
+    }
+    along += length;
+  }
+  return { ...channel, gates };
+}
+
+/** Lengthen the authored course by two of its intervals, then carry its exit past them. */
+function longChannel(offset: Vec, kind: "eye" | "activity"): NeedleChannel {
   const authored = NEEDLE.eye.gates;
   const last = authored.at(-1)!;
   const lastPoint = point(last.point);
@@ -51,13 +81,6 @@ function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
   const beyondExit = (p: readonly number[]) => add(at(add(end, shift)), subtract(point(p), end));
   const along = (index: number) => (index * NEEDLE.eye.length) / (path.length - 1);
   return {
-    gates: [
-      ...authored.map((gate) => ({
-        point: at(point(gate.point)),
-        tangent: unit(point(gate.tangent)),
-      })),
-      ...extension.map((point) => ({ point: at(point), tangent })),
-    ],
     holodisk: beyondExit(NEEDLE.eye.holodisk),
     kind,
     pack: beyondExit(NEEDLE.eye.pack),
@@ -70,36 +93,27 @@ function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
     width: NEEDLE.eye.width,
   };
 }
-/** Turn the entrance and its rings together. The exit keeps its authored alignment. */
-function bendCourse(
+/** Turn the entrance. The exit keeps its authored alignment. */
+function bendChannel(
   { degrees, pivotPathIndex }: { readonly degrees: number; readonly pivotPathIndex: number },
-  course: NeedleCourse,
-): NeedleCourse {
+  course: NeedleChannel,
+): NeedleChannel {
   const pivot = course.path[pivotPathIndex]!;
   const angle = (degrees * Math.PI) / 180;
-  const pivotAlong = (pivotPathIndex * NEEDLE.eye.length) / (NEEDLE.eye.path.length - 1);
   const bend = (position: Vec) => add(pivot, rotate(angle, subtract(position, pivot)));
   return {
     ...course,
-    gates: course.gates.map((gate, index) =>
-      (NEEDLE.eye.gates[index]?.along ?? Infinity) < pivotAlong
-        ? { point: bend(gate.point), tangent: rotate(angle, gate.tangent) }
-        : gate,
-    ),
     path: course.path.map((position, index) =>
       index < pivotPathIndex ? bend(position) : position,
     ),
   };
 }
 
-/** A course at the authored spacing, bent and turned, with its flag at `start`. */
+/** A course along part of the authored path, bent and turned, with its flag at `start`. */
 function shortCourse(start: Vec, kind: keyof typeof NEEDLE_SHORT_COURSES): NeedleCourse {
-  const { bends, end, gates, turn } = NEEDLE_SHORT_COURSES[kind];
+  const { bends, end, gates, last, turn } = NEEDLE_SHORT_COURSES[kind];
   const { eye } = NEEDLE;
-  const authored: NeedleCourse = {
-    gates: eye.gates
-      .slice(0, gates)
-      .map((gate) => ({ point: point(gate.point), tangent: unit(point(gate.tangent)) })),
+  const authored: NeedleChannel = {
     holodisk: point(eye.holodisk),
     kind,
     pack: point(eye.pack),
@@ -108,20 +122,16 @@ function shortCourse(start: Vec, kind: keyof typeof NEEDLE_SHORT_COURSES): Needl
       .map(point),
     width: NEEDLE_SHORT_WIDTH,
   };
-  const course = bends.reduce<NeedleCourse>((bent, bend) => bendCourse(bend, bent), authored);
+  const course = bends.reduce<NeedleChannel>((bent, bend) => bendChannel(bend, bent), authored);
   const angle = (turn * Math.PI) / 180;
   const flag = course.path[0]!;
   const at = (position: Vec) => add(start, rotate(angle, subtract(position, flag)));
-  return {
+  return withRings(gates, last, {
     ...course,
-    gates: course.gates.map((gate) => ({
-      point: at(gate.point),
-      tangent: rotate(angle, gate.tangent),
-    })),
     holodisk: at(course.holodisk),
     pack: at(course.pack),
     path: course.path.map(at),
-  };
+  });
 }
 
 /** Lays a course out from its anchor: Elder Loom, or the flag of a course drawn elsewhere. */
@@ -151,17 +161,20 @@ export function createNeedleCourse(
         ? NEEDLE.eyeBend.offset
         : NEEDLE.eyeOffset;
   const offset = add(context.anchor, translation);
-  const course = longCourse(offset, kind);
+  const course = longChannel(offset, kind);
+  const rings = (channel: NeedleChannel) =>
+    withRings(kind === "eye" ? NEEDLE.eyeGates : NEEDLE.activityGates, LONG_LAST, channel);
   if (bent) {
-    return bendCourse(NEEDLE.eyeBend, course);
+    return rings(bendChannel(NEEDLE.eyeBend, course));
   }
   const arrival = CONTENT.tuning.flight.arrivalCalm;
   const shoulder = NEEDLE.gate.rim.outer;
   // Keep the race on the original side of Loom while leaving room outside the launch exclusion.
-  return kind === "activity" &&
-    inNeedleChannel({ radius: arrival + shoulder }, course, { x: 0, y: 0 })
-    ? longCourse({ x: offset.x, y: arrival + course.width / 2 + shoulder }, kind)
-    : course;
+  return rings(
+    kind === "activity" && inNeedleChannel({ radius: arrival + shoulder }, course, { x: 0, y: 0 })
+      ? longChannel({ x: offset.x, y: arrival + course.width / 2 + shoulder }, kind)
+      : course,
+  );
 }
 /**
  * The renderer chooses only authored gate frames: the one whose axis, as the game projects it
@@ -301,7 +314,7 @@ export function inNeedleChannel(
   context: {
     readonly radius?: number;
   },
-  course: NeedleCourse,
+  course: NeedleChannel,
   position: Vec,
 ): boolean {
   const { path } = course;

@@ -326,10 +326,10 @@ describe("repeatable activities", () => {
       reward: 110,
       rewardIsFinal: true,
     };
-    for (const lit of [0, 1, 7, 8, 9, 10]) {
+    for (const lit of [0, 1, 5, 6]) {
       expect(validActivity({}, 4, { ...saved, lit }), String(lit)).toBe(true);
     }
-    for (const lit of [undefined, -1, 11, 1.5, NaN, "3"]) {
+    for (const lit of [undefined, -1, 7, 1.5, NaN, "3"]) {
       expect(validActivity({}, 4, { ...saved, lit }), String(lit)).toBe(false);
     }
     expect(validActivity({}, 4, { ...saved, place: "needleEye" })).toBe(false);

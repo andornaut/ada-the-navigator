@@ -1256,7 +1256,7 @@ accepted activity keeps the amount it was offered at.
   description. The description uses the full text column and fits its goal
   in at most two lines. An active activity keeps its activity icon and
   Active status. Its goal title is "Carry supplies to a station", "Guide a whale
-  calf home", "Clear the 10 rings of the long course", "Fly a parcel with
+  calf home", "Clear the 6 rings of the long course", "Fly a parcel with
   Pip", "Deliver {need} ore in one load" or "Deliver repair parts to
   {destination}"; the board description shows it as a sentence with a closing
   period.
@@ -1267,7 +1267,7 @@ accepted activity keeps the amount it was offered at.
 | --------- | ----------------- | ------------------- | ----------------------------------------------------------------- | ----------: |
 | Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | As delivery |
 | Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |         225 |
-| Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |         220 |
+| Needle    | Thread the needle | Elder Loom          | Clear the 6 rings of the long course.                             |         220 |
 | Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |         270 |
 | Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |         200 |
 | Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |         250 |
@@ -1328,9 +1328,8 @@ accepted activity keeps the amount it was offered at.
   route state. A missing route shows “I don't have a route ready yet. Check back
   later.” and offers no acceptance.
 - **Thread the needle**: a gate run (see [Needle](rules.md#galaxy-three-needle-threading-the-needle))
-  through a seeded channel of the course's rings near Elder Loom. Consecutive
-  rings are farther apart than in the original repeatable course by the ring
-  spacing increase. Enemies may appear
+  through a seeded channel of the course's rings near Elder Loom. The
+  course has the Eye's length and evenly spaced rings. Enemies may appear
   alongside it, with ring openings kept clear. A fast crossing points back to
   the missed ring and keeps the earlier progress. Clearing the last ring
   completes the activity and pays the usual reward in the table above. The optional
@@ -1354,8 +1353,7 @@ accepted activity keeps the amount it was offered at.
 | Courier distance                         | 5000 to 8000 world units                             |
 | Pip speed                                | 0.7 of Ada's base top speed                          |
 | Pip wait distance                        | more than 600 world units                            |
-| Rings in the long course                 | 10                                                   |
-| Ring spacing increase                    | 30%                                                  |
+| Rings in the long course                 | 6                                                    |
 | Ore fields with a guarding platform      | at most half                                         |
 
 Activity lines:
@@ -1367,7 +1365,7 @@ Activity lines:
   home? Stay close and they'll follow you."
 - Pip: "I've got a parcel for the far settlement. Fly with me? It's less scary
   with company."
-- Elder Loom: "The long course is open. Ten rings. Slow down before each one."
+- Elder Loom: "The long course is open. Six rings. Slow down before each one."
 
 | Key                     | Text                                                       |
 | ----------------------- | ---------------------------------------------------------- |

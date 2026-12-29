@@ -93,8 +93,8 @@ function completeEye(seed: number): GameModel {
   }
   Object.assign(progress.needle!, {
     approach: "independent",
-    bobbinLit: 6,
-    braidLit: 8,
+    bobbinLit: 3,
+    braidLit: 5,
     briefed: true,
     eyeLit: NEEDLE.eyeGates - 1,
     met: true,
@@ -144,8 +144,8 @@ describe("Needle contextual Use and automatic guidance", () => {
     Object.assign(progress, { introduced: true });
     Object.assign(progress.needle!, {
       approach: "independent",
-      bobbinLit: 6,
-      braidLit: 8,
+      bobbinLit: 3,
+      braidLit: 5,
       briefed: true,
       eyeLit: NEEDLE.eyeGates - 1,
       met: true,
@@ -207,7 +207,7 @@ describe("Needle contextual Use and automatic guidance", () => {
       const progress = model.state.progress[4];
       Object.assign(progress.needle!, {
         approach: "independent",
-        ...(course === "eye" ? { bobbinLit: 6, braidLit: 8 } : {}),
+        ...(course === "eye" ? { bobbinLit: 3, braidLit: 5 } : {}),
         briefed: true,
         eyeLit,
         met: true,
@@ -252,18 +252,18 @@ describe("Needle contextual Use and automatic guidance", () => {
     },
   );
 
-  it("keeps ring four after a fast attempt at the bend and accepts a coasting retry after Continue", () => {
+  it("keeps ring two after a fast attempt at the bend and accepts a coasting retry after Continue", () => {
     let model = launch(173);
     Object.assign(model.state.progress[4].needle!, {
       approach: "independent",
-      bobbinLit: 6,
-      braidLit: 8,
+      bobbinLit: 3,
+      braidLit: 5,
       briefed: true,
-      eyeLit: 4,
+      eyeLit: 2,
       met: true,
       practiceLit: NEEDLE.practiceGates,
     });
-    const gate = needleCourses(model.state.flight!)!.eye.gates[4]!;
+    const gate = needleCourses(model.state.flight!)!.eye.gates[2]!;
     const approach = (distance: number) => {
       const flight = model.state.flight!;
       flight.player = {
@@ -282,19 +282,19 @@ describe("Needle contextual Use and automatic guidance", () => {
     const flight = model.state.flight!;
     const delta = worldDelta(flightWorldContext(flight), gate.point, flight.player);
     expect(delta.x * gate.tangent.x + delta.y * gate.tangent.y).toBeGreaterThan(0);
-    expect(lit()).toBe(4);
+    expect(lit()).toBe(2);
     expect(model.conversation?.text).toBe(NEEDLE_LEARNING.tooFast);
 
     model = relaunch(CONTENT, model.save());
-    expect(lit()).toBe(4);
+    expect(lit()).toBe(2);
     expect(model.state.flight!.needle?.eyeBend).toBe(true);
-    expect(needleCourses(model.state.flight!)!.eye.gates[4]).toEqual(gate);
+    expect(needleCourses(model.state.flight!)!.eye.gates[2]).toEqual(gate);
     // A coast from top speed falls below the gate's half speed after about 110 units.
     approach(160);
-    for (let frame = 0; frame < 120 && lit() === 4; frame++) {
+    for (let frame = 0; frame < 120 && lit() === 2; frame++) {
       model.step(SIMULATION_STEP_SECONDS, idle);
     }
-    expect(lit()).toBe(5);
+    expect(lit()).toBe(3);
     expect(model.state.progress[4].holodisk).toBe(false);
   });
 
@@ -525,7 +525,7 @@ describe("mounted Needle interactions", () => {
       practiceThanked: true,
     });
     const legacy = restoreSave(model.save());
-    expect(legacy?.progress[4].needle).toMatchObject({ eyeLit: 10, practiceLit: 4 });
+    expect(legacy?.progress[4].needle).toMatchObject({ eyeLit: 6, practiceLit: 2 });
     const resumed = relaunch(CONTENT, legacy!);
     const current = resumed.state.flight!;
     expect(
@@ -543,10 +543,10 @@ describe("mounted Needle interactions", () => {
       resolved: true,
     });
     Object.assign(model.state.progress[4].needle!, {
-      bobbinLit: 6,
-      braidLit: 8,
-      eyeLit: 10,
-      practiceLit: 4,
+      bobbinLit: 3,
+      braidLit: 5,
+      eyeLit: 6,
+      practiceLit: 2,
       practiceThanked: true,
     });
     visit(model, "elderLoom");
@@ -626,16 +626,16 @@ describe("mounted Needle interactions", () => {
             ),
           ).toBe(true);
         }
-        if (index < 9) {
+        if (index < 5) {
           expect(model.state.tasks[4]).toMatchObject({ lit: index + 1 });
           expect(marker()).toMatchObject({
             ...race.gates[index + 1]!.point,
             trackedLabel: `Ring ${index + 2}`,
           });
         }
-        if (index === 6) {
-          const atSeven = marker()!;
-          const details = model.markerDetails(atSeven);
+        if (index === 3) {
+          const atFour = marker()!;
+          const details = model.markerDetails(atFour);
           expect(details).toMatchObject({
             details: {
               quests: [
@@ -645,7 +645,7 @@ describe("mounted Needle interactions", () => {
                     objectives: expect.arrayContaining([
                       { checked: run === "clean", label: "Clean run" },
                     ]),
-                    progress: "7 / 10",
+                    progress: "4 / 6",
                   },
                 },
               ],
@@ -655,7 +655,7 @@ describe("mounted Needle interactions", () => {
           if (details?.kind !== "quest") {
             throw new Error("Expected the tracked activity waypoint");
           }
-          const actions = model.markerQuestActions(atSeven, details.details);
+          const actions = model.markerQuestActions(atFour, details.details);
           expect(actions.details()?.quests.map(({ id }) => id)).toEqual([
             "activity:4:threadNeedle",
           ]);
@@ -664,8 +664,8 @@ describe("mounted Needle interactions", () => {
           const saved = model.save();
           expect(restoreSave(saved)).not.toBeNull();
           model = relaunch(CONTENT, saved);
-          expect(model.state.tasks[4]).toMatchObject({ cleanRun: run === "clean", lit: 7 });
-          expect(marker()).toMatchObject({ trackedLabel: "Ring 8" });
+          expect(model.state.tasks[4]).toMatchObject({ cleanRun: run === "clean", lit: 4 });
+          expect(marker()).toMatchObject({ trackedLabel: "Ring 5" });
           expect(patrols()).toEqual(before);
         }
       }
@@ -758,10 +758,10 @@ describe("mounted Needle interactions", () => {
     learn(model);
     model.choose("independent");
     Object.assign(model.state.progress[4].needle!, {
-      bobbinLit: 6,
-      braidLit: 8,
-      eyeLit: 10,
-      practiceLit: 4,
+      bobbinLit: 3,
+      braidLit: 5,
+      eyeLit: 6,
+      practiceLit: 2,
       practiceThanked: true,
     });
     model.step(0.001, idle);
@@ -812,10 +812,10 @@ describe("mounted Needle interactions", () => {
     model.choose("feedback");
     Object.assign(model.state.progress[4], { holodisk: true, questComplete: true });
     Object.assign(model.state.progress[4].needle!, {
-      bobbinLit: 6,
-      braidLit: 8,
-      eyeLit: 10,
-      practiceLit: 4,
+      bobbinLit: 3,
+      braidLit: 5,
+      eyeLit: 6,
+      practiceLit: 2,
       practiceThanked: true,
     });
     expect(model.state.progress[4].resolved).toBe(false);
@@ -837,10 +837,10 @@ describe("mounted Needle interactions", () => {
     model.choose("feedback");
     Object.assign(model.state.progress[4], { holodisk: true, questComplete: true, resolved: true });
     Object.assign(model.state.progress[4].needle!, {
-      bobbinLit: 6,
-      braidLit: 8,
-      eyeLit: 10,
-      practiceLit: 4,
+      bobbinLit: 3,
+      braidLit: 5,
+      eyeLit: 6,
+      practiceLit: 2,
       practiceThanked: true,
     });
     visit(model, "elderLoom");
@@ -911,5 +911,28 @@ describe("mounted Needle interactions", () => {
     expect(model.contextAction).toBe("dock");
     model.interact();
     expect(model.state.docked).toBe(station.id);
+  });
+});
+
+it("fits a save from when the courses had more rings to the rings they have", () => {
+  const model = launch(173);
+  Object.assign(model.state.progress[4].needle!, {
+    approach: "independent",
+    briefed: true,
+    met: true,
+  });
+  const restored = (rings: Record<string, number>) => {
+    const save = JSON.parse(model.save()) as ReturnType<typeof relaunch>["state"];
+    Object.assign(save.progress[4].needle!, rings);
+    return restoreSave(save)?.progress[4].needle;
+  };
+  const cleared = { bobbinLit: 3, braidLit: 5, eyeLit: 6, practiceLit: 2 };
+  expect(restored({ bobbinLit: 6, braidLit: 8, eyeLit: 10, practiceLit: 4 })).toMatchObject(
+    cleared,
+  );
+  expect(restored({ bobbinLit: 6, braidLit: 3, eyeLit: 0, practiceLit: 4 })).toMatchObject({
+    ...cleared,
+    braidLit: 3,
+    eyeLit: 0,
   });
 });

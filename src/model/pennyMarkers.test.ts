@@ -152,7 +152,7 @@ describe("production unified marker facade", () => {
       expect(markers()).toEqual([]);
       Object.assign(progress.needle!, {
         approach: "independent",
-        ...(course === "eye" ? { bobbinLit: 6, braidLit: 8 } : {}),
+        ...(course === "eye" ? { bobbinLit: 3, braidLit: 5 } : {}),
         briefed: true,
         met: true,
         practiceLit,

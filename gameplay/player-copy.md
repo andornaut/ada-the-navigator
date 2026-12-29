@@ -601,16 +601,16 @@ Optional topics:
 - Ada: "Can I try a shorter channel first?"
 - Elder Loom: "Follow the green flag to the Practice Channel. That's where the
   first ring is."
-- Ada: "Okay. Four gates. I can take my time."
+- Ada: "Okay. Two gates. I can take my time."
 
 Optional topics:
 
 - "Why practice?" Elder Loom: "The Eye is our narrowest channel. Learn the gates here first."
-- "How many practice gates?" Elder Loom: "Four. One gate at a time."
+- "How many practice gates?" Elder Loom: "Two. One gate at a time."
 
 ### Needle copy anchor: practice complete: PARTY Elder Loom
 
-- Elder Loom: "There. Four gates, one at a time."
+- Elder Loom: "There. Two gates, one at a time."
 - Ada: "The short channel helped."
 - Elder Loom, by the next course:
   - The Bobbin: "Two longer channels to go before the Eye. First, the Bobbin."
@@ -626,20 +626,20 @@ Optional topics:
 Automatic reactions remain short:
 
 - Elder Loom, in response to a gate passed too fast: "Slow down before the ring. Then try again."
-- Elder Loom, after the last practice ring: "There. Four gates, one at a time.
-  Next, the Bobbin. Six rings, far from here. I've marked it for you."
-- Elder Loom, after the Bobbin's last ring: "Six rings, and you never rushed. Now find
-  the Braid. It has eight."
-- Elder Loom, after the Braid's last ring: "Eight rings. You're ready, young pilot.
+- Elder Loom, after the last practice ring: "There. Two gates, one at a time.
+  Next, the Bobbin. Three rings, far from here. I've marked it for you."
+- Elder Loom, after the Bobbin's last ring: "Three rings, and you never rushed. Now find
+  the Braid. It has five."
+- Elder Loom, after the Braid's last ring: "Five rings. You're ready, young pilot.
   The Eye is waiting."
-- Ada, lighting the Eye's last gate: "I did it! One at a time, all ten gates!"
+- Ada, lighting the Eye's last gate: "I did it! One at a time, all six gates!"
 - Astra, at the Eye's exit: "Drones ahead, Navigator. They've been waiting for us."
 
 Ada's discovery lines for the two courses, one of the pair each time:
 
 - The Bobbin: "The Bobbin. That sounds like something from a sewing box."
-- The Bobbin: "I count six rings. I'll take them one at a time."
-- The Braid: "Eight rings, one after another. No rushing this one."
+- The Bobbin: "I count three rings. I'll take them one at a time."
+- The Braid: "Five rings, one after another. No rushing this one."
 - The Braid: "It's like making a braid. One careful turn, then another."
 
 Practice feedback responds to attempts. Independent mode has no unsolicited
@@ -669,10 +669,10 @@ Objectives, in order:
 
 1. Explore the galaxy
 2. Meet Elder Loom
-3. Clear the Practice Channel’s four rings
-4. Clear the Bobbin’s six rings
-5. Clear the Braid’s eight rings
-6. Clear the Eye’s ten rings
+3. Clear the Practice Channel’s two rings
+4. Clear the Bobbin’s three rings
+5. Clear the Braid’s five rings
+6. Clear the Eye’s six rings
 7. Collect the holodisk
 8. Go home to Earth when ready
 

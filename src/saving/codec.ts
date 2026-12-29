@@ -40,7 +40,7 @@ import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { CHART_SALE_REMINDER_SECONDS, STATION_JOB_TYPES } from "../data/jobs.ts";
-import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
+import { NEEDLE, NEEDLE_CHAIN, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { ALLY_VISITS } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
@@ -1416,6 +1416,32 @@ function optionalTasks(progress: GameState["progress"], value: unknown): boolean
   );
 }
 
+/**
+ * Fits a save from when Needle's courses had more rings to the rings they have: a course's surplus
+ * lit rings clear it, and a held long course keeps its last ring to fly.
+ */
+function fitNeedleRings(value: Record<string, unknown>): void {
+  const progress = isRecord(value.progress) ? value.progress[4] : undefined;
+  if (isRecord(progress) && isRecord(progress.needle)) {
+    for (const { gates, lit } of NEEDLE_CHAIN) {
+      if (Number(progress.needle[lit]) > gates) {
+        progress.needle[lit] = gates;
+      }
+    }
+  }
+  const task = isRecord(value.tasks) ? value.tasks[4] : undefined;
+  if (isRecord(task) && task.id === "threadNeedle" && Number(task.lit) >= NEEDLE.activityGates) {
+    task.lit = NEEDLE.activityGates - 1;
+  }
+  const flight = isRecord(value.flight) ? value.flight.needle : undefined;
+  const patrol = isRecord(flight) ? flight.activityPatrol : undefined;
+  if (isRecord(patrol) && Array.isArray(patrol.tried)) {
+    patrol.tried = patrol.tried.filter((index) =>
+      NEEDLE.activityPatrolGates.some((gate) => gate === index),
+    );
+  }
+}
+
 /** A save without a radar level holds level 1, as a new save does. */
 function defaultRadarLevel(value: Record<string, unknown>): void {
   for (const owner of [value.economy, value.flight]) {
@@ -1502,22 +1528,6 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
   if (isRecord(p)) {
     // Earlier saves recorded which Cartwheel prices their donations met; the donations suffice.
     delete p.cartwheelProjectPricing;
-  }
-  if (
-    id === 4 &&
-    isRecord(p) &&
-    isRecord(p.needle) &&
-    p.needle.practiceLit === 3 &&
-    Number.isInteger(p.needle.eyeLit) &&
-    Number(p.needle.eyeLit) >= 0 &&
-    Number(p.needle.eyeLit) <= 8 &&
-    (p.needle.practiceThanked === true || Number(p.needle.eyeLit) > 0)
-  ) {
-    // Keep completed stages from the shorter courses in existing same-version saves.
-    p.needle.practiceLit = NEEDLE.practiceGates;
-    if (p.needle.eyeLit === 8) {
-      p.needle.eyeLit = NEEDLE.eyeGates;
-    }
   }
   const layout = layoutContext(
     isRecord(p) && validGalaxyGeography(p.geography) ? p.geography : undefined,
@@ -2248,6 +2258,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     dropRetiredWorldContent(value);
     normalizeSearchJobs(value);
     defaultRadarLevel(value);
+    fitNeedleRings(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||
