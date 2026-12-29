@@ -144,18 +144,29 @@ it("loads a save made while a low shield interrupts the opening chatter", () => 
   freeSettlements(model);
   const flight = model.state.flight!;
   flight.player = { ...flight.phantom!.waypoint };
-  const step = (game: GameModel) => {
+  // An enemy shot held beside Ada keeps her in danger.
+  flight.shots.push({
+    damage: 1,
+    enemy: true,
+    hitIds: [],
+    id: "held",
+    life: 60,
+    piercing: false,
+    velocity: { x: 0, y: 0 },
+    x: flight.player.x,
+    y: flight.player.y + 300,
+  });
+  const step = (game: GameModel, shield = 0.1) => {
     const current = game.state.flight!;
-    current.dangerFor = 5;
-    current.shield = game.shieldMax / 10;
+    current.shield = game.shieldMax * shield;
     game.step(0.01, input);
     return game.conversation?.key;
   };
-  const heard: (string | undefined)[] = [];
   for (let count = 0; count < 20; count++) {
-    heard.push(step(model));
+    step(model, 1);
   }
-  expect(heard).toContain("warning:shieldLow:0");
+  expect(step(model, 1)).toBe("chapter:phantom:battleAlone:0");
+  expect(step(model)).toBe("warning:shieldLow:0");
   const during = model.save();
   model.dismissConversation();
   expect(step(model)).toBe("chapter:phantom:battleAlone:0");
