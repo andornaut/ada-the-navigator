@@ -16,7 +16,9 @@ describe("quest rewards", () => {
       for (const range of Object.values(quotes)) {
         const next = randomStream(position, "quotes");
         const amounts = new Set(Array.from({ length: 200 }, () => drawReward(range, next)));
-        expect([...amounts].sort((a, b) => a - b)).toEqual([range[0], range[0] + 5, range[1]]);
+        expect([...amounts].sort((a, b) => a - b)).toEqual(
+          Array.from({ length: (range[1] - range[0]) / 5 + 1 }, (_, step) => range[0] + 5 * step),
+        );
       }
     },
   );

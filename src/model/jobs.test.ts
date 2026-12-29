@@ -349,21 +349,6 @@ describe("landmarks", () => {
 
 describe("job boards", () => {
   it("pays the exact approved reward ranges by route position, as quests.md has them", () => {
-    const full = {
-      deliveryLong: [50, 60],
-      deliveryShort: [35, 45],
-      rescue: [50, 60],
-      search: [35, 45],
-      survey: [20, 30],
-    };
-    expect(JOB_REWARDS).toEqual({
-      1: full,
-      2: full,
-      3: full,
-      4: full,
-      5: full,
-      6: { rescue: [50, 60], survey: [20, 30] },
-    });
     const rows: Readonly<Record<string, JobRewardKind>> = {
       "Delivery, long": "deliveryLong",
       "Delivery, short": "deliveryShort",
@@ -371,13 +356,20 @@ describe("job boards", () => {
       Search: "search",
       Survey: "survey",
     };
+    const table = markdownTable(QUESTS, "Job", "Typical minutes", "Sunflower");
     const documented = Object.fromEntries(
-      markdownTable(QUESTS, "Job", "Typical minutes", "Stardust").rows.map(([job, , range]) => [
-        rows[job!],
-        range!.split("–").map(Number),
+      ([1, 2, 3, 4, 5, 6] as const).map((position) => [
+        position,
+        Object.fromEntries(
+          table.rows.flatMap(([job, , ...ranges]) => {
+            const range = ranges[position - 1]!;
+            return rows[job!] && range !== "-" ? [[rows[job!], range.split("–").map(Number)]] : [];
+          }),
+        ),
       ]),
     );
-    expect(documented).toEqual(full);
+    expect(table.header.slice(2)).toEqual(ROUTE.map((galaxy) => galaxyCard(galaxy).name));
+    expect(JOB_REWARDS).toEqual(documented);
   });
 
   it("draws every amount in a job's range in steps of 5, equally likely, kept on the offer", () => {

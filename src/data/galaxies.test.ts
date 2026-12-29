@@ -11,7 +11,6 @@ import {
   type RoutePosition,
   unlockedBy,
 } from "./galaxies.ts";
-import { JOB_REWARDS } from "./jobs.ts";
 import { GALAXIES, galaxyCard } from "./storybook.ts";
 
 const named = (ids: readonly number[]) => ids.map((id) => galaxyCard(id as 1).name);
@@ -70,21 +69,5 @@ describe("tuning by route position", () => {
       expect(byPosition(table, 5)).toBe(byPosition(table, 3));
       expect(byPosition(table, 6)).toBe(byPosition(table, 2));
     }
-    // The same final job prices apply in every eligible galaxy.
-    const full = {
-      deliveryLong: [50, 60],
-      deliveryShort: [35, 45],
-      rescue: [50, 60],
-      search: [35, 45],
-      survey: [20, 30],
-    };
-    expect([1, 2, 3, 4, 5].map((position) => JOB_REWARDS[position as RoutePosition])).toEqual([
-      full,
-      full,
-      full,
-      full,
-      full,
-    ]);
-    expect(JOB_REWARDS[6]).toEqual({ rescue: [50, 60], survey: [20, 30] });
   });
 });

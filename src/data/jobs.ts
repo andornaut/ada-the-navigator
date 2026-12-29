@@ -1,5 +1,5 @@
 import type { RoutePosition } from "./galaxies.ts";
-import type { RewardRange } from "./questRewards.ts";
+import { REWARD_STEP, type RewardRange } from "./questRewards.ts";
 import { TALK_RANGE } from "./ranges.ts";
 import type { GalaxyNumber } from "./types.ts";
 
@@ -54,10 +54,10 @@ export const JOB_TUNING = {
 } as const;
 
 /**
- * Each job's final Stardust range where offered (quests.md "Rewards"): an offer draws its amount
+ * Sunflower's final Stardust range for each job (quests.md "Rewards"): an offer draws its amount
  * in reward steps (questRewards.ts drawReward).
  */
-const STATION_JOB_REWARDS = {
+const BASE_JOB_REWARDS = {
   deliveryLong: [50, 60],
   deliveryShort: [35, 45],
   rescue: [50, 60],
@@ -65,16 +65,44 @@ const STATION_JOB_REWARDS = {
   survey: [20, 30],
 } as const satisfies Readonly<Record<JobRewardKind, RewardRange>>;
 
+/** Each route position's job pay as a multiple of Sunflower's. */
+const JOB_PAY_MULTIPLIER: Readonly<Record<RoutePosition, number>> = {
+  1: 1,
+  2: 1.5,
+  3: 2,
+  4: 2.5,
+  5: 3,
+  6: 3.5,
+};
+
+/** A job's range at a route position, both ends rounded to the nearest reward step, halves up. */
+function jobRewardRange(kind: JobRewardKind, position: RoutePosition): RewardRange {
+  const [low, high] = BASE_JOB_REWARDS[kind];
+  const scaled = (amount: number) =>
+    REWARD_STEP * Math.round((amount * JOB_PAY_MULTIPLIER[position]) / REWARD_STEP);
+  return [scaled(low), scaled(high)];
+}
+
+function jobRewards(position: RoutePosition): Readonly<Record<JobRewardKind, RewardRange>> {
+  return {
+    deliveryLong: jobRewardRange("deliveryLong", position),
+    deliveryShort: jobRewardRange("deliveryShort", position),
+    rescue: jobRewardRange("rescue", position),
+    search: jobRewardRange("search", position),
+    survey: jobRewardRange("survey", position),
+  };
+}
+
 export const JOB_REWARDS: Readonly<
   Partial<Record<RoutePosition, Readonly<Partial<Record<JobRewardKind, RewardRange>>>>>
 > = {
-  1: STATION_JOB_REWARDS,
-  2: STATION_JOB_REWARDS,
-  3: STATION_JOB_REWARDS,
-  4: STATION_JOB_REWARDS,
-  5: STATION_JOB_REWARDS,
+  1: jobRewards(1),
+  2: jobRewards(2),
+  3: jobRewards(3),
+  4: jobRewards(4),
+  5: jobRewards(5),
   // Phantom's boards offer only surveys and rescues.
-  6: { rescue: STATION_JOB_REWARDS.rescue, survey: STATION_JOB_REWARDS.survey },
+  6: { rescue: jobRewardRange("rescue", 6), survey: jobRewardRange("survey", 6) },
 };
 
 /**
