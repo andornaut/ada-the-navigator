@@ -81,26 +81,26 @@ Positions are in [Layout](layout.md#edge-markers). Markers draw in the edge
 marker layer above every play object and under the sticks and the HTML HUD,
 at alpha 1. Sizes are logical px, scaled by `s`.
 
-A target's edge marker and its Map chip always match: the same glyph from the
+A target's edge marker and its Map chip match, except for an identified boss
+that still fights: the same glyph from the
 one shared 20 px set ([Map glyphs](map.md#glyphs)), the same `?` or identified
 state and the same face. Only the frame differs: the edge marker adds a
 pointer toward the target. Enemies, heavies and guards have no Map chip, so
-they keep their discs. Bosses, the Phantom flagship included, have a Map
-waypoint, so their marker is its badge.
+they keep their discs. A fighting boss, the Phantom flagship included, takes a
+[threat disc](#threat-discs) with a ring, while its Map waypoint keeps the
+story chip.
 
 ### Target badges
 
-Every marker other than an identified enemy, heavy or guard is a target badge:
-its target's [Map chip](map.md#symbols) plus a teardrop pointer. That covers
-every boss and the Phantom flagship: the story chip, `map-destination` on the
-story tint `#65C9BF` face, never a threat disc or the `threat` face.
+Every marker other than an identified enemy, heavy, guard or fighting boss is a
+target badge: its target's [Map chip](map.md#symbols) plus a teardrop pointer.
 
 | Part          | Value                                                      | Rule                                                                                                                                 |
 | ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Disc          | 28                                                         | `MAP_SYMBOL.chip`, centred on a whole logical px                                                                                     |
 | Edge          | 1                                                          | Ink `#181425` inside the disc; face radius 13                                                                                        |
 | Glyph         | 20                                                         | The target's Map glyph, the same file as its chip, as an ink mask centred on the disc                                                |
-| Face          | Task tint                                                  | `TASK_COLORS`, as the target's Map chip, else `generic`; a hostile station's face is `threat`, a boss's `story`                      |
+| Face          | Task tint                                                  | `TASK_COLORS`, as the target's Map chip, else `generic`; a hostile station's face is `threat`                                        |
 | Unknown       | `map-unknown`                                              | A target not yet identified shows the `?` glyph on its task tint face, else `generic`, as its Map chip does                          |
 | Pointer apex  | 20 from the disc centre                                    | 6 past the rim, on the bearing toward the target                                                                                     |
 | Pointer sides | Tangent to the rim, 45.57 degrees each side of the bearing | `acos(14 / 20)`; tip angle 88.85 degrees; the sides replace the rim's 20.00 chord between the two tangent points                     |
@@ -164,17 +164,21 @@ and not a press target.
 
 ### Threat discs
 
-| Kind                                            | Glyph                                                                                      | Colour            |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------- |
-| Enemy (swarm, fighter, interceptor, retaliator) | Filled disc, 6 across                                                                      | `threat`          |
-| Heavy (frigate, capital, ore-field platform)    | Filled disc, 12 across                                                                     | `threat`          |
-| Guard (a heavy that still blocks a route)       | The heavy's disc, 12 across, with an ink `#181425` bar 7 wide and 2 tall across its centre | `threat`, ink bar |
+| Kind                                                   | Glyph                                                                                                                                               | Colour                                              |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Enemy (swarm, fighter, interceptor, retaliator)        | Filled disc, 6 across                                                                                                                               | `threat`                                            |
+| Heavy (frigate, capital, ore-field platform)           | Filled disc, 12 across                                                                                                                              | `threat`                                            |
+| Guard (a heavy that still blocks a route)              | The heavy's disc, 12 across, with an ink `#181425` bar 7 wide and 2 tall across its centre                                                          | `threat`, ink bar                                   |
+| Story boss (Whirlpool's boss and the Phantom flagship) | The heavy's disc, 12 across, with an ink X of two 7 x 2 strokes at 45 degrees either way, inside a 1 ink line, a 1 ring and a 1 ink line: 18 across | `threat`, ink X, ring `TASK_COLORS.story` `#65C9BF` |
+| Optional boss (every other galaxy's boss)              | The story boss's mark                                                                                                                               | `threat`, ink X, ring `stardustTick` `#F4D98A`      |
 
 Every enemy marker (the discs above and the hostile station's badge) is
 `threat` red in every galaxy, including an enemy that is a task's target: a
 task colour never replaces the red on an enemy marker. Heavies keep the larger
-disc as their distinct marker. Bosses, the Phantom flagship included, are the
-one exception: they take the story badge ([Target badges](#target-badges)).
+disc as their distinct marker, and a boss's ring sets it apart from the large
+ships that escort it. A boss's mark shows only once it is identified and while
+it fights: before that it is the `?` badge, and disabled it is its Map chip's
+badge.
 
 `threat` is the one red in space, the UI's refusal red `#E4574E`: these
 markers, hostile station faces, the [hit flash](layout.md#hit-flash), the
@@ -197,7 +201,8 @@ Each disc draws over an outline disc 1 larger in radius
 [dark field](galaxies.md#dark-fields) (`darkField.markerOutline`). The
 guard's bar is ink on every field and adds no outline; the disc, the bar and
 the sign's geometry are the same on every field, and only the outline colour
-changes.
+changes. A boss's mark takes no outline disc: its own ink lines and ring are the
+same on every field, and it draws above the other discs.
 
 | Field          | Outline | Outline on the field | Outline against `threat` | Bare `threat` |
 | -------------- | ------- | -------------------- | ------------------------ | ------------- |

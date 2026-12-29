@@ -1,7 +1,7 @@
 import { type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
 
 import type { MapSymbol } from "../data/destinations.ts";
-import type { EdgeMarkerKind } from "../data/edgeMarkers.ts";
+import type { BossMarkerKind, EdgeMarkerKind } from "../data/edgeMarkers.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { Vec } from "../data/types.ts";
 import { gameAreaPoint } from "./edgeMarkers.ts";
@@ -12,7 +12,7 @@ import { worldPoint } from "./world/index.ts";
 export type TargetKnowledge = "sensed" | "identified";
 /** Galaxy-scoped knowledge; positions and existence are reconstructed from world authority. */
 export type TargetKnowledgeRecord = Record<string, TargetKnowledge>;
-export type TargetSymbol = EdgeMarkerKind | MapSymbol;
+export type TargetSymbol = BossMarkerKind | EdgeMarkerKind | MapSymbol;
 /** "radar" marks an unseen enemy as the enemy it is, and records no knowledge of it. */
 type TargetContributor = "ordinary" | "sensed" | "quest" | "encounter" | "radar" | "scan";
 export type TargetContribution = {

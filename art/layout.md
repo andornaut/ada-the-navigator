@@ -870,6 +870,9 @@ and light fields place it alike. A [chip badge](space-palette.md#chip-badges-on-
 (repeat upper left, lead upper right) widens the extent to 15 on its corner's two sides, so on an
 edge facing a used corner the centre sits `max(15, 20 * cos a) + 1` in.
 
+A boss's disc, ring and ink lines reach 9 from its centre, so the centre sits
+10 in on every field.
+
 The tables below are nominal geometry for the enemy, heavy and guard discs at
 the stated views, before raster rounding. See
 [Space palette](space-palette.md#threat-discs) for their art and colours.

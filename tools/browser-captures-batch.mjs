@@ -3575,10 +3575,9 @@ export function batchCaptures(ctx) {
         };
         if (galaxy === 6) {
           phantomFlagship(model, { x: 0, y: -340 });
-          // A boss is the story chip: the waypoint glyph on the story tint.
           expected[PHANTOM_FLAGSHIP] = {
             identified: true,
-            symbol: "destination",
+            symbol: "storyBoss",
             taskCategory: "story",
           };
         }
@@ -8013,8 +8012,8 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("map-leads-7-forced-map.png");
   }
 
-  // The map follow-ups at 800x360: Phantom's flagship as the story chip on its edge marker and the
-  // map, with the redrawn objective indicator. Andromeda's relay on the fog is a model test: its
+  // The map follow-ups at 800x360: Phantom's flagship as the boss disc at the edge and the story
+  // chip on the map, with the redrawn objective indicator. Andromeda's relay on the fog is a model test: its
   // resolved encounter has no short canonical fixture.
   async function mapFollowups() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -10759,6 +10758,59 @@ export function batchCaptures(ctx) {
     }
     return ctx.page();
   }
+  // The boss edge markers (art/space-palette.md "Threat discs") at both verification views, among
+  // the boss's large escorts and a route guard: Cartwheel's optional carrier on its light field and
+  // Phantom's flagship on its dark one.
+  async function bossMarkers() {
+    const views = [{ viewport: { height: 360, width: 720 } }, NOTCH_INSET_VIEW];
+    const escorts = [
+      { x: 560, y: -150 },
+      { x: 560, y: -60 },
+      { x: 480, y: -300 },
+    ];
+    const scenes = [
+      ["light", "optionalBoss", CLAIM, () => claimFightModel().model],
+      [
+        "dark",
+        "storyBoss",
+        PHANTOM_FLAGSHIP,
+        () => {
+          const model = flightModel(6);
+          withoutEnemies(model.state.flight);
+          phantomFlagship(model, { x: 560, y: -110 });
+          return model;
+        },
+      ],
+    ];
+    await inTurn(scenes, async ([field, symbol, id, build]) => {
+      const model = build();
+      const flight = model.state.flight;
+      const boss = flight.objects.find((object) => object.id === id);
+      flight.objects = [boss];
+      flight.shots = [];
+      flight.velocity = { x: 0, y: 0 };
+      beside(flight, boss, { x: 560, y: -110 });
+      const ships = escorts.map((screen, index) =>
+        addEnemy(model, { archetype: "frigate", id: `browser-boss:escort:${index}`, screen }),
+      );
+      flight.markerActors = {
+        encounterSeed: flightEncounterSeed(flight),
+        knowledge: Object.fromEntries([boss, ...ships].map((ship) => [ship.id, "identified"])),
+      };
+      const shown = model.targetMarkers(GAME_AREA).find((marker) => marker.id === id);
+      assert.equal(shown?.symbol, symbol, `The ${field} field marks its boss`);
+      await inTurn(views, async ({ insets, viewport }) => {
+        const name = `boss-markers-${field}-${sizeName(insets, viewport)}`;
+        await open(canonical(model, name), { viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        const disc = ctx.page().locator(`.ada-penny-marker[data-threat="${symbol}"]`);
+        assert.equal(await disc.count(), 1, "The boss disc draws");
+        await ctx.pageShot(`${name}.png`);
+      });
+    });
+  }
   async function claimAllies(view) {
     const nameOf = (moment) => `claim-allies-${moment}-${sizeName(view.insets, view.viewport)}`;
     const held = async (moment, model) => {
@@ -10986,6 +11038,7 @@ export function batchCaptures(ctx) {
     "map-poi-sunflower": mapPoi(1),
     "map-repeat": mapRepeat,
     "map-tracked": mapTracked,
+    "boss-markers": bossMarkers,
     markers,
     needle,
     palette: () => palette({ insets: false, viewport: { height: 360, width: 720 } }),

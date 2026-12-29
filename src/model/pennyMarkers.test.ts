@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
+import { SUNFLOWER_CAPITAL_BOSS, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
@@ -717,7 +717,7 @@ describe("production unified marker facade", () => {
     });
   });
 
-  it("draws each galaxy's boss as the story chip and an ordinary heavy as its threat disc", () => {
+  it("marks an optional boss apart from an ordinary heavy until the boss is disabled", () => {
     const { flight, model, progress } = fixture();
     const hammer = boss(SUNFLOWER_CAPITAL_BOSS.id, "capital");
     // An ordinary heavy guarding no route.
@@ -736,13 +736,17 @@ describe("production unified marker facade", () => {
     const markers = model.targetMarkers(GAME_AREA);
     expect(markers.find(({ id }) => id === hammer.id)).toMatchObject({
       identified: true,
-      symbol: "destination",
+      symbol: "optionalBoss",
       taskCategory: "story",
     });
     expect(markers.find(({ id }) => id === heavy.id)).toMatchObject({
       identified: true,
       symbol: "heavy",
     });
+    hammer.enemy!.disabled = true;
+    expect(model.targetMarkers(GAME_AREA).find(({ id }) => id === hammer.id)?.symbol).toBe(
+      "destination",
+    );
   });
   describe("a tracked target on screen", () => {
     const OFF = 2000;
@@ -785,6 +789,13 @@ describe("production unified marker facade", () => {
       ]);
     });
 
+    it.each([
+      [1, SUNFLOWER_CAPITAL_BOSS.id, "optionalBoss"],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id, "storyBoss"],
+    ] as const)("keeps the boss marker of galaxy %i's tracked boss", (galaxy, id, symbol) => {
+      expect(tracked(heavy(id, "capital"), galaxy)[0]).toMatchObject({ symbol });
+    });
+
     it("keeps a disabled ship's marker, which fights no more", () => {
       const wreck = heavy("ordinary-frigate", "frigate");
       wreck.enemy!.disabled = true;
@@ -824,9 +835,9 @@ describe("production unified marker facade", () => {
       waypoint: { x: 8000, y: 0 },
     };
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([PHANTOM_FLAGSHIP]);
-    // A boss is the story chip, the waypoint glyph on the story tint, not a threat disc.
+    // The boss the story needs beaten takes the story boss marker.
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: PHANTOM_FLAGSHIP, identified: true, symbol: "destination", taskCategory: "story" },
+      { id: PHANTOM_FLAGSHIP, identified: true, symbol: "storyBoss", taskCategory: "story" },
     ]);
     flight.phantom.phase = "salvaged";
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);

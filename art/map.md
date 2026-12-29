@@ -406,9 +406,9 @@ ring for the keep-clear calculation.
   `palette.threat`, as its edge marker draws it), whatever task it serves.
 - Bosses, the Phantom flagship included, take the story chip: their Map
   waypoint is the `destination` symbol, `map-destination` on the story tint
-  `#65C9BF` face, whatever task it serves, and their edge marker is the same
-  chip as a [target badge](space-palette.md#target-badges). A boss never takes
-  a threat disc, the `threat` face or the holodisk symbol.
+  `#65C9BF` face, whatever task it serves, never the `threat` face or the
+  holodisk symbol. A fighting boss's edge marker is its own
+  [ringed disc](space-palette.md#threat-discs).
 - A discovery cache has no Map chip and no edge marker
   ([Marker state](../gameplay/quests.md#marker-state-and-presentation)).
 - Unknown state: a target not yet identified shows `map-unknown`, a `?`, on

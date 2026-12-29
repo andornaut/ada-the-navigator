@@ -28,7 +28,7 @@ import { placeTarget } from "../targetSensing.ts";
 import type { FlightState, GalaxyProgress, GameState, SpaceObject } from "../types.ts";
 import { onScreen } from "../viewport.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
-import { storyBoss } from "./capitalBossPlacement.ts";
+import { bossMarkerKind, storyBoss } from "./capitalBossPlacement.ts";
 import { explorationSites } from "./explorationOffers.ts";
 import { type MarkerTaskContext, markerTaskContext } from "./localMapProjection.ts";
 import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
@@ -333,7 +333,7 @@ export function projectTargetMarkers(
           }
         : {}),
       state: "present",
-      symbol: point.symbol,
+      symbol: (!waypoint && actor && bossMarkerKind(f.galaxy, actor)) || point.symbol,
       taskCategory: waypoint
         ? waypoint.symbol === "job" || waypoint.jobType || id === NEEDLE_ACTIVITY_TARGET
           ? "job"

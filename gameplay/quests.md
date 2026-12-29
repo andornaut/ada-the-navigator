@@ -765,7 +765,8 @@ Full all-edge rendered acceptance remains unverified here.
   identified, seen or not, so its own icon shows at the edge. At a Phantom
   settlement this covers every ship whose blockade still holds it. A route
   guard's support fighters keep the ordinary rule.
-- A target's edge marker and its local map chip always match: the same glyph
+- A target's edge marker and its local map chip match, except for an identified
+  boss that still fights: the same glyph
   from one shared icon set, the same `?` or real-icon state and the same task
   tint. Only the frame differs, with the edge marker's pointer showing
   direction.
@@ -1003,8 +1004,10 @@ generic colour, with their glyph, name and any repeat badge. The tint moves as s
 as the step changes. At a place a story step and a job share, the story tint wins.
 
 Bosses, including the Phantom flagship, use the story chip (story tint and
-waypoint glyph) on both the edge marker and the map. Every other identified
-enemy marker is threat red. Heavies (frigates, capitals,
+waypoint glyph) on the map. At the edge, an identified boss that still fights is a
+threat red disc with an X inside a ring: story teal for the boss a story quest needs
+beaten (Whirlpool's boss and the Phantom flagship), Stardust gold for an optional one.
+Every other identified enemy marker is threat red. Heavies (frigates, capitals,
 ore-field platforms and hostile stations) use a distinct heavy enemy
 marker, also threat red; small craft and retaliators use the standard enemy
 marker. An unidentified marker whose target is a story or job task keeps its

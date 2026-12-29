@@ -10,7 +10,7 @@ import {
 import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { LIGHT_FIELD } from "../art/index.ts";
-import { EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
+import { type BossMarkerKind, EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
 import type { Vec } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
@@ -46,11 +46,19 @@ import { createTrackedBadge, TRACKED_BADGE } from "./trackedBadge.ts";
 const { size: SIZE } = PENNY_MARKER;
 const RADIUS = SIZE / 2;
 /**
- * The threat discs: an identified enemy, heavy or guard. Every other marker, an unidentified
+ * The threat discs: an identified enemy, heavy, guard or boss. Every other marker, an unidentified
  * enemy and a hostile station included, is a target badge: its Map chip with a pointer.
  */
-const THREAT_SYMBOLS = ["enemy", "guard", "heavy"] as const;
+const THREAT_SYMBOLS = ["enemy", "guard", "heavy", "optionalBoss", "storyBoss"] as const;
 type ThreatSymbol = (typeof THREAT_SYMBOLS)[number];
+/** Each boss marker's ring (art/space-palette.md "Threat discs"). */
+const BOSS_RINGS: Readonly<Record<BossMarkerKind, string>> = {
+  optionalBoss: COLOURS.stardustTick,
+  storyBoss: TASK_COLORS.story,
+};
+const BOSS_SYMBOLS = ["optionalBoss", "storyBoss"] as const;
+const bossSymbol = (symbol: PennyMarker["symbol"]): symbol is BossMarkerKind =>
+  Object.hasOwn(BOSS_RINGS, symbol);
 /** The badge's outer teardrop (its ink edge) and its face, inset by the edge. */
 const EDGE_PATH = teardropPath(RADIUS, PENNY_MARKER.pointer.apex);
 const FACE_PATH = teardropPath(RADIUS - MAP_SYMBOL.edge, PENNY_MARKER.pointer.faceApex);
@@ -65,6 +73,30 @@ const THREAT_OUTLINE = {
   light: MAP_COLORS.ink,
   width: LIGHT_FIELD.markerOutline,
 } as const;
+/** How far a threat disc's outline, or a boss's ring between its ink lines, reaches past it. */
+function threatOutlineWidth(kind: ThreatSymbol): number {
+  if (!bossSymbol(kind)) {
+    return THREAT_OUTLINE.width;
+  }
+  const { line, ring } = EDGE_MARKER_GLYPHS[kind];
+  return line + ring + line;
+}
+/** A boss's outline, the same on every field and above the discs of its escorts. */
+function bossMarkerStyle(kind: BossMarkerKind): string {
+  const { cross, line, ring } = EDGE_MARKER_GLYPHS[kind];
+  const marker = `.ada-penny-marker[data-threat="${kind}"]`;
+  const stroke = `width:${units(cross.width)};height:${units(cross.height)}`;
+  return `
+${marker},${marker}[data-light="true"]{z-index:1;
+box-shadow:0 0 0 ${units(line)} ${MAP_COLORS.ink},
+0 0 0 ${units(line + ring)} ${BOSS_RINGS[kind]},
+0 0 0 ${units(line + ring + line)} ${MAP_COLORS.ink}}
+${marker} .ada-penny-glyph{
+display:block;${stroke};mask:none;-webkit-mask:none;rotate:45deg}
+${marker} .ada-penny-glyph::after{
+content:"";position:absolute;inset:0;background:currentColor;rotate:90deg}
+`;
+}
 export const PENNY_MARKERS_STYLE = `
 .ada-penny-markers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .ada-penny-marker{position:absolute;box-sizing:border-box;width:${units(SIZE)};
@@ -105,6 +137,7 @@ box-shadow:0 0 0 ${units(THREAT_OUTLINE.width)} ${THREAT_OUTLINE.light}}
 .ada-penny-marker[data-threat="guard"] .ada-penny-glyph{
 display:block;width:${units(EDGE_MARKER_GLYPHS.guard.bar.width)};height:${units(EDGE_MARKER_GLYPHS.guard.bar.height)};
 mask:none;-webkit-mask:none}
+${BOSS_SYMBOLS.map(bossMarkerStyle).join("")}
 .ada-penny-tracked{position:absolute;display:flex;align-items:center;gap:${units(TRACKED.padding)};
 box-sizing:border-box;padding:0 ${units(TRACKED.padding * 2)} 0 ${units(TRACKED.padding)};
 height:${units(TRACKED_BADGE.size + 2 * TRACKED.padding)};border-radius:${units(TRACKED_BADGE.size)};
@@ -146,12 +179,14 @@ const markerNames: Readonly<Record<PennyMarker["symbol"], string>> = {
   job: "Job objective",
   nebula: "Nebula",
   oldGate: "Old gate",
+  optionalBoss: "Boss",
   rogueMoon: "Rogue moon",
   salvagers: "Outpost",
   seedCloud: "Seed cloud",
   spentMine: "Spent mine",
   starNursery: "Star nursery",
   station: "Station",
+  storyBoss: "Boss",
   sunstone: "Sunstone",
   workshop: "Outpost",
   wreck: "Wreck",
@@ -190,7 +225,7 @@ export function pennyFace(marker: PennyMarker, threat: string): string {
  */
 export function pennyMarkerInkExtent(marker: PennyMarker, bearing = 0) {
   if (marker.identified && threatSymbol(marker.symbol)) {
-    const diameter = EDGE_MARKER_GLYPHS[marker.symbol].disc + 2 * THREAT_OUTLINE.width;
+    const diameter = EDGE_MARKER_GLYPHS[marker.symbol].disc + 2 * threatOutlineWidth(marker.symbol);
     return {
       height: Math.max(
         diameter,
@@ -607,7 +642,11 @@ export function createPennyMarkerLayer(
             : undefined;
         if (label) {
           writeData("tracked", "true", node);
-          tracked.push({ face, id: marker.id, label, node });
+          // A boss's quest badge keeps its task tint, as on its Map chip.
+          const badgeFace = bossSymbol(marker.symbol)
+            ? TASK_COLORS[marker.taskCategory ?? "generic"]
+            : face;
+          tracked.push({ face: badgeFace, id: marker.id, label, node });
         } else if (node.dataset.tracked !== undefined) {
           delete node.dataset.tracked;
         }
@@ -689,7 +728,7 @@ export function createPennyMarkerLayer(
       for (const marker of markers) {
         const { element: node } = nodes.get(marker.id)!;
         // A badge is its 28 disc and pointer, drawn to known geometry; a threat disc is measured.
-        if (!threatDisc(marker)) {
+        if (!threatDisc(marker) || !threatSymbol(marker.symbol)) {
           paintSizes.set(marker.id, { height: SIZE, width: SIZE });
           extents.set(
             marker.id,
@@ -706,7 +745,7 @@ export function createPennyMarkerLayer(
         const paint = { height: body.height / unit, width: body.width / unit };
         paintSizes.set(marker.id, paint);
         // The measured disc, and its outline on every side.
-        const outline = 2 * THREAT_OUTLINE.width;
+        const outline = 2 * threatOutlineWidth(marker.symbol);
         extents.set(marker.id, { height: paint.height + outline, width: paint.width + outline });
       }
       const placements = layoutTargetMarkers(

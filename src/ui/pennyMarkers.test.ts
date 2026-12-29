@@ -10,6 +10,7 @@ import { EDGE_MARKERS } from "../data/edgeMarkers.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SPACING } from "../data/layout.ts";
 import { TASK_COLORS, type TaskCategory } from "../data/taskCategories.ts";
+import { COLOURS } from "../data/uiColours.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import type { PennyMarker } from "../model/pennyMarkers.ts";
 import { ART_MANIFEST, publicJson } from "../testing/publicArt.ts";
@@ -68,6 +69,24 @@ describe("Penny's existing marker art", () => {
     expect(PENNY_MARKERS_STYLE).not.toContain('data-threat="hostileStation"');
     expect(pennyMarkerInkExtent(hostile)).toEqual(badgeExtent(0));
   });
+  it.each([
+    ["storyBoss", TASK_COLORS.story],
+    ["optionalBoss", COLOURS.stardustTick],
+  ] as const)(
+    "draws %s as an 18 px red disc inside its ring, ? until identified",
+    (symbol, ring) => {
+      const known = { ...marker, identified: true, symbol } as const;
+      expect(pennyMarkerInkExtent(known)).toEqual({ height: 18, width: 18 });
+      expect(pennyFace(known, "#e4574e")).toBe("#e4574e");
+      expect(pennyGlyph(known)).toBeNull();
+      expect(pennyGlyph({ ...known, identified: false })).toBe(uiIconUrl("map-unknown"));
+      // One rule for both fields: ink, the ring, then ink.
+      const outline = PENNY_MARKERS_STYLE.split(
+        `.ada-penny-marker[data-threat="${symbol}"][data-light="true"]{z-index:1;`,
+      )[1]!.split("}")[0]!;
+      expect(outline.match(/#[0-9a-f]{6}/giu)).toEqual([COLOURS.ink, ring, COLOURS.ink]);
+    },
+  );
   it("shares each target's Map chip glyph, the ? until it is identified", () => {
     expect(pennyGlyph(marker)).toBe(uiIconUrl("map-unknown"));
     for (const [symbol, glyph] of [
@@ -341,7 +360,7 @@ class ElementFixture extends EventTarget {
       if (this.dataset.threat === "enemy") {
         width = height = 6 * viewUnit;
       }
-      if (["heavy", "guard"].includes(this.dataset.threat!)) {
+      if (["guard", "heavy", "optionalBoss", "storyBoss"].includes(this.dataset.threat!)) {
         width = height = 12 * viewUnit;
       }
     }
@@ -981,12 +1000,23 @@ it.each([false, true])(
     // A badge's disc box starts 14 before its centre; its pointer's apex reaches 20 past it.
     expect(area.width - left() - 14 - 20).toBe(EDGE_MARKERS.gap);
     expect(node.dataset.identified).toBe("false");
-    for (const symbol of ["enemy", "guard", "heavy", "hostileStation", "station"] as const) {
+    for (const symbol of [
+      "enemy",
+      "guard",
+      "heavy",
+      "hostileStation",
+      "optionalBoss",
+      "station",
+      "storyBoss",
+    ] as const) {
       const known = { ...target, identified: true, symbol };
       ui.place({ x: 0, y: 0 }, area, style, [known]);
       expect(root.children[0]!.children[0]).toBe(node);
-      const disc = symbol === "enemy" ? 6 : symbol === "guard" || symbol === "heavy" ? 12 : 0;
-      const ink = disc ? disc + LIGHT_FIELD.markerOutline : 14 + 20;
+      const boss = symbol === "optionalBoss" || symbol === "storyBoss";
+      const disc =
+        symbol === "enemy" ? 6 : boss || symbol === "guard" || symbol === "heavy" ? 12 : 0;
+      // A boss's two ink lines and ring reach 3 past its disc.
+      const ink = disc ? disc + (boss ? 3 : LIGHT_FIELD.markerOutline) : 14 + 20;
       expect(area.width - left() - ink).toBe(EDGE_MARKERS.gap);
       expect(node.dataset.target).toBe(target.id);
       expect(node.dataset.identified).toBe("true");

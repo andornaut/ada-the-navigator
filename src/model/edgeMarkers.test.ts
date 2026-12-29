@@ -115,6 +115,8 @@ describe("edge marker kinds", () => {
       enemy: { disc: 6 },
       guard: { bar: { height: 2, width: 7 }, disc: 12 },
       heavy: { disc: 12 },
+      optionalBoss: { cross: { height: 2, width: 7 }, disc: 12, line: 1, ring: 1 },
+      storyBoss: { cross: { height: 2, width: 7 }, disc: 12, line: 1, ring: 1 },
     });
     expect(gap).toBe(1);
     // Half the drawn extent, plus the outline, plus 1.
