@@ -122,6 +122,8 @@ type StationDetailAmount =
   | {
       readonly kind: "stardust";
       readonly label: string;
+      /** The list's sign: a job pays Ada, a donation costs her. It is shown, not spoken. */
+      readonly sign: "+" | "−";
       readonly value: number;
       readonly spoken: string;
     };
@@ -1259,8 +1261,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     visible.setAttribute("aria-hidden", "true");
     setDialogueText(
       visible,
-      authoredDialogue(`${amount.label}: `, { icon: "stardust", text: String(amount.value) })
-        .inlineText,
+      authoredDialogue(`${amount.label}: `, {
+        icon: "stardust",
+        text: `${amount.sign}${amount.value}`,
+      }).inlineText,
     );
     const spoken = document.createElement("span");
     spoken.className = "ada-confirm-stardust-spoken ui-visually-hidden";
@@ -1395,6 +1399,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const donationAmount = (value: number): StationDetailAmount => ({
     kind: "stardust",
     label: CONTENT.labels.projectContribution,
+    sign: "−",
     spoken: fill(CONTENT.labels.stardustAmount, { amount: value }),
     value,
   });
@@ -1464,6 +1469,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         amount: {
           kind: "stardust",
           label: labels.questReward,
+          sign: "+",
           spoken: job.rewardText,
           value: job.reward,
         },

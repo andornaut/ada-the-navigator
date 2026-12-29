@@ -735,9 +735,10 @@ The Jobs heading shows “Earn Stardust” and the Community projects heading
 shows “Donate Stardust,” each beside the Stardust icon. The accessible
 headings are “Jobs, earn Stardust” and “Community projects, donate Stardust.”
 The icon is decorative. Prefix Jobs reward pills with a visible plus sign
-and use “Reward” on named job detail amounts. Speak job rewards without
-the sign. Speak an unpaid project's board price as “Donation: {amount}
-Stardust” and keep the named amount in donation details.
+and use “Reward” on named job detail amounts, with the same plus sign. Speak
+job rewards without the sign. Speak an unpaid project's board price as
+“Donation: {amount} Stardust” and keep the named amount in donation details,
+with the board's minus sign.
 
 The project pane lists only this galaxy's projects in table order. A contribution updates its row in place.
 The row shows the effect until Ada contributes, then `{paid} of {price}` and the

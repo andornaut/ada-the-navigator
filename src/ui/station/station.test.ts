@@ -1713,11 +1713,11 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(
     reward.children.map((child) => [child.textContent, child.getAttribute("aria-hidden")]),
   ).toEqual([
-    [`${f.labels.questReward}: 10`, "true"],
+    [`${f.labels.questReward}: +10`, "true"],
     [`${f.labels.questReward}: 10 Stardust`, null],
   ]);
   const rewardPart = reward.querySelector(".ada-dialogue-inline")!;
-  expect(rewardPart.textContent).toBe("10");
+  expect(rewardPart.textContent).toBe("+10");
   expect(rewardPart.querySelectorAll("img")).toHaveLength(1);
   expect(rewardPart.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
   expect(detail.querySelectorAll(".ada-confirm-left")).toEqual([]);
@@ -2212,9 +2212,9 @@ function expectDonation(detail: StationFixtureNode, visible: number): void {
   const lines = detail.querySelectorAll(".ada-confirm-stardust");
   expect(lines).toHaveLength(1);
   const [amount, spoken] = lines[0]!.children;
-  expect(amount?.textContent).toBe(`Donation: ${visible}`);
+  expect(amount?.textContent).toBe(`Donation: −${visible}`);
   expect(amount?.getAttribute("aria-hidden")).toBe("true");
-  expect(amount?.querySelector(".ada-dialogue-inline")?.textContent).toBe(String(visible));
+  expect(amount?.querySelector(".ada-dialogue-inline")?.textContent).toBe(`−${visible}`);
   expect(amount?.querySelectorAll("img")).toHaveLength(1);
   expect(spoken?.textContent).toBe(`Donation: ${visible} Stardust`);
   expect(spoken?.getAttribute("aria-hidden")).toBeNull();
