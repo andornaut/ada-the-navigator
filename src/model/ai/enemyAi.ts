@@ -1572,8 +1572,7 @@ export function firePhases(definition: EnemyDefinition): ReadonlyMap<string, num
 function computeFirePhases(definition: EnemyDefinition): ReadonlyMap<string, number> {
   const groups = new Map<number, string[]>();
   for (const { fire, id } of fireOrder(definition)) {
-    // Equal intervals reached by different divisions differ in their last digits.
-    const interval = Math.round(firingInterval(fire) * 1e6);
+    const interval = firingInterval(fire);
     groups.set(interval, [...(groups.get(interval) ?? []), id]);
   }
   return new Map(
@@ -1583,8 +1582,9 @@ function computeFirePhases(definition: EnemyDefinition): ReadonlyMap<string, num
   );
 }
 
+/** Rounded, since equal intervals reached by different divisions differ in their last digits. */
 function firingInterval(profile: Pick<FireProfile, "interval">): number {
-  return Math.max(0.01, profile.interval);
+  return Math.max(0.01, Math.round(profile.interval * 1e12) / 1e12);
 }
 
 /** Pure rules: positions are supplied by the runtime after collision resolution. */
