@@ -155,6 +155,27 @@ it("binds all authored pools to the exact established identities and their two d
   expect(poiDiscoveryPool(1, { id: "constructor", kind: "storyPlace" })).toEqual([]);
 });
 
+it("plays a named landmark's lines only where a layout puts that name", () => {
+  let moved = 0;
+  for (const galaxy of GALAXY_NUMBERS) {
+    const pools = Object.entries(deck[galaxy].namedLandmark);
+    for (const layoutSeed of [1, 2, 3]) {
+      for (const site of landmarkSites({ layoutSeed, whole: true }, galaxy)) {
+        const pool = poiDiscoveryPool(galaxy, landmarkCue(site));
+        const lines = pool.map(({ lines: [line] }) => line);
+        const named = pools.find(([, { variants }]) => variants[0]!.text === lines[0]!.text);
+        // A qualifier word makes another name, which has its kind's lines.
+        expect(named?.[1].nameKey).toBe(site.nameWords === undefined ? site.name : undefined);
+        if (named) {
+          expect(lines).toEqual(named[1].variants);
+          moved += Number(named[0] !== site.id);
+        }
+      }
+    }
+  }
+  expect(moved).toBeGreaterThan(100);
+});
+
 function newFlight() {
   const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;

@@ -13,6 +13,10 @@ Paths below are relative to the galaxy key in
 
 These entries cover changed fields. All other variants use the catalog copy.
 
+The id in a `namedLandmark` key stands for the landmark name its lines belong to, the
+catalog entry's `nameKey`; the galaxy's
+[layout](rules.md#persistence-and-regeneration) decides which landmark carries that name.
+
 The discovery cache is a rendered Stardust pickup with role `discovery`.
 The cache art is a six-sided vault with a light band, shared across galaxies.
 The fallback uses the ordinary Stardust appearance.

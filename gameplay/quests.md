@@ -732,7 +732,8 @@ authored display name.
 | Cartwheel | Ember Cloud, Rust Haze, Spark Nebula, Furnace Glow      | Cracked Drill Ship, Lost Ore Hauler, Bent Crane Barge, Quiet Smelter | Ring Light, Miner's Lamp, Spoke Beacon, Hub Marker     |
 | Phantom   | Shadow Cloud, Inkwell Nebula, Dim Veil, Smoke Haze      | Broken Drone, Silent Hull, Cold Freighter, Old Patrol Ship           | Red Lamp, Watch Light, Lost Signal, Far Marker         |
 
-Each galaxy's own landmark kinds use these four canonical names, in order:
+Each galaxy's own landmark kinds use these four canonical names, in an order the
+layout draws:
 
 | Galaxy    | Kind         | Names                                                              |
 | --------- | ------------ | ------------------------------------------------------------------ |
