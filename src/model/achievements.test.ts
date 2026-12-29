@@ -817,6 +817,30 @@ describe("notices and persistence", () => {
     expect(last.state.achievements.activities).toBe(82);
   });
 
+  it("unlocks Friends Everywhere silently on loading a save with all 17 optional allies", () => {
+    const saved = JSON.parse(
+      new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).save(),
+    ) as GameSave;
+    for (const galaxy of ROUTE.filter((entry) => entry !== 6)) {
+      Object.assign(saved.progress[galaxy], {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+        ...([1, 2, 4].includes(galaxy) ? { activityCompleted: true } : {}),
+      });
+      for (const project of galaxyProjects(galaxy)) {
+        saved.progress[galaxy].donated[project.id] = project.cost;
+      }
+    }
+    saved.achievements.allies = [];
+    const model = relaunch(CONTENT, saved);
+    expect(view(model, "Friends Everywhere").unlocked).toBe(true);
+    expect(model.state.achievements.allies).toHaveLength(17);
+    model.startGalaxy(1);
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toBeUndefined();
+  });
+
   it("keeps achievements, counts and paints ever owned on Restart", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.started = true;

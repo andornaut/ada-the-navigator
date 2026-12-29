@@ -197,7 +197,10 @@ interface Request {
   readonly notice?: true;
   /** The repeat memory's key for a pool the data does not declare as one. */
   readonly repeatKey?: string;
-  /** A live encounter instruction or a boss's wave line precedes other warnings. */
+  /**
+   * A live encounter instruction, a boss's wave line or a low shield over the finale's opening
+   * chatter precedes other warnings.
+   */
   readonly timedWarning?: true;
   readonly variants?: readonly Conversation[];
 }
@@ -218,6 +221,12 @@ interface Active extends Request {
 
 const fundingOrAchievement = (request: Request): boolean =>
   Boolean(request.achievement) || request.conversation.trigger.kind === "funded";
+
+/** The chatter that opens the finale's battle, which only a low shield interrupts. */
+const openingChatter = ({ conversation: { trigger } }: Request): boolean =>
+  trigger.kind === "chapter" &&
+  trigger.galaxy === 6 &&
+  (trigger.id === "battleAllies" || trigger.id === "battleAlone");
 
 /** A request's place in BOX_PRIORITIES, highest first. */
 const rank = (
@@ -1514,6 +1523,7 @@ export class ConversationDirector {
   private schedule(facts: ConversationFacts, limit = Number.POSITIVE_INFINITY): void {
     // The repeat memory reads this step's position, so it drops a repeat only here.
     this.prune((request) => this.valid(facts, request) && !this.repeatsTooSoon(facts, request));
+    this.putLowShieldFirst();
     // By rank, set-aside ones first within a rank, then in request order (a stable sort).
     const waiting = this.queue
       .filter(
@@ -1539,6 +1549,24 @@ export class ConversationDirector {
       (this.sinceEnded >= CONVERSATION_TUNING.gapSeconds - EPSILON ? waiting[0] : undefined);
     if (next) {
       this.start(next);
+    }
+  }
+
+  /** A low-shield warning shows at once over the finale's opening chatter, which then resumes. */
+  private putLowShieldFirst(): void {
+    const { active, queue } = this;
+    const waiting = queue.findIndex(
+      ({ conversation }) => conversation.trigger.kind === "shieldLow",
+    );
+    const urgent = { immediate: true, timedWarning: true } as const;
+    if (waiting >= 0 && ((active && openingChatter(active)) || queue.some(openingChatter))) {
+      queue[waiting] = { ...queue[waiting]!, ...urgent };
+    } else if (
+      active?.conversation.trigger.kind === "shieldLow" &&
+      !active.timedWarning &&
+      queue.some(openingChatter)
+    ) {
+      this.active = { ...active, ...urgent };
     }
   }
 

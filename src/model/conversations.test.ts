@@ -385,6 +385,55 @@ describe("Phantom flight chatter", () => {
   );
 
   it.each(["battleAllies", "battleAlone"] as const)(
+    "interrupts %s for a low shield, resumes it, and then lets the flagship attack speak",
+    (approach) => {
+      const { talk } = director(6);
+      const low = { inDanger: true, shieldFraction: 0.2 };
+      const id = `chapter:phantom:${approach}`;
+      talk.queuePhantomChatter([approach]);
+      run(talk, 0.05);
+      talk.advance();
+      run(talk, 1);
+      const { elapsed } = talk.showing!;
+      run(talk, 0.05, low);
+      expect(showing(talk)).toBe("warning:shieldLow:0");
+      talk.queuePhantomChatter(["flagshipAttack"]);
+      run(talk, 0.05, low);
+      expect(showing(talk)).toBe("warning:shieldLow:0");
+      talk.skip();
+      run(talk, 0.05, low);
+      expect(showing(talk)).toBe(`${id}:1`);
+      expect(talk.showing!.elapsed).toBeCloseTo(elapsed + 0.05);
+      for (const next of [`${id}:2`, `${id}:3`]) {
+        talk.advance();
+        expect(showing(talk)).toBe(next);
+      }
+      talk.advance();
+      run(talk, 0.05, low);
+      expect(showing(talk)).toBe("chapter:phantom:flagshipAttack:0");
+    },
+  );
+
+  it("finishes a low-shield warning that shows as the finale's chatter arrives", () => {
+    const { talk } = director(6);
+    const low = { inDanger: true, shieldFraction: 0.2 };
+    run(talk, 0.1, low);
+    talk.queuePhantomChatter(["battleAlone"]);
+    run(talk, 0.1, low);
+    expect(showing(talk)).toBe("warning:shieldLow:0");
+    talk.skip();
+    run(talk, 0.05, low);
+    expect(showing(talk)).toBe("chapter:phantom:battleAlone:0");
+  });
+
+  it("keeps a drone warning waiting under the finale's chatter", () => {
+    const { talk } = director(6, ["archie:6"]);
+    talk.queuePhantomChatter(["battleAlone"]);
+    run(talk, 1, { dronesNear: true, inDanger: true });
+    expect(showing(talk)).toBe("chapter:phantom:battleAlone:0");
+  });
+
+  it.each(["battleAllies", "battleAlone"] as const)(
     "ends every line of %s before an early flagship attack speaks",
     (approach) => {
       const { talk } = director(6);

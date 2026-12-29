@@ -138,6 +138,36 @@ it("brings Marlo and Pip to flights saved before the battle and inside it withou
   expect(ids(inside)).toEqual(["marlo", "pip"]);
 });
 
+it("loads a save made while a low shield interrupts the opening chatter", () => {
+  const input = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+  const model = launched();
+  freeSettlements(model);
+  const flight = model.state.flight!;
+  flight.player = { ...flight.phantom!.waypoint };
+  const step = (game: GameModel) => {
+    const current = game.state.flight!;
+    current.dangerFor = 5;
+    current.shield = game.shieldMax / 10;
+    game.step(0.01, input);
+    return game.conversation?.key;
+  };
+  const heard: (string | undefined)[] = [];
+  for (let count = 0; count < 20; count++) {
+    heard.push(step(model));
+  }
+  expect(heard).toContain("warning:shieldLow:0");
+  const during = model.save();
+  model.dismissConversation();
+  expect(step(model)).toBe("chapter:phantom:battleAlone:0");
+
+  // The chatter had shown, so only the warning comes back.
+  const saved = relaunch(CONTENT, during);
+  expect(saved.state.flight!.phantom).toMatchObject({ chatter: [], phase: "waves", wave: 1 });
+  expect(step(saved)).toBe("warning:shieldLow:0");
+  saved.dismissConversation();
+  expect(step(saved)).toBeUndefined();
+});
+
 it("transfers the real batches after hull defeat and clears a fixed-waypoint obstruction", () => {
   const stored = vi.spyOn(pendingPlans, "storePendingPhantomEncounter");
   const model = launched();
