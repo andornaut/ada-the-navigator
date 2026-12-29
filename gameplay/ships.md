@@ -1070,7 +1070,7 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 | `swarm`       | Pack            |   4–5 |   0.25 | `swarm`; packs `flee` after losses                            |
 | `fighter`     | Claim jumpers   |   3–4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
 | `interceptor` | Pair or trio    |   2–3 |   0.12 | `strafe`                                                      |
-| `retaliator`  | Pair or trio    |   2–3 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
+| `retaliator`  | Pair            |     2 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
 | `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 4.35 Ada widths                                 |
 | `capital`     | Solo            |     1 |  0.044 | `siege`; escorts per [escort counts](#escort-counts)          |
 | `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
