@@ -442,7 +442,8 @@ ally aims at its target instead of Ada:
 
 Every enemy, including swarms, escorts, heavies, hostile stations and the
 flagship, and every [ally](#finale-allies) that fires, uses its galaxy's equipped
-weapon level for all six shared weapons (table below). Lance, Mine and Ring remain level 1.
+weapon level for all six shared weapons (table below). The Charged Lance, Ring burst
+and Mine Layer take only their damage from that level ([table](#enemy-only-damage)).
 
 Every shared-weapon mount on every enemy, bosses and fixed front guns included,
 uses its galaxy's fire rate share (table below) of Ada's rate for the same weapon
@@ -594,19 +595,29 @@ these values:
 | ----------------- | ------------- | --------------------------------------------------------------- |
 | Ring burst        | Bolts         | 8, outward in a ring                                            |
 | Ring burst        | Bolt speed    | 250 world units per second                                      |
-| Ring burst        | Damage        | 1.5 each                                                        |
 | Ring burst        | Reach         | Fixed 300 world units from the hull edge, where the bolts start |
 | Ring burst        | Fire interval | 3 seconds                                                       |
 | Mine layer        | Drop interval | 2 seconds                                                       |
 | Mine layer        | Active mines  | At most 4 at a time                                             |
-| Mine layer        | Mine damage   | 3                                                               |
 | Mine layer        | Mine HP       | 1                                                               |
 | Mine layer        | Mine lifetime | 20 seconds                                                      |
 | Charged lance     | Attack cycle  | 3 seconds                                                       |
 | Charged lance     | Tracking line | 0.7 seconds                                                     |
 | Charged lance     | Fixed hold    | 0.3 seconds                                                     |
-| Charged lance     | Damage        | 6 per hit                                                       |
 | Charged lance     | Hit width     | 20 world units, full                                            |
+
+#### Enemy-only damage
+
+The damage of the three enemy-only weapons follows the galaxy's equipped weapon level, on
+every ship and hostile station that carries them, bosses and the flagship included. Their
+intervals and every other setting stay the same in every galaxy. The Charged Lance has no
+damage value of its own: it uses the Phaser's at that level, so the two cannot differ.
+
+| Equipped weapon level | Galaxies             | Charged Lance, per hit | Ring burst, per bolt | Mine |
+| --------------------: | -------------------- | ---------------------: | -------------------: | ---: |
+|                     1 | Sunflower, Whirlpool |                      4 |                  1.5 |    3 |
+|                     2 | Needle, Andromeda    |                      6 |                    2 |    4 |
+|                     3 | Cartwheel, Phantom   |                      8 |                  2.5 |    5 |
 
 - **Ring burst:** carried by hostile stations and Broad Wing. The bolts start at the hull edge,
   on a circle around the whole ship, and fly outward in a ring.
