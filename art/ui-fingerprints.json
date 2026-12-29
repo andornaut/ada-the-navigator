@@ -68,7 +68,7 @@
     "public/art/ui/sprites/icon-holodisk-24.png": "9efb1c9d633a257c5d3dbbb512f6b63414b65a6cc681b29e55e6d5b95e0b352a",
     "public/art/ui/sprites/ui-pause.json": "78a3dd1952a8466f104ffd0a932f7218bb51c28d4133eb44bfd7fdb9dd96406c",
     "src/data/edgeMarkers.ts": "97cc80193df85d4a869e85996582d45d9c0180a78544b5a1759931cea6239ebf",
-    "src/data/layout.ts": "dab9f9851f4c65c81b96362d8cd005f7533832a1d99f9bf7f0bedb27b08e26e7",
+    "src/data/layout.ts": "80a340dc831f500e0263d429d9ffb07e79503da7d59911a4dd284cddca5a3fbd",
     "src/data/ranges.ts": "ace7e48f6546d5c4481576bde85308864014efba305c657f38539ef6b89b5eed",
     "src/data/screen.ts": "5b0e06a159a42b2db21f7acf6882b1308baa7aa96e2039d1563bcd77c911fd55",
     "src/data/uiColours.ts": "ddd584d6eff42c6a617096473aff02ec573e99cd9d014404d992dcf34519028a",

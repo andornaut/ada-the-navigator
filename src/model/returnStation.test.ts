@@ -229,7 +229,7 @@ describe("a flight's start at a station", () => {
     flight.objects.push({ ...boss, persistent: true });
     startAtStation(CONTENT, site, flight);
     const kept =
-      flight.objects.find(({ id }) => id === "boss") ?? flight.world.notables["boss"] ?? null;
+      flight.objects.find(({ id }) => id === "boss") ?? flight.world.notables.boss ?? null;
     expect(kept).toMatchObject({ enemy: { engaged: false }, hp: 9, ...home });
   });
 });
