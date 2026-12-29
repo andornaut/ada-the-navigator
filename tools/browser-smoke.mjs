@@ -2161,6 +2161,8 @@ try {
   // Ada at the Growers on an open route, in a world made from `entropy`.
   function safeFlight(entropy) {
     const safeInput = onFixedLayouts(new GameModel(CONTENT, entropy, SAVE_RESTORE));
+    // Rivet has already given the Multi-Laser.
+    safeInput.state.rivetGift = true;
     safeInput.startGalaxy(1);
     Object.assign(safeInput.state.progress[1], {
       introduced: true,
@@ -5440,6 +5442,8 @@ try {
 
   // This fixture proves only the saved-state UI boundary, not completion of the quest in a browser.
   const fixture = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+  // Rivet has already given the Multi-Laser.
+  fixture.state.rivetGift = true;
   fixture.startGalaxy(1);
   assert.ok(fixture.state.flight, "The real model must create a valid flight");
   Object.assign(fixture.state.progress[1], {
@@ -5755,6 +5759,8 @@ try {
   // save at the offset its sampled screen region expects.
   function combatFixture(archetype, offset, missile) {
     const combat = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+    // Rivet has already given the Multi-Laser.
+    combat.state.rivetGift = true;
     combat.startGalaxy(1);
     asLaterFlight(combat.state.flight);
     assert.ok(combat.state.flight, "Combat fixture requires a canonical flight");
@@ -6159,6 +6165,8 @@ try {
   ];
   function blastFixture(weapon) {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+    // Rivet has already given the Multi-Laser.
+    model.state.rivetGift = true;
     model.startGalaxy(1);
     const flight = model.state.flight;
     assert.ok(flight, "The blast proof requires galaxy one's flight");
@@ -6426,6 +6434,8 @@ try {
   // where it hit. The page clock is paused, so the frames fall at fire, mid-flash and late flash.
   async function provePhaserFollow() {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+    // Rivet has already given the Multi-Laser.
+    model.state.rivetGift = true;
     model.startGalaxy(1);
     asLaterFlight(model.state.flight);
     const flight = model.state.flight;
@@ -6564,6 +6574,8 @@ try {
       import(new URL("../src/data/landmarkScanCopy.ts", import.meta.url)),
     ]);
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+    // Rivet has already given the Multi-Laser.
+    model.state.rivetGift = true;
     model.startGalaxy(1);
     asLaterFlight(model.state.flight);
     const flight = model.state.flight;
