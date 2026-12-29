@@ -65,7 +65,7 @@ const [
   { SHIP_REACH },
   { currentsNear, pointOnCurrent },
   { JOB_POOL },
-  { PROJECT_INTRODUCTIONS, PROJECTS },
+  { PROJECT_RELAYS, PROJECTS, galaxyProjects },
   { GALAXY_ID, ROUTE_POSITION },
   { ASTEROID_ART, readAsteroidCatalog },
   { ORE_FIELD_ROLE, oreFieldInCell },
@@ -136,6 +136,9 @@ const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", i
 const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta.url));
 const { CARTWHEEL_CLAIM, CLAIM_ALLY_COPY } = await import(
   new URL("../src/data/capitalBosses.ts", import.meta.url)
+);
+const { ALLY_VISIT_COPY, PROJECT_FRIENDS } = await import(
+  new URL("../src/data/projectAllies.ts", import.meta.url)
 );
 const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
 const { CARTWHEEL_STORY_SHIPS } = await import(
@@ -6789,8 +6792,9 @@ export function batchCaptures(ctx) {
     withoutEnemies(model.state.flight);
     const shot = "ada-0494-projects-intro-relay";
     const page = await openView(shot, viewport, true, model);
-    const { lines: message, name } = PROJECT_INTRODUCTIONS[1];
-    const lines = [`Message from ${name}.`, ...message, "Count me in!"];
+    const lines = PROJECT_RELAYS.find(({ id }) => id === "projects:relay:1").lines.map(
+      ({ text }) => text,
+    );
     await inTurn([...lines.entries()], async ([index, text]) => {
       const line = page
         .locator('.ada-conversation[data-quest="project"]:not([hidden])')
@@ -10922,6 +10926,127 @@ export function batchCaptures(ctx) {
       await held(`hub-${mica}-mica`, hub);
     });
   }
+  // A project ally in its own galaxy (gameplay/ships.md "Project ally visits"), at 720x360
+  // (ally-visits-720x360) or on the notched phone (ally-visits-874x402-notch): the longest new
+  // friend line in an affordable and a guarded project's details, which fail if one scrolls; the
+  // crane ship waiting beside the station and its first line; its jump in, a fight beside Ada, its
+  // farewell and its jump out in Sunflower; and the nursery whale's song in Whirlpool.
+  async function allyVisits(view) {
+    const nameOf = (moment) => `ally-visits-${moment}-${sizeName(view.insets, view.viewport)}`;
+    const held = async (moment, model) => {
+      await openClaim(view, nameOf(moment), false, model);
+      await settle();
+      await ctx.pageShot(`${nameOf(moment)}.png`);
+    };
+    const line = async (moment, text, model) => {
+      const page = await openClaim(view, nameOf(moment), true, model);
+      await page.clock.resume();
+      await page.locator(".ada-conversation-line:visible").filter({ hasText: text }).waitFor();
+      await pauseClock(page);
+      await ctx.pageShot(`${nameOf(moment)}.png`);
+    };
+    /** A calm flight whose galaxy's `project` is funded, its ally met when `met`. */
+    const friendModel = (galaxy, project, met) => {
+      const model = flightModel(galaxy);
+      const { flight } = model.state;
+      withoutEnemies(flight);
+      asLaterFlight(flight);
+      Object.assign(model.state.progress[galaxy], {
+        donated: { [project]: galaxyProjects(galaxy).find(({ id }) => id === project).cost },
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+        ...(met ? { metAllies: [project] } : {}),
+      });
+      model.state.seenConversations.push(`projects:relay:${galaxy}`, `funded:${project}`);
+      return { flight, model };
+    };
+    /** `project`'s ally with Ada in a fight, arrived `jumpAge` seconds ago. */
+    const visitModel = (galaxy, project, jumpAge, fighting = true) => {
+      const { flight, model } = friendModel(galaxy, project, true);
+      const id = `project:${galaxy}:${project}`;
+      const whale = project === "nurseryBeacon";
+      const ally = {
+        ...at(flight, whale ? { x: -170, y: 40 } : { x: -90, y: 60 }),
+        behavior: whale ? "whale" : "chase",
+        facing: { x: 1, y: 0 },
+        fireIn: 0,
+        galaxy,
+        id,
+        jumpAge,
+        radius: 21,
+        velocity: { x: 0, y: 0 },
+        ...(whale ? { song: true } : {}),
+      };
+      flight.allyVisit = { allies: [ally], farewell: 0, project, since: 1 };
+      if (fighting) {
+        for (const [index, screen] of [
+          { x: 150, y: -60 },
+          { x: 200, y: 50 },
+        ].entries()) {
+          addEnemy(model, { archetype: "swarm", id: `browser-visit:${index}`, screen });
+        }
+      }
+      return { flight, id, model };
+    };
+
+    const longest = "channelLights";
+    await inTurn(["affordable", "guarded"], async (state) => {
+      const model = stationModel(4);
+      Object.assign(model.state.progress[4], {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+      });
+      model.state.economy.stardust = state === "affordable" ? 9000 : 0;
+      const page = await openClaim(view, nameOf(`details-${state}`), true, model);
+      await page.keyboard.press("KeyE");
+      await page.locator('[data-station] [data-action="open-projects"] >> visible=true').click();
+      await page.locator(`[data-item="project:${longest}"] >> visible=true`).click();
+      const card = page.locator("[data-station-confirm]:visible");
+      await card.getByText("New friend: young Avi's glider").waitFor();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${nameOf(`details-${state}`)}.png`);
+      const scrolls = await card.evaluate((node) =>
+        [...node.querySelectorAll("*")]
+          .filter(
+            (box) =>
+              /auto|scroll/u.test(getComputedStyle(box).overflowY) &&
+              box.scrollHeight > box.clientHeight + 1,
+          )
+          .map((box) => box.className),
+      );
+      assert.deepEqual(scrolls, [], `The ${state} details fit their card`);
+    });
+
+    const crane = "workshopCrane";
+    const { flight, model } = friendModel(1, crane, false);
+    const station = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 })
+      .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))
+      .map(({ id }) => ensureStation(CONTENT, id, flight))
+      .find(Boolean);
+    beside(flight, station, { x: -120, y: -20 });
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    model.step(1 / 60, { ...REST, use: true });
+    assert.equal(model.state.docked, station.id, "Ada docks");
+    model.undock();
+    assert.equal(flight.allyVisit?.project, crane, "The crane ship waits for Ada");
+    await line("meeting", PROJECT_FRIENDS[crane].meeting[0].text, model);
+
+    await held("jump-in", visitModel(1, crane, 0.08).model);
+    await held("fight", visitModel(1, crane, 10).model);
+    await line("farewell", ALLY_VISIT_COPY.farewell[0].line, visitModel(1, crane, 10, false).model);
+    const leaving = visitModel(1, crane, 10, false);
+    const [{ facing, id, x, y }] = leaving.flight.allyVisit.allies;
+    Object.assign(leaving.flight.allyVisit, {
+      allies: [],
+      departures: [{ age: 0.2, facing, id, x, y }],
+    });
+    await held("jump-out", leaving.model);
+    await held("whale", visitModel(3, "nurseryBeacon", 10).model);
+  }
   async function claimTalk(view) {
     const name = `claim-talk-${sizeName(view.insets, view.viewport)}`;
     const page = await openClaim(view, name, true, claimTalkModel());
@@ -10959,6 +11084,7 @@ export function batchCaptures(ctx) {
       STATION_TALK_VIEWS.flatMap((view) => {
         const size = sizeName(view.insets, view.viewport);
         return [
+          [`ally-visits-${size}`, () => allyVisits(view)],
           [`claim-allies-${size}`, () => claimAllies(view)],
           [`claim-talk-${size}`, () => claimTalk(view)],
         ];
