@@ -41,8 +41,9 @@ more canvas space. Damage and capped states inherit the intact transform.
 
 Weapon pools and platform/station fill orders and tiers consume
 `src/data/enemySignatures.ts`. Frigate tops are Heavy Missile and Laser;
-capital-class tops are charged Lance, Scatter and an aft Mine launcher;
-Archie's are charged Lance and Multi-Laser, his Phantom loadout.
+a capital's tops, Archie's included, are the ones its
+[loadouts](../gameplay/ships.md#enemy-weapons) put on its mounts
+([Weapon tops](#weapon-tops)).
 Platform tiers use `port`, `starboard`, `aft`, with two active at position 5
 and three at position 6. Every platform part is a weapon base; the `aft` base,
 which position 5 leaves unarmed, has a capped state. Runtime selection and
@@ -87,11 +88,12 @@ and the existing inverse projection.
 ## Mounts
 
 Frigate carries Heavy Missile at `port` and Laser on its remaining active
-mounts. Capital-class Lance and Mine profiles each pair their special weapon
-with Scatter. The runtime selects the profile and active mounts from the
-canonical signature module; Art exports its allowed top designs. Early
-capital profiles use Lance at `weapon-left`; the Mine profile places its
-special top at `weapon-rear-right` with fixed aft aim.
+mounts. An ordinary capital's Lance and Mine profiles each pair their special
+weapon with Scatter and Laser; a boss carries its own fixed loadout. The runtime
+selects the profile and active mounts from the canonical signature module; Art
+exports its allowed top designs. Early capital profiles use Lance at
+`weapon-left`; the Mine profile places its special top at `weapon-rear-right`
+with fixed aft aim.
 
 The following offsets are authoring coordinates before normalization, not
 runtime world offsets. Derived raw anchors and pivots are the placement contract.
@@ -117,28 +119,27 @@ One top per weapon, the same design on every mount and class, so a turret reads
 its weapon and echoes the player weapon's glyph (`{a}-{t}-top-{i}`). Each class
 draws the tops of the weapons it can hold.
 
-| Weapon         | Top      | Frigate |           Capital            | Archie |
-| -------------- | -------- | :-----: | :--------------------------: | :----: |
-| `laser`        | `gun`    |   yes   |             yes              |        |
-| `heavyMissile` | `rail`   |   yes   |     Crossbow, Outrigger      |        |
-| `multiLaser`   | `triple` |   yes   | Manta, Broad wing, Outrigger |  yes   |
-| `phaser`       | `dish`   |         |     Crossbow, Broad wing     |        |
-| `rapidMissile` | `pod`    |         |        Hammer, Manta         |        |
-| `scattershot`  | `spread` |         |             yes              |  yes   |
-| `chargedLance` | `lance`  |         |             yes              |  yes   |
-| `mineLayer`    | `hopper` |         |      positions 5 and 6       |        |
+| Weapon         | Top      | Frigate |       Capital       | Archie |
+| -------------- | -------- | :-----: | :-----------------: | :----: |
+| `laser`        | `gun`    |   yes   |         yes         |        |
+| `heavyMissile` | `rail`   |   yes   |  Manta, Outrigger   |  yes   |
+| `multiLaser`   | `triple` |   yes   | Crossbow, Outrigger |        |
+| `phaser`       | `dish`   |         |      Crossbow       |  yes   |
+| `rapidMissile` | `pod`    |         |  Manta, Outrigger   |  yes   |
+| `ringBurst`    | `dome`   |         |     Broad wing      |        |
+| `scattershot`  | `spread` |         |         yes         |  yes   |
+| `chargedLance` | `lance`  |         |         yes         |  yes   |
+| `mineLayer`    | `hopper` |         |  positions 5 and 6  |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
-two Charged Lances, four Multi-Lasers and two Scattershots. His Multi-Laser `triple` is three long
-thin amber barrels fanned from one origin on the turret head, with three shot
-origins per aim.
+one Charged Lance, one Heavy Missile, one Phaser, one Rapid Missile and two
+Scattershots.
 
 The Heavy Missile pairs a dark housing with a broad plate face. The Charged
 Lance has continuous bright rails and a dark centre. The Mine Layer has two
 dark square cells on a plate deck. Each uses its family's existing palette.
 
-Rapid Missile `pod` and RingBurst `dome` remain reusable native designs for the
-hostile station contract. Its canonical body span is 7 Ada source widths.
+The hostile station also carries `pod` and `dome`. Its canonical body span is 7 Ada source widths.
 
 `aim` `target` turns with the turret's world aim; `aft` holds aim index
 `(k + 8) mod 16` for hull heading `k`. Every top's pivot sits on the collar,
@@ -411,7 +412,7 @@ tiers on a more threatening hull, in the coral family palette.
   tower stump with the ears' stumps, a broken visor, a breach and one ember.
 - `engine-left`, `engine-right`: the capital's nacelles 1.1 times larger at
   `[∓0.27, 0.44]`.
-- `prow-left`, `prow-right`: the two fixed front Multi-Lasers, one flush port on
+- `prow-left`, `prow-right`: the two fixed front guns, one flush port on
   each prong behind its tip at `[∓0.13, -0.6]` (`[∓0.1124, -0.5187]` once
   normalized): a bright amber emitter panel in a dark rim on the deck, firing
   along the facing. Destroyed: a scorched stump with a breach and one ember, as

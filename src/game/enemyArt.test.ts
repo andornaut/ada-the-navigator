@@ -538,12 +538,12 @@ const LOADOUT: Readonly<Record<string, string>> = {
 };
 /** A loadout for every flagship mount from the tops its art file carries. */
 const FLAGSHIP_LOADOUT = {
-  "claw-left": "multiLaser",
-  "claw-right": "chargedLance",
+  "claw-left": "phaser",
+  "claw-right": "rapidMissile",
   "weapon-left": "chargedLance",
   "weapon-rear-left": "scattershot",
   "weapon-rear-right": "scattershot",
-  "weapon-right": "multiLaser",
+  "weapon-right": "heavyMissile",
 };
 const pose = (
   destroyed: readonly string[] = [],
@@ -643,10 +643,10 @@ describe("composed heavies", () => {
   });
 
   it("draws the flagship's tops, a top with the aft aim held aft of the hull heading", () => {
-    // The flagship's own art, with its Multi-Laser top also drawn for a Mine Layer.
+    // The flagship's own art, with its Rapid Missile top also drawn for a Mine Layer.
     const layout = {
       ...archieHardpoints,
-      weaponTops: { ...archieHardpoints.weaponTops, mineLayer: { aim: "aft", top: "triple" } },
+      weaponTops: { ...archieHardpoints.weaponTops, mineLayer: { aim: "aft", top: "pod" } },
     };
     const flagship = build(assets, (name) => (name === "archie" ? layout : layouts[name])).get(
       "archie",
@@ -661,12 +661,12 @@ describe("composed heavies", () => {
       const top = (id: string) =>
         sprites.find((part) => part.hardpoint === id && part.layer === "top")?.frame.id;
       expect(Object.fromEntries(archieHardpoints.fill.map((id) => [id, top(id)]))).toEqual({
-        "claw-left": "enemy-archie-triple-top-9",
-        "claw-right": "enemy-archie-lance-top-9",
+        "claw-left": "enemy-archie-dish-top-9",
+        "claw-right": "enemy-archie-pod-top-9",
         "weapon-left": "enemy-archie-lance-top-9",
-        "weapon-rear-left": `enemy-archie-triple-top-${(heading + 8) % 16}`,
+        "weapon-rear-left": `enemy-archie-pod-top-${(heading + 8) % 16}`,
         "weapon-rear-right": "enemy-archie-spread-top-9",
-        "weapon-right": "enemy-archie-triple-top-9",
+        "weapon-right": "enemy-archie-rail-top-9",
       });
     }
     // A capped plate never draws a top, whatever its hardpoint state.

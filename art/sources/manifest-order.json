@@ -168,8 +168,9 @@
       ["enemy-archie-claw-right-intact-", 0, 16, 1, ""],
       ["enemy-archie-claw-right-destroyed-", 0, 16, 1, ""],
       ["enemy-archie-claw-right-capped-", 0, 16, 1, ""],
-      ["enemy-archie-triple-top-", 0, 16, 1, ""],
       ["enemy-archie-pod-top-", 0, 16, 1, ""],
+      ["enemy-archie-rail-top-", 0, 16, 1, ""],
+      ["enemy-archie-dish-top-", 0, 16, 1, ""],
       "ore-nugget",
       ["craft-miner-", 0, 16, 1, ""],
       ["craft-pip-", 0, 16, 1, ""],
@@ -215,8 +216,8 @@
       ["enemy-retaliatorMiningFreighter-", 0, 16, 1, ""],
       ["enemy-capital-lance-top-", 0, 16, 1, ""],
       ["enemy-archie-lance-top-", 0, 16, 1, ""],
+      ["enemy-archie-spread-top-", 0, 16, 1, ""],
       ["enemy-capital-gun-top-", 0, 16, 1, ""],
-      ["enemy-capital-pod-top-", 0, 16, 1, ""],
       ["enemy-retaliator-turret-intact-", 0, 16, 1, ""],
       ["enemy-retaliator-turret-top-", 0, 16, 1, ""],
       ["enemy-retaliator-prow-intact-", 0, 16, 1, ""],
@@ -328,7 +329,8 @@
       "craft-stranded-seed-pod-15-a",
       "craft-stranded-seed-pod-15-b",
       ["craft-stranded-scrap-barge-", 0, 16, 1, ""],
-      ["backdrop-decoration-sunflower-", 1, 6, 1, ""]
+      ["backdrop-decoration-sunflower-", 1, 6, 1, ""],
+      ["hull-scrap-", 0, 12, 1, ""]
     ]
   },
   "cartwheel": {
@@ -446,6 +448,8 @@
       ["enemy-claim-retaliatorMiningFreighter-", 0, 16, 1, ""],
       ["enemy-claim-capital-lance-top-", 0, 16, 1, ""],
       ["enemy-claim-capital-gun-top-", 0, 16, 1, ""],
+      ["enemy-claim-capital-triple-top-", 0, 16, 1, ""],
+      ["enemy-claim-capital-pod-top-", 0, 16, 1, ""],
       ["enemy-claim-retaliator-turret-intact-", 0, 16, 1, ""],
       ["enemy-claim-retaliator-turret-top-", 0, 16, 1, ""],
       ["enemy-claim-retaliator-prow-intact-", 0, 16, 1, ""],
@@ -486,7 +490,12 @@
       ["enemy-claim-capital-prow-left-intact-", 0, 16, 1, ""],
       ["enemy-claim-capital-prow-left-destroyed-", 0, 16, 1, ""],
       ["enemy-claim-capital-prow-right-intact-", 0, 16, 1, ""],
-      ["enemy-claim-capital-prow-right-destroyed-", 0, 16, 1, ""]
+      ["enemy-claim-capital-prow-right-destroyed-", 0, 16, 1, ""],
+      ["enemy-claim-capital-rail-top-", 0, 16, 1, ""],
+      ["spent-rock-large-", 0, 5, 1, ""],
+      ["spent-rock-medium-", 0, 7, 1, ""],
+      ["spent-rock-small-", 0, 6, 1, ""],
+      ["spent-rock-crumb-", 0, 5, 1, ""]
     ]
   },
   "whirlpool": {
@@ -543,6 +552,7 @@
       ["enemy-capitalManta-claw-right-capped-", 0, 16, 1, ""],
       ["enemy-capitalManta-gun-top-", 0, 16, 1, ""],
       ["enemy-capitalManta-pod-top-", 0, 16, 1, ""],
+      ["enemy-capitalManta-rail-top-", 0, 16, 1, ""],
       ["whirlpool-station-", 0, 4, 1, ""],
       ["whale-calf-0-", 0, 8, 1, ""],
       ["whale-calf-1-", 0, 8, 1, ""],
@@ -703,6 +713,7 @@
       ["enemy-garnet-capital-claw-right-intact-", 0, 16, 1, ""],
       ["enemy-garnet-capital-claw-right-destroyed-", 0, 16, 1, ""],
       ["enemy-garnet-capital-claw-right-capped-", 0, 16, 1, ""],
+      ["enemy-garnet-capital-dome-top-", 0, 16, 1, ""],
       ["enemy-garnet-capital-spread-top-", 0, 16, 1, ""],
       "pip-portrait",
       "settler-portrait",
@@ -754,8 +765,6 @@
       ["enemy-garnet-retaliatorMiningFreighter-", 0, 16, 1, ""],
       ["enemy-garnet-capital-lance-top-", 0, 16, 1, ""],
       ["enemy-garnet-capital-gun-top-", 0, 16, 1, ""],
-      ["enemy-garnet-capital-dish-top-", 0, 16, 1, ""],
-      ["enemy-garnet-capital-triple-top-", 0, 16, 1, ""],
       ["enemy-garnet-retaliator-turret-intact-", 0, 16, 1, ""],
       ["enemy-garnet-retaliator-turret-top-", 0, 16, 1, ""],
       ["enemy-garnet-retaliator-prow-intact-", 0, 16, 1, ""],
@@ -933,7 +942,7 @@
       ["enemy-needle-retaliatorMiningFreighter-", 0, 16, 1, ""],
       ["enemy-needle-capital-lance-top-", 0, 16, 1, ""],
       ["enemy-needle-capital-gun-top-", 0, 16, 1, ""],
-      ["enemy-needle-capital-rail-top-", 0, 16, 1, ""],
+      ["enemy-needle-capital-triple-top-", 0, 16, 1, ""],
       ["enemy-needle-capital-dish-top-", 0, 16, 1, ""],
       ["enemy-needle-retaliator-turret-intact-", 0, 16, 1, ""],
       ["enemy-needle-retaliator-turret-top-", 0, 16, 1, ""],
