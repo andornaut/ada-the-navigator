@@ -316,10 +316,10 @@ describe("enemy shot speed, fire rate and reach", () => {
 describe("approved enemy health and independent rewards", () => {
   it("sets small-craft hulls with the interceptor equal to the fighter", () => {
     const hulls = {
-      fighter: [4, 4, 7, 7, 10, 10],
-      interceptor: [4, 4, 7, 7, 10, 10],
+      fighter: [4, 4, 6, 6, 8, 8],
+      interceptor: [4, 4, 6, 6, 8, 8],
       retaliator: [20, 20, 25, 25, 30, 30],
-      swarm: [2, 2, 4, 4, 6, 6],
+      swarm: [2, 2, 3, 3, 4, 4],
     };
     for (const galaxy of GALAXY_NUMBERS) {
       const index = ROUTE_POSITION[galaxy] - 1;
