@@ -246,8 +246,8 @@ and drones met on the way. Pay rises along the route, so later galaxies always p
 better than earlier ones: each range is Sunflower's times the galaxy's job pay
 multiplier, with both ends rounded to the nearest 5, halves up. Each offer draws its amount from the job's range in steps of 5,
 equally likely; the amount is final, shown at offer and paid on completion.
-Saved accepted tasks keep their quoted payout; unaccepted offers use the
-current table. Preserve paid balances and once-only completion guards.
+Saved accepted tasks keep their quoted payout. An offer already on a board keeps its
+payout until that board is next redrawn, and new offers use the current table. Preserve paid balances and once-only completion guards.
 
 | Job                | Typical minutes | Sunflower | Whirlpool |  Needle | Andromeda | Cartwheel | Phantom |
 | ------------------ | --------------: | --------: | --------: | ------: | --------: | --------: | ------: |
