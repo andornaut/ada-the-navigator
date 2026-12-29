@@ -2093,7 +2093,7 @@ export function stepEnemy(
     canFire &&
     secondCovers &&
     (second.projectile !== "beam" || withinNoseArc(NOSE_BEAM.arcRadians, next.facing, aim));
-  let primaryCooldown = state.primaryCooldown;
+  const { primaryCooldown } = state;
   let secondCooldown = state.secondCooldown ?? 0;
   // Phases start at the first step any gun of a ship with several may fire.
   if (
