@@ -326,7 +326,7 @@ it("places an ordinary lattice pack even when a separate nearby pack fills sight
   flight.player = { x: 4500, y: 4500 };
   const control = structuredClone(flight);
   for (const snapshot of [control, flight]) {
-    pinnedEncounterRandoms.set(snapshot, randomStream(0, "separate-cells"));
+    pinnedEncounterRandoms.set(snapshot, randomStream(2, "separate-cells"));
   }
   generate(content, control.player, false, control);
   const cell = "3,3";

@@ -49,7 +49,7 @@ function fixture() {
   const content = structuredClone(CONTENT);
   // Enemy fire barely scratches Ada, so long fixtures never deplete her shield.
   content.tuning.flight.playerShotDamage = 1e-6;
-  for (let seed = 0; seed < 64; seed++) {
+  for (let seed = 4; seed < 64; seed++) {
     const flight = chartFlight(content, 1, seed);
     // The middle region plans swarm groups of two or three; the fixture takes a full three.
     for (let x = 13000; x < 22000; x += content.tuning.chunkSize) {

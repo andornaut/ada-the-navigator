@@ -71,10 +71,10 @@ export const MOVING_ROCK_TOP_SPEED = Math.max(
  * encounter rate, lattice pitch and minimum group distance do not change with it.
  */
 export const ENEMY_DENSITY_FACTORS: Readonly<Record<GalaxyNumber, number>> = {
-  1: 13 / 75,
+  1: 0.16,
   2: 0.2,
-  3: 14 / 75,
-  4: 0.2,
+  3: 13 / 75,
+  4: 14 / 75,
   5: 0.2,
   6: 0.2,
 };

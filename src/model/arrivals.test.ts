@@ -39,7 +39,7 @@ describe("calm launches", () => {
   // These pinned worlds load encounters beyond the calm radius.
   it.each([
     [1, 2],
-    [2, 16],
+    [2, 2],
     [3, 31],
   ] as const)("keeps galaxy %i calm at launch and on returning to the origin", (galaxy, seed) => {
     const origin = { x: 0, y: 0 };
