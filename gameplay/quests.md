@@ -244,19 +244,19 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 A job pays Stardust and a lore line, on top of ordinary earnings from asteroids
 and drones met on the way. Pay rises along the route, so later galaxies always pay
 better than earlier ones: each range is Sunflower's times the galaxy's job pay
-multiplier, which adds 0.35 per route position, with both ends rounded to the nearest 5, halves up. Each offer draws its amount from the job's range in steps of 5,
+multiplier, which adds 0.4 per route position, with both ends rounded to the nearest 5, halves up. Each offer draws its amount from the job's range in steps of 5,
 equally likely; the amount is final, shown at offer and paid on completion.
 Saved accepted tasks keep their quoted payout. An offer already on a board keeps its
 payout until that board is next redrawn, and new offers use the current table. Preserve paid balances and once-only completion guards.
 
 | Job                | Typical minutes | Sunflower | Whirlpool | Needle | Andromeda | Cartwheel | Phantom |
 | ------------------ | --------------: | --------: | --------: | -----: | --------: | --------: | ------: |
-| Job pay multiplier |               - |        ×1 |     ×1.35 |   ×1.7 |     ×2.05 |      ×2.4 |   ×2.75 |
-| Survey             |               2 |     20–30 |     25–40 |  35–50 |     40–60 |     50–70 |   55–85 |
-| Search             |               3 |     35–45 |     45–60 |  60–75 |     70–90 |    85–110 |       - |
-| Delivery, short    |               3 |     35–45 |     45–60 |  60–75 |     70–90 |    85–110 |       - |
-| Delivery, long     |               4 |     50–60 |     70–80 | 85–100 |   105–125 |   120–145 |       - |
-| Rescue and tow     |               4 |     50–60 |     70–80 | 85–100 |   105–125 |   120–145 | 140–165 |
+| Job pay multiplier |               - |        ×1 |      ×1.4 |   ×1.8 |      ×2.2 |      ×2.6 |      ×3 |
+| Survey             |               2 |     20–30 |     30–40 |  35–55 |     45–65 |     50–80 |   60–90 |
+| Search             |               3 |     35–45 |     50–65 |  65–80 |    75–100 |    90–115 |       - |
+| Delivery, short    |               3 |     35–45 |     50–65 |  65–80 |    75–100 |    90–115 |       - |
+| Delivery, long     |               4 |     50–60 |     70–85 | 90–110 |   110–130 |   130–155 |       - |
+| Rescue and tow     |               4 |     50–60 |     70–85 | 90–110 |   110–130 |   130–155 | 150–180 |
 
 Short and long deliveries split at the distances in the
 [Job types](#job-types) table. Phantom boards offer only surveys and rescue and
