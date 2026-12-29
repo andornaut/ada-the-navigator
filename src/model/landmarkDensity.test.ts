@@ -26,9 +26,11 @@ import {
   isLandmark,
   landmarkLabel,
   landmarkSites,
+  landmarkTotal,
+  placeLandmarks,
 } from "./landmarks.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
-import { retainedLandmarkSites } from "./retainedLandmarks.ts";
+import { LANDMARK_SEEDS, retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { settlementsNear, stationById, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -36,14 +38,25 @@ const label = (key: string) => CONTENT.labels[labelKey(key)];
 const WORLD = { worldSide: GALAXY_SIDE };
 
 describe("expanded landmark placement", () => {
+  it("places each galaxy's drawn total, 80 to 100, after the ones a lower count places", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const seed = LANDMARK_SEEDS[galaxy]!;
+      const sites = landmarkSites(galaxy);
+      expect(sites).toHaveLength(landmarkTotal(seed));
+      expect(sites.length).toBeGreaterThanOrEqual(80);
+      expect(sites.length).toBeLessThanOrEqual(100);
+      expect(sites.slice(0, 80)).toEqual(placeLandmarks(80, galaxy, seed));
+    }
+  });
+
   it.each([1, 5, 6] as const)("accepts the target safely in galaxy %i", (galaxy) => {
     const sites = landmarkSites(galaxy);
-    expect(LANDMARK_TUNING.count).toBe(80);
+    const total = landmarkTotal(LANDMARK_SEEDS[galaxy]!);
     expect(LANDMARK_TUNING.radius).toBe(80000);
-    expect(sites).toHaveLength(80);
+    expect(sites).toHaveLength(total);
     expect(sites.slice(0, 12)).toEqual(retainedLandmarkSites(galaxy));
-    expect(new Set(sites.map(({ id }) => id)).size).toBe(80);
-    expect(new Set(sites.map((site) => landmarkLabel(label, site))).size).toBe(80);
+    expect(new Set(sites.map(({ id }) => id)).size).toBe(total);
+    expect(new Set(sites.map((site) => landmarkLabel(label, site))).size).toBe(total);
     for (const [index, site] of sites.entries()) {
       expect(site.id).toBe(`landmark:${galaxy}:${index}`);
       expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(80000);
@@ -78,7 +91,7 @@ describe("expanded landmark placement", () => {
     const names = GALAXY_NUMBERS.flatMap((galaxy) =>
       landmarkSites(galaxy).map((site) => landmarkLabel(label, site)),
     );
-    expect(new Set(names).size).toBe(480);
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it.each([false, true])(
@@ -105,11 +118,11 @@ describe("expanded landmark placement", () => {
         flight.objects.push(...destinations);
       }
       const eligible = flightLandmarkSites(flight);
-      expect(eligible).toHaveLength(79);
+      expect(eligible).toHaveLength(sites.length - 1);
       expect(eligible.map(({ id }) => id)).not.toContain(target.id);
       expect(eligible).toContainEqual(sites[0]);
       expect(isLandmark(1, target.id)).toBe(true);
-      expect(ACHIEVEMENT_TOTALS.landmarks[1]).toBe(80);
+      expect(ACHIEVEMENT_TOTALS.landmarks[1]).toBe(sites.length);
       flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
       for (const object of destinations) {
         object.x += GALAXY_SIDE;
@@ -219,7 +232,7 @@ describe("expanded landmark placement", () => {
       expect(kinds).toEqual([...LANDMARK_KINDS, ...GALAXY_LANDMARK_KINDS[galaxy]]);
       const added = sites.slice(12);
       const counts = kinds.map((kind) => added.filter((site) => site.kind === kind).length);
-      expect(counts.reduce((sum, count) => sum + count, 0)).toBe(68);
+      expect(counts.reduce((sum, count) => sum + count, 0)).toBe(added.length);
       expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
       for (const [offset, site] of added.entries()) {
         const index = offset + 12;
@@ -235,8 +248,9 @@ describe("expanded landmark placement", () => {
   it("drops saved charted ids and surveys past the last permanent index on restore", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
-    const kept = landmarkSites(1)[79]!;
+    const kept = landmarkSites(1).at(-1)!;
     model.state.progress[1].charted.push(kept.id);
+    const past = `landmark:1:${landmarkSites(1).length}`;
     const saved = JSON.parse(model.save()) as {
       jobs: { boards: Record<string, Record<string, unknown[]>> };
       progress: Record<string, { charted: string[] }>;
@@ -250,10 +264,10 @@ describe("expanded landmark placement", () => {
       target: { id, x: 0, y: 0 },
       type: "survey",
     });
-    saved.progress[1]!.charted.push("landmark:1:80", "landmark:1:199");
+    saved.progress[1]!.charted.push(past, "landmark:1:199");
     saved.progress[2]!.charted.push("landmark:2:150");
     saved.jobs.boards[1] = { "station:0,0": [survey("landmark:1:120")] };
-    saved.tasks[1] = { ...survey("landmark:1:80"), kind: "job" };
+    saved.tasks[1] = { ...survey(past), kind: "job" };
     const restored = restoreSave(saved)!;
     expect(restored).not.toBeNull();
     expect(restored.progress[1].charted).toEqual([kept.id]);

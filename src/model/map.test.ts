@@ -25,7 +25,7 @@ import {
 import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { canTravelToStation } from "./game/stationVisits.ts";
-import { landmarkSites } from "./landmarks.ts";
+import { landmarkSites, landmarkTotal } from "./landmarks.ts";
 import {
   type AreaMapPlace,
   CHARTING_RADIUS,
@@ -38,6 +38,7 @@ import {
   placeType,
   withinChartingRadius,
 } from "./map.ts";
+import { LANDMARK_SEEDS } from "./retainedLandmarks.ts";
 import {
   flightStationContext,
   stationDisplayName,
@@ -661,7 +662,7 @@ describe("galaxy map", () => {
     expect(LANDMARK_TUNING.radius).toBe(80000);
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const sites = landmarkSites(galaxy);
-      expect(sites).toHaveLength(LANDMARK_TUNING.count);
+      expect(sites).toHaveLength(landmarkTotal(LANDMARK_SEEDS[galaxy]!));
       expect(sites.some((site) => !withinChartingRadius(site))).toBe(true);
       expect(sites.slice(0, LANDMARK_TUNING.retained.count).every(withinChartingRadius)).toBe(true);
       expect(sites.every((site) => Math.hypot(site.x, site.y) <= LANDMARK_TUNING.radius)).toBe(
@@ -813,7 +814,7 @@ describe("galaxy map", () => {
   it("keeps every seeded station and landmark, and each story place from them, 1020 apart", () => {
     for (const galaxy of [1, 2, 3] as const) {
       const fixed = seeded(galaxy);
-      expect(fixed.length, `galaxy ${galaxy}`).toBeGreaterThan(LANDMARK_TUNING.count);
+      expect(fixed.length, `galaxy ${galaxy}`).toBeGreaterThan(landmarkSites(galaxy).length);
       expect(tooClose(fixed), `galaxy ${galaxy}`).toEqual([]);
       const placed = launched(galaxy).filter(({ id }) => !waiting(galaxy, id));
       const across = placed.flatMap((place) =>

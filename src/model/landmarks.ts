@@ -9,12 +9,14 @@ import {
   LANDMARK_TUNING,
   LANDMARK_WORDS,
   type LandmarkGalaxy,
+  type LandmarkKind,
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
 import { type LabelKey, labelKey } from "../data/labels.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
+import { cellUnit } from "../lib/index.ts";
 import { flightDestinationSites } from "./destinationContext.ts";
 import { dropRandom } from "./drops.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
@@ -24,29 +26,56 @@ import type { FlightState, GalaxyProgress } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 export type { LandmarkSite } from "./retainedLandmarks.ts";
 
+/** Sets the roll that draws a galaxy's landmark total apart from its other draws. */
+const TOTAL_SALT = 0x16;
+
 const sites = new Map<GalaxyNumber, readonly LandmarkSite[]>();
 
 export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
-  const cached = sites.get(galaxy);
-  if (cached) {
-    return cached;
-  }
-  const retained = retainedLandmarkSites(galaxy);
   const seed = LANDMARK_SEEDS[galaxy];
-  if (seed === undefined) {
-    return retained;
-  }
+  return seed === undefined
+    ? retainedLandmarkSites(galaxy)
+    : getOrInsertComputed(galaxy, () => placeLandmarks(landmarkTotal(seed), galaxy, seed), sites);
+}
+
+/** A galaxy's landmarks, the retained ones included: a seeded draw from the tuning's range. */
+export function landmarkTotal(seed: number): number {
+  const { max, min } = LANDMARK_TUNING.count;
+  return min + Math.floor(cellUnit(seed ^ TOTAL_SALT, 0, 0) * (max - min + 1));
+}
+
+/**
+ * The kinds of the landmarks after the retained ones, drawn evenly among the galaxy's five
+ * (gameplay/quests.md "Landmarks"). Each list has its own shuffle, so more landmarks leave the
+ * first list as it is.
+ */
+function addedKinds(count: number, galaxy: LandmarkGalaxy, seed: number): LandmarkKind[] {
+  const { firstKinds, retained } = LANDMARK_TUNING;
+  const own = landmarkKinds(galaxy);
+  const list = (stream: string, from: number, to: number) =>
+    shuffled(
+      dropRandom(seed, `${stream}:${galaxy}`),
+      Array.from(
+        { length: Math.max(0, to - from) },
+        (_, index) => own[(from - retained.count + index) % own.length]!,
+      ),
+    );
+  return [
+    ...list("expanded-landmark-kinds", retained.count, Math.min(count, firstKinds)),
+    ...list("later-landmark-kinds", firstKinds, count),
+  ];
+}
+
+/** Places a galaxy's landmarks in index order; a higher count only adds to the end. */
+export function placeLandmarks(
+  count: number,
+  galaxy: GalaxyNumber,
+  seed: number,
+): readonly LandmarkSite[] {
+  const retained = retainedLandmarkSites(galaxy);
   const placed = [...retained];
-  const { attempts, count, placeClearance, radius, spacing, startDistance } = LANDMARK_TUNING;
-  // New placements draw evenly among the galaxy's five kinds (gameplay/quests.md "Landmarks").
-  const own = landmarkKinds(galaxy as LandmarkGalaxy);
-  const kinds = shuffled(
-    dropRandom(seed, `expanded-landmark-kinds:${galaxy}`),
-    Array.from(
-      { length: Math.max(0, count - placed.length) },
-      (_, index) => own[index % own.length]!,
-    ),
-  );
+  const { attempts, placeClearance, radius, spacing, startDistance } = LANDMARK_TUNING;
+  const kinds = addedKinds(count, galaxy as LandmarkGalaxy, seed);
   const next = dropRandom(seed, `expanded-landmarks:${galaxy}`);
   for (let attempt = 0; placed.length < count && attempt < attempts; attempt++) {
     const reach = Math.sqrt(next()) * radius;
@@ -79,7 +108,7 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
   }
   // The nth new landmark sharing a base name, by index over the full placement, takes the nth word.
   const ranks = new Map<string, number>();
-  const named = placed.map((site, index) => {
+  return placed.map((site, index) => {
     if (index < retained.length) {
       return site;
     }
@@ -87,8 +116,6 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
     ranks.set(site.name, rank + 1);
     return { ...site, nameWords: landmarkWord(rank) };
   });
-  sites.set(galaxy, named);
-  return named;
 }
 
 /**

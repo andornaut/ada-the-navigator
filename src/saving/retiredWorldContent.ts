@@ -2,10 +2,10 @@ import { isRecord } from "@andornaut/game-kit/runtime/json";
 
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { LANDMARK_TUNING } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { worldNearestSettlerStation } from "../model/andromeda/places/index.ts";
+import { landmarkSites } from "../model/index.ts";
 import { layoutStation, namesSavedStation } from "../model/stations/index.ts";
 
 const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;
@@ -163,7 +163,7 @@ function dropRetiredStations(value: Record<string, unknown>): void {
   }
 }
 
-const REMOVED_LANDMARK_ID = /^landmark:[1-6]:([1-9]\d*)$/u;
+const REMOVED_LANDMARK_ID = /^landmark:([1-6]):([1-9]\d*)$/u;
 
 /**
  * Drops each saved landmark id at a permanent index past the galaxy's landmarks (gameplay/quests.md
@@ -172,8 +172,10 @@ const REMOVED_LANDMARK_ID = /^landmark:[1-6]:([1-9]\d*)$/u;
  */
 function dropRemovedLandmarks(value: Record<string, unknown>): void {
   const removed = (id: unknown) => {
-    const index = typeof id === "string" ? REMOVED_LANDMARK_ID.exec(id)?.[1] : undefined;
-    return index !== undefined && Number(index) >= LANDMARK_TUNING.count;
+    const match = typeof id === "string" ? REMOVED_LANDMARK_ID.exec(id) : null;
+    return (
+      match !== null && Number(match[2]) >= landmarkSites(Number(match[1]) as GalaxyNumber).length
+    );
   };
   const surveys = (offer: unknown) =>
     isRecord(offer) &&

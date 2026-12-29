@@ -596,7 +596,7 @@ expand the mapping-progress or survey-area denominator.
 
 | Parameter                                      | Value             |
 | ---------------------------------------------- | ----------------- |
-| Target landmarks per galaxy                    | roughly 80        |
+| Landmarks per galaxy, drawn from its seed      | 80 to 100         |
 | Maximum placement radius from the origin       | 80000 world units |
 | Landmark spacing                               | 10000 world units |
 | Landmark start distance                        | 3000 world units  |
@@ -604,8 +604,8 @@ expand the mapping-progress or survey-area denominator.
 | Landmarks placed in the progress circle first  | 12                |
 | Galactic-center progress circle radius         | 25000 world units |
 | Scan range (Talk range)                        | 150 world units   |
-| Permanent indices of new landmarks             | 12 through 79     |
-| Most permanent indices sharing a base name     | 17                |
+| Permanent indices of new landmarks             | 12 through 99     |
+| Most permanent indices sharing a base name     | 22                |
 | Qualifier words in the list                    | 50                |
 
 - An uncharted landmark is a point of interest for Penny's sense. A survey's

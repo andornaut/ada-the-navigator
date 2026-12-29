@@ -94,7 +94,7 @@ export {
   stationBoard,
 } from "./jobs.ts";
 export { type KeeperKey, type StationGreeting } from "./keepers.ts";
-export { chartLandmarks, isLandmark, landmarkById } from "./landmarks.ts";
+export { chartLandmarks, isLandmark, landmarkById, landmarkSites } from "./landmarks.ts";
 export {
   CHARTING_ORIGIN,
   type LocalMap,

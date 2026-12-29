@@ -296,8 +296,10 @@ export const LANDMARK_TUNING = {
   attempts: 10000,
   /** Charting range: flying this close charts a landmark at once. */
   chart: 300,
-  /** Total target, including the retained landmarks: permanent indices 0 through 79. */
-  count: 80,
+  /** Each galaxy draws its total from this range, the retained landmarks included. */
+  count: { max: 100, min: 80 },
+  /** The indices from the retained landmarks to this share one shuffled list of kinds, later ones another. */
+  firstKinds: 80,
   /** Clearance from stations and story destinations. */
   placeClearance: 1500,
   /** Within this distance of the galaxy's world origin. */

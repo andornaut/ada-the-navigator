@@ -52,10 +52,10 @@ import {
   stationBoard,
 } from "./jobs.ts";
 import { stationKeeperPersonalName, worldStationKeeper } from "./keepers.ts";
-import { chartLandmarks, landmarkLabel, landmarkSites } from "./landmarks.ts";
+import { chartLandmarks, landmarkLabel, landmarkSites, landmarkTotal } from "./landmarks.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { taskQuestId } from "./questDetails.ts";
-import { retainedLandmarkSites } from "./retainedLandmarks.ts";
+import { LANDMARK_SEEDS, retainedLandmarkSites } from "./retainedLandmarks.ts";
 import {
   flightStationContext,
   stationDisplayName,
@@ -221,7 +221,7 @@ describe("landmarks", () => {
   it("places the target per galaxy within its extent, 3000 from the start, 10000 apart and 1500 from stations", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const sites = landmarkSites(galaxy);
-      expect(sites).toHaveLength(LANDMARK_TUNING.count);
+      expect(sites).toHaveLength(landmarkTotal(LANDMARK_SEEDS[galaxy]!));
       expect(new Set(sites.map(({ kind }) => kind))).toEqual(new Set(landmarkKinds(galaxy)));
       for (const site of sites) {
         expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(LANDMARK_TUNING.radius);

@@ -1584,7 +1584,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ------------------ | -------------------------------------------------------------- | --------------------------------------------------------- |
   | 25000              | Charting circle: world units around the galaxy origin          | Mapped percentage, survey-area denominator, dashed circle |
   | 80000              | Landmark extent, world units                                   | Landmark placement                                        |
-  | about 80           | Safely placed landmark sites per galaxy (target)               | Landmark placement                                        |
+  | 80 to 100          | Safely placed landmark sites, drawn per galaxy                 | Landmark placement                                        |
   | 12                 | Landmarks placed in the charting circle first                  | Landmark placement                                        |
   | 10000              | Minimum distance between landmarks, world units                | Landmark placement                                        |
   | 180000             | Galaxy wrap size: side of the square, world units              | Flight, placement, distance queries, map                  |
