@@ -550,8 +550,8 @@ means that the galaxy's capitals have no turrets there.
 | ------------------------- | ------------------------------------------------- | ------------- | -------------------------- | ---------------------------- | ----------------------- |
 | Hammer                    | 150                                               | 2 Multi-Laser | -                          | Laser, Scattershot           | 2 Scattershot           |
 | Manta Dreadnought         | 180                                               | 2 Laser       | -                          | 2 Heavy Missile              | 2 Rapid Missile         |
-| Crossbow                  | 210                                               | 2 Multi-Laser | Multi-Laser, capped        | 2 Phaser                     | 2 Charged Lance         |
-| Broad Wing                | 240                                               | 2 Multi-Laser | Laser, capped              | 2 Laser                      | 2 Ring burst            |
+| Crossbow                  | 210                                               | 2 Multi-Laser | Laser, capped              | Phaser, Laser                | Charged Lance, Laser    |
+| Broad Wing                | 240                                               | 2 Multi-Laser | Heavy Missile, capped      | 2 Heavy Missile              | Ring burst, Phaser      |
 | Outrigger Carrier         | 270                                               | 2 Multi-Laser | Heavy Missile, Multi-Laser | 2 Rapid Missile              | 2 Mine Layer            |
 | Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Multi-Laser | Phaser, Rapid Missile      | Charged Lance, Heavy Missile | 2 Scattershot           |
 
@@ -579,14 +579,14 @@ the heading the aim line started with. Neither turns toward Ada, so she can move
 the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Notes                                                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Laser         | Damage and speed by level                                                                                                                 |
-| Multi-Laser   | The equipped level's fan, centred on the facing                                                                                           |
-| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                                    |
-| Heavy Missile | Frigates, Manta Dreadnought, Outrigger Carrier, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                                                         |
-| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                          |
+| Enemy weapon  | Notes                                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Laser         | Damage and speed by level                                                                                                                             |
+| Multi-Laser   | The equipped level's fan, centred on the facing                                                                                                       |
+| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                                                |
+| Heavy Missile | Frigates, Manta Dreadnought, Broad Wing, Outrigger Carrier, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                                                                     |
+| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                                      |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:

@@ -76,20 +76,20 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
     turrets: {
-      "claw-left": "multiLaser",
+      "claw-left": "laser",
       "weapon-left": "phaser",
       "weapon-rear-left": "chargedLance",
-      "weapon-rear-right": "chargedLance",
-      "weapon-right": "phaser",
+      "weapon-rear-right": "laser",
+      "weapon-right": "laser",
     },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
     turrets: {
-      "claw-left": "laser",
-      "weapon-left": "laser",
+      "claw-left": "heavyMissile",
+      "weapon-left": "heavyMissile",
       "weapon-rear-left": "ringBurst",
-      "weapon-rear-right": "ringBurst",
-      "weapon-right": "laser",
+      "weapon-rear-right": "phaser",
+      "weapon-right": "heavyMissile",
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
