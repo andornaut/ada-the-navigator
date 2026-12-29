@@ -76,10 +76,10 @@ Stardust (see [Ammunition](#ammunition)).
 
 | Enemy           | Destruction range | Average | Upgrade chance | Ammo pack chance |
 | --------------- | ----------------: | ------: | -------------: | ---------------: |
-| Swarm ship      |               1–3 |       2 |          0.25% |              10% |
-| Fighter         |               2–5 |     3.5 |          0.25% |              10% |
-| Interceptor     |               3–5 |       4 |          0.25% |              10% |
-| Retaliator      |               4–6 |       5 |             1% |              10% |
+| Swarm ship      |               1–3 |       2 |          0.25% |              12% |
+| Fighter         |               2–5 |     3.5 |          0.25% |              12% |
+| Interceptor     |               3–5 |       4 |          0.25% |              12% |
+| Retaliator      |               4–6 |       5 |             1% |              12% |
 | Frigate         |             10–20 |      15 |             2% |             None |
 | Capital ship    |             20–30 |      25 |             5% |             None |
 | Turret platform |             15–25 |      20 |             5% |             None |
