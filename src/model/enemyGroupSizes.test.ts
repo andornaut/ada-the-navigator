@@ -38,8 +38,8 @@ const BUDGETS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
   2: [5, 6, 7],
   3: [2, 3, 4],
   4: [3, 4, 5],
-  5: [4, 5, 6],
-  6: [6, 7, 8],
+  5: [3, 4, 5],
+  6: [5, 6, 7],
 };
 const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
   1: 2,

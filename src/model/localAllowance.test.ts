@@ -67,10 +67,10 @@ it("admits a capital group within its own allowance, its escorts uncounted, and 
   };
   const fits = (objects: readonly SpaceObject[], encounter = plan) =>
     worldFitsEncounter({}, policy, stage, ROUTE_POSITION[6], objects, point, encounter);
-  // Phantom's inner budget of 6 and the allowance of 2 hold the capital and seven neighbours.
+  // Phantom's inner budget of 5 and the allowance of 2 hold the capital and six neighbours.
   expect(fits([])).toBe(true);
-  expect(fits(fighters(7))).toBe(true);
-  expect(fits(fighters(8))).toBe(false);
+  expect(fits(fighters(6))).toBe(true);
+  expect(fits(fighters(7))).toBe(false);
   expect(fits([ship("capital", "capital")])).toBe(false);
   expect(fits([], { ...plan, count: 2 })).toBe(false);
 });

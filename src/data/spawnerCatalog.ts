@@ -111,14 +111,14 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(5, 3, [4, 5, 6]),
+    stages: laterStages(5, 3, [3, 4, 5]),
   },
   // Phantom
   6: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(6, 4, [6, 7, 8]),
+    stages: laterStages(6, 4, [5, 6, 7]),
   },
 };
 
