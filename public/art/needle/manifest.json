@@ -16107,6 +16107,294 @@
       "svgSheet": true
     },
     {
+      "id": "enemy-needle-capital-dome-top-0",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-1",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-2",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-3",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-4",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-5",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-6",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-7",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-8",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-9",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-10",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-11",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-12",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-13",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-14",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-capital-dome-top-15",
+      "path": "/art/needle/enemies/fleetCapitalCrossbow-parts-32-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "dome",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
       "id": "enemy-needle-retaliator-turret-intact-0",
       "path": "/art/needle/enemies/fleetRetaliator-turret-intact-sheet.svg",
       "width": 32,
