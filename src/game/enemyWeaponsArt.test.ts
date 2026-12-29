@@ -305,7 +305,7 @@ describe("enemy Phaser", () => {
     const hit = enemyPhaser(art, view(420, true), false).shapes;
     expect(tapered(hit)).toEqual(tapered(miss));
     expect(hit.length).toBeGreaterThan(miss.length);
-    expect(enemyPhaser(art, view(400 + 160), false).shapes).toEqual([]);
+    expect(enemyPhaser(art, view(400 + 300), false).shapes).toEqual([]);
   });
 
   it("draws its own bands at w 1 without bloom under reduced motion, held, then stepping", () => {
@@ -316,9 +316,9 @@ describe("enemy Phaser", () => {
     expect(beam(50).shapes.some((shape) => shape.kind === "disc")).toBe(false);
     expect(beam(50).edged).toEqual([bands[0]]);
     expect(bands.every(({ alpha }) => alpha === 1)).toBe(true);
-    // From 90 ms the held fade of 1 - (t - 90) / 60.
-    expect(polygons(beam(120).shapes).map(({ alpha }) => alpha)).toEqual([0.6, 0.6, 0.6]);
-    expect(polygons(beam(145).shapes)[0]!.alpha).toBe(0.3);
+    // From 240 ms the held fade of 1 - (t - 240) / 60.
+    expect(polygons(beam(270).shapes).map(({ alpha }) => alpha)).toEqual([0.6, 0.6, 0.6]);
+    expect(polygons(beam(295).shapes)[0]!.alpha).toBe(0.3);
   });
 });
 

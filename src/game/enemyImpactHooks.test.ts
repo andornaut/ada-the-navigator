@@ -60,9 +60,10 @@ describe("shared enemy hit hooks", () => {
         (shape) => shape.kind === "disc" && shape.at.x === impact.x && shape.at.y === impact.y,
       ),
     ).toBe(true);
+    // The spark ends before the beam does.
     expect(
       enemyPhaser(art, { ...view, ageMs: view.ageMs + art.phaser.spark.ms }, false).edged,
-    ).toEqual([]);
+    ).toHaveLength(2);
     // Reduced motion: the coral band and the still contact ring.
     expect(enemyPhaser(art, view, true).edged).toHaveLength(2);
   });

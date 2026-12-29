@@ -68,7 +68,7 @@ edges. The ripple and every enemy fade take their values from
 tuning.
 
 Enemy Lance hooks use the actual drawn beam endpoint and its incoming vector;
-enemy Phaser hooks use the fire-time contact point and incoming vector. Their existing hit-window age is normalized into the shared effect phase; the
+enemy Phaser hooks use the contact point, the beam's direction and the time since contact. That age is normalized into the shared effect phase; the
 mine pop uses its existing normal or reduced-motion duration. Firing tells, damage,
 collision, arming, radius and expiry remain unchanged. Reduced motion removes expansion
 and moving sparks while retaining the family silhouette and fade; the Mine keeps its ring
@@ -179,20 +179,17 @@ independent destruction.
 The full collision width is 12 world units (half-width 6). Impact sparks use
 the contact edge; whole-object destruction effects remain at the object pivot.
 
-A hitscan flash runs from the nose to the first drawn contact edge. A miss
-reaches Ada's fire-time rounded coverage boundary: half-width 380 and
-half-height 260 at the 720 x 360 base view, scaled with the actual game area.
-The shape and the player's centre are captured when firing. Levels change
-neither this envelope nor the one-second fire interval.
+The beam runs from the nose through every object to the Phaser's full
+[reach](../gameplay/rules.md#flight-and-combat), whether or not it hits, and
+every level draws it alike.
 
-The drawn beam starts at Ada's current nose throughout the flash. Its endpoint
-is fixed in world coordinates at fire time, at the first contact or the
-original miss endpoint. `L` is the current drawn length between those points.
-Hit detection and coverage are determined when fired.
+The drawn beam starts at Ada's current nose for as long as it shows. Its endpoint
+is fixed in world coordinates at fire time. `L` is the current drawn length
+between those points.
 
 Keyframes for width factor `w` and keyed alpha `a`, linear between keys: 0 ms
-`w` 0.55 `a` 0.85; 20 ms `w` 1 `a` 1; 70 ms `w` 1 `a` 1; 150 ms `w` 0.4 `a` 0.
-The flash ends at 150 ms, Tech's `BEAM.flashSeconds`.
+`w` 0.55 `a` 0.85; 20 ms `w` 1 `a` 1; 220 ms `w` 1 `a` 1; 300 ms `w` 0.4 `a` 0.
+The beam ends at 300 ms, Tech's `BEAM.flashSeconds`.
 
 - Bands: three opaque bands along `u` from 0 (nose) to `L`, butt ends, each
   width running linearly from the nose value to the end value over the whole
@@ -209,16 +206,18 @@ The flash ends at 150 ms, Tech's `BEAM.flashSeconds`.
   their silhouettes grown by 1 px in ink (`phaser.edge` in
   [Light fields](galaxies.md#light-fields)); the inner bands and discs take
   none.
-- Reduced motion: the beam's own bands at `w` 1 without bloom, alpha 1 to 90 ms,
-  then the held fade of `1 - (t - 90) / 60`, with the same 1 px field edge. A
+- Reduced motion: the beam's own bands at `w` 1 without bloom, alpha 1 to 240 ms,
+  then the held fade of `1 - (t - 240) / 60`, with the same 1 px field edge. A
   miss keeps the 28 px end taper.
 
 ### Hit spark
 
 A Phaser contact uses `compactBright`, the Laser and Multi-Laser contact
 `compact`: the same shapes, brighter and longer for the Phaser. A miss has no
-contact effect. The spark stays at the fire-time contact point, aligned with
-the beam's fire-time direction. Here `p` is its age over its life.
+contact effect. A Phaser contact can come at any time while the beam shows:
+its spark starts then, stays at that contact point, aligned with the beam's
+direction at contact, and plays in full even if the beam ends first. Here `p` is
+its age over its life.
 
 - Rays: six wedges at 30 degrees and every 60 after about the incoming axis,
   from `1.5 + 5 k` to `8.5 + 3 k` times the scale for `k = p / 0.6`, 2.6 wide
@@ -278,13 +277,13 @@ to its projected heading as Ada's shots do.
 
 ## Enemy Phaser
 
-A capital's Phaser shows a fixed aim line for 0.4 s, then fires the hitscan beam
-along it. The values are in `phaser` in
+An enemy's Phaser shows an aim line for 0.4 s, then fires the beam along the same
+heading. The values are in `phaser` in
 [enemy-weapons.json](../public/art/enemy-weapons.json); the
 [enemy-only conventions](#enemy-only-conventions) apply.
 
-Aim line, from the turret's muzzle to the beam's reach (`|P(d x range)|` px, as
-for Ada's beam) or to the first obstacle on it. It stays where it started.
+Aim line, from the gun's current muzzle to the beam's reach (`|P(d x range)|` px).
+It moves with the muzzle and keeps the heading it started with.
 
 | Time       | Line                                                |
 | ---------- | --------------------------------------------------- |
@@ -296,23 +295,23 @@ for Ada's beam) or to the first obstacle on it. It stays where it started.
 - Charge: a coral disc at the muzzle, radius 1 to 2.5 over the 400 ms, with a
   white core of radius 0.5 to 1.1.
 
-Beam: Ada's [Phaser beam](#phaser-beam) geometry, keys (150 ms), held alpha,
-miss taper, field edge and reduced-motion rule. The beam stays attached to the turret's muzzle and turns with
-its aim for the flash, at its fire-time length; the aim line before it stays
-where it started.
+Beam: Ada's [Phaser beam](#phaser-beam) geometry, keys (300 ms), held alpha,
+miss taper, field edge and reduced-motion rule. The beam starts at the gun's current muzzle, as the
+aim line does, and keeps the aim line's heading and length. It never turns with
+the gun's aim.
 
 - Bands (`layers`): coral 8 to 5, plate 4.6 to 2.8, white 2.2 to 1.3, each
   times `w`.
 - Muzzle bloom (`bloom`): opaque discs of radius `5 w` coral, `3.1 w` plate and
   `1.6 w` white.
-- A hit uses the shared `compactBright` contact at the fire-time contact
-  point.
+- A hit uses the shared `compactBright` contact at the contact point, played
+  from the moment of contact, which can come at any time while the beam shows.
 - Light field and Phantom: the coral band and the coral bloom disc draw over
   their silhouettes grown by 1 px in ink; the inner bands and discs take none. The aim line follows the
   [edged line](#enemy-only-conventions) rule.
 - Reduced motion (`reducedMotion`): the aim line is unchanged. The beam is its
-  own bands at `w` 1 without bloom, alpha 1 to 90 ms (`holdMs`), then the held
-  fade of `1 - (t - 90) / 60`, with the same 1 px field edge. A miss keeps the
+  own bands at `w` 1 without bloom, alpha 1 to 240 ms (`holdMs`), then the held
+  fade of `1 - (t - 240) / 60`, with the same 1 px field edge. A miss keeps the
   28 px end taper. The contact uses the shared reduced-motion ring.
 
 ## Enemy-only weapons

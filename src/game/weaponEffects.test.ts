@@ -364,20 +364,20 @@ describe("missile blasts", () => {
 describe("the Phaser beam", () => {
   const shapesOf = (...args: Parameters<typeof beam>) => beam(...args).shapes;
 
-  it("retains the 150 ms beam and 160 ms spark lifetimes", () => {
-    expect(BEAM_MS).toBe(150);
+  it("keeps the 300 ms beam and 160 ms spark lifetimes", () => {
+    expect(BEAM_MS).toBe(300);
     expect(SPARK_MS).toBe(160);
-    expect(shapesOf(origin, { x: 100, y: 0 }, true, false, 149).length).toBeGreaterThan(0);
-    expect(beam(origin, { x: 100, y: 0 }, true, false, 150)).toEqual({ edged: [], shapes: [] });
+    expect(shapesOf(origin, { x: 100, y: 0 }, true, false, 299).length).toBeGreaterThan(0);
+    expect(beam(origin, { x: 100, y: 0 }, true, false, 300)).toEqual({ edged: [], shapes: [] });
     expect(spark(origin, 0, false, 159).length).toBeGreaterThan(0);
     expect(spark(origin, 0, false, 160)).toEqual([]);
   });
 
-  it("keys its width and alpha over 150 ms and holds one alpha by the held fade", () => {
+  it("keys its width and alpha over 300 ms and holds one alpha by the held fade", () => {
     expect(beamKeys(0)).toEqual({ a: 0.85, w: 0.55 });
     expect(beamKeys(20)).toEqual({ a: 1, w: 1 });
-    expect(beamKeys(70)).toEqual({ a: 1, w: 1 });
-    const fading = beamKeys(110);
+    expect(beamKeys(220)).toEqual({ a: 1, w: 1 });
+    const fading = beamKeys(260);
     expect(fading.a).toBeCloseTo(0.5, 9);
     expect(fading.w).toBeCloseTo(0.7, 9);
     expect([1, 0.61, 0.6, 0.31, 0.3, 0.01].map((x) => heldFade(x))).toEqual([
@@ -418,7 +418,7 @@ describe("the Phaser beam", () => {
     // The amber band and the amber bloom disc take the field edge.
     expect(hit.edged).toEqual([bands[0], ofKind(hit.shapes, "disc")[0]]);
     // Late in the flash every band and disc drops to the same held alpha.
-    const late = shapesOf(origin, { x: 100, y: 0 }, true, false, 140);
+    const late = shapesOf(origin, { x: 100, y: 0 }, true, false, 290);
     expect(new Set(late.map((shape) => (shape as { alpha: number }).alpha))).toEqual(
       new Set([0.3]),
     );
@@ -452,7 +452,7 @@ describe("the Phaser beam", () => {
     }
   });
 
-  it("draws its own bands at w 1 without bloom under reduced motion, held to 90 ms", () => {
+  it("draws its own bands at w 1 without bloom under reduced motion, held to 240 ms", () => {
     const steady = beam(origin, { x: 100, y: 0 }, true, true, 60);
     const bands = ofKind(steady.shapes, "polygon");
     expect(
@@ -464,10 +464,10 @@ describe("the Phaser beam", () => {
     ]);
     expect(ofKind(steady.shapes, "disc")).toEqual([]);
     expect(steady.edged).toEqual([bands[0]]);
-    // From 90 ms the held fade of 1 - (t - 90) / 60: 0.6 at 120 ms, 0.3 at 140 ms.
+    // From 240 ms the held fade of 1 - (t - 240) / 60: 0.6 at 270 ms, 0.3 at 290 ms.
     const alpha = (t: number) =>
       ofKind(shapesOf(origin, { x: 100, y: 0 }, true, true, t), "polygon")[0]!.alpha;
-    expect([90, 105, 120, 140].map(alpha)).toEqual([1, 1, 0.6, 0.3]);
+    expect([240, 255, 270, 290].map(alpha)).toEqual([1, 1, 0.6, 0.3]);
     const miss = ofKind(shapesOf(origin, { x: 100, y: 0 }, false, true, 60), "polygon");
     expect(miss[1]!.points).toHaveLength(5);
   });

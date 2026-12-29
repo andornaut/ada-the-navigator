@@ -322,7 +322,7 @@ const LANCE = {
 const PHASER = {
   aimMs: 400,
   solidFromMs: 300,
-  flashMs: 150,
+  flashMs: 300,
   aiming: { ...TELL, width: 1.5 },
   solid: { width: 1.5 },
   // The aim's end chevron, `u` from the aim's end.
@@ -331,8 +331,8 @@ const PHASER = {
   keys: [
     [0, 0.55, 0.85],
     [20, 1, 1],
-    [70, 1, 1],
-    [150, 0.4, 0],
+    [220, 1, 1],
+    [300, 0.4, 0],
   ],
   ...flatBeam(
     [
@@ -347,7 +347,7 @@ const PHASER = {
   reducedMotion: {
     widthFactor: 1,
     bloom: false,
-    holdMs: 90,
+    holdMs: 240,
   },
 } as const;
 

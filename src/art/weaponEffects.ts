@@ -713,7 +713,7 @@ export const SPARK_MS = BEAM.sparkSeconds * 1000;
 const BEAM_KEYS = [
   { a: 0.85, ms: 0, w: 0.55 },
   { a: 1, ms: 20, w: 1 },
-  { a: 1, ms: 70, w: 1 },
+  { a: 1, ms: 220, w: 1 },
   { a: 0, ms: BEAM_MS, w: 0.4 },
 ] as const;
 /** A miss tapers every band to a point over its last this many px. */
@@ -862,12 +862,12 @@ export const PHASER_BANDS: BeamBands = {
 };
 
 /** Reduced motion holds a beam's alpha this long, then fades it by the held fade. */
-const BEAM_REDUCED_HOLD_MS = 90;
+const BEAM_REDUCED_HOLD_MS = 240;
 
 /**
  * Ada's Phaser beam `t` ms after firing, from the screen nose point to the contact (hit) or the
  * level's full range (miss): its bands and bloom keyed by `w` and the held fade of `a`; under
- * reduced motion its bands at `w` 1 without bloom, alpha 1 to 90 ms, then the held fade. The
+ * reduced motion its bands at `w` 1 without bloom, alpha 1 to 240 ms, then the held fade. The
  * amber band and bloom disc take the field edge.
  */
 export function beam(

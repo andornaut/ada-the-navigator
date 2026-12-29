@@ -35,7 +35,7 @@ export type WeaponLevels = readonly [
  * The beam half-width that lets a near miss graze, how long its flash shows and how long a hit's
  * spark shows (art/weapons.md "Phaser beam").
  */
-export const BEAM = { flashSeconds: 0.15, halfWidth: 6, sparkSeconds: 0.16 } as const;
+export const BEAM = { flashSeconds: 0.3, halfWidth: 6, sparkSeconds: 0.16 } as const;
 
 /** Full missile collision width is 12 world units. */
 export const MISSILE_HIT_RADIUS = 6;

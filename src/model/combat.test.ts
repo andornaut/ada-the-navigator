@@ -585,7 +585,7 @@ describe("integrated combat", () => {
       9,
     );
     // The beam shows for its flash and spark, then goes.
-    stepFlight(CONTENT, 0.2, idle, flight);
+    stepFlight(CONTENT, 0.3, idle, flight);
     expect(activeEnemyBeams(flight)).not.toContain(beam);
     // Ada moving off the line before it fires takes no damage.
     const dodged = fixture();

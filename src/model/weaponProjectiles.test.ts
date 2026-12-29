@@ -192,9 +192,9 @@ describe("Phaser hitscan beam", () => {
     const miss = beam([]);
     expect(activeBeamFlashes(miss)[0]!.to.x).toBeCloseTo(ahead(playerRange), 9);
     expect(activeWeaponImpacts(miss)).toEqual([]);
-    // The flash shows 0.15 s and a hit's spark 0.16 s, so both last until the spark ends.
+    // The beam shows for its whole flash, longer than a hit's spark.
     miss.fireCooldown = 100;
-    stepFlight(CONTENT, BEAM.sparkSeconds - 2 / 60, idle, miss);
+    stepFlight(CONTENT, BEAM.flashSeconds - 2 / 60, idle, miss);
     expect(activeBeamFlashes(miss)).toHaveLength(1);
     stepFlight(CONTENT, 2 / 60, idle, miss);
     expect(activeBeamFlashes(miss)).toHaveLength(0);
