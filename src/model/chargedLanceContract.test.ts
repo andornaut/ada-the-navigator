@@ -9,7 +9,11 @@ import {
 } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
+import { LANCE_HIT_RADIUS } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
+import { ASTEROID_SHAPES, sceneryBlocksSegment } from "./asteroids.ts";
+import type { EnemyBeam } from "./enemyBeamState.ts";
+import { frameOf } from "./flight/flightShared.ts";
 import { activeEnemyBeams, createFlight, stepFlight } from "./flight/index.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -53,6 +57,11 @@ function fixture() {
   }
   throw new Error("No valid charged-lance loadout in bounded fixture search");
 }
+/** A lance line's end when nothing stops it. */
+const far = ({ direction, muzzle, range }: EnemyBeam) => ({
+  x: muzzle.x + direction.x * range,
+  y: muzzle.y + direction.y * range,
+});
 const tellSeconds = LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds;
 
 describe("charged lance six-damage contract", () => {
@@ -129,6 +138,44 @@ describe("charged lance six-damage contract", () => {
     expect(tell).toMatchObject({ fired: true, stopped: true });
     expect(flight.shield).toBe(before);
     expect(Math.hypot(tell.end.x - tell.muzzle.x, tell.end.y - tell.muzzle.y)).toBeLessThan(gap);
+  });
+
+  it("passes every rock drawn farther from its line than its hit radius", () => {
+    for (const ahead of [0, Math.PI / 4, Math.PI / 2]) {
+      const { flight, tell } = fixture();
+      flight.player = {
+        x: tell.muzzle.x + 300 * Math.cos(ahead),
+        y: tell.muzzle.y + 300 * Math.sin(ahead),
+      };
+      stepFlight(CONTENT, 0.8, idle, flight);
+      const side = { x: -tell.direction.y, y: tell.direction.x };
+      const rock: SpaceObject = {
+        asteroid: [...ASTEROID_SHAPES.keys()][0]!,
+        hp: 100,
+        id: "beside-the-line",
+        kind: "rock",
+        radius: 15,
+        x: 0,
+        y: 0,
+      };
+      flight.objects.push(rock);
+      let farthest = 0;
+      for (let offset = 0; offset < 120; offset += 0.5) {
+        rock.x = tell.muzzle.x + tell.direction.x * 150 + side.x * offset;
+        rock.y = tell.muzzle.y + tell.direction.y * 150 + side.y * offset;
+        stepFlight(CONTENT, 1e-6, idle, flight);
+        if (tell.stopped) {
+          const frame = frameOf(flight, rock);
+          let clear = 0;
+          while (clear < 40 && !sceneryBlocksSegment(rock, tell.muzzle, far(tell), clear, frame)) {
+            clear += 0.1;
+          }
+          farthest = Math.max(farthest, clear);
+        }
+      }
+      expect(farthest).toBeGreaterThan(LANCE_HIT_RADIUS - 1);
+      expect(farthest).toBeLessThan(LANCE_HIT_RADIUS + 0.2);
+    }
   });
 
   it("continues a pending tell with legacy mount damage and disabled state", () => {

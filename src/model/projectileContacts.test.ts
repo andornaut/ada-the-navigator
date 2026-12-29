@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { ModelFeedback } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
-import { BEAM, MISSILE_HIT_RADIUS, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import {
+  BEAM,
+  LANCE_HIT_RADIUS,
+  MISSILE_HIT_RADIUS,
+  WEAPON_CATALOG,
+} from "../data/weaponCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -219,7 +224,8 @@ describe("projectile contact positions and detonation", () => {
     expect(activeProjectileImpacts(flight)[0]!.x).not.toBe(target.x);
   });
 
-  it("uses the final approved Phaser hit width", () => {
-    expect(BEAM.halfWidth * 2).toBe(12);
+  it("uses the approved Phaser and Charged Lance hit widths", () => {
+    expect(BEAM.halfWidth * 2).toBe(10);
+    expect(LANCE_HIT_RADIUS * 2).toBe(20);
   });
 });
