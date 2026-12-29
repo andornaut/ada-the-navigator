@@ -83,10 +83,7 @@ function laterStages(
   }));
 }
 
-/**
- * Explicit ambient budgets by galaxy; encounter frequency remains independently configured.
- * Phantom's capital count admits its capital pairs.
- */
+/** Explicit ambient budgets by galaxy; encounter frequency remains independently configured. */
 export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
   1: sunflower,
   // Cartwheel
@@ -120,7 +117,7 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
   // Phantom
   6: {
     localRadius: 900,
-    maxNearbyCapitals: 2,
+    maxNearbyCapitals: 1,
     memberSpacing: 100,
     stages: laterStages(6, 4, [6, 7, 8]),
   },

@@ -273,13 +273,6 @@ describe("spawner admission", () => {
     expect(fitsEncounter(needle, stage, [occupant("capital", centre, "capital")], plan)).toBe(
       false,
     );
-    // Phantom's capital count admits a pair, and no third capital beside it.
-    const phantom = SPAWNER_POLICIES[6];
-    const pair = { ...plan, count: 2 } as const;
-    expect(fitsEncounter(phantom, phantom.stages[0]!, [], pair)).toBe(true);
-    expect(
-      fitsEncounter(phantom, phantom.stages[0]!, [occupant("capital", centre, "capital")], pair),
-    ).toBe(false);
     const reach = groupReach(needle, positionOf(needle), plan);
     expect(reach).toBeGreaterThan(100);
     const edge = occupant("edge", {

@@ -118,7 +118,9 @@ it("retains the drawn support formation and stable identities outside the inner 
 
 it("shrinks support to what it can place, one fighter while one fits, else the leader alone", () => {
   const { flight, site } = siteFlight(40000);
-  const id = "route:growers";
+  const id = Array.from({ length: 30 }, (_, guard) => `route:guard:${guard}`).find(
+    (guard) => requiredGuardSupport(CONTENT, flight, guard, site.id) > LEAST_HEAVY_ESCORTS,
+  )!;
   const drawn = requiredGuardSupport(CONTENT, flight, id, site.id);
   expect(drawn).toBeGreaterThan(LEAST_HEAVY_ESCORTS);
   // Every place past the first is taken, so only one fighter can join the leader.
@@ -134,6 +136,7 @@ it("shrinks support to what it can place, one fighter while one fits, else the l
   expect(bare?.leader.routeId).toBe(site.id);
   expect(bare?.support).toEqual([]);
   // Route planning reserves it rather than reporting the site blocked.
+  flight.world.notables[requiredFrigateEscortId(`route:${site.id}`, 0)] = null;
   const reserved = planRequiredRouteReservations(CONTENT, flight, [site]);
   expect(reserved.status).toBe("planned");
   if (reserved.status === "planned") {

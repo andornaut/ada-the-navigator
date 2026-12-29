@@ -696,10 +696,10 @@ export interface EncounterEntry {
   weight: number;
 }
 
-/** An ambient capital, or a capital pair. */
-const ambientCapital = (weight: number, most: 1 | 2 = 1): EncounterEntry => ({
+/** An ambient capital, which flies alone but for its escorts. */
+const ambientCapital = (weight: number): EncounterEntry => ({
   archetype: "capital",
-  groupSize: [1, most],
+  groupSize: [1, 1],
   weight,
 });
 
@@ -753,17 +753,17 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
       { archetype: "swarm", groupSize: [4, 5], weight: 0.25 },
       { archetype: "fighter", groupSize: [3, 4], weight: 0.4 },
       { archetype: "interceptor", groupSize: [2, 3], weight: 0.12 },
-      { archetype: "retaliator", groupSize: [2, 3], weight: 0.1 },
+      { archetype: "retaliator", groupSize: [2, 2], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.191 },
       ambientCapital(0.044),
     ],
     // Phantom: Archie's home guard flies no retaliators.
     6: [
-      { archetype: "swarm", groupSize: [4, 6], weight: 0.18 },
-      { archetype: "fighter", groupSize: [3, 5], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [2, 4], weight: 0.15 },
+      { archetype: "swarm", groupSize: [5, 5], weight: 0.18 },
+      { archetype: "fighter", groupSize: [4, 4], weight: 0.25 },
+      { archetype: "interceptor", groupSize: [3, 3], weight: 0.15 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.145 },
-      ambientCapital(0.038, 2),
+      ambientCapital(0.038),
     ],
   };
 

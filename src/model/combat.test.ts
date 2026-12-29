@@ -1141,7 +1141,7 @@ describe("galaxy encounter tables", () => {
         fighter: [3, 4, 0.4],
         frigate: [1, 2, 0.191],
         interceptor: [2, 3, 0.12],
-        retaliator: [2, 3, 0.1],
+        retaliator: [2, 2, 0.1],
         swarm: [4, 5, 0.25],
       },
     ],

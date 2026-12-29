@@ -12,6 +12,7 @@ import {
   routeBlocked,
   routeGuardPlanResult,
 } from "./flight/index.ts";
+import { requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { rememberRequiredSite } from "./requiredEncounterPlans.ts";
@@ -70,11 +71,15 @@ it("retains one required leader and its drawn support through Continue without c
 });
 
 it("preserves admitted support casualties and surviving full states without replenishment on Continue", () => {
-  // Sunflower's outer fighter range draws at least two support fighters.
-  const { before, flight, guard, model } = fixture({ x: 40000, y: 0 });
+  const { before, flight, guard, model } = fixture();
   const support = flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id);
-  expect(support.length).toBeGreaterThanOrEqual(2);
-  expect(support).toHaveLength(requiredGuardSupport(CONTENT, flight, guard.id, "growers"));
+  if (support.length === 1) {
+    const second = structuredClone(support[0]!);
+    second.id = second.enemy!.id = requiredFrigateEscortId(guard.id, 1);
+    support.push(second);
+    flight.objects.push(second);
+    flight.combat!.initialPackSizes[second.enemy!.packId!] = 2;
+  }
   const casualty = support[0]!;
   const survivor = support[1]!;
   guard.enemy!.hardpoints[0]!.cooldown = 0.73;

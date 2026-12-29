@@ -6,7 +6,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
-import { createUnpopulatedFlight } from "./flight/index.ts";
+import { activateRequiredRoute, createUnpopulatedFlight } from "./flight/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { escortPackId } from "./geography.ts";
@@ -30,7 +30,6 @@ function fixture(supportCount = 0) {
   model.state.mode = "space";
   model.state.started = true;
   flight.combat = { initialPackSizes: {}, routeEncounters: [] };
-  // Sunflower's outer region, where every guard draws at least two support fighters.
   const site: SpaceObject = {
     hp: 1,
     id: "growers",
@@ -144,18 +143,17 @@ describe("hidden required encounter storage", () => {
     expect(progress.known).toEqual([]);
   });
 
-  it("accepts support up to the guard's stable draw at its site and no more", () => {
+  it("keeps a saved plan whose support is larger than the guard's current draw", () => {
     const drawn = (() => {
       const { flight, plan } = fixture();
       return worldEscortCount(flightWorldContext(flight), 1, "frigate", plan.site, plan.leader.id);
     })();
-    const accepted = fixture(drawn);
-    expect(
-      storeRequiredPlan(accepted.progress, accepted.flight, accepted.plan).support,
-    ).toHaveLength(drawn);
-    const beyond = fixture(drawn + 1);
-    expect(() => storeRequiredPlan(beyond.progress, beyond.flight, beyond.plan)).toThrow(
-      "Invalid required encounter plan",
+    const { flight, model, plan, progress } = fixture(drawn + 1);
+    expect(storeRequiredPlan(progress, flight, plan).support).toHaveLength(drawn + 1);
+    expect(restoreSave(model.save())).toEqual(model.state);
+    expect(activateRequiredRoute(CONTENT, "growers", flight).status).toBe("created");
+    expect(flight.objects.filter(({ enemy }) => enemy?.escortOf === plan.leader.id)).toHaveLength(
+      drawn + 1,
     );
   });
 

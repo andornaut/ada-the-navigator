@@ -58,7 +58,7 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     fighter: [3, 4],
     frigate: [1, 2],
     interceptor: [2, 3],
-    retaliator: [2, 3],
+    retaliator: [2, 2],
     swarm: [4, 5],
   }),
   3: everywhere({
@@ -84,11 +84,11 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     swarm: [3, 5],
   }),
   6: everywhere({
-    capital: [1, 2],
-    fighter: [3, 5],
+    capital: [1, 1],
+    fighter: [4, 4],
     frigate: [1, 2],
-    interceptor: [2, 4],
-    swarm: [4, 6],
+    interceptor: [3, 3],
+    swarm: [5, 5],
   }),
 };
 const FLEXIBLE = ["fighter", "interceptor", "retaliator", "swarm"];
@@ -137,7 +137,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
       expect(stages.map(({ maxNearbyArchetypes }) => maxNearbyArchetypes)).toEqual(
         Array(3).fill(ARCHETYPE_LIMITS[galaxy]),
       );
-      expect(SPAWNER_POLICIES[galaxy].maxNearbyCapitals).toBe(galaxy === PHANTOM ? 2 : 1);
+      expect(SPAWNER_POLICIES[galaxy].maxNearbyCapitals).toBe(1);
       const bands = spawnRules(galaxy).bands;
       expect(bands.map(({ admission }) => admission)).toEqual(
         BUDGETS[galaxy].map((cap) => ({ archetypes: ARCHETYPE_LIMITS[galaxy], cap })),
@@ -280,7 +280,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("shares one roster-sized escort complement across solo capitals and pairs", () => {
+  it("shares one roster-sized escort complement around each capital", () => {
     for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
       const options = capitalEscortKinds(galaxy);
       const bands = spawnRules(galaxy).bands;
@@ -307,35 +307,32 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
         }
       }
       expect([...kinds].sort()).toEqual(["fighter", "interceptor", "swarm"]);
-      expect([...sizes].sort()).toEqual(galaxy === PHANTOM ? [1, 2] : [1]);
+      expect([...sizes].sort()).toEqual([1]);
     }
   });
 
-  it.each(["capital", "frigate"])(
-    "clears both Phantom %s hulls and their shared escorts",
-    (kind) => {
-      const { gap } = spawnRules(PHANTOM);
-      let pairs = 0;
-      for (const region of [0, 1, 2]) {
-        for (let seed = 0; seed < 6; seed++) {
-          for (const group of plannedGroups(PHANTOM, region, seed, kind)) {
-            if (leadersOf(group).length !== 2) {
-              continue;
-            }
-            for (const [index, a] of group.entries()) {
-              for (const b of group.slice(index + 1)) {
-                expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(
-                  a.radius + b.radius + gap - 1e-9,
-                );
-              }
-            }
-            pairs++;
+  it("clears both Phantom frigate hulls and their shared escorts", () => {
+    const { gap } = spawnRules(PHANTOM);
+    let pairs = 0;
+    for (const region of [0, 1, 2]) {
+      for (let seed = 0; seed < 6; seed++) {
+        for (const group of plannedGroups(PHANTOM, region, seed, "frigate")) {
+          if (leadersOf(group).length !== 2) {
+            continue;
           }
+          for (const [index, a] of group.entries()) {
+            for (const b of group.slice(index + 1)) {
+              expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(
+                a.radius + b.radius + gap - 1e-9,
+              );
+            }
+          }
+          pairs++;
         }
       }
-      expect(pairs).toBeGreaterThan(0);
-    },
-  );
+    }
+    expect(pairs).toBeGreaterThan(0);
+  });
 
   it("places every frigate pair whole, beside the region's rocks, with its drawn escorts", () => {
     let pairs = 0;
@@ -400,7 +397,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
   });
 });
 
-it("continues a live Phantom capital pair and its shared escorts through one heavy's death", () => {
+it("continues a live Phantom frigate pair and its shared escorts through one heavy's death", () => {
   const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, PHANTOM] });
@@ -410,8 +407,8 @@ it("continues a live Phantom capital pair and its shared escorts through one hea
 
   let pack: string | undefined;
   for (let visit = 0; visit < 18 && !pack; visit++) {
-    // Centre the first eligible cell, occupy it, then select the last roster entry and a pair.
-    const draws = [0.5, 0.5, 0, 0.999999, 0.999999, 0.5];
+    // Centre the first eligible cell, occupy it, then select a frigate pair.
+    const draws = [0.5, 0.5, 0, 0.9, 0.999999, 0.5];
     useEncounterRandom(flight, () => draws.shift() ?? 0.999999);
     flight.player = { x: 12000 + (visit % 9) * 3800, y: (Math.floor(visit / 9) - 2) * 8200 };
     stepFlight(CONTENT, 1e-6, idle, flight);
@@ -420,7 +417,7 @@ it("continues a live Phantom capital pair and its shared escorts through one hea
         (id) =>
           id &&
           flight.objects.filter(
-            ({ enemy }) => enemy?.packId === id && enemy.archetype === "capital",
+            ({ enemy }) => enemy?.packId === id && enemy.archetype === "frigate",
           ).length === 2,
       ) ?? undefined;
   }

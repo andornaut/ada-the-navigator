@@ -59,7 +59,7 @@ it("applies a single two-slot allowance without changing geographic caps or stac
 const fighters = (count: number) =>
   Array.from({ length: count }, (_, index) => ship(`occupied-fighter:${index}`));
 
-it("admits a capital group within its own allowance, its escorts uncounted, up to a pair", () => {
+it("admits a capital group within its own allowance, its escorts uncounted, and no second capital", () => {
   const plan: Parameters<typeof worldFitsEncounter>[6] = {
     archetype: "capital",
     count: 1,
@@ -71,10 +71,8 @@ it("admits a capital group within its own allowance, its escorts uncounted, up t
   expect(fits([])).toBe(true);
   expect(fits(fighters(7))).toBe(true);
   expect(fits(fighters(8))).toBe(false);
-  // Phantom's capital count admits a capital pair, and no third capital.
-  expect(fits([ship("capital", "capital")])).toBe(true);
-  expect(fits([ship("capital:a", "capital"), ship("capital:b", "capital")])).toBe(false);
-  expect(fits([ship("capital", "capital")], { ...plan, count: 2 })).toBe(false);
+  expect(fits([ship("capital", "capital")])).toBe(false);
+  expect(fits([], { ...plan, count: 2 })).toBe(false);
 });
 
 it("reports the first population refusal in encounter and hostile station admission order", () => {

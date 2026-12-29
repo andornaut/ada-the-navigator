@@ -168,6 +168,26 @@ describe("hostile station geography and encounter persistence", () => {
     },
   );
 
+  it.each([-1, 1])(
+    "keeps a met station whose defenders number %i off the current draw",
+    (difference) => {
+      const { encounter, flight, model } = fixture();
+      const last = encounter.defenderIds.at(-1)!;
+      if (difference < 0) {
+        encounter.defenderIds.pop();
+        flight.objects = flight.objects.filter(({ id }) => id !== last);
+      } else {
+        const id = last.replace(/\d+$/, String(encounter.defenderIds.length));
+        const extra = structuredClone(flight.objects.find((actor) => actor.id === last)!);
+        extra.id = extra.enemy!.id = id;
+        encounter.defenderIds.push(id);
+        flight.objects.push(extra);
+        flight.combat!.initialPackSizes[extra.enemy!.packId!] = encounter.defenderIds.length;
+      }
+      expect(restoreSave(model.save())).toEqual(model.state);
+    },
+  );
+
   it("claims the existing event amount once without also crediting the wallet", () => {
     const { body, encounter, flight, model } = fixture();
     body.hp = body.enemy!.hp = 0;
@@ -240,9 +260,9 @@ describe("hostile station geography and encounter persistence", () => {
     const badRole = structuredClone(saved);
     badRole.flight!.objects.find((actor) => actor.id === body.id)!.routeId = "hub";
     expect(restoreSave(badRole)).toBeNull();
-    const badCount = structuredClone(saved);
-    badCount.flight!.hostileStations![site.id]!.defenderIds.pop();
-    expect(restoreSave(badCount)).toBeNull();
+    const badDefenders = structuredClone(saved);
+    badDefenders.flight!.hostileStations![site.id]!.defenderIds.shift();
+    expect(restoreSave(badDefenders)).toBeNull();
     const badPoint = structuredClone(saved);
     badPoint.progress[2].hostileSites![site.id]!.point.x = 0;
     expect(restoreSave(badPoint)).toBeNull();

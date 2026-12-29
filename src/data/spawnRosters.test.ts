@@ -157,7 +157,7 @@ describe("escort counts (gameplay/ships.md Escort counts)", () => {
     3: { fighter: same([1, 3]), swarm: same([2, 4]) },
     4: { fighter: same([2, 3]), swarm: same([3, 4]) },
     5: { fighter: same([2, 4]), swarm: same([3, 5]) },
-    6: { fighter: same([3, 5]), swarm: same([4, 6]) },
+    6: { fighter: same([4, 4]), swarm: same([5, 5]) },
   };
 
   // Every minimum is at least one, so every heavy, platform and station has an escort.

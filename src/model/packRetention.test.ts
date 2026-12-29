@@ -51,13 +51,12 @@ function fixture() {
   content.tuning.flight.playerShotDamage = 1e-6;
   for (let seed = 0; seed < 64; seed++) {
     const flight = chartFlight(content, 1, seed);
-    // The middle region plans fighter groups of one to three; the fixture takes a full three.
+    // The middle region plans swarm groups of two or three; the fixture takes a full three.
     for (let x = 13000; x < 22000; x += content.tuning.chunkSize) {
       flight.player = { x, y: 0 };
       stepFlight(content, 0.001, idle, flight);
       const leader = flight.objects.find(
-        (object) =>
-          object.enemy?.archetype === "fighter" && object.enemy.packId?.startsWith("pack:"),
+        (object) => object.enemy?.archetype === "swarm" && object.enemy.packId?.startsWith("pack:"),
       );
       const packId = leader?.enemy?.packId;
       const group = flight.objects.filter((object) => object.enemy?.packId === packId);
@@ -85,7 +84,7 @@ function fixture() {
       return { content, home, model, packId };
     }
   }
-  throw new Error("No three-member fighter fixture");
+  throw new Error("No three-member swarm fixture");
 }
 function members(model: GameModel, packId: string): SpaceObject[] {
   return model.state.flight!.objects.filter((object) => object.enemy?.packId === packId);

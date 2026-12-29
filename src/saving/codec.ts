@@ -1934,13 +1934,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
             return false;
           }
           const legacyPlan = rawPlan as unknown as RequiredEncounterPlan;
-          if (
-            !requiredPlanConsistent(
-              flightWorldContext(f as unknown as FlightState),
-              value.selectedGalaxy as GalaxyNumber,
-              legacyPlan,
-            )
-          ) {
+          if (!requiredPlanConsistent(legacyPlan)) {
             return false;
           }
           plan = legacyPlan;

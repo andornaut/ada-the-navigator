@@ -112,7 +112,10 @@ it("places each ambient frigate with a fighter escort within its region's fighte
     for (const leader of flight.objects.filter(
       (object) => object.enemy?.archetype === "frigate" && object.enemy.packId?.startsWith("pack:"),
     )) {
-      const escort = followers(flight.objects, leader.id);
+      // Both frigates of a pair share one complement.
+      const escort = flight.objects.filter(
+        ({ enemy }) => enemy?.packId === escortPackId(leader.enemy!.packId!),
+      );
       const [least, most] = escortRange(spawnerStage(6, Math.hypot(leader.x, leader.y)), "frigate");
       expect(escort.length).toBeGreaterThanOrEqual(least);
       expect(escort.length).toBeLessThanOrEqual(most);

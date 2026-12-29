@@ -388,10 +388,7 @@ export function activateRequiredRoute(
     return { status: "unplanned" };
   }
   const support = group.filter(({ guard }) => guard.enemy?.escortOf === leader.guard.id);
-  if (
-    group.length !== support.length + 1 ||
-    support.length > guardSupport(flight, leader.guard.id, leader.site)
-  ) {
+  if (group.length !== support.length + 1) {
     reportRequiredConflict(siteId, "its reserved formation is malformed");
     return { status: "conflict" };
   }

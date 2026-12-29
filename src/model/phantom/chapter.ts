@@ -3,7 +3,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { CapitalBossHud } from "../../data/capitalBosses.ts";
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
-import { storyEncounterTable, type EnemyArchetype } from "../../data/enemyCatalog.ts";
+import { type EnemyArchetype, storyEncounterTable } from "../../data/enemyCatalog.ts";
 import { FIRST_STORY_DISTANCE } from "../../data/firstStoryPlace.ts";
 import {
   PHANTOM_COPY,

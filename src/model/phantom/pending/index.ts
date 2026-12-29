@@ -1,6 +1,6 @@
 import { isRecord } from "@andornaut/game-kit/runtime/json";
 
-import { storyEncounterTable, STORY_FRIGATE_ESCORT_COUNT } from "../../../data/enemyCatalog.ts";
+import { STORY_FRIGATE_ESCORT_COUNT, storyEncounterTable } from "../../../data/enemyCatalog.ts";
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FLAGSHIP,

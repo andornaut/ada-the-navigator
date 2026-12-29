@@ -42,7 +42,6 @@ export function hostileStationEncounterIds(
   if (!isHostileStationSiteId(siteId)) {
     throw new RangeError("Invalid hostile site identity");
   }
-  const bodyId = siteId;
   const count = worldEscortCount(
     { worldSide: GALAXY_SIDE },
     galaxy,
@@ -50,9 +49,16 @@ export function hostileStationEncounterIds(
     point,
     siteId,
   );
+  return encounterIds(siteId, count);
+}
+
+function encounterIds(
+  bodyId: string,
+  defenders: number,
+): Pick<HostileStationEncounterState, "bodyId" | "defenderIds"> {
   return {
     bodyId,
-    defenderIds: Array.from({ length: count }, (_, index) => `${bodyId}:defender:${index}`),
+    defenderIds: Array.from({ length: defenders }, (_, index) => `${bodyId}:defender:${index}`),
   };
 }
 
@@ -165,10 +171,10 @@ export function validHostileStationEncounters(
     ) {
       return false;
     }
-    const expected = hostileStationEncounterIds(flight.galaxy, site.point, siteId);
+    // A met station keeps the defenders it entered with, whatever the galaxy's range is now.
+    const expected = encounterIds(siteId, encounter.defenderIds.length);
     if (
       encounter.bodyId !== expected.bodyId ||
-      encounter.defenderIds.length !== expected.defenderIds.length ||
       !encounter.defenderIds.every((id, index) => id === expected.defenderIds[index])
     ) {
       return false;

@@ -307,15 +307,24 @@ it("keeps wrapped placement physical and fresh entries at the galaxy's level and
       { id: plan.defenders[0]!.id, point: { x: x - 350, y: 300 } },
       { id: plan.defenders[1]!.id, point: { x: x + 350, y: 300 } },
       { id: plan.defenders[2]!.id, point: { x, y: -460 } },
+      { id: "equipment:4", point: { x, y: 460 } },
+      { id: "equipment:5", point: { x: x - 420, y: -250 } },
     ],
     point: { x, y: 0 },
   };
   const atSeam = create(wrapped, seam);
   expect(atSeam.defenders[1]!.x).toBeLessThan(0);
+  const five = {
+    ...plan,
+    defenders: seam.defenders.map(({ id, point }) => ({
+      id,
+      point: { x: point.x - x + plan.point.x, y: point.y },
+    })),
+  };
   const a = flight(6, 71),
     b = flight(6, 72);
-  create(a);
-  create(b);
+  create(a, five);
+  create(b, five);
   expect(a.seed).toBe(b.seed);
   expect(a.objects.map(({ id, x, y }) => ({ id, x, y }))).toEqual(
     b.objects.map(({ id, x, y }) => ({ id, x, y })),

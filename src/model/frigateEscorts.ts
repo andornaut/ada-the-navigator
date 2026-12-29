@@ -12,6 +12,13 @@ export function requiredFrigateEscortId(leaderId: string, index: number): string
   return `${leaderId}:escort:${index}`;
 }
 
+export function isRequiredFrigateEscortId(leaderId: string, id: string): boolean {
+  const index = Number(id.split(":").at(-1));
+  return (
+    Number.isSafeInteger(index) && index >= 0 && id === requiredFrigateEscortId(leaderId, index)
+  );
+}
+
 /** An escort's station at `phase`, the escort station gap beyond its leader's spacing radius. */
 export function frigateEscortStation(
   position: RoutePosition,

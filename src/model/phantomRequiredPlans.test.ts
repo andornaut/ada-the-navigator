@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import {
-  storyEncounterTable,
   type EnemyArchetype,
   enemyDefinition,
   STORY_FRIGATE_ESCORT_COUNT,
+  storyEncounterTable,
 } from "../data/enemyCatalog.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING as T } from "../data/phantom.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
