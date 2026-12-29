@@ -7853,7 +7853,8 @@ export class GameModel {
 
   /**
    * Astra's lead to the first story place, once the mapped share reaches the galaxy's draw or Ada
-   * flies out of the charting circle, where the share stops growing. The share is measured only as the explored record or the radar's reveal grows.
+   * flies out of the charting circle, where the share stops growing. The share is measured only as
+   * the explored record or the radar's reveal grows.
    */
   private offerStoryLead(f: FlightState): void {
     const progress = this.state.progress[f.galaxy];

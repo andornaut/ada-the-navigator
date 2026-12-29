@@ -1523,8 +1523,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   (see the map table below) that the explored area covers, rounded down. The landmark pips count charted landmarks separately. An outline-only
   dashed circle marks this central progress area on the full-screen local map. It
   stays centered on the galaxy origin and follows map projection, pan and zoom;
-  it is not a gameplay boundary. In flight, faint
-  [marker buoys](#charting-circle-buoys) stand along it. Exploration beyond the circle reveals the map
+  it is not a gameplay boundary. In flight, the
+  [charting line](#charting-line) follows it. Exploration beyond the circle reveals the map
   and its places the same way but does not count toward the percentage.
   Landmarks extend independently to the landmark extent in the map table,
   targeting the table's site count per galaxy. Distant landmarks remain visible, scannable, chartable and mapped;
