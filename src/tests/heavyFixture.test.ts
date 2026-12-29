@@ -184,6 +184,8 @@ it("retains each retaliator hull's variant/cache identity and one canonical Rapi
     expect(definitions[0]).toBe(canonical);
     // The launcher fires forward only, so the nose starts on Ada, 100 units ahead.
     enemy.facing = { x: 1, y: 0 };
+    // Both weapons are due in this step.
+    enemy.primaryCooldown = 0.001;
     const intent = stepEnemy(
       canonical,
       {
