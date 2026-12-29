@@ -284,7 +284,7 @@ size:
 Ammo drops require owning a weapon other than Laser. The pack's contents are
 chosen when Ada collects it, using the drop weights in the
 [Ammunition](#ammunition) table among eligible weapons. A world pickup gives
-exactly one third of its shop pack, as that table lists. The HUD shows +N by
+its weapon's pickup size in that table. The HUD shows +N by
 the weapon icon using the actual ammunition added.
 
 An asteroid that rolls ammunition drops only the ammo pack. Every other
@@ -565,9 +565,10 @@ energy. Each attack spends one unit of its weapon's ammunition. Multi-Laser
 fires a full fan of its level's bolt count even with only one unit left.
 Scattershot fires all three rows of its volley for one shell.
 
-Ammunition is sold per weapon in the shop. Every pack costs the same and
-gives three world pickups' worth, as the table lists. A new weapon includes
-starting ammo of two shop packs. The shop shows the ammo name and its pack size on separate
+Ammunition is sold per weapon in the shop. The world pickup is each weapon's one
+authored ammunition size: a shop pack is three pickups and starting ammo is two shop
+packs, both derived from it. Every shop pack costs the same. A new weapon includes
+its starting ammo. The shop shows the ammo name and its pack size on separate
 lines, for example "Rapid Missile ammo" and "×90". A pack that would pass the
 ammunition cap fills the weapon to the cap at the full pack price. Ammunition
 persists across flights and the jump home. Finding a weapon Ada already owns
@@ -577,9 +578,9 @@ grants one shop pack of its ammo instead.
 | ------------- | -------- | ----------: | -----------: | --------: | ------------: |
 | Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |
 | Rapid Missile | missiles |          12 |           30 |        90 |           180 |
-| Heavy Missile | missiles |           9 |           25 |        75 |           150 |
-| Scattershot   | volleys  |           7 |           25 |        75 |           150 |
-| Phaser        | shots    |           5 |           25 |        75 |           150 |
+| Heavy Missile | missiles |           9 |           20 |        60 |           120 |
+| Scattershot   | volleys  |           7 |           20 |        60 |           120 |
+| Phaser        | shots    |           5 |           20 |        60 |           120 |
 
 | Ammunition value                         |         Amount |
 | ---------------------------------------- | -------------: |
