@@ -14,7 +14,7 @@ import {
 } from "../data/asteroidLoot.ts";
 import { CHUNK_CATALOG } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
-import { ECONOMY, UPGRADE_PRICE_FACTOR, type UpgradeWeapon } from "../data/economy.ts";
+import { ECONOMY, UPGRADE_PRICE_SHARE, type UpgradeWeapon } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { isLabelKey } from "../data/labels.ts";
@@ -1727,10 +1727,10 @@ describe("shop purchases", () => {
   });
 
   it.each([
-    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 600, 900]],
-    [{ kind: "track", track: "shield" }, [450, 650, 1000]],
-    [{ kind: "track", track: "engine" }, [350, 500, 800]],
-    [{ kind: "track", track: "tractor" }, [250, 350, 550]],
+    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 600, 800]],
+    [{ kind: "track", track: "shield" }, [450, 650, 900]],
+    [{ kind: "track", track: "engine" }, [350, 500, 700]],
+    [{ kind: "track", track: "tractor" }, [250, 350, 500]],
   ] as const)("prices levels 2 to 4 of %j and stops at level 4 in Needle", (item, prices) => {
     const economy = rich();
     const at = (): StationShopVisit => ({
@@ -1934,21 +1934,21 @@ describe("shop purchases", () => {
     ]);
   });
 
-  it("prices levels 2 to 5 from Gameplay's table, each level half as much again", () => {
-    expect(UPGRADE_PRICE_FACTOR).toBe(1.5);
+  it("prices levels 2 to 5 from Gameplay's table, each level adding half the level 2 price", () => {
+    expect(UPGRADE_PRICE_SHARE).toBe(0.5);
     expect(ECONOMY.weaponUpgradePrices).toEqual({
-      heavyMissile: [600, 900, 1350, 2000],
-      laser: [400, 600, 900, 1350],
-      multiLaser: [400, 600, 900, 1350],
-      phaser: [1000, 1500, 2250, 3350],
-      rapidMissile: [500, 750, 1100, 1700],
-      scattershot: [800, 1200, 1800, 2700],
+      heavyMissile: [600, 900, 1200, 1500],
+      laser: [400, 600, 800, 1000],
+      multiLaser: [400, 600, 800, 1000],
+      phaser: [1000, 1500, 2000, 2500],
+      rapidMissile: [500, 750, 1000, 1250],
+      scattershot: [800, 1200, 1600, 2000],
     });
     expect(ECONOMY.trackPrices).toEqual({
-      engine: [350, 500, 800, 1200],
-      radar: [300, 450, 650, 1000],
-      shield: [450, 650, 1000, 1500],
-      tractor: [250, 350, 550, 850],
+      engine: [350, 500, 700, 850],
+      radar: [300, 450, 600, 750],
+      shield: [450, 650, 900, 1100],
+      tractor: [250, 350, 500, 600],
     });
   });
 

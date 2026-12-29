@@ -65,21 +65,16 @@ const BASE_JOB_REWARDS = {
   survey: [20, 30],
 } as const satisfies Readonly<Record<JobRewardKind, RewardRange>>;
 
-/** Each route position's job pay as a multiple of Sunflower's. */
-const JOB_PAY_MULTIPLIER: Readonly<Record<RoutePosition, number>> = {
-  1: 1,
-  2: 1.5,
-  3: 2,
-  4: 2.5,
-  5: 3,
-  6: 3.5,
-};
+/** Each route position after Sunflower's adds this percentage of Sunflower's job pay. */
+const JOB_PAY_STEP_PERCENT = 40;
 
 /** A job's range at a route position, both ends rounded to the nearest reward step, halves up. */
 function jobRewardRange(kind: JobRewardKind, position: RoutePosition): RewardRange {
   const [low, high] = BASE_JOB_REWARDS[kind];
+  // Whole percentages keep a half exact, which a fractional multiplier can miss.
+  const percent = 100 + JOB_PAY_STEP_PERCENT * (position - 1);
   const scaled = (amount: number) =>
-    REWARD_STEP * Math.round((amount * JOB_PAY_MULTIPLIER[position]) / REWARD_STEP);
+    REWARD_STEP * Math.round((amount * percent) / (100 * REWARD_STEP));
   return [scaled(low), scaled(high)];
 }
 
