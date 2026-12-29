@@ -23,7 +23,7 @@ const PACKS = [
   ["multiLaser", 90, 30, 180],
   ["rapidMissile", 90, 30, 180],
   ["heavyMissile", 45, 15, 90],
-  ["scattershot", 60, 20, 120],
+  ["scattershot", 45, 15, 90],
   ["phaser", 45, 15, 90],
 ] as const;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };

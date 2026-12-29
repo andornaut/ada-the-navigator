@@ -259,7 +259,7 @@ const AMMO_PICKUP: Readonly<Record<UpgradeWeapon, number>> = {
   multiLaser: 30,
   phaser: 15,
   rapidMissile: 30,
-  scattershot: 20,
+  scattershot: 15,
 };
 const PICKUPS_PER_SHOP_PACK = 3;
 const SHOP_PACKS_PER_GRANT = 2;

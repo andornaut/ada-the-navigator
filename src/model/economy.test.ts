@@ -1706,7 +1706,7 @@ describe("shop purchases", () => {
       multiLaser: 90,
       phaser: 45,
       rapidMissile: 90,
-      scattershot: 60,
+      scattershot: 45,
     });
     const pack = { kind: "ammo", weapon: "phaser" } as const;
     expect(requestPurchase(ECONOMY, economy, pack)).toEqual({
