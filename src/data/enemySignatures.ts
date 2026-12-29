@@ -108,7 +108,7 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
       "claw-right": "rapidMissile",
       "weapon-left": "chargedLance",
       "weapon-rear-left": "scattershot",
-      "weapon-rear-right": "phaser",
+      "weapon-rear-right": "scattershot",
       "weapon-right": "heavyMissile",
     },
   },
