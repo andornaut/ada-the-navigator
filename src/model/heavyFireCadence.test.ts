@@ -354,8 +354,10 @@ describe("heavy fire clocks", () => {
       for (const [gun, times] of shots) {
         expect(times.size, gun).toBeGreaterThan(0);
       }
-      for (const interval of new Set(guns.map(({ fire }) => fire.interval))) {
-        const group = guns.filter(({ fire }) => fire.interval === interval);
+      // Equal intervals reached by different divisions differ in their last digits.
+      const rounded = ({ fire }: (typeof guns)[number]) => Number(fire.interval.toFixed(6));
+      for (const interval of new Set(guns.map(rounded))) {
+        const group = guns.filter((gun) => rounded(gun) === interval);
         const times = group.flatMap((gun) => [...shots.get(gun.id)!]).sort((a, b) => a - b);
         for (const [index, at] of times.slice(1).entries()) {
           // A front gun whose aim point leaves the nose arc skips its turn.
