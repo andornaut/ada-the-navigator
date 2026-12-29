@@ -191,6 +191,10 @@ export const STATION_KEEPER_COPY = {
   } satisfies Readonly<Record<string, readonly [string, string]>>,
   intro: "Come on in.",
   job: {
+    bounty: [
+      "No one's had to dodge that drone ship since you took the job.",
+      "Pilots are using the short way again, thanks to you.",
+    ],
     delivery: [
       "We heard your delivery made it through.",
       "The crew at the other end sends their thanks.",

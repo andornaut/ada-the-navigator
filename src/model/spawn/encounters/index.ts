@@ -17,6 +17,7 @@ import {
   spawnerStageAtDistance,
 } from "../../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
+import { heldBounty } from "../../bounty.ts";
 import { encounterOf } from "../../geography.ts";
 import type { SpaceObject } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
@@ -66,12 +67,15 @@ function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
 
 /**
  * The live ships population limits count. Escorts, defenders and drones follow a leader or fly in
- * their body's escort pack; they consume no budget slot and count toward no archetype limit.
+ * their body's escort pack; they consume no budget slot and count toward no archetype limit. The
+ * held bounty's formation uses no ambient budget.
  */
 function budgetOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
-  return liveOccupants(objects).filter(({ enemy }) => {
-    const pack = enemy?.packId;
-    return enemy?.escortOf == null && (!pack || encounterOf(pack) === pack);
+  return liveOccupants(objects).filter((object) => {
+    const pack = object.enemy?.packId;
+    return (
+      !heldBounty(object) && object.enemy?.escortOf == null && (!pack || encounterOf(pack) === pack)
+    );
   });
 }
 
@@ -128,7 +132,8 @@ export function worldLocalCap(
         object.hp > 0 &&
         ((object.kind === "enemy" &&
           object.enemy?.archetype === "capital" &&
-          !object.enemy.salvaged) ||
+          !object.enemy.salvaged &&
+          !heldBounty(object)) ||
           ((object.kind === "station" ||
             (object.kind === "enemy" && object.enemy?.archetype === "hostileStation")) &&
             context.hostileStationIds?.has(object.id) === true)),

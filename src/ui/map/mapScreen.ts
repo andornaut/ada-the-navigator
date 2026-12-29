@@ -35,7 +35,7 @@ import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { Vec } from "../../data/types.ts";
-import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
+import { jobMapGlyph, uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   type LocalMap,
   type MapPlace,
@@ -1017,7 +1017,7 @@ export function chipGlyph(
   if (!place.identified) {
     return MAP_UNKNOWN_GLYPH;
   }
-  return place.jobType ? `map-job-${jobArtKind(place.jobType)}` : MAP_GLYPHS[place.symbol];
+  return place.jobType ? jobMapGlyph(place.jobType) : MAP_GLYPHS[place.symbol];
 }
 
 function dressChip(chip: HTMLElement, place: MapPlace): string | null {

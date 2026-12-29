@@ -454,11 +454,11 @@ export interface JobOffer extends TaskReward {
   type: JobType;
   /** The issuing station. */
   station: string;
-  /** The pool item it names: a delivery's cargo, a stranded craft or a lost item. */
+  /** The pool item it names: a delivery's cargo, a stranded craft, a lost item or a bounty ship. */
   item: string;
   /**
-   * A survey's landmark, a delivery's destination, a rescue's stranded craft or a Search
-   * area centre.
+   * A survey's landmark, a delivery's destination, a rescue's stranded craft, a Search area
+   * centre or the spot where a bounty's ship is placed.
    */
   target: JobTarget;
   /** A lost item's spot inside its search area. */

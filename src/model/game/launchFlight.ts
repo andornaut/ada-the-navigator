@@ -8,6 +8,7 @@ import {
   ensureRememberedDestination,
   type LayoutFits,
   type Loadout,
+  noteGalaxyCleared,
   planRequiredCartwheelRoute,
   planRequiredWhirlpoolRoutes,
   populateRequiredChapterFlight,
@@ -83,6 +84,7 @@ function launchOnce(inputs: LaunchInputs, progress: GalaxyProgress): FlightState
     drawn === previousSeed ? (drawn + 1) >>> 0 : drawn,
   );
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+  noteGalaxyCleared(progress.resolved, flight);
   Object.assign(flight, layoutOf(layoutContext(geography)));
   if (inputs.firstFlight) {
     flight.awaitsSteering = true;

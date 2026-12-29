@@ -279,6 +279,7 @@ export function questDetails(
     if (task.kind === "job") {
       const key = (
         {
+          bounty: "questBountyDetail",
           delivery: "questDeliveryDetail",
           rescue: "questRescueDetail",
           search: "questSearchDetail",
@@ -298,7 +299,7 @@ export function questDetails(
         place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
       };
       const description =
-        task.type === "survey"
+        task.type === "survey" || task.type === "bounty"
           ? fill(template, values)
           : fillDialogueSlot(
               template,
@@ -337,6 +338,11 @@ export function questDetails(
             { checked: flight.tow !== undefined, itemKind: "towing", label: "Attach the tow line" },
             { checked: false, itemKind: "towing", label: context.jobText(task).title },
           ],
+        };
+      } else if (task.type === "bounty") {
+        jobDetails = {
+          ...jobDetails,
+          objectives: [{ checked: false, label: context.jobText(task).title }],
         };
       } else if (task.type === "survey") {
         jobDetails = {

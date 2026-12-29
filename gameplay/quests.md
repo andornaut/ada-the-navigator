@@ -10,8 +10,8 @@ conversations, carried items and persistence.
 
 Every station has a board of small helping jobs. A job takes the length in the
 [Job board](#job-board) table, reads simply for a 12-year-old and is
-non-violent at its core: no job asks Ada to destroy anything, and drones met on
-the way are incidental. Ordinary job targets keep the table's target clearance
+non-violent at its core: only a Bounty asks Ada to destroy anything, its target
+is an uncrewed drone ship, and drones met on the way are incidental. Ordinary job targets keep the table's target clearance
 from the frigates, capitals and platforms present when the target is placed.
 Lost-item [exploration leads](#posted-leads) use this as a preference.
 
@@ -30,6 +30,7 @@ return one layer to the Station welcome. Projects follow
 | Job length                    |   2 to 5 minutes |
 | Target clearance from heavies | 1000 world units |
 | Ordinary offers per board     |                3 |
+| Boards that offer a Bounty    |     about 1 in 3 |
 | Jobs pane rows                |        at most 4 |
 
 - Each board offers its ordinary offers at once, drawn from its galaxy's job
@@ -37,6 +38,9 @@ return one layer to the Station welcome. Projects follow
   allows. Short and long deliveries count as one type. A posted
   [exploration lead](#exploration-leads) is an extra offer beyond the ordinary
   offers.
+- In a galaxy whose story is complete, a board can hold one Bounty among its
+  ordinary offers, at the share of boards in the table. The station's seed draws it
+  apart from the other types, so it does not count toward the rule on types.
 - The Jobs pane shows at most its row count. It lists the hub activity, a
   posted lead, and then ordinary offers by slot. Accepting or dropping a job
   on its issuing board updates that row in place. A held job from another
@@ -87,7 +91,7 @@ description with the bold job type, then a middle dot and the existing body
 when present. For example, a row titled “Deliver seeds to the station” can
 show “**Delivery** · They’re waiting for it.” Keep the existing job icon.
 
-Both delivery distances use the Delivery label. Apply the four type labels
+Both delivery distances use the Delivery label. Apply the type labels
 only to station jobs, including posted leads and held jobs.
 
 In Station Jobs and related Quest views, give each description and each
@@ -128,6 +132,20 @@ visible and preserve existing quest and job identities.
   item hidden until it glints within the glint range, like a
   discovery cache, and is collected as a pickup by the one pickup rule, and the
   tractor beam pulls it. Collecting the item completes the job, which pays then.
+- **Bounty**: destroy a drone capital, uncrewed like every drone. It is an
+  ordinary ambient capital with its escorts
+  ([Ambient admission](ships.md#ambient-admission)), placed at the bounty
+  distance from the issuing station, clear of every zone ambient groups keep out
+  of.
+  - The ship is in space only while Ada holds the job. It is never lost: leaving
+    its area or closing the game keeps it as it is, and a new flight or a visit to
+    another galaxy places it again, whole, at the job's spot.
+  - The direction indicator and the local map marker follow the ship. While Ada
+    tracks the job, that marker replaces the ship's own.
+  - Destroying the ship completes the job, whether Ada or an ally does it and
+    wherever Ada is. It also gives its ordinary drop.
+  - When the job is dropped or complete, whatever is left of the group stays as
+    ordinary drones if any of it is near the view. Otherwise it leaves.
 
 | Parameter                                | Value                    |
 | ---------------------------------------- | ------------------------ |
@@ -138,6 +156,7 @@ visible and preserve existing quest and job identities.
 | Search radius                            | 900 world units          |
 | Search distance from the issuing station | 3000 to 7000 world units |
 | Glint range                              | 160 world units          |
+| Bounty distance from the issuing station | 3000 to 7000 world units |
 
 ### Tow handling
 
@@ -257,10 +276,11 @@ payout until that board is next redrawn, and new offers use the current table. P
 | Delivery, short    |               3 |     35–45 |     50–65 |  65–80 |    75–100 |    90–115 |       - |
 | Delivery, long     |               4 |     50–60 |     70–85 | 90–110 |   110–130 |   130–155 |       - |
 | Rescue and tow     |               4 |     50–60 |     70–85 | 90–110 |   110–130 |   130–155 | 150–180 |
+| Bounty             |               – |     40–60 |     55–85 | 70–110 |    90–130 |   105–155 | 120–180 |
 
 Short and long deliveries split at the distances in the
-[Job types](#job-types) table. Phantom boards offer only surveys and rescue and
-tow: travelers stranded by the blockades.
+[Job types](#job-types) table. Phantom boards offer only surveys, rescue and
+tow (travelers stranded by the blockades) and bounties.
 
 ### Job pool
 

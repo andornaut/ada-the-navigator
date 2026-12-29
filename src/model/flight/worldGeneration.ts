@@ -22,6 +22,7 @@ import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { courierSpawnExclusions } from "../andromeda/courierAmbush/index.ts";
 import { ASTEROID_SHAPES, placementRadius } from "../asteroids.ts";
+import { heldBounty } from "../bounty.ts";
 import {
   CARTWHEEL_MINING_PATROL,
   type CartwheelMiningPatrolPlan,
@@ -217,7 +218,7 @@ export function generateChunks(content: GameContent, point: Vec, flight: FlightS
  * stations and destinations, required routes and their hulls,
  * with each required hull's local admission neighbourhood for enemies, and the Needle channel.
  */
-function flightSpawnExclusions(
+export function flightSpawnExclusions(
   content: GameContent,
   flight: FlightState,
   radius: number,
@@ -251,7 +252,12 @@ function flightSpawnExclusions(
       point,
     ),
     ...flight.objects.flatMap((object) => {
-      if (object.id === SUNFLOWER_CAPITAL_BOSS.id && object.enemy && !object.enemy.salvaged) {
+      if (
+        object.enemy &&
+        !object.enemy.salvaged &&
+        (object.id === SUNFLOWER_CAPITAL_BOSS.id ||
+          (object.enemy.archetype === "capital" && heldBounty(object)))
+      ) {
         return [
           ...disc(
             "authored-capital",
@@ -651,7 +657,7 @@ function placeRock(
 /**
  * A rolled enemy group as one fresh pack of members on its line and, for heavies, an escort pack.
  */
-function placeGroup(
+export function placeGroup(
   content: GameContent,
   packId: string,
   group: readonly SpawnPlacement[],

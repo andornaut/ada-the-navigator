@@ -255,11 +255,11 @@ const rank = (
 
 /**
  * Whether a data trigger is story or quest dialogue that Ada's own action or arrival brings: a
- * chapter event, or her tow attaching to a held job's craft. Arrival and meeting lines rank as
+ * chapter event, her tow attaching to a held job's craft, or a bounty completing. Arrival and meeting lines rank as
  * lore and wait for the gap.
  */
 function immediateTrigger(trigger: Conversation["trigger"]): boolean {
-  return trigger.kind === "chapter" || (trigger.kind === "job" && trigger.moment === "towAttached");
+  return trigger.kind === "chapter" || trigger.kind === "job";
 }
 
 /** An event's trigger, such as an arrival or a newly mapped place, which keeps holding. */

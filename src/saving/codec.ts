@@ -39,7 +39,7 @@ import { isPlatformWeapon, type PlatformWeapon } from "../data/enemySignatures.t
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
-import { CHART_SALE_REMINDER_SECONDS, JOB_TYPES } from "../data/jobs.ts";
+import { CHART_SALE_REMINDER_SECONDS, STATION_JOB_TYPES } from "../data/jobs.ts";
 import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { ALLY_VISITS } from "../data/projectAllies.ts";
@@ -1319,13 +1319,13 @@ function unsoldCharts(charted: readonly string[], value: unknown): boolean {
 }
 /**
  * A saved job offer: a station of the galaxy issues it, and its target is a landmark for a
- * survey, a station or outpost for a delivery, or a spot for a rescue or search.
+ * survey, a station or outpost for a delivery, or a spot for a rescue, search or bounty.
  */
 function jobOffer(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   if (
     !isRecord(value) ||
     typeof value.id !== "string" ||
-    !JOB_TYPES.includes(value.type as (typeof JOB_TYPES)[number]) ||
+    !STATION_JOB_TYPES.includes(value.type as (typeof STATION_JOB_TYPES)[number]) ||
     typeof value.station !== "string" ||
     !namesSavedStation(layout, ECONOMY, galaxy, value.station) ||
     !isNonnegative(value.reward) ||
@@ -1357,7 +1357,7 @@ function jobOffer(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): 
         ((destinationIds[galaxy] ?? []).includes(target) && deliveryDestination(target)))
     );
   }
-  return target === "" && (value.type === "rescue" || vector(value.spot));
+  return target === "" && (value.type !== "search" || vector(value.spot));
 }
 /** The layout of a galaxy by its saved key, once its progress is valid. */
 const savedLayout = (progress: GameState["progress"], galaxy: string): LayoutContext =>
@@ -1620,7 +1620,9 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !greetingCounts(layout, id as GalaxyNumber, p.greetings) ||
     (p.talks !== undefined && !stationTalks(layout, id as GalaxyNumber, p.talks)) ||
     (p.lastCompletedStationJob !== undefined &&
-      !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
+      !STATION_JOB_TYPES.includes(
+        p.lastCompletedStationJob as (typeof STATION_JOB_TYPES)[number],
+      )) ||
     !chartedIds(layout, id as GalaxyNumber, p.charted) ||
     !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
     (p.chartSaleReminder !== undefined &&

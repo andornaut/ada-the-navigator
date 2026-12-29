@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { capitalEscortKinds, enemyDefinition } from "../data/enemyCatalog.ts";
+import { capitalEscortKinds, encounterTable, enemyDefinition } from "../data/enemyCatalog.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import {
@@ -268,7 +268,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
 
   it("shares one roster-sized escort complement around each capital", () => {
     for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
-      const options = capitalEscortKinds(galaxy);
+      const options = capitalEscortKinds(encounterTable(galaxy));
       const bands = spawnRules(galaxy).bands;
       for (const band of bands) {
         const capital = band.enemies.find(({ kind }) => kind === "capital")!;

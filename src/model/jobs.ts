@@ -50,6 +50,11 @@ export interface BoardContext {
   /** Live frigates and capitals, which job targets keep clear of. */
   readonly hostiles: readonly Vec[];
   readonly stationSite?: (id: string) => StationSite | null;
+  /**
+   * Whether a bounty's ship may wait at a spot. Present only in a cleared galaxy, whose boards may
+   * offer one.
+   */
+  readonly bountyClear?: (spot: Vec) => boolean;
 }
 
 /** The held job in a galaxy's optional task slot, if the slot holds a job. */
@@ -110,6 +115,7 @@ function soldCharts(progress: BoardContext["progress"]): Set<string> {
 }
 
 interface SpotPlacement {
+  readonly clear?: (spot: Vec) => boolean;
   readonly world?: WorldContext;
   readonly allowFallback?: boolean;
 }
@@ -120,7 +126,7 @@ function spotNear(
   next: () => number,
   reach: { readonly max: number; readonly min: number },
   station: Vec,
-  { allowFallback = false, world = {} }: SpotPlacement = {},
+  { allowFallback = false, clear, world = {} }: SpotPlacement = {},
 ): Vec | null {
   let best: Vec | null = null;
   let bestClearance = -Infinity;
@@ -139,7 +145,7 @@ function spotNear(
         break;
       }
     }
-    if (clearance >= JOB_TUNING.hostileClearance) {
+    if (clearance >= JOB_TUNING.hostileClearance && (!clear || clear(spot))) {
       return spot;
     }
     if (allowFallback && clearance > bestClearance) {
@@ -278,9 +284,46 @@ export function postExplorationLead(galaxy: GalaxyNumber, book: JobBook, lead: J
   ];
 }
 
+/** The chance that a slot takes a bounty, so that boardShare of full boards hold one. */
+const BOUNTY_SLOT_CHANCE = 1 - (1 - JOB_TUNING.bounty.boardShare) ** (1 / JOB_TUNING.boardSize);
+
 /**
- * A new offer for a station's slot: types not on the board first, in a seeded order, then any
- * type the galaxy can still give. Null when it can give none.
+ * A slot's bounty, when the galaxy is cleared, the board has none and the slot's own draw gives
+ * one. The draw has its own stream, so the ordinary offers do not depend on it.
+ */
+function bountyOffer(
+  context: BoardContext,
+  made: number,
+  board: readonly JobOffer[],
+  station: StationSite,
+): JobOffer | null {
+  const { bountyClear, galaxy } = context;
+  const range = byPosition(JOB_REWARDS, galaxy).bounty;
+  if (!bountyClear || !range || board.some(({ type }) => type === "bounty")) {
+    return null;
+  }
+  const next = randomStream(made, `bounty:${galaxy}:${station.id}`);
+  if (next() >= BOUNTY_SLOT_CHANCE) {
+    return null;
+  }
+  const spot = spotNear(context, next, JOB_TUNING.bounty, station, { clear: bountyClear });
+  return (
+    spot && {
+      id: `job:${made}`,
+      item: JOB_POOL[galaxy]!.bounty,
+      reward: drawReward(range, next),
+      rewardIsFinal: true,
+      station: station.id,
+      target: { id: "", ...spot },
+      type: "bounty",
+    }
+  );
+}
+
+/**
+ * A new offer for a station's slot: a cleared galaxy's bounty when one is drawn, else types not on
+ * the board first, in a seeded order, then any type the galaxy can still give. Null when it can
+ * give none.
  */
 function makeOffer(
   context: BoardContext,
@@ -289,6 +332,11 @@ function makeOffer(
   station: StationSite,
 ): JobOffer | null {
   const made = book.jobs.made;
+  const bounty = bountyOffer(context, made, board, station);
+  if (bounty) {
+    book.jobs.made = made + 1;
+    return bounty;
+  }
   const next = randomStream(made, `job:${context.galaxy}:${station.id}`);
   const order = shuffled(next, JOB_TYPES);
   const fresh = order.filter((type) => !board.some((offer) => offer.type === type));

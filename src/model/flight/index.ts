@@ -85,6 +85,7 @@ export { type FlightAudio, type MissileExplosion, takeFlightAudio } from "./flig
 
 import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { magnitude } from "../../lib/index.ts";
+import { enemyFireEnds } from "../bounty.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
 import { turnToward } from "../shipPhysics.ts";
@@ -150,7 +151,7 @@ export {
   sunflowerBossCache,
 } from "./encounterPlacement.ts";
 export { bounceShips, OFFSCREEN_STEP_SECONDS, questGuardPlacementContext } from "./flightShared.ts";
-export { oreFieldClear } from "./placement.ts";
+export { noteGalaxyCleared, oreFieldClear } from "./placement.ts";
 export {
   activateRequiredRolePlan,
   activateRequiredRoute,
@@ -183,6 +184,7 @@ export { pickupTouched } from "./adaContactQueries.ts";
 export { activeEnemyBeams } from "./beams/enemyBeams.ts";
 export { dockFlight, inDockRange, undockFlight } from "./berth.ts";
 export { enterFlight, leavingFormation, openingEscorts } from "./bossEscorts.ts";
+export { bountySpotClear, placeBounty, releaseBounty } from "./bounty.ts";
 export { destinationClear, LATER_START_DISTANCE, storyPlacement } from "./destinationPlacement.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
 export { besideHostileStation, drawFirstStorySite, type LayoutFits } from "./firstStoryPlace.ts";
@@ -1032,7 +1034,7 @@ export function stepFlight(
     clearNeedleEnemies(flight);
     // After Ada and the enemies have moved, so each beam hits along the line this step draws.
     stepPlayerBeams(playerBeamContact, content, flight, events);
-    if (flight.phantom?.phase !== "salvaged") {
+    if (!enemyFireEnds(flight)) {
       if (flight.enemyBeams?.length) {
         stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth, (id) => {
           const source = flight.objects.find((object) => object.id === id);

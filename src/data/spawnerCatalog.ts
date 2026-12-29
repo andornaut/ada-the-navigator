@@ -122,6 +122,14 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
   },
 };
 
+/** A stage's roster once the galaxy's story is complete, which every galaxy's capitals join. */
+export function clearedRoster({ roster }: SpawnerStage): readonly EncounterEntry[] {
+  if (roster.some(({ archetype }) => archetype === "capital")) {
+    return roster;
+  }
+  return [...roster, ...encounterTable(4).filter(({ archetype }) => archetype === "capital")];
+}
+
 /** The region a galactic-center distance falls in. */
 export function spawnerStageAtDistance(policy: SpawnerPolicy, distance: number): SpawnerStage {
   return policy.stages.findLast((stage) => distance >= stage.centerDistance) ?? policy.stages[0]!;

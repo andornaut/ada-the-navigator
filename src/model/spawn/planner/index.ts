@@ -56,7 +56,7 @@ import {
   type SpeedRange,
 } from "./types.ts";
 
-export type { EnemyTarget } from "./enemyFormation.ts";
+export { type EnemyTarget, formationReach, groupFormation } from "./enemyFormation.ts";
 export { ROCK_ARRANGEMENTS } from "./rockPlacement.ts";
 export type {
   BandAdmission,
@@ -399,7 +399,7 @@ function openShare(
 }
 
 /** The rule of the first applicable zone the footprint touches. */
-function excludedBy(
+export function excludedBy(
   rules: SpawnRules,
   zones: readonly ExclusionZone[],
   category: SpawnCategory,

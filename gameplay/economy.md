@@ -329,6 +329,7 @@ of Stardust at two ore each. Ore spent or deposited leaves the hold and cannot
 fuel recharge.
 
 See [Quests](quests.md#rewards) for job payouts and the rules for saved tasks.
+A Bounty's ship also gives its ordinary drop.
 
 ## Stations
 

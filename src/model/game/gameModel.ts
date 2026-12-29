@@ -35,6 +35,7 @@ import {
   INTERACTION_COPY,
   type InteractionCopy,
   type InteractionLine,
+  type JobMoment,
   MAPPED_PLACE_RETURN_LINE,
   MARLO_FLIGHT_COPY,
   type Mood,
@@ -132,6 +133,7 @@ import {
   takeAndromedaSearchLine,
 } from "../andromeda/index.ts";
 import { bossPursuit } from "../bossPursuit.ts";
+import { bountyDestroyed } from "../bounty.ts";
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
@@ -175,6 +177,7 @@ import { explorationSiteScanned } from "../explorationState.ts";
 import { exploredPercent, FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
   beginArrivalGrace,
+  bountySpotClear,
   carryPickup,
   dockFlight,
   dronesNear,
@@ -185,12 +188,15 @@ import {
   inDockRange,
   leavingFormation,
   meetFirstView,
+  noteGalaxyCleared,
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
+  placeBounty,
   placeHuntingPack,
   questGuardPlacementContext,
   recoverExplorationWreck,
+  releaseBounty,
   reserveAndromedaRelaySite,
   routeBlocked,
   stepFlight,
@@ -846,7 +852,7 @@ export class GameModel {
     state: () => this.state,
   });
   /** Held-job moments since the last flight step, for the conversation director. */
-  private jobMoments: "jobComplete"[] = [];
+  private jobMoments: (JobMoment | "jobComplete")[] = [];
   /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
   private chartedForSale = false;
   /** Ada has docked in this campaign, which skips the dock lesson. */
@@ -5259,6 +5265,7 @@ export class GameModel {
         : {}),
     };
     offerEncounterRandom(f, this.encounterDraw);
+    noteGalaxyCleared(this.current.resolved, f);
     const armed =
       f.weapon === "laser"
         ? null
@@ -5574,6 +5581,10 @@ export class GameModel {
     }
     if (defeated) {
       recordCombatDefeats(this.state.achievements, defeated.size);
+    }
+    const bounty = this.held;
+    if (bounty?.type === "bounty" && bountyDestroyed(f, bounty)) {
+      this.finishJob(f);
     }
     for (const outcome of capitalOutcomes(this.current, f, events, sounderFighting)) {
       switch (outcome.kind) {
@@ -6711,6 +6722,9 @@ export class GameModel {
       outposts: this.outposts(flight),
       progress: this.current,
       stationSite: (id) => stationSite(flight, id),
+      ...(this.current.resolved
+        ? { bountyClear: (spot: Vec) => bountySpotClear(this.content, flight, spot) }
+        : {}),
     };
   }
   private jobStation(job: HeldJob): StationSite | null {
@@ -6922,7 +6936,8 @@ export class GameModel {
   }
   /**
    * Drops the task in the galaxy's slot: an activity, losing its progress, or the held job, whose
-   * towed craft goes back to where it was stranded.
+   * towed craft goes back to where it was stranded and whose bounty ship leaves the world or
+   * flies on as an ordinary capital.
    */
   dropJob(): boolean {
     if (this.dropHeldActivity(this.state.selectedGalaxy)) {
@@ -6952,6 +6967,9 @@ export class GameModel {
           };
         }
         this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
+        if (held.type === "bounty") {
+          releaseBounty(this.content, flight, held);
+        }
       }
       delete flight.tow;
     }
@@ -7686,6 +7704,10 @@ export class GameModel {
     this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
     this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     delete flight.tow;
+    if (held.type === "bounty") {
+      releaseBounty(this.content, flight, held);
+      this.jobMoments.push("bountyComplete");
+    }
     this.state.economy.stardust += reward;
     if (held.type !== "rescue") {
       this.notifyJobCompletion(flight.galaxy, held.station, reward, undefined, true);
@@ -7849,7 +7871,7 @@ export class GameModel {
       },
     );
   }
-  /** One flight step of the held job: surveys, the tow line and the search. */
+  /** One flight step of the held job: surveys, the tow line, the search and the bounty's ship. */
   private stepJob(f: FlightState): void {
     const held = this.held;
     if (!held) {
@@ -7885,6 +7907,8 @@ export class GameModel {
         });
         this.finishJob(f);
       }
+    } else if (held.type === "bounty") {
+      placeBounty(this.content, f, held);
     }
   }
   /**

@@ -890,11 +890,9 @@ export function storyEncounterTable(galaxy: 4 | 6): readonly EncounterEntry[] {
 /** The small craft that may escort an ambient capital; a retaliator never does. */
 const CAPITAL_ESCORT_KINDS: ReadonlySet<string> = new Set(["fighter", "interceptor", "swarm"]);
 
-/** The escort kinds on a galaxy's roster, with their roster weights. */
-export function capitalEscortKinds(galaxy: GalaxyNumber): readonly EncounterEntry[] {
-  return encounterTable(galaxy).filter(
-    (entry) => CAPITAL_ESCORT_KINDS.has(entry.archetype) && entry.weight > 0,
-  );
+/** The escort kinds on an ambient roster, with their roster weights. */
+export function capitalEscortKinds(roster: readonly EncounterEntry[]): readonly EncounterEntry[] {
+  return roster.filter((entry) => CAPITAL_ESCORT_KINDS.has(entry.archetype) && entry.weight > 0);
 }
 
 /**

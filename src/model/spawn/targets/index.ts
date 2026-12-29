@@ -14,11 +14,13 @@ import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../../data/jobs.ts";
 import { PROCEDURAL_POIS } from "../../../data/proceduralPois.ts";
 import {
+  clearedRoster,
   ESCORT_KINDS,
   HOSTILE_LOCAL_ALLOWANCE,
   SPAWNER_POLICIES,
 } from "../../../data/spawnerCatalog.ts";
 import {
+  clearedGroupShares,
   ENEMY_DENSITY_FACTORS,
   ENEMY_GROUP_SHARES,
   type EnemyGroupShares,
@@ -111,12 +113,14 @@ const FLEXIBLE_KINDS: ReadonlySet<string> = new Set([
  * may shrink to their range minimum to fit the local budget. A heavy group has one escort
  * complement from the roster, and its escorts count toward neither admission limit.
  */
-function enemyTargets(galaxy: GalaxyNumber, stageIndex: number): EnemyTarget[] {
+function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean): EnemyTarget[] {
   const policy = SPAWNER_POLICIES[galaxy];
   const stage = policy.stages[stageIndex]!;
   const position = ROUTE_POSITION[galaxy];
-  return stage.roster.flatMap((entry) => {
-    const share = ENEMY_GROUP_SHARES[galaxy][entry.archetype as keyof EnemyGroupShares] ?? 0;
+  const roster = cleared ? clearedRoster(stage) : stage.roster;
+  const shares = cleared ? clearedGroupShares(galaxy) : ENEMY_GROUP_SHARES[galaxy];
+  return roster.flatMap((entry) => {
+    const share = shares[entry.archetype as keyof EnemyGroupShares] ?? 0;
     if (share <= 0) {
       return [];
     }
@@ -134,9 +138,9 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number): EnemyTarget[] {
     const hull = classSpacingRadius(position, entry.archetype);
     const escortEntries =
       entry.archetype === "capital"
-        ? capitalEscortKinds(galaxy)
+        ? capitalEscortKinds(roster)
         : entry.archetype === "frigate"
-          ? stage.roster.filter(({ archetype }) => archetype === ESCORT_KINDS.frigate)
+          ? roster.filter(({ archetype }) => archetype === ESCORT_KINDS.frigate)
           : [];
     const gathers = ORE_FIELDS.galaxies.includes(galaxy) && entry.archetype === "fighter";
     const target: EnemyTarget = {
@@ -189,9 +193,10 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number): EnemyTarget[] {
  * lattice, one seeded anchor per occupied cell with the kind drawn by the galaxy's shares.
  * Groups keep the quiet distance over the root of the encounter rate apart. Salvage sites come
  * first. Rock densities count per open area and blend across the region
- * boundaries; budgets and archetype limits switch at the boundaries.
+ * boundaries; budgets and archetype limits switch at the boundaries. A cleared galaxy's story is
+ * complete, so capitals fly in every galaxy's groups.
  */
-export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules {
+export function spawnRules(galaxy: GalaxyNumber, worldSide?: number, cleared = false): SpawnRules {
   const field = byPosition(ASTEROID_FIELDS, galaxy);
   const policy = SPAWNER_POLICIES[galaxy];
   const slotsPerChunk = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
@@ -206,7 +211,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
   const bands: SpawnBand[] = policy.stages.map((stage, index) => {
     return {
       admission: { archetypes: stage.maxNearbyArchetypes, cap: stage.localCap },
-      enemies: enemyTargets(galaxy, index),
+      enemies: enemyTargets(galaxy, index, cleared),
       from: stage.centerDistance,
       moving: [
         {

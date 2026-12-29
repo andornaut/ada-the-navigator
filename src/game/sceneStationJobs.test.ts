@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { JOB_TYPES } from "../data/jobs.ts";
+import { STATION_JOB_TYPES } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import type { GalaxyNumber } from "../data/types.ts";
@@ -28,13 +28,13 @@ const job: JobRow = {
   type: "survey",
 };
 
-it.each([1, 4, 6] as const)("projects all four briefs from actual flight galaxy %i", (galaxy) => {
-  const rows = JOB_TYPES.map((type): JobRow => ({ ...job, type }));
+it.each([1, 4, 6] as const)("projects every brief from actual flight galaxy %i", (galaxy) => {
+  const rows = STATION_JOB_TYPES.map((type): JobRow => ({ ...job, type }));
   for (const [index, actual] of board(rows, galaxy).entries()) {
     const row = rows[index]!;
     expect(actual).toEqual({
       ...row,
-      brief: STATION_JOB_BRIEFS[galaxy][JOB_TYPES[index]!],
+      brief: STATION_JOB_BRIEFS[galaxy][STATION_JOB_TYPES[index]!],
       rewardText: fill(label("jobReward"), { amount: row.reward }),
     });
   }

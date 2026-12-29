@@ -1293,7 +1293,9 @@ Optional allies are never required; the battle is tuned to be winnable without t
 [the player copy](player-copy.md#chapter-six-the-garden-party).
 
 Once the chapter is complete, Phantom's drones stand down: it places no new
-encounters, and Archie helps mend the Blurbs' docks. Drones in the other
+encounters, and Archie helps mend the Blurbs' docks. A held
+[Bounty](quests.md#job-types)'s ship is the exception: it and its escorts never
+got the order. Ambient drones, capitals included, still stay away. Drones in the other
 galaxies are beyond his signal and keep their last orders, so their space stays
 as dangerous as before. After the aftermath, the flagship remains at the
 waypoint as a passable hulk with its lights on. The Blurb settlements' docks show cracks from the blockades
@@ -2335,6 +2337,7 @@ holodisks, seen conversations and greetings.
 | Carried story item                  | Resumes         | Resumes       | Kept with the story             | Kept with the story             | Kept with the story             | Cleared |
 | Undeposited ore                     | Resumes         | Resumes       | Kept                            | Lost                            | Kept                            | Cleared |
 | Uncollected pickups                 | Resumes         | Resumes       | Lost                            | Lost                            | Lost                            | Cleared |
+| A held Bounty's ship                | Resumes         | Resumes       | Whole again at its start        | Whole again at its start        | Whole again at its start        | Cleared |
 | A tow                               | Resumes         | Resumes       | Craft returns to its start      | Craft returns to its start      | Craft returns to its start      | Cleared |
 | The calf guide                      | Resumes         | Resumes       | Calf returns to its start       | Calf returns to its start       | Calf returns to its start       | Cleared |
 | Pip's courier run                   | Resumes         | Resumes       | Pip returns to his start        | Pip returns to his start        | Pip returns to his start        | Cleared |
@@ -2974,8 +2977,8 @@ one ninth per chunk. Each of these requests shrinks in a chunk by the share
 covered by the exclusion zones for that kind, measured on an 8x8 grid of
 sample points. An area's request is the sum of its nine chunks. Flight lanes
 are not exclusion zones and do not count as covered. Frigate and capital groups include their escorts. Ambient capitals
-appear in every region of every galaxy from Needle on; other capitals are
-authored placements.
+appear in every region of every galaxy from Needle on, and of Sunflower and
+Whirlpool once their story is complete; other capitals are authored placements.
 
 [Ambient admission](ships.md#ambient-admission) sets lattice spacing and cell
 occupancy. An occupied cell draws its enemy group kind by the shares in the table
@@ -2990,6 +2993,9 @@ galaxy's roster.
 | Andromeda |     32% |       34% |           16% |           7% |        9% |        2% |
 | Cartwheel |     32% |       36% |           12% |           7% |       11% |        2% |
 | Phantom   |     34% |       34% |           18% |            – |       11% |        3% |
+
+Once the story of Sunflower or Whirlpool is complete, its `capital` share is
+Needle's, and its other shares fall in proportion to make room.
 
 The feature table sets each region's feature requests. Distance from
 the galactic center in world units determines the region. Feature densities blend

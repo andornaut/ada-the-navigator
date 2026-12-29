@@ -7,7 +7,7 @@ import {
 } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { JOB_REWARDS, JOB_TYPES } from "../data/jobs.ts";
+import { JOB_REWARDS, STATION_JOB_TYPES } from "../data/jobs.ts";
 import type { LabelKey } from "../data/labels.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -39,6 +39,7 @@ function disableStoryGuard(content: GameContent, flight: FlightState, id: string
 
 // Synthetic templates exercise approved keys and token substitution without duplicating copy.
 const templates: Readonly<Record<string, string>> = {
+  questBountyDetail: "bounty-detail",
   questCollect: "collect:{item}",
   questDeliver: "deliver:{item}",
   questDeliveryDetail: "{item}|{place}",
@@ -245,7 +246,7 @@ describe("story quest facts", () => {
 });
 
 describe("accepted optional task facts", () => {
-  for (const type of JOB_TYPES) {
+  for (const type of STATION_JOB_TYPES) {
     it(`shows canonical ${type} tokens and the accepted reward without inventing collection`, () => {
       const model = flight();
       const task = job(type);
@@ -257,7 +258,7 @@ describe("accepted optional task facts", () => {
       const view = questDetails(context(), state).jobDetails!;
       expect(view.reward).toBe(`${task.reward} Stardust`);
       expect(view.description).not.toMatch(/[{}]/u);
-      if (type === "survey") {
+      if (type === "survey" || type === "bounty") {
         expect(view.inlineDescription).toBeUndefined();
       } else {
         expect(view.inlineDescription).toEqual({

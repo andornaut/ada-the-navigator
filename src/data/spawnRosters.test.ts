@@ -68,8 +68,10 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
       "capitalOutrigger",
       "capitalForked",
     ]);
-    expect(ambientCapitalHulls("whirlpool")).toEqual([]);
-    for (const position of [3, 4, 5, 6] as const) {
+    // Before Needle they fly only once the galaxy's own boss is beaten.
+    expect(ambientCapitalHulls("sunflower")).toEqual(["capital"]);
+    expect(ambientCapitalHulls("whirlpool")).toEqual(["capital", "capitalManta"]);
+    for (const position of [2, 3, 4, 5, 6] as const) {
       const galaxyId = GALAXY_ID[galaxyAt(position)];
       const hulls = ambientCapitalHulls(galaxyId);
       const drawn = new Map<string, number>();

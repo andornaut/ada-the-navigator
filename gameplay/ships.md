@@ -827,7 +827,8 @@ at which it is due.
 ## Ambient admission
 
 The ambient roster uses frigates and smaller ships in every galaxy, and
-capitals in every region of every galaxy from Needle on.
+capitals in every region of every galaxy from Needle on. Sunflower and Whirlpool
+add ambient capitals once their story is complete.
 
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
@@ -836,7 +837,9 @@ limit. Swarm, fighter, interceptor and retaliator groups draw a size within
 their roster range and shrink to the largest size that fits the budget, never below the
 range minimum. Escorts and defenders of heavies, platforms and hostile
 stations consume no budget slots and count toward no archetype limit; the heavy,
-platform or station body counts as one hull.
+platform or station body counts as one hull. A held
+[Bounty](quests.md#job-types)'s ship and escorts consume no slots, count toward no
+limit and add no local allowance.
 
 First-sight admission uses the local radius in the table below. It
 conservatively counts live neighbouring hulls whose footprints could share that
@@ -896,7 +899,9 @@ An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
 per-ship draw picks one with equal weight: Hammer or Manta dreadnought in
 Needle, adding Crossbow in Andromeda and Broad wing in Cartwheel; Phantom's adds
-the Outrigger carrier and its own Forked fortress. It takes the `capital` hull
+the Outrigger carrier and its own Forked fortress. Sunflower's are Hammers, and
+Whirlpool's draw Hammer or Manta dreadnought, since their own bosses are beaten
+before these fly. It takes the `capital` hull
 HP and capital weapon count of the galaxy its hull comes from, so an older class
 is weaker: a Hammer takes position 1's values and a Broad wing position 4's
 ([Difficulty](#difficulty)). Its weapons fire at the current galaxy's equipped
@@ -1773,7 +1778,8 @@ enemies and keep their own waiting behaviour.
   destination exclusion zone may still move on any axis that takes it no
   deeper, so it keeps the minimum speed.
 - **Stand-down:** when Phantom's drones stand down after the flagship is
-  surrendered, they stop firing and patrol home.
+  surrendered, they stop firing and patrol home. A held
+  [Bounty](quests.md#job-types)'s ship and escorts still fight.
 
 | Value                        | Setting                                                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |

@@ -37,6 +37,7 @@ import {
 } from "../ai/index.ts";
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import { timeBossGap } from "../bossPursuit.ts";
+import { enemyFireEnds, phantomStoodDown, standsDown } from "../bounty.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
@@ -341,16 +342,19 @@ export function enemies(
   shotDelays: Map<string, number>,
 ): ReadonlySet<SpaceObject> | undefined {
   // Once the flagship is salvaged Phantom's drones stand down: they patrol home and never fire.
-  const standDown = flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
-  if (standDown) {
+  // The held bounty's formation still fights.
+  if (enemyFireEnds(flight)) {
     flight.shots = flight.shots.filter((shot) => !shot.enemy);
     if (flight.pendingPellets) {
       flight.pendingPellets = flight.pendingPellets.filter(({ shot }) => !shot.enemy);
     }
     flight.mines = [];
     delete flight.enemyBeams;
+  }
+  const stoodDown = phantomStoodDown(flight);
+  if (stoodDown) {
     for (const object of flight.objects) {
-      if (object.enemy) {
+      if (object.enemy && standsDown(flight, object)) {
         object.enemy.engaged = false;
       }
     }
@@ -489,7 +493,7 @@ export function enemies(
       song === 1
         ? base
         : { ...base, physics: { ...base.physics, maxSpeed: base.physics.maxSpeed * song } };
-    const combatAllowed = !standDown && !withheld?.has(object);
+    const combatAllowed = !(stoodDown && standsDown(flight, object)) && !withheld?.has(object);
     const targetable = combatAllowed && !adaProtected(flight);
     const visible = visibility.get(object.id)!;
     const summoned = combatAllowed && flight.summonedGuards?.includes(object.id) === true;

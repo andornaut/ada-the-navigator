@@ -60,7 +60,10 @@ export const HULL_DESIGNS: Readonly<
 export const AMBIENT_PACK_PREFIX = "pack:";
 /** A capital hull: the class's own, Hammer, or a capital design. */
 export type CapitalHull = "capital" | HullDesignKey;
-/** Ambient capitals fly from this route position on, Needle's (gameplay/ships.md). */
+/**
+ * Ambient capitals always fly from this route position on, Needle's; before it, only once the
+ * galaxy is cleared (gameplay/ships.md).
+ */
 const AMBIENT_CAPITALS_FROM: RoutePosition = 3;
 
 /** The boss hull of the galaxy at a route position: its capitals' own hull. */
@@ -79,15 +82,16 @@ export function capitalHullPosition(hull: CapitalHull): RoutePosition {
 /**
  * The hulls ambient capitals fly in the galaxy `galaxyId`, each with equal weight
  * (gameplay/ships.md "Ambient admission"): every earlier galaxy's boss hull, so none looks like
- * a boss Ada has not yet met, and in the route's last galaxy its own as well. None before
- * AMBIENT_CAPITALS_FROM.
+ * a boss Ada has not yet met. The route's last galaxy adds its own, and so does each galaxy before
+ * AMBIENT_CAPITALS_FROM, whose capitals fly only once its boss is beaten.
  */
 export function ambientCapitalHulls(galaxyId: string): readonly CapitalHull[] {
   const position = ROUTE.findIndex((galaxy) => GALAXY_ID[galaxy] === galaxyId) + 1;
-  if (position < AMBIENT_CAPITALS_FROM) {
+  if (position < 1) {
     return [];
   }
-  const last = position === ROUTE.length ? position : position - 1;
+  const own = position < AMBIENT_CAPITALS_FROM || position === ROUTE.length;
+  const last = own ? position : position - 1;
   return Array.from({ length: last }, (_, index) => bossHull((index + 1) as RoutePosition));
 }
 

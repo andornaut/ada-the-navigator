@@ -10,6 +10,7 @@ export function projectJobText(
   job: Readonly<Pick<JobOffer, "item" | "target" | "type">>,
 ): { readonly detail: string; readonly title: string } {
   const titles: Record<JobType, string> = {
+    bounty: fill(label("bountyTitle"), { target: job.item }),
     delivery: fill(label("deliveryTitle"), {
       item: job.item,
       place: placeLabel(job.target.id),

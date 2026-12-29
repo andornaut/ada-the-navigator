@@ -85,6 +85,10 @@ const GENERATED: readonly (readonly [string, string])[] = [
         }),
       ]);
     }
+    cases.push([
+      `bountyTitle (galaxy ${galaxy})`,
+      fill(label("bountyTitle"), { target: pool.bounty }),
+    ]);
     if (pool.lost.length > 0) {
       cases.push([
         `searchTitle (galaxy ${galaxy})`,

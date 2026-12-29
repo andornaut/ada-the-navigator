@@ -7,22 +7,31 @@ import type { GalaxyNumber } from "./types.ts";
 // provisional tuning.
 
 /** A station job's type. */
-export type JobType = "survey" | "delivery" | "rescue" | "search";
-/** The order a board draws types in, and the rewards table's rows. */
+export type JobType = "survey" | "delivery" | "rescue" | "search" | "bounty";
+/** The order a board draws its ordinary types in. A bounty has its own draw (JOB_TUNING.bounty). */
 export const JOB_TYPES: readonly JobType[] = ["survey", "delivery", "rescue", "search"];
+/** Every type a station job can have. */
+export const STATION_JOB_TYPES: readonly JobType[] = [...JOB_TYPES, "bounty"];
 /** Player-facing station-job labels. */
 export const STATION_JOB_TYPE_LABELS = {
+  bounty: "Bounty",
   delivery: "Delivery",
   rescue: "Rescue",
   search: "Search",
   survey: "Survey",
 } as const satisfies Readonly<Record<JobType, string>>;
 /** A rewards row: a delivery pays by its length. */
-export type JobRewardKind = "survey" | "search" | "deliveryShort" | "deliveryLong" | "rescue";
+export type JobRewardKind =
+  "survey" | "search" | "deliveryShort" | "deliveryLong" | "rescue" | "bounty";
 
 export const JOB_TUNING = {
   /** Offers on each board. */
   boardSize: 3,
+  /**
+   * A cleared galaxy's bounty: the share of full boards that hold one, and its ship's distance
+   * from the issuing station, in world units.
+   */
+  bounty: { boardShare: 1 / 3, max: 7000, min: 3000 },
   /**
    * A delivery's destination, in world units from the issuing station: the nearest known place
    * at least min away, long from longFrom.
@@ -58,6 +67,7 @@ export const JOB_TUNING = {
  * in reward steps (questRewards.ts drawReward).
  */
 const BASE_JOB_REWARDS = {
+  bounty: [40, 60],
   deliveryLong: [50, 60],
   deliveryShort: [35, 45],
   rescue: [50, 60],
@@ -80,6 +90,7 @@ function jobRewardRange(kind: JobRewardKind, position: RoutePosition): RewardRan
 
 function jobRewards(position: RoutePosition): Readonly<Record<JobRewardKind, RewardRange>> {
   return {
+    bounty: jobRewardRange("bounty", position),
     deliveryLong: jobRewardRange("deliveryLong", position),
     deliveryShort: jobRewardRange("deliveryShort", position),
     rescue: jobRewardRange("rescue", position),
@@ -96,8 +107,12 @@ export const JOB_REWARDS: Readonly<
   3: jobRewards(3),
   4: jobRewards(4),
   5: jobRewards(5),
-  // Phantom's boards offer only surveys and rescues.
-  6: { rescue: jobRewardRange("rescue", 6), survey: jobRewardRange("survey", 6) },
+  // Phantom's boards offer only surveys, rescues and bounties.
+  6: {
+    bounty: jobRewardRange("bounty", 6),
+    rescue: jobRewardRange("rescue", 6),
+    survey: jobRewardRange("survey", 6),
+  },
 };
 
 /**
@@ -109,14 +124,16 @@ export const CHART_SALE_REMINDER_SECONDS = 60;
 export const CHART_PRICE_RANGE: RewardRange = [20, 30];
 
 /**
- * Each galaxy's pool: what its jobs carry, tow and look for (quests.md "Job pool"). Phantom's
- * travelers only need towing.
+ * Each galaxy's pool: what its jobs carry, tow, look for and destroy (quests.md "Job pool").
+ * Phantom's travelers only need towing.
  */
 export const JOB_POOL: Readonly<
   Partial<
     Record<
       GalaxyNumber,
       {
+        /** The bounty ship's name. */
+        readonly bounty: string;
         readonly craft: readonly string[];
         readonly delivery: readonly string[];
         readonly lost: readonly string[];
@@ -125,31 +142,37 @@ export const JOB_POOL: Readonly<
   >
 > = {
   1: {
+    bounty: "seed raider",
     craft: ["a seed pod", "a scrap barge"],
     delivery: ["seeds", "spare parts", "a message"],
     lost: ["toolbox", "watering can"],
   },
   2: {
+    bounty: "ore raider",
     craft: ["an ore pod", "a stuck hauler"],
     delivery: ["ore samples", "drill bits", "a message"],
     lost: ["lucky charm", "helmet"],
   },
   3: {
+    bounty: "whale chaser",
     craft: ["a current skimmer", "a pod"],
     delivery: ["song shells", "star maps", "a message"],
     lost: ["music shell", "whale-call whistle"],
   },
   4: {
+    bounty: "channel raider",
     craft: ["a stuck saucer", "a pod"],
     delivery: ["thread spools", "glass beads", "a message"],
     lost: ["weaving shuttle", "silver bell"],
   },
   5: {
+    bounty: "mail raider",
     craft: ["a lost courier", "a drifting lamp buoy"],
     delivery: ["beacon parts", "mail", "a message"],
     lost: ["courier's badge", "lantern"],
   },
   6: {
+    bounty: "last patrol ship",
     craft: ["a traveler's pod"],
     delivery: [],
     lost: [],

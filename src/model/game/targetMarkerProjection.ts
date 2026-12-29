@@ -8,6 +8,7 @@ import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { Vec } from "../../data/types.ts";
+import { bountyShipId } from "../bounty.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import { attacksAda } from "../flight/index.ts";
 import { liveEnemy } from "../geography.ts";
@@ -296,6 +297,11 @@ export function projectTargetMarkers(
   // resolves again or Ada forgets it.
   const vanished = (id: string) =>
     moving(id) || departed.has(id) || sensing?.moving.has(id) === true;
+  const task = model.state().tasks[f.galaxy];
+  const bountyId =
+    task?.kind === "job" && tracked.some(({ waypoint }) => waypoint?.jobType === "bounty")
+      ? bountyShipId(task)
+      : undefined;
   const resolvedIds = new Set<string>();
   const resolve = (id: string): TargetResolution => {
     resolvedIds.add(id);
@@ -306,6 +312,11 @@ export function projectTargetMarkers(
     }
     const trackedTarget = tracked.find((target) => target.id === id);
     const waypoint = trackedTarget?.waypoint;
+    // A tracked bounty's marker follows its ship, so the ship takes no second one.
+    if (id === bountyId) {
+      place(null, vanished(id), id);
+      return { state: "unresolved" };
+    }
     // Course flags stay physical places. Their flight guidance comes from the active course step.
     if (!trackedTarget && f.galaxy === 4 && isNeedleCourseStart(id)) {
       place(null, vanished(id), id);
@@ -331,7 +342,9 @@ export function projectTargetMarkers(
             enemy: actor.kind === "enemy" && !actor.enemy?.disabled,
             range: actorMarkerRange(f, identified, actor),
           }
-        : {}),
+        : waypoint?.jobType === "bounty"
+          ? { enemy: true }
+          : {}),
       state: "present",
       symbol: (!waypoint && actor && bossMarkerKind(f.galaxy, actor)) || point.symbol,
       taskCategory: waypoint

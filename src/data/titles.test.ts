@@ -25,6 +25,7 @@ const ACTIVITY_OBJECTIVE_KEYS = [
 
 /** Station job title templates and the job objective prefix. */
 const JOB_TITLE_KEYS = [
+  "bountyTitle",
   "chartTitle",
   "chartsTitle",
   "deliveryTitle",

@@ -351,6 +351,7 @@ describe("landmarks", () => {
 describe("job boards", () => {
   it("pays the exact approved reward ranges by route position, as quests.md has them", () => {
     const rows: Readonly<Record<string, JobRewardKind>> = {
+      Bounty: "bounty",
       "Delivery, long": "deliveryLong",
       "Delivery, short": "deliveryShort",
       "Rescue and tow": "rescue",
@@ -1657,9 +1658,10 @@ describe("search guidance", () => {
 });
 
 describe("job conversations", () => {
-  it("include the tow and every galaxy's lore lines", () => {
+  it("include the tow, the bounty and every galaxy's lore lines", () => {
     expect(CONVERSATIONS.map(({ id }) => id)).toEqual(
       expect.arrayContaining([
+        "job:bountyComplete",
         "job:towAttached",
         "jobLore:1:0",
         "jobLore:1:1",

@@ -173,7 +173,11 @@ function taskTrackTarget(
     const search = `job:${task.id}:search`;
     return trackedWaypoint(search, task.target, "job", "Search area", task.type);
   }
-  if (task.kind === "job" && task.type === "rescue" && !f.tow && job) {
+  if (
+    task.kind === "job" &&
+    (task.type === "bounty" || (task.type === "rescue" && !f.tow)) &&
+    job
+  ) {
     return trackedWaypoint(job.id, job, "job", task.item, task.type);
   }
   return job ? trackedPlace(model, f, known, () => revealed, job.id) : undefined;

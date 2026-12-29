@@ -137,6 +137,14 @@ export function jobArtKind(type: string): string {
   return type === "search" ? "hunt" : type;
 }
 
+/** The crossed emblem of a hostile station, which a bounty's rows and markers share. */
+export const BOUNTY_GLYPH = "map-hostile-station";
+
+/** A held job's glyph on its Map chip, edge marker and quest rows. */
+export function jobMapGlyph(type: string): string {
+  return type === "bounty" ? BOUNTY_GLYPH : `map-job-${jobArtKind(type)}`;
+}
+
 export function uiIconUrl(key: string): string {
   const sheet = Object.hasOwn(UI_ICON_SHEETS, key) ? UI_ICON_SHEETS[key] : undefined;
   return sheet ? `${UI_ICON_DIRECTORY}/${sheet}#${key}` : `${UI_ICON_DIRECTORY}/${key}.svg`;

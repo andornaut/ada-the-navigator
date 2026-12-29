@@ -103,6 +103,27 @@ export const ENEMY_GROUP_SHARES: Readonly<Record<GalaxyNumber, EnemyGroupShares>
 };
 
 /**
+ * A galaxy's group shares once its story is complete. A galaxy with no ambient capitals gains
+ * them at Needle's share, and its other groups give up that much in proportion.
+ */
+export function clearedGroupShares(galaxy: GalaxyNumber): EnemyGroupShares {
+  const own = ENEMY_GROUP_SHARES[galaxy];
+  if (own.capital > 0) {
+    return own;
+  }
+  const { capital } = ENEMY_GROUP_SHARES[4];
+  const rest = 1 - capital;
+  return {
+    capital,
+    fighter: own.fighter * rest,
+    frigate: own.frigate * rest,
+    interceptor: own.interceptor * rest,
+    retaliator: own.retaliator * rest,
+    swarm: own.swarm * rest,
+  };
+}
+
+/**
  * Mean feature rocks per open 3x3-chunk area by galaxy and region (inner, middle, outer), from
  * gameplay/rules.md "Spawn targets".
  */

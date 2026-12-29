@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { JOB_TYPES, STATION_JOB_TYPE_LABELS } from "../../data/jobs.ts";
+import { STATION_JOB_TYPE_LABELS, STATION_JOB_TYPES } from "../../data/jobs.ts";
 import { SPACING } from "../../data/layout.ts";
 import { COLOURS } from "../layout/core/colours.ts";
 import { units } from "../layout/core/css.ts";
@@ -21,7 +21,7 @@ const job: StationJob = {
 };
 describe("native Jobs configuration", () => {
   it("uses the station job labels and leaves each objective and glyph in its existing slot", () => {
-    const categories = JOB_TYPES.map((type) => {
+    const categories = STATION_JOB_TYPES.map((type) => {
       const row = stationJobRowTree(labels, { ...job, type });
       const [well, name, reward] = row.slots!.parts!;
       expect(reward).toMatchObject({ props: { className: "ada-price", text: "+45" } });
@@ -31,7 +31,7 @@ describe("native Jobs configuration", () => {
       expect(row.props.ariaLabel).toBe(`Title, ${lead} · Detail, 45 Stardust`);
       return lead;
     });
-    expect(categories).toEqual(["Survey", "Delivery", "Rescue", "Search"]);
+    expect(categories).toEqual(["Survey", "Delivery", "Rescue", "Search", "Bounty"]);
     expect(stationJobRowTree(labels, { ...job, detail: "" }).props.ariaLabel).toBe(
       "Title, Delivery, 45 Stardust",
     );

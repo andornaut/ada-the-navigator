@@ -20,6 +20,7 @@ import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { createEnemy } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
+import { phantomStoodDown } from "../bounty.ts";
 import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
 import { layoutZoneRadius } from "../exclusionZones.ts";
 import {
@@ -221,20 +222,32 @@ export function encounterRandom(flight: FlightState): () => number {
   return random;
 }
 
+const clearedGalaxies = new WeakSet<FlightState>();
+
+/** Tells spawning whether the flight's galaxy is cleared: its story is complete. */
+export function noteGalaxyCleared(cleared: boolean, flight: FlightState): void {
+  if (cleared) {
+    clearedGalaxies.add(flight);
+  } else {
+    clearedGalaxies.delete(flight);
+  }
+}
+
 const ambientRules = new Map<string, SpawnRules>();
 
 /**
- * The spawn rules for a flight's galaxy and world: the target catalog, with no enemy groups once
- * Phantom's flagship is salvaged.
+ * The spawn rules for a flight's galaxy and world: the target catalog, with capitals in every
+ * cleared galaxy and no enemy groups once Phantom's flagship is salvaged.
  */
 export function flightSpawnRules(flight: FlightState): SpawnRules {
   const { worldSide } = flightWorldContext(flight);
-  const quiet = flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
-  const key = `${flight.galaxy}:${worldSide}:${quiet}`;
+  const quiet = phantomStoodDown(flight);
+  const cleared = clearedGalaxies.has(flight);
+  const key = `${flight.galaxy}:${worldSide}:${quiet}:${cleared}`;
   return getOrInsertComputed(
     key,
     () => {
-      const catalog = spawnRules(flight.galaxy, worldSide);
+      const catalog = spawnRules(flight.galaxy, worldSide, cleared);
       return quiet
         ? { ...catalog, bands: catalog.bands.map((band) => ({ ...band, enemies: [] })) }
         : catalog;
