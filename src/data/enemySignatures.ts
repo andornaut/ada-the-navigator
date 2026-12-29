@@ -85,10 +85,10 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
     turrets: {
-      "claw-left": "ringBurst",
-      "claw-right": "ringBurst",
+      "claw-left": "laser",
       "weapon-left": "heavyMissile",
-      "weapon-rear-left": "laser",
+      "weapon-rear-left": "ringBurst",
+      "weapon-rear-right": "ringBurst",
       "weapon-right": "heavyMissile",
     },
   },

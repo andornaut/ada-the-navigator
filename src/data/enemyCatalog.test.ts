@@ -357,7 +357,7 @@ describe("approved enemy health and independent rewards", () => {
       [4, NEEDLE_CADENCE.id, 145],
       [5, ANDROMEDA_REDACT.id, 155],
       [2, CARTWHEEL_CLAIM.id, 165],
-      [6, PHANTOM_FLAGSHIP_ID, 175],
+      [6, PHANTOM_FLAGSHIP_ID, 180],
     ] as const;
     for (const [galaxy, id, hp] of bosses) {
       expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);

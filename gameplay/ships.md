@@ -557,8 +557,7 @@ An ordinary capital's other turrets:
 | 3 to 6   |           2 |     3 |
 
 Named bosses are capitals with a hull HP of their own
-(hull HP column below), in the [boss order](#boss-order). Boss hull HP starts at 125 in Sunflower and rises by 10 per route position, the flagship included. It does
-not follow the ordinary `capital` hull. Named bosses use
+(hull HP column below), in the [boss order](#boss-order). Boss hull HP rises with each route position and does not follow the ordinary `capital` hull. Named bosses use
 these fixed loadouts. Where the table shows a capped mount, the boss has fewer turrets
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
 means that the galaxy's capitals have no turrets there.
@@ -568,9 +567,9 @@ means that the galaxy's capitals have no turrets there.
 | Hammer                    | 125     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot           |
 | Manta Dreadnought         | 135     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
 | Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | Scattershot, Laser      |
-| Broad Wing                | 155     | 2 Multi-Laser | 2 Ring burst            | 2 Heavy Missile              | Laser, capped           |
+| Broad Wing                | 155     | 2 Multi-Laser | Laser, capped           | 2 Heavy Missile              | 2 Ring burst            |
 | Outrigger Carrier         | 165     | 2 Multi-Laser | 2 Heavy Missile         | 2 Laser                      | 2 Mine Layer            |
-| Admiral Archie's flagship | 175     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
+| Admiral Archie's flagship | 180     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -1179,9 +1178,9 @@ his fleet.
 
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
-| Hull HP              | 175                        |
+| Hull HP              | 180                        |
 | Turret mounts        | 6                          |
-| Surrender threshold  | 8.75 HP (5% of hull HP)    |
+| Surrender threshold  | 9 HP (5% of hull HP)       |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
 | Stardust on handover | 100                        |
