@@ -29,7 +29,7 @@ export const LABELS = {
   activitySalvager: "A station shop needs these spare parts. Could you take them over?",
   activitySkip: "Not now",
   activityTake: "Accept",
-  activityWorkshop: "We've fixed the tools the station ordered. Could you deliver them?",
+  activityWorkshop: "We've got some repaired tools for a station. Could you deliver them?",
   aimControls: "Aim controls",
   ammo: "Ammo",
   ammoPack: "{weapon} ammo",

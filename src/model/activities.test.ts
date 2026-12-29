@@ -159,7 +159,12 @@ function flyTo(model: GameModel, place: string) {
 
 const OFFERS = [
   [1, "growers", "Could you take this fresh food to the traders at the station?", "Grower"],
-  [1, "workshop", "We've fixed the tools the station ordered. Could you deliver them?", "Workshop"],
+  [
+    1,
+    "workshop",
+    "We've got some repaired tools for a station. Could you deliver them?",
+    "Workshop",
+  ],
   [1, "salvagers", "A station shop needs these spare parts. Could you take them over?", "Salvager"],
   [
     3,

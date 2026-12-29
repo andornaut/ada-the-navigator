@@ -280,7 +280,7 @@ const ANDROMEDA_CONFESSION_WITHOUT_INSPECTION: readonly AndromedaLine[] = [
   {
     id: "pip-confesses",
     speaker: "Pip",
-    text: "It was me. I was late, I flew too fast, and I clipped it.",
+    text: "Um... yeah. I did it. I was late, so I flew too fast and I clipped it.",
   },
 ];
 

@@ -126,7 +126,9 @@ describe("Andromeda chapter runtime", () => {
     const direct = introduced();
     const unseen = useAndromeda(direct, "pip")!.dialogue!;
     expect(unseen.text).toContain("Pip, do you know what happened to the beacon?");
-    expect(unseen.text).toContain("Pip: It was me. I was late, I flew too fast, and I clipped it.");
+    expect(unseen.text).toContain(
+      "Pip: Um... yeah. I did it. I was late, so I flew too fast and I clipped it.",
+    );
     expect(unseen.text).not.toContain("You noticed?");
     const inspected = introduced();
     finish(inspected, useAndromeda(inspected, "darkBeacon"));
