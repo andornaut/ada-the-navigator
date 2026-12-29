@@ -1516,7 +1516,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   (see the map table below) that the explored area covers, rounded down. The landmark pips count charted landmarks separately. An outline-only
   dashed circle marks this central progress area on the full-screen local map. It
   stays centered on the galaxy origin and follows map projection, pan and zoom;
-  it is not a gameplay boundary. Exploration beyond the circle reveals the map
+  it is not a gameplay boundary. In flight, faint
+  [marker buoys](#charting-circle-buoys) stand along it. Exploration beyond the circle reveals the map
   and its places the same way but does not count toward the percentage.
   Landmarks extend independently to the landmark extent in the map table,
   targeting the table's site count per galaxy. Distant landmarks remain visible, scannable, chartable and mapped;
@@ -2608,8 +2609,9 @@ repeats a remark. A remark that never showed does not count.
 Only flying counts. An emergency jump, Travel here, a quantum jump, an arrival,
 a restart and loading a save are not crossings, nor is flying into the circle.
 Friendly stations are sparser outside the circle, and landmarks and hostile
-stations lie there too, so no line says the outer galaxy is empty. A crossing
-has no visual cue. Exact lines are in
+stations lie there too, so no line says the outer galaxy is empty. The
+[charting circle buoys](#charting-circle-buoys) mark the leaving line; the wrap
+edge has no visual cue. Exact lines are in
 [the player copy](player-copy.md#in-flight-conversations).
 
 ## Space encounters and feedback
@@ -2634,6 +2636,23 @@ and it has no edge marker or map chip. Like other ordinary chunk contents, a
 collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Every
 friendly station has Jobs, Trade and a Shop, at the density in
 [Economy](economy.md#stations).
+
+### Charting circle buoys
+
+Small, faint marker buoys stand evenly along the charting circle in every
+galaxy, so Ada sees where the known middle ends. They are decoration: no
+collision, Use, edge marker, map chip, Penny sense or chart, shots pass over
+them, and no placement rule counts them. They draw on the field below every
+ship, shot, pickup and place, in the galaxy's muted detail colour with a 1 px
+ink outline. A place on the circle covers any buoy under it. Their lamps blink
+slowly together; reduced motion holds them steady. They come from Ada's position
+alone and are never saved.
+
+| Value     | Setting                                                   | Used by               |
+| --------- | --------------------------------------------------------- | --------------------- |
+| 628       | Buoys round the whole circle, about 250 world units apart | Charting circle buoys |
+| 2 to 3    | Buoys in the 720 by 360 view with Ada on the circle       | Charting circle buoys |
+| 4 seconds | Lamp blink period                                         | Charting circle buoys |
 
 Visual effects distinguish hits, shield damage, destroyed ships, pickups and
 deposits. Sound effects remain restrained. Music is ambient and gains a tension

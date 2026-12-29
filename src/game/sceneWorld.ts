@@ -46,6 +46,7 @@ import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import {
+  chartingBuoysNear,
   drawnHeading,
   type FlightState,
   flowFraction,
@@ -297,6 +298,45 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
         true,
       );
     }
+  }
+}
+
+const CHARTING_BUOY = {
+  blinkSeconds: 4,
+  ink: LIGHT_FIELD.ink,
+  lamp: 0xd7dcec,
+  /** The lamp's alpha at its dimmest and brightest; reduced motion holds the middle. */
+  lampAlpha: [0.25, 0.75],
+} as const;
+
+/**
+ * The faint marker buoys along the charting circle (gameplay/rules.md "Charting circle buoys"):
+ * ink on the field below every play object, in the galaxy's muted detail colour. Nothing in the
+ * model knows of them, so they never collide, mark or map.
+ */
+export function drawChartingBuoys(
+  scene: Pick<WorldContext, "ink" | "palette" | "project" | "reducedMotion">,
+  flight: Pick<FlightState, "player" | "time">,
+): void {
+  const { blinkSeconds, ink, lamp, lampAlpha } = CHARTING_BUOY;
+  const glow = scene.reducedMotion
+    ? 0.5
+    : 0.5 + 0.5 * Math.sin((2 * Math.PI * flight.time) / blinkSeconds);
+  const alpha = lerp(lampAlpha[0], lampAlpha[1], glow);
+  for (const buoy of chartingBuoysNear(flight.player)) {
+    const { x, y } = scene.project(buoy);
+    // The outline is the same shape 1 px larger, under the fill.
+    for (const [color, edge] of [
+      [ink, 1],
+      [scene.palette.environmentDetail, 0],
+    ] as const) {
+      scene.ink.fillStyle(color);
+      scene.ink.fillEllipse(x, y, 12 + 2 * edge, 6 + 2 * edge);
+      scene.ink.fillRect(x - 1.5 - edge, y - 11, 3 + 2 * edge, 11);
+      scene.ink.fillCircle(x, y - 12, 2.5 + edge);
+    }
+    scene.ink.fillStyle(lamp, alpha);
+    scene.ink.fillCircle(x, y - 12, 2.5);
   }
 }
 
