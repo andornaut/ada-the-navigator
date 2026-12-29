@@ -88,3 +88,10 @@ describe("titles", () => {
     expect(text).not.toMatch(/\.\s+\p{Lu}/u);
   });
 });
+
+it("labels each story objective's next step in at most four words", () => {
+  for (const { nextSteps, objectives } of Object.values(CONTENT.chapters)) {
+    expect(nextSteps).toHaveLength(objectives.length);
+    expect(nextSteps.filter((label) => label.split(" ").length > 4)).toEqual([]);
+  }
+});

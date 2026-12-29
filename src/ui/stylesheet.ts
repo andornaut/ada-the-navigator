@@ -30,6 +30,7 @@ import { LOADING_STYLE } from "./loading/index.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { NOTICE_STYLE } from "./notice.ts";
 import { PENNY_MARKERS_STYLE } from "./pennyMarkers.ts";
+import { LEAVE_MARK_STYLE } from "./leaveMark.ts";
 import { REPEATABLE_MARK_STYLE } from "./repeatableMark.ts";
 import { RESTART_STYLE } from "./restart/index.ts";
 import { SETTINGS_STYLE } from "./settings/index.ts";
@@ -61,6 +62,7 @@ export const UI_STYLESHEET = [
   PAGE_STYLE,
   COMPLETION_INDICATOR_STYLE,
   REPEATABLE_MARK_STYLE,
+  LEAVE_MARK_STYLE,
   LOADING_STYLE,
   CONVERSATION_STYLE,
   CONTROL_HELP_STYLE,

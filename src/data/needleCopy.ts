@@ -18,6 +18,16 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Collect the holodisk",
     "Go home to Earth when ready",
   ],
+  nextSteps: [
+    "Explore",
+    "Find Elder Loom",
+    "Fly the rings",
+    "Fly the rings",
+    "Fly the rings",
+    "Fly the rings",
+    "Get the holodisk",
+    "Head home",
+  ],
   opening:
     "Ada is practicing her recorder for the school concert. The same bit squeaks every " +
     "time. She lowers the recorder. 'Maybe I just can't play it.'",

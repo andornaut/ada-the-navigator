@@ -1,3 +1,4 @@
+import { LEAVE_MARK } from "../leaveMark.ts";
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
@@ -453,6 +454,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (actionId !== undefined) {
       button.dataset.action = actionId;
     }
+    button.classList.toggle(LEAVE_MARK, actionId === "undock");
     bindings.push(action);
     setButtonRole(role, button);
     return action;

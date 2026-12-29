@@ -62,6 +62,15 @@ export const PHANTOM_CHAPTER: ChapterContent = {
     "Receive the last holodisk from Archie",
     "Go home to Earth when ready",
   ],
+  nextSteps: [
+    "Explore",
+    "Break the blockades",
+    "Find the Blurbs",
+    "Fly to the flagship",
+    "Fight the flagship",
+    "Get the holodisk",
+    "Head home",
+  ],
   opening:
     "Ada wants to thank everyone who helped her this year: Grandma, Sam, her friends, Mom " +
     "and Dad. She plans a party at the community garden, with a list for every minute.",

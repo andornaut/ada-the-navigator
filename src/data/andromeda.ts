@@ -29,6 +29,16 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     authoredDialogue(...BEACON_PARTS_STEP).text,
     "Go home to Earth when ready",
   ],
+  nextSteps: [
+    "Explore",
+    "Go to the beacon",
+    "Find Pip",
+    "Follow Pip",
+    "Find the ships",
+    "Find Pip",
+    "Fix the beacon",
+    "Head home",
+  ],
   opening:
     "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills " +
     "everywhere. These were for the community garden. Ada nudges the pots upright and " +

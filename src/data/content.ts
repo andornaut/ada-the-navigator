@@ -79,6 +79,13 @@ export const CONTENT: GameContent = {
         "Bring spare parts to the workshop",
         "Go home to Earth when ready",
       ],
+      nextSteps: [
+        "Explore",
+        "Go to the workshop",
+        "Go to the salvagers",
+        "Go to the workshop",
+        "Head home",
+      ],
       opening:
         "Ada has gardened with Grandma since she was little. Grandma tells her about a " +
         "community garden that never got started. There's too much for the organizer to do " +
@@ -166,6 +173,15 @@ export const CONTENT: GameContent = {
         "Join the miner's approach at the hub",
         "Buy the holodisk in the Mining Hub’s Shop",
         "Go home to Earth when ready",
+      ],
+      nextSteps: [
+        "Explore",
+        "Go mine ore",
+        "Go mine ore",
+        "Find the regulars",
+        "Go to the hub",
+        "Go to the hub",
+        "Head home",
       ],
       opening:
         "At recess, Ada sees her classmate Sam get left out of a game. Some of the other " +
@@ -285,6 +301,15 @@ export const CONTENT: GameContent = {
         "Share the coordinates with Marlo",
         "Defeat the guard, then collect the holodisk",
         "Go home to Earth when ready",
+      ],
+      nextSteps: [
+        "Explore",
+        "Free Marlo",
+        "Go to Marlo",
+        "Find the family",
+        "Go to Marlo",
+        "Fight the guard",
+        "Head home",
       ],
       opening:
         "Penny waits by the door. Ada would rather keep playing. 'In a minute, Penny.' She " +

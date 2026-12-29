@@ -382,7 +382,10 @@ own flow:
   that list, and Done returns there. Previous still leads back to the earlier
   list, where the story option is checked.
 - Once the story option is checked, the topic list of a standalone conversation
-  shows Done, which closes the conversation as X does. The remaining topics stay
+  shows a button that closes the conversation as X does, with the
+  [exit icon](../art/controls.md#exit-icon). In a story conversation its label is
+  the story's current objective in a few words
+  ([Next step labels](player-copy.md#next-step-labels)); otherwise it is Done. The remaining topics stay
   optional. At a station, Ada leaves with another service tab or Undock.
 
 At a station with services, the Talk tab keeps the last finished story

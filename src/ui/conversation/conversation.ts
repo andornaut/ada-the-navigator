@@ -593,6 +593,8 @@ export function createInteractionCard(
   options: {
     choose(id: string): void;
     close(): void;
+    /** The label that leaves a finished story conversation, else Done. */
+    nextStep?(): string | undefined;
     reducedMotion(): boolean;
     skip(): void;
   },
@@ -782,15 +784,21 @@ export function createInteractionCard(
           navigation.next = {
             activate: () => close(),
             current: (element) => !disposed && element.isConnected,
-            label: CONTENT.labels.done,
+            label:
+              (state.category === "story" ? options.nextStep?.() : undefined) ??
+              CONTENT.labels.done,
+            leaves: true,
           };
         }
       } else if (state.nextAction === "page") {
         navigation.next = page(CONTENT.labels[state.forwardLabel!], () => state.advance());
       } else if (state.nextAction === "continue") {
-        navigation.next = page(CONTENT.labels[state.forwardLabel!], () =>
-          state.choose("continue", () => options.choose("continue")),
-        );
+        navigation.next = {
+          ...page(CONTENT.labels[state.forwardLabel!], () =>
+            state.choose("continue", () => options.choose("continue")),
+          ),
+          leaves: state.forwardLabel === "done",
+        };
       } else {
         for (const choice of state.choices) {
           add(

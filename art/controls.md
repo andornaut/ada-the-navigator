@@ -134,6 +134,13 @@ decimals.
 | Refusal               | The [refusal cue](#refusal-cue) on the label over the current face                                                         |
 | Forced colors         | As every standard button: `ButtonFace` and `ButtonText`, no teal                                                           |
 
+### Exit icon
+
+A text button that ends its conversation, and Undock in the station footer, end
+with the start screen's door and arrow glyph (`exit`), drawn as a mask in the
+label's colour, 16 square and `SPACING.markGap` (6) after the label. A Done that
+returns to a topic list has none.
+
 ### Focus ring
 
 One ring serves every focusable game control and focusable reading region.

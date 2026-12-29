@@ -5831,7 +5831,7 @@ export function batchCaptures(ctx) {
     screenViews("ada-0659-story-press", storyPress, ART_POLICY_VIEWS.slice(0, 1), ART_POLICY_ROWS);
   // Clover's first greeting at Sunflower's growers in the Interaction card, on the notched phone
   // and at 720x360 (`growers-greeting-<view>.png`), then its topic list again after the first
-  // topic's answer (`growers-greeting-<view>-return.png`) and after the story option, with Done
+  // topic's answer (`growers-greeting-<view>-return.png`) and after the story option, with the next step
   // (`growers-greeting-<view>-done.png`). The greeting's page offers the topic
   // list and its named exit in place of Next; the set fails if either list shows Next or Previous.
   async function growersGreeting() {
@@ -5887,7 +5887,7 @@ export function batchCaptures(ctx) {
       await page.mouse.move(0, 0);
       await page.waitForTimeout(500);
       await ctx.pageShot(`${shot}-done.png`);
-      await card.getByRole("button", { exact: true, name: CONTENT.labels.done }).click();
+      await card.locator(".ada-leave >> visible=true").click();
       await card.waitFor({ state: "hidden" });
     });
   }

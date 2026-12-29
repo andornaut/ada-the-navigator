@@ -800,6 +800,7 @@ describe("shared Earth and space dialogue presentation", () => {
     const interaction = createInteractionCard(parent as unknown as HTMLElement, {
       choose,
       close,
+      nextStep: () => "Go to the workshop",
       reducedMotion: () => false,
       skip: choose,
     });
@@ -826,7 +827,9 @@ describe("shared Earth and space dialogue presentation", () => {
     button("Done").click();
     expect(choose).toHaveBeenCalledOnce();
     expect(close).not.toHaveBeenCalled();
-    button("Done").click();
+    const leave = button("Go to the workshop");
+    expect(leave.className).toContain("ada-leave");
+    leave.click();
     expect(close).toHaveBeenCalledOnce();
     expect(interaction.isOpen()).toBe(false);
     interaction.show(1, panel);

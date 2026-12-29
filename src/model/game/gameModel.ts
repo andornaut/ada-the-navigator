@@ -2828,6 +2828,11 @@ export class GameModel {
   get objective(): string {
     return this.objectiveFor(this.state.selectedGalaxy);
   }
+  /** The story's current objective as the short label that leaves a finished conversation. */
+  get nextStep(): string | undefined {
+    const galaxy = this.state.selectedGalaxy;
+    return this.chapterFor(galaxy).nextSteps[this.objectiveIndex(galaxy)];
+  }
   private objectiveFor(galaxy: GalaxyNumber): string {
     return this.chapterFor(galaxy).objectives[this.objectiveIndex(galaxy)] ?? "";
   }

@@ -1,3 +1,4 @@
+import { LEAVE_MARK } from "./leaveMark.ts";
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonAppearance } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -171,6 +172,8 @@ export interface DialoguePageAction {
   readonly activate: () => void;
   /** Whether the button may act now, besides being shown. Default always. */
   readonly current?: (button: HTMLButtonElement) => boolean;
+  /** Whether it ends the conversation, which its button marks with the exit icon. */
+  readonly leaves?: boolean;
 }
 
 /**
@@ -214,6 +217,7 @@ export function createDialoguePaging(
         if (page) {
           view.setContent({ kind: "text", label: page.label });
         }
+        button.classList.toggle(LEAVE_MARK, page?.leaves === true);
         button.hidden = !page;
       },
     };

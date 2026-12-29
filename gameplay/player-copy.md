@@ -76,6 +76,22 @@ briefs below instead of expanding to the essential line count in the limits tabl
 briefs explain
 the existing action and preserve its outcome.
 
+### Next step labels
+
+A finished story conversation in space ends with a button that names the story's
+current objective in at most four words ([Returning to the topic
+list](rules.md#returning-to-the-topic-list)). The labels follow each chapter's
+objectives in order.
+
+| Galaxy    | Labels                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Explore; Go to the workshop; Go to the salvagers; Go to the workshop; Head home                                     |
+| Cartwheel | Explore; Go mine ore; Go mine ore; Find the regulars; Go to the hub; Go to the hub; Head home                       |
+| Whirlpool | Explore; Free Marlo; Go to Marlo; Find the family; Go to Marlo; Fight the guard; Head home                          |
+| Needle    | Explore; Find Elder Loom; Fly the rings; Fly the rings; Fly the rings; Fly the rings; Get the holodisk; Head home   |
+| Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Find Pip; Fix the beacon; Head home                |
+| Phantom   | Explore; Break the blockades; Find the Blurbs; Fly to the flagship; Fight the flagship; Get the holodisk; Head home |
+
 ## Design status
 
 The six chapters have approved authored copy. Source presence, normal-route

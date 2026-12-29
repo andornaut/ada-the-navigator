@@ -49,6 +49,8 @@ export interface ChapterContent {
   resolutionChoices: readonly [string, string];
   closing: string;
   objectives: readonly string[];
+  /** Each objective as a short button label, for leaving a finished story conversation. */
+  nextSteps: readonly string[];
   /**
    * Space dialogue panels by key, one speaker each; narration has none and shows the chapter's
    * panel title. `then` names the panel Continue shows next; `action` is the named action that
