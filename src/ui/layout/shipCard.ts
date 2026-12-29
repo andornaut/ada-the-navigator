@@ -122,7 +122,7 @@ ${UI_SCOPE} .ada-ship-icon{
   height:${units(SHIP_CARD.icon)};
   image-rendering:pixelated
 }
-/* The card's face and row text keep their colours in forced colors, so the glyph does too. */
+/* The card's face keeps its dark colour in forced colors, so the glyph stays cream on it. */
 ${UI_SCOPE} .ada-ship-icon-ink{
   forced-color-adjust:none;
   background:${TEXT_TOKENS.label};

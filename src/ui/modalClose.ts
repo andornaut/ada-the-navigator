@@ -51,6 +51,13 @@ ${selector} .ada-close-glyph{
 ${pressed} > .ui-close-face > span{
   background:var(${colourProperty("buttonPressedFace")})
 }
+/* The card stays dark in forced colors, so the X takes the Kit's ButtonFace disc behind it. The
+   Maps set their own disc size over this one. */
+@media (forced-colors:active){
+  :where(${selector}){
+    --ui-close-disc:${CARD_CLOSE.art.width}
+  }
+}
 `;
 }
 

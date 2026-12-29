@@ -240,7 +240,8 @@ is the 48 press target with the face centred in it. On the Local Map and Galaxie
 disc, the HUD disc's size (`--ui-close-disc`), in the idle HUD disc face on
 the Local Map and clear on Galaxies (`--ui-close-disc-colour`), and moves the
 focus ring's edge out to that disc (the single `--ui-focus-ring-edge`). In forced colors
-the disc draws `ButtonFace`.
+the disc draws `ButtonFace`, and every other close X takes one the size of its
+24x24 face, because the card stays dark.
 
 `public/art/ui/icons/ui-close.svg` (24x24, written by
 `art/tools/control-glyphs-svg.ts`) is two crossed round-cap strokes in black.

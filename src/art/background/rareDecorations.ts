@@ -224,7 +224,10 @@ export function viewDecorations(
     const ry = (Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle))) / 2;
     const x = item.x - origin[0] + SCREEN.width / 2;
     const y = item.y - origin[1] + SCREEN.height / 2;
-    if (x + rx < 0 || x - rx > SCREEN.width || y + ry < 0 || y - ry > SCREEN.height) {
+    if (
+      Math.abs(x - SCREEN.width / 2) > view[0] / 2 + rx ||
+      Math.abs(y - SCREEN.height / 2) > view[1] / 2 + ry
+    ) {
       continue;
     }
     out.push({

@@ -220,6 +220,23 @@ describe("seeded decoration culling", () => {
     expect(empty).toBeGreaterThan(0);
     expect(variants.size).toBeGreaterThan(1);
   });
+  it("keeps what a zoomed-out view shows past the screen", () => {
+    const backdrop = { decorations: { ...recipe, chance: 1 }, seed: 1729 };
+    const wide = [SCREEN.width * 1.5, SCREEN.height * 1.5] as const;
+    const reach = (item: { width: number; height: number }) =>
+      Math.hypot(item.width, item.height) / 2;
+    let past = 0;
+    for (let x = 0; x < 400_000; x += 500) {
+      for (const item of viewDecorations(backdrop, [x, 0], wide)) {
+        const dx = Math.abs(item.x - SCREEN.width / 2);
+        expect(dx).toBeLessThanOrEqual(wide[0] / 2 + reach(item));
+        if (dx > SCREEN.width / 2 + reach(item)) {
+          past++;
+        }
+      }
+    }
+    expect(past).toBeGreaterThan(0);
+  });
   it("retains appearance and parallax position while the same chunk crosses cameras", () => {
     const backdrop = { decorations: { ...recipe, chance: 1 }, seed: 1729 };
     let checked = 0;

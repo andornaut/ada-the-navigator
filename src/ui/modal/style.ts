@@ -359,7 +359,7 @@ ${UI_SCOPE} .ui-hud-disc > .ui-hud-disc-face{
    system-colour faces stay off them. */
 @media (forced-colors:active){
   ${UI_SCOPE} :is(
-    .ada-button,.ada-row,.ada-shop-row,.ada-quest-endpoint,.ada-conversation,.ada-resource,.ada-shield
+    .ada-button,.ada-row,.ada-ship-row,.ada-shop-row,.ada-quest-endpoint,.ada-conversation,.ada-resource,.ada-shield
   ).ui-button-face,
   ${UI_SCOPE} .ada-button > .ui-button-face{
     forced-color-adjust:auto

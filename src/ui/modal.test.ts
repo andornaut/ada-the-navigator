@@ -23,7 +23,7 @@ import {
   TEXT_TOKENS,
   UI_SCOPE,
 } from "./modal.ts";
-import { mapCloseStyle } from "./modalClose.ts";
+import { closeButtonStyle, mapCloseStyle } from "./modalClose.ts";
 
 const json = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../public/art/ui/${path}`, import.meta.url), "utf8"));
@@ -212,6 +212,13 @@ describe("modal text", () => {
     expect(face).toContain(`width:${units(CARD_CLOSE.art.width)}`);
     expect(face).toContain(`height:${units(CARD_CLOSE.art.height)}`);
     expect(rule(`${close} > .ui-close-face`)).not.toContain("background");
+    // Forced colors put a ButtonFace disc behind a card's X, at no specificity so a Map's wins.
+    expect(closeButtonStyle(".card-close")).toMatch(
+      new RegExp(
+        `forced-colors:active\\)\\{\\s*:where\\(\\.card-close\\)\\{\\s*--ui-close-disc:${CARD_CLOSE.art.width}\\s`,
+        "u",
+      ),
+    );
     // Each Map's close: the Kit's resting disc at the HUD disc's size, the ring circling it.
     const map = mapCloseStyle(".map-close", "#262b44");
     expect(map).toContain(`--ui-close-disc:${HUD_BUTTON.disc}`);
