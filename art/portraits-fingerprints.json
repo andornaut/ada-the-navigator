@@ -151,7 +151,7 @@
     "src/data/shipPhysics.ts": "e5bf9868afb0c061c91ae4677ebff184cb8c7688253fa80ce73a36cce90642bf",
     "src/data/simulation.ts": "d3a0cd13f0cea49f16a1d3939069a75110990ae653f4a620ae1ff669a7f37b3c",
     "src/data/spawnRosters.test.ts": "dfa7391898efc88248a109210f3cde1f7821ec58512784489610f453134cb8dc",
-    "src/data/spawnTargets.ts": "d8851b3d3d8fb386673f6d62ca57380b08ffa34bbc9d60e2169fcb2b636b5924",
+    "src/data/spawnTargets.ts": "f73c42a087f0a8abed8ada0deda999d514f56f9dfba60ed2d7127ab2d4663238",
     "src/data/spawnerCatalog.ts": "77b221fca37adc2b087ba722d169788a49b92de59d3f307b70f89ecc9f235915",
     "src/data/startShip.ts": "67e0776e664bcd572cb1eb80c24d2290b5fddb0ced86fd38d4e50895df01724a",
     "src/data/station-job-briefs.json": "c2c437e6960b191dacae225785196848f1f4d4e24cb201015ac97789b52bddc3",
