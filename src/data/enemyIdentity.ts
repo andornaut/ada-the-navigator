@@ -7,7 +7,7 @@ import type { SHIP_PHYSICS } from "./shipPhysics.ts";
 
 export const PHANTOM_FLAGSHIP_ID = "phantomFlagship";
 /** Every boss's hull HP: Hammer's, and what each later route position adds. */
-const BOSS_HULL = { base: 150, step: 20 } as const;
+const BOSS_HULL = { base: 120, step: 20 } as const;
 
 /** The hull HP of the boss at a route position, Archie's flagship included. */
 export function bossHullHp(position: RoutePosition): number {
