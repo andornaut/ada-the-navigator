@@ -115,6 +115,7 @@ function atPlace(galaxy: GalaxyNumber, place: string, chapterOpen = false) {
     stage: galaxy === 1 ? 4 : 5,
   });
   progress.known = [...new Set([...progress.known, place])];
+  model.state.rivetGift = true;
   if (galaxy !== 1) {
     model.startGalaxy(galaxy);
   }

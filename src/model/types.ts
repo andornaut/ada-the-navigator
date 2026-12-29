@@ -1,6 +1,6 @@
 import type { ActivityId } from "../data/activities.ts";
 import type { CrystalFlag } from "../data/asteroidCatalog.ts";
-import type { InteractionCopy } from "../data/conversations.ts";
+import type { InteractionCopy, RivetGift } from "../data/conversations.ts";
 import type { UpgradeWeapon } from "../data/economy.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
@@ -575,6 +575,10 @@ export interface DialogueState {
   text: string;
   choices: DialogueChoice[];
   context: string;
+  /** What Rivet has just given Ada, whose lines this workshop panel shows. */
+  gift?: RivetGift;
+  /** The panel that Continue opens after this one. */
+  next?: DialogueState;
   /**
    * The conversation's outcome is committed and Ada can read it again from its topic list: the
    * whole thread as plain pages, and the ids of the topics already read. Never saved.
@@ -597,6 +601,8 @@ export interface GameState {
   /** Running flight seconds until an ally may visit again; absent once they have passed. */
   allyVisitWait?: number;
   notice: string;
+  /** Rivet has given Ada the Multi-Laser or its ammunition, once per save. */
+  rivetGift?: true;
   /** The prologue plays once. */
   prologueSeen: boolean;
   /** Astra announces a newly unlocked galaxy once, at the next boarding. */

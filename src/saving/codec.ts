@@ -1461,6 +1461,20 @@ function normalizeSearchJobs(value: Record<string, unknown>): void {
   }
 }
 
+/** A saved conversation panel, with the one it opens next. */
+function validDialogue(d: unknown): boolean {
+  return (
+    isRecord(d) &&
+    ["title", "text", "context"].every((k) => typeof d[k] === "string") &&
+    Array.isArray(d.choices) &&
+    d.choices.every(
+      (c) => isRecord(c) && typeof c.id === "string" && typeof c.label === "string",
+    ) &&
+    (d.gift === undefined || d.gift === "ammo" || d.gift === "multiLaser") &&
+    (d.next === undefined || validDialogue(d.next))
+  );
+}
+
 /** The saved root once its shape, version and progress record are known. */
 type SavedRoot = Record<string, unknown> & { progress: Record<string, unknown> };
 
@@ -2222,18 +2236,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     ) {
       return null;
     }
-    if (value.dialogue !== null) {
-      const d = value.dialogue;
-      if (
-        !isRecord(d) ||
-        !["title", "text", "context"].every((k) => typeof d[k] === "string") ||
-        !Array.isArray(d.choices) ||
-        !d.choices.every(
-          (c) => isRecord(c) && typeof c.id === "string" && typeof c.label === "string",
-        )
-      ) {
-        return null;
-      }
+    if (value.dialogue !== null && !validDialogue(value.dialogue)) {
+      return null;
+    }
+    if (value.rivetGift !== undefined && value.rivetGift !== true) {
+      return null;
     }
     const progress = value.progress as unknown as GameState["progress"];
     if (value.allyVisitWait !== undefined && !isNonnegative(value.allyVisitWait)) {

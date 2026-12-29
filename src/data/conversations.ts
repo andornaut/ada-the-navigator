@@ -837,6 +837,8 @@ export interface InteractionLine {
   readonly asks?: true;
   readonly inlineText?: DialogueText;
   readonly id?: string;
+  /** Ada's portrait mood for the line, neutral when absent. */
+  readonly mood?: Mood;
   readonly speaker: string;
   readonly text: string;
 }
@@ -873,6 +875,44 @@ export const SUNFLOWER_APPROACH_COPY = {
   growersPassed: "There's the growers' outpost. Next stop, the workshop.",
   question: "Which way will you fly?",
 } as const;
+
+/** What Rivet gives Ada: the Multi-Laser, or its ammunition when she already owns one. */
+export type RivetGift = "ammo" | "multiLaser";
+
+/**
+ * Rivet's gift (gameplay/rules.md "Galaxy one"): what "1.workshop" goes on to say at the delivery,
+ * and what opens the next talk on a save already past it.
+ */
+export const RIVET_GIFT_LINES: Readonly<
+  Record<RivetGift, Readonly<Record<"delivery" | "later", readonly InteractionLine[]>>>
+> = {
+  ammo: {
+    delivery: [
+      { speaker: "Rivet", text: "And take this Multi-Laser ammo. There are drones out there." },
+      { mood: "happy", speaker: "Ada", text: "Thank you! That'll help." },
+    ],
+    later: [
+      {
+        speaker: "Rivet",
+        text: "Ada! I've been saving something for you. Here, Multi-Laser ammo!",
+      },
+      { mood: "happy", speaker: "Ada", text: "Wow! Thank you!" },
+    ],
+  },
+  multiLaser: {
+    delivery: [
+      {
+        speaker: "Rivet",
+        text: "And take this Multi-Laser. It's yours. There are drones out there.",
+      },
+      { mood: "happy", speaker: "Ada", text: "Wow! Thank you!" },
+    ],
+    later: [
+      { speaker: "Rivet", text: "Ada! I've been saving something for you. Here, a Multi-Laser!" },
+      { mood: "happy", speaker: "Ada", text: "Wow! Thank you!" },
+    ],
+  },
+};
 
 /** What "2.miner" goes on to say when the talk charts Outrigger Carrier. */
 export const MINER_CARRIER_LINES: readonly InteractionLine[] = [

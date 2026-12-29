@@ -38,6 +38,8 @@ import {
   MAPPED_PLACE_RETURN_LINE,
   MARLO_FLIGHT_COPY,
   type Mood,
+  RIVET_GIFT_LINES,
+  type RivetGift,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
@@ -154,6 +156,7 @@ import {
   finishedConversation,
   hasTopicList,
   interactionCopy,
+  LATE_GIFT_CONTEXT,
 } from "../conversations/interaction/index.ts";
 import { worldInCurrent } from "../currents.ts";
 import { carriesStardust, isDiscoveryCache } from "../drops.ts";
@@ -3906,6 +3909,34 @@ export class GameModel {
       this.grantPickupAmmo(weapon);
     }
   }
+  /** Whether Rivet's gift waits for the next talk, on a save already past the delivery. */
+  private lateGiftDue(flight: FlightState, place: string): boolean {
+    return (
+      flight.galaxy === 1 &&
+      place === "workshop" &&
+      this.current.stage >= 2 &&
+      !this.state.rivetGift
+    );
+  }
+  /**
+   * Gives Rivet's one gift a save as a found Multi-Laser (gameplay/rules.md "Galaxy one"), for the
+   * workshop panel that names it; undefined once given.
+   */
+  private takeRivetGift(flight: FlightState): RivetGift | undefined {
+    if (this.state.rivetGift) {
+      return undefined;
+    }
+    this.state.rivetGift = true;
+    const before = flight.ammo.multiLaser;
+    const found = collectWeapon("multiLaser", flight);
+    this.pullLoadout();
+    const added = flight.ammo.multiLaser - before;
+    if (!found && added > 0) {
+      this.pickupFeedback.push({ added, kind: "ammo", weapon: "multiLaser" });
+    }
+    this.achievementCelebrations.sync();
+    return found ? "multiLaser" : "ammo";
+  }
   /** Purchases change the economy, which then refreshes the flight's loadout. */
   private pushLoadout(): void {
     const flight = this.state.flight;
@@ -4470,9 +4501,12 @@ export class GameModel {
   }
   /**
    * Whether Talk at a place answers now: its activity, held there, on offer or explaining a
-   * missing route; else its story card when one is due.
+   * missing route; else its story card when one is due. Rivet's late gift always answers.
    */
   private talkOffered(flight: FlightState, place: string): boolean {
+    if (this.lateGiftDue(flight, place)) {
+      return true;
+    }
     const activity = placeActivity(flight.galaxy, this.current, place);
     if (
       activity &&
@@ -6486,6 +6520,16 @@ export class GameModel {
       this.jobCompletionPanel();
       return;
     }
+    if (this.lateGiftDue(f, id)) {
+      const gift = this.takeRivetGift(f)!;
+      this.usePlace(f, id, action);
+      const next = this.state.dialogue;
+      this.panel(LATE_GIFT_CONTEXT, RIVET_GIFT_LINES[gift].later[0]!.text, "Workshop", {
+        category: "story",
+      });
+      Object.assign(this.state.dialogue!, { gift, ...(next && { next }) });
+      return;
+    }
     if (chapterContext && this.useChapterPlace(chapterContext, id)) {
       return;
     }
@@ -6512,7 +6556,11 @@ export class GameModel {
       } else if (id === "workshop" && p.stage === 1 && p.questItem === "food") {
         p.stage = 2;
         p.questItem = "toolkit";
+        const gift = this.takeRivetGift(f);
         this.exchange("workshop");
+        if (gift) {
+          this.state.dialogue!.gift = gift;
+        }
         this.cueFlightReaction(f, "sunflowerDelivery");
       } else if (id === "workshop" && p.stage === 2) {
         p.questItem = "toolkit";
@@ -7926,6 +7974,7 @@ export class GameModel {
       return phantomSalvageFollows(context);
     }
     return (
+      panel.next !== undefined ||
       this.chapter.dialogue[panel.context]?.then !== undefined ||
       panel.context === "holodiskHandover" ||
       (context?.flight.galaxy === 5 &&
@@ -8136,6 +8185,10 @@ export class GameModel {
     }
     if (dialogue.context === "holodiskHandover") {
       this.holodiskMoment();
+      return;
+    }
+    if (dialogue.next && id === "continue") {
+      this.state.dialogue = dialogue.next;
       return;
     }
     // A panel that hands on to another speaker's shows it next, one speaker a panel.

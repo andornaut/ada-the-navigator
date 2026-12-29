@@ -125,6 +125,7 @@ function partsAboard(): GameModel {
     questItem: "parts",
     stage: 3,
   } satisfies Partial<GalaxyProgress>);
+  model.state.rivetGift = true;
   model.state.dialogue = null;
   return model;
 }

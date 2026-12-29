@@ -142,6 +142,7 @@ it("moves from Loom's welcome to the practice list and returns there after the l
 it("returns from the holodisk scene to the handover, whose reread only remembers", () => {
   const model = launch(1);
   Object.assign(model.state.progress[1], { introduced: true, questItem: "parts", stage: 3 });
+  model.state.rivetGift = true;
   useAtSunflowerPlace(model, "workshop");
   const { choose, readStory, run, sync } = reader(model);
   expect(run.topicExitLabel).toBe("Discuss the repairs");
