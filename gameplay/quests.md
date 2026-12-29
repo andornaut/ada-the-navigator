@@ -275,6 +275,17 @@ Each galaxy's pool fills job titles with its own items.
 | Cartwheel | ore samples, drill bits, a message    | an ore pod, a stuck hauler           | a lucky charm, a helmet             |
 | Phantom   | none                                  | a traveler's pod                     | none                                |
 
+Each galaxy's Bounty has one target name:
+
+| Galaxy    | Bounty target    |
+| --------- | ---------------- |
+| Sunflower | seed raider      |
+| Whirlpool | whale chaser     |
+| Needle    | channel raider   |
+| Andromeda | mail raider      |
+| Cartwheel | ore raider       |
+| Phantom   | last patrol ship |
+
 Job lore lines, said by Astra after a job completes, one unseen line per job:
 
 - Sunflower: "New stars are born inside some nebulae." "The growers trade
@@ -309,9 +320,15 @@ job's action and target in its title.
 | Andromeda | Search   | A courier left a note. It narrows down where to look.           |
 | Phantom   | Survey   | Two settlements charted from both sides. The middle is blank.   |
 | Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?   |
+| Sunflower | Bounty   | A drone ship keeps stopping our seed barges. Can you help?      |
+| Whirlpool | Bounty   | It follows the whales around. They've gone quiet out here.      |
+| Needle    | Bounty   | It circles a practice channel. Learners can't fly there now.    |
+| Andromeda | Bounty   | Couriers fly the long way around it. The mail's always late.    |
+| Cartwheel | Bounty   | It takes ore right off our haulers. The crews have had enough.  |
+| Phantom   | Bounty   | The other drones stood down. This one never got the order.      |
 
-The compact board descriptions are “Scan nearby.”, “Tow to safety.” and
-“Look for a glint.” for Survey, Rescue and Hunt. Use the existing job-type labels.
+The compact board descriptions are “Scan nearby.”, “Tow to safety.”,
+“Look for a glint.” and “A capital ship with escorts.” for Survey, Rescue, Search and Bounty. Use the existing job-type labels.
 Place status marks alongside the row title so the description uses the full
 text column beneath it. Show the mining contract's shipment rule as
 “Deliver {need} ore in one load.” Keep the offer title, actual quantities,
@@ -319,43 +336,49 @@ linked details and checklist visible in their existing views.
 
 ### Player strings
 
-| Key                   | Text                                          |
-| --------------------- | --------------------------------------------- |
-| `jobs`                | Jobs                                          |
-| `jobBoard`            | Job board                                     |
-| `jobBoardIntro`       | People here could use some help.              |
-| `jobObjective`        | Job: {objective}                              |
-| `job`                 | Job                                           |
-| `jobTypeSurvey`       | Survey                                        |
-| `jobTypeSearch`       | Search                                        |
-| `jobTypeDelivery`     | Delivery                                      |
-| `jobTypeRescue`       | Rescue                                        |
-| `jobAccept`           | Accept                                        |
-| `jobActive`           | Active                                        |
-| `jobDrop`             | Drop                                          |
-| `jobDropCancel`       | Cancel                                        |
-| `jobBusy`             | Finish or drop your current job first.        |
-| `jobReward`           | {amount} Stardust                             |
-| `jobComplete`         | Job complete: +{amount} Stardust              |
-| `tow`                 | Tow                                           |
-| `towTravel`           | Unavailable while towing.                     |
-| `carryTravel`         | Unavailable while carrying a delivery.        |
-| `surveyTitle`         | Chart the {landmark}                          |
-| `surveyAbout`         | Scan nearby.                                  |
-| `deliveryTitle`       | Deliver {item} to {place}                     |
-| `deliveryAbout`       | They're waiting for it.                       |
-| `questDeliveryDetail` | Take {item} to {place}.                       |
-| `rescueTitle`         | Tow {craft} to safety                         |
-| `rescueAbout`         | Tow to safety.                                |
-| `searchTitle`         | Find a lost {item}                            |
-| `searchAbout`         | Look for a glint.                             |
-| `questSearchDetail`   | Find the {item} in the marked area.           |
-| `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety. |
+| Key                   | Text                                                 |
+| --------------------- | ---------------------------------------------------- |
+| `jobs`                | Jobs                                                 |
+| `jobBoard`            | Job board                                            |
+| `jobBoardIntro`       | People here could use some help.                     |
+| `jobObjective`        | Job: {objective}                                     |
+| `job`                 | Job                                                  |
+| `jobTypeSurvey`       | Survey                                               |
+| `jobTypeSearch`       | Search                                               |
+| `jobTypeDelivery`     | Delivery                                             |
+| `jobTypeRescue`       | Rescue                                               |
+| `jobTypeBounty`       | Bounty                                               |
+| `jobAccept`           | Accept                                               |
+| `jobActive`           | Active                                               |
+| `jobDrop`             | Drop                                                 |
+| `jobDropCancel`       | Cancel                                               |
+| `jobBusy`             | Finish or drop your current job first.               |
+| `jobReward`           | {amount} Stardust                                    |
+| `jobComplete`         | Job complete: +{amount} Stardust                     |
+| `tow`                 | Tow                                                  |
+| `towTravel`           | Unavailable while towing.                            |
+| `carryTravel`         | Unavailable while carrying a delivery.               |
+| `surveyTitle`         | Chart the {landmark}                                 |
+| `surveyAbout`         | Scan nearby.                                         |
+| `deliveryTitle`       | Deliver {item} to {place}                            |
+| `deliveryAbout`       | They're waiting for it.                              |
+| `questDeliveryDetail` | Take {item} to {place}.                              |
+| `rescueTitle`         | Tow {craft} to safety                                |
+| `rescueAbout`         | Tow to safety.                                       |
+| `searchTitle`         | Find a lost {item}                                   |
+| `searchAbout`         | Look for a glint.                                    |
+| `questSearchDetail`   | Find the {item} in the marked area.                  |
+| `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety.        |
+| `bountyTitle`         | Destroy the {target}                                 |
+| `bountyAbout`         | A capital ship with escorts.                         |
+| `questBountyDetail`   | It's a capital ship with escorts. Follow the marker. |
 
 In-flight lines, each played once per save:
 
 - Tow attached: Astra: "Tow line's attached. We'll fly slower with the extra weight." Ada: "Hold
   on, we've got you!" (happy)
+- Bounty complete: Astra: "That was the one. I'll let the station know it's gone." Ada: "Tell
+  them it's safe to fly." (happy)
 
 ## Exploration leads
 

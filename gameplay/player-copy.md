@@ -1737,12 +1737,13 @@ copy when the galaxy and kind can be established. Where Ada has no known local
 completion, invite her to look at a board the station currently offers. A
 projects invitation requires unlocked community projects at that station.
 
-| Completed station job | Line                                                      | Alternate                                                  |
-| --------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
-| Survey                | That survey helped us update the local chart.             | We've been using your survey to show pilots where to look. |
-| Delivery              | We heard your delivery made it through.                   | The crew at the other end sends their thanks.              |
-| Rescue and tow        | Word got back that you brought a stranded crew to safety. | The rescue crews were glad to hear you got there in time.  |
-| Search                | The owner came by to say thanks.                          | I hear you tracked down a missing item.                    |
+| Completed station job | Line                                                          | Alternate                                                  |
+| --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| Survey                | That survey helped us update the local chart.                 | We've been using your survey to show pilots where to look. |
+| Delivery              | We heard your delivery made it through.                       | The crew at the other end sends their thanks.              |
+| Rescue and tow        | Word got back that you brought a stranded crew to safety.     | The rescue crews were glad to hear you got there in time.  |
+| Search                | The owner came by to say thanks.                              | I hear you tracked down a missing item.                    |
+| Bounty                | No one's had to dodge that drone ship since you took the job. | Pilots are using the short way again, thanks to you.       |
 
 | Available board    | Invitation                                          | Alternate                                                  |
 | ------------------ | --------------------------------------------------- | ---------------------------------------------------------- |
