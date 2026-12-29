@@ -463,7 +463,7 @@ describe("integrated combat", () => {
       x: 200,
       y,
     });
-    flight.shots.push(missile("heavy", 75, 0));
+    flight.shots.push(missile("heavy", 60, 0));
     stepFlight(CONTENT, 1.5, idle, flight);
     expect(flight.shots).toEqual([]);
     expect(flight.shield).toBe(CONTENT.tuning.shieldMax - 3);
