@@ -6,6 +6,7 @@ import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layo
 import { markScroller } from "@andornaut/game-kit/runtime/web/ui/dom/scroller";
 
 import { CONTENT } from "../data/content.ts";
+import type { Mood } from "../data/conversations.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
 import { type DialogueCategory, TASK_COLORS } from "../data/taskCategories.ts";
 import { UNLISTED_COLOURS } from "../data/uiColours.ts";
@@ -431,6 +432,7 @@ export function createDialoguePanel(options: {
       name: DialogueSpeaker | undefined,
       text: DialogueText,
       category?: DialogueCategory,
+      mood?: Mood,
     ): void {
       if (category) {
         card.dataset.quest = category;
@@ -455,7 +457,7 @@ export function createDialoguePanel(options: {
         face.style.background = portraitBackground(
           sheet,
           STORY_PANEL.portrait.image,
-          storyPortraitFrame(true, resolved, 0),
+          storyPortraitFrame(true, resolved, 0, mood),
         );
       }
     },

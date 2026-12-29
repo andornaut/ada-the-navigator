@@ -239,13 +239,14 @@ export function storyTabColour(name: string): string {
 
 /**
  * The sheet frame a page's portrait shows elapsed seconds after the page appears: a cast
- * member's one neutral frame, Ada's and Penny's neutral face, or Astra's or Archie's
+ * member's one neutral frame, Ada's and Penny's face in `mood`, or Astra's or Archie's
  * speaking loop at 120 ms a frame, held on its first frame under reduced motion.
  */
 export function storyPortraitFrame(
   reducedMotion: boolean,
   portrait: StoryPortrait,
   elapsed: number,
+  mood: Mood = "neutral",
 ): number {
   const { speaker } = portrait;
   if (speaker === "mom" || speaker === "dad") {
@@ -257,7 +258,7 @@ export function storyPortraitFrame(
   return portraitFrame(reducedMotion, {
     ...portrait,
     elapsed,
-    mood: "neutral",
+    mood,
     speaker: speaker as keyof typeof COMPACT_PORTRAITS,
   });
 }

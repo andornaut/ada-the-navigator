@@ -552,6 +552,20 @@ describe("shared Earth and space dialogue presentation", () => {
     }
   });
 
+  it("shows Ada's happy face for a happy line and her neutral face for the rest", () => {
+    setup();
+    const panel = createDialoguePanel({
+      close: document.createElement("button"),
+      paging: paging(),
+      title: "Dialogue",
+    });
+    const face = panel.copy.querySelector<HTMLElement>(".ada-story-portrait")!;
+    panel.showLine("Ada", "Wow!", "story", "happy");
+    const happy = face.style.background;
+    panel.showLine("Ada", "Hello.");
+    expect(face.style.background).not.toBe(happy);
+  });
+
   it.each([
     {
       first: { key: "dollop", name: "Dollop", rect: [0, 33, 32, 32] },
