@@ -214,7 +214,7 @@ describe("Phantom chapter", () => {
   });
   it("keeps flagship geometry and uses regular zero-hull damage outside the finale", () => {
     const definition = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID);
-    expect(definition.hp).toBe(200);
+    expect(definition.hp).toBe(175);
     expect(definition.hardpoints.length).toBeGreaterThan(0);
     expect(definition.hardpoints.every((part) => part.hp === 18)).toBe(true);
     expect(definition.behaviour).toEqual({ kind: "siege", speedFraction: 0.25 });
@@ -230,7 +230,7 @@ describe("Phantom chapter", () => {
       expect(damaged.hardpoints).toEqual(enemy.hardpoints);
     }
     const ordinary = enemyDefinition(6, "capital", "ordinary");
-    expect(ordinary.hp).toBe(165);
+    expect(ordinary.hp).toBe(140);
     expect(ordinary.hullFloor).toBeUndefined();
     expect(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID)).toBe(definition);
   });
@@ -326,7 +326,7 @@ describe("Phantom chapter", () => {
       disabled: false,
       hull: beforeSurrender,
       id: PHANTOM_FLAGSHIP_ID,
-      maxHull: 200,
+      maxHull: 175,
       ship: "Archie's flagship",
     });
     flagship.enemy!.returning = true;

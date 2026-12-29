@@ -112,5 +112,5 @@ it("lowers a saved hull that holds more than the ship's hull has now", () => {
   const { object } = fixture("capital", PHANTOM_FLAGSHIP, 6);
   object.hp = object.enemy!.hp = 280;
   capHull(6, object);
-  expect([object.hp, object.enemy!.hp]).toEqual([200, 200]);
+  expect([object.hp, object.enemy!.hp]).toEqual([175, 175]);
 });

@@ -95,11 +95,11 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
     // Hammer to Forked fortress: positions 1 to 6, HP and turrets from the Difficulty table.
     const stats = [
       ["capital", 90, 4],
-      ["capitalManta", 105, 4],
-      ["capitalCrossbow", 120, 6],
-      ["capitalBroad", 135, 6],
-      ["capitalOutrigger", 150, 6],
-      ["capitalForked", 165, 6],
+      ["capitalManta", 100, 4],
+      ["capitalCrossbow", 110, 6],
+      ["capitalBroad", 120, 6],
+      ["capitalOutrigger", 130, 6],
+      ["capitalForked", 140, 6],
     ] as const;
     const phantom = GALAXY_ID[6];
     for (const [hull, hp, turrets] of stats) {
