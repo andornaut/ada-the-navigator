@@ -1044,7 +1044,7 @@ export function stepFlight(
       stepRingEmissions(slice, flight);
     }
     const allies = allyWing(flight)?.allies;
-    if (allies?.length) {
+    if (allies?.length && !flight.allyVisit?.waiting) {
       const allyMotion = {
         accelerationSeconds: leveledValue(
           PHANTOM_TUNING.allyAccelerationSeconds,

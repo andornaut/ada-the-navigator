@@ -32,6 +32,18 @@ export type EnemyPursuit = "closes" | "ends" | "knows";
 export const bossFights = ({ enemy }: SpaceObject): boolean =>
   enemy!.engaged && !enemy!.returning && !enemy!.fleeing;
 
+/** Whether the galaxy's boss fights Ada now. */
+export function bossEngaged({ galaxy, objects }: Pick<FlightState, "galaxy" | "objects">): boolean {
+  const boss = objects.find(({ id }) => id === BOSSES[galaxy]);
+  return Boolean(
+    boss?.enemy &&
+    boss.hp > 0 &&
+    !boss.enemy.disabled &&
+    !boss.enemy.surrendered &&
+    bossFights(boss),
+  );
+}
+
 /** Seconds each boss has fought with no enemy ship on screen or shot in flight, never saved. */
 const gaps = new WeakMap<SpaceObject, number>();
 
@@ -64,6 +76,12 @@ export function timeBossGap(
 /** Whether a ship is a boss or one of its escorts. */
 export const inFormation = (boss: string, { enemy, id }: SpaceObject): boolean =>
   id === boss || enemy?.escortOf === boss;
+
+/** Whether a ship is a galaxy's boss or one of its escorts, for each ship asked. */
+export const bossFormation =
+  (galaxy: GalaxyNumber): ((object: SpaceObject) => boolean) =>
+  (object) =>
+    inFormation(BOSSES[galaxy], object);
 
 /**
  * How the galaxy's boss and its formation pursue Ada this step (gameplay/ships.md "Boss

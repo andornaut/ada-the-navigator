@@ -50,7 +50,7 @@ import { guardApproach } from "../guardApproach.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { needleChannelContains } from "../needle/contact/index.ts";
-import { activePhantomSong, phantomSongSpeed } from "../phantom/allies/index.ts";
+import { activePhantomSong, allyWing, phantomSongSpeed } from "../phantom/allies/index.ts";
 import { questGuardAnchor, questGuardHomePorts } from "../questGuardPlacement.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { strikeRock } from "../rockRicochet.ts";
@@ -453,7 +453,7 @@ export function enemies(
     eligible,
     flight.player,
   );
-  const activeSong = activePhantomSong(flight.phantom?.allies ?? []);
+  const activeSong = activePhantomSong(allyWing(flight)?.allies ?? []);
   let industrialAsteroids: ReturnType<typeof retaliatorAsteroidQuery> | undefined;
   const dormantPackMembers = worldRetainedPackMembers(flightWorldContext(flight), content, flight);
   const spotters: SpaceObject[] = [];

@@ -9,7 +9,7 @@ import type { FlightState } from "../../types.ts";
 /**
  * Brings the allies in while Captain Claim's carrier fights Ada, and sends them out when it gives
  * up or, once it is destroyed, when the farewell has ended (gameplay/ships.md "Cartwheel allies").
- * Allies still jumping out finish before they come back.
+ * Allies still jumping out, a visiting one included, finish before they come.
  */
 export function stepClaimAllies(
   {
@@ -31,7 +31,7 @@ export function stepClaimAllies(
   const carrier =
     claim?.phase === "active" ? capitalBossActor(flight, CARTWHEEL_CLAIM.id) : undefined;
   if (carrier?.enemy && bossFights(carrier)) {
-    if (!wing?.allies.length && !wing?.departures?.length) {
+    if (!wing?.allies.length && !wing?.departures?.length && !flight.allyVisit) {
       flight.claimAllies = { allies: rotatePhantomAllies(roster(), 0, flight) };
     }
     return;

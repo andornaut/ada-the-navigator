@@ -4,6 +4,7 @@ import { GALAXY_ID } from "../../data/galaxies.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
 import { reconcileCampaignAchievements } from "../achievements.ts";
+import { dropAllyVisit } from "../allyVisits.ts";
 import { FIRST_LANCE_CUE } from "../earlyEncounterRuntime.ts";
 import { freshGalaxyGeography } from "../galaxyGeography.ts";
 import { newProgress } from "../progress.ts";
@@ -51,6 +52,7 @@ export function resetGalaxy(saved: GameSave, seed: number): GameSave {
   if (next.flight) {
     next.economy.cargo = next.flight.cargo;
   }
+  dropAllyVisit(next);
   next.progress[galaxy] = {
     ...newProgress(),
     geography: freshGalaxyGeography(seed),

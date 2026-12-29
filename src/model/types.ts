@@ -11,6 +11,7 @@ import type { DialogueCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec, Weapon } from "../data/types.ts";
 import type { AchievementState } from "./achievements.ts";
 import type { EnemyState } from "./ai/index.ts";
+import type { AllyVisit } from "./allyVisitState.ts";
 import type { AndromedaRedactProgress } from "./andromeda/relay/index.ts";
 import type { AndromedaProgress } from "./andromeda/state/index.ts";
 import type { bossPursuit } from "./bossPursuit.ts";
@@ -252,6 +253,10 @@ export interface FlightState {
   phantom?: PhantomFlight;
   /** Mica and Pip in the Captain Claim fight, absent while neither is there. */
   claimAllies?: AllyWing;
+  /** A project's ally flying with Ada in its own galaxy (allyVisits.ts). */
+  allyVisit?: AllyVisit;
+  /** The groups that have engaged Ada and had their one roll for a visit (allyVisits.ts). */
+  engagedGroups?: string[];
   /** Travel arrival points; encounters stay clear of them as of the flight's start. */
   arrivals?: Vec[];
   world: PersistentWorldState;
@@ -418,6 +423,8 @@ export interface GalaxyProgress {
   chartSaleReminder?: { remaining: number; played?: true };
   /** Funded projects whose world change has played its reveal, in reveal order. */
   revealed: string[];
+  /** Projects whose allies Ada has met, the one she has not flown with for longest first. */
+  metAllies?: string[];
   /**
    * The Map's explored record across flights: the cells of the wrapped galaxy Ada's flown path
    * has crossed, run-length encoded (model/explored.ts). Restart clears it.
@@ -587,6 +594,8 @@ export interface GameState {
   docked: string | null;
   economy: EconomyState;
   stationRestock?: StationRestockState;
+  /** Running flight seconds until an ally may visit again; absent once they have passed. */
+  allyVisitWait?: number;
   notice: string;
   /** The prologue plays once. */
   prologueSeen: boolean;

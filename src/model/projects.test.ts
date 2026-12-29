@@ -618,7 +618,8 @@ describe("donating at a station", () => {
       expect(model.conversation?.text).not.toBe(last.thanks);
       expect(model.achievementNotice).toBeUndefined();
     }
-    for (let step = 0; step < 100 && model.conversation?.text !== last.thanks; step++) {
+    // The ally of a funded project meets Ada first.
+    for (let step = 0; step < 240 && model.conversation?.text !== last.thanks; step++) {
       model.step(0.25, idle);
       expect(model.achievementNotice).toBeUndefined();
     }

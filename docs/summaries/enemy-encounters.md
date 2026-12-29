@@ -78,6 +78,14 @@ and fight is in [flight and combat](flight-and-combat.md), and
   The flight holds them, so a save keeps them, and a save without them gains them at the next step
   of the fight (ada-0864, [Cartwheel allies](../../gameplay/ships.md#cartwheel-allies),
   [allies](../../src/model/cartwheel/allies/index.ts)).
+- A project's ally flies with Ada in its own galaxy on the same code, one at a time. It meets her
+  once as she undocks, then may join when an ordinary group engages her: each group gets one roll,
+  and one that engages while no visit can come is spent. Mica and Pip come only once a visiting ally
+  has jumped out (ada-0881, [Project ally visits](../../gameplay/ships.md#project-ally-visits),
+  [visits](../../src/model/allyVisits.ts)).
+- A save lists the allies Ada has met by project, the one she has not flown with for longest first.
+  A funded project not listed still has its first meeting to come, so older saves need no change
+  (ada-0881, [visits](../../src/model/allyVisits.ts)).
 - No ally fights a retaliator that nothing has provoked. A stray ally hit damages one but provokes
   neither it nor its group, and a neutral retaliator does not flee, since fleeing ends hostile
   (ada-0864, [allies](../../src/model/phantom/allies/index.ts)).

@@ -27,6 +27,7 @@ import {
 import type { PhantomAllySpec } from "../../phantomAllyRoster.ts";
 import { direction } from "../../shipPhysics.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
+import { flightWorldContext, worldCoordinate } from "../../world/index.ts";
 
 export {
   type AllyEligibility,
@@ -53,10 +54,13 @@ export interface AllyWing {
   allies: PhantomAlly[];
   departures?: PhantomDeparture[];
 }
-/** The flight's allies: Phantom's in the finale, or Cartwheel's in the Captain Claim fight. */
+/**
+ * The flight's allies: Phantom's in the finale, Cartwheel's in the Captain Claim fight, or a
+ * project's ally visiting Ada.
+ */
 export const allyWing = (
-  flight: Pick<FlightState, "claimAllies" | "phantom">,
-): AllyWing | undefined => flight.phantom ?? flight.claimAllies;
+  flight: Pick<FlightState, "allyVisit" | "claimAllies" | "phantom">,
+): AllyWing | undefined => flight.phantom ?? flight.claimAllies ?? flight.allyVisit;
 
 /** Every ally jumps out from where it flies. */
 export function departAllies(wing: AllyWing): void {
@@ -195,6 +199,10 @@ export function phantomEscortSlot(
     Math.atan2(heading.y, heading.x) + Math.PI + (index * Math.PI * 2) / Math.max(1, allies.length);
   return { x: player.x + Math.cos(angle) * ring, y: player.y + Math.sin(angle) * ring };
 }
+/** The nursery project's ally, a whale. */
+const NURSERY_WHALE = "project:3:nurseryBeacon";
+/** Whether an ally is a whale, by its id. */
+export const whaleAlly = (id: string): boolean => id === "marlo" || id === NURSERY_WHALE;
 /** The whale Art draws for a whale ally (art/allies.md): Marlo, or the nursery's adult. */
 export function phantomWhaleKind(ally: Pick<PhantomAllySpec, "id">): "adult" | "whale" {
   return ally.id === "marlo" ? "whale" : "adult";
@@ -302,6 +310,12 @@ export function stepPhantomAllies(
   allies: PhantomAlly[],
 ): AllyFire[] {
   const shots: AllyFire[] = [];
+  const world = flightWorldContext(flight);
+  for (const ally of allies) {
+    // Beside Ada as she crosses the world's seam.
+    ally.x = worldCoordinate(world, flight.player.x, ally.x);
+    ally.y = worldCoordinate(world, flight.player.y, ally.y);
+  }
   const restingSlot = phantomAllyFormation(flight, allies);
   for (const ally of allies) {
     ally.jumpAge += dt;
@@ -350,15 +364,13 @@ export interface PhantomSong {
   readonly radius: number;
 }
 
-/** Only the current roster can provide Marlo's field or widen it. */
+/** The field of the whale who sings, which the nursery whale widens when she flies beside him. */
 export function activePhantomSong(allies: readonly PhantomAlly[]): PhantomSong | undefined {
-  const center = allies.find((ally) => ally.id === "marlo" && ally.song);
+  const center = allies.find((ally) => ally.song);
   if (!center) {
     return undefined;
   }
-  const nursery = allies.some(
-    (ally) => ally.id === "project:3:nurseryBeacon" && ally.behavior === "whale",
-  );
+  const nursery = allies.some((ally) => ally !== center && ally.id === NURSERY_WHALE);
   return { center, radius: T.songRadius * (nursery ? T.songNurseryScale : 1) };
 }
 

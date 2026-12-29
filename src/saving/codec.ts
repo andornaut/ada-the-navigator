@@ -42,6 +42,7 @@ import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { CHART_SALE_REMINDER_SECONDS, JOB_TYPES } from "../data/jobs.ts";
 import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import { ALLY_VISITS } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -102,12 +103,14 @@ import {
   UPGRADE_WEAPONS,
   type UpgradeLevels,
   validActivity,
+  validAllyVisit,
   validCartwheelApproach,
   validExplorationSites,
   validExplorationState,
   validExploredRecord,
   validGalaxyGeography,
   validMarkerActors,
+  validMetAllies,
   validTargetKnowledge,
   validVisitedPages,
   worldOreFieldsNear,
@@ -1583,6 +1586,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
         (p.chartSaleReminder.played !== undefined &&
           (p.chartSaleReminder.played !== true || p.chartSaleReminder.remaining !== 0)))) ||
     !revealedProjects(id, { donated: p.donated }, p.revealed) ||
+    (p.metAllies !== undefined && !validMetAllies(id, p.donated, p.metAllies)) ||
     !validExploredRecord(p.explored) ||
     (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
     (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||
@@ -1634,6 +1638,8 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
         (f.galaxy !== 2 || !validCartwheelPatrol(f.cartwheelMiningPatrol, f.time))) ||
       (f.needle !== undefined && (f.galaxy !== 4 || !validNeedleFlight(f.needle))) ||
       (f.claimAllies !== undefined && (f.galaxy !== 2 || !validAllyWing(f.claimAllies))) ||
+      (f.allyVisit !== undefined && !validAllyVisit(f.galaxy as GalaxyNumber, f.allyVisit)) ||
+      (f.engagedGroups !== undefined && !strings(f.engagedGroups)) ||
       (f.phantom !== undefined && (f.galaxy !== 6 || !validPhantomFlight(f.phantom))) ||
       f.galaxy !== value.selectedGalaxy ||
       !["player", "velocity", "facing"].every((k) => vector(f[k])) ||
@@ -2120,6 +2126,13 @@ function normalizeRestored(content: GameContent, restored: GameSave): void {
       reminder.remaining = CHART_SALE_REMINDER_SECONDS;
     }
   }
+  if (restored.allyVisitWait !== undefined) {
+    restored.allyVisitWait = Math.min(restored.allyVisitWait, ALLY_VISITS.intervalSeconds);
+  }
+  const visit = restored.flight?.allyVisit;
+  if (visit?.meeting !== undefined) {
+    visit.meeting = Math.min(visit.meeting, ALLY_VISITS.meetingSeconds);
+  }
   if (restored.pendingStory) {
     restored.pendingStory.slept = Math.min(restored.pendingStory.slept, OVERNIGHT_SLEEP.seconds);
   }
@@ -2223,6 +2236,9 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       }
     }
     const progress = value.progress as unknown as GameState["progress"];
+    if (value.allyVisitWait !== undefined && !isNonnegative(value.allyVisitWait)) {
+      return null;
+    }
     if (!validStationRestock(progress, value.economy, value.stationRestock)) {
       return null;
     }

@@ -113,6 +113,7 @@ import {
   repairSettlementAvailable,
   resetCourier,
 } from "../activities.ts";
+import { type AllyVisitHost, awaitAda, dropAllyVisit, stepAllyVisits } from "../allyVisits.ts";
 import {
   ANDROMEDA_REDACT,
   andromedaPanel,
@@ -3087,6 +3088,16 @@ export class GameModel {
     });
   }
 
+  private allyVisitHost(flight: FlightState): AllyVisitHost {
+    return {
+      draw: this.encounterDraw,
+      radius: SHIP_REACH,
+      speechFits: () => this.approachSpeechFits(flight),
+      state: this.state,
+      talk: this.talk,
+    };
+  }
+
   private resolveNeedleBoss(outcome: "defeated" | "salvaged"): void {
     const boss = this.current.capitalBoss;
     if (boss?.phase === "active") {
@@ -4150,11 +4161,15 @@ export class GameModel {
     }
   }
 
-  /** Undocking leaves Ada at rest where she docked (gameplay/economy.md). */
+  /**
+   * Undocking leaves Ada at rest where she docked (gameplay/economy.md), with the ally of a funded
+   * project she has yet to meet beside the station.
+   */
   undock(): void {
     if (this.state.docked && this.state.flight) {
       undockFlight(this.content, this.state.flight);
       delete this.state.flight.stationWelcome;
+      awaitAda(this.allyVisitHost(this.state.flight), this.state.docked, this.state.flight);
     }
     this.state.docked = null;
     this.droppedStationJob = null;
@@ -4275,6 +4290,7 @@ export class GameModel {
     if (!dockFlight(this.content, id, f)) {
       return;
     }
+    dropAllyVisit(this.state);
     this.state.docked = id;
     this.droppedStationJob = null;
     this.recordAchievement({ galaxy: f.galaxy, id, kind: "dockedStation" });
@@ -4813,6 +4829,7 @@ export class GameModel {
     this.pickupFeedback = [];
     this.queuedNeedleTalk = false;
     this.closeGalaxyMapInFlight();
+    dropAllyVisit(this.state);
     const flight = this.state.flight;
     if (flight) {
       const boss = this.current.capitalBoss;
@@ -4956,6 +4973,7 @@ export class GameModel {
       return false;
     }
     economy.stardust -= MAP_JUMP_COST;
+    dropAllyVisit(this.state);
     this.dropStrandedInteraction();
     // Travel ends a guide's follow: the calf waits where it is.
     if (flight.calf) {
@@ -5279,6 +5297,7 @@ export class GameModel {
     if (f.galaxy === 1 || f.galaxy === 3) {
       this.cueCapitalBoss(f.galaxy);
     }
+    stepAllyVisits(this.allyVisitHost(f), f.time - flightTimeBeforeStep, f);
     if (f.galaxy === 2) {
       this.cueCapitalBoss(2);
       this.stepClaimAllies(dt, f);
