@@ -561,7 +561,7 @@ means that the galaxy's capitals have no turrets there.
 | Crossbow                  | 190     | 2 Laser       | Both capped             | 2 Phaser                     | 2 Charged Lance           |
 | Broad Wing                | 210     | 2 Multi-Laser | Heavy Missile, capped   | 2 Heavy Missile              | Ring burst, Charged Lance |
 | Outrigger Carrier         | 230     | 2 Multi-Laser | 2 Heavy Missile         | 2 Rapid Missile              | 2 Mine Layer              |
-| Admiral Archie's flagship | 250     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | Scattershot, Phaser       |
+| Admiral Archie's flagship | 250     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | 2 Scattershot             |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
