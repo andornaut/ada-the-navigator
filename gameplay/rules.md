@@ -1715,7 +1715,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     object takes one hit per beam at full damage, at its first eligible contact, with
     its own fixed contact effect. An armed mine in the beam pops.
     The beam fires once per fire interval, and levels increase its damage and fire rate.
-    Normal target eligibility and protection still apply.
+    Normal target eligibility and protection still apply. A galaxy-map jump ends
+    Ada's beams.
 
   | Weapon        | Fire interval, levels 1 to 5 (s) | Damage per hit, levels 1 to 5           | Projectile speed, levels 1 to 5 | Shape and size                                                                          |
   | ------------- | -------------------------------- | --------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
@@ -2081,7 +2082,8 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   the grace still engages and attacks once the grace ends.
 - An enemy shot that reaches Ada during the grace is spent on
   contact with no damage and no hit effect, so it cannot linger and strike her
-  after the grace ends.
+  after the grace ends. An enemy Phaser beam that touches her during the grace has
+  spent its one hit on her in the same way, also if the grace ends while the beam shows.
 - Scenery bumps and marked hazards also deal Ada no damage during the
   grace, so one rule covers every damage source. A rock she bumps still takes its
   own damage.

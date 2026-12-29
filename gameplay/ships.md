@@ -1552,7 +1552,8 @@ arrival cue. Weapon-specific tells are separate ([Enemy weapons](#enemy-weapons)
 Phaser uses an aim line at a fixed heading; charged lance
 tracks and then locks before firing. Only the lance's tell and beam stop
 at obstacles. Each fired beam damages Ada at most once. Destruction or
-surrender ends the ship's firing. The flagship's active beam ends on surrender,
+surrender ends the ship's firing. A Phaser's aim line and beam end at once when
+their ship is destroyed, disabled or salvaged. The flagship's active beam ends on surrender,
 and already emitted projectiles keep their normal lifetimes.
 
 `stepDebris(dt, debris)` advances position by constant velocity times dt. Debris has
