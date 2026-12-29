@@ -19,26 +19,28 @@ import {
 } from "./primary/index.ts";
 
 const CENTER: Vec = { x: 0, y: 0 };
+/** Sets the roll that draws a galaxy's station total apart from its cells' rolls. */
+const TOTAL_SALT = 0x12c6;
 
-/** A cell's chance at r from the galactic center, before fixed stations and near-start shops. */
-function stationBaseChance(catalog: EconomyCatalog, r: number): number {
-  const { areas, falloff, innerChance, outerChance } = catalog.station.density;
-  const inner = areas[0]!;
-  return r <= inner ? innerChance : outerChance * (inner / r) ** falloff;
+/** A cell's weight at r from the galactic center: how likely it is to hold a station. */
+function stationWeight(catalog: EconomyCatalog, r: number): number {
+  const { chartingRadius, falloff, innerChance } = catalog.station.density;
+  return r <= chartingRadius ? innerChance : (chartingRadius / r) ** falloff;
 }
 
-/** The area at r from the galactic center: 0 inside the charting circle, then each ring. */
-function stationArea(catalog: EconomyCatalog, r: number): number {
-  const { areas } = catalog.station.density;
-  const index = areas.findIndex((bound) => r <= bound);
-  return index < 0 ? areas.length : index;
+/** A galaxy's stations, its fixed ones included: a seeded draw from the catalog's range. */
+function stationTotal(catalog: EconomyCatalog, seed: number): number {
+  const { max, min } = catalog.station.density.perGalaxy;
+  return min + Math.floor(cellUnit(seed ^ TOTAL_SALT, 0, 0) * (max - min + 1));
 }
 
 interface Occupancy {
-  /** Each area's share of its base chance left after its fixed stations. */
-  readonly factors: readonly number[];
+  /** The share of the inner chance left after the charting circle's fixed stations. */
+  readonly innerShare: number;
   /** Canonical keys of the near-start shop cells, which always hold a station. */
   readonly nearStart: ReadonlySet<string>;
+  /** Scales the weights beyond the charting circle so that the galaxy holds its drawn total. */
+  readonly outerChance: number;
   /** Canonical keys of the cells whose station would break a landmark's spacing: always empty. */
   readonly skipped: ReadonlySet<string>;
   readonly starter: StationSite | null;
@@ -111,50 +113,99 @@ function landmarkCells(
   return skipped;
 }
 
+type FixedCells = Pick<Occupancy, "nearStart" | "skipped" | "starter">;
+
+/** The weighed cells: those whose full-layout station exists, stands clear and is not near-start. */
+function weighedCells(
+  world: PrimaryStationContext & { readonly worldSide: number },
+  catalog: EconomyCatalog,
+  seed: number,
+  { nearStart, skipped }: FixedCells,
+): { cell: Vec; r: number }[] {
+  const grid = periodicWorldGrid(world, catalog.station.cellSize);
+  return [...worldCellsNear(grid, world.worldSide / 2, CENTER)].flatMap((cell) => {
+    const key = worldCellKey(grid, cell);
+    return nearStart.has(key) ||
+      skipped.has(key) ||
+      !seededStationInCell(world, catalog, seed, cell)
+      ? []
+      : [{ cell, r: stationDistance(world, CENTER, worldCellCenter(grid, cell)) }];
+  });
+}
+
 /**
- * Each area's share of its base chance after its fixed stations, the starter station among them.
- * The share scales only the cells it decides: those whose full-layout station exists, keeps the
- * landmarks' spacing and is not a near-start shop. An unbounded world, which has no starter
- * station, takes the shares of the galaxy's periodic one without it.
+ * The share of the inner chance left after the charting circle's fixed stations, the starter
+ * station among them, over the cells the chance decides.
  */
-function areaFactors(
+function innerShare(
+  world: PrimaryStationContext & { readonly worldSide: number },
+  catalog: EconomyCatalog,
+  galaxy: GalaxyNumber,
+  seed: number,
+  cells: FixedCells,
+): number {
+  const { chartingRadius, fixed, innerChance } = catalog.station.density;
+  const expected =
+    innerChance *
+    weighedCells(world, catalog, seed, cells).filter(({ r }) => r <= chartingRadius).length;
+  const standing = (fixed[galaxy] ?? 0) + (cells.starter ? 1 : 0);
+  return expected > 0 ? Math.max(0, expected - standing) / expected : 0;
+}
+
+/**
+ * The outer chance at which the galaxy holds its drawn total. Each outer cell holds a station once
+ * the chance passes its fixed roll over its weight, so the lowest of those fill the total.
+ */
+function outerChance(
+  world: PrimaryStationContext & { readonly worldSide: number },
+  catalog: EconomyCatalog,
+  galaxy: GalaxyNumber,
+  seed: number,
+  cells: FixedCells & Pick<Occupancy, "innerShare">,
+): number {
+  const { chartingRadius, fixed, innerChance } = catalog.station.density;
+  const thresholds: number[] = [];
+  let standing = (fixed[galaxy] ?? 0) + cells.nearStart.size;
+  for (const { cell, r } of weighedCells(world, catalog, seed, cells)) {
+    const roll = cellUnit(seed, cell.x, cell.y);
+    if (r > chartingRadius) {
+      thresholds.push(roll / stationWeight(catalog, r));
+    } else if (roll < innerChance * cells.innerShare) {
+      standing++;
+    }
+  }
+  thresholds.sort((a, b) => a - b);
+  const missing = Math.max(0, stationTotal(catalog, seed) - standing);
+  // Halfway to the first cell left empty, so rounding decides no cell.
+  return ((thresholds[missing - 1] ?? 0) + (thresholds[missing] ?? Infinity)) / 2;
+}
+
+/**
+ * Which cells hold a station. An unbounded world, which has no starter station, takes the inner
+ * share of the galaxy's periodic world without it and that world's own outer chance.
+ */
+function stationOccupancy(
   context: PrimaryStationContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   seed: number,
-  cells: Omit<Occupancy, "factors">,
-): number[] {
-  const world: PrimaryStationContext =
-    context.worldSide === undefined ? { worldSide: GALAXY_SIDE } : context;
-  const skipped =
-    context.worldSide === undefined ? landmarkCells(world, catalog, galaxy, seed) : cells.skipped;
-  const fixedCells =
-    context.worldSide === undefined
-      ? nearStartCells(world, catalog, seed, null, skipped)
-      : cells.nearStart;
-  const side = world.worldSide!;
-  const grid = periodicWorldGrid(world, catalog.station.cellSize);
-  const expected = catalog.station.density.areas.map(() => 0).concat(0);
-  for (const cell of worldCellsNear(grid, side / 2, CENTER)) {
-    const key = worldCellKey(grid, cell);
-    if (
-      fixedCells.has(key) ||
-      skipped.has(key) ||
-      !seededStationInCell(world, catalog, seed, cell)
-    ) {
-      continue;
-    }
-    const r = stationDistance(world, CENTER, worldCellCenter(grid, cell));
-    expected[stationArea(catalog, r)]! += stationBaseChance(catalog, r);
+): Occupancy {
+  const fixedCells = (place: PrimaryStationContext, starter: StationSite | null): FixedCells => {
+    const skipped = landmarkCells(place, catalog, galaxy, seed);
+    return { nearStart: nearStartCells(place, catalog, seed, starter, skipped), skipped, starter };
+  };
+  const world = { ...context, worldSide: context.worldSide ?? GALAXY_SIDE };
+  const cells = fixedCells(world, starterStation(world, catalog, galaxy, seed));
+  const share = innerShare(world, catalog, galaxy, seed, cells);
+  const chance = outerChance(world, catalog, galaxy, seed, { ...cells, innerShare: share });
+  if (context.worldSide !== undefined) {
+    return { ...cells, innerShare: share, outerChance: chance };
   }
-  const fixed = [...(catalog.station.density.fixed[galaxy] ?? [])];
-  if (context.worldSide !== undefined && cells.starter) {
-    const area = stationArea(catalog, stationDistance(world, CENTER, cells.starter));
-    fixed[area] = (fixed[area] ?? 0) + 1;
-  }
-  return expected.map((total, area) =>
-    total > 0 ? Math.max(0, total - (fixed[area] ?? 0)) / total : 0,
-  );
+  return {
+    ...fixedCells(context, null),
+    innerShare: innerShare(world, catalog, galaxy, seed, fixedCells(world, null)),
+    outerChance: chance,
+  };
 }
 
 /**
@@ -195,10 +246,11 @@ function nearStartCells(
 
 /**
  * A full-layout station context narrowed to the galaxy's station density (gameplay/economy.md
- * "Stations"). A cell holds a station with its base chance, scaled down in each area by the
- * galaxy's fixed stations there; the near-start shop cells always do, and a cell whose station
- * would break a landmark's map spacing never does. The flight start's own cell holds the starter
- * station; every other station keeps its full-layout position.
+ * "Stations"). A cell inside the charting circle holds a station with the inner chance, less the
+ * fixed stations' share; the cells beyond it fill the galaxy's drawn total by their fixed rolls and
+ * the falloff. The near-start shop cells always hold one, and a cell whose station would break a
+ * landmark's map spacing never does. The flight start's own cell holds the starter station; every
+ * other station keeps its full-layout position.
  */
 export function densityStationContext(
   context: PrimaryStationContext,
@@ -219,14 +271,10 @@ export function densityStationContext(
   const key = `${full.worldSide ?? "unbounded"}:${galaxy}:${seed}:${clear}`;
   let occupancy = byKey.get(key);
   if (!occupancy) {
-    const skipped = landmarkCells(full, catalog, galaxy, seed);
-    const starter = starterStation(full, catalog, galaxy, seed);
-    const nearStart = nearStartCells(full, catalog, seed, starter, skipped);
-    const cells = { nearStart, skipped, starter };
-    occupancy = { ...cells, factors: areaFactors(full, catalog, galaxy, seed, cells) };
+    occupancy = stationOccupancy(full, catalog, galaxy, seed);
     byKey.set(key, occupancy);
   }
-  const { factors, nearStart, skipped, starter } = occupancy;
+  const { innerShare, nearStart, outerChance, skipped, starter } = occupancy;
   const grid = periodicWorldGrid(full, catalog.station.cellSize);
   return {
     ...full,
@@ -240,7 +288,8 @@ export function densityStationContext(
         return 1;
       }
       const r = stationDistance(full, CENTER, worldCellCenter(grid, cell));
-      return stationBaseChance(catalog, r) * factors[stationArea(catalog, r)]!;
+      const share = r <= catalog.station.density.chartingRadius ? innerShare : outerChance;
+      return stationWeight(catalog, r) * share;
     },
   };
 }

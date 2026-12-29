@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -185,7 +186,7 @@ describe("Phantom dock repair runs", () => {
       flightStationContext(flight),
       ECONOMY,
       6,
-      50_000,
+      GALAXY_SIDE,
       flight.player,
     )[0]!;
     ensureStation(CONTENT, station.id, flight);

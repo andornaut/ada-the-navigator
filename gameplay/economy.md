@@ -334,10 +334,12 @@ Station, Shop and Exchange (ada-0339).
 
 Stations are common near the galactic center and grow sparser outward. The
 galaxy is a grid of station cells (see the table below). A cell whose centre is
-inside a galaxy's charting circle holds a station with the inner chance. Beyond it, a cell whose centre is
-r from the galactic center holds one with chance
-`outer base * (reference radius / r) ^ exponent`. The table gives the
-constants and the resulting counts. Distances are shortest wrapped distances.
+inside a galaxy's charting circle holds a station with the inner chance. Each
+galaxy draws its own station total from the range in the table, and the cells
+beyond the circle fill it: a cell whose centre is r from the galactic center
+holds one with a chance in proportion to `(reference radius / r) ^ exponent`.
+The table gives the constants and the resulting counts. Distances are shortest
+wrapped distances.
 The flight start's own cell always holds the starter station, placed within the
 starter distance of the flight start so Penny senses it at launch. It is one of
 the two near-start shops, and no other grid station or settlement lies closer
@@ -352,14 +354,13 @@ landmark; a cell whose station cannot is left empty.
 | Charting circle radius                              | 25000                                                 |
 | Chance, cell centre inside the charting circle      | 0.86                                                  |
 | Stations inside the charting circle                 | about 10                                              |
-| Outer base chance                                   | 0.73                                                  |
 | Outer reference radius                              | 25000                                                 |
 | Outer exponent                                      | 1.9                                                   |
-| Stations from 25000 to 50000                        | about 15                                              |
-| Stations from 50000 to 75000                        | about 9                                               |
-| Stations beyond 75000                               | about 7                                               |
-| Stations outside the charting circle                | about 31                                              |
-| Stations per galaxy                                 | about 41                                              |
+| Stations from 25000 to 50000                        | about 12 or 13                                        |
+| Stations from 50000 to 75000                        | about 7                                               |
+| Stations beyond 75000                               | about 5 or 6                                          |
+| Stations outside the charting circle                | about 25                                              |
+| Stations per galaxy                                 | 30 to 40                                              |
 | Landmark map spacing                                | 1,020                                                 |
 | Minimum station spacing, everywhere                 | 8000 / sqrt(2), approximately 5656.854249 world units |
 | Andromeda legacy settlement offset                  | (6000, 6000)                                          |
@@ -371,10 +372,13 @@ landmark; a cell whose station cannot is left empty.
 | Starter station distance from the flight start      | 1,500 to 2,500 world units                            |
 
 The starter station and Cartwheel's mining hub are placed first and count
-toward their area's average. Named story
+toward the charting circle's average and the galaxy's total. Named story
 destinations and Andromeda's settlements are not part of the station count.
 Station placement remains seeded and stable across flights; a saved station id
-that no longer exists is dropped. The minimum station spacing applies
+that no longer exists is dropped, except from the lifetime count of docked
+stations, and a job held from or to it ends without a penalty. When
+Andromeda's story waits at a station that no longer exists, it moves to the
+nearest one. The minimum station spacing applies
 everywhere. Andromeda's existing settlements stay at their legacy station
 positions, derived from a station in every cell, plus the legacy offset, with
 the legacy station clearance. New candidates avoid existing destinations;

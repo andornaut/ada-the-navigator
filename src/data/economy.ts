@@ -58,18 +58,15 @@ export interface Destruction extends DestructionTiming {
  * the shortest wrapped distance from the galactic center to its centre.
  */
 export interface StationDensity {
-  /**
-   * Outer bounds of the areas that fixed stations count toward, by r: the first is the charting
-   * circle, and a last area runs past the final bound to the galaxy's edge.
-   */
-  areas: readonly number[];
-  /** Beyond the charting circle a cell's chance is `outerChance * (areas[0] / r) ** falloff`. */
+  /** The cells whose r is within this hold a station with the inner chance. */
+  chartingRadius: number;
+  /** Beyond the charting circle a cell's chance is in proportion to `(chartingRadius / r) ** falloff`. */
   falloff: number;
   /**
-   * Each galaxy's stations that stand apart from the grid, by area. They count toward their
-   * area's average, so that area's cells hold a station less often.
+   * Each galaxy's stations inside the charting circle that stand apart from the grid. They count
+   * toward the circle's average, so its cells hold a station less often.
    */
-  fixed: Readonly<Partial<Record<GalaxyNumber, readonly number[]>>>;
+  fixed: Readonly<Partial<Record<GalaxyNumber, number>>>;
   /**
    * A cell's chance inside the charting circle, about 10 stations there with the near-start shops
    * and the starter station.
@@ -77,17 +74,17 @@ export interface StationDensity {
   innerChance: number;
   /** A station keeps this map spacing from every landmark; a cell whose station cannot is empty. */
   landmarkSpacing: number;
-  /** The chance the falloff scales beyond the charting circle: one per 14,000 by 14,000 square. */
-  outerChance: number;
   /**
    * The flight start's nearest station on each colour of the cells' checkerboard within
    * this distance always stand, whatever their cells' chance. The starter station is one of them.
    */
   nearStartShops: number;
+  /** Each galaxy draws its station total from this range; the cells beyond the circle fill it. */
+  perGalaxy: { readonly max: number; readonly min: number };
   /**
    * The flight start's own cell always holds the starter station, a seeded distance in this range
-   * from the flight start. No other grid station or settlement is closer. It counts toward its
-   * area like a fixed station.
+   * from the flight start. No other grid station or settlement is closer. It counts toward the
+   * charting circle like a fixed station.
    */
   starterDistance: { readonly max: number; readonly min: number };
 }
@@ -346,14 +343,14 @@ export const ECONOMY: EconomyCatalog = {
     cellSize: STATION_CELL_SIZE,
     // Occupancy only gates a cell, so seeded positions never move.
     density: {
-      areas: [CHARTING_RADIUS, 50000, 75000],
+      chartingRadius: CHARTING_RADIUS,
       falloff: 1.9,
       // Cartwheel's mining hub stands inside the charting circle.
-      fixed: { 2: [1] },
+      fixed: { 2: 1 },
       innerChance: 0.86,
       landmarkSpacing: 1020,
       nearStartShops: 1.5 * STATION_CELL_SIZE,
-      outerChance: (STATION_CELL_SIZE / 14000) ** 2,
+      perGalaxy: { max: 40, min: 30 },
       starterDistance: { max: STARTER_STATION_MAX_DISTANCE, min: STARTER_STATION_MIN_DISTANCE },
     },
     destinationClearance: 1200,

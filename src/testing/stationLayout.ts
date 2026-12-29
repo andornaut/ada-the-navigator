@@ -8,6 +8,6 @@ export const FULL_STATION_LAYOUT: EconomyCatalog = {
   ...ECONOMY,
   station: {
     ...ECONOMY.station,
-    density: { ...ECONOMY.station.density, areas: [Infinity], fixed: {}, innerChance: 1 },
+    density: { ...ECONOMY.station.density, chartingRadius: Infinity, fixed: {}, innerChance: 1 },
   },
 };

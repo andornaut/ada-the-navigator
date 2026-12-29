@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { JOB_REWARDS } from "../data/jobs.ts";
 import { radarRanges } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { relaunch } from "../testing/launch.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementById, settlementsNear } from "./andromeda/places/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
@@ -15,6 +17,8 @@ import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { densityStationContext } from "./stations/density.ts";
 import {
   flightStationContext,
+  layoutStation,
+  namesSavedStation,
   retainedSettlementsNear,
   stationById,
   type StationSite,
@@ -39,8 +43,8 @@ const CENTER = { x: 0, y: 0 };
 const STARTER_ID = "station:0,0";
 const GALAXIES = [1, 2, 3, 4, 5, 6] as const;
 /** Gameplay's expected stations inside the charting circle, 25,000 to 50,000, 50,000 to 75,000, beyond. */
-const EXPECTED_RINGS = [10, 15, 9, 7] as const;
-/** The inner chance is tuned to its expectation; the outer rings follow the falloff. */
+const EXPECTED_RINGS = [10, 12.5, 7, 5.5] as const;
+/** The inner chance is tuned to its expectation; the outer rings share the rest by the falloff. */
 const RING_TOLERANCE = [0.5, 1, 1, 1] as const;
 const RING_BOUNDS = [CHARTING_RADIUS, 50000, 75000] as const;
 const ring = (site: { x: number; y: number }) => {
@@ -89,18 +93,29 @@ describe("station density", () => {
   it("holds the density constants in the economy catalog", () => {
     expect(ECONOMY.station).toMatchObject({ cellSize: 12000, jitter: 4000 });
     expect(ECONOMY.station.density).toMatchObject({
-      areas: [CHARTING_RADIUS, 50000, 75000],
+      chartingRadius: CHARTING_RADIUS,
       falloff: 1.9,
-      fixed: { 2: [1] },
+      fixed: { 2: 1 },
       landmarkSpacing: 1020,
       nearStartShops: 18000,
+      perGalaxy: { max: 40, min: 30 },
     });
     expect(ECONOMY.station.density.innerChance).toBe(0.86);
-    expect(ECONOMY.station.density.outerChance).toBeCloseTo((12 / 14) ** 2, 12);
     expect(periodicWorldGrid({ worldSide: GALAXY_SIDE }, 12000).periodCells).toBe(15);
   });
 
-  it("averages about 10 stations inside the charting circle and 31 outside over many seeds", () => {
+  it("holds 30 to 40 stations in each galaxy, a different number in each", () => {
+    const counts = GALAXIES.map(
+      (galaxy) =>
+        worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, GALAXY_SIDE, CENTER).length +
+        (galaxy === 2 ? 1 : 0),
+    );
+    expect(Math.min(...counts)).toBeGreaterThanOrEqual(30);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(40);
+    expect(new Set(counts).size).toBe(GALAXIES.length);
+  });
+
+  it("averages about 10 stations inside the charting circle and 25 outside over many seeds", () => {
     const seeds = 200;
     const totals = GALAXIES.map(() => [0, 0, 0, 0]);
     for (const [index, galaxy] of GALAXIES.entries()) {
@@ -126,7 +141,7 @@ describe("station density", () => {
         ).toBeLessThan(RING_TOLERANCE[area]!);
       }
       const total = rings.reduce((sum, mean) => sum + mean, 0);
-      expect(Math.abs(total - 41), `galaxy ${galaxy} total ${total}`).toBeLessThan(2);
+      expect(Math.abs(total - 35), `galaxy ${galaxy} total ${total}`).toBeLessThan(1);
     }
     // The hub counts toward the circle's average, so Cartwheel's grid holds one fewer there.
     expect(Math.abs(means[1]![0]! - means[0]![0]!)).toBeLessThan(0.3);
@@ -245,8 +260,6 @@ describe("station density", () => {
         "ACCEPTED_STATIONS",
         JSON.stringify({ charted, galaxy, total: accepted.length }),
       );
-      expect(accepted.length).toBeGreaterThan(25);
-      expect(accepted.length).toBeLessThan(60);
       expect(new Set(accepted.map(({ id }) => id)).size).toBe(accepted.length);
       let minimum = Infinity;
       for (const [index, first] of accepted.entries()) {
@@ -338,8 +351,21 @@ describe("station density", () => {
   });
 });
 
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+
 describe("saved station ids", () => {
-  const retired = "station:infill:1,0";
+  const infill = "station:infill:1,0";
+
+  /** A cell of the station layout that the galaxy's density leaves empty. */
+  function emptyCell(galaxy: GalaxyNumber): StationSite {
+    for (let x = -7; x <= 7; x++) {
+      const site = layoutStation(ECONOMY, galaxy, `station:${x},3`);
+      if (site && !namesSavedStation(ECONOMY, galaxy, site.id)) {
+        return site;
+      }
+    }
+    throw new Error(`Galaxy ${galaxy} fills every cell`);
+  }
 
   function dockedSave() {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -359,8 +385,12 @@ describe("saved station ids", () => {
     return { saved, station };
   }
 
-  it("drops a station id that no longer exists and keeps the rest of the save", () => {
+  it.each([infill, emptyCell(1).id])("drops %s and keeps the rest of the save", (retired) => {
     const { saved, station } = dockedSave();
+    const docks = [station.id, ...(retired === infill ? [] : [retired])];
+    saved.achievements.dockedStations = { 1: docks };
+    saved.flight.stationWelcome = { lines: ["Welcome."], station: retired };
+    saved.flight.track = { id: retired, kind: "point" };
     const progress = saved.progress[1];
     progress.stations.push(retired);
     progress.greetings[retired] = 2;
@@ -381,9 +411,88 @@ describe("saved station ids", () => {
       JSON.stringify([1, retired]),
     );
     expect(restored.docked).toBeNull();
+    expect(restored.achievements.dockedStations).toEqual({ 1: docks });
+    expect(restored.flight).not.toHaveProperty("stationWelcome");
+    expect(restored.flight).not.toHaveProperty("track");
     expect(restored.flight!.objects.some(({ id }) => id === retired)).toBe(false);
     expect(restored.flight!.objects).toContainEqual(expect.objectContaining({ id: station.id }));
     expect(restored.flight!.world.notables).not.toHaveProperty(retired);
+  });
+
+  it("ends a held job from or to a station that is gone, its tow included, without a penalty", () => {
+    const { id: retired, x, y } = emptyCell(1);
+    const { saved, station } = dockedSave();
+    const job = { id: "job:1", kind: "job", reward: 60, rewardIsFinal: true };
+    const tasks = [
+      {
+        ...job,
+        carrying: true,
+        item: "seeds",
+        station: station.id,
+        target: { id: retired, x, y },
+        type: "delivery",
+      },
+      { ...job, item: "a pod", station: retired, target: { id: "", x, y }, type: "rescue" },
+    ];
+    for (const task of tasks) {
+      const held = structuredClone(saved);
+      held.tasks[1] = task;
+      held.flight.track = { id: "job:1:job:1", kind: "quest" };
+      if (task.type === "rescue") {
+        held.flight.tow = { x: 0, y: 0 };
+      }
+      const model = relaunch(CONTENT, JSON.stringify(held));
+      expect(model.state.tasks[1]).toBeUndefined();
+      expect(model.towing).toBe(false);
+      expect(model.carrying).toBe(false);
+      expect(model.trackedQuest).not.toBe("job:1:job:1");
+      expect(model.state.economy.stardust).toBe(saved.economy.stardust);
+      expect(model.state.progress[1].stations).toEqual([station.id]);
+      expect(() => model.step(1 / 60, idle)).not.toThrow();
+    }
+  });
+
+  it("keeps a supply run to any station of the current chart", () => {
+    const { saved } = dockedSave();
+    for (const { id, x, y } of worldStationsNear(
+      { worldSide: GALAXY_SIDE },
+      ECONOMY,
+      1,
+      GALAXY_SIDE,
+      CENTER,
+    )) {
+      saved.tasks[1] = {
+        carrying: true,
+        id: "supplyRun",
+        kind: "activity",
+        place: "growers",
+        reward: JOB_REWARDS[1]!.deliveryLong![0],
+        rewardIsFinal: true,
+        target: { id, x, y },
+      };
+      expect(restoreSave(JSON.stringify(saved))?.tasks[1], id).toEqual(saved.tasks[1]);
+    }
+  });
+
+  it("moves Wick's step to the nearest station when the remembered one is gone", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state, { prologueSeen: true, unlocked: [1, 5] });
+    model.startGalaxy(5);
+    model.state.dialogue = null;
+    const gone = emptyCell(5);
+    const progress = model.state.progress[5];
+    Object.assign(progress, { introduced: true, stage: 3 });
+    const saved = JSON.parse(model.save());
+    saved.progress[5].andromeda = { station: gone.id };
+
+    const resumed = relaunch(CONTENT, JSON.stringify(saved));
+    const { andromeda, stage } = resumed.state.progress[5];
+    expect(stage).toBe(3);
+    const context = { worldSide: GALAXY_SIDE };
+    const [nearest] = worldStationsNear(context, ECONOMY, 5, GALAXY_SIDE, gone).sort(
+      (a, b) => wrappedDistance(GALAXY_SIDE, gone, a) - wrappedDistance(GALAXY_SIDE, gone, b),
+    );
+    expect(andromeda?.station).toBe(nearest!.id);
   });
 
   it.each(["station:nowhere", "station:infill:x,0", "beacon:1,0"])(
