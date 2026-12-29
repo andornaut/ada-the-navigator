@@ -212,7 +212,9 @@ export const STATION_KEEPER_COPY = {
    * The keeper's line on the galaxy's first docking after its projects unlock, before any chart
    * line (gameplay/player-copy.md "Projects introduction").
    */
-  projects: "We're building again! Our community projects are posted beside the job board.",
+  projects:
+    "We're building again! Our community projects are posted beside the job board. " +
+    "Lend a hand, and you'll make a friend out here.",
   returning: ["Good to see you again.", "Back to trade?", "How was the flight in?"],
   /** The first welcome's specialty line, after the galaxy's flavor. */
   shop: "Need anything for your ship?",

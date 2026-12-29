@@ -964,6 +964,7 @@ function constructedStation(
         ...rows[0]!,
         key: "project:orchard",
         project: true,
+        projectFriend: "New friend: orchard ship",
         state: balance().stardust >= 10 ? "forSale" : "unaffordable",
       },
     ],
@@ -2328,6 +2329,9 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   expect(confirmation.body.querySelectorAll(".ada-well")).toHaveLength(0);
   expect(confirmation.body.querySelector(".ada-confirm-about")?.textContent).toBe(
     "Restore the orchard.",
+  );
+  expect(confirmation.body.querySelectorAll(".ada-confirm-about")[1]?.textContent).toBe(
+    "New friend: orchard ship",
   );
   expectDonation(confirmation.body, 10);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);

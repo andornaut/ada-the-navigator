@@ -56,6 +56,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import type { LabelKey, Labels } from "../data/labels.ts";
+import { PROJECT_FRIENDS } from "../data/projectAllies.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { galaxyCard } from "../data/storybook.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
@@ -768,6 +769,7 @@ export function buildScene(scene: UiContext): void {
         price: project.funded ? null : project.remaining,
         project: true,
         projectDetails: label(`projectAbout${project.copy}`),
+        projectFriend: fill(label("projectFriend"), { ally: PROJECT_FRIENDS[project.id]!.name }),
         state: project.funded
           ? "owned"
           : canFundProject(project, scene.model.state.economy.stardust)

@@ -197,6 +197,8 @@ export interface StationRow {
   /** A community project's row, whose owned state reads Funded (art/projects.md). */
   readonly project?: boolean;
   readonly projectDetails?: string;
+  /** The line of an unfunded project's details that names its ally (gameplay/economy.md). */
+  readonly projectFriend?: string;
   readonly glyph: ItemGlyph;
   /** The source row group, independent of the station’s pane assignment. */
   readonly group: "ammo" | "items" | "paint";
@@ -1423,6 +1425,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         title,
         ...(upgrade ? { upgrade } : {}),
         ...(item?.quantity ? { quantity: item.quantity } : {}),
+        brief: row.projectFriend,
         levelSubtitle: item?.levelSubtitle,
         tier: row.tier ?? item?.level,
         ...(item
@@ -1487,6 +1490,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       {
         action: CONTENT.labels.donate,
         ...(row.price === null ? {} : { amount: donationAmount(row.price) }),
+        brief: row.projectFriend,
         description: { emphasis: true, text: row.projectDetails ?? row.level },
         glyph: row.glyph,
         reason: row.reason ?? CONTENT.labels.projectUnavailable,

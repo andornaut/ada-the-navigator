@@ -352,6 +352,7 @@ export const LABELS = {
   projectEffectQuietCrossing: "Give the whales room to pass",
   projectEffectRouteExchange: "Share notes between couriers",
   projectEffectSpareBeacon: "A backup guide light",
+  projectFriend: "New friend: {ally}",
   projectFunded: "Funded",
   projectProgress: "{paid} of {price}",
   projectUnavailable: "This project is unavailable right now.",

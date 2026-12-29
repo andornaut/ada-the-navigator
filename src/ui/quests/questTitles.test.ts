@@ -8,6 +8,8 @@ import { JOB_POOL } from "../../data/jobs.ts";
 import { labelKey } from "../../data/labels.ts";
 import { TYPE } from "../../data/layout.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
+import { PROJECT_FRIENDS } from "../../data/projectAllies.ts";
+import { galaxyProjects } from "../../data/projects.ts";
 import { GALAXIES } from "../../data/storybook.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../../model/campaignState.ts";
@@ -162,6 +164,18 @@ describe("Quest details titles", () => {
       lineCount(label(key), TYPE.body.size, "regular", () => DESCRIPTION_COLUMN),
     ).toBeLessThanOrEqual(2);
   });
+});
+
+describe("Project details", () => {
+  it.each(GALAXY_NUMBERS.flatMap(galaxyProjects))(
+    "names $name's new friend on one line under a description of two at most",
+    ({ copy, id }) => {
+      const lines = (text: string) =>
+        lineCount(text, TYPE.body.size, "regular", () => DESCRIPTION_COLUMN);
+      expect(lines(label(`projectAbout${copy}`))).toBeLessThanOrEqual(2);
+      expect(lines(fill(label("projectFriend"), { ally: PROJECT_FRIENDS[id]!.name }))).toBe(1);
+    },
+  );
 });
 
 describe("Known station names in job and quest copy", () => {

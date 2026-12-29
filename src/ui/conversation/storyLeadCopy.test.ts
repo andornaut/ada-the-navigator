@@ -3,6 +3,8 @@ import { expect, it } from "vitest";
 import { CLAIM_ALLY_COPY } from "../../data/capitalBosses.ts";
 import { SPEAKERS } from "../../data/conversations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
+import { ALLY_VISIT_COPY, PROJECT_FRIENDS, WHALE_VISIT_COPY } from "../../data/projectAllies.ts";
+import { PROJECT_RELAYS } from "../../data/projects.ts";
 import { storyLeadPool } from "../../data/storyLeads.ts";
 import { BASE_VIEW, deviceLayout, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { lineCount } from "../../testing/textMetrics.ts";
@@ -24,6 +26,17 @@ it.each([BASE_VIEW, NOTCH_VIEW])(
     ])
       .flatMap(({ lines }) => lines)
       .concat(Object.values(CLAIM_ALLY_COPY).flat())
+      .concat(PROJECT_RELAYS.flatMap(({ lines }) => lines))
+      .concat(Object.values(PROJECT_FRIENDS).flatMap(({ meeting }) => meeting))
+      .concat(
+        [ALLY_VISIT_COPY, WHALE_VISIT_COPY]
+          .flatMap((copy) => [...copy.arrival, ...copy.farewell])
+          .flatMap(({ answer, line }) => [
+            { speaker: "ada", text: answer },
+            // Every speaker at a first meeting but Ada stands on the right.
+            { speaker: "whaleFamily", text: line },
+          ]),
+      )
       .filter(({ speaker, text }) => {
         const column = conversationSpeakerLayout(true, SPEAKERS[speaker].side, width).text.width;
         return (

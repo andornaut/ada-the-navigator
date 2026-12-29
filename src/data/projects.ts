@@ -35,7 +35,7 @@ export interface CommunityProject {
 
 // Each galaxy's community projects (gameplay/economy.md "Donations"), with provisional costs.
 // Funding one plays its thank-you line, changes the world at its site, counts toward achievements
-// and makes one ally for the finale; none gives combat power outside it.
+// and makes one ally, who joins the finale and visits Ada in the project's galaxy.
 export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityProject[]>>> = {
   1: [
     {
@@ -284,6 +284,10 @@ export const PROJECT_RELAYS: readonly Conversation[] = Object.entries(PROJECT_IN
       lines: [
         { speaker: "astra", text: `Message from ${name}.` },
         ...lines.map((text) => ({ speaker: "astra" as const, text })),
+        {
+          speaker: "astra",
+          text: "People remember who helped them, Ada. You might need friends later.",
+        },
         { mood: "happy", speaker: "ada", text: "Count me in!" },
       ],
       priority: "lore",

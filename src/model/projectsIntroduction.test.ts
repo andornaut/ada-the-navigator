@@ -162,7 +162,8 @@ describe("projects introduction", () => {
     expect(PROJECT_GALAXIES).toEqual(rows.map(([galaxy]) => galaxy).sort());
     expect(prose).toContain(
       'Astra speaks the whole relay: "Message from {name}.", then the character\'s lines below as ' +
-        'consecutive Astra lines, then Ada: "Count me in!" (happy).',
+        "consecutive Astra lines, then Astra's own: \"People remember who helped them, Ada. You " +
+        'might need friends later.", then Ada: "Count me in!" (happy).',
     );
     expect(prose).toContain(`"${STATION_KEEPER_COPY.projects}"`);
     expect(PROJECT_RELAYS).toHaveLength(rows.length);
@@ -171,6 +172,10 @@ describe("projects introduction", () => {
         lines: [
           { speaker: "astra", text: `Message from ${name}.` },
           ...lines.map((text) => ({ speaker: "astra", text })),
+          {
+            speaker: "astra",
+            text: "People remember who helped them, Ada. You might need friends later.",
+          },
           { mood: "happy", speaker: "ada", text: "Count me in!" },
         ],
         repeat: "never",
@@ -186,7 +191,7 @@ describe("projects introduction", () => {
     resolve(before, galaxy);
     const first = resumed(before);
     expect(
-      relayed(listen(first, 120, "projects:relay:1:3"), galaxy).map(({ mood, speaker, text }) => ({
+      relayed(listen(first, 120, "projects:relay:1:4"), galaxy).map(({ mood, speaker, text }) => ({
         mood,
         speaker,
         text,

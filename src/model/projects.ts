@@ -4,7 +4,8 @@ import type { GalaxyProgress } from "./types.ts";
 // Community projects (gameplay/economy.md "Donations"): once a galaxy's chapter is complete, its
 // stations offer its projects, which Ada funds by paying their remaining Stardust cost at once.
 // A funded project plays its thank-you line, changes the world at its site, counts
-// toward achievements and makes one ally for the finale. No project changes combat outside it.
+// toward achievements and makes one ally, who joins the finale and visits Ada in the
+// project's galaxy.
 
 type ProjectFunding = Pick<GalaxyProgress, "donated">;
 export type ProjectProgress = ProjectFunding & Pick<GalaxyProgress, "resolved" | "revealed">;
@@ -108,12 +109,12 @@ export function donate(
 /** The galaxy's funded projects, which count toward achievements. */
 export function fundedProjects(
   projects: readonly CommunityProject[],
-  progress: ProjectProgress,
+  progress: ProjectFunding,
 ): CommunityProject[] {
   return projects.filter((project) => projectFunded(project, progress));
 }
 
-/** The galaxy's allies for the Phantom finale: one per funded project. */
+/** The galaxy's allies: one per funded project. */
 export function projectAllies(
   projects: readonly CommunityProject[],
   progress: ProjectProgress,
