@@ -49,50 +49,46 @@ const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
   5: 3,
   6: 4,
 };
-/** A later galaxy's roster, the same in every region. */
+/** A galaxy's roster, the same in every region. */
 const everywhere = (ranges: Ranges): readonly Ranges[] => [ranges, ranges, ranges];
 const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
-  1: [
-    { fighter: [1, 2], swarm: [1, 3] },
-    { fighter: [1, 3], swarm: [1, 3] },
-    { fighter: [2, 3], swarm: [1, 3] },
-  ],
+  1: everywhere({ fighter: [1, 2], swarm: [2, 3] }),
   2: everywhere({
     capital: [1, 1],
-    fighter: [2, 4],
+    fighter: [3, 4],
     frigate: [1, 2],
-    interceptor: [1, 3],
+    interceptor: [2, 3],
     retaliator: [2, 3],
-    swarm: [2, 4],
+    swarm: [4, 5],
   }),
   3: everywhere({
-    fighter: [2, 3],
+    fighter: [1, 3],
     frigate: [1, 1],
     retaliator: [1, 1],
-    swarm: [2, 3],
+    swarm: [2, 4],
   }),
   4: everywhere({
     capital: [1, 1],
-    fighter: [2, 4],
+    fighter: [2, 3],
     frigate: [1, 1],
-    interceptor: [1, 1],
+    interceptor: [1, 2],
     retaliator: [1, 2],
-    swarm: [2, 3],
+    swarm: [3, 4],
   }),
   5: everywhere({
     capital: [1, 1],
     fighter: [2, 4],
     frigate: [1, 1],
-    interceptor: [1, 2],
-    retaliator: [1, 3],
-    swarm: [2, 4],
+    interceptor: [2, 2],
+    retaliator: [2, 2],
+    swarm: [3, 5],
   }),
   6: everywhere({
     capital: [1, 2],
-    fighter: [2, 4],
+    fighter: [3, 5],
     frigate: [1, 2],
-    interceptor: [2, 3],
-    swarm: [3, 4],
+    interceptor: [2, 4],
+    swarm: [4, 6],
   }),
 };
 const FLEXIBLE = ["fighter", "interceptor", "retaliator", "swarm"];

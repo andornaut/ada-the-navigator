@@ -19,6 +19,7 @@ import {
   type FireProfile,
   heavyLoadout,
   PHANTOM_FLAGSHIP_ID,
+  storyEncounterTable,
   type WeaponMounts,
 } from "./enemyCatalog.ts";
 import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enemySignatures.ts";
@@ -361,6 +362,20 @@ describe("approved enemy health and independent rewards", () => {
     for (const [galaxy, id, hp] of bosses) {
       expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);
     }
+  });
+
+  it("keeps the story fights' group sizes apart from the roster's", () => {
+    const sizes = (galaxy: 4 | 6) =>
+      Object.fromEntries(
+        storyEncounterTable(galaxy).map(({ archetype, groupSize }) => [archetype, groupSize]),
+      );
+    expect(sizes(4)).toMatchObject({ swarm: [2, 3] });
+    expect(sizes(6)).toMatchObject({
+      fighter: [2, 4],
+      frigate: [1, 2],
+      interceptor: [2, 3],
+      swarm: [3, 4],
+    });
   });
 
   it("retains the flagship's legacy 18 HP part fields", () => {

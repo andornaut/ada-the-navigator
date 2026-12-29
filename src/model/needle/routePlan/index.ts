@@ -1,6 +1,6 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-import { encounterTable, type EnemyArchetype } from "../../../data/enemyCatalog.ts";
+import { storyEncounterTable, type EnemyArchetype } from "../../../data/enemyCatalog.ts";
 import { NEEDLE } from "../../../data/needle.ts";
 import type { Vec } from "../../../data/types.ts";
 import { closestOnSegment } from "../../convex.ts";
@@ -21,7 +21,7 @@ interface NeedleExitSpawn {
 export function planNeedleExit(seed: number, center: Vec): readonly NeedleExitSpawn[] {
   const next = randomStream(seed, "needle:exit");
   const pack = rollEncounter(
-    encounterTable(4).filter((entry) => entry.archetype === "swarm"),
+    storyEncounterTable(4).filter((entry) => entry.archetype === "swarm"),
     next(),
     next(),
   );

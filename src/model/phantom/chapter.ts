@@ -3,7 +3,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { CapitalBossHud } from "../../data/capitalBosses.ts";
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
-import { encounterTable, type EnemyArchetype } from "../../data/enemyCatalog.ts";
+import { storyEncounterTable, type EnemyArchetype } from "../../data/enemyCatalog.ts";
 import { FIRST_STORY_DISTANCE } from "../../data/firstStoryPlace.ts";
 import {
   PHANTOM_COPY,
@@ -307,7 +307,7 @@ export function initPhantom(context: PhantomContext): void {
     }
     return;
   }
-  const fighter = encounterTable(6).find((entry) => entry.archetype === "fighter")!;
+  const fighter = storyEncounterTable(6).find((entry) => entry.archetype === "fighter")!;
   for (const settlement of settlements) {
     if (progress.broken.includes(settlement.id)) {
       continue;
@@ -531,7 +531,7 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
   let pending: PendingPhantomEncounter;
   if (state.wave < T.waves) {
     const wave = state.wave + 1;
-    const table = encounterTable(6).filter((entry) => entry.archetype !== "capital");
+    const table = storyEncounterTable(6).filter((entry) => entry.archetype !== "capital");
     const next = randomStream(context.flight.seed, `phantom:wave:${wave}`);
     for (let group = 0; group < T.encountersPerWave; group++) {
       const entry = rollEncounter(table, next(), next());

@@ -880,8 +880,17 @@ type's hull HP and weapons. A pair's escorts can follow the surviving heavy.
 Required guard support, hostile station defenders and Phantom platform drones
 draw their count from their escort type's range at the formation's location.
 Sunflower's ranges vary by region. Other platforms keep their single worker.
-Named bosses and the flagship use [Boss escorts](#boss-escorts). Story blockades keep
-their authored escorts.
+Named bosses and the flagship use [Boss escorts](#boss-escorts).
+
+#### Story groups
+
+The story's own fights draw from their galaxy's roster with group sizes of their own:
+
+| Fight                           | `swarm` | `fighter` | `interceptor` |
+| ------------------------------- | ------: | --------: | ------------: |
+| Needle's pack at the Eye's exit |     2–3 |         – |             – |
+| Phantom's blockades             |       – |       2–4 |             – |
+| Phantom's fleet battle          |     3–4 |       2–4 |           2–3 |
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable

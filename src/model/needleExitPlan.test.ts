@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { encounterTable } from "../data/enemyCatalog.ts";
+import { storyEncounterTable } from "../data/enemyCatalog.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -21,7 +21,7 @@ it("keeps authored swarm identities and ring geometry invariant under an anchor 
   const center = { x: 4000, y: -2000 };
   const before = { ...center };
   const plan = planNeedleExit(173, center);
-  const bounds = encounterTable(4).find((entry) => entry.archetype === "swarm")!.groupSize;
+  const bounds = storyEncounterTable(4).find((entry) => entry.archetype === "swarm")!.groupSize;
   expect(plan.length).toBeGreaterThanOrEqual(bounds[0]);
   expect(plan.length).toBeLessThanOrEqual(bounds[1]);
   expect(plan.every((actor) => actor.archetype === "swarm" && actor.packId === "needle:exit")).toBe(

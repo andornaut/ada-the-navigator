@@ -1,6 +1,6 @@
 import { isRecord } from "@andornaut/game-kit/runtime/json";
 
-import { encounterTable, STORY_FRIGATE_ESCORT_COUNT } from "../../../data/enemyCatalog.ts";
+import { storyEncounterTable, STORY_FRIGATE_ESCORT_COUNT } from "../../../data/enemyCatalog.ts";
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FLAGSHIP,
@@ -71,7 +71,7 @@ export function validPendingPhantomEncounter(
   ): boolean => {
     const first = actors.get(members[0] ?? "");
     const kind = archetype ?? first?.enemy?.archetype;
-    const entry = encounterTable(6).find(
+    const entry = storyEncounterTable(6).find(
       (entry) => entry.archetype === kind && entry.archetype !== "capital",
     );
     if (

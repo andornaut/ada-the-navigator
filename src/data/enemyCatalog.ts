@@ -725,43 +725,43 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     ],
     // Whirlpool
     2: [
-      { archetype: "swarm", groupSize: [2, 3], weight: 0.25 },
-      { archetype: "fighter", groupSize: [2, 3], weight: 0.3 },
+      { archetype: "swarm", groupSize: [2, 4], weight: 0.25 },
+      { archetype: "fighter", groupSize: [1, 3], weight: 0.3 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.109 },
     ],
     // Needle
     3: [
-      { archetype: "swarm", groupSize: [2, 3], weight: 0.2 },
-      { archetype: "fighter", groupSize: [2, 4], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [1, 1], weight: 0.25 },
+      { archetype: "swarm", groupSize: [3, 4], weight: 0.2 },
+      { archetype: "fighter", groupSize: [2, 3], weight: 0.25 },
+      { archetype: "interceptor", groupSize: [1, 2], weight: 0.25 },
       { archetype: "retaliator", groupSize: [1, 2], weight: 0.08 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.127 },
       ambientCapital(0.028),
     ],
     // Andromeda
     4: [
-      { archetype: "swarm", groupSize: [2, 4], weight: 0.2 },
+      { archetype: "swarm", groupSize: [3, 5], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.3 },
-      { archetype: "interceptor", groupSize: [1, 2], weight: 0.15 },
-      { archetype: "retaliator", groupSize: [1, 3], weight: 0.1 },
+      { archetype: "interceptor", groupSize: [2, 2], weight: 0.15 },
+      { archetype: "retaliator", groupSize: [2, 2], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.143 },
       ambientCapital(0.028),
     ],
     // Cartwheel
     5: [
-      { archetype: "swarm", groupSize: [2, 4], weight: 0.25 },
-      { archetype: "fighter", groupSize: [2, 4], weight: 0.4 },
-      { archetype: "interceptor", groupSize: [1, 3], weight: 0.12 },
+      { archetype: "swarm", groupSize: [4, 5], weight: 0.25 },
+      { archetype: "fighter", groupSize: [3, 4], weight: 0.4 },
+      { archetype: "interceptor", groupSize: [2, 3], weight: 0.12 },
       { archetype: "retaliator", groupSize: [2, 3], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.191 },
       ambientCapital(0.044),
     ],
     // Phantom: Archie's home guard flies no retaliators.
     6: [
-      { archetype: "swarm", groupSize: [3, 4], weight: 0.18 },
-      { archetype: "fighter", groupSize: [2, 4], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [2, 3], weight: 0.15 },
+      { archetype: "swarm", groupSize: [4, 6], weight: 0.18 },
+      { archetype: "fighter", groupSize: [3, 5], weight: 0.25 },
+      { archetype: "interceptor", groupSize: [2, 4], weight: 0.15 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.145 },
       ambientCapital(0.038, 2),
     ],
@@ -869,6 +869,22 @@ export function encounterRate(galaxy: GalaxyNumber): number {
  */
 export function encounterTable(galaxy: GalaxyNumber): readonly EncounterEntry[] {
   return byPosition(galaxyEncounters, galaxy);
+}
+
+/** Group sizes of the story's own fights, apart from the roster's (gameplay/ships.md "Story groups"). */
+const STORY_GROUP_SIZES: Readonly<
+  Record<4 | 6, Partial<Record<EnemyArchetype, EncounterEntry["groupSize"]>>>
+> = {
+  4: { swarm: [2, 3] },
+  6: { fighter: [2, 4], interceptor: [2, 3], swarm: [3, 4] },
+};
+
+/** Needle's or Phantom's roster with its story group sizes. */
+export function storyEncounterTable(galaxy: 4 | 6): readonly EncounterEntry[] {
+  return encounterTable(galaxy).map((entry) => ({
+    ...entry,
+    groupSize: STORY_GROUP_SIZES[galaxy][entry.archetype] ?? entry.groupSize,
+  }));
 }
 
 /** The small craft that may escort an ambient capital; a retaliator never does. */

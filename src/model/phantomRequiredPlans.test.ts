@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import {
-  encounterTable,
+  storyEncounterTable,
   type EnemyArchetype,
   enemyDefinition,
   STORY_FRIGATE_ESCORT_COUNT,
@@ -115,7 +115,8 @@ function fixture(kind: PendingPhantomEncounter["kind"]) {
     return ids;
   };
   let pending: PendingPhantomEncounter;
-  const fighters = encounterTable(6).find((entry) => entry.archetype === "fighter")!.groupSize[0];
+  const fighters = storyEncounterTable(6).find((entry) => entry.archetype === "fighter")!
+    .groupSize[0];
   if (kind === "blockades") {
     const blockades: Record<string, string[]> = {};
     for (const id of PHANTOM_DESTINATIONS) {
