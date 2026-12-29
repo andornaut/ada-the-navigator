@@ -1,49 +1,193 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { CLAIM_ALLY_COPY } from "../../data/capitalBosses.ts";
-import { SPEAKERS } from "../../data/conversations.ts";
+import {
+  ANDROMEDA_CONVERSATIONS,
+  ANDROMEDA_PIP_SEARCH_LINE,
+  ANDROMEDA_PIP_USE_LINES,
+  ANDROMEDA_SEARCH_LINES,
+} from "../../data/andromeda.ts";
+import {
+  CARTWHEEL_CLAIM_CUES,
+  CLAIM_ALLY_COPY,
+  SUNFLOWER_BOSS_CUES,
+  WHIRLPOOL_BOSS_CUES,
+} from "../../data/capitalBosses.ts";
+import {
+  contextualFlightQuips,
+  contextualFlightReaction,
+  FLIGHT_REACTION_EVENTS,
+  type FlightReaction,
+} from "../../data/contextualFlightQuips.ts";
+import {
+  type ConversationLine,
+  CONVERSATIONS,
+  INTERACTION_COPY,
+  type InteractionTopic,
+  MINER_CARRIER_LINES,
+  SPEAKERS,
+} from "../../data/conversations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
-import { ALLY_VISIT_COPY, PROJECT_FRIENDS, WHALE_VISIT_COPY } from "../../data/projectAllies.ts";
-import { PROJECT_RELAYS } from "../../data/projects.ts";
+import { SETTLER_GREETING } from "../../data/keepers.ts";
+import { LABELS } from "../../data/labels.ts";
+import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
+import { NEEDLE_COPY } from "../../data/needleCopy.ts";
+import { PHANTOM_COPY } from "../../data/phantom.ts";
+import { poiAmbientLine, poiApproachPool } from "../../data/poiDiscoveryLore.ts";
+import deck from "../../data/poiFlavourCopy.json" with { type: "json" };
+import { PROJECT_RELAYS, PROJECT_THANKS } from "../../data/projects.ts";
+import { REFUSAL_LINES } from "../../data/refusalLines.ts";
+import { MINING_HUB_NAME } from "../../data/stationCopy.ts";
 import { storyLeadPool } from "../../data/storyLeads.ts";
 import { BASE_VIEW, deviceLayout, NOTCH_VIEW } from "../../testing/deviceViews.ts";
-import { lineCount } from "../../testing/textMetrics.ts";
+import { lineCount, measure } from "../../testing/textMetrics.ts";
 import {
   CONVERSATION_BOX,
   conversationBoxRect,
   conversationSpeakerLayout,
 } from "../layout/conversationBox.ts";
+import { TEXT_BUTTON } from "../layout/core/controls.ts";
+import { SPACING, TYPE } from "../layout/core/tokens.ts";
+import {
+  dialogueChoiceWidth,
+  STORY_CHOICE_QUEST_ICON_SIZE,
+  STORY_PANEL,
+  storyPanelLayout,
+} from "../layout/storyPage.ts";
 
-it.each([BASE_VIEW, NOTCH_VIEW])(
-  "wraps Astra's leads and the allies' lines in two lines at most on $name",
-  (device) => {
-    const { insets, view } = deviceLayout(device);
+const VIEWS = [BASE_VIEW, NOTCH_VIEW];
+/** The width table has the straight apostrophe, and a control's name measures as its key. */
+const drawn = (text: string) =>
+  text
+    .replaceAll("\u2019", "'")
+    .replace(/\{station\}/gu, MINING_HUB_NAME)
+    .replace(/\{(\w+)\}/gu, "$1");
+
+type FlightLine = Pick<ConversationLine, "desktop" | "speaker" | "text">;
+/** Every authored line under a `text` key of the flight copy deck, with its speaker. */
+function deckLines(value: unknown): FlightLine[] {
+  if (typeof value !== "object" || value === null) {
+    return [];
+  }
+  return "text" in value && "speaker" in value
+    ? [value as FlightLine]
+    : Object.values(value).flatMap(deckLines);
+}
+const astra = (text: string): FlightLine => ({ speaker: "astra", text });
+const FLIGHT_LINES: readonly FlightLine[] = [
+  ...GALAXY_NUMBERS.flatMap((galaxy) => [
+    ...storyLeadPool(galaxy, false),
+    ...storyLeadPool(galaxy, true),
+    ...contextualFlightQuips(galaxy),
+    ...poiApproachPool(galaxy, "job"),
+    ...poiApproachPool(galaxy, "landmark"),
+    ...poiApproachPool(galaxy, "unknown"),
+    poiAmbientLine(galaxy, false),
+    poiAmbientLine(galaxy, true),
+    ...(Object.keys(FLIGHT_REACTION_EVENTS) as FlightReaction[]).map((event) =>
+      contextualFlightReaction(galaxy, event),
+    ),
+  ]).flatMap(({ lines }) => lines),
+  ...[...CONVERSATIONS, ...PROJECT_RELAYS, ...PROJECT_THANKS].flatMap(({ lines }) => lines),
+  ...deckLines(deck),
+  ...deckLines([
+    ANDROMEDA_PIP_SEARCH_LINE,
+    ANDROMEDA_PIP_USE_LINES,
+    ANDROMEDA_SEARCH_LINES,
+    CARTWHEEL_CLAIM_CUES,
+    CLAIM_ALLY_COPY,
+    SUNFLOWER_BOSS_CUES,
+    WHIRLPOOL_BOSS_CUES,
+  ]),
+  ...SETTLER_GREETING.map((text) => ({ speaker: "settler", text }) as FlightLine),
+  ...[
+    ...Object.values(REFUSAL_LINES).flat(),
+    LABELS.searchScanRetry,
+    LANDMARK_SCAN_COPY.outcomeLead,
+    LANDMARK_SCAN_COPY.outcomeRecoveredWreck,
+  ].map(astra),
+];
+
+interface CardCopy {
+  readonly labels: readonly string[];
+  readonly lines: readonly { readonly text: string }[];
+}
+const topicCopy = (topic: InteractionTopic): CardCopy[] => [
+  { labels: [topic.label], lines: topic.lines },
+  ...(topic.choices ?? []).flatMap(topicCopy),
+];
+const CARDS: readonly CardCopy[] = [
+  ...[...Object.values(INTERACTION_COPY), ...Object.values(NEEDLE_COPY)].flatMap(
+    ({ end, lines, topicExit, topics }) => [
+      { labels: topicExit ? [topicExit.label] : [], lines: end ? [...lines, end] : lines },
+      ...topics.flatMap(topicCopy),
+    ],
+  ),
+  ...Object.values(ANDROMEDA_CONVERSATIONS).map((copy) => {
+    const questions: readonly { readonly label: string; readonly text: string }[] =
+      "questions" in copy ? copy.questions : [];
+    return {
+      labels: questions.map(({ label }) => label),
+      lines: [...copy.lines, ...questions],
+    };
+  }),
+  ...Object.values(PHANTOM_COPY).map(({ lines, topicExit, topics = [] }) => ({
+    labels: [...(topicExit ? [topicExit.label] : []), ...topics.map(({ question }) => question)],
+    lines: [...lines, ...topics.flatMap((topic) => topic.lines)],
+  })),
+  {
+    labels: [],
+    lines: [
+      ...MINER_CARRIER_LINES,
+      ...[
+        LABELS.activityFamily,
+        LABELS.activityGrower,
+        LABELS.activityLoom,
+        LABELS.activityPip,
+        LABELS.activityPipChoice,
+        LABELS.activitySalvager,
+        LABELS.activityWorkshop,
+      ].map((text) => ({ text })),
+    ],
+  },
+];
+
+describe.each(VIEWS)("dialogue on $name", (device) => {
+  const { insets, view } = deviceLayout(device);
+  const inner = Math.floor(storyPanelLayout(insets, view).columns.width + 1e-3);
+
+  it("wraps every in-flight line in two lines at most", () => {
     const { width } = conversationBoxRect(insets, view);
     const { size, weight } = CONVERSATION_BOX.text;
-    const long = GALAXY_NUMBERS.flatMap((galaxy) => [
-      ...storyLeadPool(galaxy, false),
-      ...storyLeadPool(galaxy, true),
-    ])
-      .flatMap(({ lines }) => lines)
-      .concat(Object.values(CLAIM_ALLY_COPY).flat())
-      .concat(PROJECT_RELAYS.flatMap(({ lines }) => lines))
-      .concat(Object.values(PROJECT_FRIENDS).flatMap(({ meeting }) => meeting))
-      .concat(
-        [ALLY_VISIT_COPY, WHALE_VISIT_COPY]
-          .flatMap((copy) => [...copy.arrival, ...copy.farewell])
-          .flatMap(({ answer, line }) => [
-            { speaker: "ada", text: answer },
-            // Every speaker at a first meeting but Ada stands on the right.
-            { speaker: "whaleFamily", text: line },
-          ]),
-      )
-      .filter(({ speaker, text }) => {
-        const column = conversationSpeakerLayout(true, SPEAKERS[speaker].side, width).text.width;
-        return (
-          lineCount(text, size, weight >= 600 ? "bold" : "regular", () => column) >
-          CONVERSATION_BOX.lines
-        );
-      });
-    expect(long.map(({ text }) => text)).toEqual([]);
-  },
-);
+    const long = FLIGHT_LINES.flatMap(({ desktop, speaker, text }) => [
+      { speaker, text },
+      ...(desktop ? [{ speaker, text: desktop }] : []),
+    ]).filter(({ speaker, text }) => {
+      const column = conversationSpeakerLayout(true, SPEAKERS[speaker].side, width).text.width;
+      return (
+        lineCount(drawn(text), size, weight >= 600 ? "bold" : "regular", () => column) >
+        CONVERSATION_BOX.lines
+      );
+    });
+    expect([...new Set(long.map(({ text }) => text))]).toEqual([]);
+  });
+
+  it("wraps every conversation card line in two lines at most beside the portrait", () => {
+    const column = inner - STORY_PANEL.portrait.frame - SPACING.gap;
+    const long = CARDS.flatMap(({ lines }) => lines).filter(
+      ({ text }) => lineCount(drawn(text), TYPE.story.size, "regular", () => column) > 2,
+    );
+    expect([...new Set(long.map(({ text }) => text))]).toEqual([]);
+  });
+
+  it("keeps every conversation card choice on one line with its checkmark", () => {
+    const room =
+      dialogueChoiceWidth(inner, Infinity) -
+      2 * TEXT_BUTTON.inset -
+      SPACING.markGap -
+      STORY_CHOICE_QUEST_ICON_SIZE;
+    const long = CARDS.flatMap(({ labels }) => labels).filter(
+      (label) => measure(drawn(label), TEXT_BUTTON.label.size, "bold") > room,
+    );
+    expect(long).toEqual([]);
+  });
+});

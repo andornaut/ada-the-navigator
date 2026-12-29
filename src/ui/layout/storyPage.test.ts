@@ -197,7 +197,7 @@ const labels = {
   pickUpRock: CONTENT.labels.pickUpRock,
   previous: CONTENT.labels.previous,
 };
-const galaxies = [1, 2, 3] as const;
+const galaxies = [1, 2, 3, 4, 5, 6] as const;
 // Every page of Gameplay's copy, once: each chapter's opening and resolution, the first
 // launch's garden framing, the prologue, Ada's room, boarding and the jump home.
 const PAGES: readonly StoryPage[] = [
