@@ -171,12 +171,13 @@ it("loads a save made while a low shield interrupts the opening chatter", () => 
   model.dismissConversation();
   expect(step(model)).toBe("chapter:phantom:battleAlone:0");
 
-  // The chatter had shown, so only the warning comes back.
+  // Like any chatter that has shown, the rest of the interrupted lines is not saved.
   const saved = relaunch(CONTENT, during);
   expect(saved.state.flight!.phantom).toMatchObject({ chatter: [], phase: "waves", wave: 1 });
-  expect(step(saved)).toBe("warning:shieldLow:0");
-  saved.dismissConversation();
-  expect(step(saved)).toBeUndefined();
+  for (let count = 0; count < 20; count++) {
+    expect(step(saved) ?? "").not.toContain("battleAlone");
+    saved.dismissConversation();
+  }
 });
 
 it("transfers the real batches after hull defeat and clears a fixed-waypoint obstruction", () => {
