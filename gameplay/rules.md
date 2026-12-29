@@ -2862,8 +2862,7 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
 - Ambient enemy group anchors sit on the encounter lattice, one cell per
   [encounter spacing](ships.md#ambient-admission). Each time a cell loads, it rolls an unseeded draw to hold a group at the
   galaxy's [cell occupancy](ships.md#ambient-admission); each
-  occupied cell draws its kind with weights equal to the region's table
-  densities, so per-kind requests follow the table. Its anchor takes a seeded offset inside a box centred in the
+  occupied cell draws its kind by the galaxy's shares in the table below. Its anchor takes a seeded offset inside a box centred in the
   cell, as wide as the encounter spacing minus the
   [minimum group distance](ships.md#ambient-admission), so any two anchors keep
   that distance. Budgets and densities do not change with it. No member of the group is
@@ -2970,22 +2969,30 @@ Count individual rocks in a moving cluster toward that request.
 | 7         | Ordinary rocks per chunk at which every chunk uses the smallest variants  | Slot rocks           |
 | about 6.7 | Current maximum ordinary rocks per chunk                                  | Slot rocks           |
 
-Slot-rock, feature and enemy densities are mean counts per open 3x3-chunk area,
+Slot-rock and feature densities are mean counts per open 3x3-chunk area,
 one ninth per chunk. Each of these requests shrinks in a chunk by the share
 covered by the exclusion zones for that kind, measured on an 8x8 grid of
 sample points. An area's request is the sum of its nine chunks. Flight lanes
-are not exclusion zones and do not count as covered. Enemy columns count
-groups. Frigate and capital groups include their escorts. Ambient capitals
+are not exclusion zones and do not count as covered. Frigate and capital groups include their escorts. Ambient capitals
 appear in every region of every galaxy from Needle on; other capitals are
 authored placements.
 
 [Ambient admission](ships.md#ambient-admission) sets lattice spacing and cell
-occupancy. The table below sets feature requests and gives relative weights for
-choosing the enemy group kind after a successful occupancy roll. A type absent
-from a galaxy's roster has density 0; the remaining densities share its
-selection, and occupancy is unchanged. Distance from
-the galactic center in world units determines the region.
-Feature and enemy densities blend
+occupancy. An occupied cell draws its enemy group kind by the shares in the table
+below, which are the same everywhere in a galaxy. A dash marks a type absent from the
+galaxy's roster.
+
+| Galaxy    | `swarm` | `fighter` | `interceptor` | `retaliator` | `frigate` | `capital` |
+| --------- | ------: | --------: | ------------: | -----------: | --------: | --------: |
+| Sunflower |     60% |       40% |             – |            – |         – |         – |
+| Whirlpool |     42% |       40% |             – |           9% |        9% |         – |
+| Needle    |     32% |       32% |           20% |           6% |        8% |        2% |
+| Andromeda |     32% |       34% |           16% |           7% |        9% |        2% |
+| Cartwheel |     32% |       36% |           12% |           7% |       11% |        2% |
+| Phantom   |     34% |       34% |           18% |            – |       11% |        3% |
+
+The feature table sets each region's feature requests. Distance from
+the galactic center in world units determines the region. Feature densities blend
 linearly between the two regions' values across the blend zones in the table,
 and acceptance areas there are judged against the blended request.
 Group sizes switch at the region boundaries, as budgets and archetype limits do
@@ -2997,29 +3004,26 @@ in [Ships](ships.md#ambient-admission).
 | middle |            1 | 15000 to below 35000              | To outer across 34000–36000  |
 | outer  |            2 | from 35000                        |                              |
 
-Enemy group targets are interim until they are re-measured with the spacing
-radii.
-
-| Galaxy    | Region | Features | `swarm` | `fighter` | `interceptor` | `retaliator` | `frigate` | `capital` |
-| --------- | ------ | -------: | ------: | --------: | ------------: | -----------: | --------: | --------: |
-| Sunflower | inner  |     2.25 |   0.080 |     0.066 |             0 |            0 |         0 |         0 |
-|           | middle |     2.40 |   0.066 |     0.058 |             0 |            0 |         0 |         0 |
-|           | outer  |     2.25 |   0.058 |     0.051 |             0 |            0 |         0 |         0 |
-| Whirlpool | inner  |     1.95 |   0.044 |     0.053 |             0 |        0.018 |     0.019 |         0 |
-|           | middle |     1.80 |   0.044 |     0.053 |             0 |        0.018 |     0.019 |         0 |
-|           | outer  |     1.65 |   0.044 |     0.053 |             0 |        0.018 |     0.019 |         0 |
-| Needle    | inner  |     1.95 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |     0.006 |
-|           | middle |     2.10 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |     0.006 |
-|           | outer  |     2.10 |   0.043 |     0.053 |         0.053 |        0.017 |     0.028 |     0.006 |
-| Andromeda | inner  |     2.10 |   0.049 |     0.073 |         0.037 |        0.025 |     0.035 |     0.007 |
-|           | middle |     2.25 |   0.049 |     0.073 |         0.037 |        0.025 |     0.035 |     0.007 |
-|           | outer  |     2.10 |   0.047 |     0.071 |         0.035 |        0.024 |     0.034 |     0.007 |
-| Cartwheel | inner  |     2.10 |   0.069 |     0.111 |         0.033 |        0.028 |     0.053 |     0.012 |
-|           | middle |     2.10 |   0.069 |     0.111 |         0.033 |        0.028 |     0.053 |     0.012 |
-|           | outer  |     1.95 |   0.066 |     0.106 |         0.032 |        0.027 |     0.051 |     0.012 |
-| Phantom   | inner  |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |     0.017 |
-|           | middle |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |     0.017 |
-|           | outer  |     1.95 |   0.079 |     0.109 |         0.065 |            0 |     0.063 |     0.017 |
+| Galaxy    | Region | Features |
+| --------- | ------ | -------: |
+| Sunflower | inner  |     2.25 |
+|           | middle |     2.40 |
+|           | outer  |     2.25 |
+| Whirlpool | inner  |     1.95 |
+|           | middle |     1.80 |
+|           | outer  |     1.65 |
+| Needle    | inner  |     1.95 |
+|           | middle |     2.10 |
+|           | outer  |     2.10 |
+| Andromeda | inner  |     2.10 |
+|           | middle |     2.25 |
+|           | outer  |     2.10 |
+| Cartwheel | inner  |     2.10 |
+|           | middle |     2.10 |
+|           | outer  |     1.95 |
+| Phantom   | inner  |     2.10 |
+|           | middle |     2.10 |
+|           | outer  |     1.95 |
 
 A target passes when at least the pass share of sampled 3x3-chunk areas, over
 fixed seeds in the sparsest, the most varied and the densest region, deliver at

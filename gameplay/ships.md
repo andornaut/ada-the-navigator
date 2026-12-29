@@ -371,7 +371,8 @@ Heavies:
   fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
   nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
-- Roster weights are the weights each roll uses. Placed platforms have no
+- Roster weights choose the kinds of boss and capital escorts. Ambient groups use the
+  [group shares](rules.md#spawn-targets) instead. Placed platforms have no
   weight.
 
 ### Enemy aim
@@ -922,7 +923,7 @@ duplicate on revisit/Continue. A destroyed leader triggers the existing escort
 fallback. Capital formations and legacy compatibility remain
 unchanged. Existing required-guard assertions remain required.
 
-Ambient enemy group densities by galaxy and region are in
+Ambient enemy group shares by galaxy are in
 [Spawn targets](rules.md#spawn-targets). Each galaxy's encounter rate below sets
 its encounter spacing (the lattice pitch): the quiet distance, rounded up to
 whole chunks (at least the minimum chunk count in the table below), divided by
@@ -939,21 +940,19 @@ shortest wrapped center distance. Exploration history, quest intro distance and
 map progress do not choose difficulty, and existing enemies keep their
 composition when crossing.
 
-Composition weights blend linearly across the band below, centered on each
-boundary. Numeric budgets and archetype limits switch discretely at the
+The shares of ambient group kinds are the same in every region. Numeric budgets and archetype limits switch discretely at the
 boundaries; they do not interpolate. The fresh-chunk ledger continues to exclude
 standing, teleports and revisits for quest pacing.
 
-| Value                  | Setting                                                                  |
-| ---------------------- | ------------------------------------------------------------------------ |
-| Quiet distance         | 1800 world units                                                         |
-| Chunk size             | 512 world units                                                          |
-| Minimum chunk count    | 3                                                                        |
-| Occupancy factor       | 0.75                                                                     |
-| Inner region           | Below 15000 world units from the galactic center                         |
-| Middle region          | 15000 to below 35000 world units, straddling the 25000 charting circle   |
-| Outer region           | 35000 world units onward                                                 |
-| Composition blend band | 2000 world units centered on each boundary (14000–16000 and 34000–36000) |
+| Value               | Setting                                                                |
+| ------------------- | ---------------------------------------------------------------------- |
+| Quiet distance      | 1800 world units                                                       |
+| Chunk size          | 512 world units                                                        |
+| Minimum chunk count | 3                                                                      |
+| Occupancy factor    | 0.75                                                                   |
+| Inner region        | Below 15000 world units from the galactic center                       |
+| Middle region       | 15000 to below 35000 world units, straddling the 25000 charting circle |
+| Outer region        | 35000 world units onward                                               |
 
 Encounter values by galaxy:
 
@@ -986,10 +985,9 @@ groups keep their own behaviour.
 
 ## Sunflower roster
 
-Encounter location selects Sunflower's region. The table lists unblended base
-composition weights; transition bands mix those weights only. Groups shrink to
-the local budget as in [Ambient admission](#ambient-admission). Weights are relative among eligible groups; a type absent
-from a stage cannot spawn ambiently.
+Encounter location selects Sunflower's region. Groups shrink to
+the local budget as in [Ambient admission](#ambient-admission). The weights draw the Hammer's
+escorts; ambient groups use the galaxy's [group shares](rules.md#spawn-targets).
 
 | Region base distance (world units) | Archetype limit | Swarm group / weight | Fighter group / weight |
 | ---------------------------------: | --------------: | -------------------- | ---------------------- |
