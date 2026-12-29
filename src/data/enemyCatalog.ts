@@ -38,13 +38,7 @@ import {
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
-import {
-  BOSS_SCATTERSHOT_REACH,
-  definitionSpeed,
-  npcWeaponAt,
-  WEAPON_REACH,
-  weaponAt,
-} from "./weaponCatalog.ts";
+import { definitionSpeed, npcWeaponAt, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -64,8 +58,8 @@ export interface FireProfile {
   /** World units per second its projectiles fly; 0 for a weapon without projectile flight. */
   projectileSpeed: number;
   /**
-   * How far it hits, in world units from the muzzle (WEAPON_REACH.enemy, or BOSS_SCATTERSHOT_REACH);
-   * null for the charged lance and the mine layer, which have no fixed reach.
+   * How far it hits, in world units from the muzzle (WEAPON_REACH.enemy); null for the charged
+   * lance and the mine layer, which have no fixed reach.
    */
   reach: number | null;
   /** The weapon this profile fires (gameplay/ships.md "Enemy weapons"). */
@@ -1144,10 +1138,6 @@ export function mountedEnemyDefinition(
       ...fire,
       interval: enemyFireInterval(galaxy, fire),
     });
-    const withBossReach = (fire: FireProfile): FireProfile =>
-      (boss || flagship) && fire.weapon === "scattershot"
-        ? { ...fire, reach: BOSS_SCATTERSHOT_REACH }
-        : fire;
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {
       ...catalog,
@@ -1158,7 +1148,7 @@ export function mountedEnemyDefinition(
       fire: withCadence(catalog.fire),
       hardpoints: catalog.hardpoints.map((part) =>
         part.kind === "weapon"
-          ? { ...part, fire: withBossReach(withCadence(part.fire)), hp: hardpointHp }
+          ? { ...part, fire: withCadence(part.fire), hp: hardpointHp }
           : { ...part, hp: hardpointHp },
       ),
       hp:

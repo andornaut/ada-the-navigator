@@ -31,6 +31,15 @@ import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
 const ROUTE_POSITIONS: readonly RoutePosition[] = [1, 2, 3, 4, 5, 6];
 const GALAXY_NUMBERS: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
 
+const NAMED_CAPITALS: readonly string[] = [
+  SUNFLOWER_CAPITAL_BOSS.id,
+  WHIRLPOOL_CAPITAL_BOSS.id,
+  NEEDLE_CADENCE.id,
+  ANDROMEDA_REDACT.id,
+  CARTWHEEL_CLAIM.id,
+  PHANTOM_FLAGSHIP_ID,
+];
+
 const HEAVY_MOUNTS: Readonly<Record<"capital" | "frigate", WeaponMounts>> = {
   capital: enemyCatalog.capital.mounts,
   frigate: enemyCatalog.frigate.mounts,
@@ -278,18 +287,19 @@ describe("enemy shot speed, fire rate and reach", () => {
     }
   });
 
-  it("gives only a boss's Scattershots the longer reach", () => {
-    const reaches = (galaxy: GalaxyNumber, id: string) =>
-      new Set(
-        enemyDefinition(galaxy, "capital", id).hardpoints.flatMap((part) =>
-          part.kind === "weapon" && part.fire.weapon === "scattershot" ? [part.fire.reach] : [],
-        ),
-      );
-    expect(reaches(1, SUNFLOWER_CAPITAL_BOSS.id)).toEqual(new Set([250]));
-    expect(reaches(4, NEEDLE_CADENCE.id)).toEqual(new Set([250]));
-    expect(reaches(6, PHANTOM_FLAGSHIP_ID)).toEqual(new Set([250]));
+  it("gives every enemy's shared weapons, a boss's included, 1.25 times Ada's reach", () => {
+    const ids = { capital: ["ship:0", ...NAMED_CAPITALS], frigate: ["ship:0"] };
     for (const galaxy of GALAXY_NUMBERS) {
-      expect(reaches(galaxy, "ship:0")).toEqual(new Set([187.5]));
+      for (const [archetype, shipIds] of Object.entries(ids)) {
+        for (const id of shipIds) {
+          for (const part of enemyDefinition(galaxy, archetype as EnemyArchetype, id).hardpoints) {
+            if (part.kind === "weapon" && !enemyOnly(part.fire.weapon)) {
+              const reach = WEAPON_REACH.ada[part.fire.weapon] * 1.25;
+              expect(part.fire.reach, `${galaxy} ${id} ${part.id}`).toBe(reach);
+            }
+          }
+        }
+      }
     }
   });
 

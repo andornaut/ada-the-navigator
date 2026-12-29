@@ -63,8 +63,6 @@ const ADA_REACH = {
 } as const satisfies Readonly<Record<Weapon, number>>;
 /** An enemy's reach with every shared weapon, relative to Ada's. */
 const ENEMY_REACH_MULTIPLIER = 1.25;
-/** Every boss's Scattershot reach, in place of the enemy one, so it fires while the boss circles. */
-export const BOSS_SCATTERSHOT_REACH = 250;
 const enemyReach = (weapon: Weapon) => ADA_REACH[weapon] * ENEMY_REACH_MULTIPLIER;
 /**
  * Weapon reach in world units, from the true muzzle, the same in every direction and at every
