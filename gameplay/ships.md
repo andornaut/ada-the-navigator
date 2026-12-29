@@ -351,11 +351,11 @@ Heavies:
 | Position | `frigate` hull | Frigate weapons | `capital` hull | Capital weapons | Turret platform hull | Hostile station hull |
 | -------: | -------------: | --------------: | -------------: | --------------: | -------------------: | -------------------: |
 |        1 |             60 |               2 |            100 |               4 |                  100 |               Absent |
-|        2 |             65 |               2 |            120 |               4 |                  100 |               Absent |
-|        3 |             70 |               3 |            140 |               6 |                  120 |               Absent |
-|        4 |             75 |               3 |            160 |               6 |                  120 |                  200 |
-|        5 |             80 |               4 |            180 |               6 |                  140 |                  225 |
-|        6 |             85 |               4 |            200 |               6 |                  140 |                  250 |
+|        2 |             65 |               2 |            115 |               4 |                  100 |               Absent |
+|        3 |             70 |               3 |            130 |               6 |                  120 |               Absent |
+|        4 |             75 |               3 |            145 |               6 |                  120 |                  200 |
+|        5 |             80 |               4 |            160 |               6 |                  140 |                  225 |
+|        6 |             85 |               4 |            175 |               6 |                  140 |                  250 |
 
 - Small-craft columns are hull HP. Group sizes are each roster's exact
   ranges, with no route-position bonus. Aim is the galaxy's enemy aiming skill and Volley error the
