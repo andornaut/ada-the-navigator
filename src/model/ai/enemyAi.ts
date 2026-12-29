@@ -2096,14 +2096,19 @@ export function stepEnemy(
         : canFire) && covers(origin, part.fire);
     return [{ armed, origin, part }];
   });
-  const primaryArmed = canFire && covers(state.position, definition.fire);
-  const secondCovers = second !== undefined && canFire && covers(state.position, second);
+  const primaryCovers = covers(state.position, definition.fire);
+  const primaryArmed = canFire && primaryCovers;
+  const secondCovers = second !== undefined && covers(state.position, second);
+  const secondArmed =
+    canFire &&
+    secondCovers &&
+    (second.projectile !== "beam" || withinNoseArc(NOSE_BEAM.arcRadians, next.facing, aim));
   let primaryCooldown = state.primaryCooldown;
   let secondCooldown = state.secondCooldown ?? 0;
   // Phases start at the first step any gun of a ship with several may fire.
   if (
     !state.firePhasesInitialized &&
-    (mounts.some(({ armed }) => armed) || (second && (primaryArmed || secondCovers)))
+    (mounts.some(({ armed }) => armed) || (second && (primaryArmed || secondArmed)))
   ) {
     // A legacy active clock or burst resumes as saved rather than receiving a second phase.
     const resumed =
@@ -2239,28 +2244,46 @@ export function stepEnemy(
     ? { ...next.facing }
     : track(state.position, state.aim, definition.fire, nextVolley(null, state.primaryCooldown));
   const hullAim = next.aim ?? { x: 0, y: 0 };
+  // Two hull guns share one clock, which runs while Ada is in reach of either. A gun due before
+  // its nose is on her holds that clock, so the two keep their spacing and never catch up together.
+  const due = (cooldown: number): boolean => Math.max(fireDelay, cooldown) < context.dt;
+  const waiting =
+    second !== undefined &&
+    ((primaryCovers && !primaryArmed && due(primaryCooldown)) ||
+      (secondCovers && !secondArmed && due(secondCooldown)));
+  const hullClockRuns =
+    second !== undefined &&
+    next.firePhasesInitialized === true &&
+    engagedFire &&
+    !waiting &&
+    (primaryCovers || secondCovers);
+  const primaryFires = primaryArmed && (!waiting || due(primaryCooldown));
   next.primaryCooldown = definition.hardpoints.length
     ? 0
-    : cycle(primaryArmed, definition.fire, state.position, hullAim, null, primaryCooldown).cooldown;
-  // A second forward weapon fires along the facing on its own clock.
+    : cycle(
+        primaryFires,
+        definition.fire,
+        state.position,
+        hullAim,
+        null,
+        primaryCooldown,
+        0,
+        undefined,
+        primaryFires || hullClockRuns,
+      ).cooldown;
   if (second) {
-    const armed =
-      secondCovers &&
-      (second.projectile !== "beam" || withinNoseArc(NOSE_BEAM.arcRadians, next.facing, aim));
-    // A beam's clock runs on while the nose settles on Ada, and it waits, once due, until then.
-    next.secondCooldown =
-      secondCovers && !armed
-        ? Math.max(0, secondCooldown - context.dt)
-        : cycle(
-            armed,
-            second,
-            state.position,
-            hullAim,
-            null,
-            secondCooldown,
-            0,
-            definition.secondPort,
-          ).cooldown;
+    const secondFires = secondArmed && (!waiting || due(secondCooldown));
+    next.secondCooldown = cycle(
+      secondFires,
+      second,
+      state.position,
+      hullAim,
+      null,
+      secondCooldown,
+      0,
+      definition.secondPort,
+      secondFires || hullClockRuns,
+    ).cooldown;
   }
   /**
    * Whether any gun with this interval may fire. Such guns share a clock that runs while one of

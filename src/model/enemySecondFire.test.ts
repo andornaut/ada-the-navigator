@@ -105,13 +105,18 @@ it.each(["interceptor", "retaliator"] as const)(
   },
 );
 
-it("pauses both of the retaliator's clocks while neither gun can fire, and keeps saved ones", () => {
+it("pauses both of the retaliator's clocks while a gun waits or Ada is out of reach", () => {
   const { state } = fly(1.3, engaged());
-  const away = { ...state, facing: { x: -1, y: 0 } };
-  const paused = stepEnemy(definition, { ...context(away), dt: 0.001 }, away);
-  expect(paused.fire).toEqual([]);
-  expect(paused.state.primaryCooldown).toBe(state.primaryCooldown);
-  expect(paused.state.secondCooldown).toBe(state.secondCooldown);
+  const reach = Math.max(definition.fire.reach!, definition.secondFire!.reach!);
+  const beyond = { ...state, position: { x: -reach - 50, y: 0 } };
+  // Its nose off her, the due Multi-Laser waits, and the Rapid Missile's clock with it.
+  const due = { ...state, facing: { x: -1, y: 0 }, secondCooldown: 0 };
+  for (const held of [beyond, due]) {
+    const paused = stepEnemy(definition, { ...context(held), dt: 0.001 }, held);
+    expect(paused.fire).toEqual([]);
+    expect(paused.state.primaryCooldown).toBe(held.primaryCooldown);
+    expect(paused.state.secondCooldown).toBe(held.secondCooldown);
+  }
   // A save from before the shared rule holds running clocks without phases.
   const saved = { ...engaged(), primaryCooldown: 0.4, secondCooldown: 0.2 };
   const resumed = stepEnemy(definition, context(saved), saved).state;

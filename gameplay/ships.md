@@ -490,6 +490,10 @@ retaliator and interceptor with their two hull weapons.
 - **Pauses:** a group's clocks and burst positions run while any of its guns can fire, and
   pause together when none can. A gun that cannot fire on its turn skips that turn, so
   the spacing holds for the whole fight.
+- **Two hull weapons:** the retaliator's and interceptor's two guns share one clock,
+  which runs while Ada is in reach of either and pauses otherwise. A gun due while the
+  nose is off her waits for it, and the other gun's clock waits too, so they never
+  catch up together.
 - **Coincidence:** groups with different intervals can sometimes fire together.
 - **Saves:** clocks and burst state persist.
 
@@ -581,8 +585,7 @@ tiers; extra fan bolts do not add mounts.
 
 The interceptor has a steady Laser and an occasional Phaser, which
 [take turns](#enemy-weapons) as any ship's guns do. The Laser keeps firing while the
-Phaser aims and fires. The Phaser's clock runs while its nose settles on Ada, and a due
-Phaser waits until the nose is on her.
+Phaser aims and fires.
 
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
 line along its facing, for the aim line time in the table below, before the beam
