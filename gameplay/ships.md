@@ -502,45 +502,53 @@ for these, so a change to Ada's changes theirs too; allies apply their own damag
 multiplier and [fire rate share](#finale-allies). One shot speed multiplier covers every enemy and ally shot from
 these weapons.
 
+No enemy carries more than three of one weapon type or more than four weapon types.
+Both limits count the whole ship, with its front guns.
+
 Weapon signature by archetype:
 
-| Archetype       | Weapon signature                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| `swarm`         | Laser                                                                                                   |
-| `fighter`       | Multi-Laser                                                                                             |
-| `interceptor`   | Laser and Phaser, both along the facing                                                                 |
-| `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                    |
-| `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                     |
-| `capital`       | One Charged Lance or Mine Layer, two Scattershot, remaining turrets Laser; two fixed front Multi-Lasers |
-| `platform`      | Multi-Laser or Rapid Missile variant, on every active mount                                             |
-| Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                          |
+| Archetype       | Weapon signature                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `swarm`         | Laser                                                                                                       |
+| `fighter`       | Multi-Laser                                                                                                 |
+| `interceptor`   | Laser and Phaser, both along the facing                                                                     |
+| `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                        |
+| `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                         |
+| `capital`       | One Charged Lance or Mine Layer, other turrets by position in the table below; two fixed front Multi-Lasers |
+| `platform`      | Multi-Laser or Rapid Missile variant, on every active mount                                                 |
+| Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                              |
 
 An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4.
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
-Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
-profile keeps two Scattershot turrets and fills its remaining turret slots with
-Lasers. The profile stream is keyed by route position and ship ID. On an ordinary
+Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. The profile stream is keyed by route position and ship ID. On an ordinary
 capital, Scattershot turrets take the front-most free turret mounts, so they cover
 Ada when she closes head-on. Between equally forward mounts, a Scattershot takes the
 side opposite the other Scattershot. Bosses carry theirs at the back, against an Ada
 who follows them: Hammer and Crossbow on the rear pair, the flagship on the stern
-pair.
+pair. Broad Wing is the exception, with its Scattershots on the front pair.
+
+An ordinary capital's other turrets:
+
+| Position | Scattershot | Laser | Multi-Laser |
+| -------- | ----------: | ----: | ----------: |
+| 1 and 2  |           2 |     1 |           0 |
+| 3 and 4  |           2 |     3 |           0 |
+| 5 and 6  |           3 |     3 |           1 |
 
 Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 (hull HP column below), in the [boss order](#boss-order). Archie's flagship keeps its own hull. Named bosses use
-these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
-four-type limit counts the whole ship, including the front guns. Crossbow has five
+these fixed turret loadouts in addition to two fixed front Multi-Lasers. Crossbow has five
 turrets, one fewer than its galaxy's capital weapon count; its unused mount is a
 capped plate.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                               |
-| ------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
-| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile       |
-| Manta Dreadnought         | 180                                               | 1 Charged Lance, 1 Rapid Missile, 2 Multi-Laser       |
-| Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot              |
-| Broad Wing                | 240                                               | 2 Phaser, 4 Multi-Laser                               |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 2 Multi-Laser, 1 Heavy Missile |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 4 Multi-Laser, 2 Scattershot         |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                        |
+| ------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile                |
+| Manta Dreadnought         | 180                                               | 2 Charged Lance, 1 Rapid Missile, 1 Multi-Laser                |
+| Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot                       |
+| Broad Wing                | 240                                               | 2 Phaser, 2 Scattershot, 1 Rapid Missile, 1 Multi-Laser        |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 1 Multi-Laser, 2 Heavy Missile          |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 3 Rapid Missile, 2 Scattershot, 1 Multi-Laser |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
