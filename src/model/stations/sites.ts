@@ -138,15 +138,38 @@ export function stationInCell(
 export function namesStation(catalog: EconomyCatalog, galaxy: GalaxyNumber, id: string): boolean {
   return worldNamesStation({}, catalog, galaxy, id);
 }
-/** A saved station ID may refer to the current chart or a retained earlier discovery. */
+/** Whether a saved station id names a station of the current chart. */
 export function namesSavedStation(
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   id: string,
 ): boolean {
+  return worldNamesStation({ worldSide: GALAXY_SIDE }, catalog, galaxy, id);
+}
+
+/**
+ * Whether an id names a cell of the full station layout, whether or not the galaxy's density puts
+ * a station there.
+ */
+export function namesLayoutStation(
+  catalog: EconomyCatalog,
+  galaxy: GalaxyNumber,
+  id: string,
+): boolean {
+  return namesSavedStation(catalog, galaxy, id) || layoutStation(catalog, galaxy, id) !== null;
+}
+/**
+ * The full layout's station by id, at the place it has when the density keeps it. An id past the
+ * current chart's cells takes its place in an unbounded one.
+ */
+export function layoutStation(
+  catalog: EconomyCatalog,
+  galaxy: GalaxyNumber,
+  id: string,
+): StationSite | null {
   return (
-    namesStation(catalog, galaxy, id) ||
-    worldNamesStation({ worldSide: GALAXY_SIDE }, catalog, galaxy, id)
+    primaryStationById({ worldSide: GALAXY_SIDE }, catalog, galaxy, id) ??
+    primaryStationById({}, catalog, galaxy, id)
   );
 }
 

@@ -1,7 +1,12 @@
 import { isRecord } from "@andornaut/game-kit/runtime/json";
 
+import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
+import type { GalaxyNumber } from "../data/types.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
+import { worldNearestSettlerStation } from "../model/andromeda/places/index.ts";
+import { layoutStation, namesSavedStation } from "../model/stations/index.ts";
 
 const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;
 
@@ -31,14 +36,69 @@ function dropRetiredStock(value: Record<string, unknown>): void {
 }
 
 /**
- * Drops each saved id of the retired additional station layer, which no longer exists, with the
- * records that only that station keys (gameplay/economy.md "Stations"). Other unknown ids still
- * reject the save.
+ * Whether a saved id names a station that no longer stands: one of the former additional layer, or
+ * a cell of the station layout that the galaxy's density leaves empty.
+ */
+function retiredStation(galaxy: unknown, id: unknown): boolean {
+  if (typeof id !== "string") {
+    return false;
+  }
+  const known = GALAXY_NUMBERS.find((number) => number === galaxy);
+  return (
+    RETIRED_STATION_ID.test(id) ||
+    (known !== undefined &&
+      layoutStation(ECONOMY, known, id) !== null &&
+      !namesSavedStation(ECONOMY, known, id))
+  );
+}
+
+/** Moves Wick's step, and the trip planned from it, to the station nearest the one that is gone. */
+function rehomeWick(andromeda: Record<string, unknown>): void {
+  const { courierAmbush, station } = andromeda;
+  const galaxy: GalaxyNumber = 5;
+  if (!retiredStation(galaxy, station)) {
+    return;
+  }
+  const from = layoutStation(ECONOMY, galaxy, String(station)) ?? { x: 0, y: 0 };
+  const { id } = worldNearestSettlerStation({ worldSide: GALAXY_SIDE }, ECONOMY, from);
+  andromeda.station = id;
+  if (isRecord(courierAmbush) && courierAmbush.station === station) {
+    courierAmbush.station = id;
+  }
+}
+
+/** Drops the flight's references to stations that no longer stand. */
+function dropRetiredFlightStations(flight: Record<string, unknown>): void {
+  const retired = (id: unknown) => retiredStation(flight.galaxy, id);
+  if (Array.isArray(flight.objects)) {
+    flight.objects = flight.objects.filter(
+      (object) => !(isRecord(object) && object.kind === "station" && retired(object.id)),
+    );
+  }
+  const notables =
+    isRecord(flight.world) && isRecord(flight.world.notables) ? flight.world.notables : undefined;
+  for (const id of Object.keys(notables ?? {}).filter((key) => retired(key))) {
+    delete notables![id];
+  }
+  if (isRecord(flight.stationWelcome) && retired(flight.stationWelcome.station)) {
+    delete flight.stationWelcome;
+  }
+  const { track } = flight;
+  if (isRecord(track) && (retired(track.id) || retired(track.station))) {
+    delete flight.track;
+  }
+}
+
+/**
+ * Drops each saved id of a station that no longer stands, with the records that only that station
+ * keys (gameplay/economy.md "Stations"). A held task from or to it ends without a penalty. The
+ * lifetime count of docked stations keeps it. Other unknown ids still reject the save.
  */
 function dropRetiredStations(value: Record<string, unknown>): void {
-  const retired = (id: unknown) => typeof id === "string" && RETIRED_STATION_ID.test(id);
   const progress = value.progress as Record<string, unknown>;
+  const flight = isRecord(value.flight) ? value.flight : undefined;
   for (const galaxy of GALAXY_NUMBERS) {
+    const retired = (id: unknown) => retiredStation(galaxy, id);
     const p = progress[galaxy];
     if (!isRecord(p)) {
       continue;
@@ -46,14 +106,15 @@ function dropRetiredStations(value: Record<string, unknown>): void {
     if (Array.isArray(p.stations)) {
       p.stations = p.stations.filter((id) => !retired(id));
     }
-    if (isRecord(p.greetings)) {
-      for (const id of Object.keys(p.greetings).filter((key) => retired(key))) {
-        delete p.greetings[id];
+    for (const visits of [p.greetings, p.talks]) {
+      if (isRecord(visits)) {
+        for (const id of Object.keys(visits).filter((key) => retired(key))) {
+          delete visits[id];
+        }
       }
     }
-    if (isRecord(p.andromeda) && retired(p.andromeda.station)) {
-      delete p.andromeda.station;
-      delete p.andromeda.courierAmbush;
+    if (galaxy === 5 && isRecord(p.andromeda)) {
+      rehomeWick(p.andromeda);
     }
     const boards =
       isRecord(value.jobs) && isRecord(value.jobs.boards) ? value.jobs.boards : undefined;
@@ -75,6 +136,10 @@ function dropRetiredStations(value: Record<string, unknown>): void {
       (retired(task.station) || (isRecord(task.target) && retired(task.target.id)))
     ) {
       delete (value.tasks as Record<string, unknown>)[galaxy];
+      // A towed craft belongs to its rescue job.
+      if (flight?.galaxy === galaxy) {
+        delete flight.tow;
+      }
     }
   }
   const restock = isRecord(value.stationRestock) ? value.stationRestock.stations : undefined;
@@ -82,7 +147,7 @@ function dropRetiredStations(value: Record<string, unknown>): void {
     for (const key of Object.keys(restock)) {
       try {
         const identity: unknown = JSON.parse(key);
-        if (Array.isArray(identity) && retired(identity[1])) {
+        if (Array.isArray(identity) && retiredStation(identity[0], identity[1])) {
           delete restock[key];
         }
       } catch {
@@ -90,21 +155,11 @@ function dropRetiredStations(value: Record<string, unknown>): void {
       }
     }
   }
-  if (retired(value.docked)) {
-    value.docked = null;
-  }
-  const flight = value.flight;
-  if (isRecord(flight)) {
-    if (Array.isArray(flight.objects)) {
-      flight.objects = flight.objects.filter(
-        (object) => !(isRecord(object) && object.kind === "station" && retired(object.id)),
-      );
+  if (flight) {
+    if (retiredStation(flight.galaxy, value.docked)) {
+      value.docked = null;
     }
-    const notables =
-      isRecord(flight.world) && isRecord(flight.world.notables) ? flight.world.notables : undefined;
-    for (const id of Object.keys(notables ?? {}).filter((key) => retired(key))) {
-      delete notables![id];
-    }
+    dropRetiredFlightStations(flight);
   }
 }
 

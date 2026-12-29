@@ -8,7 +8,7 @@ import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
-import { stationsNear } from "./stations/index.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { HeldJob } from "./types.ts";
 
 function model() {
@@ -72,7 +72,10 @@ describe("current quest tracking", () => {
     const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     game.state.prologueSeen = true;
     game.startGalaxy(1);
-    const station = stationsNear(ECONOMY, 1, 12000, { x: 0, y: 0 })[0]!;
+    const station = worldStationsNear(flightStationContext(game.state.flight!), ECONOMY, 1, 12000, {
+      x: 0,
+      y: 0,
+    })[0]!;
     game.state.tasks[1] = {
       ...delivery(),
       station: station.id,

@@ -13,7 +13,12 @@ import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { ambientPackId, packMemberId } from "./geography.ts";
 import { landmarkSites } from "./landmarks.ts";
-import { stationsNear } from "./stations/index.ts";
+import {
+  flightStationContext,
+  type StationSite,
+  stationsNear,
+  worldStationsNear,
+} from "./stations/index.ts";
 import type { FlightState, GameState, PickupRelease, SpaceObject } from "./types.ts";
 import { shipTuning } from "./upgrades.ts";
 
@@ -872,7 +877,13 @@ describe("delivery save boundary", () => {
     model.state.unlocked = [1, 2, 3];
     model.startGalaxy(3);
     model.state.dialogue = null;
-    const station = stationsNear(ECONOMY, 3, 40_000, { x: 0, y: 0 })[0]!;
+    const [station, other] = worldStationsNear(
+      flightStationContext(model.state.flight!),
+      ECONOMY,
+      3,
+      40_000,
+      { x: 0, y: 0 },
+    ) as [StationSite, StationSite];
     const job = (id: string, target: string) => ({
       id,
       item: "song shells",
@@ -883,7 +894,6 @@ describe("delivery save boundary", () => {
       type: "delivery" as const,
     });
     const saved = JSON.parse(model.save()) as GameState;
-    const other = stationsNear(ECONOMY, 3, 40_000, { x: 0, y: 0 })[1]!;
     // A delivery to a station loads as it was.
     const kept = structuredClone(saved);
     kept.tasks[3] = { ...job("job:7", other.id), carrying: true, kind: "job" };

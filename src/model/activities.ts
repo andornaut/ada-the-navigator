@@ -7,7 +7,7 @@ import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { drawReward, inRewardRange } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { settlementById, stationById, type StationSite } from "./stations/index.ts";
+import { namesSavedStation, settlementById, type StationSite } from "./stations/index.ts";
 import type {
   CourierApproach,
   GalaxyProgress,
@@ -333,7 +333,7 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
     validActivityReward(galaxy, activity, value) &&
     (activity.id === "supplyRun"
       ? vector(value.target) &&
-        stationById(ECONOMY, galaxy, String((value.target as JobTarget).id)) !== null
+        namesSavedStation(ECONOMY, galaxy, String((value.target as JobTarget).id))
       : activity.id === "courierRun"
         ? vector(value.target) &&
           typeof (value.target as JobTarget).id === "string" &&

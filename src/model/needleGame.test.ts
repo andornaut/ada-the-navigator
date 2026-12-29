@@ -25,7 +25,7 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "./needle/activity/index.ts";
 import { inNeedleChannel, needleCourses, type NeedleGate } from "./needle/index.ts";
 import { NEEDLE_CADENCE, needleTrackedObjective } from "./needle/runtime/index.ts";
-import { stationsNear } from "./stations/index.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import {
   flightWorldContext,
   worldDelta,
@@ -899,7 +899,13 @@ describe("mounted Needle interactions", () => {
     delete saved.progress[1]!.needle;
     (saved.progress[4]!.needle as { eyeLit: number }).eyeLit = 9;
     expect(restoreSave(saved)).toBeNull();
-    const station = stationsNear(ECONOMY, 4, 40000, model.state.flight!.player)[0]!;
+    const station = worldStationsNear(
+      flightStationContext(model.state.flight!),
+      ECONOMY,
+      4,
+      40000,
+      model.state.flight!.player,
+    )[0]!;
     ensureStation(CONTENT, station.id, model.state.flight!);
     visit(model, station.id);
     expect(model.contextAction).toBe("dock");
