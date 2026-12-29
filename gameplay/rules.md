@@ -1709,10 +1709,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     decreases per level. Dots do not apply
     damage over time.
   - Phaser: a long-range hitscan beam that reaches its full weapon reach
-    through ships, obstacles and mines. Each eligible
-    object it intersects takes one hit at full damage, with its own fixed
-    contact effect. Each enemy takes one hull hit at its first eligible contact.
-    An armed mine in the beam pops.
+    through ships, obstacles and mines. The beam stays for the beam time in the
+    combat table below and hits for all of it: whatever touches the drawn line in
+    that time is hit, also a target that moves into it after the shot. Each eligible
+    object takes one hit per beam at full damage, at its first eligible contact, with
+    its own fixed contact effect. An armed mine in the beam pops.
     The beam fires once per fire interval, and levels increase its damage and fire rate.
     Normal target eligibility and protection still apply.
 
@@ -1780,10 +1781,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Mine layer        | Contact with a laid mine |
 
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
-  measured from there. Throughout Ada's Phaser flash, draw the beam from her
-  ship's current nose to the original hit or miss endpoint, including across the
-  world seam. An enemy's visible Phaser beam follows its firing muzzle and
-  current aim at its fire-time length. Enemy shots leave from the drawn muzzle of the gun's
+  measured from there. For its whole beam time, Ada's Phaser beam runs from her
+  ship's current nose to its fire-time endpoint, including across the
+  world seam. An enemy's Phaser beam runs from its current firing muzzle along the
+  heading of its aim line, at its fire-time length. The line that hits is always the
+  line drawn. Enemy shots leave from the drawn muzzle of the gun's
   current aim frame wherever the art defines muzzles, and from the model's fire
   origin otherwise; shot direction always follows the continuous aim. A
   forward-gun ship's aim (swarm, fighter, interceptor and retaliator) is its hull
@@ -2030,19 +2032,20 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Separating or placement contacts
   only push ships apart. Enemy-to-enemy avoidance and separation deal no damage.
 
-  | Value                                                         | Setting                                                                                               | Used by              |
-  | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------- |
-  | 1                                                             | Shield damage per scenery bump (asteroids, debris, traveling debris)                                  | Scenery bumps        |
-  | 0.5 seconds                                                   | Minimum time between scenery bumps                                                                    | Scenery bumps        |
-  | 2 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                                       | Closing hull impacts |
-  | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                                       | Closing hull impacts |
-  | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                                   | Enemy hull recovery  |
-  | 0.75 times                                                    | Shot speed multiplier: shared-weapon projectile speed relative to Ada's at the shooter's weapon level | Enemy and ally shots |
-  | 1.25 times                                                    | Enemy reach multiplier: enemy reach relative to Ada's for the same shared weapon                      | Enemy shots          |
-  | 250                                                           | Boss Scattershot reach, world units, for named bosses and Archie's flagship                           | Enemy shots          |
-  | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                                | Battle and danger    |
-  | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup         |
-  | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup         |
+  | Value                                                         | Setting                                                                                               | Used by                 |
+  | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------- |
+  | 1                                                             | Shield damage per scenery bump (asteroids, debris, traveling debris)                                  | Scenery bumps           |
+  | 0.5 seconds                                                   | Minimum time between scenery bumps                                                                    | Scenery bumps           |
+  | 2 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                                       | Closing hull impacts    |
+  | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                                       | Closing hull impacts    |
+  | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                                   | Enemy hull recovery     |
+  | 0.75 times                                                    | Shot speed multiplier: shared-weapon projectile speed relative to Ada's at the shooter's weapon level | Enemy and ally shots    |
+  | 0.3 s                                                         | Phaser beam time: how long a fired beam shows and hits                                                | Ada's and enemy Phasers |
+  | 1.25 times                                                    | Enemy reach multiplier: enemy reach relative to Ada's for the same shared weapon                      | Enemy shots             |
+  | 250                                                           | Boss Scattershot reach, world units, for named bosses and Archie's flagship                           | Enemy shots             |
+  | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                                | Battle and danger       |
+  | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup            |
+  | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup            |
 
 - No encounter is placed within the calm radius ([Ranges](#ranges)) of a flight's
   start or any quantum jump arrival, Travel included, so every launch begins calm.

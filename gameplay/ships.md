@@ -552,7 +552,9 @@ aims and fires.
 
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
 line along its facing, for the aim line time in the table below, before the beam
-fires along it. The aim line stays where it started, so Ada can move off it. The
+fires along it. The aim line and the beam start at the ship's current muzzle and keep
+the heading the aim line started with. Neither turns toward Ada, so she can move off
+the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
 | Enemy weapon  | Notes                                                                                                         |
@@ -562,7 +564,7 @@ fighter's Multi-Laser fan is centred on its facing.
 | Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                        |
 | Heavy Missile | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
 | Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                             |
-| Phaser        | 0.4 s fixed aim line along the facing before firing                                                           |
+| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)              |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
@@ -593,9 +595,9 @@ these values:
   fires along it and stops at the first obstacle.
 
 The Charged Lance tell and beam stop at the first obstacle. The enemy
-Phaser's fixed aim line and beam extend through objects to full range. Its
-shot can hit Ada once and preserves the existing no-friendly-fire and
-protection rules. The ring burst has no warning; its emission shows only
+Phaser's aim line and beam extend through objects to full range. Its beam hits
+for its whole beam time, so Ada can also fly into it after it fires. Each beam can
+hit her once and preserves the existing no-friendly-fire and protection rules. The ring burst has no warning; its emission shows only
 as it fires.
 
 ### Heavy hull and defeat
@@ -1547,7 +1549,7 @@ Catch-up shots have explicit delays; advance each new projectile for only
 `dt - delay`, or schedule it at that offset. Fixed small slices bound work and
 integration error. There is no spawn warning; Astra's drone-arrival line is the
 arrival cue. Weapon-specific tells are separate ([Enemy weapons](#enemy-weapons)):
-Phaser uses a fixed aim line along the interceptor's facing; charged lance
+Phaser uses an aim line at a fixed heading; charged lance
 tracks and then locks before firing. Only the lance's tell and beam stop
 at obstacles. Each fired beam damages Ada at most once. Destruction or
 surrender ends the ship's firing. The flagship's active beam ends on surrender,
