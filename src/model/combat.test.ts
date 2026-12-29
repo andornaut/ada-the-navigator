@@ -17,6 +17,7 @@ import {
   galaxyEncounters,
   heavyLoadout,
 } from "../data/enemyCatalog.ts";
+import { PHANTOM_FLAGSHIP_ID } from "../data/enemyIdentity.ts";
 import { byPosition, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
@@ -2005,4 +2006,13 @@ describe("ship contact", () => {
     expect(flight.shield).toBe(shield - 4);
     expect(object.hp).toBe(hull - 2 * SHIP_IMPACT_HULL_DAMAGE);
   });
+});
+
+it("takes turns between the flagship's Phasers and its Charged Lance, which share an interval", () => {
+  const phases = firePhases(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID));
+  const [first, second, third] = ["weapon-left", "weapon-rear-right", "claw-left"]
+    .map((id) => phases.get(id)!)
+    .sort((a, b) => a - b);
+  expect(second! - first!).toBeCloseTo(1 / 3, 9);
+  expect(third! - second!).toBeCloseTo(1 / 3, 9);
 });

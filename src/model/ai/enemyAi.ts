@@ -1572,7 +1572,8 @@ export function firePhases(definition: EnemyDefinition): ReadonlyMap<string, num
 function computeFirePhases(definition: EnemyDefinition): ReadonlyMap<string, number> {
   const groups = new Map<number, string[]>();
   for (const { fire, id } of fireOrder(definition)) {
-    const interval = firingInterval(fire);
+    // Equal intervals reached by different divisions differ in their last digits.
+    const interval = Math.round(firingInterval(fire) * 1e6);
     groups.set(interval, [...(groups.get(interval) ?? []), id]);
   }
   return new Map(
