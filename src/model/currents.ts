@@ -6,15 +6,18 @@ import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { cellUnit } from "../lib/index.ts";
 import { ACTIVE_CHUNK_RADIUS } from "./geography.ts";
+import { type Current, currentIn } from "./layout/currents.ts";
+import { galaxyLayout } from "./layout/index.ts";
 import { worldStationsNear } from "./stations/index.ts";
 import {
   nearestImage,
   periodicWorldGrid,
   worldCell,
   worldCellAt,
+  worldCellCenter,
   worldCellChance,
   type WorldCellContext,
-  worldCellOrigin,
+  worldCellKey,
   worldCellsNear,
   type WorldGrid,
   wrappedDistance,
@@ -24,53 +27,20 @@ const distance = (context: WorldCellContext, a: Vec, b: Vec): number =>
     ? Math.hypot(a.x - b.x, a.y - b.y)
     : wrappedDistance(context.worldSide, a, b);
 
-/** One seeded current: a polyline path in flow order with its width and arc lengths. */
-export interface Current {
-  /** Whether the current carries a debris river. */
-  debris: boolean;
-  id: string;
-  /** Total path length. */
-  length: number;
-  /** Path points in flow order. */
-  points: readonly Vec[];
-  /** Arc length from the start to each point. */
-  stations: readonly number[];
-  width: number;
-}
+export type { Current } from "./layout/currents.ts";
 
-/** Fixed seeds for the galaxies with currents, so currents are the same on every flight. */
+/** Fixed seeds, for a layout that is not whole. */
 const GALAXY_SEEDS: Readonly<Partial<Record<GalaxyNumber, number>>> = {
   1: 0xc0_4401,
   2: 0xc0_4402,
   3: 0xc0_4403,
 };
 
-/** A wave across the cell's inner band: `along` from 0 to `span`, `lateral` its offset. */
-function wavePoints(span: number, amplitude: number, halfWaves: number, phase: number): Vec[] {
-  return Array.from({ length: CURRENTS.samples + 1 }, (_, index) => {
-    const t = index / CURRENTS.samples;
-    // The envelope keeps both ends on the band's centre line, so they open into free space.
-    const envelope = Math.sin(Math.PI * t);
-    return { x: t * span, y: amplitude * envelope * Math.sin(halfWaves * Math.PI * t + phase) };
-  });
-}
-
-function arcLengths(points: readonly Vec[]): number[] {
-  const lengths = [0];
-  for (let index = 1; index < points.length; index++) {
-    const a = points[index - 1]!;
-    const b = points[index]!;
-    lengths.push(lengths[index - 1]! + Math.hypot(b.x - a.x, b.y - a.y));
-  }
-  return lengths;
-}
-
 const cache = new Map<string, Current | null>();
 
 /**
- * The current in one placement cell, or null. A current stays inside its cell's inner band,
- * so currents in different cells never overlap or join. A current that would come within the
- * clearance of the flight start or a station is left out.
+ * The current in one placement cell, or null. A whole layout holds the galaxy's drawn total; the
+ * fixed currents leave out each that would come too near the flight start or a station.
  */
 export function worldCurrentInCell(
   context: WorldCellContext,
@@ -79,6 +49,9 @@ export function worldCurrentInCell(
 ): Current | null {
   const grid = periodicWorldGrid(context, CURRENTS.cellSize);
   const cell = worldCell(grid, rawCell);
+  if (context.whole) {
+    return galaxyLayout(context, galaxy).currents().get(worldCellKey(grid, cell))?.() ?? null;
+  }
   const key = `${context.worldSide ?? "legacy"}:${context.layoutSeed ?? "fixed"}:${galaxy}:${cell.x},${cell.y}`;
   if (cache.has(key)) {
     return cache.get(key)!;
@@ -98,7 +71,6 @@ function buildCurrent(
   galaxy: GalaxyNumber,
   cell: Vec,
 ): Current | null {
-  const { clearance, length, margin, width: widths } = CURRENTS;
   if (!CURRENTS.galaxies.includes(galaxy)) {
     return null;
   }
@@ -107,60 +79,21 @@ function buildCurrent(
   if (roll(0) >= worldCellChance(grid, CURRENTS.chance)) {
     return null;
   }
-  const width = widths[0] + roll(0x1d2c) * (widths[1] - widths[0]);
-  const span = grid.pitch - 2 * margin;
-  const maxAmplitude = span / 2 - width / 2;
-  const target = length[0] + roll(0x3e4f) * (Math.min(length[1], span * 2.6) - length[0]);
-  const halfWaves = 1 + Math.floor(roll(0x5a6b) * 2);
-  const phase = roll(0x7c8d) * Math.PI;
-  // Find the amplitude whose path length meets the seeded target, within the band.
-  let low = 0;
-  let high = maxAmplitude;
-  for (let step = 0; step < 30; step++) {
-    const middle = (low + high) / 2;
-    const lengths = arcLengths(wavePoints(span, middle, halfWaves, phase));
-    if (lengths.at(-1)! < target) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-  const local = wavePoints(span, low, halfWaves, phase);
-  // Each cell picks one of four directions across its band, and the flow's sense.
-  const turn = Math.floor(roll(0x9eaf) * 4) * (Math.PI / 2);
-  const origin = worldCellOrigin(grid, cell);
-  const centre = { x: origin.x + grid.pitch / 2, y: origin.y + grid.pitch / 2 };
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
-  let points = local.map(({ x, y }) => {
-    const dx = x - span / 2;
-    return { x: centre.x + dx * cos - y * sin, y: centre.y + dx * sin + y * cos };
-  });
-  if (roll(0xb1c2) < 0.5) {
-    points = points.toReversed();
-  }
-  const keep = clearance + width / 2;
-  if (
-    points.some((point) => distance(context, { x: 0, y: 0 }, point) < keep) ||
-    worldStationsNear(
-      context,
-      ECONOMY,
-      galaxy,
-      context.worldSide === undefined ? grid.pitch : grid.pitch + keep,
-      centre,
-    ).some((station) => points.some((point) => distance(context, point, station) < keep))
-  ) {
-    return null;
-  }
-  const stations = arcLengths(points);
-  return {
-    debris: roll(0xd3e4) < CURRENTS.debrisShare,
-    id: `current:${cell.x},${cell.y}`,
-    length: stations.at(-1)!,
-    points,
-    stations,
-    width,
-  };
+  const current = currentIn(grid, 30, roll, cell);
+  const { points, width } = current;
+  const keep = CURRENTS.clearance + width / 2;
+  const near = worldStationsNear(
+    context,
+    ECONOMY,
+    galaxy,
+    grid.pitch + keep,
+    worldCellCenter(grid, cell),
+  );
+  return [{ x: 0, y: 0 }, ...near].some((place) =>
+    points.some((point) => distance(context, point, place) < keep),
+  )
+    ? null
+    : current;
 }
 
 /** The current whose cell holds a point, if any; currents never leave their own cell. */

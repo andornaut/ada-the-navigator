@@ -5,6 +5,7 @@ import type { FlightState } from "../types.ts";
 import {
   flightWorldContext,
   type LayoutContext,
+  layoutOf,
   periodicWorldGrid,
   type WorldCellContext,
   worldCellKey,
@@ -52,7 +53,7 @@ function primaryStationContext(
               catalog.station.destinationClearance,
               point,
             ),
-          ...(context.layoutSeed === undefined ? {} : { layoutSeed: context.layoutSeed }),
+          ...layoutOf(context),
           worldSide: context.worldSide,
         };
   return seed === undefined ? full : densityStationContext(full, catalog, galaxy, seed);
@@ -181,12 +182,12 @@ export function namesStationCell(
  * current chart's cells takes its place in an unbounded one.
  */
 export function layoutStation(
-  { layoutSeed }: LayoutContext,
+  context: LayoutContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   id: string,
 ): StationSite | null {
-  const layout = layoutSeed === undefined ? {} : { layoutSeed };
+  const layout = layoutOf(context);
   return (
     primaryStationById({ ...layout, worldSide: GALAXY_SIDE }, catalog, galaxy, id) ??
     primaryStationById(layout, catalog, galaxy, id)

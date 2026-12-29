@@ -2,9 +2,11 @@ import type { EconomyCatalog } from "../../data/economy.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { cellUnit } from "../../lib/index.ts";
-import { layoutCache } from "../layoutCache.ts";
+import { layoutCache } from "../layout/cache.ts";
+import { drawTotal } from "../layout/cells.ts";
 import { retainedLandmarkSites } from "../retainedLandmarks.ts";
 import {
+  layoutOf,
   periodicWorldGrid,
   worldCellAt,
   worldCellCenter,
@@ -28,12 +30,6 @@ const TOTAL_SALT = 0x12c6;
 function stationWeight(catalog: EconomyCatalog, r: number): number {
   const { chartingRadius, falloff, innerChance } = catalog.station.density;
   return r <= chartingRadius ? innerChance : (chartingRadius / r) ** falloff;
-}
-
-/** A galaxy's stations, its fixed ones included: a seeded draw from the catalog's range. */
-function stationTotal(catalog: EconomyCatalog, seed: number): number {
-  const { max, min } = catalog.station.density.perGalaxy;
-  return min + Math.floor(cellUnit(seed ^ TOTAL_SALT, 0, 0) * (max - min + 1));
 }
 
 interface Occupancy {
@@ -177,7 +173,8 @@ function outerChance(
     }
   }
   thresholds.sort((a, b) => a - b);
-  const missing = Math.max(0, stationTotal(catalog, seed) - standing);
+  const total = drawTotal(catalog.station.density.perGalaxy, seed ^ TOTAL_SALT);
+  const missing = Math.max(0, total - standing);
   // Halfway to the first cell left empty, so rounding decides no cell.
   return ((thresholds[missing - 1] ?? 0) + (thresholds[missing] ?? Infinity)) / 2;
 }
@@ -261,7 +258,7 @@ export function densityStationContext(
   seed: number,
 ): PrimaryStationContext {
   const full: PrimaryStationContext = {
-    ...(context.layoutSeed === undefined ? {} : { layoutSeed: context.layoutSeed }),
+    ...layoutOf(context),
     ...(context.worldSide === undefined ? {} : { worldSide: context.worldSide }),
     ...(context.primaryStationClear ? { primaryStationClear: context.primaryStationClear } : {}),
   };

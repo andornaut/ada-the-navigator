@@ -28,6 +28,8 @@ export const ORE_FIELDS = {
   jitter: 1500,
   /** Share of claim-jumper groups moved to an ore field. */
   jumperShare: 0.5,
+  /** Ore fields in one galaxy's own layout, drawn from its seed, both ends included. */
+  perGalaxy: { max: 1375, min: 825 },
 } as const;
 
 /**
@@ -104,6 +106,8 @@ export const CURRENTS = {
    * Ada's slowest towing speed, so she can always make way upstream.
    */
   peakFlow: 100,
+  /** Currents in one galaxy's own layout, drawn from its seed, both ends included. */
+  perGalaxy: { max: 2500, min: 1838 },
   /** Polyline points along each path. */
   samples: 48,
   /** Inclusive path width range. */

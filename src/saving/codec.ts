@@ -737,8 +737,11 @@ function validClaimProgress(galaxy: GalaxyNumber, progress: Record<string, unkno
     return false;
   }
   const point = claim.fieldSite as Vec;
+  const layout = layoutContext(
+    validGalaxyGeography(progress.geography) ? progress.geography : undefined,
+  );
   if (
-    !worldOreFieldsNear({ worldSide: GALAXY_SIDE }, 2, 1, point).some(
+    !worldOreFieldsNear(layout, 2, 1, point).some(
       (field) => field.id === claim.fieldId && field.x === point.x && field.y === point.y,
     )
   ) {
@@ -928,7 +931,7 @@ function sounderFlightConsistent(progress: GalaxyProgress, flight: FlightState):
 function persistentWorld(
   galaxy: GalaxyNumber,
   routes: readonly string[],
-  flight: Pick<FlightState, "encounterSeed" | "layoutSeed" | "markerActors" | "seed">,
+  flight: Pick<FlightState, "encounterSeed" | "layoutSeed" | "markerActors" | "seed" | "whole">,
   active: readonly SpaceObject[],
   value: unknown,
 ): value is PersistentWorldState {
@@ -1715,7 +1718,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
           isRecord(f.stationWelcome) &&
           typeof f.stationWelcome.station === "string" &&
           namesSavedStation(
-            f as Pick<FlightState, "layoutSeed">,
+            f as Pick<FlightState, "layoutSeed" | "whole">,
             ECONOMY,
             f.galaxy as GalaxyNumber,
             f.stationWelcome.station,
@@ -1746,7 +1749,8 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
     if (geography !== undefined && geography.seed !== f.seed) {
       return false;
     }
-    if (f.layoutSeed !== layoutContext(geography).layoutSeed) {
+    const layout = layoutContext(geography);
+    if (f.layoutSeed !== layout.layoutSeed || f.whole !== layout.whole) {
       return false;
     }
     const markerContext = f as unknown as FlightState;

@@ -1,161 +1,21 @@
 import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
-import { shuffled } from "@andornaut/game-kit/runtime/random";
 
-import { ECONOMY } from "../data/economy.ts";
-import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
-import {
-  LANDMARK_NAME_FORMAT,
-  LANDMARK_TUNING,
-  LANDMARK_WORDS,
-  type LandmarkGalaxy,
-  type LandmarkKind,
-  landmarkKinds,
-  landmarkNameKey,
-} from "../data/jobs.ts";
-import { type LabelKey, labelKey } from "../data/labels.ts";
+import { LANDMARK_NAME_FORMAT, LANDMARK_TUNING } from "../data/jobs.ts";
+import type { LabelKey } from "../data/labels.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { GALAXY_SIDE } from "../data/world.ts";
-import { cellUnit } from "../lib/index.ts";
 import { flightDestinationSites } from "./destinationContext.ts";
-import { dropRandom } from "./drops.ts";
-import { layoutCache, layoutKey } from "./layoutCache.ts";
-import { worldOreFieldsNear } from "./oreFields.ts";
-import {
-  LANDMARK_SEEDS,
-  landmarkSeed,
-  type LandmarkSite,
-  retainedLandmarkSites,
-} from "./retainedLandmarks.ts";
-import { retainedSettlementWithin, settlementsNear, worldStationsNear } from "./stations/index.ts";
+import { galaxyLayout } from "./layout/index.ts";
+import { type LandmarkSite, retainedLandmarkSites } from "./retainedLandmarks.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
 import { flightWorldContext, type LayoutContext, worldDistance } from "./world/index.ts";
+export { landmarkTotal, landmarkWord, placeLandmarks } from "./layout/landmarks.ts";
 export type { LandmarkSite } from "./retainedLandmarks.ts";
 
-/** Sets the roll that draws a galaxy's landmark total apart from its other draws. */
-const TOTAL_SALT = 0x16;
-
-const sites = layoutCache<readonly LandmarkSite[]>();
-
-export function landmarkSites(
+export const landmarkSites = (
   layout: LayoutContext,
   galaxy: GalaxyNumber,
-): readonly LandmarkSite[] {
-  return sites(layoutKey(layout, galaxy), () =>
-    placeLandmarks(layout, landmarkTotal(layout, galaxy), galaxy),
-  );
-}
-
-/** A galaxy's landmarks, the retained ones included: a seeded draw from its layout's range. */
-export function landmarkTotal(layout: LayoutContext, galaxy: GalaxyNumber): number {
-  const seed = landmarkSeed(layout, galaxy);
-  if (seed === undefined) {
-    return 0;
-  }
-  const { max, min } = LANDMARK_TUNING.count[layout.layoutSeed === undefined ? "fixed" : "own"];
-  return min + Math.floor(cellUnit(seed ^ TOTAL_SALT, 0, 0) * (max - min + 1));
-}
-
-/**
- * The kinds of the landmarks after the retained ones, drawn evenly among the galaxy's five
- * (gameplay/quests.md "Landmarks"). Each list has its own shuffle, so more landmarks leave the
- * first list as it is.
- */
-function addedKinds(count: number, galaxy: LandmarkGalaxy, seed: number): LandmarkKind[] {
-  const { firstKinds, retained } = LANDMARK_TUNING;
-  const own = landmarkKinds(galaxy);
-  const list = (stream: string, from: number, to: number) =>
-    shuffled(
-      dropRandom(seed, `${stream}:${galaxy}`),
-      Array.from(
-        { length: Math.max(0, to - from) },
-        (_, index) => own[(from - retained.count + index) % own.length]!,
-      ),
-    );
-  return [
-    ...list("expanded-landmark-kinds", retained.count, Math.min(count, firstKinds)),
-    ...list("later-landmark-kinds", firstKinds, count),
-  ];
-}
-
-/** Places a galaxy's landmarks in index order; a higher count only adds to the end. */
-export function placeLandmarks(
-  { layoutSeed }: LayoutContext,
-  count: number,
-  galaxy: GalaxyNumber,
-): readonly LandmarkSite[] {
-  const layout = layoutSeed === undefined ? {} : { layoutSeed };
-  const seed = landmarkSeed(layout, galaxy)!;
-  const retained = retainedLandmarkSites(layout, galaxy);
-  const placed = [...retained];
-  const { attempts, placeClearance, radius, spacing, startDistance } = LANDMARK_TUNING;
-  const kinds = addedKinds(count, galaxy as LandmarkGalaxy, LANDMARK_SEEDS[galaxy]!);
-  const next = dropRandom(seed, `expanded-landmarks:${galaxy}`);
-  for (let attempt = 0; placed.length < count && attempt < attempts; attempt++) {
-    const reach = Math.sqrt(next()) * radius;
-    const angle = next() * Math.PI * 2;
-    const at = { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
-    if (
-      reach < startDistance ||
-      placed.some((site) => Math.hypot(site.x - at.x, site.y - at.y) < spacing)
-    ) {
-      continue;
-    }
-    // The flight's wrapped station layout, so a landmark keeps its clearance from every station.
-    if (
-      worldStationsNear({ ...layout, worldSide: GALAXY_SIDE }, ECONOMY, galaxy, placeClearance, at)
-        .length
-    ) {
-      continue;
-    }
-    if (
-      galaxy === 5 &&
-      (layoutSeed === undefined
-        ? settlementsNear(layout, ECONOMY, placeClearance, at).length > 0
-        : retainedSettlementWithin(
-            { layoutSeed, worldSide: GALAXY_SIDE },
-            ECONOMY,
-            placeClearance,
-            at,
-          ))
-    ) {
-      continue;
-    }
-    if (worldOreFieldsNear({}, galaxy, ORE_FIELDS.diameter / 2 + placeClearance, at).length > 0) {
-      continue;
-    }
-    const index = placed.length;
-    const kind = kinds[index - retained.length]!;
-    placed.push({
-      ...at,
-      id: `landmark:${galaxy}:${index}`,
-      kind,
-      name: labelKey(landmarkNameKey(galaxy, kind, (index % 4) + 1)),
-    });
-  }
-  // The nth new landmark sharing a base name, by index over the full placement, takes the nth word.
-  const ranks = new Map<string, number>();
-  return placed.map((site, index) => {
-    if (index < retained.length) {
-      return site;
-    }
-    const rank = ranks.get(site.name) ?? 0;
-    ranks.set(site.name, rank + 1);
-    return { ...site, nameWords: landmarkWord(rank) };
-  });
-}
-
-/**
- * The qualifier for the `rank`th new landmark sharing a base name, counting from 0. Past the list,
- * which no galaxy's placement reaches, the word repeats after a leading word for each pass, which
- * keeps the first 2,550 ranks distinct.
- */
-export function landmarkWord(rank: number): string {
-  const words = LANDMARK_WORDS;
-  const word = words[rank % words.length]!;
-  const pass = Math.floor(rank / words.length);
-  return pass === 0 ? word : `${words[(pass - 1) % words.length]!} ${word}`;
-}
+): readonly LandmarkSite[] => galaxyLayout(layout, galaxy).landmarks();
 
 /** Legacy landmarks remain available; only additions yield to retained story destinations. */
 export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[] {
@@ -299,3 +159,11 @@ export function namesLandmark(galaxy: GalaxyNumber, id: string): boolean {
 export function isLandmark(layout: LayoutContext, galaxy: GalaxyNumber, id: string): boolean {
   return landmarkSites(layout, galaxy).some((site) => site.id === id);
 }
+
+/** What the discovery lore follows: the name of a landmark without a qualifier word, else its kind. */
+export const landmarkCue = ({ id, kind, name, nameWords }: LandmarkSite) => ({
+  id,
+  kind: "landmark" as const,
+  ...(nameWords === undefined ? { name } : {}),
+  symbol: kind,
+});

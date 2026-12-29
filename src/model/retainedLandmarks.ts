@@ -1,3 +1,4 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { ECONOMY } from "../data/economy.ts";
@@ -13,9 +14,9 @@ import { type LabelKey, labelKey } from "../data/labels.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { dropRandom } from "./drops.ts";
-import { layoutCache, layoutKey } from "./layoutCache.ts";
+import { layoutCache, layoutKey } from "./layout/cache.ts";
 import { worldLegacyStationsNear } from "./stations/primary/index.ts";
-import type { LayoutContext } from "./world/index.ts";
+import { type LayoutContext, layoutOf } from "./world/index.ts";
 
 // Each galaxy's landmarks (gameplay/quests.md "Landmarks"): nebulae, wrecks and beacons placed by
 // the galaxy's layout, so they stay in the same places on every flight like stations. Flying close
@@ -30,8 +31,8 @@ export interface LandmarkSite extends Vec {
 }
 
 /**
- * Fixed per-galaxy seeds. They place the landmarks of a galaxy without a layout of its own, and
- * draw every layout's kinds, so that a landmark's kind, name and lore follow its index.
+ * Fixed per-galaxy seeds. They place the landmarks of a galaxy without a layout of its own, and draw
+ * the kinds of every layout that is not whole.
  */
 export const LANDMARK_SEEDS: Readonly<Partial<Record<LandmarkGalaxy & GalaxyNumber, number>>> = {
   1: 0x1a4d_0101,
@@ -53,6 +54,35 @@ export function landmarkSeed(
   return layoutSeed === undefined ? LANDMARK_SEEDS[galaxy] : (layoutSeed ^ LAYOUT_SALT) >>> 0;
 }
 
+/** The seed that draws the landmarks' kinds and names: the galaxy's fixed one unless whole. */
+export const identitySeed = (context: LayoutContext, galaxy: GalaxyNumber): number =>
+  (context.whole ? landmarkSeed(context, galaxy) : LANDMARK_SEEDS[galaxy])!;
+
+/**
+ * The number (1 to 4) of the name that the `rank`th landmark of a kind takes, counting from 0: the
+ * four names in turn, in quests.md's table order or, in a whole layout, an order of its own.
+ */
+export function landmarkNameOrder(
+  context: LayoutContext,
+  galaxy: GalaxyNumber,
+): (kind: LandmarkKind, rank: number) => number {
+  const orders = new Map<LandmarkKind, readonly number[]>();
+  return (kind, rank) =>
+    getOrInsertComputed(
+      kind,
+      () =>
+        context.whole
+          ? shuffled(
+              dropRandom(identitySeed(context, galaxy), `landmark-names:${galaxy}:${kind}`),
+              NAME_NUMBERS,
+            )
+          : NAME_NUMBERS,
+      orders,
+    )[rank % NAME_NUMBERS.length]!;
+}
+
+const NAME_NUMBERS: readonly number[] = [1, 2, 3, 4];
+
 const sites = layoutCache<readonly LandmarkSite[]>();
 
 /**
@@ -69,9 +99,8 @@ function seededKinds(galaxy: LandmarkGalaxy & GalaxyNumber, seed: number): Share
 
 /**
  * The galaxy's landmarks in id order: within the charting circle, startDistance from the flight
- * start, spacing apart and placeClearance from every cell's full-layout station. The fixed seed
- * assigns the kinds, and each kind's names follow quests.md's table order in id order, so a landmark
- * keeps its name in every game.
+ * start, spacing apart and placeClearance from every cell's full-layout station. A seed
+ * shuffles the kinds, and each kind's names follow landmarkNameOrder in id order.
  */
 export function retainedLandmarkSites(
   context: LayoutContext,
@@ -88,9 +117,10 @@ function placeRetained(context: LayoutContext, galaxy: GalaxyNumber): readonly L
   const landmarkGalaxy = galaxy as LandmarkGalaxy & GalaxyNumber;
   const { placeClearance, spacing, startDistance } = LANDMARK_TUNING;
   const { count, radius } = LANDMARK_TUNING.retained;
-  const layout = context.layoutSeed === undefined ? {} : { layoutSeed: context.layoutSeed };
+  const layout = layoutOf(context);
   const next = dropRandom(seed, `landmarks:${galaxy}`);
-  const kinds = seededKinds(landmarkGalaxy, LANDMARK_SEEDS[galaxy]!);
+  const kinds = seededKinds(landmarkGalaxy, identitySeed(context, galaxy));
+  const names = landmarkNameOrder(context, galaxy);
   const named = { beacon: 0, nebula: 0, wreck: 0 };
   const placed: LandmarkSite[] = [];
   for (let attempt = 0; placed.length < count && attempt < LANDMARK_TUNING.attempts; attempt++) {
@@ -117,7 +147,7 @@ function placeRetained(context: LayoutContext, galaxy: GalaxyNumber): readonly L
       ...at,
       id: `landmark:${galaxy}:${index}`,
       kind,
-      name: labelKey(landmarkNameKey(landmarkGalaxy, kind, ++named[kind])),
+      name: labelKey(landmarkNameKey(landmarkGalaxy, kind, names(kind, named[kind]++))),
     });
   }
   return placed;

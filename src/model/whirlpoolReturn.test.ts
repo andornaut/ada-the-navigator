@@ -45,10 +45,13 @@ it("guides the family return through a real current and reprojects a drift acros
   const flow = worldFlowAt(world, 3, middle.point);
   expect(flow.x * middle.tangent.x + flow.y * middle.tangent.y).toBeGreaterThan(0);
 
-  const drifted = {
-    x: middle.point.x - middle.tangent.y * current.width,
-    y: middle.point.y + middle.tangent.x * current.width,
-  };
+  // The side away from the whale: nearer than the leg's end, Ada flies straight there.
+  const drifted = [current.width, -current.width]
+    .map((side) => ({
+      x: middle.point.x - middle.tangent.y * side,
+      y: middle.point.y + middle.tangent.x * side,
+    }))
+    .sort((a, b) => worldDistance(world, b, whale) - worldDistance(world, a, whale))[0]!;
   flight.player = drifted;
   const before = model.save();
   const rejoin = whirlpoolSongWaypoint(flight, progress)!;

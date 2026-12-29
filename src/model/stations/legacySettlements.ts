@@ -2,7 +2,7 @@ import type { EconomyCatalog } from "../../data/economy.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import type { Vec } from "../../data/types.ts";
 import { retainedLandmarkSites as landmarkSites } from "../retainedLandmarks.ts";
-import { type LayoutContext, type WorldCellContext, wrapPoint } from "../world/index.ts";
+import { type LayoutContext, layoutOf, type WorldCellContext, wrapPoint } from "../world/index.ts";
 import {
   stationDistance as distance,
   type StationSite,
@@ -65,8 +65,7 @@ export function worldSettlementsNear(
 }
 
 /** The unbounded chart of a layout, which every settlement keeps its original site in. */
-const unbounded = ({ layoutSeed }: LayoutContext): WorldCellContext =>
-  layoutSeed === undefined ? {} : { layoutSeed };
+const unbounded = (layout: LayoutContext): WorldCellContext => layoutOf(layout);
 
 export function settlementById(
   layout: LayoutContext,

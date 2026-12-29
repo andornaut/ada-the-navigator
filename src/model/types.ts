@@ -276,6 +276,8 @@ export interface FlightState {
   seed: number;
   /** The seed that lays out the galaxy's places; absent, its fixed seeds do. */
   layoutSeed?: number;
+  /** The layout seed also draws the places a "seeded" layout keeps from its galaxy's fixed seeds. */
+  whole?: true;
   /** Independent enemy identity seed; absent legacy flights use their existing seed. */
   encounterSeed?: number;
   markerActors?: { encounterSeed: number; knowledge: TargetKnowledgeRecord };
@@ -356,8 +358,11 @@ export interface GalaxyGeography {
   readonly version: 1;
   seed: number | null;
   readonly sitePolicy: "legacy-fixed" | "seeded";
-  /** The seed also lays out the galaxy's places; absent, its fixed seeds do. */
-  readonly layout?: "seeded";
+  /**
+   * What the seed lays out: "whole" for every place; "seeded" for all but the currents, ore fields,
+   * landmark and keeper names and chart prices, which keep the galaxy's fixed seeds; absent for none.
+   */
+  layout?: "seeded" | "whole";
 }
 
 export interface GalaxyProgress {

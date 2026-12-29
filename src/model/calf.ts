@@ -37,8 +37,8 @@ export function crossesCurrent(
 }
 
 /**
- * The next guide's calf start as an offset from the family: chosen by the galaxy and its count
- * of guides, 5000 to 8000 away with the line home crossing a current. Null when no tried spot
+ * The next guide's calf start as an offset from the family: chosen by the galaxy, its layout and
+ * its count of guides, 5000 to 8000 away with the line home crossing a current. Null when no tried spot
  * qualifies for the family where it is this flight.
  */
 export function calfStart(
@@ -47,7 +47,9 @@ export function calfStart(
   family: Vec,
   guides: number,
 ): Vec | null {
-  const next = randomStream(guides, `calf:${galaxy}`);
+  // A layout that keeps the fixed currents keeps the calves' fixed starts among them.
+  const own = world.whole ? `:${world.layoutSeed}` : "";
+  const next = randomStream(guides, `calf:${galaxy}${own}`);
   const [near, far] = CALF.distance;
   for (let attempt = 0; attempt < CALF.tries; attempt++) {
     const reach = near + next() * (far - near);

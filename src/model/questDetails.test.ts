@@ -14,6 +14,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { activityDeliveryItem } from "./activities.ts";
 import { activateRequiredRoute, ensureDestination } from "./flight/index.ts";
+import { layoutContext } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { newProgress } from "./progress.ts";
@@ -532,7 +533,8 @@ describe("revealed objective checklist facts", () => {
   it("names the survey landmark exactly while hiding its unrevealed location", () => {
     const model = flight();
     const task = job("survey");
-    const target = landmarkSites({}, 1).find(({ nameWords }) => nameWords !== undefined)!;
+    const layout = layoutContext(model.state.progress[1].geography);
+    const target = landmarkSites(layout, 1).find(({ nameWords }) => nameWords !== undefined)!;
     task.target = target;
     const jobCopy = model.jobText(task);
     const detailsContext = {

@@ -3,13 +3,28 @@ import { isNonnegative, isPositive } from "@andornaut/game-kit/runtime/json";
 import type { Vec } from "../../data/types.ts";
 import { canonicalCell, wrapCoordinate, wrapPoint } from "./geometry.ts";
 
-/** Absence explicitly preserves a legacy flight's unbounded placement grids. */
-/** Which layout a galaxy's stations, landmarks and unnamed sites follow. */
+/** Which layout a galaxy's places follow (model/layout). */
 export interface LayoutContext {
   /** The game's own layout seed; absent, the galaxy's fixed seeds place everything. */
   readonly layoutSeed?: number;
+  /** The layout seed also draws what a "seeded" layout keeps from its galaxy's fixed seeds. */
+  readonly whole?: true;
 }
 
+/** A context's layout alone, without its chart. */
+export const layoutOf = ({ layoutSeed, whole }: LayoutContext): LayoutContext => ({
+  ...(layoutSeed === undefined ? {} : { layoutSeed }),
+  ...(whole ? { whole } : {}),
+});
+
+/**
+ * The seed of the streams that name a galaxy's keepers and price its charts by id: its layout's when
+ * whole, else its number.
+ */
+export const identityStream = ({ layoutSeed, whole }: LayoutContext, galaxy: number): number =>
+  whole ? layoutSeed! : galaxy;
+
+/** Absence of a world side explicitly preserves a legacy flight's unbounded placement grids. */
 export interface WorldCellContext extends LayoutContext {
   readonly worldSide?: number;
 }

@@ -1,6 +1,7 @@
 import type { EconomyCatalog } from "../../../data/economy.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import { cellUnit } from "../../../lib/index.ts";
+import { ownCellUnit } from "../../layout/cells.ts";
 import {
   type LayoutContext,
   periodicWorldGrid,
@@ -53,17 +54,9 @@ export function stationSeed(
   return layoutSeed === undefined ? GALAXY_SEEDS[galaxy] : (layoutSeed ^ LAYOUT_SALT) >>> 0;
 }
 
-/** Past every cell of the chart, so that no two of its cells lie opposite each other. */
-const OWN_CELLS = 1000;
-
-/**
- * A cell's fixed roll in [0, 1). `cellUnit` gives two cells opposite the origin the same roll when
- * their coordinates are odd, so a game's own layout reads its cells away from the origin.
- */
-export function stationRoll({ layoutSeed }: LayoutContext, seed: number, cell: Vec): number {
-  const shift = layoutSeed === undefined ? 0 : OWN_CELLS;
-  return cellUnit(seed, cell.x + shift, cell.y + shift);
-}
+/** A cell's fixed roll in [0, 1). */
+export const stationRoll = ({ layoutSeed }: LayoutContext, seed: number, cell: Vec): number =>
+  layoutSeed === undefined ? cellUnit(seed, cell.x, cell.y) : ownCellUnit(seed, cell);
 
 export function stationId(cell: Vec): string {
   return `station:${cell.x},${cell.y}`;

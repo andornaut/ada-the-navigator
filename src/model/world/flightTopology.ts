@@ -3,6 +3,7 @@ import { isRecord } from "@andornaut/game-kit/runtime/json";
 import type { Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { FlightState } from "../types.ts";
+import { layoutOf } from "./cells.ts";
 import type { WorldContext } from "./contacts.ts";
 import { wrapPoint } from "./geometry.ts";
 
@@ -54,15 +55,15 @@ let seeded: WorldContext = Object.freeze({});
  * flight's chart.
  */
 export function flightWorldContext(
-  flight: Pick<FlightState, "layoutSeed" | "topology">,
+  flight: Pick<FlightState, "layoutSeed" | "topology" | "whole">,
 ): WorldContext {
-  const { layoutSeed, topology } = flight;
+  const { layoutSeed, topology, whole } = flight;
   if (layoutSeed !== undefined) {
     if (!validFlightTopology(topology)) {
       throw new RangeError("A seeded layout needs the current flight topology");
     }
-    if (seeded.layoutSeed !== layoutSeed) {
-      seeded = Object.freeze({ layoutSeed, worldSide: topology.side });
+    if (seeded.layoutSeed !== layoutSeed || seeded.whole !== whole) {
+      seeded = Object.freeze({ ...layoutOf(flight), worldSide: topology.side });
     }
     return seeded;
   }

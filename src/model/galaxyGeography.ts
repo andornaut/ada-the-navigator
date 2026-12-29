@@ -17,7 +17,8 @@ export function validGalaxyGeography(value: unknown): value is GalaxyGeography {
   const keys = record.layout === undefined ? 3 : 4;
   return (
     Object.keys(record).length === keys &&
-    (record.layout === undefined || (record.layout === "seeded" && uint32(record.seed))) &&
+    (record.layout === undefined ||
+      ((record.layout === "seeded" || record.layout === "whole") && uint32(record.seed))) &&
     record.version === 1 &&
     (record.sitePolicy === "seeded"
       ? uint32(record.seed)
@@ -32,7 +33,7 @@ export function freshGalaxyGeography(seed: number): GalaxyGeography {
   if (!uint32(seed)) {
     throw new RangeError("Invalid geography seed");
   }
-  return { layout: "seeded", seed, sitePolicy: "seeded", version: 1 };
+  return { layout: "whole", seed, sitePolicy: "seeded", version: 1 };
 }
 
 /**
@@ -40,9 +41,14 @@ export function freshGalaxyGeography(seed: number): GalaxyGeography {
  * has no layout of its own and reads the fixed one.
  */
 export function layoutContext(geography: GalaxyGeography | undefined): WorldCellContext {
-  return geography?.layout === "seeded" && geography.seed !== null
-    ? { layoutSeed: geography.seed, worldSide: GALAXY_SIDE }
-    : { worldSide: GALAXY_SIDE };
+  if (!geography?.layout || geography.seed === null) {
+    return { worldSide: GALAXY_SIDE };
+  }
+  return {
+    layoutSeed: geography.seed,
+    ...(geography.layout === "whole" ? { whole: true } : {}),
+    worldSide: GALAXY_SIDE,
+  };
 }
 
 /** Whether a record without geography shows that Ada has been to the galaxy. */
@@ -55,19 +61,23 @@ type EntryProgress = Pick<
 >;
 
 /**
- * First entry initializes a new chart and layout. A galaxy already visited keeps the fixed layout,
+ * First entry initializes a new chart and layout. A galaxy already visited keeps the layout it has,
  * and migrated legacy charts retain their explicit site policy.
  */
 export function initializeGalaxyGeography(
   nextSeed: () => number,
   progress: EntryProgress,
 ): GalaxyGeography & { seed: number } {
+  const visited = galaxyVisited(progress);
   const geography = progress.geography ?? {
-    ...(galaxyVisited(progress) ? {} : { layout: "seeded" as const }),
+    ...(visited ? {} : { layout: "whole" as const }),
     seed: null,
     sitePolicy: "seeded" as const,
     version: 1 as const,
   };
+  if (geography.layout === "seeded" && !visited) {
+    geography.layout = "whole";
+  }
   if (geography.seed === null) {
     const seed = nextSeed();
     if (!uint32(seed)) {

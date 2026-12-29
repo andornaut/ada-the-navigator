@@ -592,9 +592,10 @@ function cartwheelPatrolTerrain(
   flight: FlightState,
 ): CartwheelMiningRockPath[] {
   const rocks = cartwheelPatrolRockPaths(placementRadius, field, reach, flight);
-  const grid = periodicWorldGrid(flightWorldContext(flight), flightSpawnRules(flight).chunkSize);
+  const world = flightWorldContext(flight);
+  const grid = periodicWorldGrid(world, flightSpawnRules(flight).chunkSize);
   for (const ore of worldOreFieldsNear(
-    grid,
+    world,
     flight.galaxy,
     reach + ORE_FIELD_CLEAR_RADIUS,
     field,
@@ -815,7 +816,8 @@ function placeOreFields(
   flight: FlightState,
 ): void {
   const center = worldCellCenter(grid, cell);
-  for (const field of worldOreFieldsNear(grid, flight.galaxy, grid.pitch, center)) {
+  const world = flightWorldContext(flight);
+  for (const field of worldOreFieldsNear(world, flight.galaxy, grid.pitch, center)) {
     const owner = worldCellAt(grid, field);
     if (owner.x !== cell.x || owner.y !== cell.y) {
       continue;

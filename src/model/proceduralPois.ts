@@ -1,29 +1,28 @@
 import { isNonnegative } from "@andornaut/game-kit/runtime/json";
 import { randomPick, randomStream, weightedPick } from "@andornaut/game-kit/runtime/random";
 
-import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TYPES, type JobType, type SharedLandmarkKind } from "../data/jobs.ts";
 import type { LabelKey } from "../data/labels.ts";
 import { PROCEDURAL_POI_NAMES, PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { cellUnit } from "../lib/index.ts";
-import { landmarkSites } from "./landmarks.ts";
-import { layoutCache, layoutKey } from "./layoutCache.ts";
+import { layoutKey } from "./layout/cache.ts";
+import { galaxyLayout } from "./layout/index.ts";
+import { cellPoint, type SeededSite } from "./layout/sites.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { worldStationsNear } from "./stations/index.ts";
 import {
   type LayoutContext,
   periodicWorldGrid,
   worldCell,
   worldCellChance,
   worldCellKey,
-  worldCellOrigin,
   worldCellsNear,
   type WorldGrid,
   wrappedDistanceSquared,
   wrapPoint,
 } from "./world/index.ts";
+
+export { proceduralPoiTotal } from "./layout/sites.ts";
 
 interface ProceduralPoiContext extends LayoutContext {
   /** Absent for legacy flights. Callers extract this only from explicit torus metadata. */
@@ -100,67 +99,6 @@ function inputs(galaxy: GalaxyNumber, seed: number): void {
   }
 }
 
-/** A cell's site before anything that depends on the moment hides it or picks its opportunity. */
-type SeededSite = Vec & { readonly kind: SharedLandmarkKind };
-
-/** Sets the roll that draws a galaxy's site total apart from its other draws. */
-const TOTAL_SALT = 0x90b1;
-
-/** The unnamed sites of a galaxy with its own layout: a seeded draw from the range. */
-export function proceduralPoiTotal(seed: number): number {
-  const { max, min } = T.perGalaxy;
-  return min + Math.floor(cellUnit(seed ^ TOTAL_SALT, 0, 0) * (max - min + 1));
-}
-
-const layouts = layoutCache<ReadonlyMap<string, SeededSite>>();
-
-/** The next seeded point in a cell; the inset keeps the spacing between adjoining cells' sites. */
-function cellPoint(grid: WorldGrid, next: () => number, worldSide: number, cell: Vec): Vec {
-  const origin = worldCellOrigin(grid, cell);
-  const jitter = Math.max(0, (grid.pitch - T.spacing) / 2);
-  return wrapPoint(worldSide, {
-    x: origin.x + grid.pitch / 2 + (next() * 2 - 1) * jitter,
-    y: origin.y + grid.pitch / 2 + (next() * 2 - 1) * jitter,
-  });
-}
-
-/**
- * The sites of a galaxy's own layout by cell key. Each cell rolls once and seeks a point clear of
- * the layout's landmarks and stations; the lowest rolls among the cells that find one fill the
- * drawn total.
- */
-function layoutSites(
-  context: LayoutContext & { readonly worldSide: number },
-  galaxy: GalaxyNumber,
-  seed: number,
-): ReadonlyMap<string, SeededSite> {
-  const { worldSide } = context;
-  const grid = periodicWorldGrid(context, T.cellSize);
-  const landmarks = landmarkSites(context, galaxy);
-  const stationReach = T.placeClearance + ECONOMY.station.exclusionRadius;
-  const clear = (point: Vec) =>
-    landmarks.every((site) => wrappedDistanceSquared(worldSide, point, site) >= T.spacing ** 2) &&
-    worldStationsNear(context, ECONOMY, galaxy, stationReach, point).length === 0;
-  const found: { readonly key: string; readonly roll: number; readonly site: SeededSite }[] = [];
-  // Half the side covers every cell of the wrapped square along each axis.
-  for (const cell of worldCellsNear(grid, worldSide / 2, { x: 0, y: 0 })) {
-    const key = worldCellKey(grid, cell);
-    const next = randomStream(seed, `procedural-poi:${galaxy}:${key}:0`);
-    const roll = next();
-    for (let attempt = 0; attempt < T.attempts; attempt++) {
-      const point = cellPoint(grid, next, worldSide, cell);
-      if (clear(point)) {
-        found.push({ key, roll, site: { ...point, kind: randomPick(next, T.kinds) } });
-        break;
-      }
-    }
-  }
-  found.sort((a, b) => a.roll - b.roll || a.key.localeCompare(b.key));
-  return new Map(
-    found.slice(0, proceduralPoiTotal(seed)).map(({ key, site }) => [key, site] as const),
-  );
-}
-
 /** The site a cell of the fixed layout holds: its own chance decides, and the retained landmarks. */
 function fixedSite(
   context: ProceduralPoiContext & { readonly worldSide: number },
@@ -196,7 +134,7 @@ function candidate(
   const site =
     context.layoutSeed === undefined
       ? fixedSite(chart, galaxy, seed, grid, cell)
-      : layouts(layoutKey(context, galaxy), () => layoutSites(chart, galaxy, seed)).get(key);
+      : galaxyLayout(context, galaxy).sites().get(key);
   if (!site) {
     return undefined;
   }
@@ -279,7 +217,7 @@ let spawnSalvage:
       readonly candidates: Map<string, ProceduralPoi | null>;
       readonly galaxy: GalaxyNumber;
       readonly grid: WorldGrid;
-      readonly layoutSeed: number | undefined;
+      readonly layout: string;
       readonly seed: number;
       readonly worldSide: number;
     }
@@ -308,9 +246,10 @@ export function spawnSalvagePoisNear(
   }
   inputs(galaxy, seed);
   const center = queryCenter(worldSide, range, point);
+  const layout = layoutKey(query, galaxy);
   if (
     spawnSalvage?.worldSide !== worldSide ||
-    spawnSalvage.layoutSeed !== query.layoutSeed ||
+    spawnSalvage.layout !== layout ||
     spawnSalvage.galaxy !== galaxy ||
     spawnSalvage.seed !== seed
   ) {
@@ -318,7 +257,7 @@ export function spawnSalvagePoisNear(
       candidates: new Map(),
       galaxy,
       grid: periodicWorldGrid({ worldSide }, T.cellSize),
-      layoutSeed: query.layoutSeed,
+      layout,
       seed,
       worldSide,
     };

@@ -1,5 +1,7 @@
 export {
+  identityStream,
   type LayoutContext,
+  layoutOf,
   periodicWorldGrid,
   worldCell,
   worldCellAt,

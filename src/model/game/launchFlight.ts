@@ -14,11 +14,11 @@ import {
   populateRequiredFlight,
   replanRequiredFlight,
 } from "../flight/index.ts";
-import { galaxyVisited, initializeGalaxyGeography } from "../galaxyGeography.ts";
+import { galaxyVisited, initializeGalaxyGeography, layoutContext } from "../galaxyGeography.ts";
 import { needleLayoutFits } from "../needle/runtime/index.ts";
 import { initPhantom, phantomFits } from "../phantom/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
-import { CURRENT_FLIGHT_TOPOLOGY } from "../world/index.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, layoutOf } from "../world/index.ts";
 import {
   type CapitalBossPlacement,
   prepareCartwheelClaim,
@@ -53,7 +53,7 @@ const LAYOUT_DRAWS = 8;
  */
 export function launchFlight(inputs: LaunchInputs, progress: GalaxyProgress): FlightState {
   const unseen =
-    !galaxyVisited(progress) && (progress.geography ?? { layout: "seeded" }).layout === "seeded";
+    !galaxyVisited(progress) && (!progress.geography || progress.geography.layout !== undefined);
   for (let draws = 1; ; draws++) {
     const before = unseen ? structuredClone(progress) : undefined;
     try {
@@ -83,9 +83,7 @@ function launchOnce(inputs: LaunchInputs, progress: GalaxyProgress): FlightState
     drawn === previousSeed ? (drawn + 1) >>> 0 : drawn,
   );
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
-  if (geography.layout === "seeded") {
-    flight.layoutSeed = geography.seed;
-  }
+  Object.assign(flight, layoutOf(layoutContext(geography)));
   if (inputs.firstFlight) {
     flight.awaitsSteering = true;
   }

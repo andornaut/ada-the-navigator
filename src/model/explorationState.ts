@@ -144,7 +144,7 @@ export function explorationSiteScanned(site: ExplorationSite | undefined): boole
 export type ExplorationLayout = LayoutContext & { readonly worldSide: number };
 
 const sameLayout = (a: ExplorationLayout, b: ExplorationLayout): boolean =>
-  a.layoutSeed === b.layoutSeed && a.worldSide === b.worldSide;
+  a.layoutSeed === b.layoutSeed && a.whole === b.whole && a.worldSide === b.worldSide;
 
 const noOffers = { jobTemplates: [], none: true, salvage: true };
 const siteCache = new WeakMap<
