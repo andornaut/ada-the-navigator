@@ -119,17 +119,17 @@ One top per weapon, the same design on every mount and class, so a turret reads
 its weapon and echoes the player weapon's glyph (`{a}-{t}-top-{i}`). Each class
 draws the tops of the weapons it can hold.
 
-| Weapon         | Top      | Frigate |       Capital       | Archie |
-| -------------- | -------- | :-----: | :-----------------: | :----: |
-| `laser`        | `gun`    |   yes   |         yes         |        |
-| `heavyMissile` | `rail`   |   yes   |  Manta, Outrigger   |  yes   |
-| `multiLaser`   | `triple` |   yes   | Crossbow, Outrigger |        |
-| `phaser`       | `dish`   |         |      Crossbow       |  yes   |
-| `rapidMissile` | `pod`    |         |  Manta, Outrigger   |  yes   |
-| `ringBurst`    | `dome`   |         |     Broad wing      |        |
-| `scattershot`  | `spread` |         |         yes         |  yes   |
-| `chargedLance` | `lance`  |         |         yes         |  yes   |
-| `mineLayer`    | `hopper` |         |  positions 5 and 6  |        |
+| Weapon         | Top      | Frigate |           Capital            | Archie |
+| -------------- | -------- | :-----: | :--------------------------: | :----: |
+| `laser`        | `gun`    |   yes   |             yes              |        |
+| `heavyMissile` | `rail`   |   yes   | Manta, Broad wing, Outrigger |  yes   |
+| `multiLaser`   | `triple` |   yes   |          Outrigger           |        |
+| `phaser`       | `dish`   |         |     Crossbow, Broad wing     |  yes   |
+| `rapidMissile` | `pod`    |         |       Manta, Outrigger       |  yes   |
+| `ringBurst`    | `dome`   |         |          Broad wing          |        |
+| `scattershot`  | `spread` |         |             yes              |  yes   |
+| `chargedLance` | `lance`  |         |             yes              |  yes   |
+| `mineLayer`    | `hopper` |         |      positions 5 and 6       |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
 one Charged Lance, one Heavy Missile, one Phaser, one Rapid Missile and two

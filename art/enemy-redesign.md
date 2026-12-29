@@ -395,14 +395,14 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 | Weapon         | Top      | Frame | Shot origins | Carried by                                                                                          | Design                                               |
 | -------------- | -------- | ----: | -----------: | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `laser`        | `gun`    |    40 |            1 | Frigate and capital mounts                                                                          | One narrow block along the aim, bright muzzle face   |
-| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, frigate mounts, Crossbow, Outrigger carrier                           | Three stub lobes fanned from a back bar, bright tips |
-| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Crossbow                                                          | Low disc wider than its collar, dark centre, one dot |
+| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, frigate mounts, Outrigger carrier                                     | Three stub lobes fanned from a back bar, bright tips |
+| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Crossbow, Broad wing                                              | Low disc wider than its collar, dark centre, one dot |
 | `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile, Manta dreadnought, Outrigger carrier | Low flat box, two bright cells on the face           |
-| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Outrigger carrier              | Dark sled carrying one large missile                 |
+| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing, Outrigger carrier  | Dark sled carrying one large missile                 |
 | `scattershot`  | `spread` |    56 |            5 | Capital mounts                                                                                      | Flared fan with a wide bright mouth                  |
-| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`, Crossbow's `weapon-rear` pair                                                | Capacitor block, two short broad rails round a slot  |
+| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`, Crossbow's `weapon-rear-left`                                                | Capacitor block, two short broad rails round a slot  |
 | `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft                       | Square tray holding two round mines                  |
-| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear` pair                                   | Dome over a bright ring, no barrel                   |
+| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear-left`                                   | Dome over a bright ring, no barrel                   |
 
 - Round solids (the mines and the dome) are lit per aim, so their two tones
   meet on the light's terminator at every aim.
