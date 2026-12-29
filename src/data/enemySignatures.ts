@@ -209,9 +209,9 @@ export const HOSTILE_STATION_SIGNATURE = {
   ],
   pairs: ["heavyMissile", "ringBurst", "phaser", "rapidMissile"],
   tiers: [
-    { hullHp: 160, position: 4 },
-    { hullHp: 170, position: 5 },
-    { hullHp: 180, position: 6 },
+    { hullHp: 150, position: 4 },
+    { hullHp: 160, position: 5 },
+    { hullHp: 170, position: 6 },
   ],
 } as const satisfies {
   fill: readonly string[];

@@ -86,7 +86,7 @@ it("materializes one persistent body and only the explicit swarm plan, then repe
   expect([result.station.kind, result.station.enemy?.archetype, result.station.hp]).toEqual([
     "enemy",
     "hostileStation",
-    200,
+    150,
   ]);
   const outline = enemyPhysicalBody(ROUTE_POSITION[f.galaxy], result.station.enemy!)!;
   expect(result.station.radius).toBe(partsReach(worldParts(outline)));
