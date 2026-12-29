@@ -18,7 +18,6 @@ import {
   fightingRange,
   type FireProfile,
   heavyLoadout,
-  namedBossHullHp,
   PHANTOM_FLAGSHIP_ID,
   type WeaponMounts,
 } from "./enemyCatalog.ts";
@@ -350,26 +349,23 @@ describe("approved enemy health and independent rewards", () => {
     }
   });
 
-  it("gives each named boss 1.5 times its galaxy's capital hull", () => {
+  it("gives each boss 20 more hull HP than the one before it", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id, 150],
-      [3, WHIRLPOOL_CAPITAL_BOSS.id, 180],
-      [4, NEEDLE_CADENCE.id, 210],
-      [5, ANDROMEDA_REDACT.id, 240],
-      [2, CARTWHEEL_CLAIM.id, 270],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id, 170],
+      [4, NEEDLE_CADENCE.id, 190],
+      [5, ANDROMEDA_REDACT.id, 210],
+      [2, CARTWHEEL_CLAIM.id, 230],
+      [6, PHANTOM_FLAGSHIP_ID, 250],
     ] as const;
     for (const [galaxy, id, hp] of bosses) {
-      expect(namedBossHullHp(galaxy)).toBe(hp);
       expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);
-      // The ordinary capital in the same galaxy keeps the capital hull.
-      expect(enemyDefinition(galaxy, "capital", "ship:0").hp).toBe(hp / 1.5);
     }
   });
 
-  it("gives the flagship a 280 HP hull and retains the legacy 18 HP part fields", () => {
+  it("retains the flagship's legacy 18 HP part fields", () => {
     const flagship = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID);
     expect(flagship.hardpoints.every((part) => part.hp === 18)).toBe(true);
-    expect(flagship.hp).toBe(280);
     expect(flagship.hullFloor).toBeUndefined();
   });
 });

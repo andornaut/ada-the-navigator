@@ -127,9 +127,6 @@ function bossWeapons(
   return archetype === "capital" ? BOSS_WEAPONS[`${position}:${shipId}`] : undefined;
 }
 
-/** Named capitals carry this multiple of their galaxy's `capital` hull; the flagship keeps its own. */
-export const NAMED_BOSS_HULL_SHARE = 1.5;
-
 /** Whether ship `shipId` at a route position is a named capital boss other than the flagship. */
 export function namedCapitalBoss(position: RoutePosition, shipId: string): boolean {
   return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_WEAPONS, `${position}:${shipId}`);

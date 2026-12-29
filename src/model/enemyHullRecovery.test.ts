@@ -107,3 +107,10 @@ it.each(["defeated", "disabled", "surrendered", "salvaged"] as const)(
     expect(recoverAt(100)).toBe(share);
   },
 );
+
+it("lowers a saved hull that holds more than the ship's hull has now", () => {
+  const { object, recoverAt } = fixture("capital", PHANTOM_FLAGSHIP, 6);
+  object.hp = object.enemy!.hp = 280;
+  expect(recoverAt(0)).toBe(1);
+  expect(object.hp).toBe(250);
+});

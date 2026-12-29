@@ -4,6 +4,7 @@ import type { EnemyActorKind } from "./enemyActors.ts";
 import { ENEMY_SIZE_RATIOS, hullSizeRatio } from "./enemyDimensions.ts";
 import { enemyEnginePhysics } from "./enemyEngineLevels.ts";
 import {
+  bossHullHp,
   type EnemyGeometryKey,
   enemyGeometryKey,
   type HeavyHullProfile,
@@ -19,7 +20,6 @@ import {
   HEAVY_SIGNATURES,
   HOSTILE_STATION_SIGNATURE,
   hostileStationWeapon,
-  NAMED_BOSS_HULL_SHARE,
   namedCapitalBoss,
   PLATFORM_SIGNATURE,
   platformSignatureTiers,
@@ -995,8 +995,7 @@ export function encounterQuiet(galaxy: GalaxyNumber): { distance: number; second
 }
 
 export { PHANTOM_FLAGSHIP_ID };
-/** Archie's flagship: its hull HP and every part's, its front guns included. */
-const FLAGSHIP_HULL_HP = 280;
+/** The HP of every part of Archie's flagship, its front guns included. */
 export const FLAGSHIP_PART_HP = 18;
 
 /**
@@ -1013,11 +1012,6 @@ export function enemyFireInterval(
     return ENEMY_FIRE[weapon].interval;
   }
   return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(ROUTE_POSITION[galaxy]);
-}
-
-/** A named capital's hull: NAMED_BOSS_HULL_SHARE of its galaxy's `capital` hull. */
-export function namedBossHullHp(galaxy: GalaxyNumber): number {
-  return Math.round(NAMED_BOSS_HULL_SHARE * unscaledHullHp(galaxy, "capital"));
 }
 
 const scaled = new WeakMap<FrontGunMounts, Map<string, EnemyDefinition>>();
@@ -1139,8 +1133,8 @@ export function mountedEnemyDefinition(
           : { ...part, hp: hardpointHp },
       ),
       hp:
-        (boss
-          ? namedBossHullHp(galaxy)
+        (boss || flagship
+          ? bossHullHp(route)
           : hullRoute === route
             ? unscaledHullHp(galaxy, archetype)
             : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
@@ -1167,7 +1161,6 @@ export function mountedEnemyDefinition(
         ...definition,
         behaviour: { kind: "siege", speedFraction: 0.25 },
         hardpoints: definition.hardpoints.map((part) => ({ ...part, hp: FLAGSHIP_PART_HP })),
-        hp: FLAGSHIP_HULL_HP,
         sizeRatio: ENEMY_SIZE_RATIOS.flagship,
       };
     }

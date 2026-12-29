@@ -6,7 +6,17 @@ import { GALAXY_ID, ROUTE, type RoutePosition } from "./galaxies.ts";
 import type { SHIP_PHYSICS } from "./shipPhysics.ts";
 
 export const PHANTOM_FLAGSHIP_ID = "phantomFlagship";
-export const FLAGSHIP_SURRENDER_HP = 14;
+/** Every boss's hull HP: Hammer's, and what each later route position adds. */
+const BOSS_HULL = { base: 150, step: 20 } as const;
+
+/** The hull HP of the boss at a route position, Archie's flagship included. */
+export function bossHullHp(position: RoutePosition): number {
+  return BOSS_HULL.base + BOSS_HULL.step * (position - 1);
+}
+
+/** The flagship surrenders at this share of its hull. */
+const FLAGSHIP_SURRENDER_SHARE = 0.05;
+export const FLAGSHIP_SURRENDER_HP = FLAGSHIP_SURRENDER_SHARE * bossHullHp(6);
 export const WRECK_ID_PREFIX = "wreck:";
 export const INDUSTRIAL_BODY_KEYS = ["retaliatorCargoHauler", "retaliatorMiningFreighter"] as const;
 export type IndustrialBodyKey = (typeof INDUSTRIAL_BODY_KEYS)[number];

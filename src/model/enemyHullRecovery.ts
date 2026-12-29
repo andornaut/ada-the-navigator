@@ -20,6 +20,8 @@ export function recoverHull(content: GameContent, clock: Clock, object: SpaceObj
   }
   const max = enemyEquipmentDefinition(clock.galaxy, enemy).hp;
   if (enemy.hp >= max) {
+    // An older save may hold more than the ship's hull has now.
+    object.hp = enemy.hp = max;
     return;
   }
   // A damaged ship without a time, as in an older save, counts as hit now.

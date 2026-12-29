@@ -225,12 +225,12 @@ describe("Phantom full route", () => {
     expect(model.flightEvents.filter(({ type }) => type === "enemySurrendered")).toEqual([
       { id: PHANTOM_FLAGSHIP, type: "enemySurrendered" },
     ]);
-    expect(flagship.enemy).toMatchObject({ hp: 14, surrendered: true });
+    expect(flagship.enemy).toMatchObject({ hp: 12.5, surrendered: true });
     const surrenderHud = {
       captain: "Admiral Archie",
-      hull: 14,
+      hull: 12.5,
       id: PHANTOM_FLAGSHIP,
-      maxHull: 280,
+      maxHull: 250,
       surrendered: true,
     };
     expect(model.bossHud()).toMatchObject(surrenderHud);
@@ -271,11 +271,11 @@ describe("Phantom full route", () => {
     }
     model = reload(model);
     const resumed = represented(model, PHANTOM_FLAGSHIP)!;
-    expect(resumed.enemy).toMatchObject({ hp: 14, surrendered: true });
+    expect(resumed.enemy).toMatchObject({ hp: 12.5, surrendered: true });
     expect(model.bossHud()).toMatchObject(surrenderHud);
     expect(model.state.economy.stardust).toBe(before + 100);
     hitEnemy(model, resumed, definition.hp * 2);
-    expect(resumed.hp).toBe(14);
+    expect(resumed.hp).toBe(12.5);
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
     hear("archie", "All right. Take the disk.");
