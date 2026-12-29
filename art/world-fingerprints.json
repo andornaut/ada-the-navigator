@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "d953a91c5528ffb28e3324f1365eff69735b0c44b28048e48f293d6d5d0c047c",
+    "art/build-paths.json": "094010971ef600dca1d367ef36b80a31f70e3c320523e8c91c2032db5157caa0",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/sources/archie-heavy-packing.json": "d28e8f22be97be8645d6fd9698daa10e13a3a63ce24ed231161a0f5f2d4816ed",
     "art/sources/whale-metadata.json": "7964461c2790534c4b6da8e1a3804d1f90ad3e1bc5693b3541054ad7c5afa1f2",
