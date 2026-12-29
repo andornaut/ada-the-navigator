@@ -366,7 +366,8 @@ Heavies:
   shares below. Enemy group densities are in
   [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
-  the flagship included, carry two, in addition to the weapon counts above. Each
+  the flagship included, carry two, in addition to the weapon counts above. Manta
+  Dreadnought's two are Lasers. Each
   fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
   nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
@@ -510,6 +511,8 @@ These limits count the whole ship, with its front guns:
 | Weapon types                  |     4 |
 | Mounts of any one weapon type |     3 |
 
+Archie's flagship, with six weapon types, is the one exception to the type limit.
+
 Weapon signature by archetype:
 
 | Archetype       | Weapon signature                                                                                            |
@@ -528,10 +531,7 @@ In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
 Lance or Mine Layer with equal weight. The Mine Layer uses `weapon-rear-right`. The profile stream is keyed by route position and ship ID. On an ordinary
 capital, Scattershot turrets take the front-most free turret mounts, so they cover
 Ada when she closes head-on. Between equally forward mounts, a Scattershot takes the
-side opposite the other Scattershot. Bosses carry theirs at the back, against an Ada
-who follows them: Hammer, Crossbow and the flagship on the rear pair. Broad
-Wing is the exception, with its Scattershots on the front pair. The Outrigger Carrier has
-its Mine Layers on the rear pair.
+side opposite the other Scattershot.
 
 An ordinary capital's other turrets:
 
@@ -542,18 +542,18 @@ An ordinary capital's other turrets:
 
 Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 (hull HP column below), in the [boss order](#boss-order). Archie's flagship keeps its own hull. Named bosses use
-these fixed turret loadouts in addition to two fixed front Multi-Lasers. Crossbow has five
-turrets, one fewer than its galaxy's capital weapon count; its unused mount is a
-capped plate.
+these fixed loadouts. Where the table shows a capped mount, the boss has fewer turrets
+than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
+means that the galaxy's capitals have no turrets there.
 
-| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                        |
-| ------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
-| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile                |
-| Manta Dreadnought         | 180                                               | 2 Charged Lance, 2 Rapid Missile                               |
-| Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot                       |
-| Broad Wing                | 240                                               | 2 Phaser, 2 Scattershot, 1 Rapid Missile, 1 Multi-Laser        |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 1 Multi-Laser, 1 Heavy Missile          |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 1 Rapid Missile, 2 Scattershot, 1 Multi-Laser |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right)    |
+| ------------------------- | ------------------------------------------------- | ------------- | ----------------------- | ---------------------------- | -------------------------- |
+| Hammer                    | 150                                               | 2 Multi-Laser | -                       | 2 Rapid Missile              | 2 Scattershot              |
+| Manta Dreadnought         | 180                                               | 2 Laser       | -                       | 2 Charged Lance              | 2 Rapid Missile            |
+| Crossbow                  | 210                                               | 2 Multi-Laser | Both capped             | 2 Phaser                     | 2 Charged Lance            |
+| Broad Wing                | 240                                               | 2 Multi-Laser | Scattershot, capped     | 2 Heavy Missile              | 2 Rapid Missile            |
+| Outrigger Carrier         | 270                                               | 2 Multi-Laser | 2 Scattershot           | 2 Rapid Missile              | 2 Mine Layer               |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Multi-Laser | Multi-Laser, Phaser     | Charged Lance, Heavy Missile | Scattershot, Rapid Missile |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -579,14 +579,14 @@ the heading the aim line started with. Neither turns toward Ada, so she can move
 the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
-| Enemy weapon  | Notes                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------- |
-| Laser         | Damage and speed by level                                                                                     |
-| Multi-Laser   | The equipped level's fan, centred on the facing                                                               |
-| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                        |
-| Heavy Missile | Frigates, Crossbow, Outrigger Carrier and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                             |
-| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)              |
+| Enemy weapon  | Notes                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| Laser         | Damage and speed by level                                                                                       |
+| Multi-Laser   | The equipped level's fan, centred on the facing                                                                 |
+| Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                          |
+| Heavy Missile | Frigates, Broad Wing, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
+| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                               |
+| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
@@ -1309,23 +1309,25 @@ reduced motion and without relying on colour alone. The one-time
 Astra cues and their triggers are in
 [Encounter timing cues](player-copy.md#encounter-timing-cues).
 
-### Sunflower: Hammer tutorial
+### Sunflower: Hammer
 
-Hammer remains optional and off the outpost circuit. On its first eligible
-engagement, lead with the ordinary charged-lance tell from weapon-left.
+Hammer and its [escort](#boss-escorts) use their usual attacks, with no scripted
+opening. Hammer remains optional and off the outpost circuit.
+
+### Whirlpool: Manta Dreadnought
+
+Manta is the first ship on the route with a Charged Lance. On its first eligible
+engagement, lead with the ordinary charged-lance tell from `weapon-left`.
 Keep its existing tracking line and fixed warning
 ([Enemy weapons](#enemy-weapons)).
 Once that tell starts, hold its other mounts until the tell fires or is
 cancelled. Give Astra's cue once at the start of the tell and emphasize the
-existing weapon-left mount outline during it. An unavailable lance never holds
+existing `weapon-left` mount outline during it. An unavailable lance never holds
 the fight open. After this first tell, use the existing mount
-schedule. No tutorial requirement gates the outposts or their holodisk.
+schedule.
 
-### Whirlpool: Manta Dreadnought
-
-Manta and its [escorts](#boss-escorts) use their usual attacks, with no scripted
-opening. Existing currents still carry small craft and Ada. The reunion, disk
-marker, release and pickup rules stay in force.
+Its [escorts](#boss-escorts) use their usual attacks. Existing currents still carry
+small craft and Ada. The reunion, disk marker, release and pickup rules stay in force.
 
 ### Needle: Crossbow
 
