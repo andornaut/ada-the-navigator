@@ -205,7 +205,7 @@ describe("enemy fire profiles", () => {
 describe("enemy shot speed, fire rate and reach", () => {
   it("fires every shared-weapon mount at its galaxy's share of Ada's rate", () => {
     // Sunflower 30%, Whirlpool 35%, Needle 40%, Andromeda 45%, Cartwheel 50%, Phantom 55%.
-    const share = { 1: 0.3, 2: 0.325, 3: 0.35, 4: 0.375, 5: 0.4, 6: 0.425 } as const;
+    const share = { 1: 0.3, 2: 0.32, 3: 0.34, 4: 0.36, 5: 0.38, 6: 0.4 } as const;
     expect(SHARED_MOUNT_RATES).toEqual(share);
     for (const galaxy of GALAXY_NUMBERS) {
       const position = ROUTE_POSITION[galaxy];
@@ -225,15 +225,7 @@ describe("enemy shot speed, fire rate and reach", () => {
           const label = `${archetype} ${galaxy} ${profile.weapon}`;
           if (enemyOnly(profile.weapon)) {
             expect(profile.level, label).toBe(1);
-            const interval =
-              profile.weapon === "chargedLance"
-                ? 4 - Math.floor((position - 1) / 2)
-                : profile.weapon === "ringBurst"
-                  ? position >= 5
-                    ? 2
-                    : 3
-                  : 2;
-            expect(profile.interval, label).toBe(interval);
+            expect(profile.interval, label).toBe(ENEMY_FIRE[profile.weapon].interval);
             continue;
           }
           expect(profile.level, label).toBe(level);
@@ -244,7 +236,11 @@ describe("enemy shot speed, fire rate and reach", () => {
         }
       }
     }
-    expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
+    expect(ENEMY_FIRE).toEqual({
+      chargedLance: { interval: 3 },
+      mineLayer: { interval: 2 },
+      ringBurst: { interval: 3 },
+    });
   });
 
   it("fires every mount of the six bosses at their galaxy's rate", () => {

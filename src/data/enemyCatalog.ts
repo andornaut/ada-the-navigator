@@ -230,9 +230,9 @@ const engine = (id: string, x: number, y: number): HardpointDefinition => ({
   offset: { x, y },
 });
 type Cadence = Pick<FireProfile, "burst" | "interval">;
-/** Unpositioned enemy-only profiles use the first applicable battle interval. */
+/** The enemy-only weapons fire at one interval in every galaxy. */
 export const ENEMY_FIRE: Readonly<Record<EnemyOnlyWeapon, Cadence>> = {
-  chargedLance: { interval: 4 },
+  chargedLance: { interval: 3 },
   mineLayer: { interval: 2 },
   ringBurst: { interval: 3 },
 };
@@ -293,7 +293,7 @@ export function fightingRange(
 /**
  * The fire profile for a weapon at a level, the same on every enemy: the weapon's fan and
  * projectile at that level, its projectiles at NPC_SHOT_SPEED_MULTIPLIER of Ada's speed.
- * enemyFireInterval sets the galaxy's cadence.
+ * enemyFireInterval sets a shared weapon's cadence in a galaxy.
  */
 export function enemyFire(mounted: MountedWeapon): FireProfile {
   const { weapon } = mounted;
@@ -1001,24 +1001,18 @@ export const FLAGSHIP_PART_HP = 18;
 
 /**
  * Seconds between attack starts, including any warning already inside the weapon cycle. A
- * shared weapon fires at the galaxy's share of Ada's rate at its level.
+ * shared weapon fires at the galaxy's share of Ada's rate at its level, an enemy-only one at the
+ * same interval in every galaxy.
  */
 export function enemyFireInterval(
   galaxy: GalaxyNumber,
   fire: Pick<FireProfile, "weapon" | "level">,
 ): number {
-  const position = ROUTE_POSITION[galaxy];
   const { level, weapon } = fire;
-  if (weapon === "chargedLance") {
-    return 4 - Math.floor((position - 1) / 2);
+  if (enemyOnly(weapon)) {
+    return ENEMY_FIRE[weapon].interval;
   }
-  if (weapon === "ringBurst") {
-    return position >= 5 ? 2 : ENEMY_FIRE.ringBurst.interval;
-  }
-  if (weapon === "mineLayer") {
-    return ENEMY_FIRE.mineLayer.interval;
-  }
-  return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
+  return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(ROUTE_POSITION[galaxy]);
 }
 
 /** A named capital's hull: NAMED_BOSS_HULL_SHARE of its galaxy's `capital` hull. */

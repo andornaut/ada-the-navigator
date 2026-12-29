@@ -142,11 +142,11 @@ export function namedCapitalBoss(position: RoutePosition, shipId: string): boole
  */
 export const SHARED_MOUNT_RATES = {
   1: 0.3,
-  2: 0.325,
-  3: 0.35,
-  4: 0.375,
-  5: 0.4,
-  6: 0.425,
+  2: 0.32,
+  3: 0.34,
+  4: 0.36,
+  5: 0.38,
+  6: 0.4,
 } as const satisfies Record<RoutePosition, number>;
 
 /** The fraction of Ada's same-level rate every enemy shared-weapon mount fires at. */

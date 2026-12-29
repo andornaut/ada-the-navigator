@@ -454,16 +454,15 @@ these weapons.
 | Galaxy    | Equipped weapon level | Fire rate share |
 | --------- | --------------------- | --------------- |
 | Sunflower | 1                     | 30%             |
-| Whirlpool | 1                     | 32.5%           |
-| Needle    | 2                     | 35%             |
-| Andromeda | 2                     | 37.5%           |
-| Cartwheel | 3                     | 40%             |
-| Phantom   | 3                     | 42.5%           |
+| Whirlpool | 1                     | 32%             |
+| Needle    | 2                     | 34%             |
+| Andromeda | 2                     | 36%             |
+| Cartwheel | 3                     | 38%             |
+| Phantom   | 3                     | 40%             |
 
 A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
 when it is placed; every active mount uses that weapon. Warning times are unchanged.
-Enemy-only attacks use the fixed intervals below in the galaxies where they
-appear.
+Enemy-only attacks use the intervals below, the same in every galaxy.
 
 The guns of a ship with several weapon mounts take turns. This covers frigates,
 capitals, bosses, the flagship, platforms and hostile stations, with their Ring burst
@@ -591,23 +590,23 @@ fighter's Multi-Laser fan is centred on its facing.
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
 
-| Enemy-only weapon | Value         | Setting                                                                                                     |
-| ----------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| Ring burst        | Bolts         | 8, outward in a ring                                                                                        |
-| Ring burst        | Bolt speed    | 250 world units per second                                                                                  |
-| Ring burst        | Damage        | 1.5 each                                                                                                    |
-| Ring burst        | Reach         | Fixed 300 world units from the hull edge, where the bolts start                                             |
-| Ring burst        | Fire interval | 3 seconds in Andromeda, Broad Wing included; 2 seconds in Cartwheel and Phantom                             |
-| Mine layer        | Drop interval | 2 seconds in Cartwheel and Phantom                                                                          |
-| Mine layer        | Active mines  | At most 4 at a time                                                                                         |
-| Mine layer        | Mine damage   | 3                                                                                                           |
-| Mine layer        | Mine HP       | 1                                                                                                           |
-| Mine layer        | Mine lifetime | 20 seconds                                                                                                  |
-| Charged lance     | Attack cycle  | 4 seconds in Sunflower and Whirlpool, 3 seconds in Needle and Andromeda, 2 seconds in Cartwheel and Phantom |
-| Charged lance     | Tracking line | 0.7 seconds                                                                                                 |
-| Charged lance     | Fixed hold    | 0.3 seconds                                                                                                 |
-| Charged lance     | Damage        | 6 per hit                                                                                                   |
-| Charged lance     | Hit width     | 20 world units, full                                                                                        |
+| Enemy-only weapon | Value         | Setting                                                         |
+| ----------------- | ------------- | --------------------------------------------------------------- |
+| Ring burst        | Bolts         | 8, outward in a ring                                            |
+| Ring burst        | Bolt speed    | 250 world units per second                                      |
+| Ring burst        | Damage        | 1.5 each                                                        |
+| Ring burst        | Reach         | Fixed 300 world units from the hull edge, where the bolts start |
+| Ring burst        | Fire interval | 3 seconds                                                       |
+| Mine layer        | Drop interval | 2 seconds                                                       |
+| Mine layer        | Active mines  | At most 4 at a time                                             |
+| Mine layer        | Mine damage   | 3                                                               |
+| Mine layer        | Mine HP       | 1                                                               |
+| Mine layer        | Mine lifetime | 20 seconds                                                      |
+| Charged lance     | Attack cycle  | 3 seconds                                                       |
+| Charged lance     | Tracking line | 0.7 seconds                                                     |
+| Charged lance     | Fixed hold    | 0.3 seconds                                                     |
+| Charged lance     | Damage        | 6 per hit                                                       |
+| Charged lance     | Hit width     | 20 world units, full                                            |
 
 - **Ring burst:** carried by hostile stations and Broad Wing. The bolts start at the hull edge,
   on a circle around the whole ship, and fly outward in a ring.
