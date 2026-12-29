@@ -260,14 +260,14 @@ describe("ore fields", () => {
     expect(headingIndex(16, PLATFORM_FACING)).toBe(0);
     expect(platform.enemy?.hardpoints.map((part) => part.hp)).toEqual([14, 14]);
     expect(platform.radius).toBe(CONTENT.tuning.flight.shipRadius * ENEMY_SIZE_RATIOS.platform);
-    // Placement records its drawn variant, which arms every active mount.
+    // Placement records its drawn variant, which arms the port mount beside a Scattershot.
     const variant = platform.enemy!.platformWeapon!;
     expect(PLATFORM_SIGNATURE.variants).toContain(variant);
     expect(
       enemyEquipmentDefinition(2, platform.enemy!).hardpoints.map(
         (part) => part.kind === "weapon" && part.fire.weapon,
       ),
-    ).toEqual([variant, variant]);
+    ).toEqual([variant, "scattershot"]);
   });
 });
 
@@ -316,17 +316,14 @@ describe("platform", () => {
   });
 
   it("fires one volley, without bursts, at each live turret's canonical interval", () => {
-    const first = definition.hardpoints.find((part) => part.kind === "weapon");
-    if (first?.kind !== "weapon") {
-      throw new Error("Expected a platform weapon");
-    }
-    const { shots } = fly(300, 4 * first.fire.interval);
     for (const turret of ["port", "starboard"]) {
       const part = definition.hardpoints.find((part) => part.id === turret);
       if (part?.kind !== "weapon") {
         throw new Error("Expected the equipped platform turret");
       }
       expect(part.fire.burst).toBeUndefined();
+      // Inside its reach, a turret fires four times in four of its own intervals.
+      const { shots } = fly(part.fire.reach! / 2, 4 * part.fire.interval);
       const times = [
         ...new Set(shots.filter((shot) => shot.hardpoint === turret).map((shot) => shot.at)),
       ];

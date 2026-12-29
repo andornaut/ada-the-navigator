@@ -394,13 +394,15 @@ ally aims at its target instead of Ada:
   different modes in rotation within each volley, so one volley covers both
   where Ada is and where she is heading. A weapon on its own interval draws its
   mode per shot.
-- **Bosses:** the six bosses aim better at an Ada who circles them. Their Lead and
+- **Bosses and platforms:** the six bosses and every turret
+  [platform](#platforms) aim better at an Ada who circles them. Their Lead and
   Trend shots allow for her full movement, using the boss lead Aim below without
-  variation per ship. Only bosses use a fourth mode, Overshoot, which aims past
+  variation per ship. Only they use a fourth mode, Overshoot, which aims past
   where she will be: it takes her predicted movement over the short window, after
   the lead limit, times the overshoot factor below. Their volleys use the
   boss mode shares below. Their volley error still comes from the galaxy's Aim.
-  Their escorts and every other ship aim as usual.
+  Their escorts and every other ship aim as usual, and a platform's turrets turn at
+  their own rate, not a boss's.
 - **Missiles:** Heavy and Rapid Missiles never use Direct; they rotate Lead,
   Trend, Lead, so neighbouring missile weapons can both lead.
 - **Error and drift:** each volley adds a random error up to the volley error
@@ -423,20 +425,20 @@ ally aims at its target instead of Ada:
   the facing, and it fires only while the aim point is inside its
   [nose arc](#nose-fire).
 
-| Value               | Setting                                                       |
-| ------------------- | ------------------------------------------------------------- |
-| Mode shares         | Direct 40%, Lead 40%, Trend 20%                               |
-| Boss mode shares    | Direct 20%, Lead 40%, Trend 20%, Overshoot 20%                |
-| Boss lead Aim       | 1, full movement                                              |
-| Overshoot factor    | 130% of Ada's predicted movement                              |
-| Short window (Lead) | Ada's velocity over about the last 0.3 seconds                |
-| Long window (Trend) | Ada's velocity over about the last 1 second                   |
-| Aim variation       | About 10% either way per ship                                 |
-| Drift limit         | About 4 degrees either side of the line of fire               |
-| Drift change time   | About a second or two                                         |
-| Phaser settle time  | 0.4 seconds, interceptor only                                 |
-| Phaser start angle  | 3 degrees either side of the facing, interceptor only         |
-| Lead limit          | About 1 second of Ada's movement, before the overshoot factor |
+| Value                         | Setting                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| Mode shares                   | Direct 40%, Lead 40%, Trend 20%                               |
+| Boss and platform mode shares | Direct 20%, Lead 40%, Trend 20%, Overshoot 20%                |
+| Boss and platform lead Aim    | 1, full movement                                              |
+| Overshoot factor              | 130% of Ada's predicted movement                              |
+| Short window (Lead)           | Ada's velocity over about the last 0.3 seconds                |
+| Long window (Trend)           | Ada's velocity over about the last 1 second                   |
+| Aim variation                 | About 10% either way per ship                                 |
+| Drift limit                   | About 4 degrees either side of the line of fire               |
+| Drift change time             | About a second or two                                         |
+| Phaser settle time            | 0.4 seconds, interceptor only                                 |
+| Phaser start angle            | 3 degrees either side of the facing, interceptor only         |
+| Lead limit                    | About 1 second of Ada's movement, before the overshoot factor |
 
 ### Enemy weapons
 
@@ -468,13 +470,14 @@ these weapons.
 | Cartwheel | 3                     | 38%             |
 | Phantom   | 3                     | 40%             |
 
-A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
-when it is placed; every active mount uses that weapon. Warning times are unchanged.
+Every platform carries Scattershot and one other weapon, its variant: Multi-Laser or
+Rapid Missile, drawn with equal weight when it is placed. `port` carries the variant,
+every other active mount Scattershot. Warning times are unchanged.
 Enemy-only attacks use the intervals below, the same in every galaxy.
 
-The guns of a ship with several weapon mounts take turns. This covers frigates,
-capitals, bosses, the flagship, platforms and hostile stations, with their Ring burst
-mounts.
+The guns of every ship with more than one take turns: frigates, capitals, bosses, the
+flagship, platforms and hostile stations, with their Ring burst mounts, and the
+retaliator and interceptor with their two hull weapons.
 
 - **Groups:** a ship's guns with the same final interval form a group. Groups and the
   guns in them follow the stable mount fill order, without engine, command and capped
@@ -530,7 +533,7 @@ Weapon signature by archetype:
 | `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                        |
 | `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                         |
 | `capital`       | One Charged Lance or Mine Layer, other turrets by position in the table below; two fixed front Multi-Lasers |
-| `platform`      | Multi-Laser or Rapid Missile variant, on every active mount                                                 |
+| `platform`      | Multi-Laser or Rapid Missile variant on `port`, Scattershot on every other active mount                     |
 | Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                              |
 
 An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4.
@@ -576,9 +579,10 @@ on `weapon-1` and `weapon-5`, Phaser on `weapon-2` and `weapon-6`, and Rapid
 Missile on `weapon-3` and `weapon-7`. Mount counts and capped mounts are defined by their position
 tiers; extra fan bolts do not add mounts.
 
-The interceptor's two weapons run on their own clocks at their normal rates: a
-steady Laser and an occasional Phaser. The Laser keeps firing while the Phaser
-aims and fires.
+The interceptor has a steady Laser and an occasional Phaser, which
+[take turns](#enemy-weapons) as any ship's guns do. The Laser keeps firing while the
+Phaser aims and fires. The Phaser's clock runs while its nose settles on Ada, and a due
+Phaser waits until the nose is on her.
 
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
 line along its facing, for the aim line time in the table below, before the beam
@@ -593,7 +597,7 @@ fighter's Multi-Laser fan is centred on its facing.
 | Multi-Laser   | The equipped level's fan, centred on the facing                                                                                                       |
 | Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                                                |
 | Heavy Missile | Frigates, Manta Dreadnought, Broad Wing, Outrigger Carrier, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
-| Scattershot   | Capital only; equipped-level pellet count, damage, range and fade                                                                                     |
+| Scattershot   | Capitals and platforms only; equipped-level pellet count, damage, range and fade                                                                      |
 | Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                                      |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
@@ -1094,7 +1098,7 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
 - **Escort:** in Needle and Cartwheel, each platform has one `retaliator`
   worker of the site's body: a Mining Freighter tracing the ore field's rocks,
   or a Cargo Hauler patrolling the wreck. The worker ignores Ada until she hits
-  it. In Phantom, which has no retaliators, each platform has `swarm`
+  it or its platform. In Phantom, which has no retaliators, each platform has `swarm`
   drones instead, numbering the galaxy's swarm range
   ([Escort counts](#escort-counts)). A platform and its escort are placed and despawn together,
   and a destroyed escort is not replaced within a flight, even when the site
@@ -1104,7 +1108,7 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
-  its variant's weapon while Ada is within that weapon's reach, the fire reach
+  its mount's weapon while Ada is within that weapon's reach, the fire reach
   below ([Flight and combat](rules.md#flight-and-combat)). Burst frequency
   follows [Enemy weapons](#enemy-weapons). It stops firing beyond its reach and
   never pursues.
@@ -1624,9 +1628,9 @@ Observation values:
 Fire intents contain world-space origin, normalized aim, projectile speed, weapon
 ID, equipped level, damage ratio, projectile kind and delay within the slice.
 Hardpoint ID identifies the emitting weapon; a null ID identifies the hull
-weapon. `fireClockPolicy` is `staggered-and-paused` for frigates, capitals,
-platforms and hostile stations, whose clocks follow the
-[firing order](#enemy-weapons). Other actors use `continuous` clocks.
+weapon. The clocks of a ship with several guns follow the
+[firing order](#enemy-weapons) and pause; a lone hull gun recovers whether or not it
+can fire.
 Initialized phases, cooldowns and burst positions survive Continue.
 
 Catch-up shots have explicit delays; advance each new projectile for only

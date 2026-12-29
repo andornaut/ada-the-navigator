@@ -79,7 +79,7 @@ it("fires the Multi-Laser from Art's prow port and the Rapid Missile from the la
 });
 
 it.each(["interceptor", "retaliator"] as const)(
-  "opens fire with one of the %s's two ready weapons, then the other",
+  "opens fire with the %s's first weapon, then the second half its interval later",
   (archetype) => {
     const craft = enemyDefinition(6, archetype, `opening:${archetype}`);
     let state: EnemyState = {
@@ -91,7 +91,7 @@ it.each(["interceptor", "retaliator"] as const)(
       engaged: true,
     };
     const first = new Map<string, number>();
-    for (let frame = 0; frame < 120; frame++) {
+    for (let frame = 0; frame < 300; frame++) {
       state = { ...state, facing: { x: 1, y: 0 }, position: { x: -150, y: 0 } };
       const { fire, state: next } = stepEnemy(craft, context(state), state);
       for (const { weapon } of fire) {
@@ -100,10 +100,24 @@ it.each(["interceptor", "retaliator"] as const)(
       state = next;
     }
     expect(first.get(craft.fire.weapon)).toBe(0);
-    const apart = Math.min(craft.fire.interval, craft.secondFire!.interval) / 2;
+    const apart = craft.secondFire!.interval / 2;
     expect(Math.abs(first.get(craft.secondFire!.weapon)! - apart)).toBeLessThanOrEqual(1 / 60);
   },
 );
+
+it("pauses both of the retaliator's clocks while neither gun can fire, and keeps saved ones", () => {
+  const { state } = fly(1.3, engaged());
+  const away = { ...state, facing: { x: -1, y: 0 } };
+  const paused = stepEnemy(definition, { ...context(away), dt: 0.001 }, away);
+  expect(paused.fire).toEqual([]);
+  expect(paused.state.primaryCooldown).toBe(state.primaryCooldown);
+  expect(paused.state.secondCooldown).toBe(state.secondCooldown);
+  // A save from before the shared rule holds running clocks without phases.
+  const saved = { ...engaged(), primaryCooldown: 0.4, secondCooldown: 0.2 };
+  const resumed = stepEnemy(definition, context(saved), saved).state;
+  expect(resumed.primaryCooldown).toBeCloseTo(0.4 - 1 / 60, 9);
+  expect(resumed.secondCooldown).toBeCloseTo(0.2 - 1 / 60, 9);
+});
 
 it("resumes the second clock exactly across a JSON round trip", () => {
   const middle = fly(1.3, engaged()).state;

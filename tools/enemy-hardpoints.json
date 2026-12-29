@@ -122,7 +122,7 @@
           "role": "turret"
         },
         {
-          "fire": "bolt",
+          "fire": "dot",
           "id": "starboard",
           "offset": [0.2899999999999999, 0],
           "order": 1,

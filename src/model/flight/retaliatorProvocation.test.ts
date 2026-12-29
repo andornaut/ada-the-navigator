@@ -6,6 +6,7 @@ import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launch.ts";
 import { createEnemy } from "../ai/index.ts";
 import { GameModel } from "../game/gameModel.ts";
+import { escortPackId } from "../geography.ts";
 import { newProgress } from "../progress.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { hit } from "./hitResolution.ts";
@@ -25,7 +26,7 @@ function member(
   flight: FlightState,
   id: string,
   packId: string | null,
-  archetype: "retaliator" | "fighter" = "retaliator",
+  archetype: "retaliator" | "fighter" | "platform" = "retaliator",
 ): SpaceObject {
   const definition = enemyCatalog[archetype];
   const point = { x: 50 + flight.objects.length * 100, y: 0 };
@@ -136,6 +137,25 @@ describe("retaliator provocation", () => {
     ]);
     hit(CONTENT, 1, null, peer, flight, []);
     expect(activeProvocationPulses(flight)).toHaveLength(1);
+  });
+
+  it("turns a platform's worker hostile at Ada's hit on the platform, but not at an ally's", () => {
+    const flight = encounter();
+    const platform = member(flight, "platform:site", "guard:site", "platform");
+    const worker = member(flight, "worker", escortPackId("guard:site"));
+    const outsider = member(flight, "outsider", "guard:site");
+    const [workerBefore, outsiderBefore] = structuredClone([worker, outsider]);
+    hit(CONTENT, 1, null, platform, flight, [], "ally");
+    expect(worker).toEqual(workerBefore);
+    for (let shot = 0; shot < 2; shot++) {
+      hit(CONTENT, 1, null, platform, flight, []);
+      expect(worker).toEqual(provoked(flight, workerBefore!));
+      expect(outsider).toEqual(outsiderBefore);
+      expect(platform.enemy!.provocationCued).toBeUndefined();
+      expect(activeProvocationPulses(flight)).toEqual([
+        { age: 0, kind: "provocation", x: worker.x, y: worker.y },
+      ]);
+    }
   });
 
   it.each(["pack", null])("gives no cue for a lethal first hit without a survivor (%s)", (pack) => {

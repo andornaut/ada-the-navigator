@@ -1430,7 +1430,7 @@ describe("enemy aim", () => {
     expect(new Set(missiles.map(({ mode }) => mode))).toEqual(new Set(["lead", "trend"]));
   });
 
-  it("aims by the boss rule, turrets turning in 0.2 s, for the six bosses only", () => {
+  it("aims by the boss rule for the six bosses and platforms, only bosses' turrets turning in 0.2 s", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id],
       [2, CARTWHEEL_CLAIM.id],
@@ -1449,6 +1449,10 @@ describe("enemy aim", () => {
       expect(enemyDefinition(galaxy, "capital", "capital:0").bossAim).toBeUndefined();
       expect(enemyDefinition(galaxy, "frigate", id).bossAim).toBeUndefined();
     }
+    const platform = enemyDefinition(2, "platform", "platform:field");
+    expect(platform.bossAim).toBe(true);
+    expect(platform.physics).toEqual(enemyCatalog.platform.physics);
+    expect(enemyDefinition(6, "hostileStation", "station").bossAim).toBeUndefined();
   });
 
   it("allows for Ada's full movement as a boss and overshoots it by 30%, past the lead limit", () => {

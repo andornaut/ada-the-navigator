@@ -158,8 +158,8 @@ export const CAPITAL_PROFILE_SELECTION = {
 } as const;
 
 /**
- * A turret platform's active mounts by route position. Each platform is one weapon variant,
- * drawn with equal weight when it is placed; every active mount carries that weapon.
+ * A turret platform's active mounts by route position. `port` carries the platform's variant,
+ * drawn with equal weight when it is placed; every other mount carries a Scattershot.
  */
 export const PLATFORM_SIGNATURE = {
   fill: ["port", "starboard", "aft"],
@@ -171,12 +171,20 @@ export const PLATFORM_SIGNATURE = {
   variants: ["multiLaser", "rapidMissile"],
 } as const;
 
-/** A turret platform's weapon variant. */
+/** A turret platform's variant: the weapon beside its Scattershot. */
 export type PlatformWeapon = (typeof PLATFORM_SIGNATURE.variants)[number];
 
 /** Whether a saved value is a platform weapon variant. */
 export function isPlatformWeapon(value: unknown): value is PlatformWeapon {
   return PLATFORM_SIGNATURE.variants.some((variant) => variant === value);
+}
+
+/** The weapon a platform of `variant` carries on mount `id`. */
+export function platformMountWeapon(
+  variant: PlatformWeapon,
+  id: string,
+): PlatformWeapon | "scattershot" {
+  return id === "port" ? variant : "scattershot";
 }
 
 /** Draws a platform's variant with equal weight from the placement's uniform draw source. */

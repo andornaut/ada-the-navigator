@@ -22,6 +22,7 @@ import {
   hostileStationWeapon,
   namedCapitalBoss,
   PLATFORM_SIGNATURE,
+  platformMountWeapon,
   platformSignatureTiers,
   type PlatformWeapon,
   signatureLoadout,
@@ -179,19 +180,13 @@ export interface EnemyDefinition {
   readonly assetKey?: EnemyGeometryKey;
   aggression: "sight" | "retaliate";
   behaviour: Behaviour;
-  /** Aims by ENEMY_AIM.boss: the named capital bosses and the flagship. */
+  /** Aims by ENEMY_AIM.boss: the named capital bosses, the flagship and turret platforms. */
   bossAim?: true;
   /** Its nose and shots allow for its own movement: the interceptor, which fires as it strafes. */
   ownMotionAim?: true;
   /** An escort's behaviour once its capital is gone or disabled (gameplay/ships.md "Behaviours"). */
   escortFallback: Extract<Behaviour, { kind: "hitAndRun" }>;
   fire: FireProfile;
-  /**
-   * How its weapon clocks run. `staggered-and-paused`, for every ship with weapon hardpoints: guns
-   * with one interval take turns on a shared clock that pauses while none of them can fire.
-   * `continuous`: a hull weapon recovers whether or not it can fire.
-   */
-  fireClockPolicy: "continuous" | "staggered-and-paused";
   guns: EnemyGuns;
   hardpoints: HardpointDefinition[];
   hp: number;
@@ -413,7 +408,7 @@ const capitalMounts = {
 const CATALOG_PLATFORM_WEAPON: PlatformWeapon = PLATFORM_SIGNATURE.variants[0];
 /**
  * Cartwheel's fixed ore-field guard: turrets at Art's offsets (art/heavies.md "Turret
- * platform"), as in tools/enemy-hardpoints.json, each firing the platform's variant.
+ * platform"), as in tools/enemy-hardpoints.json, each firing its platformMountWeapon.
  */
 const PLATFORM_MOUNT_OFFSET = 0.2899999999999999;
 const platformMounts = {
@@ -427,7 +422,7 @@ const platformMounts = {
     mounts: Object.fromEntries(
       Object.entries(tier.mounts).map(([id, state]) => [
         id,
-        state ? armed(CATALOG_PLATFORM_WEAPON) : null,
+        state ? armed(platformMountWeapon(CATALOG_PLATFORM_WEAPON, id)) : null,
       ]),
     ),
     positions: tier.positions,
@@ -473,8 +468,8 @@ function mountedHardpoints(
 }
 
 /**
- * A heavy's stable signature on its active mounts. A platform arms every active mount
- * with its variant, CATALOG_PLATFORM_WEAPON when none is given. An ambient capital at route
+ * A heavy's stable signature on its active mounts. A platform arms its mounts by its
+ * variant (platformMountWeapon), CATALOG_PLATFORM_WEAPON when none is given. An ambient capital at route
  * `galaxyPosition` arms the mounts of its hull's galaxy (hullPosition).
  */
 export function heavyLoadout(
@@ -493,7 +488,11 @@ export function heavyLoadout(
   const mounts = enemyCatalog[archetype].mounts;
   if (archetype === "platform" && mounts) {
     const tier = mountTier(mounts, position);
-    return new Map(mounts.fill.filter((id) => tier.mounts[id]).map((id) => [id, platformWeapon]));
+    return new Map(
+      mounts.fill
+        .filter((id) => tier.mounts[id])
+        .map((id) => [id, platformMountWeapon(platformWeapon, id)]),
+    );
   }
   if (!(archetype === "capital" || archetype === "frigate") || !mounts) {
     return null;
@@ -573,7 +572,6 @@ const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   behaviour: { kind: "chase" },
   escortFallback: { burstVolleys: 3, kind: "hitAndRun" },
   fire: enemyFire(SMALL_CRAFT_WEAPONS.fighter),
-  fireClockPolicy: "continuous",
   hardpoints: [],
   hp: 4,
   morale: { individualHpRatio: 0.3, packLossRatio: 0.5 },
@@ -596,7 +594,6 @@ export const enemyCatalog = {
   capital: {
     ...base,
     behaviour: siege,
-    fireClockPolicy: "staggered-and-paused",
     guns: TURRETS,
     // Five Ada widths across: hit areas stay apart and the whole hull reads on screen.
     hardpoints: [
@@ -623,7 +620,6 @@ export const enemyCatalog = {
   frigate: {
     ...base,
     behaviour: siege,
-    fireClockPolicy: "staggered-and-paused",
     guns: TURRETS,
     hardpoints: [
       engine("engine", 0, 0.3675428571428571),
@@ -652,7 +648,6 @@ export const enemyCatalog = {
   platform: {
     ...base,
     behaviour: { kind: "stationary" },
-    fireClockPolicy: "staggered-and-paused",
     guns: TURRETS,
     hardpoints: mountedHardpoints(platformMounts, platformMounts.tiers[0]!, 6),
     hp: 12,
@@ -909,7 +904,7 @@ export function fireDamageRatio({ level, weapon }: Pick<FireProfile, "level" | "
 
 /**
  * How a volley leads Ada: not at all, by her short-window velocity, by her long-window one, or, for
- * a boss, past where the short window puts her.
+ * a boss or a platform, past where the short window puts her.
  */
 export type AimMode = "direct" | "lead" | "overshoot" | "trend";
 type AimWindow = Extract<AimMode, "lead" | "trend">;
@@ -921,10 +916,10 @@ export const ENEMY_AIM = {
   /** Each ship's Aim is the position's Aim times 1 plus up to this much either way. */
   aimSpread: 0.1,
   /**
-   * The six bosses' aim: the share of Ada's predicted movement they allow for, without the spread;
-   * their turrets' aimTurnSeconds at every engine level; the multiple of her predicted movement an
-   * Overshoot volley aims at; and their volley modes, Lead 40% and Trend, Overshoot and Direct 20%
-   * each.
+   * The six bosses' and turret platforms' aim: the share of Ada's predicted movement they allow
+   * for, without the spread; the bosses' turrets' aimTurnSeconds at every engine level; the
+   * multiple of her predicted movement an Overshoot volley aims at; and their volley modes, Lead
+   * 40% and Trend, Overshoot and Direct 20% each.
    */
   boss: {
     aim: 1,
@@ -1124,7 +1119,7 @@ export function mountedEnemyDefinition(
       ...catalog,
       assetKey,
       behaviour: catalog.behaviour,
-      ...(boss || flagship ? { bossAim: true } : {}),
+      ...(boss || flagship || archetype === "platform" ? { bossAim: true } : {}),
       escortFallback: catalog.escortFallback,
       fire: withCadence(catalog.fire),
       hardpoints: catalog.hardpoints.map((part) =>

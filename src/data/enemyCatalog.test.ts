@@ -177,7 +177,7 @@ describe("enemy fire profiles", () => {
     }
   });
 
-  it("arms every active platform mount with its variant, without bursts", () => {
+  it("arms a platform's port mount with its variant and the others with Scattershot", () => {
     for (const galaxy of [1, 2, 6] as const) {
       for (const variant of PLATFORM_SIGNATURE.variants) {
         const mounts =
@@ -192,7 +192,7 @@ describe("enemy fire profiles", () => {
         ).hardpoints;
         expect(
           parts.map((part) => (part.kind === "weapon" ? [part.id, part.fire.weapon] : part.id)),
-        ).toEqual(mounts.map((id) => [id, variant]));
+        ).toEqual(mounts.map((id) => [id, id === "port" ? variant : "scattershot"]));
         for (const part of parts) {
           expect(part.kind === "weapon" && part.fire.burst).toBeUndefined();
         }
