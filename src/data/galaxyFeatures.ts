@@ -107,7 +107,7 @@ export const CURRENTS = {
    */
   peakFlow: 100,
   /** Currents in one galaxy's own layout, drawn from its seed, both ends included. */
-  perGalaxy: { max: 2200, min: 1600 },
+  perGalaxy: { max: 2400, min: 1800 },
   /** Polyline points along each path. */
   samples: 48,
   /** Inclusive path width range. */

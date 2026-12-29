@@ -2286,7 +2286,7 @@ entered.
 | 30 to 40         | Stations ([Upgrade economy](economy.md))                         |
 | 80 to 120        | Landmarks ([Landmarks](quests.md#landmarks))                     |
 | 160 to 210       | Unnamed sites ([Exploration leads](quests.md#exploration-leads)) |
-| 1600 to 2200     | Whirlpool's currents                                             |
+| 1800 to 2400     | Whirlpool's currents                                             |
 | 825 to 1375      | Cartwheel's ore fields                                           |
 
 Fresh entry creates a separate encounter identity and resets the enemy population,
