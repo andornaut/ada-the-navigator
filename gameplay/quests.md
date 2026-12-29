@@ -1311,7 +1311,7 @@ accepted activity keeps the amount it was offered at.
 Activity lines:
 
 - Grower: "Could you take this fresh food to the traders at the station?"
-- Workshop: "We've fixed the tools the station ordered. Could you deliver them?"
+- Workshop: "We've got some repaired tools for a station. Could you deliver them?"
 - Salvager: "A station shop needs these spare parts. Could you take them over?"
 - Whale family: "One of our young ones swam off to play. Could you guide them
   home? Stay close and they'll follow you."

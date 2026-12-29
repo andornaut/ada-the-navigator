@@ -725,6 +725,11 @@ dented, like something bumped into it."
 - Pip: "And, um... I found this disk floating by the beacon. It was so strange and shiny. I kept it."
 - Ada: "I won't tell on you, Pip. I'll go with you when you tell them."
 
+If Ada has not looked at the beacon yet, the first two lines are:
+
+- Ada: "Pip, do you know what happened to the beacon?"
+- Pip: "Um... yeah. I did it. I was late, so I flew too fast and I clipped it."
+
 Optional topics:
 
 - "What do you carry?" Pip: "Mail between settlements. I'm good at it! Mostly. Sometimes I rush."
