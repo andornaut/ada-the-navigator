@@ -2609,8 +2609,9 @@ and variety. Ambient rock size requests, densities and flight lanes are in
 [Spawn targets](#spawn-targets). Rocks keep their size-based HP and loot.
 Caches and other points of interest are independent of the rock targets,
 and the rock targets do not change cache placement.
-Authored `ORE_FIELDS` retain their rock counts and associated points of
-interest, guards and platforms. Their rocks are ordinary medium and large
+The number and places of Cartwheel's ore fields come from the galaxy's
+[layout](#persistence-and-regeneration). Each field keeps its rock count range, loot,
+guards and platforms. Their rocks are ordinary medium and large
 asteroids with ordinary asteroid HP (see the ore field table below). Every ore-field rock is a crystal rock: when destroyed it
 skips the ammo roll and gives at least 1 ore; any further ore and
 Stardust roll as usual. Their approved variety catalog has eight total
@@ -2631,21 +2632,21 @@ the layout geometry and Tech its catalog consumer. Preserve the existing seeded
 rigid rotation where geometry permits and the authored seeded rock choices; the
 consumer does not reroll rock ids or start frames. Guards keep their
 independent placement angle and guard distance in the table; platforms retain their
-fixed positive-X facing and do not rotate with the rocks. Field frequency, loot,
-guard counts, points of interest and saved field identities do not change.
+fixed positive-X facing and do not rotate with the rocks. A field's
+pattern changes none of its rock count, loot, guards or saved identity.
 
-| Value         | Setting                                              | Used by               |
-| ------------- | ---------------------------------------------------- | --------------------- |
-| 6 to 10       | Rocks per ore field                                  | Authored `ORE_FIELDS` |
-| 5             | HP of a medium ore-field rock (ordinary asteroid HP) | Ore-field rocks       |
-| 10            | HP of a large ore-field rock (ordinary asteroid HP)  | Ore-field rocks       |
-| 40            | Count-specific catalog records                       | Variety catalog       |
-| 450           | Catalog radius, world units                          | Variety catalog       |
-| 55            | Footprint gap, world units                           | Variety catalog       |
-| 610           | Guard distance from the field, world units           | Field guards          |
-| 2, 2, 3, 3, 3 | Large rocks at rock counts 6, 7, 8, 9 and 10         | Variety catalog       |
+| Value         | Setting                                              | Used by         |
+| ------------- | ---------------------------------------------------- | --------------- |
+| 6 to 10       | Rocks per ore field                                  | `ORE_FIELDS`    |
+| 5             | HP of a medium ore-field rock (ordinary asteroid HP) | Ore-field rocks |
+| 10            | HP of a large ore-field rock (ordinary asteroid HP)  | Ore-field rocks |
+| 40            | Count-specific catalog records                       | Variety catalog |
+| 450           | Catalog radius, world units                          | Variety catalog |
+| 55            | Footprint gap, world units                           | Variety catalog |
+| 610           | Guard distance from the field, world units           | Field guards    |
+| 2, 2, 3, 3, 3 | Large rocks at rock counts 6, 7, 8, 9 and 10         | Variety catalog |
 
-Spawn targets do not apply to authored ore fields; their counts and guard
+Spawn targets do not apply to ore fields; their rock counts and guard
 coupling stay as above.
 Static asteroids have stationary centres and may rotate slowly. Legacy
 orbiting rocks settle at their current positions without a position jump, with
