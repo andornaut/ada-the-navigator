@@ -554,14 +554,14 @@ these fixed loadouts. Where the table shows a capped mount, the boss has fewer t
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
 means that the galaxy's capitals have no turrets there.
 
-| Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right)    |
-| ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | -------------------------- |
-| Hammer                    | 150     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot              |
-| Manta Dreadnought         | 170     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile            |
-| Crossbow                  | 190     | 2 Laser       | Both capped             | 2 Phaser                     | 2 Charged Lance            |
-| Broad Wing                | 210     | 2 Multi-Laser | Heavy Missile, capped   | 2 Heavy Missile              | Ring burst, Charged Lance  |
-| Outrigger Carrier         | 230     | 2 Multi-Laser | 2 Heavy Missile         | 2 Rapid Missile              | 2 Mine Layer               |
-| Admiral Archie's flagship | 250     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | Scattershot, Charged Lance |
+| Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right)   |
+| ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ------------------------- |
+| Hammer                    | 150     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot             |
+| Manta Dreadnought         | 170     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile           |
+| Crossbow                  | 190     | 2 Laser       | Both capped             | 2 Phaser                     | 2 Charged Lance           |
+| Broad Wing                | 210     | 2 Multi-Laser | Heavy Missile, capped   | 2 Heavy Missile              | Ring burst, Charged Lance |
+| Outrigger Carrier         | 230     | 2 Multi-Laser | 2 Heavy Missile         | 2 Rapid Missile              | 2 Mine Layer              |
+| Admiral Archie's flagship | 250     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | Scattershot, Phaser       |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
