@@ -62,8 +62,8 @@ const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
     "weapon-left": "chargedLance",
-    "weapon-rear-left": "multiLaser",
-    "weapon-rear-right": "heavyMissile",
+    "weapon-rear-left": "rapidMissile",
+    "weapon-rear-right": "rapidMissile",
     "weapon-right": "chargedLance",
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
