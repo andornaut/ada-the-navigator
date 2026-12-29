@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import interceptorArt from "../../public/art/enemies/fleetInterceptor-jets.json";
 import { SHIP_IMPACT_HULL_DAMAGE, SHIP_IMPACT_SECONDS } from "../data/collisionDamage.ts";
 import { CONTENT } from "../data/content.ts";
 import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
@@ -27,7 +26,7 @@ import { WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { scatterRowCounts } from "../testing/scatterRows.ts";
-import { createEnemy, enemyFireLine } from "./ai/index.ts";
+import { createEnemy } from "./ai/index.ts";
 import { sceneryBodyContact } from "./asteroids.ts";
 import { outlineContact, outlinesContact, type Parts } from "./convex.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
@@ -551,7 +550,7 @@ describe("integrated combat", () => {
     expect(activeBlastFlashes(flight)).toEqual([]);
   });
 
-  it("fires an enemy Phaser along its fixed aim line 0.4 s after it appears", () => {
+  it("fires an enemy Phaser along its aim line 0.4 s after it appears", () => {
     // Phantom: the interceptor carries its Phaser at Phantom's level 3.
     const fixture = () => {
       const flight = createFlight(CONTENT, 6, 173, progress);
@@ -584,7 +583,7 @@ describe("integrated combat", () => {
       shield - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
       9,
     );
-    // The beam shows for its flash and spark, then goes.
+    // The beam shows for its beam time, then goes.
     stepFlight(CONTENT, 0.3, idle, flight);
     expect(activeEnemyBeams(flight)).not.toContain(beam);
     // Ada moving off the line before it fires takes no damage.
@@ -593,81 +592,6 @@ describe("integrated combat", () => {
     stepFlight(CONTENT, 0.45, idle, dodged);
     expect(activeEnemyBeams(dodged)[0]).toMatchObject({ fired: true, stopped: false });
     expect(dodged.shield).toBe(CONTENT.tuning.shieldMax);
-  });
-
-  it("keeps a fired enemy Phaser's beam on its ship's muzzle and aim, its hit at fire time", () => {
-    const flight = createFlight(CONTENT, 6, 173, progress);
-    flight.objects = [];
-    flight.player = { x: 0, y: 0 };
-    const target = ship(
-      "interceptor",
-      { x: 220, y: 0 },
-      enemyDefinition(6, "interceptor", "phaser-proof"),
-      "phaser-proof",
-    );
-    target.enemy!.facing = { x: -1, y: 0 };
-    flight.objects.push(target);
-    const heading = interceptorArt.headings[8]!;
-    const half = interceptorArt.frame / 2;
-    const noseX = (heading.muzzles[0]![0]! - half) * 0.4375;
-    const noseY = (heading.muzzles[0]![1]! - half) * 0.4375;
-    stepFlight(CONTENT, 1 / 60, idle, flight);
-    const [beam] = activeEnemyBeams(flight);
-    expect(beam!.muzzle).toEqual({ x: 220 + (noseY + noseX / 2), y: noseY - noseX / 2 });
-    const aimLine = { end: { ...beam!.end }, muzzle: { ...beam!.muzzle } };
-    stepFlight(CONTENT, 0.3, idle, flight);
-    // The aim line stays where it started.
-    expect(beam).toMatchObject({ drawn: null, fired: false, muzzle: aimLine.muzzle });
-    for (let i = 0; i < 9 && !beam!.fired; i++) {
-      stepFlight(CONTENT, 1 / 60, idle, flight);
-    }
-    expect(beam).toMatchObject({ fired: true, muzzle: aimLine.muzzle, stopped: false });
-    expect(beam!.drawn!.from).toEqual(
-      enemyFireLine(
-        enemyEquipmentDefinition(6, target.enemy!),
-        CONTENT.tuning.flight.shipRadius * 2,
-        beam!.hardpointId,
-        beam!.volley,
-        target.enemy!,
-      )!.origin,
-    );
-    const hit = {
-      end: { ...beam!.end },
-      impact: { ...beam!.impact! },
-      muzzle: { ...beam!.muzzle },
-    };
-    expect(hit.impact.x).toBeLessThan(20);
-    const reach = Math.hypot(hit.end.x - hit.muzzle.x, hit.end.y - hit.muzzle.y);
-    const shield = flight.shield;
-    expect(shield).toBeLessThan(CONTENT.tuning.shieldMax);
-    // The ship is knocked aside and Ada slips away while the beam still shows.
-    target.x += 45;
-    target.y += 30;
-    flight.player = { x: -20, y: 60 };
-    stepFlight(CONTENT, 1 / 30, idle, flight);
-    expect(activeEnemyBeams(flight)).toContain(beam);
-    const line = enemyFireLine(
-      enemyEquipmentDefinition(6, target.enemy!),
-      CONTENT.tuning.flight.shipRadius * 2,
-      beam!.hardpointId,
-      beam!.volley,
-      target.enemy!,
-    )!;
-    const drawn = beam!.drawn!;
-    expect(drawn.from).toEqual(line.origin);
-    expect(Math.hypot(drawn.from.x - hit.muzzle.x, drawn.from.y - hit.muzzle.y)).toBeGreaterThan(
-      20,
-    );
-    expect(drawn.to.x).toBeCloseTo(line.origin.x + line.aim.x * reach, 9);
-    expect(drawn.to.y).toBeCloseTo(line.origin.y + line.aim.y * reach, 9);
-    // The hit stays where it landed and lands once.
-    expect(beam).toMatchObject({
-      end: hit.end,
-      impact: hit.impact,
-      muzzle: hit.muzzle,
-      stopped: false,
-    });
-    expect(flight.shield).toBe(shield);
   });
 
   it.each([false, true])(
@@ -685,7 +609,8 @@ describe("integrated combat", () => {
       target.enemy!.facing = { x: -1, y: 0 };
       flight.objects.push(target);
       stepFlight(CONTENT, 1 / 60, idle, flight);
-      const end = { ...activeEnemyBeams(flight)[0]!.end };
+      const reach = ({ end, muzzle }: ReturnType<typeof activeEnemyBeams>[number]) =>
+        Math.hypot(end.x - muzzle.x, end.y - muzzle.y);
       if (protectedAda) {
         beginArrivalGrace(CONTENT, flight);
       }
@@ -701,11 +626,14 @@ describe("integrated combat", () => {
       flight.objects.push(friendly);
       flight.mines = [{ age: 1, damage: 2, id: "beam-mine", ownerId: "layer", x: 50, y: 0 }];
       stepFlight(CONTENT, 0.3, idle, flight);
-      expect(activeEnemyBeams(flight)[0]).toMatchObject({ end, fired: false, stopped: false });
-      stepFlight(CONTENT, 0.15, idle, flight);
       const [beam] = activeEnemyBeams(flight);
+      expect(beam).toMatchObject({ fired: false, stopped: false });
+      expect(reach(beam!)).toBeCloseTo(WEAPON_REACH.enemy.phaser, 9);
+      // Its strafe carried the line off Ada; back where it started, the line is on her.
+      Object.assign(target, { x: 220, y: 0 });
+      stepFlight(CONTENT, 0.15, idle, flight);
       expect(beam).toMatchObject({ fired: true, stopped: false });
-      expect(beam!.end).toEqual(end);
+      expect(reach(beam!)).toBeCloseTo(WEAPON_REACH.enemy.phaser, 9);
       expect(beam!.impact).toBeDefined();
       expect(flight.objects.find(({ id }) => id === "wall")?.hp).toBe(99);
       expect(friendly.hp).toBe(friendlyHp);

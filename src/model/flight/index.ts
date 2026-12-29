@@ -47,7 +47,7 @@ import {
 import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beams/beamContact.ts";
 import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
-import { fireBeam } from "./beams/playerBeam.ts";
+import { fireBeam, stepPlayerBeams } from "./beams/playerBeam.ts";
 import { attacksAda, inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
@@ -58,7 +58,7 @@ import {
   ensureHuntingPacks as ensureFlightHuntingPacks,
   placeHuntingPack as placeFlightHuntingPack,
 } from "./huntingPacks.ts";
-import { ageFlashes } from "./impactFeedback.ts";
+import { ageFlashes, clearBeamFlashes } from "./impactFeedback.ts";
 import {
   arrivalGraceActive as adaProtected,
   beginArrivalGrace,
@@ -230,8 +230,9 @@ export {
 
 const debrisMotion = { ...projectileScenery, bumpAda };
 
+const playerBeamContact = { hit, scenery: sceneryResolution };
 const weaponReleaseContact = {
-  fireBeam: fireBeam.bind(undefined, { hit, scenery: sceneryResolution }),
+  fireBeam: fireBeam.bind(undefined, playerBeamContact),
   strike,
 };
 const pilotScenery = {
@@ -823,6 +824,7 @@ export function teleport(content: GameContent, target: string | Vec, flight: Fli
   }
   generate(content, arrival, false, flight);
   flight.player = arrival;
+  clearBeamFlashes(flight);
   stopPilot(flight);
   flight.freshChunk = null;
   beginArrivalGrace(content, flight);
@@ -1037,6 +1039,8 @@ export function stepFlight(
       shotDelays,
     );
     clearNeedleEnemies(flight);
+    // After Ada and the enemies have moved, so each beam hits along the line this step draws.
+    stepPlayerBeams(playerBeamContact, content, flight, events);
     const earlyOwner = earlyLeader(flight);
     const earlyCue = earlyOwner?.enemy?.earlyEncounter;
     if (

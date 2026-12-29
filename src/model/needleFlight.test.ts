@@ -442,7 +442,15 @@ describe("mounted Needle flight physics", () => {
     stepFlight(CONTENT, 0.001, idle, flight);
     expect(beam.fired).toBe(false);
     expect(beam.stopped).toBe(false);
-    stepFlight(CONTENT, PHASER_AIM_SECONDS, idle, flight);
+    stepFlight(CONTENT, PHASER_AIM_SECONDS - 0.05, idle, flight);
+    // The line moves with its ship, so Ada takes the channel point it passes nearest its start.
+    const { direction, muzzle } = beam;
+    const along = -(muzzle.x * direction.x + muzzle.y * direction.y);
+    flight.player = { x: muzzle.x + direction.x * along, y: muzzle.y + direction.y * along };
+    expect(
+      activeNeedleCourses(flight).some((course) => inNeedleChannel({}, course, flight.player)),
+    ).toBe(true);
+    stepFlight(CONTENT, 0.05, idle, flight);
     expect(beam.fired).toBe(true);
     expect(beam.stopped).toBe(false);
     expect(beam.impact).toBeDefined();

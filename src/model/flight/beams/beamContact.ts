@@ -44,16 +44,15 @@ export function sceneryEntry(
   halfWidth: number,
   object: SpaceObject,
 ): number | null {
-  const imageObject = flight.topology
-    ? { ...object, ...worldPoint(flightWorldContext(flight), origin, object) }
-    : object;
-  const bound = sceneryBound(imageObject, halfWidth, drawn);
-  const entry = rayCircle(origin, direction, range, imageObject, bound);
+  const image = worldPoint(flightWorldContext(flight), origin, object);
+  const bound = sceneryBound(object, halfWidth, drawn);
+  const entry = rayCircle(origin, direction, range, image, bound);
   if (entry === null || !drawn) {
     return entry !== null && coveredContact(beamPoint(origin, direction, entry), object)
       ? null
       : entry;
   }
+  const imageObject = flight.topology ? { ...object, ...image } : object;
   const exit = Math.min(range, entry + 2 * bound);
   return (
     sampleBeam(origin, direction, entry, exit, (point) =>

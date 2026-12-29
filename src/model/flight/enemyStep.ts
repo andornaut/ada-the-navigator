@@ -351,6 +351,7 @@ export function enemies(
       flight.pendingPellets = flight.pendingPellets.filter(({ shot }) => !shot.enemy);
     }
     flight.mines = [];
+    delete flight.enemyBeams;
     for (const object of flight.objects) {
       if (object.enemy) {
         object.enemy.engaged = false;

@@ -569,7 +569,7 @@ export function enemyWeaponsView(flight: FlightState): EnemyWeaponsView {
         ageMs: beam.age * 1000,
         ...(beam.drawn ? { beam: beam.drawn } : {}),
         end: beam.end,
-        ...(beam.impact ? { impact: beam.impact } : {}),
+        ...(beam.impact ? { impact: beam.impact, impactAgeMs: (beam.impactAge ?? 0) * 1000 } : {}),
         muzzle: beam.muzzle,
         stopped: beam.stopped,
       }));

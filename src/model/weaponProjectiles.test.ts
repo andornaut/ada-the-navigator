@@ -200,7 +200,7 @@ describe("Phaser hitscan beam", () => {
     expect(activeBeamFlashes(miss)).toHaveLength(0);
   });
 
-  it("keeps the beam endpoint and damage at fire time as Ada moves and turns", () => {
+  it("keeps the beam endpoint, its hit and its spark in place as Ada moves and turns", () => {
     const flight = beam([sturdy("enemy", 100, nose.y)]);
     const flash = activeBeamFlashes(flight)[0]!;
     const fired = structuredClone(flash);
@@ -214,13 +214,13 @@ describe("Phaser hitscan beam", () => {
       stepFlight(CONTENT, 1 / 60, turn, flight);
     }
     expect(activeBeamFlashes(flight)).toEqual([flash]);
-    expect(flash).toMatchObject({ from: fired.from, impacts: fired.impacts, to: fired.to });
+    expect(flash).toMatchObject({ from: fired.from, to: fired.to });
     expect(flight.player.y).toBeGreaterThan(0);
     expect(flight.facing.y).toBeGreaterThan(0.05);
     const drawn = drawnBeamFlash(flight, flash);
     expect(drawn.from).toEqual(nosePoint(flight.facing, flight.player));
     expect(drawn.to).toEqual(fired.to);
-    // The hit, its damage and its spark stay at fire time.
+    // The one hit and its spark stay where they landed.
     expect(hp(flight, "enemy")).toBe(STURDY - 4);
     expect(
       activeWeaponImpacts(flight).map(({ direction, family, x, y }) => ({

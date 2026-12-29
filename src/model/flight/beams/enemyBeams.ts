@@ -121,34 +121,69 @@ export function chargeEnemyBeam(
   return beam;
 }
 
+/** Where a Phaser's weapon would fire from now, or null once its ship can no longer fire. */
+function firingMuzzle(content: GameContent, flight: FlightState, beam: EnemyBeam): Vec | null {
+  const owner = flight.objects.find((object) => object.id === beam.ownerId);
+  const enemy = owner?.enemy;
+  if (!enemy || owner.hp <= 0 || enemy.disabled || enemy.salvaged) {
+    return null;
+  }
+  return (
+    enemyFireLine(
+      enemyEquipmentDefinition(flight.galaxy, enemy),
+      content.tuning.flight.shipRadius * 2,
+      beam.hardpointId,
+      beam.volley,
+      enemy,
+    )?.origin ?? null
+  );
+}
+
+/** The age at which a beam of each kind ends. */
+const endsAt = (kind: EnemyBeam["kind"]) => BEAM_TIMING[kind].fires + BEAM_TIMING[kind].shows;
+
 /**
- * Moves a fired Phaser's visible beam onto its ship's current muzzle and aim at its fire-time
- * length; the beam holds where it last was once its ship or weapon can no longer aim.
+ * Carries a Phaser's aim line, then its beam, on its weapon's current muzzle at the locked
+ * heading. The beam hits Ada once, when she first touches the line while it shows. A ship that can
+ * no longer fire ends either.
  */
-function followEnemyBeam(
+function stepEnemyPhaser(
+  contact: EnemyBeamContact,
   content: GameContent,
   flight: FlightState,
   beam: EnemyBeam,
-  owner = flight.objects.find((object) => object.id === beam.ownerId),
+  onRelease: (ownerId: string) => void,
 ): void {
-  const line =
-    owner?.enemy && owner.hp > 0
-      ? enemyFireLine(
-          enemyEquipmentDefinition(flight.galaxy, owner.enemy),
-          content.tuning.flight.shipRadius * 2,
-          beam.hardpointId,
-          beam.volley,
-          owner.enemy,
-        )
-      : null;
-  if (!line) {
+  const muzzle =
+    beam.fired && beam.age >= endsAt("phaser") ? null : firingMuzzle(content, flight, beam);
+  if (!muzzle) {
+    beam.age = Math.max(beam.age, endsAt("phaser"));
+    beam.drawn = null;
     return;
   }
-  const reach = magnitude({ x: beam.end.x - beam.muzzle.x, y: beam.end.y - beam.muzzle.y });
-  beam.drawn = {
-    from: line.origin,
-    to: { x: line.origin.x + line.aim.x * reach, y: line.origin.y + line.aim.y * reach },
-  };
+  beam.muzzle = muzzle;
+  beam.end = beamPoint(muzzle, beam.direction, beam.range);
+  if (beam.age < BEAM_TIMING.phaser.fires) {
+    return;
+  }
+  if (!beam.fired) {
+    beam.fired = true;
+    onRelease(beam.ownerId);
+  }
+  beam.drawn = { from: beam.muzzle, to: beam.end };
+  if (beam.impact) {
+    return;
+  }
+  const strike = outlineBeamStrike(
+    { halfWidth: BEAM.halfWidth, heading: beam.direction, origin: muzzle, range: beam.range },
+    worldPoint(flightWorldContext(flight), muzzle, flight.player),
+    shipBody(flight.facing),
+  );
+  if (strike) {
+    beam.impact = strike.point;
+    beam.impactAge = 0;
+    contact.damage(beam.damage, flight);
+  }
 }
 
 /** Whether a lance's ship and mount can still fire it: alive, armed and powered. */
@@ -168,8 +203,8 @@ function lanceHolds(flight: FlightState, beam: EnemyBeam): SpaceObject | undefin
 /**
  * Ages each enemy Phaser and lance shot. A lance's line follows its ship and aims at Ada while
  * it tracks, then holds still, and runs as far as the game area is wide on screen; it goes out
- * if its ship or mount can no longer fire. Only the lance stops at an obstacle. Each beam
- * checks Ada once when the tell ends and keeps its fire-time impact fixed.
+ * if its ship or mount can no longer fire. Only the lance stops at an obstacle, and it checks Ada
+ * once, when the tell ends. A Phaser's beam checks her for as long as it shows.
  */
 export function stepEnemyBeams(
   contact: EnemyBeamContact,
@@ -186,100 +221,81 @@ export function stepEnemyBeams(
   const out = new Set<EnemyBeam>();
   for (const beam of beams) {
     beam.age += dt;
-    if (beam.fired) {
-      if (beam.kind === "phaser") {
-        followEnemyBeam(content, flight, beam);
-      }
+    if (beam.impactAge !== undefined) {
+      beam.impactAge += dt;
+    }
+    if (beam.kind === "phaser") {
+      stepEnemyPhaser(contact, content, flight, beam, onRelease);
       continue;
     }
-    if (beam.kind === "lance") {
-      const owner = lanceHolds(flight, beam);
-      if (!owner) {
-        const retained = beam.authored
-          ? (flight.objects.find(({ id }) => id === beam.ownerId) ??
-            flight.world.notables[beam.ownerId])
-          : undefined;
-        if (retained) {
-          rememberEarlyLance(retained, beam, "cancelled");
-        }
+    if (beam.fired) {
+      continue;
+    }
+    const owner = lanceHolds(flight, beam);
+    if (!owner) {
+      const retained = beam.authored
+        ? (flight.objects.find(({ id }) => id === beam.ownerId) ??
+          flight.world.notables[beam.ownerId])
+        : undefined;
+      if (retained) {
+        rememberEarlyLance(retained, beam, "cancelled");
+      }
+      out.add(beam);
+      continue;
+    }
+    if (beam.age < LANCE_TELL.trackSeconds) {
+      beam.muzzle = { x: owner.x + beam.offset.x, y: owner.y + beam.offset.y };
+      const toward = worldDelta(flightWorldContext(flight), beam.muzzle, flight.player);
+      const span = magnitude(toward);
+      if (span) {
+        beam.direction = { x: toward.x / span, y: toward.y / span };
+      }
+    }
+    beam.range = viewportWidth / projectedLength(beam.direction);
+    if (beam.authored) {
+      const enemy = owner.enemy!;
+      const action = authoredLanceAction({
+        age: beam.age,
+        owner: {
+          disabled: enemy.disabled,
+          hp: owner.hp,
+          mountHp: enemy.hardpoints.some(({ id }) => id === beam.hardpointId) ? 1 : null,
+          salvaged: enemy.salvaged,
+        },
+      });
+      if (action === "cancel") {
+        rememberEarlyLance(owner, beam, "cancelled");
         out.add(beam);
         continue;
       }
-      if (beam.age < LANCE_TELL.trackSeconds) {
-        beam.muzzle = { x: owner.x + beam.offset.x, y: owner.y + beam.offset.y };
-        const toward = worldDelta(flightWorldContext(flight), beam.muzzle, flight.player);
-        const span = magnitude(toward);
-        if (span) {
-          beam.direction = { x: toward.x / span, y: toward.y / span };
-        }
-      }
-      beam.range = viewportWidth / projectedLength(beam.direction);
-      if (beam.authored) {
-        const enemy = owner.enemy!;
-        const action = authoredLanceAction({
-          age: beam.age,
-          owner: {
-            disabled: enemy.disabled,
-            hp: owner.hp,
-            mountHp: enemy.hardpoints.some(({ id }) => id === beam.hardpointId) ? 1 : null,
-            salvaged: enemy.salvaged,
-          },
-        });
-        if (action === "cancel") {
-          rememberEarlyLance(owner, beam, "cancelled");
-          out.add(beam);
-          continue;
-        }
-        rememberEarlyLance(owner, beam, action === "fire" ? "fired" : "updated");
-      }
+      rememberEarlyLance(owner, beam, action === "fire" ? "fired" : "updated");
     }
-    const halfWidth = beam.kind === "lance" ? LANCE_HIT_RADIUS : BEAM.halfWidth;
-    const stop =
-      beam.kind === "lance"
-        ? contact.obstacleStop(flight, beam.muzzle, beam.direction, beam.range, halfWidth)
-        : beam.range;
+    const stop = contact.obstacleStop(
+      flight,
+      beam.muzzle,
+      beam.direction,
+      beam.range,
+      LANCE_HIT_RADIUS,
+    );
     let reach = stop;
-    if (beam.age >= BEAM_TIMING[beam.kind].fires) {
+    if (beam.age >= BEAM_TIMING.lance.fires) {
       beam.fired = true;
       onRelease(beam.ownerId);
-      if (beam.kind === "lance") {
-        const strike = sampleBeam(beam.muzzle, beam.direction, 0, stop, (point) =>
-          contact.touchesAda(flight, point, halfWidth) ? true : null,
-        );
-        if (strike) {
-          reach = strike.at;
-          contact.damage(beam.damage, flight);
-        }
-      } else {
-        const world = flightWorldContext(flight);
-        const ship = worldPoint(world, beam.muzzle, flight.player);
-        const body = shipBody(flight.facing);
-        const strike = outlineBeamStrike(
-          { halfWidth, heading: beam.direction, origin: beam.muzzle, range: stop },
-          ship,
-          body,
-        );
-        if (strike) {
-          beam.impact = strike.point;
-          contact.damage(beam.damage, flight);
-        }
+      const strike = sampleBeam(beam.muzzle, beam.direction, 0, stop, (point) =>
+        contact.touchesAda(flight, point, LANCE_HIT_RADIUS) ? true : null,
+      );
+      if (strike) {
+        reach = strike.at;
+        contact.damage(beam.damage, flight);
       }
     }
     beam.stopped = reach < beam.range;
     beam.end = beamPoint(beam.muzzle, beam.direction, reach);
-    if (beam.fired && beam.kind === "phaser") {
-      beam.drawn = { from: { ...beam.muzzle }, to: { ...beam.end } };
-      // An interceptor's visible shot follows its Phaser port from the first drawn frame. The
-      // collision above still uses the locked tell's muzzle, direction and length.
-      const owner = flight.objects.find((object) => object.id === beam.ownerId);
-      if (beam.hardpointId === null && owner?.enemy?.archetype === "interceptor") {
-        followEnemyBeam(content, flight, beam, owner);
-      }
-    }
   }
   const remaining = beams.filter(
     (beam) =>
-      !out.has(beam) && beam.age < BEAM_TIMING[beam.kind].fires + BEAM_TIMING[beam.kind].shows,
+      !out.has(beam) &&
+      (beam.age < endsAt(beam.kind) || (beam.impactAge ?? Infinity) < BEAM.sparkSeconds),
   );
   if (remaining.length) {
     flight.enemyBeams = remaining;

@@ -68,7 +68,7 @@ describe("shared enemy hit hooks", () => {
     expect(enemyPhaser(art, view, true).edged).toHaveLength(2);
   });
 
-  it("draws a fired Phaser on its ship's current line and keeps the hit at the fire-time contact", () => {
+  it("draws a fired Phaser on its ship's current line and its spark by the contact's own age", () => {
     const fireTime = {
       ageMs: art.phaser.aimMs + 40,
       end: { x: 100, y: 60 },
@@ -89,9 +89,14 @@ describe("shared enemy hit hooks", () => {
       expect((first.x + last.x) / 2).toBeCloseTo(20, 9);
       expect((first.y + last.y) / 2).toBeCloseTo(90, 9);
     }
-    // The spark is the same as on the fire-time line: where the hit landed, along its direction.
+    // The spark is the same: where the hit landed, along its direction.
     const still = enemyPhaser(art, fireTime, false);
     expect(drawn.edged.slice(2)).toEqual(still.edged.slice(2));
+    // A contact as the beam ends sparks alone, as one at any other time does.
+    const ended = { ...fireTime, ageMs: art.phaser.aimMs + art.phaser.ms + 10 };
+    expect(enemyPhaser(art, { ...ended, impactAgeMs: 40 }, false).edged).toEqual(
+      still.edged.slice(2),
+    );
   });
 
   it("routes mine pops to one expanding shockwave and preserves normal and reduced end times", () => {

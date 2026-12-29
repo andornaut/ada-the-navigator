@@ -887,12 +887,14 @@ function charge(
 export interface TellView {
   readonly ageMs: number;
   /**
-   * A fired Phaser's visible beam where its ship holds it now; `muzzle` and `end` stay the
-   * fire-time line, which the aim line and the hit use. Absent, the beam draws on that line.
+   * A fired Phaser's beam, the line it hits along now. Absent, the beam draws from `muzzle` to
+   * `end`.
    */
   readonly beam?: { readonly from: Vec; readonly to: Vec };
   readonly end: Vec;
   readonly impact?: Vec;
+  /** The ms since `impact`. Absent, the beam hit as it fired. */
+  readonly impactAgeMs?: number;
   readonly muzzle: Vec;
   readonly stopped: boolean;
 }
@@ -970,9 +972,9 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
 }
 
 /**
- * An enemy Phaser shot (art/weapons.md "Enemy Phaser"): the fixed aim line, coral dashes then
+ * An enemy Phaser shot (art/weapons.md "Enemy Phaser"): the aim line, coral dashes then
  * solid pale coral for its last 100 ms, its end chevron and the muzzle charge for 400 ms, then
- * the coral beam for 150 ms with a miss taper, or the shared contact where it hits.
+ * the coral beam for 300 ms with a miss taper, and the shared contact from when it hits.
  */
 export function enemyPhaser(
   art: EnemyWeaponsArt,
@@ -1009,7 +1011,6 @@ export function enemyPhaser(
   }
   const beamMs = t - spec.aimMs;
   const { impact } = view;
-  // The beam stays on the turret's muzzle and aim; its hit stays at the fire-time contact.
   const beam = enemyBeam(
     art,
     spec,
@@ -1022,13 +1023,14 @@ export function enemyPhaser(
   if (!impact) {
     return beam;
   }
+  const hitMs = view.impactAgeMs ?? beamMs;
   const hitShapes =
-    beamMs < 0 || beamMs >= spec.spark.ms
+    hitMs >= spec.spark.ms
       ? []
       : impactEffect(
           { at: impact, reducedMotion },
           {
-            age: ((beamMs / spec.spark.ms) * SPARK_MS * IMPACT_STYLE.compactBright.duration) / 1000,
+            age: ((hitMs / spec.spark.ms) * SPARK_MS * IMPACT_STYLE.compactBright.duration) / 1000,
             direction: fromScreen({ x: end.x - muzzle.x, y: end.y - muzzle.y }),
             family: "compactBright",
           },
@@ -1045,6 +1047,7 @@ export interface WorldTell {
   readonly beam?: { readonly from: Vec; readonly to: Vec };
   readonly end: Vec;
   readonly impact?: Vec;
+  readonly impactAgeMs?: number;
   readonly muzzle: Vec;
   readonly stopped: boolean;
 }

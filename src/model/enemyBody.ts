@@ -26,7 +26,7 @@ import { ROUTE, type RoutePosition } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
 import type { EnemyState } from "./ai/index.ts";
-import type { Parts } from "./convex.ts";
+import { type Parts, partsReach } from "./convex.ts";
 
 /** Art draws every enemy in 16 hull headings and 16 turret aims (art/enemies.md). */
 const HEADINGS = 16;
@@ -405,6 +405,22 @@ function shipHulls(
     return hull;
   };
 }
+
+/** The widest screen reach of any enemy's drawn hull, mounts and turret tops from its position. */
+export const ENEMY_DRAWN_REACH = Math.max(
+  ...Object.values(OUTLINES).flatMap(({ hardpoints, hulls, tops }) => {
+    const top = Math.max(0, ...[...tops.values()].flat().map(partsReach));
+    return [
+      ...hulls.map(partsReach),
+      ...[...hardpoints.values()].flatMap(({ bases, pivots }) => [
+        ...bases.flatMap(({ capped, destroyed, intact }) =>
+          [capped ?? [], destroyed, intact].map(partsReach),
+        ),
+        ...pivots.map((pivot) => (pivot ? Math.hypot(pivot.x, pivot.y) + top : 0)),
+      ]),
+    ];
+  }),
+);
 
 const PART_OUTLINES = new Map<string, Parts>();
 /**

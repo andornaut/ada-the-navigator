@@ -82,7 +82,7 @@ it("snapshots firing hull velocity before movement and preserves the delayed sho
   }
 });
 
-it("snapshots a real interceptor Phaser's fixed reach without adding hull velocity or changing its tell", () => {
+it("snapshots a real interceptor Phaser's fixed reach and heading without adding hull velocity", () => {
   const { flight, object } = fixture("interceptor");
   // The Laser holds fire; the Phaser is ready.
   object.enemy!.primaryCooldown = 999;
@@ -96,7 +96,6 @@ it("snapshots a real interceptor Phaser's fixed reach without adding hull veloci
   expect(beam.range).toBe(WEAPON_REACH.enemy.phaser);
   const captured = {
     direction: { ...beam.direction },
-    muzzle: { ...beam.muzzle },
     range: beam.range,
   };
   object.enemy!.secondCooldown = 999;
@@ -104,6 +103,5 @@ it("snapshots a real interceptor Phaser's fixed reach without adding hull veloci
   stepFlight(CONTENT, 0.05, { ...idle, ...viewport }, flight);
   expect(beam.fired).toBe(false);
   expect(beam.direction).toEqual(captured.direction);
-  expect(beam.muzzle).toEqual(captured.muzzle);
   expect(beam.range).toBe(captured.range);
 });

@@ -5,14 +5,22 @@ import type { FlightState } from "../types.ts";
 import type { ImpactFamily, WeaponImpact } from "../weaponImpacts.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 
+/** Where Ada's beam met one target, the beam's direction then and the seconds since. */
+export interface BeamImpact extends Vec {
+  readonly targetId: string;
+  readonly direction: Vec;
+  age: number;
+}
+
 /**
- * A hitscan beam's visible flash, view-only and never saved: `from` and `to` are the fire-time
- * full line. Individual contacts are fire-time surfaces, independent of the beam endpoint.
+ * One of Ada's fired beams, never saved: `from` and `to` are the fire-time full line. It hits
+ * while it shows, and each target in `impacts` has taken its one hit.
  */
 export interface BeamFlash {
-  from: Vec;
-  to: Vec;
-  impacts: readonly (Vec & { readonly targetId: string })[];
+  readonly damage: number;
+  readonly from: Vec;
+  readonly to: Vec;
+  readonly impacts: BeamImpact[];
   age: number;
 }
 
@@ -21,7 +29,7 @@ function beamEndpoint(flight: FlightState, flash: BeamFlash): Vec {
   return worldPoint(flightWorldContext(flight), flight.player, flash.to);
 }
 
-/** Ada's current nose to the original coverage boundary. */
+/** The line a beam draws and hits along: Ada's current nose to its fire-time endpoint. */
 export function drawnBeamFlash(flight: FlightState, flash: BeamFlash): { from: Vec; to: Vec } {
   return { from: nosePoint(flight.facing, flight.player), to: beamEndpoint(flight, flash) };
 }
@@ -64,7 +72,7 @@ const blastFlashes = new WeakMap<FlightState, BlastFlash[]>();
 /** How long a blast shows: the longest blast effect, the Heavy Missile's 340 ms. */
 export const BLAST_FLASH_SECONDS = 0.34;
 
-/** The flight's beam flashes still showing. */
+/** The flight's beams still showing, and ended ones whose last spark still plays. */
 export function activeBeamFlashes(flight: FlightState): readonly BeamFlash[] {
   return beamFlashes.get(flight) ?? [];
 }
@@ -93,10 +101,10 @@ export function activeWeaponImpacts(flight: FlightState): readonly WeaponImpact[
       id: impactViewId(flash),
     })),
     ...activeBeamFlashes(flight).flatMap((flash) =>
-      flash.impacts.map((impact): WeaponImpact => ({
+      flash.impacts.filter(sparking).map((impact): WeaponImpact => ({
         ...worldPoint(flightWorldContext(flight), flight.player, impact),
-        age: flash.age,
-        direction: { x: flash.to.x - flash.from.x, y: flash.to.y - flash.from.y },
+        age: impact.age,
+        direction: impact.direction,
         family: "phaserRings",
         id: impactViewId(impact),
         targetId: impact.targetId,
@@ -104,6 +112,8 @@ export function activeWeaponImpacts(flight: FlightState): readonly WeaponImpact[
     ),
   ];
 }
+
+const sparking = (impact: BeamImpact) => impact.age < BEAM.sparkSeconds;
 
 /** The flight's blast flashes still showing. */
 export function activeBlastFlashes(flight: FlightState): readonly BlastFlash[] {
@@ -131,10 +141,15 @@ export function ageFlashes(dt: number, flight: FlightState): void {
   );
   const beams = beamFlashes.get(flight);
   if (beams) {
-    beams.forEach((flash) => (flash.age += dt));
+    for (const flash of beams) {
+      flash.age += dt;
+      for (const impact of flash.impacts) {
+        impact.age += dt;
+      }
+    }
     beamFlashes.set(
       flight,
-      beams.filter((flash) => flash.age < Math.max(BEAM.flashSeconds, BEAM.sparkSeconds)),
+      beams.filter((flash) => flash.age < BEAM.flashSeconds || flash.impacts.some(sparking)),
     );
   }
   const blasts = blastFlashes.get(flight);
@@ -157,6 +172,11 @@ export function recordBlastFlash(flight: FlightState, flash: BlastFlash): void {
   const blasts = blastFlashes.get(flight) ?? [];
   blasts.push(flash);
   blastFlashes.set(flight, blasts);
+}
+
+/** Ends Ada's beams, whose endpoints stay behind when she travels. */
+export function clearBeamFlashes(flight: FlightState): void {
+  beamFlashes.delete(flight);
 }
 
 export function recordBeamFlash(flight: FlightState, flash: BeamFlash): void {
