@@ -13,7 +13,7 @@
     "art/tools/destruction.ts": "88902632eb6121c1bf736264ffa8fd2c7a70e4a909067bb248aece8017e27fcd",
     "art/tools/enemy-outline.ts": "49b45050fee53b6a615324cb8793c4e65cacb93c73027a482c1a33479cfa622b",
     "art/tools/enemy-size.ts": "79d504ac5269ae5f9213a7512bff62ce6aad0e3a357acb02140ae60c73b33cf7",
-    "art/tools/enemy-weapons.ts": "20a4eeb4039f17419c4e1f18a7c6a2b27c636b636e4def941fbe50b13da91ac9",
+    "art/tools/enemy-weapons.ts": "2cdfb9c8f424092efe5b8e70ace28907b5548c39a3c80fdca7982ae98d6366de",
     "art/tools/fleet-models.ts": "443017761c41ed6eaf89712c8e0c1682fb03f876448c676c313f35e1577dd17e",
     "art/tools/fleet.ts": "7a489ebc11cc845630d1a06c7519373ccd7dce00647839a9fdd15a37910a65fc",
     "art/tools/hull-roots.ts": "6da326b67e3c8a16fea5b31b8bf39e8fb7c93b85b8ce144d1e96704a68a873aa",
@@ -61,7 +61,7 @@
   "outputs": {
     "public/art/enemies/destruction-flash.svg": "5387a1bf15365161a06a674f16f59ef5d70aa1d9344ef70d195b0ef95660d215",
     "public/art/enemies/destruction.json": "39aa608affd75099c2c3dbdde7ca1e9ac3e17b387d399837d46c35f2ede1ec64",
-    "public/art/enemy-weapons.json": "58b05477180e5534fdaa65378f0c0a1388b0549248f1231bb2fe862665d81bd2",
+    "public/art/enemy-weapons.json": "68becef1fabdd6c6c916e455b81d1ceb0ed1dc24ae292fe57d5b35d90038566d",
     "public/art/ore-nugget.json": "654ac7fe4f6c1d3681f56468a430fdba4a430ff811832b817f79292dd04ab6d2",
     "public/art/ore-nugget.png": "0cd09d197c84e75478c5562dc402b55dd0d2b7383563c39032e5e0206dbb25a5",
     "public/art/stardust.json": "351687028510cfe38a5656fa18d82bd2489bc2267c711c69091d921adc30b032",
