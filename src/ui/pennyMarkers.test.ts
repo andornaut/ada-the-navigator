@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
-import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { foregroundEdge, LIGHT_FIELD, lightGalaxy, readLightGalaxies } from "../art/index.ts";
@@ -209,80 +208,19 @@ describe("tracked labels at the viewport edge", () => {
     expect(ties.get("b")).toMatchObject({ x: 378 });
   });
 
-  it("clears Shield by flipping a bottom label or sliding it along the band", () => {
-    const shield = [{ height: 28, width: 216, x: 252, y: 320 }];
-    const place = (x: number, markers: readonly Rect[] = []) =>
-      layoutTrackedLabels(area, 4, [label("iris", "bottom", x, 344)], shield, markers).get("iris");
-
-    expect(place(530)).toMatchObject({ x: 548, y: 332 });
-    expect(place(360)).toMatchObject({ x: 468, y: 332 });
-    expect(place(360, [{ height: 28, width: 20, x: 475, y: 330 }])).toMatchObject({
-      x: 172,
+  it("keeps a bottom label beside its marker where the Shield bar covers it", () => {
+    // Shield spans 252 to 468 here; the label runs under it.
+    expect(layoutTrackedLabels(area, 4, [label("buoy", "bottom", 160, 344)]).get("buoy")).toEqual({
+      height: 24,
+      width: 80,
+      x: 178,
       y: 332,
     });
-    expect(place(650)).toMatchObject({ x: 552, y: 332 });
-  });
-
-  it("keeps the previous label position when Shield leaves no full-width space", () => {
-    const shield = [{ height: 28, width: 620, x: 50, y: 320 }];
     expect(
-      layoutTrackedLabels(area, 4, [label("iris", "bottom", 360, 344)], shield).get("iris"),
-    ).toMatchObject({ x: 378, y: 332 });
-  });
-
-  describe.each([
-    {
-      area: { height: 341.2, width: 671.6, x: 55.5, y: 0 },
-      row: [
-        { height: 31, width: 240, x: 271, y: 12 },
-        { height: 52.5, width: 52.5, x: 46.2, y: 2.2 },
-        { height: 28, width: 102.7, x: 106.7, y: 14.5 },
-        { height: 48, width: 48, x: 685.5, y: 4.5 },
-      ],
-      view: "874x402 with insets",
-    },
-    {
-      area,
-      row: [
-        { height: 31, width: 240, x: 240, y: 12 },
-        { height: 52.5, width: 52.5, x: 2.3, y: 2.3 },
-        { height: 28, width: 102.7, x: 62.8, y: 14.5 },
-        { height: 48, width: 48, x: 667.5, y: 4.5 },
-      ],
-      view: "720x360",
-    },
-  ])("in a boss fight at $view", ({ area: safe, row }) => {
-    const widths = [80, 160, 300];
-    const clear = (box: Rect) => row.every((other) => !rectsOverlap(box, other));
-
-    it("keeps an edge label of any width clear of the top row", () => {
-      const right = safe.x + safe.width - 16;
-      const entries = [
-        ...Array.from({ length: 41 }, (_, step) =>
-          label("top", "top", safe.x + 16 + (step * (safe.width - 32)) / 40, 16),
-        ),
-        ...Array.from({ length: 21 }, (_, step) => [
-          label("left", "left", safe.x + 16, 16 + step * 15),
-          label("right", "right", right, 16 + step * 15),
-        ]).flat(),
-      ];
-      for (const width of widths) {
-        for (const entry of entries) {
-          const size = { height: 24, width };
-          const box = layoutTrackedLabels(safe, 4, [{ ...entry, size }], [], [], row).get(entry.id);
-          expect(box, `${entry.id} ${entry.at.x},${entry.at.y}`).toBeDefined();
-          expect(clear({ ...size, ...box! }), `${entry.id} ${entry.at.x},${entry.at.y}`).toBe(true);
-        }
-      }
-    });
-  });
-
-  it("moves no label that the boss row leaves clear", () => {
-    const row = [{ height: 31, width: 240, x: 240, y: 12 }];
-    const entry = label("low", "right", 704, 200);
-    expect(layoutTrackedLabels(area, 4, [entry], [], [], row)).toEqual(
-      layoutTrackedLabels(area, 4, [entry]),
-    );
+      layoutTrackedLabels(area, 4, [
+        { ...label("wide", "bottom", 40, 344), size: { height: 24, width: 201 } },
+      ]).get("wide"),
+    ).toMatchObject({ x: 58, y: 332 });
   });
 
   it("flips directly around another edge's label or hides when neither side fits", () => {
@@ -577,40 +515,6 @@ it.each([undefined, "Tracked station"])(
     expect(node.getAttribute("aria-label")).toBe(name);
     expect(node.style).toMatchObject(before);
     expect(pill?.style.top ?? "").toBe("");
-    ui.destroy();
-  },
-);
-
-it.each([undefined, { height: 34, width: 28, x: 346, y: 30 }])(
-  "lowers an on-screen place's label beside its marker under the boss row with callout %j",
-  (bounds) => {
-    const { layer, ui } = interactiveMarkerLayer({ available: () => true, open() {} });
-    const area = { height: 360, width: 720, x: 0, y: 0 };
-    const target = {
-      ...marker,
-      identified: true,
-      onScreen: true,
-      trackedLabel: "Disk",
-      x: -120,
-      y: -120,
-    };
-    const useCallout = bounds && { bounds, id: target.id, label: "Talk" };
-    const place = (bossRow: readonly Rect[]) => {
-      ui.place({ x: 0, y: 0 }, area, { bossRow, color: "black", light: false, useCallout }, [
-        target,
-      ]);
-      const node = layer.children[0]!;
-      const { style } = node.children[4]!;
-      return {
-        left: parseFloat(node.style.left) + parseFloat(style.left),
-        top: parseFloat(node.style.top) + parseFloat(style.top),
-      };
-    };
-    const above = place([]);
-    // The bar ends at 43; the marker and the callout end at 374.
-    expect(place([{ height: 31, width: 240, x: 240, y: 12 }])).toEqual({ left: 378, top: 47 });
-    expect(layer.children[0]!.children[4]!.dataset.world).toBeUndefined();
-    expect(place([])).toEqual(above);
     ui.destroy();
   },
 );
@@ -910,7 +814,7 @@ describe("enemy marker colour and outline in every galaxy", () => {
     },
   );
 });
-it("renders two coincident IDs at their ray despite the blocking HUD and retains their native nodes", () => {
+it("renders two coincident IDs at their ray and retains their native nodes", () => {
   const root = new ElementFixture();
   const doc = {
     createElement: () => new ElementFixture(),
@@ -918,7 +822,7 @@ it("renders two coincident IDs at their ray despite the blocking HUD and retains
   } as unknown as Document;
   const ui = createPennyMarkerLayer(doc, root as unknown as HTMLElement);
   const area = { height: 360, width: 720, x: 0, y: 0 };
-  const style = { blocked: [area], color: "#65c9bf", light: false };
+  const style = { color: "#65c9bf", light: false };
   const first = { ...marker, id: "a", x: 1336, y: 1336 },
     second = { ...marker, id: "b", x: 2672, y: 2672 };
   ui.place({ x: 0, y: 0 }, area, style, [first, second]);
@@ -931,7 +835,6 @@ it("renders two coincident IDs at their ray despite the blocking HUD and retains
     const bounds = node.getBoundingClientRect();
     expect(bounds.x + bounds.width / 2).toBe(360);
     expect(bounds.y + bounds.height / 2).toBe(339);
-    expect(node.dataset.crowded).toBe("true");
   }
   ui.place({ x: 0, y: 0 }, area, style, [second, first]);
   expect(layer.children).toEqual([a, b]);
@@ -969,7 +872,7 @@ it("keeps actual displayed centres on cardinal/diagonal rays across unit and DPR
     vi.stubGlobal("devicePixelRatio", dpr);
     for (const { screen, world } of directions) {
       const target = { ...marker, x: player.x + world.x * 1000, y: player.y + world.y * 1000 };
-      ui.place(player, area, { blocked: [area], color: "#65c9bf", light: false }, [target]);
+      ui.place(player, area, { color: "#65c9bf", light: false }, [target]);
       const node = root.children[0]!.children[0]!,
         bounds = node.getBoundingClientRect();
       const x = (bounds.x + bounds.width / 2) / unit - 360,
@@ -977,7 +880,6 @@ it("keeps actual displayed centres on cardinal/diagonal rays across unit and DPR
       expect(x * screen.y - y * screen.x).toBeCloseTo(0, 8);
       expect(x * screen.x + y * screen.y).toBeGreaterThan(0);
       expect(node.dataset).not.toHaveProperty("target");
-      expect(node.dataset.crowded).toBe("true");
     }
   }
   ui.destroy();
@@ -1124,7 +1026,7 @@ it("widens a badged marker's extent to 15 on its badges' sides, never moving the
   const area = { height: 360, width: 720, x: 0, y: 0 };
   const extent = chipBadgeExtent({ repeat: true }, Math.PI / 2);
   const [placement] = layoutTargetMarkers(
-    { area, blocked: [], extent: () => extent, gap: 4, player: { x: 0, y: 0 } },
+    { area, extent: () => extent, gap: 4, player: { x: 0, y: 0 } },
     [{ ...marker, x: -4000, y: 4000 }],
   );
   expect(placement!.at.x).toBeCloseTo(15 + EDGE_MARKERS.gap);
@@ -1164,9 +1066,7 @@ it("keeps one registry node across the tracked edge, world and label transitions
     node.properties.get("--marker-face"),
   );
   expect(Number.parseFloat(tag.style.top)).toBeGreaterThan(28);
-  ui.place(player, area, { blocked: [area], color: "black", light: false }, [
-    { ...target, x: 1200, y: -800 },
-  ]);
+  ui.place(player, area, { color: "black", light: false }, [{ ...target, x: 1200, y: -800 }]);
   expect(node.children[4]).toBe(tag);
   expect(Number.parseFloat(tag.style.top)).toBeLessThan(0);
 

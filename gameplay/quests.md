@@ -869,7 +869,7 @@ at its near-edge intersection in the centered game area of the table's width.
 Use the actual wrapped target position and rendered projection. Bearing accuracy
 has priority over HUD, dialogue or marker separation: temporary overlap is
 allowed. Do not move the marker tangentially along an edge or inward to avoid
-an overlap. Record overlap diagnostically without deleting or replacing targets.
+an overlap, or delete or replace targets.
 
 The visible-art inset is approximate, ordinarily the table's range,
 not a universal exact-one-pixel requirement. Preserve fractional-scale and
@@ -932,20 +932,14 @@ left and right along the top and bottom edges, with ties going right. Use
 above and below along the side edges, with ties going below. When two labels
 on an edge conflict, try pointing them away from one another while keeping
 the labels inside the view. Markers and labels draw below the HUD.
-If Shield covers the bottom-edge label, try the other adjacent side, then
-the shortest slide along that edge that clears Shield, the markers and
-other labels. The label stays clickable and the bearing marker stays fixed.
-Keep the original placement when the full label cannot fit clear of Shield.
+A label never moves to avoid the HUD, Shield and a boss bar included: it stays with
+its marker and draws underneath. The label stays clickable where it shows.
 While a tracked place, waypoint or friendly craft is on screen, move the
 highlight directly above it. A tracked enemy, a boss included, shows no marker
 or label while it is on screen, and stays tracked; both return at the edge when
 it leaves the view. A disabled ship, such as a wreck site's frigate or the
 surrendered flagship, is no enemy here: it keeps its highlight while it is
 tracked. A Scan target keeps its marker, without a label for an enemy.
-While a boss bar shows, lower a label that would meet the bar, the pause
-button, the balances or the weapon button until it sits just below them. The
-label of a place on screen moves beside its marker first. The marker stays
-fixed.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 

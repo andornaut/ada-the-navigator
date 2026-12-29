@@ -35,7 +35,6 @@ import { createAdaSaves, SAVE_KEYS, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import type { CheatAction } from "../ui/cheatActions.ts";
-import { markerFootprints } from "../ui/index.ts";
 import type { JumpPlay } from "../ui/jumpOverlay.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { mapScreenLabels } from "../ui/map/index.ts";
@@ -121,10 +120,6 @@ vi.mock("../input/index.ts", async (original) => {
   const actual = await original<typeof import("../input/index.ts")>();
   return { ...actual, coarsePointer: vi.fn(actual.coarsePointer) };
 });
-vi.mock("../ui/index.ts", async (original) => {
-  const actual = await original<typeof import("../ui/index.ts")>();
-  return { ...actual, markerFootprints: vi.fn(actual.markerFootprints) };
-});
 vi.mock("../pwa/index.ts", async (original) => ({
   ...(await original<typeof import("../pwa/index.ts")>()),
   requestUpdateCheck: vi.fn(),
@@ -172,7 +167,6 @@ const replaced = [
   flushScene,
   jumpScene,
   loadGalaxyArt,
-  markerFootprints,
   observeFeedback,
   preloadTravelArt,
   refreshScene,
@@ -1141,8 +1135,6 @@ describe("conversation exposure under covering cards", () => {
       },
     };
     pennyLayers.set(ui(scene), { place } as never);
-    const hud = { height: 30, width: 100, x: 0, y: 0 };
-    const footprints = vi.mocked(markerFootprints).mockImplementation(() => [hud]);
     vi.mocked(coarsePointer).mockReturnValue(false);
     const document = { getElementById: () => null, hidden: false };
     vi.stubGlobal("document", document);
@@ -1152,8 +1144,6 @@ describe("conversation exposure under covering cards", () => {
     return {
       acknowledge,
       document,
-      footprints,
-      hud,
       line,
       marker,
       markers,
@@ -1194,49 +1184,11 @@ describe("conversation exposure under covering cards", () => {
     },
   );
 
-  it("measures the HUD footprints only for markers to place", () => {
-    const ui = covered("docked", false);
-    ui.update();
-    expect(ui.place.mock.lastCall?.at(-1)).toEqual([]);
-    expect(ui.place.mock.lastCall?.[2].blocked).toEqual([]);
-    expect(ui.footprints).not.toHaveBeenCalled();
-    ui.model.state.docked = null;
-    ui.update();
-    expect(ui.place.mock.lastCall?.at(-1)).toEqual([ui.marker]);
-    expect(ui.footprints).toHaveBeenCalledOnce();
-    expect(ui.place.mock.lastCall?.[2].blocked).toEqual([ui.hud]);
-  });
-
-  it("measures the top HUD row for a tracked label only while the boss bar shows", () => {
-    const ui = covered("settings", false);
-    ui.scene.settingsOpen = false;
-    ui.markers.mockReturnValue([{ ...ui.marker, onScreen: true, trackedLabel: "Ring 1" }]);
-    const bossHud = { shown: false };
-    Object.assign(ui.scene, { bossHud });
-    ui.update();
-    expect(ui.place.mock.lastCall?.[2].bossRow).toEqual([]);
-    expect(ui.footprints).toHaveBeenCalledOnce();
-    bossHud.shown = true;
-    ui.update();
-    expect(ui.place.mock.lastCall?.[2].bossRow).toEqual([ui.hud]);
-    expect(ui.footprints.mock.lastCall?.[2]).toContain(".ada-boss-hud");
-    ui.markers.mockReturnValue([ui.marker]);
-    ui.footprints.mockClear();
-    ui.update();
-    expect(ui.footprints).toHaveBeenCalledOnce();
-  });
-
-  it("includes the visible ship and Use callout when placing an in-world tracked marker", () => {
+  it("passes the Use callout when placing an in-world tracked marker", () => {
     const ui = covered("settings", false);
     ui.scene.settingsOpen = false;
     ui.markers.mockReturnValue([{ ...ui.marker, onScreen: true, trackedLabel: "Ring 1" }]);
     ui.update();
-    expect(ui.scene.ship.getBounds).toHaveBeenCalledOnce();
-    expect(ui.place.mock.lastCall?.[2].blocked).toEqual([
-      ui.hud,
-      ui.scene.ship.getBounds.mock.results[0]?.value,
-      ui.scene.useCallout.getBounds.mock.results[0]?.value,
-    ]);
     expect(ui.scene.useCallout.getBounds).toHaveBeenCalledOnce();
     expect(ui.place.mock.lastCall?.[2].useCallout).toEqual({
       bounds: ui.scene.useCallout.getBounds.mock.results[0]?.value,

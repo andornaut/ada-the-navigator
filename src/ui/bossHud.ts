@@ -103,7 +103,6 @@ function setAttribute(element: HTMLElement, name: string, value: string): void {
 
 /** Mount under the controls overlay so view scaling, modal dimming and cover are shared. */
 export function createBossHud(parent: HTMLElement): {
-  readonly shown: boolean;
   show(view: CapitalBossHud | null): void;
   dispose(): void;
 } {
@@ -212,9 +211,6 @@ export function createBossHud(parent: HTMLElement): {
         root.hidden = false;
         fit();
       }
-    },
-    get shown() {
-      return !root.hidden;
     },
   };
 }

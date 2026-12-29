@@ -12,7 +12,6 @@ export interface PresentedTargetMarker extends TargetMarker {
 
 interface TargetMarkerPlacement<T extends TargetMarker = TargetMarker> {
   readonly at: Vec;
-  readonly crowded: boolean;
   readonly edge?: "top" | "bottom" | "left" | "right";
   readonly target: T;
 }
@@ -25,8 +24,6 @@ interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
   readonly area: Rect;
   /** Top of the target's visible world artwork in logical game coordinates, by target id. */
   readonly artTops?: ReadonlyMap<string, number> | undefined;
-  /** Actual HUD and dialogue footprints, in the same logical coordinates as area. */
-  readonly blocked: readonly Rect[];
   /** Rendered visible bounds, including an emitted outline, in current logical units. */
   readonly extent: (target: T) => TargetMarkerExtent;
   readonly gap: number;
@@ -42,7 +39,7 @@ interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
 }
 // Device px within which an edge counts as on the grid already, against float error.
 const EPSILON = 1e-6;
-export const targetMarkerBounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
+const targetMarkerBounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
   height: size.height,
   width: size.width,
   x: at.x + (size.offset?.x ?? 0) - size.width / 2,
@@ -100,14 +97,13 @@ function contactedEdge(rect: Rect, at: Vec): NonNullable<TargetMarkerPlacement["
 }
 /**
  * Every marker keeps its place, on its bearing at the edge or directly above an on-screen target,
- * and draws under the HUD; overlap is diagnostic only (gameplay/quests.md).
+ * and draws under the HUD (gameplay/quests.md).
  */
 export function layoutTargetMarkers<T extends PresentedTargetMarker>(
   context: TargetMarkerLayout<T>,
   markers: readonly T[],
 ): TargetMarkerPlacement<T>[] {
   const { area } = context;
-  const placed: Rect[] = [];
   // Move each edge of the marker rect inward to the nearest device pixel edge, then intersect the
   // ray; never round its axes separately. EPSILON keeps an edge already on the grid in place.
   const snap = (axis: "x" | "y", value: number, high: boolean): number => {
@@ -152,9 +148,6 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
             y: clamp(rect.y, rect.y + rect.height, above),
           }
         : edgePoint(rect, 0, centre, destination);
-      const box = targetMarkerBounds(size, at);
-      const crowded = [...context.blocked, ...placed].some((other) => rectsOverlap(box, other));
-      placed.push(box);
-      return [{ at, crowded, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target }];
+      return [{ at, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target }];
     });
 }

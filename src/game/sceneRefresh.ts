@@ -32,7 +32,6 @@ import type { ConversationLineView } from "../ui/conversation/index.ts";
 import {
   aboardGalaxy,
   aboardLabel,
-  BOSS_ROW_SELECTORS,
   BOX_OCCUPANT,
   boxOccupant,
   createCoveredPaint,
@@ -41,7 +40,6 @@ import {
   createScanFeedbackView,
   fogColor,
   type MapField,
-  markerFootprints,
   navigationEntry,
   type ShipView,
   stardustCount,
@@ -423,19 +421,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       }),
     refreshTracking,
   );
-  const host = document.getElementById(VIEW_HOST_ID);
-  const blocked = markers.length > 0 ? markerFootprints(document, host) : [];
-  const shield = markers.some((marker) => !marker.onScreen && marker.trackedLabel !== undefined)
-    ? markerFootprints(document, host, ".ada-shield")
-    : [];
-  const bossRow =
-    scene.bossHud?.shown && markers.some((marker) => marker.trackedLabel !== undefined)
-      ? markerFootprints(document, host, BOSS_ROW_SELECTORS)
-      : [];
   const inWorld = markers.some((marker) => marker.onScreen);
-  if (inWorld && scene.ship.visible) {
-    blocked.push(scene.ship.getBounds());
-  }
   const useCallout =
     visibleCallout && (useCalloutId || inWorld)
       ? {
@@ -444,9 +430,6 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
           label: scene.calloutState.label,
         }
       : undefined;
-  if (useCallout) {
-    blocked.push(useCallout.bounds);
-  }
   penny.place(
     flight?.player ?? { x: 0, y: 0 },
     area,
@@ -456,8 +439,6 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         flight,
         markers.filter((marker) => marker.identified && marker.onScreen).map(({ id }) => id),
       ),
-      blocked,
-      bossRow,
       color: cssHex(scene.palette.pointOfInterest),
       light: lightGalaxy(scene.lightGalaxies, state.mode === "space" ? flight?.galaxy : undefined),
       ...(!covered &&
@@ -470,7 +451,6 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         ? { markerShown: (marker: PennyMarker) => scene.model.flightMarkerShown(marker) }
         : {}),
       reducedMotion: scene.reducedMotion,
-      shield,
       threat: cssHex(scene.palette.threat),
       useCallout,
     },

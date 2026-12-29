@@ -841,14 +841,13 @@ weapon's count pill using the short cadence in
 eligibility, range, lifetime and identification. Its
 [placement rule](../gameplay/marker-design.md#state-and-presentation) keeps
 each marker on the projected Ada-to-target bearing. HUD and dialogue overlap
-is diagnostic and does not shift or discard the marker. A tracked marker sits
+does not shift or discard the marker. A tracked marker sits
 at the same edge intersection as every other marker and draws under the HUD;
-its label and badge follow it. An on-screen enemy shows neither
+its label and badge stay beside it, also under the HUD. An on-screen enemy shows neither
 ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)). Any
 other on-screen target's marker highlight stays
 directly above its target, draws under the HUD and never moves to avoid HUD
-ink. Only a tracked label moves: while the boss bar shows, it keeps
-`SPACING.rowGap` clear of the bar and the rest of the top HUD row.
+ink.
 
 The shared DOM layer measures visible glyph extents, including applicable
 light-field outlines, in `src/ui/pennyMarkers.ts`.

@@ -26,7 +26,6 @@ import {
   pixels,
   type PresentedTargetMarker,
   SPACING,
-  targetMarkerBounds,
   type TargetMarkerExtent,
   teardropPath,
   TYPE,
@@ -244,9 +243,6 @@ type PresentedPennyMarker = PennyMarker & Pick<PresentedTargetMarker, "onScreen"
 
 interface DirectionStyle {
   readonly artTops?: ReadonlyMap<string, number> | undefined;
-  readonly blocked?: readonly Rect[];
-  /** The top HUD row's rectangles while the boss bar shows; empty outside a boss fight. */
-  readonly bossRow?: readonly Rect[];
   readonly color: string;
   /**
    * Whether the field is light (`tint.light`): each threat mark's outline is ink there and white on
@@ -255,7 +251,6 @@ interface DirectionStyle {
   readonly light: boolean;
   readonly markerShown?: (marker: PennyMarker) => void;
   readonly reducedMotion?: boolean;
-  readonly shield?: readonly Rect[];
   readonly threat?: string;
   /** The in-world Use icon's target, its bounds and the Use action's name, its accessible name. */
   readonly useCallout?:
@@ -318,84 +313,11 @@ interface EdgeLabel {
 // A ray to the midpoint can land a fraction of a pixel beyond it after projection.
 const MIDPOINT_EPSILON = 1e-6;
 
-/** Keep a bottom label's normal coordinate and try the nearest free position on either side. */
-function clearBottomLabel(
-  area: Rect,
-  adjacent: readonly Rect[],
-  blocked: readonly Rect[],
-): Rect | undefined {
-  const fits = (box: Rect) =>
-    rectContains(area, box) && !blocked.some((other) => rectsOverlap(box, other));
-  const direct = adjacent.find(fits);
-  if (direct) {
-    return direct;
-  }
-
-  let nearest: Rect | undefined;
-  let distance = Infinity;
-  for (const box of adjacent) {
-    // A nearest fit is against an obstacle or the edge of the safe area.
-    const positions = [area.x, area.x + area.width - box.width];
-    for (const obstacle of blocked) {
-      if (obstacle.y < box.y + box.height && box.y < obstacle.y + obstacle.height) {
-        positions.push(obstacle.x - box.width, obstacle.x + obstacle.width);
-      }
-    }
-    for (const x of positions) {
-      const candidate = { ...box, x };
-      const shift = Math.abs(x - box.x);
-      if (shift < distance && fits(candidate)) {
-        nearest = candidate;
-        distance = shift;
-      }
-    }
-  }
-  return nearest;
-}
-
-/** Whether a label sits within `gap` of the boss fight's top HUD row. */
-const meetsBossRow = (gap: number, row: readonly Rect[], label: Rect): boolean =>
-  spacedRow(gap, row).some((other) => rectsOverlap(label, other));
-
-const spacedRow = (gap: number, row: readonly Rect[]): Rect[] =>
-  row.map(({ height, width, x, y }) => ({
-    height: height + 2 * gap,
-    width: width + 2 * gap,
-    x: x - gap,
-    y: y - gap,
-  }));
-
-/** Lower a label that meets the boss fight's top HUD row until it clears that row and `others`. */
-function belowBossRow(
-  area: Rect,
-  gap: number,
-  row: readonly Rect[],
-  others: readonly Rect[],
-  box: Rect,
-): Rect {
-  if (!meetsBossRow(gap, row, box)) {
-    return box;
-  }
-  const blocked = [...spacedRow(gap, row), ...others].sort(
-    (a, b) => a.y + a.height - b.y - b.height,
-  );
-  let lowered = box;
-  for (const other of blocked) {
-    if (rectsOverlap(lowered, other)) {
-      lowered = { ...lowered, y: other.y + other.height };
-    }
-  }
-  return rectContains(area, lowered) ? lowered : box;
-}
-
-/** Place measured labels along their contacted edges, keeping their markers fixed. */
+/** Place measured labels along their contacted edges, under any HUD there (gameplay/quests.md). */
 export function layoutTrackedLabels(
   area: Rect,
   gap: number,
   labels: readonly EdgeLabel[],
-  shield: readonly Rect[] = [],
-  markers: readonly Rect[] = [],
-  bossRow: readonly Rect[] = [],
 ): ReadonlyMap<string, Vec> {
   const candidates = labels.map(({ at, edge, extent, id, size }) => {
     const axis = edge === "top" || edge === "bottom" ? "x" : "y";
@@ -449,20 +371,11 @@ export function layoutTrackedLabels(
 
   const placed = new Map<string, Rect>();
   const occupied: Rect[] = [];
-  for (const { edge, high, id, low, towardHigh } of candidates) {
-    const adjacent = towardHigh ? [high, low] : [low, high];
-    const fallback = adjacent.find(
-      (box) => rectContains(area, box) && !occupied.some((other) => rectsOverlap(box, other)),
+  for (const { high, id, low, towardHigh } of candidates) {
+    const box = (towardHigh ? [high, low] : [low, high]).find(
+      (side) => rectContains(area, side) && !occupied.some((other) => rectsOverlap(side, other)),
     );
-    const shieldConflict = (fallback ? [fallback] : adjacent).some((box) =>
-      shield.some((other) => rectsOverlap(box, other)),
-    );
-    const beside =
-      edge === "bottom" && shieldConflict
-        ? (clearBottomLabel(area, adjacent, [...shield, ...markers, ...occupied]) ?? fallback)
-        : fallback;
-    if (beside) {
-      const box = belowBossRow(area, gap, bossRow, [...markers, ...occupied], beside);
+    if (box) {
       placed.set(id, box);
       occupied.push(box);
     }
@@ -752,7 +665,6 @@ export function createPennyMarkerLayer(
         {
           area,
           artTops: style.artTops,
-          blocked: style.blocked ?? [],
           extent: (target) => extents.get(target.id)!,
           gap: SPACING.rowGap,
           player,
@@ -771,7 +683,6 @@ export function createPennyMarkerLayer(
             x: use.bounds.x + use.bounds.width / 2,
             y: use.bounds.y + paintSizes.get(calloutMarker.id)!.height / 2,
           },
-          crowded: false,
           target: calloutMarker,
         });
       }
@@ -789,10 +700,9 @@ export function createPennyMarkerLayer(
         node.style.left = pixels(areaLeft + (at.x - paint.width / 2) * unit);
         node.style.top = pixels(areaTop + (at.y - paint.height / 2) * unit);
       };
-      for (const { at, crowded, target } of placements) {
+      for (const { at, target } of placements) {
         const { element: node } = nodes.get(target.id)!;
         const callout = target.id === use?.id ? use.bounds : undefined;
-        writeData("crowded", String(crowded), node);
         node.toggleAttribute("data-use-callout", callout !== undefined);
         if (callout) {
           node.style.left = pixels(areaLeft + callout.x * unit);
@@ -846,17 +756,7 @@ export function createPennyMarkerLayer(
         const paint = paintSizes.get(entry.id)!;
         const callout = use?.id === entry.id ? use.bounds : undefined;
         const inWorld = target.onScreen || callout !== undefined;
-        let lowered = false;
-        if (inWorld && style.bossRow?.length) {
-          const size = labelSize(entry.label, pill);
-          const above = callout && !target.identified ? callout : undefined;
-          lowered = meetsBossRow(TRACKED.gap, style.bossRow, {
-            ...size,
-            x: (above ? above.x + above.width / 2 : at.x) - size.width / 2,
-            y: (above ? above.y : at.y - paint.height / 2) - TRACKED.gap - size.height,
-          });
-        }
-        if (inWorld && !lowered) {
+        if (inWorld) {
           writeData("world", "", pill);
           // The button follows Use ink, while the pill stays at the world pin's anchor.
           pill.style.left = callout && target.identified ? pixels((at.x - callout.x) * unit) : "";
@@ -871,33 +771,19 @@ export function createPennyMarkerLayer(
         if (pill.dataset.world !== undefined) {
           delete pill.dataset.world;
         }
-        // An on-screen label that the boss row covers sits beside its marker, as at the top edge.
-        const edge = lowered ? "top" : trackedAt.edge;
+        const { edge } = trackedAt;
         if (edge) {
           edgeLabels.push({
-            at: callout
-              ? { x: callout.x + callout.width / 2, y: callout.y + callout.height / 2 }
-              : at,
+            at,
             edge,
-            extent: callout ?? extents.get(entry.id)!,
+            extent: extents.get(entry.id)!,
             id: entry.id,
-            origin: callout ?? { x: at.x - paint.width / 2, y: at.y - paint.height / 2 },
+            origin: { x: at.x - paint.width / 2, y: at.y - paint.height / 2 },
             size: labelSize(entry.label, pill),
           });
         }
       }
-      const markerBounds =
-        style.shield?.length || style.bossRow?.length
-          ? placements.map(({ at, target }) => targetMarkerBounds(extents.get(target.id)!, at))
-          : undefined;
-      const placedLabels = layoutTrackedLabels(
-        area,
-        TRACKED.gap,
-        edgeLabels,
-        style.shield,
-        markerBounds,
-        style.bossRow,
-      );
+      const placedLabels = layoutTrackedLabels(area, TRACKED.gap, edgeLabels);
       for (const { id, origin } of edgeLabels) {
         const { pill } = trackedLabels.get(id)!;
         const placed = placedLabels.get(id);

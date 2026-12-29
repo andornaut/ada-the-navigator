@@ -19,7 +19,6 @@ const PAGE_BOX_USES: Readonly<Record<string, string>> = {
     "Turns every box and text line into the host's frame axes with pageRectToFrame",
   "ui/map/mapRenderQueue.ts": "A change key for re-rendering, compared and never laid out",
   "ui/map/mapScreen.ts": "Maps a pointer's client point into the map's frame with pageToGame",
-  "ui/markerFootprints.ts": "Turns each footprint into the host's frame axes with pageRectToFrame",
   "ui/pennyMarkers.ts":
     "Turns each marker box into the frame axes with pageRectToFrame and frameGridOrigin",
   "ui/settings/settings.ts":

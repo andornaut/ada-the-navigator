@@ -10,12 +10,6 @@ import {
 const size = { height: 24, width: 24 };
 const context = {
   area: { height: 360, width: 720, x: 0, y: 0 },
-  blocked: [] as {
-    height: number;
-    width: number;
-    x: number;
-    y: number;
-  }[],
   extent: () => size,
   gap: 4,
   player: { x: 0, y: 0 },
@@ -90,41 +84,20 @@ describe("displayed marker bearing", () => {
       for (const { screen, world } of directions) {
         const extent = { height: diameter, width: diameter };
         const target = marker("target", player.x + world.x * 1000, player.y + world.y * 1000);
-        const [result] = layoutTargetMarkers(
-          { ...context, blocked: [context.area], extent: () => extent, player },
-          [target],
-        );
+        const [result] = layoutTargetMarkers({ ...context, extent: () => extent, player }, [
+          target,
+        ]);
         bearing(result!.at, screen);
         contact(context.area, extent, result!.at);
       }
     }
-  });
-  it("does not repeat the measured90-unit/28.3-degree HUD displacement of a downward target", () => {
-    const [result] = layoutTargetMarkers(
-      { ...context, blocked: [{ height: 100, width: 420, x: 150, y: 260 }] },
-      [marker("down", 1336, 1336)],
-    );
-    expect(result!.at).toEqual({ x: 360, y: 347 });
-    expect(result!.at).not.toEqual({ x: 270, y: 347 });
-    expect(result!.crowded).toBe(true);
-    bearing(result!.at, { x: 0, y: 1 });
   });
   it("retains coincident collinear IDs and stable order without separation or deletion", () => {
     const targets = [marker("b", 4000, -4000), marker("a", 2000, -2000)];
     const results = layoutTargetMarkers(context, targets);
     expect(results.map((p) => p.target.id)).toEqual(["a", "b"]);
     expect(results[0]!.at).toEqual(results[1]!.at);
-    expect(results[1]!.crowded).toBe(true);
     expect(results).toEqual(layoutTargetMarkers(context, [...targets].reverse()));
-  });
-  it("cannot change positions through HUD footprints, gap or crowding inputs", () => {
-    const target = marker("direction", 3210, -1234);
-    const free = layoutTargetMarkers(context, [target])[0]!;
-    const covered = layoutTargetMarkers({ ...context, blocked: [context.area], gap: 500 }, [
-      target,
-    ])[0]!;
-    expect(covered.at).toEqual(free.at);
-    expect(covered.crowded).toBe(true);
   });
   it("retains full asymmetric native glyph support while keeping its displayed centre on the ray", () => {
     const extent = { height: 24, offset: { x: 0.5, y: 0 }, width: 25 };
@@ -178,7 +151,7 @@ describe("displayed marker bearing", () => {
       { height: 320, width: 667, x: 0, y: 0 },
     ]) {
       for (const { screen, world } of directions) {
-        const [result] = layoutTargetMarkers({ ...context, area, blocked: [area] }, [
+        const [result] = layoutTargetMarkers({ ...context, area }, [
           marker("resize", world.x * 1000, world.y * 1000),
         ]);
         bearing(result!.at, screen);
@@ -197,61 +170,26 @@ describe("tracked objective placement", () => {
     trackedLabel: "Practice Channel",
   });
 
-  it("sits at the edge intersection under the HUD, with the measured tag included", () => {
+  it("sits at the edge intersection, with the measured tag included", () => {
     const target = track(marker("tracked", 2000, 2000));
     const ordinary = marker("ordinary", 2000, 2000);
-    const blocked = [{ height: 18, width: 104, x: 308, y: 326 }];
     const [unchanged, result] = layoutTargetMarkers(
       {
         ...trackedContext,
-        blocked,
         extent: (entry) => (entry.id === target.id ? extent : size),
       },
       [target, ordinary],
     );
     expect(unchanged!.at).toEqual({ x: 360, y: 347 });
     expect(result!.at).toEqual({ x: 360, y: 347 });
-    expect(result!.crowded).toBe(true);
     bearing(result!.at, { x: 0, y: 1 });
   });
 
-  it("stays at its edge intersection where the HUD runs on along the bearing", () => {
-    // Up and left past the status pill, the bearing runs under the wide dialogue card.
-    const target = track(marker("tracked", -1866, -134));
-    const blocked = [
-      { height: 27, width: 139, x: 63, y: 15 },
-      { height: 60, width: 480, x: 120, y: 67 },
-    ];
-    const glyph = { height: 24, width: 24 };
-    const [result] = layoutTargetMarkers({ ...trackedContext, blocked, extent: () => glyph }, [
-      target,
-    ]);
-    // The top edge inset by the gap and half the glyph, on the bearing from Ada at (360, 180).
-    expect(result!.at.x).toBeCloseTo(360 - 1732 * ((180 - 13) / 1000), 8);
-    expect(result!.at.y).toBe(13);
-    expect(result!.crowded).toBe(true);
-    bearing(result!.at, { x: -1732, y: -1000 });
-  });
-
-  it("keeps the whole marker directly above the projected target under measured HUD ink", () => {
+  it("keeps the whole marker directly above the projected target, tracked or not", () => {
     const target = track(marker("tracked", 80, 80), true);
-    const [clear] = layoutTargetMarkers(trackedContext, [target]);
-    expect(clear!.at).toEqual({ x: 360, y: 244 });
-    expect(clear!.crowded).toBe(false);
-    const blocked = [{ height: 12, width: 80, x: 320, y: 237 }];
-    const [covered] = layoutTargetMarkers({ ...trackedContext, blocked }, [target]);
-    expect(covered!.at).toEqual(clear!.at);
-    expect(covered!.crowded).toBe(true);
-  });
-
-  it("keeps an ordinary on-screen marker above its target under measured HUD ink", () => {
-    const target = { ...marker("ordinary", 80, 80), onScreen: true };
-    const [clear] = layoutTargetMarkers(context, [target]);
-    expect(clear!.at).toEqual({ x: 360, y: 244 });
-    const blocked = [{ height: 12, width: 80, x: 320, y: 237 }];
-    const [covered] = layoutTargetMarkers({ ...context, blocked }, [target]);
-    expect(covered!.at).toEqual(clear!.at);
-    expect(covered!.crowded).toBe(true);
+    expect(layoutTargetMarkers(trackedContext, [target])[0]!.at).toEqual({ x: 360, y: 244 });
+    const ordinary = { ...marker("ordinary", 80, 80), onScreen: true };
+    expect(layoutTargetMarkers(context, [ordinary])[0]!.at).toEqual({ x: 360, y: 244 });
   });
 
   it("keeps all the tracked ink inside the inset near the top corner", () => {
