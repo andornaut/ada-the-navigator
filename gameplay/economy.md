@@ -579,7 +579,7 @@ grants one shop pack of its ammo instead.
 | Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |
 | Rapid Missile | missiles |          12 |           30 |        90 |           180 |
 | Heavy Missile | missiles |           9 |           15 |        45 |            90 |
-| Scattershot   | volleys  |           7 |           20 |        60 |           120 |
+| Scattershot   | volleys  |           7 |           15 |        45 |            90 |
 | Phaser        | shots    |           5 |           15 |        45 |            90 |
 
 | Ammunition value                         |         Amount |
