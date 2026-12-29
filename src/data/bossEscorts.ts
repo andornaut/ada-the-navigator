@@ -47,7 +47,7 @@ export const BOSS_ESCORTS: ReadonlyMap<string, BossEscorts> = new Map<string, Bo
   [
     NEEDLE_CADENCE.id,
     {
-      initial: 3,
+      initial: 2,
       waveLine: { speaker: "captainCadence", text: "Escorts, launch! Fire on my count!" },
       waves: [{ hull: 0.5, ships: 2 }],
     },
