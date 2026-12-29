@@ -252,7 +252,7 @@ describe("flight boundaries", () => {
       return { explosion, minePop, rockStruck };
     };
     expect(heard(spent)).toEqual({ explosion: { missile: "heavyMissile", owner: "player" } });
-    expect(heard({ ...spent, blast: 30 })).toEqual({
+    expect(heard({ ...spent, blast: 40 })).toEqual({
       explosion: { missile: "rapidMissile", owner: "player" },
     });
     expect(heard(spent, "none", 900)).toEqual({});
@@ -288,9 +288,9 @@ describe("flight boundaries", () => {
       stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
       return takeFlightAudio(flight)?.explosion;
     };
-    const enemyRapid = [true, 30] as const;
+    const enemyRapid = [true, 40] as const;
     const adaHeavy = [false, 75] as const;
-    const adaRapid = [false, 30] as const;
+    const adaRapid = [false, 40] as const;
     for (const order of [
       [enemyRapid, adaHeavy],
       [adaHeavy, enemyRapid],

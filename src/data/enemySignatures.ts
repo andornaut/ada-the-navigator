@@ -94,13 +94,14 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
     },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
+    frontGun: "rapidMissile",
     turrets: {
-      "claw-left": "rapidMissile",
-      "claw-right": "rapidMissile",
-      "weapon-left": "scattershot",
+      "claw-left": "scattershot",
+      "claw-right": "scattershot",
+      "weapon-left": "multiLaser",
       "weapon-rear-left": "mineLayer",
       "weapon-rear-right": "mineLayer",
-      "weapon-right": "scattershot",
+      "weapon-right": "multiLaser",
     },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {

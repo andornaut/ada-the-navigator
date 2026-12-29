@@ -61,7 +61,7 @@ describe("weapon effect conventions", () => {
   });
 
   it("tells Rapid blasts from Heavy ones by radius", () => {
-    expect(missileKind(30)).toBe("rapid");
+    expect(missileKind(40)).toBe("rapid");
     for (const radius of [60, 70]) {
       expect(missileKind(radius)).toBe("heavy");
     }

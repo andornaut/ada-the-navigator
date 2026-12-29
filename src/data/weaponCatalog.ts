@@ -131,7 +131,7 @@ const phaserBase = {
 const rapidMissileBase = {
   ...projectile,
   anglesDegrees: [0],
-  blastRadius: 30,
+  blastRadius: 40,
   projectileKind: "missile",
   rangeWorld: WEAPON_REACH.ada.rapidMissile,
 } as const;
@@ -175,11 +175,11 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     { ...phaserBase, damageRatio: 12, intervalSeconds: 0.9 },
   ],
   rapidMissile: [
-    { ...rapidMissileBase, damageRatio: 2, intervalSeconds: 0.5, speedRatio: flies(450) },
-    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.435, speedRatio: flies(500) },
-    { ...rapidMissileBase, damageRatio: 3, intervalSeconds: 0.37, speedRatio: flies(550) },
-    { ...rapidMissileBase, damageRatio: 3.5, intervalSeconds: 0.305, speedRatio: flies(600) },
-    { ...rapidMissileBase, damageRatio: 4, intervalSeconds: 0.24, speedRatio: flies(650) },
+    { ...rapidMissileBase, damageRatio: 2.5, intervalSeconds: 0.5, speedRatio: flies(450) },
+    { ...rapidMissileBase, damageRatio: 3, intervalSeconds: 0.435, speedRatio: flies(500) },
+    { ...rapidMissileBase, damageRatio: 3.5, intervalSeconds: 0.37, speedRatio: flies(550) },
+    { ...rapidMissileBase, damageRatio: 4, intervalSeconds: 0.305, speedRatio: flies(600) },
+    { ...rapidMissileBase, damageRatio: 4.5, intervalSeconds: 0.24, speedRatio: flies(650) },
   ],
   scattershot: [
     { ...scattershotBase, ...scatterRows(7, 3, 1), intervalSeconds: 1.2 },

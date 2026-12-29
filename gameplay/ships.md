@@ -367,7 +367,7 @@ Heavies:
   [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
   the flagship included, carry two, in addition to the weapon counts above. The
-  [boss table](#enemy-weapons) lists the bosses whose two are Lasers instead. Each
+  [boss table](#enemy-weapons) lists the bosses whose two fire another weapon. Each
   fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
   nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
@@ -562,14 +562,14 @@ these fixed loadouts. Where the table shows a capped mount, the boss has fewer t
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
 means that the galaxy's capitals have no turrets there.
 
-| Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
-| ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ----------------------- |
-| Hammer                    | 125     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot           |
-| Manta Dreadnought         | 135     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
-| Crossbow                  | 145     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Ring burst            |
-| Broad Wing                | 155     | 2 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
-| Outrigger Carrier         | 165     | 2 Multi-Laser | 2 Rapid Missile         | 2 Scattershot                | 2 Mine Layer            |
-| Admiral Archie's flagship | 180     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
+| Boss                      | Hull HP | Front guns      | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
+| ------------------------- | ------- | --------------- | ----------------------- | ---------------------------- | ----------------------- |
+| Hammer                    | 125     | 2 Multi-Laser   | -                       | 2 Laser                      | 2 Scattershot           |
+| Manta Dreadnought         | 135     | 2 Laser         | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
+| Crossbow                  | 145     | 2 Laser         | Both capped             | Charged Lance, Phaser        | 2 Ring burst            |
+| Broad Wing                | 155     | 2 Multi-Laser   | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
+| Outrigger Carrier         | 165     | 2 Rapid Missile | 2 Scattershot           | 2 Multi-Laser                | 2 Mine Layer            |
+| Admiral Archie's flagship | 180     | 2 Multi-Laser   | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Scattershot           |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 

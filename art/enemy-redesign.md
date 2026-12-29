@@ -351,11 +351,12 @@ dreadnought and the Forked fortress are the new frame keys `capitalManta` and
 ### Fixed front guns
 
 Each frigate and retaliator carries one fixed front gun and each capital two,
-all firing the Multi-Laser but Manta dreadnought's and Crossbow's boss pairs,
-which fire the Laser (`src/data/enemySignatures.ts`). Each is a
+all firing the Multi-Laser but Manta dreadnought's and Crossbow's boss pairs, which
+fire the Laser, and Outrigger carrier's, which fires the Rapid Missile
+(`src/data/enemySignatures.ts`). Each is a
 weapon hardpoint at the prow that fires along the facing only: a flush port, a
 bright emitter panel in a thin dark rim let into the prow deck and following
-its slope, with no barrel. It looks the same for either weapon. As with the fighter's nose port, the Multi-Laser's
+its slope, with no barrel. It looks the same for every weapon. As with the fighter's nose port, the Multi-Laser's
 fan leaves from the port's one shot origin, so the port draws as before.
 Destroyed, the rim is a low cut-back stump with a dark breach and no emitter;
 a retaliator's port is never destroyed. One port sits on the centreline
@@ -393,17 +394,17 @@ Every top is a separate solid that pivots about its mount's collar centre, at
 16 aims, with its shot origins and convex collision per aim. The mount radius
 is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 
-| Weapon         | Top      | Frame | Shot origins | Carried by                                                                                                  | Design                                               |
-| -------------- | -------- | ----: | -----------: | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `laser`        | `gun`    |    40 |            1 | Frigate and capital mounts                                                                                  | One narrow block along the aim, bright muzzle face   |
-| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, frigate mounts                                                                | Three stub lobes fanned from a back bar, bright tips |
-| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Crossbow                                                                  | Low disc wider than its collar, dark centre, one dot |
-| `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile variant, Manta dreadnought, Outrigger carrier | Low flat box, two bright cells on the face           |
-| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing                             | Dark sled carrying one large missile                 |
-| `scattershot`  | `spread` |    56 |            5 | Capital mounts, platform `starboard`, `aft`                                                                 | Flared fan with a wide bright mouth                  |
-| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                                                                                       | Capacitor block, two short broad rails round a slot  |
-| `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft                               | Square tray holding two round mines                  |
-| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Crossbow's and Broad wing's `weapon-rear` pairs                           | Dome over a bright ring, no barrel                   |
+| Weapon         | Top      | Frame | Shot origins | Carried by                                                                               | Design                                               |
+| -------------- | -------- | ----: | -----------: | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `laser`        | `gun`    |    40 |            1 | Frigate and capital mounts                                                               | One narrow block along the aim, bright muzzle face   |
+| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, frigate mounts, Outrigger carrier                          | Three stub lobes fanned from a back bar, bright tips |
+| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Crossbow                                               | Low disc wider than its collar, dark centre, one dot |
+| `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile variant, Manta dreadnought | Low flat box, two bright cells on the face           |
+| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing          | Dark sled carrying one large missile                 |
+| `scattershot`  | `spread` |    56 |            5 | Capital mounts, platform `starboard`, `aft`                                              | Flared fan with a wide bright mouth                  |
+| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                                                                    | Capacitor block, two short broad rails round a slot  |
+| `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft            | Square tray holding two round mines                  |
+| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Crossbow's and Broad wing's `weapon-rear` pairs        | Dome over a bright ring, no barrel                   |
 
 - Round solids (the mines and the dome) are lit per aim, so their two tones
   meet on the light's terminator at every aim.

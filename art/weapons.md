@@ -153,7 +153,7 @@ field keyline; the flame does not.
 
 Rapid and Heavy contacts, Ada's and enemies', use one recipe through
 `impactEffect`; only the actual event radius changes it. Every blast draws as
-an on-screen circle of radius `R` (30 Rapid, 75 Ada's Heavy, 60 an enemy's), centred on the actual
+an on-screen circle of radius `R` (the missile's blast radius), centred on the actual
 contact or the projectile position at range expiry. Hits test the drawn ship
 shapes against that same circle. Screen-space strokes do not scale with `R`.
 Its radius is `r = R (1 - (1 - g)^3)` for `g = min(1, t / 180)`, ending at
