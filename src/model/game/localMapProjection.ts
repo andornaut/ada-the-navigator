@@ -4,12 +4,14 @@
  */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { nextGalaxyLocked } from "../../data/galaxies.ts";
+import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import { exploredCurrents } from "../currents.ts";
 import { knownPlacesRadius } from "../explored.ts";
 import { exploredStations } from "../exploredStations.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
@@ -36,6 +38,7 @@ import { flightStationContext } from "../stations/index.ts";
 import { storyLeadPlaces } from "../storyLead.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer, OptionalTask } from "../types.ts";
+import { flightWorldContext } from "../world/index.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { canTravelToStation, stationSite } from "./stationVisits.ts";
@@ -442,6 +445,9 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const repeatable = context.repeatablePlaces(f);
   const projectedMap: LocalMap = {
     ...map,
+    ...(CURRENTS.galaxies.includes(f.galaxy)
+      ? { currents: () => exploredCurrents(flightWorldContext(f), f.galaxy, map.explored) }
+      : {}),
     places: map.places.map((place) => {
       const links = tasks.links(place.id);
       const questLinks = links.flatMap(({ line }) => {

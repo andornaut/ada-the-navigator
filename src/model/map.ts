@@ -5,6 +5,7 @@ import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import type { Current } from "./currents.ts";
 import {
   CHARTING_RADIUS,
   exploredCells,
@@ -200,6 +201,11 @@ export interface LocalMap {
    * lies within the reveal radius of Ada's flown path. An empty record draws no fog.
    */
   readonly explored: readonly Vec[];
+  /**
+   * The currents that reach the explored area, read only while the Map draws; absent in a galaxy
+   * without currents. The same explored list returns the same list.
+   */
+  readonly currents?: () => readonly Current[];
   /** The radius the flown path reveals, the radar's points of interest range. */
   readonly revealRadius: number;
   /** Ada's facing, which her arrow points along. */

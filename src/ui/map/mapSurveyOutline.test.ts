@@ -95,7 +95,7 @@ describe("central survey outline", () => {
   });
 });
 
-it("draws the survey after fog and covers only the exterior after search markers", () => {
+it("draws currents after the fog, then the survey, and covers only the exterior after search markers", () => {
   const source = ts.createSourceFile(
     "mapScreen.ts",
     readFileSync(new URL("./mapScreen.ts", import.meta.url), "utf8"),
@@ -151,6 +151,7 @@ it("draws the survey after fog and covers only the exterior after search markers
       "mapWorldDiamond",
       "drawMapSurveyOutline",
       "drawSearchArea",
+      "drawMapCurrents",
       "UNLISTED_COLOURS",
       body,
     )(
@@ -162,12 +163,13 @@ it("draws the survey after fog and covers only the exterior after search markers
       mapWorldDiamond,
       () => calls.push("survey"),
       () => calls.push("search"),
+      () => calls.push("currents"),
       UNLISTED_COLOURS,
     ) as (inner: Rect, unit: number, view: MapView) => void;
     draw(INNER, 1.25, { centre: { x: 60_000, y: -30_000 }, scale: 0.002, worldSide: 240_000 });
     expect(calls).toEqual([
       "clear",
-      ...(explored.length ? ["fog"] : []),
+      ...(explored.length ? ["fog", "currents"] : []),
       "survey",
       "search",
       "save",

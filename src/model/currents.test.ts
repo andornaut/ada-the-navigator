@@ -14,6 +14,7 @@ import {
   type Current,
   currentInCell,
   currentsNear,
+  exploredCurrents,
   flowAt,
   inCurrent,
   nearestOnCurrent,
@@ -22,6 +23,7 @@ import {
   worldCurrentsNear,
   worldFlowAt,
 } from "./currents.ts";
+import { recordFlownPath } from "./explored.ts";
 import { carryPickup, createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
 import { stopPilot } from "./flight/pilotMovement.ts";
 import { GameModel } from "./game/index.ts";
@@ -56,6 +58,41 @@ const emptyFlight = (at: Vec): FlightState => {
   flight.velocity = { x: 0, y: 0 };
   return flight;
 };
+
+describe("the Map's currents", () => {
+  it("are those with a path in an explored cell, in Whirlpool only", () => {
+    const world = { worldSide: 180_000 };
+    const [near, far] = worldCurrentsNear(world, 3, 20_000, { x: 0, y: 0 });
+    const explored = [middle(near!).point];
+    expect(exploredCurrents(world, 3, explored).map(({ id }) => id)).toEqual([near!.id]);
+    expect(far!.id).not.toBe(near!.id);
+    expect(exploredCurrents(world, 3, [])).toEqual([]);
+    expect(exploredCurrents(world, 1, explored)).toEqual([]);
+  });
+
+  it("keep one list until the reveal or the layout changes", () => {
+    const world = { worldSide: 180_000 };
+    const explored = [middle(worldCurrentsNear(world, 3, 20_000, { x: 0, y: 0 })[0]!).point];
+    const list = exploredCurrents(world, 3, explored);
+    expect(exploredCurrents(world, 3, explored)).toBe(list);
+    expect(exploredCurrents(world, 3, [...explored])).not.toBe(list);
+    expect(exploredCurrents({ ...world, layoutSeed: 7 }, 3, explored)).not.toBe(list);
+  });
+
+  it("reach the Map's projection only in Whirlpool", () => {
+    const started = (galaxy: 1 | 3) => {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.unlocked = [1, 2, 3];
+      model.startGalaxy(galaxy);
+      return model;
+    };
+    expect(started(1).map!.currents).toBeUndefined();
+    const model = started(3);
+    const progress = model.state.progress[3];
+    progress.explored = recordFlownPath(progress.explored, { x: 0, y: 0 }, { x: 900, y: 0 });
+    expect(model.map!.currents!().length).toBeGreaterThan(0);
+  });
+});
 
 describe("space currents", () => {
   const currents = grid(3, 8);

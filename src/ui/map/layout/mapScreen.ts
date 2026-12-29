@@ -319,6 +319,17 @@ export function scaleLimits(
   };
 }
 
+/** How many zoom steps a view lies in from the farthest view and out from the closest. */
+export function zoomStepsFromLimits(
+  inner: MapRegion,
+  field: Size,
+  view: MapView,
+): { readonly fromClosest: number; readonly fromFarthest: number } {
+  const { max, min } = scaleLimits(inner, field, view.worldSide);
+  const steps = (ratio: number) => Math.log(ratio) / Math.log(MAP_SCREEN.zoomStep);
+  return { fromClosest: steps(max / view.scale), fromFarthest: steps(view.scale / min) };
+}
+
 const centreOf = (rect: Rect): Point => ({
   x: rect.x + rect.width / 2,
   y: rect.y + rect.height / 2,
@@ -329,7 +340,8 @@ export function mapImage(view: Pick<MapView, "worldSide">, world: Point): Point 
   return wrapPoint(view.worldSide, world);
 }
 
-function projectedToScreen(inner: Rect, view: MapView, projected: Point): Point {
+/** A projected position's place on screen, in logical px. */
+export function projectedToScreen(inner: Rect, view: MapView, projected: Point): Point {
   const middle = centreOf(inner);
   return {
     x: middle.x + (projected.x - view.centre.x) * view.scale,

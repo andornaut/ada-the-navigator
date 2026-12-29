@@ -102,6 +102,7 @@ import {
   recentreView,
   selectedPanelMaxHeight,
   toScreen,
+  zoomStepsFromLimits,
   zoomView,
 } from "./layout/index.ts";
 import {
@@ -110,6 +111,7 @@ import {
   type MapChromeSchema,
   mapChromeTrees,
 } from "./mapChromeTree.ts";
+import { drawMapCurrents } from "./mapCurrents.ts";
 import { drawMapFog as fogOver } from "./mapFog.ts";
 import { createMapHeader } from "./mapHeader.ts";
 import {
@@ -1715,7 +1717,12 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     );
   };
 
-  const drawFog = (inner: Rect, unit: number, current: MapView) => {
+  const drawFog = (
+    inner: Rect,
+    unit: number,
+    current: MapView,
+    steps: ReturnType<typeof zoomStepsFromLimits>,
+  ) => {
     const map = state?.map;
     const context = fog.getContext("2d");
     const width = Math.round(screen.clientWidth * devicePixelRatio);
@@ -1732,6 +1739,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     // No explored record: the plain field and no fog.
     if (map.explored.length > 0 && state?.field) {
       fogOver(context, inner, current, map, px, state.field.fog, width, height);
+      drawMapCurrents(context, inner, current, steps, map, px);
     }
     drawMapSurveyOutline(context, inner, current, px);
     drawSearchArea(context, inner, current, map, px);
@@ -1917,7 +1925,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     if (mode === "full" && !refittedPlace) {
       dressPanel();
     }
-    drawFog(inner, unit, current);
+    drawFog(inner, unit, current, zoomStepsFromLimits(inner, field, current));
   };
 
   // Constrain the selected panel before its top is measured for keep-clear.

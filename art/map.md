@@ -522,7 +522,7 @@ ring for the keep-clear calculation.
 - In forced colors the repeat badge draws a `ButtonText` disc with a
   `ButtonFace` rim and arrow, in every chip state. It is not a press target.
 
-Draw order, bottom to top: field, fog, the search area, landmark chips, other chips (an
+Draw order, bottom to top: field, [currents](#currents), fog, the dashed charting oval, the search area, landmark chips, other chips (an
 issuer's lead badge and an offering place's repeat badge directly above its chip), the
 tracked indicators, the selected chip and its badges and indicator, Ada, then the header,
 footer, tools and panel. Within a layer, later places in the map's order draw on top.
@@ -683,7 +683,7 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
   (3.36:1 or more) and the ink parts are outlines; a `threat` chip's edge is
   white there, 8.63:1. Every mark draws its ink parts on
   every field, so a mark has one look across galaxies; a map mark with no ink
-  edge is not allowed.
+  edge is not allowed. [Currents](#currents) are scenery, not marks.
 - The search area's ink dash carries it on the light fields, 7.17:1 or more on
   the field and 4.93:1 or more on the fog (Cartwheel); its orange dash carries
   it on Phantom, 4.64:1 on the field and 3.18:1 on the fog.
@@ -770,6 +770,22 @@ none of their own.
   edge 3.04:1.
 - Fallback: with no explored record, draw the plain field and no fog. Places,
   Ada and the header then carry all the information.
+
+## Currents
+
+Whirlpool's currents are faint scenery on the field: one line along each centre path, in the
+[streaks'](whirlpool.md#current-streaks) teal. The fog and its feather cover them as they cover
+the field, so only the explored parts show. With no explored record there are none. They have no
+ink edge, press target, label or accessible text. Tokens are `MAP_SCREEN.currents`:
+
+| Token          | Value     | Rule                                                                             |
+| -------------- | --------- | -------------------------------------------------------------------------------- |
+| Colour         | `#296362` | `streaks.color` in `currents.json`                                               |
+| `alpha`        | 0.3       | Line and chevrons, in one stroke                                                 |
+| `width`        | 1         | Logical px, round caps and joins                                                 |
+| `shownSteps`   | 0.5       | Zoom steps in from `minScale` where the lines start to show; none nearer to it   |
+| `chevronSteps` | 1.5       | Zoom steps out from `maxScale` within which each line has one chevron, midway    |
+| `chevron`      | 3, 2.5    | Each arm's reach back along the flow and to the side, logical px; tip downstream |
 
 ## Projection and fit
 

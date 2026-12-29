@@ -163,6 +163,7 @@ const { materializeHostileStationRegion } = await import(
 const { FINAL_UPGRADE_LEVEL } = await import(
   new URL("../src/data/upgradeLevels.ts", import.meta.url)
 );
+const { recordFlownPath } = await import(new URL("../src/model/explored.ts", import.meta.url));
 const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -7866,6 +7867,44 @@ export function batchCaptures(ctx) {
     };
   }
 
+  // Whirlpool's currents on the local map at 720x360, after a flight round the origin: the
+  // farthest view shows none, the middle one lines and the closest one lines with chevrons.
+  async function mapCurrents() {
+    const model = flightModel(3);
+    const progress = model.state.progress[3];
+    model.state.prologueSeen = true;
+    progress.opened = true;
+    withoutEnemies(model.state.flight);
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => ({
+      x: 8000 * Math.cos((index * Math.PI) / 4),
+      y: 8000 * Math.sin((index * Math.PI) / 4),
+    }));
+    for (let leg = 1; leg < corners.length; leg++) {
+      progress.explored = recordFlownPath(progress.explored, corners[leg - 1], corners[leg]);
+    }
+    await ctx.openFixture(canonical(model, "map-currents"), {
+      live: true,
+      viewport: { height: 360, width: 720 },
+    });
+    const page = ctx.page();
+    await page.clock.resume();
+    await page.locator('[data-ui-navigation="pause"]').click();
+    await page.locator('[data-action="pause-map"]').click();
+    await page.locator('[data-dialog="map"]').waitFor();
+    // Wheel deltas past the limit stop at it, so each view is reached from a zoom limit.
+    const views = { farthest: [1000], middle: [1000, -200], closest: [-1000] };
+    await inTurn(Object.entries(views), async ([view, deltas]) => {
+      await page.mouse.move(360, 180);
+      await inTurn(deltas, async (delta) => {
+        await page.mouse.wheel(0, delta);
+        await page.waitForTimeout(100);
+      });
+      await page.locator('.ada-map-tool[data-tool="recentre"]').click();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`map-currents-${view}.png`);
+    });
+  }
+
   // Points of interest at a mid exploration level (ada-0479, ada-0481, ada-0482): the wide loop
   // of map-explored, piloted through fresh chunks with the site counter held full and its pending
   // region alternating, so each step can search for an exploration site in either region. Then
@@ -11219,6 +11258,7 @@ export function batchCaptures(ctx) {
     landmarks,
     "landmark-kinds": landmarkKinds,
     "map-bounds": mapBounds,
+    "map-currents": mapCurrents,
     "map-explored-phantom": mapExplored(6),
     "map-explored-sunflower": mapExplored(1),
     "map-followups": mapFollowups,

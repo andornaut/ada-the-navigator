@@ -126,6 +126,42 @@ export function worldCurrentsNear(
   return found;
 }
 
+/** Each explored list's currents, for the layout they were read from. */
+const exploredLists = new WeakMap<
+  readonly Vec[],
+  { readonly currents: readonly Current[]; readonly key: string }
+>();
+
+/**
+ * The currents whose placement cells hold any of the explored area's sample points, for the Map.
+ * The same explored list returns the same currents until the reveal changes.
+ */
+export function exploredCurrents(
+  context: WorldCellContext,
+  galaxy: GalaxyNumber,
+  explored: readonly Vec[],
+): readonly Current[] {
+  if (!CURRENTS.galaxies.includes(galaxy)) {
+    return [];
+  }
+  const key = `${context.worldSide}:${context.layoutSeed}:${context.whole}:${galaxy}`;
+  const known = exploredLists.get(explored);
+  if (known?.key === key) {
+    return known.currents;
+  }
+  const grid = periodicWorldGrid(context, CURRENTS.cellSize);
+  const cells = new Map<string, Vec>();
+  for (const point of explored) {
+    const cell = worldCellAt(grid, point);
+    cells.set(`${cell.x},${cell.y}`, cell);
+  }
+  const currents = [...cells.values()].flatMap(
+    (cell) => worldCurrentInCell(context, galaxy, cell) ?? [],
+  );
+  exploredLists.set(explored, { currents, key });
+  return currents;
+}
+
 /** Selects one image of the query point relative to the whole continuous path. */
 export function worldNearestOnCurrent(
   context: WorldCellContext,

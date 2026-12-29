@@ -719,7 +719,11 @@ them. All values are provisional tuning:
   whales do not drift. Inactive retained ships do not drift.
 - Projectiles, missiles and beams ignore currents, so aim stays readable.
 - The whales' current passes close to the whale family
-  ([Features at story places](#features-at-story-places)). The Map shows no currents.
+  ([Features at story places](#features-at-story-places)).
+- The local map shows each current, the whales' included, as a faint teal line along its
+  path. Only the parts inside the explored area show, under every place and marker.
+  They are scenery: no icon, label, selection or list entry. The farthest view shows
+  none, and near the closest view a small chevron midway along each points downstream.
 - Currents never move pickups, including the holodisk and placed pickups; the
   tractor beam pulls them as usual.
 - Add the same local flow vector used for Ada's drift to ordinary asteroids,
@@ -756,6 +760,8 @@ All values are provisional tuning:
 | 800           | Clearance from stations, story destinations except Marlo, landmarks and quantum jump arrivals, world units | Placement                   |
 | about 114     | Slowest top speed, towing included, world units per second                                                 | Reference for the peak flow |
 | about a third | Share of currents that carry a debris river                                                                | Debris rivers               |
+| 0.5           | Zoom steps in from the farthest view where the lines start to show                                         | Local map                   |
+| 1.5           | Zoom steps out from the closest view within which chevrons show                                            | Local map                   |
 
 ### Galaxy three, Needle: threading the needle
 

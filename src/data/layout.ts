@@ -664,6 +664,17 @@ const QUEST_LINE_INSET =
 
 // MAP_SCREEN's authored parts; src/ui/map/layout/mapScreen.ts adds chartRadius, hudRow.
 export const MAP_SCREEN_LAYOUT = {
+  /** Whirlpool's currents on the Map (art/map.md "Currents"), sizes in logical px. */
+  currents: {
+    alpha: 0.3,
+    /** Each arm's reach back along the flow and to the side. */
+    chevron: { back: 3, side: 2.5 },
+    /** Chevrons show within this many zoom steps of the closest view. */
+    chevronSteps: 1.5,
+    /** The lines show from this many zoom steps in from the farthest view. */
+    shownSteps: 0.5,
+    width: 1,
+  },
   /** Movement past this pans and never selects (SCROLL.dragThreshold). */
   dragThreshold: SCROLL.dragThreshold,
   /** Chip radius plus SPACING.gap: symbols keep this far inside the fit region. */
