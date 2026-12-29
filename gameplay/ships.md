@@ -527,6 +527,7 @@ These limits count the whole ship, with its front guns:
 | Mounts of any one weapon type |     3 |
 
 Archie's flagship, with six weapon types, is the one exception to the type limit.
+Crossbow, with four Lasers, is the one exception to the limit on mounts of one type.
 
 Weapon signature by archetype:
 
@@ -566,7 +567,7 @@ means that the galaxy's capitals have no turrets there.
 | ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ------------------------- |
 | Hammer                    | 150     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot             |
 | Manta Dreadnought         | 170     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile           |
-| Crossbow                  | 190     | 2 Laser       | Both capped             | 2 Phaser                     | 2 Charged Lance           |
+| Crossbow                  | 190     | 2 Laser       | Both capped             | Laser, Phaser                | Charged Lance, Laser      |
 | Broad Wing                | 210     | 2 Multi-Laser | Heavy Missile, capped   | 2 Heavy Missile              | Ring burst, Charged Lance |
 | Outrigger Carrier         | 230     | 2 Multi-Laser | 2 Heavy Missile         | 2 Rapid Missile              | 2 Mine Layer              |
 | Admiral Archie's flagship | 250     | 2 Multi-Laser | Phaser, Rapid Missile   | Charged Lance, Heavy Missile | 2 Scattershot             |
