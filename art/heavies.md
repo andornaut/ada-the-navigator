@@ -147,7 +147,8 @@ The hostile station also carries `pod` and `dome`. Its canonical body span is 7 
 
 ### Capped plate
 
-An unused mount draws `{a}-{h}-capped-{k}`: a low plate disc (`plate` top,
+Every mount that a tier or a boss's loadout leaves unarmed has one. An unused
+mount draws `{a}-{h}-capped-{k}`: a low plate disc (`plate` top,
 `coralSide` sides, 0.8 units high) with a `coralRear` seam ring and four bolts,
 no hardpoint and no top. It neither fires nor counts as a hardpoint.
 
@@ -232,7 +233,7 @@ like the hull frame.
   `mounts`, every mount id in fill order mapped to `{ "armed": true }` or `null`
   for a capped plate. Pick the tier whose `positions` holds the galaxy's route
   position; the ship's own assignment gives each armed mount its weapon. A
-  mount it gives none, such as Crossbow's `claw-right`, draws its capped plate.
+  mount it gives none, such as Crossbow's `claw` pair, draws its capped plate.
 - `headings[k]`: `index`; `order`, the layer ids for hull heading `k` far to
   near, with `hull` among them; `hardpoints[]` with `id`, `anchor` (the
   projected hardpoint origin at its anchor height, where that hardpoint's base

@@ -4,8 +4,9 @@ import { test } from "node:test";
 
 import FLEET_TOPS from "../fleet-tops.json" with { type: "json" };
 import { readMuzzleArt } from "../../src/data/enemyMuzzles.ts";
+import { capitalUnarmedMounts, fleetCapitalDesign } from "./capital-tops.ts";
 import { INDUSTRIAL_STEMS } from "./crafts.ts";
-import { fleetCrafts } from "./fleet.ts";
+import { fleetCrafts, HEAVY_LAYOUTS } from "./fleet.ts";
 import { readManifest, type SidecarKind, type Sidecars } from "./manifest.ts";
 import { anchor, ENEMY_HEADINGS } from "./projection.ts";
 import { strictlyConvex } from "./silhouette.ts";
@@ -191,6 +192,25 @@ const STATION_PAIRS = [
   ["phaser", "dish", 1],
   ["rapidMissile", "pod", 2],
 ] as const;
+
+test("every capital mount a loadout leaves unarmed ships a capped plate with a collision body", () => {
+  const { fill, tiers } = HEAVY_LAYOUTS.capital;
+  const keys = fleetCrafts()
+    .filter(({ archetype }) => archetype === "capital")
+    .map(({ key }) => key);
+  for (const key of [...keys, "archie"]) {
+    const design = key === "archie" ? key : fleetCapitalDesign(key);
+    const path = `public/art/enemies/${key}-hardpoints.json`;
+    const file = JSON.parse(readFileSync(path, "utf8")) as File;
+    for (const id of capitalUnarmedMounts(design, fill, tiers)) {
+      assert.equal(file.hardpoints.find((part) => part.id === id)?.capped, true, `${path} ${id}`);
+      for (const { hardpoints, index } of file.headings) {
+        const part = hardpoints.find((row) => row.id === id)!;
+        assert.ok(part.hidden || part.collision.capped?.length, `${path} ${id} heading ${index}`);
+      }
+    }
+  }
+});
 
 test("installed station families arm all eight paired mounts at every tier with rail, dome, dish and pod tops", () => {
   const stations = files.filter(({ stem }) => stem === "hostileStation");

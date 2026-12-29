@@ -58,21 +58,36 @@ export function capitalLoadouts(
   fill: readonly string[],
   tiers: readonly (readonly [readonly [number, number], number])[],
 ) {
-  const loadouts: { id: string; weapons: ReadonlyMap<string, EnemyWeapon> }[] = [];
+  const loadouts: {
+    id: string;
+    mounts: readonly string[];
+    weapons: ReadonlyMap<string, EnemyWeapon>;
+  }[] = [];
   for (const galaxy of ROUTE) {
     const position = ROUTE_POSITION[galaxy];
     for (const id of [bosses[position], ...ordinaryWitnesses(position)]) {
       if (enemyGeometryKey({ archetype: "capital", id }, position) !== design) continue;
       const tier = tiers.find(([[first, last]]) => position >= first && position <= last);
       if (!tier) throw new Error(`Capital position ${position} lacks an Art mount tier`);
-      loadouts.push({
-        id,
-        weapons: signatureLoadout("capital", position, id, fill.slice(0, tier[1])),
-      });
+      const mounts = fill.slice(0, tier[1]);
+      loadouts.push({ id, mounts, weapons: signatureLoadout("capital", position, id, mounts) });
     }
   }
   if (!loadouts.length) throw new Error(`No capital loadouts for ${design}`);
   return loadouts;
+}
+
+/** The mounts some ship of the design leaves unarmed within its tier; each needs a capped plate. */
+export function capitalUnarmedMounts(
+  design: string,
+  fill: readonly string[],
+  tiers: readonly (readonly [readonly [number, number], number])[],
+): ReadonlySet<string> {
+  return new Set(
+    capitalLoadouts(design, fill, tiers).flatMap(({ mounts, weapons }) =>
+      mounts.filter((mount) => !weapons.has(mount)),
+    ),
+  );
 }
 
 export function capitalWeaponsByMount(...args: Parameters<typeof capitalLoadouts>) {

@@ -7,7 +7,12 @@ import { fileURLToPath } from "node:url";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { format, resolveConfig } from "prettier";
 
-import { CAPITAL_TOPS, capitalWeapons, fleetCapitalDesign } from "./capital-tops.ts";
+import {
+  CAPITAL_TOPS,
+  capitalUnarmedMounts,
+  capitalWeapons,
+  fleetCapitalDesign,
+} from "./capital-tops.ts";
 import { DISPLAY_SCALE, jetsFile } from "./crafts.ts";
 import { hullGrid, packHullRoots } from "./hull-roots.ts";
 import { traceEnemyFills } from "./enemy-outline.ts";
@@ -282,6 +287,14 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
       ...blocks.flatMap(({ states }) => vertices(states.intact!)),
     ].map(([l]) => l);
     result.length = Math.max(...stations) - Math.min(...stations);
+    const unarmed =
+      craft.archetype === "capital"
+        ? capitalUnarmedMounts(
+            fleetCapitalDesign(craft.key),
+            HEAVY_LAYOUTS.capital.fill,
+            HEAVY_LAYOUTS.capital.tiers,
+          )
+        : new Set<string>();
     result.layers = [
       ...blocks,
       ...heavy.mounts.map((mount) => {
@@ -294,7 +307,9 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
           {
             intact: scale(collar(paint, seat)),
             destroyed: scale(stump(paint, seat)),
-            ...(mount.capped ? { capped: scale(capped(paint, seat)) } : {}),
+            ...(mount.capped || unarmed.has(mount.id)
+              ? { capped: scale(capped(paint, seat)) }
+              : {}),
           },
           pivot,
         );

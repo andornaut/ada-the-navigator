@@ -1411,7 +1411,8 @@ function pedestals(m: Mesh, p: Paint, pairs: Pairs): void {
   }
 }
 
-// A capital's six mounts in fill order. The `claw` pair has capped plates.
+// A capital's six mounts in fill order. The `claw` pair has capped plates; fleet.ts adds one to any
+// other mount a loadout leaves unarmed.
 const capitalMounts = (pairs: Pairs): FleetHeavy["mounts"] =>
   CAPITAL_PAIRS.flatMap((name) => {
     const [l, w, , z1] = pairs[name];
