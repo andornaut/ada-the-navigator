@@ -180,7 +180,7 @@ interface Behaviour {
 }
 
 interface Prices {
-  /** The cheapest shop weapon: the first weapon a player can buy. */
+  /** The cheapest shop weapon, or in Sunflower the first weapon upgrade. */
   firstWeapon: number;
   /** Cartwheel's hub holodisk price; only Cartwheel's summary reports the time to save it. */
   holodisk: number;
@@ -270,6 +270,9 @@ const ROUTE_GUARDS: Readonly<
     ],
   ],
 };
+
+/** The Sunflower guard before the workshop, whose delivery earns Rivet's gift. */
+const WORKSHOP_GUARD = 1;
 
 type Source = "enemies" | "asteroids" | "caches" | "guards" | "jobs";
 const SOURCES: readonly Source[] = ["enemies", "asteroids", "caches", "guards", "jobs"];
@@ -876,6 +879,16 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
       }
     }
   };
+  /** Rivet's free Multi-Laser, or one shop pack of its ammunition when the player owns one. */
+  const takeWorkshopGift = () => {
+    if (owned.includes("multiLaser")) {
+      addPacks(catalog, "multiLaser", 1, ammo);
+      return;
+    }
+    owned.push("multiLaser");
+    addWeaponGrant(catalog, "multiLaser", ammo);
+    weapon = "multiLaser";
+  };
   // A jump home costs only the flight: weapons and Stardust stay.
   const jumpHome = () => {
     result.jumps++;
@@ -1121,6 +1134,9 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
       // A route guard marks a story destination reached: an outpost the player now knows.
       if (guard < outpostCount) {
         outposts.push({ id: `outpost:${guard}`, x: position.x, y: position.y });
+      }
+      if (galaxy === 1 && guard === WORKSHOP_GUARD) {
+        takeWorkshopGift();
       }
       guard++;
       continue;
@@ -1511,7 +1527,7 @@ export function runScenario(
   const { scenario } = options;
   const catalog = scenarioEconomy(scenario.economy);
   const prices: Prices = {
-    // The first weapon is Sunflower's unlock, a Multi-Laser purchase.
+    // Sunflower's first purchase, a Laser or Multi-Laser upgrade, costs the same as the weapon.
     firstWeapon: ECONOMY.weaponPrices.multiLaser,
     holodisk: HOLODISKS.hubPrice,
     projects: galaxyProjects(options.galaxy).map((_, index, projects) =>
