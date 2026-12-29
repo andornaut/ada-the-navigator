@@ -22,10 +22,12 @@ export interface EnemyBeam {
   end: Vec;
   fired: boolean;
   hardpointId: string | null;
-  /** Where a Phaser's beam hit Ada, its one hit. */
+  /** Where a Phaser's beam hit Ada. */
   impact?: Vec;
   /** Seconds since `impact`. */
   impactAge?: number;
+  /** Whether a Phaser's beam has touched Ada, protected or not: its one hit is used. */
+  spent?: true;
   kind: "lance" | "phaser";
   muzzle: Vec;
   /** The muzzle's offset from its ship, which a lance's line follows while it tracks. */

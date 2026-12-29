@@ -5,7 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { enemyDefinition, PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { BEAM } from "../data/weaponCatalog.ts";
-import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { endArrivalGrace, protectAda } from "../testing/arrivalGrace.ts";
 import { createEnemy, enemyFireLine } from "./ai/index.ts";
 import type { EnemyBeam } from "./enemyBeamState.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
@@ -189,13 +189,22 @@ describe("an enemy Phaser beam while it shows", () => {
       beam.volley,
       shooter.enemy!,
     )!;
-  /** Steps until the beam is gone, with Ada on its line from `enters` to `leaves` s after it fires. */
-  function shield(enters: number, leaves: number) {
+  /**
+   * Steps until the beam is gone, with Ada on its line from `enters` to `leaves` s after it fires
+   * and protected until `graceEnds` s after.
+   */
+  function shield(enters: number, leaves: number, graceEnds = 0) {
     const { beam, flight } = aiming(SHOOTERS[0]);
+    if (graceEnds) {
+      protectAda(flight);
+    }
     const sparks: number[] = [];
     let after = 0;
     for (let frame = 0; frame < frames(1.2); frame++) {
       after = beam.fired ? after + 1 : 0;
+      if (graceEnds && after === frames(graceEnds)) {
+        endArrivalGrace(flight);
+      }
       const on = after >= frames(enters) && after < frames(leaves);
       flight.player =
         on && beam.fired
@@ -220,6 +229,13 @@ describe("an enemy Phaser beam while it shows", () => {
     const sparks = shield(BEAM.flashSeconds - 2 * FRAME, 9).sparks;
     expect(sparks[0]).toBe(0);
     expect(sparks.at(-1)!).toBeGreaterThan(BEAM.sparkSeconds - 2 * FRAME);
+  });
+
+  it("spends its hit on a protected Ada without a spark, also when her grace ends mid-beam", () => {
+    expect(shield(0, 9, 0.1)).toMatchObject({ lost: 0, sparks: [] });
+    // Off the line until her grace ends, she takes the hit.
+    const after = shield(0.15, 9, 0.1);
+    expect(after.lost).toBeCloseTo(after.damage, 9);
   });
 
   it.each(SHOOTERS)(

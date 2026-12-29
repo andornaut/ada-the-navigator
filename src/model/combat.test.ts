@@ -634,7 +634,8 @@ describe("integrated combat", () => {
       stepFlight(CONTENT, 0.15, idle, flight);
       expect(beam).toMatchObject({ fired: true, stopped: false });
       expect(reach(beam!)).toBeCloseTo(WEAPON_REACH.enemy.phaser, 9);
-      expect(beam!.impact).toBeDefined();
+      expect(beam!.spent).toBe(true);
+      expect(beam!.impact === undefined).toBe(protectedAda);
       expect(flight.objects.find(({ id }) => id === "wall")?.hp).toBe(99);
       expect(friendly.hp).toBe(friendlyHp);
       expect(flight.mines[0]!.end).toBeUndefined();

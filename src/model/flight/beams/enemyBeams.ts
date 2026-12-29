@@ -10,6 +10,7 @@ import { enemyEquipmentDefinition } from "../../enemyEquipment.ts";
 import { shipBody } from "../../shipBody.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDelta, worldPoint } from "../../world/index.ts";
+import { arrivalGraceActive } from "../lifecycle.ts";
 import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
 
 /** A unit world heading's length on screen. */
@@ -171,7 +172,7 @@ function stepEnemyPhaser(
     onRelease(beam.ownerId);
   }
   beam.drawn = { from: beam.muzzle, to: beam.end };
-  if (beam.impact) {
+  if (beam.spent) {
     return;
   }
   const strike = outlineBeamStrike(
@@ -179,7 +180,11 @@ function stepEnemyPhaser(
     worldPoint(flightWorldContext(flight), muzzle, flight.player),
     shipBody(flight.facing),
   );
-  if (strike) {
+  if (!strike) {
+    return;
+  }
+  beam.spent = true;
+  if (!arrivalGraceActive(flight)) {
     beam.impact = strike.point;
     beam.impactAge = 0;
     contact.damage(beam.damage, flight);
