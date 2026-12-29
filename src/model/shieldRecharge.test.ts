@@ -111,10 +111,10 @@ describe("ore-funded shield recharge", () => {
     expect(state.shieldRechargeCredit).toBeLessThan(credit!);
   });
 
-  it.each([1, 3])("recharges freely only to 10 percent with no ore at level %i", (level) => {
+  it.each([1, 3])("recharges freely only to 20 percent with no ore at level %i", (level) => {
     const { advance, ship, state } = fixture(level, 0, 0.025);
     advance(100);
-    expect(state.shield).toBeCloseTo(ship.shieldMax * 0.1, 12);
+    expect(state.shield).toBeCloseTo(ship.shieldMax * 0.2, 12);
     expect(state.shieldOreSpent).toBeUndefined();
     expect(state.shieldRechargeCredit).toBeUndefined();
     state.shield = ship.shieldMax * 0.35;
@@ -124,11 +124,11 @@ describe("ore-funded shield recharge", () => {
   });
 
   it("spends available ore below the free floor, then recharges to the floor for free", () => {
-    const { advance, state } = fixture(1, 2, 0.01);
+    const { advance, ship, state } = fixture(1, 2, 0.01);
     advance(100);
     expect(state.cargo).toBe(0);
     expect(state.shieldOreSpent).toBe(2);
-    expect(state.shield).toBe(1);
+    expect(state.shield).toBe(ship.shieldMax * 0.2);
   });
 
   it("keeps partly used credit across an actual hit, save and resume without rebilling", () => {

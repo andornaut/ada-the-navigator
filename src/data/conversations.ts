@@ -1303,7 +1303,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Yes. Above ten percent shield, recharge needs ore.",
+            text: "Yes. Above twenty percent shield, recharge needs ore.",
           },
         ],
         returnTo: "topics",
@@ -1744,7 +1744,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Above ten percent shield, recharge needs ore. Without ore, it won't charge higher.",
+            text: "Above twenty percent shield, recharge needs ore. Without ore, it won't charge higher.",
           },
         ],
         returnTo: "topics",
@@ -1755,7 +1755,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Fifteen seconds after our last hit. Keep ore for recharge above ten percent.",
+            text: "Fifteen seconds after our last hit. Keep ore for recharge above twenty percent.",
           },
         ],
         returnTo: "topics",

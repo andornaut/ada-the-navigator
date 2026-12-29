@@ -318,7 +318,7 @@ shield already above that threshold.
 | Shield capacity funded by each ore |            2% of maximum capacity |
 | Five ore fund                      |                               10% |
 | Ore that funds a full bar          |                                50 |
-| Free recharge limit without ore    |                   10% of capacity |
+| Free recharge limit without ore    |                   20% of capacity |
 
 Ore deposited during the mining hub's story counts toward its story goal.
 After the chapter, the [Mining contract](quests.md#repeatable-activities) buys

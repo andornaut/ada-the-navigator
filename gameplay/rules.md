@@ -1934,7 +1934,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 2%                      | Maximum shield capacity funded by each Ore                          | Recharge with ore                     |
   | 10% of capacity         | Funded by five Ore                                                  | Recharge with ore                     |
   | 50 Ore                  | Ore that funds a full bar                                           | Recharge with ore                     |
-  | 10%                     | Capacity that recharges free with no ore aboard                     | `ECONOMY.shieldRecharge.freeCapacity` |
+  | 20%                     | Capacity that recharges free with no ore aboard                     | `ECONOMY.shieldRecharge.freeCapacity` |
   | below 25%               | Low-shield threshold                                                | Red bar, pulse, "Shield low!"         |
   | 8, 6, 8                 | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge | Shield pill                           |
   | about 2 logical pixels  | Thickness of the recharge delay strip                               | Shield bar                            |
