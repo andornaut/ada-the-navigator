@@ -1142,12 +1142,12 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 
 | Archetype     | Encounter    | Group | Weight | Behaviours                                            |
 | ------------- | ------------ | ----: | -----: | ----------------------------------------------------- |
-| `swarm`       | Pack         |   4–6 |   0.18 | `swarm`; packs `flee` after losses                    |
+| `swarm`       | Pack         |   4–5 |   0.18 | `swarm`; packs `flee` after losses                    |
 | `fighter`     | Home guard   |   3–4 |   0.25 | `chase`; a group shares pack morale                   |
 | `interceptor` | Pair or trio |   2–3 |   0.15 | `strafe`                                              |
 | `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 4.35 Ada widths                         |
 | `capital`     | Solo         |     1 |  0.038 | `siege`; escorts per [escort counts](#escort-counts)  |
-| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 4–6; placed, not weighted |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 4–5; placed, not weighted |
 
 Phantom has no retaliators: Archie's home guard flies only attack ships. Each
 time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its
