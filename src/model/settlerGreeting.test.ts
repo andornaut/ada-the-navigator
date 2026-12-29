@@ -68,6 +68,8 @@ function twoSettlements(): readonly [Vec & { id: string }, Vec & { id: string }]
  */
 function calm(model: GameModel, sensing?: string): void {
   const flight = model.state.flight!;
+  // Some settlements lie beyond the charting circle, where Astra would lead Ada to the story.
+  model.state.progress[5].storyLead ??= "darkBeacon";
   for (const { id, kind } of flight.objects) {
     if (kind === "enemy") {
       flight.world.notables[id] = null;

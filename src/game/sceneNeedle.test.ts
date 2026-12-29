@@ -265,7 +265,9 @@ describe("Needle renderer lifecycle and published gate art", () => {
       [2, 0xffffff, 1],
     ]);
     expect(f.lines.length).toBeGreaterThan(0);
-    expect(f.lines.slice(f.lines.length / 2)).toEqual(f.lines.slice(0, f.lines.length / 2));
+    // The sign's red mark takes the last four lines.
+    const stitches = f.lines.slice(0, -4);
+    expect(stitches.slice(stitches.length / 2)).toEqual(stitches.slice(0, stitches.length / 2));
   });
 
   it.each([
@@ -400,7 +402,8 @@ describe("Needle ordinary debris frames", () => {
         top: (minY! - pivot.y) * scale,
       },
     );
-    expect(f.fills).toEqual([
+    // The speed sign fills its two discs first.
+    expect(f.fills.slice(2)).toEqual([
       [0x766f66, 0.9],
       [0x766f66, 0.7],
       [0x766f66, 0.5],
