@@ -4,11 +4,11 @@ import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "./frigateEscorts.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { escortPackId } from "./geography.ts";
 import { readRequiredPlan, requiredPlanActors } from "./requiredEncounterPlans.ts";
@@ -23,13 +23,13 @@ import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed } from "./world/index.ts";
 
 function fixture(id: "whale" | "family" | "holodisk" | "hub") {
   const galaxy = id === "hub" ? 2 : 3;
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.selectedGalaxy = galaxy;
   model.state.unlocked = [1, galaxy];
   model.state.started = true;
   model.state.mode = "space";
   const progress = model.state.progress[galaxy];
-  progress.geography = freshGalaxyGeography(173);
+  progress.geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, galaxy, 173, model.state.economy, 197);
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
   model.state.flight = flight;

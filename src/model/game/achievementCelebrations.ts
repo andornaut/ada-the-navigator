@@ -5,8 +5,8 @@ import {
   type DeferredFlightAchievement,
 } from "../../data/achievements.ts";
 import {
-  ACHIEVEMENT_TOTALS,
   type AchievementEvent,
+  achievementTotals,
   recordAchievement,
   recordCampaignAchievementFacts,
   recordChapterAchievementFacts,
@@ -48,7 +48,12 @@ export class AchievementCelebrations {
     const state = this.readState();
     const { achievements, progress } = state;
     recordChapterAchievementFacts(achievements, progress);
-    const unlocked = unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, achievements, state);
+    const unlocked = unlockAchievements(
+      ACHIEVEMENTS,
+      achievementTotals(progress),
+      achievements,
+      state,
+    );
     unlocked.sort((a, b) => Number(b.goal.kind === "builder") - Number(a.goal.kind === "builder"));
     for (const achievement of unlocked) {
       const deferred = DEFERRED_FLIGHT_ACHIEVEMENTS.find((id) => id === achievement.id);

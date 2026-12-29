@@ -43,11 +43,11 @@ const places = (galaxy: GalaxyNumber) => [
   STATION_SENTENCE,
   ...galaxyRoute(galaxy)
     .filter(deliveryDestination)
-    .flatMap((id) => canonicalPoiName(CONTENT, galaxy, id) ?? DESTINATIONS[id]?.sentence ?? []),
+    .flatMap((id) => canonicalPoiName(CONTENT, {}, galaxy, id) ?? DESTINATIONS[id]?.sentence ?? []),
 ];
 const settlements = PHANTOM_DESTINATIONS.map((id) => label(id));
 const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
-  landmarkSites(galaxy).map((site) => landmarkLabel(label, site)),
+  landmarkSites({}, galaxy).map((site) => landmarkLabel(label, site)),
 );
 const cells = Array.from({ length: 2 * CELL_REACH + 1 }, (_, index) => index - CELL_REACH);
 /** Every grid station's display name, each once. */
@@ -65,10 +65,10 @@ const supplyRuns = Object.entries(SUPPLY_ITEMS).flatMap(([source, item]) =>
   STATION_NAMES.map((destination) => ({
     destination,
     item,
-    source: canonicalPoiName(CONTENT, 1, source) ?? source,
+    source: canonicalPoiName(CONTENT, {}, 1, source) ?? source,
   })),
 );
-const chartCount = Math.max(...GALAXY_NUMBERS.map((galaxy) => landmarkSites(galaxy).length));
+const chartCount = Math.max(...GALAXY_NUMBERS.map((galaxy) => landmarkSites({}, galaxy).length));
 
 /** The width model sums character advances, so the widest independent fields bound a template. */
 const GENERATED: readonly (readonly [string, string])[] = [

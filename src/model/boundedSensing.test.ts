@@ -104,7 +104,7 @@ function workPerFrame(model: GameModel, frames: number) {
 function knowingFarLandmarks(count: number) {
   const model = flying();
   const f = model.state.flight!;
-  const far = landmarkSites(1).filter(
+  const far = landmarkSites({}, 1).filter(
     (site) => worldDistance(flightWorldContext(f), f.player, site) > 20000,
   );
   expect(far.length).toBeGreaterThanOrEqual(count);

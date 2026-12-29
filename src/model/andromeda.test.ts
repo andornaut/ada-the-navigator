@@ -177,7 +177,7 @@ describe("Andromeda chapter runtime", () => {
     const context = introduced();
     const stationId = confession(context);
     const station = nearestSettlerStation(ECONOMY, context.flight.player);
-    const settlement = nearestSettlement(ECONOMY, station);
+    const settlement = nearestSettlement({}, ECONOMY, station);
     expect(useAndromeda(context, "station:100,100")).toBeUndefined();
     ownUpAndSearch(context, stationId);
     expect(context.progress.stage).toBe(4);
@@ -255,7 +255,7 @@ describe("Andromeda chapter runtime", () => {
     const station = confession(original);
     ownUpAndSearch(original, station);
     const progress = JSON.parse(JSON.stringify(original.progress));
-    expect(validAndromedaProgress(progress.andromeda)).toBe(true);
+    expect(validAndromedaProgress({}, progress.andromeda)).toBe(true);
     const context: ChapterContext = {
       content: CONTENT,
       flight: createFlight(CONTENT, 5, 99, progress),
@@ -270,14 +270,14 @@ describe("Andromeda chapter runtime", () => {
     expect(places).toHaveLength(1);
     expect(places[0]?.kind).toBe("destination");
     expect(places[0]?.role).toBe("settlement");
-    expect(validAndromedaProgress({ station: "hub" })).toBe(false);
-    expect(validAndromedaProgress({ settlement: "station:1,1" })).toBe(false);
-    expect(validAndromedaProgress({ extra: 1 })).toBe(false);
+    expect(validAndromedaProgress({}, { station: "hub" })).toBe(false);
+    expect(validAndromedaProgress({}, { settlement: "station:1,1" })).toBe(false);
+    expect(validAndromedaProgress({}, { extra: 1 })).toBe(false);
   });
 
   it("pages separate outposts across world chunks and leaves other chapters untouched", () => {
     const context = fresh();
-    const site = nearestSettlement(ECONOMY, context.flight.player);
+    const site = nearestSettlement({}, ECONOMY, context.flight.player);
     Object.assign(context.flight.player, site);
     pageAndromedaWorld(context);
     expect(context.flight.objects.find((object) => object.id === site.id)).toMatchObject({

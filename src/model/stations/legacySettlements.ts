@@ -2,7 +2,7 @@ import type { EconomyCatalog } from "../../data/economy.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import type { Vec } from "../../data/types.ts";
 import { retainedLandmarkSites as landmarkSites } from "../retainedLandmarks.ts";
-import { type WorldCellContext, wrapPoint } from "../world/index.ts";
+import { type LayoutContext, type WorldCellContext, wrapPoint } from "../world/index.ts";
 import {
   stationDistance as distance,
   type StationSite,
@@ -35,7 +35,9 @@ export function worldSettlementById(
     distance(context, { x: 0, y: 0 }, point) < catalog.station.originClearance ||
     worldLegacyStationsNear(context, catalog, 5, catalog.station.destinationClearance, point)
       .length > 0 ||
-    landmarkSites(5).some((site) => distance(context, site, point) < LANDMARK_TUNING.placeClearance)
+    landmarkSites(context, 5).some(
+      (site) => distance(context, site, point) < LANDMARK_TUNING.placeClearance,
+    )
   ) {
     return null;
   }
@@ -62,15 +64,24 @@ export function worldSettlementsNear(
     );
 }
 
-export function settlementById(catalog: EconomyCatalog, id: string): StationSite | null {
-  return worldSettlementById({}, catalog, id);
+/** The unbounded chart of a layout, which every settlement keeps its original site in. */
+const unbounded = ({ layoutSeed }: LayoutContext): WorldCellContext =>
+  layoutSeed === undefined ? {} : { layoutSeed };
+
+export function settlementById(
+  layout: LayoutContext,
+  catalog: EconomyCatalog,
+  id: string,
+): StationSite | null {
+  return worldSettlementById(unbounded(layout), catalog, id);
 }
 export function settlementsNear(
+  layout: LayoutContext,
   catalog: EconomyCatalog,
   radius: number,
   point: Vec,
 ): StationSite[] {
-  return worldSettlementsNear({}, catalog, radius, point);
+  return worldSettlementsNear(unbounded(layout), catalog, radius, point);
 }
 
 /** Retained outposts keep their original sites when queried across a flight seam. */
@@ -82,13 +93,13 @@ export function retainedSettlementsNear(
 ): StationSite[] {
   const side = context.worldSide;
   if (side === undefined) {
-    return settlementsNear(catalog, radius, point);
+    return settlementsNear(context, catalog, radius, point);
   }
   const center = wrapPoint(side, point);
   const images = settlementImages(side, radius);
   const ys = images(center.y);
   const sites = images(center.x).flatMap((x) =>
-    ys.flatMap((y) => settlementsNear(catalog, radius, { x, y })),
+    ys.flatMap((y) => settlementsNear(context, catalog, radius, { x, y })),
   );
   return [...new Map(sites.map((site) => [site.id, site])).values()].map((site) => ({
     ...wrapPoint(side, site),
@@ -104,13 +115,13 @@ export function retainedSettlementWithin(
 ): boolean {
   const side = context.worldSide;
   if (side === undefined) {
-    return settlementsNear(catalog, radius, point).length > 0;
+    return settlementsNear(context, catalog, radius, point).length > 0;
   }
   const center = wrapPoint(side, point);
   const images = settlementImages(side, radius);
   const ys = images(center.y);
   return images(center.x).some((x) =>
-    ys.some((y) => settlementsNear(catalog, radius, { x, y }).length > 0),
+    ys.some((y) => settlementsNear(context, catalog, radius, { x, y }).length > 0),
   );
 }
 

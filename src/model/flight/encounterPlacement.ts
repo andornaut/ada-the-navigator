@@ -141,7 +141,7 @@ export function placeExplorationSite(
           const radius = exclusionZoneRadius(content, object);
           return radius !== null && worldDistance(world, object, point) < radius + clearance;
         }) ||
-        landmarkSites(flight.galaxy).some(
+        landmarkSites(world, flight.galaxy).some(
           (site) => worldDistance(world, site, point) < PROCEDURAL_POIS.spacing,
         ),
       opportunityEligibility: options.opportunityEligibility,
@@ -360,14 +360,14 @@ export function planRedactEncounter(
           ECONOMY.station.exclusionRadius + reach,
           site,
         ).length > 0 ||
-        settlementsNear(ECONOMY, content.tuning.exclusionRadius + reach, site).length > 0 ||
+        settlementsNear(world, ECONOMY, content.tuning.exclusionRadius + reach, site).length > 0 ||
         population.some(
           (other) =>
             capital(other) && worldDistance(world, other, site) < enemySpacing(actor, other),
         ) ||
         !stationFormationClear(placement, [actor]) ||
         !destinationClear(content, flight, relay) ||
-        settlementsNear(ECONOMY, content.tuning.storySpacing, relay).length > 0 ||
+        settlementsNear(world, ECONOMY, content.tuning.storySpacing, relay).length > 0 ||
         !requiredFootprintClear(content, flight, {
           center: relay,
           radius: content.tuning.exclusionRadius,

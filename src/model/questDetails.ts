@@ -8,7 +8,7 @@ import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { activityDeliveryItem } from "./activities.ts";
 import { questItemDestination } from "./indicators.ts";
-import { landmarkById } from "./landmarks.ts";
+import { namesLandmark } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
 import { fill } from "./shop.ts";
 import { fillDialogueSlot } from "./taskDialogue.ts";
@@ -286,7 +286,7 @@ export function questDetails(
         } as const
       )[task.type];
       const landmark =
-        task.type === "survey" && landmarkById(context.galaxy, task.target.id)
+        task.type === "survey" && namesLandmark(context.galaxy, task.target.id)
           ? context.placeLabel(task.target.id)
           : undefined;
       const template = context.label(key);

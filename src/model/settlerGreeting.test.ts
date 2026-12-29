@@ -7,6 +7,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SETTLER_GREETING, settlerGreetingId } from "../data/keepers.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
 import { pennyInstance, pennyPoints } from "./conversations/flight/index.ts";
@@ -33,7 +34,7 @@ interface Heard {
 
 /** An Andromeda flight whose authored conversations, all but `unseen`, were already seen. */
 function launch(unseen: readonly string[] = []): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   board(model, unseen);
   return model;
 }
@@ -54,7 +55,7 @@ function board(model: GameModel, unseen: readonly string[] = []): void {
 
 /** Two verified settlements, too far apart to share a Talk range. */
 function twoSettlements(): readonly [Vec & { id: string }, Vec & { id: string }] {
-  const sites = settlementsNear(ECONOMY, 50_000, { x: 0, y: 0 });
+  const sites = settlementsNear({}, ECONOMY, 50_000, { x: 0, y: 0 });
   const first = sites[0]!;
   const second = sites.find((site) => Math.hypot(site.x - first.x, site.y - first.y) > range * 4)!;
   expect(second).toBeDefined();
@@ -204,6 +205,7 @@ describe("the settlers' greeting", () => {
     expect(greeted(hearGreeting(model, site.id))).toHaveLength(2);
     model.backToTitle();
     model.restart();
+    onFixedLayouts(model);
     expect(model.state.seenConversations).toEqual([]);
     board(model);
     moveTo(model, site);

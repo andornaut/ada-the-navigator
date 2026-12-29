@@ -121,7 +121,7 @@ export function jobTarget(context: JobNavigationContext, f: FlightState): Indica
     y,
   });
   if (held.type === "survey") {
-    const site = landmarkById(f.galaxy, held.target.id);
+    const site = landmarkById(flightStationContext(f), f.galaxy, held.target.id);
     return site ? mark(site) : null;
   }
   if (held.type === "delivery") {

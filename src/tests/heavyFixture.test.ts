@@ -22,6 +22,7 @@ import { createEnemy, enemyEffects, type EnemyState, stepEnemy } from "../model/
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 
 interface Heavy {
@@ -98,6 +99,7 @@ function fixtureFactory() {
       "GameModel",
       "CONTENT",
       "supportEntropy",
+      "onFixedLayouts",
       "SAVE_RESTORE",
       "restoreSave",
       "enemyActorDefinition",
@@ -111,6 +113,7 @@ function fixtureFactory() {
     GameModel,
     CONTENT,
     supportEntropy,
+    onFixedLayouts,
     SAVE_RESTORE,
     restoreSave,
     enemyActorDefinition,

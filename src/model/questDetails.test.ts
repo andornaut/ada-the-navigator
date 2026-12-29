@@ -249,7 +249,7 @@ describe("accepted optional task facts", () => {
       const model = flight();
       const task = job(type);
       if (type === "survey") {
-        task.target = landmarkSites(1)[0]!;
+        task.target = landmarkSites({}, 1)[0]!;
       }
       const state = snapshot(model, task);
       const before = JSON.stringify(state);
@@ -532,7 +532,7 @@ describe("revealed objective checklist facts", () => {
   it("names the survey landmark exactly while hiding its unrevealed location", () => {
     const model = flight();
     const task = job("survey");
-    const target = landmarkSites(1).find(({ nameWords }) => nameWords !== undefined)!;
+    const target = landmarkSites({}, 1).find(({ nameWords }) => nameWords !== undefined)!;
     task.target = target;
     const jobCopy = model.jobText(task);
     const detailsContext = {

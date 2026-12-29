@@ -237,7 +237,7 @@ export function destinationCrowded(
       ECONOMY.station.destinationClearance + radius,
       point,
     ).length > 0 ||
-    landmarkSites(flight.galaxy).some(
+    landmarkSites(world, flight.galaxy).some(
       (site) => worldDistance(world, site, point) < LANDMARK_TUNING.placeClearance + radius,
     )
   );

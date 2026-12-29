@@ -31,6 +31,6 @@ export function lateEncounterCue(
   const station = worldStationsNear(placement, context.catalog, 5, range, flight.player).some(
     (site) => flight.objects.some((object) => object.kind === "station" && object.id === site.id),
   );
-  const settlement = settlementsNear(context.catalog, range, flight.player).length > 0;
+  const settlement = settlementsNear(placement, context.catalog, range, flight.player).length > 0;
   return station || settlement ? "stationNear" : null;
 }

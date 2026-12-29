@@ -2,14 +2,20 @@ import type { EconomyCatalog } from "../../data/economy.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { FlightState } from "../types.ts";
-import { flightWorldContext, type WorldCellContext } from "../world/index.ts";
+import {
+  flightWorldContext,
+  type LayoutContext,
+  periodicWorldGrid,
+  type WorldCellContext,
+  worldCellKey,
+} from "../world/index.ts";
 import { densityStationContext } from "./density.ts";
 import { retainedSettlementWithin } from "./legacySettlements.ts";
 import {
-  GALAXY_SEEDS,
   HUB_STATION,
   type PrimaryStationContext,
   stationDistance as distance,
+  stationSeed,
   type StationSite,
   worldLegacyStationById as primaryStationById,
   worldLegacyStationsNear as primaryStationsNear,
@@ -18,8 +24,8 @@ import {
 export { HUB_STATION, type StationSite } from "./primary/index.ts";
 
 /**
- * Station placement reads only the world's topology: at most one seeded station per grid cell,
- * with the galaxy's density deciding which cells hold one.
+ * Station placement reads only the world's topology and layout: at most one seeded station per grid
+ * cell, with the galaxy's density deciding which cells hold one.
  */
 export type StationPlacementContext = WorldCellContext;
 
@@ -34,7 +40,7 @@ function primaryStationContext(
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
 ): PrimaryStationContext {
-  const seed = GALAXY_SEEDS[galaxy];
+  const seed = stationSeed(context, galaxy);
   const full: PrimaryStationContext =
     galaxy !== 5 || context.worldSide === undefined
       ? context
@@ -46,6 +52,7 @@ function primaryStationContext(
               catalog.station.destinationClearance,
               point,
             ),
+          ...(context.layoutSeed === undefined ? {} : { layoutSeed: context.layoutSeed }),
           worldSide: context.worldSide,
         };
   return seed === undefined ? full : densityStationContext(full, catalog, galaxy, seed);
@@ -138,38 +145,51 @@ export function stationInCell(
 export function namesStation(catalog: EconomyCatalog, galaxy: GalaxyNumber, id: string): boolean {
   return worldNamesStation({}, catalog, galaxy, id);
 }
-/** Whether a saved station id names a station of the current chart. */
+/** Whether a saved station id names a station of its layout in the current chart. */
 export function namesSavedStation(
+  layout: LayoutContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   id: string,
 ): boolean {
-  return worldNamesStation({ worldSide: GALAXY_SIDE }, catalog, galaxy, id);
+  return worldNamesStation({ ...layout, worldSide: GALAXY_SIDE }, catalog, galaxy, id);
 }
 
 /**
- * Whether an id names a cell of the full station layout, whether or not the galaxy's density puts
- * a station there.
+ * Whether an id names a place where some layout may hold a station: a cell of the current chart, or
+ * a station of the full fixed layout.
  */
-export function namesLayoutStation(
+export function namesStationCell(
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   id: string,
 ): boolean {
-  return namesSavedStation(catalog, galaxy, id) || layoutStation(catalog, galaxy, id) !== null;
+  if (galaxy === 2 && id === HUB_STATION) {
+    return true;
+  }
+  const match = /^station:(-?\d{1,3}),(-?\d{1,3})$/u.exec(id);
+  const grid = periodicWorldGrid({ worldSide: GALAXY_SIDE }, catalog.station.cellSize);
+  return (
+    (match !== null &&
+      id === `station:${worldCellKey(grid, { x: Number(match[1]), y: Number(match[2]) })}`) ||
+    layoutStation({}, catalog, galaxy, id) !== null
+  );
 }
+
 /**
  * The full layout's station by id, at the place it has when the density keeps it. An id past the
  * current chart's cells takes its place in an unbounded one.
  */
 export function layoutStation(
+  { layoutSeed }: LayoutContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   id: string,
 ): StationSite | null {
+  const layout = layoutSeed === undefined ? {} : { layoutSeed };
   return (
-    primaryStationById({ worldSide: GALAXY_SIDE }, catalog, galaxy, id) ??
-    primaryStationById({}, catalog, galaxy, id)
+    primaryStationById({ ...layout, worldSide: GALAXY_SIDE }, catalog, galaxy, id) ??
+    primaryStationById(layout, catalog, galaxy, id)
   );
 }
 

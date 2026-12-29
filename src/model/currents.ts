@@ -79,7 +79,7 @@ export function worldCurrentInCell(
 ): Current | null {
   const grid = periodicWorldGrid(context, CURRENTS.cellSize);
   const cell = worldCell(grid, rawCell);
-  const key = `${context.worldSide ?? "legacy"}:${galaxy}:${cell.x},${cell.y}`;
+  const key = `${context.worldSide ?? "legacy"}:${context.layoutSeed ?? "fixed"}:${galaxy}:${cell.x},${cell.y}`;
   if (cache.has(key)) {
     return cache.get(key)!;
   }

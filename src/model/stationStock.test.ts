@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY, unlockedWeapons } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { dockedStock } from "../testing/stationStock.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
@@ -75,7 +76,7 @@ describe("station stock", () => {
 
   it("sells every basket item at an ordinary shop inside each galaxy's charting circle", () => {
     for (const galaxy of GALAXY_NUMBERS) {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
       model.state.unlocked = [...GALAXY_NUMBERS];
       model.startGalaxy(galaxy);
       const position = ROUTE_POSITION[galaxy];

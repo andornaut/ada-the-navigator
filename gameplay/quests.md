@@ -394,6 +394,14 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
 | Outside interval, per site            | 150 seconds      |
 | Search radius for a new site          | 3000 world units |
 
+### Site total
+
+A galaxy's layout holds 160 to 210 unnamed sites, drawn from its seed. Each cell of
+the site grid seeks one place clear of the layout's landmarks and stations, and the
+cells with the lowest seeded rolls fill the total. The total counts the layout's
+sites before the [kind](#site-kinds) is drawn, so it includes those that draw None
+and those a story place or a required hull hides.
+
 ### Actionable scan results
 
 Environmental wrecks have damaged silhouettes and render beneath flight
@@ -585,7 +593,9 @@ galactic-center progress circle, and the rest take random positions out to the
 maximum placement radius from the galaxy's origin. Every landmark keeps the
 landmark spacing from the others, the start distance from where flights start and
 the clearance from stations and story destinations, so no more than one lies within half the spacing of any point. The
-positions are the same in every save. Measure accepted safe placements after
+positions come from the galaxy's [layout](rules.md#persistence-and-regeneration), so
+they differ between games and stay the same on every flight; a landmark's kind and
+name follow its index and are the same in every game. Measure accepted safe placements after
 rejection; the target is not an unverified accepted count. Keep each landmark's
 id, kind, name, charted state and saved survey targets. Chunk generation keeps
 landmark space clear.
@@ -596,7 +606,7 @@ expand the mapping-progress or survey-area denominator.
 
 | Parameter                                      | Value             |
 | ---------------------------------------------- | ----------------- |
-| Landmarks per galaxy, drawn from its seed      | 80 to 100         |
+| Landmarks per galaxy, drawn from its seed      | 80 to 120         |
 | Maximum placement radius from the origin       | 80000 world units |
 | Landmark spacing                               | 10000 world units |
 | Landmark start distance                        | 3000 world units  |
@@ -604,8 +614,8 @@ expand the mapping-progress or survey-area denominator.
 | Landmarks placed in the progress circle first  | 12                |
 | Galactic-center progress circle radius         | 25000 world units |
 | Scan range (Talk range)                        | 150 world units   |
-| Permanent indices of new landmarks             | 12 through 99     |
-| Most permanent indices sharing a base name     | 22                |
+| Permanent indices of new landmarks             | 12 through 119    |
+| Most permanent indices sharing a base name     | 27                |
 | Qualifier words in the list                    | 50                |
 
 - An uncharted landmark is a point of interest for Penny's sense. A survey's
@@ -1604,6 +1614,12 @@ an ink name and a coloured badge. Show one progress format on a locked entry
 with tracked progress. Use “{have} of {need}” for counts and “{percent}% mapped”
 for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
+
+Cartographer and Astra's Atlas need the landmark totals of the current game's
+layouts, also after a galaxy reset and for galaxies not entered yet. Before a
+game's first flight draws its layouts, a galaxy counts the most landmarks one can
+hold. A landmark counts by its id, and only while the current layout has that id.
+An unlocked achievement stays unlocked when a total changes.
 
 | Name               | Counts                                                   |
 | ------------------ | -------------------------------------------------------- |

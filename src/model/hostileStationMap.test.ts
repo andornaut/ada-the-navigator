@@ -2,11 +2,11 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { enemyStardust } from "./drops.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { createUnpopulatedFlight, spawnPlannedHostileStation } from "./flight/index.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import {
@@ -23,11 +23,11 @@ import type { FlightEvent } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed, flightWorldContext } from "./world/index.ts";
 
 function fixture() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.selectedGalaxy = 5;
   model.state.mode = "space";
   model.state.started = true;
-  model.state.progress[5].geography = freshGalaxyGeography(173);
+  model.state.progress[5].geography = fixedGeography(173);
   const progress = model.state.progress[5];
   const flight = createUnpopulatedFlight(CONTENT, 5, 173, model.state.economy, 71);
   model.state.flight = flight;

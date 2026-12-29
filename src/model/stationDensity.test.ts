@@ -7,6 +7,7 @@ import { radarRanges } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch } from "../testing/launch.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementById, settlementsNear } from "./andromeda/places/index.ts";
@@ -78,7 +79,7 @@ function seededLayout(
 
 /** Whether a site keeps the map spacing from every retained landmark of its galaxy. */
 const landmarkClear = (galaxy: GalaxyNumber, site: StationSite) =>
-  retainedLandmarkSites(galaxy).every(
+  retainedLandmarkSites({}, galaxy).every(
     (landmark) =>
       wrappedDistance(GALAXY_SIDE, landmark, site) >= ECONOMY.station.density.landmarkSpacing,
   );
@@ -281,7 +282,7 @@ describe("station density", () => {
   });
 
   it("keeps Andromeda's accepted settlements clear of every station", () => {
-    const settlements = settlementsNear(ECONOMY, 96000, { x: 0, y: 0 });
+    const settlements = settlementsNear({}, ECONOMY, 96000, { x: 0, y: 0 });
     expect(settlements.length).toBeGreaterThan(100);
     for (const settlement of settlements) {
       expect(stationsNear(ECONOMY, 5, ECONOMY.station.destinationClearance, settlement)).toEqual(
@@ -292,14 +293,14 @@ describe("station density", () => {
 
   it("derives Andromeda's settlements from the full station layout, whatever the density", () => {
     const shift = ECONOMY.station.cellSize / 2;
-    const settlements = settlementsNear(ECONOMY, 96000, CENTER);
+    const settlements = settlementsNear({}, ECONOMY, 96000, CENTER);
     let unoccupied = 0;
     for (const settlement of settlements) {
       const source = settlement.id.replace(/^settlement:/u, "station:");
       const [x, y] = source.slice("station:".length).split(",").map(Number);
       const full = seededStationInCell({}, ECONOMY, GALAXY_SEEDS[5]!, { x: x!, y: y! })!;
       expect(settlement).toEqual({ id: settlement.id, x: full.x + shift, y: full.y + shift });
-      expect(settlementById(ECONOMY, settlement.id)).toEqual(settlement);
+      expect(settlementById({}, ECONOMY, settlement.id)).toEqual(settlement);
       if (!stationById(ECONOMY, 5, source)) {
         unoccupied++;
       }
@@ -309,7 +310,7 @@ describe("station density", () => {
   });
 
   it("keeps Andromeda's conflicting primary station in its cell and clear of the retained settlement", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.state.unlocked = [1, 5];
     model.state.progress[5].opened = true;
@@ -359,8 +360,8 @@ describe("saved station ids", () => {
   /** A cell of the station layout that the galaxy's density leaves empty. */
   function emptyCell(galaxy: GalaxyNumber): StationSite {
     for (let x = -7; x <= 7; x++) {
-      const site = layoutStation(ECONOMY, galaxy, `station:${x},3`);
-      if (site && !namesSavedStation(ECONOMY, galaxy, site.id)) {
+      const site = layoutStation({}, ECONOMY, galaxy, `station:${x},3`);
+      if (site && !namesSavedStation({}, ECONOMY, galaxy, site.id)) {
         return site;
       }
     }
@@ -368,7 +369,7 @@ describe("saved station ids", () => {
   }
 
   function dockedSave() {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
     model.state.dialogue = null;
@@ -475,7 +476,7 @@ describe("saved station ids", () => {
   });
 
   it("moves Wick's step to the nearest station when the remembered one is gone", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(model.state, { prologueSeen: true, unlocked: [1, 5] });
     model.startGalaxy(5);
     model.state.dialogue = null;

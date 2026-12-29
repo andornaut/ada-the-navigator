@@ -5,6 +5,7 @@ import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import {
@@ -21,7 +22,7 @@ import { storeRequiredRolePlan } from "./requiredRolePlans.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 function launch(reunited: boolean) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 3];
   model.state.prologueSeen = true;
   model.state.progress[3].opened = true;
@@ -55,7 +56,7 @@ it("does not activate distance-gated whale, family or holodisk on an unfinished 
 });
 
 it("materializes the authored eligible holodisk frigate, swarm and support before optional chunks", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const flight = createUnpopulatedFlight(CONTENT, 3, 173, model.state.economy, 301);
   populateRequiredChapterFlight(CONTENT, model.state.progress[3], flight, () => {
     ensureDestination(CONTENT, "holodisk", flight);

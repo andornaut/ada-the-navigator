@@ -6,6 +6,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { distance, magnitude } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -21,7 +22,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 /** A calm Sunflower flight with every lesson heard, nothing loaded and no station discovered. */
 function flying(): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
   model.state.unlocked = [...GALAXY_NUMBERS];
@@ -46,7 +47,7 @@ function at(model: GameModel, point: Vec): void {
 
 /** Charts Sunflower's first landmark, unsold, without a Scan. */
 function unsold(model: GameModel): void {
-  const id = landmarkSites(1)[0]!.id;
+  const id = landmarkSites({}, 1)[0]!.id;
   const progress = model.state.progress[1];
   progress.charted.push(id);
   progress.unsoldCharts = [id];
@@ -54,7 +55,7 @@ function unsold(model: GameModel): void {
 
 /** Scans a Sunflower landmark by explicit Use. */
 function scan(model: GameModel, index: number): string {
-  const site = landmarkSites(1)[index]!;
+  const site = landmarkSites({}, 1)[index]!;
   at(model, site);
   model.step(0.01, idle);
   expect(model.useTarget).toEqual({ action: "scan", id: site.id });

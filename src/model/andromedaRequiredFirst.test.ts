@@ -4,6 +4,7 @@ import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { nearestSettlement, worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { chapterRuntime } from "./game/chapters.ts";
@@ -13,7 +14,7 @@ import type { SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
 
 function prepared() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 3, 4, 5];
   model.state.prologueSeen = true;
   model.state.progress[5].opened = true;
@@ -68,7 +69,7 @@ it("prepares remembered targets before population and retains their identities o
     x: 5000,
     y: 5000,
   });
-  const settlement = nearestSettlement(ECONOMY, station);
+  const settlement = nearestSettlement({}, ECONOMY, station);
   progress.andromeda = { settlement: settlement.id, station: station.id };
   progress.stage = 4;
   progress.introduced = true;

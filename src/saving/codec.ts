@@ -78,6 +78,7 @@ import {
   isCartwheelDockingTalkPage,
   isDiscoveryCache,
   isLandmark,
+  layoutContext,
   liveEnemy,
   markerObjectTracked,
   onSale,
@@ -132,6 +133,7 @@ import { HUB_STATION, namesSavedStation } from "../model/stations/index.ts";
 import {
   CURRENT_FLIGHT_TOPOLOGY,
   flightWorldContext,
+  type LayoutContext,
   periodicWorldGrid,
   validFlightTopology,
   worldCellKey,
@@ -524,6 +526,7 @@ const OBJECT_KINDS = [
   "wreck",
 ];
 function spaceObject(
+  layout: LayoutContext,
   galaxy: GalaxyNumber,
   routes: readonly string[],
   value: unknown,
@@ -535,7 +538,7 @@ function spaceObject(
     !["__proto__", "prototype", "constructor"].includes(value.id) &&
     OBJECT_KINDS.includes(String(value.kind)) &&
     (value.kind !== "station" ||
-      (value.id !== HUB_STATION && namesSavedStation(ECONOMY, galaxy, value.id))) &&
+      (value.id !== HUB_STATION && namesSavedStation(layout, ECONOMY, galaxy, value.id))) &&
     (value.kind === "wreck" ? wreckState(value.id, value.wreck) : value.wreck === undefined) &&
     (value.release === undefined ||
       (value.kind === "pickup" &&
@@ -609,7 +612,7 @@ function optionalBossActor(galaxy: 1 | 2 | 4 | 5, value: unknown): value is Spac
   };
   const id = ids[galaxy];
   return (
-    spaceObject(galaxy, [], value) &&
+    spaceObject({}, galaxy, [], value) &&
     value.id === id &&
     value.kind === "enemy" &&
     value.persistent === true &&
@@ -630,7 +633,7 @@ function awayBoss(galaxy: 1 | 2 | 4 | 5, boss: Record<string, unknown>): boolean
     Array.isArray(escorts) &&
     escorts.every(
       (ship) =>
-        spaceObject(galaxy, [], ship) && ship.enemy?.escortOf === actor.id && liveEnemy(ship),
+        spaceObject({}, galaxy, [], ship) && ship.enemy?.escortOf === actor.id && liveEnemy(ship),
     ) &&
     new Set(escorts.map(({ id }) => id)).size === escorts.length
   );
@@ -876,7 +879,8 @@ function validSounderProgress(galaxy: GalaxyNumber, progress: Record<string, unk
       Array.isArray(boss.actors) &&
       boss.actors.length <= 7 &&
       boss.actors.every(
-        (actor) => spaceObject(3, ["holodisk"], actor) && sounderActor(actor) && liveEnemy(actor),
+        (actor) =>
+          spaceObject({}, 3, ["holodisk"], actor) && sounderActor(actor) && liveEnemy(actor),
       ) &&
       new Set(boss.actors.map((actor) => actor.id)).size === boss.actors.length &&
       boss.actors.some((actor) => actor.id === WHIRLPOOL_CAPITAL_BOSS.id) &&
@@ -923,7 +927,7 @@ function sounderFlightConsistent(progress: GalaxyProgress, flight: FlightState):
 function persistentWorld(
   galaxy: GalaxyNumber,
   routes: readonly string[],
-  flight: Pick<FlightState, "seed" | "encounterSeed" | "markerActors">,
+  flight: Pick<FlightState, "encounterSeed" | "layoutSeed" | "markerActors" | "seed">,
   active: readonly SpaceObject[],
   value: unknown,
 ): value is PersistentWorldState {
@@ -948,7 +952,7 @@ function persistentWorld(
       continue;
     }
     if (
-      !spaceObject(galaxy, routes, object) ||
+      !spaceObject(flight, galaxy, routes, object) ||
       object.id !== id ||
       (!persistentObject(object) && !(markerObjectTracked(flight, object) && liveEnemy(object))) ||
       object.hp <= 0 ||
@@ -1079,12 +1083,12 @@ function economyState(value: unknown): value is EconomyState {
   );
 }
 /** Each greeted place is one of the galaxy's stations, greeted a whole number of times. */
-function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
+function greetingCounts(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   return (
     isRecord(value) &&
     Object.entries(value).every(
       ([id, docked]) =>
-        namesSavedStation(ECONOMY, galaxy, id) &&
+        namesSavedStation(layout, ECONOMY, galaxy, id) &&
         Number.isSafeInteger(docked) &&
         Number(docked) > 0,
     )
@@ -1095,12 +1099,12 @@ const STATION_TALK_CONTEXTS: Readonly<Partial<Record<GalaxyNumber, readonly stri
   5: ANDROMEDA_STATION_TOPICS.map((topic) => `andromeda:${topic}`),
 };
 /** Each kept Talk names a station of the galaxy and one of its station conversations. */
-function stationTalks(galaxy: GalaxyNumber, value: unknown): boolean {
+function stationTalks(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   return (
     isRecord(value) &&
     Object.entries(value).every(
       ([id, talk]) =>
-        namesSavedStation(ECONOMY, galaxy, id) &&
+        namesSavedStation(layout, ECONOMY, galaxy, id) &&
         isRecord(talk) &&
         STATION_TALK_CONTEXTS[galaxy]?.includes(String(talk.context)) === true &&
         strings(talk.read),
@@ -1137,12 +1141,12 @@ function revealedProjects(
     })
   );
 }
-function stationIds(galaxy: GalaxyNumber, value: unknown): boolean {
+function stationIds(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   return (
     strings(value) &&
     Array.isArray(value) &&
     new Set(value).size === value.length &&
-    value.every((id) => namesSavedStation(ECONOMY, galaxy, String(id)))
+    value.every((id) => namesSavedStation(layout, ECONOMY, galaxy, String(id)))
   );
 }
 
@@ -1243,7 +1247,7 @@ function validStationRestock(
       !GALAXY_NUMBERS.includes(galaxy) ||
       typeof id !== "string" ||
       key !== JSON.stringify([galaxy, id]) ||
-      !namesSavedStation(ECONOMY, galaxy, id) ||
+      !namesSavedStation(layoutContext(progress[galaxy].geography), ECONOMY, galaxy, id) ||
       !isRecord(slots)
     ) {
       return false;
@@ -1288,12 +1292,12 @@ function validStationRestock(
 }
 
 /** Charted landmark ids: distinct landmarks of the galaxy. */
-function chartedIds(galaxy: GalaxyNumber, value: unknown): boolean {
+function chartedIds(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   return (
     Array.isArray(value) &&
     strings(value) &&
     new Set(value).size === value.length &&
-    value.every((id) => isLandmark(galaxy, String(id)))
+    value.every((id) => isLandmark(layout, galaxy, String(id)))
   );
 }
 /**
@@ -1313,13 +1317,13 @@ function unsoldCharts(charted: readonly string[], value: unknown): boolean {
  * A saved job offer: a station of the galaxy issues it, and its target is a landmark for a
  * survey, a station or outpost for a delivery, or a spot for a rescue or search.
  */
-function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
+function jobOffer(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   if (
     !isRecord(value) ||
     typeof value.id !== "string" ||
     !JOB_TYPES.includes(value.type as (typeof JOB_TYPES)[number]) ||
     typeof value.station !== "string" ||
-    !namesSavedStation(ECONOMY, galaxy, value.station) ||
+    !namesSavedStation(layout, ECONOMY, galaxy, value.station) ||
     !isNonnegative(value.reward) ||
     value.rewardIsFinal !== true ||
     typeof value.item !== "string" ||
@@ -1340,21 +1344,25 @@ function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
   }
   const target = value.target.id;
   if (value.type === "survey") {
-    return isLandmark(galaxy, target);
+    return isLandmark(layout, galaxy, target);
   }
   if (value.type === "delivery") {
     return (
       target !== value.station &&
-      ((target !== HUB_STATION && namesSavedStation(ECONOMY, galaxy, target)) ||
+      ((target !== HUB_STATION && namesSavedStation(layout, ECONOMY, galaxy, target)) ||
         ((destinationIds[galaxy] ?? []).includes(target) && deliveryDestination(target)))
     );
   }
   return target === "" && (value.type === "rescue" || vector(value.spot));
 }
+/** The layout of a galaxy by its saved key, once its progress is valid. */
+const savedLayout = (progress: GameState["progress"], galaxy: string): LayoutContext =>
+  layoutContext(progress[Number(galaxy) as GalaxyNumber]?.geography);
+
 // Every galaxy has stations, so job boards and held tasks.
 const GALAXY_KEYS = GALAXY_NUMBERS.map(String);
 /** Saved job boards. */
-function jobsState(value: unknown): boolean {
+function jobsState(progress: GameState["progress"], value: unknown): boolean {
   if (
     !isRecord(value) ||
     !isRecord(value.boards) ||
@@ -1370,11 +1378,16 @@ function jobsState(value: unknown): boolean {
       isRecord(stations) &&
       Object.entries(stations).every(
         ([station, offers]) =>
-          namesSavedStation(ECONOMY, Number(galaxy) as GalaxyNumber, station) &&
+          namesSavedStation(
+            savedLayout(progress, galaxy),
+            ECONOMY,
+            Number(galaxy) as GalaxyNumber,
+            station,
+          ) &&
           Array.isArray(offers) &&
           offers.every(
             (offer) =>
-              jobOffer(Number(galaxy) as GalaxyNumber, offer) &&
+              jobOffer(savedLayout(progress, galaxy), Number(galaxy) as GalaxyNumber, offer) &&
               isRecord(offer) &&
               offer.station === station,
           ),
@@ -1382,7 +1395,7 @@ function jobsState(value: unknown): boolean {
   );
 }
 /** Saved optional task slots, one per galaxy: each a held job or an activity with its progress. */
-function optionalTasks(value: unknown): boolean {
+function optionalTasks(progress: GameState["progress"], value: unknown): boolean {
   return (
     isRecord(value) &&
     Object.entries(value).every(
@@ -1390,10 +1403,11 @@ function optionalTasks(value: unknown): boolean {
         GALAXY_KEYS.includes(galaxy) &&
         isRecord(task) &&
         ((task.kind === "job" &&
-          jobOffer(Number(galaxy) as GalaxyNumber, task) &&
+          jobOffer(savedLayout(progress, galaxy), Number(galaxy) as GalaxyNumber, task) &&
           (task.carrying === undefined || typeof task.carrying === "boolean") &&
           (task.entered === undefined || typeof task.entered === "boolean")) ||
-          (task.kind === "activity" && validActivity(Number(galaxy) as GalaxyNumber, task))),
+          (task.kind === "activity" &&
+            validActivity(savedLayout(progress, galaxy), Number(galaxy) as GalaxyNumber, task))),
     )
   );
 }
@@ -1501,6 +1515,9 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
       p.needle.eyeLit = NEEDLE.eyeGates;
     }
   }
+  const layout = layoutContext(
+    isRecord(p) && validGalaxyGeography(p.geography) ? p.geography : undefined,
+  );
   if (
     isRecord(p) &&
     isRecord(p.explorationSites) &&
@@ -1508,7 +1525,12 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     typeof p.geography.seed === "number" &&
     p.geography.seed <= 0xffffffff
   ) {
-    dropRetiredExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites);
+    dropRetiredExplorationSites(
+      { ...layout, worldSide: GALAXY_SIDE },
+      id,
+      p.geography.seed,
+      p.explorationSites,
+    );
   }
   if (
     !isRecord(p) ||
@@ -1528,7 +1550,12 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     (p.explorationSites !== undefined &&
       (!isRecord(p.geography) ||
         typeof p.geography.seed !== "number" ||
-        !validExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites))) ||
+        !validExplorationSites(
+          { ...layout, worldSide: GALAXY_SIDE },
+          id,
+          p.geography.seed,
+          p.explorationSites,
+        ))) ||
     (p.requiredSites !== undefined &&
       !(
         isRecord(p.requiredSites) &&
@@ -1549,7 +1576,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
       (!isRecord(p.geography) || p.geography.seed === null || p.geography.seed === undefined)) ||
     !validEarthChoices(content, id, p.earthChoices) ||
     (p.markerKnowledge !== undefined && !validTargetKnowledge(p.markerKnowledge)) ||
-    (p.andromeda !== undefined && (id !== 5 || !validAndromedaProgress(p.andromeda))) ||
+    (p.andromeda !== undefined && (id !== 5 || !validAndromedaProgress(layout, p.andromeda))) ||
     (p.needle !== undefined && (id !== 4 || !readNeedleChapterProgress(p.needle))) ||
     (p.needleMemoryRead !== undefined &&
       (id !== 4 || p.holodisk !== true || typeof p.needleMemoryRead !== "boolean")) ||
@@ -1571,7 +1598,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
           !(
             id === 5 &&
             typeof v === "string" &&
-            (v === ANDROMEDA_REDACT.relayId || settlementById(ECONOMY, v))
+            (v === ANDROMEDA_REDACT.relayId || settlementById(layout, ECONOMY, v))
           ),
       )) ||
     (p.resolved === true && p.questComplete !== true) ||
@@ -1584,13 +1611,13 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !["introduced", "questComplete", "resolved"].every((k) => typeof p[k] === "boolean") ||
     !["deposited", "destroyedEnemies", "discoveries"].every((k) => isNonnegative(p[k])) ||
     !["holodisk", "opened"].every((k) => typeof p[k] === "boolean") ||
-    !stationIds(id as GalaxyNumber, p.stations) ||
+    !stationIds(layout, id as GalaxyNumber, p.stations) ||
     !donations(id as GalaxyNumber, p.donated) ||
-    !greetingCounts(id as GalaxyNumber, p.greetings) ||
-    (p.talks !== undefined && !stationTalks(id as GalaxyNumber, p.talks)) ||
+    !greetingCounts(layout, id as GalaxyNumber, p.greetings) ||
+    (p.talks !== undefined && !stationTalks(layout, id as GalaxyNumber, p.talks)) ||
     (p.lastCompletedStationJob !== undefined &&
       !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
-    !chartedIds(id as GalaxyNumber, p.charted) ||
+    !chartedIds(layout, id as GalaxyNumber, p.charted) ||
     !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
     (p.chartSaleReminder !== undefined &&
       (!Array.isArray(p.unsoldCharts) ||
@@ -1686,7 +1713,12 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
         !(
           isRecord(f.stationWelcome) &&
           typeof f.stationWelcome.station === "string" &&
-          namesSavedStation(ECONOMY, f.galaxy as GalaxyNumber, f.stationWelcome.station) &&
+          namesSavedStation(
+            f as Pick<FlightState, "layoutSeed">,
+            ECONOMY,
+            f.galaxy as GalaxyNumber,
+            f.stationWelcome.station,
+          ) &&
           Array.isArray(f.stationWelcome.lines) &&
           f.stationWelcome.lines.length >= 1 &&
           f.stationWelcome.lines.length <= 3 &&
@@ -1711,6 +1743,9 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
     const geography = (value.progress as unknown as GameState["progress"])[f.galaxy as GalaxyNumber]
       .geography;
     if (geography !== undefined && geography.seed !== f.seed) {
+      return false;
+    }
+    if (f.layoutSeed !== layoutContext(geography).layoutSeed) {
       return false;
     }
     const markerContext = f as unknown as FlightState;
@@ -1810,7 +1845,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
     if (
       !Array.isArray(f.objects) ||
       !Array.from(f.objects).every((object) =>
-        spaceObject(value.selectedGalaxy as GalaxyNumber, routes, object),
+        spaceObject(markerContext, value.selectedGalaxy as GalaxyNumber, routes, object),
       )
     ) {
       return false;
@@ -1859,7 +1894,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
           !routes.includes(id) ||
           !isRecord(rawPlan) ||
           Object.keys(rawPlan).length !== 3 ||
-          !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.site)
+          !spaceObject(markerContext, value.selectedGalaxy as GalaxyNumber, routes, rawPlan.site)
         ) {
           return false;
         }
@@ -1868,7 +1903,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
           if (
             !Array.isArray(rawPlan.actors) ||
             !rawPlan.actors.every((actor) =>
-              spaceObject(value.selectedGalaxy as GalaxyNumber, routes, actor),
+              spaceObject(markerContext, value.selectedGalaxy as GalaxyNumber, routes, actor),
             )
           ) {
             return false;
@@ -1880,10 +1915,15 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
           plan = rolePlan;
         } else {
           if (
-            !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.leader) ||
+            !spaceObject(
+              markerContext,
+              value.selectedGalaxy as GalaxyNumber,
+              routes,
+              rawPlan.leader,
+            ) ||
             !Array.isArray(rawPlan.support) ||
             !rawPlan.support.every((actor) =>
-              spaceObject(value.selectedGalaxy as GalaxyNumber, routes, actor),
+              spaceObject(markerContext, value.selectedGalaxy as GalaxyNumber, routes, actor),
             )
           ) {
             return false;
@@ -1931,7 +1971,7 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
     if (pending !== undefined) {
       const flight = f as unknown as FlightState;
       if (
-        !pending.actors.every((actor) => spaceObject(6, routes, actor)) ||
+        !pending.actors.every((actor) => spaceObject(flight, 6, routes, actor)) ||
         !pendingPhantomEncounterUnshared(flight, pending)
       ) {
         return false;
@@ -2228,10 +2268,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         return null;
       }
     }
+    const progress = value.progress as unknown as GameState["progress"];
     if (
       !economyState(value.economy) ||
-      !jobsState(value.jobs) ||
-      !optionalTasks(value.tasks) ||
+      !jobsState(progress, value.jobs) ||
+      !optionalTasks(progress, value.tasks) ||
       !(value.docked === null || (typeof value.docked === "string" && value.mode === "space"))
     ) {
       return null;
@@ -2242,7 +2283,6 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     if (value.rivetGift !== undefined && value.rivetGift !== true) {
       return null;
     }
-    const progress = value.progress as unknown as GameState["progress"];
     if (value.allyVisitWait !== undefined && !isNonnegative(value.allyVisitWait)) {
       return null;
     }

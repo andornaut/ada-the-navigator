@@ -309,7 +309,7 @@ export function worldSpawnExclusions(
         ? [disc("arrival-calm", ["enemy"], arrival, flight.arrivalCalm)]
         : []),
     ]),
-    ...landmarkSites(galaxy)
+    ...landmarkSites(context, galaxy)
       .filter((site) => near(site, LANDMARK_TUNING.chart))
       .map((site) => disc("landmark", ["rock"], site, LANDMARK_TUNING.chart)),
     ...worldCurrentsNear(context, galaxy, radius, point).map((current) => ({

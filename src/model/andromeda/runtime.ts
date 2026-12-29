@@ -116,7 +116,7 @@ function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): 
       ? null
       : lostShipDue(progress)
         ? worldStationById(flightStationContext(flight), ECONOMY, 5, station!)
-        : settlementById(ECONOMY, settlement!);
+        : settlementById(flightStationContext(flight), ECONOMY, settlement!);
   if (!outpost) {
     if (!pip) {
       ensureRememberedDestination(content, progress, id, flight);
@@ -135,18 +135,25 @@ function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): 
 }
 
 /** The dark beacon's guide line slot: the one the save or flight holds, else the chapter's own. */
-function darkBeaconSite(content: GameContent, retained?: Vec, existing?: Vec): Vec {
+function darkBeaconSite(
+  content: GameContent,
+  flight: FlightState,
+  retained?: Vec,
+  existing?: Vec,
+): Vec {
   const slot =
-    (retained && guideBeaconSlotAt(retained)) ??
-    (existing && guideBeaconSlotAt(existing)) ??
-    storyGuideBeaconSlot(content.tuning.chunkSize);
+    (retained && guideBeaconSlotAt(flight, retained)) ??
+    (existing && guideBeaconSlotAt(flight, existing)) ??
+    storyGuideBeaconSlot(flight, content.tuning.chunkSize);
   return slot.point;
 }
 
 /** Whether Pip at a point keeps the story spacing and a leg from the dark beacon. */
 export function pipFits({ content, flight, progress }: ChapterContext): (point: Vec) => boolean {
   const { beacon, pip } = ANDROMEDA_PLACES;
-  const placed = new Map([[beacon, darkBeaconSite(content, progress.requiredSites?.[beacon])]]);
+  const placed = new Map([
+    [beacon, darkBeaconSite(content, flight, progress.requiredSites?.[beacon])],
+  ]);
   return (point) =>
     storyPlaceClear(flightWorldContext(flight), STORY_PLACES[5]!, placed, pip, point);
 }
@@ -162,7 +169,7 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
     (object) => object.kind === "destination" && object.id === beaconId,
   );
   const retained = progress.requiredSites?.[beaconId];
-  const point = darkBeaconSite(content, retained, existing);
+  const point = darkBeaconSite(content, flight, retained, existing);
   if (retained?.x !== point.x || retained.y !== point.y) {
     (progress.requiredSites ??= {})[beaconId] = { ...point };
   }
@@ -176,8 +183,14 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
   if (target?.station) {
     ensureStation(content, target.station, flight);
   }
-  const nearby = settlementsNear(ECONOMY, content.tuning.chunkSize * 2, flight.player);
-  const accepted = target?.settlement && settlementById(ECONOMY, target.settlement);
+  const nearby = settlementsNear(
+    flightStationContext(flight),
+    ECONOMY,
+    content.tuning.chunkSize * 2,
+    flight.player,
+  );
+  const accepted =
+    target?.settlement && settlementById(flightStationContext(flight), ECONOMY, target.settlement);
   if (accepted && !nearby.some((site) => site.id === accepted.id)) {
     nearby.push(accepted);
   }
@@ -340,7 +353,7 @@ function finish(context: ChapterContext, id: AndromedaConversationId): ChapterRe
       if (!station) {
         break;
       }
-      const settlement = nearestSettlement(ECONOMY, station);
+      const settlement = nearestSettlement(stationContext, ECONOMY, station);
       drawLostShips(context, [station, settlement]);
       Object.assign(remember(progress), { lostShipsHelped: 0, settlement: settlement.id });
       progress.stage = 4;

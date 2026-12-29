@@ -6,6 +6,7 @@ import { galaxyProjects } from "../data/projects.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -26,7 +27,7 @@ const PLACES_RANGE = radarRanges(1).places;
  * known salvagers' yard far to the east that a delivery names.
  */
 function fixture() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const flight = createFlight(CONTENT, 1, 7, { known: [] });
   flight.player = { x: 0, y: 0 };
   flight.objects = [];
@@ -266,7 +267,7 @@ describe("quest tracking", () => {
   });
 
   it("keeps the track through a save, and each arrival tracks the story step or nothing", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
     Object.assign(model.state.progress[1], { introduced: true, questItem: "food", stage: 1 });
@@ -301,7 +302,7 @@ function mapPlace(model: GameModel, id: string): MapPlace {
 
 describe("edge marker point tracking", () => {
   it("stops the survey already tracked at Wave Light from its open marker Details", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const flight = createFlight(CONTENT, 3, 7, { known: [] });
     Object.assign(model.state, {
       flight,
@@ -313,7 +314,7 @@ describe("edge marker point tracking", () => {
     });
     const progress = model.state.progress[3];
     Object.assign(progress, { introduced: true, resolved: true });
-    const beacon = landmarkSites(3).find(
+    const beacon = landmarkSites({}, 3).find(
       (site) => landmarkLabel((key) => CONTENT.labels[key], site) === "Wave Light",
     )!;
     flight.player = { x: beacon.x, y: beacon.y - 600 };
@@ -360,7 +361,7 @@ describe("edge marker point tracking", () => {
     })[0]!;
     ensureStation(CONTENT, station.id, flight);
     progress.stations.push(station.id);
-    const site = landmarkSites(1).find(({ nameWords }) => nameWords !== undefined)!;
+    const site = landmarkSites({}, 1).find(({ nameWords }) => nameWords !== undefined)!;
     progress.charted.push(site.id);
     exploreAround(progress, [station, site, growers]);
 
@@ -511,7 +512,7 @@ describe("edge marker point tracking", () => {
 
 describe("Map tracking", () => {
   it("tracks the held Whirlpool whistle Search from its Map search marker, inside or outside", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const flight = createFlight(CONTENT, 3, 7, { known: [] });
     Object.assign(model.state, { flight, mode: "space", selectedGalaxy: 3 });
     const search = "whistle";
@@ -624,13 +625,13 @@ describe("Map tracking", () => {
   });
 
   it("keeps a wrapped selection through Continue, clears a tombstone and starts a new visit on the story", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
     const flight = model.state.flight!;
     const progress = model.state.progress[1];
     const side = flightWorldContext(flight).worldSide!;
-    const site = landmarkSites(1)[0]!;
+    const site = landmarkSites({}, 1)[0]!;
     flight.player = { x: site.x - side + 8000, y: site.y };
     exploreAround(progress, [site]);
     expect(model.toggleMapTracking(mapPlace(model, site.id))).toBe(true);
@@ -837,7 +838,7 @@ describe("Map tracking", () => {
     progress.stations.push(chartStation.id, pickup.id);
     exploreAround(progress, [chartStation, pickup]);
     flight.player = { x: chartStation.x, y: chartStation.y };
-    progress.unsoldCharts = [landmarkSites(1)[0]!.id];
+    progress.unsoldCharts = [landmarkSites({}, 1)[0]!.id];
     model.state.tasks[1] = { ...delivery(salvagers), carrying: false, station: pickup.id };
     const place = mapPlace(model, chartStation.id);
     expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
@@ -901,7 +902,7 @@ describe("Map tracking", () => {
   });
 
   it("restores an older location pin without inferring a quest from the saved objective", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
     const progress = model.state.progress[1];
@@ -932,7 +933,7 @@ describe("Map tracking", () => {
       { id: "job:1:delivery", kind: "quest" },
       { id: "charts:1", kind: "quest", station: "station:0,0" },
     ] as const;
-    const launched = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const launched = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     launched.state.prologueSeen = true;
     launched.startGalaxy(1);
     const save = JSON.parse(launched.save());
@@ -959,7 +960,7 @@ describe("Map tracking", () => {
   });
 
   it("pins a known station without offering its project as a quest", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const flight = createFlight(CONTENT, 4, 7, { known: [] });
     Object.assign(model.state, { flight, mode: "space", selectedGalaxy: 4 });
     const progress = model.state.progress[4];

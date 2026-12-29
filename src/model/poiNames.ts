@@ -6,6 +6,7 @@ import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { landmarkById, landmarkLabel } from "./landmarks.ts";
 import { HUB_STATION, stationDisplayName } from "./stations/index.ts";
+import type { LayoutContext } from "./world/index.ts";
 
 const outpostNames: Readonly<Partial<Record<string, string>>> = {
   growers: "Growers' Outpost",
@@ -22,6 +23,7 @@ const placeLabelKeys: Readonly<Partial<Record<GalaxyNumber, readonly LabelKey[]>
 /** Resolve a named POI independently of discovery, positioning and conversation speakers. */
 export function canonicalPoiName(
   content: Pick<GameContent, "labels">,
+  layout: LayoutContext,
   galaxy: GalaxyNumber,
   id: string,
 ): string | undefined {
@@ -39,7 +41,7 @@ export function canonicalPoiName(
     }
   }
   if (id.startsWith("landmark:")) {
-    const site = landmarkById(galaxy, id);
+    const site = landmarkById(layout, galaxy, id);
     return site ? landmarkLabel((key) => content.labels[key], site) : undefined;
   }
   if (galaxy === 1 && Object.hasOwn(outpostNames, id)) {

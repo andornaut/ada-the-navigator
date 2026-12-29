@@ -15,6 +15,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { helpLostShips } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { damageEnemy } from "./ai/index.ts";
@@ -52,10 +53,8 @@ import { flightWorldContext, worldDelta, worldDistance, worldPoint } from "./wor
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 function launch(seed?: number, seen: readonly string[] = []): GameModel {
-  const model = new GameModel(
-    CONTENT,
-    seed === undefined ? supportEntropy : () => seed,
-    SAVE_RESTORE,
+  const model = onFixedLayouts(
+    new GameModel(CONTENT, seed === undefined ? supportEntropy : () => seed, SAVE_RESTORE),
   );
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   for (const progress of Object.values(model.state.progress)) {
@@ -507,7 +506,7 @@ describe("mounted Andromeda chapter", () => {
   it("answers at a real settlement before the parts are due without creating a quest", () => {
     const model = launch();
     const flight = model.state.flight!;
-    const settlement = nearestSettlement(ECONOMY, flight.player);
+    const settlement = nearestSettlement({}, ECONOMY, flight.player);
     flight.player = { x: settlement.x, y: settlement.y };
     model.step(0.001, idle);
     const progress = model.state.progress[5];

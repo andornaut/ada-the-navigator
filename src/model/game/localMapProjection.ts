@@ -200,7 +200,9 @@ function mapAreaPlaces(
         identified: context.scannedSite(site.id) || seen(site.id),
         ...sensed(site.id),
         kind: "landmark",
-        label: canonicalPoiName(context.content, f.galaxy, site.id) ?? context.label(site.name),
+        label:
+          canonicalPoiName(context.content, flightStationContext(f), f.galaxy, site.id) ??
+          context.label(site.name),
         symbol: site.kind,
         x: site.x,
         y: site.y,
@@ -347,7 +349,7 @@ function mapPinnedStation(context: LocalMapContext, f: FlightState): RevealedMap
 
 /** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
 export function projectLocalMap(context: LocalMapContext, f: FlightState) {
-  const landmarks = landmarkSites(f.galaxy);
+  const landmarks = landmarkSites(flightStationContext(f), f.galaxy);
   const revealed = context.revealedPlaces(f);
   const pinnedStation = mapPinnedStation(context, f);
   const labels = new Map(context.destinations().map(({ id, label }) => [id, label]));
@@ -371,7 +373,11 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       if (kind === "station" && id === objective) {
         return context.keeperStationName(f.galaxy, id);
       }
-      return labels.get(id) ?? canonicalPoiName(context.content, f.galaxy, id) ?? id;
+      return (
+        labels.get(id) ??
+        canonicalPoiName(context.content, flightStationContext(f), f.galaxy, id) ??
+        id
+      );
     },
     landmarks: {
       charted: landmarks
@@ -379,7 +385,9 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         .map((site) => ({
           id: site.id,
           kind: site.kind,
-          label: canonicalPoiName(context.content, f.galaxy, site.id) ?? context.label(site.name),
+          label:
+            canonicalPoiName(context.content, flightStationContext(f), f.galaxy, site.id) ??
+            context.label(site.name),
           x: site.x,
           y: site.y,
         })),

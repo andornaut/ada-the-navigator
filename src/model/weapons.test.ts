@@ -10,6 +10,7 @@ import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { beginArrivalGrace, ensureDestination, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -20,7 +21,7 @@ import { collectWeapon, lowAmmo, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   model.state.flight!.objects = [];
   endArrivalGrace(model.state.flight!);

@@ -95,6 +95,7 @@ import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../
 import { rotate } from "../../lib/index.ts";
 import {
   type AchievementEvent,
+  achievementTotals,
   achievementUnlockedPercent,
   type AchievementView,
   achievementViews,
@@ -197,6 +198,7 @@ import {
   teleport as teleportFlight,
   undockFlight,
 } from "../flight/index.ts";
+import { drawGalaxyGeographies, layoutContext } from "../galaxyGeography.ts";
 import { acknowledgeHostileStationIdentification } from "../hostileStations/index.ts";
 import { materializeGeneratedHostileStations } from "../hostileStations/materialization/index.ts";
 import { type IndicatorTarget, objectiveDestination, questItemDestination } from "../indicators.ts";
@@ -299,7 +301,6 @@ import { advanceStationRestock, type StationServices } from "../stations/commerc
 import {
   flightStationContext,
   HUB_STATION,
-  stationById,
   type StationSite,
   worldStationById,
   worldStationsNear,
@@ -3642,7 +3643,12 @@ export class GameModel {
     ];
   }
   private canonicalPoiName(galaxy: GalaxyNumber, id: string): string | undefined {
-    return canonicalPoiName(this.content, galaxy, id);
+    return canonicalPoiName(
+      this.content,
+      layoutContext(this.state.progress[galaxy].geography),
+      galaxy,
+      id,
+    );
   }
   private destinationLabel(id: string): string {
     return (
@@ -3789,7 +3795,7 @@ export class GameModel {
     targetId: string,
     source: ScanOutcome["source"],
     completions: readonly ScanCompletion[],
-    site = landmarkById(flight.galaxy, targetId),
+    site = landmarkById(flightWorldContext(flight), flight.galaxy, targetId),
     leadStation?: string,
     wreckRecovered?: true,
     chartAcquired?: true,
@@ -4253,7 +4259,15 @@ export class GameModel {
     this.endChartTrack(galaxy);
     const amount = chartsPrice(galaxy, charts);
     this.state.economy.stardust += amount;
-    return { amount, line: chartSaleLine((key) => this.label(key), galaxy, charts) };
+    return {
+      amount,
+      line: chartSaleLine(
+        (key) => this.label(key),
+        layoutContext(progress.geography),
+        galaxy,
+        charts,
+      ),
+    };
   }
   /** Removes a landmark from its galaxy's unsold charts. */
   private withdrawChart(galaxy: GalaxyNumber, id: string): void {
@@ -4720,6 +4734,7 @@ export class GameModel {
       },
       this.current,
     );
+    drawGalaxyGeographies(this.entropy, this.state.progress);
     this.previousSeed = flightEncounterSeed(flight);
     beginArrivalGrace(this.content, flight);
     this.state.flight = flight;
@@ -6706,7 +6721,12 @@ export class GameModel {
     const f = this.state.flight;
     return f && f.galaxy === this.state.selectedGalaxy
       ? stationSite(f, job.station)
-      : stationById(ECONOMY, this.state.selectedGalaxy, job.station);
+      : worldStationById(
+          layoutContext(this.current.geography),
+          ECONOMY,
+          this.state.selectedGalaxy,
+          job.station,
+        );
   }
   private placeLabel(id: string): string {
     return this.questPlaceLabelIn(this.state.selectedGalaxy, id);
@@ -8799,7 +8819,7 @@ export class GameModel {
   }
   /** The Achievements card's entries, in Gameplay's table order. */
   get achievements(): readonly AchievementView[] {
-    return achievementViews(this.state.achievements);
+    return achievementViews(achievementTotals(this.state.progress), this.state.achievements);
   }
   /**
    * Galaxy selection, the ship on the farthest unlocked position on the route; after an unlock,

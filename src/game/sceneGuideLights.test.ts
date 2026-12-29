@@ -168,7 +168,7 @@ describe("project guide lights", () => {
   });
 
   it("uses the ordinary slot art until a story beacon occupies it, and gates its spare on repair and funding", () => {
-    const slot = guideBeaconSlots({ x: 0, y: 0 }, 12000)[0]!;
+    const slot = guideBeaconSlots({}, { x: 0, y: 0 }, 12000)[0]!;
     const f = fixture(5, slot.point);
     expect(f.run()).toContain(`guide:${slot.id}`);
     expect(calls.sprite).toHaveBeenCalledWith(
@@ -254,7 +254,7 @@ describe("project guide lights", () => {
   it.each(["hamlet", "lamphouse"])(
     "places the rack at the retained %s settlement rather than Pip",
     (variant) => {
-      const chosen = settlementsNear(ECONOMY, 75_000, { x: 0, y: 0 }).find(
+      const chosen = settlementsNear({}, ECONOMY, 75_000, { x: 0, y: 0 }).find(
         (site) => andromedaSettlementVariant(site.id) === variant,
       )!;
       expect(chosen).toBeDefined();

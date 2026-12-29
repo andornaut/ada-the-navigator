@@ -22,6 +22,7 @@ import {
   saves,
 } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 
 /** Test support: admit the saved required encounter, then disable its actual noncombat-fixture guard. */
@@ -50,7 +51,7 @@ function storage(raw?: string) {
   return { port, store: saveStore(port, SAVE_KEYS, SAVE_FORMAT), values };
 }
 function pendingOffer(): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   Object.assign(model.state.progress[1], {
     holodisk: true,
@@ -80,13 +81,13 @@ describe("canonical Ada save storage", () => {
   it("authorizes a galaxy reset only for a save that has flown, with campaign support", async () => {
     const { port, values } = storage();
     const store = createAdaSaves(port, undefined, { lock: async (operation) => operation() });
-    const fresh = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const fresh = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
 
     expect(await store.readCampaign()).toBeNull();
     values.set(SAVE_KEYS.save, fresh.save());
     expect(await store.readCampaign()).toBeNull();
 
-    const played = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const played = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     played.startGalaxy(1);
     values.set(SAVE_KEYS.save, played.save());
     expect((await store.readCampaign())?.save).toEqual(played.saveDocument());
@@ -103,7 +104,7 @@ describe("canonical Ada save storage", () => {
   it("keeps the existing key, schema and exact effective flight snapshot at the start screen", async () => {
     const boundary = storage();
     expect((await boundary.store.load()).status).toBe("new");
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const before = model.save();
     const waiting = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, before);
@@ -142,7 +143,7 @@ describe("canonical Ada save storage", () => {
   });
 
   it("retains the post-depletion continuation and the flight loadout pulled into the snapshot", async () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     collectWeapon("multiLaser", model.state.flight!);
     model.state.flight!.ammo.multiLaser = 7;
@@ -208,7 +209,7 @@ describe("canonical Ada save storage", () => {
       expect(loaded.status).toBe("newer");
       expect(
         await boundary.store.save(
-          new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument(),
+          onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)).saveDocument(),
         ),
       ).toMatchObject({
         status: "unavailable",
@@ -237,7 +238,7 @@ describe("canonical Ada save storage", () => {
 
   it("reports quota failures and retries with the latest complete game snapshot", async () => {
     const boundary = storage();
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     await boundary.store.save(model.saveDocument());
     const saved = boundary.values.get(SAVE_KEYS.save);
     model.startGalaxy(1);
@@ -261,7 +262,7 @@ describe("canonical Ada save storage", () => {
     const calls = boundary.port.write.mock.calls.length;
     expect(
       await boundary.store.save(
-        new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument(),
+        onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)).saveDocument(),
       ),
     ).toMatchObject({
       status: "unavailable",
@@ -286,7 +287,7 @@ describe("canonical Ada save storage", () => {
     expect(boundary.port.write).not.toHaveBeenCalled();
     expect(
       await boundary.store.save(
-        new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument(),
+        onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)).saveDocument(),
       ),
     ).toEqual({
       reason: "game crashed",
@@ -301,7 +302,7 @@ describe("canonical Ada save storage", () => {
     await boundary.store.load();
     expect(
       await boundary.store.save(
-        new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument(),
+        onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)).saveDocument(),
       ),
     ).toEqual({
       reason: "",
@@ -321,15 +322,18 @@ describe("canonical Ada save storage", () => {
     const store = saveStore(localSaveStorage(), SAVE_KEYS, SAVE_FORMAT);
     expect((await store.load()).status).toBe("unavailable");
     expect(
-      (await store.save(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument()))
-        .status,
+      (
+        await store.save(
+          onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)).saveDocument(),
+        )
+      ).status,
     ).toBe("unavailable");
   });
 
   it("the page-session store preserves its last browser save after the crash fence", async () => {
     const values = new Map<string, string>();
     vi.stubGlobal("localStorage", failingLocalStorage({}, values));
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     expect(await saves.save(model.saveDocument())).toEqual({ status: "saved" });
     const before = [...values];
     saves.blockWrites("game crashed");

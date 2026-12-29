@@ -5,6 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { fromScreen } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
 import { enemyStardust } from "./drops.ts";
@@ -14,7 +15,6 @@ import {
   populateFlight,
   spawnPlannedHostileStation,
 } from "./flight/index.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites, stationPopulationObjects } from "./hostileStations/index.ts";
@@ -47,7 +47,7 @@ function atCandidate() {
   ).find((candidate) => {
     if (
       worldStationsNear(flightStationContext(flight), ECONOMY, 5, protection, candidate).length ||
-      settlementsNear(ECONOMY, protection, candidate).length
+      settlementsNear({}, ECONOMY, protection, candidate).length
     ) {
       return false;
     }
@@ -161,7 +161,7 @@ it("leaves world generation and station scheduling paused under an existing card
 it("does not claim Phantom space before its required chapter state is initialized", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const progress = model.state.progress[6];
-  progress.geography = freshGalaxyGeography(173);
+  progress.geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, 6, 173, model.state.economy, 197);
   const site = hostileStationSites(
     { ...flightWorldContext(flight), galaxy: 6, geographySeed: 173 },

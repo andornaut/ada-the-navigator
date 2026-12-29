@@ -13,8 +13,8 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import type { Weapon } from "../data/types.ts";
 import { isHostileStationSiteId } from "../model/hostileStations/index.ts";
-import { isLandmark } from "../model/index.ts";
-import { namesLayoutStation } from "../model/stations/index.ts";
+import { namesLandmark } from "../model/index.ts";
+import { namesStationCell } from "../model/stations/index.ts";
 
 function strings(value: unknown): boolean {
   return Array.isArray(value) && Array.from(value).every((v) => typeof v === "string");
@@ -65,7 +65,7 @@ export function achievementState(value: unknown): boolean {
             Number.isInteger(percent) &&
             Number(percent) <= 100,
         ))) &&
-    // A lifetime count keeps each station Ada docked at, also one that no longer stands.
+    // A lifetime count keeps each station Ada docked at, whatever layout it stood in.
     (value.dockedStations === undefined ||
       (isRecord(value.dockedStations) &&
         Object.entries(value.dockedStations).every(([key, ids]) => {
@@ -74,7 +74,7 @@ export function achievementState(value: unknown): boolean {
             galaxy !== undefined &&
             Array.isArray(ids) &&
             new Set(ids).size === ids.length &&
-            ids.every((id) => typeof id === "string" && namesLayoutStation(ECONOMY, galaxy, id))
+            ids.every((id) => typeof id === "string" && namesStationCell(ECONOMY, galaxy, id))
           );
         }))) &&
     (value.hostileStationsDefeated === undefined ||
@@ -131,7 +131,7 @@ export function achievementState(value: unknown): boolean {
             galaxy !== undefined &&
             Array.isArray(ids) &&
             new Set(ids).size === ids.length &&
-            ids.every((id) => typeof id === "string" && isLandmark(galaxy, id))
+            ids.every((id) => typeof id === "string" && namesLandmark(galaxy, id))
           );
         }))) &&
     isRecord(value.charted) &&

@@ -2,6 +2,7 @@ import type { EconomyCatalog } from "../../data/economy.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { cellUnit } from "../../lib/index.ts";
+import { layoutCache } from "../layoutCache.ts";
 import { retainedLandmarkSites } from "../retainedLandmarks.ts";
 import {
   periodicWorldGrid,
@@ -15,6 +16,7 @@ import {
   seededStationInCell,
   stationDistance,
   stationId,
+  stationRoll,
   type StationSite,
 } from "./primary/index.ts";
 
@@ -48,7 +50,7 @@ interface Occupancy {
 
 // Occupancy depends on the catalog, world side, galaxy, seed and whether a clear rule applies; a
 // clear rule is itself a function of the others.
-const occupancies = new WeakMap<EconomyCatalog, Map<string, Occupancy>>();
+const occupancies = new WeakMap<EconomyCatalog, ReturnType<typeof layoutCache<Occupancy>>>();
 
 /** Seeded angles tried around the flight start for the starter station. */
 const STARTER_SPOKES = 16;
@@ -73,7 +75,7 @@ export function starterStation(
   const cell = worldCellAt(periodicWorldGrid(context, catalog.station.cellSize), CENTER);
   const turn = cellUnit(seed ^ 0x5a17, cell.x, cell.y);
   const reach = min + (max - min) * cellUnit(seed ^ 0x2c3d, cell.x, cell.y);
-  const landmarks = retainedLandmarkSites(galaxy);
+  const landmarks = retainedLandmarkSites(context, galaxy);
   for (const distance of [reach, min, (min + max) / 2]) {
     for (let spoke = 0; spoke < STARTER_SPOKES; spoke++) {
       const angle = 2 * Math.PI * (turn + spoke / STARTER_SPOKES);
@@ -102,7 +104,7 @@ function landmarkCells(
   const spacing = catalog.station.density.landmarkSpacing;
   const grid = periodicWorldGrid(context, catalog.station.cellSize);
   const skipped = new Set<string>();
-  for (const landmark of retainedLandmarkSites(galaxy)) {
+  for (const landmark of retainedLandmarkSites(context, galaxy)) {
     for (const cell of worldCellsNear(grid, spacing, landmark)) {
       const site = seededStationInCell(context, catalog, seed, cell);
       if (site && stationDistance(context, site, landmark) < spacing) {
@@ -167,7 +169,7 @@ function outerChance(
   const thresholds: number[] = [];
   let standing = (fixed[galaxy] ?? 0) + cells.nearStart.size;
   for (const { cell, r } of weighedCells(world, catalog, seed, cells)) {
-    const roll = cellUnit(seed, cell.x, cell.y);
+    const roll = stationRoll(world, seed, cell);
     if (r > chartingRadius) {
       thresholds.push(roll / stationWeight(catalog, r));
     } else if (roll < innerChance * cells.innerShare) {
@@ -259,21 +261,18 @@ export function densityStationContext(
   seed: number,
 ): PrimaryStationContext {
   const full: PrimaryStationContext = {
+    ...(context.layoutSeed === undefined ? {} : { layoutSeed: context.layoutSeed }),
     ...(context.worldSide === undefined ? {} : { worldSide: context.worldSide }),
     ...(context.primaryStationClear ? { primaryStationClear: context.primaryStationClear } : {}),
   };
   let byKey = occupancies.get(catalog);
   if (!byKey) {
-    byKey = new Map();
+    byKey = layoutCache();
     occupancies.set(catalog, byKey);
   }
   const clear = full.primaryStationClear ? "clear" : "open";
   const key = `${full.worldSide ?? "unbounded"}:${galaxy}:${seed}:${clear}`;
-  let occupancy = byKey.get(key);
-  if (!occupancy) {
-    occupancy = stationOccupancy(full, catalog, galaxy, seed);
-    byKey.set(key, occupancy);
-  }
+  const occupancy = byKey(key, () => stationOccupancy(full, catalog, galaxy, seed));
   const { innerShare, nearStart, outerChance, skipped, starter } = occupancy;
   const grid = periodicWorldGrid(full, catalog.station.cellSize);
   return {

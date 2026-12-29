@@ -6,7 +6,7 @@ import {
   type StationSite,
   worldStationsNear,
 } from "../../stations/index.ts";
-import { worldDistance } from "../../world/index.ts";
+import { type LayoutContext, worldDistance } from "../../world/index.ts";
 export { settlementById, settlementsNear } from "../../stations/index.ts";
 
 function nearest(
@@ -49,6 +49,15 @@ export function worldNearestSettlerStation(
 }
 
 /** The closest separate settlement outpost, measured from the accepted trip's station. */
-export function nearestSettlement(catalog: EconomyCatalog, point: Vec): StationSite {
-  return nearest({}, catalog, (radius, from) => settlementsNear(catalog, radius, from), point);
+export function nearestSettlement(
+  layout: LayoutContext,
+  catalog: EconomyCatalog,
+  point: Vec,
+): StationSite {
+  return nearest(
+    {},
+    catalog,
+    (radius, from) => settlementsNear(layout, catalog, radius, from),
+    point,
+  );
 }

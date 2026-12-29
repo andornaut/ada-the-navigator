@@ -15,7 +15,13 @@ import type {
   HeldActivity,
   JobTarget,
 } from "./types.ts";
-import { type WorldContext, worldDelta, worldDistance, wrapPoint } from "./world/index.ts";
+import {
+  type LayoutContext,
+  type WorldContext,
+  worldDelta,
+  worldDistance,
+  wrapPoint,
+} from "./world/index.ts";
 
 // Repeatable activities (gameplay/quests.md "Repeatable activities"): once a galaxy's chapter is
 // complete, its story places offer its activity through Talk. An accepted activity takes the
@@ -254,7 +260,7 @@ function courierAtStart(
   };
 }
 
-function validCourier(value: Record<string, unknown>): boolean {
+function validCourier(layout: LayoutContext, value: Record<string, unknown>): boolean {
   if (!value.courier || typeof value.courier !== "object" || Array.isArray(value.courier)) {
     return false;
   }
@@ -277,7 +283,7 @@ function validCourier(value: Record<string, unknown>): boolean {
   }
   const start = value.start as Vec;
   const target = value.target as JobTarget;
-  const settlement = settlementById(ECONOMY, target.id);
+  const settlement = settlementById(layout, ECONOMY, target.id);
   if (!settlement) {
     return false;
   }
@@ -306,7 +312,11 @@ function validActivityReward(
 }
 
 /** Whether a saved activity is the galaxy's, offered by one of its places, with a final reward. */
-export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknown>): boolean {
+export function validActivity(
+  layout: LayoutContext,
+  galaxy: GalaxyNumber,
+  value: Record<string, unknown>,
+): boolean {
   const activity = ACTIVITIES[galaxy];
   return (
     activity !== undefined &&
@@ -316,7 +326,7 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
     validActivityReward(activity, value) &&
     (activity.id === "supplyRun"
       ? vector(value.target) &&
-        namesSavedStation(ECONOMY, galaxy, String((value.target as JobTarget).id))
+        namesSavedStation(layout, ECONOMY, galaxy, String((value.target as JobTarget).id))
       : activity.id === "courierRun"
         ? vector(value.target) &&
           typeof (value.target as JobTarget).id === "string" &&
@@ -340,7 +350,7 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
       : value.lit === undefined) &&
     (value.cleanRun === undefined ||
       (activity.id === "threadNeedle" && typeof value.cleanRun === "boolean")) &&
-    (activity.id === "courierRun" ? validCourier(value) : value.courier === undefined)
+    (activity.id === "courierRun" ? validCourier(layout, value) : value.courier === undefined)
   );
 }
 

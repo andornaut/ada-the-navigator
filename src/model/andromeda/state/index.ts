@@ -4,6 +4,7 @@ import { ANDROMEDA_LOST_SHIPS } from "../../../data/andromeda.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
 import { namesSavedStation, settlementById } from "../../stations/index.ts";
+import type { LayoutContext } from "../../world/index.ts";
 
 export const PATH_HALF_WIDTH = 100;
 export const FIRST_RELEASE = 3;
@@ -44,7 +45,10 @@ export interface AndromedaProgress {
 }
 
 /** Only real seeded destination ids enter saved story targets. */
-export function validAndromedaProgress(value: unknown): value is AndromedaProgress {
+export function validAndromedaProgress(
+  layout: LayoutContext,
+  value: unknown,
+): value is AndromedaProgress {
   if (!isRecord(value)) {
     return false;
   }
@@ -66,9 +70,11 @@ export function validAndromedaProgress(value: unknown): value is AndromedaProgre
         state.courierAmbush.station === state.station &&
         state.courierAmbush.settlement === state.settlement)) &&
     (state.station === undefined ||
-      (typeof state.station === "string" && namesSavedStation(ECONOMY, 5, state.station))) &&
+      (typeof state.station === "string" &&
+        namesSavedStation(layout, ECONOMY, 5, state.station))) &&
     (state.settlement === undefined ||
-      (typeof state.settlement === "string" && settlementById(ECONOMY, state.settlement) !== null))
+      (typeof state.settlement === "string" &&
+        settlementById(layout, ECONOMY, state.settlement) !== null))
   );
 }
 

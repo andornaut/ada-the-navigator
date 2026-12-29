@@ -6,6 +6,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { asLaterFlight } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch } from "../testing/launch.ts";
 import { worldParts } from "./convex.ts";
 import { enemyHull } from "./enemyBody.ts";
@@ -68,7 +69,7 @@ function revealSounder(
   afterFreed?: (model: GameModel) => void,
 ) {
   const seeds = [173, 301];
-  let model = new GameModel(CONTENT, () => seeds.shift()!, SAVE_RESTORE);
+  let model = onFixedLayouts(new GameModel(CONTENT, () => seeds.shift()!, SAVE_RESTORE));
   model.state.unlocked = [1, 3];
   model.state.prologueSeen = true;
   model.state.progress[1].holodisk = true;

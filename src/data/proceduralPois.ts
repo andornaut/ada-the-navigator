@@ -4,6 +4,8 @@ import type { LabelKey } from "./labels.ts";
 
 /** Additional nonstory places use the survey's initial per-area density, without its credit. */
 export const PROCEDURAL_POIS = {
+  /** Points a cell of a game's own layout tries before it holds no site. */
+  attempts: 16,
   cellSize: ECONOMY.station.cellSize,
   density: LANDMARK_TUNING.retained.count / (Math.PI * LANDMARK_TUNING.retained.radius ** 2),
   kinds: LANDMARK_KINDS,
@@ -19,6 +21,8 @@ export const PROCEDURAL_POIS = {
     { kind: "salvage", weight: 0.7 },
     { kind: "job", weight: 0.3 },
   ],
+  /** Sites in one galaxy's own layout, drawn from its seed, both ends included. */
+  perGalaxy: { max: 210, min: 160 },
   placeClearance: LANDMARK_TUNING.placeClearance,
   /** Apart from one another and from landmarks. */
   spacing: 3000,

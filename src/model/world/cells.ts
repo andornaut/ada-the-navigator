@@ -4,7 +4,13 @@ import type { Vec } from "../../data/types.ts";
 import { canonicalCell, wrapCoordinate, wrapPoint } from "./geometry.ts";
 
 /** Absence explicitly preserves a legacy flight's unbounded placement grids. */
-export interface WorldCellContext {
+/** Which layout a galaxy's stations, landmarks and unnamed sites follow. */
+export interface LayoutContext {
+  /** The game's own layout seed; absent, the galaxy's fixed seeds place everything. */
+  readonly layoutSeed?: number;
+}
+
+export interface WorldCellContext extends LayoutContext {
   readonly worldSide?: number;
 }
 

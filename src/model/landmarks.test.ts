@@ -22,7 +22,7 @@ const label = (key: string) => CONTENT.labels[labelKey(key)];
 describe("landmark identity labels", () => {
   it("leaves every retained landmark's exact label key and display unchanged", () => {
     for (const galaxy of LANDMARK_GALAXIES) {
-      for (const site of retainedLandmarkSites(galaxy)) {
+      for (const site of retainedLandmarkSites({}, galaxy)) {
         expect(site.nameWords).toBeUndefined();
         expect(landmarkLabel(label, site)).toBe(label(site.name));
         expect(landmarkLabel(label, site)).not.toBe("");
@@ -31,26 +31,26 @@ describe("landmark identity labels", () => {
   });
 
   it("names every generated site by its base name and one word, with no authored override", () => {
-    const wreck = landmarkSites(3).find(({ id }) => id === "landmark:3:79")!;
+    const wreck = landmarkSites({}, 3).find(({ id }) => id === "landmark:3:79")!;
     expect(wreck.nameWords).toBeDefined();
     expect(landmarkLabel(label, wreck)).toBe(`${label(wreck.name)} ${wreck.nameWords}`);
     // The permanent indices end at 79.
-    expect(landmarkById(3, "landmark:3:116")).toBeUndefined();
-    const retained = retainedLandmarkSites(3).find(({ name }) => name === "landmark3Wreck1")!;
+    expect(landmarkById({}, 3, "landmark:3:116")).toBeUndefined();
+    const retained = retainedLandmarkSites({}, 3).find(({ name }) => name === "landmark3Wreck1")!;
     expect(landmarkLabel(label, retained)).toBe("Sunken Skimmer");
   });
 
   it.each([1, 3, 6] as const)(
     "gives galaxy %i's new landmarks the nth word among those sharing a base name",
     (galaxy) => {
-      const added = landmarkSites(galaxy).slice(12);
+      const added = landmarkSites({}, galaxy).slice(12);
       const seen = new Map<string, number>();
       for (const site of added) {
         const rank = seen.get(site.name) ?? 0;
         seen.set(site.name, rank + 1);
         expect(site.nameWords).toBe(LANDMARK_WORDS[rank]);
       }
-      const labels = landmarkSites(galaxy).map((site) => landmarkLabel(label, site));
+      const labels = landmarkSites({}, galaxy).map((site) => landmarkLabel(label, site));
       expect(new Set(labels).size).toBe(labels.length);
       // Every group stays within the list, so no label needs the fallback.
       expect(Math.max(...seen.values())).toBeLessThanOrEqual(LANDMARK_WORDS.length);
@@ -112,7 +112,7 @@ describe("a flight's landmark sites", () => {
 
   it("are read again when a destination loads, moves or unloads", () => {
     const flight = launch();
-    const retained = new Set(retainedLandmarkSites(3).map(({ id }) => id));
+    const retained = new Set(retainedLandmarkSites({}, 3).map(({ id }) => id));
     const sites = flightLandmarkSites(flight);
     const [first, second] = sites.filter(({ id }) => !retained.has(id));
     const ids = () => flightLandmarkSites(flight).map(({ id }) => id);
@@ -137,7 +137,7 @@ describe("a flight's landmark sites", () => {
 
   it("keep every retained landmark beside a destination", () => {
     const flight = launch();
-    const [kept] = retainedLandmarkSites(3);
+    const [kept] = retainedLandmarkSites({}, 3);
     flight.objects.push({
       hp: 1,
       id: "test:destination",

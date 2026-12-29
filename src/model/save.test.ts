@@ -6,6 +6,7 @@ import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { CHART_SALE_REMINDER_SECONDS } from "../data/jobs.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, stepDebris, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
@@ -24,7 +25,7 @@ import { shipTuning } from "./upgrades.ts";
 
 describe("save boundary", () => {
   it("roundtrips real initial and launched states without sharing mutable references", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     expect(restoreSave(model.save())).toEqual(model.state);
     model.startGalaxy(1);
     const restored = restoreSave(model.save());
@@ -32,7 +33,7 @@ describe("save boundary", () => {
     expect(restored?.flight).not.toBe(model.state.flight);
   });
   it("roundtrips the canonical periodic chart and rejects a different side length", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const original = model.saveDocument();
     expect(original.version).toBe(SAVE_VERSION);
@@ -42,7 +43,7 @@ describe("save boundary", () => {
     expect(restoreSave(original)).toBeNull();
   });
   it.each([null, 12.5])("continues an ambient encounter with its first-fire deadline %s", (at) => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const flight = model.state.flight!;
     const pack = ambientPackId("0,0#9");
@@ -81,7 +82,7 @@ describe("save boundary", () => {
   });
 
   it("rejects truncated, corrupt and unsupported data without throwing", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     for (const change of [
       // Whole-state validation accepts only the current save schema.
@@ -120,7 +121,7 @@ describe("save boundary", () => {
       ...["levels", "ammo"].map((key) => ["flight", key]),
     ].map((path) => [path.join("."), path] as const),
   )("rejects a save without %s", (_, path) => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const saved = JSON.parse(model.save()) as Record<string, unknown>;
     expect(restoreSave(saved)).not.toBeNull();
@@ -131,7 +132,7 @@ describe("save boundary", () => {
     expect(restoreSave(saved)).toBeNull();
   });
   it("preserves level-five weapons and equipment in the flight and stored loadout", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     model.state.economy.levels.weapons.laser = 5;
     model.state.flight!.levels.weapons.laser = 5;
@@ -159,7 +160,7 @@ describe("save boundary", () => {
   });
 
   it("rejects a flight's single ammunition count", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const saved = JSON.parse(model.save()) as { flight: Record<string, unknown> };
     saved.flight.ammo = 7;
@@ -168,7 +169,7 @@ describe("save boundary", () => {
 });
 
 function combatSnapshot() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   if (!model.state.flight) {
     throw new Error("Expected launched flight");
@@ -662,7 +663,7 @@ describe("enemy orientation save boundary", () => {
 
 describe("asteroid save boundary", () => {
   it("keeps an Art rock and rejects a rock shape outside Art's catalog", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const saved = JSON.parse(model.save()) as GameState;
     const base = saved.flight!.objects;
@@ -684,7 +685,7 @@ describe("asteroid save boundary", () => {
   });
 
   it("keeps whale debris stone shapes and ore field rocks, rejecting misplaced ones", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const saved = JSON.parse(model.save()) as GameState;
     const base = saved.flight!.objects;
@@ -721,7 +722,7 @@ describe("asteroid save boundary", () => {
   });
 
   it("keeps a story scene and a replay scene, rejecting unknown ones", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     const saved = JSON.parse(model.save()) as GameState;
     saved.flight!.storyScene = { at: 3, id: "blocked", lineDue: false };
@@ -873,7 +874,7 @@ describe("current generation save boundary", () => {
 
 describe("delivery save boundary", () => {
   it("rejects a held delivery or board offer to a story place that takes none", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [1, 2, 3];
     model.startGalaxy(3);
     model.state.dialogue = null;
@@ -959,7 +960,7 @@ describe("bounded retreat save state", () => {
 
 describe("optional saved fields", () => {
   const launched = (): GameState => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.startGalaxy(1);
     return model.saveDocument();
   };
@@ -967,7 +968,7 @@ describe("optional saved fields", () => {
   const progress = (galaxy: 1 | 2, fields: object) => (save: GameState) =>
     Object.assign(save.progress[galaxy], fields);
   const station = stationsNear(ECONOMY, 1, 40_000, { x: 0, y: 0 })[0]!.id;
-  const landmark = landmarkSites(1)[0]!.id;
+  const landmark = landmarkSites({}, 1)[0]!.id;
   const charts = { charted: [landmark], unsoldCharts: [landmark] };
 
   // Wrongly rejecting a valid field resets the campaign, so each keeps a round trip.

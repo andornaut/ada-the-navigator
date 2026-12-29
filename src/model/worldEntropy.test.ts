@@ -22,20 +22,20 @@ it("constructs and restores an unvisited home save without drawing geography or 
   }
 });
 
-it("draws separate geography and enemy identities only on first entry and retains geography on reentry", () => {
+it("draws all geography on the first flight and an enemy identity on each", () => {
   const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const random = vi.spyOn(crypto, "getRandomValues");
   random.mockClear();
   try {
     game.startGalaxy(1);
     const first = game.state.flight!;
-    expect(random).toHaveBeenCalledTimes(2);
+    expect(random).toHaveBeenCalledTimes(7);
     expect(first.seed).toBe(game.state.progress[1].geography!.seed);
     expect(game.state.progress[1].geography!.sitePolicy).toBe("seeded");
     expect(first.encounterSeed).not.toBe(first.seed);
     game.returnHome();
     game.startGalaxy(1);
-    expect(random).toHaveBeenCalledTimes(3);
+    expect(random).toHaveBeenCalledTimes(8);
     expect(game.state.flight!.seed).toBe(first.seed);
     expect(game.state.flight!.encounterSeed).not.toBe(first.encounterSeed);
   } finally {

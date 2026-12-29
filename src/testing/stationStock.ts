@@ -6,9 +6,10 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { createUnpopulatedFlight } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/index.ts";
-import { freshGalaxyGeography, type ShopItem, stationStock } from "../model/index.ts";
+import { type ShopItem, stationStock } from "../model/index.ts";
 import { stationsNear } from "../model/stations/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography } from "./fixedLayouts.ts";
 import { supportEntropy } from "./launchSeeds.ts";
 
 /** Whether a station of the galaxy stocks Gear that `wanted` accepts, before any purchase. */
@@ -30,7 +31,7 @@ export function dockedStock(
   model.state.unlocked = [1, galaxy];
   model.state.started = true;
   model.state.mode = "space";
-  model.state.progress[galaxy].geography = freshGalaxyGeography(173);
+  model.state.progress[galaxy].geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, galaxy, 173, model.state.economy, 197);
   model.state.flight = flight;
   const site = stationsNear(ECONOMY, galaxy, 40000, flight.player).find(({ id }) =>

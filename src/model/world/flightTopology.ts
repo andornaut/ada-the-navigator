@@ -46,9 +46,26 @@ const legacy: WorldContext = Object.freeze({});
 const current: WorldContext = Object.freeze({ worldSide: CURRENT_FLIGHT_TOPOLOGY.side });
 const contexts = new WeakMap<FlightTopology, WorldContext>();
 
-/** No seed, coordinate or galaxy inference changes an existing flight's chart. */
-export function flightWorldContext(flight: Pick<FlightState, "topology">): WorldContext {
-  const topology = flight.topology;
+/** The last seeded layout's context: one flight reads its context many times a step. */
+let seeded: WorldContext = Object.freeze({});
+
+/**
+ * The flight's chart and layout. No other seed, coordinate or galaxy inference changes an existing
+ * flight's chart.
+ */
+export function flightWorldContext(
+  flight: Pick<FlightState, "layoutSeed" | "topology">,
+): WorldContext {
+  const { layoutSeed, topology } = flight;
+  if (layoutSeed !== undefined) {
+    if (!validFlightTopology(topology)) {
+      throw new RangeError("A seeded layout needs the current flight topology");
+    }
+    if (seeded.layoutSeed !== layoutSeed) {
+      seeded = Object.freeze({ layoutSeed, worldSide: topology.side });
+    }
+    return seeded;
+  }
   if (topology === undefined) {
     return legacy;
   }

@@ -38,8 +38,8 @@ function cornerMap(galaxy: GalaxyNumber) {
   const flight = model.state.flight!;
   const side = CURRENT_FLIGHT_TOPOLOGY.side;
   flight.player = { x: side / 2 - 300, y: side / 2 - 300 };
-  model.state.progress[galaxy].charted = landmarkSites(galaxy).map(({ id }) => id);
-  exploreAround(model.state.progress[galaxy], landmarkSites(galaxy));
+  model.state.progress[galaxy].charted = landmarkSites({}, galaxy).map(({ id }) => id);
+  exploreAround(model.state.progress[galaxy], landmarkSites({}, galaxy));
   return model.map!;
 }
 

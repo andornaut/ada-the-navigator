@@ -10,6 +10,7 @@ import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { ensureDestination, ensureStation } from "./flight/index.ts";
@@ -240,7 +241,7 @@ describe("community projects", () => {
 
 // A docked first flight in Sunflower with its chapter complete and Stardust to give.
 function docked(stardust: number) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   Object.assign(model.state.progress[1], { holodisk: true, questComplete: true, resolved: true });
   model.state.dialogue = null;
@@ -251,7 +252,7 @@ function docked(stardust: number) {
 }
 
 function dockedCartwheel(stardust: number) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
   Object.assign(model.state.progress[2], {
     holodisk: true,
@@ -396,7 +397,7 @@ describe("a save from before the price and pay changes", () => {
   });
 
   it("funds a project whose lower cost its donation reaches, with its thanks, reveal and Builder", () => {
-    const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const old = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     old.state.unlocked.push(3, 4, 5);
     // Below, at and above the current costs, then others funded at the previous ones.
     const donated = {
@@ -464,7 +465,7 @@ describe("donating at a station", () => {
   });
 
   it("keeps Jobs and held-task access in resolved Phantom without offering any projects", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked.push(6);
     model.startGalaxy(6);
     Object.assign(model.state.progress[6], { holodisk: true, questComplete: true, resolved: true });
@@ -678,7 +679,7 @@ describe("donating at a station", () => {
     [5, "routeExchange"],
   ] as const)("retains partial funding and one reveal on Continue in galaxy %i", (galaxy, id) => {
     const left = cost(id) - 1;
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked.push(galaxy);
     model.startGalaxy(galaxy);
     const progress = model.state.progress[galaxy];

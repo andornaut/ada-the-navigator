@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites, stationPopulationObjects } from "./hostileStations/index.ts";
@@ -18,7 +18,7 @@ import { flightWorldContext } from "./world/index.ts";
 function fixture() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const progress = model.state.progress[5];
-  progress.geography = freshGalaxyGeography(173);
+  progress.geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, 5, 173, model.state.economy, 197);
   const site = hostileStationSites(
     { ...flightWorldContext(flight), galaxy: 5, geographySeed: 173 },

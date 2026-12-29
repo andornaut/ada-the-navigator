@@ -11,16 +11,18 @@ import { ACTIVITIES, type ActivityId } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
 import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import { radarRanges } from "../data/ranges.ts";
 import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import { exploredPercent } from "./explored.ts";
+import { layoutContext } from "./galaxyGeography.ts";
 import { defeatedHostileStationSites } from "./hostileStations/index.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { campaignAllyRoster, FINALE_ALLY_IDS, optionalAlly } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
-import type { FlightState, GameState } from "./types.ts";
+import type { FlightState, GalaxyProgress, GameState } from "./types.ts";
 import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 // Achievements (gameplay/quests.md "Achievements"). They and their progress survive Restart, so
@@ -83,7 +85,7 @@ export interface AchievementState {
  */
 export interface AchievementTotals {
   readonly allies: number;
-  /** Landmarks to chart, by galaxy number 1 to 4. */
+  /** Landmarks to chart, by galaxy number. */
   readonly landmarks: Readonly<Record<number, number>>;
   readonly paints: number;
 }
@@ -98,14 +100,29 @@ const PROJECT_IDS_BY_GALAXY = new Map(
   GALAXY_NUMBERS.map((galaxy) => [galaxy, new Set(galaxyProjects(galaxy).map(({ id }) => id))]),
 );
 
-/** Each game's real roster, landmarks and paints. */
-export const ACHIEVEMENT_TOTALS: AchievementTotals = {
-  allies: FINALE_ALLY_IDS.size,
-  landmarks: Object.fromEntries(
-    GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites(galaxy).length]),
-  ),
-  paints: Object.keys(ECONOMY.paints).length,
-};
+/**
+ * The game's real roster, landmarks and paints. A galaxy without a layout yet counts the most
+ * landmarks a layout may hold, so that no earlier game's charts complete it unseen.
+ */
+export function achievementTotals(
+  progress: Readonly<Record<GalaxyNumber, Pick<GalaxyProgress, "geography">>>,
+): AchievementTotals {
+  return {
+    allies: FINALE_ALLY_IDS.size,
+    landmarks: Object.fromEntries(
+      GALAXY_NUMBERS.map((galaxy) => {
+        const { geography } = progress[galaxy];
+        return [
+          galaxy,
+          geography
+            ? landmarkSites(layoutContext(geography), galaxy).length
+            : LANDMARK_TUNING.count.own.max,
+        ];
+      }),
+    ),
+    paints: Object.keys(ECONOMY.paints).length,
+  };
+}
 
 /** What the game records as its repeatable activities, jobs and collections occur. */
 export type AchievementEvent =
@@ -335,8 +352,15 @@ export function recordCampaignAchievementFacts(
 const knownCount = (values: readonly string[], ids: ReadonlySet<string>): number =>
   new Set(values.filter((id) => ids.has(id))).size;
 
-const charted = (achievements: AchievementState, galaxy: number): number =>
-  achievements.charted[galaxy]?.length ?? 0;
+/** The landmarks of the current layout ever charted in a galaxy: an index past its total is none. */
+const charted = (
+  totals: AchievementTotals,
+  achievements: AchievementState,
+  galaxy: number,
+): number =>
+  (achievements.charted[galaxy] ?? []).filter(
+    (id) => !(Number(id.split(":")[2]) >= (totals.landmarks[galaxy] ?? 0)),
+  ).length;
 
 /** An achievement's count toward it; a need of zero means its system is not built yet. */
 export function achievementProgress(
@@ -363,13 +387,13 @@ export function achievementProgress(
       // The galaxy with the most charted, nearest to done on a tie.
       const best = galaxies.reduce((a, b) => {
         const order =
-          charted(achievements, b) - charted(achievements, a) ||
+          charted(totals, achievements, b) - charted(totals, achievements, a) ||
           (totals.landmarks[a] ?? 0) -
-            charted(achievements, a) -
-            ((totals.landmarks[b] ?? 0) - charted(achievements, b));
+            charted(totals, achievements, a) -
+            ((totals.landmarks[b] ?? 0) - charted(totals, achievements, b));
         return order > 0 ? b : a;
       });
-      return { have: charted(achievements, best), need: totals.landmarks[best] ?? 0 };
+      return { have: charted(totals, achievements, best), need: totals.landmarks[best] ?? 0 };
     }
     case "chartAll": {
       const galaxies = GALAXY_NUMBERS;
@@ -378,7 +402,7 @@ export function achievementProgress(
         : 0;
       const have = galaxies.reduce(
         (sum, galaxy) =>
-          sum + Math.min(charted(achievements, galaxy), totals.landmarks[galaxy] ?? 0),
+          sum + Math.min(charted(totals, achievements, galaxy), totals.landmarks[galaxy] ?? 0),
         0,
       );
       return { have, need };
@@ -462,10 +486,13 @@ export function achievementProgress(
   }
 }
 
-export function achievementViews(state: Readonly<AchievementState>): readonly AchievementView[] {
+export function achievementViews(
+  totals: AchievementTotals,
+  state: Readonly<AchievementState>,
+): readonly AchievementView[] {
   return ACHIEVEMENTS.map(({ condition, counted, goal, id, name }) => {
     const unlocked = state.unlocked.includes(id);
-    const progress = achievementProgress(ACHIEVEMENT_TOTALS, goal, state);
+    const progress = achievementProgress(totals, goal, state);
     return {
       condition,
       id,
@@ -506,7 +533,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
     // Any one galaxy fully charted, not only the one the card counts.
     holds: ({ achievements, totals }) =>
       Object.entries(totals.landmarks).some(
-        ([galaxy, total]) => total > 0 && charted(achievements, Number(galaxy)) >= total,
+        ([galaxy, total]) => total > 0 && charted(totals, achievements, Number(galaxy)) >= total,
       ),
     scopes: ["game"],
   },
@@ -569,5 +596,5 @@ export function reconcileCampaignAchievements(
   const { achievements, economy, progress, stationRestock } = game;
   const { places } = radarRanges((flight ?? economy).levels.radar);
   recordSavedAchievementFacts(places, achievements, progress, stationRestock, flight);
-  unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, achievements, game);
+  unlockAchievements(ACHIEVEMENTS, achievementTotals(progress), achievements, game);
 }

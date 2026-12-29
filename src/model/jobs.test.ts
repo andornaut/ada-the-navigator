@@ -32,6 +32,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice } from "./chartSales.ts";
@@ -55,7 +56,7 @@ import { stationKeeperPersonalName, worldStationKeeper } from "./keepers.ts";
 import { chartLandmarks, landmarkLabel, landmarkSites, landmarkTotal } from "./landmarks.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { taskQuestId } from "./questDetails.ts";
-import { LANDMARK_SEEDS, retainedLandmarkSites } from "./retainedLandmarks.ts";
+import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import {
   flightStationContext,
   stationDisplayName,
@@ -134,7 +135,7 @@ function docked(): {
   flight: FlightState;
   station: ReturnType<typeof firstStation>;
 } {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   // Every lesson and lore line but the jobs' is already heard, so only job lines and Penny talk.
   model.state.seenConversations.push(
     ...CONVERSATIONS.filter(
@@ -220,8 +221,8 @@ function listen(
 describe("landmarks", () => {
   it("places the target per galaxy within its extent, 3000 from the start, 10000 apart and 1500 from stations", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      const sites = landmarkSites(galaxy);
-      expect(sites).toHaveLength(landmarkTotal(LANDMARK_SEEDS[galaxy]!));
+      const sites = landmarkSites({}, galaxy);
+      expect(sites).toHaveLength(landmarkTotal({}, galaxy));
       expect(new Set(sites.map(({ kind }) => kind))).toEqual(new Set(landmarkKinds(galaxy)));
       for (const site of sites) {
         expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(LANDMARK_TUNING.radius);
@@ -238,7 +239,7 @@ describe("landmarks", () => {
 
   it("have four of each kind per galaxy, the seed's kinds and names on every flight", () => {
     for (const galaxy of [1, 2, 3] as const) {
-      const sites = retainedLandmarkSites(galaxy);
+      const sites = retainedLandmarkSites({}, galaxy);
       for (const kind of LANDMARK_KINDS) {
         // Names follow the table's order within a kind, in id order.
         expect(sites.filter((site) => site.kind === kind).map(({ name }) => name)).toEqual(
@@ -252,16 +253,16 @@ describe("landmarks", () => {
     }
     // Two flights with different seeds chart the same landmark under the same name.
     const names = [11, 22].map((seed) => {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
       model.startGalaxy(1);
       const flight = model.state.flight!;
       flight.seed = seed;
-      const site = landmarkSites(1)[5]!;
+      const site = landmarkSites({}, 1)[5]!;
       model.state.progress[1].charted.push(site.id);
       exploreAround(model.state.progress[1], [site]);
       return model.map?.places.find(({ id }) => id === site.id)?.label;
     });
-    expect(names[0]).toBe(label(landmarkSites(1)[5]!.name));
+    expect(names[0]).toBe(label(landmarkSites({}, 1)[5]!.name));
     expect(names[1]).toBe(names[0]);
   });
 
@@ -338,11 +339,11 @@ describe("landmarks", () => {
   });
 
   it("chart within 300 of Ada at once and only once", () => {
-    const [site] = landmarkSites(1);
+    const [site] = landmarkSites({}, 1);
     const progress = { charted: [] as string[] };
-    expect(chartLandmarks(1, progress, { x: site!.x + 301, y: site!.y })).toEqual([]);
-    expect(chartLandmarks(1, progress, { x: site!.x + 299, y: site!.y })).toEqual([site!.id]);
-    expect(chartLandmarks(1, progress, site!)).toEqual([]);
+    expect(chartLandmarks({}, 1, progress, { x: site!.x + 301, y: site!.y })).toEqual([]);
+    expect(chartLandmarks({}, 1, progress, { x: site!.x + 299, y: site!.y })).toEqual([site!.id]);
+    expect(chartLandmarks({}, 1, progress, site!)).toEqual([]);
     expect(progress.charted).toEqual([site!.id]);
   });
 });
@@ -447,7 +448,7 @@ describe("job boards", () => {
         expect(offer.target.id).toBe("growers");
         expect(inRewardRange(JOB_REWARDS[1]!.deliveryShort!, offer.reward)).toBe(true);
       } else if (offer.type === "survey") {
-        expect(landmarkSites(1).some(({ id }) => id === offer.target.id)).toBe(true);
+        expect(landmarkSites({}, 1).some(({ id }) => id === offer.target.id)).toBe(true);
         expect(inRewardRange(JOB_REWARDS[1]!.survey!, offer.reward)).toBe(true);
       } else {
         expect(reach).toBeGreaterThanOrEqual(3000);
@@ -518,7 +519,7 @@ describe("job boards", () => {
     const board = stationBoard(context(), book, station);
     const survey = board.find(({ type }) => type === "survey")!;
     const slot = board.indexOf(survey);
-    const charted = landmarkSites(1).map(({ id }) => id);
+    const charted = landmarkSites({}, 1).map(({ id }) => id);
     const after = stationBoard(context(1, charted), book, station);
     expect(after.some(({ type }) => type === "survey")).toBe(true);
     expect(after[slot]?.id).toBe(survey.id);
@@ -537,7 +538,7 @@ describe("job boards", () => {
     const sold = stationBoard(context(1, [survey.target.id], []), book, station);
     expect(sold[slot]?.id).not.toBe(survey.id);
     expect(sold.some(({ target }) => target.id === survey.target.id)).toBe(false);
-    const charted = landmarkSites(1).map(({ id }) => id);
+    const charted = landmarkSites({}, 1).map(({ id }) => id);
     const fresh = stationBoard(context(1, charted, []), emptyBook(), station);
     expect(fresh.some(({ type }) => type === "survey")).toBe(false);
   });
@@ -552,7 +553,7 @@ describe("job boards", () => {
       "rescue",
       "search",
     ]);
-    const charted = landmarkSites(1).map(({ id }) => id);
+    const charted = landmarkSites({}, 1).map(({ id }) => id);
     const outpost = { id: "growers", x: station.x + 4000, y: station.y };
     const next = random.randomStream(made, stream);
     const draw = vi.fn(next);
@@ -761,7 +762,7 @@ describe("tow handling", () => {
 describe("jobs in play", () => {
   it("continues a paid chart receipt with its icon and clears it when dismissed", () => {
     const { model, station } = docked();
-    const site = landmarkSites(1)[0]!;
+    const site = landmarkSites({}, 1)[0]!;
     Object.assign(model.state.progress[1], { charted: [site.id], unsoldCharts: [site.id] });
     model.undock();
     flyTo(model, { x: station.x + 100, y: station.y });
@@ -952,7 +953,7 @@ describe("jobs in play", () => {
     const { model } = docked();
     const held = take(model, "survey");
     const title = model.jobObjective!;
-    const site = landmarkSites(1).find(({ id }) => id === held.target.id)!;
+    const site = landmarkSites({}, 1).find(({ id }) => id === held.target.id)!;
     // Surveys name their landmark.
     expect(title).toBe(`Chart the ${landmarkLabel((key) => label(key), site)}`);
     // The survey step names its landmark, so the Map shows it uncharted with its real icon.
@@ -1416,7 +1417,7 @@ describe("jobs in play", () => {
   it("restore saved jobs, charted landmarks and the tow, and reject invalid ones", () => {
     const { model } = docked();
     take(model, "rescue");
-    model.state.progress[1].charted.push(landmarkSites(1)[0]!.id);
+    model.state.progress[1].charted.push(landmarkSites({}, 1)[0]!.id);
     model.state.flight!.tow = { x: 1, y: 2 };
     const saved = JSON.parse(model.save()) as ReturnType<typeof newGameState>;
     expect(restoreSave(saved)).toEqual(model.state);

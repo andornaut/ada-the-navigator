@@ -2,6 +2,7 @@ import type { EconomyCatalog } from "../../../data/economy.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import { cellUnit } from "../../../lib/index.ts";
 import {
+  type LayoutContext,
   periodicWorldGrid,
   worldCell,
   type WorldCellContext,
@@ -31,7 +32,7 @@ export interface StationSite extends Vec {
   id: string;
 }
 
-/** Fixed per-galaxy seeds, so station sites are the same on every flight. */
+/** Fixed per-galaxy seeds, for a galaxy without a layout of its own. */
 export const GALAXY_SEEDS: Readonly<Partial<Record<GalaxyNumber, number>>> = {
   1: 0x5eed_0101,
   2: 0x5eed_0202,
@@ -40,6 +41,29 @@ export const GALAXY_SEEDS: Readonly<Partial<Record<GalaxyNumber, number>>> = {
   5: 0x5eed_0505,
   6: 0x5eed_0606,
 };
+
+/** Sets a game's own station layout apart from the other draws of its layout seed. */
+const LAYOUT_SALT = 0x5eed_0000;
+
+/** The seed that places the galaxy's stations: the game's own, or the galaxy's fixed one. */
+export function stationSeed(
+  { layoutSeed }: LayoutContext,
+  galaxy: GalaxyNumber,
+): number | undefined {
+  return layoutSeed === undefined ? GALAXY_SEEDS[galaxy] : (layoutSeed ^ LAYOUT_SALT) >>> 0;
+}
+
+/** Past every cell of the chart, so that no two of its cells lie opposite each other. */
+const OWN_CELLS = 1000;
+
+/**
+ * A cell's fixed roll in [0, 1). `cellUnit` gives two cells opposite the origin the same roll when
+ * their coordinates are odd, so a game's own layout reads its cells away from the origin.
+ */
+export function stationRoll({ layoutSeed }: LayoutContext, seed: number, cell: Vec): number {
+  const shift = layoutSeed === undefined ? 0 : OWN_CELLS;
+  return cellUnit(seed, cell.x + shift, cell.y + shift);
+}
 
 export function stationId(cell: Vec): string {
   return `station:${cell.x},${cell.y}`;
@@ -66,7 +90,7 @@ export function worldStationInCell(
   galaxy: GalaxyNumber,
   rawCell: Vec,
 ): StationSite | null {
-  const seed = GALAXY_SEEDS[galaxy];
+  const seed = stationSeed(context, galaxy);
   return seed === undefined ? null : seededStationInCell(context, catalog, seed, rawCell);
 }
 
@@ -89,12 +113,12 @@ export function seededStationInCell(
   }
   const origin = worldCellOrigin(grid, cell);
   const chance = context.stationCellChance?.(cell) ?? 1;
-  if (cellUnit(seed, cell.x, cell.y) >= chance) {
+  if (stationRoll(context, seed, cell) >= chance) {
     return null;
   }
   const margin = (grid.pitch - jitter) / 2;
-  const x = origin.x + margin + cellUnit(seed ^ 0x9e37, cell.x, cell.y) * jitter;
-  const y = origin.y + margin + cellUnit(seed ^ 0x79b9, cell.x, cell.y) * jitter;
+  const x = origin.x + margin + stationRoll(context, seed ^ 0x9e37, cell) * jitter;
+  const y = origin.y + margin + stationRoll(context, seed ^ 0x79b9, cell) * jitter;
   if (stationDistance(context, { x: 0, y: 0 }, { x, y }) < originClearance) {
     return null;
   }

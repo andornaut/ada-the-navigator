@@ -173,8 +173,8 @@ describe("Phantom dock repair runs", () => {
       source: issuer,
     });
     const held = model.state.tasks[6]!;
-    expect(validActivity(6, { ...held, target: { id: issuer, x: 0, y: 0 } })).toBe(false);
-    expect(validActivity(6, { ...held, rewardIsFinal: undefined })).toBe(false);
+    expect(validActivity({}, 6, { ...held, target: { id: issuer, x: 0, y: 0 } })).toBe(false);
+    expect(validActivity({}, 6, { ...held, rewardIsFinal: undefined })).toBe(false);
   });
 
   it("replaces lost parts at the issuer, keeps the target through Continue and pays one repeatable delivery", () => {

@@ -64,7 +64,7 @@ function finishedSave(): GameSave {
   save.stationRestock = { flightSeconds: 9, stations: {} };
   for (const galaxy of GALAXY_NUMBERS) {
     const station = stations.get(galaxy)!;
-    const landmark = landmarkSites(galaxy)[0]!.id;
+    const landmark = landmarkSites({}, galaxy)[0]!.id;
     const projects = galaxyProjects(galaxy);
     Object.assign(save.progress[galaxy], {
       charted: [landmark],
@@ -184,7 +184,7 @@ it.each(["Restart", "reset"] as const)(
     Object.assign(source.achievements, {
       activities: 14,
       allies: ["pip"],
-      charted: { 1: [landmarkSites(1)[0]!.id] },
+      charted: { 1: [landmarkSites({}, 1)[0]!.id] },
       completedActivities: ["threadNeedle", "dockRepairRun"],
       defeatedCaptains: ["captainTally"],
       defeats: 59,
@@ -248,7 +248,7 @@ it.each(["Restart", "reset"] as const)(
     old.startGalaxy(1);
     const legacy = old.saveDocument();
     delete legacy.achievements.defeats;
-    const site = landmarkSites(1)[0]!;
+    const site = landmarkSites({}, 1)[0]!;
     const project = galaxyProjects(1)[0]!;
     legacy.progress[1].charted = [site.id];
     legacy.progress[1].activityCompleted = true;

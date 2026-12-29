@@ -73,7 +73,7 @@ describe("Andromeda's lost ships", () => {
       const ships = ANDROMEDA_LOST_SHIPS.map((id) => progress.requiredSites![id]!);
       const others = [
         station,
-        nearestSettlement(ECONOMY, station),
+        nearestSettlement({}, ECONOMY, station),
         progress.requiredSites![ANDROMEDA_PLACES.beacon]!,
       ];
       expect(apart(ships[0]!, ships[1]!)).toBeGreaterThanOrEqual(STORY_SPACING.least);
@@ -146,7 +146,7 @@ describe("Andromeda's lost ships", () => {
       "Meet Pip to collect beacon parts",
     );
     const moved = placed(model, ANDROMEDA_PLACES.pip)!;
-    expect(apart(moved, settlementById(ECONOMY, settlement!)!)).toBeLessThan(500);
+    expect(apart(moved, settlementById({}, ECONOMY, settlement!)!)).toBeLessThan(500);
     expect(useAndromeda(context(), settlement!)?.dialogue?.context).toBe("andromeda:parts");
     expect(restoreSave(model.save())).not.toBeNull();
   });
@@ -226,9 +226,9 @@ describe("Andromeda's lost ships", () => {
       delete progress.requiredSites![id];
     }
     const context = { content: CONTENT, flight, progress };
-    expect(validAndromedaProgress(progress.andromeda)).toBe(true);
+    expect(validAndromedaProgress({}, progress.andromeda)).toBe(true);
     expect(andromedaObjective(context)).toBe(progress.andromeda!.settlement);
     expect(andromedaObjectiveIndex(progress)).toBe(5);
-    expect(validAndromedaProgress({ ...progress.andromeda, lostShipsHelped: 3 })).toBe(false);
+    expect(validAndromedaProgress({}, { ...progress.andromeda, lostShipsHelped: 3 })).toBe(false);
   });
 });

@@ -9,6 +9,7 @@ import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { seedLaunches, supportEntropy } from "../testing/launchSeeds.ts";
 import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -50,7 +51,7 @@ function fixture(kind: "salvage") {
 function approach(kind: "none" | "salvage", seed: number) {
   const world = { worldSide: GALAXY_SIDE };
   const galaxy = kind === "none" ? 1 : 5;
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const progress = model.state.progress[galaxy];
   progress.geography = { seed, sitePolicy: "seeded", version: 1 };
   model.state.prologueSeen = true;
@@ -355,7 +356,7 @@ function pilotAt(model: GameModel, flight: FlightState, point: Vec) {
 }
 
 it("earns no site time while Ada drifts through fresh space without a steering command", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.progress[1].geography = { seed: 13, sitePolicy: "seeded", version: 1 };
   model.startGalaxy(1);
   const flight = model.state.flight!;
@@ -370,7 +371,7 @@ it("earns no site time while Ada drifts through fresh space without a steering c
 });
 
 it("credits fresh far travel at half rate and saves the earned region until a new far cell", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.progress[1].geography = { seed: 13, sitePolicy: "seeded", version: 1 };
   model.startGalaxy(1);
   const flight = model.state.flight!;
@@ -401,7 +402,7 @@ it("credits fresh far travel at half rate and saves the earned region until a ne
 it("posts an admitted near-route search on Scan, then accepts and pays through the issuer's board", () => {
   const world = { worldSide: GALAXY_SIDE };
   for (let seed = 1; seed <= 128; seed++) {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const progress = model.state.progress[1];
     progress.geography = { seed, sitePolicy: "seeded", version: 1 };
     model.startGalaxy(1);
@@ -590,7 +591,7 @@ it("posts an admitted near-route search on Scan, then accepts and pays through t
 it("keeps an unsuccessful Search scan available to retry, then posts the seeded fallback", async () => {
   const seed = 14;
   const world = { worldSide: GALAXY_SIDE };
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const progress = model.state.progress[1];
   progress.geography = { seed, sitePolicy: "seeded", version: 1 };
   model.startGalaxy(1);
@@ -741,7 +742,7 @@ function admittedFarRescue() {
     if (!site) {
       continue;
     }
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const progress = model.state.progress[1];
     progress.geography = { seed, sitePolicy: "seeded", version: 1 };
     model.startGalaxy(1);
@@ -860,7 +861,7 @@ describe("a posted lead's issuer", () => {
   const world = { worldSide: GALAXY_SIDE };
   /** Scans an admitted rescue site with the chosen nearby stations discovered. */
   function scanned(discover: (nearby: readonly StationSite[]) => StationSite[]) {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     const progress = model.state.progress[1];
     progress.geography = { seed, sitePolicy: "seeded", version: 1 };
     model.startGalaxy(1);

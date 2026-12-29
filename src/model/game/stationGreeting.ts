@@ -3,6 +3,7 @@ import { galaxyProjects } from "../../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { chartSalePayoutRange } from "../chartSales.ts";
+import { layoutContext } from "../galaxyGeography.ts";
 import {
   greetingLines,
   type KeeperKey,
@@ -36,7 +37,9 @@ export function keeperAt(state: KeeperContext, galaxy: GalaxyNumber, id: string)
   const progress = state.progress[galaxy];
   return worldStationKeeper(
     {
-      ...(flight && flight.galaxy === galaxy ? flightStationContext(flight) : {}),
+      ...(flight && flight.galaxy === galaxy
+        ? flightStationContext(flight)
+        : layoutContext(progress.geography)),
       phantomComplete:
         progress.phantom?.aftermathComplete === true && progress.questComplete && progress.holodisk,
     },

@@ -164,7 +164,7 @@ function jobTarget(
     const sold = soldCharts(context.progress);
     // One of the three nearest landmarks no other survey names and whose chart has not sold; an
     // unsold chart's landmark remains valid.
-    const open = (context.landmarks ?? landmarkSites(context.galaxy))
+    const open = (context.landmarks ?? landmarkSites({}, context.galaxy))
       .filter((site) => !taken.has(site.id) && !sold.has(site.id))
       .sort((a, b) => distance(a, station) - distance(b, station))
       .slice(0, 3);

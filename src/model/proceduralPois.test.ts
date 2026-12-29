@@ -153,10 +153,10 @@ describe("additional procedural POIs", () => {
 
   it("retains all twelve authored identities and positions without cloning them", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as GalaxyNumber[]) {
-      const before = structuredClone(landmarkSites(galaxy));
+      const before = structuredClone(landmarkSites({}, galaxy));
       expect(before).toHaveLength(12);
       const sites = proceduralPoisNear(context, galaxy, 55, 25000, { x: 0, y: 0 });
-      expect(landmarkSites(galaxy)).toEqual(before);
+      expect(landmarkSites({}, galaxy)).toEqual(before);
       for (const site of sites) {
         expect(before.some((old) => old.id === site.id || old.name === site.name)).toBe(false);
         for (const old of before) {

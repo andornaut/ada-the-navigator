@@ -28,23 +28,23 @@ describe("Andromeda's seeded places", () => {
 
   it("keeps separate outposts deterministic, clear of stations and landmarks, and rebindable by id", () => {
     const station = nearestSettlerStation(ECONOMY, { x: 0, y: 0 });
-    const settlement = nearestSettlement(ECONOMY, station);
+    const settlement = nearestSettlement({}, ECONOMY, station);
     const radius = distance(station, settlement);
-    const sites = settlementsNear(ECONOMY, radius, station);
+    const sites = settlementsNear({}, ECONOMY, radius, station);
     expect(sites).toContainEqual(settlement);
     expect(sites.every((candidate) => distance(candidate, station) >= radius)).toBe(true);
     expect(sites.length).toBeGreaterThan(0);
     for (const site of sites) {
-      expect(settlementById(ECONOMY, site.id)).toEqual(site);
+      expect(settlementById({}, ECONOMY, site.id)).toEqual(site);
       expect(stationById(ECONOMY, 5, site.id)).toBeNull();
       expect(stationsNear(ECONOMY, 5, ECONOMY.station.destinationClearance, site)).toEqual([]);
       expect(
-        landmarkSites(5).every(
+        landmarkSites({}, 5).every(
           (landmark) => distance(landmark, site) >= LANDMARK_TUNING.placeClearance,
         ),
       ).toBe(true);
     }
-    expect(settlementsNear(ECONOMY, radius, station)).toEqual(sites);
+    expect(settlementsNear({}, ECONOMY, radius, station)).toEqual(sites);
   });
 
   it("rejects noncanonical, missing and unsafe coordinate ids", () => {
@@ -54,7 +54,7 @@ describe("Andromeda's seeded places", () => {
       "settlement:NaN,0",
       "settlement:9007199254740992,0",
     ]) {
-      expect(settlementById(ECONOMY, id)).toBeNull();
+      expect(settlementById({}, ECONOMY, id)).toBeNull();
     }
   });
 });

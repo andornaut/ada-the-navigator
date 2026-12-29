@@ -8,6 +8,7 @@ import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { stocksGear } from "../testing/stationStock.ts";
 import { bedroomBackground } from "../ui/story/bedroom.ts";
@@ -24,7 +25,7 @@ const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: fals
 const anyStation = () => stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 })[0]!;
 
 function launched(): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   model.state.flight!.objects = [];
   return model;
@@ -643,7 +644,7 @@ describe("shop through the model", () => {
 
   it("applies an owned paint scheme at once and saves it with purchases", () => {
     const galaxy = 2;
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [...GALAXY_NUMBERS];
     model.startGalaxy(galaxy);
     const site = shopsOf(model).find(({ id }) =>

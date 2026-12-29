@@ -29,7 +29,7 @@ describe("saved quest reward boundaries", () => {
     reward: 25,
     rewardIsFinal: true,
     station: station.id,
-    target: landmarkSites(1)[0]!,
+    target: landmarkSites({}, 1)[0]!,
     type: "survey",
   } as const;
 
@@ -98,7 +98,7 @@ describe("saved quest reward boundaries", () => {
       };
       const restored = restoreSave(game.save())!;
       expect(restored).not.toBeNull();
-      expect(validActivity(galaxy, { ...restored.tasks[galaxy] })).toBe(true);
+      expect(validActivity({}, galaxy, { ...restored.tasks[galaxy] })).toBe(true);
       expect(restored.tasks[galaxy]?.reward).toBe(reward);
       expect(completeActivity(galaxy, restored)).toBe(reward);
       expect(completeActivity(galaxy, restored)).toBe(0);

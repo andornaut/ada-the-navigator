@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { ConversationDirector, type ConversationFacts } from "./conversations/flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -241,13 +242,15 @@ it("holds a drone warning until the receipt ends, then shows it", () => {
 });
 
 it("shows the receipt in the conversation box as soon as Use scans", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
   const flight = model.state.flight!;
   // No drones: a warning would rightly keep the receipt waiting.
   flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
-  const target = landmarkSites(1).find(({ id }) => !model.state.progress[1].charted.includes(id))!;
+  const target = landmarkSites({}, 1).find(
+    ({ id }) => !model.state.progress[1].charted.includes(id),
+  )!;
   flight.player = { x: target.x, y: target.y };
   expect(model.contextAction).toBe("scan");
   // A flight step runs the conversation director before Use, so no later step is needed.

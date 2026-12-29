@@ -220,8 +220,8 @@ export function createGuideLights() {
         flight.objects.find((object) => object.id === beaconId) ??
         scene.model.state.progress[5].requiredSites?.[beaconId];
       if (lit) {
-        if (local?.key !== guideBeaconCellKey(flight.player)) {
-          local = guideBeaconCell(flight.player);
+        if (local?.key !== guideBeaconCellKey(flight, flight.player)) {
+          local = guideBeaconCell(flight, flight.player);
         }
         for (const slot of local.slots) {
           if (beacon && Math.hypot(slot.point.x - beacon.x, slot.point.y - beacon.y) < 1e-6) {
@@ -239,7 +239,7 @@ export function createGuideLights() {
         // The spare can only appear near the dark beacon, so defer its link lookup until nearby.
         if (Math.hypot(beacon.x - flight.player.x, beacon.y - flight.player.y) <= 600) {
           if (spareFor?.beacon.x !== beacon.x || spareFor.beacon.y !== beacon.y) {
-            const slot = guideBeaconSlotAt(beacon);
+            const slot = guideBeaconSlotAt(flight, beacon);
             spareFor = {
               beacon: { x: beacon.x, y: beacon.y },
               point: slot && spareGuideBeacon(slot),

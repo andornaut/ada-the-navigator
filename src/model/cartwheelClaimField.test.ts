@@ -5,6 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import {
   CARTWHEEL_CLAIM_SEARCH_RADIUS,
   selectCartwheelClaimField,
@@ -18,7 +19,7 @@ import { worldDistance } from "./world/index.ts";
 
 function launchCartwheel(hubPoint?: { x: number; y: number }) {
   const seeds = [173, 301];
-  const model = new GameModel(CONTENT, () => seeds.shift()!, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, () => seeds.shift()!, SAVE_RESTORE));
   model.state.unlocked = [1, 3, 4, 5, 2];
   model.state.prologueSeen = true;
   model.state.progress[2].opened = true;

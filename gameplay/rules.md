@@ -680,9 +680,9 @@ them. All values are provisional tuning:
 - A current is an open curved path with the length and width in the current
   table below. Its flow is strongest at the centre line, at the peak flow, falls
   to zero at its edges and fades out over the end fade length at each end.
-- Currents and their debris rivers are placed by the galaxy's fixed seed, so they
-  stay in the same places on every flight, like stations (see
-  [Persistence and regeneration](#persistence-and-regeneration)). They cover the share of
+- Currents and their debris rivers are placed by the galaxy's fixed seed, the same
+  in every game, and stay in the same places on every flight. A current too near a
+  station of the game's [layout](#persistence-and-regeneration) is left out. Currents cover the share of
   open space in the table, never overlap or close into loops, and keep the table's
   clearance from stations, story destinations, landmarks and quantum jump
   arrivals. Asteroids
@@ -1591,7 +1591,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ------------------ | -------------------------------------------------------------- | --------------------------------------------------------- |
   | 25000              | Charting circle: world units around the galaxy origin          | Mapped percentage, survey-area denominator, dashed circle |
   | 80000              | Landmark extent, world units                                   | Landmark placement                                        |
-  | 80 to 100          | Safely placed landmark sites, drawn per galaxy                 | Landmark placement                                        |
+  | 80 to 120          | Safely placed landmark sites, drawn per game and galaxy        | Landmark placement                                        |
   | 12                 | Landmarks placed in the charting circle first                  | Landmark placement                                        |
   | 10000              | Minimum distance between landmarks, world units                | Landmark placement                                        |
   | 180000             | Galaxy wrap size: side of the square, world units              | Flight, placement, distance queries, map                  |
@@ -2260,6 +2260,21 @@ seed on first entry and reuse it after Earth, shield failure and travel to anoth
 galaxy. Discovered locations, station coordinates, explored paths, map completion
 and story progress remain. Restart clears the playthrough's geography; first entry
 in the new game receives a fresh seed.
+
+A galaxy's seed also lays out its stations, landmarks, unnamed sites and
+Andromeda's settlements, so their places and totals differ from game to game. The
+first flight of a game draws the seed of every galaxy not yet entered, and a galaxy
+reset draws a new one. When a story place finds no room in the layout of a galaxy
+not yet entered, the launch draws another seed. The totals are in the table and
+include both ends. A geography record without a layout of its own uses the fixed
+layout of its galaxy, which has 80 to 100 landmarks. Currents and ore fields keep
+their galaxy's fixed seed.
+
+| Total per galaxy | Places                                                           |
+| ---------------- | ---------------------------------------------------------------- |
+| 30 to 40         | Stations ([Upgrade economy](economy.md))                         |
+| 80 to 120        | Landmarks ([Landmarks](quests.md#landmarks))                     |
+| 160 to 210       | Unnamed sites ([Exploration leads](quests.md#exploration-leads)) |
 
 Fresh entry creates a separate encounter identity and resets the enemy population,
 including heavy ships, hostile stations, escorts, damage, casualties, wreck outcomes

@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination } from "./flight/index.ts";
@@ -13,13 +14,13 @@ import type { FlightEvent } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 it("shares one actual immutable scan receipt with the UI drain and preserves it under an authored modal", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.progress[1].opened = true;
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
   const flight = model.state.flight!;
-  const site = landmarkSites(1)[0]!;
+  const site = landmarkSites({}, 1)[0]!;
   flight.player = { x: site.x, y: site.y };
   expect(model.contextAction).toBe("scan");
   model.interact();

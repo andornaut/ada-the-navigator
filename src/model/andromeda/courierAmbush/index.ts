@@ -200,7 +200,7 @@ export function courierAmbushLeg(
   const to =
     flight.objects.find((object) => object.id === settlement && object.kind === "destination") ??
     flight.world.notables[settlement] ??
-    settlementById(ECONOMY, settlement);
+    settlementById(flightStationContext(flight), ECONOMY, settlement);
   if (!from || !to) {
     return undefined;
   }

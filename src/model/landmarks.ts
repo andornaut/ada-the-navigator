@@ -19,28 +19,40 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { cellUnit } from "../lib/index.ts";
 import { flightDestinationSites } from "./destinationContext.ts";
 import { dropRandom } from "./drops.ts";
+import { layoutCache, layoutKey } from "./layoutCache.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
-import { LANDMARK_SEEDS, type LandmarkSite, retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { settlementsNear, worldStationsNear } from "./stations/index.ts";
+import {
+  LANDMARK_SEEDS,
+  landmarkSeed,
+  type LandmarkSite,
+  retainedLandmarkSites,
+} from "./retainedLandmarks.ts";
+import { retainedSettlementWithin, settlementsNear, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
-import { flightWorldContext, worldDistance } from "./world/index.ts";
+import { flightWorldContext, type LayoutContext, worldDistance } from "./world/index.ts";
 export type { LandmarkSite } from "./retainedLandmarks.ts";
 
 /** Sets the roll that draws a galaxy's landmark total apart from its other draws. */
 const TOTAL_SALT = 0x16;
 
-const sites = new Map<GalaxyNumber, readonly LandmarkSite[]>();
+const sites = layoutCache<readonly LandmarkSite[]>();
 
-export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
-  const seed = LANDMARK_SEEDS[galaxy];
-  return seed === undefined
-    ? retainedLandmarkSites(galaxy)
-    : getOrInsertComputed(galaxy, () => placeLandmarks(landmarkTotal(seed), galaxy, seed), sites);
+export function landmarkSites(
+  layout: LayoutContext,
+  galaxy: GalaxyNumber,
+): readonly LandmarkSite[] {
+  return sites(layoutKey(layout, galaxy), () =>
+    placeLandmarks(layout, landmarkTotal(layout, galaxy), galaxy),
+  );
 }
 
-/** A galaxy's landmarks, the retained ones included: a seeded draw from the tuning's range. */
-export function landmarkTotal(seed: number): number {
-  const { max, min } = LANDMARK_TUNING.count;
+/** A galaxy's landmarks, the retained ones included: a seeded draw from its layout's range. */
+export function landmarkTotal(layout: LayoutContext, galaxy: GalaxyNumber): number {
+  const seed = landmarkSeed(layout, galaxy);
+  if (seed === undefined) {
+    return 0;
+  }
+  const { max, min } = LANDMARK_TUNING.count[layout.layoutSeed === undefined ? "fixed" : "own"];
   return min + Math.floor(cellUnit(seed ^ TOTAL_SALT, 0, 0) * (max - min + 1));
 }
 
@@ -68,14 +80,16 @@ function addedKinds(count: number, galaxy: LandmarkGalaxy, seed: number): Landma
 
 /** Places a galaxy's landmarks in index order; a higher count only adds to the end. */
 export function placeLandmarks(
+  { layoutSeed }: LayoutContext,
   count: number,
   galaxy: GalaxyNumber,
-  seed: number,
 ): readonly LandmarkSite[] {
-  const retained = retainedLandmarkSites(galaxy);
+  const layout = layoutSeed === undefined ? {} : { layoutSeed };
+  const seed = landmarkSeed(layout, galaxy)!;
+  const retained = retainedLandmarkSites(layout, galaxy);
   const placed = [...retained];
   const { attempts, placeClearance, radius, spacing, startDistance } = LANDMARK_TUNING;
-  const kinds = addedKinds(count, galaxy as LandmarkGalaxy, seed);
+  const kinds = addedKinds(count, galaxy as LandmarkGalaxy, LANDMARK_SEEDS[galaxy]!);
   const next = dropRandom(seed, `expanded-landmarks:${galaxy}`);
   for (let attempt = 0; placed.length < count && attempt < attempts; attempt++) {
     const reach = Math.sqrt(next()) * radius;
@@ -88,10 +102,23 @@ export function placeLandmarks(
       continue;
     }
     // The flight's wrapped station layout, so a landmark keeps its clearance from every station.
-    if (worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, placeClearance, at).length) {
+    if (
+      worldStationsNear({ ...layout, worldSide: GALAXY_SIDE }, ECONOMY, galaxy, placeClearance, at)
+        .length
+    ) {
       continue;
     }
-    if (galaxy === 5 && settlementsNear(ECONOMY, placeClearance, at).length > 0) {
+    if (
+      galaxy === 5 &&
+      (layoutSeed === undefined
+        ? settlementsNear(layout, ECONOMY, placeClearance, at).length > 0
+        : retainedSettlementWithin(
+            { layoutSeed, worldSide: GALAXY_SIDE },
+            ECONOMY,
+            placeClearance,
+            at,
+          ))
+    ) {
       continue;
     }
     if (worldOreFieldsNear({}, galaxy, ORE_FIELDS.diameter / 2 + placeClearance, at).length > 0) {
@@ -138,6 +165,7 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
   const kept = flightSites.get(flight);
   if (
     kept?.galaxy === flight.galaxy &&
+    kept.layoutSeed === context.layoutSeed &&
     kept.worldSide === context.worldSide &&
     kept.destinations.length === destinations.length &&
     kept.destinations.every(
@@ -146,8 +174,8 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
   ) {
     return kept.sites;
   }
-  const retained = new Set(retainedLandmarkSites(flight.galaxy).map(({ id }) => id));
-  const sites = landmarkSites(flight.galaxy).filter(
+  const retained = new Set(retainedLandmarkSites(context, flight.galaxy).map(({ id }) => id));
+  const sites = landmarkSites(context, flight.galaxy).filter(
     (site) =>
       retained.has(site.id) ||
       destinations.every(
@@ -158,6 +186,7 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
   flightSites.set(flight, {
     destinations: destinations.map(({ x, y }) => ({ x, y })),
     galaxy: flight.galaxy,
+    layoutSeed: context.layoutSeed,
     sites,
     worldSide: context.worldSide,
   });
@@ -170,6 +199,7 @@ const flightSites = new WeakMap<
   {
     readonly destinations: readonly Vec[];
     readonly galaxy: GalaxyNumber;
+    readonly layoutSeed: number | undefined;
     readonly sites: readonly LandmarkSite[];
     readonly worldSide: number | undefined;
   }
@@ -184,8 +214,12 @@ export function landmarkLabel(label: (key: LabelKey) => string, site: LandmarkSi
 }
 
 /** A landmark by id in its galaxy, or undefined. */
-export function landmarkById(galaxy: GalaxyNumber, id: string): LandmarkSite | undefined {
-  return landmarkSites(galaxy).find((site) => site.id === id);
+export function landmarkById(
+  layout: LayoutContext,
+  galaxy: GalaxyNumber,
+  id: string,
+): LandmarkSite | undefined {
+  return landmarkSites(layout, galaxy).find((site) => site.id === id);
 }
 
 interface IndexedLandmark {
@@ -196,12 +230,13 @@ const NEARBY_INDEXES = new WeakMap<readonly LandmarkSite[], readonly IndexedLand
 
 /** Uncharted landmarks within range of a point, in canonical catalog order. */
 export function unchartedNear(
+  layout: LayoutContext,
   galaxy: GalaxyNumber,
   progress: Pick<GalaxyProgress, "charted">,
   range: number,
   point: Vec,
 ): LandmarkSite[] {
-  const catalog = landmarkSites(galaxy);
+  const catalog = landmarkSites(layout, galaxy);
   if (![range, point.x, point.y].every(Number.isFinite)) {
     return catalog.filter(
       (site) =>
@@ -238,18 +273,29 @@ export function unchartedNear(
 
 /** Charts every uncharted landmark within charting range of Ada; returns the newly charted. */
 export function chartLandmarks(
+  layout: LayoutContext,
   galaxy: GalaxyNumber,
   progress: Pick<GalaxyProgress, "charted">,
   player: Vec,
 ): string[] {
-  const charted = unchartedNear(galaxy, progress, LANDMARK_TUNING.chart, player).map(
+  const charted = unchartedNear(layout, galaxy, progress, LANDMARK_TUNING.chart, player).map(
     (site) => site.id,
   );
   progress.charted.push(...charted);
   return charted;
 }
 
-/** Whether a saved id names one of the galaxy's landmarks. */
-export function isLandmark(galaxy: GalaxyNumber, id: string): boolean {
-  return landmarkSites(galaxy).some((site) => site.id === id);
+/** Whether an id names a landmark of the galaxy that some layout may hold. */
+export function namesLandmark(galaxy: GalaxyNumber, id: string): boolean {
+  const match = /^landmark:([1-6]):(0|[1-9]\d{0,2})$/u.exec(id);
+  return (
+    match !== null &&
+    Number(match[1]) === galaxy &&
+    Number(match[2]) < LANDMARK_TUNING.count.own.max
+  );
+}
+
+/** Whether a saved id names one of the galaxy's landmarks in its layout. */
+export function isLandmark(layout: LayoutContext, galaxy: GalaxyNumber, id: string): boolean {
+  return landmarkSites(layout, galaxy).some((site) => site.id === id);
 }

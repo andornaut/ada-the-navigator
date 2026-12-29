@@ -9,6 +9,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { landmarkById, landmarkLabel } from "./landmarks.ts";
 import type { QuestEntry } from "./questDetails.ts";
 import { fill } from "./shop.ts";
+import type { LayoutContext } from "./world/index.ts";
 
 // Chart sales (gameplay/quests.md "Chart sales"): a landmark charted by Scan that pays no survey
 // waits as an unsold chart until Ada docks at any station in its galaxy, which buys them all.
@@ -26,11 +27,12 @@ export function chartsPrice(galaxy: GalaxyNumber, charts: readonly string[]): nu
 /** The keeper's line for a docking that sells `charts`, with the amount: one names its landmark. */
 export function chartSaleLine(
   label: (key: LabelKey) => string,
+  layout: LayoutContext,
   galaxy: GalaxyNumber,
   charts: readonly string[],
 ): string {
   const amount = chartsPrice(galaxy, charts);
-  const site = charts.length === 1 ? landmarkById(galaxy, charts[0]!) : undefined;
+  const site = charts.length === 1 ? landmarkById(layout, galaxy, charts[0]!) : undefined;
   return site
     ? fill(STATION_KEEPER_COPY.charts.one, { amount, landmark: landmarkLabel(label, site) })
     : fill(STATION_KEEPER_COPY.charts.several, { amount, count: charts.length });

@@ -234,7 +234,7 @@ describe("projects introduction", () => {
   it("puts the projects line in the chart line's place, before it, on a first welcome", () => {
     const model = flying(1);
     resolve(model, 1);
-    const [first, second] = landmarkSites(1);
+    const [first, second] = landmarkSites({}, 1);
     model.state.progress[1].charted.push(first!.id, second!.id);
     model.state.progress[1].unsoldCharts = [first!.id, second!.id];
     const welcome = dock(model);

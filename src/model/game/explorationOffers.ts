@@ -31,10 +31,15 @@ export interface ExplorationOfferContext {
 
 /** The exploration sites admitted in the flight's galaxy, placed on its world side. */
 export function explorationSites(progress: GalaxyProgress, flight: FlightState) {
-  const { worldSide } = flightWorldContext(flight);
+  const { layoutSeed, worldSide } = flightWorldContext(flight);
   const sites = progress.explorationSites;
   return sites && worldSide !== undefined
-    ? admittedExplorationSites(worldSide, flight.galaxy, flight.seed, sites)
+    ? admittedExplorationSites(
+        { ...(layoutSeed === undefined ? {} : { layoutSeed }), worldSide },
+        flight.galaxy,
+        flight.seed,
+        sites,
+      )
     : [];
 }
 

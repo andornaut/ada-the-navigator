@@ -131,7 +131,7 @@ describe("canonical cross-galaxy quest views", () => {
 
   it("resolves an inactive galaxy's survey through its own canonical landmark catalog", () => {
     const game = model();
-    const landmark = landmarkSites(1)[0]!;
+    const landmark = landmarkSites({}, 1)[0]!;
     game.state.tasks[1] = {
       ...delivery(),
       carrying: false,

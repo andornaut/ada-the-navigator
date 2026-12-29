@@ -7,6 +7,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { readStory } from "../testing/launch.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
@@ -20,7 +21,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const prelude = CONVERSATIONS.filter(({ id }) => id === "arrival:4" || id === "meeting:4:avi");
 
 function launch(galaxy: GalaxyNumber): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
   for (const progress of Object.values(model.state.progress)) {
     progress.opened = true;
@@ -208,7 +209,7 @@ describe("Later chapter first encounters", () => {
     })).find(
       (candidate) =>
         worldStationsNear(flightStationContext(flight), ECONOMY, 5, range, candidate).length ===
-          0 && settlementsNear(ECONOMY, range, candidate).length === 0,
+          0 && settlementsNear({}, ECONOMY, range, candidate).length === 0,
     );
     expect(point).toBeDefined();
     flight.player = point!;
@@ -229,7 +230,7 @@ describe("Later chapter first encounters", () => {
               x: 0,
               y: 0,
             })
-          : settlementsNear(ECONOMY, 50_000, { x: 0, y: 0 });
+          : settlementsNear({}, ECONOMY, 50_000, { x: 0, y: 0 });
       expect(sites.length).toBeGreaterThan(0);
       visit(model, sites[0]!);
       const cue = lateEncounterCue({ catalog: ECONOMY, viewport: SCREEN }, model.state.flight!);

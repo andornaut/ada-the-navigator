@@ -6,12 +6,13 @@ import * as actors from "../data/enemyActors.ts";
 import * as catalog from "../data/enemyCatalog.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 
 function fixture() {
-  const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const game = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   game.startGalaxy(1);
   const saved = structuredClone(game.saveDocument());
   const definition = catalog.enemyDefinition(1, "fighter", "actor");
@@ -40,6 +41,7 @@ it("rejects unavailable hostile station routes before resolving any enemy profil
       saved.selectedGalaxy = galaxy;
       saved.unlocked = [...ROUTE];
       saved.flight!.galaxy = galaxy;
+      saved.progress[galaxy].geography = saved.progress[1].geography!;
       Object.assign(saved.flight!.objects[0]!.enemy!, { archetype: "hostileStation" });
       profile.mockClear();
       available.mockClear();

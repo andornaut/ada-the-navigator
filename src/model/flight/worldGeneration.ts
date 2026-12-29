@@ -120,7 +120,7 @@ import {
  * generation leaves the space around landmarks open (gameplay/quests.md "Landmarks").
  */
 function clearOfLandmarks(object: SpaceObject, flight: FlightState): boolean {
-  return landmarkSites(flight.galaxy).every((site) =>
+  return landmarkSites(flightWorldContext(flight), flight.galaxy).every((site) =>
     clearOf(flight, LANDMARK_TUNING.chart, site, object),
   );
 }

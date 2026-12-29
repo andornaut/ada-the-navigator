@@ -9,6 +9,7 @@ import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { asLaterFlight, endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch } from "../testing/launch.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { inFormation } from "./bossPursuit.ts";
@@ -38,7 +39,7 @@ const crewOf = (model: GameModel) =>
 /** A flight after the whale family's lead, its disk site saved at `site` when given. */
 function launched(seed: number, site?: Vec): GameModel {
   let next = seed;
-  const model = new GameModel(CONTENT, () => next++, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, () => next++, SAVE_RESTORE));
   model.state.unlocked = [1, 3];
   model.state.prologueSeen = true;
   model.state.progress[1].holodisk = true;

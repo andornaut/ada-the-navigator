@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import {
   gameplayDoc,
@@ -29,7 +30,7 @@ const whaleOf = (flight: FlightState) => flight.objects.find(({ id }) => id === 
 
 function launch(seed: number): GameModel {
   seedLaunches(seed * 7907);
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.startGalaxy(3);
   model.step(0.01, IDLE);

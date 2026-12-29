@@ -376,7 +376,9 @@ landmark; a cell whose station cannot is left empty.
 The starter station and Cartwheel's mining hub are placed first and count
 toward the charting circle's average and the galaxy's total. Named story
 destinations and Andromeda's settlements are not part of the station count.
-Station placement remains seeded and stable across flights; a saved station id
+Station placement comes from the galaxy's
+[layout](rules.md#persistence-and-regeneration): it differs between games and is
+stable across flights; a saved station id
 that no longer exists is dropped, except from the lifetime count of docked
 stations, and a job held from or to it ends without a penalty. When
 Andromeda's story waits at a station that no longer exists, it moves to the

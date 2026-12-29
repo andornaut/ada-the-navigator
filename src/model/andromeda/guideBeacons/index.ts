@@ -1,6 +1,7 @@
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
 import { distance } from "../../../lib/index.ts";
+import type { LayoutContext } from "../../world/index.ts";
 import { settlementsNear } from "../places/index.ts";
 
 const SPACING = 2000;
@@ -16,8 +17,12 @@ export interface GuideBeaconSlot {
 }
 
 /** Each settlement links to its closest neighbouring settlement within two placement cells. */
-export function guideBeaconSlots(centre: Vec, radius: number): GuideBeaconSlot[] {
-  const sites = settlementsNear(ECONOMY, radius + 2 * LINK_REACH, centre);
+export function guideBeaconSlots(
+  layout: LayoutContext,
+  centre: Vec,
+  radius: number,
+): GuideBeaconSlot[] {
+  const sites = settlementsNear(layout, ECONOMY, radius + 2 * LINK_REACH, centre);
   const links = new Set<string>();
   const slots: GuideBeaconSlot[] = [];
   for (const site of sites) {
@@ -57,17 +62,20 @@ export function guideBeaconSlots(centre: Vec, radius: number): GuideBeaconSlot[]
 }
 
 /** A stable local query cell covers its corners and the full projected view. */
-export function guideBeaconCell(point: Vec): { key: string; slots: GuideBeaconSlot[] } {
+export function guideBeaconCell(
+  layout: LayoutContext,
+  point: Vec,
+): { key: string; slots: GuideBeaconSlot[] } {
   const x = Math.floor(point.x / SPACING);
   const y = Math.floor(point.y / SPACING);
   return {
-    key: `${x},${y}`,
-    slots: guideBeaconSlots({ x: (x + 0.5) * SPACING, y: (y + 0.5) * SPACING }, SPACING),
+    key: guideBeaconCellKey(layout, point),
+    slots: guideBeaconSlots(layout, { x: (x + 0.5) * SPACING, y: (y + 0.5) * SPACING }, SPACING),
   };
 }
 
-export function guideBeaconCellKey(point: Vec): string {
-  return `${Math.floor(point.x / SPACING)},${Math.floor(point.y / SPACING)}`;
+export function guideBeaconCellKey({ layoutSeed }: LayoutContext, point: Vec): string {
+  return `${layoutSeed ?? "fixed"}:${Math.floor(point.x / SPACING)},${Math.floor(point.y / SPACING)}`;
 }
 
 export function nearestGuideBeacon(
@@ -85,20 +93,22 @@ export function nearestGuideBeacon(
 }
 
 /** Recover the authored slot from its exact saved world coordinates. */
-export function guideBeaconSlotAt(point: Vec): GuideBeaconSlot | undefined {
-  return guideBeaconSlots(point, 0).find(
+export function guideBeaconSlotAt(layout: LayoutContext, point: Vec): GuideBeaconSlot | undefined {
+  return guideBeaconSlots(layout, point, 0).find(
     (slot) => slot.point.x === point.x && slot.point.y === point.y,
   );
 }
 
 /** The chapter's launch-side reference selects a member of the supported settlement network. */
-export function storyGuideBeaconSlot(chunkSize: number): GuideBeaconSlot {
+export function storyGuideBeaconSlot(layout: LayoutContext, chunkSize: number): GuideBeaconSlot {
   const reference = { x: 0, y: -2 * chunkSize };
-  const slot = nearestGuideBeacon(guideBeaconSlots(reference, CELL), reference);
-  if (!slot) {
-    throw new Error("Andromeda has no guide beacon slot near the chapter start");
+  // Settlements fill the whole chart, so a wider search always ends.
+  for (let cells = 1; ; cells++) {
+    const slot = nearestGuideBeacon(guideBeaconSlots(layout, reference, cells * CELL), reference);
+    if (slot) {
+      return slot;
+    }
   }
-  return slot;
 }
 
 /** The spare stands outside the line, on its left as read in stable settlement ID order. */

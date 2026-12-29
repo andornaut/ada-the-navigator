@@ -13,6 +13,7 @@ import deck from "../data/poiFlavourCopy.json";
 import { radarRanges } from "../data/ranges.ts";
 import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, markdownSection, markdownTables } from "../testing/markdownTable.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
@@ -96,7 +97,7 @@ it("binds all authored pools to the exact established identities and their two d
   let pools = 0;
   for (const galaxy of GALAXY_NUMBERS) {
     const copy = deck[galaxy];
-    const sites = retainedLandmarkSites(galaxy);
+    const sites = retainedLandmarkSites({}, galaxy);
     expect(Object.keys(copy.namedLandmark).sort()).toEqual(sites.map(({ id }) => id).sort());
     expect(Object.keys(copy.generatedLandmark).sort()).toEqual([...landmarkKinds(galaxy)].sort());
     const story = new Set(galaxyRoute(galaxy));
@@ -154,14 +155,14 @@ it("binds all authored pools to the exact established identities and their two d
 });
 
 function newFlight() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.achievements.unlocked.push("newNavigator");
   model.state.progress[1].opened = true;
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
   const flight = model.state.flight!;
-  const target = retainedLandmarkSites(1)[0]!;
+  const target = retainedLandmarkSites({}, 1)[0]!;
   const arrival = { ...flight.player };
   flight.player = { x: target.x, y: target.y };
   return { arrival, model, target };
@@ -260,7 +261,7 @@ it("identifies a rendered landmark once, without charting it or repeating its lo
     JSON.stringify(played),
   ).toHaveLength(1);
   expect(model.state.progress[1].charted).toEqual([]);
-  expect(landmarkSites(1).map(({ id }) => id)).toContain(target.id);
+  expect(landmarkSites({}, 1).map(({ id }) => id)).toContain(target.id);
   model.state.flight!.player = { x: target.x, y: target.y };
   expect(model.contextAction).toBe("scan");
   model.interact();
@@ -271,7 +272,7 @@ it("identifies a rendered landmark once, without charting it or repeating its lo
 });
 
 it("uses the existing conversation shuffle to choose both variants across independent seeds", () => {
-  const slot = retainedLandmarkSites(1)[0]!;
+  const slot = retainedLandmarkSites({}, 1)[0]!;
   const expected = deck[1].namedLandmark["landmark:1:0"].variants;
   expect(slot.id).toBe("landmark:1:0");
   const picked = new Set<string>();
@@ -352,7 +353,7 @@ it("announces each drawn cache once, with no marker, reward or survey write", ()
 });
 
 it("queues Whirlpool holodisk lore only for the loaded body without recovering it", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.unlocked = [1, 3];
   model.state.achievements.unlocked.push("newNavigator");
@@ -542,7 +543,7 @@ it("delivers distinct mixed confirmation events in order, the conversation gap a
 
 it("uses the existing quiet window, and revalidates speculative and known wording when covered", () => {
   const talk = new ConversationDirector([], []);
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const progress = model.state.progress[1];
   const poiAmbient = () => {
     const second = ambientSecondThread(1, progress);
@@ -572,7 +573,7 @@ it("uses the existing quiet window, and revalidates speculative and known wordin
 });
 
 it("uses only recorded chapter or map facts for each ambient anchor and second thread", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const p = model.state.progress;
   for (const galaxy of GALAXY_NUMBERS) {
     expect(ambientSecondThread(galaxy, p[galaxy])).toBeUndefined();
@@ -637,7 +638,7 @@ function showMarker(model: GameModel, id: string): void {
 }
 
 it("guides a sensed Pip arrival before introduction and inspection without taking an action", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.achievements.unlocked.push("newNavigator");
   model.state.unlocked.push(5);

@@ -11,6 +11,7 @@ import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -37,7 +38,7 @@ const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: fals
 
 /** A Sunflower flight with every line heard, its grace run out and nothing hostile near. */
 function sunflower(): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.progress[1].opened = true;
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
@@ -273,7 +274,7 @@ describe("danger refusals", () => {
     model.choose("continue");
     delete model.state.tasks[1];
     delete flight.tow;
-    const landmark = landmarkSites(1)[0]!;
+    const landmark = landmarkSites({}, 1)[0]!;
     flight.player = { x: landmark.x, y: landmark.y };
     expect(model.useTarget).toEqual({ action: "scan", id: landmark.id });
     flight.dangerFor = 1;
@@ -283,7 +284,7 @@ describe("danger refusals", () => {
   });
 
   it("answers a Dock press at the Hub while its guards hold the approach", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     Object.assign(model.state.progress[2], { introduced: true, opened: true, stage: 1 });
     model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));

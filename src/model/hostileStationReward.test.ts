@@ -6,12 +6,12 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { fromScreen } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { newAchievements, recordSavedAchievementFacts } from "./achievements.ts";
 import { enemyStardust, rollHeavyDefeatUpgrade } from "./drops.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { createUnpopulatedFlight, spawnPlannedHostileStation } from "./flight/index.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
 import {
@@ -29,7 +29,7 @@ function fixture() {
   model.state.selectedGalaxy = 5;
   model.state.mode = "space";
   model.state.started = true;
-  model.state.progress[5].geography = freshGalaxyGeography(173);
+  model.state.progress[5].geography = fixedGeography(173);
   const progress = model.state.progress[5];
   const flight = createUnpopulatedFlight(CONTENT, 5, 173, model.state.economy, 71);
   model.state.flight = flight;

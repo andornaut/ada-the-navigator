@@ -164,7 +164,7 @@ describe("story place spacing", () => {
         for (const point of points) {
           expect(Math.hypot(point.x, point.y)).toBeLessThanOrEqual(CHARTING_RADIUS);
           expect(worldStationsNear(world, ECONOMY, 4, reach, point)).toEqual([]);
-          for (const site of landmarkSites(4)) {
+          for (const site of landmarkSites(world, 4)) {
             expect(worldDistance(world, site, point)).toBeGreaterThanOrEqual(
               LANDMARK_TUNING.placeClearance,
             );

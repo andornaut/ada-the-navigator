@@ -9,6 +9,7 @@ import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -23,7 +24,7 @@ const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 /** A flight emptied of everything but what the test adds. */
 function flying(level = 1, galaxy: GalaxyNumber = 1) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 2, 3, 4, 5, 6];
   model.state.economy.levels.radar = level;
   model.startGalaxy(galaxy);

@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_SCAN_COPY } from "../data/landmarkScanCopy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
@@ -11,7 +12,7 @@ import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function fixture() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
   model.startGalaxy(1);
@@ -19,7 +20,7 @@ function fixture() {
   const flight = model.state.flight!;
   flight.objects = [];
   flight.shots = [];
-  const site = landmarkSites(1).find(({ kind }) => kind === "wreck")!;
+  const site = landmarkSites({}, 1).find(({ kind }) => kind === "wreck")!;
   flight.player = { x: site.x, y: site.y };
   flight.velocity = { x: 0, y: 0 };
   return { flight, model, site };

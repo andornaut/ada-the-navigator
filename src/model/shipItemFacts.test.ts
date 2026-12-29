@@ -4,9 +4,9 @@ import { SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { carriedItemName } from "../data/itemNames.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { HeldJob } from "./types.ts";
 
@@ -15,7 +15,7 @@ function model() {
   game.state.started = true;
   game.state.mode = "space";
   game.state.selectedGalaxy = 1;
-  game.state.progress[1].geography = freshGalaxyGeography(173);
+  game.state.progress[1].geography = fixedGeography(173);
   game.state.flight = createUnpopulatedFlight(CONTENT, 1, 173, game.state.economy, 197);
   Object.assign(game.state.progress[1], { introduced: true, questItem: "food", stage: 1 });
   return game;

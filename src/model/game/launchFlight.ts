@@ -14,7 +14,7 @@ import {
   populateRequiredFlight,
   replanRequiredFlight,
 } from "../flight/index.ts";
-import { initializeGalaxyGeography } from "../galaxyGeography.ts";
+import { galaxyVisited, initializeGalaxyGeography } from "../galaxyGeography.ts";
 import { needleLayoutFits } from "../needle/runtime/index.ts";
 import { initPhantom, phantomFits } from "../phantom/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
@@ -44,8 +44,34 @@ export interface LaunchInputs {
   readonly previousSeed: number;
 }
 
-/** A new flight in its generated world. It changes only `progress` and the flight. */
+/** Layouts drawn for a galaxy Ada has yet to see before its launch fails. */
+const LAYOUT_DRAWS = 8;
+
+/**
+ * A new flight in its generated world. It changes only `progress` and the flight. A layout that
+ * leaves a story place no room gives way to another draw while Ada has yet to see the galaxy.
+ */
 export function launchFlight(inputs: LaunchInputs, progress: GalaxyProgress): FlightState {
+  const unseen =
+    !galaxyVisited(progress) && (progress.geography ?? { layout: "seeded" }).layout === "seeded";
+  for (let draws = 1; ; draws++) {
+    const before = unseen ? structuredClone(progress) : undefined;
+    try {
+      return launchOnce(inputs, progress);
+    } catch (error) {
+      if (!before || !(error instanceof RangeError) || draws === LAYOUT_DRAWS) {
+        throw error;
+      }
+      for (const key of Object.keys(progress)) {
+        delete progress[key as keyof GalaxyProgress];
+      }
+      delete before.geography;
+      Object.assign(progress, before);
+    }
+  }
+}
+
+function launchOnce(inputs: LaunchInputs, progress: GalaxyProgress): FlightState {
   const { content, draw, galaxy, previousSeed } = inputs;
   const geography = initializeGalaxyGeography(draw, progress);
   const drawn = draw();
@@ -57,6 +83,9 @@ export function launchFlight(inputs: LaunchInputs, progress: GalaxyProgress): Fl
     drawn === previousSeed ? (drawn + 1) >>> 0 : drawn,
   );
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+  if (geography.layout === "seeded") {
+    flight.layoutSeed = geography.seed;
+  }
   if (inputs.firstFlight) {
     flight.awaitsSteering = true;
   }

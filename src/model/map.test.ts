@@ -13,6 +13,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   EXPLORED_CELL,
@@ -38,7 +39,6 @@ import {
   placeType,
   withinChartingRadius,
 } from "./map.ts";
-import { LANDMARK_SEEDS } from "./retainedLandmarks.ts";
 import {
   flightStationContext,
   stationDisplayName,
@@ -57,7 +57,7 @@ const START_REVEAL_RADIUS = radarRanges(1).places;
 
 // A first flight in galaxy one with nothing discovered.
 function flying() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   return model;
 }
@@ -614,7 +614,7 @@ describe("galaxy map", () => {
     model.state.dialogue = null;
     flight.objects = [];
     flight.velocity = { x: 0, y: 0 };
-    const landmark = landmarkSites(1)[0]!;
+    const landmark = landmarkSites({}, 1)[0]!;
     flight.player = { x: landmark.x + CONTENT.tuning.talkRange / 2, y: landmark.y };
     model.step(0.05, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(model.state.progress[1].charted).not.toContain(landmark.id);
@@ -644,7 +644,7 @@ describe("galaxy map", () => {
       y: landmark.y,
     });
     // Scan charts it for the survey pips; the percent is the explored area alone.
-    const survey = landmarkSites(1).filter(withinChartingRadius).length;
+    const survey = landmarkSites({}, 1).filter(withinChartingRadius).length;
     expect(model.map?.surveyed).toBeCloseTo(surveyed + 1 / survey);
     expect(model.map?.mapped).toBe(
       exploredPercent(START_REVEAL_RADIUS, model.state.progress[1].explored),
@@ -661,8 +661,8 @@ describe("galaxy map", () => {
     expect(CHARTING_RADIUS).toBe(25000);
     expect(LANDMARK_TUNING.radius).toBe(80000);
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      const sites = landmarkSites(galaxy);
-      expect(sites).toHaveLength(landmarkTotal(LANDMARK_SEEDS[galaxy]!));
+      const sites = landmarkSites({}, galaxy);
+      expect(sites).toHaveLength(landmarkTotal({}, galaxy));
       expect(sites.some((site) => !withinChartingRadius(site))).toBe(true);
       expect(sites.slice(0, LANDMARK_TUNING.retained.count).every(withinChartingRadius)).toBe(true);
       expect(sites.every((site) => Math.hypot(site.x, site.y) <= LANDMARK_TUNING.radius)).toBe(
@@ -672,7 +672,7 @@ describe("galaxy map", () => {
   });
 
   it("shows the known holodisk waypoint as a Holodisk chip without Travel until it is recovered", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [1, 2, 3];
     model.startGalaxy(3);
     const progress = model.state.progress[3];
@@ -780,7 +780,7 @@ describe("galaxy map", () => {
 
   it("keeps a saved explored record and refuses an invalid or former chunk record", () => {
     const saved = JSON.parse(
-      new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).save(),
+      onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)).save(),
     ) as GameState;
     const flown = recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 3000, y: 0 });
     saved.progress[2].explored = flown;
@@ -814,7 +814,7 @@ describe("galaxy map", () => {
   it("keeps every seeded station and landmark, and each story place from them, 1020 apart", () => {
     for (const galaxy of [1, 2, 3] as const) {
       const fixed = seeded(galaxy);
-      expect(fixed.length, `galaxy ${galaxy}`).toBeGreaterThan(landmarkSites(galaxy).length);
+      expect(fixed.length, `galaxy ${galaxy}`).toBeGreaterThan(landmarkSites({}, galaxy).length);
       expect(tooClose(fixed), `galaxy ${galaxy}`).toEqual([]);
       const placed = launched(galaxy).filter(({ id }) => !waiting(galaxy, id));
       const across = placed.flatMap((place) =>
@@ -827,7 +827,7 @@ describe("galaxy map", () => {
   it("keeps every landmark 1020 from a flight's stations in every galaxy", () => {
     const close = ([1, 2, 3, 4, 5, 6] as const).flatMap((galaxy) => {
       const stations = worldStationsNear(WORLD, ECONOMY, galaxy, GALAXY_SIDE, { x: 0, y: 0 });
-      return landmarkSites(galaxy).flatMap((landmark) =>
+      return landmarkSites({}, galaxy).flatMap((landmark) =>
         stations
           .filter((station) => wrappedDistance(GALAXY_SIDE, station, landmark) < SPACING)
           .map(
@@ -850,7 +850,7 @@ describe("galaxy map", () => {
   });
 
   it("leaves Cartwheel's waiting miner and visitors off the Map, with the hub standing for them", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [1, 2];
     model.startGalaxy(2);
     model.state.dialogue = null;
@@ -889,7 +889,7 @@ describe("galaxy map", () => {
       expect(placeType({ symbol: DESTINATIONS[story]!.mapKind }), story).toBe("story");
     }
     // The Map's hub place reads its kind from that field.
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [1, 2];
     model.startGalaxy(2);
     model.state.dialogue = null;
@@ -944,12 +944,12 @@ const waiting = (galaxy: GalaxyNumber, id: string) =>
 function seeded(galaxy: GalaxyNumber) {
   return [
     ...worldStationsNear(WORLD, ECONOMY, galaxy, CHARTING_RADIUS, { x: 0, y: 0 }),
-    ...landmarkSites(galaxy),
+    ...landmarkSites({}, galaxy),
   ];
 }
 // A launch that knows the whole route, and galaxy three's waypoint, places them from the start.
 function launched(galaxy: GalaxyNumber) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 2, 3];
   model.startGalaxy(galaxy);
   const flight = model.state.flight!;

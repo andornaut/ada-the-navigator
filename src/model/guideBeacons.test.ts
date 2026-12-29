@@ -15,13 +15,13 @@ import { newProgress } from "./progress.ts";
 
 describe("Andromeda guide route", () => {
   it("places distinct alternating slots on real neighbouring outpost links, 2000 units apart", () => {
-    const slots = guideBeaconSlots({ x: 0, y: 0 }, ECONOMY.station.cellSize);
+    const slots = guideBeaconSlots({}, { x: 0, y: 0 }, ECONOMY.station.cellSize);
     expect(slots.length).toBeGreaterThan(2);
     expect(new Set(slots.map(({ id }) => id)).size).toBe(slots.length);
     for (const slot of slots) {
       const [a, b] = slot.id.split("/");
-      const from = settlementById(ECONOMY, a!)!;
-      const to = settlementById(ECONOMY, b!.split(":").slice(0, 2).join(":"))!;
+      const from = settlementById({}, ECONOMY, a!)!;
+      const to = settlementById({}, ECONOMY, b!.split(":").slice(0, 2).join(":"))!;
       const dx = slot.point.x - from.x;
       const dy = slot.point.y - from.y;
       expect(Math.hypot(dx, dy)).toBeCloseTo(2000 * (slot.index + 1), 7);
@@ -43,16 +43,16 @@ describe("Andromeda guide route", () => {
     };
     const beacon = start(210);
     const point = { x: beacon.x, y: beacon.y };
-    expect(guideBeaconSlots(point, 1).map((slot) => slot.point)).toContainEqual(point);
+    expect(guideBeaconSlots({}, point, 1).map((slot) => slot.point)).toContainEqual(point);
     expect(start(901)).toMatchObject(point);
     expect(progress.requiredSites?.darkBeacon).toEqual(point);
   });
 
   it("resolves stale site coordinates to the reviewed slot without changing the quest", () => {
-    const point = storyGuideBeaconSlot(CONTENT.tuning.chunkSize).point;
+    const point = storyGuideBeaconSlot({}, CONTENT.tuning.chunkSize).point;
     const stale = { x: 71, y: 88 };
-    expect(guideBeaconSlotAt(stale)).toBeUndefined();
-    expect(guideBeaconSlotAt(point)?.point).toEqual(point);
+    expect(guideBeaconSlotAt({}, stale)).toBeUndefined();
+    expect(guideBeaconSlotAt({}, point)?.point).toEqual(point);
     const progress = newProgress();
     progress.known.push("darkBeacon");
     progress.stage = 5;

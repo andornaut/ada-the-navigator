@@ -13,6 +13,7 @@ import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyState } from "./ai/index.ts";
 import { ASTEROID_SHAPES, worldSceneryBodyContact } from "./asteroids.ts";
@@ -38,7 +39,7 @@ const GRACE_SECONDS = 1.5;
 
 /** A Sunflower flight with Ada at `player`, its region generated and her arrival grace over. */
 function flightModel(player: Vec): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.unlocked = [1, 2, 3, 4, 5, 6];
   model.state.prologueSeen = true;
   model.state.progress[1].opened = true;

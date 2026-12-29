@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "./frigateEscorts.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { escortPackId } from "./geography.ts";
 import {
@@ -21,9 +21,9 @@ import type { RequiredEncounterPlan, SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed, flightWorldContext } from "./world/index.ts";
 
 function fixture(supportCount = 0) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   const progress = model.state.progress[1];
-  progress.geography = freshGalaxyGeography(173);
+  progress.geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, 1, 173, model.state.economy, 197);
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
   model.state.flight = flight;

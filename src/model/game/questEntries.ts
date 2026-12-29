@@ -4,6 +4,7 @@ import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { galaxyRoute } from "../campaignState.ts";
+import { layoutContext } from "../galaxyGeography.ts";
 import { flightLandmarkSites, landmarkById } from "../landmarks.ts";
 import {
   type QuestDetailContext,
@@ -18,7 +19,7 @@ import {
   questsForObject,
 } from "../questObjectLinks.ts";
 import { fill } from "../shop.ts";
-import type { FlightState, GameState } from "../types.ts";
+import type { FlightState, GalaxyGeography, GameState } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 
 export type QuestTextContext = Pick<
@@ -41,6 +42,7 @@ interface QuestEntryContext {
 
 interface QuestLocationProgress {
   readonly charted: readonly string[];
+  readonly geography?: GalaxyGeography;
   readonly known: readonly string[];
   readonly stations: readonly string[];
 }
@@ -138,7 +140,7 @@ export function projectQuestEntries(
     const locations = [
       ...new Set([...progress.known, ...progress.stations, ...progress.charted]),
     ].map((id) => {
-      const landmark = landmarkById(galaxy, id);
+      const landmark = landmarkById(layoutContext(progress.geography), galaxy, id);
       const symbol = progress.stations.includes(id)
         ? ("station" as const)
         : (landmark?.kind ??

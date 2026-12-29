@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -11,7 +12,7 @@ import { landmarkById, landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 function fixture() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
   const flight = model.state.flight!;
@@ -31,7 +32,7 @@ function fixture() {
 function scan(model: GameModel, targetId: string): void {
   model.state.docked = null;
   model.state.dialogue = null;
-  const site = landmarkById(1, targetId)!;
+  const site = landmarkById({}, 1, targetId)!;
   model.state.flight!.player = { x: site.x, y: site.y };
   expect(model.contextAction).toBe("scan");
   model.interact();
@@ -96,7 +97,7 @@ it("reports actual full survey completion on a live scan and keeps ordinary scan
   scan(model, offer.target.id);
   expect(model.state.tasks[1]).toBeUndefined();
   expect(model.state.economy.stardust - before).toBe(offer.reward);
-  const site = landmarkById(1, offer.target.id)!;
+  const site = landmarkById({}, 1, offer.target.id)!;
   const [outcome] = model.drainScanOutcomes();
   expect(outcome).toMatchObject({
     completions: [{ kind: "quest", quest: { id: entry.id } }],
@@ -114,7 +115,7 @@ it("reports actual full survey completion on a live scan and keeps ordinary scan
 
 it("matches only the accepted target ID and does not complete, accept or replace another quest", () => {
   const { model, offer } = fixture();
-  const other = landmarkSites(1).find((site) => site.id !== offer.target.id)!;
+  const other = landmarkSites({}, 1).find((site) => site.id !== offer.target.id)!;
   scan(model, other.id);
   expect(model.drainScanOutcomes()[0]!.completions).toEqual([]);
   expect(model.state.tasks[1]).toBeUndefined();

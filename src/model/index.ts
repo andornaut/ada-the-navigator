@@ -75,7 +75,7 @@ export {
   type TrailPlace,
 } from "./featureTrails.ts";
 export { requiredFrigateEscortId } from "./frigateEscorts.ts";
-export { freshGalaxyGeography, validGalaxyGeography } from "./galaxyGeography.ts";
+export { freshGalaxyGeography, layoutContext, validGalaxyGeography } from "./galaxyGeography.ts";
 export {
   ACTIVE_CHUNK_RADIUS,
   archivedObjectIds,
@@ -95,7 +95,13 @@ export {
   stationBoard,
 } from "./jobs.ts";
 export { type KeeperKey, type StationGreeting } from "./keepers.ts";
-export { chartLandmarks, isLandmark, landmarkById, landmarkSites } from "./landmarks.ts";
+export {
+  chartLandmarks,
+  isLandmark,
+  landmarkById,
+  landmarkSites,
+  namesLandmark,
+} from "./landmarks.ts";
 export {
   CHARTING_ORIGIN,
   type LocalMap,

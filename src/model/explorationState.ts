@@ -4,7 +4,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { type ExplorationPacing, ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
 import type { ExplorationRenewal } from "./explorationRenewal.ts";
 import { type ProceduralPoi, proceduralPoiById } from "./proceduralPois.ts";
-import { canonicalCell, periodicWorldGrid } from "./world/index.ts";
+import { canonicalCell, type LayoutContext, periodicWorldGrid } from "./world/index.ts";
 
 export interface ExplorationState {
   version: 1;
@@ -140,25 +140,31 @@ export function explorationSiteScanned(site: ExplorationSite | undefined): boole
   return typeof site === "boolean" ? site : (site?.scanned ?? false);
 }
 
+/** The wrapped chart and the layout that places the sites. */
+export type ExplorationLayout = LayoutContext & { readonly worldSide: number };
+
+const sameLayout = (a: ExplorationLayout, b: ExplorationLayout): boolean =>
+  a.layoutSeed === b.layoutSeed && a.worldSide === b.worldSide;
+
 const noOffers = { jobTemplates: [], none: true, salvage: true };
 const siteCache = new WeakMap<
   ExplorationSites,
   {
     galaxy: GalaxyNumber;
+    layout: ExplorationLayout;
     seed: number;
-    worldSide: number;
     sites: readonly ProceduralPoi[];
   }
 >();
 
 export function admittedExplorationSites(
-  worldSide: number,
+  layout: ExplorationLayout,
   galaxy: GalaxyNumber,
   seed: number,
   record: ExplorationSites,
 ): readonly ProceduralPoi[] {
   const known = siteCache.get(record);
-  if (known?.galaxy === galaxy && known.seed === seed && known.worldSide === worldSide) {
+  if (known?.galaxy === galaxy && known.seed === seed && sameLayout(known.layout, layout)) {
     return known.sites;
   }
   const sites = Object.entries(record).flatMap(([id, entry]) => {
@@ -169,10 +175,10 @@ export function admittedExplorationSites(
       kind === "rescue" || kind === "search"
         ? { jobTemplates: [kind], none: false, salvage: false }
         : { ...noOffers, none: kind === undefined };
-    const site = proceduralPoiById({ opportunityEligibility, worldSide }, galaxy, seed, id);
+    const site = proceduralPoiById({ ...layout, opportunityEligibility }, galaxy, seed, id);
     return site && site.opportunity.kind !== "none" ? [site] : [];
   });
-  siteCache.set(record, { galaxy, seed, sites, worldSide });
+  siteCache.set(record, { galaxy, layout, seed, sites });
   return sites;
 }
 
@@ -181,7 +187,7 @@ export function admittedExplorationSites(
  * (gameplay/quests.md "Site kinds"). Other entries are left for validation.
  */
 export function dropRetiredExplorationSites(
-  worldSide: number,
+  layout: ExplorationLayout,
   galaxy: GalaxyNumber,
   seed: number,
   value: Record<string, unknown>,
@@ -189,7 +195,7 @@ export function dropRetiredExplorationSites(
   for (const [id, entry] of Object.entries(value)) {
     const retired =
       typeof entry === "boolean"
-        ? proceduralPoiById({ opportunityEligibility: noOffers, worldSide }, galaxy, seed, id)
+        ? proceduralPoiById({ ...layout, opportunityEligibility: noOffers }, galaxy, seed, id)
             ?.opportunity.kind === "none"
         : record(entry) && entry.kind === "resources";
     if (retired) {
@@ -199,7 +205,7 @@ export function dropRetiredExplorationSites(
 }
 
 export function validExplorationSites(
-  worldSide: number,
+  layout: ExplorationLayout,
   galaxy: GalaxyNumber,
   seed: number,
   value: unknown,
@@ -219,6 +225,6 @@ export function validExplorationSites(
   ) {
     return false;
   }
-  const sites = admittedExplorationSites(worldSide, galaxy, seed, value as ExplorationSites);
+  const sites = admittedExplorationSites(layout, galaxy, seed, value as ExplorationSites);
   return sites.length === Object.keys(value).length;
 }

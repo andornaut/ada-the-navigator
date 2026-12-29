@@ -246,7 +246,7 @@ describe("repeatable activities", () => {
     const held = courier();
     held.courier!.position = { x: 400, y: 20 };
     const saved = JSON.parse(JSON.stringify(held)) as HeldActivity;
-    expect(validActivity(5, saved as unknown as Record<string, unknown>)).toBe(true);
+    expect(validActivity({}, 5, saved as unknown as Record<string, unknown>)).toBe(true);
     expect(saved.courier).toEqual({ patrolSpawned: true, position: { x: 400, y: 20 } });
     resetCourier(saved);
     expect(saved.courier).toEqual({ patrolSpawned: false, position: { x: 0, y: 0 } });
@@ -282,10 +282,10 @@ describe("repeatable activities", () => {
       { courier: { patrolSpawned: 1, position: { x: 0, y: 0 } } },
       { courier: { patrolSpawned: false, position: { x: Infinity, y: 0 } } },
     ]) {
-      expect(validActivity(5, { ...saved, ...patch })).toBe(false);
+      expect(validActivity({}, 5, { ...saved, ...patch })).toBe(false);
     }
     expect(
-      validActivity(4, {
+      validActivity({}, 4, {
         courier: held.courier,
         id: "threadNeedle",
         lit: 0,
@@ -327,17 +327,17 @@ describe("repeatable activities", () => {
       rewardIsFinal: true,
     };
     for (const lit of [0, 1, 7, 8, 9, 10]) {
-      expect(validActivity(4, { ...saved, lit }), String(lit)).toBe(true);
+      expect(validActivity({}, 4, { ...saved, lit }), String(lit)).toBe(true);
     }
     for (const lit of [undefined, -1, 11, 1.5, NaN, "3"]) {
-      expect(validActivity(4, { ...saved, lit }), String(lit)).toBe(false);
+      expect(validActivity({}, 4, { ...saved, lit }), String(lit)).toBe(false);
     }
-    expect(validActivity(4, { ...saved, place: "needleEye" })).toBe(false);
-    expect(validActivity(4, { ...saved, start: { x: 1, y: 2 } })).toBe(false);
-    expect(validActivity(4, { ...saved, cleanRun: false })).toBe(true);
-    expect(validActivity(4, { ...saved, cleanRun: "false" })).toBe(false);
+    expect(validActivity({}, 4, { ...saved, place: "needleEye" })).toBe(false);
+    expect(validActivity({}, 4, { ...saved, start: { x: 1, y: 2 } })).toBe(false);
+    expect(validActivity({}, 4, { ...saved, cleanRun: false })).toBe(true);
+    expect(validActivity({}, 4, { ...saved, cleanRun: "false" })).toBe(false);
     expect(
-      validActivity(2, {
+      validActivity({}, 2, {
         id: "miningContract",
         lit: 0,
         place: "hub",

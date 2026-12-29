@@ -1,8 +1,9 @@
 import type { Vec } from "../../data/types.ts";
+import type { LayoutContext } from "./cells.ts";
 import { nearestImage, nearestImageCoordinate, wrappedDelta, wrappedDistance } from "./geometry.ts";
 
 /** Only the flight owner supplies a side; omitted topology preserves legacy Euclidean operands. */
-export interface WorldContext {
+export interface WorldContext extends LayoutContext {
   readonly worldSide?: number;
 }
 

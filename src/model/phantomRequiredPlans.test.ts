@@ -9,11 +9,11 @@ import {
 } from "../data/enemyCatalog.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING as T } from "../data/phantom.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "./frigateEscorts.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { escortPackId } from "./geography.ts";
 import type { PhantomFlight } from "./phantom/index.ts";
@@ -59,13 +59,13 @@ function actor(
   };
 }
 function fixture(kind: PendingPhantomEncounter["kind"]) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.selectedGalaxy = 6;
   model.state.unlocked = [1, 6];
   model.state.started = true;
   model.state.mode = "space";
   const progress = model.state.progress[6];
-  progress.geography = freshGalaxyGeography(173);
+  progress.geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, 6, 173, model.state.economy, 197);
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
   model.state.flight = flight;

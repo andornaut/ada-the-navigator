@@ -12,6 +12,7 @@ import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsPrice, chartsQuestId } from "./chartSales.ts";
@@ -35,7 +36,7 @@ const label = (key: string) => CONTENT.labels[labelKey(key)];
 
 /** A calm flight in a galaxy with every lesson heard, nothing in reach. */
 function flying(galaxy: GalaxyNumber = 1): GameModel {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.prologueSeen = true;
   model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
   model.state.unlocked = [...GALAXY_NUMBERS];
@@ -60,7 +61,7 @@ function at(model: GameModel, point: Vec): void {
 /** Scans a landmark of the flight's galaxy by explicit Use. */
 function scan(model: GameModel, id: string): void {
   const galaxy = model.state.flight!.galaxy;
-  const site = landmarkSites(galaxy).find((landmark) => landmark.id === id)!;
+  const site = landmarkSites({}, galaxy).find((landmark) => landmark.id === id)!;
   at(model, site);
   model.step(0.01, idle);
   expect(model.useTarget).toEqual({ action: "scan", id });
@@ -201,7 +202,7 @@ describe("in-world Use marker details", () => {
 
   it("opens an undisclosed Scan point without scanning and rejects stale and fabricated markers", () => {
     const model = flying();
-    const site = landmarkSites(1)[0]!;
+    const site = landmarkSites({}, 1)[0]!;
     at(model, site);
     expect(model.useTarget).toEqual({ action: "scan", id: site.id });
     const [marker] = model
@@ -220,7 +221,7 @@ describe("in-world Use marker details", () => {
     model.state.docked = "station:0,0";
     expect(model.markerDetails(marker!)).toBeNull();
     model.state.docked = null;
-    const other = landmarkSites(1)[1]!;
+    const other = landmarkSites({}, 1)[1]!;
     at(model, other);
     expect(model.useTarget).toEqual({ action: "scan", id: other.id });
     expect(scan.label()).toBeNull();
@@ -239,10 +240,10 @@ describe("chart sales", () => {
     expect(row?.[0]?.split("–").map(Number)).toEqual([...CHART_PRICE_RANGE]);
     expect(CHART_PRICE_RANGE).toEqual([20, 30]);
     for (const galaxy of GALAXY_NUMBERS) {
-      const prices = landmarkSites(galaxy).map(({ id }) => chartPrice(galaxy, id));
+      const prices = landmarkSites({}, galaxy).map(({ id }) => chartPrice(galaxy, id));
       for (const [index, price] of prices.entries()) {
         expect([20, 25, 30]).toContain(price);
-        expect(chartPrice(galaxy, landmarkSites(galaxy)[index]!.id)).toBe(price);
+        expect(chartPrice(galaxy, landmarkSites({}, galaxy)[index]!.id)).toBe(price);
       }
     }
     const counts = new Map<number, number>();
@@ -269,7 +270,7 @@ describe("chart sales", () => {
 
   it("adds an unsold chart on Scan, lists it in Quests and keeps it across a save", () => {
     const model = flying();
-    const [first, second] = landmarkSites(1);
+    const [first, second] = landmarkSites({}, 1);
     scan(model, first!.id);
     expect(model.state.progress[1].unsoldCharts).toEqual([first!.id]);
     const row = () => model.quests.find(({ id }) => id === chartsQuestId(1));
@@ -319,7 +320,7 @@ describe("chart sales", () => {
       const progress = model.state.progress[1];
       const flint = worldStationById(flightStationContext(flight), ECONOMY, 1, "station:0,0")!;
       const chart = chartsQuestId(1);
-      const chartSite = landmarkSites(1)[0]!;
+      const chartSite = landmarkSites({}, 1)[0]!;
       if (visibility === "discovered") {
         progress.stations.push(flint.id);
         exploreAround(progress, [flint]);
@@ -393,7 +394,7 @@ describe("chart sales", () => {
   it("repeats the docking instruction at an unsold Petal Seed Trail Acorn after Continue", () => {
     const model = flying();
     const station = nearestStation(model);
-    const acorn = landmarkSites(1).find(
+    const acorn = landmarkSites({}, 1).find(
       (site) => landmarkLabel(label, site) === "Petal Seed Trail Acorn",
     )!;
     scan(model, acorn.id);
@@ -454,8 +455,8 @@ describe("chart sales", () => {
   it("keeps chart guidance and ignores an unaccepted posted job when revisiting landmarks", () => {
     const model = flying();
     const station = nearestStation(model);
-    const sold = landmarkSites(1)[0]!;
-    const unsold = landmarkSites(1)[1]!;
+    const sold = landmarkSites({}, 1)[0]!;
+    const unsold = landmarkSites({}, 1)[1]!;
     scan(model, sold.id);
     dock(model);
     model.undock();
@@ -505,8 +506,8 @@ describe("chart sales", () => {
 
   it("guides to a station after Continue when the active chart track has no saved station", () => {
     const model = flying();
-    const sold = landmarkSites(1)[0]!;
-    const unsold = landmarkSites(1)[1]!;
+    const sold = landmarkSites({}, 1)[0]!;
+    const unsold = landmarkSites({}, 1)[1]!;
     model.state.progress[1].charted.push(sold.id);
     scan(model, unsold.id);
     model.state.flight!.track = { id: chartsQuestId(1), kind: "quest" };
@@ -535,7 +536,7 @@ describe("chart sales", () => {
     if (held.kind !== "job") {
       throw new Error("Expected a survey");
     }
-    const other = landmarkSites(1).find(({ id }) => id !== held.target.id)!;
+    const other = landmarkSites({}, 1).find(({ id }) => id !== held.target.id)!;
     scan(model, other.id);
     expect(model.state.progress[1].unsoldCharts).toEqual([other.id]);
     scan(model, held.target.id);
@@ -591,8 +592,8 @@ describe("chart sales", () => {
 
   it("sells only the docked galaxy's charts on Dock: keeper line first, then the notice", () => {
     const model = flying();
-    const [first, second] = landmarkSites(1);
-    const whirlpool = landmarkSites(3)[0]!;
+    const [first, second] = landmarkSites({}, 1);
+    const whirlpool = landmarkSites({}, 3)[0]!;
     model.state.progress[1].charted.push(first!.id, second!.id);
     model.state.progress[1].unsoldCharts = [first!.id, second!.id];
     model.state.progress[3].charted.push(whirlpool.id);
@@ -620,12 +621,12 @@ describe("chart sales", () => {
     expect(model.noticeOpacity).toBeGreaterThan(0);
 
     // A chart sells once; a later docking with one new chart names its landmark.
-    scan(model, landmarkSites(1)[2]!.id);
+    scan(model, landmarkSites({}, 1)[2]!.id);
     const before = model.state.economy.stardust;
-    const price = chartPrice(1, landmarkSites(1)[2]!.id);
+    const price = chartPrice(1, landmarkSites({}, 1)[2]!.id);
     dock(model);
     expect(model.state.economy.stardust).toBe(before + price);
-    const name = landmarkLabel(label, landmarkSites(1)[2]!);
+    const name = landmarkLabel(label, landmarkSites({}, 1)[2]!);
     const singular = model.dockWelcome()!;
     expect(singular.line).toContain(
       `Good to see you again. A chart of ${name}! Here's your ${price} Stardust.`,
@@ -642,7 +643,7 @@ describe("chart sales", () => {
 
   it("sells each chart at its own drawn price", () => {
     const model = flying(3);
-    const charts = landmarkSites(3)
+    const charts = landmarkSites({}, 3)
       .slice(0, 3)
       .map(({ id }) => id);
     model.state.progress[3].charted.push(...charts);
@@ -656,7 +657,7 @@ describe("chart sales", () => {
 
   it("restores charts saved before chart sales as sold, and rejects stray charts", () => {
     const model = flying();
-    const [first, second] = landmarkSites(1);
+    const [first, second] = landmarkSites({}, 1);
     model.state.progress[1].charted.push(first!.id, second!.id);
     type Saved = { progress: Record<string, { unsoldCharts?: unknown }> };
     const saved = JSON.parse(model.save()) as Saved;
@@ -669,7 +670,7 @@ describe("chart sales", () => {
     expect(resumed.state.economy.stardust).toBe(stardust);
     expect(resumed.state.notice).toBe("");
 
-    for (const unsoldCharts of [[landmarkSites(1)[3]!.id], [first!.id, first!.id], "x"]) {
+    for (const unsoldCharts of [[landmarkSites({}, 1)[3]!.id], [first!.id, first!.id], "x"]) {
       const galaxy = { ...saved.progress[1], unsoldCharts };
       expect(restoreSave({ ...saved, progress: { ...saved.progress, 1: galaxy } })).toBeNull();
     }
@@ -677,12 +678,12 @@ describe("chart sales", () => {
 
   it("unlocks Chart Collector on the fiftieth actual saleable chart, once", () => {
     const model = flying();
-    const prior = landmarkSites(2)
+    const prior = landmarkSites({}, 2)
       .slice(0, 49)
       .map(({ id }) => id);
     expect(prior).toHaveLength(49);
     model.state.achievements.saleableCharts = { 2: prior };
-    const first = landmarkSites(1)[0]!;
+    const first = landmarkSites({}, 1)[0]!;
     const entry = () => model.achievements.find(({ id }) => id === "chartCollector");
     expect(entry()?.progress).toEqual({ have: 49, need: 50 });
     scan(model, first.id);
@@ -703,7 +704,7 @@ describe("chart sales", () => {
 
   it("coalesces chart acquisitions into one delayed reminder and persists its playback", () => {
     const model = flying();
-    const [first, second, third] = landmarkSites(1);
+    const [first, second, third] = landmarkSites({}, 1);
     scan(model, first!.id);
     expect(model.drainScanOutcomes()).toMatchObject([{ chartAcquired: true, targetId: first!.id }]);
     const progress = model.state.progress[1];
@@ -726,7 +727,7 @@ describe("chart sales", () => {
 
   it("suspends the pending reminder during flight in another galaxy", () => {
     const model = flying();
-    scan(model, landmarkSites(1)[0]!.id);
+    scan(model, landmarkSites({}, 1)[0]!.id);
     listen(model, 10, "unused");
     const pending = { ...model.state.progress[1].chartSaleReminder! };
     model.returnHome();
@@ -739,7 +740,7 @@ describe("chart sales", () => {
 
   it("plays Astra's chart hint once a save, after the first chart's mapped line", () => {
     const model = flying();
-    const [first, second] = landmarkSites(1);
+    const [first, second] = landmarkSites({}, 1);
     scan(model, first!.id);
     // The scan's lines play the conversation gap apart, the hint after the mapped line.
     const heard = listen(model, 120, "hint:chart");

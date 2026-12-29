@@ -7,11 +7,11 @@ import { escortRange, spawnerStage } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import { enemyStardust } from "./drops.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
-import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { escortPackId, worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import {
@@ -32,14 +32,14 @@ import type { SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, wrapPoint } from "./world/index.ts";
 
 function fixture(galaxy: GalaxyNumber = 2) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.selectedGalaxy = galaxy;
   model.state.unlocked = [1, galaxy];
   model.state.started = true;
   model.state.mode = "space";
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   const progress = model.state.progress[galaxy];
-  progress.geography = freshGalaxyGeography(173);
+  progress.geography = fixedGeography(173);
   const flight = createUnpopulatedFlight(CONTENT, galaxy, 173, model.state.economy, 197);
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
   model.state.flight = flight;
