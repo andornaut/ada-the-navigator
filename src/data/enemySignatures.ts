@@ -62,7 +62,7 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
       "weapon-left": "laser",
       "weapon-rear-left": "scattershot",
       "weapon-rear-right": "scattershot",
-      "weapon-right": "scattershot",
+      "weapon-right": "laser",
     },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {

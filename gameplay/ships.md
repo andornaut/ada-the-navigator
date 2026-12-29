@@ -548,7 +548,7 @@ means that the galaxy's capitals have no turrets there.
 
 | Boss                      | Hull HP (capital hull times 1.5)                  | Front guns    | Claw pair (left, right)    | Weapon pair (left, right)    | Rear pair (left, right) |
 | ------------------------- | ------------------------------------------------- | ------------- | -------------------------- | ---------------------------- | ----------------------- |
-| Hammer                    | 150                                               | 2 Multi-Laser | -                          | Laser, Scattershot           | 2 Scattershot           |
+| Hammer                    | 150                                               | 2 Multi-Laser | -                          | 2 Laser                      | 2 Scattershot           |
 | Manta Dreadnought         | 180                                               | 2 Laser       | -                          | 2 Heavy Missile              | 2 Rapid Missile         |
 | Crossbow                  | 210                                               | 2 Multi-Laser | Laser, capped              | Phaser, Laser                | Charged Lance, Laser    |
 | Broad Wing                | 240                                               | 2 Multi-Laser | Heavy Missile, capped      | 2 Heavy Missile              | Ring burst, Phaser      |
