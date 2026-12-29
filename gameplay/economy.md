@@ -580,7 +580,7 @@ grants one shop pack of its ammo instead.
 | Rapid Missile | missiles |          12 |           30 |        90 |           180 |         25 |
 | Heavy Missile | missiles |           9 |           15 |        45 |            90 |         50 |
 | Scattershot   | volleys  |           7 |           15 |        45 |            90 |         50 |
-| Phaser        | shots    |           5 |           15 |        45 |            90 |         50 |
+| Phaser        | shots    |           5 |           15 |        45 |            90 |         35 |
 
 | Ammunition value                         |         Amount |
 | ---------------------------------------- | -------------: |
