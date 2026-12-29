@@ -1,7 +1,7 @@
 {
   "contract": "407f275f745538b96bae960d5c5dbe94ba6c125d98f978ca4445bc97d3dd41d9",
   "derivedInputs": {
-    "fleet": "337cd02f688bfdef27c68f6bcf8e4a90699094956e51f3e333e9849273c01e71"
+    "fleet": "57fa99f02f95cb2280f8ed0bb6ca8357feab61d32cf30c1547226727c58859d1"
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
@@ -37,8 +37,8 @@
     "art/tools/visible.ts": "3525ca91f9d68d9200e70986b2451443d94d23312abbbb4b93ce4a330deb17e1",
     "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
-    "public/art/andromeda/manifest.json": "f435afea2d221ae3421bc7c832e752d9dbe0181e5bbb50d248772654428b1779",
-    "public/art/cartwheel/manifest.json": "d5d68d4fa638d3db62db3c4a0150c73ba93dfaeabbce1f350b76a1fab096d3a9",
+    "public/art/andromeda/manifest.json": "4841fb4f9b52ed5959b69b0007651de0e96c79300d58fdfa8ccf51a2f1fb919c",
+    "public/art/cartwheel/manifest.json": "42e3ff3cf26663aac72f70a230d1ca940974657d75c20163a7919b6c7bc787e4",
     "public/art/manifest.json": "1ee1625c10d23dc3cc10e9c71983a17422e11ac35a4c40bfa59a848c7d556a94",
     "public/art/needle/manifest.json": "7c03cf397843e559f769841490517cb73a2041a6bc9af035efd3a21bba538880",
     "public/art/phantom/manifest.json": "09a4d6ae1e94b1ea5ed16af7b5560890249e7e9589cc750bf184b2094bed7f9d",
@@ -47,9 +47,9 @@
     "src/data/capitalBosses.ts": "3a8f9066da4254cf5cdc62ec990f5da6c2769c19efd1f00d5796f276e2e46e92",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
     "src/data/enemyDimensions.ts": "cc4490fcae389e71e874d2d683b3363ba9aee0b106f12354b36b8f774fce22d0",
-    "src/data/enemyIdentity.ts": "16a8d96959ab4143c042f7b1f970bb457dedc979af4d81ec2536615e76590d17",
+    "src/data/enemyIdentity.ts": "2c3a4547de9bd2d273fdef7ab123ee256a90542d19b930dd4177f21835319cda",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
-    "src/data/enemySignatures.ts": "7166ee28d5dd4b9d5d985008246bdf82eb3fe19fbcb5386f0f9885a4e4549714",
+    "src/data/enemySignatures.ts": "644afd6b176d00fd1134160358c8dbd01a5374d2e8d1906030cfd2256a8c5af8",
     "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
     "src/lib/svgText.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32",
@@ -58,7 +58,7 @@
   "outputs": {
     "art/fleet-tops.json": "0a8535e6fb66bf005dc521ec54870c3f0267e5237b33dffd6339ddd142d47d96",
     "public/art/andromeda/enemies/fleetCapitalBroad-parts-160-sheet.svg": "a4f750aa451ed5fc29c90f2d877ce9c5118e96b914de596117fb4d671dc9aa3c",
-    "public/art/andromeda/enemies/fleetCapitalBroad-parts-32-sheet.svg": "ad81ee223553fe4b96e3b57758e22ec65a8797385cb2594296971fbfd9ae40c2",
+    "public/art/andromeda/enemies/fleetCapitalBroad-parts-32-sheet.svg": "36adb8da328ffc49dd525c3fa5563d7fe764c4f827c75e4ce209c3f8d8d80c68",
     "public/art/andromeda/enemies/fleetCapitalBroad-parts-40-sheet.svg": "b404c3d079c1714892824b8645c1b5036a06ff4c9540691ac9e3ca6585e69b57",
     "public/art/andromeda/enemies/fleetCapitalBroad-parts-48-sheet.svg": "8ecdf8fc41c13f9f07835015d75033b611cf920569bf38274a01ac34c35a1419",
     "public/art/andromeda/enemies/fleetCapitalBroad-parts-56-sheet.svg": "0193bcf10e3556a538bdfd787c3cad5a8b352dfcabb6d14a5f1b0ff903450341",
@@ -84,7 +84,7 @@
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
     "public/art/andromeda/enemies/hostileStationGarnet-sheet.svg": "755404955692965cc99b85b6733e2e99ca4552dffc38e78d346e889914955b4a",
     "public/art/cartwheel/enemies/fleetCapitalOutrigger-parts-32-sheet.svg": "f2b3b66070f1705a1b24caeb2c889ebd554a1aefc15551545c5f0d428289f365",
-    "public/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg": "5c393716004f7c0b6ad2670405a38acaeaa8f61abe0cbabd598a82509a3e1b78",
+    "public/art/cartwheel/enemies/fleetCapitalOutrigger-parts-40-sheet.svg": "6072acb7061f5da4eed1337cb451236fc52cd848e7c5874c9b03aedef8a6455b",
     "public/art/cartwheel/enemies/fleetCapitalOutrigger-parts-48-sheet.svg": "053c341d95523f3cb1e16e97f1361f89103488108912f186435ff4ae4cc8d03a",
     "public/art/cartwheel/enemies/fleetCapitalOutrigger-parts-56-sheet.svg": "7f7d8e117cfba5228e891d406cd69ad7a7daf602ebdd6d989c42e67e38ed0c1d",
     "public/art/cartwheel/enemies/fleetCapitalOutrigger-parts-80-sheet.svg": "fb85643305bab7c1e0c3241b085e6a10ff855489200dca2a17932605390ceaaa",
@@ -138,7 +138,7 @@
     "public/art/enemies/fleetCapital-parts-80-sheet.svg": "312c00fcd7aa805267e1ef8e78e8a04f3ebc67a4dae56be6bc29d5a2a1d5ddf0",
     "public/art/enemies/fleetCapital-sheet-0.svg": "520e5d233c96c9597c6a77b56eb7c0ec20f416e3199b1a71dfbcd99ed5805c72",
     "public/art/enemies/fleetCapital-sheet-1.svg": "f7d865fc51d6b7331fa91ab950932f36630208cba2ab2452f54bf131e644149b",
-    "public/art/enemies/fleetCapitalBroad-hardpoints.json": "b3f81ab917dfa6dc878b5bce31c27dfa4d43fc04c7298cfd6a20717f6428accb",
+    "public/art/enemies/fleetCapitalBroad-hardpoints.json": "330cf67d33ca12a3ad03e52b39f0c1fd418d31c9a5110136d3b00feeaeec43ea",
     "public/art/enemies/fleetCapitalBroad-jets.json": "b0e541bb430cd4f725f0559f119d386f7492c4023e60e8983b08544ea7c7aa78",
     "public/art/enemies/fleetCapitalCrossbow-hardpoints.json": "c30e66382f54f9fc3f42a0abde6da099ad81ab19aeac88812d303d2c9d025e96",
     "public/art/enemies/fleetCapitalCrossbow-jets.json": "2acaf78197631e6d4e726ab2d8a39409961f3c794b6d19539677bff27242c9fa",
@@ -146,7 +146,7 @@
     "public/art/enemies/fleetCapitalForked-jets.json": "492bd873091b4c79954d614b524d2ed62a03f3785d8dac18cb642d8efb5d3c19",
     "public/art/enemies/fleetCapitalManta-hardpoints.json": "d1c5b197640af4f9590d9e61a55f6acd73a7175c57db1eaf1ae5976ed9f24425",
     "public/art/enemies/fleetCapitalManta-jets.json": "8c9458600545f1a387d4f9b73025af8d07ce403184054b177dbafe53b4dd1713",
-    "public/art/enemies/fleetCapitalOutrigger-hardpoints.json": "1fb08e02c10e8b16c6c661f9398a6143d52679d31a10af73ceae1f128683a5f7",
+    "public/art/enemies/fleetCapitalOutrigger-hardpoints.json": "9a792c86f47d72cdaa3b24d2d1dc7c5935042b7f93691ababe85ff76d31c5b6e",
     "public/art/enemies/fleetCapitalOutrigger-jets.json": "d2229b3a6da6628cb63da841b7d59b26a2205758ca91c0b32959167ab30e764f",
     "public/art/enemies/fleetFighter-jets.json": "3ad5de7d3a11b0a154cc38168fa204a47211e831c547334bbfb62ac6fc0ac2eb",
     "public/art/enemies/fleetFighter-shards-packed.json": "a845e8ad58c7c4c8ba52c60dc4cb4ef659da6101207be3990aaf1701a11c3e8e",
