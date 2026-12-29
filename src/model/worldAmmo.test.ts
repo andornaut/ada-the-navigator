@@ -180,12 +180,12 @@ describe("world ammunition quantities", () => {
 
 describe("world ammunition odds", () => {
   it.each(["fighter", "retaliator"] as const)(
-    "uses a strict 10 percent ammo boundary for the %s",
+    "uses a strict 12 percent ammo boundary for the %s",
     (archetype) => {
-      expect(ECONOMY.ammo.dropChance).toBe(0.1);
-      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.1 - Number.EPSILON)).toBe(true);
-      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.1)).toBe(false);
-      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.1 + Number.EPSILON)).toBe(false);
+      expect(ECONOMY.ammo.dropChance).toBe(0.12);
+      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.12 - Number.EPSILON)).toBe(true);
+      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.12)).toBe(false);
+      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.12 + Number.EPSILON)).toBe(false);
     },
   );
 
