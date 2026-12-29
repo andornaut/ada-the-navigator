@@ -401,7 +401,7 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 | `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile variant, Manta dreadnought, Outrigger carrier | Low flat box, two bright cells on the face           |
 | `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing, Outrigger carrier          | Dark sled carrying one large missile                 |
 | `scattershot`  | `spread` |    56 |            5 | Capital mounts, platform `starboard`, `aft`                                                                 | Flared fan with a wide bright mouth                  |
-| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`, Crossbow's `weapon-rear` pair, Broad wing's `weapon-rear-right`                      | Capacitor block, two short broad rails round a slot  |
+| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`, Crossbow's `weapon-rear-left`, Broad wing's `weapon-rear-right`                      | Capacitor block, two short broad rails round a slot  |
 | `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft                               | Square tray holding two round mines                  |
 | `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear-left`                                           | Dome over a bright ring, no barrel                   |
 
