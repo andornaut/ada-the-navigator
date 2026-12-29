@@ -32,6 +32,7 @@ import {
 } from "../../../data/poiDiscoveryLore.ts";
 import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
+import { CHARTING_RADIUS } from "../../../data/world.ts";
 import { liveEnemy } from "../../geography.ts";
 import type { PhantomChatter } from "../../phantom/index.ts";
 import { holodisksHeld } from "../../progress.ts";
@@ -84,6 +85,8 @@ export interface ConversationFacts {
   readonly docked: boolean;
   /** First-meeting cues this step, in the current galaxy. */
   readonly encounters: readonly EncounterCue[];
+  /** Where this step's flying began: a jump, launch or load moves Ada between steps, not in one. */
+  readonly flownFrom?: Vec;
   /** Frigates whose battles are in sight, with liveness checked again at presentation. */
   readonly frigatesInSight: readonly { readonly id: string; readonly live: () => boolean }[];
   /** A live enemy presses Ada (flight.ts dronesNear); damage from debris or hazards is not one. */
@@ -266,6 +269,9 @@ function immediateTrigger(trigger: Conversation["trigger"]): boolean {
 const always: Holds = () => true;
 /** Drones pressing Ada in danger: the drone warning's and Archie's broadcast's trigger. */
 const dronesPress: Holds = (facts) => facts.inDanger && facts.dronesNear;
+
+/** Outside the charting circle, by distance from the galaxy's origin. */
+const beyondCircle = ({ x, y }: Vec): boolean => Math.hypot(x, y) > CHARTING_RADIUS;
 
 // Timers sum many frame slices, so a deadline counts as reached within float error.
 const EPSILON = 1e-9;
@@ -1282,6 +1288,7 @@ export class ConversationDirector {
         (now) => now.inCurrent,
       );
     }
+    this.observeCrossings(facts);
     if (facts.inDanger && !this.inFight) {
       this.inFight = true;
       this.dronesCalled = false;
@@ -1346,6 +1353,36 @@ export class ConversationDirector {
         nextLineHolds: (now) => now.pennyTargetInRange?.(point) ?? now.pennyPoints.includes(point),
         point,
       });
+    }
+  }
+
+  /**
+   * This step's flying took Ada across the galaxy's seam, on either axis or both, or else out of
+   * the charting circle. A seam crossing replaces a leaving line still waiting.
+   */
+  private observeCrossings({ flownFrom, position, world: { worldSide } }: ConversationFacts): void {
+    if (!flownFrom) {
+      return;
+    }
+    const crossed =
+      worldSide === undefined
+        ? []
+        : (["x", "y"] as const).filter(
+            (axis) => Math.abs(position[axis] - flownFrom[axis]) > worldSide / 2,
+          );
+    if (crossed.length > 0) {
+      const entered = { x: position.x, y: position.y };
+      this.prune(({ conversation }) => conversation.trigger.kind !== "leaving");
+      this.request(
+        (trigger) => trigger.kind === "seam",
+        // Until she flies back over the edge or on past the galaxy's middle line.
+        (now) => crossed.some((axis) => now.position[axis] < 0 === entered[axis] < 0),
+      );
+    } else if (!beyondCircle(flownFrom) && beyondCircle(position)) {
+      this.request(
+        (trigger) => trigger.kind === "leaving",
+        (now) => beyondCircle(now.position),
+      );
     }
   }
 

@@ -1460,6 +1460,29 @@ Back at a mapped station, once per station each flight:
 - Astra: "Welcome back, Navigator. The dock is waiting." Ada: "Thanks, Astra."
   (happy)
 
+Leaving the charting circle, once per flight
+([Galaxy crossings](rules.md#galaxy-crossings)):
+
+- Astra: "We're past the middle of the galaxy. The best-known places are back
+  there." Ada: "Let's see what's out here!" (happy)
+- Astra: "We've left the middle of the galaxy. Stations are farther apart out
+  here." Ada: "Then we'll keep our eyes open."
+- Ada: "It feels emptier out here." Astra: "We've passed the busy middle of the
+  galaxy. There's still more to find."
+- Astra: "That was the middle of the galaxy, Navigator. Now we're beyond it."
+  Ada: "Penny's tail is wagging. She likes it!" (happy)
+
+Crossing the galaxy's edge to the opposite side, once per flight:
+
+- Astra: "We flew off one edge of the galaxy and came back on the other side."
+  Ada: "Wait, really? That's amazing!" (happy)
+- Ada: "Astra, where are we?" Astra: "On the other side of the galaxy. We flew
+  right off the edge and came back in."
+- Astra: "We went out one side of the galaxy, and now we're back on the other."
+  Ada: "Like out the back door and in the front!" (happy)
+- Astra: "That was the galaxy's edge. We've come back in on the opposite side."
+  Ada: "Did you feel anything, Penny? Me neither."
+
 A guard still blocks the destination Ada reached, one variant in turn:
 
 - Astra: "Something's guarding this place. Here it comes!" Ada: "Get ready,

@@ -8,8 +8,9 @@ import {
 } from "../data/conversations.ts";
 import { FLIGHT_GUIDANCE_COPY } from "../data/flightGuidance.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { CHARTING_RADIUS, GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { supportEntropy } from "../testing/launch.ts";
+import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ConversationDirector, type ConversationFacts } from "./conversations/flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { SpaceObject } from "./types.ts";
@@ -385,5 +386,106 @@ describe("conversation gap in the game", () => {
     expect(model.conversation).toBeNull();
     fly(model, 0.15);
     expect(model.conversation?.key).toBe("lesson:aim:0");
+  });
+});
+
+describe("galaxy crossings", () => {
+  const world = { worldSide: GALAXY_SIDE };
+  const edge = GALAXY_SIDE / 2;
+  const inside: Vec = { x: CHARTING_RADIUS - 5, y: 0 };
+  const outside: Vec = { x: CHARTING_RADIUS + 5, y: 0 };
+  const quietFlight = () => director(1, CONVERSATIONS, heardInOne);
+  /** One step flown between two points, then seconds at the second; returns the lines shown. */
+  const flown = (talk: ConversationDirector, flownFrom: Vec, position: Vec, seconds = 0) => [
+    ...run(talk, 0.05, { flownFrom, position, world }),
+    ...run(talk, seconds, { flownFrom: position, position, world }),
+  ];
+
+  it("remarks on flying out of the charting circle, not into it", () => {
+    const talk = quietFlight();
+    expect(flown(talk, outside, inside, 1)).toEqual([]);
+    expect(flown(talk, inside, outside)).toEqual(["reaction:leaving:0"]);
+  });
+
+  it("does not repeat in one flight, however often or far apart Ada crosses", () => {
+    const talk = quietFlight();
+    flown(talk, inside, outside);
+    tap(talk);
+    const shown: string[] = [];
+    for (const side of [1, 1, -1, -1]) {
+      const [near, past] = [inside, outside].map(({ x, y }) => ({ x: x * side, y })) as [Vec, Vec];
+      shown.push(...flown(talk, near, past, repeatSeconds), ...flown(talk, past, near));
+    }
+    expect(shown).toEqual([]);
+    talk.beginFlight(1);
+    expect(flown(talk, inside, outside)).toEqual(["reaction:leaving:0"]);
+  });
+
+  it("drops a waiting leaving line once Ada is back inside", () => {
+    const talk = quietFlight();
+    lore(talk, "first");
+    flown(talk, inside, inside);
+    flown(talk, inside, outside);
+    expect(text(talk)).toBe("first lore.");
+    flown(talk, outside, inside);
+    tap(talk);
+    expect(flown(talk, inside, inside, gapSeconds + 1)).toEqual([]);
+  });
+
+  it.each([
+    ["x", { x: edge - 5, y: 40_000 }, { x: 5 - edge, y: 40_000 }],
+    ["y", { x: 40_000, y: 5 - edge }, { x: 40_000, y: edge - 5 }],
+    ["both axes", { x: edge - 5, y: edge - 5 }, { x: 5 - edge, y: 5 - edge }],
+  ])("plays only one seam line across %s, over a waiting leaving line", (_, from, to) => {
+    const talk = quietFlight();
+    lore(talk, "first");
+    flown(talk, inside, inside);
+    flown(talk, inside, outside);
+    flown(talk, from, to);
+    tap(talk);
+    expect(flown(talk, to, to, gapSeconds + 1)).toEqual(["reaction:seam:0"]);
+    tap(talk);
+    expect(flown(talk, to, to, gapSeconds + 1)).toEqual([]);
+  });
+
+  /** A game flight with its ordinary lines heard, its ship moved to a point between steps. */
+  function movedTo(point: Vec): GameModel {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.prologueSeen = true;
+    model.state.seenConversations.push(...heardInOne);
+    model.startGalaxy(1);
+    model.state.flight!.player = { ...point };
+    return model;
+  }
+  /** The crossing pools that show over a second of flight. */
+  function crossings(model: GameModel): string[] {
+    const shown = new Set<string>();
+    for (let step = 0; step < 20; step++) {
+      model.step(0.05, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+      const pool = /^reaction:(?:leaving|seam)/.exec(model.conversation?.key ?? "")?.[0];
+      if (pool) {
+        shown.add(pool);
+      }
+    }
+    return [...shown];
+  }
+
+  it.each([
+    ["reaction:leaving", inside],
+    ["reaction:seam", { x: edge - 5, y: 0 }],
+  ])("plays %s when the ship flies over the line in the game", (pool, start) => {
+    const model = movedTo(start);
+    model.state.flight!.velocity = { x: 400, y: 0 };
+    expect(crossings(model)).toEqual([pool]);
+  });
+
+  it("plays nothing when a jump or a load puts Ada past the line", () => {
+    const model = movedTo(inside);
+    expect(crossings(model)).toEqual([]);
+    model.state.flight!.player = { ...outside };
+    expect(crossings(model)).toEqual([]);
+    model.state.flight!.player = { x: 5 - edge, y: 0 };
+    expect(crossings(model)).toEqual([]);
+    expect(crossings(relaunch(CONTENT, model.save()))).toEqual([]);
   });
 });

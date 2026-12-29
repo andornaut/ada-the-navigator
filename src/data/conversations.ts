@@ -77,6 +77,10 @@ export type ConversationTrigger =
   /** A guard still blocks the destination Ada reached; one variant of the pool plays. */
   | { readonly kind: "guard" }
   | { readonly kind: "current" }
+  /** Ada flies out of the charting circle. */
+  | { readonly kind: "leaving" }
+  /** Ada flies across the galaxy's seam and comes in on the opposite side. */
+  | { readonly kind: "seam" }
   | { readonly kind: "shieldLow" }
   | { readonly kind: "drones" }
   /** Archie's broadcast while Ada holds `held` holodisks, only in `galaxy` when set. */
@@ -433,6 +437,49 @@ export const CONVERSATIONS: readonly Conversation[] = [
       ],
     ],
   ),
+  ...pool(
+    "reaction:leaving",
+    { priority: "lore", repeat: "flight", trigger: { kind: "leaving" } },
+    [
+      [
+        line("astra", "We're past the middle of the galaxy. The best-known places are back there."),
+        happy("ada", "Let's see what's out here!"),
+      ],
+      [
+        line("astra", "We've left the middle of the galaxy. Stations are farther apart out here."),
+        line("ada", "Then we'll keep our eyes open."),
+      ],
+      [
+        line("ada", "It feels emptier out here."),
+        line("astra", "We've passed the busy middle of the galaxy. There's still more to find."),
+      ],
+      [
+        line("astra", "That was the middle of the galaxy, Navigator. Now we're beyond it."),
+        happy("ada", "Penny's tail is wagging. She likes it!"),
+      ],
+    ],
+  ),
+  ...pool("reaction:seam", { priority: "lore", repeat: "flight", trigger: { kind: "seam" } }, [
+    [
+      line("astra", "We flew off one edge of the galaxy and came back on the other side."),
+      happy("ada", "Wait, really? That's amazing!"),
+    ],
+    [
+      line("ada", "Astra, where are we?"),
+      line(
+        "astra",
+        "On the other side of the galaxy. We flew right off the edge and came back in.",
+      ),
+    ],
+    [
+      line("astra", "We went out one side of the galaxy, and now we're back on the other."),
+      happy("ada", "Like out the back door and in the front!"),
+    ],
+    [
+      line("astra", "That was the galaxy's edge. We've come back in on the opposite side."),
+      line("ada", "Did you feel anything, Penny? Me neither."),
+    ],
+  ]),
   // A guard still blocks the destination Ada reached: once per destination each flight, one
   // variant at random.
   {

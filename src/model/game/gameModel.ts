@@ -5501,6 +5501,7 @@ export class GameModel {
       docked: this.hasDocked,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
+      flownFrom,
       frigatesInSight: f.objects
         .filter((object) => heavyInSight("frigate", object))
         .map(({ id }) => ({

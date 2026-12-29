@@ -2537,13 +2537,14 @@ Triggers include the first flight's
 lessons (each shown once, skipped when the player has already done the action),
 a first arrival in a galaxy, meeting each alien group, a newly mapped destination
 or station, a return to a mapped station (once per station each flight), a
+[galaxy crossing](#galaxy-crossings) (each kind once per flight), a
 frigate or capital ship sighting, a low shield (once per fight), drones
 arriving (only when drones are near; damage from scenery bumps or hazards alone never
 plays the drone warning), and quiet stretches without combat, which draw unseen lore from the
 galaxy's pool. Astra shares lore and flavor about places and alien species; Ada
 asks questions and reacts. Seen conversations are saved so they do not repeat. A repeating
 trigger (warnings, sightings, Penny's sense, a newly mapped place, a station
-return) has a pool of variants on one
+return, a galaxy crossing) has a pool of variants on one
 theme and draws them in a shuffled order, never the same variant twice in a row,
 starting a new shuffle once all have played.
 
@@ -2592,6 +2593,24 @@ copy. See [marker visit rules](quests.md#marker-state-and-presentation) for when
 another approach can speak.
 Approach narration leaves Dock, Talk and Scan on their normal triggers. It
 grants no quest, Scan or reward progress.
+
+### Galaxy crossings
+
+Astra remarks on two crossings, each from its own pool at lore priority and
+each at most once per flight, so flying back and forth over a line never
+repeats a remark. A remark that never showed does not count.
+
+| Crossing | Trigger                                                                          | Dropped before it shows when                                                      |
+| -------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Leaving  | Ada flies from inside the charting circle to outside it                          | She is inside the circle again, or crosses the seam                               |
+| Seam     | Ada flies across the galaxy's wrap edge on either axis; a corner is one crossing | She is no longer in the half of the galaxy she entered, on every axis she crossed |
+
+Only flying counts. An emergency jump, Travel here, a quantum jump, an arrival,
+a restart and loading a save are not crossings, nor is flying into the circle.
+Friendly stations are sparser outside the circle, and landmarks and hostile
+stations lie there too, so no line says the outer galaxy is empty. A crossing
+has no visual cue. Exact lines are in
+[the player copy](player-copy.md#in-flight-conversations).
 
 ## Space encounters and feedback
 
