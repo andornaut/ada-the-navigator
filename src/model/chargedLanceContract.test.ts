@@ -82,10 +82,10 @@ describe("charged lance six-damage contract", () => {
     expect(tell.fired).toBe(false);
   });
 
-  it("starts Cartwheel's next warning two seconds after the first warning starts", () => {
+  it("starts Cartwheel's next warning three seconds after the first warning starts", () => {
     const { flight, mount, target, tell } = fixture();
     const remaining = target.enemy!.hardpoints.find((part) => part.id === mount)!.cooldown;
-    expect(remaining + 1 / 60).toBeCloseTo(2, 9);
+    expect(remaining + 1 / 60).toBeCloseTo(3, 9);
     stepFlight(CONTENT, remaining - 0.01, idle, flight);
     expect(tell.fired).toBe(true);
     expect(activeEnemyBeams(flight).filter((beam) => beam.kind === "lance")).toEqual([]);
