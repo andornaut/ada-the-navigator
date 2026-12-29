@@ -356,9 +356,17 @@ const frigateMounts = {
     },
   ],
 } as const satisfies WeaponMounts;
+const sixTurrets = {
+  "claw-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
+  "claw-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
+  "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
+  "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.remaining),
+  "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
+  "weapon-right": armed(HEAVY_SIGNATURES.capital.remaining),
+} as const;
 /**
- * Capital mounts in four pairs: shoulders, wings, claw arms and stern deck. The mine layer sits
- * at the stern because its mines drop behind the ship.
+ * Capital mounts in three pairs: shoulders, wings and claw arms. The mine layer sits on a wing
+ * because its mines drop behind the ship.
  */
 const capitalMounts = {
   fill: [
@@ -368,14 +376,10 @@ const capitalMounts = {
     "weapon-rear-right",
     "claw-left",
     "claw-right",
-    "stern-left",
-    "stern-right",
   ],
   offsets: {
     "claw-left": { x: -0.1488888888888889, y: -0.4466666666666667 },
     "claw-right": { x: 0.1488888888888889, y: -0.4466666666666667 },
-    "stern-left": { x: -0.09925925925925927, y: 0.30770370370370376 },
-    "stern-right": { x: 0.09925925925925927, y: 0.30770370370370376 },
     "weapon-left": { x: -0.34740740740740744, y: -0.2977777777777778 },
     "weapon-rear-left": { x: -0.4168888888888889, y: 0.07940740740740741 },
     "weapon-rear-right": { x: 0.4168888888888889, y: 0.07940740740740741 },
@@ -386,8 +390,6 @@ const capitalMounts = {
       mounts: {
         "claw-left": null,
         "claw-right": null,
-        "stern-left": null,
-        "stern-right": null,
         "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
         "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
         "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
@@ -395,32 +397,8 @@ const capitalMounts = {
       },
       positions: [1, 2],
     },
-    {
-      mounts: {
-        "claw-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "claw-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "stern-left": null,
-        "stern-right": null,
-        "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
-        "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.remaining),
-        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
-        "weapon-right": armed(HEAVY_SIGNATURES.capital.remaining),
-      },
-      positions: [3, 4],
-    },
-    {
-      mounts: {
-        "claw-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "claw-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "stern-left": armed(HEAVY_SIGNATURES.capital.remaining),
-        "stern-right": armed(HEAVY_SIGNATURES.capital.remaining),
-        "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
-        "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.remaining),
-        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
-        "weapon-right": armed(HEAVY_SIGNATURES.capital.remaining),
-      },
-      positions: [5, 6],
-    },
+    { mounts: sixTurrets, positions: [3, 4] },
+    { mounts: sixTurrets, positions: [5, 6] },
   ],
 } as const satisfies WeaponMounts;
 /**

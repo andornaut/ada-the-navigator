@@ -96,18 +96,6 @@
           "offset": [0.1488888888888889, -0.4466666666666667],
           "order": 8,
           "role": "turret"
-        },
-        {
-          "id": "stern-left",
-          "offset": [-0.09925925925925927, 0.30770370370370376],
-          "order": 9,
-          "role": "turret"
-        },
-        {
-          "id": "stern-right",
-          "offset": [0.09925925925925927, 0.30770370370370376],
-          "order": 10,
-          "role": "turret"
         }
       ],
       "sizeRatio": 6

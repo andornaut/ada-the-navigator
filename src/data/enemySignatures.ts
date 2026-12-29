@@ -34,7 +34,7 @@ export const SMALL_CRAFT_SECOND_WEAPONS = {
 export const HEAVY_SIGNATURES = {
   capital: {
     lance: { mount: "weapon-left", weapon: "chargedLance" },
-    mine: { mount: "stern-right", weapon: "mineLayer" },
+    mine: { mount: "weapon-rear-right", weapon: "mineLayer" },
     pointDefense: "scattershot",
     remaining: "laser",
   },
@@ -44,73 +44,59 @@ export const HEAVY_SIGNATURES = {
 } as const;
 
 /**
- * A named capital's fixed turrets and whether Scattershots also take its front-most free mounts.
- * A mount set to null stays unarmed under its capped plate, which Art draws for the `claw` and
- * `stern` pairs. Other active mounts carry Laser.
+ * The turrets of a named capital or the flagship by mount. A mount set to null stays unarmed under
+ * its capped plate, which Art draws for the `claw` pair.
  */
-interface BossTurrets {
-  readonly scattershots: boolean;
-  readonly turrets: Readonly<Partial<Record<string, EnemyWeapon | null>>>;
-}
+type BossTurrets = Readonly<Record<string, EnemyWeapon | null>>;
 
-/** Named capital turrets in route order. */
+/**
+ * Boss turrets in route order. Every ship, its fixed front guns included, carries at most eight
+ * weapon mounts, three of one weapon and four weapons (gameplay/ships.md "Enemy weapons").
+ */
 const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
-    scattershots: true,
-    turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
+    "weapon-left": "chargedLance",
+    "weapon-rear-left": "scattershot",
+    "weapon-rear-right": "scattershot",
+    "weapon-right": "rapidMissile",
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
-    scattershots: false,
-    turrets: {
-      "weapon-left": "chargedLance",
-      "weapon-rear-left": "multiLaser",
-      "weapon-rear-right": "multiLaser",
-      "weapon-right": "rapidMissile",
-    },
+    "weapon-left": "chargedLance",
+    "weapon-rear-left": "multiLaser",
+    "weapon-rear-right": "heavyMissile",
+    "weapon-right": "chargedLance",
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
-    scattershots: true,
-    turrets: {
-      "claw-left": "heavyMissile",
-      "claw-right": null,
-      "weapon-left": "phaser",
-      "weapon-right": "phaser",
-    },
+    "claw-left": "heavyMissile",
+    "claw-right": null,
+    "weapon-left": "phaser",
+    "weapon-rear-left": "scattershot",
+    "weapon-rear-right": "scattershot",
+    "weapon-right": "phaser",
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    scattershots: false,
-    turrets: {
-      "claw-left": "multiLaser",
-      "claw-right": "phaser",
-      "weapon-left": "phaser",
-      "weapon-rear-left": "multiLaser",
-      "weapon-rear-right": "multiLaser",
-      "weapon-right": "multiLaser",
-    },
+    "claw-left": "scattershot",
+    "claw-right": "scattershot",
+    "weapon-left": "phaser",
+    "weapon-rear-left": "multiLaser",
+    "weapon-rear-right": "rapidMissile",
+    "weapon-right": "phaser",
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    scattershots: false,
-    turrets: {
-      "claw-left": "heavyMissile",
-      "stern-left": "mineLayer",
-      "stern-right": "mineLayer",
-      "weapon-left": "multiLaser",
-      "weapon-right": "multiLaser",
-    },
+    "claw-left": "heavyMissile",
+    "claw-right": "multiLaser",
+    "weapon-left": "laser",
+    "weapon-rear-left": "mineLayer",
+    "weapon-rear-right": "mineLayer",
+    "weapon-right": "laser",
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
-    scattershots: false,
-    // The Charged Lances fire half a cycle apart by mount order.
-    turrets: {
-      "claw-left": "multiLaser",
-      "claw-right": "chargedLance",
-      "stern-left": "scattershot",
-      "stern-right": "scattershot",
-      "weapon-left": "chargedLance",
-      "weapon-rear-left": "multiLaser",
-      "weapon-rear-right": "multiLaser",
-      "weapon-right": "multiLaser",
-    },
+    "claw-left": "multiLaser",
+    "claw-right": "rapidMissile",
+    "weapon-left": "chargedLance",
+    "weapon-rear-left": "scattershot",
+    "weapon-rear-right": "scattershot",
+    "weapon-right": "chargedLance",
   },
 };
 
@@ -219,7 +205,7 @@ export function capitalProfile(position: RoutePosition, shipId: string): "lance"
     : "lance";
 }
 
-/** A capital carries two Scattershots, named bosses with them included. */
+/** An ordinary capital carries two Scattershots. */
 const CAPITAL_SCATTERSHOTS = 2;
 
 /**
@@ -233,14 +219,12 @@ export const CAPITAL_MOUNTS_FRONT_TO_BACK = [
   "weapon-right",
   "weapon-rear-left",
   "weapon-rear-right",
-  "stern-left",
-  "stern-right",
 ] as const;
 
 /**
- * Assigns weapons to the active mounts. Unnamed capitals keep one seeded specialist. A
- * capital's Scattershots take the front-most of its free active mounts
- * (CAPITAL_MOUNTS_FRONT_TO_BACK; gameplay/ships.md "Enemy weapons").
+ * Assigns weapons to the active mounts. A boss carries its BOSS_TURRETS. An ordinary heavy keeps
+ * its specialist, a capital's Scattershots take the front-most of its other active mounts
+ * (CAPITAL_MOUNTS_FRONT_TO_BACK; gameplay/ships.md "Enemy weapons") and the rest carry Laser.
  */
 export function signatureLoadout(
   archetype: "capital" | "frigate",
@@ -248,29 +232,35 @@ export function signatureLoadout(
   shipId: string,
   activeMounts: readonly string[],
 ): ReadonlyMap<string, EnemyWeapon> {
-  const frontToBack: readonly string[] = CAPITAL_MOUNTS_FRONT_TO_BACK;
-  const role = HEAVY_SIGNATURES[archetype];
   const boss = archetype === "capital" ? BOSS_TURRETS[`${position}:${shipId}`] : undefined;
+  if (boss) {
+    return new Map(
+      activeMounts.flatMap((id) => {
+        const weapon = boss[id];
+        return weapon ? [[id, weapon] as const] : [];
+      }),
+    );
+  }
   const special =
     archetype === "capital"
       ? HEAVY_SIGNATURES.capital[capitalProfile(position, shipId)]
       : HEAVY_SIGNATURES.frigate;
-  const fixed: BossTurrets["turrets"] = boss?.turrets ?? {
-    [special.mount]: special.weapon,
-  };
-  const scattershots = archetype === "capital" && (boss?.scattershots ?? true);
-  const front = scattershots
-    ? frontToBack
-        .filter((id) => activeMounts.includes(id) && !Object.hasOwn(fixed, id))
-        .slice(0, CAPITAL_SCATTERSHOTS)
-    : [];
+  const front: readonly string[] =
+    archetype === "capital"
+      ? CAPITAL_MOUNTS_FRONT_TO_BACK.filter(
+          (id) => activeMounts.includes(id) && id !== special.mount,
+        ).slice(0, CAPITAL_SCATTERSHOTS)
+      : [];
+  const { remaining } = HEAVY_SIGNATURES[archetype];
   return new Map(
-    activeMounts
-      .filter((id) => fixed[id] !== null)
-      .map((id) => [
-        id,
-        fixed[id] ?? (front.includes(id) ? HEAVY_SIGNATURES.capital.pointDefense : role.remaining),
-      ]),
+    activeMounts.map((id) => [
+      id,
+      id === special.mount
+        ? special.weapon
+        : front.includes(id)
+          ? HEAVY_SIGNATURES.capital.pointDefense
+          : remaining,
+    ]),
   );
 }
 
