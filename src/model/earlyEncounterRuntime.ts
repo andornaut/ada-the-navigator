@@ -1,35 +1,19 @@
-import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
-import { LANCE_TELL } from "../data/enemyCatalog.ts";
-import { HEAVY_SIGNATURES } from "../data/enemySignatures.ts";
-import type { GalaxyNumber } from "../data/types.ts";
-import type { HammerTutorialState, PendingAuthoredLance } from "./earlyEncounterPatterns.ts";
+import type { EnemyBeam } from "./enemyBeamState.ts";
 
-export type EarlyEncounterState = { readonly kind: "hammer" } & HammerTutorialState;
+/** Astra's one line at the first charged lance tell any ship aims at Ada. */
+export const FIRST_LANCE_CUE = {
+  id: "chapter:encounter:chargedLance",
+  line: { speaker: "astra", text: "Wait for the aim line to stop moving. Then dodge." },
+} as const;
 
-export const EARLY_ENCOUNTER_CUES = {
-  hammer: {
-    speaker: "astra",
-    text: "Wait for the aim line to stop moving. Then dodge.",
-  },
-} as const satisfies Record<EarlyEncounterState["kind"], { speaker: "astra"; text: string }>;
+const taught = new WeakSet<EnemyBeam>();
 
-export const EARLY_LANCE_MOUNT = HEAVY_SIGNATURES.capital.lance.mount;
-export const EARLY_LANCE_SECONDS = LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds;
-
-export function earlyEncounterKind(
-  galaxy: GalaxyNumber,
-  id: string,
-): EarlyEncounterState["kind"] | undefined {
-  return galaxy === 1 && id === SUNFLOWER_CAPITAL_BOSS.id ? "hammer" : undefined;
+/** Marks a lance whose tell gave Astra's cue; view-only and never saved. */
+export function markTaughtLance(beam: EnemyBeam): void {
+  taught.add(beam);
 }
 
-/** Continue can resume a still-open first warning that never reached the box. */
-export function earlyEncounterCueDue(state: EarlyEncounterState): boolean {
-  return state.phase === "telling";
-}
-
-export function pendingEarlyLance(
-  state: EarlyEncounterState | undefined,
-): PendingAuthoredLance | undefined {
-  return state?.phase === "telling" ? state.tell : undefined;
+/** Whether a lance's tell gave Astra's cue, which emphasizes its mount until it fires. */
+export function taughtLance(beam: EnemyBeam): boolean {
+  return taught.has(beam);
 }

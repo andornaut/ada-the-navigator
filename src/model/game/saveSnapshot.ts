@@ -15,7 +15,7 @@ interface SaveSnapshotContext {
 }
 
 function saveFlight({ enemyBeams, ...flight }: FlightState): FlightState {
-  const pending = enemyBeams?.filter((beam) => !beam.fired && !beam.authored);
+  const pending = enemyBeams?.filter((beam) => !beam.fired);
   return {
     ...flight,
     ...(flight.needle ? { needle: { ...flight.needle, chatter: [] } } : {}),

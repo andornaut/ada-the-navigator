@@ -7,7 +7,7 @@ import { BEAM } from "../data/weaponCatalog.ts";
  * weapon's current muzzle and keep the heading the line started with; a lance's line follows its
  * ship and tracks Ada, then holds still, and its beam fires along it. Only the lance can stop
  * early. A Phaser keeps its impact separate.
- * Pending ordinary attacks resume from the flight queue. Authored tells restore from actor state.
+ * A pending tell resumes from the flight queue.
  */
 export interface EnemyBeam {
   /** Seconds since the tell appeared. */
@@ -36,8 +36,6 @@ export interface EnemyBeam {
   range: number;
   /** Whether an obstacle, or Ada on firing, stopped the line short of its range. */
   stopped: boolean;
-  /** The named encounter owns this pending tell across Continue. */
-  authored?: true;
   /** The volley that picked the drawn barrel it fired from. */
   volley: number;
 }

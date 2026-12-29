@@ -4,6 +4,7 @@ import { GALAXY_ID } from "../../data/galaxies.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
 import { reconcileCampaignAchievements } from "../achievements.ts";
+import { FIRST_LANCE_CUE } from "../earlyEncounterRuntime.ts";
 import { freshGalaxyGeography } from "../galaxyGeography.ts";
 import { newProgress } from "../progress.ts";
 import type { SaveRestore } from "../saveSchema.ts";
@@ -12,8 +13,8 @@ import { type Entropy, GameModel } from "./gameModel.ts";
 
 /** The seen ids, or their prefixes, that hold neither their galaxy's number nor its name. */
 const UNMARKED_IDS: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
-  1: ["chapter:encounter:hammer"],
   3: ["current:first", WHIRLPOOL_CAPITAL_BOSS.id],
+  4: [FIRST_LANCE_CUE.id],
 };
 
 /**

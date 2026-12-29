@@ -3,8 +3,6 @@ import type { GameContent, Vec } from "../../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS } from "../../../data/weaponCatalog.ts";
 import { magnitude } from "../../../lib/index.ts";
 import { enemyFireLine, type FireIntent } from "../../ai/index.ts";
-import { advanceHammerTutorial, authoredLanceAction } from "../../earlyEncounterPatterns.ts";
-import { EARLY_LANCE_MOUNT, pendingEarlyLance } from "../../earlyEncounterRuntime.ts";
 import { BEAM_TIMING, type EnemyBeam } from "../../enemyBeamState.ts";
 import { enemyEquipmentDefinition } from "../../enemyEquipment.ts";
 import { shipBody } from "../../shipBody.ts";
@@ -16,55 +14,6 @@ import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
 /** A unit world heading's length on screen. */
 export function projectedLength(heading: Vec): number {
   return Math.hypot(heading.x - heading.y, (heading.x + heading.y) / 2);
-}
-
-export function rememberEarlyLance(
-  owner: SpaceObject,
-  beam: EnemyBeam,
-  kind: "started" | "updated" | "fired" | "cancelled",
-): void {
-  const enemy = owner.enemy;
-  const state = enemy?.earlyEncounter;
-  if (!enemy || !state) {
-    return;
-  }
-  if (kind === "fired" || kind === "cancelled") {
-    enemy.earlyEncounter = { ...advanceHammerTutorial(state, { kind }).state, kind: "hammer" };
-    return;
-  }
-  beam.authored = true;
-  const tell = {
-    age: beam.age,
-    damage: beam.damage,
-    direction: { ...beam.direction },
-    muzzle: { ...beam.muzzle },
-    offset: { ...beam.offset },
-    volley: beam.volley,
-  };
-  enemy.earlyEncounter = { ...advanceHammerTutorial(state, { kind, tell }).state, kind: "hammer" };
-}
-
-export function restoreEarlyLance(flight: FlightState, owner: SpaceObject | undefined): void {
-  const tell = pendingEarlyLance(owner?.enemy?.earlyEncounter);
-  if (!owner || !tell) {
-    return;
-  }
-  const beams = flight.enemyBeams ?? [];
-  if (!beams.some((beam) => beam.ownerId === owner.id && beam.authored && !beam.fired)) {
-    beams.push({
-      ...tell,
-      authored: true,
-      drawn: null,
-      end: { ...tell.muzzle },
-      fired: false,
-      hardpointId: EARLY_LANCE_MOUNT,
-      kind: "lance",
-      ownerId: owner.id,
-      range: 0,
-      stopped: false,
-    });
-    flight.enemyBeams = beams;
-  }
 }
 
 export function activeEnemyBeams(flight: FlightState): readonly EnemyBeam[] {
@@ -238,13 +187,6 @@ export function stepEnemyBeams(
     }
     const owner = lanceHolds(flight, beam);
     if (!owner) {
-      const retained = beam.authored
-        ? (flight.objects.find(({ id }) => id === beam.ownerId) ??
-          flight.world.notables[beam.ownerId])
-        : undefined;
-      if (retained) {
-        rememberEarlyLance(retained, beam, "cancelled");
-      }
       out.add(beam);
       continue;
     }
@@ -257,24 +199,6 @@ export function stepEnemyBeams(
       }
     }
     beam.range = viewportWidth / projectedLength(beam.direction);
-    if (beam.authored) {
-      const enemy = owner.enemy!;
-      const action = authoredLanceAction({
-        age: beam.age,
-        owner: {
-          disabled: enemy.disabled,
-          hp: owner.hp,
-          mountHp: enemy.hardpoints.some(({ id }) => id === beam.hardpointId) ? 1 : null,
-          salvaged: enemy.salvaged,
-        },
-      });
-      if (action === "cancel") {
-        rememberEarlyLance(owner, beam, "cancelled");
-        out.add(beam);
-        continue;
-      }
-      rememberEarlyLance(owner, beam, action === "fire" ? "fired" : "updated");
-    }
     const stop = contact.obstacleStop(
       flight,
       beam.muzzle,

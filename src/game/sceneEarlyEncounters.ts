@@ -1,12 +1,11 @@
 import { LIGHT_FIELD } from "../art/index.ts";
-import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { add } from "../lib/index.ts";
 import { andromedaCourierMarkers } from "../model/andromeda/index.ts";
 import { CARTWHEEL_MINING_PATROL } from "../model/cartwheel/patrol/index.ts";
 import { activeEnemyBeams } from "../model/flight/index.ts";
-import { enemyPartOutline, type FlightState } from "../model/index.ts";
+import { enemyPartOutline, type FlightState, taughtLance } from "../model/index.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../model/world/index.ts";
 import { drawEncounterRoute, type EncounterOverlay } from "./sceneEncounterRoute.ts";
 
@@ -37,22 +36,21 @@ function stroke(
   lines();
 }
 
-function drawHammer(scene: EncounterOverlay, flight: FlightState): void {
-  const beam = activeEnemyBeams(flight).find(
-    (entry) => entry.ownerId === SUNFLOWER_CAPITAL_BOSS.id && entry.authored && !entry.fired,
-  );
+/** Outlines the mount whose charged lance tell gave Astra's cue. */
+function drawTaughtLance(scene: EncounterOverlay, flight: FlightState): void {
+  const beam = activeEnemyBeams(flight).find((entry) => taughtLance(entry) && !entry.fired);
   if (!beam?.hardpointId) {
     return;
   }
-  const hammer = flight.objects.find(({ id }) => id === beam.ownerId);
+  const ship = flight.objects.find(({ id }) => id === beam.ownerId);
   if (
-    !hammer?.enemy ||
-    !hammer.enemy.hardpoints.some(({ hp, id }) => id === beam.hardpointId && hp > 0)
+    !ship?.enemy ||
+    !ship.enemy.hardpoints.some(({ hp, id }) => id === beam.hardpointId && hp > 0)
   ) {
     return;
   }
-  const origin = scene.project(hammer);
-  const parts = enemyPartOutline(ROUTE_POSITION[flight.galaxy], hammer.enemy, beam.hardpointId);
+  const origin = scene.project(ship);
+  const parts = enemyPartOutline(ROUTE_POSITION[flight.galaxy], ship.enemy, beam.hardpointId);
   if (parts) {
     stroke(
       scene,
@@ -105,10 +103,8 @@ function drawCourierEscape(scene: EncounterOverlay, flight: FlightState): void {
 
 /** Existing overlay lifecycle clears these passive marks when no encounter supplies them. */
 export function drawEarlyEncounters(scene: EncounterOverlay, flight: FlightState): void {
+  drawTaughtLance(scene, flight);
   switch (flight.galaxy) {
-    case 1:
-      drawHammer(scene, flight);
-      break;
     case 2:
       drawCartwheel(scene, flight);
       break;

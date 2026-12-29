@@ -156,7 +156,7 @@ import {
 } from "../conversations/interaction/index.ts";
 import { worldInCurrent } from "../currents.ts";
 import { carriesStardust, isDiscoveryCache } from "../drops.ts";
-import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
+import { FIRST_LANCE_CUE, markTaughtLance } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import type {
   ExchangeOrder,
@@ -5546,15 +5546,16 @@ export class GameModel {
       f,
     );
     for (const event of events) {
-      if (event.type === "earlyEncounterCue") {
-        this.talk.encounterCue(
-          `chapter:encounter:${event.encounter}`,
-          EARLY_ENCOUNTER_CUES[event.encounter],
-          () => {
-            const boss = capitalBossActor(f, event.id);
-            return this.state.flight === f && (boss?.hp ?? 0) > 0 && !boss?.enemy?.disabled;
-          },
-        );
+      if (
+        event.type === "lanceTell" &&
+        !this.state.seenConversations.includes(FIRST_LANCE_CUE.id)
+      ) {
+        const { beam } = event;
+        markTaughtLance(beam);
+        this.talk.encounterCue(FIRST_LANCE_CUE.id, FIRST_LANCE_CUE.line, () => {
+          const ship = f.objects.find((object) => object.id === beam.ownerId);
+          return this.state.flight === f && (ship?.hp ?? 0) > 0 && !ship?.enemy?.disabled;
+        });
       }
       if (event.type === "bossWaveLaunched") {
         const { waveLine } = BOSS_ESCORTS.get(event.id)!;

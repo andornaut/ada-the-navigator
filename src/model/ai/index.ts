@@ -13,7 +13,6 @@ export {
   circlingSide,
   createEnemy,
   damageEnemy,
-  type EnemyAttackOpportunity,
   type EnemyContext,
   enemyDefeated,
   type EnemyEffects,

@@ -67,8 +67,6 @@ import {
   clampAmmo,
   currentPage,
   dropRetiredExplorationSites,
-  EARLY_LANCE_SECONDS,
-  earlyEncounterKind,
   type EconomyState,
   encounterOf,
   type FlightState,
@@ -192,8 +190,7 @@ function pendingEnemyBeam(value: unknown): boolean {
     typeof value.stopped !== "boolean" ||
     value.fired !== false ||
     value.drawn !== null ||
-    value.impact !== undefined ||
-    value.authored !== undefined
+    value.impact !== undefined
   ) {
     return false;
   }
@@ -269,44 +266,12 @@ function validCartwheelPatrol(value: unknown, time: unknown): boolean {
   );
 }
 
-function pendingEarlyLance(value: unknown): boolean {
-  return (
-    isRecord(value) &&
-    isFiniteNumber(value.age) &&
-    value.age >= 0 &&
-    value.age < EARLY_LANCE_SECONDS &&
-    isNonnegative(value.damage) &&
-    Number.isSafeInteger(value.volley) &&
-    isNonnegative(value.volley) &&
-    hasFiniteFields(["x", "y"], value.direction) &&
-    Math.abs(Math.hypot(value.direction.x, value.direction.y) - 1) < 1e-6 &&
-    vector(value.muzzle) &&
-    vector(value.offset)
-  );
-}
-function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boolean {
-  // A save made while Manta's escorts took turns or Crossbow fired by sectors holds a state that
-  // nothing reads.
-  if (
-    value === undefined ||
-    (isRecord(value) && (value.kind === "manta" || value.kind === "crossbow"))
-  ) {
-    return true;
-  }
-  if (!isRecord(value) || value.kind !== earlyEncounterKind(galaxy, id)) {
-    return false;
-  }
-  return value.phase === "telling"
-    ? pendingEarlyLance(value.tell)
-    : (value.phase === "ready" || value.phase === "complete") && value.tell === undefined;
-}
 function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
   if (
     !isRecord(value) ||
     !isEnemyActorKind(value.archetype) ||
     !enemyActorAvailable(galaxy, value.archetype) ||
     typeof value.id !== "string" ||
-    !earlyEncounter(galaxy, value.id, value.earlyEncounter) ||
     (value.hullProfile !== undefined &&
       !isHeavyHullProfile({ archetype: value.archetype, id: value.id }, value.hullProfile)) ||
     (value.weaponLevel !== undefined &&

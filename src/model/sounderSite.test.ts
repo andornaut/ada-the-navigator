@@ -296,7 +296,7 @@ it("loads a fight saved while Manta had a swarm and its escorts took turns", () 
   const saved = model.saveDocument();
   const ships = stationPopulationObjects(saved.flight!);
   const boss = ships.find(({ id }) => id === MANTA)!;
-  boss.enemy!.earlyEncounter = { courses: [], elapsed: 1, kind: "manta" } as never;
+  Object.assign(boss.enemy!, { earlyEncounter: { courses: [], elapsed: 1, kind: "manta" } });
   const drone = ships.find(({ enemy }) => enemy?.escortOf === MANTA)!;
   const pack = `${MANTA}:pack`;
   delete saved.flight!.world.notables[drone.id];

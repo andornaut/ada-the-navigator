@@ -355,7 +355,6 @@ describe("Captain Cadence admission and outcome", () => {
         }
         expect(fired, `${turn}`).toBe(true);
       }
-      expect(boss.enemy!.earlyEncounter).toBeUndefined();
       expect(model.bossHud()).toMatchObject({
         captain: "Captain Cadence",
         id,
@@ -367,7 +366,7 @@ describe("Captain Cadence admission and outcome", () => {
     stage("loads a save made while it fired by sectors", () => {
       const saved = model.saveDocument();
       const parked = saved.flight!.objects.find((object) => object.id === id)!.enemy!;
-      parked.earlyEncounter = { elapsed: 2, kind: "crossbow", side: 1 } as never;
+      Object.assign(parked, { earlyEncounter: { elapsed: 2, kind: "crossbow", side: 1 } });
       const resumed = relaunch(CONTENT, saved);
       expect(capitalBossActor(resumed.state.flight!, id)?.enemy?.hardpoints).toEqual(clocks);
       resumed.step(SIMULATION_STEP_SECONDS, idle);

@@ -30,7 +30,7 @@ export {
   rollSalvageDrop,
   splitResourcePickup,
 } from "./drops.ts";
-export { EARLY_LANCE_SECONDS, earlyEncounterKind } from "./earlyEncounterRuntime.ts";
+export { taughtLance } from "./earlyEncounterRuntime.ts";
 export {
   type EdgeMarker,
   edgeMarkerKind,

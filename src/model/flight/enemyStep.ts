@@ -25,7 +25,6 @@ import { magnitude, toScreen } from "../../lib/index.ts";
 import {
   circlingSide,
   createEnemy,
-  type EnemyAttackOpportunity,
   enemyIntegrity,
   hullOffScreen,
   recordVelocity,
@@ -40,8 +39,6 @@ import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import { timeBossGap } from "../bossPursuit.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
-import { hammerAllowsMount } from "../earlyEncounterPatterns.ts";
-import { EARLY_LANCE_MOUNT, earlyEncounterKind } from "../earlyEncounterRuntime.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { recoverHull } from "../enemyHullRecovery.ts";
@@ -67,7 +64,7 @@ import {
   worldDistance,
   worldPoint,
 } from "../world/index.ts";
-import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
+import { chargeEnemyBeam } from "./beams/enemyBeams.ts";
 import { bossHullContact, escortsBoss, launchBossWave } from "./bossEscorts.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
 import { enemyRelease, flightAudio } from "./flightAudio.ts";
@@ -475,7 +472,6 @@ export function enemies(
     const far =
       worldDistance(flightWorldContext(flight), object, flight.player) > perception &&
       !object.enemy?.engaged &&
-      earlyEncounterKind(flight.galaxy, object.id) === undefined &&
       object.enemy?.escortOf === null &&
       !phantomBlockade(flight.galaxy, object);
     if (far && !offscreenStepDue(flight, sliceDt, object.id)) {
@@ -588,42 +584,6 @@ export function enemies(
     const drift = DRIFT_PROOF.includes(state.archetype)
       ? { x: 0, y: 0 }
       : worldFlowAt(flightWorldContext(flight), flight.galaxy, object);
-    const kind = earlyEncounterKind(flight.galaxy, object.id);
-    if (kind && !state.earlyEncounter) {
-      state.earlyEncounter = { kind, phase: "ready" };
-    }
-    const early = kind && state.earlyEncounter;
-    const lanceAvailable =
-      early !== undefined &&
-      !state.disabled &&
-      definition.hardpoints.some(
-        (part) =>
-          part.id === EARLY_LANCE_MOUNT &&
-          part.kind === "weapon" &&
-          part.fire.weapon === "chargedLance",
-      ) &&
-      state.hardpoints.some((part) => part.id === EARLY_LANCE_MOUNT);
-    if (early?.phase === "ready" && !lanceAvailable) {
-      state.earlyEncounter = { kind: "hammer", phase: "complete" };
-    }
-    let firstTellDue = false;
-    let lanceFailed = false;
-    const allowAttack =
-      early && early.phase !== "complete"
-        ? (attack: EnemyAttackOpportunity) => {
-            const allowed =
-              !firstTellDue &&
-              hammerAllowsMount({ lanceAvailable, phase: early.phase }, attack.hardpointId);
-            if (allowed && lanceAvailable && attack.hardpointId === EARLY_LANCE_MOUNT) {
-              if (!magnitude(attack.aim)) {
-                lanceFailed = true;
-                return false;
-              }
-              firstTellDue = true;
-            }
-            return allowed;
-          }
-        : undefined;
     const fireAt = pack === null ? undefined : flight.combat?.ambientFireAt?.[encounterOf(pack)];
     const fireDelay =
       fireAt === null
@@ -637,7 +597,6 @@ export function enemies(
         ...flightWorldContext(flight),
         adaWidth: content.tuning.flight.shipRadius * 2,
         aim: ENEMY_AIM.aim[ROUTE_POSITION[flight.galaxy]],
-        ...(allowAttack ? { allowAttack } : {}),
         dormantPackMembers,
         dt,
         enemyDrift: drift,
@@ -685,9 +644,6 @@ export function enemies(
     object.enemy = intent.state;
     if (!wasEngaged && intent.state.engaged && !summoned && visible) {
       spotters.push(object);
-    }
-    if (lanceFailed) {
-      object.enemy.earlyEncounter = { kind: "hammer", phase: "complete" };
     }
     if (intent.effects.defeated) {
       queueHostileStationReward(flight, events, object, content);
@@ -851,13 +807,8 @@ export function enemies(
       const shared = enemyOnly(fire.weapon) ? null : weaponAt(fire.weapon, fire.level);
       if (fire.projectile === "beam") {
         const beam = chargeEnemyBeam(flight, amount, fire.reach ?? 0, before, object.id, fire);
-        if (
-          beam &&
-          beam.kind === "lance" &&
-          beam.hardpointId === EARLY_LANCE_MOUNT &&
-          firstTellDue
-        ) {
-          rememberEarlyLance(object, beam, "started");
+        if (beam?.kind === "lance") {
+          events.push({ beam, type: "lanceTell" });
         }
         continue;
       }

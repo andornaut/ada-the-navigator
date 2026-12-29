@@ -43,7 +43,6 @@ import { SCREEN } from "../../data/screen.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import type { WeaponLevel } from "../../data/types.ts";
 import { add, magnitude, rotate, scale, subtract, toScreen } from "../../lib/index.ts";
-import type { EarlyEncounterState } from "../earlyEncounterRuntime.ts";
 import {
   fixedMuzzleOffset,
   hardpointAnchorOffset,
@@ -115,7 +114,6 @@ export interface RetreatState {
   startedAt: number;
 }
 export interface EnemyState {
-  earlyEncounter?: EarlyEncounterState;
   age: number;
   /** Smoothed hull-weapon aim; null until the ship first has a target direction. */
   aim: Point | null;
@@ -213,18 +211,7 @@ export interface EnemyState {
   /** Equipped level resolved at spawn; legacy absence is interpreted by the loadout owner. */
   weaponLevel?: WeaponLevel;
 }
-export interface EnemyAttackOpportunity {
-  readonly aim: Readonly<Point>;
-  readonly delay: number;
-  readonly hardpointId: string | null;
-  readonly launchVelocity: Readonly<Point>;
-  readonly origin: Readonly<Point>;
-  readonly profile: Readonly<FireProfile>;
-}
-
 export interface EnemyContext extends WorldContext {
-  /** Whether an authored encounter allows a due attack; a withheld one spends its interval. */
-  allowAttack?: (opportunity: EnemyAttackOpportunity) => boolean;
   /** Time from the start of this step before an arriving group may begin firing. */
   fireDelay?: number;
   /** Validated exact route-site frame for local guard home patrol and return only. */
@@ -2172,18 +2159,7 @@ export function stepEnemy(
     while (delay < context.dt) {
       const volley = Math.floor((state.age + delay) / interval) * count + bolt;
       const from = spawn(origin, hardpointId, profile.weapon, muzzleAim, volley, port);
-      const allowed =
-        armed &&
-        (context.allowAttack?.({
-          aim: muzzleAim,
-          delay,
-          hardpointId,
-          launchVelocity: next.velocity,
-          origin: from,
-          profile,
-        }) ??
-          true);
-      if (allowed) {
+      if (armed) {
         if (bolt === 0) {
           volleys++;
         }

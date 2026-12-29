@@ -20,7 +20,6 @@ import type {
   RequiredCapitalBossProgress,
 } from "./capitalBossEncounter.ts";
 import type { CartwheelMiningPatrol } from "./cartwheel/patrol/index.ts";
-import type { EarlyEncounterState } from "./earlyEncounterRuntime.ts";
 import type { EnemyBeam } from "./enemyBeamState.ts";
 import type { ExplorationSites, ExplorationState } from "./explorationState.ts";
 import type { NeedleChapterProgress, NeedleFlight } from "./needle/state/index.ts";
@@ -626,7 +625,8 @@ export type FlightEvent =
   | { type: "depleted" }
   | { type: "shieldRecoveredFromCritical" }
   | { type: "cartwheelPatrolWarning" }
-  | { type: "earlyEncounterCue"; encounter: EarlyEncounterState["kind"]; id: string }
+  /** A ship began a charged lance's tell at Ada. */
+  | { type: "lanceTell"; beam: EnemyBeam }
   /** The equipped weapon ran out of ammunition and Ada switched to Laser. */
   | { type: "outOfAmmo"; weapon: Exclude<Weapon, "laser"> }
   | { type: "stardust"; amount: number }

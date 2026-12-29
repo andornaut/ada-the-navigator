@@ -1,6 +1,6 @@
 import { isPositive } from "@andornaut/game-kit/runtime/json";
 
-import { ANDROMEDA_REDACT, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
+import { ANDROMEDA_REDACT } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { type EnemyArchetype, STORY_FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING } from "../../data/phantom.ts";
@@ -11,7 +11,6 @@ import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM } from "../../data/weaponCatalog.ts";
 import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
-import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { onScreen } from "../viewport.ts";
 
@@ -46,7 +45,7 @@ import {
 } from "../world/index.ts";
 import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beams/beamContact.ts";
-import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
+import { stepEnemyBeams } from "./beams/enemyBeams.ts";
 import { fireBeam, stepPlayerBeams } from "./beams/playerBeam.ts";
 import { attacksAda, inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
@@ -861,14 +860,6 @@ export function dronesNear(flight: FlightState): boolean {
   );
 }
 
-const offeredEarlyEncounterCue = new WeakSet<FlightState>();
-
-function earlyLeader(flight: FlightState): SpaceObject | undefined {
-  return flight.galaxy === 1
-    ? flight.objects.find((object) => object.id === SUNFLOWER_CAPITAL_BOSS.id)
-    : undefined;
-}
-
 /** How far along a line from `origin` the first live obstacle stops it, within `range`. */
 function obstacleStop(
   flight: FlightState,
@@ -1041,20 +1032,6 @@ export function stepFlight(
     clearNeedleEnemies(flight);
     // After Ada and the enemies have moved, so each beam hits along the line this step draws.
     stepPlayerBeams(playerBeamContact, content, flight, events);
-    const earlyOwner = earlyLeader(flight);
-    const earlyCue = earlyOwner?.enemy?.earlyEncounter;
-    if (
-      earlyOwner &&
-      earlyCue &&
-      earlyOwner.hp > 0 &&
-      !earlyOwner.enemy?.disabled &&
-      !offeredEarlyEncounterCue.has(flight) &&
-      earlyEncounterCueDue(earlyCue)
-    ) {
-      offeredEarlyEncounterCue.add(flight);
-      events.push({ encounter: earlyCue.kind, id: earlyOwner.id, type: "earlyEncounterCue" });
-    }
-    restoreEarlyLance(flight, earlyOwner);
     if (flight.phantom?.phase !== "salvaged") {
       if (flight.enemyBeams?.length) {
         stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth, (id) => {

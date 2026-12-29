@@ -19,10 +19,15 @@ import { GameModel } from "./gameModel.ts";
 
 /** Seen ids that belong to a galaxy, some of which hold neither its number nor its name. */
 const seenOf: Readonly<Record<GalaxyNumber, readonly string[]>> = {
-  1: ["chapter:encounter:hammer", "chapter:sunflower:growers:approach", "funded:greenhouseRing"],
+  1: ["chapter:sunflower:growers:approach", "funded:greenhouseRing"],
   2: ["chapter:cartwheel:firstDeposit", "boss:cartwheel:outrigger-carrier:approach"],
   3: ["current:first", "route:holodisk:sounder:resolved", "chapter:3:holodisk:pickup:173"],
-  4: ["flight:reaction:needleEye", "meeting:4:avi", "funded:loomHall"],
+  4: [
+    "chapter:encounter:chargedLance",
+    "flight:reaction:needleEye",
+    "meeting:4:avi",
+    "funded:loomHall",
+  ],
   5: ["andromeda:lane-courier:sighted", "greeting:5:lamp", "chapter:encounter:andromedaCourier"],
   6: ["archie:held:5", "chapter:phantom:flagshipSurrender", "phantom:blockade:recovery:first"],
 };
