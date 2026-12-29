@@ -95,7 +95,7 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`5:${CARTWHEEL_CLAIM.id}`]: {
     turrets: {
       "claw-left": "heavyMissile",
-      "claw-right": "multiLaser",
+      "claw-right": "heavyMissile",
       "weapon-left": "rapidMissile",
       "weapon-rear-left": "mineLayer",
       "weapon-rear-right": "mineLayer",
