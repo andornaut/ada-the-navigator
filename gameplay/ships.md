@@ -366,8 +366,8 @@ Heavies:
   shares below. Enemy group densities are in
   [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
-  the flagship included, carry two, in addition to the weapon counts above. Manta
-  Dreadnought's two are Lasers. Each
+  the flagship included, carry two, in addition to the weapon counts above. The
+  [boss table](#enemy-weapons) lists the bosses whose two are Lasers instead. Each
   fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
   nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
