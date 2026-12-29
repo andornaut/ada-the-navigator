@@ -53,7 +53,6 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
-import { capHull } from "../model/enemyHullRecovery.ts";
 import {
   validHostileStationEncounters,
   validHostileStationSites,
@@ -65,6 +64,7 @@ import {
   ASTEROID_SHAPES,
   BEAM_TIMING,
   canReplayEarthChapter,
+  capHull,
   chunkCoordinates,
   clampAmmo,
   currentPage,

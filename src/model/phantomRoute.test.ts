@@ -267,7 +267,9 @@ describe("Phantom full route", () => {
         actor.enemy!.disabled = false;
         delete actor.enemy!.surrendered;
       }
-      expect(represented(relaunch(CONTENT, saved), PHANTOM_FLAGSHIP)?.hp).toBe(hp);
+      expect(represented(relaunch(CONTENT, saved), PHANTOM_FLAGSHIP)?.hp).toBe(
+        Math.min(hp, definition.hp),
+      );
     }
     model = reload(model);
     const resumed = represented(model, PHANTOM_FLAGSHIP)!;

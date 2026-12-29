@@ -426,7 +426,7 @@ describe("integrated weapon projectiles", () => {
       flight.objects = [
         retaliator("struck", 60, 0, 30),
         retaliator("inside", 40, 60, 30),
-        retaliator("outside", 40, (-85 / 75) * blast),
+        retaliator("outside", 40, -(blast + 25)),
       ];
       const shield = flight.shield;
       for (let slice = 0; slice < 30 && hp(flight, "struck") === 30; slice++) {

@@ -533,11 +533,12 @@ describe("combat save boundary", () => {
     "accepts canonical %s state including null observation and pack",
     (archetype) => {
       const snapshot = combatSnapshot();
-      snapshot.flight.objects[0]!.enemy = createEnemy(
+      const enemy = createEnemy(
         enemyCatalog[archetype],
         { archetype, id: "guard", packId: null, phase: 0 },
         { x: -20, y: 30 },
       );
+      Object.assign(snapshot.flight.objects[0]!, { enemy, hp: enemy.hp });
       expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
     },
   );

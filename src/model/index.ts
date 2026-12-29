@@ -43,6 +43,7 @@ export {
 export { BEAM_TIMING } from "./enemyBeamState.ts";
 export { enemyHull, enemyPartOutline, enemyPhysicalBody, enemyReachAbove } from "./enemyBody.ts";
 export { enemyEquipmentDefinition } from "./enemyEquipment.ts";
+export { capHull } from "./enemyHullRecovery.ts";
 export {
   EXCHANGE_AMOUNTS,
   type ExchangeAmount,
