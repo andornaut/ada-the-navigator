@@ -295,7 +295,6 @@ mount bases are frame 32, its `spread` and `lance` tops frame 56 and its
 | `weapon-left`, `-right`      | `[∓98.25, -153.09]` | `[∓68.55, -31.99]` | `[∓63.98, 54.84]`   | `[∓54.84, -4.57]`   | `[∓108.08, -45.7]` | `[∓91.4, -34.27]`   |
 | `weapon-rear-left`, `-right` | `[∓55.98, 82.26]`   | `[∓102.82, 15.99]` | `[∓108.08, 63.98]`  | `[∓106.25, 63.98]`  | `[∓51.41, 105.11]` | `[∓107.39, 20.56]`  |
 | `claw-left`, `-right`        | `[∓50.27, -153.09]` | `[∓43.41, -82.26]` | `[∓19.42, -143.95]` | `[∓13.71, -100.54]` | `[∓12.8, -100.54]` | `[∓35.42, -127.96]` |
-| `stern-left`, `-right`       | `[∓18.28, 107.39]`  | `[∓15.08, 82.26]`  | `[∓18.28, 127.96]`  | `[∓17.14, 102.82]`  | `[∓17.37, 109.68]` | `[∓75.4, 100.54]`   |
 
 Offsets are frame px from the hull pivot, x to starboard and y aft; every
 `-left` hardpoint is at negative x.
@@ -303,19 +302,17 @@ Offsets are frame px from the hull pivot, x to starboard and y aft; every
 - Each capital is its own hull in cold grey armour with a shaded keel, one band
   in its family's hull colour and no insignia. It has the shipped capital's
   hardpoints in the shipped order: `command`, `engine-left`, `engine-right` and
-  eight mounts in the fill order `weapon`, `weapon-rear`, `claw`, `stern`, left
-  then right.
+  six mounts in the fill order `weapon`, `weapon-rear`, `claw`, left then right.
 - The hull sheet has no hardpoints. Each is its own layer per state, cut by the
   hull at each heading: the command tower, one drive cone per engine (a whole
   nacelle on the Broad wing) and each mount's collar on its armour pedestal.
 - States are `intact` and `destroyed` for every hardpoint, and `capped` for the
-  `claw` and `stern` pairs, which the tiers leave unarmed at route positions 1
-  to 4. Destroyed, the tower is a low scorched stump with a breach and one
+  `claw` pair, which the tiers leave unarmed at route positions 1 and 2.
+  Destroyed, the tower is a low scorched stump with a breach and one
   ember, and each engine is the frigates' wrecked cone with one ember.
 - `fill`, `weaponTops` and `tiers` equal the shipped capital's: Charged Lance
   `lance` and Scattershot `spread` aim at the target, Mine Layer `hopper` holds
-  its aim aft, and positions 1 to 2, 3 to 4 and 5 to 6 arm four, six and eight
-  mounts.
+  its aim aft, and positions 1 to 2 arm four mounts and 3 to 6 arm six.
 - `spread` has five shot origins across its mouth, `lance` one and `hopper` one
   at the tray's leading edge.
 - `{key}-jets.json`: one mouth per engine, tagged `hardpoint` `engine-left` or
@@ -404,7 +401,7 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 | `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Crossbow, Outrigger carrier                  | Dark sled carrying one large missile                 |
 | `scattershot`  | `spread` |    56 |            5 | Capital mounts                                                                                 | Flared fan with a wide bright mouth                  |
 | `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                                                                          | Capacitor block, two short broad rails round a slot  |
-| `mineLayer`    | `hopper` |    40 |            1 | Capital `stern-right`, held aft                                                                | Square tray holding two round mines                  |
+| `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, held aft                                                          | Square tray holding two round mines                  |
 | `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`                                                               | Dome over a bright ring, no barrel                   |
 
 - Round solids (the mines and the dome) are lit per aim, so their two tones

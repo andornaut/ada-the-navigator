@@ -11090,1736 +11090,8 @@
       "archetype": "capital"
     },
     {
-      "id": "enemy-capitalManta-stern-left-intact-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-intact-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "stern-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-destroyed-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "stern-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-left-capped-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "stern-left",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-intact-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "stern-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-destroyed-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "stern-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-stern-right-capped-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-32-sheet.svg",
-      "svgSheet": true,
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "stern-right",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
       "id": "enemy-capitalManta-gun-top-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12832,11 +11104,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-0"
     },
     {
       "id": "enemy-capitalManta-gun-top-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12849,11 +11122,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-1"
     },
     {
       "id": "enemy-capitalManta-gun-top-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12866,11 +11140,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-2"
     },
     {
       "id": "enemy-capitalManta-gun-top-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12883,11 +11158,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-3"
     },
     {
       "id": "enemy-capitalManta-gun-top-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12900,11 +11176,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-4"
     },
     {
       "id": "enemy-capitalManta-gun-top-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12917,11 +11194,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-5"
     },
     {
       "id": "enemy-capitalManta-gun-top-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12934,11 +11212,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-6"
     },
     {
       "id": "enemy-capitalManta-gun-top-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12951,11 +11230,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-7"
     },
     {
       "id": "enemy-capitalManta-gun-top-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12968,11 +11248,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-8"
     },
     {
       "id": "enemy-capitalManta-gun-top-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -12985,11 +11266,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-9"
     },
     {
       "id": "enemy-capitalManta-gun-top-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13002,11 +11284,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-10"
     },
     {
       "id": "enemy-capitalManta-gun-top-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13019,11 +11302,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-11"
     },
     {
       "id": "enemy-capitalManta-gun-top-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13036,11 +11320,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-12"
     },
     {
       "id": "enemy-capitalManta-gun-top-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13053,11 +11338,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-13"
     },
     {
       "id": "enemy-capitalManta-gun-top-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13070,11 +11356,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-14"
     },
     {
       "id": "enemy-capitalManta-gun-top-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13087,283 +11374,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-0",
-      "aimIndex": 0,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-1",
-      "aimIndex": 1,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-2",
-      "aimIndex": 2,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-3",
-      "aimIndex": 3,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-4",
-      "aimIndex": 4,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-5",
-      "aimIndex": 5,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-6",
-      "aimIndex": 6,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-7",
-      "aimIndex": 7,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-8",
-      "aimIndex": 8,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-9",
-      "aimIndex": 9,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-10",
-      "aimIndex": 10,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-11",
-      "aimIndex": 11,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-12",
-      "aimIndex": 12,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-13",
-      "aimIndex": 13,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-14",
-      "aimIndex": 14,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capitalManta-triple-top-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
-      "svgSheet": true,
-      "width": 40,
-      "height": 40,
-      "displayWidth": 17.5,
-      "displayHeight": 17.5,
-      "facing": "world-15",
-      "aimIndex": 15,
-      "top": "triple",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-gun-top-15"
     },
     {
       "id": "enemy-capitalManta-pod-top-0",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13376,11 +11392,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-0"
     },
     {
       "id": "enemy-capitalManta-pod-top-1",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13393,11 +11410,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-1"
     },
     {
       "id": "enemy-capitalManta-pod-top-2",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13410,11 +11428,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-2"
     },
     {
       "id": "enemy-capitalManta-pod-top-3",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13427,11 +11446,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-3"
     },
     {
       "id": "enemy-capitalManta-pod-top-4",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13444,11 +11464,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-4"
     },
     {
       "id": "enemy-capitalManta-pod-top-5",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13461,11 +11482,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-5"
     },
     {
       "id": "enemy-capitalManta-pod-top-6",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13478,11 +11500,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-6"
     },
     {
       "id": "enemy-capitalManta-pod-top-7",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13495,11 +11518,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-7"
     },
     {
       "id": "enemy-capitalManta-pod-top-8",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13512,11 +11536,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-8"
     },
     {
       "id": "enemy-capitalManta-pod-top-9",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13529,11 +11554,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-9"
     },
     {
       "id": "enemy-capitalManta-pod-top-10",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13546,11 +11572,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-10"
     },
     {
       "id": "enemy-capitalManta-pod-top-11",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13563,11 +11590,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-11"
     },
     {
       "id": "enemy-capitalManta-pod-top-12",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13580,11 +11608,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-12"
     },
     {
       "id": "enemy-capitalManta-pod-top-13",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13597,11 +11626,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-13"
     },
     {
       "id": "enemy-capitalManta-pod-top-14",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13614,11 +11644,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-14"
     },
     {
       "id": "enemy-capitalManta-pod-top-15",
-      "path": "/art/whirlpool/enemies/fleetCapitalManta-parts-40-sheet.svg",
+      "path": "/art/enemies/fleetCapital-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -13631,7 +11662,8 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "capital"
+      "archetype": "capital",
+      "svgSheetMember": "enemy-capital-pod-top-15"
     },
     {
       "id": "whirlpool-station-0",

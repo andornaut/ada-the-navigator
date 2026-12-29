@@ -2136,19 +2136,25 @@ function heavyHeadingSheets(
   const retired = new Set<string>();
   const ownedPaths = new Set<string>();
   const finish = () => {
-    const retiredTopIds = new Set(
+    // The rows of tops and mounts the craft no longer has, which the merge drops.
+    const retiredIds = new Set(
       batch
         ? current
-            .filter(
-              ({ id, top, aimIndex }) =>
-                typeof top === "string" &&
-                typeof aimIndex === "number" &&
-                Number.isInteger(aimIndex) &&
-                aimIndex >= 0 &&
-                aimIndex < ENEMY_HEADINGS &&
-                id === `${prefix}${craft}-${top}-top-${aimIndex}` &&
-                !groups.has(`${craft}-${top}-top`),
-            )
+            .filter(({ id, top, aimIndex, hardpoint, state, directionIndex }) => {
+              const group =
+                typeof top === "string"
+                  ? `${craft}-${top}-top`
+                  : `${craft}-${String(hardpoint)}-${String(state)}`;
+              const index = typeof top === "string" ? aimIndex : directionIndex;
+              return (
+                typeof index === "number" &&
+                Number.isInteger(index) &&
+                index >= 0 &&
+                index < ENEMY_HEADINGS &&
+                id === `${prefix}${group}-${index}` &&
+                !groups.has(group)
+              );
+            })
             .map(({ id }) => id)
         : [],
     );
@@ -2157,7 +2163,7 @@ function heavyHeadingSheets(
       .flatMap((name) => (readManifest(name).assets as Entry[]).map((entry) => ({ name, entry })))
       .find(
         ({ name, entry: { id, path } }) =>
-          !(name === manifest && (replacements.has(id) || retiredTopIds.has(id))) &&
+          !(name === manifest && (replacements.has(id) || retiredIds.has(id))) &&
           typeof path === "string" &&
           ownedPaths.has(path),
       )?.entry;

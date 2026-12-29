@@ -57,8 +57,8 @@ damage values remain consumer data.
   central `command` tower and paired stern nacelles (`engine-left` and
   `engine-right`). The port shoulder's recessed pad frames the Lance at
   `weapon-left`. The aft nacelle cowls use chamfered facets, and one tapered
-  recess continues aft of the Mine launcher at `stern-right`. Its eight
-  mounts sit in four pairs on the shoulders, wings, forward deck and stern.
+  recess lies aft of the tower. Its six mounts sit in three pairs on the
+  shoulders, wings and forward deck.
 - Archie: Admiral Archie's own capital, Phantom's heavy ([Archie](#archie)).
 
 ## Layout and the catalog
@@ -91,7 +91,7 @@ mounts. Capital-class Lance and Mine profiles each pair their special weapon
 with Scatter. The runtime selects the profile and active mounts from the
 canonical signature module; Art exports its allowed top designs. Early
 capital profiles use Lance at `weapon-left`; the Mine profile places its
-special top at `stern-right` with fixed aft aim.
+special top at `weapon-rear-right` with fixed aft aim.
 
 The following offsets are authoring coordinates before normalization, not
 runtime world offsets. Derived raw anchors and pivots are the placement contract.
@@ -107,10 +107,9 @@ runtime world offsets. Derived raw anchors and pivots are the placement contract
 | `weapon-left`, `weapon-right`     | `[∓0.35, -0.3]`  | `[∓0.36, -0.3]`  | armed            | armed  | armed  |
 | `weapon-rear-left`, `-rear-right` | `[∓0.42, 0.08]`  | `[∓0.44, 0.1]`   | armed            | armed  | armed  |
 | `claw-left`, `claw-right`         | `[∓0.15, -0.45]` | `[∓0.16, -0.48]` | capped           | armed  | armed  |
-| `stern-left`, `stern-right`       | `[∓0.1, 0.31]`   | `[∓0.11, 0.33]`  | capped           | capped | armed  |
 
 The armed counts are the Heavies table's weapon counts: frigate 2, 3 and 4,
-capital and Archie 4, 6 and 8.
+capital and Archie 4, 6 and 6.
 
 ### Weapon tops
 
@@ -263,8 +262,8 @@ Sample (capital, abridged):
   },
   "tiers": [
     {
-      "positions": [3, 4],
-      "mounts": { "weapon-left": { "armed": true }, "stern-left": null }
+      "positions": [1, 2],
+      "mounts": { "weapon-left": { "armed": true }, "claw-left": null }
     }
   ]
 }

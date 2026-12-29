@@ -1323,6 +1323,8 @@ async function main() {
   // file and nested roots.
   const shipped = new Map<string, { path: string; ids: string[] }>();
   const rows: Partial<Record<ManifestFile, { assets: { id: string }[]; sidecars: Sidecars }>> = {};
+  // The id prefixes of the crafts in each manifest, so a mount or top a craft drops leaves it.
+  const owned: Partial<Record<ManifestFile, Set<string>>> = {};
   for (const family of FLEET_FAMILIES) {
     const files = new Map<string, Map<string, string>>();
     const put = (directory: string, file: string, text: string) => {
@@ -1402,8 +1404,9 @@ async function main() {
       }
     }
     for (const { craft, first, sheet: set } of staged) {
-      const { directory, manifest } = home(craft, family);
+      const { directory, manifest, stem } = home(craft, family);
       const target = (rows[manifest] ??= { assets: [], sidecars: {} });
+      (owned[manifest] ??= new Set()).add(`${prefix(family)}${stem}-`);
       target.assets.push(
         ...entries(
           craft,
@@ -1432,8 +1435,8 @@ async function main() {
     ManifestFile,
     { assets: { id: string }[]; sidecars: Sidecars },
   ][]) {
-    const ids = new Set(assets.map(({ id }) => id));
-    mergeEntries(manifest, (id) => ids.has(id), assets);
+    const prefixes = [...(owned[manifest] ?? [])];
+    mergeEntries(manifest, (id) => prefixes.some((each) => id.startsWith(each)), assets);
     mergeSidecars(manifest, (craft) => craft in sidecars, sidecars);
   }
   // The tops no fleet hull carries. A carried design's sheet is written once in each family that
