@@ -7,6 +7,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -28,9 +29,8 @@ const progressOf = (model: GameModel) => model.state.progress[3];
 const rocks = (model: GameModel) => flightOf(model).objects.filter(ringed);
 const whaleOf = (flight: FlightState) => flight.objects.find(({ id }) => id === "whale")!;
 
-function launch(seed = 3): GameModel {
+function launch(seed = 3, model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)): GameModel {
   seedLaunches(seed * 7907);
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [...GALAXY_NUMBERS];
   model.state.achievements.unlocked.push("newNavigator");
   model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
@@ -168,7 +168,8 @@ describe("Marlo's rescue", () => {
   });
 
   it("takes turns with a fight's warning, and drops the call if Ada has flown off", () => {
-    const model = launch();
+    // The warning goes on only while drones press Ada, and the fixed layout has some by Marlo.
+    const model = launch(3, onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)));
     const flight = flightOf(model);
     endArrivalGrace(flight);
     const heard: string[] = [];
