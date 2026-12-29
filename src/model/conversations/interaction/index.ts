@@ -11,7 +11,6 @@ import {
   type InteractionLine,
   type InteractionTopic,
   MINER_CARRIER_LINES,
-  RIVET_GIFT_LINES,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../../data/conversations.ts";
@@ -625,9 +624,6 @@ export type InteractionContext =
       readonly progress: Pick<GalaxyProgress, "claim" | "needle" | "phantom" | "stage">;
     };
 
-/** The panel of Rivet's gift on a save already past the delivery that earns it. */
-export const LATE_GIFT_CONTEXT = "workshopGift";
-
 /** Resolves authored chapter lines and legacy role labels through the existing cast. */
 export function interactionCopy(
   context: InteractionContext,
@@ -679,9 +675,6 @@ export function interactionCopy(
       topics: [],
     };
   }
-  if (panel.gift && panel.context === LATE_GIFT_CONTEXT) {
-    return { lines: RIVET_GIFT_LINES[panel.gift].later, party: "Rivet", topics: [] };
-  }
   let copyContext: string | null = panel.context;
   const settlement = /^phantom\.(phantomSettlement[123])$/u.exec(panel.context)?.[1];
   if (galaxy === 6 && typeof context !== "number" && context.progress.phantom && settlement) {
@@ -693,12 +686,6 @@ export function interactionCopy(
       ? undefined
       : (INTERACTION_COPY[`${galaxy}.${copyContext}`] ?? INTERACTION_COPY[copyContext]);
   if (authored) {
-    if (panel.gift) {
-      return {
-        ...authored,
-        lines: [...authored.lines, ...RIVET_GIFT_LINES[panel.gift].delivery],
-      };
-    }
     if (
       galaxy === 1 &&
       panel.context === "salvager" &&

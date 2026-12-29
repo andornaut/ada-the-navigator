@@ -24,6 +24,7 @@ import {
   INTERACTION_COPY,
   type InteractionTopic,
   MINER_CARRIER_LINES,
+  rivetCallLines,
   SPEAKERS,
 } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
@@ -129,6 +130,8 @@ const FLIGHT_LINES: readonly FlightLine[] = [
   ...SETTLER_GREETING.map((text) => ({ speaker: "settler", text }) as FlightLine),
   ...[...Object.values(REFUSAL_LINES).flat(), LABELS.searchScanRetry, ...SCAN_LINES].map(astra),
   PHANTOM_BLOCKADE_RECOVERY_LINE,
+  ...rivetCallLines("multiLaser", true),
+  ...rivetCallLines("ammo", false),
 ];
 
 interface CardCopy {

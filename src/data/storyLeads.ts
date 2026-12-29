@@ -4,7 +4,7 @@ import type { GalaxyNumber } from "./types.ts";
 /** Astra's lead to a story place whose quest Ada has not started (gameplay/rules.md "Unfound story place"). */
 export const STORY_LEAD_TUNING = {
   /** The mapped percentages a galaxy draws from, ends included. */
-  mapped: { least: 20, most: 40 },
+  mapped: { least: 10, most: 30 },
 } as const;
 
 const exchange = (

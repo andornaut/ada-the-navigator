@@ -271,9 +271,6 @@ const ROUTE_GUARDS: Readonly<
   ],
 };
 
-/** The Sunflower guard before the workshop, whose delivery earns Rivet's gift. */
-const WORKSHOP_GUARD = 1;
-
 type Source = "enemies" | "asteroids" | "caches" | "guards" | "jobs";
 const SOURCES: readonly Source[] = ["enemies", "asteroids", "caches", "guards", "jobs"];
 const SMALL: readonly EnemyArchetype[] = ["swarm", "fighter", "interceptor", "retaliator"];
@@ -889,8 +886,8 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
       }
     }
   };
-  /** Rivet's free Multi-Laser, or one shop pack of its ammunition when the player owns one. */
-  const takeWorkshopGift = () => {
+  /** Rivet's free Multi-Laser before the first guard, or its shop pack when the player owns one. */
+  const takeRivetGift = () => {
     if (owned.includes("multiLaser")) {
       addPacks(catalog, "multiLaser", 1, ammo);
       return;
@@ -1135,6 +1132,9 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
       guard < behaviour.guardMinutes.length &&
       time >= (behaviour.guardMinutes[guard] ?? Infinity) * 60
     ) {
+      if (galaxy === 1 && guard === 0) {
+        takeRivetGift();
+      }
       advance(behaviour.guardSeconds);
       guards.forEach((archetype, index) => {
         shoot(killSeconds(behaviour, galaxy, weapon, archetype));
@@ -1144,9 +1144,6 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
       // A route guard marks a story destination reached: an outpost the player now knows.
       if (guard < outpostCount) {
         outposts.push({ id: `outpost:${guard}`, x: position.x, y: position.y });
-      }
-      if (galaxy === 1 && guard === WORKSHOP_GUARD) {
-        takeWorkshopGift();
       }
       guard++;
       continue;

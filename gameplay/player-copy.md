@@ -287,6 +287,19 @@ Branch pages, then the story rejoins:
 
 Space dialogue, in story order:
 
+### 1.rivetCall: in-flight box, as Ada first nears an outpost
+
+- Rivet, near the growers before Ada has met them: "Hello, it's Rivet from the workshop! There
+  are drones by the growers' outpost."
+- Rivet, anywhere else: "Hello, it's Rivet from the workshop! There are drones out there."
+- Rivet: "I'm sending you a Multi-Laser with a tiny jump. It's yours!"
+- Ada: "Wow! Thank you, Rivet!" (happy)
+
+If Ada already owns a Multi-Laser, the last two lines are:
+
+- Rivet: "I'm sending you Multi-Laser ammo with a tiny jump. It's yours!"
+- Ada: "Thank you! That'll help." (happy)
+
 ### 1.grower: PARTY Clover
 
 - Clover: "Oh, a visitor! Welcome! We grow food here, but our equipment's broken."
@@ -305,19 +318,6 @@ Optional topics:
 - Rivet: "We can. We're short on parts, though."
 - Ada: "Where could we find some?"
 - Rivet: "The salvagers might have what we need. Take them this tool kit."
-- Rivet: "And take this Multi-Laser. It's yours. There are drones out there."
-- Ada: "Wow! Thank you!" (happy)
-
-If Ada already owns a Multi-Laser, the last two lines are:
-
-- Rivet: "And take this Multi-Laser ammo. There are drones out there."
-- Ada: "Thank you! That'll help." (happy)
-
-On a save already past this delivery, the next talk with Rivet opens with:
-
-- Rivet: "Ada! I've been saving something for you. Here, a Multi-Laser!" With one
-  already owned: "Ada! I've been saving something for you. Here, Multi-Laser ammo!"
-- Ada: "Wow! Thank you!" (happy)
 
 Optional topics:
 

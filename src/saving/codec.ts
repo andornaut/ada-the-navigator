@@ -1505,17 +1505,23 @@ function normalizeSearchJobs(value: Record<string, unknown>): void {
   }
 }
 
-/** A saved conversation panel, with the one it opens next. */
+/** Earlier saves gave Rivet's gift in a workshop panel, which could open another after it. */
+function dropGiftPanel(value: Record<string, unknown>): void {
+  if (isRecord(value.dialogue) && value.dialogue.context === "workshopGift") {
+    value.dialogue = value.dialogue.next ?? null;
+  }
+  if (isRecord(value.dialogue)) {
+    delete value.dialogue.gift;
+  }
+}
+
+/** A saved conversation panel. */
 function validDialogue(d: unknown): boolean {
   return (
     isRecord(d) &&
     ["title", "text", "context"].every((k) => typeof d[k] === "string") &&
     Array.isArray(d.choices) &&
-    d.choices.every(
-      (c) => isRecord(c) && typeof c.id === "string" && typeof c.label === "string",
-    ) &&
-    (d.gift === undefined || d.gift === "ammo" || d.gift === "multiLaser") &&
-    (d.next === undefined || validDialogue(d.next))
+    d.choices.every((c) => isRecord(c) && typeof c.id === "string" && typeof c.label === "string")
   );
 }
 
@@ -2292,10 +2298,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     ) {
       return null;
     }
+    dropGiftPanel(value);
     if (value.dialogue !== null && !validDialogue(value.dialogue)) {
       return null;
     }
-    if (value.rivetGift !== undefined && value.rivetGift !== true) {
+    if (!([undefined, true, "ammo", "multiLaser"] as unknown[]).includes(value.rivetGift)) {
       return null;
     }
     if (value.allyVisitWait !== undefined && !isNonnegative(value.allyVisitWait)) {

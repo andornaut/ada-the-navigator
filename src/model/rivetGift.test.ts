@@ -1,23 +1,22 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { RIVET_GIFT_LINES } from "../data/conversations.ts";
+import { CONVERSATIONS, rivetCallLines, type RivetGift } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { enemyPerception, radarRanges } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
-import {
-  completeSunflowerChapter,
-  readCards,
-  useAtSunflowerPlace,
-} from "../testing/sunflowerStory.fixture.ts";
+import { readCards, useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
+import { activateRequiredRoute, ensureDestination } from "./flight/index.ts";
 import { openResetGalaxy } from "./game/galaxyReset.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { gainSnapshot, itemGains } from "./itemGains.ts";
 import { stationShopRows, stationStock } from "./shop.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { GameSave } from "./types.ts";
+import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const { grant, pack } = ECONOMY.ammo;
 
@@ -38,6 +37,35 @@ const ammo = ({ state: { flight } }: GameModel) =>
   flight!.ownedWeapons!.includes("multiLaser") ? flight!.ammo.multiLaser : null;
 const lines = ({ state: { dialogue, progress } }: GameModel) =>
   interactionCopy({ galaxy: 1, progress: progress[1] }, dialogue!).lines;
+const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+const OUTPOSTS = ["growers", "workshop", "salvagers"];
+const { places: RANGE } = radarRanges(1);
+
+/** Ada `distance` from an outpost, on the side `angle` faces. */
+function place(model: GameModel, id: string, distance: number, angle = 0): void {
+  const flight = model.state.flight!;
+  const site = model.state.progress[1].requiredSites![id]!;
+  flight.player = {
+    x: site.x + Math.cos(angle) * distance,
+    y: site.y + Math.sin(angle) * distance,
+  };
+  flight.velocity = { x: 0, y: 0 };
+}
+/** The lines of Rivet's call that show over the next steps. */
+function call(model: GameModel, frames = 40): string[] {
+  const heard: string[] = [];
+  for (let frame = 0; frame < frames; frame++) {
+    model.step(0.5, IDLE);
+    const shown = model.conversation;
+    if (shown && CALL.has(shown.text) && heard.at(-1) !== shown.text) {
+      heard.push(shown.text);
+    }
+  }
+  return heard;
+}
+const texts = (gift: RivetGift, nearGrowers: boolean) =>
+  rivetCallLines(gift, nearGrowers).map(({ text }) => text);
+const CALL = new Set([...texts("ammo", true), ...texts("multiLaser", false)]);
 /** A save from before the gift, changed by `edit`. */
 function earlierSave(model: GameModel, edit: (save: GameSave) => void = () => {}): GameModel {
   const save = model.saveDocument();
@@ -50,33 +78,67 @@ function earlierSave(model: GameModel, edit: (save: GameSave) => void = () => {}
   return relaunch(CONTENT, JSON.stringify(save));
 }
 
-it("gives and equips a Multi-Laser at the first delivery, once through reloads and a reset", () => {
+it.each(
+  OUTPOSTS.flatMap((id) => [0, 1, 2, 3].map((side) => ({ angle: (side * Math.PI) / 2, id }))),
+)("arms Ada before the guard at $id can see her, from angle $angle", ({ angle, id }) => {
   const model = sunflower();
-  talk(model, "growers");
+  place(model, id, RANGE + 100, angle);
+  model.step(0.01, IDLE);
+  expect(ammo(model)).toBeNull();
+
+  place(model, id, RANGE - 10, angle);
   const before = gainSnapshot([], model.ship);
-  talk(model, "workshop");
+  model.step(0.01, IDLE);
+  const flight = model.state.flight!;
   expect(ammo(model)).toBe(grant.multiLaser);
-  expect(model.state.flight).toMatchObject({ levels: { weapons: { multiLaser: 1 } } });
-  expect(model.state.flight!.weapon).toBe("multiLaser");
+  expect(flight.weapon).toBe("multiLaser");
+  expect(flight.levels!.weapons.multiLaser).toBe(1);
   expect(itemGains(false, before, gainSnapshot([], model.ship))).toContainEqual({
     kind: "weapon",
     weapon: "multiLaser",
   });
-  expect(lines(model).slice(-2)).toEqual(RIVET_GIFT_LINES.multiLaser.delivery);
+  ensureDestination(CONTENT, id, flight);
+  activateRequiredRoute(CONTENT, id, flight);
+  // A guard beyond the simulation radius waits among the notables.
+  const guards = [...flight.objects, ...Object.values(flight.world.notables)].filter(
+    (object) =>
+      object !== null && (object.routeId === id || object.enemy?.escortOf === `route:${id}`),
+  );
+  expect(guards.length).toBeGreaterThan(1);
+  for (const guard of guards) {
+    expect(worldDistance(flightWorldContext(flight), flight.player, guard!)).toBeGreaterThan(
+      enemyPerception(1) + 500,
+    );
+  }
+});
 
+it.each([
+  { id: "growers", near: true },
+  { id: "salvagers", near: false },
+])("has Rivet call with the lines for an approach to $id", ({ id, near }) => {
+  const model = sunflower();
+  model.state.seenConversations.push(...CONVERSATIONS.map((conversation) => conversation.id));
+  place(model, id, RANGE - 10);
+  expect(call(model)).toEqual(texts("multiLaser", near));
+  expect(call(model)).toEqual([]);
+});
+
+it("keeps the gift when the call is skipped, and never repeats either", () => {
+  const model = sunflower();
+  place(model, "growers", RANGE - 10);
+  model.step(0.01, IDLE);
+  // The call has not shown, so the save still holds it.
   const resumed = relaunch(CONTENT, model.save());
-  expect(lines(resumed).slice(-2)).toEqual(RIVET_GIFT_LINES.multiLaser.delivery);
-  resumed.closeInteraction();
-  expect(resumed.reopenInteraction()).toBe(true);
-  talk(resumed, "workshop");
-  expect(resumed.state.dialogue).toMatchObject({ context: "workshop" });
-  expect(resumed.state.dialogue!.gift).toBeUndefined();
+  resumed.step(0.01, IDLE);
+  expect(resumed.conversation?.text).toBe(texts("multiLaser", true)[0]);
+  resumed.dismissConversation();
   expect(ammo(resumed)).toBe(grant.multiLaser);
+  expect(call(resumed)).toEqual([]);
 
   const reset = openResetGalaxy(CONTENT, supportEntropy, SAVE_RESTORE, resumed.saveDocument());
-  talk(reset, "growers", "workshop");
-  expect(reset.state.dialogue).toMatchObject({ context: "workshop" });
-  expect(reset.state.dialogue!.gift).toBeUndefined();
+  reset.state.dialogue = null;
+  place(reset, "growers", RANGE - 10);
+  expect(call(reset)).toEqual([]);
   expect(ammo(reset)).toBe(grant.multiLaser);
 });
 
@@ -85,47 +147,60 @@ it("gives one shop pack when Ada already owns a Multi-Laser", () => {
   const flight = model.state.flight!;
   flight.ownedWeapons = ["multiLaser"];
   flight.ammo.multiLaser = 5;
-  talk(model, "growers", "workshop");
+  place(model, "growers", RANGE - 10);
+  model.step(0.01, IDLE);
   expect(ammo(model)).toBe(5 + pack.multiLaser);
   expect(flight.weapon).toBe("laser");
   expect(model.drainPickupFeedback()).toEqual([
     { added: pack.multiLaser, kind: "ammo", weapon: "multiLaser" },
   ]);
-  expect(lines(model).slice(-2)).toEqual(RIVET_GIFT_LINES.ammo.delivery);
+  expect(model.conversation?.text).toBe(texts("ammo", true)[0]);
 });
 
 it.each([
-  { next: "workshop", places: ["growers", "workshop"] },
-  { next: "deliveryComplete", places: ["growers", "workshop", "salvagers"] },
-])("opens the next talk of an earlier save with the gift, before $next", ({ next, places }) => {
+  { places: ["growers"] },
+  { places: ["growers", "workshop"] },
+  { places: ["growers", "workshop", "salvagers", "workshop"] },
+])("gives an earlier save past $places the gift at once, anywhere in Sunflower", ({ places }) => {
   const played = sunflower();
   talk(played, ...places);
-  readCards(played);
   const model = earlierSave(played);
-  talk(model, "workshop");
-  expect(lines(model)).toEqual(RIVET_GIFT_LINES.multiLaser.later);
+  const sites = Object.values(model.state.progress[1].requiredSites!);
+  const flight = model.state.flight!;
+  flight.player = [0, 1, 2, 3, 4, 5]
+    .map((turn) => ({ x: Math.cos(turn) * 12_000, y: Math.sin(turn) * 12_000 }))
+    .find((point) =>
+      sites.every((site) => worldDistance(flightWorldContext(flight), site, point) > RANGE),
+    )!;
+  model.step(0.01, IDLE);
   expect(ammo(model)).toBe(grant.multiLaser);
-
-  const resumed = relaunch(CONTENT, model.save());
-  expect(resumed.dialogueContinues(resumed.state.dialogue!)).toBe(true);
-  resumed.choose("continue");
-  expect(resumed.state.dialogue?.context).toBe(next);
-  expect(ammo(resumed)).toBe(grant.multiLaser);
+  expect(model.state.rivetGift).toBeDefined();
 });
 
-it("offers Talk for the gift alone once Sunflower's chapter is complete", () => {
-  const played = sunflower();
-  completeSunflowerChapter(played);
-  const model = earlierSave(played, (save) => {
-    save.flight!.ownedWeapons = ["multiLaser"];
-  });
-  talk(model, "workshop");
-  expect(lines(model)).toEqual(RIVET_GIFT_LINES.ammo.later);
-  expect(ammo(model)).toBe(pack.multiLaser);
-  readCards(model);
-  expect(model.state.dialogue).toBeNull();
-  talk(model, "workshop");
-  expect(model.state.dialogue).toBeNull();
+it("gives a save that had the gift at the workshop no other, and opens its waiting panel", () => {
+  const model = sunflower();
+  talk(model, "growers", "workshop");
+  const save = model.saveDocument();
+  const delivery = { ...save.dialogue!, gift: "multiLaser" };
+  const had = relaunch(
+    CONTENT,
+    JSON.stringify({
+      ...save,
+      dialogue: { ...delivery, context: "workshopGift", next: delivery },
+      rivetGift: true,
+    }),
+  );
+  expect(had.state.dialogue).toEqual(save.dialogue);
+  readCards(had);
+  const owned = ammo(had);
+  expect(call(had)).toEqual([]);
+  expect(ammo(had)).toBe(owned);
+});
+
+it("ends the food delivery on the tool kit", () => {
+  const model = sunflower();
+  talk(model, "growers", "workshop");
+  expect(lines(model).findLast(({ speaker }) => speaker === "Rivet")?.text).toContain("tool kit");
 });
 
 it("keeps every basket item for sale in Sunflower, the Multi-Laser as its next level", () => {
@@ -157,13 +232,8 @@ it("keeps every basket item for sale in Sunflower, the Multi-Laser as its next l
   expect(sold().sort()).toEqual([...others, "weaponUpgrade:multiLaser"].sort());
 });
 
-it("rejects a save whose gift or next panel is malformed", () => {
-  const model = sunflower();
-  talk(model, "growers", "workshop");
-  const save = model.saveDocument();
-  const dialogue = save.dialogue!;
-  expect(restoreSave(save)).not.toBeNull();
+it("rejects a save whose gift is malformed", () => {
+  const save = sunflower().saveDocument();
+  expect(restoreSave({ ...save, rivetGift: "ammo" })).not.toBeNull();
   expect(restoreSave({ ...save, rivetGift: false })).toBeNull();
-  expect(restoreSave({ ...save, dialogue: { ...dialogue, gift: "laser" } })).toBeNull();
-  expect(restoreSave({ ...save, dialogue: { ...dialogue, next: {} } })).toBeNull();
 });

@@ -889,40 +889,30 @@ export const SUNFLOWER_APPROACH_COPY = {
 /** What Rivet gives Ada: the Multi-Laser, or its ammunition when she already owns one. */
 export type RivetGift = "ammo" | "multiLaser";
 
-/**
- * Rivet's gift (gameplay/rules.md "Galaxy one"): what "1.workshop" goes on to say at the delivery,
- * and what opens the next talk on a save already past it.
- */
-export const RIVET_GIFT_LINES: Readonly<
-  Record<RivetGift, Readonly<Record<"delivery" | "later", readonly InteractionLine[]>>>
-> = {
-  ammo: {
-    delivery: [
-      { speaker: "Rivet", text: "And take this Multi-Laser ammo. There are drones out there." },
-      { mood: "happy", speaker: "Ada", text: "Thank you! That'll help." },
-    ],
-    later: [
-      {
-        speaker: "Rivet",
-        text: "Ada! I've been saving something for you. Here, Multi-Laser ammo!",
-      },
-      { mood: "happy", speaker: "Ada", text: "Wow! Thank you!" },
-    ],
+/** Rivet's in-flight call with the gift (gameplay/player-copy.md "1.rivetCall"). */
+const RIVET_CALL_COPY = {
+  ammo: [
+    { speaker: "workshop", text: "I'm sending you Multi-Laser ammo with a tiny jump. It's yours!" },
+    { mood: "happy", speaker: "ada", text: "Thank you! That'll help." },
+  ],
+  growers: {
+    speaker: "workshop",
+    text: "Hello, it's Rivet from the workshop! There are drones by the growers' outpost.",
   },
-  multiLaser: {
-    delivery: [
-      {
-        speaker: "Rivet",
-        text: "And take this Multi-Laser. It's yours. There are drones out there.",
-      },
-      { mood: "happy", speaker: "Ada", text: "Wow! Thank you!" },
-    ],
-    later: [
-      { speaker: "Rivet", text: "Ada! I've been saving something for you. Here, a Multi-Laser!" },
-      { mood: "happy", speaker: "Ada", text: "Wow! Thank you!" },
-    ],
+  multiLaser: [
+    { speaker: "workshop", text: "I'm sending you a Multi-Laser with a tiny jump. It's yours!" },
+    { mood: "happy", speaker: "ada", text: "Wow! Thank you, Rivet!" },
+  ],
+  other: {
+    speaker: "workshop",
+    text: "Hello, it's Rivet from the workshop! There are drones out there.",
   },
-};
+} as const satisfies Record<string, ConversationLine | readonly ConversationLine[]>;
+
+/** Rivet's call, which names the growers' drones while Ada nears them for the first time. */
+export function rivetCallLines(gift: RivetGift, nearGrowers: boolean): readonly ConversationLine[] {
+  return [RIVET_CALL_COPY[nearGrowers ? "growers" : "other"], ...RIVET_CALL_COPY[gift]];
+}
 
 /** What "2.miner" goes on to say when the talk charts Outrigger Carrier. */
 export const MINER_CARRIER_LINES: readonly InteractionLine[] = [

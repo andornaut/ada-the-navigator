@@ -293,7 +293,7 @@ The line plays when all of these hold:
 
 | Value      | Setting                                          | Used by           |
 | ---------- | ------------------------------------------------ | ----------------- |
-| 20% to 40% | Lead percentage, mapped, that calls for the line | Astra's lead line |
+| 10% to 30% | Lead percentage, mapped, that calls for the line | Astra's lead line |
 
 Each galaxy draws its own lead percentage once per save: a whole number in the
 range, ends included, each equally likely. It stays the same across flights and
@@ -611,12 +611,23 @@ They are not enemies; lack of coordination is the obstacle. Once their exchange
 is running, the workshop hands Ada the galaxy's holodisk as thanks, in the
 same conversation as the spare-parts delivery.
 
-When Ada delivers the growers' food, Rivet also gives her a Multi-Laser, free, in the
-same conversation as the tool kit. It is an ordinary level 1 Multi-Laser with its
-starting ammo, equipped at once. If she already owns one, she gets one shop pack of its
-ammo instead, as for any weapon found twice. The gift comes once per save, so a galaxy
-reset does not repeat it. On a save that is already past this delivery, Rivet gives it
-the next time she talks at the workshop.
+#### Rivet's gift
+
+Rivet calls from the workshop and sends Ada a Multi-Laser, free, before she fights her
+first route guard. She gets it as soon as one of these holds in Sunflower:
+
+- The growers, the workshop or the salvagers come within her radar's points of interest
+  [range](#radar). Their guards see Ada only from much closer.
+- She has already met the growers, on a save that has not had the gift.
+
+It is an ordinary level 1 Multi-Laser with its starting ammo, equipped at once. If she
+already owns one, she gets one shop pack of its ammo instead, as for any weapon found
+twice. The gift comes once per save, so a galaxy reset does not repeat it.
+
+The gift does not wait for Rivet's call ([`1.rivetCall`](player-copy.md)), and skipping the
+call loses nothing. The call is a chapter story cue in the
+[in-flight box](#astra-and-penny-in-flight), so flight continues. One that has not shown
+when the flight ends plays on the next flight in Sunflower.
 
 ### Galaxy two, Whirlpool: whale family
 
@@ -1693,7 +1704,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Missile, Heavy Missile, Scattershot and Phaser, bought at station shops or found as rare drops, one
   more unlocked in each galaxy along the route; see
   [Economy](economy.md#shop-stock). The Multi-Laser is also
-  [Rivet's gift](#galaxy-one-sunflower-cooperating-outposts). The shared upgrade pickup, presented like Chibi's
+  [Rivet's gift](#rivets-gift). The shared upgrade pickup, presented like Chibi's
   power-ups, gives its upgrade on collection (see
   [Economy](economy.md#earning-stardust)). A new weapon from it is equipped at
   once. Ada keeps her other owned weapons.

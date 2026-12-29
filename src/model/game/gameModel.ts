@@ -39,8 +39,7 @@ import {
   MAPPED_PLACE_RETURN_LINE,
   MARLO_FLIGHT_COPY,
   type Mood,
-  RIVET_GIFT_LINES,
-  type RivetGift,
+  rivetCallLines,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
@@ -159,7 +158,6 @@ import {
   finishedConversation,
   hasTopicList,
   interactionCopy,
-  LATE_GIFT_CONTEXT,
 } from "../conversations/interaction/index.ts";
 import { worldInCurrent } from "../currents.ts";
 import { carriesStardust, type Drop, isDiscoveryCache } from "../drops.ts";
@@ -3917,33 +3915,59 @@ export class GameModel {
       this.grantPickupAmmo(weapon);
     }
   }
-  /** Whether Rivet's gift waits for the next talk, on a save already past the delivery. */
-  private lateGiftDue(flight: FlightState, place: string): boolean {
+  /** Whether Ada is within the points of interest range of a Sunflower outpost. */
+  private nearOutpost(flight: FlightState, id: string): boolean {
+    const resolved = this.targetObject(flight, id);
+    const site =
+      this.current.requiredSites?.[id] ??
+      (resolved.state === "present" ? resolved.object : undefined);
     return (
-      flight.galaxy === 1 &&
-      place === "workshop" &&
-      this.current.stage >= 2 &&
-      !this.state.rivetGift
+      site !== undefined &&
+      worldDistance(flightWorldContext(flight), flight.player, site) <=
+        radarRanges(flight.levels.radar).places
     );
   }
   /**
-   * Gives Rivet's one gift a save as a found Multi-Laser (gameplay/rules.md "Galaxy one"), for the
-   * workshop panel that names it; undefined once given.
+   * Gives Rivet's one gift a save as a found Multi-Laser (gameplay/rules.md "Rivet's gift"): when
+   * Ada nears the first outpost, before its guard can see her, or at once when she has already met
+   * the growers.
    */
-  private takeRivetGift(flight: FlightState): RivetGift | undefined {
-    if (this.state.rivetGift) {
-      return undefined;
+  private giveRivetGift(flight: FlightState): void {
+    if (
+      flight.galaxy !== 1 ||
+      this.state.rivetGift ||
+      !(this.current.introduced || galaxyRoute(1).some((id) => this.nearOutpost(flight, id)))
+    ) {
+      return;
     }
-    this.state.rivetGift = true;
     const before = flight.ammo.multiLaser;
     const found = collectWeapon("multiLaser", flight);
+    this.state.rivetGift = found ? "multiLaser" : "ammo";
     this.pullLoadout();
     const added = flight.ammo.multiLaser - before;
     if (!found && added > 0) {
       this.pickupFeedback.push({ added, kind: "ammo", weapon: "multiLaser" });
     }
     this.achievementCelebrations.sync();
-    return found ? "multiLaser" : "ammo";
+  }
+  /** Rivet's call about the gift, asked for on every step and flight until it shows. */
+  private cueRivetCall(flight: FlightState): void {
+    const gift = this.state.rivetGift;
+    if (flight.galaxy !== 1 || gift === undefined || gift === true) {
+      return;
+    }
+    const nearGrowers = () => !this.current.introduced && this.nearOutpost(flight, "growers");
+    const growers = nearGrowers();
+    this.talk.poiArrival("rivetCall", rivetCallLines(gift, growers), {
+      chapterArrival: true,
+      onFirstShowing: () => {
+        this.state.rivetGift = true;
+      },
+      ready: () => this.approachSpeechFits(flight),
+      relevant: () =>
+        this.state.flight === flight &&
+        (this.state.rivetGift === true || nearGrowers() === growers),
+    });
   }
   /** Purchases change the economy, which then refreshes the flight's loadout. */
   private pushLoadout(): void {
@@ -4517,12 +4541,9 @@ export class GameModel {
   }
   /**
    * Whether Talk at a place answers now: its activity, held there, on offer or explaining a
-   * missing route; else its story card when one is due. Rivet's late gift always answers.
+   * missing route; else its story card when one is due.
    */
   private talkOffered(flight: FlightState, place: string): boolean {
-    if (this.lateGiftDue(flight, place)) {
-      return true;
-    }
     const activity = placeActivity(flight.galaxy, this.current, place);
     if (
       activity &&
@@ -5238,6 +5259,7 @@ export class GameModel {
     if (this.state.flight) {
       ensureRequiredApproaches(this.content, this.state, this.state.flight);
     }
+    this.giveRivetGift(f);
     prepareSunflowerBoss(this.bossPlacement, this.current, f);
     prepareCartwheelClaim(this.bossPlacement, this.current, f);
     prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, f);
@@ -5309,6 +5331,7 @@ export class GameModel {
     this.stepChapter(f, runtime, context, dt, previousChapterPosition, events);
     materializeGeneratedHostileStations(this.content, this.current, f);
     this.cueMarlo(f);
+    this.cueRivetCall(f);
     // A completed hop must be observed before clearing its location as untargetable.
     this.followQuestSteps();
     this.clearRemovedTracking(f);
@@ -6542,16 +6565,6 @@ export class GameModel {
       this.jobCompletionPanel();
       return;
     }
-    if (this.lateGiftDue(f, id)) {
-      const gift = this.takeRivetGift(f)!;
-      this.usePlace(f, id, action);
-      const next = this.state.dialogue;
-      this.panel(LATE_GIFT_CONTEXT, RIVET_GIFT_LINES[gift].later[0]!.text, "Workshop", {
-        category: "story",
-      });
-      Object.assign(this.state.dialogue!, { gift, ...(next && { next }) });
-      return;
-    }
     if (chapterContext && this.useChapterPlace(chapterContext, id)) {
       return;
     }
@@ -6578,11 +6591,7 @@ export class GameModel {
       } else if (id === "workshop" && p.stage === 1 && p.questItem === "food") {
         p.stage = 2;
         p.questItem = "toolkit";
-        const gift = this.takeRivetGift(f);
         this.exchange("workshop");
-        if (gift) {
-          this.state.dialogue!.gift = gift;
-        }
         this.cueFlightReaction(f, "sunflowerDelivery");
       } else if (id === "workshop" && p.stage === 2) {
         p.questItem = "toolkit";
@@ -8019,7 +8028,6 @@ export class GameModel {
       return phantomSalvageFollows(context);
     }
     return (
-      panel.next !== undefined ||
       this.chapter.dialogue[panel.context]?.then !== undefined ||
       panel.context === "holodiskHandover" ||
       (context?.flight.galaxy === 5 &&
@@ -8230,10 +8238,6 @@ export class GameModel {
     }
     if (dialogue.context === "holodiskHandover") {
       this.holodiskMoment();
-      return;
-    }
-    if (dialogue.next && id === "continue") {
-      this.state.dialogue = dialogue.next;
       return;
     }
     // A panel that hands on to another speaker's shows it next, one speaker a panel.
