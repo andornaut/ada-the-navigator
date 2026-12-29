@@ -144,9 +144,10 @@ describe("world ammunition quantities", () => {
     expect(model.state.economy.ammo).toEqual(flight.ammo);
   });
 
-  it.each(PACKS.filter(([weapon]) => weapon === "multiLaser" || weapon === "scattershot"))(
-    "shows and sells %s shop packs for 25 Stardust while preserving acquisition and duplicate grants",
+  it.each(PACKS)(
+    "shows and sells %s shop packs at their own price while preserving acquisition and duplicate grants",
     (weapon, shop, _world, grant) => {
+      const price = weapon === "multiLaser" || weapon === "rapidMissile" ? 25 : 50;
       const economy = newEconomy(ECONOMY);
       economy.stardust = 10000;
       expect(buy(ECONOMY, { kind: "weapon", weapon }, economy).kind).toBe("bought");
@@ -155,10 +156,10 @@ describe("world ammunition quantities", () => {
       expect(onSale(6, item)).toBe(true);
       expect(packCount(ECONOMY, CONTENT.labels, weapon)).toBe(`×${shop}`);
       expect(itemAbout(ECONOMY, CONTENT.labels, item)).toBe(`×${shop}`);
-      expect(shopRow(ECONOMY, economy, item)).toMatchObject({ price: 25 });
+      expect(shopRow(ECONOMY, economy, item)).toMatchObject({ price });
       const before = economy.stardust;
-      expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price: 25 });
-      expect(economy.stardust).toBe(before - 25);
+      expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price });
+      expect(economy.stardust).toBe(before - price);
       expect(economy.ammo[weapon]).toBe(grant + shop);
       economy.stardust = 24;
       expect(buy(ECONOMY, item, economy).kind).toBe("refused");

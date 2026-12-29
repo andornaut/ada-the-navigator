@@ -148,8 +148,8 @@ describe("shop rows on the station view", () => {
     // Ammunition at 9,999, still priced, against an affordable pack below it.
     expect(state(row(ammo))).toBe("forSale");
     economy.ammo.multiLaser = ECONOMY.ammo.capacity;
-    expect(row(ammo)).toMatchObject({ full: true, price: ECONOMY.ammo.packPrice });
-    expect(shopDisplayPrice(ECONOMY, row(ammo))).toBe(ECONOMY.ammo.packPrice);
+    expect(row(ammo)).toMatchObject({ full: true, price: ECONOMY.ammo.packPrice.multiLaser });
+    expect(shopDisplayPrice(ECONOMY, row(ammo))).toBe(ECONOMY.ammo.packPrice.multiLaser);
     expect(state(row(ammo))).toBe("unaffordable");
     // The same paint is affordable once Ada has the Stardust.
     expect(state(row({ kind: "paint", scheme: "iris" }))).toBe("forSale");
@@ -316,14 +316,14 @@ it("retains selected unsupported ammunition with caller-supplied requirement tex
   );
   expect(view).toMatchObject({
     group: "ammo",
-    price: ECONOMY.ammo.packPrice,
+    price: ECONOMY.ammo.packPrice.rapidMissile,
     reason: "Caller requirement: rapidMissile",
     requiresWeapon: "rapidMissile",
     state: "unaffordable",
   });
   const supported: ShopRow = { ...row };
   delete supported.requiresWeapon;
-  expect(shopDisplayPrice(ECONOMY, row)).toBe(ECONOMY.ammo.packPrice);
+  expect(shopDisplayPrice(ECONOMY, row)).toBe(ECONOMY.ammo.packPrice.rapidMissile);
   expect(shopDisplayPrice(ECONOMY, supported)).toBeNull();
   expect(stationRow(ECONOMY, CONTENT.labels, economy.stardust, supported).reason).toBeUndefined();
 });

@@ -369,33 +369,37 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
     expect(summary.destroyedPerMinute.fighter ?? 0).toBeGreaterThan(0);
   });
   it("spends Stardust on ammunition for upgrade weapons, in proportion to the pack price", () => {
-    const armed = (ammoPackPrice: number, restockPacks = DEFAULT_BEHAVIOUR.restockPacks) =>
+    const armed = (ammoPriceScale: number, restockPacks = DEFAULT_BEHAVIOUR.restockPacks) =>
       run({
         ...options,
         behaviour: { ...DEFAULT_BEHAVIOUR, restockPacks },
         minutes: 45,
-        scenario: { ...SCENARIOS.armed!, behaviour: {}, economy: { ammoPackPrice }, name: "armed" },
+        scenario: {
+          ...SCENARIOS.armed!,
+          behaviour: {},
+          economy: { ammoPriceScale },
+          name: "armed",
+        },
         seeds: 4,
       }).summary;
     expect(SCENARIOS.armed!.startWeapons).toEqual(["heavyMissile", "scattershot", "phaser"]);
-    const base = armed(ECONOMY.ammo.packPrice);
-    expect(base.packPrice).toBe(25);
+    const base = armed(1);
+    expect(base.packPrice).toEqual(ECONOMY.ammo.packPrice);
     expect(base.packsPerHour).toBeGreaterThan(0);
-    expect(base.ammoSpentPerMinute).toBeCloseTo(
-      (base.packsPerHour / 60) * ECONOMY.ammo.packPrice,
-      6,
-    );
+    // Its packs cost 25 or 50 each.
+    const spentPerPack = (base.ammoSpentPerMinute * 60) / base.packsPerHour;
+    expect(spentPerPack).toBeGreaterThanOrEqual(25);
+    expect(spentPerPack).toBeLessThanOrEqual(50);
     const income = Object.values(base.sourcePerMinute).reduce((sum, amount) => sum + amount, 0);
     expect(base.ammoShareOfIncome).toBeCloseTo(base.ammoSpentPerMinute / income, 6);
     // A higher price can change the number of packs the pilot can afford to buy.
-    const dearer = armed(base.packPrice * 2);
-    expect(dearer.packPrice).toBe(50);
-    expect(dearer.ammoSpentPerMinute).toBeCloseTo((dearer.packsPerHour / 60) * dearer.packPrice, 6);
+    const dearer = armed(2);
+    expect(dearer.packPrice).toMatchObject({ multiLaser: 50, phaser: 100 });
     // It never buys more packs, and a pilot whose budget binds spends the same Stardust.
     expect(dearer.packsPerHour).toBeLessThanOrEqual(base.packsPerHour);
     expect(dearer.ammoSpentPerMinute).toBeGreaterThanOrEqual(base.ammoSpentPerMinute);
     // A player who never restocks spends nothing and runs out to Laser.
-    const unstocked = armed(ECONOMY.ammo.packPrice, 0);
+    const unstocked = armed(1, 0);
     expect(unstocked.ammoSpentPerMinute).toBe(0);
     expect(unstocked.emptiedPerHour).toBeGreaterThan(0);
   });

@@ -121,7 +121,8 @@ export interface EconomyCatalog {
     dropWeights: Readonly<Record<UpgradeWeapon, number>>;
     grant: Readonly<Record<UpgradeWeapon, number>>;
     pack: Readonly<Record<UpgradeWeapon, number>>;
-    packPrice: number;
+    /** Each weapon's shop pack price, in Stardust. */
+    packPrice: Readonly<Record<UpgradeWeapon, number>>;
     worldPack: Readonly<Record<UpgradeWeapon, number>>;
   };
   /** Each upgrade weapon's purchase price: its level 2 upgrade price. */
@@ -297,7 +298,7 @@ export const ECONOMY: EconomyCatalog = {
     dropWeights: { heavyMissile: 9, multiLaser: 16, phaser: 5, rapidMissile: 12, scattershot: 7 },
     grant: ammoPickups(SHOP_PACKS_PER_GRANT * PICKUPS_PER_SHOP_PACK),
     pack: ammoPickups(PICKUPS_PER_SHOP_PACK),
-    packPrice: 25,
+    packPrice: { heavyMissile: 50, multiLaser: 25, phaser: 50, rapidMissile: 25, scattershot: 50 },
     rockDropChance: { huge: 0.09, large: 0.06, medium: 0.03, small: 0.01 },
     worldPack: ammoPickups(1),
   },

@@ -106,7 +106,10 @@ export function shopItemDetail(
 /** The displayed quote stays visible even when an ammo pack cannot be bought yet. */
 export function shopDisplayPrice(catalog: EconomyCatalog, row: ShopRow): number | null {
   return (
-    row.price ?? (row.item.kind === "ammo" && row.requiresWeapon ? catalog.ammo.packPrice : null)
+    row.price ??
+    (row.item.kind === "ammo" && row.requiresWeapon
+      ? catalog.ammo.packPrice[row.item.weapon]
+      : null)
   );
 }
 

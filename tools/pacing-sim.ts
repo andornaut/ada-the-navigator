@@ -193,7 +193,7 @@ interface Prices {
 
 interface EconomyOverrides {
   discoveryStardust?: number;
-  ammoPackPrice?: number;
+  ammoPriceScale?: number;
   upgradeDropChance?: Partial<EconomyCatalog["upgradeDropChance"]>;
   station?: Partial<Pick<EconomyCatalog["station"], "cellSize" | "density" | "jitter">>;
 }
@@ -359,11 +359,21 @@ interface RunResult {
   balance: number[];
 }
 
+type PackPrices = EconomyCatalog["ammo"]["packPrice"];
+
 export function scenarioEconomy(overrides: EconomyOverrides): EconomyCatalog {
   return {
     ...ECONOMY,
     discoveryStardust: overrides.discoveryStardust ?? ECONOMY.discoveryStardust,
-    ammo: { ...ECONOMY.ammo, packPrice: overrides.ammoPackPrice ?? ECONOMY.ammo.packPrice },
+    ammo: {
+      ...ECONOMY.ammo,
+      packPrice: Object.fromEntries(
+        Object.entries(ECONOMY.ammo.packPrice).map(([weapon, price]) => [
+          weapon,
+          price * (overrides.ammoPriceScale ?? 1),
+        ]),
+      ) as PackPrices,
+    },
     upgradeDropChance: { ...ECONOMY.upgradeDropChance, ...overrides.upgradeDropChance },
     station: { ...ECONOMY.station, ...overrides.station },
   };
@@ -737,8 +747,8 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
   };
   /** Tops each owned weapon up to the behaviour's packs while the balance allows. */
   const restock = () => {
-    const price = catalog.ammo.packPrice;
     for (const each of owned) {
+      const price = catalog.ammo.packPrice[each];
       const target = Math.min(
         catalog.ammo.capacity,
         behaviour.restockPacks * catalog.ammo.pack[each],
@@ -1376,7 +1386,7 @@ interface Summary {
   weaponFoundBy: { 20: number; 40: number };
   jumpsPerHour: number;
   /** The ammunition pack price in effect. */
-  packPrice: number;
+  packPrice: PackPrices;
   /** Stardust spent on ammunition per minute, and as a share of all Stardust earned. */
   ammoSpentPerMinute: number;
   ammoShareOfIncome: number;
@@ -1393,7 +1403,7 @@ interface Summary {
 export function summarise(
   scenario: string,
   prices: Prices,
-  packPrice: number,
+  packPrice: PackPrices,
   runs: readonly RunResult[],
 ): Summary {
   const minutes = runs[0]?.minutes ?? 0;
@@ -1765,7 +1775,9 @@ function formatSummary(summary: Summary): string {
     `## ${summary.scenario}, galaxy ${summary.galaxy}: ${summary.runs} seeds x ${summary.minutes} min`,
     `Prices: first weapon ${summary.prices.firstWeapon}, ` +
       `projects ${summary.prices.projects.join(", ")} (cumulative), ` +
-      `ammunition pack ${summary.packPrice}`,
+      `ammunition packs ${Object.entries(summary.packPrice)
+        .map(([weapon, price]) => `${weapon} ${price}`)
+        .join(", ")}`,
     `Minutes to first weapon: ${formatDistribution(summary.firstWeaponMinutes)}; ` +
       `unreached ${summary.firstWeaponUnreached}${target(summary.prices.firstWeapon)}`,
     // Only Cartwheel sells a hub holodisk.

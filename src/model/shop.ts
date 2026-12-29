@@ -122,7 +122,7 @@ export function shopRow(
       item,
       level: null,
       owned: false,
-      price: owned ? catalog.ammo.packPrice : null,
+      price: owned ? catalog.ammo.packPrice[item.weapon] : null,
       ...(economy.ammo[item.weapon] >= catalog.ammo.capacity ? { full: true as const } : {}),
     };
   }

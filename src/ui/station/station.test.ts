@@ -1373,7 +1373,7 @@ function shopWithLockedAmmo(): stationSource.StationShopGroups {
           group: "ammo",
           key: "ammo-0",
           name: "Ammo",
-          price: ECONOMY.ammo.packPrice,
+          price: ECONOMY.ammo.packPrice.rapidMissile,
           requiresWeapon: "rapidMissile",
           state: "unaffordable",
         },
@@ -1484,7 +1484,7 @@ it("rejects the click of a drag from a locked Shop row on the row under its rele
 });
 
 it.each([
-  ["ammo-0", "Requires Rapid Missile", ECONOMY.ammo.packPrice],
+  ["ammo-0", "Requires Rapid Missile", ECONOMY.ammo.packPrice.rapidMissile],
   ["item-0", "You don't have enough Stardust to buy this.", 10],
   ["item-1", "This item is unavailable.", null],
 ] as const)("opens Shop details for %s and refuses only at Buy", (id, reason, price) => {
@@ -2548,7 +2548,11 @@ it("keeps the owned Shop glyph enabled while a reused confirmation still refuses
 });
 
 it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () => {
-  const ammo = { ...stockOffer("ammo"), group: "ammo" as const, price: ECONOMY.ammo.packPrice };
+  const ammo = {
+    ...stockOffer("ammo"),
+    group: "ammo" as const,
+    price: ECONOMY.ammo.packPrice.rapidMissile,
+  };
   const weapon = { ...stockOffer("weapon"), price: ECONOMY.weaponPrices.rapidMissile };
   const f = stockFixture(() => [
     { category: "gear", label: "Gear", offers: [weapon] },
