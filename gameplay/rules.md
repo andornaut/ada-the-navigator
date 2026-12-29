@@ -1729,7 +1729,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same
-  canonical width.
+  canonical width. An enemy's Phaser has the enemy hit width in
+  [Ships](ships.md#enemy-weapons), and its visible beam is scaled from that width.
 - A missile, Ada's or an enemy's, explodes once when it touches a ship it can hit,
   a rock, debris or an armed mine, or at the end of its reach.
   Stations and landmarks do not consume projectiles. The primary target takes
