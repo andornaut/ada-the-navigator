@@ -133,7 +133,7 @@ describe("Andromeda chapter runtime", () => {
     expect(inspected.progress.stage).toBe(2);
     const seen = useAndromeda(inspected, "pip")!.dialogue!;
     expect(seen.text).toContain("Pip, did you see the dent in the beacon?");
-    expect(seen.text).toContain("You saw the dent? It was me.");
+    expect(seen.text).toContain("You noticed? I did it.");
     for (const line of ANDROMEDA_CONVERSATIONS.confession.lines.slice(2)) {
       expect(unseen.text).toContain(line.text);
       expect(seen.text).toContain(line.text);

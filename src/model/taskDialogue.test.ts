@@ -36,7 +36,7 @@ describe("task dialogue decoration", () => {
         }),
       ),
     ).toEqual([
-      ["Fresh food", "cargo"],
+      ["fresh food", "cargo"],
       ["150 Stardust", "stardust"],
     ]);
     expect(

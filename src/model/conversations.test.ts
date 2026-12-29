@@ -2440,7 +2440,7 @@ describe("Use copy resolution", () => {
     expect(first.lines[0]?.text).toBe(
       "You heard us when we needed help. Now we have a song for you.",
     );
-    expect(last.lines[0]?.text).toContain("A shining disk");
+    expect(last.lines[0]?.text).toContain("To a shining disk");
   });
   it("preserves authored item spans through renamed, sliced and conditional story copies", () => {
     const read = (galaxy: GalaxyNumber, context: string) =>

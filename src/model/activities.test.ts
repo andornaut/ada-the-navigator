@@ -846,7 +846,7 @@ describe("repeatable activities", () => {
       typeof offer === "object" &&
         offer.icons.map(({ end, icon, start }) => [offer.text.slice(start, end), icon]),
     ).toEqual([
-      ["Fresh food", "cargo"],
+      ["fresh food", "cargo"],
       [`${reward} Stardust`, "stardust"],
     ]);
     model.choose("take");
