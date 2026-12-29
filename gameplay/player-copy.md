@@ -1083,7 +1083,8 @@ Optional topics:
 
 Battle chatter stays in the small box:
 
-- Allies arrive, as the fleet battle begins:
+- Allies arrive, as the fleet battle begins. A low-shield warning interrupts these lines
+  at once, and the rest resume after it:
   - Astra: "That's his flagship. And Ada, look."
   - Ada, with any optional ally: "Everyone came!" (happy) With only Marlo and Pip:
     "Marlo! Pip! You came!" (happy)

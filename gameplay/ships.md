@@ -1247,7 +1247,7 @@ Cartwheel's weapon level. The differences are below.
 | Pip's courier ship | `escort`  | Once Pip has confessed to Ada in Andromeda |
 
 - **Free:** they need no project and no repeatable activity. They count for no
-  achievement and do not make either of them a finale ally.
+  achievement. This fight does not make Mica a finale ally; Pip is one in any case.
 - **Arrival:** they jump in beside Ada when the carrier first engages her, into
   their escort slots.
 - **Farewell:** once the carrier is destroyed, they stay beside Ada, in their escort
