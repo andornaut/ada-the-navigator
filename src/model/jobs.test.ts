@@ -769,7 +769,7 @@ describe("jobs in play", () => {
     const before = model.state.economy.stardust;
     expect(model.contextAction).toBe("dock");
     model.interact();
-    const amount = chartPrice(1, site.id);
+    const amount = chartPrice({}, 1, site.id);
     const text = `Charts sold: +${amount} Stardust`;
     expect(model.state.economy.stardust).toBe(before + amount);
     expect(model.state.notice).toBe(text);
@@ -1189,7 +1189,7 @@ describe("jobs in play", () => {
     expect(resumed.drainRescueHandoffs()).toEqual([
       {
         contact: {
-          name: stationKeeperPersonalName(1, station.id),
+          name: stationKeeperPersonalName({}, 1, station.id),
           portrait: worldStationKeeper(flightStationContext(flight), ECONOMY, 1, station.id)?.key,
           speaker: "station",
         },

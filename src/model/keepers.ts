@@ -11,6 +11,7 @@ import {
   worldStationById,
   worldStationsNear,
 } from "./stations/index.ts";
+import { identityStream, type LayoutContext } from "./world/index.ts";
 
 // Which keeper greets at a station (gameplay/rules.md "Species and greeters"): a station's rank by
 // distance from its galaxy's origin picks one of the galaxy's three keepers in turn, so the nearest
@@ -72,13 +73,17 @@ export function stationRank(
   return worldStationRank({}, catalog, galaxy, id);
 }
 
-/** The authored hub label or the personal name selected from the station's stable seed. */
-export function stationKeeperPersonalName(galaxy: GalaxyNumber, id: string): string {
+/** The authored hub label or the personal name drawn by the layout and the station. */
+export function stationKeeperPersonalName(
+  layout: LayoutContext,
+  galaxy: GalaxyNumber,
+  id: string,
+): string {
   if (id === HUB_STATION) {
     return "Quartz";
   }
   const [given, family] = KEEPER_NAME_PARTS[galaxy];
-  const random = randomStream(galaxy, `keeper-name:${id}`);
+  const random = randomStream(identityStream(layout, galaxy), `keeper-name:${id}`);
   const givenName = randomPick(random, given);
   return `${givenName} ${randomPick(random, family)}`;
 }

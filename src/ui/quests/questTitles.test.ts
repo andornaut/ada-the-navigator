@@ -13,10 +13,10 @@ import { galaxyProjects } from "../../data/projects.ts";
 import { GALAXIES } from "../../data/storybook.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../../model/campaignState.ts";
-import { landmarkLabel, placeLandmarks } from "../../model/landmarks.ts";
 import { canonicalPoiName } from "../../model/poiNames.ts";
 import { fill } from "../../model/shop.ts";
 import { stationDisplayName } from "../../model/stations/index.ts";
+import { everyLandmarkName } from "../../testing/landmarkNames.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 
 // Quest details never scroll: every title fits one line, or two when it names a known station,
@@ -46,11 +46,7 @@ const places = (galaxy: GalaxyNumber) => [
     .flatMap((id) => canonicalPoiName(CONTENT, {}, galaxy, id) ?? DESTINATIONS[id]?.sentence ?? []),
 ];
 const settlements = PHANTOM_DESTINATIONS.map((id) => label(id));
-const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
-  placeLandmarks({ layoutSeed: 1 }, LANDMARK_TUNING.count.own.max, galaxy).map((site) =>
-    landmarkLabel(label, site),
-  ),
-);
+const landmarks = everyLandmarkName(label);
 const cells = Array.from({ length: 2 * CELL_REACH + 1 }, (_, index) => index - CELL_REACH);
 /** Every grid station's display name, each once. */
 const STATION_NAMES = [

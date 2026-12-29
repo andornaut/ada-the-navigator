@@ -32,14 +32,17 @@ interface WelcomeOptions {
   readonly services: Pick<StationServices, "jobs" | "projects"> | null;
 }
 
+/** The layout that draws a galaxy's keepers: the flight's in its own galaxy, else the saved one. */
+export const keeperLayout = ({ flight, progress }: KeeperContext, galaxy: GalaxyNumber) =>
+  flight?.galaxy === galaxy
+    ? flightStationContext(flight)
+    : layoutContext(progress[galaxy].geography);
+
 export function keeperAt(state: KeeperContext, galaxy: GalaxyNumber, id: string) {
-  const { flight } = state;
   const progress = state.progress[galaxy];
   return worldStationKeeper(
     {
-      ...(flight && flight.galaxy === galaxy
-        ? flightStationContext(flight)
-        : layoutContext(progress.geography)),
+      ...keeperLayout(state, galaxy),
       phantomComplete:
         progress.phantom?.aftermathComplete === true && progress.questComplete && progress.holodisk,
     },
@@ -70,7 +73,7 @@ export function resolveStationGreeting(
     return null;
   }
   const station = keeperStationName(galaxy, id);
-  const name = stationKeeperPersonalName(galaxy, id);
+  const name = stationKeeperPersonalName(keeperLayout(state, galaxy), galaxy, id);
   const displayName = id === HUB_STATION ? name : `${name} of ${station}`;
   const lines =
     savedLines ?? welcomeLines(state, galaxy, id, docked, keeper.greetings, news, services);
@@ -151,7 +154,10 @@ export function compactStationGreeting(
 ): StationGreeting | null {
   const { docked, flight } = state;
   return greeting && docked && flight
-    ? { ...greeting, displayName: stationKeeperPersonalName(flight.galaxy, docked) }
+    ? {
+        ...greeting,
+        displayName: stationKeeperPersonalName(flightStationContext(flight), flight.galaxy, docked),
+      }
     : greeting;
 }
 

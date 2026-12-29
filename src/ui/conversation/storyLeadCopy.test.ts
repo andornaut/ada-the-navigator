@@ -28,7 +28,6 @@ import {
 } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
-import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { SETTLER_GREETING } from "../../data/keepers.ts";
 import { LABELS } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
@@ -44,10 +43,10 @@ import {
   STATION_NAME_WORDS,
 } from "../../data/stationCopy.ts";
 import { storyLeadPool } from "../../data/storyLeads.ts";
-import { landmarkLabel, placeLandmarks } from "../../model/landmarks.ts";
 import { PHANTOM_BLOCKADE_RECOVERY_LINE } from "../../model/phantom/blockadeCue.ts";
 import { fill } from "../../model/shop.ts";
 import { BASE_VIEW, deviceLayout, NOTCH_VIEW } from "../../testing/deviceViews.ts";
+import { everyLandmarkName } from "../../testing/landmarkNames.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import {
   CONVERSATION_BOX,
@@ -85,13 +84,7 @@ const widest = (names: readonly string[]) =>
       : a,
   );
 /** A scan names the widest landmark, and its lead the widest station. */
-const LANDMARK = widest(
-  GALAXY_NUMBERS.flatMap((galaxy) =>
-    placeLandmarks({ layoutSeed: 1 }, LANDMARK_TUNING.count.own.max, galaxy).map((site) =>
-      landmarkLabel((key) => LABELS[key], site),
-    ),
-  ),
-);
+const LANDMARK = widest(everyLandmarkName((key) => LABELS[key]));
 const STATION = widest([
   MINING_HUB_NAME,
   ...[...STATION_NAME_WORDS, ...STATION_ALTERNATE_COLUMN_WORDS].flatMap((column) =>

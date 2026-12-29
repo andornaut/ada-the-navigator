@@ -240,16 +240,16 @@ describe("chart sales", () => {
     expect(row?.[0]?.split("–").map(Number)).toEqual([...CHART_PRICE_RANGE]);
     expect(CHART_PRICE_RANGE).toEqual([20, 30]);
     for (const galaxy of GALAXY_NUMBERS) {
-      const prices = landmarkSites({}, galaxy).map(({ id }) => chartPrice(galaxy, id));
+      const prices = landmarkSites({}, galaxy).map(({ id }) => chartPrice({}, galaxy, id));
       for (const [index, price] of prices.entries()) {
         expect([20, 25, 30]).toContain(price);
-        expect(chartPrice(galaxy, landmarkSites({}, galaxy)[index]!.id)).toBe(price);
+        expect(chartPrice({}, galaxy, landmarkSites({}, galaxy)[index]!.id)).toBe(price);
       }
     }
     const counts = new Map<number, number>();
     const samples = 3000;
     for (let index = 0; index < samples; index++) {
-      const price = chartPrice(1, `sample:${index}`);
+      const price = chartPrice({}, 1, `sample:${index}`);
       counts.set(price, (counts.get(price) ?? 0) + 1);
     }
     expect([...counts.keys()].sort((a, b) => a - b)).toEqual([20, 25, 30]);
@@ -280,7 +280,7 @@ describe("chart sales", () => {
       line: {
         description: "Any station here will buy them.",
         kind: "job",
-        reward: `${chartPrice(1, first!.id)} Stardust`,
+        reward: `${chartPrice({}, 1, first!.id)} Stardust`,
         target: null,
         text: "Sell 1 chart in Sunflower",
       },
@@ -295,7 +295,7 @@ describe("chart sales", () => {
     scan(model, second!.id);
     expect(model.state.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);
     expect(row()?.line).toMatchObject({
-      reward: `${chartsPrice(1, [first!.id, second!.id])} Stardust`,
+      reward: `${chartsPrice({}, 1, [first!.id, second!.id])} Stardust`,
       text: "Sell 2 charts in Sunflower",
     });
     // One row per galaxy, which takes no task slot; charting leaves the track alone.
@@ -599,7 +599,7 @@ describe("chart sales", () => {
     model.state.progress[3].charted.push(whirlpool.id);
     model.state.progress[3].unsoldCharts = [whirlpool.id];
     const stardust = model.state.economy.stardust;
-    const paid = chartsPrice(1, [first!.id, second!.id]);
+    const paid = chartsPrice({}, 1, [first!.id, second!.id]);
     dock(model);
     expect(model.state.economy.stardust).toBe(stardust + paid);
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
@@ -623,7 +623,7 @@ describe("chart sales", () => {
     // A chart sells once; a later docking with one new chart names its landmark.
     scan(model, landmarkSites({}, 1)[2]!.id);
     const before = model.state.economy.stardust;
-    const price = chartPrice(1, landmarkSites({}, 1)[2]!.id);
+    const price = chartPrice({}, 1, landmarkSites({}, 1)[2]!.id);
     dock(model);
     expect(model.state.economy.stardust).toBe(before + price);
     const name = landmarkLabel(label, landmarkSites({}, 1)[2]!);
@@ -649,7 +649,7 @@ describe("chart sales", () => {
     model.state.progress[3].charted.push(...charts);
     model.state.progress[3].unsoldCharts = [...charts];
     const stardust = model.state.economy.stardust;
-    const paid = charts.reduce((sum, id) => sum + chartPrice(3, id), 0);
+    const paid = charts.reduce((sum, id) => sum + chartPrice({}, 3, id), 0);
     dock(model);
     expect(model.state.economy.stardust).toBe(stardust + paid);
     expect(model.state.notice).toBe(`Charts sold: +${paid} Stardust`);

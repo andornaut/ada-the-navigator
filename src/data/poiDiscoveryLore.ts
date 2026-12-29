@@ -6,7 +6,13 @@ export type PoiLoreCue =
   | { readonly id?: string; readonly kind: "station" }
   | { readonly group?: string; readonly kind: "cache" }
   | { readonly id: string; readonly kind: "storyPlace"; readonly role?: string }
-  | { readonly id: string; readonly kind: "landmark"; readonly symbol: string };
+  | {
+      readonly id: string;
+      readonly kind: "landmark";
+      /** The key of a name that no other landmark of the galaxy shares. */
+      readonly name?: string;
+      readonly symbol: string;
+    };
 
 type AuthoredLine = { readonly speaker: string; readonly text: string };
 function find<T>(pools: Readonly<Record<string, T>>, key: string): T | undefined {
@@ -24,9 +30,11 @@ function pool(galaxy: GalaxyNumber, cue: PoiLoreCue) {
       return { key: `storyPlace:${key}`, lines: find(copy.storyPlace, key) };
     }
     default: {
-      const named = find(copy.namedLandmark, cue.id);
+      const named = Object.entries(copy.namedLandmark).find(
+        ([, { nameKey }]) => nameKey === cue.name,
+      );
       return named
-        ? { key: `namedLandmark:${cue.id}`, lines: named.variants }
+        ? { key: `namedLandmark:${named[0]}`, lines: named[1].variants }
         : {
             key: `generatedLandmark:${cue.symbol}`,
             lines: find(copy.generatedLandmark, cue.symbol),

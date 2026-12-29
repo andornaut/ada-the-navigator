@@ -173,7 +173,7 @@ describe("mechanical outcome retention", () => {
     const before = model.state.economy.stardust;
     model.interact();
     const panel = model.state.dialogue;
-    const keeperName = stationKeeperPersonalName(1, issuer!.id);
+    const keeperName = stationKeeperPersonalName({}, 1, issuer!.id);
     expect(panel).toMatchObject({
       context: "deliver",
       presentation: {

@@ -12,14 +12,21 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { fixedGeography } from "../testing/fixedLayouts.ts";
-import { worldCurrentsNear, worldNearestOnCurrent } from "./currents.ts";
+import { calfStart } from "./calf.ts";
+import { chartPrice } from "./chartSales.ts";
+import { worldCurrentsNear } from "./currents.ts";
+import { familyLead } from "./flight/familyPlacement.ts";
 import { layoutContext } from "./galaxyGeography.ts";
 import { resetGalaxy } from "./game/galaxyReset.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { planWhirlpoolSong } from "./game/whirlpoolReturn.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
-import { landmarkSites, landmarkTotal } from "./landmarks.ts";
+import { stationKeeperPersonalName } from "./keepers.ts";
+import { landmarkLabel, landmarkSites, landmarkTotal } from "./landmarks.ts";
+import { galaxyLayout } from "./layout/index.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
 import { proceduralPoiById, proceduralPoiTotal } from "./proceduralPois.ts";
+import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import {
   flightStationContext,
   retainedSettlementWithin,
@@ -37,15 +44,19 @@ const draws = () => {
 };
 const ownLayouts = () => {
   const draw = draws();
-  return Array.from({ length: SEEDS }, () => ({ layoutSeed: draw(), worldSide: GALAXY_SIDE }));
+  return Array.from({ length: SEEDS }, () => ({
+    layoutSeed: draw(),
+    whole: true as const,
+    worldSide: GALAXY_SIDE,
+  }));
 };
 const apart = (a: Vec, b: Vec) => wrappedDistance(GALAXY_SIDE, a, b);
 /** The least distance between any two places. */
 const closest = (sites: readonly Vec[], far: (a: Vec, b: Vec) => number) =>
-  Math.min(
-    ...sites.map((site, index) =>
-      sites.slice(index + 1).reduce((least, other) => Math.min(least, far(site, other)), Infinity),
-    ),
+  sites.reduce(
+    (least, site, index) =>
+      sites.slice(index + 1).reduce((near, other) => Math.min(near, far(site, other)), least),
+    Infinity,
   );
 const allStations = (layout: { layoutSeed: number; worldSide: number }, galaxy: GalaxyNumber) =>
   worldStationsNear(layout, ECONOMY, galaxy, GALAXY_SIDE, CENTER);
@@ -181,22 +192,162 @@ describe.each(GALAXY_NUMBERS)("galaxy %i's layouts of its own", (galaxy) => {
   });
 });
 
-it("keeps Whirlpool's currents clear of its own stations", () => {
+/** The least distance from any of `places` to a point of `paths`, `near` or closer to its middle. */
+const nearest = (paths: readonly (readonly Vec[])[], near: number, places: readonly Vec[]) =>
+  paths.reduce((least, points) => {
+    const middle = points[Math.floor(points.length / 2)]!;
+    return places
+      .filter((place) => apart(place, middle) <= near)
+      .flatMap((place) => points.map((point) => apart(point, place)))
+      .reduce((a, b) => Math.min(a, b), least);
+  }, Infinity);
+
+it("holds Whirlpool's drawn total of currents, clear of the start, stations and landmarks", () => {
   const [galaxy] = CURRENTS.galaxies as readonly [GalaxyNumber];
-  let kept = 0;
-  for (const layout of ownLayouts().slice(0, 3)) {
-    const stations = allStations(layout, galaxy);
+  const { max, min } = CURRENTS.perGalaxy;
+  const totals = new Set<number>();
+  for (const layout of ownLayouts().slice(0, 8)) {
     const currents = worldCurrentsNear(layout, galaxy, GALAXY_SIDE / 2, CENTER);
-    kept += currents.length;
-    for (const current of currents) {
-      for (const station of [CENTER, ...stations]) {
-        expect(worldNearestOnCurrent(layout, current, station).distance).toBeGreaterThanOrEqual(
-          CURRENTS.clearance,
-        );
-      }
-    }
+    totals.add(currents.length);
+    expect(currents.length).toBeGreaterThanOrEqual(min);
+    expect(currents.length).toBeLessThanOrEqual(max);
+    const places = [CENTER, ...allStations(layout, galaxy), ...landmarkSites(layout, galaxy)];
+    const least = nearest(
+      currents.map(({ points }) => points),
+      CURRENTS.cellSize,
+      places,
+    );
+    expect(least).toBeGreaterThanOrEqual(CURRENTS.clearance + CURRENTS.width[0] / 2);
+    const area = currents.reduce((sum, { length, width }) => sum + length * width, 0);
+    expect(area / GALAXY_SIDE ** 2).toBeGreaterThan(0.08);
+    expect(area / GALAXY_SIDE ** 2).toBeLessThan(0.13);
   }
-  expect(kept).toBeGreaterThan(3);
+  expect(totals.size).toBeGreaterThan(4);
+});
+
+it("holds Cartwheel's drawn total of ore fields, apart and clear of every place", () => {
+  const [galaxy] = ORE_FIELDS.galaxies as readonly [GalaxyNumber];
+  const { cellSize, clearance, diameter, jitter, perGalaxy } = ORE_FIELDS;
+  const totals = new Set<number>();
+  for (const layout of ownLayouts().slice(0, 12)) {
+    const fields = worldOreFieldsNear(layout, galaxy, GALAXY_SIDE, CENTER);
+    totals.add(fields.length);
+    expect(fields.length).toBeGreaterThanOrEqual(perGalaxy.min);
+    expect(fields.length).toBeLessThanOrEqual(perGalaxy.max);
+    expect(closest(fields, apart)).toBeGreaterThanOrEqual(cellSize - jitter);
+    const reach = diameter / 2;
+    const from = (places: readonly Vec[]) =>
+      nearest(
+        fields.map((field) => [field]),
+        cellSize,
+        places,
+      );
+    expect(from([CENTER, ...allStations(layout, galaxy)])).toBeGreaterThanOrEqual(
+      clearance + reach,
+    );
+    expect(from(landmarkSites(layout, galaxy))).toBeGreaterThanOrEqual(
+      LANDMARK_TUNING.placeClearance + reach,
+    );
+  }
+  expect(totals.size).toBeGreaterThan(8);
+});
+
+it("draws landmark kinds and names per game, evenly shared and unique in a galaxy", () => {
+  const layouts = ownLayouts().slice(0, 12);
+  for (const galaxy of GALAXY_NUMBERS) {
+    const sixth = new Set<string>();
+    for (const layout of layouts) {
+      const sites = landmarkSites(layout, galaxy);
+      const names = sites.map((site) => landmarkLabel((key) => CONTENT.labels[key], site));
+      expect(new Set(names).size).toBe(names.length);
+      const circle = sites.slice(0, LANDMARK_TUNING.retained.count);
+      expect(new Set(circle.map(({ name }) => name)).size).toBe(circle.length);
+      const count = (among: typeof sites) => {
+        const kinds = among.map(({ kind }) => kind);
+        return [...new Set(kinds)].map((kind) => kinds.filter((other) => other === kind).length);
+      };
+      expect(count(circle)).toEqual([4, 4, 4]);
+      const added = count(sites.slice(circle.length));
+      expect(added).toHaveLength(5);
+      expect(Math.max(...added) - Math.min(...added)).toBeLessThanOrEqual(2);
+      sixth.add(names[20]!);
+    }
+    expect(sixth.size).toBeGreaterThan(6);
+  }
+});
+
+it("draws keeper names and chart prices from a whole layout alone", () => {
+  const layouts = ownLayouts();
+  const keepers = new Set(
+    layouts.map((layout) => stationKeeperPersonalName(layout, 1, "station:1,2")),
+  );
+  const prices = new Set(layouts.map((layout) => chartPrice(layout, 1, "landmark:1:3")));
+  expect(keepers.size).toBeGreaterThan(4);
+  expect([...prices].sort()).toEqual([20, 25, 30]);
+});
+
+it("leaves a seeded layout its fixed currents, ore fields, names and prices", () => {
+  const seeded = { layoutSeed: 891, worldSide: GALAXY_SIDE };
+  const fixed = { worldSide: GALAXY_SIDE };
+  const near = { x: 9000, y: 9000 };
+  expect(worldOreFieldsNear(seeded, 2, 20000, near)).toEqual(
+    worldOreFieldsNear(fixed, 2, 20000, near),
+  );
+  // Each layout leaves out the currents near its own stations.
+  const kept = new Map(worldCurrentsNear(fixed, 3, 10000, near).map((at) => [at.id, at]));
+  const shared = worldCurrentsNear(seeded, 3, 10000, near).filter(({ id }) => kept.has(id));
+  expect(shared.length).toBeGreaterThan(20);
+  expect(shared).toEqual(shared.map(({ id }) => kept.get(id)));
+  const identity = (layout: { layoutSeed?: number; worldSide: number }) =>
+    landmarkSites(layout, 1)
+      .slice(0, 80)
+      .map(({ id, kind, name, nameWords }) => [
+        kind,
+        name,
+        nameWords,
+        chartPrice(layout, 1, id),
+        stationKeeperPersonalName(layout, 1, id),
+      ]);
+  expect(identity(seeded)).toEqual(identity(fixed));
+  expect(galaxyLayout(seeded, 1)).not.toBe(galaxyLayout({ ...seeded, whole: true }, 1));
+});
+
+it("gives the whales' return and the calf a current in any layout", () => {
+  const draw = draws();
+  for (let launch = 0; launch < LAUNCHES; launch++) {
+    const model = new GameModel(CONTENT, draw, SAVE_RESTORE);
+    model.state.unlocked = [1, 3];
+    model.startGalaxy(3);
+    const flight = model.state.flight!;
+    const world = flightWorldContext(flight);
+    const family = readRequiredRolePlan(flight, "family")!.site;
+    const marlo = readRequiredRolePlan(flight, "whale")!.site;
+    expect(familyLead(world, marlo, family)).toBeGreaterThan(0);
+    expect(planWhirlpoolSong(world, family, marlo)).not.toBeNull();
+    expect(calfStart(world, 3, family, launch)).not.toBeNull();
+  }
+});
+
+it("keeps a seeded layout of a galaxy already entered and makes the others whole", () => {
+  const draw = draws();
+  const model = new GameModel(CONTENT, draw, SAVE_RESTORE);
+  model.state.unlocked = [1, 2, 3];
+  const { progress } = model.state;
+  for (const galaxy of [2, 3] as const) {
+    progress[galaxy].geography = { ...fixedGeography(galaxy), layout: "seeded" };
+  }
+  progress[3].charted = [landmarkSites({ layoutSeed: 3 }, 3)[0]!.id];
+  model.startGalaxy(3);
+  expect(progress[3].geography!.layout).toBe("seeded");
+  expect(flightWorldContext(model.state.flight!)).toEqual({
+    layoutSeed: 3,
+    worldSide: GALAXY_SIDE,
+  });
+  const restored = new GameModel(CONTENT, draw, SAVE_RESTORE, model.save());
+  expect(restored.state.progress[3].geography).toEqual(progress[3].geography);
+  model.returnHome();
+  model.startGalaxy(2);
+  expect(model.state.progress[2].geography).toEqual({ ...fixedGeography(2), layout: "whole" });
 });
 
 it("keeps the fixed layout of a galaxy already entered and draws the others and a reset one", () => {
@@ -218,10 +369,10 @@ it("keeps the fixed layout of a galaxy already entered and draws the others and 
   expect(flight!.layoutSeed).toBeUndefined();
   expect(landmarkSites(layoutContext(progress[1].geography), 1)).toEqual(landmarkSites({}, 1));
   const fresh = GALAXY_NUMBERS.slice(1).map((galaxy) => progress[galaxy].geography);
-  expect(fresh.every((geography) => geography?.layout === "seeded")).toBe(true);
+  expect(fresh.every((geography) => geography?.layout === "whole")).toBe(true);
   expect(new Set(fresh.map((geography) => geography!.seed)).size).toBe(5);
   expect(resetGalaxy(model.saveDocument(), 42).progress[1].geography).toEqual({
     ...fixedGeography(42),
-    layout: "seeded",
+    layout: "whole",
   });
 });

@@ -30,7 +30,7 @@ import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
-import { flightLandmarkSites, landmarkSites } from "./landmarks.ts";
+import { flightLandmarkSites, landmarkCue, landmarkSites } from "./landmarks.ts";
 import { discoveryCacheReach } from "./pickupBody.ts";
 import { ambientSecondThread } from "./poiDiscourse.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
@@ -112,8 +112,9 @@ it("binds all authored pools to the exact established identities and their two d
       story.add(ANDROMEDA_PLACES.settlement);
     }
     expect(new Set(Object.keys(copy.storyPlace))).toEqual(story);
-    for (const { id, kind, name } of sites) {
-      const variants = poiDiscoveryPool(galaxy, { id, kind: "landmark", symbol: kind });
+    for (const site of sites) {
+      const { id, name } = site;
+      const variants = poiDiscoveryPool(galaxy, landmarkCue(site));
       const candidate = (
         copy.namedLandmark as Record<
           string,
@@ -232,7 +233,7 @@ it("uses the real Scan outcome, following the unchanged receipt, without repeati
   expect(model.conversation?.discoveryFadeEnd).toBeUndefined();
   model.dismissConversation();
   model.dismissNotice();
-  const variants = poiDiscoveryPool(1, { id: target.id, kind: "landmark", symbol: target.kind });
+  const variants = poiDiscoveryPool(1, landmarkCue(target));
   const words = variants.map(({ lines }) => lines[0]!.text);
   const played = hear(model);
   expect(
@@ -248,7 +249,7 @@ it("uses the real Scan outcome, following the unchanged receipt, without repeati
 
 it("identifies a rendered landmark once, without charting it or repeating its lore after Scan", () => {
   const { model, target } = newFlight();
-  const variants = poiDiscoveryPool(1, { id: target.id, kind: "landmark", symbol: target.kind });
+  const variants = poiDiscoveryPool(1, landmarkCue(target));
   const words = variants.map(({ lines }) => lines[0]!.text);
   model.pennyNoticeDisplayed(`penny:1:${target.id}:0`);
   expect(model.state.progress[1].charted).toEqual([]);
@@ -279,7 +280,7 @@ it("uses the existing conversation shuffle to choose both variants across indepe
   for (const seed of [1, 17, 149, 2027, 11801, 803550167]) {
     const talk = new ConversationDirector([], [], seededRandom(seed));
     talk.beginFlight(1);
-    expect(talk.poiDiscovered({ id: slot.id, kind: "landmark", symbol: slot.kind })).toBe(true);
+    expect(talk.poiDiscovered(landmarkCue(slot))).toBe(true);
     talk.step(0.05, null, facts);
     const line = talk.showing?.line.text;
     expect(expected.map(({ text }) => text)).toContain(line);
@@ -764,9 +765,7 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
 
 it("uses an identified landmark's spoken discovery for its first approach and speaks again on reentry", () => {
   const { model, target } = newFlight();
-  const words = poiDiscoveryPool(1, { id: target.id, kind: "landmark", symbol: target.kind }).map(
-    ({ lines }) => lines[0]!.text,
-  );
+  const words = poiDiscoveryPool(1, landmarkCue(target)).map(({ lines }) => lines[0]!.text);
   model.flightMarkerShown(markUnknownPoi(model, target.id, target));
   moveTo(model, target);
   model.markerTargetDisplayed(target.id);

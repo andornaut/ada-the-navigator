@@ -241,7 +241,7 @@ describe("projects introduction", () => {
     const opening = [
       STATION_KEEPER_COPY.intro,
       STATION_KEEPER_COPY.projects,
-      `You've been busy! Here's ${chartsPrice(1, [first!.id, second!.id])} Stardust for your 2 new charts.`,
+      `You've been busy! Here's ${chartsPrice({}, 1, [first!.id, second!.id])} Stardust for your 2 new charts.`,
     ].join(" ");
     expect(welcome).toBe(opening);
   });

@@ -221,6 +221,7 @@ import { type StationGreeting, stationKeeperPersonalName } from "../keepers.ts";
 import {
   flightLandmarkSites,
   landmarkById,
+  landmarkCue,
   landmarkLabel,
   type LandmarkSite,
 } from "../landmarks.ts";
@@ -483,6 +484,7 @@ import { aboard, shipItemFacts } from "./shipCargo.ts";
 import {
   compactStationGreeting,
   keeperAt,
+  keeperLayout,
   keeperStationName,
   projectStationGreeting,
   projectStationWelcome,
@@ -1247,7 +1249,7 @@ export class GameModel {
     const cue =
       object?.kind === "destination" && id === "holodisk"
         ? { id, kind: "storyPlace" as const }
-        : site && { id, kind: "landmark" as const, symbol: site.kind };
+        : site && landmarkCue(site);
     if (cue) {
       const confirmation = this.poiVisitConfirmation(f, { cue, relevant });
       if (confirmation) {
@@ -1445,11 +1447,11 @@ export class GameModel {
       return poiDiscoveryPool(flight.galaxy, { id, kind: "station" })[0]?.lines[0];
     }
     if (point.category === "discovery") {
-      const authored = poiDiscoveryPool(flight.galaxy, {
-        id,
-        kind: "landmark",
-        symbol: point.symbol,
-      })[0]?.lines[0];
+      const landmark = landmarkById(flightWorldContext(flight), flight.galaxy, id);
+      const authored = poiDiscoveryPool(
+        flight.galaxy,
+        landmark ? landmarkCue(landmark) : { id, kind: "landmark", symbol: point.symbol },
+      )[0]?.lines[0];
       if (authored) {
         return authored;
       }
@@ -3832,11 +3834,7 @@ export class GameModel {
     if (
       source === "scan" &&
       !Object.hasOwn(this.current.explorationSites ?? {}, targetId) &&
-      !this.talk.poiDiscovered(
-        { id: site.id, kind: "landmark", symbol: site.kind },
-        this.poiNearby(flight, site),
-        true,
-      )
+      !this.talk.poiDiscovered(landmarkCue(site), this.poiNearby(flight, site), true)
     ) {
       this.scannedLandmarks.push(site.id);
     }
@@ -4255,7 +4253,7 @@ export class GameModel {
       return undefined;
     }
     this.endChartTrack(galaxy);
-    const amount = chartsPrice(galaxy, charts);
+    const amount = chartsPrice(layoutContext(progress.geography), galaxy, charts);
     this.state.economy.stardust += amount;
     return {
       amount,
@@ -7113,7 +7111,12 @@ export class GameModel {
       ...entries,
       ...GALAXY_NUMBERS.flatMap(
         (galaxy) =>
-          chartsQuestEntry(label, galaxy, this.state.progress[galaxy].unsoldCharts ?? []) ?? [],
+          chartsQuestEntry(
+            label,
+            layoutContext(this.state.progress[galaxy].geography),
+            galaxy,
+            this.state.progress[galaxy].unsoldCharts ?? [],
+          ) ?? [],
       ),
     ];
   }
@@ -7211,7 +7214,7 @@ export class GameModel {
     }
     if (keeper) {
       return {
-        name: stationKeeperPersonalName(galaxy, id),
+        name: stationKeeperPersonalName(keeperLayout(this.state, galaxy), galaxy, id),
         portrait: keeper.key,
         speaker: "station",
       };
