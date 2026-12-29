@@ -2405,14 +2405,14 @@ time includes any fade. Talk and story pages advance through their own controls.
 Tapping a notice dismisses it. A conversation has the line count in the table, and only one shows at
 a time, with a cooldown between ordinary conversations. Hints are always on.
 
-| Value                              | Setting                                           | Used by                         |
-| ---------------------------------- | ------------------------------------------------- | ------------------------------- |
-| 24 logical pixels                  | Minimum clear space above Ada's ship              | Speech box position             |
-| #181425 at 0.65 alpha              | Panel ink and alpha                               | Speech and notice panel         |
-| 3 seconds plus 50 ms per character | Display time of each speech line, or until tapped | All timed dialogue              |
-| 2                                  | Maximum wrapped lines per speech line             | Speech lines                    |
-| 1 to 3                             | Lines per conversation                            | Conversations                   |
-| 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration |
+| Value                              | Setting                                                   | Used by                         |
+| ---------------------------------- | --------------------------------------------------------- | ------------------------------- |
+| 24 logical pixels                  | Minimum clear space above Ada's ship                      | Speech box position             |
+| #181425 at 0.65 alpha              | Panel ink and alpha                                       | Speech and notice panel         |
+| 3 seconds plus 50 ms per character | Display time of each speech line, or until tapped         | All timed dialogue              |
+| 2                                  | Maximum wrapped lines per speech line                     | Speech lines                    |
+| 1 to 4                             | Lines per conversation, authored story exchanges excepted | Conversations                   |
+| 60 seconds                         | Ordinary narration interval, provisional                  | Penny's "Woof! Woof!" narration |
 
 Conversations come from data, each with a trigger and a priority: warnings
 (including the Admiral's broadcasts), then game-state notices, then actionable guidance
