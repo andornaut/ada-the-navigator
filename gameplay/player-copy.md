@@ -1635,13 +1635,13 @@ Formation positions, firing warnings and route markers carry the timing.
 
 | Encounter | Trigger                              | Astra                                                                    |
 | --------- | ------------------------------------ | ------------------------------------------------------------------------ |
-| Whirlpool | Manta's first charged-lance tell     | "Wait for the aim line to stop moving. Then dodge."                      |
+| Needle    | First charged-lance tell, any ship   | "Wait for the aim line to stop moving. Then dodge."                      |
 | Andromeda | Courier ambush warning               | "Fighters on both sides."                                                |
 | Cartwheel | Mining approach warning              | "Patrol ahead. Use the rocks for cover or take the marked route around." |
 | Phantom   | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate waits ahead."        |
 
 Each cue shows once in the small conversation box. Runtime strings are in
-`src/model/earlyEncounterRuntime.ts` (Whirlpool),
+`src/model/earlyEncounterRuntime.ts` (Needle),
 `src/model/andromeda/runtime.ts` (Andromeda), `src/model/game/gameModel.ts` (Cartwheel)
 and `src/model/phantom/blockadeCue.ts` (Phantom).
 

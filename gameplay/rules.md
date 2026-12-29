@@ -1725,7 +1725,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Rapid Missile | 0.50, 0.435, 0.37, 0.305, 0.24   | 2, 2.50, 3, 3.50, 4                     | 450, 500, 550, 600, 650         | Blast radius 30; full collision width 12 (radius 6)                                     |
   | Heavy Missile | 1.50                             | 6, 8, 10, 12, 14                        | 350                             | Blast radius 75, 90, 105, 120, 135 at levels 1 to 5; full collision width 12 (radius 6) |
   | Scattershot   | 1.20, 1.10, 1.00, 0.90, 0.80     | 1 per pellet                            | 400                             | 11, 13, 15, 17, 19 pellets; range 150                                                   |
-  | Phaser        | 1.50, 1.35, 1.20, 1.05, 0.90     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 8 (radius 4)                                                             |
+  | Phaser        | 1.50, 1.35, 1.20, 1.05, 0.90     | 4, 6, 8, 10, 12 per target              | Hitscan                         | Full hit width 10 (radius 5)                                                            |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same
@@ -1799,7 +1799,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   alone, excluding inherited velocity. Instant Phaser beams have no
   traveling velocity. An ally's aim allows for its own velocity, so its shots still
   fly toward its target. The enemy-only ring burst, mine layer and charged lance do
-  not inherit launch velocity: the station firing the ring burst stands still, mines
+  not inherit launch velocity: a ring spreads evenly from where it was fired, mines
   stay where they are laid and the lance is a beam.
 - Fan angles are measured in the projected aim plane. Rotate there before
   unprojecting each shot direction; preserve weapon speed before adding launch velocity.
