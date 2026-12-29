@@ -354,8 +354,8 @@ Heavies:
 |        2 |             65 |               2 |            120 |               4 |                  100 |               Absent |
 |        3 |             70 |               3 |            140 |               6 |                  120 |               Absent |
 |        4 |             75 |               3 |            160 |               6 |                  120 |                  200 |
-|        5 |             80 |               4 |            180 |               8 |                  140 |                  225 |
-|        6 |             85 |               4 |            200 |               8 |                  140 |                  250 |
+|        5 |             80 |               4 |            180 |               6 |                  140 |                  225 |
+|        6 |             85 |               4 |            200 |               6 |                  140 |                  250 |
 
 - Small-craft columns are hull HP. Group sizes are each roster's exact
   ranges, with no route-position bonus. Aim is the galaxy's enemy aiming skill and Volley error the
@@ -502,8 +502,13 @@ for these, so a change to Ada's changes theirs too; allies apply their own damag
 multiplier and [fire rate share](#finale-allies). One shot speed multiplier covers every enemy and ally shot from
 these weapons.
 
-No enemy carries more than three of one weapon type or more than four weapon types.
-Both limits count the whole ship, with its front guns.
+These limits count the whole ship, with its front guns:
+
+| Most on one enemy ship        | Limit |
+| ----------------------------- | ----: |
+| Weapon mounts                 |     8 |
+| Weapon types                  |     4 |
+| Mounts of any one weapon type |     3 |
 
 Weapon signature by archetype:
 
@@ -520,20 +525,20 @@ Weapon signature by archetype:
 
 An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4.
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
-Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. The profile stream is keyed by route position and ship ID. On an ordinary
+Lance or Mine Layer with equal weight. The Mine Layer uses `weapon-rear-right`. The profile stream is keyed by route position and ship ID. On an ordinary
 capital, Scattershot turrets take the front-most free turret mounts, so they cover
 Ada when she closes head-on. Between equally forward mounts, a Scattershot takes the
 side opposite the other Scattershot. Bosses carry theirs at the back, against an Ada
-who follows them: Hammer and Crossbow on the rear pair, the flagship on the stern
-pair. Broad Wing is the exception, with its Scattershots on the front pair.
+who follows them: Hammer, Crossbow and the flagship on the rear pair. Broad
+Wing is the exception, with its Scattershots on the front pair. The Outrigger Carrier has
+its Mine Layers on the rear pair.
 
 An ordinary capital's other turrets:
 
-| Position | Scattershot | Laser | Multi-Laser |
-| -------- | ----------: | ----: | ----------: |
-| 1 and 2  |           2 |     1 |           0 |
-| 3 and 4  |           2 |     3 |           0 |
-| 5 and 6  |           3 |     3 |           1 |
+| Position | Scattershot | Laser |
+| -------- | ----------: | ----: |
+| 1 and 2  |           2 |     1 |
+| 3 to 6   |           2 |     3 |
 
 Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
 (hull HP column below), in the [boss order](#boss-order). Archie's flagship keeps its own hull. Named bosses use
@@ -547,8 +552,8 @@ capped plate.
 | Manta Dreadnought         | 180                                               | 2 Charged Lance, 1 Rapid Missile, 1 Multi-Laser                |
 | Crossbow                  | 210                                               | 2 Phaser, 1 Heavy Missile, 2 Scattershot                       |
 | Broad Wing                | 240                                               | 2 Phaser, 2 Scattershot, 1 Rapid Missile, 1 Multi-Laser        |
-| Outrigger Carrier         | 270                                               | 2 Mine Layer, 3 Laser, 1 Multi-Laser, 2 Heavy Missile          |
-| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 3 Rapid Missile, 2 Scattershot, 1 Multi-Laser |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 2 Laser, 1 Multi-Laser, 1 Heavy Missile          |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Charged Lance, 1 Rapid Missile, 2 Scattershot, 1 Multi-Laser |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -1123,7 +1128,7 @@ Admiral Archie's flagship is a `capital` in his own design, the only crewed ship
 his fleet.
 
 - **Hull and mounts:** command, two engines, two fixed front Multi-Lasers, and the
-  hull HP and weapon mounts in the table below. Keep its
+  hull HP and turret mounts in the table below. Keep its
   [position 6 loadout](#enemy-weapons).
 - **Surrender:** after the existing story gates and three waves, any damage
   that would leave the active flagship at or below its surrender threshold,
@@ -1141,7 +1146,7 @@ his fleet.
 | Value                | Setting                    |
 | -------------------- | -------------------------- |
 | Hull HP              | 280                        |
-| Weapon mounts        | 8                          |
+| Turret mounts        | 6                          |
 | Surrender threshold  | 14 HP (5% of hull HP)      |
 | Siege speed          | A quarter of its top speed |
 | Waypoint leash       | 1000 world units           |
