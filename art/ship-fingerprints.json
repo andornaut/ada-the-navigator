@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "5ebd855d4533a09c8adcd020a7c832583765fbedad754e77bb6ae0c15ea524da",
+    "art/build-paths.json": "d953a91c5528ffb28e3324f1365eff69735b0c44b28048e48f293d6d5d0c047c",
     "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
     "art/ship-check.ts": "710f3613b7416a500c2a3fbb448748211e8f7ea3711af59bda789ec112348f73",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
@@ -25,14 +25,14 @@
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
-    "public/art/andromeda/manifest.json": "44e03f51293de72836b471e39ca3600546f7fbddd456550081e1c60c3333ed8a",
-    "public/art/cartwheel/manifest.json": "d5d68d4fa638d3db62db3c4a0150c73ba93dfaeabbce1f350b76a1fab096d3a9",
+    "public/art/andromeda/manifest.json": "4841fb4f9b52ed5959b69b0007651de0e96c79300d58fdfa8ccf51a2f1fb919c",
+    "public/art/cartwheel/manifest.json": "fc0df2958ac4cbaac36dbc672d429f1e2fd64b4cce8b0ebf19897556591b9740",
     "public/art/manifest.json": "1ee1625c10d23dc3cc10e9c71983a17422e11ac35a4c40bfa59a848c7d556a94",
-    "public/art/needle/manifest.json": "5b14700a93182203e288a10a59ecce12d50e669c43ff7477f2995a71275f1b23",
+    "public/art/needle/manifest.json": "7c03cf397843e559f769841490517cb73a2041a6bc9af035efd3a21bba538880",
     "public/art/phantom/manifest.json": "09a4d6ae1e94b1ea5ed16af7b5560890249e7e9589cc750bf184b2094bed7f9d",
     "public/art/ship-materials.json": "f667450ce821f5c50c59e37c4222b559a131b2b422a7ab38277518e7243a93eb",
-    "public/art/sunflower/manifest.json": "57b28a9fdbcd1f33c3a5c2b0efb316d83f67c7b095e5be70659b69a59f274fd3",
-    "public/art/whirlpool/manifest.json": "d63a0f59af625b7050296e8dd4c26e636c0d1ee868c6b2b7ce230e165a1a5d84",
+    "public/art/sunflower/manifest.json": "c65501e35e091226244234fa278375893dd6a9b41c0b0efb17dcfb743660c3d5",
+    "public/art/whirlpool/manifest.json": "06519980bd02aed7ec55ee2f8b1033712d3ff175963edbe4710e2626db63d314",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
