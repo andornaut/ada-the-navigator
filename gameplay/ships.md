@@ -524,10 +524,9 @@ These limits count the whole ship, with its front guns:
 | ----------------------------- | ----: |
 | Weapon mounts                 |     8 |
 | Weapon types                  |     4 |
-| Mounts of any one weapon type |     3 |
+| Mounts of any one weapon type |     4 |
 
 Archie's flagship, with six weapon types, is the one exception to the type limit.
-Crossbow, with four Lasers, is the one exception to the limit on mounts of one type.
 
 Weapon signature by archetype:
 
