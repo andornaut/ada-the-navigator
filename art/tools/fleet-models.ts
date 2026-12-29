@@ -1398,23 +1398,23 @@ function twinHull(p: Paint): FleetCraft {
 
 // ------------------------------------------------------------------ capitals
 
-const CAPITAL_PAIRS = ["weapon", "weapon-rear", "claw", "stern"] as const;
+const CAPITAL_PAIRS = ["weapon", "weapon-rear", "claw"] as const;
 // A mount pair: its station and half-breadth, and its pedestal's foot and top heights.
 type Pair = readonly [l: number, w: number, z0: number, z1: number];
 type Pairs = Readonly<Record<(typeof CAPITAL_PAIRS)[number], Pair>>;
 
-// The pedestals of a capital's eight mounts, in its armour.
+// The pedestals of a capital's six mounts, in its armour.
 function pedestals(m: Mesh, p: Paint, pairs: Pairs): void {
   for (const [l, w, z0, z1] of Object.values(pairs)) {
     for (const side of [1, -1]) pedestal(m, p, l, side * w, z0, z1, p.capital);
   }
 }
 
-// A capital's eight mounts in fill order. The `claw` and `stern` pairs have capped plates.
+// A capital's six mounts in fill order. The `claw` pair has capped plates.
 const capitalMounts = (pairs: Pairs): FleetHeavy["mounts"] =>
   CAPITAL_PAIRS.flatMap((name) => {
     const [l, w, , z1] = pairs[name];
-    const plated = name === "claw" || name === "stern";
+    const plated = name === "claw";
     return [
       { id: `${name}-left`, at: [l, -w, z1] as Point, capped: plated },
       { id: `${name}-right`, at: [l, w, z1] as Point, capped: plated },
@@ -1508,7 +1508,7 @@ const capital = (
 
 // Hammer: a deep full-width bow bar with a raised centre block, a narrow neck, a body rising to
 // the stern and two proud engine housings. `weapon` stands on the bow bar's ends, `claw` inboard
-// of it, `weapon-rear` on the engine housings and `stern` on the body aft of the tower.
+// of it and `weapon-rear` on the engine housings.
 function hammer(p: Paint): FleetCraft {
   return capital(p, {
     stem: "capital",
@@ -1579,7 +1579,6 @@ function hammer(p: Paint): FleetCraft {
       weapon: [67, 43, 19, 20],
       "weapon-rear": [-36, 24.5, 20, 21],
       claw: [67, 22, 19, 20],
-      stern: [-47, 8, 28, 31],
     },
     prow: { l: 84, w: 17, hw: 3, depth: 6, fore: 12, aft: 18 },
   });
@@ -1587,7 +1586,7 @@ function hammer(p: Paint): FleetCraft {
 
 // Manta dreadnought: a tall spine body rising aft, thick curved wedge wings, a horn on each side of
 // the prow, a long tail and two thick tapered housings beside it carrying the engines. `weapon` stands forward on the wings, `weapon-rear`
-// outboard, `claw` on the wing roots at the bow and `stern` on the body's stern.
+// outboard and `claw` on the wing roots at the bow.
 function mantaDreadnought(p: Paint): FleetCraft {
   // The wing deck height by breadth, set as the body is built.
   let top: (w: number) => number = () => 0;
@@ -1679,7 +1678,6 @@ function mantaDreadnought(p: Paint): FleetCraft {
       weapon: [14, 30, top(30) - 2, top(30) + 1],
       "weapon-rear": [-7, 45, top(45) - 2, top(45) + 1],
       claw: [36, 19, top(19) - 2, top(19) + 1],
-      stern: [-36, 6.6, 33, 36.8],
     },
     prow: { l: 60, w: 2.6, hw: 1.6, depth: 6, fore: 18.86, aft: 22.29 },
   });
@@ -1687,7 +1685,7 @@ function mantaDreadnought(p: Paint): FleetCraft {
 
 // Outrigger carrier: a tall box bow, a single-band hull, wedge wings to two short outrigger
 // hulls and a tall stern block. `weapon` stands on the wings, `weapon-rear` on the outrigger
-// hulls, `claw` on the box bow and `stern` on the stern block.
+// hulls and `claw` on the box bow.
 function outriggerCarrier(p: Paint): FleetCraft {
   const beam = 47.3;
   // The wing deck height by breadth, set as the body is built.
@@ -1767,7 +1765,6 @@ function outriggerCarrier(p: Paint): FleetCraft {
       weapon: [-24, 28, top(28) - 2, top(28) + 1],
       "weapon-rear": [-28, beam, 19, 20],
       claw: [63, 8.5, 25, 26],
-      stern: [-56, 8, 28, 29],
     },
     prow: { l: 86, w: 4.2, hw: 2, depth: 6, fore: 16, aft: 20.29 },
   });
@@ -1775,7 +1772,7 @@ function outriggerCarrier(p: Paint): FleetCraft {
 
 // Broad wing: a wedge prow rising to a tall stern, a deep keel, thick short-chord wedge wings
 // and a nacelle riding each wing. Each nacelle is an engine. `weapon` stands forward on the
-// wings, `weapon-rear` outboard, `claw` on the prow and `stern` on the hull's stern.
+// wings, `weapon-rear` outboard and `claw` on the prow.
 function broadWing(p: Paint): FleetCraft {
   const nacelle = { w: 31, z: 24, r: 6.8, aft: -60, shoulder: -14, nose: -6 };
   // The wing deck height by breadth, set as the body is built.
@@ -1857,7 +1854,6 @@ function broadWing(p: Paint): FleetCraft {
       weapon: [2, 24, top(24) - 2, top(24) + 1],
       "weapon-rear": [-28, 46.5, top(46.5) - 2, top(46.5) + 1],
       claw: [44, 6, 24, 27],
-      stern: [-45, 7.5, 31, 34.6],
     },
     prow: { l: 72, w: 2.2, hw: 1.4, depth: 6, fore: 16, aft: 19 },
   });
@@ -1865,8 +1861,7 @@ function broadWing(p: Paint): FleetCraft {
 
 // Crossbow: a long spire rising aft in tiers, short thick shoulders carrying a gun pod each,
 // stern stub wings and twin drive cones in one stern block. `weapon` stands on the gun pods,
-// `weapon-rear` on the stub wings, `claw` on the prow and `stern` on the hull aft of the upper
-// tier.
+// `weapon-rear` on the stub wings and `claw` on the prow.
 function crossbow(p: Paint): FleetCraft {
   const beam = 47.3;
   // The wing deck height by breadth, set as the body is built.
@@ -1956,7 +1951,6 @@ function crossbow(p: Paint): FleetCraft {
       weapon: [20, beam, 18, 19],
       "weapon-rear": [-46, 22.5, top(22.5) - 2, top(22.5) + 1],
       claw: [44, 5.6, 18, 21],
-      stern: [-48, 7.6, 24, 27.4],
     },
     prow: { l: 76, w: 2.1, hw: 1.3, depth: 6, fore: 13.55, aft: 15.45 },
   });
@@ -1964,7 +1958,7 @@ function crossbow(p: Paint): FleetCraft {
 
 // Forked fortress: a twin-prong bow, a deep keel, a tall hull, short thick wedge wings, two proud
 // nacelle housings and a stern citadel. `weapon` stands forward on the wings, `weapon-rear`
-// outboard, `claw` on the prongs and `stern` on the nacelle housings.
+// outboard and `claw` on the prongs.
 function forkedFortress(p: Paint): FleetCraft {
   // The wing deck height by breadth, set as the body is built.
   let top: (w: number) => number = () => 0;
@@ -2050,7 +2044,6 @@ function forkedFortress(p: Paint): FleetCraft {
       weapon: [15, 40, top(40) - 2, top(40) + 1],
       "weapon-rear": [-9, 47, top(47) - 2, top(47) + 1],
       claw: [56, 15.5, 23, 24],
-      stern: [-44, 33, 27, 28],
     },
     prow: { l: 84, w: 15.5, hw: 1.8, depth: 6, fore: 17.75, aft: 21.5 },
   });

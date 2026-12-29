@@ -620,10 +620,8 @@ const CAPITAL_FILL = [
   "weapon-rear-right",
   "claw-left",
   "claw-right",
-  "stern-left",
-  "stern-right",
 ];
-const CAPITAL_TIERS = tiers([4, 6, 8]);
+const CAPITAL_TIERS = tiers([4, 6, 6]);
 // A mount some tier leaves unarmed carries a capped plate.
 const cappable = (fill: readonly string[], tiers: readonly Tier[], id: string) =>
   tiers.some(({ armed }) => fill.indexOf(id) >= armed);
@@ -820,7 +818,7 @@ export const frigate: HeavyCraft = normalizeHeavy({
   },
 });
 
-// Capital: a long armoured keel with eight turret stations and two stern nacelles.
+// Capital: a long armoured keel with six turret stations and two stern nacelles.
 const CAPITAL_Z = 12;
 const TOWER: Plan = [
   [-14, -23],
@@ -1105,7 +1103,7 @@ export const capital: HeavyCraft = normalizeHeavy({
     },
   ],
   sizeRatio: 5,
-  // Weapons fill pairs: shoulders, wings, forward deck, stern deck.
+  // Weapons fill pairs: shoulders, wings, forward deck.
   hardpoints: [
     { id: "command", offset: [0, 0], model: command },
     { id: "engine-left", offset: [-0.25, 0.4], model: nacelle("faceted", true) },
@@ -1114,7 +1112,6 @@ export const capital: HeavyCraft = normalizeHeavy({
       [-0.35, -0.3],
       [-0.42, 0.08],
       [-0.15, -0.45],
-      [-0.1, 0.31],
     ]),
   ],
   mounts: {
@@ -1124,7 +1121,7 @@ export const capital: HeavyCraft = normalizeHeavy({
   },
 });
 
-// The eight capital-class weapon mounts in fill order, from the port offset of each pair.
+// The six capital-class weapon mounts in fill order, from the port offset of each pair.
 function mounts(deck: number, pairs: readonly (readonly [number, number])[]) {
   return CAPITAL_FILL.map((id, i) => {
     const [x, y] = pairs[Math.floor(i / 2)]!;
@@ -1336,7 +1333,6 @@ export const archie: HeavyCraft = normalizeHeavy({
       [-0.36, -0.3],
       [-0.44, 0.1],
       [-0.16, -0.48],
-      [-0.11, 0.33],
     ]),
     // The fixed front Lasers: one port on each prong, behind its tip.
     { id: "prow-left", offset: [-0.13, -0.6], model: archiePort },

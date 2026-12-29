@@ -833,13 +833,11 @@ export const HEAVY_LAYOUTS: Readonly<Record<keyof typeof HEAVY_TOPS, HeavyLayout
       "weapon-rear-right",
       "claw-left",
       "claw-right",
-      "stern-left",
-      "stern-right",
     ],
     tiers: [
       [[1, 2], 4],
       [[3, 4], 6],
-      [[5, 6], 8],
+      [[5, 6], 6],
     ],
   },
 };
