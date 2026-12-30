@@ -373,7 +373,7 @@ describe("approved enemy health and independent rewards", () => {
     expect(sizes(6)).toMatchObject({
       fighter: [2, 4],
       frigate: [1, 2],
-      interceptor: [2, 3],
+      interceptor: [2, 2],
       swarm: [3, 4],
     });
   });
