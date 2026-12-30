@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../../data/activities.ts";
+import { ACTIVITIES, MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../../data/activities.ts";
 import { CONTENT } from "../../data/content.ts";
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { JOB_POOL, LANDMARK_TUNING } from "../../data/jobs.ts";
 import { labelKey } from "../../data/labels.ts";
-import { TYPE } from "../../data/layout.ts";
+import { SPACING, TYPE } from "../../data/layout.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
 import { PROJECT_FRIENDS } from "../../data/projectAllies.ts";
 import { galaxyProjects } from "../../data/projects.ts";
@@ -219,6 +219,21 @@ describe("Known station names in job and quest copy", () => {
       }
     },
   );
+
+  it("every activity's board row fits its goal and its name with the Repeatable mark on one line each", () => {
+    // The mark is its 12 icon, SPACING.markGap and the word (art/shop.md "Repeatable mark").
+    const mark = 12 + SPACING.markGap + measure(label("repeatable"), TYPE.label.size, "regular");
+    for (const { goal, name } of Object.values(ACTIVITIES)) {
+      const title = fill(label(goal), {
+        destination: widest(PHANTOM_DESTINATIONS.map((id) => DESTINATIONS[id]?.sentence ?? id)),
+        need: MINING_CONTRACT_SHIPMENT,
+      });
+      expect(measure(title, TYPE.body.size, "bold"), title).toBeLessThanOrEqual(JOB_ROW_COLUMN);
+      const line =
+        measure(name, TYPE.body.size, "bold") + measure(" · ", TYPE.body.size, "regular") + mark;
+      expect(line, name).toBeLessThanOrEqual(JOB_ROW_COLUMN);
+    }
+  });
 
   it("supply run titles fit two title lines and descriptions two description lines", () => {
     for (const values of supplyRuns) {

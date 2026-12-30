@@ -1654,10 +1654,11 @@ it("decorates the mining contract's unsigned amount in its offer", () => {
     detail,
     id: "miningContract",
     kind: "activity",
+    name: "Mining contract",
     reward: 100,
     rewardText: "100 Stardust",
     state: "offer",
-    title: "Mining contract",
+    title: "Deliver 100 ore in one load",
     type: "activity",
   };
   const f = constructedStation(
@@ -1683,13 +1684,16 @@ it("decorates the mining contract's unsigned amount in its offer", () => {
   f.activate(f.action("open-jobs"));
   const row = f.parent.querySelector('[data-job="miningContract"]')!;
   expect(row.getAttribute("aria-label")).toBe(
-    `Mining contract, ${f.labels.repeatable}, ${detail}, 100 Stardust`,
+    `${job.title}, Mining contract · ${f.labels.repeatable}, 100 Stardust`,
   );
-  expect(row.querySelector(".ada-job-title")?.querySelector(".ada-repeatable")?.textContent).toBe(
-    f.labels.repeatable,
-  );
-  expect(row.querySelector(".ada-shop-level")?.textContent).toBe(detail);
+  expect(row.querySelector(".ada-shop-name")?.children[0]?.textContent).toBe(job.title);
+  const line = row.querySelector(".ada-shop-level")!;
+  expect(line.textContent).toBe(`Mining contract · ${f.labels.repeatable}`);
+  const [type] = line.querySelector(".ada-job-detail-type")!.children;
+  expect([type!.tagName, type!.textContent]).toEqual(["STRONG", "Mining contract"]);
+  expect(line.querySelectorAll(".ada-repeatable")).toHaveLength(1);
   f.activate(row);
+  expect(f.native.get("confirm-cancel-x")!.card.getAttribute("aria-label")).toBe(job.name);
   check(f.native.get("confirm-cancel-x")!.body.querySelector(".ada-confirm-about"));
 });
 

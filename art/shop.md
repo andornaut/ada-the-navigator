@@ -188,11 +188,10 @@ status pattern: a small icon, `SHOP_ROW.markGap` (6), then the word in
 | Quests row         | `#9690b4` | Ink `#181425`   | Ink, the row's label colour | 5.95:1               |
 | Talk offer heading | `#3b3850` | Cream `#ead4aa` | Supporting `#b8b3c9`        | 5.53:1 (icon 7.76:1) |
 
-- On the board the mark leads the row's detail line: the icon, 6, the word,
-  then `SPACING.gap` (8) to the activity's goal, which truncates after it.
-  The name keeps its whole line, the row stays 40 high and the spoken row
-  label keeps the full goal. The mark applies to the Active activity row and
-  to the mining contract's offer row.
+- On the board the mark ends the row's second line, after the activity's name
+  in bold and the separator other job rows use. The goal is the row's title,
+  the row stays 40 high and the spoken row label says Repeatable once. The mark
+  applies to the Active activity row and to the mining contract's offer row.
 - A state that recolours the row's text recolours the icon and the word
   together to that text colour. In forced colors both use the row's
   text system colour.

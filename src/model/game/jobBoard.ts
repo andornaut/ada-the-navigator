@@ -14,6 +14,9 @@ export interface JobRow {
   readonly kind: "activity" | "job";
   /** The row's icon: the job's type, or `activity`. */
   readonly type: JobType | "activity";
+  /** An activity's name, which its row shows as its type and its offer as the heading. */
+  readonly name?: string;
+  /** A job's title, or an activity's goal. */
   readonly title: string;
   readonly detail: string;
   readonly reward: number;
@@ -24,7 +27,7 @@ export interface JobRow {
 
 interface JobBoardViewContext {
   readonly activity: Readonly<{
-    detail?: string;
+    goal?: string;
     held: boolean;
     id: string;
     reward: number;
@@ -53,20 +56,19 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
     state,
     type: job.type,
   });
-  const goal = ACTIVITIES[galaxy]?.goal;
+  const goalKey = ACTIVITIES[galaxy]?.goal;
+  const goal =
+    activity?.goal ?? (goalKey ? fill(label(goalKey), { need: activity?.shipmentOre ?? "" }) : "");
   const activityRow: JobRow[] = activity
     ? [
         {
-          detail:
-            activity.detail ??
-            (activity.id === "miningContract" && activity.shipmentOre !== undefined
-              ? fill(label("contractShipmentGoal"), { need: activity.shipmentOre })
-              : sentence(goal ? label(goal) : "")),
+          detail: sentence(goal),
           id: activity.id,
           kind: "activity",
+          name: ACTIVITIES[galaxy]?.name ?? "",
           reward: activity.reward,
           state: activity.held ? "held" : busy ? "busy" : "offer",
-          title: ACTIVITIES[galaxy]?.name ?? "",
+          title: goal,
           type: "activity",
         },
       ]

@@ -10,6 +10,7 @@ import { activityDeliveryItem } from "./activities.ts";
 import { questItemPlace } from "./indicators.ts";
 import { namesLandmark } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
+import { sentence } from "./sentence.ts";
 import { fill } from "./shop.ts";
 import { fillDialogueSlot } from "./taskDialogue.ts";
 import type { GalaxyProgress, HeldJob, OptionalTask } from "./types.ts";
@@ -407,7 +408,7 @@ export function questDetails(
     } else if (task.id === "miningContract" && task.shipmentOre !== undefined) {
       const have = Math.min(flight.cargo, task.shipmentOre);
       const progress = count(have, task.shipmentOre);
-      const description = text("contractShipmentGoal", { need: task.shipmentOre });
+      const description = sentence(text("contractShipmentGoal", { need: task.shipmentOre }));
       jobDetails = {
         description,
         objectives: [

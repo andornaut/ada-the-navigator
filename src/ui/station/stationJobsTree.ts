@@ -44,9 +44,11 @@ export function stationJobRowTree(
   const held = job.state === "held";
   const showTracked = held && job.kind === "job" && tracked;
   const dropped = job.state === "dropped";
-  const lead = stationJobTypeLabel(job);
   const repeatable = job.kind === "activity" ? labels.repeatable : undefined;
-  const description = [lead, job.detail].filter(Boolean).join(" · ");
+  const lead = job.name ?? stationJobTypeLabel(job);
+  // An activity's one detail is its Repeatable mark; its offer shows the goal as a sentence.
+  const detail = repeatable ? "" : job.detail;
+  const description = [lead, repeatable ?? detail].filter(Boolean).join(" · ");
   return {
     component: "row",
     key: job.id,
@@ -54,7 +56,6 @@ export function stationJobRowTree(
     props: {
       ariaLabel: [
         job.title,
-        repeatable,
         dropped ? undefined : description,
         job.stationNotice,
         held ? labels.jobActive : dropped ? undefined : job.rewardText,
@@ -83,7 +84,7 @@ export function stationJobRowTree(
           key: "name",
           kind: "component",
           props: {
-            detail: job.stationNotice ?? job.detail,
+            detail: job.stationNotice ?? detail,
             ...(lead && !job.stationNotice ? { lead } : {}),
             ...(repeatable ? { repeatable } : {}),
             title: job.title,

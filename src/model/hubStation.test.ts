@@ -175,9 +175,10 @@ describe("the mining hub as a station", () => {
       detail: "Deliver 100 ore in one load.",
       id: "miningContract",
       kind: "activity",
+      name: "Mining contract",
       reward: MINING_CONTRACT_REWARD,
       state: "offer",
-      title: "Mining contract",
+      title: "Deliver 100 ore in one load",
       type: "activity",
     });
     // The rest of the board is the Cartwheel pool, with no delivery to the hub itself.

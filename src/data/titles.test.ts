@@ -12,14 +12,17 @@ import { PROJECTS } from "./projects.ts";
 // Every title is one sentence with no trailing period (gameplay/player-copy.md). A new title
 // source joins one of these lists.
 
-/** Activity objectives shown as Quests rows and Details titles. */
+/** Activity goals and objectives shown as board, Quests row and Details titles. */
 const ACTIVITY_OBJECTIVE_KEYS = [
   "calfFind",
+  "calfGoal",
   "calfGuide",
+  "contractShipmentGoal",
   "contractShipmentObjective",
   "courierGoal",
   "dockRepairGoal",
   "needleGoal",
+  "supplyGoal",
   "supplyObjective",
 ] as const;
 

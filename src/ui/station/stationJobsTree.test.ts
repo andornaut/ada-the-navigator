@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { STATION_JOB_TYPE_LABELS, STATION_JOB_TYPES } from "../../data/jobs.ts";
-import { SPACING } from "../../data/layout.ts";
 import { COLOURS } from "../layout/core/colours.ts";
-import { units } from "../layout/core/css.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import type { StationJob } from "./station.ts";
 import { stationJobRowTree } from "./stationJobsTree.ts";
@@ -37,29 +35,32 @@ describe("native Jobs configuration", () => {
     );
   });
 
-  it("names only activities Repeatable and keeps their goal spoken in full", () => {
+  it("gives an activity a job's two lines: its goal, then its name and the Repeatable mark", () => {
     for (const state of ["held", "busy", "offer"] as const) {
-      const activity = stationJobRowTree(labels, { ...job, kind: "activity", state });
+      const activity = stationJobRowTree(labels, {
+        ...job,
+        kind: "activity",
+        name: "Mining contract",
+        state,
+        type: "activity",
+      });
       expect(activity.slots!.parts![1]).toMatchObject({
-        props: { detail: "Detail", repeatable: "Repeatable", title: "Title" },
+        props: { detail: "", lead: "Mining contract", repeatable: "Repeatable", title: "Title" },
       });
       expect(activity.slots!.parts![2]).toMatchObject({
         props: { text: state === "held" ? "Active" : "+45" },
       });
-      expect(activity.props.ariaLabel).toContain("Title, Repeatable, Detail");
-      expect(activity.slots!.parts![1]).not.toMatchObject({
-        props: { lead: expect.anything() },
-      });
+      expect(activity.props.ariaLabel).toBe(
+        `Title, Mining contract · Repeatable, ${state === "held" ? "Active" : "45 Stardust"}`,
+      );
       const plain = stationJobRowTree(labels, { ...job, state });
       expect(plain.slots!.parts![1]).not.toMatchObject({
         props: { repeatable: expect.anything() },
       });
     }
-    const title = /\.ada-job-title\{([^}]+)\}/u.exec(STATION_STYLE)![1]!;
-    expect(title).toContain(`gap:${units(SPACING.gap)}`);
     expect(STATION_STYLE).toMatch(
       new RegExp(
-        `\\.ada-job-title>\\.ada-repeatable\\{[^}]*--ada-repeat-icon:${COLOURS.cream}`,
+        `\\.ada-job-detail>\\.ada-repeatable\\{[^}]*--ada-repeat-icon:${COLOURS.cream}`,
         "u",
       ),
     );

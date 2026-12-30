@@ -182,6 +182,8 @@ export interface StationJob {
   readonly id: string;
   /** A station job, or the galaxy's active activity, whose Drop names it. */
   readonly kind: "activity" | "job";
+  /** An activity's name: its row's type and its offer's heading. */
+  readonly name?: string;
   readonly reward: number;
   /** The reward's words for assistive technology, such as "15 Stardust". */
   readonly rewardText: string;
@@ -1085,23 +1087,23 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
                 name.className = "ada-shop-name";
                 const title = document.createElement("span");
                 const detail = document.createElement("span");
+                title.textContent = initial.title;
                 detail.className = "ada-shop-level";
                 if (initial.repeatable) {
-                  const label = document.createElement("span");
-                  label.className = "ada-job-title-label";
-                  label.textContent = initial.title;
+                  const type = document.createElement("span");
+                  type.className = "ada-job-detail-type";
+                  setProseText(type, "", initial.lead);
+                  type.append(" · ");
                   const mark = createRepeatableMark(document, initial.repeatable);
                   const markLabel = document.createElement("span");
                   markLabel.textContent = initial.repeatable;
                   mark.replaceChildren(markLabel);
                   mark.setAttribute("aria-hidden", "true");
-                  title.className = "ada-job-title";
-                  title.append(label, mark);
                   detail.classList.add("ada-job-detail");
+                  detail.append(type, mark);
                 } else {
-                  title.textContent = initial.title;
+                  setProseText(detail, initial.detail, initial.lead);
                 }
-                setProseText(detail, initial.detail, initial.lead);
                 name.append(title, detail);
                 return { dispose() {}, element: name, slots: {}, update() {} };
               },
@@ -1470,7 +1472,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         description: jobDescription(job),
         glyph: jobGlyph(job.kind === "activity" ? "activity" : job.type),
         reason: job.state === "busy" ? options.busyLine() : undefined,
-        title: job.title,
+        title: job.name ?? job.title,
       },
     );
   };
@@ -1533,7 +1535,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         brief: job.brief,
         description: jobDescription(job),
         glyph: jobGlyph(job.kind === "activity" ? "activity" : job.type),
-        title: job.title,
+        title: job.name ?? job.title,
         warning: job.dropWarning,
       },
     );

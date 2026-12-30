@@ -622,9 +622,10 @@ describe("repeatable activities", () => {
       expect(rows[0]).toMatchObject({
         detail: "Deliver 100 ore in one load.",
         kind: "activity",
+        name: "Mining contract",
         reward: 200,
         state: "held",
-        title: "Mining contract",
+        title: "Deliver 100 ore in one load",
       });
       expect(rows.length).toBeGreaterThan(1);
       expect(rows.slice(1).every((row) => row.kind === "job" && row.state === "busy")).toBe(true);

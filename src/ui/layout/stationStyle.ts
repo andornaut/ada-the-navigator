@@ -274,14 +274,14 @@ ${PANES} .ada-shop-name{
   overflow-wrap:normal
 }
 ${PANES} .ada-shop-name > span,
-${TILE_ROW} .ada-job-title-label{
+${TILE_ROW} .ada-job-detail-type{
   padding-block:${ABOVE_CAP} ${BELOW_BASELINE};
   margin-block:calc(-1 * ${ABOVE_CAP}) calc(-1 * ${BELOW_BASELINE});
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
 }
-${TILE_ROW} :is(.ada-shop-name > span,.ada-job-title-label,.ada-repeatable > span,.ada-shop-slot > span > span){
+${TILE_ROW} :is(.ada-shop-name > span,.ada-job-detail-type,.ada-repeatable > span,.ada-shop-slot > span > span){
   text-box:trim-both cap alphabetic
 }
 /* Keep the intrinsic height of wrapped project tiles when the pane runs out of room.
@@ -696,23 +696,24 @@ ${actionWarningGlyphStyle(PANE_LINE, ".ada-controls .ada-job-row[data-state=drop
   }
 }
 /* Repeatable sits beside the activity name, leaving the whole next line for its goal. */
-.ada-controls .ada-job-title{
+.ada-controls .ada-job-detail{
   display:flex;
   align-items:center;
   box-sizing:content-box;
-  block-size:1cap;
-  gap:${units(SPACING.gap)}
+  block-size:1cap
 }
-.ada-controls .ada-job-title-label{
-  min-width:0
+/* Its trailing separator keeps the space before the mark. */
+${TILE_ROW} .ada-job-detail-type{
+  min-width:0;
+  white-space:pre
 }
-.ada-controls .ada-job-title>.ada-repeatable{
+.ada-controls .ada-job-detail>.ada-repeatable{
   flex:none;
   line-height:inherit;
   --ada-repeat-icon:${TEXT_TOKENS.label}
 }
-.ada-controls [data-state=unaffordable] .ada-job-title>.ada-repeatable,
-${TILE_FACE} .ada-job-title>.ada-repeatable{
+.ada-controls [data-state=unaffordable] .ada-job-detail>.ada-repeatable,
+${TILE_FACE} .ada-job-detail>.ada-repeatable{
   --ada-repeat-icon:currentColor
 }
 

@@ -30,7 +30,7 @@ describe("sentence", () => {
   });
 
   it.each(GALAXY_NUMBERS.filter((galaxy) => ACTIVITIES[galaxy]))(
-    "ends galaxy %i's activity board description with sentence punctuation",
+    "titles galaxy %i's activity row with its goal, which its offer shows as a sentence",
     (galaxy) => {
       const [row] = dockedJobRows(
         {
@@ -44,7 +44,8 @@ describe("sentence", () => {
         [],
       );
       expect(row!.kind).toBe("activity");
-      expect(row!.detail).toMatch(SENTENCE_END);
+      expect(row!.title).not.toMatch(SENTENCE_END);
+      expect(row!.detail).toBe(`${row!.title}.`);
     },
   );
 });

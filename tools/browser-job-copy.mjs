@@ -22,12 +22,9 @@ export function measureJobCopy(page) {
             item.closest("[role=dialog]")?.getAttribute("aria-modal") === "true",
         )
         .map((item) => {
-          // Count the label's lines after its siblings (icon, Repeatable badge or count) take space.
-          const label =
-            item.querySelector(".ada-job-goal") ??
-            item.querySelector(":scope > span:not(.ada-completion)") ??
-            item;
-          const textBox = item.matches(".ada-quest-requirement,.ada-job-detail") ? label : item;
+          // Count the label's lines after its siblings (icon or count) take space.
+          const label = item.querySelector(":scope > span:not(.ada-completion)") ?? item;
+          const textBox = item.matches(".ada-quest-requirement") ? label : item;
           const style = getComputedStyle(textBox);
           const lineHeight = parseFloat(style.lineHeight);
           const range = document.createRange();

@@ -67,6 +67,7 @@ const WIDTHS: Readonly<Record<"bold" | "regular", Readonly<Record<string, number
     x: 556,
     y: 556,
     z: 500,
+    "·": 333,
     "’": 278,
   },
   regular: {
@@ -133,6 +134,7 @@ const WIDTHS: Readonly<Record<"bold" | "regular", Readonly<Record<string, number
     x: 500,
     y: 500,
     z: 500,
+    "·": 333,
     "’": 222,
   },
 };

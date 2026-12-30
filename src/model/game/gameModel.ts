@@ -7193,7 +7193,7 @@ export class GameModel {
               ...featured,
               ...(activity?.id === "dockRepairRun"
                 ? {
-                    detail: sentence(this.taskObjective(f.galaxy) ?? this.label("dockRepairGoal")),
+                    goal: this.taskObjective(f.galaxy) ?? this.label("dockRepairGoal"),
                   }
                 : {}),
               held: Boolean(activity),
