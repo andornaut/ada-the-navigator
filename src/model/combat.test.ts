@@ -551,7 +551,7 @@ describe("integrated combat", () => {
     expect(activeBlastFlashes(flight)).toEqual([]);
   });
 
-  it("fires an enemy Phaser along its aim line 0.4 s after it appears", () => {
+  it("fires an enemy Phaser along its aim line 0.7 s after it appears", () => {
     // Phantom: the interceptor carries its Phaser at Phantom's level 3.
     const fixture = () => {
       const flight = createFlight(CONTENT, 6, 173, progress);
@@ -575,7 +575,7 @@ describe("integrated combat", () => {
     expect(beam).toMatchObject({ fired: false, stopped: false });
     expect(flight.shots).toEqual([]);
     const shield = flight.shield;
-    stepFlight(CONTENT, 0.3, idle, flight);
+    stepFlight(CONTENT, 0.6, idle, flight);
     expect(beam!.fired).toBe(false);
     expect(flight.shield).toBe(shield);
     stepFlight(CONTENT, 0.15, idle, flight);
@@ -590,7 +590,7 @@ describe("integrated combat", () => {
     // Ada moving off the line before it fires takes no damage.
     const dodged = fixture();
     dodged.player = { x: 0, y: 120 };
-    stepFlight(CONTENT, 0.45, idle, dodged);
+    stepFlight(CONTENT, 0.75, idle, dodged);
     expect(activeEnemyBeams(dodged)[0]).toMatchObject({ fired: true, stopped: false });
     expect(dodged.shield).toBe(CONTENT.tuning.shieldMax);
   });

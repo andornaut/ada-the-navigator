@@ -243,7 +243,7 @@ const ENEMY_ONLY_SPEED: Readonly<Record<EnemyOnlyWeapon, number>> = {
   ringBurst: 250,
 };
 /** Seconds an enemy Phaser's fixed aim line shows before its beam fires along it. */
-export const PHASER_AIM_SECONDS = 0.4;
+export const PHASER_AIM_SECONDS = 0.7;
 /** The charged lance's tell: it tracks Ada, then holds still before its beam fires. */
 export const LANCE_TELL = { lockSeconds: 0.3, trackSeconds: 0.7 } as const;
 /** A ring burst's bolts, evenly around the hull. */
