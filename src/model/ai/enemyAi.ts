@@ -2091,11 +2091,21 @@ export function stepEnemy(
     // Otherwise the hull turns toward its velocity with the short shared hullTurnSeconds, so
     // collision slides do not snap it, and keeps its facing at rest. The heading starts
     // from the hull, so velocity and hull swing round together.
-    if (!holdNose && magnitude(motion.velocity)) {
+    // A heavy's Face manoeuvre turns its hull and front guns to Ada instead; its hull swings to and
+    // from her at its aiming pace.
+    const heavyFight = definition.behaviour.kind === "siege" && next.manoeuvre !== undefined;
+    const faces =
+      heavyFight &&
+      next.manoeuvre!.kind === "face" &&
+      seen &&
+      range !== undefined &&
+      distance <= range.max;
+    const hullLine = faces ? aim : motion.velocity;
+    if (!holdNose && magnitude(hullLine)) {
       next.facing = turnToward(
         context.dt,
-        SHARED_SHIP_PHYSICS.hullTurnSeconds,
-        motion.velocity,
+        heavyFight ? physics.aimTurnSeconds : SHARED_SHIP_PHYSICS.hullTurnSeconds,
+        hullLine,
         state.facing,
       );
     }

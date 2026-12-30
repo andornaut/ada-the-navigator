@@ -453,6 +453,12 @@ describe("manoeuvres", () => {
           }
           nearest = Math.min(nearest, range(ships[0]!, player()));
           if (ships[0]!.age > manoeuvre.until - dt) {
+            if (manoeuvre.kind === "face") {
+              const [ship, to] = [ships[0]!, player()];
+              const line = { x: to.x - ship.position.x, y: to.y - ship.position.y };
+              const ahead = ship.facing.x * line.x + ship.facing.y * line.y;
+              expect(ahead / Math.hypot(line.x, line.y)).toBeGreaterThan(0.85);
+            }
             reach.set(manoeuvre.kind, range(ships[0]!, player()));
           }
         },
