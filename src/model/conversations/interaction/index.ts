@@ -18,7 +18,12 @@ import {
 import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import { phantomSettlementCopy } from "../../phantom/authored/index.ts";
 import { taskPanelInlineText } from "../../taskDialogue.ts";
-import type { DialogueChoice, DialogueState, GalaxyProgress } from "../../types.ts";
+import type {
+  ConversationRead,
+  DialogueChoice,
+  DialogueState,
+  GalaxyProgress,
+} from "../../types.ts";
 
 /** A generic continuation may advance or be skipped without choosing a named action. */
 export function linearDialogueContinuation(
@@ -234,6 +239,8 @@ export class InteractionConversation {
   /** The applying outcome's finished conversation opens on its end screen, not its topic list. */
   private ending = false;
   private readonly completed = new Set<string>();
+  /** The read topics the save already holds. */
+  private readonly recorded = new Set<string>();
   private docked: string | undefined;
 
   /** Whether this panel is the live one, for which `show` changes nothing. */
@@ -241,7 +248,13 @@ export class InteractionConversation {
     return panel === this.live;
   }
 
-  show(copy: InteractionCopy, panel: InteractionFrame["panel"], continues = false): void {
+  /** `read` is what an earlier visit read of the conversation, which stays checked. */
+  show(
+    copy: InteractionCopy,
+    panel: InteractionFrame["panel"],
+    continues = false,
+    read?: ConversationRead,
+  ): void {
     if (this.shows(panel)) {
       return;
     }
@@ -283,11 +296,13 @@ export class InteractionConversation {
     if (earlier) {
       this.completed.add(threadKey(earlier.panel.context));
     }
-    if (finished) {
+    if (finished || read?.story) {
       this.completed.add(threadKey(panel.context));
-      for (const topic of finished.read) {
-        this.completed.add(threadKey(panel.context, topic));
-      }
+    }
+    for (const topic of read?.topics ?? []) {
+      const key = threadKey(panel.context, topic);
+      this.completed.add(key);
+      this.recorded.add(key);
     }
   }
 
@@ -480,14 +495,22 @@ export class InteractionConversation {
     return threadKey(this.panel?.context ?? "", ...ancestors, id);
   }
 
-  /** The ids of the topic list's topics read to their end. */
-  get readTopics(): string[] {
+  /** The topic list's topics read to their end, once whenever one is newly read. */
+  takeReadTopics(): { readonly context: string; readonly topics: readonly string[] } | undefined {
     const { context } = this.panel ?? {};
-    return context === undefined
-      ? []
-      : (this.copy?.topics ?? [])
-          .map(({ id }) => id)
-          .filter((id) => this.completed.has(threadKey(context, id)));
+    if (context === undefined) {
+      return undefined;
+    }
+    const topics = (this.copy?.topics ?? [])
+      .map(({ id }) => id)
+      .filter((id) => this.completed.has(threadKey(context, id)));
+    const fresh = topics
+      .map((id) => threadKey(context, id))
+      .filter((key) => !this.recorded.has(key));
+    for (const key of fresh) {
+      this.recorded.add(key);
+    }
+    return fresh.length ? { context, topics } : undefined;
   }
 
   /** Whether the shown topic list's story option has been read to its end screen. */
@@ -628,12 +651,14 @@ export class InteractionConversation {
     this.clearPage();
     if (!this.docked) {
       this.completed.clear();
+      this.recorded.clear();
     }
   }
 
   reset(): void {
     this.clearPage();
     this.completed.clear();
+    this.recorded.clear();
   }
 
   private clearPage(): void {
@@ -650,9 +675,37 @@ export type InteractionContext =
       readonly docked?: string;
       readonly progress: Pick<
         GalaxyProgress,
-        "capitalBoss" | "claim" | "needle" | "phantom" | "stage"
+        "capitalBoss" | "claim" | "conversations" | "needle" | "phantom" | "stage"
       >;
     };
+
+/** Marlo's repeated calls open the conversations of his first ones under other contexts. */
+const SAME_CONVERSATION: Readonly<Record<string, string>> = {
+  freedReply: "freed",
+  trapped: "whale",
+};
+
+/** The key a conversation's checkmarks are kept under. */
+export const conversationKey = (context: string): string => SAME_CONVERSATION[context] ?? context;
+
+/**
+ * What Ada has read of the conversation a dialogue context names. Its outcome also proves the
+ * story option read, which covers saves from before the record.
+ */
+export function conversationRead(
+  context: InteractionContext,
+  dialogue: string,
+): ConversationRead | undefined {
+  if (typeof context === "number") {
+    return undefined;
+  }
+  const { conversations, needle, phantom } = context.progress;
+  const read = conversations?.[conversationKey(dialogue)];
+  const proven =
+    (dialogue === "needle.practice" && needle?.briefed === true) ||
+    phantom?.freed.some((id) => dialogue === `phantom.${id}`) === true;
+  return proven ? { story: true, topics: read?.topics ?? [] } : read;
+}
 
 /** Resolves authored chapter lines and legacy role labels through the existing cast. */
 export function interactionCopy(

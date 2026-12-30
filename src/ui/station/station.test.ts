@@ -23,7 +23,7 @@ import { GameModel } from "../../model/game/gameModel.ts";
 import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
-import type { DialogueState, JobOffer } from "../../model/types.ts";
+import type { ConversationRead, DialogueState, JobOffer } from "../../model/types.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import {
   completeCartwheelHubIntroductionFixture,
@@ -1962,13 +1962,16 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     text: "Wick",
     title: "Wick",
   };
-  const context = { galaxy: 5, progress: { stage: 0 } };
+  const progress: { conversations?: Record<string, ConversationRead>; stage: number } = {
+    stage: 0,
+  };
+  const context = { galaxy: 5, progress };
   let live = arrival;
   const choose = vi.fn(() => {
     live = finishedPanel(context, arrival);
   });
-  const readTopics = vi.fn((panel: DialogueState, read: readonly string[]) => {
-    panel.finished!.read = read;
+  const readTopics = vi.fn((key: string, topics: readonly string[]) => {
+    progress.conversations = { [key]: { topics } };
   });
   const f = stationWithTalk(() => ({
     choose,
@@ -2048,7 +2051,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "I'll go take a look at that beacon.",
     "story",
   );
-  expect(readTopics).toHaveBeenLastCalledWith(live, ["beacon-purpose"]);
+  expect(readTopics).toHaveBeenLastCalledWith("andromeda:arrival", ["beacon-purpose"]);
   f.press(f.button("Done"));
   const labels = () => [...f.panel.choices.children].map((row) => row.getAttribute("aria-label"));
   const read = [

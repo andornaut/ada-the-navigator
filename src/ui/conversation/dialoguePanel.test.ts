@@ -1642,7 +1642,7 @@ describe("Station Talk task glyph", () => {
       ...model.stationTalk!,
       choose: (panel, id) => model.chooseStationTalk(panel, id),
       context: { docked: site.id, galaxy: 5, progress: model.state.progress[5] },
-      readTopics: (panel, read) => model.readStationTopics(panel, read),
+      readTopics: (context, topics) => model.keepRead(context, { topics }),
     }));
 
     button("Are the ships all right?").click();
@@ -1659,8 +1659,9 @@ describe("Station Talk task glyph", () => {
     button("What do beacons do?").click();
     button("Done").click();
     expect(button("What do beacons do?").getAttribute("aria-label")).toContain("Topic completed");
-    expect(model.state.progress[5].talks).toEqual({
-      [site.id]: { context: "andromeda:arrival", read: ["beacon-purpose"] },
+    expect(model.state.progress[5]).toMatchObject({
+      conversations: { "andromeda:arrival": { topics: ["beacon-purpose"] } },
+      talks: { [site.id]: { context: "andromeda:arrival" } },
     });
   });
 

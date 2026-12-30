@@ -416,9 +416,11 @@ export interface GalaxyProgress {
   greetings: Record<string, number>;
   /**
    * The last finished story conversation each station's Talk tab keeps, by station id: its opening
-   * dialogue context and the ids of the topics read. Restart clears it.
+   * dialogue context. Restart clears it.
    */
-  talks?: Record<string, { readonly context: string; readonly read: readonly string[] }>;
+  talks?: Record<string, { readonly context: string }>;
+  /** What Ada has read of each conversation with a topic list, by conversation key. */
+  conversations?: Record<string, ConversationRead>;
   /** The galaxy's holodisk is recovered and inserted into Astra's drive. */
   holodisk: boolean;
   /** The chapter's mandatory home opening has played. */
@@ -582,6 +584,11 @@ export interface DialogueChoice {
   /** A choice that cannot act looks disabled, stays tappable and plays the shared refusal. */
   refused?: boolean;
 }
+/** The checkmarks a conversation keeps: its story option's, and the ids of its read topics. */
+export interface ConversationRead {
+  readonly story?: true;
+  readonly topics: readonly string[];
+}
 export interface DialogueState {
   presentation?: {
     readonly category: DialogueCategory;
@@ -593,9 +600,9 @@ export interface DialogueState {
   context: string;
   /**
    * The conversation's outcome is committed and Ada can read it again from its topic list: the
-   * whole thread as plain pages, and the ids of the topics already read. Never saved.
+   * whole thread as plain pages. Never saved.
    */
-  finished?: { readonly copy: InteractionCopy; read: readonly string[] };
+  finished?: { readonly copy: InteractionCopy };
 }
 export interface GameState {
   /** Current save format; only the explicitly supported prior geography format migrates. */

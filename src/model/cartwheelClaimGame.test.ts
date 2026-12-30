@@ -903,6 +903,6 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.contextAction).toBe("dock");
   model.interact();
   expect(model.state.docked).toBe("hub");
-  expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: { read: [] } });
+  expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: {} });
   expect(model.state.progress[2].claim?.phase).toBe("resolved");
 });

@@ -9,6 +9,7 @@ export { chartingDashesNear } from "./chartingLine.ts";
 export { chartsQuestId } from "./chartSales.ts";
 export { type ChunkCache, planChunkCaches } from "./chunkCaches.ts";
 export {
+  conversationRead,
   type InteractionContext,
   InteractionConversation,
   interactionCopy,

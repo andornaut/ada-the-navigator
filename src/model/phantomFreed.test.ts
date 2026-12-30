@@ -10,7 +10,11 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { enemyIntegrity, hardpointOffset } from "./ai/index.ts";
-import { interactionCopy } from "./conversations/interaction/index.ts";
+import {
+  conversationRead,
+  InteractionConversation,
+  interactionCopy,
+} from "./conversations/interaction/index.ts";
 import { worldParts } from "./convex.ts";
 import { enemyPartOutline } from "./enemyBody.ts";
 import { ensureDestination } from "./flight/index.ts";
@@ -265,8 +269,12 @@ describe("Phantom settlement liberation order through actual interactions", () =
         travel(model, ensureDestination(CONTENT, earlier, model.state.flight!));
         const revisiting = structuredClone(model.state.progress[6]);
         model.interact();
-        assertExchange(model, earlier, earlierOrdinal);
+        const { choices, context, finished } = model.state.dialogue!;
+        const lines = INTERACTION_COPY[`6.phantom.${PHANTOM_DESTINATIONS[earlierOrdinal]!}`]!.lines;
+        expect([context, choices]).toEqual([`phantom.${earlier}`, []]);
+        expect(finished!.copy.lines).toEqual(lines);
         model.choose("continue");
+        model.closeInteraction();
         expect(model.state.progress[6]).toEqual(revisiting);
         expect(model.state.progress[6].phantom!.freed).toEqual(committed.phantom!.freed);
       }
@@ -275,4 +283,59 @@ describe("Phantom settlement liberation order through actual interactions", () =
     expect(model.state.progress[6].holodisk).toBe(false);
     expect(model.state.progress[6].questComplete).toBe(false);
   });
+});
+
+it("reopens a finished settlement with its story option and read topics checked", () => {
+  let model = launch();
+  const id = PHANTOM_DESTINATIONS[0];
+  for (const guard of [...model.state.flight!.phantom!.blockades[id]!]) {
+    defeat(model, guard);
+  }
+  /** Opens the settlement's card, as the conversation card shows it. */
+  const open = () => {
+    model.interact();
+    const panel = model.state.dialogue!;
+    const context = { galaxy: 6, progress: model.state.progress[6] };
+    const run = new InteractionConversation();
+    run.show(
+      interactionCopy(context, panel),
+      panel,
+      false,
+      conversationRead(context, panel.context),
+    );
+    const checks = [
+      run.completedTopicExit,
+      ...run.topics.map((topic) => run.completedTopic(topic.id)),
+    ];
+    return { checks, run };
+  };
+  travel(model, ensureDestination(CONTENT, id, model.state.flight!));
+
+  // Leaving before the story option is read keeps the topic's check alone.
+  const { checks, run } = open();
+  expect(checks).toEqual([false, false, false]);
+  run.topicAction("blurb-neighbors")();
+  run.advance();
+  const read = run.takeReadTopics()!;
+  expect(read.topics).toEqual(["blurb-neighbors"]);
+  expect(run.takeReadTopics()).toBeUndefined();
+  model.keepRead(read.context, { topics: read.topics });
+  model.closeInteraction();
+  expect(open().checks).toEqual([false, true, false]);
+
+  model.converse("continue");
+  expect(model.state.dialogue?.finished).toBeDefined();
+  model.closeInteraction();
+  const again = open();
+  expect(again.checks).toEqual([true, true, false]);
+  expect([again.run.routeTopicExit, again.run.canFinish]).toEqual([false, true]);
+  model.closeInteraction();
+
+  model = reload(model);
+  travel(model, ensureDestination(CONTENT, id, model.state.flight!));
+  expect(open().checks).toEqual([true, true, false]);
+  model.closeInteraction();
+  // A save from before the record still proves the story option read.
+  delete model.state.progress[6].conversations;
+  expect(open().checks).toEqual([true, false, false]);
 });

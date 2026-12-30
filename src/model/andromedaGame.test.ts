@@ -85,7 +85,7 @@ function continueStationTalk(model: GameModel, station: string, context: string)
   expect(panel?.presentation?.category).toBe("story");
   expect(panel?.choices.map(({ id }) => id)).toEqual(["continue"]);
   model.chooseStationTalk(panel!, "continue");
-  expect(model.stationTalk?.panel).toMatchObject({ choices: [], context, finished: { read: [] } });
+  expect(model.stationTalk?.panel).toMatchObject({ choices: [], context, finished: {} });
   model.undock();
 }
 

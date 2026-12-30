@@ -389,8 +389,14 @@ own flow:
   optional. In a Talk tab it returns to the station's welcome. Ada can also leave
   with X, another service tab or Undock.
 
+Every conversation with a topic list keeps its checkmarks when Ada leaves it, in
+space or at a station, across flights and Continue; Restart clears them. Opening a
+finished conversation again shows its topic list with the story option checked and
+the button that closes it. A named action it still offers, such as changing the
+practice course, stays available after the story option's pages.
+
 At a station with services, the Talk tab keeps the last finished story
-conversation, with its checkmarks, until a newer one is due there. It stays across
+conversation until a newer one is due there. It stays across
 undocking, flights and Continue; Restart clears it. While nothing in it is due, it
 does not take focus on docking, tint the tab or offer Talk in flight. A standalone
 conversation in space ends when Ada closes it.
@@ -574,12 +580,10 @@ of that route. Once the story option is checked it turns neutral, and the button
 that closes the conversation takes the tint. Optional topics stay neutral, and Undock keeps the primary style. A conversation that completes a quest
 step whose reward the same place can give carries straight into the reward
 handover; Ada never needs a second conversation there to collect it. Close and
-Skip reach that outcome too. A checkmark identifies a thread read to its end
-during this visit. Backing out partway leaves it unchecked. Checked threads remain
-selectable. Checkmarks persist across page turns and station screens. They reset
-on undock, except in a finished story conversation the Talk tab keeps ([Returning
-to the topic list](#returning-to-the-topic-list)), and when Ada closes a
-standalone conversation. X is the Close control. Skip reaches the existing outcome
+Skip reach that outcome too. A checkmark identifies a thread read to its end.
+Backing out partway leaves it unchecked. Checked threads remain selectable, and
+checkmarks stay when Ada leaves ([Returning to the topic
+list](#returning-to-the-topic-list)). X is the Close control. Skip reaches the existing outcome
 once when no material choice remains pending. The card's outer edges stay inside
 the actual game viewport intersected with device-safe insets, including on wide
 phones. Backgrounds and dimming may bleed beyond it. Normal Dock opens the Station

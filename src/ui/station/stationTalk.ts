@@ -4,6 +4,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 
 import { CONTENT } from "../../data/content.ts";
 import {
+  conversationRead,
   type DialogueState,
   type InteractionContext,
   InteractionConversation,
@@ -26,8 +27,8 @@ export interface StationTalkVisit {
   readonly choose: (panel: DialogueState, id: string) => void;
   /** Closes the conversation with Done, which may leave another one due. */
   readonly close?: () => void;
-  /** Keeps the ids of the topics read in a finished conversation. */
-  readonly readTopics: (panel: DialogueState, read: readonly string[]) => void;
+  /** Keeps the ids of the topics read in a conversation. */
+  readonly readTopics: (context: string, topics: readonly string[]) => void;
 }
 
 /**
@@ -81,7 +82,12 @@ export function createStationTalk(
     }
     panel = visit.panel;
     if (panel) {
-      state.show(interactionCopy(visit.context, panel), panel, visit.continues);
+      state.show(
+        interactionCopy(visit.context, panel),
+        panel,
+        visit.continues,
+        conversationRead(visit.context, panel.context),
+      );
     } else {
       state.hide();
       clearActions();
@@ -107,9 +113,9 @@ export function createStationTalk(
         return;
       }
     }
-    const read = state.readTopics;
-    if (visit.panel?.finished && read.length > visit.panel.finished.read.length) {
-      visit.readTopics(visit.panel, read);
+    const read = state.takeReadTopics();
+    if (read) {
+      visit.readTopics(read.context, read.topics);
     }
     clearActions();
     // The choices, on the panel's choice stack, and the page's Previous and Next.

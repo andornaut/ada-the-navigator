@@ -612,10 +612,13 @@ export function buildScene(scene: UiContext): void {
         }
       }
     });
+  const readTopics = (context: string, topics: readonly string[]) =>
+    apply(() => scene.model.keepRead(context, { topics }), { preserveInput: true });
   const interaction = createInteractionCard(scene.controls.overlay, {
     choose: (id) => apply(() => scene.model.converse(id)),
     close: () => apply(() => scene.model.closeInteraction()),
     nextStep: () => scene.model.nextStep,
+    readTopics,
     reducedMotion: () => scene.controls.reducedMotion(),
     skip: finishConversation,
   });
@@ -794,8 +797,7 @@ export function buildScene(scene: UiContext): void {
             },
             continues: visit.panel !== null && scene.model.dialogueContinues(visit.panel),
             nextStep: scene.model.nextStep,
-            readTopics: (panel, read) =>
-              apply(() => scene.model.readStationTopics(panel, read), { preserveInput: true }),
+            readTopics,
           }
         : null;
     },

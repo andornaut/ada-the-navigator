@@ -57,5 +57,5 @@ export function topicConversationVisits(): TopicConversationVisit[] {
 /** Test support: `panel` as the game reopens it once its outcome is committed. */
 export function finishedPanel(context: InteractionContext, panel: DialogueState): DialogueState {
   const copy = finishedConversation([interactionCopy(context, panel)]);
-  return { ...panel, choices: [], finished: { copy, read: [] } };
+  return { ...panel, choices: [], finished: { copy } };
 }

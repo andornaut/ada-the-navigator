@@ -11,7 +11,11 @@ import {
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { topicConversationVisits } from "../testing/topicConversations.ts";
-import { InteractionConversation, interactionCopy } from "./conversations/interaction/index.ts";
+import {
+  conversationRead,
+  InteractionConversation,
+  interactionCopy,
+} from "./conversations/interaction/index.ts";
 import { GameModel } from "./game/index.ts";
 
 /** Reads the model's open card as the conversation card does, page by page. */
@@ -21,7 +25,12 @@ function reader(model: GameModel) {
     const { dialogue, flight, progress, selectedGalaxy } = model.state;
     if (dialogue?.text) {
       const context = { galaxy: flight!.galaxy, progress: progress[selectedGalaxy] };
-      run.show(interactionCopy(context, dialogue), dialogue, model.dialogueContinues(dialogue));
+      run.show(
+        interactionCopy(context, dialogue),
+        dialogue,
+        model.dialogueContinues(dialogue),
+        conversationRead(context, dialogue.context),
+      );
     } else if (!dialogue) {
       run.hide();
     }
@@ -214,9 +223,9 @@ it("keeps a finished Talk and its checkmarks at its station until Restart", () =
   Object.assign(model.state.progress[2], { holodisk: true, questComplete: true });
   model.interact();
   const kept = model.stationTalk!.panel!;
-  expect(kept).toMatchObject({ choices: [], context: "hub", finished: { read: [] } });
+  expect(kept).toMatchObject({ choices: [], context: "hub", finished: {} });
   model.chooseStationTalk(kept, "continue");
-  model.readStationTopics(kept, ["ore-for-shields"]);
+  model.keepRead(kept.context, { topics: ["ore-for-shields"] });
   expect(model.stationTalk?.panel).toBe(kept);
   model.undock();
 
@@ -224,20 +233,54 @@ it("keeps a finished Talk and its checkmarks at its station until Restart", () =
   const resumed = relaunch(CONTENT, saved);
   resumed.interact();
   expect(resumed.stationTalk?.panel).toEqual(kept);
+  expect(resumed.state.progress[2].conversations).toMatchObject({
+    hub: { topics: ["ore-for-shields"] },
+  });
   const progress = { ...saved.progress[2] };
   delete progress.talks;
   expect(restoreSave({ ...saved, progress: { ...saved.progress, 2: progress } })).not.toBeNull();
   for (const talk of [
     { context: "miner", read: [] },
     { context: "hub", read: [1] },
-    { context: "hub" },
   ]) {
     const talks = { [hub.id]: talk };
     const bad = { ...saved.progress, 2: { ...progress, talks } };
     expect(restoreSave({ ...saved, progress: bad } as unknown)).toBeNull();
   }
 
+  // An earlier save keeps the read topics with the talk.
+  const earlier = { ...progress };
+  delete earlier.conversations;
+  const old = { ...earlier, talks: { [hub.id]: { context: "hub", read: ["ore-for-shields"] } } };
+  const moved = restoreSave({ ...saved, progress: { ...saved.progress, 2: old } } as unknown)!;
+  expect(moved.progress[2]).toMatchObject({
+    conversations: { hub: { topics: ["ore-for-shields"] } },
+    talks: { [hub.id]: { context: "hub" } },
+  });
+
   resumed.backToTitle();
   resumed.restart();
   expect(resumed.state.progress[2].talks).toBeUndefined();
+  expect(resumed.state.progress[2].conversations).toBeUndefined();
+});
+
+it("checks Marlo's call for help under its later context, and Loom's list beside its choice", () => {
+  const marlo = launch(3);
+  const progress = marlo.state.progress[3];
+  marlo.keepRead("whale", { story: true });
+  expect(conversationRead({ galaxy: 3, progress }, "trapped")).toEqual({ story: true, topics: [] });
+
+  const loom = launch(4);
+  const { flight } = loom.state;
+  Object.assign(loom.state.progress[4].needle!, { approach: "show", briefed: true, met: true });
+  const { x, y } =
+    flight!.objects.find(({ id }) => id === "elderLoom") ?? flight!.world.notables.elderLoom!;
+  Object.assign(flight!.player, { x, y });
+  loom.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+  loom.interact();
+  expect(loom.state.dialogue).toMatchObject({
+    choices: [{ id: "continue" }, { id: "changeApproach" }],
+    context: "needle.practice",
+  });
+  expect(reader(loom).run.completedTopicExit).toBe(true);
 });

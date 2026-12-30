@@ -1163,7 +1163,16 @@ function stationTalks(layout: LayoutContext, galaxy: GalaxyNumber, value: unknow
         namesSavedStation(layout, ECONOMY, galaxy, id) &&
         isRecord(talk) &&
         STATION_TALK_CONTEXTS[galaxy]?.includes(String(talk.context)) === true &&
-        strings(talk.read),
+        (talk.read === undefined || strings(talk.read)),
+    )
+  );
+}
+function conversationReads(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Object.values(value).every(
+      (read) =>
+        isRecord(read) && (read.story === undefined || read.story === true) && strings(read.topics),
     )
   );
 }
@@ -1695,6 +1704,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !donations(id as GalaxyNumber, p.donated) ||
     !greetingCounts(layout, id as GalaxyNumber, p.greetings) ||
     (p.talks !== undefined && !stationTalks(layout, id as GalaxyNumber, p.talks)) ||
+    (p.conversations !== undefined && !conversationReads(p.conversations)) ||
     (p.archieGreetings !== undefined &&
       (id !== 6 || !Number.isSafeInteger(p.archieGreetings) || Number(p.archieGreetings) < 1)) ||
     (p.lastCompletedStationJob !== undefined &&
@@ -2261,9 +2271,26 @@ function keepMicaReady(content: GameContent, { flight, progress }: GameSave): vo
   }
 }
 
+/** Earlier saves keep a station talk's read topics with the talk. */
+function moveTalkReads({ progress }: GameSave): void {
+  for (const id of GALAXY_NUMBERS) {
+    const { talks } = progress[id];
+    for (const talk of Object.values(talks ?? {}) as { context: string; read?: string[] }[]) {
+      if (talk.read) {
+        progress[id].conversations = {
+          [talk.context]: { topics: talk.read },
+          ...progress[id].conversations,
+        };
+        delete talk.read;
+      }
+    }
+  }
+}
+
 /** Lowers values above tuning limits and converts superseded flight values, after validation. */
 function normalizeRestored(content: GameContent, restored: GameSave): void {
   keepMicaReady(content, restored);
+  moveTalkReads(restored);
   // A value above a limit that tuning sets is lowered to it, so a tuning change keeps the save.
   restored.economy.ammo = clampAmmo(ECONOMY, restored.economy.ammo);
   const creditLimit = ECONOMY.shieldRecharge.capacityPerOre;

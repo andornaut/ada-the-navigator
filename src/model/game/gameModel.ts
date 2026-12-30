@@ -179,6 +179,8 @@ import {
   speakerName,
 } from "../conversations/flight/index.ts";
 import {
+  conversationKey,
+  conversationRead,
   finishedConversation,
   hasTopicList,
   interactionCopy,
@@ -390,6 +392,7 @@ import {
 import { payoutDialogue, RESCUE_LEAD_CONTEXT, savedPayoutText } from "../taskDialogue.ts";
 import type {
   Aboard,
+  ConversationRead,
   CourierApproach,
   DialogueState,
   FlightEvent,
@@ -4185,7 +4188,7 @@ export class GameModel {
       const panel = context === undefined ? null : this.stationTalkPanel(context, flight);
       this.stationTalkVisit = panel && {
         flight,
-        panel: kept ? this.finishedStationTalk(kept.read, flight, panel) : panel,
+        panel: kept ? this.finishedStationTalk(flight, panel) : panel,
         stationId: docked,
       };
     }
@@ -4295,11 +4298,7 @@ export class GameModel {
   }
 
   /** A kept Talk conversation, rebuilt from its opening panel and the panels that follow it. */
-  private finishedStationTalk(
-    read: readonly string[],
-    flight: FlightState,
-    root: DialogueState,
-  ): DialogueState {
+  private finishedStationTalk(flight: FlightState, root: DialogueState): DialogueState {
     const context = { galaxy: flight.galaxy, progress: this.current };
     const copies: [InteractionCopy, ...InteractionCopy[]] = [interactionCopy(context, root)];
     let next = this.chapter.dialogue[root.context]?.then;
@@ -4310,18 +4309,18 @@ export class GameModel {
       }
       next = this.chapter.dialogue[next]?.then;
     }
-    return { ...root, choices: [], finished: { copy: finishedConversation(copies), read } };
+    return { ...root, choices: [], finished: { copy: finishedConversation(copies) } };
   }
 
   /** The docked station's Talk tab keeps the story conversation Ada finished there. */
   private keepStationTalk(context: string): void {
     const { docked, flight } = this.state;
     if (docked && flight) {
-      this.current.talks = { ...this.current.talks, [docked]: { context, read: [] } };
+      this.current.talks = { ...this.current.talks, [docked]: { context } };
       const panel = this.stationTalkPanel(context, flight);
       this.stationTalkVisit = panel && {
         flight,
-        panel: this.finishedStationTalk([], flight, panel),
+        panel: this.finishedStationTalk(flight, panel),
         stationId: docked,
       };
     }
@@ -4332,14 +4331,34 @@ export class GameModel {
     this.stationTalkVisit = null;
   }
 
-  /** Records the topics read in the kept Talk conversation, whose checkmarks are saved. */
-  readStationTopics(panel: DialogueState, read: readonly string[]): void {
-    const { docked } = this.state;
-    if (docked && panel.finished && this.stationTalk?.panel === panel) {
-      panel.finished.read = read;
-      this.current.talks = {
-        ...this.current.talks,
-        [docked]: { context: panel.context, read },
+  /** Keeps what Ada has read of a conversation, whose checkmarks are saved. */
+  keepRead(context: string, read: Partial<ConversationRead>): void {
+    const key = conversationKey(context);
+    this.current.conversations = {
+      ...this.current.conversations,
+      [key]: { topics: [], ...this.current.conversations?.[key], ...read },
+    };
+  }
+
+  /** Opens a conversation Ada has finished at its checked topic list, unless it offers a choice. */
+  private showFinished(flight: FlightState): void {
+    const panel = this.state.dialogue;
+    const context = { galaxy: flight.galaxy, progress: this.current };
+    if (
+      !panel ||
+      panel.finished ||
+      panel.choices.length !== 1 ||
+      panel.choices[0]!.id !== "continue" ||
+      !conversationRead(context, panel.context)?.story
+    ) {
+      return;
+    }
+    const copy = interactionCopy(context, panel);
+    if (hasTopicList(copy)) {
+      this.state.dialogue = {
+        ...panel,
+        choices: [],
+        finished: { copy: finishedConversation([copy]) },
       };
     }
   }
@@ -6784,6 +6803,7 @@ export class GameModel {
       case "place":
         this.withTaskGuidance(flight, { object: offer.id }, () => {
           this.usePlace(flight, offer.id, offer.action);
+          this.showFinished(flight);
         });
         return;
       case "rescueLead":
@@ -8401,11 +8421,14 @@ export class GameModel {
   /** Reopens the thread's conversation at its topic list, with the outcome committed. */
   private finishThread(memory?: InteractionLine): void {
     const { thread } = this;
+    if (thread) {
+      this.keepRead(thread.root.context, { story: true });
+    }
     if (thread && this.state.mode === "space") {
       this.state.dialogue = {
         ...thread.root,
         choices: [],
-        finished: { copy: finishedConversation(thread.copies, memory), read: [] },
+        finished: { copy: finishedConversation(thread.copies, memory) },
       };
     }
     this.thread = null;

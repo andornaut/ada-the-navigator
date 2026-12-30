@@ -25,6 +25,7 @@ import type { DialogueCategory } from "../../data/taskCategories.ts";
 import { COLOURS, UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import {
   activityOfferName,
+  conversationRead,
   type DialogueState,
   type InteractionContext,
   InteractionConversation,
@@ -595,6 +596,8 @@ export function createInteractionCard(
     close(): void;
     /** The label that leaves a finished story conversation, else Done. */
     nextStep?(): string | undefined;
+    /** Keeps the ids of the topics read in a conversation. */
+    readTopics?(context: string, topics: readonly string[]): void;
     reducedMotion(): boolean;
     skip(): void;
   },
@@ -698,6 +701,10 @@ export function createInteractionCard(
     null;
   const draw = (reveal = false): void => {
     state.commitEnd(() => options.choose("continue"));
+    const read = state.takeReadTopics();
+    if (read) {
+      options.readTopics?.(read.context, read.topics);
+    }
     const nextActions: typeof actions = [];
     const choices: HTMLButtonElement[] = [];
     // The page's Previous and Next, on the panel's stable buttons.
@@ -927,7 +934,12 @@ export function createInteractionCard(
       context = nextContext;
       presentation = panel.presentation;
       if (!state.shows(panel)) {
-        state.show(interactionCopy(context, panel), panel, continues);
+        state.show(
+          interactionCopy(context, panel),
+          panel,
+          continues,
+          conversationRead(context, panel.context),
+        );
       }
       const next = JSON.stringify(panel);
       if (signature !== next) {
