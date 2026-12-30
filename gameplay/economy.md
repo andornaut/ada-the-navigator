@@ -135,12 +135,12 @@ ends go up by 2 with each later galaxy.
 
 | Galaxy    | Discovery cache payout |
 | --------- | ---------------------: |
-| Sunflower |                  20–30 |
-| Whirlpool |                  22–32 |
-| Needle    |                  24–34 |
-| Andromeda |                  26–36 |
-| Cartwheel |                  28–38 |
-| Phantom   |                  30–40 |
+| Sunflower |                  10–15 |
+| Whirlpool |                  12–17 |
+| Needle    |                  14–19 |
+| Andromeda |                  16–21 |
+| Cartwheel |                  18–23 |
+| Phantom   |                  20–25 |
 
 Discovery caches are rare. The table gives their frequency.
 
