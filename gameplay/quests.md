@@ -1510,7 +1510,7 @@ rules.
 | Cartographer        | Collect 50 saleable charts across all galaxies.               |
 | Astra's Atlas       | Chart every landmark in all six galaxies.                     |
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
-| Six Full Circles    | Reach 100% mapped in all six galaxies.                        |
+| Completionist       | Reach 100% mapped in all six galaxies.                        |
 | Port of Call        | Dock at 20 different stations.                                |
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
@@ -1596,7 +1596,7 @@ sale, survey withdrawal or galaxy reset. Backfill from existing unsold
 charts and any authoritative record of earlier saleable chart acquisition.
 A survey completion alone does not count.
 
-Full Circle and Six Full Circles use the local Map’s “% mapped” measure.
+Full Circle and Completionist use the local Map’s “% mapped” measure.
 It counts the explored area within the 25,000-world-unit charting circle
 around each galaxy’s center. Exactly 100% is required in each qualifying
 galaxy. Scanning landmarks counts toward Cartographer and Astra’s Atlas
@@ -1604,7 +1604,7 @@ instead.
 
 Full Circle shows the highest mapped percentage Ada has reached in a single
 galaxy map. Separate campaign maps do not add their percentages together.
-Six Full Circles counts how many galaxies have reached 100%, out of six. Record each
+Completionist counts how many galaxies have reached 100%, out of six. Record each
 qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
 galaxy resets.
@@ -1681,7 +1681,7 @@ Preserve urgent dialogue priority.
 | Cartographer        | Fifty charts collected. That's a lot of exploring.                         |
 | Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
-| Six Full Circles    | Six maps filled in. I think that calls for six treats, Penny.              |
+| Completionist       | Six maps filled in. I think that calls for six treats, Penny.              |
 | Port of Call        | Twenty stations. Penny’s already picked her favorite welcome mat.          |
 | Helping Hand        | That's your first station job finished.                                    |
 | Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
@@ -1723,15 +1723,16 @@ counts once however often Restart lets Ada repeat it.
 
 Astra's Atlas needs the landmark totals of the current game's layouts, also after
 a galaxy reset and for galaxies not entered yet. Before a game's first
-flight draws its layouts, a galaxy counts the most landmarks one can hold. A landmark counts by its id, and only while the current layout has that id.
-An unlocked achievement stays unlocked when a total changes.
+flight draws its layouts, a galaxy counts the most landmarks one can hold. A
+landmark counts by its id, and only while the current layout has that id. An
+unlocked achievement stays unlocked when a total changes.
 
 | Name               | Counts                                                   |
 | ------------------ | -------------------------------------------------------- |
 | Cartographer       | Distinct saleable charts ever acquired, of 50            |
 | Astra's Atlas      | Landmarks ever charted across all six galaxies           |
 | Full Circle        | Highest percentage mapped in any galaxy, of 100          |
-| Six Full Circles   | Galaxies ever 100% mapped, of 6                          |
+| Completionist      | Galaxies ever 100% mapped, of 6                          |
 | Port of Call       | Distinct stations Ada has docked at, of 20               |
 | Reliable Hand      | Lifetime completed station jobs, of 10                   |
 | Back for More      | Distinct completed repeatable activities, of 3           |
