@@ -41,6 +41,19 @@ export const ENEMY_STEERING = {
 } as const;
 
 /**
+ * The ring a swarm flies around Ada (gameplay/ships.md "Swarm ring"). Ships within `joinDistance`
+ * world units of her share it. It turns at `turnRadiansPerSecond`, and a ship closes on its place
+ * at `closingPerSecond` of the angle left. One inside its range that Ada flies at moves aside by
+ * `slip` times her speed toward it.
+ */
+export const ENEMY_SWARM_RING = {
+  closingPerSecond: 2,
+  joinDistance: 300,
+  slip: 1.5,
+  turnRadiansPerSecond: 0.9,
+} as const;
+
+/**
  * Fixed forward hull guns fire only along the hull facing, and only while the aim point is within
  * `arcRadians` either side of it. While the ship fights Ada its hull keeps its nose on her,
  * turning with its aimTurnSeconds, and its requested speed is capped by direction: full speed

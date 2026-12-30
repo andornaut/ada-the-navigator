@@ -109,7 +109,7 @@ export type HardpointDefinition = HardpointBase &
 export type Behaviour =
   /** Closes to its preferred range, then holds there, strafing sideways and firing. */
   | { kind: "chase" }
-  /** Holds its range with erratic wobble and peer separation, so a pack rings Ada. */
+  /** Holds its range with erratic wobble, a pack evenly spaced on a turning ring around Ada. */
   | { kind: "swarm" }
   /**
    * Rushes to the near edge of its range and fires; after `burstVolleys` volleys or a hit it pulls
