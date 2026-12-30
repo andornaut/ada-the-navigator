@@ -56,6 +56,7 @@ import {
   hullOffset,
   type SpaceObject,
 } from "../model/index.ts";
+import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { familyArt } from "./sceneAssets.ts";
 import {
@@ -596,17 +597,28 @@ export function drawEffect(
 
 /** The model's enemy Phaser and enemy-only weapon state for this frame, in ms. */
 export function enemyWeaponsView(flight: FlightState): EnemyWeaponsView {
+  const world = flightWorldContext(flight);
   const tells = (kind: EnemyBeam["kind"]) =>
     activeEnemyBeams(flight)
       .filter((beam) => beam.kind === kind)
-      .map((beam) => ({
-        ageMs: beam.age * 1000,
-        ...(beam.drawn ? { beam: beam.drawn } : {}),
-        end: beam.end,
-        ...(beam.impact ? { impact: beam.impact, impactAgeMs: (beam.impactAge ?? 0) * 1000 } : {}),
-        muzzle: beam.muzzle,
-        stopped: beam.stopped,
-      }));
+      .map((beam) => {
+        // The whole line draws in the world image nearest Ada, also as she crosses the seam.
+        const image = worldPoint(world, flight.player, beam.muzzle);
+        const near = (point: Vec): Vec => ({
+          x: point.x + image.x - beam.muzzle.x,
+          y: point.y + image.y - beam.muzzle.y,
+        });
+        return {
+          ageMs: beam.age * 1000,
+          ...(beam.drawn ? { beam: { from: near(beam.drawn.from), to: near(beam.drawn.to) } } : {}),
+          end: near(beam.end),
+          ...(beam.impact
+            ? { impact: near(beam.impact), impactAgeMs: (beam.impactAge ?? 0) * 1000 }
+            : {}),
+          muzzle: image,
+          stopped: beam.stopped,
+        };
+      });
   return {
     lances: tells("lance"),
     mines: flight.mines.map((laid) => ({

@@ -93,9 +93,9 @@ function firingMuzzle(content: GameContent, flight: FlightState, beam: EnemyBeam
 const endsAt = (kind: EnemyBeam["kind"]) => BEAM_TIMING[kind].fires + BEAM_TIMING[kind].shows;
 
 /**
- * Carries a Phaser's aim line, then its beam, on its weapon's current muzzle at the locked
- * heading. The beam hits Ada once, when she first touches the line while it shows. A ship that can
- * no longer fire ends either.
+ * Carries a Phaser's aim line on its weapon's current muzzle at the locked heading, then holds its
+ * beam in the world where it fired. The beam hits Ada once, when she first touches the line while
+ * it shows. A ship that can no longer fire ends either.
  */
 function stepEnemyPhaser(
   contact: EnemyBeamContact,
@@ -111,8 +111,10 @@ function stepEnemyPhaser(
     beam.drawn = null;
     return;
   }
-  beam.muzzle = muzzle;
-  beam.end = beamPoint(muzzle, beam.direction, beam.range);
+  if (!beam.fired) {
+    beam.muzzle = muzzle;
+    beam.end = beamPoint(muzzle, beam.direction, beam.range);
+  }
   if (beam.age < BEAM_TIMING.phaser.fires) {
     return;
   }
@@ -125,8 +127,8 @@ function stepEnemyPhaser(
     return;
   }
   const strike = outlineBeamStrike(
-    { halfWidth: BEAM.halfWidth, heading: beam.direction, origin: muzzle, range: beam.range },
-    worldPoint(flightWorldContext(flight), muzzle, flight.player),
+    { halfWidth: BEAM.halfWidth, heading: beam.direction, origin: beam.muzzle, range: beam.range },
+    worldPoint(flightWorldContext(flight), beam.muzzle, flight.player),
     shipBody(flight.facing),
   );
   if (!strike) {
