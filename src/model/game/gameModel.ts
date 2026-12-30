@@ -3304,6 +3304,11 @@ export class GameModel {
     }
   }
 
+  /** The ore the hub still needs for its last story goal; Ada keeps the rest. */
+  private get hubOreNeed(): number {
+    return Math.max(0, this.content.tuning.miningMilestones[2] - this.current.deposited);
+  }
+
   private availablePlaceAction(id: string): UseAction | undefined {
     const context = this.chapterContext();
     return context && this.placeAction(context, id);
@@ -3330,7 +3335,7 @@ export class GameModel {
       const shipment = contract?.id === "miningContract" ? contract.shipmentOre : undefined;
       const deposit =
         shipment === undefined
-          ? flight.cargo > 0 && !chapterComplete(progress)
+          ? flight.cargo > 0 && this.hubOreNeed > 0 && !chapterComplete(progress)
           : flight.cargo >= shipment;
       if (deposit) {
         return "deposit";
@@ -6873,8 +6878,9 @@ export class GameModel {
           }
           return;
         }
-        p.deposited += f.cargo;
-        f.cargo = 0;
+        const given = Math.min(f.cargo, this.hubOreNeed);
+        p.deposited += given;
+        f.cargo -= given;
         const [a, b, c] = this.content.tuning.miningMilestones;
         if (p.stage === 1 && p.deposited >= a) {
           p.stage = 2;
