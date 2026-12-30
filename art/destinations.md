@@ -98,6 +98,7 @@ disc and in the callout. The disc faces are in
 | Deliver       | The destination a carried item is bound for                           | `use-deliver-rest.svg` | Deliver: parcel and arrow  |
 | Tow attach    | A stranded craft in range, the callout above the craft                | `use-tow-rest.svg`     | Tow: hook and eye          |
 | Salvage       | A salvage site                                                        | `use-salvage-rest.svg` | Salvage: magnet            |
+| Light         | The next dark [lane lamp](andromeda.md#lane-lamps)                    | `use-light-rest.svg`   | Light: light bulb          |
 | Scan          | A landmark                                                            | `use-scan-rest.svg`    | Use: ring and dot          |
 | Use           | Reopen, repeat guidance and Astra's hint at a point of interest       | `use-use-rest.svg`     | Use: ring and dot          |
 | Quest details | The quest-linked object Use opens details for, when no action applies | `use-use-rest.svg`     | Use: ring and dot          |
