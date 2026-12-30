@@ -1108,16 +1108,18 @@ Every ore field, and the miner's and the visitors' holding points, have extra as
 scenery, so that they look crowded. Nothing hits them, and they hold no ore. They are no target for
 Ada or anyone else, and no marker names them.
 
-| Layer      |    Rocks | Look                                                                                                |
-| ---------- | -------: | --------------------------------------------------------------------------------------------------- |
-| Background | 12 to 18 | Behind every play object, muted like the backdrop rocks, so that they never pass for rocks to shoot |
-| Foreground |   3 to 5 | In front of the play objects, near the edge of the field, blurred or see-through                    |
+| Layer      |    Rocks | Look                                                                                                                    |
+| ---------- | -------: | ----------------------------------------------------------------------------------------------------------------------- |
+| Background | 12 to 18 | Solid, behind every play object, in the muted colours of the backdrop rocks, so that they never pass for rocks to shoot |
+| Foreground |   3 to 5 | Solid, in front of the play objects, only in the outer ring of the field and no larger than a medium asteroid           |
 
-| Value                                                     | Setting                             |
-| --------------------------------------------------------- | ----------------------------------- |
-| Radius around the centre of the field or holding point    | 600 world units                     |
-| Foreground opacity                                        | At most 50%                         |
-| Foreground opacity near Ada, an enemy, a shot or a pickup | At most 15%, within 150 world units |
+| Value                                                  | Setting                |
+| ------------------------------------------------------ | ---------------------- |
+| Radius around the centre of the field or holding point | 600 world units        |
+| Outer ring for foreground rocks, from the centre       | 500 to 600 world units |
+
+No dressing rock is see-through, blurred or fades. A foreground rock keeps clear of the field's own rocks,
+story ships and markers, so it covers a passing ship only for a moment.
 
 They keep their seeded places from flight to flight and stay when a field is mined out.
 

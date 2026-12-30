@@ -1169,7 +1169,7 @@ An ore field is a seeded cluster of ordinary rocks placed like stations, with
 the values below. Its rocks are ordinary medium and large asteroids with
 ordinary asteroid HP. Every ore-field rock is a crystal rock: when destroyed it
 skips the ammo roll, gives at least one ore, and then doubles its ore
-([Economy](economy.md#earning-stardust)). Large crystals on every rock and a faint purple dust
+([Economy](economy.md#earning-stardust)). Large crystals on every rock and solid specks of dim purple dust
 around them set a field apart from other rocks at first sight; the dust never looks like a
 pickup. A field
 holds only its own rocks: chunk generation keeps other asteroids out of the
