@@ -791,7 +791,7 @@ Optional topics:
 - Lost pilot: "The beacon went dark, and I lost my way. Then the drones came."
 - Ada: "They're gone now. Are you all right?"
 - Lost pilot: "I am now. But all the lamps went out. I can't see the way home."
-- Astra: "They aren't broken, just dark. Fly close to one, Ada, and my light can wake it."
+- Astra: "They aren't broken, just dark. Get close to one, Ada, and you can light it."
 - Ada: "Then we'll light the whole way. Follow the lamps!"
 
 ### Andromeda copy anchor: second lost ship: PARTY Lost pilot
@@ -808,6 +808,7 @@ Both pilots use the unnamed settler portrait. In-flight lines around the search:
 
 - Astra, after Pip owns up: "I can hear a ship calling for help. I've marked it on
   the map."
+- Astra, as each dark lamp comes on screen: [Lighting the lamps](#lighting-the-lamps).
 - Astra, at the first lamp Ada lights, once per save: "It's lit! Drones stay out of the light. You're
   safe in it if you don't shoot."
 - Lost pilot, at the first lane's last lamp: "I can see home! Thank you!"
@@ -816,6 +817,17 @@ Both pilots use the unnamed settler portrait. In-flight lines around the search:
   map. Something big is out there with it."
 - Pip, after the second ship's thanks: "You got them both home! Meet me at the settlement. The
   spare beacon parts are there."
+
+#### Lighting the lamps
+
+The action's name, and its accessible name, is "Light". Astra's line as the next dark lamp comes on screen:
+
+| Lamp                                     | Line                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| The first in each lane                   | "There's a lamp! Fly closer, then press {useIcon} to light it."          |
+| The middle one, while its swarm is there | "Drones by the lamp! Light it, and they'll have to back off."            |
+| The last in each lane                    | "That's the last lamp. Light it, and they're home!"                      |
+| Any other, in turn                       | "Here's the next one. Light it up!" / "Another dark one. Light it, Ada!" |
 
 ### Andromeda copy anchor: beacon repaired: PARTY Wick
 

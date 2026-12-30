@@ -1051,9 +1051,12 @@ Andromeda's own mechanic is lighting the way. The small lamps between the settle
 with the beacon, and a lost ship flies only from one lit lamp to the next. Each lost ship has a lane
 of dark lamps from its place to the nearest settlement or settlers' station.
 
-- **Lighting:** a lamp lights when Ada comes within the lighting distance below. There is no button.
+- **Lighting:** within Talk range of the next dark lamp, Use offers **Light** and shows a light bulb. One
+  press lights the lamp at once. Light is available in danger and comes before every other Use action.
   The lamps light in order, and the next dark one is the quest's destination on the map
-  ([Marker eligibility](quests.md#marker-eligibility)). A later lamp stays dark until its turn.
+  ([Marker eligibility](quests.md#marker-eligibility)). A later lamp offers nothing until its turn.
+- **Astra's prompt:** as the next dark lamp comes on screen, Astra tells Ada to
+  [light it](player-copy.md#lighting-the-lamps), once per lamp. Lighting it first drops the line.
 - **The lost ship:** it sets out when the first lamp lights, by the
   [friendly flight rules](ships.md#friendly-flight). It flies to the newest lit lamp and waits there. Ada
   never has to wait for it, and nothing can hurt it.
@@ -1081,7 +1084,6 @@ of dark lamps from its place to the nearest settlement or settlers' station.
 | Distance between lamps                 | About 1000 world units, more only where six fall short |
 | First lamp from the ship               | 250 world units                                        |
 | Bend, to each side in turn             | Up to 300 world units                                  |
-| Lighting distance                      | 150 world units                                        |
 | Radius of the light                    | 320 world units                                        |
 | Holding fire before protection returns | 3 seconds                                              |
 
@@ -2167,7 +2169,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   conversation card: Dock, Talk, Deliver, hand-offs and the other
   station, outpost and settlement actions, and Talk with friendly ships.
   Conversations with the attackers themselves (a captain or the flagship) and
-  story beats are exempt, except [story calls](#story-calls), which wait for danger to end. Tow attach, Scan and pickups stay available, because
+  story beats are exempt, except [story calls](#story-calls), which wait for danger to end. Tow attach, Scan, Light and pickups stay available, because
   they do not pause the fight. The [offer at a found
   rescue](quests.md#posted-leads) is refused like Talk. Back to title
   stays available. Ada must break contact before she stops to talk.

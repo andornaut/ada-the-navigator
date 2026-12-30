@@ -1221,7 +1221,7 @@ scanned point uses the Scan glyph and action for its
 for an eligible quest-linked object or a dialogue response at another
 eligible point. The Use disc
 and the in-world Use icon over the target always show the same action glyph
-(Deliver, Scan, Dock, Talk, Tow, or the generic Use ring and dot) and run the same
+(Deliver, Scan, Dock, Talk, Tow, Light, or the generic Use ring and dot) and run the same
 action; a quest icon never replaces the action glyph. Every Use target has an
 in-world Use icon; Tow attach shows the Tow glyph. When Use falls back to Quest
 details, the disc and the object's in-world icon show the generic Use glyph and
@@ -1457,7 +1457,7 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 | `questHammerDetail`     | Hammer blocks the way to the workshop. Beat it to bring the parts in.                |
 | `questCarrierDetail`    | A drone carrier holds an ore field. Beat it before Mica and the others fly in.       |
 | `questRegularsDetail`   | A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.        |
-| `questLampsDetail`      | Fly close to each dark lamp to light it. The lost ship follows the lamps home.       |
+| `questLampsDetail`      | Fly to each dark lamp and light it. The lost ship follows the lamps home.            |
 | `questHomeDetail`       | Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.         |
 | `questHomeUnlockDetail` | Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.  |
 
