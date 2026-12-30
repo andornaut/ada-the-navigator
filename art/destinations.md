@@ -96,7 +96,6 @@ disc and in the callout. The disc faces are in
 | Dock          | A station or the mining hub with nothing due                          | `use-dock-rest.svg`    | Dock: arch over a ship     |
 | Talk          | Outposts, settlements and story places                                | `use-talk-rest.svg`    | Talk: three dots           |
 | Deliver       | The destination a carried item is bound for                           | `use-deliver-rest.svg` | Deliver: parcel and arrow  |
-| Deposit       | A station or the mining hub while Ada carries ore                     | `use-deposit-rest.svg` | Deposit: arrow into hopper |
 | Tow attach    | A stranded craft in range, the callout above the craft                | `use-tow-rest.svg`     | Tow: hook and eye          |
 | Salvage       | A salvage site                                                        | `use-salvage-rest.svg` | Salvage: magnet            |
 | Scan          | A landmark                                                            | `use-scan-rest.svg`    | Use: ring and dot          |

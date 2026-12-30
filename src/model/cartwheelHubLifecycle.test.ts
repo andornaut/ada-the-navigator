@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { INTERACTION_COPY } from "../data/conversations.ts";
+import { HUB_ORE_LINES, INTERACTION_COPY } from "../data/conversations.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   activateCartwheelHubFixture,
+  giveHubOreFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -14,6 +15,7 @@ import { ensureDestination, routeBlocked } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
+import { fill } from "./shop.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -25,7 +27,7 @@ function launched() {
   return model;
 }
 
-it("admits the guarded Hub and resolves its hosted introduction before Deposit", () => {
+it("admits the guarded Hub and resolves its hosted introduction before taking ore", () => {
   const model = launched();
   const flight = model.state.flight!;
   expect(readRequiredRolePlan(flight, "hub")).not.toBeNull();
@@ -48,12 +50,12 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(flight.time).toBeGreaterThan(time);
   expect(model.state.dialogue).toBeNull();
   expect(model.state.docked).toBeNull();
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
   expect(model.state.progress[2]).toMatchObject(beforeTalk);
 
   const resumed = relaunch(CONTENT, model.save());
   expect(resumed.state).toEqual(model.state);
-  expect(resumed.contextAction).toBe("talk");
+  expect(resumed.contextAction).toBe("dock");
   const continuedFlight = resumed.state.flight!;
   continuedFlight.dangerFor = 1;
   resumed.interact();
@@ -84,7 +86,7 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(resumed.stationTalk?.panel).toBe(intro);
   expect(resumed.state.progress[2]).toMatchObject(beforeTalk);
   resumed.undock();
-  expect(resumed.contextAction).toBe("talk");
+  expect(resumed.contextAction).toBe("dock");
   expect(resumed.stationTalk).toBeNull();
   resumed.interact();
   expect(resumed.stationTalk?.panel).toEqual(intro);
@@ -93,8 +95,7 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   const docked = relaunch(CONTENT, resumed.save());
   expect(docked.state.docked).toBe("hub");
   expect(docked.stationTalk?.panel).toEqual(intro);
-  expect(docked.canDepositAtStation).toBe(false);
-  docked.depositAtStation();
+  docked.chooseStationTalk(intro, "giveOre");
   expect(docked.state.flight!.cargo).toBe(flight.cargo);
   docked.chooseStationTalk(intro, "continue");
   expect(docked.state.progress[2]).toMatchObject(beforeTalk);
@@ -105,40 +106,43 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(docked.stationTalk?.panel?.finished).toBeDefined();
   expect(docked.state.flight!.cargo).toBe(flight.cargo);
   expect(docked.state.docked).toBe("hub");
-  expect(docked.canDepositAtStation).toBe(true);
   const introduced = relaunch(CONTENT, docked.save());
-  expect(introduced.canDepositAtStation).toBe(true);
+  expect(introduced.stationTalk?.panel?.context).toBe("hubOre");
 
-  docked.depositAtStation();
+  // Done on the welcome opens Quartz's question about the ore in the same visit.
+  docked.closeStationTalk();
+  expect(docked.stationTalk?.panel).toMatchObject({
+    choices: [{ id: "giveOre", label: `Give ${flight.cargo} ore` }],
+    context: "hubOre",
+    text: HUB_ORE_LINES.carrying,
+  });
+  giveHubOreFixture(docked);
   expect(docked.state.docked).toBe("hub");
   expect(docked.state.flight!.cargo).toBe(0);
   expect(docked.state.progress[2]).toMatchObject({ deposited: flight.cargo, stage: 2 });
-  expect(docked.state.dialogue?.context).toBe("deposit");
+  expect(docked.state.dialogue).toBeNull();
+  expect(docked.stationTalk?.panel).toMatchObject({
+    choices: [],
+    text: fill(HUB_ORE_LINES.reached, { total: flight.cargo }),
+  });
   expect(docked.state.flight?.storyScene).toMatchObject({ id: "blocked", lineDue: true });
-  docked.depositAtStation();
   const afterDeposit = relaunch(CONTENT, docked.save());
   expect(afterDeposit.state.docked).toBe("hub");
   expect(afterDeposit.state.progress[2].deposited).toBe(flight.cargo);
-  expect(afterDeposit.canDepositAtStation).toBe(false);
-  expect(afterDeposit.state.dialogue?.context).toBe("deposit");
-  afterDeposit.choose("continue");
-  expect(afterDeposit.state.docked).toBe("hub");
+  expect(afterDeposit.stationTalk?.panel).toMatchObject({ choices: [], context: "hubOre" });
   expect(afterDeposit.shopGroups()).toBeDefined();
-  expect(introduced.stationTalk?.panel?.finished).toBeDefined();
   introduced.undock();
-  expect(introduced.contextAction).toBe("deposit");
+  expect(introduced.contextAction).toBe("dock");
   const introducedFlight = introduced.state.flight!;
   introducedFlight.cargo = flight.cargo - 1;
-  introduced.interact();
+  giveHubOreFixture(introduced);
   expect(introduced.state.progress[2]).toMatchObject({
     deposited: flight.cargo - 1,
     stage: 1,
   });
   expect(introducedFlight.storyScene).toBeUndefined();
-  introduced.choose("continue");
   introducedFlight.cargo = 1;
-  introduced.interact();
-  expect(introduced.state.dialogue?.context).toBe("deposit");
+  giveHubOreFixture(introduced);
   expect(introduced.state.progress[2]).toMatchObject({
     deposited: flight.cargo,
     introduced: true,
@@ -171,7 +175,7 @@ it("delivers a legitimately held job before starting the Hub introduction", () =
   expect(model.state.docked).toBeNull();
   expect(flight.cargo).toBe(3);
   model.choose("continue");
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
 });
 
 it("classifies direct ensureDestination after launch as a detached plan read, not activation", () => {

@@ -386,14 +386,10 @@ describe("galaxy two's holodisk", () => {
     const model = questDone(2, ["hub", "miner", "visitors"], [1, 3]);
     expect(model.objective).toBe("Join the miner's approach at the hub");
     arrive(model, "hub");
-    // Ore aboard is deposited first.
+    // The gift comes before any talk of ore, which stays aboard.
     model.state.flight!.cargo = 5;
-    expect(model.contextAction).toBe("deposit");
-    model.interact();
-    expect(model.state.progress[2].holodisk).toBe(false);
-    model.choose("continue");
     const balance = model.state.economy.stardust;
-    expect(model.contextAction).toBe("talk");
+    expect(model.contextAction).toBe("dock");
     model.interact();
     expect(model.state.docked).toBe("hub");
     const gift = model.stationTalk!.panel!;

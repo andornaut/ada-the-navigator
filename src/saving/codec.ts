@@ -1554,6 +1554,13 @@ function dropGiftPanel(value: Record<string, unknown>): void {
   }
 }
 
+/** Earlier saves gave the hub Ada's ore as Use opened a panel, which has nothing left to do. */
+function dropDepositPanel(value: Record<string, unknown>): void {
+  if (isRecord(value.dialogue) && value.dialogue.context === "deposit") {
+    value.dialogue = null;
+  }
+}
+
 /** A saved conversation panel. */
 function validDialogue(d: unknown): boolean {
   return (
@@ -2336,6 +2343,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       return null;
     }
     dropGiftPanel(value);
+    dropDepositPanel(value);
     if (value.dialogue !== null && !validDialogue(value.dialogue)) {
       return null;
     }

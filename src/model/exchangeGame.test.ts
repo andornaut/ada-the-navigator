@@ -4,6 +4,7 @@ import { MINING_CONTRACT_REWARD } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { giveHubOreFixture } from "../testing/cartwheel.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import type { ExchangePreview, ExchangeQuote } from "./exchange.ts";
 import { ensureDestination, ensureStation } from "./flight/index.ts";
@@ -93,7 +94,7 @@ describe("confirmed station ore Exchange", () => {
     expect(Object.hasOwn(loaded.state.economy, "boughtOre")).toBe(false);
   });
 
-  it("applies the existing mining deposit rules to ore bought at the hub", () => {
+  it("applies the mining contract to ore bought at the hub", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.prologueSeen = true;
     model.state.unlocked = [1, 2];
@@ -123,8 +124,7 @@ describe("confirmed station ore Exchange", () => {
     expect(afterPurchase).toBe(100);
     expect(model.state.progress).toEqual(progress);
     expect(model.state.achievements).toEqual(achievements);
-    model.undock();
-    model.interact();
+    giveHubOreFixture(model);
     expect(model.state.progress[2].deposited).toBe(before);
     expect(model.state.tasks[2]).toBeUndefined();
     expect(flight.cargo).toBe(0);

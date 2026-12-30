@@ -9,7 +9,10 @@ import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
+import {
+  completeCartwheelHubIntroductionFixture,
+  giveHubOreFixture,
+} from "../testing/cartwheel.fixture.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { beginArrivalGrace, ensureDestination, stepFlight } from "./flight/index.ts";
@@ -223,7 +226,7 @@ describe("owned upgrade weapons", () => {
   });
 });
 
-it("collects every nearby cargo piece and keeps what the hub does not need", () => {
+it("collects every nearby cargo piece above the former limit and the hub takes only what it needs", () => {
   const model = launched();
   const flight = model.state.flight!;
   flight.cargo = 1000;
@@ -247,14 +250,12 @@ it("collects every nearby cargo piece and keeps what the hub does not need", () 
   const destination = ensureDestination(CONTENT, "hub", flight);
   model.state.progress[2].known.push("hub");
   flight.player = { x: destination.x, y: destination.y };
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
   completeCartwheelHubIntroductionFixture(model);
   expect(flight.cargo).toBe(1025);
-  expect(model.contextAction).toBe("deposit");
-  model.interact();
-  const needed = CONTENT.tuning.miningMilestones[2];
-  expect(model.state.progress[2].deposited).toBe(needed);
-  expect(flight.cargo).toBe(1025 - needed);
+  giveHubOreFixture(model);
+  expect(model.state.progress[2].deposited).toBe(140);
+  expect(flight.cargo).toBe(885);
 });
 
 describe("ammunition", () => {

@@ -5,7 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
+import { giveHubOreFixture, visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -79,31 +79,18 @@ describe("the mining hub as a station", () => {
     expect(flight.track).toMatchObject({ id: HUB_STATION, kind: "point" });
   });
 
-  it("offers Deposit while Ada carries ore, then Dock, with no Talk", () => {
+  it("offers only Dock with or without ore, and Quartz asks for it there", () => {
     const model = atHub();
     const f = model.state.flight!;
     expect(model.contextAction).toBe("dock");
     f.cargo = 3;
-    expect(model.contextAction).toBe("deposit");
-    model.interact();
-    expect(f.cargo).toBe(0);
-    expect(model.state.progress[2].deposited).toBe(3);
-    // The deposit card pauses flight until its explicit Continue, without docking.
-    expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
-    expect(model.state.docked).toBeNull();
-    expect(model.contextAction).toBeUndefined();
-    const time = f.time;
-    model.step(0.1, idle);
-    model.interact();
-    expect(f.time).toBe(time);
-    expect(model.state.progress[2].deposited).toBe(3);
-    model.choose("continue");
-    expect(model.state.dialogue).toBeNull();
     expect(model.contextAction).toBe("dock");
     model.interact();
+    expect(f.cargo).toBe(3);
+    expect(model.state.dialogue).toBeNull();
     expect(model.state.docked).toBe(HUB_STATION);
     expect(model.dockGreeting()?.displayName).toBe("Quartz");
-    expect(model.dockGreeting()).toEqual(model.stationGreeting);
+    expect(model.stationTalk?.panel?.choices).toEqual([{ id: "giveOre", label: "Give 3 ore" }]);
     expect(model.state.flight!.velocity).toEqual({ x: 0, y: 0 });
   });
 
@@ -112,20 +99,18 @@ describe("the mining hub as a station", () => {
     const f = model.state.flight!;
     const [first] = CONTENT.tuning.miningMilestones;
     f.cargo = first;
-    model.interact();
+    giveHubOreFixture(model);
     // The first milestone starts the blocked scene: Dock waits for the manoeuvre.
     expect(f.storyScene).toMatchObject({ id: "blocked", lineDue: true });
-    expect(model.contextAction).toBeUndefined();
-    model.interact();
-    expect(model.state.docked).toBeNull();
     const { duration } = CARTWHEEL_STORY_SHIPS.scenes.blocked;
-    expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
     const pausedAt = f.time;
     model.step(duration + 0.1, idle);
     expect(f.time).toBe(pausedAt);
     expect(f.storyScene?.lineDue).toBe(true);
-    model.choose("continue");
+    model.undock();
     expect(model.contextAction).toBeUndefined();
+    model.interact();
+    expect(model.state.docked).toBeNull();
     for (let time = 0; time <= duration + 0.1; time += 0.1) {
       model.step(0.1, idle);
     }

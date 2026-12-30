@@ -75,9 +75,9 @@ import {
   buyAtStation,
   canJump,
   cheatAction,
+  chooseTalkAtStation,
   commitGalaxyReset,
   continueFromTitle,
-  depositAtStation,
   followPage,
   galaxyMapEarth,
   galaxyMapJump,
@@ -574,32 +574,33 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   expect(model.state.economy.stardust).toBe(0);
 });
 
-it("cues only the purchases, donations and deposits that succeed", () => {
+it("cues only the purchases, donations and ore gifts that succeed", () => {
   const playCue = vi.fn();
   const model = {
     buy: vi.fn(() => ({ kind: "refused" })),
-    depositAtStation: vi.fn(),
+    chooseStationTalk: vi.fn(),
     donate: vi.fn(() => ({ kind: "refused" })),
     state: { flight: { cargo: 4 } },
   };
-  const scene = ui({ feedbackSound: { playCue }, model });
+  const scene = ui({ feedbackSound: { playCue }, model, station: { refreshTalk: vi.fn() } });
   const transact = (succeeds: () => boolean) => transactAtStation(scene, direct, succeeds);
   const buy = (key: string) => buyAtStation(scene, transact, key);
-  const deposit = { run: () => depositAtStation(scene, transact) };
+  const panel = { choices: [], context: "hubOre", text: "", title: "Quartz" };
+  const give = () => chooseTalkAtStation(scene, transact, panel, "giveOre");
   const laser = JSON.stringify("laser");
   buy(laser);
   buy("project:ring");
-  deposit.run();
+  give();
   expect(playCue).not.toHaveBeenCalled();
   model.buy.mockReturnValue({ kind: "bought" });
   buy(laser);
   expect(model.buy).toHaveBeenLastCalledWith("laser");
   model.donate.mockReturnValue({ kind: "paid" });
   buy("project:ring");
-  model.depositAtStation.mockImplementation(() => {
+  model.chooseStationTalk.mockImplementation(() => {
     model.state.flight.cargo = 0;
   });
-  deposit.run();
+  give();
   expect(model.donate).toHaveBeenLastCalledWith("ring");
   expect(playCue.mock.calls).toEqual([["transaction"], ["transaction"], ["transaction"]]);
 });

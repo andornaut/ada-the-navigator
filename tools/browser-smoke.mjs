@@ -5360,6 +5360,7 @@ try {
   const cargoSetup = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   cargoSetup.state.unlocked = [1, 2];
   Object.assign(cargoSetup.state.progress[2], {
+    holodisk: true,
     introduced: true,
     questComplete: true,
     resolved: true,
@@ -5376,15 +5377,15 @@ try {
   cargoSetup.state.tasks[2] = structuredClone(miningContract);
   // Relaunched, as the browser loads it: a resolved Cartwheel unlocks its achievement on load.
   const cargoModel = relaunch(CONTENT, cargoSetup.save());
-  assert.equal(cargoModel.contextAction, "deposit", "The wide-cargo fixture offers Deposit");
+  assert.equal(cargoModel.contextAction, "dock", "The wide-cargo fixture offers Dock");
   const cargoSave = cargoModel.save();
   assert.deepEqual(relaunch(CONTENT, cargoSave).state, cargoModel.state);
   save("cargo-fixture.json", {
-    scope: "Canonical wide-cargo deposit UI fixture, not natural mining progression",
+    scope: "Canonical wide-cargo contract UI fixture, not natural mining progression",
     state: JSON.parse(cargoSave),
   });
   await seedOnce(cargoSave, "ada-browser.wide-cargo.v1");
-  // Deposit is actionable once the resumed flight is live: the galaxy art its first flight waits
+  // Dock is actionable once the resumed flight is live: the galaxy art its first flight waits
   // on has loaded (the kit's one loading bar is hidden, idle or complete) and the flight has
   // stepped past the seeded save, which the scene writes back each second, with the cargo still
   // aboard. The seeded save alone already reads as this flight before it resumes.
@@ -5414,8 +5415,14 @@ try {
     0,
     "Wide cargo must not restore the removed information HUD",
   );
-  assert.equal(await page.locator(".ada-use").getAttribute("data-use"), "deposit");
-  await tapUse(CONTENT.labels.deposit);
+  assert.equal(await page.locator(".ada-use").getAttribute("data-use"), "dock");
+  await tapUse(CONTENT.labels.dock);
+  // Quartz's Talk opens on docking, and its button gives the contract's shipment.
+  await page
+    .getByRole("button", {
+      name: CONTENT.labels.giveOre.replace("{amount}", String(MINING_CONTRACT_SHIPMENT)),
+    })
+    .click();
   const left = 12345 - MINING_CONTRACT_SHIPMENT;
   await page.waitForFunction(
     ({ key, left }) => {
@@ -5434,7 +5441,7 @@ try {
     { key: storageKey, left },
   );
   events.checks.push(
-    "Canonical wide cargo survives restore and a real deposit persists after reload",
+    "Canonical wide cargo survives restore and a shipment given at the hub persists after reload",
   );
 
   // This fixture proves only the saved-state UI boundary, not completion of the quest in a browser.

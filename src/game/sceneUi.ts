@@ -64,6 +64,7 @@ import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openResetGalaxy } from "../model/game/index.ts";
 import {
   canFundProject,
+  type DialogueState,
   fill,
   type FlightState,
   gainSnapshot,
@@ -657,10 +658,6 @@ export function buildScene(scene: UiContext): void {
     }),
     busyLine: () => scene.model.jobBusyLine,
     buy: (key) => buyAtStation(scene, transact, key),
-    deposit: {
-      available: () => scene.model.canDepositAtStation,
-      run: () => depositAtStation(scene, transact),
-    },
     dropJob: () => apply(() => scene.model.dropJob()),
     exchange: {
       exchangeImmediately: (order) => confirmStationExchange(scene, order),
@@ -788,11 +785,8 @@ export function buildScene(scene: UiContext): void {
       return visit && flight
         ? {
             ...visit,
-            choose: (panel, id) =>
-              apply(() => {
-                scene.model.chooseStationTalk(panel, id);
-                scene.station.refreshTalk();
-              }),
+            choose: (panel, id) => chooseTalkAtStation(scene, transact, panel, id),
+            close: () => apply(() => scene.model.closeStationTalk()),
             context: {
               docked: visit.stationId,
               galaxy: flight.galaxy,
@@ -1551,11 +1545,18 @@ export function buyAtStation(scene: UiContext, transact: Transact, key: string):
   });
 }
 
-export function depositAtStation(scene: UiContext, transact: Transact): void {
+/** Takes a Talk choice; one that gives ore sounds like the station's other transactions. */
+export function chooseTalkAtStation(
+  scene: UiContext,
+  transact: Transact,
+  panel: DialogueState,
+  id: string,
+): void {
   transact(() => {
     const flight = scene.model.state.flight;
     const ore = flight?.cargo ?? 0;
-    scene.model.depositAtStation();
+    scene.model.chooseStationTalk(panel, id);
+    scene.station.refreshTalk();
     return (flight?.cargo ?? 0) < ore;
   });
 }

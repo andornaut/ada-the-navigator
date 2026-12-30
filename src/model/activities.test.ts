@@ -17,6 +17,7 @@ import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { giveHubOreFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
@@ -656,7 +657,7 @@ describe("repeatable activities", () => {
     expect(flight.cargo).toBe(100);
     expect(model.state.economy.stardust).toBe(paid);
     model.undock();
-    expect(model.contextAction).toBe("deposit");
+    expect(model.contextAction).toBe("dock");
     expect(model.state.tasks[2]).toEqual(held);
     expect(flight.cargo).toBe(100);
   });
@@ -771,16 +772,23 @@ describe("repeatable activities", () => {
     expect(resumed.quests.find(({ id }) => id.includes("miningContract"))?.line.reward).toBe(
       "200 Stardust",
     );
-    expect(resumed.contextAction).toBe("deposit");
+    expect(resumed.contextAction).toBe("dock");
     resumed.interact();
+    expect(resumed.stationTalk?.panel).toMatchObject({
+      choices: [{ id: "giveOre", label: "Give 100 ore" }],
+      text: "Ready to ship? We need 100 ore in one load.",
+    });
+    giveHubOreFixture(resumed);
+    expect(resumed.stationTalk?.panel).toMatchObject({
+      choices: [],
+      text: "All 100. That's a full shipment!",
+    });
     expect(resumed.state.flight?.cargo).toBe(37);
     expect(resumed.state.tasks[2]).toBeUndefined();
     expect(resumed.state.progress[2].deposited).toBe(story);
     expect(resumed.state.economy.stardust).toBe(before + 200);
     expect(resumed.state.notice).toBe("Job complete: +200 Stardust");
-    expect(resumed.contextAction).toBe("dock");
-    resumed.interact();
-    expect(resumed.state.economy.stardust).toBe(before + 200);
+    expect(resumed.state.docked).toBe("hub");
     expect(resumed.jobBoard()[0]).toMatchObject({
       id: "miningContract",
       reward: 200,

@@ -46,7 +46,7 @@ function fly(model: GameModel, seconds: number): void {
 }
 
 /**
- * Docks at the station nearest the flight's start and uses its services: the deposit, each shop
+ * Docks at the station nearest the flight's start and uses its services: each shop
  * row Ada can afford, a donation, the keeper's talk and a job, which the visit to station
  * `drop` drops again.
  */
@@ -87,7 +87,6 @@ function visitStation(model: GameModel, drop: boolean): void {
   model.advanceGreeting();
   model.cheat("addStardust");
   model.cheat("addOre");
-  model.depositAtStation();
   for (const { rows } of model.shopGroups() ?? []) {
     for (const row of rows.slice(0, 2)) {
       if (model.requestPurchase(row.item).kind === "confirm") {

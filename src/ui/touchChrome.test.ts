@@ -137,7 +137,6 @@ describe("Use disc chrome", () => {
   it.each([
     ["talk", { bottom: 42.5, left: 23.5, right: 51.5, top: 32.5 }],
     ["deliver", { bottom: 47.5, left: 19.5, right: 55, top: 27.5 }],
-    ["deposit", { bottom: 55.5, left: 22.5, right: 52.5, top: 20.5 }],
     ["salvage", { bottom: 51.5, left: 25, right: 50, top: 24 }],
   ] as const)(
     "centres %s's drawn bounds, ink included, within 0.5 of the ring's",

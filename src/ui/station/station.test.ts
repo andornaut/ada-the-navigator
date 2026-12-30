@@ -19,10 +19,17 @@ import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import { chartSalePayoutRange } from "../../model/chartSales.ts";
+import { GameModel } from "../../model/game/gameModel.ts";
 import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import type { DialogueState, JobOffer } from "../../model/types.ts";
+import { SAVE_RESTORE } from "../../saving/index.ts";
+import {
+  completeCartwheelHubIntroductionFixture,
+  visitCartwheelHubFixture,
+} from "../../testing/cartwheel.fixture.ts";
+import { supportEntropy } from "../../testing/launch.ts";
 import { finishedPanel } from "../../testing/topicConversations.ts";
 import {
   ADA_ACTION_HOLD_MS,
@@ -2087,6 +2094,110 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   expect(talk.getAttribute("aria-current")).toBe("page");
   expect(labels()).toEqual(read);
   expect(f.button("Previous")).toBeUndefined();
+});
+
+describe("giving ore at the hub", () => {
+  /** The card over a real visit to the hub with 45 ore aboard. */
+  function hubCard() {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.unlocked = [1, 2];
+    model.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, model);
+    completeCartwheelHubIntroductionFixture(model);
+    const flight = model.state.flight!;
+    flight.cargo = 45;
+    model.interact();
+    const f = stationWithTalk(() => {
+      const visit = model.stationTalk;
+      return (
+        visit && {
+          ...visit,
+          choose: (panel, id) => {
+            model.chooseStationTalk(panel, id);
+            f.station.refreshTalk();
+          },
+          close: () => model.closeStationTalk(),
+          context: 2,
+          readTopics: vi.fn(),
+        }
+      );
+    });
+    f.station.setOpen(true);
+    return { ...f, flight, model };
+  }
+  const give = "Give 45 ore";
+  type Card = ReturnType<typeof hubCard>;
+
+  it("opens on Quartz's list and gives only by its button, then shows the answer", () => {
+    const f = hubCard();
+    expect(f.action("open-talk").getAttribute("aria-current")).toBe("page");
+    expect([...f.panel.choices.children].map((row) => row.textContent)).toEqual([
+      "Why keep some ore?",
+      "When does recharge start?",
+      give,
+    ]);
+    expect(f.button(give).classList.contains("ada-story-route")).toBe(true);
+    expect(f.button(give).getAttribute("aria-label")).toBe(`${give}, Advances the quest`);
+    // A repeated press of the key that opened or closed a page lands on Done, never on the gift.
+    expect(f.doc.activeElement).not.toBe(f.button(give));
+    f.press(f.button(give));
+    expect([f.flight.cargo, f.model.state.progress[2].deposited]).toEqual([0, 45]);
+    expect(f.panel.showLine).toHaveBeenLastCalledWith(
+      "Quartz",
+      "Thanks, Ada! That's 45 of 60.",
+      "story",
+    );
+    expect(f.button(give)).toBeUndefined();
+    expect(f.button("Previous")).toBeUndefined();
+    f.press(f.button("Done"));
+    expect(f.action("open-talk").getAttribute("aria-current")).toBe("false");
+  });
+
+  it.each<[string, (card: Card) => void]>([
+    [
+      "Previous and a topic's Done",
+      (f) => {
+        f.press(f.button("Why keep some ore?"));
+        f.press(f.button("Previous"));
+        f.press(f.button("When does recharge start?"));
+        f.press(f.button("Done"));
+        expect(f.doc.activeElement).not.toBe(f.button(give));
+      },
+    ],
+    [
+      "Done",
+      (f) => {
+        f.press(f.button("Done"));
+        expect(f.button(give)).toBeUndefined();
+        f.press(f.action("open-talk"));
+      },
+    ],
+    [
+      "changing tabs",
+      (f) => {
+        for (const tab of ["open-shop", "open-jobs", "open-exchange"]) {
+          f.press(f.action(tab));
+          f.press(f.action("open-talk"));
+        }
+      },
+    ],
+    [
+      "Undock, Back and Close",
+      (f) => {
+        f.press(f.action("undock"));
+        f.model.undock();
+        f.station.setOpen(false);
+        expect(f.flight.cargo).toBe(45);
+        f.model.interact();
+        f.station.setOpen(true);
+      },
+    ],
+  ])("keeps the ore and the button through %s", (_, leave) => {
+    const f = hubCard();
+    leave(f);
+    expect([f.flight.cargo, f.model.state.progress[2].deposited]).toEqual([45, 0]);
+    expect(f.button(give)).toBeDefined();
+  });
 });
 
 it("keeps the keeper name on the Talk pane and removes Talk eligibility when the caller withdraws it", () => {

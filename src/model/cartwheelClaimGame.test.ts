@@ -26,6 +26,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
   completeCartwheelHubIntroductionFixture,
   flyCartwheelApproachFixture,
+  giveHubOreFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
@@ -85,24 +86,23 @@ function beginClaim(content = CONTENT): GameModel {
   expect(progress.claim).toBeUndefined();
   const [first, second] = content.tuning.miningMilestones;
   flight.cargo = first;
-  model.interact();
-  model.choose("continue");
+  giveHubOreFixture(model);
+  model.undock();
   expect(progress.stage).toBe(2);
   expect(progress.claim).toBeUndefined();
   const blocked = flight.storyScene!;
   flight.time = blocked.at + CARTWHEEL_STORY_SHIPS.scenes.blocked.duration;
-  model.step(0.001, idle);
-  model.choose("continue");
+  finishBlockedReaction(model);
 
   flyTo(model, hub);
   flight.cargo = second - first - 1;
-  model.interact();
-  model.choose("continue");
+  giveHubOreFixture(model);
+  model.undock();
   expect(progress).toMatchObject({ deposited: second - 1, stage: 2 });
   expect(flight.objects.some(({ id }) => id === "miner")).toBe(false);
   flight.cargo = 1;
-  model.interact();
-  model.choose("continue");
+  giveHubOreFixture(model);
+  model.undock();
   expect(progress.deposited).toBe(second);
   expect(progress.claim).toBeUndefined();
   expect(model.map?.places.some((place) => place.id === id)).toBe(false);
@@ -544,20 +544,19 @@ it("continues an unfinished legacy story at its next deposit without replaying e
     progress: "20 / 140",
   });
   flight.cargo = 119;
-  modern.interact();
-  modern.choose("continue");
+  giveHubOreFixture(modern);
   expect(progress).toMatchObject({ deposited: 139, questComplete: false, stage: 4 });
   expect(flight.storyScene?.id).toBe("blocked");
   flight.cargo = 1;
-  modern.interact();
+  giveHubOreFixture(modern);
   expect(progress).toMatchObject({ deposited: 140, questComplete: true, stage: 5 });
   expect(flight.storyScene).toMatchObject({ id: "docking", lineDue: true });
 
   // The same legacy starting point completed at the old threshold keeps that completion.
   const oldFlight = legacy.state.flight!;
   oldFlight.cargo = 10;
-  legacy.interact();
-  legacy.choose("continue");
+  giveHubOreFixture(legacy);
+  legacy.undock();
   const completed = relaunch(CONTENT, legacy.save());
   expect(completed.state.progress[2]).toEqual(legacy.state.progress[2]);
   expect(completed.state.progress[2]).toMatchObject({
@@ -576,11 +575,14 @@ it.each([false, true])("uses 140 deposited Ore and zero cargo (prior line due: %
     flight.objects.find(({ id }) => id === "hub")!,
   );
   flight.cargo = 40;
-  model.interact();
-  model.choose("continue");
+  giveHubOreFixture(model);
+  model.undock();
   expect(model.state.progress[2]).toMatchObject({ deposited: 140, questComplete: false, stage: 3 });
-  if (!due) {
-    finishBlockedReaction(model);
+  if (due) {
+    // An earlier save can hold Ada's line back past the last ore.
+    flight.storyScene!.lineDue = true;
+    const seen = model.state.seenConversations;
+    seen.splice(seen.indexOf("chapter:cartwheel:firstDeposit"), 1);
   }
   openVisitors(model);
   model = relaunch(CONTENT, model.save());
@@ -649,15 +651,13 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.contextAction).toBe("dock");
   const finalDeposit = CONTENT.tuning.miningMilestones[2];
   flight.cargo = finalDeposit - model.state.progress[2].deposited;
-  expect(model.contextAction).toBe("deposit");
-  model.interact();
-  expect(model.state.dialogue?.context).toBe("deposit");
+  giveHubOreFixture(model);
   expect(model.state.progress[2]).toMatchObject({
     deposited: finalDeposit,
     questComplete: true,
     stage: 5,
   });
-  model.choose("continue");
+  model.undock();
 
   const scene = flight.storyScene!;
   const { duration } = CARTWHEEL_STORY_SHIPS.scenes.docking;
@@ -702,7 +702,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(returning.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
     text: CONTENT.chapters[2]!.objectives[4],
   });
-  expect(returning.contextAction).toBe("talk");
+  expect(returning.contextAction).toBe("dock");
 
   flight.dangerFor = 0;
   model.returnHome();
@@ -728,7 +728,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.state.dialogue).toBeNull();
   expect(flight.storyScene).toBe(replay);
   expect(replay.lineDue).toBe(true);
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
 
   const other = worldStationsNear(
     flightStationContext(flight),
@@ -782,8 +782,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
 
   goTo("hub");
   flight.cargo = 2;
-  expect(model.state.progress[2].deposited).toBe(finalDeposit);
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
 
   model = relaunch(CONTENT, model.save());
   flight = model.state.flight!;
@@ -791,7 +790,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   model.step(0.002, idle);
   expect(flight.time).toBeGreaterThan(time);
   expect(model.state.dialogue).toBeNull();
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
   model.step(0.001, { ...idle, use: true });
   expect(model.state.docked).toBe("hub");
   expect(model.state.dialogue).toBeNull();
@@ -845,7 +844,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.stationTalk?.panel).toEqual(narration);
   model.undock();
   expect(model.stationTalk).toBeNull();
-  expect(model.contextAction).toBe("talk");
+  expect(model.contextAction).toBe("dock");
   model.interact();
   expect(model.stationTalk?.panel).toEqual(narration);
   expect(model.stationTalk?.panel).not.toBe(narration);

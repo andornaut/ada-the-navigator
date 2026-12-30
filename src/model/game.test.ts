@@ -15,6 +15,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
   completeCartwheelHubIntroductionFixture,
   flyCartwheelApproachFixture,
+  giveHubOreFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
@@ -149,6 +150,16 @@ function talk(model: GameModel, id: string) {
   model.interact();
   expect(model.state.dialogue).not.toBeNull();
   model.choose("continue");
+}
+/** Gives Quartz the ore aboard and undocks. */
+function give(model: GameModel) {
+  arrive(model, "hub");
+  const flight = model.state.flight!;
+  if (flight.storyScene?.id === "blocked") {
+    flight.storyScene.lineDue = false;
+  }
+  giveHubOreFixture(model);
+  model.undock();
 }
 /** Returns home and reads the waiting scenes, taking each choice page's `choice`. */
 function finishHome(model: GameModel, choice = 1) {
@@ -714,14 +725,14 @@ describe("story and persistence", () => {
     const [first, second, final] = CONTENT.tuning.miningMilestones;
     for (const load of [first - 4, 4, second - first]) {
       model.state.flight!.cargo = load;
-      talk(model, "hub");
+      give(model);
     }
     expect(model.state.progress[2].deposited).toBe(second);
     expect(model.state.progress[2].questComplete).toBe(false);
     talk(model, "miner");
     talk(model, "visitors");
     model.state.flight!.cargo = final - model.state.progress[2].deposited;
-    talk(model, "hub");
+    give(model);
     expect(model.state.progress[2].questComplete).toBe(true);
     recoverHolodisk(model);
     finishHome(model);
@@ -729,7 +740,7 @@ describe("story and persistence", () => {
     expect(model.state.unlocked).toEqual([1, 2, 6]);
     expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
   });
-  it("offers Use as Dock at the hub and Deposit with ore", () => {
+  it("offers Use as Dock at the hub, with ore too", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked.push(2);
     launch(model, 2);
@@ -737,7 +748,7 @@ describe("story and persistence", () => {
     arrive(model, "hub");
     expect([model.contextAction, model.contextLabel]).toEqual(["dock", "Dock"]);
     model.state.flight!.cargo = 4;
-    expect([model.contextAction, model.contextLabel]).toEqual(["deposit", "Deposit"]);
+    expect([model.contextAction, model.contextLabel]).toEqual(["dock", "Dock"]);
     model.state.dialogue = { context: "test" } as unknown as typeof model.state.dialogue;
     expect(model.contextAction).toBeUndefined();
     expect(model.contextLabel).toBeUndefined();
@@ -860,13 +871,13 @@ describe("finishes the mounted chapters in route order and resumes each terminal
     launch(model, 2);
     introduce(model, "hub");
     model.state.flight!.cargo = CONTENT.tuning.miningMilestones[1];
-    talk(model, "hub");
+    give(model);
     expect(model.state.flight!.storyScene?.id).toBe("blocked");
     talk(model, "miner");
     talk(model, "visitors");
     model.state.flight!.cargo =
       CONTENT.tuning.miningMilestones[2] - model.state.progress[2].deposited;
-    talk(model, "hub");
+    give(model);
     expect(model.state.flight!.storyScene).toEqual({
       approach: { fraction: 0, phase: "meet" },
       at: model.state.flight!.time,
@@ -894,11 +905,8 @@ describe("plays each Cartwheel story scene first, then its line, at the held sto
     introduce(model, "hub");
     f = model.state.flight!;
     f.cargo = CONTENT.tuning.miningMilestones[0];
-    arrive(model, "hub");
-    model.interact();
+    give(model);
     expect(model.state.progress[2].stage).toBe(2);
-    expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
-    model.choose("continue");
     expect(f.storyScene).toEqual({ at: f.time, id: "blocked", lineDue: true });
     expect(relaunch(CONTENT, model.save()).state.flight!.storyScene).toEqual(f.storyScene);
   });
@@ -946,10 +954,8 @@ it("replays a story scene cut short by the flight's end at the hub after a reloa
   launch(model, 2);
   introduce(model, "hub");
   model.state.flight!.cargo = CONTENT.tuning.miningMilestones[0];
-  arrive(model, "hub");
-  model.interact();
+  give(model);
   expect(model.state.flight!.storyScene).toMatchObject({ id: "blocked", lineDue: true });
-  model.choose("continue");
   model.returnHome();
   expect(model.state.progress[2].replayScene).toBe("blocked");
   const reloaded = relaunch(CONTENT, model.save());

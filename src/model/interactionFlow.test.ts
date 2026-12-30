@@ -5,10 +5,6 @@ import { ECONOMY } from "../data/economy.ts";
 import type { GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import {
-  completeCartwheelHubIntroductionFixture,
-  visitCartwheelHubFixture,
-} from "../testing/cartwheel.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
@@ -115,32 +111,6 @@ describe("Use card suspension", () => {
     expect(model.openGalaxyMap()).toBe(false);
     expect(model.state.dialogue).toBe(panel);
     expect(model.galaxyMapOpen).toBe(false);
-  });
-
-  it("Deposit opens Astra's card and Close/reopen never credits the same ore twice", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.state.unlocked = [1, 2, 3];
-    model.startGalaxy(2);
-    visitCartwheelHubFixture(CONTENT, model);
-    completeCartwheelHubIntroductionFixture(model);
-    const flight = model.state.flight!;
-    flight.objects = [];
-    const hub = ensureDestination(CONTENT, "hub", flight);
-    flight.player = { x: hub.x, y: hub.y };
-    flight.cargo = 5;
-    model.interact();
-    expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
-    const deposited = model.state.progress[2].deposited;
-    const balance = model.state.economy.stardust;
-    expect(model.state.dialogue).not.toBeNull();
-    model.closeInteraction();
-    model.interact();
-    expect(model.state.progress[2].deposited).toBe(deposited);
-    expect(model.state.economy.stardust).toBe(balance);
-    expect(flight.cargo).toBe(0);
-    expect(model.state.dialogue).not.toBeNull();
-    model.choose("continue");
-    expect(model.state.dialogue).toBeNull();
   });
 });
 

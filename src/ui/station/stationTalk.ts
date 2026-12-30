@@ -24,6 +24,8 @@ export interface StationTalkVisit {
   /** The label that leaves a finished story conversation, else Done. */
   readonly nextStep?: string | undefined;
   readonly choose: (panel: DialogueState, id: string) => void;
+  /** Closes the conversation with Done, which may leave another one due. */
+  readonly close?: () => void;
   /** Keeps the ids of the topics read in a finished conversation. */
   readonly readTopics: (panel: DialogueState, read: readonly string[]) => void;
 }
@@ -43,7 +45,7 @@ export function createStationTalk(
   canUse: (button: HTMLButtonElement) => boolean,
   audit: (scope: HTMLElement) => void,
   showWelcome: () => void,
-  /** Closes a finished conversation onto the station's welcome. */
+  /** Closes a finished or open conversation onto the station's welcome. */
   finish: () => void,
 ) {
   const state = new InteractionConversation();
@@ -197,16 +199,6 @@ export function createStationTalk(
         false,
         state.routeTopicExit,
       );
-      if (state.canFinish) {
-        navigation.next = {
-          activate: finish,
-          current: canUse,
-          label: (state.category === "story" ? visit.nextStep : undefined) ?? CONTENT.labels.done,
-          leaves: true,
-          route: state.category === "story",
-        };
-        preferred = paging.next;
-      }
     } else if (state.nextAction === "page") {
       add(
         CONTENT.labels[state.forwardLabel!],
@@ -239,6 +231,17 @@ export function createStationTalk(
           state.routeChoice(choice.id),
         );
       }
+    }
+    if (state.canFinish) {
+      const story = state.category === "story" && state.completedTopicExit;
+      navigation.next = {
+        activate: finish,
+        current: canUse,
+        label: (story ? visit.nextStep : undefined) ?? CONTENT.labels.done,
+        leaves: true,
+        route: story,
+      };
+      preferred = paging.next;
     }
     card.setChoices(choices);
     paging.show(navigation);

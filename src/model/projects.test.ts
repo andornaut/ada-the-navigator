@@ -10,6 +10,7 @@ import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { giveHubOreFixture } from "../testing/cartwheel.fixture.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
@@ -390,8 +391,7 @@ describe("a save from before the price and pay changes", () => {
 
     const balance = model.state.economy.stardust;
     model.undock();
-    expect(model.contextAction).toBe("deposit");
-    model.interact();
+    giveHubOreFixture(model);
     expect(model.state.economy.stardust).toBe(balance + 100);
     expect(model.state.tasks[2]).toBeUndefined();
   });

@@ -210,20 +210,14 @@ it("keeps a finished Talk and its checkmarks at its station until Restart", () =
   completeCartwheelHubIntroductionFixture(model);
   expect(model.stationTalk).toBeNull();
   expect(model.useTarget?.action).not.toBe("talk");
+  // Quartz's kept welcome shows again once the hub wants no more ore.
+  Object.assign(model.state.progress[2], { holodisk: true, questComplete: true });
   model.interact();
   const kept = model.stationTalk!.panel!;
   expect(kept).toMatchObject({ choices: [], context: "hub", finished: { read: [] } });
   model.chooseStationTalk(kept, "continue");
   model.readStationTopics(kept, ["ore-for-shields"]);
   expect(model.stationTalk?.panel).toBe(kept);
-
-  // The Deposit card over the berth returns to its own list too.
-  model.state.flight!.cargo = 1;
-  model.depositAtStation();
-  model.converse("continue");
-  expect(model.state.dialogue).toMatchObject({ context: "deposit", finished: { read: [] } });
-  model.closeInteraction();
-  expect(model.stationTalk?.panel).toEqual(kept);
   model.undock();
 
   const saved = model.saveDocument();

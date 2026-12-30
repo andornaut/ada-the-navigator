@@ -126,14 +126,14 @@ describe("Use disc atlas", () => {
   it("fits every action and pose at full density where the old strip exceeded the texture limit", () => {
     const grid = chromeAtlasGrid(frame, 4, frames, columns, 8192);
     expect(frames * grid.strideX).toBeGreaterThan(8192);
-    expect(grid).toEqual({ height: 300, rows: 9, strideX: 302, strideY: 302, width: 300 });
+    expect(grid).toEqual({ height: 300, rows: 8, strideX: 302, strideY: 302, width: 300 });
     expect(grid.rows * columns).toBe(frames);
-    expect([columns * grid.strideX, grid.rows * grid.strideY]).toEqual([1208, 2718]);
+    expect([columns * grid.strideX, grid.rows * grid.strideY]).toEqual([1208, 2416]);
   });
 
   it("keeps every frame within a lower renderer limit at the highest raster scale", () => {
     const grid = chromeAtlasGrid(frame, 4, frames, columns, 2048);
-    expect([columns * grid.strideX, grid.rows * grid.strideY]).toEqual([908, 2043]);
+    expect([columns * grid.strideX, grid.rows * grid.strideY]).toEqual([1024, 2048]);
     expect(grid.width).toBe(grid.height);
   });
 });

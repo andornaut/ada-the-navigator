@@ -276,7 +276,6 @@ export interface StationOptions {
   readonly busyLine: () => string;
   readonly balance: () => { readonly ore: number; readonly stardust: number };
   readonly buy: (key: string) => void;
-  readonly deposit?: { readonly available: () => boolean; readonly run: () => void };
   readonly exchange: ExchangePort;
   readonly dropJob: () => void;
   /** The docked station keeper's line on show, or null for the generic welcome. */
@@ -550,15 +549,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   // The services and Undock; the shown page's Kit footer holds their faces in screen order.
   const menuFaces = document.createElement("div");
   const menuActions: Record<StationMenuButton, () => void> = {
-    deposit: () => {
-      options.deposit?.run();
-      if (open && deposit) {
-        deposit.hidden = !options.deposit?.available();
-        placeMenu(stationCard);
-        renderBalances();
-        stationCard.fit();
-      }
-    },
     exchange: () => showExchange(),
     jobs: () => showJobs(),
     projects: () => showProjects(),
@@ -617,7 +607,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     },
     stationMenuTree({
       ...labels,
-      ...(options.deposit && { deposit: CONTENT.labels.deposit }),
       exchange: EXCHANGE_COPY.title,
       ...(talk && { talk: CONTENT.labels.talk }),
     }),
@@ -628,13 +617,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const openProjects = menuButtons.get("projects")!;
   const openExchange = menuButtons.get("exchange")!;
   const openTalk = menuButtons.get("talk");
-  const deposit = menuButtons.get("deposit");
   // Talk opens on the conversation due there. A finished one it keeps waits for a press, so the
   // keeper's welcome shows on docking.
   let talkOpen = false;
+  /** The conversation Done closed in this visit, which then waits for a press too. */
+  let talkLeft: string | undefined;
   const talkDue = (): boolean => {
     const panel = readTalk()?.panel;
-    return Boolean(panel && !panel.finished);
+    return Boolean(panel && !panel.finished && panel.context !== talkLeft);
   };
   const focusWelcome = () =>
     focusDefault(
@@ -1227,9 +1217,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       closeConfirm();
       view = "card";
     }
-    if (deposit) {
-      deposit.hidden = view !== "card" || !options.deposit?.available();
-    }
     refreshTalk();
     renderBalances();
     for (const [id, parts] of Object.entries(views)) {
@@ -1619,6 +1606,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     focusTarget(openTalk);
   };
   const finishTalk = (): void => {
+    const visit = readTalk();
+    talkLeft = visit?.panel?.context;
+    visit?.close?.();
     talk?.reset();
     talkOpen = false;
     render();
@@ -1813,6 +1803,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         releaseListGuards();
         talk?.reset();
         talkOpen = false;
+        talkLeft = undefined;
         closeConfirm();
       }
     },

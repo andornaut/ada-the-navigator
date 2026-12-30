@@ -192,9 +192,9 @@ const CASES: readonly UseCase[] = [
       Object.assign(flight, { cargo: 4, dangerFor: 0, player: { x: hub.x + 80, y: hub.y } });
       return { model, target: hub.id };
     },
-    glyph: "deposit",
-    label: CONTENT.labels.deposit,
-    name: "Deposit ore at the mining hub",
+    glyph: "dock",
+    label: CONTENT.labels.dock,
+    name: "Dock at the mining hub with ore",
   },
   {
     build: () => {
@@ -346,7 +346,7 @@ describe("the Use disc and the in-world Use icon", () => {
       expect(requestUse).not.toHaveBeenCalled();
       expect(openMarkerDetails).toHaveBeenCalledOnce();
     }
-    expect(pinned).toEqual(expect.arrayContaining(["Deposit ore at the mining hub"]));
+    expect(pinned).toEqual(expect.arrayContaining(["Dock at the mining hub with ore"]));
   });
 
   it("shows Tow before hookup, hides its Use controls while attached, and offers Deliver at the station", () => {

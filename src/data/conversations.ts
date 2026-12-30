@@ -923,7 +923,19 @@ export interface InteractionCopy {
   readonly end?: InteractionLine;
   readonly topicExit?: { readonly label: string; readonly target: string };
   readonly topics: readonly InteractionTopic[];
+  /** The topic list opens the panel and holds its choices; Done leaves it with none taken. */
+  readonly openList?: true;
 }
+/** Quartz's lines about ore at the hub (gameplay/player-copy.md "Giving ore"). */
+export const HUB_ORE_LINES = {
+  carrying: "You've brought ore! Want to add it to the pile?",
+  contract: "Ready to ship? We need {amount} ore in one load.",
+  enough: "We've got all the ore we need. Keep yours for your ship.",
+  more: "Thanks, Ada! That's {total} of {goal}.",
+  none: "We still need {left} more ore. The purple rocks hold the most.",
+  reached: "That's {total}! Just what we needed. Thank you, Ada.",
+  shipped: "All {amount}. That's a full shipment!",
+} as const;
 export const SUNFLOWER_APPROACH_COPY = {
   direct: "Go straight to the workshop",
   directGuidance: "Straight to the workshop with the parts.",
@@ -1412,7 +1424,37 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "The hub takes the whole load. Afterward, we can collect more ore for my shield.",
+            text: "It helps. My shield needs ore to recharge all the way.",
+          },
+        ],
+        returnTo: "topics",
+      },
+    ],
+  },
+  // The Talk panel carries the line that applies (HUB_ORE_LINES).
+  "2.hubOre": {
+    lines: Object.values(HUB_ORE_LINES).map((text) => ({ speaker: "Quartz", text })),
+    openList: true,
+    party: "Quartz",
+    topics: [
+      {
+        id: "keep-ore",
+        label: "Why keep some ore?",
+        lines: [
+          {
+            speaker: "Astra",
+            text: "Without ore, my shield can only recharge up to twenty percent.",
+          },
+        ],
+        returnTo: "topics",
+      },
+      {
+        id: "recharge-timing",
+        label: "When does recharge start?",
+        lines: [
+          {
+            speaker: "Astra",
+            text: "Fifteen seconds after our last hit. Save ore to get past twenty percent.",
           },
         ],
         returnTo: "topics",
@@ -1826,45 +1868,6 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
           {
             speaker: "Marlo",
             text: "Yes. If you clear these rocks, I can swim out.",
-          },
-        ],
-        returnTo: "topics",
-      },
-    ],
-  },
-  deposit: {
-    lines: [
-      {
-        speaker: "Astra",
-        text: "We've deposited the ore at the hub. Even a small load counts.",
-      },
-      {
-        id: "shield-ore",
-        speaker: "Ada",
-        text: "Now let's find some more ore for your shield.",
-      },
-    ],
-    party: "Astra",
-    topicExit: { label: "Talk about keeping ore", target: "shield-ore" },
-    topics: [
-      {
-        id: "keep-ore",
-        label: "Why more ore?",
-        lines: [
-          {
-            speaker: "Astra",
-            text: "Without ore, my shield can only recharge up to twenty percent.",
-          },
-        ],
-        returnTo: "topics",
-      },
-      {
-        id: "recharge-timing",
-        label: "When does recharge start?",
-        lines: [
-          {
-            speaker: "Astra",
-            text: "Fifteen seconds after our last hit. Save ore to get past twenty percent.",
           },
         ],
         returnTo: "topics",

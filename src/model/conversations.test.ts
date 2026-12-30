@@ -2281,9 +2281,7 @@ describe("Use conversation paging", () => {
           (context) => [Number(galaxy) as GalaxyNumber, context] as const,
         ),
     );
-    contexts.push(
-      ...["salvage", "deposit", "tow", "deliver"].map((context) => [1, context] as const),
-    );
+    contexts.push(...["salvage", "tow", "deliver"].map((context) => [1, context] as const));
     const models = new Map(
       [...new Set(contexts.map(([galaxy]) => galaxy))].map((galaxy) => {
         const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -2403,7 +2401,7 @@ describe("Use copy resolution", () => {
     const staleExit = run.topicExitAction();
     stale();
     expect(run.line?.speaker).toBe("Astra");
-    expect(run.line?.text).toContain("the whole load");
+    expect(run.line?.text).toContain("needs ore");
     run.advance();
     run.hide();
     run.show({ ...copy, topics: [...copy.topics].reverse() }, { ...hub });

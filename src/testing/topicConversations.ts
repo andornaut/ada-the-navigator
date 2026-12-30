@@ -9,7 +9,7 @@ export interface TopicConversationVisit {
 }
 
 /**
- * Test support: every production conversation with a topic list, each on a single Continue panel
+ * Test support: every production conversation with a topic list and a story option, each on a single Continue panel
  * resolved through `interactionCopy`. Covers each scoped Use copy, Andromeda's question exchanges
  * at each stage that shows them, and each Phantom settlement in every rescue order.
  */
@@ -21,7 +21,7 @@ export function topicConversationVisits(): TopicConversationVisit[] {
     title: "",
   };
   const visits: TopicConversationVisit[] = Object.entries(INTERACTION_COPY)
-    .filter(([key, copy]) => copy.topics.length && key !== "3.holodiskLead")
+    .filter(([key, copy]) => copy.topics.length && !copy.openList && key !== "3.holodiskLead")
     .map(([key]) => {
       const scoped = /^(\d)\.(.+)$/u.exec(key);
       return {

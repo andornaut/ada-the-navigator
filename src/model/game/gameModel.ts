@@ -32,6 +32,7 @@ import {
   CONVERSATION_TUNING,
   type ConversationLine,
   CONVERSATIONS,
+  HUB_ORE_LINES,
   INTERACTION_COPY,
   type InteractionCopy,
   type InteractionLine,
@@ -150,6 +151,13 @@ import {
   oreFieldPlacesNear,
 } from "../cartwheel/fields/index.ts";
 import { cartwheelMiningChoices } from "../cartwheel/mining/index.ts";
+import {
+  HUB_ORE_TALK,
+  hubOreAsk,
+  hubOreGift,
+  hubOrePanel,
+  hubOreThanks,
+} from "../cartwheel/oreGift.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
@@ -662,7 +670,7 @@ const NO_OFFER: ContextOffer = { kind: "none" };
 const GO_HOME_OFFER: ContextOffer = { action: "home", kind: "home" };
 /**
  * Whether Use stops to talk, which danger refuses (rules.md "Flight and combat"): Dock, Talk,
- * Deliver or Deposit at a place, a hand-off, a delivery, a found rescue's offer or a closed
+ * or Deliver at a place, a hand-off, a delivery, a found rescue's offer or a closed
  * card reopened. A story object's own Use (a holodisk, a course gate, a beacon to mend) is a story
  * beat; Tow attach, Scan, guidance and Quest details do not pause the fight.
  */
@@ -900,6 +908,8 @@ export class GameModel {
     readonly flight: FlightState;
     readonly stationId: string;
     readonly panel: DialogueState;
+    /** Quartz's answer to ore given in this visit, until Ada's ore changes or Done. */
+    readonly reply?: { readonly cargo: number; readonly text: string };
   } | null = null;
   /**
    * The conversation with a topic list that Ada is reading: the copy of each of its panels so far,
@@ -1081,6 +1091,8 @@ export class GameModel {
       GALAXY_NUMBERS.includes(pending.galaxy) &&
       typeof pending.place === "string" &&
       pending.dialogue &&
+      // Earlier saves suspended the hub's ore panel, which has nothing left to do.
+      pending.dialogue.context !== "deposit" &&
       this.saveRestore.restoreSave({ ...this.state, dialogue: pending.dialogue })
     ) {
       this.suspendedInteraction = {
@@ -3304,11 +3316,6 @@ export class GameModel {
     }
   }
 
-  /** The ore the hub still needs for its last story goal; Ada keeps the rest. */
-  private get hubOreNeed(): number {
-    return Math.max(0, this.content.tuning.miningMilestones[2] - this.current.deposited);
-  }
-
   private availablePlaceAction(id: string): UseAction | undefined {
     const context = this.chapterContext();
     return context && this.placeAction(context, id);
@@ -3326,24 +3333,9 @@ export class GameModel {
     if (action) {
       return action;
     }
-    // At a station an action due there comes before Dock (gameplay/rules.md).
+    // The hub's conversations all open on docking (gameplay/rules.md "Giving ore").
     if (id === HUB_STATION) {
-      if (flight.galaxy === 2 && hubIntroductionDue(this.current)) {
-        return !hubSceneDue(this.state) || readyHubDockingScene(this.state) ? "talk" : undefined;
-      }
-      const contract = heldActivity(flight.galaxy, this.state);
-      const shipment = contract?.id === "miningContract" ? contract.shipmentOre : undefined;
-      const deposit =
-        shipment === undefined
-          ? flight.cargo > 0 && this.hubOreNeed > 0 && !chapterComplete(progress)
-          : flight.cargo >= shipment;
-      if (deposit) {
-        return "deposit";
-      }
-      if (readyHubDockingScene(this.state) || hubGiftDue(this.state)) {
-        return "talk";
-      }
-      return hubSceneDue(this.state) ? undefined : "dock";
+      return hubSceneDue(this.state) && !readyHubDockingScene(this.state) ? undefined : "dock";
     }
     if (progress.stations.includes(id)) {
       return "dock";
@@ -4100,32 +4092,6 @@ export class GameModel {
   get stationServices(): StationServices | null {
     return this.dockedServices.stationServices;
   }
-  get canDepositAtStation(): boolean {
-    const { dialogue, docked, flight } = this.state;
-    const job = this.held;
-    return (
-      this.screen === "space" &&
-      flight?.galaxy === 2 &&
-      docked === HUB_STATION &&
-      !dialogue &&
-      !hubSceneDue(this.state) &&
-      !(job?.type === "delivery" && job.carrying && job.target.id === docked) &&
-      this.availablePlaceAction(docked) === "deposit"
-    );
-  }
-
-  depositAtStation(): void {
-    const flight = this.state.flight;
-    if (!flight || !this.canDepositAtStation) {
-      return;
-    }
-    this.followingQuestSteps(() => {
-      this.withTaskGuidance(flight, { object: HUB_STATION }, () => {
-        this.usePlace(flight, HUB_STATION, "deposit");
-      });
-    });
-  }
-
   shopGroups() {
     return this.dockedServices.shopGroups();
   }
@@ -4186,10 +4152,18 @@ export class GameModel {
     ) {
       return null;
     }
-    const due = this.dueStationTalk(flight, docked);
+    const visit = this.stationTalkVisit;
+    const next = this.dueStationTalk(flight, docked);
+    // The hub's welcome stays on show until Done; then Quartz asks about ore.
+    const due =
+      next === HUB_ORE_TALK && visit?.panel.finished && visit.panel.context === HUB_STATION
+        ? undefined
+        : next;
+    if (due === HUB_ORE_TALK) {
+      return { panel: this.hubOreTalk(flight, docked), stationId: docked };
+    }
     const kept = due === undefined ? this.current.talks?.[docked] : undefined;
     const context = due ?? kept?.context;
-    const visit = this.stationTalkVisit;
     if (
       visit?.flight !== flight ||
       visit.stationId !== docked ||
@@ -4216,13 +4190,84 @@ export class GameModel {
           ? HUB_STATION
           : hubGiftDue(this.state)
             ? "approachGift"
-            : undefined;
+            : this.hubOreReply(flight) || hubOreGift(this.content, this.state, flight)
+              ? HUB_ORE_TALK
+              : undefined;
     }
     const topic = andromedaStationTopic(
       { content: this.content, flight, progress: this.current },
       docked,
     );
     return topic && `andromeda:${topic}`;
+  }
+
+  private hubOreReply(flight: FlightState) {
+    const reply = this.stationTalkVisit?.reply;
+    return reply?.cargo === flight.cargo ? reply : undefined;
+  }
+
+  /** Quartz's ore talk, a new panel whenever its line or button changes. */
+  private hubOreTalk(flight: FlightState, docked: string): DialogueState {
+    const gift = hubOreGift(this.content, this.state, flight);
+    const visit = this.stationTalkVisit;
+    const reply = this.hubOreReply(flight);
+    const text = reply?.text ?? (gift ? hubOreAsk(this.content, this.current, gift) : "");
+    const panel = hubOrePanel(text, gift?.amount ?? 0);
+    if (
+      visit?.panel.context === HUB_ORE_TALK &&
+      visit.panel.text === panel.text &&
+      visit.panel.choices[0]?.label === panel.choices[0]?.label
+    ) {
+      return visit.panel;
+    }
+    this.stationTalkVisit = { flight, panel, stationId: docked, ...(reply && { reply }) };
+    return panel;
+  }
+
+  /** Gives the ore the button named; Quartz answers and Ada stays docked. */
+  private giveOre(flight: FlightState, docked: string): void {
+    const gift = hubOreGift(this.content, this.state, flight);
+    if (!gift?.amount) {
+      return;
+    }
+    const { amount, shipment } = gift;
+    flight.cargo -= amount;
+    let text: string;
+    if (shipment === undefined) {
+      const before = this.current.deposited;
+      this.current.deposited += amount;
+      this.reachOreMilestones(flight);
+      text = hubOreThanks(this.content, before, this.current.deposited);
+    } else {
+      if (this.visit) {
+        this.visit.shipped += shipment;
+      }
+      this.finishActivity(flight.galaxy, undefined, "cartwheelMining");
+      text = fill(HUB_ORE_LINES.shipped, { amount });
+    }
+    const next = hubOreGift(this.content, this.state, flight);
+    this.stationTalkVisit = {
+      flight,
+      panel: hubOrePanel(text, next?.amount ?? 0),
+      reply: { cargo: flight.cargo, text },
+      stationId: docked,
+    };
+  }
+
+  /** Moves Cartwheel's story on; a scene set here plays once Ada undocks and flight time runs. */
+  private reachOreMilestones(flight: FlightState): void {
+    const progress = this.current;
+    const [first, second, last] = this.content.tuning.miningMilestones;
+    if (progress.stage === 1 && progress.deposited >= first) {
+      progress.stage = 2;
+      flight.storyScene = { at: flight.time, id: "blocked", lineDue: true };
+      this.cueFlightReaction(flight, "cartwheelDeposit");
+    } else if (progress.stage === 4 && progress.deposited >= last) {
+      this.beginCartwheelFinalApproach(flight);
+    }
+    if (progress.stage === 2 && progress.deposited >= second) {
+      ensureDestination(this.content, "miner", flight);
+    }
   }
 
   private stationTalkPanel(context: string, flight: FlightState): DialogueState | null {
@@ -4258,11 +4303,21 @@ export class GameModel {
 
   /** The docked station's Talk tab keeps the story conversation Ada finished there. */
   private keepStationTalk(context: string): void {
-    const { docked } = this.state;
-    if (docked) {
+    const { docked, flight } = this.state;
+    if (docked && flight) {
       this.current.talks = { ...this.current.talks, [docked]: { context, read: [] } };
-      this.stationTalkVisit = null;
+      const panel = this.stationTalkPanel(context, flight);
+      this.stationTalkVisit = panel && {
+        flight,
+        panel: this.finishedStationTalk([], flight, panel),
+        stationId: docked,
+      };
     }
+  }
+
+  /** Done closes the shown Talk conversation; the next one due is built afresh. */
+  closeStationTalk(): void {
+    this.stationTalkVisit = null;
   }
 
   /** Records the topics read in the kept Talk conversation, whose checkmarks are saved. */
@@ -4289,6 +4344,12 @@ export class GameModel {
       return;
     }
     const flight = this.state.flight;
+    if (flight && panel.context === HUB_ORE_TALK) {
+      this.withTaskGuidance(flight, { object: HUB_STATION }, () =>
+        this.giveOre(flight, HUB_STATION),
+      );
+      return;
+    }
     if (
       flight?.galaxy === 2 &&
       this.state.docked === HUB_STATION &&
@@ -6863,36 +6924,8 @@ export class GameModel {
         this.talkAt(id, dialogueKeys[id] ?? id);
       }
     } else if (f.galaxy === 2) {
-      if (id === HUB_STATION && (action === "dock" || action === "talk")) {
+      if (id === HUB_STATION) {
         this.dock(id, f);
-      } else if (id === HUB_STATION && action === "deposit") {
-        const held = heldActivity(f.galaxy, this.state);
-        const shipment = held?.id === "miningContract" ? held.shipmentOre : undefined;
-        if (shipment !== undefined) {
-          if (f.cargo >= shipment) {
-            f.cargo -= shipment;
-            if (this.visit) {
-              this.visit.shipped += shipment;
-            }
-            this.finishActivity(f.galaxy, undefined, "cartwheelMining");
-          }
-          return;
-        }
-        const given = Math.min(f.cargo, this.hubOreNeed);
-        p.deposited += given;
-        f.cargo -= given;
-        const [a, b, c] = this.content.tuning.miningMilestones;
-        if (p.stage === 1 && p.deposited >= a) {
-          p.stage = 2;
-          f.storyScene = { at: f.time, id: "blocked", lineDue: true };
-          this.cueFlightReaction(f, "cartwheelDeposit");
-        } else if (p.stage === 4 && p.deposited >= c) {
-          this.beginCartwheelFinalApproach(f);
-        }
-        if (p.stage === 2 && p.deposited >= b) {
-          ensureDestination(this.content, "miner", f);
-        }
-        this.panel("deposit", INTERACTION_COPY.deposit!.lines[0]!.text, "Astra");
       } else if (
         id === "miner" &&
         p.stage === 2 &&
@@ -7697,7 +7730,7 @@ export class GameModel {
           : taskGuidance(task, "talk", target, { contact: contact.name, destination });
       }
     }
-    // Interactions without a matching line (such as Deposit) retain their own authored copy.
+    // Interactions without a matching line retain their own authored copy.
     return action === "dock" || (!action && tracked.waypoint)
       ? taskGuidance(task, "visit", target, { destination })
       : undefined;

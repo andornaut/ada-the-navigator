@@ -6,6 +6,7 @@ import { LEAVING_LINES, LEAVING_STORY_LINES, LEAVING_TUNING } from "../data/leav
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   activateCartwheelHubFixture,
+  giveHubOreFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -46,23 +47,10 @@ function atHub() {
   model.chooseStationTalk(model.stationTalk!.panel!, "continue");
   const deposit = (ore: number) => {
     flight.cargo = ore;
-    model.depositAtStation();
-    model.choose("continue");
+    giveHubOreFixture(model);
   };
   return { deposit, flight, model };
 }
-
-it("gives the hub no more ore than its last goal needs, and docks once it needs none", () => {
-  const { deposit, flight, model } = atHub();
-  const last = CONTENT.tuning.miningMilestones[2];
-  model.state.progress[2].deposited = last - 10;
-  deposit(300);
-  expect(model.state.progress[2].deposited).toBe(last);
-  expect(flight.cargo).toBe(290);
-  expect(model.canDepositAtStation).toBe(false);
-  model.depositAtStation();
-  expect(flight.cargo).toBe(290);
-});
 
 describe("leaving lines", () => {
   it("says the story line, then the visit's summed ore, and holds the cost until flight resumes", () => {

@@ -149,35 +149,6 @@ export const USE_SYMBOLS: Readonly<Record<UseAction, readonly SymbolPart[]>> = {
       width: 3,
     },
   ],
-  deposit: [
-    {
-      kind: "stroke",
-      path: [
-        { x: 37.5, y: 23 },
-        { x: 37.5, y: 42 },
-      ],
-      width: 3,
-    },
-    {
-      kind: "stroke",
-      path: [
-        { x: 32.5, y: 37 },
-        { x: 37.5, y: 42 },
-        { x: 42.5, y: 37 },
-      ],
-      width: 3,
-    },
-    {
-      kind: "stroke",
-      path: [
-        { x: 25, y: 41 },
-        { x: 25, y: 53 },
-        { x: 50, y: 53 },
-        { x: 50, y: 41 },
-      ],
-      width: 3,
-    },
-  ],
   // The hangar arch over a filled ship: flying into a hangar.
   dock: [
     {

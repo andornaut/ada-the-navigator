@@ -56,6 +56,21 @@ export function completeCartwheelHubIntroductionFixture(model: GameModel): void 
   model.undock();
 }
 
+/** Test support: dock at the hub if need be and press Quartz's ore button, staying docked. */
+export function giveHubOreFixture(model: GameModel): void {
+  if (!model.state.docked) {
+    model.interact();
+  }
+  if (model.stationTalk?.panel?.finished) {
+    model.closeStationTalk();
+  }
+  const panel = model.stationTalk?.panel;
+  if (!panel?.choices.some(({ id }) => id === "giveOre")) {
+    throw new Error("Expected Quartz to offer the ore button");
+  }
+  model.chooseStationTalk(panel, "giveOre");
+}
+
 /** Test support: fly to the current approach waypoint using ordinary movement inputs. */
 export function flyCartwheelApproachFixture(model: GameModel): void {
   const flight = model.state.flight!;

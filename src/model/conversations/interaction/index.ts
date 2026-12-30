@@ -78,8 +78,11 @@ function interactionAnswerPages(topic: InteractionTopic): number {
 }
 
 /** A topic list shows on the page of its introducing line, so that line has no page of its own. */
-function interactionFirstPage(topicExit: ResolvedTopicExit | undefined): InteractionPage {
-  return topicExit ? { kind: "topics" } : { index: 0, kind: "main" };
+function interactionFirstPage(
+  copy: InteractionCopy,
+  topicExit: ResolvedTopicExit | undefined,
+): InteractionPage {
+  return topicExit || copy.openList ? { kind: "topics" } : { index: 0, kind: "main" };
 }
 
 /** The list a thread's last topic was chosen from. */
@@ -248,12 +251,17 @@ export class InteractionConversation {
       this.choosing && this.live && this.frame?.panel === this.live ? this.frame : undefined;
     // A finished conversation takes the place of the panels it was read on.
     const thread = finished && interactionThreadRoot(this.frame);
-    const origin = thread?.panel.context === panel.context ? thread.origin : opener;
+    // An open list starts afresh: a choice taken from it cannot be read back.
+    const origin = copy.openList
+      ? undefined
+      : thread?.panel.context === panel.context
+        ? thread.origin
+        : opener;
     const next: InteractionFrame = {
       continues,
       copy,
       origin,
-      page: interactionFirstPage(topicExit),
+      page: interactionFirstPage(copy, topicExit),
       panel,
       topicExit,
     };
@@ -370,10 +378,15 @@ export class InteractionConversation {
 
   get choices() {
     const panel = this.panel;
-    if (!this.atOutcome || !panel) {
+    if (!panel || !(this.atOutcome || this.atOpenList)) {
       return [];
     }
     return panel.choices.filter(({ id }) => id !== "optional");
+  }
+
+  /** Whether the shown page is a topic list that Done leaves without an outcome. */
+  private get atOpenList(): boolean {
+    return this.page.kind === "topics" && this.copy?.openList === true;
   }
 
   get atChoice(): boolean {
@@ -541,6 +554,10 @@ export class InteractionConversation {
    * a topic as read.
    */
   skip(apply: () => void = () => {}): void {
+    if (this.copy?.openList) {
+      this.showPage({ kind: "topics" });
+      return;
+    }
     const from = this.frame;
     let next = from && this.applied.get(from.panel);
     while (next) {
@@ -564,10 +581,11 @@ export class InteractionConversation {
   questChoice(id: string, context: InteractionContext): boolean {
     return (
       !this.afterAppliedOutcome &&
-      this.panel?.context === "needle.learning" &&
-      ["show", "feedback", "independent"].includes(id) &&
-      (typeof context === "number" ||
-        (context.progress.needle?.met === true && !context.progress.needle.briefed))
+      (this.atOpenList ||
+        (this.panel?.context === "needle.learning" &&
+          ["show", "feedback", "independent"].includes(id) &&
+          (typeof context === "number" ||
+            (context.progress.needle?.met === true && !context.progress.needle.briefed))))
     );
   }
 
@@ -593,9 +611,9 @@ export class InteractionConversation {
     return this.category === "story" && !OFF_ROUTE_PANELS.has(this.panel?.context ?? "");
   }
 
-  /** Whether the shown topic list belongs to the live panel and has its story option read. */
+  /** Whether the shown topic list belongs to the live panel and is open or has its story read. */
   get canFinish(): boolean {
-    return this.completedTopicExit && !this.afterAppliedOutcome;
+    return (this.atOpenList || this.completedTopicExit) && !this.afterAppliedOutcome;
   }
 
   setDocked(docked: string | undefined): void {
@@ -694,6 +712,9 @@ export function interactionCopy(
       ? undefined
       : (INTERACTION_COPY[`${galaxy}.${copyContext}`] ?? INTERACTION_COPY[copyContext]);
   if (authored) {
+    if (authored.openList) {
+      return { ...authored, lines: [{ speaker: authored.party, text: panel.text }] };
+    }
     if (
       galaxy === 1 &&
       panel.context === "salvager" &&
