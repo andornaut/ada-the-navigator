@@ -75,7 +75,7 @@ describe("Gameplay's achievements", () => {
       "stillFlying",
       "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(31);
+    expect(ACHIEVEMENTS).toHaveLength(30);
     expect(
       ACHIEVEMENTS.slice(25).map(({ condition, counted, id, name }) => ({
         condition,

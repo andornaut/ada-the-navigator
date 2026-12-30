@@ -161,7 +161,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     astra: "Every ally is ready to answer our call.",
-    condition: "Make every optional ally: quest and project allies.",
+    condition: "Earn every ally by funding projects and finishing activities.",
     counted: true,
     goal: { kind: "allies" },
     id: "friendsEverywhere",
