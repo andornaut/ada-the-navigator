@@ -34,7 +34,7 @@ import type { TargetKnowledgeRecord } from "./targetMarkers.ts";
 import type { FlightTopology } from "./world/index.ts";
 
 /** What Use does here: the disc's symbol, and its name the disc's accessible name. */
-export type UseAction = "deliver" | "dock" | "salvage" | "scan" | "talk" | "tow" | "use";
+export type UseAction = "deliver" | "dock" | "light" | "salvage" | "scan" | "talk" | "tow" | "use";
 
 /** What Use can offer: an action, or Go home, which has no target and so no in-world Use icon. */
 export type UseOffer = UseAction | "home";

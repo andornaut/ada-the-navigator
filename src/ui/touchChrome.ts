@@ -166,6 +166,27 @@ export const USE_SYMBOLS: Readonly<Record<UseAction, readonly SymbolPart[]>> = {
       ],
     },
   ],
+  // A light bulb: the glass and its neck in one line, over its cap.
+  light: [
+    {
+      kind: "stroke",
+      path: [
+        { x: 33.5, y: 47.5 },
+        ...arc({ x: 37.5, y: 33 }, 11, 125, 415),
+        { x: 41.5, y: 47.5 },
+        { x: 33.5, y: 47.5 },
+      ],
+      width: 3,
+    },
+    {
+      kind: "stroke",
+      path: [
+        { x: 34.5, y: 52.5 },
+        { x: 40.5, y: 52.5 },
+      ],
+      width: 3,
+    },
+  ],
   salvage: [
     {
       kind: "stroke",
