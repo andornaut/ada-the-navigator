@@ -1992,7 +1992,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Value         | Setting                                        | Used by     |
   | ------------- | ---------------------------------------------- | ----------- |
   | 30 ms         | Gap between the three rows of a volley         | Scattershot |
-  | ±1°           | Random change to each pellet's angle           | Scattershot |
+  | ±2°           | Random change to each pellet's angle           | Scattershot |
   | ±3%           | Random change to each pellet's speed           | Scattershot |
   | 7 / 3 / 1     | Pellets in rows one to three at level 1        | Scattershot |
   | 8 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
