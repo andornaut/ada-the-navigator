@@ -28,6 +28,7 @@ function withParts() {
   model.startGalaxy(1);
   useAtSunflowerPlace(model, "growers");
   readCards(model);
+  model.state.rivetGift = true;
   const flight = model.state.flight!;
   const workshop = ensureDestination(CONTENT, "workshop", flight);
   flight.player = { x: workshop.x, y: workshop.y + 130 };

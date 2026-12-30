@@ -5,6 +5,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../data/phantom.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
+import { hearStoryCall } from "../testing/storyCalls.ts";
 import { GameModel } from "./game/index.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
@@ -32,9 +33,8 @@ it("starts Archie's battle again after Ada falls beside his waypoint", () => {
   // She started at a station beside the waypoint.
   flight.arrivals = [{ x: waypoint.x + 600, y: waypoint.y }];
   flight.player = { ...waypoint };
-  for (let step = 0; step < 5 && flight.phantom!.phase === "approach"; step++) {
-    model.step(0.05, idle);
-  }
+  hearStoryCall(model, "call:battleAlone");
+  model.step(0.05, idle);
   expect(flight.phantom).toMatchObject({ phase: "waves", wave: 1 });
   expect(flight.phantom!.allies.map(({ id }) => id)).toContain("marlo");
   const ids = new Set(flight.phantom!.enemyIds);

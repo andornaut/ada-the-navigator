@@ -2,6 +2,7 @@ export { queuePhantomBlockadeCue } from "./blockadeCue.ts";
 export {
   acknowledgePhantomBlockadeRecovery,
   afterStepPhantom,
+  type BattleCall,
   beforeStepPhantom,
   choosePhantom,
   initPhantom,
@@ -9,7 +10,7 @@ export {
   phantomBlockadeAdmits,
   phantomBlockadeSignal,
   phantomBossHud,
-  type PhantomChatter,
+  phantomCallDue,
   type PhantomContext,
   type PhantomDeparture,
   phantomFits,

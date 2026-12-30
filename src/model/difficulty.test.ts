@@ -52,7 +52,7 @@ function flying(galaxy: GalaxyNumber = 1, difficulty: Difficulty = "normal", fro
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, from?.save());
   model.setDifficulty(difficulty);
   model.state.prologueSeen = true;
-  model.state.progress[galaxy].opened = true;
+  model.state.unlocked = [1, galaxy];
   model.startGalaxy(galaxy);
   const flight = model.state.flight!;
   flight.objects = [];
@@ -106,20 +106,29 @@ describe("the shares", () => {
     }
   });
 
-  it.each(DIFFICULTIES)("takes %s's share of a shot and of a ram off the shield", (difficulty) => {
-    const share = DIFFICULTY_TUNING[difficulty].adaDamageShare;
-    const model = flying(1, difficulty);
-    const full = model.shieldMax;
-    shoot(model, 3);
-    expect(model.state.flight!.shield).toBeCloseTo(full - 3 * share, 9);
-    const flight = createUnpopulatedFlight(CONTENT, 1, 976);
-    endArrivalGrace(flight);
-    flight.time = 10;
-    const before = flight.shield;
-    const events: FlightEvent[] = [];
-    bumpAda(atDifficulty(difficulty, CONTENT), flight, events, ship("rammer", "fighter"));
-    expect(flight.shield).toBeCloseTo(before - CONTENT.tuning.hazardDamage * share, 9);
-  });
+  it.each(DIFFICULTIES)(
+    "takes %s's share of a shot and of a scenery bump off the shield",
+    (difficulty) => {
+      const share = DIFFICULTY_TUNING[difficulty].adaDamageShare;
+      const model = flying(1, difficulty);
+      const full = model.shieldMax;
+      shoot(model, 3);
+      expect(model.state.flight!.shield).toBeCloseTo(full - 3 * share, 9);
+      const flight = createUnpopulatedFlight(CONTENT, 1, 976);
+      endArrivalGrace(flight);
+      flight.time = 10;
+      const before = flight.shield;
+      const events: FlightEvent[] = [];
+      bumpAda(atDifficulty(difficulty, CONTENT), flight, events, {
+        hp: Infinity,
+        id: "rock",
+        kind: "rock",
+        radius: 40,
+        ...flight.player,
+      });
+      expect(flight.shield).toBeCloseTo(before - CONTENT.tuning.hazardDamage * share, 9);
+    },
+  );
 });
 
 describe("a change during a fight", () => {

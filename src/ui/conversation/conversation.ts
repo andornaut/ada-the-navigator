@@ -21,6 +21,7 @@ import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
+import { STORY_CALLS } from "../../data/storyCalls.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import { COLOURS, UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import {
@@ -49,6 +50,7 @@ import {
   TAB_COLOURS,
 } from "../dialoguePortraits.ts";
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
+import { heldInputReleased } from "../foregroundInput.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 export {
@@ -600,6 +602,8 @@ export function createInteractionCard(
     readTopics?(context: string, topics: readonly string[]): void;
     reducedMotion(): boolean;
     skip(): void;
+    /** Keeps the page a story call shows. */
+    turnCallPage?(page: number): void;
   },
 ) {
   const actionRoot = adaActions(parent);
@@ -609,11 +613,24 @@ export function createInteractionCard(
   let disposed = false;
   const state = new InteractionConversation();
   let context: InteractionContext;
+  // A story call opens by itself, so a press meant for flight must not turn its first page.
+  let pressable = () => true;
+  const guardPresses = () => {
+    const released = heldInputReleased(parent.ownerDocument);
+    const openedAt = performance.now();
+    pressable = () => {
+      if (performance.now() - openedAt < STORY_CALLS.guardSeconds * 1000 || !released()) {
+        return false;
+      }
+      pressable = () => true;
+      return true;
+    };
+  };
   const skipAction = actionRoot.button({
     appearance: ADA_TEXT_BUTTON,
     content: { kind: "text", label: CONTENT.labels.skip },
     getAction: () =>
-      !disposed && state.canSkip
+      !disposed && state.canSkip && pressable()
         ? {
             activate: () => {
               if (!state.canSkip) {
@@ -671,6 +688,8 @@ export function createInteractionCard(
   let signature = "";
   let presentation: DialogueState["presentation"];
   let checkedAttached = false;
+  /** The page the live story call holds. */
+  let keptPage: number | undefined;
   const hide = (waiting = false) => {
     writeHidden(true, modal);
     leaveView?.();
@@ -705,6 +724,11 @@ export function createInteractionCard(
     if (read) {
       options.readTopics?.(read.context, read.topics);
     }
+    const { callPage } = state;
+    if (callPage !== undefined && callPage !== keptPage) {
+      keptPage = callPage;
+      options.turnCallPage?.(callPage);
+    }
     const nextActions: typeof actions = [];
     const choices: HTMLButtonElement[] = [];
     // The page's Previous and Next, on the panel's stable buttons.
@@ -714,7 +738,7 @@ export function createInteractionCard(
         callback();
         draw();
       },
-      current: (element) => !disposed && element.isConnected,
+      current: (element) => !disposed && element.isConnected && pressable(),
       label,
     });
     // Refused outcomes keep the current page and the original button while the cue plays.
@@ -742,7 +766,8 @@ export function createInteractionCard(
       const action = actionRoot.button({
         appearance: ADA_TEXT_BUTTON,
         content: { kind: "text", label },
-        getAction: (element) => (!disposed && element.isConnected ? { activate: run } : null),
+        getAction: (element) =>
+          !disposed && element.isConnected && pressable() ? { activate: run } : null,
         getState: (element) => ({
           availability: element.disabled ? { kind: "disabled" } : { kind: "available" },
         }),
@@ -857,6 +882,7 @@ export function createInteractionCard(
       line?.mood,
     );
     skip.hidden = !state.canSkip;
+    closeAction.element.hidden = state.isCall;
     if (reveal) {
       modal.hidden = false;
     }
@@ -869,6 +895,15 @@ export function createInteractionCard(
   const close = (): void => {
     options.close();
     draw();
+  };
+  // A story call has no way out but its last page, so Back turns to the page before.
+  const back = (): void => {
+    if (!state.isCall) {
+      close();
+    } else if (state.hasPrevious && pressable()) {
+      state.previous();
+      draw();
+    }
   };
   try {
     actionRoot.assertBound(modal);
@@ -887,7 +922,7 @@ export function createInteractionCard(
   }
   const layer = createModalLayer(modal);
   return {
-    back: close,
+    back,
     dispose() {
       disposed = true;
       skipAction.dispose();
@@ -941,9 +976,13 @@ export function createInteractionCard(
           conversationRead(context, panel.context),
         );
       }
-      const next = JSON.stringify(panel);
+      const next = JSON.stringify({ ...panel, page: undefined });
       if (signature !== next) {
         signature = next;
+        keptPage = panel.page;
+        if (state.isCall) {
+          guardPresses();
+        }
         showActivityHeading(
           activityOfferName(typeof context === "number" ? context : context.galaxy, panel.context),
           card.title,
@@ -960,7 +999,7 @@ export function createInteractionCard(
         {
           backdrop: modal,
           besidePlay: true,
-          close,
+          close: back,
           focus: defaultFocus() ?? closeAction.element,
           foreground: { skip: () => actionRoot.resolveForeground(skip) },
           isolation: "dialog",

@@ -36,6 +36,9 @@ import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 // astra-questions.json gives each page's Previous and primary face boxes in CSS px, its panel's
 // CSS box and its text column, rule and choice column in logical px.
 //
+// `story-calls-base` and `story-calls-phone` take every page of each story call in flight at
+// 720x360 and on the notched phone: story-calls-<call>-<page>-<view>.png.
+//
 // `earth-previous` takes Previous by the parent rule at 720x360 and on the notched phone: from the
 // prologue's first page over the scene boundary to Grandma's farewell and the opening branch Ada
 // came through, and from Astra's questions page, returned to after an answer, to the page before
@@ -51,6 +54,8 @@ const [
   { resolveStoryScene },
   { isStoryRoomBackground, storyCursor },
   { advance, storyStart },
+  { storyCallCopy },
+  { storyCallPanel },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -61,6 +66,8 @@ const [
   import(new URL("../src/model/storyScenes.ts", import.meta.url)),
   import(new URL("../src/model/storyCursor.ts", import.meta.url)),
   import(new URL("../src/model/storybook.ts", import.meta.url)),
+  import(new URL("../src/data/storyCalls.ts", import.meta.url)),
+  import(new URL("../src/model/game/storyCalls.ts", import.meta.url)),
 ]);
 
 const GALAXIES = [1, 2, 3, 4, 5, 6];
@@ -901,7 +908,44 @@ export function storyCaptures(ctx) {
       Promise.resolve(),
     );
   }
+  // Every page of each story call in flight, opened on its first page as Continue shows it.
+  async function storyCalls(view) {
+    const calls = {
+      "allies-arrive": { call: "call:battleAllies", galaxy: 6 },
+      "archie-calls": { call: "call:flagshipAttack", galaxy: 6 },
+      "archie-surrenders": { call: "call:flagshipSurrender", galaxy: 6 },
+      "claim-farewell": { call: "call:claimFarewell:pip", galaxy: 2 },
+      "rivet-call": { call: "call:rivet:multiLaser:growers", galaxy: 1 },
+    };
+    await inTurn(Object.entries(calls), async ([name, { call, galaxy }]) => {
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+      Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXIES] });
+      model.state.progress[galaxy].opened = true;
+      model.startGalaxy(galaxy);
+      model.state.dialogue = storyCallPanel(call);
+      const page = await ctx.openHome(model.save(), { viewport: view.viewport });
+      if (view.insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+      await fieldDrawn(page);
+      const modal = page.locator(".ada-interaction-modal:not([hidden])");
+      const { lines } = storyCallCopy(call);
+      await inTurn([...lines.keys()], async (index) => {
+        await modal.getByText(lines[index].text, { exact: true }).waitFor();
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`story-calls-${name}-${index + 1}-${view.name}.png`);
+        if (index < lines.length - 1) {
+          await modal.getByRole("button", { exact: true, name: "Next" }).click();
+        }
+      });
+    });
+  }
   return Object.fromEntries([
+    ["story-calls-base", () => storyCalls(views.base)],
+    ["story-calls-phone", () => storyCalls(views.phone)],
     ["aboard-field", () => aboardField([views.phone, views["desktop-1920"]])],
     ["memory-celebration", () => memoryCelebration()],
     ["aboard-field-phone", () => aboardField([views.phone])],

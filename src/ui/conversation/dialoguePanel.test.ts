@@ -9,10 +9,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ANDROMEDA_STATION_TOPICS } from "../../data/andromeda.ts";
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
+import { storyCallCopy } from "../../data/storyCalls.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import { worldNearestSettlerStation } from "../../model/andromeda/places/index.ts";
 import { ensureStation } from "../../model/flight/index.ts";
 import { GameModel } from "../../model/game/index.ts";
+import { storyCallPanel } from "../../model/game/storyCalls.ts";
 import {
   type DialogueState,
   type InteractionContext,
@@ -749,6 +751,90 @@ describe("shared Earth and space dialogue presentation", () => {
     button("Ask about the disk")!.click();
     expect(paragraph()).toBe("I'm looking for a shining disk.");
     expect(choose).not.toHaveBeenCalled();
+    interaction.dispose();
+  });
+
+  it("holds a story call to its pages, past a guard on presses meant for flight", () => {
+    setup();
+    vi.useFakeTimers();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const view = Object.assign(document.defaultView!, { Element });
+    const press = (type: string) =>
+      view.dispatchEvent(Object.assign(new Event(type), { code: "KeyW", key: "w" }));
+    const options = {
+      choose: vi.fn(),
+      close: vi.fn(),
+      reducedMotion: () => false,
+      skip: vi.fn(),
+      turnCallPage: vi.fn(),
+    };
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, options);
+    const button = (label: string) =>
+      parent
+        .all()
+        .find((node) => node.tag === "button" && !node.hidden && node.textContent === label);
+    const page = () =>
+      lines.findIndex(
+        ({ text }) =>
+          text ===
+          parent.all().find((node) => node.className.split(" ").includes("ada-story-paragraph"))!
+            .textContent,
+      );
+    const call = "call:flagshipSurrender";
+    const { lines } = storyCallCopy(call);
+    press("keydown");
+    interaction.show(6, storyCallPanel(call));
+    const skip = parent.all().find((node) => node.dataset.action === "dialogue-skip")!;
+    const close = parent
+      .all()
+      .find((node) => node.tag === "button" && node.getAttribute("aria-label") === "Close");
+    expect(close?.hidden ?? true).toBe(true);
+    // Too early, then with the key still held.
+    button("Next")!.click();
+    skip.click();
+    vi.advanceTimersByTime(600);
+    button("Next")!.click();
+    expect(page()).toBe(0);
+    press("keyup");
+    interaction.back();
+    expect(page()).toBe(0);
+    button("Next")!.click();
+    expect(page()).toBe(1);
+    expect(options.turnCallPage).toHaveBeenLastCalledWith(1);
+    interaction.back();
+    expect(page()).toBe(0);
+    // Skip stops at the last page, which Ada leaves by its action.
+    skip.click();
+    expect(page()).toBe(lines.length - 1);
+    expect(options.turnCallPage).toHaveBeenLastCalledWith(lines.length - 1);
+    expect(skip.hidden).toBe(true);
+    expect(button("Next")).toBeUndefined();
+    expect(button("Previous")).toBeDefined();
+    expect(options.choose).not.toHaveBeenCalled();
+    button("Take the holodisk")!.click();
+    expect(options.choose).toHaveBeenCalledExactlyOnceWith("continue");
+    expect(options.close).not.toHaveBeenCalled();
+    expect(options.skip).not.toHaveBeenCalled();
+    interaction.dispose();
+  });
+
+  it("opens a continued story call on the page it kept", () => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+      choose: vi.fn(),
+      close: vi.fn(),
+      reducedMotion: () => false,
+      skip: vi.fn(),
+    });
+    const call = "call:flagshipAttack";
+    interaction.show(6, { ...storyCallPanel(call), page: 1 });
+    expect(
+      parent.all().find((node) => node.className.split(" ").includes("ada-story-paragraph"))!
+        .textContent,
+    ).toBe(storyCallCopy(call).lines[1]!.text);
     interaction.dispose();
   });
 

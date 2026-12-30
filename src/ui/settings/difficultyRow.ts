@@ -5,7 +5,7 @@ import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRo
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { DIFFICULTIES, type Difficulty } from "../../data/difficulty.ts";
-import { COLOURS, font, SPACING, TYPE, UI_FONT_FACE, units } from "../layout/index.ts";
+import { COLOURS, font, pixels, SPACING, TYPE, UI_FONT_FACE, units } from "../layout/index.ts";
 import { CONTROL_ROW } from "../layoutDom/index.ts";
 import { SETTING_ICONS, settingsIcon } from "./settingsIcons.ts";
 
@@ -34,7 +34,7 @@ ${ROW}{
   grid-template-columns:${units(CONTROL_ROW.icon)} minmax(0,1fr) auto;
   grid-template-rows:1fr auto auto 1fr;
   box-sizing:border-box;
-  min-height:round(down,${units(CONTROL_ROW.height)},1px);
+  min-height:round(down,${units(CONTROL_ROW.height)},${pixels(1)});
   font:${font(TYPE.body)};
   color:${COLOURS.cream}
 }

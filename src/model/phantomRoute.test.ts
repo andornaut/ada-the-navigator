@@ -9,6 +9,7 @@ import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
+import { awaitStoryCall, hearStoryCall } from "../testing/storyCalls.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull } from "./enemyBody.ts";
@@ -147,6 +148,8 @@ function reachFlagship(initialModel: GameModel): GameModel {
   placePlayer(model, flagshipMarker);
   expect(model.state.progress[6].holodisk).toBe(false);
   expect(model.state.dialogue).toBeNull();
+  clearPhantomTraffic(model.state.flight!);
+  hearStoryCall(model, "call:battleAlone");
   model.step(0.000001, idle);
   for (let wave = 1; wave <= PHANTOM_TUNING.waves; wave++) {
     expect(model.state.flight!.phantom!.wave).toBe(wave);
@@ -155,6 +158,15 @@ function reachFlagship(initialModel: GameModel): GameModel {
       defeat(model, id);
     }
   }
+  expect(model.state.flight!.phantom!.phase).toBe("waves");
+  clearPhantomTraffic(model.state.flight!);
+  // The waves' escorts, still after Ada, go too.
+  hearStoryCall(model, "call:flagshipAttack", () => {
+    const flight = model.state.flight!;
+    flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+    flight.shots = [];
+  });
+  model.step(0.000001, idle);
   expect(model.state.flight!.phantom!.phase).toBe("flagship");
   return model;
 }
@@ -180,6 +192,37 @@ describe("Phantom full route", () => {
     hitEnemy(model, flagship, 1);
     expect(flagship.hp).toBe(definition.hp - 1);
     expect(flagship.enemy!.hardpoints.map(({ hp }) => hp)).toEqual(mounts);
+    // Leaving starts the next approach at the flagship, its hull and escorts whole.
+    expect(model.state.progress[6].phantom!.wavesGone).toBe(true);
+    let retry = reload(model);
+    retry.state.flight!.dangerFor = 0;
+    retry.returnHome();
+    readStory(retry);
+    retry.startGalaxy(6);
+    retry = reload(retry);
+    expect(retry.state.flight!.phantom).toMatchObject({
+      phase: "approach",
+      wave: PHANTOM_TUNING.waves,
+    });
+    const paid = retry.state.economy.stardust;
+    placePlayer(retry, retry.state.flight!.phantom!.waypoint);
+    clearPhantomTraffic(retry.state.flight!);
+    retry.step(0.01, idle);
+    expect(retry.state.flight!.phantom!.allies.length).toBeGreaterThan(0);
+    expect(represented(retry, PHANTOM_FLAGSHIP)).toBeUndefined();
+    for (let time = 0; time < PHANTOM_TUNING.arrivalSeconds + 0.2; time += 0.1) {
+      retry.step(0.1, idle);
+    }
+    expect(retry.state.dialogue).toBeNull();
+    expect(retry.state.flight!.phantom!.phase).toBe("flagship");
+    const again = represented(retry, PHANTOM_FLAGSHIP)!;
+    expect(again.hp).toBe(definition.hp);
+    expect(again.enemy!.wavesReleased ?? 0).toBe(0);
+    const escorts = (game: GameModel) =>
+      game.state.flight!.objects.filter(({ enemy }) => enemy?.escortOf === PHANTOM_FLAGSHIP);
+    expect(escorts(retry).length).toBeGreaterThan(0);
+    expect(retry.state.economy.stardust).toBe(paid);
+
     const before = model.state.economy.stardust;
     const defeats = model.state.achievements.defeats!;
     const legacy = reload(model);
@@ -245,16 +288,6 @@ describe("Phantom full route", () => {
     expect(model.state.dialogue).toBeNull();
     expect(model.screen).toBe("space");
 
-    const hear = (speaker: string, text: string) => {
-      for (let beat = 0; beat < 12 && model.conversation?.text !== text; beat++) {
-        model.dismissConversation();
-        model.step(0.000001, idle);
-      }
-      expect(model.conversation).toMatchObject({ speaker, text });
-    };
-    hear("ada", "Archie, stop. It's over.");
-    expect(model.state.dialogue).toBeNull();
-    expect(model.state.flight?.phantom?.chatter).toContain("flagshipSurrender");
     // Saves load with the flagship's hull above its maximum or its surrender at another threshold.
     for (const [hp, surrendered] of [
       [definition.hp + 50, false],
@@ -280,29 +313,38 @@ describe("Phantom full route", () => {
     expect(resumed.hp).toBe(8);
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
-    hear("archie", "It can't be over. Without Astra, I'm lost.");
-    // The exchange plays on by itself; a tap would skip the rest of it.
-    for (const [speaker, text] of [
-      ["astra", "You never once asked me to help. You only gave orders."],
-      ["archie", "...Take the disk."],
-    ] as const) {
-      for (let step = 0; step < 200 && model.conversation?.text !== text; step++) {
-        model.step(0.05, idle);
-      }
-      expect(model.conversation).toMatchObject({ speaker, text });
-    }
-    expect(model.state.dialogue).toBeNull();
-    const memoryStart =
-      "I remember falling. The last thing I saw was a girl and her dog, looking up.";
-    const memoryEnding = "I don't have to run anymore.";
-    expect(`${memoryStart} ${memoryEnding}`).toBe(CONTENT.premise.holodisk.memories[5]);
-    hear("astra", memoryStart);
-    expect(model.state.dialogue).toBeNull();
+    clearPhantomTraffic(model.state.flight!);
+    // A save from partway through the lines' older form opens them at the first page, and so does
+    // the next flight in Phantom.
+    const older = model.saveDocument();
+    (older.flight!.phantom!.chatter as string[]).push("flagshipMemory", "flagshipStandDown");
+    older.seenConversations.push("chapter:phantom:flagshipSurrender");
+    const left = relaunch(CONTENT, JSON.stringify(older));
+    expect(awaitStoryCall(left)).toBe("call:flagshipSurrender");
+    expect(left.state.dialogue?.page).toBe(0);
+    left.state.dialogue = null;
+    left.state.flight!.dangerFor = 0;
+    left.returnHome();
+    readStory(left);
+    left.startGalaxy(6);
+    expect(awaitStoryCall(left)).toBe("call:flagshipSurrender");
+    expect(awaitStoryCall(model)).toBe("call:flagshipSurrender");
+    model.closeInteraction();
+    model.turnCallPage(2);
     model = reload(model);
-    hear("astra", memoryEnding);
-    expect(model.state.dialogue).toBeNull();
-    model.dismissConversation();
-    model.step(0.000001, idle);
+    expect(model.state.dialogue).toMatchObject({ context: "call:flagshipSurrender", page: 2 });
+    model.converse("continue");
+    expect(model.state.progress[6].phantom!.wavesGone).toBeUndefined();
+    // The holodisk scene follows, and a reload keeps it.
+    model = reload(model);
+    expect(model.state.economy.stardust).toBe(before + 100);
+    expect(model.storyView?.page.holodisk).toBe(true);
+    const memory = CONTENT.premise.holodisk.memories[5]!;
+    for (let page = 0; page < 9 && model.storyView?.page.text !== memory; page++) {
+      model.storyNext();
+    }
+    expect(model.storyView?.page.text).toBe(memory);
+    model.storyNext();
     expect(model.state.dialogue?.context).toBe("phantom.aftermath");
     expect(model.state.progress[6].phantom!.aftermathComplete).toBeUndefined();
     model.choose("continue");

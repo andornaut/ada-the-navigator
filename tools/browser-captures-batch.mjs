@@ -10937,8 +10937,8 @@ export function batchCaptures(ctx) {
 
   // Mica and Pip in the Captain Claim fight (gameplay/ships.md "Cartwheel allies"), at 720x360
   // (claim-allies-720x360) or on the notched phone (claim-allies-874x402-notch): the jump in, the
-  // escort slots under power, the fight 2 seconds on, the arrival and farewell lines, the jump out
-  // and the hub with and without Mica's ship. claim-talk-<view> takes every page of the talk that
+  // escort slots under power, the fight 2 seconds on, the arrival line, the jump out and
+  // the hub with and without Mica's ship. claim-talk-<view> takes every page of the talk that
   // charts the carrier, and fails if one scrolls.
   const CLAIM = CARTWHEEL_CLAIM.id;
   const REST = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -11096,7 +11096,7 @@ export function batchCaptures(ctx) {
     await line("arrival", greeting.model);
 
     const { flight, model } = claimFightModel();
-    heard(model, "approach", "arrival", "resolved");
+    heard(model, "approach", "arrival", "resolved", "farewell");
     const carrier = flight.objects.find(({ id }) => id === CLAIM);
     flight.shots = [
       {
@@ -11119,7 +11119,6 @@ export function batchCaptures(ctx) {
     for (const ally of flight.claimAllies.allies) {
       ally.jumpAge = 10;
     }
-    await line("farewell", model);
     const departures = flight.claimAllies.allies.map(({ facing, id, x, y }) => ({
       age: jumping.out,
       facing,

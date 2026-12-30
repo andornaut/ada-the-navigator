@@ -3,13 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { encounterTable, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "../data/enemyCatalog.ts";
 import { FLAGSHIP_SURRENDER_HP } from "../data/enemyIdentity.ts";
-import {
-  ALLY_PATHS,
-  PHANTOM_COPY,
-  PHANTOM_DESTINATIONS,
-  PHANTOM_FINALE_CHATTER,
-  PHANTOM_TUNING,
-} from "../data/phantom.ts";
+import { ALLY_PATHS, PHANTOM_COPY, PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../data/phantom.ts";
 import { WIDEST_VIEW } from "../data/screen.ts";
 import { distance } from "../lib/index.ts";
 import { gameplayDoc } from "../testing/markdownTable.ts";
@@ -40,6 +34,7 @@ import {
   choosePhantom,
   initPhantom,
   phantomBossHud,
+  phantomCallDue,
   type PhantomContext,
   type PhantomFlight,
   phantomObjective,
@@ -290,7 +285,6 @@ describe("Phantom chapter", () => {
     context.flight.player = { ...state(context).waypoint };
     beforeStepPhantom(context);
     expect(phantomBossHud(context, canSalvage)).toBeNull();
-    expect(state(context).chatter).toEqual(["battleAlone"]);
     for (let wave = 1; wave <= 3; wave++) {
       expect(state(context).wave).toBe(wave);
       expect(
@@ -335,7 +329,6 @@ describe("Phantom chapter", () => {
     expect(phantomBossHud(context, canSalvage)).toBeNull();
     flagship.enemy!.returning = false;
     afterStepPhantom(context);
-    expect(state(context).chatter).toEqual(["battleAlone", "flagshipAttack"]);
     expect(settlePhantomSurrender(context)).toBe(false);
 
     hit(CONTENT, 10000, null, flagship, context.flight, events);
@@ -348,7 +341,9 @@ describe("Phantom chapter", () => {
     });
     expect(settlePhantomSurrender(context)).toBe(true);
     expect(progress(context).surrenderAftermathDue).toBe(true);
-    expect(state(context).chatter).toEqual(PHANTOM_FINALE_CHATTER);
+    expect(phantomCallDue(context)).toBeNull();
+    context.progress.holodisk = context.progress.questComplete = true;
+    expect(phantomCallDue(context)).toBe("flagshipSurrender");
     expect(state(context).allies).toEqual([]);
     expect(state(context).phase).toBe("salvaged");
     expect(phantomBossHud(context, canSalvage)).toMatchObject({
@@ -562,23 +557,40 @@ describe("Phantom allies", () => {
     expect(seen.size).toBe(roster.length);
   });
   it.each([
-    { allies: ["marlo", "pip"], chatter: "battleAlone", completed: false },
-    { allies: ["marlo", "pip", "clover"], chatter: "battleAllies", completed: true },
-  ])("brings $allies and plays $chatter", ({ allies, chatter, completed }) => {
+    { allies: ["marlo", "pip"], call: "battleAlone", completed: false },
+    { allies: ["marlo", "pip", "clover"], call: "battleAllies", completed: true },
+  ])("brings $allies, whose call $call the first wave waits for", ({ allies, call, completed }) => {
     const context = fixture();
     const galaxies = ([1, 3, 5] as const).map((galaxy) => ({
       activityCompleted: completed && galaxy === 1,
       galaxy,
       projects: [],
     }));
-    const withAllies = { ...context, allies: phantomAllyRoster(galaxies, 21) };
+    let ahead = true;
+    const withAllies = {
+      ...context,
+      allies: phantomAllyRoster(galaxies, 21),
+      callAhead: () => ahead,
+    };
     freeSettlements(withAllies);
     context.flight.player = { ...state(context).waypoint };
     beforeStepPhantom(withAllies);
     expect(state(context).allies.map(({ id }) => id)).toEqual(allies);
-    expect(state(context).chatter).toEqual([chatter]);
+    expect(phantomCallDue(withAllies)).toBeNull();
+    for (const ally of state(context).allies) {
+      ally.jumpAge = PHANTOM_TUNING.arrivalSeconds;
+    }
+    expect(phantomCallDue(withAllies)).toBe(call);
+    beforeStepPhantom(withAllies);
+    expect(state(context)).toMatchObject({ phase: "approach", wave: 0 });
+    ahead = false;
+    expect(phantomCallDue(withAllies)).toBeNull();
+    beforeStepPhantom(withAllies);
+    expect(context.progress.phantom?.wavesGone).toBeUndefined();
+    expect(state(context)).toMatchObject({ phase: "waves", wave: 1 });
+    expect(state(context).allies.map(({ id }) => id)).toEqual(allies);
     const copy = gameplayDoc("player-copy.md").replaceAll(/\s+/gu, " ");
-    for (const { text } of PHANTOM_COPY[chatter]!.lines) {
+    for (const { text } of PHANTOM_COPY[call]!.lines) {
       expect(copy).toContain(`"${text}"`);
     }
   });

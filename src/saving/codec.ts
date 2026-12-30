@@ -128,6 +128,7 @@ import {
 import { readNeedleChapterProgress, validNeedleFlight } from "../model/needle/state/index.ts";
 import { pendingPhantomEncounterUnshared } from "../model/phantom/pending/index.ts";
 import {
+  dropRetiredChatter,
   validAllyWing,
   validPhantomFlight,
   validPhantomProgress,
@@ -1629,6 +1630,7 @@ function validDialogue(d: unknown): boolean {
   return (
     isRecord(d) &&
     ["title", "text", "context"].every((k) => typeof d[k] === "string") &&
+    (d.page === undefined || isNonnegativeSafeInteger(d.page)) &&
     Array.isArray(d.choices) &&
     d.choices.every((c) => isRecord(c) && typeof c.id === "string" && typeof c.label === "string")
   );
@@ -2462,6 +2464,9 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     }
     dropGiftPanel(value);
     dropDepositPanel(value);
+    if (isRecord(value.flight)) {
+      dropRetiredChatter(value.flight.phantom);
+    }
     if (value.dialogue !== null && !validDialogue(value.dialogue)) {
       return null;
     }

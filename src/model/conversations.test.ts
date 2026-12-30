@@ -12,9 +12,9 @@ import {
 } from "../data/conversations.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
 import { visualNoticeTiming } from "../data/noticeTiming.ts";
-import { PHANTOM_COPY, PHANTOM_SURRENDER_CHATTER } from "../data/phantom.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
+import { storyCallCopy } from "../data/storyCalls.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -31,7 +31,6 @@ import {
 } from "./conversations/flight/index.ts";
 import { InteractionConversation, interactionCopy } from "./conversations/interaction/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import type { PhantomChatter } from "./phantom/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
@@ -311,152 +310,6 @@ describe("contextual flight exchanges", () => {
     expect(talk.showing).toBeNull();
     expect(heard.filter((key) => key === id)).toHaveLength(1);
   });
-});
-
-describe("Phantom flight chatter", () => {
-  it("resumes only Archie's pending surrender reply after Ada's displayed line", () => {
-    const pending: PhantomChatter[] = [...PHANTOM_SURRENDER_CHATTER];
-    const initial = director(6, [], { move: true });
-    initial.talk.queuePhantomChatter(pending);
-    initial.talk.step(0.01, "refusal", calm);
-    expect(initial.talk.showing).toBeNull();
-    expect(pending).toEqual(PHANTOM_SURRENDER_CHATTER);
-    initial.talk.step(0.01, null, calm);
-    expect(initial.talk.showing?.line).toMatchObject({
-      speaker: "ada",
-      text: "Archie, stop. It's over.",
-    });
-    expect(pending).toEqual(["flagshipSurrender"]);
-
-    const continued = director(6, initial.heard, { move: true });
-    const restored = structuredClone(pending);
-    continued.talk.queuePhantomChatter(restored);
-    continued.talk.queuePhantomChatter(restored);
-    continued.talk.step(0.01, null, calm);
-    expect(continued.talk.showing?.line).toMatchObject({
-      speaker: "archie",
-      text: "It can't be over. Without Astra, I'm lost.",
-    });
-    expect(restored).toEqual([]);
-    closeTalk(continued.talk);
-    continued.talk.queuePhantomChatter(restored);
-    continued.talk.step(0.01, null, calm);
-    expect(continued.talk.pending("chapter:phantom:flagshipSurrender")).toBe(false);
-  });
-
-  it("ignores saved mount-loss and disable cues while still presenting surrendered Archie", () => {
-    const pending: PhantomChatter[] = [
-      "flagshipHardpoint",
-      "flagshipDisabled",
-      "flagshipSurrender",
-    ];
-    const { heard, talk } = director(6);
-    talk.queuePhantomChatter(structuredClone(pending));
-    talk.step(0.01, null, calm);
-    expect(talk.showing?.instance).toBe("chapter:phantom:flagshipSurrender");
-    talk.advance();
-    expect(talk.pending("chapter:phantom:flagshipHardpoint")).toBe(false);
-    expect(talk.pending("chapter:phantom:flagshipDisabled")).toBe(false);
-    expect(heard).not.toContain("chapter:phantom:flagshipHardpoint");
-    expect(heard).not.toContain("chapter:phantom:flagshipDisabled");
-  });
-
-  it.each(["battleAllies", "battleAlone"] as const)(
-    "keeps %s before the attack and surrender warnings",
-    (approach) => {
-      const pending: PhantomChatter[] = [approach, "flagshipAttack", ...PHANTOM_SURRENDER_CHATTER];
-      const { talk } = director(6);
-      for (const cue of [...pending]) {
-        talk.queuePhantomChatter(pending);
-        talk.step(0.01, null, calm);
-        expect(talk.showing?.conversation).toMatchObject({
-          id: `chapter:phantom:${cue}`,
-          priority: "warning",
-          repeat: PHANTOM_SURRENDER_CHATTER.some((key) => key === cue) ? "never" : "flight",
-        });
-        expect(pending).not.toContain(cue);
-        if (cue === approach || cue === "flagshipAttack") {
-          talk.advance();
-          expect(talk.showing?.lineIndex).toBe(1);
-        }
-        closeTalk(talk);
-      }
-      expect(pending).toEqual([]);
-    },
-  );
-
-  it.each(["battleAllies", "battleAlone"] as const)(
-    "interrupts %s for a low shield, resumes it, and then lets the flagship attack speak",
-    (approach) => {
-      const { talk } = director(6);
-      const low = { inDanger: true, shieldFraction: 0.2 };
-      const id = `chapter:phantom:${approach}`;
-      talk.queuePhantomChatter([approach]);
-      run(talk, 0.05);
-      talk.advance();
-      run(talk, 1);
-      const { elapsed } = talk.showing!;
-      run(talk, 0.05, low);
-      expect(showing(talk)).toBe("warning:shieldLow:0");
-      talk.queuePhantomChatter(["flagshipAttack"]);
-      run(talk, 0.05, low);
-      expect(showing(talk)).toBe("warning:shieldLow:0");
-      closeTalk(talk);
-      run(talk, 0.05, low);
-      expect(showing(talk)).toBe(`${id}:1`);
-      expect(talk.showing!.elapsed).toBeCloseTo(elapsed + 0.05);
-      for (const next of [`${id}:2`, `${id}:3`]) {
-        talk.advance();
-        expect(showing(talk)).toBe(next);
-      }
-      talk.advance();
-      run(talk, 0.05, low);
-      expect(showing(talk)).toBe("chapter:phantom:flagshipAttack:0");
-    },
-  );
-
-  it("finishes a low-shield warning that shows as the finale's chatter arrives", () => {
-    const { talk } = director(6);
-    const low = { inDanger: true, shieldFraction: 0.2 };
-    run(talk, 0.1, low);
-    talk.queuePhantomChatter(["battleAlone"]);
-    run(talk, 0.1, low);
-    expect(showing(talk)).toBe("warning:shieldLow:0");
-    closeTalk(talk);
-    run(talk, 0.05, low);
-    expect(showing(talk)).toBe("chapter:phantom:battleAlone:0");
-  });
-
-  it("keeps a drone warning waiting under the finale's chatter", () => {
-    const { talk } = director(6, ["archie:6"]);
-    talk.queuePhantomChatter(["battleAlone"]);
-    run(talk, 1, { dronesNear: true, inDanger: true });
-    expect(showing(talk)).toBe("chapter:phantom:battleAlone:0");
-  });
-
-  it.each(["battleAllies", "battleAlone"] as const)(
-    "ends every line of %s before an early flagship attack speaks",
-    (approach) => {
-      const { talk } = director(6);
-      const heard: string[] = [];
-      talk.queuePhantomChatter([approach]);
-      for (let step = 0; step < lineSteps(30); step++) {
-        if (step === lineSteps(2)) {
-          talk.queuePhantomChatter(["flagshipAttack"]);
-        }
-        run(talk, 0.05);
-        const text = talk.showing?.line.text;
-        if (text && heard.at(-1) !== text) {
-          heard.push(text);
-        }
-      }
-      expect(heard.slice(0, 5)).toEqual(
-        [...PHANTOM_COPY[approach]!.lines, PHANTOM_COPY.flagshipAttack!.lines[0]!].map(
-          ({ text }) => text,
-        ),
-      );
-    },
-  );
 });
 
 describe("conversation schedule", () => {
@@ -2557,10 +2410,8 @@ describe("Use copy resolution", () => {
     const parts = read(5, "andromeda:parts");
     expect(spans(parts.lines[1]!)).toEqual([["beacon parts", "cargo"]]);
     expect(spans(read(6, "phantom.flagshipSalvage").lines[0]!)).toEqual([["holodisk", "holodisk"]]);
-    expect(
-      spans(
-        CONVERSATIONS.find(({ id }) => id === "chapter:phantom:flagshipSurrender")!.lines.at(-1)!,
-      ),
-    ).toEqual([["disk", "holodisk"]]);
+    expect(spans(storyCallCopy("call:flagshipSurrender").lines.at(-1)!)).toEqual([
+      ["disk", "holodisk"],
+    ]);
   });
 });

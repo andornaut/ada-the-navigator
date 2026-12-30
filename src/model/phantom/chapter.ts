@@ -8,7 +8,6 @@ import { FIRST_STORY_DISTANCE } from "../../data/firstStoryPlace.ts";
 import {
   PHANTOM_COPY,
   PHANTOM_DESTINATIONS,
-  PHANTOM_FINALE_CHATTER,
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING as T,
 } from "../../data/phantom.ts";
@@ -70,7 +69,6 @@ import {
 
 export type { PhantomDeparture } from "./allies/index.ts";
 export {
-  type PhantomChatter,
   type PhantomFlight,
   type PhantomProgress,
   validPhantomFlight,
@@ -87,8 +85,13 @@ const BLOCKADE_WARNING_SECONDS = 2.5;
 const BLOCKADE_RECOVERY_RANGE = 500;
 const BLOCKADE_RECOVERY_SECONDS = 4;
 
+/** The story calls the fleet battle waits for. */
+export type BattleCall = "battleAllies" | "flagshipAttack";
+
 export interface PhantomContext extends ChapterContext {
   readonly allies?: readonly PhantomAllySpec[];
+  /** Whether a call is still to be heard, so that what follows it waits. */
+  readonly callAhead?: (call: BattleCall) => boolean;
 }
 type ChapterFlight = FlightState & {
   phantom?: PhantomFlight;
@@ -127,9 +130,9 @@ export function settlePhantomSurrender(context: ChapterContext): boolean {
   }
   changeAllies(context.flight, state);
   state.phase = "salvaged";
+  delete progressOf(context).wavesGone;
   if (!context.progress.holodisk) {
     progressOf(context).surrenderAftermathDue = true;
-    state.chatter = [...PHANTOM_FINALE_CHATTER];
   }
   return true;
 }
@@ -302,7 +305,7 @@ export function initPhantom(context: PhantomContext): void {
         ? "approach"
         : "blockades",
     resolvedIds: [],
-    wave: 0,
+    wave: progress.wavesGone && !context.progress.questComplete ? T.waves : 0,
     waypoint: phantomFlagshipPoint(context.flight, settlements),
   };
   (context.flight as ChapterFlight).phantom = state;
@@ -576,7 +579,7 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
       groups.push(actors.slice(first));
     }
     pending = { actors, enemyIds, kind: "wave", wave };
-  } else if (state.phase === "waves") {
+  } else {
     const leader = spawnChapterEnemy(
       context.content,
       "capital",
@@ -595,8 +598,6 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
     actors.push(...escorts);
     groups.push(escorts);
     pending = { actors, enemyIds, kind: "flagship" };
-  } else {
-    return;
   }
   const represented = stationPopulationObjects(context.flight);
   const fixed =
@@ -717,13 +718,60 @@ export function beforeStepPhantom(context: PhantomContext, seconds = 0): void {
     return;
   }
   if (
-    state.phase === "approach" &&
-    distance(context.flight.player, state.waypoint) <= T.battleReach
+    state.phase !== "approach" ||
+    distance(context.flight.player, state.waypoint) > T.battleReach
   ) {
-    if (activateNextPhantomEncounter(context)) {
-      state.chatter.push(state.allies.some(optionalAlly) ? "battleAllies" : "battleAlone");
-    }
+    return;
   }
+  // The flagship lets her allies fly in, even when its call has played.
+  const retry = state.wave === T.waves;
+  if ((retry && !alliesArrived(state)) || context.callAhead?.(approachCall(state))) {
+    if (!state.allies.length) {
+      const roster = context.allies ?? [];
+      changeAllies(
+        context.flight,
+        state,
+        rotatePhantomAllies(roster, state.wave, context.flight, state),
+      );
+    }
+    return;
+  }
+  activateNextPhantomEncounter(context);
+}
+const approachCall = ({ wave }: PhantomFlight): BattleCall =>
+  wave === T.waves ? "flagshipAttack" : "battleAllies";
+const alliesArrived = ({ allies }: PhantomFlight): boolean =>
+  allies.length > 0 && allies.every(({ jumpAge }) => jumpAge >= T.arrivalSeconds);
+const thirdWaveGone = (context: ChapterContext, state: PhantomFlight): boolean =>
+  state.phase === "waves" &&
+  state.wave === T.waves &&
+  finished(context, state.enemyIds, state.waypoint, T.battleReach);
+
+/** The story call the finale waits to open (gameplay/rules.md "Story calls"). */
+export function phantomCallDue(
+  context: PhantomContext,
+): "battleAllies" | "battleAlone" | "flagshipAttack" | "flagshipSurrender" | null {
+  const state = stateOf(context);
+  if (!state) {
+    return null;
+  }
+  const { holodisk, phantom, questComplete } = context.progress;
+  if (questComplete) {
+    return holodisk && phantom?.surrenderAftermathDue ? "flagshipSurrender" : null;
+  }
+  if (state.phase === "approach") {
+    const call = approachCall(state);
+    if (!alliesArrived(state) || !context.callAhead?.(call)) {
+      return null;
+    }
+    if (call === "flagshipAttack") {
+      return call;
+    }
+    return state.allies.some(optionalAlly) ? "battleAllies" : "battleAlone";
+  }
+  return thirdWaveGone(context, state) && context.callAhead?.("flagshipAttack")
+    ? "flagshipAttack"
+    : null;
 }
 export function afterStepPhantom(
   context: PhantomContext,
@@ -769,11 +817,16 @@ export function afterStepPhantom(
       }
     }
   }
-  if (state.phase === "waves" && finished(context, state.enemyIds, state.waypoint, T.battleReach)) {
-    const flagship = state.wave === T.waves;
-    if (activateNextPhantomEncounter(context) && flagship) {
-      state.chatter.push("flagshipAttack");
-    }
+  // A save from before the retry may already hold the flagship's fight.
+  if (state.phase === "flagship" || thirdWaveGone(context, state)) {
+    progress.wavesGone = true;
+  }
+  if (
+    state.phase === "waves" &&
+    finished(context, state.enemyIds, state.waypoint, T.battleReach) &&
+    !(state.wave === T.waves && context.callAhead?.("flagshipAttack"))
+  ) {
+    activateNextPhantomEncounter(context);
   }
 
   if (

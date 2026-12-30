@@ -167,19 +167,20 @@ describe("a boss's wave line", () => {
   });
 
   it("goes before a story line that shows, which then resumes", () => {
-    const model = fight(6, PHANTOM_FLAGSHIP);
-    model.state.flight!.phantom!.chatter.push("flagshipAttack");
-    for (let beat = 0; beat < 12 && model.conversation?.speaker !== "archie"; beat++) {
+    const { id } = NEEDLE_CADENCE;
+    const model = fight(4, id);
+    const story = "The practice rings are just ahead.";
+    model.state.flight!.needle!.chatter.push({ speaker: "astra", text: story });
+    for (let beat = 0; beat < 12 && model.conversation?.text !== story; beat++) {
       model.dismissConversation();
       model.step(STEP, idle);
     }
-    const attack = model.conversation!.text;
-    expect(attack).not.toBe(lineOf(PHANTOM_FLAGSHIP).text);
-    launch(model, PHANTOM_FLAGSHIP, 1);
-    expect(model.conversation).toMatchObject(lineOf(PHANTOM_FLAGSHIP));
+    expect(model.conversation?.text).toBe(story);
+    launch(model, id, 1);
+    expect(model.conversation).toMatchObject(lineOf(id));
     model.dismissConversation();
     model.step(STEP, idle);
-    expect(model.conversation?.text).toBe(attack);
+    expect(model.conversation?.text).toBe(story);
   });
 
   it("is Gameplay's, for every boss that launches waves", () => {

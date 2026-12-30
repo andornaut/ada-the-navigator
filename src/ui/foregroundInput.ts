@@ -9,6 +9,7 @@ import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot"
 import type { PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress";
 
 import { rootPressGuard } from "./actions/index.ts";
+import { trackHeldInput } from "./heldInput.ts";
 
 /** The click action of the action root that owns target, inside surface. */
 function resolveForeground(surface: HTMLElement, target: EventTarget): ForegroundAction | null {
@@ -26,6 +27,8 @@ type GameEscape = NonNullable<ForegroundInputOptions["gameEscape"]>;
 function createInput(document: Document) {
   let escape: GameEscape | undefined;
   let gameBlocked: (() => boolean) | undefined;
+  // First, so that it also sees the releases the router keeps to itself.
+  const held = trackHeldInput(document);
   const router = bindForegroundInput(
     { gameEscape: () => (gameBlocked?.() ? undefined : escape?.()) },
     document,
@@ -56,6 +59,7 @@ function createInput(document: Document) {
     },
   };
   return {
+    held,
     input,
     setGameBlock(next: () => boolean) {
       gameBlocked = next;
@@ -88,6 +92,11 @@ function documentInput(document: Document) {
 
 export function adaForegroundInput(document: Document): ForegroundInput {
   return documentInput(document).input;
+}
+
+/** Whether every key, button and touch held at the call has been let go since. */
+export function heldInputReleased(document: Document): () => boolean {
+  return documentInput(document).held();
 }
 
 export function registerGameEscape(document: Document, escape: GameEscape): () => void {

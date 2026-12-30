@@ -41,7 +41,6 @@ import {
   MAPPED_PLACE_RETURN_LINE,
   MARLO_FLIGHT_COPY,
   type Mood,
-  rivetCallLines,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
@@ -71,12 +70,7 @@ import { LEAVING_TUNING } from "../../data/leavingLines.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../data/needleCopy.ts";
-import {
-  PHANTOM_DESTINATIONS,
-  PHANTOM_FINALE_CHATTER,
-  PHANTOM_FLAGSHIP,
-  PHANTOM_TUNING,
-} from "../../data/phantom.ts";
+import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import {
   poiAmbientLine,
   type PoiApproachKind,
@@ -91,6 +85,12 @@ import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { OVERNIGHT_SLEEP } from "../../data/storybook.ts";
+import {
+  isStoryCall,
+  STORY_CALL_SEEN,
+  STORY_CALLS,
+  type StoryCall,
+} from "../../data/storyCalls.ts";
 import { storyLeadId, storyLeadPool } from "../../data/storyLeads.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
@@ -290,6 +290,7 @@ import { isOreFieldId } from "../oreFields.ts";
 import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts";
 import { campaignAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
+  phantomCallDue,
   type PhantomContext,
   phantomQuestStarted,
   phantomSalvageFollows,
@@ -550,6 +551,7 @@ import {
   storyCardDue,
   travelStationSite,
 } from "./stationVisits.ts";
+import { storyCallPanel } from "./storyCalls.ts";
 import {
   projectStoryView,
   storyPageCanSkip,
@@ -2592,6 +2594,7 @@ export class GameModel {
     }
   }
   private beginConversations(): void {
+    this.calmFor = 0;
     this.shieldOreShortage = undefined;
     this.mappedAt = null;
     this.storyLeadChecked = null;
@@ -2845,7 +2848,13 @@ export class GameModel {
       allies = campaignAllyRoster(this.state.progress, SHIP_REACH);
       this.chapterRosters.set(flight, allies);
     }
-    return { content: this.content, flight, progress: this.current, ...(allies ? { allies } : {}) };
+    return {
+      callAhead: (call) => this.callAhead(call),
+      content: this.content,
+      flight,
+      progress: this.current,
+      ...(allies ? { allies } : {}),
+    };
   }
   private applyChapterResult(result: ChapterResult | void): void {
     if (!result) {
@@ -3145,48 +3154,108 @@ export class GameModel {
   }
 
   /**
-   * Mica and Pip in the Captain Claim fight, and their lines (gameplay/ships.md "Cartwheel
-   * allies"): the arrival after Claim's own, and the farewell after Astra's, out of danger.
+   * Mica and Pip in the Captain Claim fight, and their arrival's lines after Claim's own
+   * (gameplay/ships.md "Cartwheel allies").
    */
   private stepClaimAllies(dt: number, flight: FlightState): void {
     const { claim } = this.current;
     const seen = (id: string) => this.state.seenConversations.includes(id);
-    const lineId = (moment: string) => `${CARTWHEEL_CLAIM.id}:${moment}`;
-    const farewell = lineId("farewell");
     stepClaimAllies(
       {
         claim,
-        farewellOver: () => seen(farewell) && !this.talk.pending(farewell),
+        farewellOver: () => seen(STORY_CALL_SEEN.claimFarewell),
         // Pip's confession, at stage 3, is where Ada meets Pip.
         roster: () => claimAllyRoster(this.state.progress[5].stage >= 3, SHIP_REACH),
       },
       dt,
       flight,
     );
-    if (!claim || !flight.claimAllies?.allies.length) {
+    if (claim?.phase !== "active" || !flight.claimAllies?.allies.length) {
       return;
     }
-    const { phase } = claim;
-    const [moment, after] =
-      phase === "resolved"
-        ? (["farewell", "resolved"] as const)
-        : (["arrival", "approach"] as const);
-    const id = lineId(moment);
-    this.talk.poiArrival(id, claimAllyLines(moment, flight), {
+    const id = `${CARTWHEEL_CLAIM.id}:arrival`;
+    this.talk.poiArrival(id, claimAllyLines(flight), {
       chapterArrival: true,
       onceId: id,
-      ready: () =>
-        seen(lineId(after)) &&
-        (moment === "arrival" ||
-          (this.screen === "space" &&
-            !this.state.dialogue &&
-            !this.state.docked &&
-            !this.inDanger)),
+      ready: () => seen(`${CARTWHEEL_CLAIM.id}:approach`),
       relevant: () =>
         this.state.flight === flight &&
-        this.current.claim?.phase === phase &&
+        this.current.claim?.phase === "active" &&
         Boolean(flight.claimAllies?.allies.length),
     });
+  }
+
+  /** The story call to open now that Ada is out of danger (gameplay/rules.md "Story calls"). */
+  private storyCallDue(flight: FlightState): StoryCall | null {
+    const { rivetGift } = this.state;
+    if (flight.galaxy === 1 && typeof rivetGift === "string") {
+      const nearGrowers = !this.current.introduced && this.nearOutpost(flight, "growers");
+      return `call:rivet:${rivetGift}${nearGrowers ? ":growers" : ""}`;
+    }
+    const farewell = `${CARTWHEEL_CLAIM.id}:resolved`;
+    const friends = flight.claimAllies?.allies ?? [];
+    if (
+      flight.galaxy === 2 &&
+      this.current.claim?.phase === "resolved" &&
+      friends.length &&
+      this.callAhead("claimFarewell") &&
+      this.state.seenConversations.includes(farewell) &&
+      !this.talk.pending(farewell)
+    ) {
+      return friends.some(({ id }) => id === "pip")
+        ? "call:claimFarewell:pip"
+        : "call:claimFarewell";
+    }
+    const context = flight.galaxy === 6 ? this.chapterContext() : undefined;
+    const due = context && phantomCallDue(context);
+    return due ? `call:${due}` : null;
+  }
+
+  private callAhead(call: keyof typeof STORY_CALL_SEEN): boolean {
+    return !this.state.seenConversations.includes(STORY_CALL_SEEN[call]);
+  }
+
+  /** Seconds of flight out of danger with no page open. */
+  private calmFor = 0;
+  private stepStoryCalls(dt: number, flight: FlightState): void {
+    if (this.inDanger || !this.approachSpeechFits(flight)) {
+      this.calmFor = 0;
+      return;
+    }
+    this.calmFor += dt;
+    const call = this.calmFor >= STORY_CALLS.calmSeconds ? this.storyCallDue(flight) : null;
+    if (call) {
+      this.calmFor = 0;
+      this.state.dialogue = storyCallPanel(call);
+    }
+  }
+
+  /** Keeps the page a story call shows, for Continue. */
+  turnCallPage(page: number): void {
+    const { dialogue } = this.state;
+    if (dialogue && isStoryCall(dialogue.context)) {
+      dialogue.page = page;
+    }
+  }
+
+  /** A story call's last page ends it, and what waited for it follows. */
+  private endStoryCall(call: StoryCall): void {
+    this.state.dialogue = null;
+    if (call === "call:flagshipSurrender") {
+      this.holodiskMoment();
+    } else if (call.startsWith("call:rivet:")) {
+      this.state.rivetGift = true;
+    } else {
+      this.state.seenConversations.push(
+        STORY_CALL_SEEN[
+          call === "call:flagshipAttack"
+            ? "flagshipAttack"
+            : call.startsWith("call:claimFarewell")
+              ? "claimFarewell"
+              : "battleAllies"
+        ],
+      );
+    }
   }
 
   private allyVisitHost(flight: FlightState): AllyVisitHost {
@@ -4092,25 +4161,6 @@ export class GameModel {
       this.pickupFeedback.push({ added, kind: "ammo", weapon: "multiLaser" });
     }
     this.achievementCelebrations.sync();
-  }
-  /** Rivet's call about the gift, asked for on every step and flight until it shows. */
-  private cueRivetCall(flight: FlightState): void {
-    const gift = this.state.rivetGift;
-    if (flight.galaxy !== 1 || gift === undefined || gift === true) {
-      return;
-    }
-    const nearGrowers = () => !this.current.introduced && this.nearOutpost(flight, "growers");
-    const growers = nearGrowers();
-    this.talk.poiArrival("rivetCall", rivetCallLines(gift, growers), {
-      chapterArrival: true,
-      onFirstShowing: () => {
-        this.state.rivetGift = true;
-      },
-      ready: () => this.approachSpeechFits(flight),
-      relevant: () =>
-        this.state.flight === flight &&
-        (this.state.rivetGift === true || nearGrowers() === growers),
-    });
   }
   /** Purchases change the economy, which then refreshes the flight's loadout. */
   private pushLoadout(): void {
@@ -5587,7 +5637,6 @@ export class GameModel {
     this.stepChapter(f, runtime, context, dt, previousChapterPosition, events);
     materializeGeneratedHostileStations(this.content, this.current, f);
     this.cueMarlo(f);
-    this.cueRivetCall(f);
     // A completed hop must be observed before clearing its location as untargetable.
     this.followQuestSteps();
     this.clearRemovedTracking(f);
@@ -5783,22 +5832,7 @@ export class GameModel {
     this.startCartwheelApproachIfDue(f);
     this.cueCarrierReminder(f);
     this.flushNeedleTalk();
-    if (
-      f.galaxy === 6 &&
-      this.current.phantom?.surrenderAftermathDue &&
-      this.current.holodisk &&
-      this.current.questComplete &&
-      this.screen === "space" &&
-      !this.state.dialogue &&
-      !this.state.docked &&
-      !this.suspendedInteraction &&
-      PHANTOM_FINALE_CHATTER.every((key) => {
-        const id = `chapter:phantom:${key}`;
-        return this.state.seenConversations.includes(id) && !this.talk.pending(id);
-      })
-    ) {
-      this.showPhantomAftermath();
-    }
+    this.stepStoryCalls(dt, f);
     const sensed = this.talk.takeSensed();
     const prefix = `penny:${f.galaxy}:`;
     for (const instance of sensed) {
@@ -6107,19 +6141,6 @@ export class GameModel {
       }
       if (eyeComplete) {
         this.cueFlightReaction(f, "needleEye");
-      }
-      if (f.phantom) {
-        if (this.current.phantom?.surrenderAftermathDue) {
-          for (const key of PHANTOM_FINALE_CHATTER) {
-            if (
-              !f.phantom.chatter.includes(key) &&
-              !this.state.seenConversations.includes(`chapter:phantom:${key}`)
-            ) {
-              f.phantom.chatter.push(key);
-            }
-          }
-        }
-        this.talk.queuePhantomChatter(f.phantom.chatter);
       }
     }
   }
@@ -6694,7 +6715,13 @@ export class GameModel {
       this.state.dialogue = null;
       return;
     }
-    if (!dialogue || !flight || dialogue.context === HOLODISK_MOMENT || this.suspendedInteraction) {
+    if (
+      !dialogue ||
+      !flight ||
+      dialogue.context === HOLODISK_MOMENT ||
+      isStoryCall(dialogue.context) ||
+      this.suspendedInteraction
+    ) {
       return;
     }
     this.state.dialogue = null;
@@ -8533,6 +8560,10 @@ export class GameModel {
       delete this.current.phantom.surrenderAftermathDue;
       this.state.dialogue = null;
       this.achievementCelebrations.sync();
+      return;
+    }
+    if (isStoryCall(dialogue.context)) {
+      this.endStoryCall(dialogue.context);
       return;
     }
     const context = this.chapterContext();

@@ -834,6 +834,7 @@ it("gives an identified landmark an approach line only until it is charted", () 
 
 it("reuses station discovery and non-Pip destination dialogue for shown physical markers", () => {
   const { model } = newFlight();
+  model.state.rivetGift = true;
   const flight = model.state.flight!;
   const site = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 25000, {
     x: 0,

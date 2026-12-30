@@ -6,7 +6,7 @@ import { GALAXY_NUMBERS } from "./galaxies.ts";
 import { JOB_LORE } from "./jobs.ts";
 import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
 import { NEEDLE_COPY } from "./needleCopy.ts";
-import { PHANTOM_COPY, PHANTOM_FINALE_CHATTER } from "./phantom.ts";
+import { PHANTOM_COPY } from "./phantom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 // In-flight conversations (gameplay/rules.md "Astra and Penny in flight"; words from
@@ -270,18 +270,6 @@ export const MAPPED_PLACE_RETURN_LINE = line(
 );
 
 export const CONVERSATIONS: readonly Conversation[] = [
-  ...(["battleAllies", "battleAlone", "flagshipAttack", ...PHANTOM_FINALE_CHATTER] as const).map(
-    (id): Conversation => ({
-      id: `chapter:phantom:${id}`,
-      lines: PHANTOM_COPY[id]!.lines.map((line) => ({
-        ...line,
-        speaker: line.speaker as Speaker,
-      })),
-      priority: "warning",
-      repeat: PHANTOM_FINALE_CHATTER.some((key) => key === id) ? "never" : "flight",
-      trigger: { galaxy: 6, id, kind: "chapter" },
-    }),
-  ),
   {
     id: "lesson:move",
     lines: [line("astra", "Fly with the {move}.", "Move with WASD or the arrow keys.")],
@@ -894,7 +882,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
 ];
 
 /** Chapter copy uses internal speaker keys; panels use their display names. */
-function displayChapterSpeaker(speaker: string): string {
+export function displayChapterSpeaker(speaker: string): string {
   return speaker === "archie"
     ? ARCHIE_NAMED.name
     : (SPEAKERS[(speaker === "loom" ? "elderLoom" : speaker) as Speaker]?.name ?? speaker);
@@ -962,7 +950,7 @@ export const SUNFLOWER_APPROACH_COPY = {
 /** What Rivet gives Ada: the Multi-Laser, or its ammunition when she already owns one. */
 export type RivetGift = "ammo" | "multiLaser";
 
-/** Rivet's in-flight call with the gift (gameplay/player-copy.md "1.rivetCall"). */
+/** Rivet's call with the gift (gameplay/player-copy.md "1.rivetCall"). */
 const RIVET_CALL_COPY = {
   ammo: [
     { speaker: "workshop", text: "I'm sending you Multi-Laser ammo with a tiny jump. It's yours!" },

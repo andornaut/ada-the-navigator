@@ -2,7 +2,6 @@ import { hasFiniteFields, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import {
   PHANTOM_DESTINATIONS,
-  PHANTOM_FINALE_CHATTER,
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING as T,
 } from "../../../data/phantom.ts";
@@ -16,16 +15,11 @@ export interface PhantomProgress {
   flagshipKnown: boolean;
   aftermathComplete?: true;
   surrenderAftermathDue?: true;
+  /** The waves are gone, so a later approach starts at the flagship until it surrenders. */
+  wavesGone?: true;
 }
-const PHANTOM_CHATTER = [
-  "battleAllies",
-  "battleAlone",
-  "flagshipAttack",
-  "flagshipHardpoint",
-  "flagshipDisabled",
-  ...PHANTOM_FINALE_CHATTER,
-] as const;
-export type PhantomChatter = (typeof PHANTOM_CHATTER)[number];
+const PHANTOM_CHATTER = ["flagshipHardpoint", "flagshipDisabled"] as const;
+type PhantomChatter = (typeof PHANTOM_CHATTER)[number];
 
 export type PhantomSettlement = (typeof PHANTOM_DESTINATIONS)[number];
 
@@ -79,6 +73,7 @@ export function validPhantomProgress(value: unknown): value is PhantomProgress {
       (state.surrenderAftermathDue === true &&
         state.aftermathComplete === undefined &&
         state.flagshipKnown)) &&
+    (state.wavesGone === undefined || (state.wavesGone === true && state.flagshipKnown)) &&
     (state.aftermathComplete === undefined ||
       (state.aftermathComplete === true &&
         state.flagshipKnown &&
@@ -185,6 +180,13 @@ export function validAllyWing(value: unknown): value is AllyWing {
         (ally.song === undefined || typeof ally.song === "boolean"),
     )
   );
+}
+
+/** Earlier saves waited to say in the flight box what the story calls now say. */
+export function dropRetiredChatter(value: unknown): void {
+  if (isRecord(value) && Array.isArray(value.chatter)) {
+    value.chatter = value.chatter.filter((key) => PHANTOM_CHATTER.includes(key));
+  }
 }
 
 /** Chapter-local state is finite and references only its authored encounters. */

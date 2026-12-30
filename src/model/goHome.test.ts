@@ -29,6 +29,7 @@ function homeLeft(galaxy: GalaxyNumber = 3): GameModel {
   }
   expect(restoreSave(initial)).not.toBeNull();
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, initial);
+  model.state.rivetGift = true;
   model.startGalaxy(galaxy);
   expect(model.state.flight?.galaxy).toBe(galaxy);
   return model;

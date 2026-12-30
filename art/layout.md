@@ -1055,11 +1055,11 @@ layout, both parts follow the rows in the body.
 
 | Fit                           | 720x360 | 874x402 |
 | ----------------------------- | ------: | ------: |
-| Card height                   |     328 |     349 |
-| Body room                     |     200 |     221 |
+| Card height                   |     327 |     325 |
+| Body room                     |     195 |     193 |
 | Four rows of 48               |     192 |     192 |
-| Gap between rows              |       2 |       9 |
-| Room for the Difficulty note  |     380 |     380 |
+| Gap between rows              |       1 |       0 |
+| Room for the Difficulty note  |     380 |     363 |
 | Longest Difficulty note, Easy |     326 |     326 |
 
 Each column is a Game Kit placed form list. Rows sit

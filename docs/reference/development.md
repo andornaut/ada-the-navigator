@@ -346,7 +346,7 @@ field as it clears its line of fire, keeps its nose on Ada through a brief loss
 of sight and fires, fifteen frames 300 ms apart. `resources` captures the Stardust and ore pickups on a
 dark and a light field and every UI view that draws their icons. `claim-allies-<view>`
 (views `720x360` and `874x402-notch`) takes Mica and Pip in the Captain Claim fight: the jump in, their
-slots, the fight, the arrival and farewell lines, the jump out and the hub with and without Mica's
+slots, the fight, the arrival line, the jump out and the hub with and without Mica's
 ship. `ally-visits-<view>` takes a project's details with the longest new friend line, which fail if
 they scroll, the crane ship's first meeting, which fails if the speech box covers her, visit, farewell and jump out in Sunflower, and the
 nursery whale's song in Whirlpool. `claim-talk-<view>` takes each page of the talk that charts the carrier. `jobs-board`
@@ -506,7 +506,9 @@ through, and from Astra's questions page, returned to after an answer, to the
 page before it, saving `earth-previous-<run>-<page>-<view>.png`, and fails on
 any other page. `story-pages` takes Whirlpool's and Cartwheel's two-choice
 opening pages and Ada's room at 720x360 and on the notched phone
-(`story-pages-<page>-<view>.png`).
+(`story-pages-<page>-<view>.png`). `story-calls-base` and `story-calls-phone` take
+every page of each story call in flight at 720x360 and on the notched phone
+(`story-calls-<call>-<page>-<view>.png`).
 `gc0063-flight` and
 `gc0063-station` take 720x360 and the notched phone in logical px:
 `gc0063-flight.json` holds the map's Quests, Galaxies and Back faces and the

@@ -636,6 +636,7 @@ export function buildScene(scene: UiContext): void {
     readTopics,
     reducedMotion: () => scene.controls.reducedMotion(),
     skip: finishConversation,
+    turnCallPage: (page) => apply(() => scene.model.turnCallPage(page), { preserveInput: true }),
   });
   interactionCards.set(scene, interaction);
   partial.push(() => {

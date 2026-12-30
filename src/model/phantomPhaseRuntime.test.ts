@@ -5,10 +5,11 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
 import { galaxyProjects } from "../data/projects.ts";
+import { STORY_CALL_SEEN } from "../data/storyCalls.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { closeConversation } from "../testing/closeConversation.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
+import { hearStoryCall } from "../testing/storyCalls.ts";
 import { outlinesContact } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { hit } from "./flight/hitResolution.ts";
@@ -101,6 +102,7 @@ it("saves a leaving ally in flight and restores older departures without a headi
   freeSettlements(model);
   flight.player = { ...flight.phantom!.waypoint };
   const input = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+  hearStoryCall(model, "call:battleAllies");
   model.step(0.001, input);
   const state = flight.phantom!;
   const ally = state.allies.find(({ id }) => id === "clover")!;
@@ -127,10 +129,11 @@ it("brings Marlo and Pip to flights saved before the battle and inside it withou
   const saved = relaunch(CONTENT, before.save());
   const flight = saved.state.flight!;
   flight.player = { ...flight.phantom!.waypoint };
+  hearStoryCall(saved, "call:battleAlone");
   saved.step(0.001, input);
   expect(ids(saved)).toEqual(["marlo", "pip"]);
 
-  Object.assign(flight.phantom!, { allies: [], chatter: ["battleAlone"] });
+  Object.assign(flight.phantom!, { allies: [] });
   expect(restoreSave(saved.save())).not.toBeNull();
   const inside = relaunch(CONTENT, saved.save());
   expect(ids(inside)).toEqual([]);
@@ -140,46 +143,11 @@ it("brings Marlo and Pip to flights saved before the battle and inside it withou
   expect(ids(inside)).toEqual(["marlo", "pip"]);
 });
 
-it("loads a save made while a low shield interrupts the opening chatter", () => {
-  const input = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+it("loads a flight whose finale lines still waited for the flight box", () => {
   const model = launched();
-  freeSettlements(model);
-  const flight = model.state.flight!;
-  flight.player = { ...flight.phantom!.waypoint };
-  // An enemy shot held beside Ada keeps her in danger.
-  flight.shots.push({
-    damage: 1,
-    enemy: true,
-    hitIds: [],
-    id: "held",
-    life: 60,
-    piercing: false,
-    velocity: { x: 0, y: 0 },
-    x: flight.player.x,
-    y: flight.player.y + 300,
-  });
-  const step = (game: GameModel, shield = 0.1) => {
-    const current = game.state.flight!;
-    current.shield = game.shieldMax * shield;
-    game.step(0.01, input);
-    return game.conversation?.key;
-  };
-  for (let count = 0; count < 20; count++) {
-    step(model, 1);
-  }
-  expect(step(model, 1)).toBe("chapter:phantom:battleAlone:0");
-  expect(step(model)).toBe("warning:shieldLow:0");
-  const during = model.save();
-  closeConversation(model);
-  expect(step(model)).toBe("chapter:phantom:battleAlone:0");
-
-  // Like any chatter that has shown, the rest of the interrupted lines is not saved.
-  const saved = relaunch(CONTENT, during);
-  expect(saved.state.flight!.phantom).toMatchObject({ chatter: [], phase: "waves", wave: 1 });
-  for (let count = 0; count < 20; count++) {
-    expect(step(saved) ?? "").not.toContain("battleAlone");
-    closeConversation(saved);
-  }
+  const saved = JSON.parse(model.save());
+  saved.flight.phantom.chatter = ["battleAlone", "flagshipDisabled", "flagshipStandDown"];
+  expect(restoreSave(saved)?.flight?.phantom?.chatter).toEqual(["flagshipDisabled"]);
 });
 
 it("transfers the real batches after hull defeat and moves the flagship clear of a blocked waypoint", () => {
@@ -187,6 +155,8 @@ it("transfers the real batches after hull defeat and moves the flagship clear of
   const model = launched();
   const flight = model.state.flight!;
   freeSettlements(model);
+  // A later try, whose calls Ada has heard.
+  model.state.seenConversations.push(...Object.values(STORY_CALL_SEEN));
   flight.player = { ...flight.phantom!.waypoint };
   model.markerTargetDisplayed(PHANTOM_FLAGSHIP);
   expect(flight.markerActors?.knowledge[PHANTOM_FLAGSHIP]).toBeUndefined();

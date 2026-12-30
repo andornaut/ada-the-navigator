@@ -6,7 +6,6 @@ import type {
   Mood,
 } from "./conversations.ts";
 import type { DialogueText } from "./dialogueText.ts";
-import { PREMISE } from "./premiseCopy.ts";
 import type { ChapterContent, PremiseLine } from "./types.ts";
 export const PHANTOM_DESTINATIONS = [
   "phantomSettlement1",
@@ -14,12 +13,6 @@ export const PHANTOM_DESTINATIONS = [
   "phantomSettlement3",
 ] as const;
 export const PHANTOM_FLAGSHIP = "phantomFlagship";
-export const PHANTOM_SURRENDER_CHATTER = ["flagshipStandDown", "flagshipSurrender"] as const;
-const PHANTOM_MEMORY_CHATTER = ["flagshipMemory", "flagshipMemoryEnding"] as const;
-export const PHANTOM_FINALE_CHATTER = [
-  ...PHANTOM_SURRENDER_CHATTER,
-  ...PHANTOM_MEMORY_CHATTER,
-] as const;
 export const PHANTOM_TUNING = {
   allies: 8,
   // Fixed ally acceleration times by level, not derived from Ada's engine levels.
@@ -30,6 +23,8 @@ export const PHANTOM_TUNING = {
   allyReach: 0.75,
   // An ally fights only targets within this distance of Ada.
   allyRoam: 700,
+  // How long the first allies take to fly in from beyond the view.
+  arrivalSeconds: 3,
   battleReach: 1500,
   blockadeReach: 600,
   encountersPerWave: 2,
@@ -160,9 +155,6 @@ const PHANTOM_FIRST_HARDPOINT_LINE = {
   text: "One hardpoint down. Keep aiming for the glowing parts.",
 } as const satisfies ConversationLine;
 
-const flagshipMemory = PREMISE.holodisk.memories[5]!;
-const memorySentenceEnd = flagshipMemory.lastIndexOf(". ") + 1;
-
 /** How Pip and Marlo, who always come, end the arrival of Ada's allies. */
 const STORY_FRIENDS_ARRIVE = [
   line("pip", "We came as fast as we could! Well, as fast as was safe."),
@@ -209,7 +201,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       ...STORY_FRIENDS_ARRIVE,
     ],
   },
-  /** With only Marlo and Pip. Saved flights hold this id. */
+  /** With only Marlo and Pip. */
   battleAlone: {
     lines: [
       line("astra", "That's his flagship. And Ada, look."),
@@ -225,10 +217,6 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   },
   flagshipDisabled: { lines: [line("archie", "Enough! Take it. Take the last disk.")] },
   flagshipHardpoint: { lines: [PHANTOM_FIRST_HARDPOINT_LINE] },
-  flagshipMemory: { lines: [line("astra", flagshipMemory.slice(0, memorySentenceEnd))] },
-  flagshipMemoryEnding: {
-    lines: [line("astra", flagshipMemory.slice(memorySentenceEnd + 1))],
-  },
   flagshipSalvage: {
     lines: [
       {
@@ -257,9 +245,9 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       },
     ],
   },
-  flagshipStandDown: { lines: [line("ada", "Archie, stop. It's over.")] },
   flagshipSurrender: {
     lines: [
+      line("ada", "Archie, stop. It's over."),
       line("archie", "It can't be over. Without Astra, I'm lost."),
       line("astra", "You never once asked me to help. You only gave orders."),
       {
