@@ -2103,6 +2103,9 @@ Phantom, Admiral Archie’s post-chapter keeper data:
 - "Trade, or take a job. The Blurbs insist I say please."
 - Later: "Welcome back, Navigator." / "I'm learning to take my time with these docks." / "Astra still flies with you, I see. Good."
 
+His three introduction lines play once a save, at the first Phantom station Ada docks at after the
+aftermath, even if she has docked there before. Every later docking at any Phantom station uses his later lines in turn.
+
 Andromeda settler, first approach to a settlement: Settler: "Hello! You found
 our little settlement." Settler: "Couriers bring the mail. The beacons bring us
 visitors. Welcome!"
