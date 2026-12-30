@@ -957,7 +957,7 @@ export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boole
 
 /**
  * An enemy Phaser shot (art/weapons.md "Enemy Phaser"): the aim line, still coral
- * dashes, its end chevron and the muzzle charge for 400 ms, then
+ * dashes, its end chevron and the muzzle charge for 700 ms, then
  * the coral beam for 300 ms with a miss taper, and the shared contact from when it hits.
  */
 export function enemyPhaser(

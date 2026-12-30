@@ -279,7 +279,7 @@ to its projected heading as Ada's shots do.
 
 ## Enemy Phaser
 
-An enemy's Phaser shows an aim line for 0.4 s, then fires the beam along the same
+An enemy's Phaser shows an aim line for 0.7 s, then fires the beam along the same
 heading. The values are in `phaser` in
 [enemy-weapons.json](../public/art/enemy-weapons.json); the
 [enemy-only conventions](#enemy-only-conventions) apply.
@@ -288,10 +288,10 @@ Aim line, from the gun's current muzzle to the beam's reach (`|P(d x range)|` px
 It moves with the muzzle and keeps the heading it started with.
 
 - Line (`aiming`): 1.5 px coral (`obstacle`), dashes 6 on 4 off, still, for all
-  0.4 s.
+  0.7 s.
 - Chevron: `(L + 3, 0) (L - 1, -3) (L - 1, 3)` at the aim's end `L`, in the
   line's colour (`chevron`, `u` from the end).
-- Charge: a coral disc at the muzzle, radius 1 to 2.5 over the 400 ms, with a
+- Charge: a coral disc at the muzzle, radius 1 to 2.5 over the 700 ms, with a
   white core of radius 0.5 to 1.1.
 
 Beam: Ada's [Phaser beam](#phaser-beam) geometry, keys (300 ms), held alpha,

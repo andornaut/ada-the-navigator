@@ -326,7 +326,7 @@ const LANCE = {
 } as const;
 
 const PHASER = {
-  aimMs: 400,
+  aimMs: 700,
   flashMs: 300,
   aiming: { width: 1.5, dash: [6, 4] },
   // The aim's end chevron, `u` from the aim's end.

@@ -793,7 +793,7 @@
     }
   },
   "phaser": {
-    "aimMs": 400,
+    "aimMs": 700,
     "flashMs": 300,
     "aiming": {
       "width": 1.5,

@@ -301,23 +301,23 @@ describe("enemy Phaser", () => {
       [99, 3],
     ]);
     expect(aiming.edged).toContain(chevron);
-    expect(enemyPhaser(art, view(399), false).shapes.slice(0, dashed.length)).toEqual(dashed);
+    expect(enemyPhaser(art, view(699), false).shapes.slice(0, dashed.length)).toEqual(dashed);
   });
 
   it("tapers the full beam over its last 28 px and sparks a separate hit", () => {
-    const miss = enemyPhaser(art, view(420), false).shapes;
+    const miss = enemyPhaser(art, view(720), false).shapes;
     expect(tapered(miss)).toHaveLength(3);
     expect(polygons(miss).map(({ colour }) => colour)).toEqual([CORAL, PLATE, WHITE]);
     // A plate band 5.8 world units wide, 4.1 px across the screen.
     expect(polygons(miss)[1]!.points[0]!.y).toBeCloseTo(-2.9 / Math.SQRT2, 9);
-    const hit = enemyPhaser(art, view(420, true), false).shapes;
+    const hit = enemyPhaser(art, view(720, true), false).shapes;
     expect(tapered(hit)).toEqual(tapered(miss));
     expect(hit.length).toBeGreaterThan(miss.length);
-    expect(enemyPhaser(art, view(400 + 300), false).shapes).toEqual([]);
+    expect(enemyPhaser(art, view(700 + 300), false).shapes).toEqual([]);
   });
 
   it("draws its own bands at w 1 without bloom under reduced motion, held, then stepping", () => {
-    const beam = (ms: number) => enemyPhaser(art, view(400 + ms), true);
+    const beam = (ms: number) => enemyPhaser(art, view(700 + ms), true);
     const bands = polygons(beam(50).shapes);
     expect(bands.map(({ colour }) => colour)).toEqual([CORAL, PLATE, WHITE]);
     expect(bands[0]!.points[0]!.y).toBeCloseTo(-5 / Math.SQRT2, 9);
