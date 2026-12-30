@@ -121,12 +121,14 @@ export const ENEMY_MANOEUVRES = {
 /**
  * A provoked retaliator's press (gameplay/ships.md "Retaliator press"): it closes to within
  * `arrival` of `stopDistance` from Ada, stands there for a seeded time within `standSeconds`, then
- * backs off at `backOffShare` of its top speed until it is within `arrival` of its preferred
- * maximum or a seeded time within `backOffSeconds` has passed. It eases onto a distance over the
- * last `ease` world units.
+ * backs off, holding its fire, at `backOffShare` of its top speed for a seeded time within
+ * `backOffSeconds`, no farther than its preferred maximum. It also backs off after a seeded time
+ * within `approachSeconds` in reach of her without arriving. It eases onto a distance over the last
+ * `ease` world units.
  */
 export const ENEMY_PRESS = {
-  arrival: 20,
+  approachSeconds: [2, 3],
+  arrival: 30,
   backOffSeconds: [1.5, 4],
   backOffShare: 0.5,
   ease: 60,

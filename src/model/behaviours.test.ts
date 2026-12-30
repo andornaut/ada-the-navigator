@@ -672,6 +672,24 @@ describe("retaliator press", () => {
     },
   );
 
+  it("fires in bursts at an Ada who keeps out of its reach to stand, and never while it backs off", () => {
+    const ships = [provoked("kited", { x: 320, y: 0 })];
+    const shots = { approach: 0, stand: 0, withdraw: 0 };
+    let bursts = 0;
+    let last: string | undefined;
+    for (let frame = 0; frame < 60 * 20; frame++) {
+      const player = { x: ships[0]!.position.x - 320, y: 0 };
+      const { shots: fired } = run(ships, 1, { context: (peers) => context(peers, player) });
+      const kind = ships[0]!.manoeuvre!.kind as keyof typeof shots;
+      shots[kind] += fired[0]!;
+      bursts += kind === "approach" && last !== kind ? 1 : 0;
+      last = kind;
+    }
+    expect(shots.approach).toBeGreaterThan(0);
+    expect(shots).toMatchObject({ stand: 0, withdraw: 0 });
+    expect(bursts).toBeGreaterThan(2);
+  });
+
   it("keeps two in a group out of step", () => {
     const ships = [provoked("pair:a", { x: 240, y: 0 }), provoked("pair:b", { x: 0, y: 240 })];
     let apart = 0;

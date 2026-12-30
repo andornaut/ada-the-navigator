@@ -374,26 +374,29 @@ clock, so a group does not attack in step.
 
 ### Retaliator press
 
-A provoked retaliator does not strafe or circle. It repeats three stages with its nose on Ada, and
-fires in all of them whenever its aim and reach allow:
+A provoked retaliator does not strafe or circle. It repeats three stages with its nose on Ada. It
+fires in the first two whenever its aim and reach allow, and holds its fire in the third:
 
-| Stage    | Movement                                             | Ends                                                                             |
-| -------- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Approach | Comes straight at Ada at top speed, easing to a stop | Within the arrival distance of its stop distance                                 |
-| Stand    | Stands still, giving way only when she closes on it  | After its stand time                                                             |
-| Withdraw | Backs straight off                                   | Within the arrival distance of its preferred maximum, or after its back-off time |
+| Stage    | Movement                                             | Ends                                                                         |
+| -------- | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Approach | Comes straight at Ada at top speed, easing to a stop | Within the arrival distance of its stop distance, or after its approach time |
+| Stand    | Stands still, giving way only when she closes on it  | After its stand time                                                         |
+| Withdraw | Backs straight off, up to its preferred maximum      | After its back-off time                                                      |
 
 | Value            | Setting                                    |
 | ---------------- | ------------------------------------------ |
 | Stop distance    | 180 world units from Ada, centre to centre |
-| Arrival distance | 20 world units                             |
+| Arrival distance | 30 world units                             |
+| Approach time    | 2 to 3 seconds within its reach of Ada     |
 | Stand time       | 1 to 2.5 seconds                           |
 | Back-off speed   | 50% of its top speed                       |
-| Back-off time    | 1.5 to 4 seconds at most                   |
+| Back-off time    | 1.5 to 4 seconds                           |
 | Easing           | Over the last 60 world units               |
 
-- Stand and back-off times are drawn each time by the ship's own seed, so a group does not move in
-  step.
+- Approach, stand and back-off times are drawn each time by the ship's own seed, so a group does not
+  move in step.
+- An Ada who keeps backing away is never reached, so she meets its fire in bursts with pauses
+  between them, on or off screen.
 - The stop distance lies outside its preferred minimum, so it never flies into Ada. Ada
   flying into it counts as usual.
 - Obstacle clearance and peer separation come first and can move it sideways.
@@ -2298,8 +2301,9 @@ actual intents and adapter commands in the following scenarios:
   fires nothing until it faces Ada again.
 - A forward-gun ship strafing in its preferred range keeps its nose on Ada and its requested
   speed within its sideways and backing-off limits.
-- A provoked retaliator comes straight at Ada, stops clear of her, backs off and comes again with
-  its nose on her, out of step with its group.
+- A provoked retaliator comes straight at Ada, stops clear of her, backs off without firing and comes
+  again with its nose on her, out of step with its group. It also backs off from an Ada it cannot
+  reach.
 - A frigate's turret fires at Ada astern while its hull faces its travel.
 - A capital's or boss's turret fires only while Ada is inside its [turret arc](#turret-arcs), and
   ahead of the hull, outside the front gun's nose arc, only the turrets of her side can hit.

@@ -22,7 +22,7 @@ export interface ManoeuvreState {
   /** How many manoeuvres the ship has drawn in this fight, which seeds the next draw. */
   draws: number;
   kind: ManoeuvreKind;
-  /** The age it ends at; an attack run ends with its retreat and an approach on arrival. */
+  /** The age it ends at; an attack run ends with its retreat, and an approach also on arrival. */
   until: number;
 }
 
@@ -45,13 +45,13 @@ export function manoeuvresOf(
 }
 
 /**
- * The stage of a retaliator's press at `age`, `distance` from Ada with its preferred maximum at
- * `far`: its `last`, or the next.
+ * The stage of a retaliator's press at `age`, `distance` from Ada with its longest weapon's reach
+ * `reach`: its `last`, or the next.
  */
 export function pressStage(
   id: string,
   age: number,
-  far: number,
+  reach: number,
   distance: number,
   last?: ManoeuvreState,
 ): ManoeuvreState {
@@ -60,20 +60,26 @@ export function pressStage(
     age + least + seeded(`${id}:press`, draws) * (most - least);
   switch (last?.kind) {
     case "approach":
-      if (distance > ENEMY_PRESS.stopDistance + ENEMY_PRESS.arrival) {
-        return last;
+      if (distance <= ENEMY_PRESS.stopDistance + ENEMY_PRESS.arrival) {
+        return { at: age, draws, kind: "stand", until: drawn(ENEMY_PRESS.standSeconds) };
       }
-      return { at: age, draws, kind: "stand", until: drawn(ENEMY_PRESS.standSeconds) };
+      if (distance > reach) {
+        // Its time to arrive runs only within reach.
+        return { ...last, until: drawn(ENEMY_PRESS.approachSeconds) };
+      }
+      break;
     case "stand":
-      return age < last.until
-        ? last
-        : { at: age, draws, kind: "withdraw", until: drawn(ENEMY_PRESS.backOffSeconds) };
     case "withdraw":
-      if (age < last.until && distance < far - ENEMY_PRESS.arrival) {
-        return last;
-      }
+      break;
+    default:
+      return { at: age, draws, kind: "approach", until: drawn(ENEMY_PRESS.approachSeconds) };
   }
-  return { at: age, draws, kind: "approach", until: age };
+  if (age < last.until) {
+    return last;
+  }
+  return last.kind === "withdraw"
+    ? { at: age, draws, kind: "approach", until: drawn(ENEMY_PRESS.approachSeconds) }
+    : { at: age, draws, kind: "withdraw", until: drawn(ENEMY_PRESS.backOffSeconds) };
 }
 
 /**

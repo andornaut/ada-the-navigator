@@ -1907,13 +1907,7 @@ export function stepEnemy(
   if (!flown || !next.engaged || next.returning || next.fleeing) {
     delete next.manoeuvre;
   } else if (flown === RETALIATOR_MANOEUVRES) {
-    next.manoeuvre = pressStage(
-      state.id,
-      next.age,
-      range?.max ?? Infinity,
-      distance,
-      next.manoeuvre,
-    );
+    next.manoeuvre = pressStage(state.id, next.age, reach, distance, next.manoeuvre);
   } else if (
     !next.manoeuvre ||
     (next.manoeuvre.kind === "attackRun" ? completedRetreat : next.age >= next.manoeuvre.until)
@@ -2295,6 +2289,8 @@ export function stepEnemy(
     // A boss holds its fire from the start of its fade out to the end of its fade in.
     !cloaked(next) &&
     next.move?.phase !== "fadeIn" &&
+    // A pressing retaliator holds its fire while it backs off.
+    next.manoeuvre?.kind !== "withdraw" &&
     observed;
   const hullRadius = (definition.sizeRatio * context.adaWidth) / 2;
   /**
