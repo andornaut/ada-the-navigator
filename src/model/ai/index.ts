@@ -1,3 +1,4 @@
+export { BOSS_MOVE_PHASES, type BossMoveState, cloaked, inBossMove } from "./bossMoves.ts";
 export {
   edgeCourse,
   minerDwell,

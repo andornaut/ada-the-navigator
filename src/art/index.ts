@@ -51,6 +51,7 @@ export {
 export { alphaMesh, type ArtMesh, decorationMesh } from "./background/decorationMesh.ts";
 export { decorationRasterSize, viewDecorations } from "./background/rareDecorations.ts";
 export { SPECK_RADIUS, speckField } from "./background/speckField.ts";
+export { darkOpacity, flareLayers, flareLength } from "./bossWarnings.ts";
 export {
   type CartwheelAsset,
   craftArt,

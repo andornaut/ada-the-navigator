@@ -65,6 +65,7 @@ import {
   turnToward,
 } from "../shipPhysics.ts";
 import { type WorldContext, worldDelta, worldDistance, worldPoint } from "../world/index.ts";
+import { type BossMoveState, cloaked, stepBossMove } from "./bossMoves.ts";
 import { seeded } from "./course.ts";
 import {
   edgeCourse,
@@ -182,6 +183,8 @@ export interface EnemyState {
   lineOfSight?: { age: number; clear: boolean };
   /** The manoeuvre it flies while it fights; absent outside a fight. */
   manoeuvre?: ManoeuvreState;
+  /** A boss's own move and its clock; absent outside a fight (gameplay/ships.md). */
+  move?: BossMoveState;
   packId: string | null;
   /**
    * A solo patrol's flipped direction and the age it flipped at, set when obstacle steering
@@ -225,6 +228,8 @@ export interface EnemyContext extends WorldContext {
   retaliatorNavigation?: Pick<RetaliatorNavigationContext, "physicalReach">;
   /** Optional hull-clearance steering, separate from perception and weapon intent. */
   navigationQuery?: NavigationQuery;
+  /** Whether a boss that has gone dark can show itself where it is; absent for any other ship. */
+  placeClear?: boolean;
   /** The ship holds its last obstacle course this step instead of choosing one. */
   navigationHeld?: true;
   /**
@@ -1811,6 +1816,38 @@ export function stepEnemy(
     }
   }
   const running = next.manoeuvre?.kind === "attackRun";
+  // A boss's own move sets how it flies between its manoeuvres. One that ends its fight in the dark
+  // is at once in the open again.
+  let moving: ReturnType<typeof stepBossMove>["flight"] = null;
+  if (!next.engaged || next.returning || next.fleeing || effects.disabled || !effects.thrust) {
+    delete next.move;
+  } else if (range) {
+    const stepped = stepBossMove(
+      {
+        aim,
+        clear: context.placeClear !== false,
+        distance,
+        dt: context.dt,
+        id: state.id,
+        maxSpeed: definition.physics.maxSpeed,
+        onScreen: !hullOffScreen(context, state),
+        playerVelocity: context.playerVelocity,
+        position: state.position,
+        query: context.navigationQuery,
+        range,
+        thrust: effects.thrust,
+        velocity: state.velocity,
+        waves: state.wavesReleased ?? 0,
+      },
+      state.move,
+    );
+    moving = stepped.flight;
+    if (stepped.move) {
+      next.move = stepped.move;
+    } else {
+      delete next.move;
+    }
+  }
   /** An attack run flies as hitAndRun from a fresh attack until its retreat ends. */
   const tacticFrom =
     running && next.manoeuvre!.at === next.age
@@ -1864,8 +1901,8 @@ export function stepEnemy(
   }
   // Each working engine gives an equal share of top speed; losing one slows the ship through
   // its own physics, while its maximum speed still bounds saved momentum.
-  const fullSpeed = definition.physics.maxSpeed;
-  const speed = fullSpeed * effects.thrust;
+  const fullSpeed = moving?.physics.maxSpeed ?? definition.physics.maxSpeed;
+  const speed = moving?.speed ?? fullSpeed * effects.thrust;
   // An idle Mining Freighter picks its next rock when its dwell ends or its rock is gone or
   // moving; the runtime supplies the qualifying rocks for that step.
   if (
@@ -1900,9 +1937,11 @@ export function stepEnemy(
     ? { x: 0, y: 0 }
     : summoned
       ? unit(worldDelta(context, state.position, context.summonTarget ?? target))
-      : closing
-        ? unit(worldDelta(context, state.position, context.summonTarget!))
-        : steering(flying, context, speed, seen, range, aim, distance, next);
+      : moving
+        ? moving.request
+        : closing
+          ? unit(worldDelta(context, state.position, context.summonTarget!))
+          : steering(flying, context, speed, seen, range, aim, distance, next);
   // A tracing miner turns with its own turnSeconds, so it holds the edge's curve.
   const tracing =
     mining(next) &&
@@ -1916,12 +1955,14 @@ export function stepEnemy(
     !summoned &&
     !tracing &&
     (next.returning || (!next.fleeing && (!next.engaged || !seen)));
-  const physics = navigating
-    ? {
-        ...definition.physics,
-        turnSeconds: Math.max(definition.physics.turnSeconds, definition.navigation!.turnSeconds),
-      }
-    : definition.physics;
+  const physics = moving
+    ? moving.physics
+    : navigating
+      ? {
+          ...definition.physics,
+          turnSeconds: Math.max(definition.physics.turnSeconds, definition.navigation!.turnSeconds),
+        }
+      : definition.physics;
   const skill = definition.bossAim ? ENEMY_AIM.boss.aim : aimSkill(context.aim, state.id);
   const drift = aimDrift(state.id, state.age);
   const nextVolley = (hardpointId: string | null, cooldown: number): VolleyAim =>
@@ -2096,10 +2137,9 @@ export function stepEnemy(
     const heavyFight = definition.behaviour.kind === "siege" && next.manoeuvre !== undefined;
     const faces =
       heavyFight &&
-      next.manoeuvre!.kind === "face" &&
-      seen &&
-      range !== undefined &&
-      distance <= range.max;
+      (moving
+        ? moving.faces === true
+        : next.manoeuvre!.kind === "face" && seen && range !== undefined && distance <= range.max);
     const hullLine = faces ? aim : motion.velocity;
     if (!holdNose && magnitude(hullLine)) {
       next.facing = turnToward(
@@ -2129,6 +2169,9 @@ export function stepEnemy(
     !next.fleeing &&
     !breakingOff &&
     next.engaged &&
+    // A boss holds its fire from the start of its fade out to the end of its fade in.
+    !cloaked(next) &&
+    next.move?.phase !== "fadeIn" &&
     observed;
   const hullRadius = (definition.sizeRatio * context.adaWidth) / 2;
   /**

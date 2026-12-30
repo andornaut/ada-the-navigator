@@ -336,6 +336,16 @@ describe("combat save boundary", () => {
       foughtAt: 9.25,
       hitAt: 9,
       manoeuvre: { at: 8, draws: 2, kind: "backOff", until: 12.5 },
+      move: {
+        draws: 3,
+        kind: "charge",
+        left: 1,
+        line: { x: 1, y: 0 },
+        phase: "go",
+        run: 90,
+        side: 1,
+        spent: 0.5,
+      },
     });
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
     for (const change of [
@@ -348,6 +358,9 @@ describe("combat save boundary", () => {
       { avoidTurn: 4 },
       { avoidTurn: "left" },
       { manoeuvre: { at: 8, draws: 2, kind: "charge", until: 12.5 } },
+      { move: { draws: 3, kind: "face", left: 1, phase: "wait", spent: 0 } },
+      { move: { draws: 3, kind: "charge", left: 1, phase: "go", spent: 0 } },
+      { move: { draws: 3, kind: "charge", left: -1, phase: "wait", spent: 0 } },
       { manoeuvre: { at: 8, draws: 0, kind: "face", until: 12.5 } },
       { manoeuvre: { at: 10, draws: 2, kind: "face", until: 12.5 } },
       { manoeuvre: { at: 8, draws: 2, kind: "face", until: 7 } },

@@ -2,6 +2,7 @@ import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import { BEAM, type WeaponDefinition } from "../../../data/weaponCatalog.ts";
 import { magnitude } from "../../../lib/index.ts";
+import { cloaked } from "../../ai/index.ts";
 import { type Parts, rayCircle } from "../../convex.ts";
 import { ENEMY_DRAWN_REACH, enemyHull, enemyPartOutline } from "../../enemyBody.ts";
 import { MINE_PARTS } from "../../mineShape.ts";
@@ -138,6 +139,7 @@ function strikeAlong(
       object.kind === "enemy" &&
       object.enemy &&
       !object.enemy.salvaged &&
+      !cloaked(object.enemy) &&
       !isExplorationWreck(flight, object) &&
       !struck(object.id)
     ) {

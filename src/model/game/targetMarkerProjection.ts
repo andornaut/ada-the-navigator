@@ -8,6 +8,7 @@ import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { Vec } from "../../data/types.ts";
+import { cloaked } from "../ai/index.ts";
 import { bountyShipId } from "../bounty.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import { attacksAda } from "../flight/index.ts";
@@ -315,6 +316,11 @@ export function projectTargetMarkers(
     // A tracked bounty's marker follows its ship, so the ship takes no second one.
     if (id === bountyId) {
       place(null, vanished(id), id);
+      return { state: "unresolved" };
+    }
+    // A boss that has gone dark takes no marker until it starts to fade back in.
+    if (resolved.state === "present" && cloaked(resolved.object.enemy)) {
+      place(null, true, id);
       return { state: "unresolved" };
     }
     // Course flags stay physical places. Their flight guidance comes from the active course step.

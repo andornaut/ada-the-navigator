@@ -7,6 +7,7 @@ import { Math as PhaserMath, type Scene, type Textures, TintModes } from "phaser
 import {
   composeEnemy,
   DARK_FIELD,
+  darkOpacity,
   drawCompactHullHud,
   drawnHullBounds,
   type EffectShape,
@@ -16,6 +17,8 @@ import {
   enemyJetTriangles,
   enemyPhaser,
   type EnemyWeaponsView,
+  flareLayers,
+  flareLength,
   hasCompactHullHud,
   keylineOffsets,
   lance,
@@ -352,6 +355,10 @@ export function drawEnemySprite(
     drawSalvaged(scene, id, enemy.archetype, sprites, point);
     return;
   }
+  const opacity = darkOpacity(enemy.move, scene.reducedMotion);
+  if (opacity === 0) {
+    return;
+  }
   const depth = playDepth(point.y);
   const drawn: { displayHeight: number; frame: Textures.Frame; originY: number; y: number }[] = [];
   // Its pin holds one height while the hull turns and its turrets aim. A wreck site does neither.
@@ -363,7 +370,11 @@ export function drawEnemySprite(
   if (turns) {
     recordTargetArtLayer(scene, id, highest);
   }
-  sprites.forEach((part, index) => {
+  // A boss going dark fades its hull, bases, tops and keyline as one group (art/heavies.md).
+  if (opacity < 1) {
+    drawHeavyGroup(scene, id, enemy.archetype, sprites, point, opacity);
+  }
+  (opacity < 1 ? [] : sprites).forEach((part, index) => {
     const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
     const sprite = objectSprite(scene, key, part.frame.id)
       .setDisplaySize(part.frame.displayWidth!, part.frame.displayHeight!)
@@ -416,26 +427,33 @@ export function drawEnemySprite(
       definition.hp,
     );
   }
-  const speed = enemySpeedFraction(definition, enemy);
+  const flare = flareLength(enemy.move, scene.reducedMotion);
+  const speed = flare === null ? enemySpeedFraction(definition, enemy) : 1;
   // A light field swaps in Art's dark enemy jet layers.
   const jets =
     (scene.fieldLight ?? scene.light) && art.jets
       ? { ...art, jets: { ...art.jets, layers: LIGHT_FIELD.jets.enemy } }
       : art;
+  const plumes =
+    flare !== null && jets.jets
+      ? { ...jets, jets: { ...jets.jets, layers: flareLayers(jets.jets.layers, flare) } }
+      : jets;
   drawCraftJets(
     scene,
     enemy.archetype,
     id,
     point,
     depth,
-    enemyJetTriangles(jets, frame, speed, pose.intact),
+    // The flare shows at a destroyed engine too, so its warning always does.
+    enemyJetTriangles(plumes, frame, speed, flare === null ? pose.intact : undefined).map(
+      (triangle) => (opacity === 1 ? triangle : { ...triangle, alpha: triangle.alpha * opacity }),
+    ),
   );
 }
 
 /**
- * A salvaged heavy (art/heavies.md "Salvaged dimming"): its composed frame, with its keyline on
- * a light field, drawn into one texture at the raster scale, mixed toward its grey and shown
- * opaque, so overlapping layers never show through each other.
+ * A salvaged heavy (art/heavies.md "Salvaged dimming"): its composed group mixed toward its grey
+ * and shown opaque.
  */
 export function drawSalvaged(
   scene: EnemiesContext,
@@ -443,6 +461,25 @@ export function drawSalvaged(
   archetype: string,
   sprites: readonly PartSprite<Asset>[],
   point: Vec,
+): void {
+  drawHeavyGroup(scene, id, archetype, sprites, point, 1, (made) =>
+    made.enableFilters().filters?.internal.addColorMatrix().colorMatrix.set(salvagedMatrix()),
+  );
+}
+
+/**
+ * A heavy's composed frame, with its keyline on a light field, drawn into one texture at the raster
+ * scale, so overlapping layers never show through each other at any opacity. `made` prepares the
+ * texture once.
+ */
+function drawHeavyGroup(
+  scene: EnemiesContext,
+  id: string,
+  archetype: string,
+  sprites: readonly PartSprite<Asset>[],
+  point: Vec,
+  opacity: number,
+  made: (group: Phaser.GameObjects.RenderTexture) => void = () => {},
 ): void {
   const grow = scene.light && LIGHT_FIELD.keylined.includes(archetype) ? LIGHT_FIELD.keyline : 0;
   const bounds = spritesBounds(sprites);
@@ -452,14 +489,7 @@ export function drawSalvaged(
   const height = Math.ceil(point.y + bounds.bottom + grow + 1) - top;
   const r = scene.rasters.scale;
   const texels = { height: densityTexels(r, height), width: densityTexels(r, width) };
-  const group = groupTexture(
-    scene,
-    scene.salvagedGroups,
-    (made) =>
-      made.enableFilters().filters?.internal.addColorMatrix().colorMatrix.set(salvagedMatrix()),
-    id,
-    texels,
-  );
+  const group = groupTexture(scene, scene.salvagedGroups, made, id, texels);
   group.clear();
   const target = explorationWreckSite(id) ?? id;
   const stamps = sprites.map((part) => {
@@ -512,7 +542,7 @@ export function drawSalvaged(
     .setDisplaySize(width, height)
     .setPosition(left, top)
     .setDepth(playDepth(point.y))
-    .setAlpha(1)
+    .setAlpha(opacity)
     .setVisible(true);
 }
 

@@ -24,6 +24,7 @@ import { weaponAt } from "../../data/weaponCatalog.ts";
 import { magnitude, toScreen } from "../../lib/index.ts";
 import {
   circlingSide,
+  cloaked,
   createEnemy,
   enemyIntegrity,
   hullOffScreen,
@@ -139,7 +140,24 @@ function solidPeer(flight: FlightState, other: SpaceObject): boolean {
     other.kind === "enemy" &&
     other.hp > 0 &&
     !other.enemy?.salvaged &&
+    !cloaked(other.enemy) &&
     !isExplorationWreck(flight, other)
+  );
+}
+
+/** Whether a dark boss's place is clear of Ada and of every other ship. */
+function placeClear(content: GameContent, flight: FlightState, boss: SpaceObject): boolean {
+  const world = flightWorldContext(flight);
+  const reach = spacingRadius(ROUTE_POSITION[flight.galaxy], boss.enemy!);
+  return (
+    worldDistance(world, boss, flight.player) >= reach + 2 * content.tuning.flight.shipRadius &&
+    flight.objects.every(
+      (other) =>
+        other === boss ||
+        !solidPeer(flight, other) ||
+        worldDistance(world, boss, other) >=
+          (escortsBoss(other, boss) ? reach : enemySpacing(boss, other)),
+    )
   );
 }
 
@@ -638,6 +656,7 @@ export function enemies(
               ),
             }
           : {}),
+        ...(cloaked(state) ? { placeClear: placeClear(content, flight, object) } : {}),
         targetable,
         view: gameArea,
         visibility: visible ? "visible" : "occluded",
@@ -785,6 +804,7 @@ export function enemies(
     // A closing hull impact damages both ships at most once per SHIP_IMPACT_SECONDS.
     if (
       near &&
+      !cloaked(object.enemy) &&
       bounceShips(content, flight, object) &&
       flight.time - (flight.lastShipImpact ?? -Infinity) >= SHIP_IMPACT_SECONDS - 1e-9
     ) {

@@ -15,7 +15,7 @@ import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import type { EnemyState } from "../ai/index.ts";
+import { type EnemyState, inBossMove } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { bossFights, inFormation } from "../bossPursuit.ts";
 import { type Contact, hull, type Parts, partsReach, unionContact, worldParts } from "../convex.ts";
@@ -187,7 +187,13 @@ export function launchBossWave(
   events: FlightEvent[],
 ): void {
   const boss = flight.objects.find(({ id }) => BOSS_ESCORTS.has(id));
-  if (!boss?.enemy || !liveEnemy(boss) || boss.enemy.disabled || !bossFights(boss)) {
+  if (
+    !boss?.enemy ||
+    !liveEnemy(boss) ||
+    boss.enemy.disabled ||
+    !bossFights(boss) ||
+    inBossMove(boss.enemy)
+  ) {
     return;
   }
   const { enemy } = boss;

@@ -14,6 +14,7 @@ import {
   ANDROMEDA_STATION_TOPICS,
 } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
+import { BOSS_MOVE_KINDS } from "../data/bossMoves.ts";
 import {
   ANDROMEDA_REDACT,
   CARTWHEEL_CLAIM,
@@ -50,7 +51,12 @@ import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.
 import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { enemyDefeated, FIGHTER_MANOEUVRES, HEAVY_MANOEUVRES } from "../model/ai/index.ts";
+import {
+  BOSS_MOVE_PHASES,
+  enemyDefeated,
+  FIGHTER_MANOEUVRES,
+  HEAVY_MANOEUVRES,
+} from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
 import {
@@ -322,6 +328,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     !(value.patrolFlip === undefined || patrolFlip(value.age as number, value.patrolFlip)) ||
     !(value.circleFlip === undefined || patrolFlip(value.age as number, value.circleFlip)) ||
     !(value.manoeuvre === undefined || manoeuvreState(value.age as number, value.manoeuvre)) ||
+    !(value.move === undefined || bossMoveState(value.move)) ||
     !(value.inView === undefined || value.inView === true) ||
     // A held obstacle course is a turn of at most half a circle either way.
     !(
@@ -386,6 +393,25 @@ function patrolFlip(age: number, value: unknown): boolean {
     (value.side === 1 || value.side === -1) &&
     isNonnegative(value.at) &&
     (value.at as number) <= age
+  );
+}
+/** A boss's own move: its kind, phase, clock and what is left to fly. */
+function bossMoveState(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    BOSS_MOVE_KINDS.some((kind) => kind === value.kind) &&
+    BOSS_MOVE_PHASES.some((phase) => phase === value.phase) &&
+    isNonnegativeSafeInteger(value.draws) &&
+    isNonnegative(value.left) &&
+    isNonnegative(value.spent) &&
+    (value.run === undefined || isNonnegative(value.run)) &&
+    (value.second === undefined || value.second === true) &&
+    (value.side === undefined || value.side === 1 || value.side === -1) &&
+    (value.line === undefined || vector(value.line)) &&
+    // A line move under way holds its line.
+    (value.phase !== "go" ||
+      (value.kind !== "charge" && value.kind !== "mineLine") ||
+      value.line !== undefined)
   );
 }
 /** The manoeuvre a fighting ship flies: its kind, how many it has drawn, and its ages. */

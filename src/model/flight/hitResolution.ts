@@ -4,6 +4,7 @@ import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import {
+  cloaked,
   damageEnemy,
   enemyDefeated,
   type EnemyState,
@@ -232,6 +233,7 @@ export function createHitResolution(
         !STRUCK.includes(object.kind) ||
         object.hp <= 0 ||
         object.enemy?.salvaged ||
+        cloaked(object.enemy) ||
         isExplorationWreck(flight, object) ||
         shot.hitIds.includes(object.id) ||
         (object.kind === "enemy"
@@ -308,6 +310,7 @@ export function createHitResolution(
         object === struck ||
         object.hp <= 0 ||
         object.enemy?.salvaged ||
+        cloaked(object.enemy) ||
         isExplorationWreck(flight, object)
       ) {
         continue;
