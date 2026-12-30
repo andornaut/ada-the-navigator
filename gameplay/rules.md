@@ -1422,6 +1422,10 @@ restarts in full on the next approach. Marlo and Pip always help.
 Optional allies are never required; the battle is tuned to be winnable without them. Objectives are in
 [the player copy](player-copy.md#chapter-six-the-garden-party).
 
+The battle starts whenever Ada reaches the waypoint, however near she started the flight:
+arrival calm never holds it back. Where a ship's place is blocked, its group enters at the
+nearest clear place in the battle's reach.
+
 Once the chapter is complete, Phantom's drones stand down: it places no new
 encounters, and Archie helps mend the Blurbs' docks. A held
 [Bounty](quests.md#job-types)'s ship is the exception: it and its escorts never

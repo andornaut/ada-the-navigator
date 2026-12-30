@@ -608,18 +608,55 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
   }
 }
 
+/**
+ * Where the next group enters: as prepared, or moved clear of what has loaded there since, first
+ * away from Ada, then anywhere in the battle's reach, then among loose rocks. The arrival calm
+ * never holds the battle back, since Ada may start beside its waypoint.
+ */
+function admittedActors(
+  context: PhantomContext,
+  actors: readonly SpaceObject[],
+): readonly SpaceObject[] | null {
+  const { content, flight } = context;
+  const placement = {
+    ...questGuardPlacementContext(content, flight),
+    arrivals: [],
+    fixedIds: new Set<string>(),
+    waypoint: stateOf(context)!.waypoint,
+  };
+  if (stationFormationClear(placement, actors)) {
+    return actors;
+  }
+  const packs = new Map(actors.map(({ enemy, id }) => [id, enemy?.packId ?? id]));
+  const groups = new Map<string, SpaceObject[]>();
+  for (const actor of actors) {
+    // Escorts move with the ship they guard.
+    const key = packs.get(actor.enemy?.escortOf ?? actor.id) ?? packs.get(actor.id)!;
+    groups.set(key, [...(groups.get(key) ?? []), actor]);
+  }
+  const rocks = new Set(
+    flight.objects.filter(({ kind }) => kind === "rock" || kind === "debris").map(({ id }) => id),
+  );
+  for (const attempt of [
+    { ...placement, arrivals: [flight.player] },
+    placement,
+    { ...placement, ignoreIds: rocks },
+  ]) {
+    const placed = placePhantomEncounter(attempt, [...groups.values()]);
+    if (placed) {
+      return placed;
+    }
+  }
+  return null;
+}
+
 /** Fit is proved before removing hidden ownership or changing any chapter phase metadata. */
 function activateNextPhantomEncounter(context: PhantomContext): boolean {
   prepareNextPhantomEncounter(context);
   const pending = readPendingPhantomEncounter(context.flight);
-  if (
-    !pending ||
-    pending.kind === "blockades" ||
-    !stationFormationClear(
-      questGuardPlacementContext(context.content, context.flight),
-      pending.actors,
-    )
-  ) {
+  const actors =
+    pending && pending.kind !== "blockades" ? admittedActors(context, pending.actors) : null;
+  if (!pending || pending.kind === "blockades" || !actors) {
     return false;
   }
   const batch = pending;
@@ -627,9 +664,9 @@ function activateNextPhantomEncounter(context: PhantomContext): boolean {
     throw new Error("Pending Phantom ownership changed during synchronous activation");
   }
   const state = stateOf(context)!;
-  context.flight.objects.push(...batch.actors);
+  context.flight.objects.push(...actors);
   const combat = (context.flight.combat ??= { initialPackSizes: {}, routeEncounters: [] });
-  for (const actor of batch.actors) {
+  for (const actor of actors) {
     const pack = actor.enemy?.packId;
     if (pack) {
       combat.initialPackSizes[pack] = (combat.initialPackSizes[pack] ?? 0) + 1;

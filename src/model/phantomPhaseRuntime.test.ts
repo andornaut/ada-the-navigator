@@ -181,7 +181,7 @@ it("loads a save made while a low shield interrupts the opening chatter", () => 
   }
 });
 
-it("transfers the real batches after hull defeat and clears a fixed-waypoint obstruction", () => {
+it("transfers the real batches after hull defeat and moves the flagship clear of a blocked waypoint", () => {
   const stored = vi.spyOn(pendingPlans, "storePendingPhantomEncounter");
   const model = launched();
   const flight = model.state.flight!;
@@ -231,13 +231,11 @@ it("transfers the real batches after hull defeat and clears a fixed-waypoint obs
           outlinesContact(hull, leader, obstacle, worldPoint(world, leader, blocker)),
         ).toBeTruthy();
         model.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
-        expect(flight.phantom!.phase).toBe("waves");
-        expect(pendingPlans.readPendingPhantomEncounter(flight)).toBe(pending);
-        expect(stationPopulationObjects(flight).some(({ id }) => id === PHANTOM_FLAGSHIP)).toBe(
-          false,
-        );
-        hit(CONTENT, blocker.hp, null, blocker, flight, []);
-        expect(blocker.hp).toBe(0);
+        expect(flight.phantom!.phase).toBe("flagship");
+        const moved = stationPopulationObjects(flight).find(({ id }) => id === PHANTOM_FLAGSHIP)!;
+        expect(
+          outlinesContact(hull, moved, obstacle, worldPoint(world, moved, blocker)),
+        ).toBeFalsy();
       }
       model.step(seconds, { aim: { x: 0, y: 0 }, move: { x: 1, y: 0 }, use: false });
       if (flight.phantom!.wave !== beforeWave || flight.phantom!.phase !== beforePhase) {
