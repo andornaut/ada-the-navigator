@@ -1615,7 +1615,7 @@ cue for sensing a point of interest.
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sunflower | Safe flight with the growers' food actually aboard, after Clover's handoff. Drop the quip when Ada delivers it or loses it.                                                                                                                                 |
 | Whirlpool | After the current lesson, Ada has ridden with the current for at least two seconds. Drop on exit or reversal. While guiding the calf, keep the guide's cues.                                                                                                |
-| Needle    | After Ada clears the four practice gates and flies out, before the Bobbin starts. Keep active course and repeatable race cues.                                                                                                                              |
+| Needle    | After Ada clears the two practice gates and flies out, before the Bobbin starts. Keep active course and repeatable race cues.                                                                                                                               |
 | Andromeda | At or departing the repaired beacon after the repair commits, outside required story dialogue. Pip's returning-traffic line takes priority. Use the same pool on marked approaches after repair so the dark-beacon line cannot replay against a lit beacon. |
 | Cartwheel | After Quartz's welcome, Ada collects ore at an active ore field. Drop the quip if the load is deposited or a hub scene takes over.                                                                                                                          |
 | Phantom   | The first quiet stretch after the quest, disk and aftermath are complete. Allow any outstanding finale dialogue to finish first.                                                                                                                            |
@@ -1626,8 +1626,8 @@ cue for sensing a point of interest.
 | Sunflower | Astra: “The food's safe in the hold.” Ada: “Penny would like to check.”                   |
 | Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”           |
 | Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”            |
-| Needle    | Ada: “I made it through all four!” Penny: “Huff.”                                         |
-| Needle    | Astra: “Four gates clear, Navigator.” Ada: “One at a time really works!”                  |
+| Needle    | Ada: “I made it through both!” Penny: “Huff.”                                             |
+| Needle    | Astra: “Both gates clear, Navigator.” Ada: “One at a time really works!”                  |
 | Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”                     |
 | Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.” |
 | Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                |

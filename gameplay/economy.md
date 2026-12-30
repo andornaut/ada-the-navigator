@@ -5,32 +5,32 @@ ships and asteroids, and friendly stations trade in it. Hostile stations offer
 neither Dock nor shops. Identified hostile sites follow the usual Local Map
 travel rules. Stardust and purchases persist
 across flights with story progress. All amounts, prices and rates are provisional
-tuning. The table gives the income from fighting and mining at each route position, in
-Stardust per minute, as the pacing simulation measures it: the median of its runs and
-their range. Ada's gear is at the highest level that the galaxy before sells. Enemy drops,
-asteroids and discovery caches count. Jobs, chart sales, activities, bosses and hostile
-stations do not, so a player's total is higher.
+tuning. The table gives the income at each route position in Stardust per minute, as the
+[pacing simulation](../tools/pacing-sim.ts) measures it: `node tools/pacing-sim.ts --galaxy N`, 50 runs of 90
+minutes each, and again with `--jobs`. N is the code's galaxy number. The range holds the
+middle 80% of runs. The simulated player buys no upgrades. Enemy drops, asteroids and
+discovery caches count. Chart sales, activities, bosses, hostile stations and the story's
+guard fights do not, so a player's total is higher.
 
-| Position | Galaxy    | Median |        Range |
-| -------: | --------- | -----: | -----------: |
-|        1 | Sunflower |    3.5 |   2.9 to 4.5 |
-|        2 | Whirlpool |    5.4 |   4.2 to 7.0 |
-|        3 | Needle    |    7.2 |   6.0 to 9.1 |
-|        4 | Andromeda |    9.2 |  7.7 to 10.8 |
-|        5 | Cartwheel |   11.5 |  9.6 to 13.2 |
-|        6 | Phantom   |   13.2 | 11.5 to 15.2 |
+| Position | Galaxy    | Median |        Range | Median with jobs |
+| -------: | --------- | -----: | -----------: | ---------------: |
+|        1 | Sunflower |    3.9 |   3.4 to 4.4 |             15.4 |
+|        2 | Whirlpool |    5.5 |   4.6 to 6.5 |             21.5 |
+|        3 | Needle    |    7.3 |   6.1 to 8.6 |             24.9 |
+|        4 | Andromeda |    9.6 |  8.7 to 10.7 |             30.4 |
+|        5 | Cartwheel |   12.1 | 10.5 to 14.1 |             35.7 |
+|        6 | Phantom   |   15.2 | 13.4 to 16.7 |             31.2 |
 
-Jobs are the main income. Taken back to back at their [rewards](quests.md#rewards), they
-pay about 12 to 15 Stardust per minute in Sunflower and more in each later galaxy, by the
-job pay multiplier; this job-assisted pacing is approved. The table below divides prices by
-the median above, alone and with jobs added, in minutes of play in that galaxy.
+Jobs are the main income, taken back to back at their [rewards](quests.md#rewards); this
+job-assisted pacing is approved. Phantom's boards offer fewer job types, so jobs add less
+there. The table below divides prices by the medians above, in minutes of play in that galaxy.
 
 | Target               | Galaxy    |         Price | Without jobs | With jobs |
 | -------------------- | --------- | ------------: | -----------: | --------: |
-| First weapon upgrade | Sunflower |           400 |    about 115 |  about 24 |
-| First weapon upgrade | Cartwheel |           400 |     about 35 |   about 9 |
-| Cartwheel's holodisk | Cartwheel |           500 |     about 43 |  about 11 |
-| All three projects   | Sunflower | project total |            - |  about 32 |
+| First weapon upgrade | Sunflower |           400 |    about 103 |  about 26 |
+| First weapon upgrade | Cartwheel |           400 |     about 33 |  about 11 |
+| Cartwheel's holodisk | Cartwheel |           500 |     about 41 |  about 14 |
+| All three projects   | Sunflower | project total |            - |  about 34 |
 
 In the pacing simulation, exploring finds another station after a median of 14 to 25
 minutes, by galaxy. The starter station stands near each galaxy's origin, where
