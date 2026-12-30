@@ -34,10 +34,8 @@ import { type ExclusionZone, planRegion, type SpawnCategory } from "./spawn/plan
 import {
   chunkSpawnReach,
   chunkSpawnRegion,
-  spawnGatherReach,
   spawnRules,
   worldSpawnExclusions,
-  worldSpawnSites,
 } from "./spawn/targets/index.ts";
 import { worldStationsNear } from "./stations/index.ts";
 import {
@@ -497,7 +495,6 @@ describe("moving rock launch", () => {
           const region = chunkSpawnRegion(
             rules,
             worldSpawnExclusions(context, galaxy, seed, arrivals, reach, centre),
-            worldSpawnSites(context, galaxy, reach + spawnGatherReach(rules), centre),
             cell,
           );
           const key = worldCellKey(grid, cell);

@@ -16,23 +16,11 @@ export interface EscortTarget {
   readonly weight: number;
 }
 
-/** Some groups gather beside the nearest region site of a named kind, such as an ore field. */
-export interface GatherTarget {
-  /** Distance from the site's centre to the group's anchor, at a seeded angle. */
-  readonly distance: number;
-  /** Farthest a site may lie from the group's seeded anchor. */
-  readonly reach: number;
-  /** Chance that a group with a site in reach gathers there. */
-  readonly share: number;
-  readonly site: string;
-}
-
 /** Enemy groups of one archetype, as a mean group count per chunk. */
 export interface EnemyTarget {
   readonly density: number;
   /** The weighted options for the group's single escort complement. */
   readonly escorts?: readonly EscortTarget[];
-  readonly gather?: GatherTarget;
   /** Inclusive member count range of one group. */
   readonly groupSize: readonly [number, number];
   /** The archetype, which also names the target. */

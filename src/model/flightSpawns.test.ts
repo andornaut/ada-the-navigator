@@ -12,10 +12,8 @@ import { planRegion, type SpawnSeeds } from "./spawn/planner/index.ts";
 import {
   chunkSpawnReach,
   chunkSpawnRegion,
-  spawnGatherReach,
   spawnRules,
   worldSpawnExclusions,
-  worldSpawnSites,
 } from "./spawn/targets/index.ts";
 import { periodicWorldGrid, worldCellAt, worldCellCenter, worldCellOrigin } from "./world/index.ts";
 
@@ -99,7 +97,6 @@ function planned(seeds: SpawnSeeds, key: string, rocksOnly = false): Map<string,
   const region = chunkSpawnRegion(
     rules,
     worldSpawnExclusions(context, GALAXY, WORLD_SEED, [{ x: 0, y: 0 }], reach, centre),
-    worldSpawnSites(context, GALAXY, reach + spawnGatherReach(rules), centre),
     cell,
   );
   const result = new Map<string, Seen>();

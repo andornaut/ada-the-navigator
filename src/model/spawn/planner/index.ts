@@ -102,8 +102,6 @@ export interface SpawnRegion {
     readonly neighbours?: readonly SpawnPass[];
     readonly rows: number;
   };
-  /** Points enemy groups may gather beside, by site kind. */
-  readonly sites?: Readonly<Record<string, readonly Vec[]>>;
 }
 
 class Tally {
@@ -978,10 +976,10 @@ export function planRegion(
         tally.request(kind, groups, "groups");
         for (let number = 0; number < groups; number++) {
           const group = `${kind}:${chunk.key}:${number}`;
-          const seeded = gathered(rules, region, target, next, {
+          const seeded = {
             x: chunk.origin.x + next() * size,
             y: chunk.origin.y + next() * size,
-          });
+          };
           placeGroup(tally, chunk, target, group, next, (attempt) =>
             attempt === 0
               ? seeded
@@ -1047,16 +1045,8 @@ export function planRegion(
         }
         const tally = chunk.counted ? reported : ignored;
         tally.request(target.kind, 1, "groups");
-        // A gathering group moves beside its site only where it stays inside its cell's bounds.
-        const moved = gathered(rules, region, target, next, seeded);
-        const inside = (at: Vec) =>
-          at.x >= i * lattice.cell + inset &&
-          at.x <= i * lattice.cell + inset + span &&
-          at.y >= j * lattice.cell + inset &&
-          at.y <= j * lattice.cell + inset + span;
-        const first = inside(moved) ? moved : seeded;
         placeGroup(tally, chunk, target, `${target.kind}:lattice:${i},${j}`, next, (attempt) =>
-          attempt === 0 ? first : within(),
+          attempt === 0 ? seeded : within(),
         );
       }
     }
@@ -1086,42 +1076,6 @@ export function enemyGroupReach(rules: SpawnRules): number {
     rules.gap,
     rules.bands.flatMap((band) => band.enemies),
   );
-}
-
-/**
- * A group's anchor: beside the nearest site within reach, at the target's share, or as seeded.
- * A gathering target always draws its angle and share roll, so its streams keep one shape.
- */
-function gathered(
-  rules: SpawnRules,
-  region: SpawnRegion,
-  target: EnemyTarget,
-  next: Random,
-  seeded: Vec,
-): Vec {
-  const gather = target.gather;
-  if (!gather) {
-    return seeded;
-  }
-  const angle = next() * 2 * Math.PI;
-  const roll = next();
-  let nearest: Vec | undefined;
-  for (const site of region.sites?.[gather.site] ?? []) {
-    const delta = distanceTo(rules, seeded, site);
-    const distance = Math.hypot(delta.x, delta.y);
-    if (
-      distance <= gather.reach &&
-      (!nearest || distance < Math.hypot(nearest.x - seeded.x, nearest.y - seeded.y))
-    ) {
-      nearest = { x: seeded.x + delta.x, y: seeded.y + delta.y };
-    }
-  }
-  return nearest && roll < gather.share
-    ? {
-        x: nearest.x + Math.cos(angle) * gather.distance,
-        y: nearest.y + Math.sin(angle) * gather.distance,
-      }
-    : seeded;
 }
 
 /** Whether a group's own members fit the band's admission; its escorts never count. */

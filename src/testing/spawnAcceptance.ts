@@ -3,13 +3,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { planRegion } from "../model/spawn/planner/index.ts";
-import {
-  spawnGatherReach,
-  spawnMargin,
-  spawnRules,
-  worldSpawnExclusions,
-  worldSpawnSites,
-} from "../model/spawn/targets/index.ts";
+import { spawnMargin, spawnRules, worldSpawnExclusions } from "../model/spawn/targets/index.ts";
 import { periodicWorldGrid, worldCellAt } from "../model/world/index.ts";
 
 /** A target passes when this share of sampled areas delivers this share of its requests. */
@@ -72,7 +66,7 @@ const cache = new Map<string, BandAcceptance>();
  * then further areas for enemy groups alone until each enemy kind can be judged
  * (`ENEMY_AREAS_PER_KIND`),
  * plans each with the spawn target catalog, the seeded world's exclusion zones around the launch
- * point and its ore field sites, and totals each kind's requests and deliveries. Enemy groups in
+ * point, and totals each kind's requests and deliveries. Enemy groups in
  * a margin of uncounted chunks around each area are planned with it, as in flight. Requests are
  * per open area and, near a region boundary, blended; each area is judged against its own
  * reduced, blended request.
@@ -85,7 +79,6 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
   }
   const context = { worldSide: GALAXY_SIDE };
   const rules = spawnRules(galaxy, GALAXY_SIDE);
-  const gatherReach = spawnGatherReach(rules);
   // Enemy groups are planned in uncounted chunks around each area, as flight plans them around
   // a chunk; rocks are planned in the area alone.
   const margin = spawnMargin(rules);
@@ -164,7 +157,6 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
           rows: AREA_CHUNKS,
         },
         rows: planned,
-        sites: worldSpawnSites(context, galaxy, reach + gatherReach, point),
       },
     );
     for (const [kind, report] of Object.entries(plan.report.kinds)) {

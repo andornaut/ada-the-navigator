@@ -1279,8 +1279,9 @@ the courier Pip or the settlers' ships.
 
 ## Cartwheel roster
 
-Cartwheel's drones are claim jumpers: they gather at ore fields and hit and run
-any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
+Cartwheel's drones are claim jumpers: they hit and run any miner who comes near,
+Ada included. Some ore fields are [defended](#ore-field-defence), and fixed
+turret [platforms](#platforms) guard some.
 
 | Archetype     | Encounter       | Group | Weight | Behaviours                                                    |
 | ------------- | --------------- | ----: | -----: | ------------------------------------------------------------- |
@@ -1300,9 +1301,7 @@ skips the ammo roll, gives at least one ore, and then triples its ore
 around them set a field apart from other rocks at first sight; the dust never looks like a
 pickup. A field
 holds only its own rocks: chunk generation keeps other asteroids out of the
-exclusion radius below. A claim-jumper group whose anchor lies within the
-gathering distance of an ore field gathers there for the gathering share of the
-time.
+exclusion radius below.
 
 | Value                                                     | Setting                                                    |
 | --------------------------------------------------------- | ---------------------------------------------------------- |
@@ -1313,8 +1312,30 @@ time.
 | Asteroid HP                                               | 5 for medium, 10 for large                                 |
 | Minimum ore per rock                                      | 3                                                          |
 | Exclusion radius for other asteroids                      | 600 world units (the field's 450 radius plus a 150 margin) |
-| Gathering distance                                        | Half the [encounter spacing](#ambient-admission)           |
-| Gathering share                                           | Half the time                                              |
+
+### Ore field defence
+
+Each flight draws every ore field's defence once, so it is the same each time
+the field loads in that flight.
+
+| Share of ore fields | Defence                                                                                        |
+| ------------------: | ---------------------------------------------------------------------------------------------- |
+|                 25% | One group of `swarm`, `fighter` or `interceptor`, by the roster weights and group ranges above |
+|                  5% | One `frigate` with its fighter escorts ([Escort counts](#escort-counts))                       |
+|                 70% | None                                                                                           |
+
+- **Placement:** the defenders wait around the field's edge, clear of its rocks
+  and of its platform's place. They are placed as the field loads, at least two
+  chunks from Ada, so they never appear in her view.
+- **Behaviour:** they are ordinary ambient enemies with the usual behaviours,
+  detection and rewards, and they despawn with their pack. A destroyed defender
+  is not replaced within a flight, even when the field loads again.
+- **Platforms:** the platform draw is separate, so a field may have both.
+- **None:** a mined-out field, the
+  [mining patrol's field](#cartwheel-mining-approach-patrol), Captain Claim's
+  field and the holding points have no defence. A defence also stays away where
+  the [population limits](#ambient-admission) or the zones ambient groups keep
+  out of leave it no room.
 
 ### Platforms
 
@@ -1701,7 +1722,7 @@ Pip's disk handover keep their order.
 ### Cartwheel: mining approach patrol
 
 Once Ada knows the hub, choose one seeded ore field clear of the
-required hub legs and Captain Claim's site; it never rolls a platform. Spend one ordinary claim-jumper
+required hub legs and Captain Claim's site; it has no platform or [defence](#ore-field-defence). Spend one ordinary claim-jumper
 fighter allocation there, up to four, with staggered positions at the member
 spacing below. Use an approach traversed by the listed number of
 already-budgeted moving rocks on their normal seeded paths with normal hit and

@@ -372,6 +372,16 @@ export function worldDiscardNotable(
  */
 export const PLATFORM_ESCORT_ROLE = "platform-escort";
 
+/** Ore fields' ids start with `ore:`, which no other ambient pack's key does. */
+const ORE_DEFENCE_PREFIX = `${AMBIENT_PACK_PREFIX}ore:`;
+/**
+ * The pack that defends ore field `fieldId`: ambient, yet a destroyed member leaves a casualty
+ * record like a platform's escort (gameplay/ships.md "Ore field defence").
+ */
+export function oreDefencePackId(fieldId: string): string {
+  return ambientPackId(fieldId);
+}
+
 /** Null records suppress defeated notable identities before any later template admission. */
 export function worldRecordObjectRemoval(
   context: GeographyContext,
@@ -379,7 +389,10 @@ export function worldRecordObjectRemoval(
   object: SpaceObject,
   flight: FlightState,
 ): void {
-  if (object.role === PLATFORM_ESCORT_ROLE) {
+  if (
+    object.role === PLATFORM_ESCORT_ROLE ||
+    (!persistentObject(object) && object.enemy?.packId?.startsWith(ORE_DEFENCE_PREFIX))
+  ) {
     forgetActor(flight, object.id);
     flight.world.notables[object.id] = null;
     return;

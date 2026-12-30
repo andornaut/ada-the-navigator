@@ -10,7 +10,6 @@ import {
 } from "../../../data/enemyCatalog.ts";
 import { classSpacingRadius, spacingRadius } from "../../../data/enemySpacing.ts";
 import { byPosition, ROUTE_POSITION } from "../../../data/galaxies.ts";
-import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../../data/jobs.ts";
 import { PROCEDURAL_POIS } from "../../../data/proceduralPois.ts";
 import { clearedRoster, ESCORT_KINDS, SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
@@ -58,8 +57,6 @@ const CLUMP_MEAN_COUNT =
  * enemy group, each before the spawn is dropped.
  */
 const PLACEMENT_TRIES = { enemies: 24, rocks: 48 } as const;
-/** Region site kind that Cartwheel's claim jumpers gather beside. */
-const ORE_FIELD_SITE = "ore-field";
 
 const tuning = CONTENT.tuning;
 const flight = tuning.flight;
@@ -118,7 +115,6 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean
         : entry.archetype === "frigate"
           ? roster.filter(({ archetype }) => archetype === ESCORT_KINDS.frigate)
           : [];
-    const gathers = ORE_FIELDS.galaxies.includes(galaxy) && entry.archetype === "fighter";
     const target: EnemyTarget = {
       density: (share * latticeOccupancy(galaxy)) / encounterLatticeSpacing(galaxy) ** 2,
       ...(escortEntries.length
@@ -131,16 +127,6 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean
               ring: hull + escortTuning.stationGap,
               weight,
             })),
-          }
-        : {}),
-      ...(gathers
-        ? {
-            gather: {
-              distance: ORE_FIELDS.diameter / 2,
-              reach: (encounterLatticeSpacing(galaxy) * tuning.chunkSize) / 2,
-              share: ORE_FIELDS.jumperShare,
-              site: ORE_FIELD_SITE,
-            },
           }
         : {}),
       groupSize: entry.groupSize,
@@ -331,21 +317,6 @@ export function worldSpawnExclusions(
   ];
 }
 
-/** The seeded world's ore field centres within `radius` of a point, as gathering sites. */
-export function worldSpawnSites(
-  context: WorldCellContext,
-  galaxy: GalaxyNumber,
-  radius: number,
-  point: Vec,
-): Readonly<Record<string, readonly Vec[]>> {
-  return {
-    [ORE_FIELD_SITE]: worldOreFieldsNear(context, galaxy, radius, point).map(({ x, y }) => ({
-      x,
-      y,
-    })),
-  };
-}
-
 /** Chunks around a planned chunk whose enemy groups can reach its own. */
 export function spawnMargin(rules: SpawnRules): number {
   return rules.bands.some((band) => band.enemies.length)
@@ -356,13 +327,12 @@ export function spawnMargin(rules: SpawnRules): number {
 /**
  * One chunk's planning region: the chunk itself, with the enemy groups of the margin around it,
  * which its own groups keep clear of. Rocks and moving rocks are planned in the chunk alone and stay
- * inside it. The region is a function of the chunk, its zones and sites, so a chunk plans the same
+ * inside it. The region is a function of the chunk and its zones, so a chunk plans the same
  * content whichever neighbour loads it.
  */
 export function chunkSpawnRegion(
   rules: SpawnRules,
   exclusions: readonly ExclusionZone[],
-  sites: Readonly<Record<string, readonly Vec[]>>,
   cell: Vec,
 ): SpawnRegion {
   const margin = spawnMargin(rules);
@@ -372,7 +342,6 @@ export function chunkSpawnRegion(
     exclusions,
     report: { cell, columns: 1, neighbours: ["enemies"], rows: 1 },
     rows: 2 * margin + 1,
-    sites,
   };
 }
 
@@ -390,13 +359,5 @@ export function chunkSpawnReach(rules: SpawnRules): number {
   return Math.max(
     (spawnMargin(rules) + 0.5) * rules.chunkSize * Math.SQRT2 + enemyGroupReach(rules),
     (rules.chunkSize * Math.SQRT2) / 2 + rock,
-  );
-}
-
-/** The farthest any gathering group looks for a site from its seeded anchor. */
-export function spawnGatherReach(rules: SpawnRules): number {
-  return Math.max(
-    0,
-    ...rules.bands.flatMap((band) => band.enemies.map((target) => target.gather?.reach ?? 0)),
   );
 }

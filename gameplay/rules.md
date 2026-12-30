@@ -1197,8 +1197,9 @@ skips the ammo roll, gives at least 1 ore and then triples its ore ([Economy](ec
 Cartwheel has no damaging hazards.
 
 Cartwheel's space is an industrial ring of mining platforms in rust and ember
-tones. Archie's claim-jumper drones harass miners at the ore fields with hit and
-run attacks, and fixed turret platforms guard some ore fields. Difficulty ramps
+tones. Archie's claim-jumper drones harass miners with hit and run attacks.
+Groups of enemies defend some ore fields ([Ore field defence](ships.md#ore-field-defence)),
+and fixed turret platforms guard some. Difficulty ramps
 along the route; the roster is in [Ships](ships.md#cartwheel-roster).
 
 #### Giving ore
@@ -1309,7 +1310,7 @@ field, crystals and tripled ore included.
 
 - The rocks keep clear of the waiting ships, their buoys and the way from the hub to them.
 - They return at the start of the next flight, not when Ada leaves and comes back.
-- A holding point has no ore field label, guard or platform, and claim jumpers do not gather there.
+- A holding point has no ore field label, defence or platform.
 
 ### Species and greeters
 
@@ -3261,7 +3262,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   corners for the smallest Medium variant before and after placement. It
   preserves the available Medium corner capacity up to the number of Medium
   requests. Later placement can still leave requests unfilled.
-- Cartwheel's claim jumpers gather at ore fields ([Ships](ships.md#cartwheel-roster)).
+- Cartwheel's ore field defences are placed apart from the ambient groups and change none of their
+  densities ([Ships](ships.md#ore-field-defence)).
 - A solo rock or cluster launches from a starting footprint that clears
   stations, destinations present in flight, the origin, the flight start, Travel
   arrivals and the Needle channel. Its path is not checked: a moving rock may cross any
