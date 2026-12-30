@@ -1,7 +1,7 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { CALM_RADIUS } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { inFormation } from "../bossPursuit.ts";
+import { formationUntouched } from "../bossPursuit.ts";
 import {
   worldDiscardNotable,
   worldPrunePackState,
@@ -191,16 +191,6 @@ export function whirlpoolSounderIdle(site: Vec | undefined, flight: FlightState)
   return (
     home !== undefined &&
     arrivalPoints(flight).some((point) => worldDistance(world, point, home) < CALM_RADIUS) &&
-    !flight.objects.some(
-      (object) =>
-        inFormation(id, object) &&
-        (object.enemy!.engaged ||
-          object.enemy!.hitAt !== undefined ||
-          object.enemy!.foughtAt !== undefined),
-    ) &&
-    // A ship destroyed in one hit leaves only its casualty record.
-    !Object.entries(flight.world.notables).some(
-      ([key, object]) => object === null && key.startsWith(`${id}:`),
-    )
+    formationUntouched(id, flight)
   );
 }

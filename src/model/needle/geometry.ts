@@ -26,7 +26,7 @@ export interface NeedleCourse {
   readonly gates: readonly NeedleGate[];
   readonly width: number;
   readonly holodisk: Vec;
-  readonly pack: Vec;
+  readonly guardSite: Vec;
 }
 const point = (xy: readonly number[]): Vec => ({ x: xy[0]!, y: xy[1]! });
 const normal = (v: Vec): Vec => ({ x: -v.y, y: v.x });
@@ -81,9 +81,9 @@ function longChannel(offset: Vec, kind: "eye" | "activity"): NeedleChannel {
   const beyondExit = (p: readonly number[]) => add(at(add(end, shift)), subtract(point(p), end));
   const along = (index: number) => (index * NEEDLE.eye.length) / (path.length - 1);
   return {
+    guardSite: beyondExit(NEEDLE.eye.pack),
     holodisk: beyondExit(NEEDLE.eye.holodisk),
     kind,
-    pack: beyondExit(NEEDLE.eye.pack),
     path: [
       ...path.filter((_, index) => along(index) < last.along).map((p) => at(point(p))),
       at(lastPoint),
@@ -114,9 +114,9 @@ function shortCourse(start: Vec, kind: keyof typeof NEEDLE_SHORT_COURSES): Needl
   const { bends, end, gates, last, turn } = NEEDLE_SHORT_COURSES[kind];
   const { eye } = NEEDLE;
   const authored: NeedleChannel = {
+    guardSite: point(eye.pack),
     holodisk: point(eye.holodisk),
     kind,
-    pack: point(eye.pack),
     path: eye.path
       .filter((_, index) => (index / (eye.path.length - 1)) * eye.length <= end)
       .map(point),
@@ -128,8 +128,8 @@ function shortCourse(start: Vec, kind: keyof typeof NEEDLE_SHORT_COURSES): Needl
   const at = (position: Vec) => add(start, rotate(angle, subtract(position, flag)));
   return withRings(gates, last, {
     ...course,
+    guardSite: at(course.guardSite),
     holodisk: at(course.holodisk),
-    pack: at(course.pack),
     path: course.path.map(at),
   });
 }

@@ -53,6 +53,10 @@ export function projectBossCue(progress: GalaxyProgress, galaxy: BossCueGalaxy) 
   if (boss?.phase === "resolved" && boss.outcome === "released") {
     return undefined;
   }
+  // With the disk already hers, Crossbow held none.
+  if (galaxy === 4 && boss?.phase === "resolved" && progress.holodisk) {
+    return { ...CUES[4].resolved, lines: [NEEDLE_CADENCE_CUES.resolvedAfter] };
+  }
   // Its pilot line has no one to check on once both lost ships are home.
   if (galaxy === 5 && boss?.phase === "resolved" && !lostShipDue(progress)) {
     return { ...cues.resolved, lines: cues.resolved.lines.slice(1) };

@@ -12,6 +12,7 @@ import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { beatCrossbowFixture } from "../testing/needle.fixture.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
@@ -118,8 +119,7 @@ function completeEye(seed: number): GameModel {
   expect(model.map?.places.find(({ id }) => id === NEEDLE_CADENCE.id)).toMatchObject({
     ...progress.capitalBoss!.site,
     label: "Crossbow",
-    objective: false,
-    optionalEncounter: true,
+    objective: true,
     travel: false,
   });
   endArrivalGrace(flight);
@@ -138,7 +138,7 @@ function nearCrossbow(model: GameModel, distance: number) {
 }
 
 describe("Needle contextual Use and automatic guidance", () => {
-  it("hides the holodisk until the last Eye gate, in a save that already shows it too", () => {
+  it("hides the holodisk until Crossbow is beaten past the last Eye gate, in a save that already shows it too", () => {
     const model = launch(173);
     const progress = model.state.progress[4];
     Object.assign(progress, { introduced: true });
@@ -186,6 +186,8 @@ describe("Needle contextual Use and automatic guidance", () => {
     loaded.state.progress[4].needle!.eyeLit = NEEDLE.eyeGates;
     loaded.state.flight!.player = { x: site.x - 700, y: site.y };
     loaded.step(0.001, idle);
+    expect(disk(loaded)).toEqual(hidden);
+    beatCrossbowFixture(CONTENT, loaded);
     expect(disk(loaded)).toEqual({
       action: false,
       known: true,
@@ -298,11 +300,11 @@ describe("Needle contextual Use and automatic guidance", () => {
     expect(model.state.progress[4].holodisk).toBe(false);
   });
 
-  it("opens collection once the last Eye gate is lit and awards the disk only on Continue", () => {
+  it("opens collection once Crossbow is beaten and awards the disk only on Continue", () => {
     const model = completeEye(173);
     const progress = model.state.progress[4];
-    model.step(0.001, idle);
-    // From the last gate the disk is already on the map as the destination.
+    beatCrossbowFixture(CONTENT, model);
+    // From Crossbow's end the disk is on the map as the destination.
     expect(model.map!.places.find(({ id }) => id === "holodisk")).toMatchObject({
       identified: true,
       travel: false,
@@ -387,17 +389,10 @@ describe("Captain Cadence admission and outcome", () => {
       expect(restoreSave(withExtra("stern-left"))).toBeNull();
       expect(restoreSave(withExtra("command"))).toBeNull();
     });
-    stage("retains the mount clocks through Continue, the disk and a new flight", () => {
+    stage("retains the mount clocks through Continue and a new flight", () => {
       model = relaunch(CONTENT, model.save());
       flight = model.state.flight!;
       expect(capitalBossActor(flight, id)?.enemy?.hardpoints).toEqual(clocks);
-      visit(model, "holodisk");
-      model.interact();
-      expect(model.state.dialogue?.context).toBe("needle.collect");
-      model.choose("continue");
-      expect(model.state.progress[4].holodisk).toBe(true);
-      expect(model.state.progress[4].capitalBoss?.phase).toBe("active");
-      readStory(model);
       flight.dangerFor = 0;
       model.returnHome();
       expect(model.state.progress[4].capitalBoss?.phase).toBe("away");
@@ -765,6 +760,7 @@ describe("mounted Needle interactions", () => {
       practiceThanked: true,
     });
     model.step(0.001, idle);
+    beatCrossbowFixture(CONTENT, model);
     visit(model, "holodisk");
     const marker = model.map!.places.find(({ id }) => id === "holodisk")!;
     expect(marker.travel).toBe(false);

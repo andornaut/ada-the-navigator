@@ -24,7 +24,8 @@ import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { worldSyncFlightRegion } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { landmarkSites } from "../landmarks.ts";
-import type { NeedleCadencePlacement } from "../needle/routePlan/index.ts";
+import type { NeedleLayout } from "../needle/index.ts";
+import { needleCadenceSites } from "../needle/routePlan/index.ts";
 import { worldOreFieldsNear } from "../oreFields.ts";
 import {
   type ProceduralPoi,
@@ -65,6 +66,7 @@ import {
 } from "./placement.ts";
 import { inWidestView } from "./requiredPrecedence.ts";
 import { capital, enemySpacing } from "./routeGuardPlacement.ts";
+import { shipNearView } from "./viewEntry.ts";
 import { placeOreField, platformFreeFields } from "./worldGeneration.ts";
 
 /** Keep the reserved field out of normal static-rock admission during the named encounter. */
@@ -238,49 +240,47 @@ export function placeSunflowerCapitalBoss(
   return null;
 }
 
-/** Admit the optional Crossbow in clear current-world space, keeping the Eye route untouched. */
+/**
+ * Admit Crossbow beyond the Eye's exit, out of Ada's view, at the first site with room for it and
+ * at least `escorts` of its opening escorts.
+ */
 export function placeNeedleCadence(
   content: GameContent,
   flight: FlightState,
-  selectSite: (placement: NeedleCadencePlacement) => Vec | null,
+  courses: NeedleLayout,
+  escorts: number,
 ): Vec | null {
   const world = flightWorldContext(flight);
-  const actor = spawnEnemy(content, flight, "capital", NEEDLE_CADENCE.id, flight.player);
-  actor.persistent = true;
-  const definition = enemyEquipmentDefinition(flight.galaxy, actor.enemy!);
   const placement = questGuardPlacementContext(content, flight);
-  const hullReach = questGuardFormationReach(placement, [actor]);
-  const site = selectSite({
-    canPlace: (point) => {
-      Object.assign(actor, point);
-      actor.enemy!.home = { ...point };
-      actor.enemy!.position = { ...point };
-      canonicalObject(flight, actor);
-      return (
-        clearOfExclusionZones(content, actor, flight) &&
-        worldStationsNear(
-          flightStationContext(flight),
-          ECONOMY,
-          flight.galaxy,
-          ECONOMY.station.exclusionRadius + hullReach,
-          actor,
-        ).length === 0 &&
-        !stationPopulationObjects(flight).some(
-          (other) =>
-            capital(other) && worldDistance(world, other, actor) < enemySpacing(actor, other),
-        ) &&
-        stationFormationClear(placement, [actor])
-      );
-    },
-    hullReach,
-    perception: definition.perception,
-    pursuitRadius: definition.pursuit.homeRadius,
-  });
-  if (!site) {
-    return null;
+  const actor = spawnEnemy(content, flight, "capital", NEEDLE_CADENCE.id, courses.eye.guardSite);
+  actor.persistent = true;
+  const formation = [actor, ...openingEscorts(content, flight, actor)];
+  const reach = questGuardFormationReach(placement, formation);
+  const capitals = stationPopulationObjects(flight).filter(capital);
+  for (const site of needleCadenceSites(world, courses, reach)) {
+    Object.assign(actor, site);
+    actor.enemy!.home = { ...site };
+    actor.enemy!.position = { ...site };
+    canonicalObject(flight, actor);
+    if (
+      !shipNearView(flight, actor) &&
+      clearOfExclusionZones(content, actor, flight) &&
+      worldStationsNear(
+        flightStationContext(flight),
+        ECONOMY,
+        flight.galaxy,
+        ECONOMY.station.exclusionRadius + reach,
+        actor,
+      ).length === 0 &&
+      !capitals.some((other) => worldDistance(world, other, actor) < enemySpacing(actor, other)) &&
+      stationFormationClear(placement, [actor]) &&
+      fittingEscorts(content, flight, actor).length >= escorts
+    ) {
+      enterBoss(content, actor, flight);
+      return { x: actor.x, y: actor.y };
+    }
   }
-  enterBoss(content, actor, flight);
-  return { x: actor.x, y: actor.y };
+  return null;
 }
 
 export function reserveAndromedaRelaySite(flight: FlightState, point: Vec): void {

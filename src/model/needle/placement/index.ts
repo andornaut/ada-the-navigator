@@ -32,7 +32,7 @@ function courseOpen(
 }
 
 /**
- * Whether the courses laid out from Elder Loom at `loom` fit, the Eye's holodisk and exit pack
+ * Whether the courses laid out from Elder Loom at `loom` fit, the Eye's holodisk and Crossbow's site
  * included (gameplay/rules.md, Needle).
  */
 export function needleLayoutFits(content: GameContent, flight: FlightState, loom: Vec): boolean {
@@ -40,7 +40,7 @@ export function needleLayoutFits(content: GameContent, flight: FlightState, loom
   return (
     randomPlaceSpaced(flight, [], eye.path[0]!) &&
     courseOpen(content, flight, practice) &&
-    courseOpen(content, flight, eye, [eye.holodisk, eye.pack]) &&
+    courseOpen(content, flight, eye, [eye.holodisk, eye.guardSite]) &&
     courseOpen(content, flight, activity)
   );
 }

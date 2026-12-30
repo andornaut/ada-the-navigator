@@ -845,8 +845,8 @@ can find it like any other place, but its rings do not light.
 Elder Loom takes a random position ([First story place](#first-story-place)). The
 practice run stands beside Elder Loom, and the Eye and the
 [race](quests.md#repeatable-activities) course are laid out from there. A position
-fits when all three courses lie in the charting circle, the Eye's holodisk and exit
-pack included, their whole channels keep the placement clearances, and the Eye's
+fits when all three courses lie in the charting circle, the Eye's holodisk and
+Crossbow's site included, their whole channels keep the placement clearances, and the Eye's
 green flag keeps the start distance of later story places.
 
 The Bobbin and the Braid each take a random position, drawn once per save:

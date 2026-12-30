@@ -10,6 +10,7 @@ export {
   type NeedleGate,
   needleGateOrientation,
   needleGateReadiness,
+  type NeedleLayout,
   needleLearningFeedback,
   type NeedlePass,
   type NeedleProgress,

@@ -9,7 +9,6 @@ export const NEEDLE = {
   activityPatrolGates: [1, 2, 3, 4],
   channels: CHANNELS,
   debrisRadius: 10,
-  exitPackRadius: 110,
   eye: EYE,
   /** Turn the entry leg about an authored point between rings two and three. */
   eyeBend: {

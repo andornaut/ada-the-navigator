@@ -19,9 +19,14 @@ import {
   releaseDiskSite,
   removeDestination,
   reserveDiskSite,
-  spawnChapterEnemy,
 } from "../../flight/index.ts";
-import { worldActivateFlightRegion } from "../../geography.ts";
+import {
+  worldActivateFlightRegion,
+  worldPrunePackState,
+  worldRecordObjectRemoval,
+} from "../../geography.ts";
+import { stationPopulationObjects } from "../../hostileStations/index.ts";
+import { dueCaptain } from "../../requiredCaptains.ts";
 import type { DialogueChoice, DialogueState, UseAction } from "../../types.ts";
 import { shipTuning } from "../../upgrades.ts";
 import { flightWorldContext, worldDistance, worldPoint, wrapPoint } from "../../world/index.ts";
@@ -33,11 +38,6 @@ import {
   stepNeedleCourse,
 } from "../geometry.ts";
 import { drawNeedleSites } from "../placement/index.ts";
-import {
-  type NeedleCadencePlacement,
-  planNeedleCadence,
-  planNeedleExit,
-} from "../routePlan/index.ts";
 import {
   type NeedleApproach,
   type NeedleChapterProgress,
@@ -104,33 +104,23 @@ export const NEEDLE_CADENCE_CUES = {
     speaker: "captainCadence",
     text: "Hold at the channel mouth. Fire when they come through.",
   },
-  resolved: {
+  resolved: { speaker: "astra", text: "Crossbow's gone, and there's my disk!" },
+  resolvedAfter: {
     speaker: "astra",
     text: "I picked up a transmission. I've saved it to our flight log.",
   },
 } as const satisfies Record<string, ConversationLine>;
 
-/** The optional mark becomes eligible at the final gate, independently of disk collection. */
-export function needleCadenceSite(
-  context: ChapterContext,
-  placement: NeedleCadencePlacement,
-): Vec | null {
-  if (
-    context.flight.galaxy !== 4 ||
-    context.progress.needle?.eyeLit !== NEEDLE.eyeGates ||
-    context.progress.capitalBoss
-  ) {
-    return null;
+/** Takes out the drone pack of an earlier save, whose place at the Eye's exit is Crossbow's. */
+function retireExitPack({ content, flight }: ChapterContext): void {
+  const world = flightWorldContext(flight);
+  for (const drone of stationPopulationObjects(flight)) {
+    if (drone.enemy?.packId === "needle:exit") {
+      worldRecordObjectRemoval(world, content, drone, flight);
+      flight.objects = flight.objects.filter((object) => object !== drone);
+    }
   }
-  const courses = needleCourses(context.flight);
-  return courses
-    ? planNeedleCadence(
-        flightWorldContext(context.flight),
-        courses,
-        context.content.tuning.talkRange,
-        placement,
-      )
-    : null;
+  worldPrunePackState(world, flight);
 }
 
 /** One log entry per outcome. The caller owns the completed-memory reveal gate. */
@@ -149,14 +139,17 @@ export function needleCadenceTransmission(
 }
 
 /**
- * The holodisk stands past the Eye's exit once the last gate is lit, known as the quest's
- * destination. Until then only its site is kept, and a saved flight's earlier disk is taken out.
+ * The holodisk stands past the Eye's exit once Crossbow is beaten, known as the quest's
+ * destination. Until then only its site is kept. A saved flight's earlier disk is taken out before
+ * the last gate is lit, and stays after it.
  */
 function placeNeedleDisk(context: ChapterContext, site: Vec): void {
   const { content, flight, progress } = context;
-  if (progress.needle?.eyeLit !== NEEDLE.eyeGates) {
+  const lit = progress.needle?.eyeLit === NEEDLE.eyeGates;
+  const placed = placedDestination(flight, "holodisk") !== undefined;
+  if (!lit || (!placed && dueCaptain(4, progress))) {
     reserveDiskSite(flight, site);
-    if (placedDestination(flight, "holodisk")) {
+    if (placed) {
       removeDestination(content, "holodisk", flight);
     }
     if (progress.known.includes("holodisk")) {
@@ -201,7 +194,6 @@ export function initNeedle(context: ChapterContext): void {
     state = {
       anchor,
       chatter: [],
-      exitPackPlaced: false,
       eyeBend: true,
       ...(sites && { sites }),
     };
@@ -219,14 +211,9 @@ export function initNeedle(context: ChapterContext): void {
   if (!context.progress.holodisk) {
     placeNeedleDisk(context, layout.eye.holodisk);
   }
-  if (!state.exitPackPlaced && !context.progress.holodisk) {
-    for (const actor of planNeedleExit(context.flight.seed, layout.eye.pack)) {
-      spawnChapterEnemy(context.content, actor.archetype, actor.id, actor.point, context.flight, {
-        home: actor.home,
-        packId: actor.packId,
-      });
-    }
-    state.exitPackPlaced = true;
+  if (state.exitPackPlaced !== undefined) {
+    retireExitPack(context);
+    delete state.exitPackPlaced;
   }
 }
 /** Gate attempts use the actual frame displacement, resultant velocity and bought engine top speed. */
@@ -237,16 +224,7 @@ export function stepNeedle(context: ChapterContext, _seconds: number, previous: 
   if (!state || !layout || !progress.briefed) {
     return;
   }
-  const exit = layout.eye.path.at(-1)!;
   const world = flightWorldContext(context.flight);
-  if (
-    progress.eyeLit === NEEDLE.eyeGates &&
-    !state.exitWarned &&
-    worldDistance(world, context.flight.player, exit) <= layout.eye.width
-  ) {
-    state.chatter.push({ speaker: "astra", text: NEEDLE_LEARNING.drones });
-    state.exitWarned = true;
-  }
   if (context.progress.holodisk) {
     return;
   }
@@ -438,7 +416,13 @@ export function chooseNeedle(
   return {};
 }
 /** The place each objective sends Ada to, in the order of the chapter's objectives. */
-const OBJECTIVE_PLACES = ["elderLoom", ...NEEDLE_PLACES, null] as const;
+const OBJECTIVE_PLACES: readonly (string | null)[] = [
+  "elderLoom",
+  ...NEEDLE_PLACES.slice(0, -1),
+  NEEDLE_CADENCE.id,
+  "holodisk",
+  null,
+];
 export function needleObjectiveIndex(context: ChapterContext): number {
   const progress = progressOf(context);
   if (context.progress.holodisk || context.progress.questComplete) {
@@ -451,7 +435,9 @@ export function needleObjectiveIndex(context: ChapterContext): number {
     return 2;
   }
   const next = unfinishedNeedleCourse(progress);
-  return OBJECTIVE_PLACES.indexOf(next ? chainCourse(next).place : "holodisk");
+  return OBJECTIVE_PLACES.indexOf(
+    next ? chainCourse(next).place : (dueCaptain(4, context.progress)?.id ?? "holodisk"),
+  );
 }
 export function needleObjective(context: ChapterContext): string | null {
   return OBJECTIVE_PLACES[needleObjectiveIndex(context)] ?? null;

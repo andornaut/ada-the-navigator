@@ -81,7 +81,7 @@ export function requiredOccupants(
         (object) =>
           liveEnemy(object) &&
           (flight.galaxy === 4
-            ? object.enemy?.packId === "needle:exit" || object.id === NEEDLE_CADENCE.id
+            ? object.id === NEEDLE_CADENCE.id
             : flight.galaxy === 5
               ? object.id === ANDROMEDA_REDACT.id
               : object.id === CARTWHEEL_CLAIM.id ||

@@ -27,6 +27,7 @@ import {
   stepFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { needleCourses } from "./needle/index.ts";
 import type { SpaceObject } from "./types.ts";
 
 /** The weapons a galaxy's capital `id` is defined with. */
@@ -102,7 +103,8 @@ it("materializes signature and boss weapons through admitted production actors",
   );
 
   const needle = createUnpopulatedFlight(CONTENT, 4, 173);
-  expect(placeNeedleCadence(CONTENT, needle, () => ({ x: 3600, y: 0 }))).not.toBeNull();
+  needle.needle = { anchor: { x: 0, y: 0 }, chatter: [] };
+  expect(placeNeedleCadence(CONTENT, needle, needleCourses(needle)!, 0)).not.toBeNull();
   const crossbow = capitalBossActor(needle, NEEDLE_CADENCE.id);
   expect(crossbow?.enemy?.archetype).toBe("capital");
   expect(observe(4, crossbow!, ["laser", "phaser", "scattershot"])).toEqual(

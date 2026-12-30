@@ -143,7 +143,14 @@ describe("direction indicators", () => {
       galaxy: 2,
       objective: objectiveDestination(
         2,
-        { holodisk: false, introduced: true, questComplete: false, questItem: null, stage: 1 },
+        {
+          holodisk: false,
+          introduced: true,
+          known: [],
+          questComplete: false,
+          questItem: null,
+          stage: 1,
+        },
         false,
       ),
       progress: { known: ["hub"], stations: NEAR_STATIONS },
@@ -217,6 +224,7 @@ describe("objective destinations", () => {
   const progress = (stage: number, extra = {}) => ({
     holodisk: false,
     introduced: true,
+    known: [],
     questComplete: false,
     questItem: null,
     stage,

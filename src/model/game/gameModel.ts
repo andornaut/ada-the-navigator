@@ -8671,6 +8671,9 @@ export class GameModel {
         }
         chapterRuntime(chapter.flight.galaxy)?.init?.(chapter);
         prepareRedact(this.bossPlacement, chapter);
+        if (chapter.flight.galaxy === 4 && dueCaptain(4, this.current)) {
+          prepareNeedleBoss(this.bossPlacement, chapter);
+        }
         if (chapter.flight.galaxy === 6) {
           this.resolvePhantomSurrender(chapter);
         }

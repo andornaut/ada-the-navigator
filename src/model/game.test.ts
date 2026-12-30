@@ -19,6 +19,7 @@ import {
   giveHubOreFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { beatCrossbowFixture } from "../testing/needle.fixture.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { beatHammerFixture } from "../testing/sunflowerStory.fixture.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
@@ -223,8 +224,7 @@ function finishNeedle(model: GameModel): void {
       model.choose("continue");
     }
   }
-  // The holodisk appears on the step after the last gate.
-  model.step(0.001, idle);
+  beatCrossbowFixture(CONTENT, model);
   visit("holodisk");
   expect(model.state.dialogue?.context).toBe("needle.collect");
   model.choose("continue");

@@ -2,10 +2,10 @@
  * What each flight step hands the flight simulation besides Ada's input: which enemies a chapter
  * admits, the drawn points of interest rocks pass beneath, and the exploration pacing callback.
  */
-import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
+import { NEEDLE_CADENCE, WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import type { Vec } from "../../data/types.ts";
 import { andromedaCourierActor } from "../andromeda/index.ts";
-import { inFormation } from "../bossPursuit.ts";
+import { formationUntouched, inFormation } from "../bossPursuit.ts";
 import {
   advanceExplorationPacing,
   EMPTY_EXPLORATION_PACING,
@@ -14,6 +14,7 @@ import {
 } from "../explorationPacing.ts";
 import { whirlpoolSounderIdle } from "../flight/index.ts";
 import type { LandmarkSite } from "../landmarks.ts";
+import { inNeedleChannel, needleCourses } from "../needle/index.ts";
 import { phantomBlockadeAdmits } from "../phantom/index.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import type { FlightInput, FlightState, GalaxyProgress, GameState } from "../types.ts";
@@ -26,22 +27,37 @@ export interface ExplorationTravel {
   attempt?: { cell: string; region: ExplorationSiteRegion; ordinal: number };
 }
 
+/** Whether Crossbow holds its fire: Ada is still in the Eye's channel and has not hit its crew. */
+function needleCadenceIdle(flight: FlightState): boolean {
+  const eye = needleCourses(flight)?.eye;
+  return (
+    eye !== undefined &&
+    inNeedleChannel({}, eye, flight.player) &&
+    formationUntouched(NEEDLE_CADENCE.id, flight)
+  );
+}
+
 /**
  * The chapter's enemy admission for the step: the Phantom blockade's phases and Andromeda's held
- * or ended courier admit no enemy, and Whirlpool's idle Sounder keeps its own crew out; otherwise
- * Ada's input decides. Undefined outside those chapters.
+ * or ended courier admit no enemy, and the idle boss of Whirlpool or Needle keeps its own crew out;
+ * otherwise Ada's input decides. Undefined outside those chapters.
  */
 export function chapterEnemyAdmission(
   input: FlightInput,
   f: FlightState,
-  progress: Pick<GalaxyProgress, "requiredSites" | "sounder">,
+  progress: Pick<GalaxyProgress, "capitalBoss" | "requiredSites" | "sounder">,
 ): FlightInput["admitEnemy"] {
-  if (f.galaxy === 3) {
-    return progress.sounder?.phase === "active" &&
-      whirlpoolSounderIdle(progress.requiredSites?.holodisk, f)
-      ? (flight, enemy) =>
-          !inFormation(WHIRLPOOL_CAPITAL_BOSS.id, enemy) &&
-          input.admitEnemy?.(flight, enemy) !== false
+  if (f.galaxy === 3 || f.galaxy === 4) {
+    const [boss, idle] =
+      f.galaxy === 3
+        ? [
+            WHIRLPOOL_CAPITAL_BOSS.id,
+            progress.sounder?.phase === "active" &&
+              whirlpoolSounderIdle(progress.requiredSites?.holodisk, f),
+          ]
+        : [NEEDLE_CADENCE.id, progress.capitalBoss?.phase === "active" && needleCadenceIdle(f)];
+    return idle
+      ? (flight, enemy) => !inFormation(boss, enemy) && input.admitEnemy?.(flight, enemy) !== false
       : undefined;
   }
   return f.phantom?.blockadePhases || f.galaxy === 5

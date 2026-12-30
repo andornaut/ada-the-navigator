@@ -237,8 +237,8 @@ the Eye's entry; Gameplay places it in the galaxy.
 - `gates`: the eight gates at 312 to 2132 along the axis, 260 apart, each with
   its `point`, unit `tangent` and degrees off screen horizontal: 33.4 to 60.2,
   every one at least the 30 Gameplay requires (the build fails otherwise).
-- `holodisk`: 60 beyond the path's end on the axis; `pack`: the drone pack's
-  point, 420 beyond the end and 60 to one side, outside the exit.
+- `holodisk`: 60 beyond the path's end on the axis; `pack`: Crossbow's
+  site, 420 beyond the end and 60 to one side, outside the exit.
 - `eyelids`: two belts of dense debris either side of the channel forming an
   almond: half-width `base` 70 plus `swell` 260 times `sin(pi t)` along the
   axis, with no normal spread (`spread` 0).

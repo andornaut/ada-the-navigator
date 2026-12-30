@@ -1,100 +1,35 @@
-import { randomStream } from "@andornaut/game-kit/runtime/random";
-
-import { type EnemyArchetype, storyEncounterTable } from "../../../data/enemyCatalog.ts";
-import { NEEDLE } from "../../../data/needle.ts";
 import type { Vec } from "../../../data/types.ts";
-import { closestOnSegment } from "../../convex.ts";
-import { rollEncounter } from "../../encounterRoll.ts";
-import { type WorldContext, worldDelta, worldDistance, worldPoint } from "../../world/index.ts";
+import { rotate } from "../../../lib/index.ts";
+import { type WorldContext, worldPoint } from "../../world/index.ts";
 import { inNeedleChannel, needleChainCourses, type NeedleLayout } from "../geometry.ts";
 
-/** Authored spawn descriptors are neither active actors nor discovery/quest associations. */
-interface NeedleExitSpawn {
-  readonly archetype: EnemyArchetype;
-  readonly home: Vec;
-  readonly id: string;
-  readonly packId: string;
-  readonly point: Vec;
-}
+/** How many times as far from the Eye's exit as the authored site Crossbow may stand. */
+const SITE_REACHES = [1, 1.5, 2, 3, 4, 6, 8];
+/** The headings from the Eye's exit, in degrees from the authored site's. */
+const SITE_TURNS = [0, 30, -30, 60, -60];
 
-/** The existing world-seed draw stream and authored exit formation are preserved exactly. */
-export function planNeedleExit(seed: number, center: Vec): readonly NeedleExitSpawn[] {
-  const next = randomStream(seed, "needle:exit");
-  const pack = rollEncounter(
-    storyEncounterTable(4).filter((entry) => entry.archetype === "swarm"),
-    next(),
-    next(),
-  );
-  return Array.from({ length: pack.count }, (_, index) => {
-    const angle = (index * Math.PI * 2) / pack.count;
-    return {
-      archetype: pack.archetype,
-      home: { x: center.x, y: center.y },
-      id: `needle:exit:${index}`,
-      packId: "needle:exit",
-      point: {
-        x: center.x + Math.cos(angle) * NEEDLE.exitPackRadius,
-        y: center.y + Math.sin(angle) * NEEDLE.exitPackRadius,
-      },
-    };
-  });
-}
-
-export interface NeedleCadencePlacement {
-  readonly hullReach: number;
-  readonly perception: number;
-  readonly pursuitRadius: number;
-  /** The normal formation check against generated scenery and retained actors. */
-  readonly canPlace: (site: Vec) => boolean;
-}
-
-/** Probe both sides of the exit with no mutations to the authored swarm or disk route. */
-export function planNeedleCadence(
+/**
+ * Sites for Crossbow beyond the Eye's exit, the authored one first and then farther out, whose
+ * formation, `reach` round it, stays out of every course.
+ */
+export function needleCadenceSites(
   world: WorldContext,
   courses: NeedleLayout,
-  talkRange: number,
-  placement: NeedleCadencePlacement,
-): Vec | null {
+  reach: number,
+): readonly Vec[] {
   const { activity, eye } = courses;
-  const { canPlace, hullReach, perception, pursuitRadius } = placement;
   const exit = eye.path.at(-1)!;
-  const tangent = worldDelta(world, eye.path.at(-2)!, exit);
-  const length = Math.hypot(tangent.x, tangent.y);
-  const forward = { x: tangent.x / length, y: tangent.y / length };
-  const along = (point: Vec) => {
-    const relative = worldDelta(world, exit, point);
-    return relative.x * forward.x + relative.y * forward.y;
-  };
-  const depth =
-    Math.max(along(eye.holodisk), along(eye.pack) + NEEDLE.exitPackRadius) + hullReach + talkRange;
-  const clearance = perception + pursuitRadius + hullReach;
-  const lateral = clearance * 1.25;
-  const route = [...eye.path, eye.holodisk];
-  for (const side of [1, -1]) {
-    const site = {
-      x: exit.x + forward.x * depth - forward.y * lateral * side,
-      y: exit.y + forward.y * depth + forward.x * lateral * side,
-    };
-    const obstructsRoute = route.slice(1).some((to, index) => {
-      const from = route[index]!;
-      const nearest = closestOnSegment(
-        worldPoint(world, from, site),
-        from,
-        worldPoint(world, from, to),
-      );
-      return worldDistance(world, site, nearest) <= clearance;
-    });
-    if (
-      !obstructsRoute &&
-      worldDistance(world, site, eye.pack) > clearance + NEEDLE.exitPackRadius &&
-      [...needleChainCourses(courses), activity].every(
-        (course) =>
-          !inNeedleChannel({ radius: hullReach }, course, worldPoint(world, course.path[0]!, site)),
-      ) &&
-      canPlace(site)
-    ) {
-      return site;
-    }
-  }
-  return null;
+  const authored = { x: eye.guardSite.x - exit.x, y: eye.guardSite.y - exit.y };
+  const channels = [...needleChainCourses(courses), activity];
+  return SITE_REACHES.flatMap((scale) =>
+    SITE_TURNS.map((degrees) => {
+      const offset = rotate((degrees * Math.PI) / 180, authored);
+      return { x: exit.x + offset.x * scale, y: exit.y + offset.y * scale };
+    }),
+  ).filter((site) =>
+    channels.every(
+      (course) =>
+        !inNeedleChannel({ radius: reach }, course, worldPoint(world, course.path[0]!, site)),
+    ),
+  );
 }

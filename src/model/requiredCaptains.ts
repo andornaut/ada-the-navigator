@@ -3,8 +3,10 @@
 import {
   ANDROMEDA_REDACT,
   CARTWHEEL_CLAIM,
+  NEEDLE_CADENCE,
   SUNFLOWER_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
+import { NEEDLE } from "../data/needle.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
@@ -17,6 +19,8 @@ export type CaptainProgress = Pick<
   | "captainReleased"
   | "claim"
   | "holodisk"
+  | "known"
+  | "needle"
   | "questComplete"
   | "redact"
   | "requiredSites"
@@ -33,7 +37,7 @@ interface CaptainStep {
   readonly id: string;
   /** Whether the quest went past the step, as an earlier save may without a fight. */
   readonly passed: (progress: CaptainProgress) => boolean;
-  /** The ship's name in a sentence, where it takes no article. */
+  /** The ship's name in a sentence, where it takes an article. */
   readonly sentence?: string;
   readonly ship: string;
 }
@@ -45,7 +49,6 @@ const STEPS: Readonly<Partial<Record<GalaxyNumber, CaptainStep>>> = {
     boss: ({ capitalBoss }) => capitalBoss,
     id: SUNFLOWER_CAPITAL_BOSS.id,
     passed: ({ stage }) => stage >= 4,
-    sentence: SUNFLOWER_CAPITAL_BOSS.ship,
     ship: SUNFLOWER_CAPITAL_BOSS.ship,
   },
   // After Mica's talk, until the approach together.
@@ -54,7 +57,16 @@ const STEPS: Readonly<Partial<Record<GalaxyNumber, CaptainStep>>> = {
     boss: ({ claim }) => claim,
     id: CARTWHEEL_CLAIM.id,
     passed: ({ stage }) => stage >= 5,
+    sentence: `the ${CARTWHEEL_CLAIM.ship}`,
     ship: CARTWHEEL_CLAIM.ship,
+  },
+  // From the Eye's last gate until its holodisk shows, which it did at once in earlier saves.
+  4: {
+    begun: ({ needle }) => needle?.eyeLit === NEEDLE.eyeGates,
+    boss: ({ capitalBoss }) => capitalBoss,
+    id: NEEDLE_CADENCE.id,
+    passed: ({ known }) => known.includes("holodisk"),
+    ship: NEEDLE_CADENCE.ship,
   },
   // From the second lost ship's call until its pilot flies home.
   5: {
@@ -63,7 +75,6 @@ const STEPS: Readonly<Partial<Record<GalaxyNumber, CaptainStep>>> = {
     id: ANDROMEDA_REDACT.id,
     passed: ({ andromeda, requiredSites, stage }) =>
       stage > 4 || andromeda?.lostShipsHelped !== 1 || !requiredSites?.secondLostShip,
-    sentence: ANDROMEDA_REDACT.ship,
     ship: ANDROMEDA_REDACT.ship,
   },
 };
@@ -88,7 +99,7 @@ export function dueCaptain(
 /** A required boss's ship name in a sentence, by its id. */
 export const captainPlaceName = (id: string): string | undefined => {
   const step = Object.values(STEPS).find((entry) => entry.id === id);
-  return step && (step.sentence ?? `the ${step.ship}`);
+  return step && (step.sentence ?? step.ship);
 };
 
 /** Where the due boss is: its ship, loaded or not, else its site. */

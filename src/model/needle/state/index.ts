@@ -67,8 +67,8 @@ export interface NeedleFlight {
   sites?: { bobbin: Vec; braid: Vec };
   activityPatrol?: { id: number; tried: number[] };
   chatter: NeedleCue[];
-  exitPackPlaced: boolean;
-  exitWarned?: boolean;
+  /** From an earlier save, whose drone pack held the Eye's exit. */
+  exitPackPlaced?: boolean;
   /** Older flights retain their original gates and persistent debris layout. */
   eyeBend?: true;
   /** The current course can be started with zero cleared gates, including across Continue. */
@@ -119,9 +119,8 @@ export function validNeedleFlight(value: unknown): value is NeedleFlight {
           NEEDLE.activityPatrolGates.some((gate) => gate === index),
         ) &&
         new Set(state.activityPatrol.tried).size === state.activityPatrol.tried.length)) &&
-    typeof state.exitPackPlaced === "boolean" &&
+    (state.exitPackPlaced === undefined || typeof state.exitPackPlaced === "boolean") &&
     (state.eyeBend === undefined || state.eyeBend === true) &&
-    (state.exitWarned === undefined || typeof state.exitWarned === "boolean") &&
     (state.guidance === undefined || point(state.guidance)) &&
     (state.startedCourse === undefined ||
       NEEDLE_CHAIN.some(({ kind }) => kind === state.startedCourse)) &&

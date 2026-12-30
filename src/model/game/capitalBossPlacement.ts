@@ -10,6 +10,7 @@ import {
 } from "../../data/capitalBosses.ts";
 import type { BossMarkerKind } from "../../data/edgeMarkers.ts";
 import { NEEDLE } from "../../data/needle.ts";
+import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
@@ -44,7 +45,8 @@ import {
   sunflowerBossCache,
 } from "../flight/index.ts";
 import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
-import { NEEDLE_CADENCE, needleCadenceSite } from "../needle/runtime/index.ts";
+import { needleCourses } from "../needle/index.ts";
+import { NEEDLE_CADENCE } from "../needle/runtime/index.ts";
 import { type CaptainProgress, dueCaptain, placeCaptain } from "../requiredCaptains.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
@@ -160,7 +162,10 @@ export function prepareCartwheelClaim(
   }
 }
 
-/** Brings the Needle's Cadence back, or places it once every eye gate is lit. */
+/**
+ * Brings Needle's Crossbow back, or places it once every gate of the Eye is lit, with fewer escorts
+ * where its formation fits nowhere. Astra names it as it comes to hold the holodisk.
+ */
 export function prepareNeedleBoss(capital: CapitalBossPlacement, context: ChapterContext): void {
   const { flight, progress } = context;
   const boss = progress.capitalBoss;
@@ -170,17 +175,26 @@ export function prepareNeedleBoss(capital: CapitalBossPlacement, context: Chapte
     progress.capitalBoss = { ...saved, phase: "active" };
     return;
   }
-  if (boss || progress.needle?.eyeLit !== NEEDLE.eyeGates) {
+  const courses = needleCourses(flight);
+  if (boss || progress.captainReleased || progress.needle?.eyeLit !== NEEDLE.eyeGates || !courses) {
     return;
   }
-  if (!admitPlacementCell(capital, flight)) {
+  const due = dueCaptain(4, progress) !== undefined;
+  if (!due && !admitPlacementCell(capital, flight)) {
     return;
   }
-  const site = placeNeedleCadence(capital.content, flight, (placement) =>
-    needleCadenceSite(context, placement),
+  const site = placeCaptain(
+    4,
+    progress,
+    escortAttempts(NEEDLE_CADENCE.id, (escorts) =>
+      placeNeedleCadence(capital.content, flight, courses, escorts),
+    ),
   );
   if (site) {
     progress.capitalBoss = { phase: "active", site };
+    if (due) {
+      flight.needle!.chatter.push({ speaker: "astra", text: NEEDLE_LEARNING.crossbow });
+    }
   }
 }
 

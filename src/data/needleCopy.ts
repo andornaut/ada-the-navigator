@@ -15,6 +15,7 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Fly the rings",
     "Fly the rings",
     "Fly the rings",
+    "Beat Crossbow",
     "Get the holodisk",
     "Head home",
   ],
@@ -25,6 +26,7 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Clear the Bobbin’s three rings",
     "Clear the Braid’s five rings",
     "Clear the Eye’s six rings",
+    "Beat Crossbow",
     "Collect the holodisk",
     "Go home to Earth when ready",
   ],
@@ -183,7 +185,7 @@ export const NEEDLE_LEARNING = {
       "There. Two gates, one at a time. Next, the Bobbin. Three rings, far from here. " +
       "I've marked it for you.",
   },
-  drones: "Drones ahead, Navigator. They've been waiting for us.",
+  crossbow: "That's Crossbow, Navigator. It's guarding my disk.",
   eyeComplete: "I did it! One at a time, all six gates!",
   feedback: {
     label: "Tell me how I did.",

@@ -149,7 +149,7 @@ describe("story place spacing", () => {
     }
   });
 
-  it("keeps Needle's courses, disk and exit pack in the charting circle, clear of stations and landmarks", () => {
+  it("keeps Needle's courses, disk and Crossbow's site in the charting circle, clear of stations and landmarks", () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
       const flight: FlightState = launch(4, seed).state.flight!;
       const world = flightWorldContext(flight);
@@ -158,7 +158,7 @@ describe("story place spacing", () => {
         const points = [
           ...course.path,
           ...course.gates.map(({ point }) => point),
-          ...(course === eye ? [eye.holodisk, eye.pack] : []),
+          ...(course === eye ? [eye.holodisk, eye.guardSite] : []),
         ];
         const reach = ECONOMY.station.destinationClearance + course.width / 2;
         for (const point of points) {

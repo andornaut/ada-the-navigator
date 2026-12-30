@@ -102,7 +102,6 @@ describe("project guide lights", () => {
     f.flight.needle = {
       anchor: { x: GALAXY_SIDE / 2 + 4000, y: 0 },
       chatter: [],
-      exitPackPlaced: false,
     };
     const entrance = needleCourses(f.flight)!.practice.path[0]!;
     Object.assign(player, { x: entrance.x - GALAXY_SIDE, y: entrance.y });
@@ -235,7 +234,7 @@ describe("project guide lights", () => {
   it("places the berth off the canonical practice entrance with reduced motion holding A", () => {
     const player = { x: 0, y: 0 };
     const f = fixture(4, player);
-    f.flight.needle = { anchor: { x: 0, y: 0 }, chatter: [], exitPackPlaced: false };
+    f.flight.needle = { anchor: { x: 0, y: 0 }, chatter: [] };
     const entrance = needleCourses(f.flight)!.practice.path[0]!;
     f.changes.push({ project: "practiceBerth", revealed: true });
     expect(f.run()).not.toContain("project:practiceBerth");

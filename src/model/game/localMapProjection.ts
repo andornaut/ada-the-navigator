@@ -269,6 +269,7 @@ function mapChapterWaypoint(
           }
         : undefined;
   const needle = f.galaxy === 4 ? context.current().capitalBoss : undefined;
+  const needleDue = dueCaptain(f.galaxy, context.current())?.id === NEEDLE_CADENCE.id;
   const redact = f.galaxy === 5 ? context.current().redact : undefined;
   const redactDue = dueCaptain(f.galaxy, context.current())?.id === ANDROMEDA_REDACT.id;
   const otherWaypoint =
@@ -286,8 +287,8 @@ function mapChapterWaypoint(
             ...needle.site,
             id: NEEDLE_CADENCE.id,
             label: NEEDLE_CADENCE.ship,
-            objective: false,
-            optionalEncounter: true as const,
+            objective: needleDue,
+            ...(needleDue ? {} : { optionalEncounter: true as const }),
             symbol: "destination" as const,
           }
         : sunflowerWaypoint;

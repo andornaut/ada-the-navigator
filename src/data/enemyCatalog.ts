@@ -908,18 +908,17 @@ export function encounterTable(galaxy: GalaxyNumber): readonly EncounterEntry[] 
 }
 
 /** Group sizes of the story's own fights, apart from the roster's (gameplay/ships.md "Story groups"). */
-const STORY_GROUP_SIZES: Readonly<
-  Record<4 | 6, Partial<Record<EnemyArchetype, EncounterEntry["groupSize"]>>>
-> = {
-  4: { swarm: [2, 3] },
-  6: { fighter: [2, 4], interceptor: [2, 2], swarm: [3, 4] },
+const STORY_GROUP_SIZES: Readonly<Partial<Record<EnemyArchetype, EncounterEntry["groupSize"]>>> = {
+  fighter: [2, 4],
+  interceptor: [2, 2],
+  swarm: [3, 4],
 };
 
-/** Needle's or Phantom's roster with its story group sizes. */
-export function storyEncounterTable(galaxy: 4 | 6): readonly EncounterEntry[] {
-  return encounterTable(galaxy).map((entry) => ({
+/** Phantom's roster with its story group sizes. */
+export function storyEncounterTable(): readonly EncounterEntry[] {
+  return encounterTable(6).map((entry) => ({
     ...entry,
-    groupSize: STORY_GROUP_SIZES[galaxy][entry.archetype] ?? entry.groupSize,
+    groupSize: STORY_GROUP_SIZES[entry.archetype] ?? entry.groupSize,
   }));
 }
 

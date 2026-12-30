@@ -77,6 +77,20 @@ export function timeBossGap(
 export const inFormation = (boss: string, { enemy, id }: SpaceObject): boolean =>
   id === boss || enemy?.escortOf === boss;
 
+/** Whether Ada has neither hit one of a boss's ships nor met it in a fight. */
+export const formationUntouched = (boss: string, flight: FlightState): boolean =>
+  !flight.objects.some(
+    (object) =>
+      inFormation(boss, object) &&
+      (object.enemy!.engaged ||
+        object.enemy!.hitAt !== undefined ||
+        object.enemy!.foughtAt !== undefined),
+  ) &&
+  // A ship destroyed in one hit leaves only its casualty record.
+  !Object.entries(flight.world.notables).some(
+    ([key, object]) => object === null && key.startsWith(`${boss}:`),
+  );
+
 /** Whether a ship is a galaxy's boss or one of its escorts, for each ship asked. */
 export const bossFormation =
   (galaxy: GalaxyNumber): ((object: SpaceObject) => boolean) =>

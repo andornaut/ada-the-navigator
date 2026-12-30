@@ -71,7 +71,7 @@ export function validPendingPhantomEncounter(
   ): boolean => {
     const first = actors.get(members[0] ?? "");
     const kind = archetype ?? first?.enemy?.archetype;
-    const entry = storyEncounterTable(6).find(
+    const entry = storyEncounterTable().find(
       (entry) => entry.archetype === kind && entry.archetype !== "capital",
     );
     if (

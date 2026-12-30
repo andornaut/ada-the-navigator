@@ -365,12 +365,10 @@ describe("approved enemy health and independent rewards", () => {
   });
 
   it("keeps the story fights' group sizes apart from the roster's", () => {
-    const sizes = (galaxy: 4 | 6) =>
-      Object.fromEntries(
-        storyEncounterTable(galaxy).map(({ archetype, groupSize }) => [archetype, groupSize]),
-      );
-    expect(sizes(4)).toMatchObject({ swarm: [2, 3] });
-    expect(sizes(6)).toMatchObject({
+    const sizes = Object.fromEntries(
+      storyEncounterTable().map(({ archetype, groupSize }) => [archetype, groupSize]),
+    );
+    expect(sizes).toMatchObject({
       fighter: [2, 4],
       frigate: [1, 2],
       interceptor: [2, 2],

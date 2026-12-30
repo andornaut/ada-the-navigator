@@ -36,7 +36,7 @@ const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: fals
 
 function courseFlight(anchor: Vec = { x: 0, y: 0 }, seed = 417) {
   const flight = createFlight(CONTENT, 4, seed, newProgress());
-  flight.needle = { anchor: { ...anchor }, chatter: [], exitPackPlaced: true };
+  flight.needle = { anchor: { ...anchor }, chatter: [] };
   flight.objects = [];
   const course = needleCourses(flight)!.practice;
   const gate = course.gates[0]!;
@@ -385,20 +385,6 @@ describe("mounted Needle flight physics", () => {
     expect(flight.time).toBe(0);
     expect(flight.player).toEqual({ x: 0, y: 0 });
     expect(restoreSave(model.save())).not.toBeNull();
-    const enemies = [
-      ...flight.objects,
-      ...Object.values(flight.world.notables).filter(
-        (object): object is SpaceObject => object !== null,
-      ),
-    ].filter(({ kind }) => kind === "enemy");
-    expect(enemies.length).toBeGreaterThan(0);
-    for (const object of enemies) {
-      expect(
-        activeNeedleCourses(flight).some((course) =>
-          inNeedleChannel({ radius: object.radius }, course, object),
-        ),
-      ).toBe(false);
-    }
     expect(model.state.progress[4].needle).toMatchObject({ eyeLit: 0, practiceLit: 0 });
   });
 
@@ -435,7 +421,7 @@ describe("mounted Needle flight physics", () => {
     expect(beam).toBeDefined();
     expect(beam.fired).toBe(false);
     const origin = needleCourses(courseFlight().flight)!.practice.gates[0]!.point;
-    flight.needle = { anchor: { x: -origin.x, y: -origin.y }, chatter: [], exitPackPlaced: true };
+    flight.needle = { anchor: { x: -origin.x, y: -origin.y }, chatter: [] };
     expect(
       activeNeedleCourses(flight).some((course) => inNeedleChannel({}, course, flight.player)),
     ).toBe(true);

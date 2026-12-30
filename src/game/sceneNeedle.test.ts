@@ -45,14 +45,14 @@ describe("production Needle frame", () => {
   it("follows the actual chapter mount and leaves other galaxies alone", () => {
     const f = flight();
     expect(needleRenderFrame(context, f) !== null).toBe(chapterRuntime(4) !== undefined);
-    f.needle = { anchor: { x: 0, y: 0 }, chatter: [], exitPackPlaced: false };
+    f.needle = { anchor: { x: 0, y: 0 }, chatter: [] };
     f.galaxy = 1;
     expect(needleRenderFrame(context, f)).toBeNull();
   });
 
   it("uses canonical active courses, progress, strict speed and paused flight time", () => {
     const f = flight();
-    f.needle = { anchor: { x: 0, y: 0 }, chatter: [], exitPackPlaced: false };
+    f.needle = { anchor: { x: 0, y: 0 }, chatter: [] };
     f.time = 1.25;
     f.velocity = { x: 49, y: 0 };
     let frame = needleRenderFrame(context, f)!;
@@ -75,7 +75,7 @@ describe("production Needle frame", () => {
 
   it("joins only live authored debris and retains descriptor identity while bodies drift", () => {
     const f = flight();
-    f.needle = { anchor: { x: 0, y: 0 }, chatter: [], exitPackPlaced: false };
+    f.needle = { anchor: { x: 0, y: 0 }, chatter: [] };
     const descriptor = needleDebris(activeNeedleCourses(f)[0]!, f.seed)[0]!;
     const object: SpaceObject = {
       hp: 1,
@@ -109,9 +109,9 @@ const straight = (
   ],
 ): NeedleCourse => ({
   gates: [],
+  guardSite: { x: 0, y: 0 },
   holodisk: { x: 0, y: 0 },
   kind: "practice",
-  pack: { x: 0, y: 0 },
   path,
   width: 210,
 });

@@ -32,9 +32,11 @@ import {
 import {
   chooseNeedle,
   initNeedle,
+  NEEDLE_CADENCE,
   needleAction,
   needleActivityChoices,
   needleCourses,
+  needleObjective,
   needleObjectiveIndex,
   needleTrackedObjective,
   stepNeedle,
@@ -165,9 +167,9 @@ describe("Needle course geometry", () => {
       (point.x - last.point.x) * last.tangent.x + (point.y - last.point.y) * last.tangent.y;
     expect(beyond(eye.path.at(-1)!)).toBeGreaterThan(0);
     expect(beyond(eye.holodisk)).toBeGreaterThan(beyond(eye.path.at(-1)!));
-    expect(beyond(eye.pack)).toBeGreaterThan(beyond(eye.holodisk));
+    expect(beyond(eye.guardSite)).toBeGreaterThan(beyond(eye.holodisk));
     expect(eye.width).toBe(150);
-    expect(inNeedleChannel({}, eye, eye.pack)).toBe(false);
+    expect(inNeedleChannel({}, eye, eye.guardSite)).toBe(false);
     expect(inNeedleChannel({}, eye, eye.holodisk)).toBe(true);
   });
   it("turns the corridor visibly and makes a straight run past ring two miss ring three", () => {
@@ -223,7 +225,7 @@ describe("Needle course geometry", () => {
     expect(inNeedleChannel({}, eye, p)).toBe(true);
     expect(inNeedleChannel({}, eye, { x: p.x - 100, y: p.y })).toBe(false);
     expect(inNeedleChannel({ radius: 30 }, eye, { x: p.x - 100, y: p.y })).toBe(true);
-    expect(inNeedleChannel({ radius: 10 }, eye, eye.pack)).toBe(false);
+    expect(inNeedleChannel({ radius: 10 }, eye, eye.guardSite)).toBe(false);
   });
 });
 describe("Needle actual centre crossings", () => {
@@ -372,6 +374,9 @@ function chapter() {
   return context;
 }
 type NeedleContext = ReturnType<typeof chapter>;
+const beatCrossbow = ({ progress }: NeedleContext) => {
+  progress.capitalBoss = { outcome: "defeated", phase: "resolved", site: { x: 0, y: 0 } };
+};
 const chapterProgress = (context: NeedleContext) =>
   (
     context.progress as GalaxyProgress & {
@@ -561,14 +566,17 @@ describe("Needle chapter runtime", () => {
       }
     }
     expect(needleObjectiveIndex(context)).toBe(6);
+    expect(needleObjective(context)).toBe(NEEDLE_CADENCE.id);
     expect(chapterProgress(context)).toMatchObject({ eyeLit: 6, practiceLit: 2 });
+    context.flight.player = { ...layout.eye.holodisk };
+    initNeedle(context);
+    expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
+    beatCrossbow(context);
+    expect(needleObjectiveIndex(context)).toBe(7);
+    context.flight.player = { ...layout.eye.path[0]! };
     initNeedle(context);
     expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
     context.flight.player = { ...layout.eye.holodisk };
-    stepNeedle(context, 0.1, context.flight.player);
-    expect(
-      chapterFlight(context).chatter.filter((cue) => cue.text === NEEDLE_LEARNING.drones),
-    ).toHaveLength(1);
     const beforeCollect = structuredClone(context.progress);
     const collect = useNeedle(context, "holodisk")!.dialogue!;
     expect(collect).toMatchObject({
@@ -581,7 +589,7 @@ describe("Needle chapter runtime", () => {
     expect(chooseNeedle(context, collect, "continue")).toEqual({ complete: true, holodisk: {} });
     context.progress.holodisk = true;
     context.progress.questComplete = true;
-    expect(needleObjectiveIndex(context)).toBe(7);
+    expect(needleObjectiveIndex(context)).toBe(8);
     expect(chooseNeedle(context, collect, "continue")).toEqual({});
     expect(useNeedle(context, "holodisk")).toEqual({ useRefused: true });
     const before = structuredClone(chapterProgress(context));
@@ -610,23 +618,6 @@ describe("Needle chapter runtime", () => {
     expect(chapterFlight(context).chatter.at(-1)?.text).toBe(NEEDLE_LEARNING.tooFast);
     cross(context, gates[1]!, 20);
     expect(chapterProgress(context).practiceLit).toBe(2);
-  });
-  it("retains the exit pack's identity, casualties and damage without placing it inside either channel", () => {
-    const context = chapter();
-    const pack = context.flight.objects.filter((object) => object.id.startsWith("needle:exit:"));
-    expect(pack.length).toBeGreaterThan(0);
-    const layout = needleCourses(context.flight)!;
-    for (const member of pack) {
-      expect(inNeedleChannel({ radius: member.radius }, layout.eye, member)).toBe(false);
-    }
-    pack[0]!.hp = pack[0]!.enemy!.hp = 1;
-    const before = structuredClone(pack);
-    const denominator = { ...context.flight.combat!.initialPackSizes };
-    initNeedle(context);
-    expect(context.flight.objects.filter((object) => object.id.startsWith("needle:exit:"))).toEqual(
-      before,
-    );
-    expect(context.flight.combat!.initialPackSizes).toEqual(denominator);
   });
   it("rejects impossible chapter state without accepting incomplete practice as Eye progress", () => {
     const context = chapter();
@@ -676,6 +667,7 @@ describe("Needle repeat Talk and collection cards", () => {
     for (const gate of needleChainCourses(layout).flatMap(({ gates }) => gates)) {
       cross(context, gate, 20);
     }
+    beatCrossbow(context);
     initNeedle(context);
     context.flight.player = { ...layout.eye.holodisk };
     const collect = useNeedle(context, "holodisk")!.dialogue!;
