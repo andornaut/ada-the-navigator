@@ -206,8 +206,8 @@ category-prefixed description and brief. A held job offers Back, Track or
 Untrack, and Drop. A held activity offers Back and Drop. The non-Dock `activityDrop` model confirmation uses the
 [interaction material-choice path](layout.md#conversation-card).
 
-Funded project rows cannot activate. See [Donation confirm](projects.md#donation-confirm)
-for project details. Closing a detail restores focus to its row or an
+Funded project rows open their details with Back alone. See
+[Donation confirm](projects.md#donation-confirm) for project details. Closing a detail restores focus to its row or an
 available board control.
 
 ## Trade

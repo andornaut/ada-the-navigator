@@ -10,8 +10,8 @@ order, prices, eligibility and strings ([Donations](../gameplay/economy.md)).
 
 Open the Projects page from its Station footer tab where Gameplay shows it
 ([Jobs and Projects](shop.md#jobs-and-projects)). Its one full-width
-Community projects pane has a “Donate Stardust” hint with the Stardust
-icon. Its spoken heading is “Community projects, donate Stardust.” The pane lists the galaxy's projects in Gameplay
+Community projects pane has a “Donate Stardust, make a friend” hint with the Stardust
+icon. Its spoken heading is “Community projects, donate Stardust and make a friend.” The pane lists the galaxy's projects in Gameplay
 order once they unlock.
 
 ### Project row
@@ -19,6 +19,7 @@ order once they unlock.
 | Part          | Art                                                                                             |
 | ------------- | ----------------------------------------------------------------------------------------------- |
 | Well and icon | The compact item well with the project's centred 20x20 `icon-project-*` glyph                   |
+| Friend        | The [friend's face](#friends-face), between the well and the name                               |
 | Name          | The project name, cream                                                                         |
 | Second line   | Row supporting `#c0bbd0`: the effect line, or `projectProgress` ("{paid} of {price}") once paid |
 | Price pill    | The item row’s pill with the remaining donation, prefixed by a Unicode minus (−)                |
@@ -36,11 +37,28 @@ Row states:
   The glyph uses its disabled frame (`#9a96ad`), and the row text uses
   `#a6a2b8`. The row stays focusable and can open a guarded detail.
 - **Funded**. The check and Funded replace the price. The second line
-  retains the progress text and the row cannot activate.
+  retains the progress text. Activating opens the details with Back alone.
 
 Show focus with the [focus ring](controls.md#focus-ring), and press and
 selection with face, text or icon colour cues. Keep the ordinary tile border
 in every state.
+
+<a id="friends-face"></a>
+
+### Friend's face
+
+A small portrait of the project's speaker
+([Project friends](../gameplay/player-copy.md#project-friends)) stands in every row.
+
+| Part     | Value                                                                            |
+| -------- | -------------------------------------------------------------------------------- |
+| Art      | The speaker's compact 22x22 portrait, neutral frame, at 1x, nearest neighbour    |
+| Frame    | 26x26 with a 2 px ink edge and the navy `#262b44` face, centred in the 40 px row |
+| Gaps     | 8 (`SPACING.gap`) from the well and 12 to the name                               |
+| Unfunded | The whole face in grey at 0.62 of its brightness, solid: no alpha                |
+| Funded   | Full colour                                                                      |
+
+The face is decorative: the row's spoken label stays as it is.
 
 Selected effect lines from Gameplay:
 
@@ -67,16 +85,32 @@ return focus to the project row or an available board control.
 Use the [shared Station detail layout](shop.md#buy-confirm). The project
 glyph sits to the left of the project name in both eligible and guarded details.
 
-Below the header, show the `projectAbout<Project>` description, the new friend
-line ([Project ally names](../gameplay/player-copy.md#project-ally-names)) and the
-Donation amount with the Stardust icon and equivalent spoken text. Omit
-the projected balance and the amount that would remain unfunded.
+Below the header, show the `projectAbout<Project>` description, the
+[new friend](#new-friend) and the Donation amount with the Stardust icon and
+equivalent spoken text. Omit the projected balance and the amount that would
+remain unfunded. A funded project shows the description and the new friend, with
+no amount or reason.
 
-The new friend line takes the card's brief slot under the description: one
-centred line in the brief's text style, without an icon or a picture of the
-ally. Eligible, part-paid and guarded details all show it.
+### New friend
 
-Back is on the left and Donate is on the right. The quoted amount appears in
+The block takes the card's brief slot under the description, at the full inner
+width (368). Every state shows it.
+
+| Part     | Value                                                                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Portrait | The conversation box's: the speaker's 22x22 compact neutral frame at 2x (44) in the 48 navy slot, 52 with its 2 px ink edge, at the left        |
+| Text     | 12 to the right of the portrait, 304 wide, start aligned, centred on the portrait's height                                                      |
+| Name     | “New friend: {ally}” in `TYPE.label`, cream                                                                                                     |
+| Speech   | The speaker's promise, or thanks once funded, in quotation marks, `TYPE.body`, supporting `#b8b3c9`, straight under the name; at most two lines |
+
+- The speaker and the lines come from
+  [Project friends](../gameplay/player-copy.md#project-friends).
+- The portrait is decorative. The name and the speech are read as text.
+- The body never scrolls at either verification view. The tallest card, a guarded
+  one with a two-line description, is 296 high.
+
+Back is on the left and Donate is on the right; a funded project has Back alone,
+centred. The quoted amount appears in
 the body and the accessible Donate label. When Ada cannot donate, the
 reason shows, and Donate is disabled and does not answer a press.
 

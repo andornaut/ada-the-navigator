@@ -1825,7 +1825,7 @@ See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 The Jobs page has one full-width, left-aligned Jobs pane with its “Earn
 Stardust” hint. The Projects page has one full-width Community projects pane
-with its “Donate Stardust” hint. Both use the [Shop panes](#shop-panes) heading and compact
+with its “Donate Stardust, make a friend” hint. Both use the [Shop panes](#shop-panes) heading and compact
 tile geometry. Each tile keeps the glyph and text beside a trailing signed
 reward or donation price, or a status. Decisions use a separate detail dialog. Neither page
 has a pager or a scrolling list. See [Jobs and Projects](shop.md#job-board)
@@ -1837,6 +1837,8 @@ behaviour.
 - Projects: one row per project in Gameplay order. Rows wrap and grow
   by 16 per wrapped line to show the full name and second line, never
   truncating. Every current project's name and effect line fit one line, so rows stay 40.
+  Each row has the [friend's face](projects.md#friends-face) between the well and the
+  text, which takes 38 of the text column.
 
 The text column is the pane less the 8 side insets, the 32 well, the 8 gaps
 on each side of the text and the trailing slot, so it varies with the row's
