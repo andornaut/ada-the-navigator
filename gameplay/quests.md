@@ -1721,6 +1721,22 @@ with tracked progress. Use “{have} of {need}” for counts and “{percent}% m
 for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
 
+Some counts can pass their target. They keep counting after the unlock, and the
+unlocked entry shows the current number alone, such as “137”, where the locked
+entry showed “{have} of {need}”. Every other unlocked entry shows no count.
+
+| Unlocked entries that show their number |
+| --------------------------------------- |
+| Stronghold Breaker                      |
+| Cartographer                            |
+| Port of Call                            |
+| Reliable Hand                           |
+| Back for More                           |
+| Seasoned Pilot                          |
+| Veteran Navigator                       |
+| Still Flying                            |
+| Master Miner                            |
+
 Astra's Atlas needs the landmark totals of the current game's layouts, also after
 a galaxy reset and for galaxies not entered yet. Before a game's first
 flight draws its layouts, a galaxy counts the most landmarks one can hold. A
