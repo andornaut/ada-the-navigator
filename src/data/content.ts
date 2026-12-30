@@ -1,8 +1,9 @@
 import { ANDROMEDA_CHAPTER } from "./andromeda.ts";
 import { DIFFICULTY_TUNING } from "./difficulty.ts";
+import { EARTH_CHAPTERS } from "./earthChapters.ts";
 import { LABELS } from "./labels.ts";
 import { NEEDLE_CHAPTER } from "./needleCopy.ts";
-import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./phantom.ts";
+import { PHANTOM_CHAPTER } from "./phantom.ts";
 import { PREMISE } from "./premiseCopy.ts";
 import {
   APPROACH_RADIUS,
@@ -18,9 +19,7 @@ import { BASE_PROJECTILE_SPEED } from "./weaponCatalog.ts";
 export const CONTENT: GameContent = {
   chapters: {
     1: {
-      closing:
-        "On planting day, the neighbors bring tools and plants. Then they roll up their " +
-        "sleeves. The garden is finally taking root.",
+      ...EARTH_CHAPTERS[1],
       dialogue: {
         deliveryComplete: {
           action: "Is there anything else?",
@@ -71,7 +70,6 @@ export const CONTENT: GameContent = {
           ].join(""),
         },
       },
-      earthTitle: "The Community Garden",
       name: "The Outposts",
       nextSteps: [
         "Explore",
@@ -89,35 +87,10 @@ export const CONTENT: GameContent = {
         "Bring spare parts to the workshop",
         "Go home to Earth when ready",
       ],
-      opening:
-        "Ada has gardened with Grandma since she was little. Grandma tells her about a " +
-        "community garden that never got started. There's too much for the organizer to do " +
-        "alone.",
-      openingBranches: [
-        "Grandma smiles. 'Planting, watering, finding tools. And I've only got two hands!'",
-        "'They'd love that,' Grandma says. 'I bet a few others are waiting for someone to ask.'",
-      ],
-      openingChoices: ["What kind of help do they need?", "I'd like to meet the organizer."],
       openingClue: "Golden seeds drift through space here. Follow them to where they're thickest.",
-      resolution:
-        "At the empty lot, Ada asks the organizer what the garden needs. There are plants " +
-        "to put in, tools to find and beds to water. Grandma offers to show new gardeners " +
-        "how to get started.",
-      resolutionBranches: [
-        "One neighbor can water on weekends. Another has tools to lend. Grandma can teach. " +
-          "Ada looks down at the list. There are names next to jobs now.",
-        [
-          "Ada writes each job on a card: plant, water, fetch tools, teach. One by one, ",
-          "the neighbors pick a job. Soon every card has a name.",
-        ].join(""),
-      ],
-      resolutionChoices: ["Ask what each person can offer.", "Divide the work into smaller jobs."],
     },
     2: {
-      closing: [
-        "Sam joins their lunch table. The next time someone is unkind, Ada ",
-        "and her friends stay right beside Sam.",
-      ].join(""),
+      ...EARTH_CHAPTERS[2],
       dialogue: {
         approach: {
           speaker: "Regular visitor",
@@ -175,7 +148,6 @@ export const CONTENT: GameContent = {
           ].join(""),
         },
       },
-      earthTitle: "Room for Sam",
       name: MINING_HUB_NAME,
       nextSteps: [
         "Explore",
@@ -195,43 +167,11 @@ export const CONTENT: GameContent = {
         "Join the miner's approach at the hub",
         "Go home to Earth when ready",
       ],
-      opening:
-        "At recess, Ada sees her classmate Sam get left out of a game. Some of the other " +
-        "kids look away. Ada wonders if they saw it too.",
-      openingBranches: [
-        "A few kids look uncomfortable. Maybe it bothers them too, Ada thinks. Maybe they " +
-          "don't know what to do either.",
-        "If that were me, Ada thinks, I'd want someone to come stand with me and ask if I wanted to play.",
-      ],
-      openingChoices: ["Notice who might help.", "Think about what would help Sam."],
       openingClue:
         "Miners leave drilled rocks behind them. Follow the rubble to where it's thickest.",
-      openingRejoin: [
-        { background: "kitchen", text: "At dinner, Ada tells Dad what she saw at school." },
-        {
-          background: "kitchen",
-          speaker: "Dad",
-          text: "That's hard to watch. What do you think would help Sam?",
-        },
-      ],
-      resolution:
-        "At school, Ada catches Sam on their own. 'I saw what happened. Want to join us?' " +
-        "Sam says yes. Ada asks her friends to make room and to back Sam up if anyone " +
-        "laughs.",
-      resolutionBranches: [
-        "Ada's friends shuffle over. Sam steps into the game. Someone laughs, but nobody joins in.",
-        [
-          "At lunch, Ada and Sam sit together. One by one, Ada's friends join them, ",
-          "and the table gets louder and happier.",
-        ].join(""),
-      ],
-      resolutionChoices: ["Make room in the game.", "Sit with them and invite friends."],
     },
     3: {
-      closing: [
-        "Ada takes Penny out and lets her stop, sniff and explore. They come ",
-        "home muddy and happy.",
-      ].join(""),
+      ...EARTH_CHAPTERS[3],
       dialogue: {
         family: {
           speaker: "Whale family",
@@ -305,7 +245,6 @@ export const CONTENT: GameContent = {
           ].join(""),
         },
       },
-      earthTitle: "Penny's Walk",
       name: "The Whale Family",
       nextSteps: [
         "Explore",
@@ -325,58 +264,12 @@ export const CONTENT: GameContent = {
         "Defeat the guard, then collect the holodisk",
         "Go home to Earth when ready",
       ],
-      opening:
-        "Penny waits by the door. Ada would rather keep playing. 'In a minute, Penny.' She " +
-        "looks back at her game. Penny stays right where she is.",
-      openingBranches: [
-        "Penny can ask with her eyes all she likes. That door only opens if someone takes her out.",
-        "Ada gets to choose where she goes. If it were up to Penny, would they turn the same way every time?",
-      ],
-      openingChoices: ["Wonder why walks matter so much.", "Think about what Penny can choose."],
       openingClue:
         "Someone's stuck in a ring of rocks, out in a current. Ride the currents to look.",
-      openingRejoin: [
-        {
-          background: "frontDoorMom",
-          speaker: "Mom",
-          text: "Ada, Penny's been waiting by the door all morning.",
-        },
-      ],
-      resolution:
-        "Penny is still by the door when Ada gets back. Ada thinks of Marlo, eager to be on " +
-        "the move and find the others. She wonders where Penny would go if she could " +
-        "choose.",
-      resolutionBranches: [
-        [
-          "Penny's tail goes wild as Ada clips on the leash. 'Come on, girl. Let's see what's ",
-          "out there today.'",
-        ].join(""),
-        "Ada lets Penny choose the way. They take a new path through the park. Every few " +
-          "steps, Penny finds a smell worth stopping for.",
-      ],
-      resolutionChoices: ["Get the leash.", "Let's go exploring."],
     },
-    4: {
-      ...NEEDLE_CHAPTER,
-      resolutionRejoin: NEEDLE_CHAPTER.resolutionRejoin!.map((line) => ({
-        ...line,
-        ...(line.speaker === "dad" ? { speaker: "Dad" } : {}),
-      })),
-    },
-    5: ANDROMEDA_CHAPTER,
-    6: {
-      ...PHANTOM_CHAPTER,
-      closingLines: PHANTOM_CLOSING.map((line) => ({
-        ...line,
-        ...(line.speaker
-          ? {
-              speaker:
-                line.speaker === "astra" ? "Astra" : line.speaker === "ada" ? "Ada" : line.speaker,
-            }
-          : {}),
-      })),
-      resolutionRejoin: PHANTOM_RESOLUTION_REJOIN,
-    },
+    4: { ...EARTH_CHAPTERS[4], ...NEEDLE_CHAPTER },
+    5: { ...EARTH_CHAPTERS[5], ...ANDROMEDA_CHAPTER },
+    6: { ...EARTH_CHAPTERS[6], ...PHANTOM_CHAPTER },
   },
   labels: LABELS,
   premise: PREMISE,

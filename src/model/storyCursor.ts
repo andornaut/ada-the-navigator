@@ -34,6 +34,8 @@ export interface StorySceneReference {
   readonly background?: StoryRoomBackground;
   /** The finished galaxy a boarding's project reminder names. */
   readonly projects?: GalaxyNumber;
+  /** The chapter whose opening led to Ada's room, where it gives the room its line. */
+  readonly chapter?: GalaxyNumber;
 }
 
 /**
@@ -101,14 +103,18 @@ function list(value: unknown): readonly unknown[] | null {
 }
 
 function reference(value: unknown): StorySceneReference | null {
-  const ref = record(value, ["id"], ["variant", "background", "projects"]);
+  const ref = record(value, ["id"], ["variant", "background", "projects", "chapter"]);
   if (!ref || !isNonEmptyString(ref.id)) {
     return null;
   }
   const variant = ref.variant;
   const background = ref.background;
   const projects = GALAXY_NUMBERS.find((galaxy) => galaxy === ref.projects);
-  if (Object.hasOwn(ref, "projects") && projects === undefined) {
+  const chapter = GALAXY_NUMBERS.find((galaxy) => galaxy === ref.chapter);
+  if (
+    (Object.hasOwn(ref, "projects") && projects === undefined) ||
+    (Object.hasOwn(ref, "chapter") && chapter === undefined)
+  ) {
     return null;
   }
   if (
@@ -133,11 +139,18 @@ function reference(value: unknown): StorySceneReference | null {
     ...(variant === undefined ? {} : { variant }),
     ...(background === undefined ? {} : { background }),
     ...(projects === undefined ? {} : { projects }),
+    ...(chapter === undefined ? {} : { chapter }),
   };
 }
 
 const identity = (ref: StorySceneReference): string =>
-  JSON.stringify([ref.id, ref.variant ?? null, ref.background ?? null, ref.projects ?? null]);
+  JSON.stringify([
+    ref.id,
+    ref.variant ?? null,
+    ref.background ?? null,
+    ref.projects ?? null,
+    ref.chapter ?? null,
+  ]);
 
 function validStep(
   scene: Scene,

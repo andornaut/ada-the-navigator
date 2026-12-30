@@ -1,7 +1,14 @@
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 
 import { type Background, CHAPTER_BACKGROUNDS } from "../data/storybook.ts";
-import type { ChapterContent, GalaxyNumber, GameContent, PrologueStep } from "../data/types.ts";
+import type {
+  ChapterContent,
+  EarthLine,
+  EarthText,
+  GalaxyNumber,
+  GameContent,
+  RecalledText,
+} from "../data/types.ts";
 
 /** A choice and the page it leads to; without one, the choice ends the scene. */
 export interface StoryChoice {
@@ -17,8 +24,10 @@ export interface StoryPage {
   readonly heading?: string;
   /** The speaker's name tab on a dialogue page; narration has none. */
   readonly speaker?: string;
-  /** The page's text. */
+  /** The page's text; where it recalls an answer, its plain line. */
   readonly text: string;
+  /** The saved answer the page's text recalls, read as the page shows (recalledPage). */
+  readonly recall?: RecalledText;
   /** A choice page's two or three choices, each leading to its branch; the first is the default. */
   readonly choices?: readonly StoryChoice[];
   /**
@@ -68,6 +77,8 @@ export interface Scene {
   readonly effect?: SceneEffect;
   readonly lead: SceneLead;
   readonly replayGalaxy?: GalaxyNumber;
+  /** Ada's room: the chapter whose opening led here, which gives the room its line. */
+  readonly chapter?: GalaxyNumber;
   /**
    * The story run ends on this scene's last page, where play resumes (Ada's room with its named
    * action): Skip stops there and hides on it, and the scene it leads to starts a new run.
@@ -250,19 +261,49 @@ export function sceneEnd(position: StoryPosition): StoryPosition {
   return here;
 }
 
+/** Text as a page's fields: the plain line, with the answer to recall if any. */
+function earthText(text: EarthText): Pick<StoryPage, "recall" | "text"> {
+  return typeof text === "string" ? { text } : { recall: text, text: text.plain };
+}
+
+/** An authored choice's branch page ids, in choice order; saves keep them as answers. */
+const branchId = (scene: RecalledText["scene"], index: number) => `${scene}:branch:${index}`;
+
+/** A page with the line for the latest answer it recalls, or its plain line without one. */
+export function recalledPage(
+  progress: Readonly<
+    Record<GalaxyNumber, { readonly earthChoices?: { opening?: string; resolution?: string } }>
+  >,
+  page: StoryPage,
+): StoryPage {
+  const { recall, ...shown } = page;
+  if (!recall) {
+    return page;
+  }
+  const answer = progress[recall.galaxy].earthChoices?.[recall.scene];
+  const index = recall.answers.findIndex((_, choice) => branchId(recall.scene, choice) === answer);
+  return { ...shown, text: recall.answers[index] ?? recall.plain };
+}
+
+/** A page once per line it can show, so a run is measured alike whatever Ada answers. */
+export function pageVariants(page: StoryPage): readonly StoryPage[] {
+  const { recall, ...shown } = page;
+  return recall ? [recall.plain, ...recall.answers].map((text) => ({ ...shown, text })) : [page];
+}
+
 /** A premise line as a page, at its own background or the scene's. */
 function linePage(
   background: Background,
   id: string,
   next: string | undefined,
-  step: PrologueStep,
+  step: EarthLine,
 ): StoryPage {
   return {
     background: step.background ?? background,
     id,
     ...(next ? { next } : {}),
     ...(step.speaker ? { speaker: step.speaker } : {}),
-    text: step.text,
+    ...earthText(step.text),
   };
 }
 
@@ -317,16 +358,16 @@ export function openingScene(
         background,
         choices: chapter.openingChoices.map((label, index) => ({
           label,
-          next: `opening:branch:${index}`,
+          next: branchId("opening", index),
         })),
         heading: chapter.earthTitle,
         id: "opening",
-        text: chapter.opening,
+        ...earthText(chapter.opening),
       },
       ...chapter.openingBranches.map((text, index): StoryPage => ({
         background,
         heading: chapter.earthTitle,
-        id: `opening:branch:${index}`,
+        id: branchId("opening", index),
         ...(after[0] ? { next: after[0] } : {}),
         text,
       })),
@@ -346,8 +387,8 @@ export function openingScene(
   };
 }
 
-/** A chapter's home resolution: its narration and choices, each with a branch page before the
- * closing. */
+/** A chapter's home resolution: any arrival page, its narration and choices, each with a branch
+ * page before the closing. */
 export function resolutionScene(content: GameContent, galaxy: GalaxyNumber): Scene {
   const [chapter, backgrounds] = builtChapter(content, galaxy);
   const rejoin = chapter.resolutionRejoin ?? [];
@@ -358,43 +399,58 @@ export function resolutionScene(content: GameContent, galaxy: GalaxyNumber): Sce
     last: closing.length ? `closing:${closing.length - 1}` : "closing",
     lead: "home",
     pages: [
+      ...(chapter.resolutionArrival
+        ? [
+            {
+              background: backgrounds.resolution,
+              heading: chapter.earthTitle,
+              id: "resolution:arrival",
+              next: "resolution",
+              ...earthText(chapter.resolutionArrival),
+            },
+          ]
+        : []),
       {
         background: backgrounds.resolution,
         choices: chapter.resolutionChoices.map((label, index) => ({
           label,
-          next: `resolution:branch:${index}`,
+          next: branchId("resolution", index),
         })),
         heading: chapter.earthTitle,
         id: "resolution",
-        text: chapter.resolution,
+        ...earthText(chapter.resolution),
       },
       ...chapter.resolutionBranches.map((text, index): StoryPage => ({
         background: backgrounds.resolution,
         heading: chapter.earthTitle,
-        id: `resolution:branch:${index}`,
+        id: branchId("resolution", index),
         next: rejoin.length ? "resolution:rejoin:0" : "closing",
         text,
       })),
-      ...rejoin.map((line, index): StoryPage => ({
-        ...line,
-        background: backgrounds.resolution,
+      ...rejoin.map((line, index) => ({
+        ...linePage(
+          backgrounds.resolution,
+          `resolution:rejoin:${index}`,
+          index + 1 < rejoin.length ? `resolution:rejoin:${index + 1}` : "closing",
+          line,
+        ),
         heading: chapter.earthTitle,
-        id: `resolution:rejoin:${index}`,
-        next: index + 1 < rejoin.length ? `resolution:rejoin:${index + 1}` : "closing",
       })),
       {
         background: backgrounds.closing,
         heading: chapter.earthTitle,
         id: "closing",
         ...(closing.length ? { next: "closing:0" } : {}),
-        text: chapter.closing,
+        ...earthText(chapter.closing),
       },
-      ...closing.map((line, index): StoryPage => ({
-        ...line,
-        background: backgrounds.closing,
+      ...closing.map((line, index) => ({
+        ...linePage(
+          backgrounds.closing,
+          `closing:${index}`,
+          index + 1 < closing.length ? `closing:${index + 1}` : undefined,
+          line,
+        ),
         heading: chapter.earthTitle,
-        id: `closing:${index}`,
-        ...(index + 1 < closing.length ? { next: `closing:${index + 1}` } : {}),
       })),
     ],
   };
@@ -518,14 +574,20 @@ export function jumpHomeScene(jumpHome: string, morning: string): Scene {
   };
 }
 
-/** Ada's room with the glowing rock, after a scene that leads aboard; empty visits show Penny. */
+/**
+ * Ada's room with the glowing rock, after a scene that leads aboard; empty visits show Penny.
+ * `chapter`, whose opening led here, gives the room its line.
+ */
 export function roomScene(
   content: GameContent,
   labels: StoryLabels,
   empty: boolean,
   background: Background = "adaRoom",
+  chapter?: GalaxyNumber,
 ): Scene {
+  const line = chapter === undefined ? undefined : content.chapters[chapter]?.room;
   return {
+    ...(chapter === undefined || line === undefined ? {} : { chapter }),
     endsRun: true,
     id: empty ? "room:empty" : "room",
     last: "room",
@@ -536,10 +598,16 @@ export function roomScene(
         background,
         id: "room",
         showActionWithChoices: true,
-        text: empty ? content.premise.emptyHome : content.premise.roomRock,
+        ...earthText(line ?? (empty ? content.premise.emptyHome : content.premise.roomRock)),
       },
     ],
   };
+}
+
+/** The chapter whose opening most recently played in a run, on the way to Ada's room. */
+export function openedChapter(trail: readonly StoryStep[]): GalaxyNumber | undefined {
+  const effect = trail.findLast(({ scene }) => scene.effect?.kind === "opened")?.scene.effect;
+  return effect?.kind === "opened" ? effect.galaxy : undefined;
 }
 
 /** The latest explicit room variant in a visit, with ordinary daylight for a new visit. */

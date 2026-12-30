@@ -7,6 +7,7 @@ import {
   boardingScene,
   holodiskScene,
   jumpHomeScene,
+  openedChapter,
   openingScene,
   prologueScene,
   replayChapterScene,
@@ -67,7 +68,13 @@ export function visitRoomScene(
   empty: boolean,
 ): Scene {
   return prologueSeen
-    ? roomScene(content, labels, empty, roomBackground(trail.map(stepPage)))
+    ? roomScene(
+        content,
+        labels,
+        empty,
+        roomBackground(trail.map(stepPage)),
+        empty ? undefined : openedChapter(trail),
+      )
     : prologueScene(content, labels);
 }
 
@@ -84,13 +91,17 @@ export function resolveStoryScene(
   reference: StorySceneReference,
 ): Scene | null {
   const { content, holodisks, labels } = context;
-  const { background, id, projects, variant } = reference;
+  const { background, chapter: opened, id, projects, variant } = reference;
   if (projects !== undefined && id !== "boarding") {
+    return null;
+  }
+  // Only a chapter with a room line names itself on the room.
+  if (opened !== undefined && (id !== "room" || !content.chapters[opened]?.room)) {
     return null;
   }
   if (id === "room" || id === "room:empty") {
     return variant === undefined
-      ? roomScene(content, labels, id === "room:empty", background)
+      ? roomScene(content, labels, id === "room:empty", background, opened)
       : null;
   }
   if (id === "boarding") {
@@ -164,7 +175,11 @@ export function referenceStoryScene(
     if (!isStoryRoomBackground(background)) {
       throw new RangeError("Invalid room story background");
     }
-    return { background, id: scene.id };
+    return {
+      background,
+      id: scene.id,
+      ...(scene.chapter === undefined ? {} : { chapter: scene.chapter }),
+    };
   }
   if (scene.id === "opening:1" && scene.pages.some((page) => page.id === "opening:farewell")) {
     return { id: scene.id, variant: "firstLaunch" };

@@ -42,7 +42,7 @@ export const PREMISE: PremiseContent = {
   gardenFarewell: {
     background: "grandmaGarden",
     speaker: "Grandma",
-    text: "Think it over on your way home, love. You've got time.",
+    text: "Come to the lot with me next time, love. I want the organizer to meet you.",
   },
   holodisk: {
     growth: [
@@ -113,7 +113,10 @@ export const PREMISE: PremiseContent = {
     {
       background: "adaRoom",
       choice: "Pick up the rock.",
-      text: "The lines start to glow. They pulse softly, as if they're waiting for her.",
+      text: [
+        "Ada traces a path with her finger. The line starts to glow. She lifts her finger. ",
+        "The light keeps going.",
+      ].join(""),
     },
     {
       text: [

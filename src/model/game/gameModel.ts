@@ -352,6 +352,8 @@ import {
   goBack,
   holodiskScene,
   jumpHomeScene,
+  pageVariants,
+  recalledPage,
   replayChapterScene,
   roomBackground,
   runTrail,
@@ -616,7 +618,8 @@ export interface RouteFlight {
 }
 /**
  * A story run's pages: every page of each scene it chains by the default path from its start,
- * the run's first page through its end, fixed when the run starts. `id` changes with each run.
+ * the run's first page through its end, fixed when the run starts. A page that recalls an answer
+ * is there once per line it can show. `id` changes with each run.
  */
 export interface StoryRun {
   readonly id: string;
@@ -2687,7 +2690,7 @@ export class GameModel {
     this.runs += 1;
     this.run = {
       id: `${held.position.scene.id}#${this.runs}`,
-      pages: this.runScenes.flatMap((scene) => scene.pages),
+      pages: this.runScenes.flatMap((scene) => scene.pages.flatMap(pageVariants)),
     };
     this.playedInterludes.clear();
     for (const step of held.position.trail) {
@@ -2727,6 +2730,7 @@ export class GameModel {
             this.state.dialogue?.context === HOLODISK_MOMENT &&
             this.phantomAfterDiskDue()),
         label: (key) => this.label(key),
+        recalled: (page) => recalledPage(this.state.progress, page),
         replayChoices: () =>
           this.replayChapters.map((galaxy) => ({
             label: this.content.chapters[galaxy]!.earthTitle,
@@ -9119,7 +9123,9 @@ export class GameModel {
       this.runScenes = this.chainedScenes(scene);
       this.run = {
         id: `${scene.id}#${this.runs}`,
-        pages: [...trail.map(stepPage), ...this.runScenes.flatMap(({ pages }) => pages)],
+        pages: [...trail.map(stepPage), ...this.runScenes.flatMap(({ pages }) => pages)].flatMap(
+          pageVariants,
+        ),
       };
     }
     this.showPage();

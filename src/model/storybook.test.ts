@@ -171,7 +171,7 @@ describe("home visits", () => {
     );
     expect(pages[6]).toMatchObject({
       action: "Pick up the rock.",
-      text: "Ada's rock glows softly on her desk.",
+      text: CONTENT.chapters[3]!.room,
     });
     // Narration pages have no name tab; Astra's line has hers.
     expect(pages.map(({ speaker }) => speaker ?? "")).toEqual([

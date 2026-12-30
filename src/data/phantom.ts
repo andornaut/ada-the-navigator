@@ -6,7 +6,7 @@ import type {
   Mood,
 } from "./conversations.ts";
 import type { DialogueText } from "./dialogueText.ts";
-import type { ChapterContent, PremiseLine } from "./types.ts";
+import type { PremiseLine, SpaceChapter } from "./types.ts";
 export const PHANTOM_DESTINATIONS = [
   "phantomSettlement1",
   "phantomSettlement2",
@@ -74,12 +74,8 @@ export const ALLY_PATHS = {
   /** A whale's top speed, as a share of Ada's. */
   whaleSpeed: 1.3,
 } as const satisfies { wander: AllyPath; whale: AllyPath } & Record<string, unknown>;
-export const PHANTOM_CHAPTER: ChapterContent = {
-  closing:
-    "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells " +
-    "Astra, 'Not one thing went the way I planned. I had the best day.'",
+export const PHANTOM_CHAPTER: SpaceChapter = {
   dialogue: {},
-  earthTitle: "The Garden Party",
   name: "The Garden Party",
   nextSteps: [
     "Explore",
@@ -99,37 +95,8 @@ export const PHANTOM_CHAPTER: ChapterContent = {
     "Receive the last holodisk from Archie",
     "Go home to Earth when ready",
   ],
-  opening:
-    "Ada wants to thank everyone who helped her this year: Grandma, Sam, her friends, Mom " +
-    "and Dad. She plans a party at the community garden, with a list for every minute.",
-  openingBranches: [
-    "Ada writes a schedule: games at three, cake at four, thank-yous at five. If " +
-      "everything goes to plan, it will be perfect.",
-    "Ada asks everyone to bring one thing. Then she writes it all down anyway, just to be sure nothing goes wrong.",
-  ],
-  openingChoices: ["Plan every last detail.", "Ask everyone to bring something."],
   openingClue: "Someone's trapped behind violet smoke. Follow the smoke to where it's thickest.",
-  resolution:
-    "Rain pours into the garden on party day. The schedule goes soft in Ada's hand. She watches the ink run.",
-  resolutionBranches: [
-    "Ada tries to move the games into the shed. They won't fit. Grandma laughs and " +
-      "hands her an umbrella. 'Come under here, love. We'll think of something.'",
-    "Ada laughs and drops the soggy list. Sam starts a puddle race, and Dad shields the cake under his coat.",
-  ],
-  resolutionChoices: ["Try to save the plan.", "Let the plan go."],
 };
-export const PHANTOM_RESOLUTION_REJOIN: readonly PremiseLine[] = [
-  {
-    text: "Everyone crowds together. Mom passes the cake. Penny shakes water all over them. Nobody minds.",
-  },
-];
-export const PHANTOM_CLOSING: readonly PremiseLine[] = [
-  {
-    speaker: "astra",
-    text: "I'm whole now, Ada. I could fly anywhere. I'd like to keep flying with you.",
-  },
-  { speaker: "ada", text: "Always." },
-];
 export interface PhantomLine extends Required<PremiseLine> {
   readonly id?: string;
   readonly inlineText?: DialogueText;

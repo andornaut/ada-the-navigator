@@ -170,7 +170,10 @@ describe("optional Earth chapter replay", () => {
       expect(model.roomPage).toBe(true);
       model.storyChoose(0);
       model.storyChoose(count - 1);
-      expect(model.storyView?.page.text).toBe(CONTENT.chapters[ROUTE[count - 1]!]!.opening);
+      expect(model.storyView?.page).toMatchObject({
+        heading: CONTENT.chapters[ROUTE[count - 1]!]!.earthTitle,
+        id: "opening",
+      });
     },
   );
 

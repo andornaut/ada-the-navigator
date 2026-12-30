@@ -17,6 +17,7 @@ import {
   boardingScene,
   jumpHomeScene,
   openingScene,
+  pageVariants,
   prologueScene,
   resolutionScene,
   roomScene,
@@ -198,7 +199,8 @@ const labels = {
   previous: CONTENT.labels.previous,
 };
 const galaxies = [1, 2, 3, 4, 5, 6] as const;
-// Every page of Gameplay's copy, once: each chapter's opening and resolution, the first
+// Every page of Gameplay's copy, once, with each line it can recall: each chapter's opening,
+// resolution and room, the first
 // launch's garden framing, the prologue, Ada's room, boarding and the jump home.
 const PAGES: readonly StoryPage[] = [
   ...new Map(
@@ -207,6 +209,7 @@ const PAGES: readonly StoryPage[] = [
         openingScene(CONTENT, galaxy, galaxy === 1),
         ...(galaxy === 1 ? [openingScene(CONTENT, galaxy)] : []),
         resolutionScene(CONTENT, galaxy),
+        roomScene(CONTENT, labels, false, "adaRoom", galaxy),
       ]),
       prologueScene(CONTENT, labels),
       roomScene(CONTENT, labels, false),
@@ -215,7 +218,7 @@ const PAGES: readonly StoryPage[] = [
       boardingScene(CONTENT, true),
       jumpHomeScene(CONTENT.labels.jumpHome, CONTENT.labels.morningRecharge),
     ]
-      .flatMap(({ pages }) => pages)
+      .flatMap(({ pages }) => pages.flatMap(pageVariants))
       .filter(({ sleep, text }) => !sleep && text !== "")
       .map((page) => [`${page.background}|${page.speaker ?? ""}|${page.text}`, page] as const),
   ).values(),
@@ -278,7 +281,7 @@ describe("story text fit", () => {
     const questions = PAGES.find(({ questions }) => questions)!;
     const heights = (page: StoryPage) => SCREENS.map((screen) => panelFor(page, screen).height);
     // The garden opening's two choices hug their column, so its text takes the room beside them.
-    expect(heights(opening)).toEqual([214, 198, 198, 198]);
+    expect(heights(opening)).toEqual([198, 192, 192, 192]);
     // Astra's questions: Previous beside Sit down at every screen.
     expect(heights(questions)).toEqual([248, 248, 248, 248]);
     expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([
@@ -470,56 +473,64 @@ describe("story background placement", () => {
     }
   });
 
+  // A run's strips: its highest panel top on each background.
+  const tops = (run: readonly StoryPage[], screen: Screen) => {
+    const highest = new Map<Background, number>();
+    for (const page of run.filter(({ sleep }) => !sleep)) {
+      const { top } = panelFor(page, screen);
+      // An alias's pages count as pages on its base; every room variant shares one strip.
+      const anchor = isBedroom(page.background)
+        ? "adaRoom"
+        : (BASES[page.background] ?? page.background);
+      highest.set(anchor, Math.min(highest.get(anchor) ?? top, top));
+    }
+    return Object.fromEntries(highest);
+  };
+  // The backgrounds whose subject box, the aboard band from aboard.json among them, does not sit
+  // in its strip with 2 logical px to spare, as the smoke's strip guard checks in the browser.
+  const misfits = (run: readonly StoryPage[], screen: Screen) =>
+    (Object.entries(tops(run, screen)) as [Background, number][]).flatMap(([key, strip]) => {
+      const box = subject(key);
+      const rect = camera(screen, key, strip);
+      const scale = storyBackgroundScale(screen.view, CANVASES[key]!);
+      const top = rect.y + scale * box.top;
+      const bottom = rect.y + scale * box.bottom;
+      return top < 2 || bottom > strip - 2 ? [`${screen.name} ${key}: ${strip}`] : [];
+    });
+
   it("anchors the first launch's run on its tallest page on each background", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.start();
     const run = model.storyView!.run.pages;
-    const tops = (screen: Screen) => {
-      const highest = new Map<Background, number>();
-      for (const page of run.filter(({ sleep }) => !sleep)) {
-        const { top } = panelFor(page, screen);
-        // An alias's pages count as pages on its base; every room variant shares one strip.
-        const anchor = isBedroom(page.background)
-          ? "adaRoom"
-          : (BASES[page.background] ?? page.background);
-        highest.set(anchor, Math.min(highest.get(anchor) ?? top, top));
-      }
-      return Object.fromEntries(highest);
-    };
     // The panel is at least half the view tall: a run's shorter pages hold that floor.
     const floor = (screen: Screen) =>
       storyPanelLayout(screen.insets, screen.view).bottom - screen.view.height / 2;
     // The run tops: Astra's questions page grows past the floor, 248 up from the panel's bottom,
-    // and on the notched phone Grandma's garden pages, the garden opening's 214; the park and Ada's
-    // room hold it.
-    expect(tops(SCREENS[0]!)).toEqual({
+    // and on the notched phone Grandma's garden pages, 202; the park and Ada's room hold it.
+    expect(tops(run, SCREENS[0]!)).toEqual({
       aboard: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 248,
       adaRoom: floor(SCREENS[0]!),
-      grandmaGarden: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 214,
+      grandmaGarden: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 202,
       park: floor(SCREENS[0]!),
     });
-    expect(tops(SCREENS[3]!)).toEqual({
+    expect(tops(run, SCREENS[3]!)).toEqual({
       aboard: 157,
       adaRoom: floor(SCREENS[3]!),
       grandmaGarden: floor(SCREENS[3]!),
       park: floor(SCREENS[3]!),
     });
-    // Every background's subject box, the aboard band from aboard.json among them, sits in its
-    // strip with 2 logical px to spare, as the smoke's strip guard checks in the browser.
-    const misfits: string[] = [];
-    for (const screen of [SCREENS[0]!, SCREENS[3]!]) {
-      for (const [key, strip] of Object.entries(tops(screen)) as [Background, number][]) {
-        const box = subject(key);
-        const rect = camera(screen, key, strip);
-        const scale = storyBackgroundScale(screen.view, CANVASES[key]!);
-        const top = rect.y + scale * box.top;
-        const bottom = rect.y + scale * box.bottom;
-        if (top < 2 || bottom > strip - 2) {
-          misfits.push(`${key} ${screen.name}: ${top} to ${bottom} in ${strip}`);
-        }
-      }
-    }
-    expect(misfits).toEqual([]);
+    expect([SCREENS[0]!, SCREENS[3]!].flatMap((screen) => misfits(run, screen))).toEqual([]);
     expect(subject("aboard")).toEqual({ bottom: 261, top: 172 });
+  });
+
+  it("keeps every chapter scene's subject above its tallest panel, whatever it recalls", () => {
+    const cramped = galaxies.flatMap((galaxy) =>
+      [openingScene(CONTENT, galaxy), resolutionScene(CONTENT, galaxy)].flatMap(({ id, pages }) =>
+        SCREENS.flatMap((screen) => misfits(pages.flatMap(pageVariants), screen)).map(
+          (misfit) => `${id} ${misfit}`,
+        ),
+      ),
+    );
+    expect(cramped).toEqual([]);
   });
 });

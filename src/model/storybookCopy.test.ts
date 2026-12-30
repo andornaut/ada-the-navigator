@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { TEXT_BUTTON } from "../data/layout.ts";
+import type { EarthText, GalaxyNumber } from "../data/types.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { lineCount } from "../testing/textMetrics.ts";
@@ -11,6 +12,7 @@ import { dialogueChoiceWidth, storyPanelLayout } from "../ui/layout/storyPage.ts
 import {
   boardingScene,
   openingScene,
+  pageVariants,
   prologueScene,
   resolutionScene,
   roomScene,
@@ -23,23 +25,21 @@ const literal = (text: string) => text.replace(/[.*+?^$()|[\]\\{}]/gu, "\\$&");
 const spoken = (speaker: string, text: string) =>
   new RegExp(`${literal(speaker)}(?:, [^:"]+)?: "${literal(text)}"`, "u");
 
-// Gameplay's player copy and rules, with their line wrapping undone.
-const read = (name: string) =>
-  readFileSync(new URL(`../../gameplay/${name}`, import.meta.url), "utf8")
-    .replace(/\s+/gu, " ")
-    .trim();
-const COPY = read("player-copy.md");
-const CONTRACT = read("rules.md");
+// Gameplay's player copy, with its line wrapping undone.
+const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8")
+  .replace(/\s+/gu, " ")
+  .trim();
 
 const labels = {
   next: CONTENT.labels.next,
   pickUpRock: CONTENT.labels.pickUpRock,
 };
 const galaxies = [1, 2, 3, 4, 5, 6] as const;
-const scenes: readonly Scene[] = [
+const authored: readonly Scene[] = [
   ...galaxies.flatMap((galaxy) => [
     openingScene(CONTENT, galaxy),
     resolutionScene(CONTENT, galaxy),
+    roomScene(CONTENT, labels, false, "adaRoom", galaxy),
   ]),
   // The first launch frames chapter one's opening with Grandma's garden.
   openingScene(CONTENT, 1, true),
@@ -49,13 +49,14 @@ const scenes: readonly Scene[] = [
   boardingScene(CONTENT, false),
   boardingScene(CONTENT, true),
 ];
+// Every line a page can show, by the answer it recalls.
+const scenes = authored.map(({ pages }) => ({ pages: pages.flatMap(pageVariants) }));
 
 describe("storybook text", () => {
   it("shows every page as the player copy has it, with its speaker or as narration", () => {
     for (const { pages } of scenes) {
       for (const { speaker, text } of pages.filter(({ text }) => text !== "")) {
-        const source = text === CONTENT.premise.roomRock ? CONTRACT : COPY;
-        expect(source).toContain(`"${text}"`);
+        expect(COPY).toContain(`"${text}"`);
         if (speaker) {
           expect(COPY).toMatch(spoken(speaker, text));
         }
@@ -137,10 +138,50 @@ describe("storybook text", () => {
           expect(COPY).toContain(`- "${choice}": "${branches[index]}"`);
         });
       }
-      expect(COPY).toContain(`Opening: "${chapter.opening}"`);
-      expect(COPY).toContain(`Home resolution: "${chapter.resolution}"`);
-      expect(COPY).toContain(`Closing: "${chapter.closing}"`);
     }
+  });
+
+  it("recalls each answer as its chapter's tables have it, wired to the choice they name", () => {
+    const earthTitle = (galaxy: GalaxyNumber) => CONTENT.chapters[galaxy]!.earthTitle;
+    // A fixed line after its heading, or the heading's table: a row per named answer, then Plain.
+    const authoredAs = (heading: string, own: GalaxyNumber, text: EarthText): string => {
+      if (typeof text === "string") {
+        return `${heading}: "${text}"`;
+      }
+      const { answers, galaxy, plain, scene } = text;
+      const by = galaxy === own ? `${scene} answer` : `${earthTitle(galaxy)} ${scene}`;
+      const choices = CONTENT.chapters[galaxy]![`${scene}Choices`];
+      const rows = [...answers.map((line, index) => [choices[index]!, line]), ["Plain", plain]];
+      return [
+        `${heading}, by ${by}: | Answer | Line | | - | - |`,
+        ...rows.map(([answer, line]) => `| ${answer} | "${line}" |`),
+      ].join(" ");
+    };
+    const copy = COPY.replace(/-{3,}/gu, "-");
+    for (const galaxy of galaxies) {
+      const chapter = CONTENT.chapters[galaxy]!;
+      const { closing, opening, resolution, resolutionArrival, resolutionRejoin, room } = chapter;
+      // Phantom resolves on a page of its own before the choice, and thanks everyone after it.
+      const lines: [string, EarthText | undefined][] = [
+        ["Opening", opening],
+        ["Ada's room", room],
+        ["Home resolution", resolutionArrival ?? resolution],
+        ["Resolution choice page", resolutionArrival && resolution],
+        ["At the party", resolutionRejoin?.[1]?.text],
+        [galaxy === 6 ? "Closing in Ada's room" : "Closing", closing],
+      ];
+      // Each in the chapter's own section of the copy.
+      const section = copy.split("## Chapter ").find((part) => {
+        return part.includes(`Panel title: ${chapter.earthTitle}.`);
+      })!;
+      for (const [heading, text] of lines) {
+        if (text !== undefined) {
+          expect(section).toContain(authoredAs(heading, galaxy, text));
+        }
+      }
+    }
+    // Chapter one has the prologue in place of a room line.
+    expect(galaxies.filter((galaxy) => !CONTENT.chapters[galaxy]!.room)).toEqual([1]);
   });
 
   it("offers each choice, question and named action as the player copy has it", () => {
@@ -160,8 +201,8 @@ describe("storybook text", () => {
       expect(COPY).toContain(`- "${question}" Astra: "${answer}"`);
     }
     expect(COPY).toContain(
-      `Ada's room page, before boarding: Narration: ` +
-        `"${CONTENT.premise.roomRock}" then ${labels.pickUpRock}`,
+      `Ada's room page, before boarding: Use the chapter's room line after an opening, otherwise ` +
+        `Narration: "${CONTENT.premise.roomRock}" Then ${labels.pickUpRock}`,
     );
     expect(COPY).toContain(
       `Earth with nothing new: Narration: "${CONTENT.premise.emptyHome}" then ${labels.pickUpRock}`,

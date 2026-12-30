@@ -2,7 +2,7 @@ import { authoredDialogue } from "./authoredDialogue.ts";
 import type { InteractionTopicReturn } from "./conversations.ts";
 import type { DialogueText } from "./dialogueText.ts";
 import { carriedItemName } from "./itemNames.ts";
-import type { ChapterContent } from "./types.ts";
+import type { SpaceChapter } from "./types.ts";
 
 /** Andromeda's approved chapter, keyed by stable galaxy id 5. */
 const BEACON_PARTS_STEP = [
@@ -12,12 +12,8 @@ const BEACON_PARTS_STEP = [
 ] as const;
 const BEACON_PARTS_DELIVERY = authoredDialogue(...BEACON_PARTS_STEP, ".");
 
-export const ANDROMEDA_CHAPTER: ChapterContent = {
-  closing:
-    "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma " +
-    "says. 'These things happen. I'm glad you told me.' Ada feels lighter.",
+export const ANDROMEDA_CHAPTER: SpaceChapter = {
   dialogue: {},
-  earthTitle: "Grandma's Seedlings",
   name: "The Dark Beacon",
   nextSteps: [
     "Explore",
@@ -39,28 +35,7 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     authoredDialogue(...BEACON_PARTS_STEP).text,
     "Go home to Earth when ready",
   ],
-  opening:
-    "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills " +
-    "everywhere. These were for the community garden. Ada nudges the pots upright and " +
-    "says nothing.",
-  openingBranches: [
-    [
-      "Later, Grandma finds the spilled soil. 'I wonder what happened to my seedlings,' she says",
-      "quietly. Ada's stomach twists.",
-    ].join(" "),
-    "It was an accident. Later, Grandma looks down at the spilled soil, puzzled and " +
-      "sad. Ada could tell her now. She still doesn't.",
-  ],
-  openingChoices: ["Hope nobody notices.", "Tell herself it was an accident."],
   openingClue: "Beacons light the way between settlements. Follow them to one that's gone dark.",
-  resolution:
-    "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a " +
-    "breath. This time she tells Grandma what happened.",
-  resolutionBranches: [
-    "'I'm sorry, Grandma. I knocked the tray over. Can I help replant the seedlings?' Grandma hands her a trowel.",
-    "'I was scared you'd be upset,' Ada says. Grandma nods. 'I'd rather know, love, even when it's hard to tell me.'",
-  ],
-  resolutionChoices: ["Say sorry and offer to help.", "Explain why she stayed quiet."],
 };
 
 export interface AndromedaLine {

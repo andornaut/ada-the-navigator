@@ -5490,7 +5490,7 @@ try {
   await waitForWarpEnd(page);
   await contextControlProof(0, "home resolution");
   const choices = page.locator('[data-action="story-choice"]');
-  await page.getByText(CONTENT.chapters[1].resolution, { exact: true }).waitFor();
+  await page.getByText(CONTENT.chapters[1].resolution.plain, { exact: true }).waitFor();
   assert.equal(await choices.count(), 2, "home resolution must offer both real choices");
   await capturePage(page, { path: `${output}/resolution.png` });
   await choices.nth(1).click();
@@ -5498,10 +5498,10 @@ try {
   await page
     .locator('.ada-story-panel:not(.ada-dialogue-panel):not([hidden]) [data-action="story-next"]')
     .click();
-  await page.getByText(CONTENT.chapters[1].closing, { exact: true }).waitFor();
+  await page.getByText(CONTENT.chapters[1].closing.answers[1], { exact: true }).waitFor();
   assert.equal(await choices.count(), 0, "The closing is an ordinary page");
   const homePages = await readStory();
-  assert.equal(homePages[0]?.text, CONTENT.chapters[1].closing);
+  assert.equal(homePages[0]?.text, CONTENT.chapters[1].closing.answers[1]);
   assert.equal(
     homePages[1]?.text,
     CONTENT.chapters[3].opening,

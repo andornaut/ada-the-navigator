@@ -31,24 +31,53 @@ export interface RockRicochet {
   readonly settleSeconds: number;
 }
 
-export interface ChapterContent {
-  earthTitle: string;
-  name: string;
-  opening: string;
+/** Text that recalls a saved Earth answer: a line per answer, in choice order, or the plain one. */
+export interface RecalledText {
+  readonly answers: readonly [string, string];
+  /** The galaxy whose chapter asked. */
+  readonly galaxy: GalaxyNumber;
+  /** Shown while the choice has no saved answer. */
+  readonly plain: string;
+  /** Which of the chapter's two choices it recalls. */
+  readonly scene: "opening" | "resolution";
+}
+/** An Earth page's text, the same for everyone or by an earlier answer. */
+export type EarthText = string | RecalledText;
+/** An Earth page beside a chapter's choices; narration has no speaker. */
+export interface EarthLine {
+  /** Where the page is; its scene's location unless given. */
+  readonly background?: Background;
+  readonly speaker?: string;
+  readonly text: EarthText;
+}
+
+/** A chapter's Earth scenes. */
+export interface EarthChapter {
+  readonly earthTitle: string;
+  readonly opening: EarthText;
   /** One branch page per opening choice, in choice order, before the story rejoins. */
-  openingBranches: readonly [string, string];
-  openingChoices: readonly [string, string];
+  readonly openingBranches: readonly [string, string];
+  readonly openingChoices: readonly [string, string];
   /** Pages after either branch page, where the story rejoins, each at its own location. */
-  openingRejoin?: readonly PrologueStep[];
-  resolution: string;
-  /** Ordered pages after either resolution branch. */
-  resolutionRejoin?: readonly PremiseLine[];
-  /** Ordered speaker pages after the chapter's closing narration. */
-  closingLines?: readonly PremiseLine[];
+  readonly openingRejoin?: readonly EarthLine[];
+  /** Ada's room on the way aboard after the opening; the ordinary text unless given. */
+  readonly room?: EarthText;
+  /** A page before the resolution's choice page. */
+  readonly resolutionArrival?: EarthText;
+  readonly resolution: EarthText;
   /** One branch page per resolution choice, in choice order, before the closing. */
-  resolutionBranches: readonly [string, string];
-  resolutionChoices: readonly [string, string];
-  closing: string;
+  readonly resolutionBranches: readonly [string, string];
+  readonly resolutionChoices: readonly [string, string];
+  /** Ordered pages after either resolution branch. */
+  readonly resolutionRejoin?: readonly EarthLine[];
+  readonly closing: EarthText;
+  /** Ordered speaker pages after the chapter's closing narration. */
+  readonly closingLines?: readonly EarthLine[];
+}
+
+/** A chapter in space. */
+export interface SpaceChapter {
+  name: string;
   /** Quest details' text for the first objective, "Explore the galaxy": what to look for in space. */
   openingClue: string;
   objectives: readonly string[];
@@ -66,6 +95,7 @@ export interface ChapterContent {
     >
   >;
 }
+export type ChapterContent = EarthChapter & SpaceChapter;
 
 /** A dialogue panel; narration has no speaker. */
 export interface PremiseLine {

@@ -796,7 +796,7 @@ describe("mounted Needle interactions", () => {
     expect(
       resolution.some(
         ({ speaker, text }) =>
-          speaker === "Dad" && text === "Hey, that bit sounded smoother today.",
+          speaker === "Dad" && text === CONTENT.chapters[4]!.resolutionRejoin![0]!.text,
       ),
     ).toBe(true);
     expect(loaded.state.progress[4].resolved).toBe(true);

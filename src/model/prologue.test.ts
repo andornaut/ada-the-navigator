@@ -86,7 +86,7 @@ describe("prologue", () => {
       [
         "grandmaGarden",
         "Grandma",
-        "Think it over on your way home, love. You've got time.",
+        "Come to the lot with me next time, love. I want the organizer to meet you.",
         "Next",
       ],
     ]);
@@ -121,7 +121,7 @@ describe("prologue", () => {
       [
         "adaRoom",
         "",
-        "The lines start to glow. They pulse softly, as if they're waiting for her.",
+        "Ada traces a path with her finger. The line starts to glow. She lifts her finger. The light keeps going.",
         "Pick up the rock.",
       ],
       [

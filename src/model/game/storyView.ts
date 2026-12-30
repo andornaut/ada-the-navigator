@@ -16,6 +16,8 @@ interface StoryViewContext {
   readonly choosingReplay: () => boolean;
   readonly continues: (page: StoryPage) => boolean;
   readonly label: (key: LabelKey) => string;
+  /** A page with the line for the answer it recalls. */
+  readonly recalled: (page: StoryPage) => StoryPage;
   readonly replayChoices: () => readonly StoryChoice[];
   readonly roomHasReplays: () => boolean;
   readonly run: () => StoryRun;
@@ -50,7 +52,7 @@ export function projectStoryView(context: StoryViewContext, position: StoryPosit
     ...(!page.action && !page.choices && !context.continues(page)
       ? { terminal: true as const }
       : {}),
-    page,
+    page: context.recalled(page),
     run: context.run(),
   };
 }
