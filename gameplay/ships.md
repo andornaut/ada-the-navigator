@@ -804,6 +804,51 @@ the optional ones included:
 | ----: | ------------------------------------------------------------------- | ------------- |
 |    10 | Longest gap with no enemy ship on screen or shot in flight, seconds | Boss approach |
 
+### Boss flight patterns
+
+Each boss has one move of its own, besides the [heavy manoeuvres](#heavy-manoeuvres). A move
+changes only how the boss flies and when its mounts hold fire. Its weapons keep the
+[shared values](#enemy-weapons).
+
+| Boss                      | Move         | What it does                                                                                                           |
+| ------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Hammer                    | Charge       | Turns its nose to Ada, locks a straight line through her position, then flies it to the charge's length                |
+| Manta Dreadnought         | Current pass | Sweeps past Ada on a curve, no closer than its preferred minimum, and loops back for a second pass from the other side |
+| Crossbow                  | Aim and dash | Holds almost still at the far edge of its range for its volley, then dashes a quarter circle around Ada                |
+| Broad Wing                | Go dark      | Fades out and holds fire, flies round to a point on Ada's other side, and shimmers there before it fades in            |
+| Outrigger Carrier         | Mine line    | Flies a straight line across Ada's circle, ahead of her, while its Mine Layers lay                                     |
+| Admiral Archie's flagship | By wave      | Charge after its first wave launches, aim and dash after its second, go dark after its third; none before              |
+
+- **Sequence:** the first move starts once the boss has been in its preferred range on Ada's
+  screen for one move interval. After each move the boss recovers, then returns to its
+  manoeuvres until the next interval ends.
+- **Warning:** the boss shows its move for the warning time before it starts: engines flare for
+  a charge, pass, dash or mine line, and the hull flickers for going dark.
+- **Recovery:** it flies at the minimum speed ([Keep moving](#keep-moving)) and keeps its
+  course. This is Ada's opening.
+- **Contact:** only a charge aims at Ada. A hit is an ordinary
+  [hull impact](rules.md#flight-and-combat). A dash, pass, mine line or dark flight goes
+  round her.
+- **While dark:** the boss cannot be hit, its meter stays, and its escorts fight on. It never
+  fades in off Ada's screen or on top of a ship or rock.
+- **Limits:** obstacle clearance, leashes and exclusion zones come first. A move with no clear
+  path is skipped until the next interval. A wave launch waits for a move to end.
+
+| Value                    | Setting                                                 |
+| ------------------------ | ------------------------------------------------------- |
+| Move interval            | 8 to 12 seconds, drawn each time                        |
+| Warning time             | 1 second                                                |
+| Recovery time            | 2 seconds                                               |
+| Charge                   | 220 world units per second, 500 world units long        |
+| Current pass             | 200 world units per second                              |
+| Dash                     | 240 world units per second                              |
+| Dark flight              | 240 world units per second, 90 to 180 degrees round Ada |
+| Shimmer before fading in | 0.75 seconds                                            |
+| Mine line                | 120 world units per second, 400 world units long        |
+
+Speeds are at engine level 1 and scale with the engine level like `maxSpeed`
+([Values](#values)). A move may exceed the boss's own top speed.
+
 ### Boss escorts
 
 Every boss has the small ships in the table below: an opening group that is with it
@@ -1435,13 +1480,13 @@ Astra cues and their triggers are in
 
 ### Sunflower: Hammer
 
-Hammer and its [escort](#boss-escorts) use their usual attacks, with no scripted
-opening. Hammer remains optional and off the outpost circuit.
+Hammer has its own [flight pattern](#boss-flight-patterns). It and its [escort](#boss-escorts) use
+their usual attacks, with no scripted opening. Hammer remains optional and off the outpost circuit.
 
 ### Whirlpool: Manta Dreadnought
 
-Manta and its [escorts](#boss-escorts) use their usual attacks, with no scripted
-opening. Existing currents still carry small craft and Ada. The reunion, disk
+Manta has its own [flight pattern](#boss-flight-patterns). It and its [escorts](#boss-escorts) use
+their usual attacks, with no scripted opening. Existing currents still carry small craft and Ada. The reunion, disk
 marker, release and pickup rules stay in force.
 
 ### Needle: the first Charged Lance
@@ -1453,8 +1498,8 @@ wait for Crossbow, whose fight is optional.
 
 ### Needle: Crossbow
 
-Crossbow and its [escorts](#boss-escorts) use their usual attacks from every side, with
-no scripted opening. Keep Cadence's optional site outside the Eye and the disk route,
+Crossbow has its own [flight pattern](#boss-flight-patterns). It and its [escorts](#boss-escorts) use
+their usual attacks from every side, with no scripted opening. Keep Cadence's optional site outside the Eye and the disk route,
 which stay playable independently of it.
 
 ### Andromeda: Pip's courier route
