@@ -563,6 +563,7 @@ export function batchCaptures(ctx) {
       flight.objects = [];
       const place = at(flight, { x: 200, y: -60 });
       Object.assign(dark.state.progress[5], {
+        holodisk: true,
         questComplete: true,
         redact: { phase: "active", relay: at(flight, { x: 200, y: -900 }), site: place },
         stage: 6,
