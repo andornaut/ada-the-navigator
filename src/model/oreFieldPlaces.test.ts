@@ -88,7 +88,7 @@ it("greys a field with no rock left and drops its edge marker", () => {
   expect(place(model, field.id)).toMatchObject({ label: CARTWHEEL_FIELD_LABELS.open });
 });
 
-it("doubles the ore of a field's rock, for about 26 a field", () => {
+it("doubles the ore of a field's rock, for about 39 a field", () => {
   const { flight } = besideField(700);
   for (const rock of flight.objects) {
     const { role, ...plain } = rock;
@@ -113,6 +113,6 @@ it("doubles the ore of a field's rock, for about 26 a field", () => {
     }
   }
   expect(fields.length).toBeGreaterThan(100);
-  expect(ore / fields.length).toBeGreaterThan(24);
-  expect(ore / fields.length).toBeLessThan(28);
+  expect(ore / fields.length).toBeGreaterThan(36);
+  expect(ore / fields.length).toBeLessThan(42);
 });

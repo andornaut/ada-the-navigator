@@ -17,7 +17,7 @@ import { rockFrame } from "../model/asteroids.ts";
 import { debrisPieceIndex, wearsWheelRim } from "../model/debrisBody.ts";
 import { carriesStardust } from "../model/drops.ts";
 import { explorationWreckSite } from "../model/explorationWrecks.ts";
-import { drawnOf, frameOf, reducedMotions } from "../model/flight/flightShared.ts";
+import { frameOf, reducedMotions, shotScenery } from "../model/flight/flightShared.ts";
 import { createFlight } from "../model/flight/index.ts";
 import { ORE_FIELD_ROLE, oreFieldOfRock } from "../model/oreFields.ts";
 import { orePickupFrameSize } from "../model/pickupBody.ts";
@@ -461,7 +461,7 @@ describe("scenery collision", () => {
           x: (x / art.frame.width - f.sprite.originX) * f.sprite.displayWidth,
           y: (y / art.frame.height - f.sprite.originY) * f.sprite.displayHeight,
         }));
-        const body = drawnOf(flight, object)!.frames[frameOf(flight, object)]!.flat();
+        const body = shotScenery.drawnOf(flight, object)!.frames[frameOf(flight, object)]!.flat();
         expect(body).toHaveLength(drawn.length);
         body.forEach((at, index) => {
           expect(at.x).toBeCloseTo(drawn[index]!.x, 6);
