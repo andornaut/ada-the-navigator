@@ -987,7 +987,7 @@ The story's own fights draw from their galaxy's roster with group sizes of their
 | ------------------------------- | ------: | --------: | ------------: |
 | Needle's pack at the Eye's exit |     2–3 |         – |             – |
 | Phantom's blockades             |       – |       2–4 |             – |
-| Phantom's fleet battle          |     3–4 |       2–4 |           2–3 |
+| Phantom's fleet battle          |     3–4 |       2–4 |             2 |
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
