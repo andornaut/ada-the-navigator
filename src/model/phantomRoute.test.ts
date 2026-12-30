@@ -149,7 +149,7 @@ function reachFlagship(initialModel: GameModel): GameModel {
   expect(model.state.progress[6].holodisk).toBe(false);
   expect(model.state.dialogue).toBeNull();
   clearPhantomTraffic(model.state.flight!);
-  hearStoryCall(model, "call:battleAllies");
+  hearStoryCall(model, "call:battleAlone");
   model.step(0.000001, idle);
   for (let wave = 1; wave <= PHANTOM_TUNING.waves; wave++) {
     expect(model.state.flight!.phantom!.wave).toBe(wave);
@@ -160,7 +160,12 @@ function reachFlagship(initialModel: GameModel): GameModel {
   }
   expect(model.state.flight!.phantom!.phase).toBe("waves");
   clearPhantomTraffic(model.state.flight!);
-  hearStoryCall(model, "call:flagshipAttack");
+  // The waves' escorts, still after Ada, go too.
+  hearStoryCall(model, "call:flagshipAttack", () => {
+    const flight = model.state.flight!;
+    flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+    flight.shots = [];
+  });
   model.step(0.000001, idle);
   expect(model.state.flight!.phantom!.phase).toBe("flagship");
   return model;
@@ -287,6 +292,7 @@ describe("Phantom full route", () => {
     expect(awaitStoryCall(left)).toBe("call:flagshipSurrender");
     expect(left.state.dialogue?.page).toBe(0);
     left.state.dialogue = null;
+    left.state.flight!.dangerFor = 0;
     left.returnHome();
     readStory(left);
     left.startGalaxy(6);

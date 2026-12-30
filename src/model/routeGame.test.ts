@@ -19,6 +19,7 @@ function approach(galaxy: GalaxyNumber) {
   model.startGalaxy(galaxy);
   const flight = model.state.flight!;
   flight.objects = [];
+  model.state.rivetGift = true;
   if (galaxy === 2) {
     activateCartwheelHubFixture(CONTENT, model);
   } else if (galaxy === 3) {

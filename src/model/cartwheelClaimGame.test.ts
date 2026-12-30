@@ -326,7 +326,7 @@ it.each([true, false])(
     readStory(left);
     left.startGalaxy(2);
     left.state.dialogue = null;
-    expect(awaitStoryCall(left, 2)).toBeNull();
+    expect(awaitStoryCall(left)).toBeNull();
     model.converse("continue");
     model.step(0.001, idle);
     expect(allyIds(model)).toEqual([]);

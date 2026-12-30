@@ -22,22 +22,37 @@ function called(): GameModel {
   model.state.flight!.objects = [];
   return model;
 }
-function fly(model: GameModel, seconds: number, danger = 0): void {
+/** Flies on, in danger from an enemy shot held beside Ada or out of it. */
+function fly(model: GameModel, seconds: number, danger = false): void {
+  const flight = model.state.flight!;
+  const { x, y } = flight.player;
+  const shot = {
+    damage: 1,
+    enemy: true,
+    hitIds: [],
+    id: "held",
+    life: 60,
+    piercing: false,
+    velocity: { x: 0, y: 0 },
+    x,
+    y: y + 300,
+  };
+  flight.shots = danger ? [shot] : [];
   for (let step = 0; step < Math.round(seconds / 0.05); step++) {
-    model.state.flight!.dangerFor = danger;
     model.step(0.05, idle);
+    expect(model.inDanger).toBe(danger);
   }
 }
 
 it("opens a call after the calm time out of danger, with no other page open", () => {
   expect(STORY_CALLS).toEqual({ calmSeconds: 1, guardSeconds: 0.5 });
   const model = called();
-  fly(model, 2, 5);
+  fly(model, 2, true);
   expect(model.state.dialogue).toBeNull();
   fly(model, 0.8);
   expect(model.state.dialogue).toBeNull();
   // Danger starts the wait again.
-  fly(model, 0.1, 5);
+  fly(model, 0.1, true);
   fly(model, 0.8);
   expect(model.state.dialogue).toBeNull();
   fly(model, 0.4);

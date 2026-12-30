@@ -209,6 +209,7 @@ describe("a held bounty's ship", () => {
 
   it.each(["attack", "ally"] as const)("completes the job once destroyed by an %s", (source) => {
     const { flight, job, model } = held();
+    model.state.rivetGift = true;
     const ship = beside(model, job);
     const { stardust } = model.state.economy;
     // The kill lands between steps, as a shot's does within one.

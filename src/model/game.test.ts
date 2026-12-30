@@ -1103,6 +1103,7 @@ it("discovers a cleared required approach at its fixed canonical site", () => {
   content.tuning.flight.objectsPerChunk = 0;
   const model = new GameModel(content, supportEntropy, SAVE_RESTORE);
   launch(model);
+  model.state.rivetGift = true;
   const flight = model.state.flight!;
   const pending = ensureDestination(content, "growers", flight);
   const guard = ensureRouteEncounter(content, "growers", flight);

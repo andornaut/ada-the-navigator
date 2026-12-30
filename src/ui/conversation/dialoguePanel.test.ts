@@ -759,9 +759,9 @@ describe("shared Earth and space dialogue presentation", () => {
     vi.useFakeTimers();
     const parent = connectedParent();
     fixtureActionRoot(parent);
-    const view = document.defaultView!;
+    const view = Object.assign(document.defaultView!, { Element });
     const press = (type: string) =>
-      view.dispatchEvent(Object.assign(new Event(type), { code: "KeyW" }));
+      view.dispatchEvent(Object.assign(new Event(type), { code: "KeyW", key: "w" }));
     const options = {
       choose: vi.fn(),
       close: vi.fn(),
