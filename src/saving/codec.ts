@@ -120,6 +120,7 @@ import {
   validGalaxyGeography,
   validMarkerActors,
   validMetAllies,
+  validMinedOre,
   validStoryCraft,
   validTargetKnowledge,
   validVisitedPages,
@@ -1744,6 +1745,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
         Object.hasOwn(p.requiredSites, p.storyLead)
       )) ||
     (p.leftAt !== undefined && !vector(p.leftAt)) ||
+    (p.minedOre !== undefined && (id !== 2 || !validMinedOre(p.minedOre))) ||
     !validHostileStationSites(id, p.hostileSites) ||
     (isRecord(p.hostileSites) &&
       Object.keys(p.hostileSites).length > 0 &&

@@ -1307,7 +1307,7 @@ time.
 | Distance between fields                                   | At least 3000 world units                                  |
 | Distance from the hub, stations and quantum jump arrivals | At least 1500 world units                                  |
 | Asteroid HP                                               | 5 for medium, 10 for large                                 |
-| Minimum ore per rock                                      | 2                                                          |
+| Minimum ore per rock                                      | 3                                                          |
 | Exclusion radius for other asteroids                      | 600 world units (the field's 450 radius plus a 150 margin) |
 | Gathering distance                                        | Half the [encounter spacing](#ambient-admission)           |
 | Gathering share                                           | Half the time                                              |

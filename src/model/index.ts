@@ -116,6 +116,7 @@ export {
   placeType,
 } from "./map.ts";
 export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./markerKnowledge.ts";
+export { validMinedOre } from "./minedOre.ts";
 export { nosePoint, SHIP_NOSE, shipHeading, shipSilhouette } from "./nose.ts";
 export { ORE_FIELD_ROLE, type OreField, oreFieldOfRock, worldOreFieldsNear } from "./oreFields.ts";
 export { type PennyMarker } from "./pennyMarkers.ts";

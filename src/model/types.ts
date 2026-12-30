@@ -366,7 +366,20 @@ export interface GalaxyGeography {
   layout?: "seeded" | "whole";
 }
 
+/** An ore field with mined rocks (model/minedOre.ts). */
+export interface MinedOreField {
+  /** No rock was left when Ada mined the last one. */
+  exhausted?: true;
+  readonly id: string;
+  /** Other fields mined out since Ada last mined a rock here. */
+  others: number;
+  /** The mined rocks, by their place in the field's layout. */
+  rocks: number[];
+}
+
 export interface GalaxyProgress {
+  /** Cartwheel's ore fields with mined rocks that have yet to return. */
+  minedOre?: MinedOreField[];
   /** The spare-parts approach still guides Ada to the Growers before the Workshop. */
   sunflowerViaGrowers?: true;
   capitalBoss?: CapitalBossProgress;

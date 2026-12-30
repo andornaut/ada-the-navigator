@@ -274,6 +274,7 @@ import {
 } from "../map.ts";
 import { markerKnowledgeStore } from "../markerBindings.ts";
 import { markerActorTracked } from "../markerKnowledge.ts";
+import { keepMinedOre, recordMinedOre } from "../minedOre.ts";
 import {
   ensureNeedleActivityPatrols,
   retireNeedleActivityPatrols,
@@ -5054,6 +5055,7 @@ export class GameModel {
     drawGalaxyGeographies(this.entropy, this.state.progress);
     this.previousSeed = flightEncounterSeed(flight);
     beginArrivalGrace(this.content, flight);
+    keepMinedOre(this.current, flight);
     this.state.flight = flight;
     delete this.state.economy.cargo;
     this.state.mode = "space";
@@ -5898,6 +5900,10 @@ export class GameModel {
         oreCollected += event.ore ?? 0;
       }
     }
+    recordMinedOre(
+      f,
+      events.flatMap((event) => (event.type === "asteroidDestroyed" ? [event.id] : [])),
+    );
     if (oreCollected > 0) {
       this.recordAchievement({ amount: oreCollected, kind: "oreCollected" });
     }
@@ -8729,6 +8735,7 @@ export class GameModel {
         if (this.state.dialogue) {
           this.state.dialogue = this.restoreActivityDialogue(flight, this.state.dialogue);
         }
+        keepMinedOre(this.current, flight);
         const claim = this.current.claim;
         if (flight.galaxy === 2 && claim?.phase === "active") {
           holdCartwheelClaimField(flight, claim.fieldId);

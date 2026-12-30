@@ -2,6 +2,7 @@ import { CARTWHEEL_FIELD_LABELS } from "../../../data/capitalBosses.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import { holdingFields, oreFieldClear } from "../../flight/index.ts";
+import { oreFieldExhausted } from "../../minedOre.ts";
 import {
   isOreFieldId,
   type OreField,
@@ -87,12 +88,15 @@ export function oreFieldPlacesNear(
 export const oreFieldHasRock = (flight: FlightState, id: string): boolean =>
   flight.objects.some((object) => object.hp > 0 && oreFieldOfRock(object) === id);
 
-/** Whether a loaded field has no rock left. Its rocks return when it loads again. */
+/** Whether a field is mined out: on the record until it refills, or loaded with no rock left. */
 export function oreFieldMinedOut(
   content: GameContent,
   flight: FlightState,
   field: Vec & { readonly id: string },
 ): boolean {
+  if (oreFieldExhausted(flight, field.id)) {
+    return true;
+  }
   const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
   return (
     flight.chunks.includes(worldCellKey(grid, worldCellAt(grid, field))) &&

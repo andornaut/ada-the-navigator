@@ -254,7 +254,8 @@ const disc = (rule: string, applies: ExclusionZone["applies"], at: Vec, radius: 
  * their footprint and enemy groups out of their local admission neighbourhood, so their sites
  * are planned before them. Moving rocks launch from footprints clear of the zones that apply to
  * them; their paths are not checked. Flight-state zones (the player, story destinations,
- * required routes and the Needle channel) are the caller's.
+ * required routes and the Needle channel) are the caller's. The `exhausted` ore fields keep nothing
+ * out.
  */
 export function worldSpawnExclusions(
   context: WorldCellContext,
@@ -263,6 +264,7 @@ export function worldSpawnExclusions(
   arrivals: readonly Vec[],
   radius: number,
   point: Vec,
+  exhausted?: ReadonlySet<string>,
 ): ExclusionZone[] {
   const position = ROUTE_POSITION[galaxy];
   const local = 2 * SPAWNER_POLICIES[galaxy].localRadius;
@@ -297,9 +299,9 @@ export function worldSpawnExclusions(
       rule: "current",
       shape: { halfWidth: current.width / 2, kind: "path" as const, points: current.points },
     })),
-    ...worldOreFieldsNear(context, galaxy, radius + ORE_FIELD_CLEAR_RADIUS, point).map((field) =>
-      disc("ore-field", ["rock", "moving"], field, ORE_FIELD_CLEAR_RADIUS),
-    ),
+    ...worldOreFieldsNear(context, galaxy, radius + ORE_FIELD_CLEAR_RADIUS, point)
+      .filter(({ id }) => !exhausted?.has(id))
+      .map((field) => disc("ore-field", ["rock", "moving"], field, ORE_FIELD_CLEAR_RADIUS)),
     ...spawnSalvagePoisNear(
       context,
       galaxy,

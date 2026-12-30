@@ -25,6 +25,7 @@ import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { worldSyncFlightRegion } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { landmarkSites } from "../landmarks.ts";
+import { oreFieldTouched } from "../minedOre.ts";
 import type { NeedleLayout } from "../needle/index.ts";
 import { needleCadenceSites } from "../needle/routePlan/index.ts";
 import { worldOreFieldsNear } from "../oreFields.ts";
@@ -503,6 +504,9 @@ export function placeCartwheelClaim(
     // Its field does not load beside an arrival.
     arrivals: arrivalPoints(flight),
     canPlace: (candidate) => {
+      if (oreFieldTouched(flight, candidate.id)) {
+        return false;
+      }
       const owner = worldCellAt(grid, candidate);
       const previouslyApproached =
         !search.visited &&

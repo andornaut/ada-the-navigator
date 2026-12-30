@@ -1218,8 +1218,23 @@ An ore field is a point of interest. Ada finds it as any other, by sensing it wi
 
 The label shows on the local map and on the in-flight pin, with the same flag for both. A
 mined-out field's pin is grey, has no edge marker, and turns back to "Ore field" when its
-rocks return. The field that Captain Claim holds shows his ship's name until the carrier is
+rocks [return](#mined-ore-fields). The field that Captain Claim holds shows his ship's name until the carrier is
 destroyed.
+
+#### Mined ore fields
+
+A mined ore-field rock stays gone when Ada flies away, loses her shield, goes to Earth, jumps or
+closes the game. It returns once she has mined out enough other fields since she last mined there.
+
+| Value                                                  | Setting |
+| ------------------------------------------------------ | ------: |
+| Other fields to mine out before a field's rocks return |       5 |
+
+- So the latest five fields that Ada mined out are empty, and one more refills the oldest of them.
+- A field with rocks left keeps those rocks, and its mined ones follow the same rule.
+- Ordinary asteroids can appear where a mined-out field was, with ordinary ore. No platform guards
+  it, and neither Captain Claim nor the mining patrol takes it.
+- A field that refills in Ada's sight shows its rocks when she next comes back.
 
 #### Dressing rocks
 

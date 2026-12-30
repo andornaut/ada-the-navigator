@@ -30,6 +30,8 @@ export const ORE_FIELDS = {
   jumperShare: 0.5,
   /** Ore fields in one galaxy's own layout, drawn from its seed, both ends included. */
   perGalaxy: { max: 1375, min: 825 },
+  /** Mined rocks return once Ada has mined out this many other fields since. */
+  refillAfter: 5,
 } as const;
 
 /**

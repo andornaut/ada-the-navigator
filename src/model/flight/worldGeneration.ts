@@ -48,6 +48,7 @@ import {
 } from "../geography.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
 import { landmarkSites } from "../landmarks.ts";
+import { exhaustedOreFields, oreFieldExhausted, oreRockMined } from "../minedOre.ts";
 import { clearNeedleEnemies, ensureNeedleDebris } from "../needle/contact/index.ts";
 import { activeNeedleCourses } from "../needle/index.ts";
 import {
@@ -253,6 +254,7 @@ export function flightSpawnExclusions(
       arrivalPoints(flight),
       radius,
       point,
+      exhaustedOreFields(flight),
     ),
     ...flight.objects.flatMap((object) => {
       if (
@@ -586,6 +588,7 @@ function planAmbientCartwheelPatrol(
     },
     fieldIsClear: (field) =>
       claimedOreFields.get(flight) !== field.id &&
+      !oreFieldExhausted(flight, field.id) &&
       requiredSites.every(
         (site) =>
           worldDistance(world, field, site) >= ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2,
@@ -869,7 +872,7 @@ export function placeOreField(
   existing: Set<string>,
   flight: FlightState,
 ): void {
-  if (!oreFieldClear(field, flight)) {
+  if (!oreFieldClear(field, flight) || oreFieldExhausted(flight, field.id)) {
     return;
   }
   placeFieldRocks(content, field, {}, existing, flight);
@@ -906,6 +909,7 @@ function placeFieldRocks(
     };
     if (
       !existing.has(object.id) &&
+      !oreRockMined(flight, field.id, index) &&
       !Object.hasOwn(flight.world.notables, object.id) &&
       clearOf(flight, content.tuning.exclusionRadius, flight.player, object) &&
       clearOfExclusionZones(content, object, flight) &&
