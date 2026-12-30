@@ -7,6 +7,15 @@ import type { GalaxyNumber } from "./types.ts";
 export const DEFERRED_FLIGHT_ACHIEVEMENTS = ["aDifferentWay", "portOfCall", "stillFlying"] as const;
 export type DeferredFlightAchievement = (typeof DEFERRED_FLIGHT_ACHIEVEMENTS)[number];
 
+/** What one flight's combat can earn, each saved as a flag of its name. */
+export const FEATS = ["notAScratch", "threeForOne", "quickWork"] as const;
+export type Feat = (typeof FEATS)[number];
+
+/** Defeats and seconds of play within one flight for Quick Work. */
+export const QUICK_WORK = { defeats: 10, seconds: 10 } as const;
+/** Enemies one Heavy Missile destroys for Three for One. */
+export const MISSILE_DEFEATS = 3;
+
 export type AchievementGoal =
   | { readonly kind: "prologue" }
   | { readonly kind: "differentReplay" }
@@ -28,6 +37,8 @@ export type AchievementGoal =
   | { readonly kind: "tracksMaxed" }
   | { readonly kind: "defeats"; readonly need: number }
   | { readonly kind: "secondWind" }
+  | { readonly kind: "feat"; readonly feat: Feat }
+  | { readonly kind: "wrecksSalvaged"; readonly need: number }
   | { readonly kind: "emergencyReturns"; readonly need: number }
   | { readonly kind: "oreCollected"; readonly need: number }
   | { readonly kind: "dockedStations"; readonly need: number }
@@ -135,6 +146,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Port of Call",
   },
   {
+    astra: "Twenty-five wrecks searched. Penny calls it fetch.",
+    condition: "Salvage 25 wrecks.",
+    counted: true,
+    goal: { kind: "wrecksSalvaged", need: 25 },
+    id: "findersKeepers",
+    name: "Finders Keepers",
+  },
+  {
     astra: "That's your first station job finished.",
     condition: "Complete a station job.",
     counted: false,
@@ -221,6 +240,30 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "secondWind" },
     id: "secondWind",
     name: "Second Wind",
+  },
+  {
+    astra: "A whole frigate, and not one hit on us. Penny never even ducked.",
+    condition: "Defeat a frigate without taking a hit.",
+    counted: false,
+    goal: { feat: "notAScratch", kind: "feat" },
+    id: "notAScratch",
+    name: "Not a Scratch",
+  },
+  {
+    astra: "One missile, three down. I had to count twice.",
+    condition: "Defeat 3 enemies with one Heavy Missile.",
+    counted: false,
+    goal: { feat: "threeForOne", kind: "feat" },
+    id: "threeForOne",
+    name: "Three for One",
+  },
+  {
+    astra: "Ten down in ten seconds. Penny, did you even see that?",
+    condition: "Defeat 10 enemies in 10 seconds.",
+    counted: false,
+    goal: { feat: "quickWork", kind: "feat" },
+    id: "quickWork",
+    name: "Quick Work",
   },
   {
     astra: "Twenty-five emergency jumps. Penny still takes the good seat.",

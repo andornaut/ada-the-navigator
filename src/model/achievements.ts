@@ -6,6 +6,8 @@ import {
   type AchievementGoal,
   ACHIEVEMENTS,
   type DeferredFlightAchievement,
+  type Feat,
+  QUICK_WORK,
 } from "../data/achievements.ts";
 import { ACTIVITIES, type ActivityId } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
@@ -42,7 +44,7 @@ export interface AchievementView {
   readonly unlocked: boolean;
 }
 
-export interface AchievementState {
+export interface AchievementState extends Partial<Record<Feat, true>> {
   /** Unlocked achievement ids, in the order they unlocked. */
   unlocked: string[];
   /** Landmarks charted, by galaxy number, Phantom's included. */
@@ -62,6 +64,8 @@ export interface AchievementState {
   activities: number;
   completedActivities?: ActivityId[];
   secondWind?: true;
+  /** Environmental wrecks whose loot Scan recovered, over the lifetime of the save. */
+  wrecksSalvaged?: number;
   emergencyReturns?: number;
   oreCollected?: number;
   dockedStations?: Partial<Record<GalaxyNumber, string[]>>;
@@ -92,6 +96,8 @@ export interface AchievementTotals {
   readonly paints: number;
 }
 
+/** Float error the flight clock gathers over its steps. */
+const TIME_EPSILON = 1e-6;
 const WEAPONS = ["laser", ...UPGRADE_WEAPONS] as const;
 const TRACKS = keysOf(ECONOMY.trackPrices);
 const PAINTS = new Set(Object.keys(ECONOMY.paints));
@@ -134,6 +140,8 @@ export type AchievementEvent =
   | { readonly id: string; readonly kind: "projectFunded" }
   | { readonly kind: "shieldRecoveredFromCritical" }
   | { readonly kind: "emergencyReturn" }
+  | { readonly kind: "featEarned"; readonly feat: Feat }
+  | { readonly kind: "wreckSalvaged" }
   | { readonly kind: "differentReplayAdvanced" }
   | { readonly kind: "oreCollected"; readonly amount: number }
   | { readonly kind: "dockedStation"; readonly galaxy: GalaxyNumber; readonly id: string }
@@ -194,6 +202,15 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
         Number.MAX_SAFE_INTEGER,
         (achievements.emergencyReturns ?? 0) + 1,
       );
+      return;
+    case "wreckSalvaged":
+      achievements.wrecksSalvaged = Math.min(
+        Number.MAX_SAFE_INTEGER,
+        (achievements.wrecksSalvaged ?? 0) + 1,
+      );
+      return;
+    case "featEarned":
+      achievements[event.feat] = true;
       return;
     case "shieldRecoveredFromCritical":
       achievements.secondWind = true;
@@ -261,6 +278,25 @@ export function recordEarnedUpgrade(
 
 export function recordCombatDefeats(achievements: AchievementState, count: number): void {
   achievements.defeats = Math.min(Number.MAX_SAFE_INTEGER, (achievements.defeats ?? 0) + count);
+}
+
+/**
+ * Adds `count` defeats at the flight's time to its recent ones and returns whether they complete
+ * Quick Work (gameplay/quests.md "Achievements"). Flight time stops while play is paused.
+ */
+export function quickDefeats(flight: FlightState, count: number): boolean {
+  const recent = [
+    ...(flight.recentDefeats ?? []).filter(
+      (at) => flight.time - at <= QUICK_WORK.seconds + TIME_EPSILON,
+    ),
+    ...Array.from({ length: count }, () => flight.time),
+  ];
+  if (recent.length >= QUICK_WORK.defeats) {
+    delete flight.recentDefeats;
+    return true;
+  }
+  flight.recentDefeats = recent;
+  return false;
 }
 
 /** Updates lifetime map coverage from the same flown record the Local Map reads. */
@@ -443,6 +479,10 @@ export function achievementProgress(
       return { have: achievements.oreCollected ?? 0, need: goal.need };
     case "emergencyReturns":
       return { have: achievements.emergencyReturns ?? 0, need: goal.need };
+    case "wrecksSalvaged":
+      return { have: achievements.wrecksSalvaged ?? 0, need: goal.need };
+    case "feat":
+      return { have: Number(achievements[goal.feat] === true), need: 1 };
     case "secondWind":
       return { have: Number(achievements.secondWind === true), need: 1 };
     case "captain":
@@ -516,6 +556,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   differentReplay: counted,
   dockedStations: counted,
   emergencyReturns: counted,
+  feat: counted,
   homeAgain: counted,
   hostileStations: counted,
   jobs: counted,
@@ -533,6 +574,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   tracksMaxed: counted,
   weaponLevel: counted,
   weaponsMaxed: counted,
+  wrecksSalvaged: counted,
 });
 
 const entriesFor = (catalog: readonly Achievement[]) =>

@@ -46,8 +46,8 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 24 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 24).map(({ id }) => id)).toEqual([
+  it("lists the 28 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 28).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "aDifferentWay",
@@ -59,6 +59,7 @@ describe("Gameplay's achievements", () => {
       "fullCircle",
       "sixFullCircles",
       "portOfCall",
+      "findersKeepers",
       "helpingHand",
       "reliableHand",
       "backForMore",
@@ -70,12 +71,15 @@ describe("Gameplay's achievements", () => {
       "seasonedPilot",
       "veteranNavigator",
       "secondWind",
+      "notAScratch",
+      "threeForOne",
+      "quickWork",
       "stillFlying",
       "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(29);
+    expect(ACHIEVEMENTS).toHaveLength(33);
     expect(
-      ACHIEVEMENTS.slice(24).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(28).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -124,6 +128,7 @@ describe("Gameplay's achievements", () => {
       "fullCircle",
       "sixFullCircles",
       "portOfCall",
+      "findersKeepers",
       "reliableHand",
       "backForMore",
       "fullPalette",
@@ -350,6 +355,7 @@ describe("collections and helping", () => {
       "Stronghold Breaker",
       "Cartographer",
       "Port of Call",
+      "Finders Keepers",
       "Reliable Hand",
       "Back for More",
       "Seasoned Pilot",

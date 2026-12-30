@@ -104,6 +104,7 @@ import {
   achievementUnlockedPercent,
   type AchievementView,
   achievementViews,
+  quickDefeats,
   reconcileCampaignAchievements,
   recordCombatDefeats,
   recordEarnedUpgrade,
@@ -5554,6 +5555,14 @@ export class GameModel {
       this.holodiskMoment();
     }
   }
+  /** Counts defeats toward the lifetime total and Quick Work. */
+  private countDefeats(flight: FlightState, count: number): void {
+    const { achievements } = this.state;
+    recordCombatDefeats(achievements, count);
+    if (!achievements.quickWork && quickDefeats(flight, count)) {
+      this.recordAchievement({ feat: "quickWork", kind: "featEarned" });
+    }
+  }
   private resolvePhantomSurrender(context: ChapterContext): void {
     if (!settlePhantomSurrender(context)) {
       return;
@@ -5562,7 +5571,7 @@ export class GameModel {
       this.state.economy.stardust += PHANTOM_TUNING.salvageStardust;
     }
     this.complete();
-    recordCombatDefeats(this.state.achievements, 1);
+    this.countDefeats(context.flight, 1);
     this.achievementCelebrations.sync();
   }
 
@@ -5980,7 +5989,7 @@ export class GameModel {
       this.recordAchievement({ amount: oreCollected, kind: "oreCollected" });
     }
     if (defeated) {
-      recordCombatDefeats(this.state.achievements, defeated.size);
+      this.countDefeats(f, defeated.size);
     }
     if (events.some((event) => beatsBoss(f.galaxy, event))) {
       delete this.current.bossLosses;
@@ -6067,6 +6076,9 @@ export class GameModel {
       }
       if (event.type === "hostileStationDefeated") {
         this.recordAchievement({ id: event.id, kind: "hostileStationDefeated" });
+      }
+      if (event.type === "featEarned") {
+        this.recordAchievement({ feat: event.feat, kind: "featEarned" });
       }
       if (event.type === "shieldRecoveredFromCritical") {
         this.recordAchievement({ kind: "shieldRecoveredFromCritical" });
@@ -7052,6 +7064,9 @@ export class GameModel {
         ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
       );
       const recovered = wreck ? recoverExplorationWreck(this.content, flight, scan.id) : undefined;
+      if (recovered) {
+        this.recordAchievement({ kind: "wreckSalvaged" });
+      }
       const charted = this.scannedSite(scan.id);
       const paid =
         wreck &&

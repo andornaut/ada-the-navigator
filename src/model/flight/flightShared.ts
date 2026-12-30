@@ -20,7 +20,7 @@ import { SceneryFrames } from "../sceneryFrames.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { createHitResolution } from "./hitResolution.ts";
 import { createProjectileStep } from "./projectileStep.ts";
-import { damage } from "./shieldDamage.ts";
+import { enemyDamage } from "./shieldDamage.ts";
 import { bounceShips as bounceAdaShips } from "./shipContact.ts";
 
 // Whether the current step runs under reduced motion, which holds every rock on frame 0.
@@ -127,4 +127,9 @@ export const FLIGHT_START: Vec = { x: 0, y: 0 };
  */
 export const OFFSCREEN_STEP_SECONDS = 0.1;
 
-export const shots = createProjectileStep({ blast, damage, scenery: shotScenery, strike });
+export const shots = createProjectileStep({
+  blast,
+  damage: enemyDamage,
+  scenery: shotScenery,
+  strike,
+});

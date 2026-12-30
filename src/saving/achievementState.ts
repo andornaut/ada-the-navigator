@@ -5,7 +5,7 @@ import {
   isRecord,
 } from "@andornaut/game-kit/runtime/json";
 
-import { DEFERRED_FLIGHT_ACHIEVEMENTS } from "../data/achievements.ts";
+import { DEFERRED_FLIGHT_ACHIEVEMENTS, FEATS } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS } from "../data/capitalCaptains.ts";
 import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
@@ -82,6 +82,7 @@ export function achievementState(value: unknown): boolean {
         new Set(value.hostileStationsDefeated).size === value.hostileStationsDefeated.length &&
         value.hostileStationsDefeated.every(isHostileStationSiteId))) &&
     (value.oreCollected === undefined || isNonnegativeSafeInteger(value.oreCollected)) &&
+    (value.wrecksSalvaged === undefined || isNonnegativeSafeInteger(value.wrecksSalvaged)) &&
     (value.emergencyReturns === undefined || isNonnegativeSafeInteger(value.emergencyReturns)) &&
     (value.pendingFlightCelebrations === undefined ||
       (Array.isArray(value.pendingFlightCelebrations) &&
@@ -109,9 +110,14 @@ export function achievementState(value: unknown): boolean {
         value.completedActivities.every((id) =>
           Object.values(ACTIVITIES).some((activity) => activity.id === id),
         ))) &&
-    ["captainDefeated", "smoothFlight", "homeAgain", "secondWind", "differentReplay"].every(
-      (key) => value[key] === undefined || value[key] === true,
-    ) &&
+    [
+      "captainDefeated",
+      "smoothFlight",
+      "homeAgain",
+      "secondWind",
+      "differentReplay",
+      ...FEATS,
+    ].every((key) => value[key] === undefined || value[key] === true) &&
     (value.defeatedCaptains === undefined ||
       (Array.isArray(value.defeatedCaptains) &&
         new Set(value.defeatedCaptains).size === value.defeatedCaptains.length &&

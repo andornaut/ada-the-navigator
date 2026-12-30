@@ -138,7 +138,7 @@ import {
   type RequiredRoutePlanningResult,
   routePlacementRandom,
 } from "./requiredRoutes.ts";
-import { damage } from "./shieldDamage.ts";
+import { damage, enemyDamage } from "./shieldDamage.ts";
 import { meetFirstView, shipNearView } from "./viewEntry.ts";
 import { generate, generateChunks } from "./worldGeneration.ts";
 export {
@@ -921,7 +921,7 @@ function obstacleStop(
   return stop;
 }
 
-const enemyBeamContact = { damage, obstacleStop, touchesAda };
+const enemyBeamContact = { damage: enemyDamage, obstacleStop, touchesAda };
 
 /**
  * Fires Ada's weapon as often in a long slice as in short ones: its cooldown runs down in steps of
@@ -1110,7 +1110,7 @@ export function stepFlight(
     }
     releasePendingPellets(strike, content, slice, flight, events, shotDelays);
     shots(content, slice, flight, events, shotDelays, playerTravel);
-    stepMines((amount) => damage(content, amount, flight), slice, flight);
+    stepMines((amount) => enemyDamage(content, amount, flight), slice, flight);
     stepWrecks(content, slice, input.reducedMotion ?? false, flight);
     for (const object of flight.objects) {
       if (object.kind === "hazard" && touchesAda(flight, object, object.radius)) {

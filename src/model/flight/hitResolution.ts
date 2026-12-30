@@ -28,6 +28,7 @@ import {
   recordProvocationPulse,
 } from "./impactFeedback.ts";
 import { armed } from "./mines.ts";
+import { missileDefeats } from "./missileDefeats.ts";
 import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
 import { blastCoversRock } from "./rockBlastCoverage.ts";
 
@@ -88,6 +89,28 @@ function cueRetaliatorGroup(
     enemy.provocationCued = true;
   }
   recordProvocationPulse(flight, anchor);
+}
+
+/**
+ * Follows a frigate from Ada's first damage to it (gameplay/quests.md "Achievements", Not a
+ * Scratch). Ramming one is a hit on her too, so it leaves no clean attempt.
+ */
+function trackFrigate(
+  flight: FlightState,
+  frigate: SpaceObject,
+  events: FlightEvent[],
+  source: "ally" | "attack" | "collision",
+): void {
+  if (source !== "ally") {
+    const duels = (flight.frigateDuels ??= {});
+    duels[frigate.id] ??= source === "attack";
+    if (frigate.hp <= 0 && duels[frigate.id]) {
+      events.push({ feat: "notAScratch", type: "featEarned" });
+    }
+  }
+  if (frigate.hp <= 0) {
+    delete flight.frigateDuels?.[frigate.id];
+  }
 }
 
 /**
@@ -156,6 +179,9 @@ export function hit(
     shareCombat(flight.objects);
     object.hp = enemyDefeated(after) ? 0 : Math.max(1, after.hp);
     after.hullRecoversAt = flight.time + ENEMY_RECOVERY_DELAY;
+    if (after.archetype === "frigate") {
+      trackFrigate(flight, object, events, source);
+    }
     if (source === "attack") {
       const peers = retaliatorPeers(flight, object, before);
       cueRetaliatorGroup(flight, object, before, peers);
@@ -230,6 +256,7 @@ export function createHitResolution(
     if (shot.damage === undefined) {
       return;
     }
+    const before = events.length;
     for (const object of flight.objects) {
       if (
         !STRUCK.includes(object.kind) ||
@@ -279,6 +306,7 @@ export function createHitResolution(
         break;
       }
     }
+    missileDefeats(shot, before, events);
   }
 
   /**

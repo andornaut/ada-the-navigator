@@ -24,3 +24,18 @@ export function damage(
   }
   flight.sinceDamage = 0;
 }
+
+/**
+ * An enemy's hit on Ada: `damage`, and the end of every frigate attempt for Not a Scratch
+ * (gameplay/quests.md "Achievements"), whatever her shield loses. While she is protected nothing
+ * hits her.
+ */
+export function enemyDamage(...hit: Parameters<typeof damage>): void {
+  const [, , flight] = hit;
+  if (flight.frigateDuels && !adaProtected(flight)) {
+    for (const id of Object.keys(flight.frigateDuels)) {
+      flight.frigateDuels[id] = false;
+    }
+  }
+  damage(...hit);
+}

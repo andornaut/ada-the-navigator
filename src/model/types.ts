@@ -1,3 +1,4 @@
+import type { Feat } from "../data/achievements.ts";
 import type { ActivityId } from "../data/activities.ts";
 import type { CrystalFlag } from "../data/asteroidCatalog.ts";
 import type { InteractionCopy, RivetGift } from "../data/conversations.ts";
@@ -307,6 +308,10 @@ export interface FlightState {
   marlo?: { called?: true; thanksDue?: true };
   /** Survived damage at critical shields during this flight. */
   secondWindPending?: true;
+  /** Each frigate Ada has damaged this flight: whether no enemy has hit her since. */
+  frigateDuels?: Record<string, boolean>;
+  /** Flight times of the latest defeats, oldest first, while they can count for Quick Work. */
+  recentDefeats?: number[];
   /** Unused paid recharge as a fraction of maximum capacity, at most 0.01. */
   shieldRechargeCredit?: number;
   /** Cumulative whole ore paid for recharge, including credit not consumed yet. */
@@ -681,6 +686,8 @@ export interface FlightLogEntry {
 export type FlightEvent =
   | { type: "depleted" }
   | { type: "shieldRecoveredFromCritical" }
+  /** Ada earned a feat a single hit decides (gameplay/quests.md "Achievements"). */
+  | { type: "featEarned"; feat: Exclude<Feat, "quickWork"> }
   | { type: "cartwheelPatrolWarning" }
   /** A ship began a charged lance's tell at Ada. */
   | { type: "lanceTell"; beam: EnemyBeam }

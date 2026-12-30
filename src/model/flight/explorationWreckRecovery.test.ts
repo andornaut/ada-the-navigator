@@ -196,6 +196,21 @@ it("keeps a destroyed legacy site drawable and scannable after Continue", () => 
   expect(resumed.drainScanOutcomes()).toEqual([
     expect.objectContaining({ source: "scan", targetId: candidate.id }),
   ]);
+  // This Scan recovers no loot, so it is no salvage.
+  expect(resumed.state.achievements.wrecksSalvaged).toBeUndefined();
+});
+
+it("counts a wreck toward Finders Keepers once, when Scan recovers its loot", () => {
+  const { candidate, flight, model, wreck } = admittedWreck();
+  model.state.dialogue = null;
+  flight.player = { x: wreck.x, y: wreck.y };
+  expect(model.useTarget).toEqual({ action: "scan", id: candidate.id });
+  model.interact();
+  expect(wreck.enemy?.salvaged).toBe(true);
+  expect(model.state.achievements.wrecksSalvaged).toBe(1);
+  const resumed = relaunch(CONTENT, model.save());
+  resumed.interact();
+  expect(resumed.state.achievements.wrecksSalvaged).toBe(1);
 });
 
 it("pays 15 to 25 Stardust, both ends reached", () => {

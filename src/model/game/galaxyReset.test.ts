@@ -208,12 +208,16 @@ it.each(["Restart", "reset"] as const)(
       hostileStationsDefeated: ["hostile-station:andromeda:173:-1,-2:0"],
       jobs: 3,
       mapped: { 1: 42, 3: 100 },
+      notAScratch: true,
       oreCollected: 431,
       paints: [ECONOMY.defaultPaint, "iris"],
       pendingFlightCelebrations: ["aDifferentWay"],
       projects: [galaxyProjects(1)[0]!.id],
+      quickWork: true,
       secondWind: true,
+      threeForOne: true,
       unlocked: [...ids, "fullMagazine"],
+      wrecksSalvaged: 26,
     });
     flight.shield = 0.5;
     flight.secondWindPending = true;

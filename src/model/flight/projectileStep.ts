@@ -15,6 +15,7 @@ import { explosionCue, rockStruckCue } from "./flightAudio.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
 import { adaProtected } from "./lifecycle.ts";
 import { strikeMines } from "./mines.ts";
+import { missileDefeats } from "./missileDefeats.ts";
 import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
 
 interface ProjectileStepContext {
@@ -157,7 +158,10 @@ export function createProjectileStep({
           shot.life = 0;
           continue;
         }
-        if (strikeMines(mineStrike, content, shot, flight, events)) {
+        const before = events.length;
+        const spent = strikeMines(mineStrike, content, shot, flight, events);
+        missileDefeats(shot, before, events);
+        if (spent) {
           continue;
         }
         strike(content, shot, flight, events, from);
@@ -170,7 +174,9 @@ export function createProjectileStep({
         if (shot.enemy) {
           enemyImpact(content, shot, null, flight);
         } else {
+          const before = events.length;
           blast(content, shot.damage, shot.blast, shot, null, flight, events);
+          missileDefeats(shot, before, events);
         }
       }
     }

@@ -92,7 +92,7 @@ import { layMine } from "./mines.ts";
 import { recordRingEmission } from "./ringEmissions.ts";
 import { enemySpacing } from "./routeGuardPlacement.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
-import { damage } from "./shieldDamage.ts";
+import { enemyDamage } from "./shieldDamage.ts";
 import { meetsView, shipMass, shipSceneryContact } from "./viewEntry.ts";
 
 /**
@@ -827,7 +827,7 @@ export function enemies(
     ) {
       flight.lastShipImpact = flight.time;
       flightAudio(flight).shipContact = true;
-      damage(content, SHIP_IMPACT_SHIELD_DAMAGE, flight, "collisionDamage");
+      enemyDamage(content, SHIP_IMPACT_SHIELD_DAMAGE, flight, "collisionDamage");
       hit(content, SHIP_IMPACT_HULL_DAMAGE, null, object, flight, events, "collision");
       if (object.hp <= 0 || object.enemy.surrendered) {
         continue;

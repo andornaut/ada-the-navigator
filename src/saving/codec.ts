@@ -8,6 +8,7 @@ import {
 } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
+import { QUICK_WORK } from "../data/achievements.ts";
 import {
   ANDROMEDA_LOST_SHIPS,
   ANDROMEDA_PLACES,
@@ -1895,6 +1896,17 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
         )) ||
       (f.secondWindPending !== undefined &&
         (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
+      (f.frigateDuels !== undefined &&
+        !(
+          isRecord(f.frigateDuels) &&
+          Object.values(f.frigateDuels).every((clean) => typeof clean === "boolean")
+        )) ||
+      (f.recentDefeats !== undefined &&
+        !(
+          Array.isArray(f.recentDefeats) &&
+          f.recentDefeats.length < QUICK_WORK.defeats &&
+          f.recentDefeats.every((at) => isNonnegative(at) && Number(at) <= Number(f.time))
+        )) ||
       (f.track !== undefined && !validTrack(f.track)) ||
       (f.stationWelcome !== undefined &&
         !(
