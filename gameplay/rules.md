@@ -1040,7 +1040,8 @@ Pip owning up starts the search for two lost ships, one after the other:
 - A lost ship is a story ship: it waits in place, shots pass through it and it
   never fights. After its talk it follows its [lamp lane](#lamp-lanes) home and is gone for good.
 - Pip waits at the settlers' station meanwhile. Once the second ship is home he calls Ada and
-  flies to the settlement, where she meets him for the parts.
+  flies to the settlement, where she meets him for the parts. He waits close enough to it, and clear of
+  its drawing, to be in view from anywhere Ada can talk there.
 - The positions, and a ship already helped, stay the same across flights and reloads.
   Restart draws again. A save in which Pip has already owned up, without these
   positions, skips the lost ships and continues with the parts.
