@@ -358,7 +358,7 @@
     "src/model/earlyEncounterRuntime.ts": "f7748f1856c3b3d52281f4ccc9e28cba0583b49bf9b02b0feee32ae8c19b1d9a",
     "src/model/earthDestination.test.ts": "5f89164117bf915ffb7e410475ee28e433f92a23cf8d6ca6062e1993c3809a62",
     "src/model/earthReplay.test.ts": "5dceb1d44129caf885ebb85f0d35574c22ae53017adcdc2a055afe7ca1c99b92",
-    "src/model/economy.test.ts": "92ef38202164d465386900057546b36aae1f5b55b53cf425149b472cca5cfcbf",
+    "src/model/economy.test.ts": "0ee080df55b3590963b96f692d51c636ef02f9aeaef69ee981b07480c60862e4",
     "src/model/edgeMarkers.test.ts": "163e3e8780144c386f0e4cb113588fff5e62448f7b9d1303e6253d77585567b2",
     "src/model/edgeMarkers.ts": "a7655b4503a899483e5af50e5839f816718a90a711a5bdebfa7aba99fa3867ea",
     "src/model/encounterRoll.test.ts": "8dc721c72ae4ae87274aa5af6b685fb33c8ee1426e7715392df910476c25d6c4",
