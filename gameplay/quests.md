@@ -1537,12 +1537,12 @@ any earned IDs as history, separate from current catalog totals.
 
 A Different Way uses Replay chapter in Ada’s room. Choose a different
 opening or resolution branch from the same choice’s previously saved answer,
-then advance through that branch. Compare against the saved answer before
-the existing choice handler replaces it. A first answer to a previously
-unanswered choice does not qualify. Continue preserves a changed branch in
-progress. Leaving or skipping the replay before advancing through that
-branch does not qualify. The badge unlocks once and its Astra line and rose
-notice wait for the next flight.
+then advance through that branch. Compare with the answer saved immediately
+before this selection, even if that answer came from replay. A first answer
+or a different line recalled from another choice does not qualify. Continue
+preserves a changed branch in progress. Leaving or skipping the replay before
+advancing through that branch does not qualify. The badge unlocks once and
+its Astra line and rose notice wait for the next flight.
 
 Captain’s Challenge accepts a combat victory over any of these four captains:
 Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in

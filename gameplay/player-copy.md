@@ -31,7 +31,14 @@ wrapped layout. The one exception is a Quest details title that names a known
 station, which can wrap to two lines (see [quests](quests.md)).
 Body text, dialogue and detail lines keep their punctuation.
 
-Choices converge. The choice column scrolls if needed. Top-right Skip appears
+Earth choices rejoin after the listed branch page. Each answer table gives
+alternate text for one page, not extra pages. Use the latest answer to the
+named choice, or Plain if unanswered. Each pair of choices appears on the
+page immediately before its branch list. A chapter's room line replaces the
+ordinary rock narration on the way aboard after its opening, not during
+Replay chapter. See [Earth scenes](rules.md#earth-scenes).
+
+The choice column scrolls if needed. Top-right Skip appears
 only when both the current page and its immediate next page show Next. Skip
 follows the whole continuation across scene boundaries and stops for an
 unresolved material choice.
@@ -173,7 +180,7 @@ First launch only, before chapter one's opening, in Grandma's garden:
 Chapter one's opening and its choice follow. After its branch page, still in the
 garden:
 
-- Grandma: "Think it over on your way home, love. You've got time."
+- Grandma: "Come to the lot with me next time, love. I want the organizer to meet you."
 
 In the park:
 
@@ -191,8 +198,7 @@ Ada's room, rock unpolished:
 
 Ada's room, rock glowing:
 
-- Narration: "The lines start to glow. They pulse softly, as if they're
-  waiting for her." Action: "Pick up the rock."
+- Narration: "Ada traces a path with her finger. The line starts to glow. She lifts her finger. The light keeps going." Action: "Pick up the rock."
 
 Aboard, standing:
 
@@ -295,19 +301,12 @@ unlocked galaxy has a built story.
 
 Panel title: The Community Garden.
 
-Opening: "Ada has gardened with Grandma since she was little. Grandma tells her about a
-community garden that never got started. There's too much for the organizer to
-do alone."
+Opening: "Ada and Grandma are planting beans. 'I'd love to teach the neighbors this at the community garden,' Grandma says. 'What garden?' Ada asks. 'It's still an empty lot. The organizer can't do it all alone.'"
 
-Choices:
+Choices and branch pages:
 
-- "What kind of help do they need?"
-- "I'd like to meet the organizer."
-
-Branch pages, then the story rejoins:
-
-- "What kind of help do they need?": "Grandma smiles. 'Planting, watering, finding tools. And I've only got two hands!'"
-- "I'd like to meet the organizer.": "'They'd love that,' Grandma says. 'I bet a few others are waiting for someone to ask.'"
+- "Draw a garden map.": "Ada sketches paths in the dirt. 'How much room do beans need?' Grandma plants two fingers on either side of a path. 'Leave me room to get in there and pick them!'"
+- "Try teaching Grandma.": "'Pretend you've never planted a bean,' Ada says. Grandma puts one on the ground. 'Now what?' 'Well, first you dig a hole.' Grandma looks at the bean. 'I knew I forgot something.'"
 
 Space dialogue, in story order:
 
@@ -404,25 +403,26 @@ Optional topics:
 - "Where was it?" Rivet: "Drifting near our outposts."
 - "What does it hold?" Astra: "Part of my memory."
 
-Home resolution: "At the empty lot, Ada asks the organizer what the garden needs. There are
-plants to put in, tools to find and beds to water. Grandma offers to show new
-gardeners how to get started."
+Home resolution, by opening answer:
 
-Choices:
+| Answer                | Line                                                                                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draw a garden map.    | "At the lot, Ada draws her map again for the neighbors. 'Can I plant here?' 'And me?' The organizer laughs. 'We'll have beans up to our ears. Who can lend tools? Who can water all summer?'"              |
+| Try teaching Grandma. | "At the lot, Grandma tells the neighbors, 'Ada taught me to plant beans. I only forgot to dig the hole.' Hands shoot up for a lesson. 'Great,' says the organizer. 'Now we need tools and watering help.'" |
+| Plain                 | "At the lot, Grandma offers to teach the neighbors to plant beans. 'I'd love to get started,' the organizer says. 'But we still need tools and someone to water all summer.'"                              |
 
-- "Ask what each person can offer."
-- "Divide the work into smaller jobs."
+Choices and branch pages:
 
-Branch pages, then the story rejoins:
+- "Pair up the neighbors.": "'I've got tools, but I only come on weekends.' 'I'm here every day, but I've never grown a thing.' Ada introduces the two neighbors. 'Could you share a row? One of you could teach and one could water.'"
+- "Pass out little jobs.": "Ada writes one job on each card. 'Water on Monday. Bring a shovel. Teach someone to plant.' A neighbor takes Monday. 'Is there a Friday? I can do Fridays, too.'"
 
-- "Ask what each person can offer.": "One neighbor can water on weekends. Another has tools to lend. Grandma can
-  teach. Ada looks down at the list. There are names next to jobs now."
-- "Divide the work into smaller jobs.": "Ada writes each job on a card: plant, water,
-  fetch tools, teach. One by one, the neighbors pick a job. Soon every card has
-  a name."
+Closing, by resolution answer:
 
-Closing: "On planting day, the neighbors bring tools and plants. Then they roll up their
-sleeves. The garden is finally taking root."
+| Answer                 | Line                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pair up the neighbors. | "On planting day, the weekend gardener brings tools for two. By Monday the new gardener is showing someone else how to water without washing the beans away." |
+| Pass out little jobs.  | "On planting day, the neighbors dig and water side by side. The organizer turns over the last card. 'Pick the first bean.' Grandma's already signed it."      |
+| Plain                  | "On planting day, the neighbors bring tools and take turns watering. Grandma gets down on her knees beside the first row. 'Who's ready to plant a bean?'"     |
 
 Objectives, in order:
 
@@ -437,22 +437,16 @@ Objectives, in order:
 
 Panel title: Penny's Walk.
 
-Opening: "Penny waits by the door. Ada would rather keep playing. 'In a minute, Penny.'
-She looks back at her game. Penny stays right where she is."
+Opening: "Penny waits by the door. 'In a minute, Penny.' Ada goes back to her game. One more turn and she might finally beat Mom. Penny's chin comes to rest on Ada's knee."
 
-Choices:
+Choices and branch pages:
 
-- "Wonder why walks matter so much."
-- "Think about what Penny can choose."
+- "Try hide-and-seek.": "'Stay!' Ada hides. Penny finds her in about two seconds. Then it's Penny's turn. Ada finds her sitting by the door."
+- "Ask Mom to come along.": "'Do we have to go around the same old block?' Ada calls. 'Come with us, Mom. You know all the shortcuts.'"
 
-Branch pages, then the story rejoins:
+Mom, after the branch page: "Penny's been waiting all morning. I could use a walk myself. Save me a turn at that game when we get back."
 
-- "Wonder why walks matter so much.": "Penny can ask with her eyes all she likes. That door only opens if someone
-  takes her out."
-- "Think about what Penny can choose.": "Ada gets to choose where she goes. If it were up to Penny, would they turn the
-  same way every time?"
-
-Mom, after the branch page: "Ada, Penny's been waiting by the door all morning."
+Ada's room: "Ada's rock glows softly on her desk. Penny noses her way under Ada's arm. 'We'll be back before Mom takes another turn.'"
 
 Space dialogue, in story order:
 
@@ -555,24 +549,26 @@ conversation box after the family reveals the disk waypoint.
 - Resolved, Astra: "Sounder's out of the way. The disk's right where the family said
   it was."
 
-Home resolution: "Penny is still by the door when Ada gets back. Ada thinks of Marlo, eager to
-be on the move and find the others. She wonders where Penny would go if she
-could choose."
+Home resolution, by opening answer:
 
-Choices:
+| Answer                 | Line                                                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Try hide-and-seek.     | "At the park, Mom ducks behind a tree. Penny spots her shoes at once. 'Your shoes, Mom!' Mom peeks out. 'Where to now?'"                              |
+| Ask Mom to come along. | "Mom's shortcut takes them to the park. 'Home that way?' Mom points. Penny plants all four feet. Ada loosens the leash. 'Hang on. We just got here.'" |
+| Plain                  | "At the park, Penny stops to sniff the first tree. Mom and Ada wait. Then she sniffs it all over again. 'Must be a good one,' Ada says."              |
 
-- "Get the leash."
-- "Let's go exploring."
+Choices and branch pages:
 
-Branch pages, then the story rejoins:
+- "Let Penny lead.": "At the fork, Ada waits. Penny takes the little path, sniffs every inch of it, then doubles back to sniff the big one. 'Both,' Ada tells Mom. 'She picked both.'"
+- "Find the old tree together.": "'Remember where we found my rock?' They run side by side. At the old tree, Penny sniffs the roots. Ada gets down beside her. 'What did I miss?'"
 
-- "Get the leash.": "Penny's tail goes wild as Ada clips on the leash. 'Come on,
-  girl. Let's see what's out there today.'"
-- "Let's go exploring.": "Ada lets Penny choose the way. They take a new path through the park. Every
-  few steps, Penny finds a smell worth stopping for."
+Closing, by resolution answer:
 
-Closing: "Ada takes Penny out and lets her stop, sniff and explore. They come
-home muddy and happy."
+| Answer                      | Line                                                                                                                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Let Penny lead.             | "By the time they reach the edge of the park, all three are muddy. 'Same walk tomorrow?' Mom asks. 'I have no idea,' says Ada. Penny noses her hand."                                     |
+| Find the old tree together. | "There's a print in the mud, like a tiny hand. Then another. Ada and Penny follow them all the way to the path. 'Let's come back tomorrow,' Ada says. 'I want to see if there are more.'" |
+| Plain                       | "Penny stops for one last sniff. Ada waits until Penny nudges her hand. They head home muddy and happy."                                                                                  |
 
 Objectives, in order:
 
@@ -588,20 +584,20 @@ Objectives, in order:
 
 Panel title: One Note at a Time.
 
-Opening: "Ada is practicing her recorder for the school concert. The same bit squeaks
-every time. She lowers the recorder. 'Maybe I just can't play it.'"
+Opening: "Ada plays her concert song on the recorder. Right in the middle, out comes the same awful squeak. Penny lifts one ear. 'I know,' Ada says. 'Maybe I should quit.'"
 
-Choices:
+Choices and branch pages:
 
-- "Think about quitting."
-- "Wonder how anyone gets good at it."
+- "Ask Dad to listen.": "'Tell me where it goes wrong.' Dad listens from the hall. 'Just when you switch notes. Can I hear that again?' Ada lowers the recorder. 'Maybe later.'"
+- "Play her favorite part.": "Ada goes straight to the end. The last three notes skip up, one after another. She plays them again. She'd miss that bit."
 
-Branch pages, then the story rejoins:
+Ada's room, by Penny's Walk resolution:
 
-- "Think about quitting.": "If she quits now, nobody will hear the squeaks. But
-  nobody will hear her song either."
-- "Wonder how anyone gets good at it.": "Ada's music teacher plays so smoothly.
-  Ada wonders if she ever squeaked too."
+| Answer                      | Line                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Let Penny lead.             | "Ada's rock glows softly on her desk. Penny's already halfway there. 'Your turn to pick the way again, huh?'"  |
+| Find the old tree together. | "Ada's rock glows softly on her desk. Penny sniffs the rock. 'Still on the trail of those little handprints?'" |
+| Plain                       | "Ada's rock glows softly on her desk. Ada puts down the recorder. Penny lifts the other ear."                  |
 
 Space dialogue, in story order:
 
@@ -672,25 +668,28 @@ Ada's discovery lines for the two courses, one of the pair each time:
 Practice feedback responds to attempts. Independent mode has no unsolicited
 hints. A failed crossing does not automatically move Ada back to a gate.
 
-Home resolution: "Back in her room, Ada is still holding the recorder. One gate at a time, Elder
-Loom said. Ada tries just the tricky bit, slowly."
+Home resolution, by opening answer:
 
-Choices:
+| Answer                  | Line                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ask Dad to listen.      | "'Dad? Want to hear it now?' Ada plays just the two notes where her fingers have to switch. Slowly, they come out clear. A little faster, and there's the squeak." |
+| Play her favorite part. | "Ada plays the last three notes. Then she tries just three from the squeaky part, as slowly as she can. Two come out clear. She tries the third again."            |
+| Plain                   | "Back in her room, Ada picks up the recorder. This time she plays just the squeaky part, so slowly she can feel each finger come down."                            |
 
-- "Practice the hard part every day."
-- "Ask her teacher for help."
+Choices and branch pages:
 
-Branch pages, then the story rejoins:
+- "Add one note a day.": "On Monday, Ada plays just two notes, five times, slowly. On Tuesday she adds a third. By Friday she can play right through the tricky bit."
+- "Ask her teacher for help.": "'I used to squeak there too,' her teacher says. 'Try covering that hole gently. See the little gap?' Every evening Ada tries it, a little faster each time."
 
-- "Practice the hard part every day.": "Every evening, Ada plays the hard part
-  five times, slowly. By the end of the week, she's down to one squeak."
-- "Ask her teacher for help.": "Her teacher shows her how to cover the holes
-  gently. 'Everyone squeaks at first,' she says. 'I did too.'"
+Dad, looking in after the branch page: "Hey, that bit sounded smoother today. Can I stay for the ending?"
 
-Dad, looking in after the branch page: "Hey, that bit sounded smoother today."
+Closing, by resolution answer:
 
-Closing: "At the concert, Ada plays the whole song. One note wobbles. She plays the next
-one anyway. When everyone claps, she's glad she stuck with it."
+| Answer                    | Line                                                                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add one note a day.       | "At the concert, one note wobbles. Here comes Tuesday's note. Then Wednesday's. By the last three notes, Ada's trying to play and grin at the same time." |
+| Ask her teacher for help. | "At the concert, one note wobbles. Her teacher wiggles one finger. Ada covers the hole gently and plays right to the end. They grin at each other."       |
+| Plain                     | "At the concert, Ada plays the whole song. One note wobbles. She plays the next one anyway. When everyone claps, she finds Dad in the crowd and grins."   |
 
 Objectives, in order:
 
@@ -724,21 +723,20 @@ current memory progress.
 
 Panel title: Grandma's Seedlings.
 
-Opening: "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills
-everywhere. These were for the community garden. Ada nudges the pots upright
-and says nothing."
+Opening, by The Community Garden resolution:
 
-Choices:
+| Answer                 | Line                                                                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pair up the neighbors. | "At Grandma's, Ada reaches past a tray of bean seedlings for the two neighbors she paired up. Her elbow catches it. Down go the pots. Ada sets them upright and says nothing."          |
+| Pass out little jobs.  | "'I get the first bean, remember?' Grandma heads inside. Ada's elbow catches the tray of seedlings for the community garden. Down go the pots. Ada sets them upright and says nothing." |
+| Plain                  | "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills everywhere. These were for the community garden. Ada nudges the pots upright and says nothing."          |
 
-- "Hope nobody notices."
-- "Tell herself it was an accident."
+Choices and branch pages:
 
-Branch pages, then the story rejoins:
+- "Count the seedlings.": "Ada counts twice. Eleven. Weren't there twelve? Later, Grandma finds the mess. 'Oh, my poor beans. What happened?' Ada opens her mouth. Nothing comes out."
+- "Keep the roots damp.": "Ada drips water on the bare roots. Later, Grandma finds the wet soil. 'Oh, my poor beans. How did you end up down there?' Ada's face gets hot."
 
-- "Hope nobody notices.": "Later, Grandma finds the spilled soil. 'I wonder what
-  happened to my seedlings,' she says quietly. Ada's stomach twists."
-- "Tell herself it was an accident.": "It was an accident. Later, Grandma looks down at the spilled soil, puzzled and
-  sad. Ada could tell her now. She still doesn't."
+Ada's room: "Ada's rock glows softly on her desk. All afternoon she's been trying to get past the first word. 'Grandma.' Even saying it to Penny makes her stomach hurt."
 
 Space dialogue, in story order:
 
@@ -846,22 +844,26 @@ Optional topics:
 - "Where did you find it?" Pip: "Floating by the beacon."
 - "Why did you keep it?" Pip: "It was so strange and shiny. I know I should've given it back."
 
-Home resolution: "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a
-breath. This time she tells Grandma what happened."
+Home resolution, by opening answer:
 
-Choices:
+| Answer               | Line                                                                                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Count the seedlings. | "'Grandma, I knocked the tray over. I'm sorry I didn't tell you. I can only find eleven.' Grandma lifts the tray. Underneath, curled up tight, is number twelve." |
+| Keep the roots damp. | "'Grandma, I knocked the tray over. I'm sorry I didn't tell you. I tried to keep the roots wet.' Grandma cups a seedling in her hand. 'Feel that? Still damp.'"   |
+| Plain                | "'Grandma, I knocked the tray over. I'm sorry I didn't tell you.' Grandma moves over so Ada can kneel beside her."                                                |
 
-- "Say sorry and offer to help."
-- "Explain why she stayed quiet."
+Choices and branch pages:
 
-Branch pages, then the story rejoins:
+- "Can I have a hug first?": "Grandma wraps both arms around her. 'I thought you'd be mad,' Ada says into her shoulder. 'Oh, love. I've been wondering why you were so quiet.'"
+- "Show me how to fix it?": "Grandma hands her the trowel. 'A hole about this deep. I'll hold the little one. You tuck the dirt in around it.'"
 
-- "Say sorry and offer to help.": "'I'm sorry, Grandma. I knocked the tray over. Can I help replant the seedlings?' Grandma hands her a trowel."
-- "Explain why she stayed quiet.": "'I was scared you'd be upset,' Ada says.
-  Grandma nods. 'I'd rather know, love, even when it's hard to tell me.'"
+Closing, by resolution answer:
 
-Closing: "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma
-says. 'These things happen. I'm glad you told me.' Ada feels lighter."
+| Answer                  | Line                                                                                                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Can I have a hug first? | "When the last seedling is snug in its pot, Grandma opens her arms again. 'Thank you for telling me, love.' This time Ada leaves two muddy handprints on Grandma's back."    |
+| Show me how to fix it?  | "For the last seedling, Ada holds out her hand. Grandma gives her the plant and takes the trowel. 'Thank you for telling me, love.' The whole row stands up straight again." |
+| Plain                   | "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma says. 'Thank you for telling me, love.'"                                                     |
 
 Objectives, in order:
 
@@ -917,23 +919,19 @@ conversation box. The relay entry and local map label are both "Hidden relay".
 
 Panel title: Room for Sam.
 
-Opening: "At recess, Ada sees her classmate Sam get left out of a game. Some of the
-other kids look away. Ada wonders if they saw it too."
+Opening: "After recess, Sam walks down the hall alone. For the second day in a row, the kids said the game was full. As soon as Sam walked away, they let Ada in."
 
-Choices:
+Choices and branch pages:
 
-- "Notice who might help."
-- "Think about what would help Sam."
+- "Walk with Sam.": "Ada catches up to Sam. 'Did they tell you it was full again?' Sam slows down. 'Yeah. Funny how there's always room the minute I leave.'"
+- "Talk to a friend who played.": "'Did you see what happened to Sam?' Ada asks. Her friend nods. 'I wanted to say something. But I wanted a turn, too.'"
 
-Branch pages, then the story rejoins:
+At dinner, after the branch page:
 
-- "Notice who might help.": "A few kids look uncomfortable. Maybe it bothers them too, Ada thinks. Maybe
-  they don't know what to do either."
-- "Think about what would help Sam.": "If that were me, Ada thinks, I'd want someone to come stand with me and ask if
-  I wanted to play."
+- Narration: "At dinner, Ada tells Dad about the game. 'I took the spot, Dad. I didn't even think.'"
+- Dad: "I bet that's been bothering you all day. What do you think Sam wants to do tomorrow?"
 
-At dinner, after the branch page: Narration: "At dinner, Ada tells Dad what she
-saw at school." Dad: "That's hard to watch. What do you think would help Sam?"
+Ada's room: "Ada's rock glows softly on her desk. 'Want to play?' Ada tries it out on Penny. Penny jumps up. 'I haven't even told you what we're playing.'"
 
 Space dialogue, in story order:
 
@@ -1007,22 +1005,26 @@ See you next trip." Then Quartz gives Ada the holodisk:
 
 These closing lines belong to the same outcome, not a new quest step.
 
-Home resolution: "At school, Ada catches Sam on their own. 'I saw what happened. Want to join us?' Sam says yes. Ada asks her friends to make room and to back Sam up if anyone laughs."
+Home resolution, by opening answer:
 
-Choices:
+| Answer                       | Line                                                                                                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Walk with Sam.               | "Next day in the schoolyard, Ada walks beside Sam again. 'I'm sorry I took that turn.' Sam scuffs a shoe in the dirt. 'I hate walking over there all by myself.'"                 |
+| Talk to a friend who played. | "Next day in the schoolyard, Ada's friend comes with her to find Sam. 'I'm sorry I took that turn,' Ada says. 'If they try that again,' her friend says, 'I'm saying something.'" |
+| Plain                        | "Next day in the schoolyard, Ada finds Sam. 'I saw what happened. I'm sorry I took that turn.' Sam looks over at the other kids."                                                 |
 
-- "Make room in the game."
-- "Sit with them and invite friends."
+Choices and branch pages:
 
-Branch pages, then the story rejoins:
+- "Join the game with Sam.": "'Want to go over together?' Sam nods. 'I want to be it.' A kid calls, 'Full!' Ada stops. 'It wasn't full when I came over.' 'Sam's it!' calls a friend. The kids scatter."
+- "Have lunch with Sam.": "'Can I sit with you for lunch?' Ada asks. 'Sure. Out here?' At the table a kid slides over to block Sam's spot. 'Sam's sitting with us,' Ada says. 'Right here!' Her friends scoot down the bench."
 
-- "Make room in the game.": "Ada's friends shuffle over. Sam steps into the game. Someone laughs, but nobody joins in."
-- "Sit with them and invite friends.": "At lunch, Ada and Sam sit
-  together. One by one, Ada's friends join them, and the table gets louder and
-  happier."
+Closing, by resolution answer:
 
-Closing: "Sam joins their lunch table. The next time someone is unkind, Ada
-and her friends stay right beside Sam."
+| Answer                  | Line                                                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Join the game with Sam. | "Next recess, Ada's friends wait for Sam before they start. 'You'd better run,' Sam tells Ada. 'I know which way you go.' Ada takes off the other way. Sam's right there." |
+| Have lunch with Sam.    | "By Friday, Ada's friends are taking their lunches outside. Sam waves them over. 'I've got a game we can all play. Nobody has to get up.' That's the part Ada likes best." |
+| Plain                   | "The next time a kid tries to leave Sam out, Ada's friends speak up with her. Sam stays. 'Okay,' they say. 'Who's it?'"                                                    |
 
 Objectives, in order:
 
@@ -1062,21 +1064,20 @@ conversation box.
 
 Panel title: The Garden Party.
 
-Opening: "Ada wants to thank everyone who helped her this year: Grandma, Sam,
-her friends, Mom and Dad. She plans a party at the community garden, with a list
-for every minute."
+Opening: "Ada's throwing a thank-you party at the community garden for Grandma, Sam, her friends, Mom and Dad. She's planned every minute. Games at three. Cake at four. At five, a surprise."
 
-Choices:
+Choices and branch pages:
 
-- "Plan every last detail."
-- "Ask everyone to bring something."
+- "Draw a treasure map.": "Ada draws a map on each invitation. Every path winds around the garden and ends at a big X. That's where she'll be waiting to tell each person one thing she loved about this year."
+- "Write a thank-you song.": "Ada writes a verse for everyone to the tune of her concert song. She runs out of words halfway through Grandma's verse. She'll have to hold the 'ma' for six whole notes."
 
-Branch pages, then the story rejoins:
+Ada's room, by Grandma's Seedlings resolution:
 
-- "Plan every last detail.": "Ada writes a schedule: games at three, cake at
-  four, thank-yous at five. If everything goes to plan, it will be perfect."
-- "Ask everyone to bring something.": "Ada asks everyone to bring one thing.
-  Then she writes it all down anyway, just to be sure nothing goes wrong."
+| Answer                  | Line                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Can I have a hug first? | "Ada's rock glows softly beside the invitations. On Grandma's, Ada draws two little muddy handprints."                 |
+| Show me how to fix it?  | "Ada's rock glows softly beside the invitations. On Grandma's, Ada draws a tiny bean plant and a trowel."              |
+| Plain                   | "Ada's rock glows softly beside the invitations. Ada checks the names one more time. 'Penny! I forgot to invite you!'" |
 
 Space dialogue, in story order:
 
@@ -1162,28 +1163,49 @@ Optional topics:
 - "What's on the map?" Astra: "Every coordinate I recovered, and routes far beyond these galaxies."
 - "Where will you start?" Admiral Archie: "The Blurbs' docks. My blockades cracked them."
 
-Home resolution: "Rain pours into the garden on party day. The schedule goes soft in Ada's hand.
-She watches the ink run."
+Home resolution, by opening answer:
 
-Choices:
+| Answer                  | Line                                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draw a treasure map.    | "Rain pours into the garden on party day. The schedule goes soft in Ada's hand. She watches the ink run. Grandma holds up her map. 'Love, I think your X just slid off the page.'" |
+| Write a thank-you song. | "Rain pours into the garden on party day. The schedule goes soft in Ada's hand. She watches the ink run. She tries singing the first line. She can't even hear herself."           |
+| Plain                   | "Rain pours into the garden on party day. The schedule goes soft in Ada's hand. She watches the ink run."                                                                          |
 
-- "Try to save the plan."
-- "Let the plan go."
+Resolution choice page, by Room for Sam resolution:
 
-Branch pages, then the story rejoins:
+| Answer                  | Line                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Join the game with Sam. | "Sam splashes past. 'Puddle race! Bet I know which way you'll go!' Dad tucks the cake under his coat. Grandma holds her umbrella out to Ada."                |
+| Have lunch with Sam.    | "'I've got a game,' Sam calls. 'You do have to get up for this one. Puddle race!' Dad tucks the cake under his coat. Grandma holds her umbrella out to Ada." |
+| Plain                   | "'Puddle race!' Sam calls. Dad tucks the cake under his coat. Grandma holds her umbrella out to Ada."                                                        |
 
-- "Try to save the plan.": "Ada tries to move the games into the shed. They won't fit. Grandma laughs and
-  hands her an umbrella. 'Come under here, love. We'll think of something.'"
-- "Let the plan go.": "Ada laughs and drops the soggy list. Sam starts a puddle
-  race, and Dad shields the cake under his coat."
+Choices and branch pages:
 
-Rejoin: "Everyone crowds together. Mom passes the cake. Penny shakes water all
-over them. Nobody minds."
+- "Race Sam.": "Ada drops the list and takes off after Sam. At the biggest puddle, Sam stops short. 'Together?' They jump. For a second Ada can't see a thing."
+- "Dance with Grandma.": "Ada ducks under the umbrella and holds out her hand. 'Can I have this dance?' 'Only if I get to twirl you,' Grandma says. On the first turn they lose the umbrella."
 
-Closing: "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada
-tells Astra, 'Not one thing went the way I planned. I had the best day.'"
-Astra: "I'm whole now, Ada. I could fly anywhere. I'd like to keep flying with
-you." Ada: "Always." (happy)
+Rejoin: "Everyone crowds around Dad as he opens his coat. 'Still dry?' Mom asks. 'The cake is.' Mom passes the cake around. Penny shakes water all over them. Nobody minds."
+
+At the party, by opening answer:
+
+| Answer                  | Line                                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draw a treasure map.    | "Grandma draws an X in the mud with her shoe. 'There. Did I find the treasure?' Ada steps onto the X. 'Yep.' She puts her arms around Grandma. 'Thanks for teaching me to grow things.'" |
+| Write a thank-you song. | "This close together, they can hear Ada sing. By the time she gets to 'Grandma,' everyone's singing the 'ma' with her, long after she's run out of breath."                              |
+| Plain                   | "Ada starts to thank everyone. Penny shakes again, right in the middle of it. Ada has to wait for everyone to stop laughing before she can finish."                                      |
+
+Closing in Ada's room, by resolution answer:
+
+| Answer              | Line                                                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Race Sam.           | "That night, Ada tells Astra, 'We jumped in every puddle in the garden. We went back and did the big one twice because Mom wanted a turn. I had the best day.'" |
+| Dance with Grandma. | "That night, Ada tells Astra, 'Grandma spun me right off my feet. Then it was my turn. We nearly knocked Dad over. I had the best day.'"                        |
+| Plain               | "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells Astra, 'Not one thing went the way I planned. I had the best day.'"          |
+
+Then, for every answer:
+
+- Astra: "I'm whole now, Ada. I could fly anywhere. I'd like to keep flying with you."
+- Ada: "Always." (happy)
 
 Objectives, in order:
 
@@ -2379,7 +2401,8 @@ or replay rewards.
     - Hard: "Tough drones that hit hard."
   - Footer buttons: Install when eligible, and Back.
 - Storybook pages use the shared dialogue buttons. Ada's room page, before boarding:
-  Narration: "Ada's rock glows softly on her desk." then Pick up the rock.
+  Use the chapter's room line after an opening, otherwise Narration:
+  "Ada's rock glows softly on her desk." Then Pick up the rock.
   When at least one Earth chapter is finished, Ada's room also offers "Replay
   chapter". The chapter picker uses the same title and shows finished chapters
   by name.

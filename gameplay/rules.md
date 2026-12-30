@@ -111,8 +111,8 @@ achievements, then replays from Start.
 
 Home is an interactive story styled after choose-your-own-adventure books.
 Player-visible text calls Ada's home "home" or "Earth" and never names her city.
-Different responses and approaches converge on each chapter's resolution;
-choices cannot cause permanent failure. Recover the current galaxy's holodisk,
+Answers change what Ada and others do, not the chapter's happy ending,
+rewards or unlocks. Recover the current galaxy's holodisk,
 complete its space quest and complete its home resolution to unlock the next
 galaxy.
 
@@ -464,11 +464,14 @@ seen) apply as the scene ends; Previous back into an ended scene does not undo
 them. Choice buttons are
 all secondary, with focus on the first. A choice page offers
 two or three choices; each leads to one or two branch pages and then rejoins the
-main story, so choices never change a chapter's resolution. No choice is
-automatically selected. Locations include Grandma's house and garden, the community garden
+main story. Later pages, including those in other chapters, can recall an
+answer without adding another branch. Never select an answer automatically.
+All answers give Ada the same progress, with no extra power, penalty or reward. Locations include Grandma's house and garden, the community garden
 lot, Ada's room, the school hallway, the schoolyard, the front door and kitchen at home and
-the park where Ada finds the rock. A scene that leads aboard ends on Ada's room,
-with the narration "Ada's rock glows softly on her desk." and the named action.
+the park where Ada finds the rock. After a chapter opening, use that chapter's
+[room narration](player-copy.md) on the existing page with the rock action.
+First launch keeps the prologue instead. Other visits keep their ordinary
+room text.
 Backgrounds by scene: Sunflower opens in Grandma's garden and resolves and closes
 at the community garden lot; Whirlpool opens at the front door and resolves and
 closes in the park; Needle opens and resolves in Ada's room with the recorder
@@ -498,11 +501,19 @@ Pending new Earth scenes play before Ada's room. Stay on Earth returns to the
 room. "Pick up the rock." boards the ship. Once the first-launch prologue has
 played and an authored Earth chapter is resolved, "Replay chapter" in Ada's room
 opens the finished-chapter picker. Replay runs the chapter's authored opening
-and resolution, including their choices. Selecting an answer immediately
-replaces the saved choice for that scene and shows its branch. An absent legacy
-choice remains unset until answered. Finishing or skipping replay returns to
-the room. Skip leaves unanswered choices unset or unchanged, and replay
-preserves pending mandatory scenes and existing rewards.
+and resolution, including their choices and closing, without a flight between
+them. Finishing or skipping replay returns to the room. Replay preserves
+pending mandatory scenes, unlocks and existing rewards.
+
+For each galaxy save two optional branch IDs, one for the Earth opening and
+one for the resolution. Keep the first and second branch IDs in list order.
+Selecting an answer, including after Previous or in replay, immediately
+replaces only that answer and shows its branch. Previous alone, Skip and
+Continue never change either answer. Use the latest saved answer whenever
+a page recalls it, even in another chapter's replay. Use the plain line for
+a missing answer, including on older saves. Never save the line itself or
+replay a scene just because its text changed. For [A Different Way](quests.md),
+compare the selected answer with the saved one before replacing it.
 
 ### Aboard and the galaxy map
 
