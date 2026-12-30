@@ -25,6 +25,7 @@ import {
   syncFlightRegion,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { newProgress } from "./progress.ts";
 import { dueCaptain } from "./requiredCaptains.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -181,7 +182,7 @@ describe("Sunflower's required captain", () => {
       40_000,
       flight.player,
     );
-    const crew = flight.objects.filter(
+    const crew = stationPopulationObjects(flight).filter(
       (object) => object.id === id || object.enemy?.escortOf === id,
     );
     const by = { x: station!.x + 600 - boss.x, y: station!.y - boss.y };
@@ -207,9 +208,9 @@ describe("Sunflower's required captain", () => {
     expect(started.arrivals).toHaveLength(1);
     expect(worldDistance(flightWorldContext(started), waiting, started.player)).toBeCloseTo(600, 0);
     expect(progressOf(next).capitalBoss?.phase).toBe("active");
-    expect(started.objects.filter(({ enemy }) => enemy?.escortOf === id)).toHaveLength(
-      crew.length - 1,
-    );
+    expect(
+      stationPopulationObjects(started).filter(({ enemy }) => enemy?.escortOf === id),
+    ).toHaveLength(crew.length - 1);
   });
 
   it("waits, still required, after an emergency jump in the fight", () => {
