@@ -53,9 +53,9 @@ describe("ore fields", () => {
     expect(grid(2, 12)).toEqual(fields);
   });
 
-  it("hold 10 to 14 rocks within a 900 unit cluster, 3000 apart and clear of the start", () => {
+  it("hold 12 to 14 rocks within a 900 unit cluster, 3000 apart and clear of the start", () => {
     for (const field of fields) {
-      expect(field.rocks.length).toBeGreaterThanOrEqual(10);
+      expect(field.rocks.length).toBeGreaterThanOrEqual(12);
       expect(field.rocks.length).toBeLessThanOrEqual(14);
       for (const rock of field.rocks) {
         expect(Math.hypot(rock.x - field.x, rock.y - field.y)).toBeLessThanOrEqual(450);
@@ -65,7 +65,7 @@ describe("ore fields", () => {
         expect(other.id === field.id).toBe(true);
       }
     }
-    expect(new Set(fields.map((field) => field.rocks.length)).size).toBeGreaterThan(3);
+    expect(new Set(fields.map((field) => field.rocks.length)).size).toBe(3);
   });
 
   it("place Art's layout for the rock count, turned by the seed, keeping gaps and radius", () => {
@@ -113,7 +113,7 @@ describe("ore fields", () => {
             .filter((field) => field.variantId === variant.id)
             .map((field) => field.rocks.length),
         ),
-      ).toEqual(new Set([10, 11, 12, 13, 14]));
+      ).toEqual(new Set([12, 13, 14]));
     }
   });
 

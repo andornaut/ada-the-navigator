@@ -88,13 +88,13 @@ it("greys a field with no rock left and drops its edge marker", () => {
   expect(place(model, field.id)).toMatchObject({ label: CARTWHEEL_FIELD_LABELS.open });
 });
 
-it("doubles the ore of a field's rock, for about 39 a field", () => {
+it("triples the ore of a field's rock, for about 64 a field", () => {
   const { flight } = besideField(700);
   for (const rock of flight.objects) {
     const { role, ...plain } = rock;
     expect(role).toBe(ORE_FIELD_ROLE);
     for (let seed = 0; seed < 50; seed++) {
-      expect(seededRockOre(seed, rock)).toBe(2 * seededRockOre(seed, plain));
+      expect(seededRockOre(seed, rock)).toBe(3 * seededRockOre(seed, plain));
     }
   }
   const fields = worldOreFieldsNear(flightWorldContext(flight), 2, 40000, flight.player);
@@ -113,6 +113,6 @@ it("doubles the ore of a field's rock, for about 39 a field", () => {
     }
   }
   expect(fields.length).toBeGreaterThan(100);
-  expect(ore / fields.length).toBeGreaterThan(36);
-  expect(ore / fields.length).toBeLessThan(42);
+  expect(ore / fields.length).toBeGreaterThan(60);
+  expect(ore / fields.length).toBeLessThan(68);
 });

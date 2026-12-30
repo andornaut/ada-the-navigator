@@ -1148,7 +1148,7 @@ exclusive ammo outcome; the values are in the rock tables under
 [Space encounters and feedback](#space-encounters-and-feedback).
 Cartwheel's ore fields are clusters of ordinary medium and large rocks with
 ordinary asteroid HP (see the ore field table in the same section). Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll, gives at least 1 ore and then doubles its ore ([Economy](economy.md#earning-stardust)).
+skips the ammo roll, gives at least 1 ore and then triples its ore ([Economy](economy.md#earning-stardust)).
 Cartwheel has no damaging hazards.
 
 Cartwheel's space is an industrial ring of mining platforms in rust and ember
@@ -1240,7 +1240,7 @@ They keep their seeded places from flight to flight and stay when a field is min
 #### Ore at the holding points
 
 The miner's and the visitors' holding points also have real ore rocks, the same as those of an ore
-field, crystals and doubled ore included.
+field, crystals and tripled ore included.
 
 | Value                           | Setting                      |
 | ------------------------------- | ---------------------------- |
@@ -2890,7 +2890,7 @@ The number and places of Cartwheel's ore fields come from the galaxy's
 [layout](#persistence-and-regeneration). Each field keeps its rock count range, loot,
 guards and platforms. Their rocks are ordinary medium and large
 asteroids with ordinary asteroid HP (see the ore field table below). Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll, gives at least 1 ore and then doubles its ore ([Economy](economy.md#earning-stardust)). Their approved variety catalog has eight total
+skips the ammo roll, gives at least 1 ore and then triples its ore ([Economy](economy.md#earning-stardust)). Their approved variety catalog has eight total
 pattern families, each with realizations for every ore-field rock count: the count-specific
 records in the table, not distinct patterns. The families are loose cluster, crescent, two
 pockets, broken ring, scattered trail, three pockets, forked trail and open spiral.
@@ -2913,7 +2913,7 @@ pattern changes none of its rock count, loot, guards or saved identity.
 
 | Value         | Setting                                              | Used by         |
 | ------------- | ---------------------------------------------------- | --------------- |
-| 10 to 14      | Rocks per ore field                                  | `ORE_FIELDS`    |
+| 12 to 14      | Rocks per ore field                                  | `ORE_FIELDS`    |
 | 5             | HP of a medium ore-field rock (ordinary asteroid HP) | Ore-field rocks |
 | 10            | HP of a large ore-field rock (ordinary asteroid HP)  | Ore-field rocks |
 | 40            | Count-specific catalog records                       | Variety catalog |

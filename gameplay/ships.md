@@ -1291,7 +1291,7 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 An ore field is a seeded cluster of ordinary rocks placed like stations, with
 the values below. Its rocks are ordinary medium and large asteroids with
 ordinary asteroid HP. Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll, gives at least one ore, and then doubles its ore
+skips the ammo roll, gives at least one ore, and then triples its ore
 ([Economy](economy.md#earning-stardust)). Large crystals on every rock and solid specks of dim purple dust
 around them set a field apart from other rocks at first sight; the dust never looks like a
 pickup. A field
@@ -1302,7 +1302,7 @@ time.
 
 | Value                                                     | Setting                                                    |
 | --------------------------------------------------------- | ---------------------------------------------------------- |
-| Rocks per field                                           | 10 to 14                                                   |
+| Rocks per field                                           | 12 to 14                                                   |
 | Field extent                                              | About 900 world units across                               |
 | Distance between fields                                   | At least 3000 world units                                  |
 | Distance from the hub, stations and quantum jump arrivals | At least 1500 world units                                  |

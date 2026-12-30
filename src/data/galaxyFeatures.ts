@@ -19,7 +19,7 @@ export const ORE_FIELDS = {
   /** Clearance from the hub, stations and quantum jump arrivals. */
   clearance: 1500,
   /** Inclusive rock count per field. */
-  count: [10, 14] as const,
+  count: [12, 14] as const,
   /** Field diameter across its rock centres. */
   diameter: 2 * ORE_FIELD_LAYOUTS.radius,
   galaxies: [2] as readonly GalaxyNumber[],

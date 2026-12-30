@@ -34,7 +34,7 @@ function sizeLoot(size: AsteroidSize, crystal: boolean, next: () => number): Ast
   return { ore, stardust };
 }
 
-/** A destroyed rock's ore and Stardust. An ore field's rock doubles its ore last of all. */
+/** A destroyed rock's ore and Stardust. An ore field's rock multiplies its ore last of all. */
 export function rockLoot(object: SpaceObject, next: () => number): AsteroidLoot {
   const { ore, stardust } = sizeLoot(asteroidSize(object), object.crystals !== undefined, next);
   return { ore: object.role === ORE_FIELD_ROLE ? ore * ORE_FIELD_MULTIPLE : ore, stardust };
