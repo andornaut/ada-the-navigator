@@ -41,10 +41,10 @@ export interface EnemyBeam {
 }
 /** When each beam fires after its tell begins, and how long its beam then shows. */
 export const BEAM_TIMING = {
-  // art/weapons.md "Charged lance": the beam shows for 300 ms.
+  // art/weapons.md "Charged lance": the beam shows for 150 ms; its hit spark ends just after.
   lance: {
     fires: LANCE_TELL.trackSeconds + LANCE_TELL.lockSeconds,
-    shows: Math.max(0.3, BEAM.sparkSeconds),
+    shows: Math.max(0.15, BEAM.sparkSeconds),
   },
   phaser: { fires: PHASER_AIM_SECONDS, shows: BEAM.flashSeconds },
 } as const;
