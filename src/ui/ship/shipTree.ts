@@ -4,7 +4,6 @@ import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import type { ShipItem, ShipRow, ShipSections } from "./shipCard.ts";
 
 export interface ShipHeadings {
-  readonly ammo: string;
   readonly cargo: string;
   readonly equipment: string;
   readonly weapons: string;

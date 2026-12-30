@@ -235,7 +235,7 @@ function rendered(sections: ReturnType<typeof shipSections>): ShipElement {
   });
   return renderShipSections(
     shipActions(shipRoot()),
-    { ammo: LABELS.ammo, cargo: "Cargo", equipment: "Equipment", weapons: LABELS.shopWeapons },
+    { cargo: "Cargo", equipment: "Equipment", weapons: LABELS.shopWeapons },
     sections,
   ) as unknown as ShipElement;
 }
@@ -270,50 +270,36 @@ describe("Ship sections rendering", () => {
     expect(icon.attributes.get("aria-hidden")).toBe("true");
   });
 
-  it.each([1, 5])(
-    "shows compact level %s names, full accessible levels and separate ammunition",
-    (level) => {
-      const root = rendered(
-        shipSections(LABELS, {
-          ...VIEW,
-          engine: level,
-          radar: level,
-          shield: level,
-          tractor: level,
-          weapons: [{ ammo: 42, id: "rapidMissile", level }],
-        }),
-      );
-      const equipment = root.children[2]!.children[1]!.children.filter(
-        ({ dataset }) => dataset.item !== "equipment:paint",
-      );
-      const weapon = root.children[4]!.children[1]!.children[0]!;
-      const suffix = level === 1 ? "" : ` [${level}]`;
-      expect(equipment.map((row) => rowText(row)[0])).toEqual([
-        `Engine${suffix}`,
-        `${LABELS.radar}${suffix}`,
-        `${LABELS.shield}${suffix}`,
-        `${LABELS.tractorBeam}${suffix}`,
-      ]);
-      expect(rowText(weapon)).toEqual([`Rapid Missile${suffix}`, "42"]);
-      for (const row of [...equipment, weapon]) {
-        expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 5`);
-        expect(row.dataset.level).toBe(String(level));
-        expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 5/);
-      }
-    },
-  );
+  it.each([1, 5])("shows compact level %s names and full accessible levels", (level) => {
+    const root = rendered(
+      shipSections(LABELS, {
+        ...VIEW,
+        engine: level,
+        radar: level,
+        shield: level,
+        tractor: level,
+        weapons: [{ ammo: 42, id: "rapidMissile", level }],
+      }),
+    );
+    const equipment = root.children[2]!.children[1]!.children.filter(
+      ({ dataset }) => dataset.item !== "equipment:paint",
+    );
+    const weapon = root.children[4]!.children[1]!.children[0]!;
+    const suffix = level === 1 ? "" : ` [${level}]`;
+    expect(equipment.map((row) => rowText(row)[0])).toEqual([
+      `Engine${suffix}`,
+      `${LABELS.radar}${suffix}`,
+      `${LABELS.shield}${suffix}`,
+      `${LABELS.tractorBeam}${suffix}`,
+    ]);
+    expect(rowText(weapon)).toEqual([`Rapid Missile${suffix}`]);
+    for (const row of [...equipment, weapon]) {
+      expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 5`);
+      expect(row.dataset.level).toBe(String(level));
+      expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 5/);
+    }
+  });
 });
-
-it.each([0, 9999])(
-  "shows a finite weapon's %s ammunition as a grouped number without a suffix",
-  (ammo) => {
-    const section = shipSections(LABELS, {
-      ...VIEW,
-      weapons: [{ ammo, id: "rapidMissile", level: 1 }],
-    });
-    expect(section.equipment[1][0]!.ammo).toBe(new Intl.NumberFormat("en-US").format(ammo));
-  },
-);
 
 it("keeps canonical detail identities when display labels collide or change", () => {
   const rows = shipSections(
@@ -356,7 +342,7 @@ it("routes clickable inventory identities without reading labels", () => {
   const host = shipRoot();
   const root = renderShipSections(
     shipActions(host),
-    { ammo: "Ammo", cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
+    { cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
     sections,
     onItem,
   ) as unknown as ShipElement;
@@ -410,7 +396,7 @@ it("keeps both empty status rows inert for click and registered hold activation"
   const host = shipRoot();
   const root = renderShipSections(
     shipActions(host),
-    { ammo: "Ammo", cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
+    { cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
     shipSections(LABELS, { ...VIEW, carrying: [], towing: null }),
     onItem,
   ) as unknown as ShipElement;
@@ -442,7 +428,7 @@ it("audits completed detached Ship rows and rejects a missing semantic binding",
   expect(() =>
     renderShipSections(
       actions,
-      { ammo: "Ammo", cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
+      { cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
       shipSections(LABELS, VIEW),
     ),
   ).toThrow("has no action binding");

@@ -22,7 +22,7 @@ export const SHIP_CARD = {
 /**
  * The Kit form rows for each inventory list, as on Settings: rows FORM_ROW_SPACING apart until a
  * placement fits the gap (src/ui/formRowPlacement.ts). Each row is the icon slot, a mark gap, the
- * label, then the shared value column for counts and ammunition, end-aligned. Rows start-align so
+ * label, then the shared value column for counts, end-aligned. Rows start-align so
  * a wrapped label keeps its icon and value on the first line.
  */
 export const SHIP_FORM_ROWS: FormRowLayout = {
@@ -32,7 +32,7 @@ export const SHIP_FORM_ROWS: FormRowLayout = {
   icon: { size: SHIP_CARD.icon, slot: SHIP_CARD.icon },
   iconTextGap: SPACING.markGap,
   spacing: FORM_ROW_SPACING,
-  // Counts and ammunition end on the list's right edge.
+  // Counts end on the list's right edge.
   value: { state: "end" },
 };
 
@@ -40,6 +40,11 @@ export const SHIP_FORM_ROWS: FormRowLayout = {
 export function shipFormLayout(track: number): FormRowLayout {
   return { ...SHIP_FORM_ROWS, value: { ...SHIP_FORM_ROWS.value, track } };
 }
+
+/** The baseline of `type` on a Ship row's line, from the line's top. */
+const rowBaseline = (type: { readonly size: number }): number =>
+  capTop(UI_FONT_FACE, { lineHeight: SHIP_CARD.row, size: type.size }) +
+  UI_FONT_FACE.capHeight * type.size;
 
 // The heading-48 paint has six clear rows in the Ship card's 20 px swatch.
 const PAINT_SWATCH_INK_TOP = 6;
@@ -85,7 +90,10 @@ ${UI_SCOPE} .ada-ship-row .ui-form-row-state{
   font:${font(TYPE.label)};
   line-height:${units(SHIP_CARD.row)};
   white-space:normal;
-  overflow-wrap:anywhere
+  overflow-wrap:normal;
+  /* The smaller value stands on its label's baseline. */
+  position:relative;
+  top:${units(rowBaseline(TYPE.body) - rowBaseline(TYPE.label))}
 }
 /* The value keeps a mark gap from the label inside its own cell, so the press fill runs
    unbroken from the label to the row's end. */

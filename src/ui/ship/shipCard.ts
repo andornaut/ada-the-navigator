@@ -38,7 +38,7 @@ export { shipItemKey } from "./shipTree.ts";
 interface ShipWeapon {
   readonly id: Weapon;
   readonly level: number;
-  /** Shots left; null for the weapon without ammunition. */
+  /** Shots left, for its details; null for the weapon without ammunition. */
   readonly ammo: number | null;
 }
 
@@ -82,7 +82,7 @@ export type ShipItem =
   | { readonly kind: "equipment"; readonly id: "paint" | UpgradeTrack }
   | { readonly kind: "weapon"; readonly id: Weapon };
 
-/** One row: its icon, label, and a count or a level, with a weapon's ammunition last. */
+/** One row: its icon, label, and a count or a level. */
 export interface ShipRow {
   readonly item: ShipItem;
   /** Live quest identity supplied by the inventory fact, independent of its display label. */
@@ -95,8 +95,6 @@ export interface ShipRow {
   readonly level?: string;
   /** Canonical installed level for the compact name and icon. */
   readonly tier?: number;
-  /** A weapon row: its ammunition, empty for the weapon without it. */
-  readonly ammo?: string;
 }
 
 export interface ShipSections {
@@ -217,7 +215,6 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     },
   ];
   const right: ShipRow[] = view.weapons.map((weapon): ShipRow => ({
-    ammo: weapon.ammo === null ? "" : stardustCount(weapon.ammo),
     icon: { mask: weaponGlyphPath(weapon.id) },
     item: { id: weapon.id, kind: "weapon" },
     label: weaponName(labels, weapon.id),
@@ -247,8 +244,7 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
 const rowKits = new WeakMap<HTMLElement, FormRowView>();
 const shipLists = new WeakMap<HTMLElement, readonly FormRowsView[]>();
 
-// A Kit form row: the icon, the label, and a count or a weapon's ammunition in the list's
-// shared value column.
+// A Kit form row: the icon, the label, and a count in the list's shared value column.
 function rowPart(
   actions: ActionRoot,
   onItem: (row: ShipRow, origin: HTMLButtonElement) => void,
@@ -260,10 +256,9 @@ function rowPart(
     className: "ada-ship-row",
     getAction: (line) => (disposed || row.inert ? null : { activate: () => onItem(row, line) }),
     getState: () => {
-      const value = row.count || row.ammo;
       return {
         availability: { kind: row.inert ? "disabled" : "available" },
-        ...(value ? { value } : {}),
+        ...(row.count ? { value: row.count } : {}),
       };
     },
     icon: withIconLevel(document, initial.tier, shipIconNode(initial.icon)),

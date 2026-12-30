@@ -1600,15 +1600,15 @@ the body scrolls.
 | Row gap             | Game Kit `FORM_ROW_SPACING.rowGap` (25), fitted by `fitFormRowGap`             | One uniform gap between neighbouring rows' painted bounds across all three lists: 25, or the largest whole gap that fits every list in the body room, never below the gap that keeps neighbouring rows' press boxes disjoint |
 | Row                 | `SHIP_CARD.row`, `TYPE.body.lineHeight` (20), minimum height                   | `TYPE.body`, `TEXT_TOKENS.label`; each wrapped line adds 20                                                                                                                                                                  |
 | Row icon            | `SHIP_CARD.icon` (20), then `SPACING.markGap` (6)                              | A sprite sheet's first frame, or a weapon glyph masked in `TEXT_TOKENS.label`                                                                                                                                                |
-| Value               | `TYPE.label` on a 20 line, `SPACING.markGap` (6) after the name                | Cargo names, counts and ammunition sit at the right and wrap under the label as needed                                                                                                                                       |
+| Value               | `TYPE.label` on a 20 line, `SPACING.markGap` (6) after the name                | Cargo names and counts sit at the right on the label's baseline and wrap between words only                                                                                                                                  |
 | Footer              | The Kit footer: 8 above Back, 16 from Back's bottom to the card's outer bottom | Back is centred, outside the scrolling body                                                                                                                                                                                  |
 
 Ship rows above level 1 show their [level mark](controls.md#weapon-level) beneath
 their glyphs. A level-one name has no suffix. Higher levels append `[2]`, `[3]` or `[4]`
 (`compactLevelName`), without "Level", "LVL" or "of 3". Each row's accessible
-name keeps the full label, "Level {n} of {max}", the count and the ammunition.
-Labels and values wrap, including within long unbroken words, without
-shrinking type.
+name keeps the full label, "Level {n} of {max}" and the count.
+Labels wrap, including within long unbroken words, and values wrap between words only,
+without shrinking type.
 
 Each column lists its rows in alphabetical order of their labels, the paint
 name included. Rows that share a label, such as two carried items, keep their
@@ -1630,9 +1630,8 @@ own order.
    `icon-shop-ship-paint` as its fallback. It shows the current paint name
    followed by "paint", as in "Classic paint". The whole row opens the
    existing paint picker detail.
-3. Weapons: every owned weapon, with its weapon glyph, compact
-   level suffix and ammunition as a grouped count; the Laser's ammunition is
-   blank. With no owned weapons the heading remains and no empty-state copy is
+3. Weapons: every owned weapon, with its weapon glyph and compact
+   level suffix, without ammunition. With no owned weapons the heading remains and no empty-state copy is
    added. There is no "Ammo" heading.
 
 The ordinary and fully populated Ship inventories fit without clipping or
