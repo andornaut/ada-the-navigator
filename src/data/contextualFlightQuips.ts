@@ -25,7 +25,7 @@ const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
     lines("ada", "Can we stay in it a little longer?", "astra", "As long as we're on course."),
   ],
   4: [
-    lines("ada", "I made it through all four!", "penny", "Huff."),
+    lines("ada", "I made it through both!", "penny", "Huff."),
     lines("astra", "Two gates clear, Navigator.", "ada", "One at a time really works!"),
   ],
   5: [

@@ -398,17 +398,14 @@ type PlansForWorld = (world: WorldOptions) => CellPlans;
  * Gameplay's typical income per route position (gameplay/economy.md): Stardust per minute without
  * jobs, as this simulation measures it. Every pacing target is a price divided by it.
  */
-const TYPICAL_INCOME: Readonly<Partial<Record<RoutePosition, number>>> = {
-  1: 8,
-  2: 10,
-  3: 9,
-  5: 15,
+const TYPICAL_INCOME: Readonly<Record<RoutePosition, number>> = {
+  1: 3.9,
+  2: 5.5,
+  3: 7.3,
+  4: 9.6,
+  5: 12.1,
+  6: 15.2,
 };
-
-/** A galaxy's typical income, or null for a position Gameplay has not measured. */
-function typicalIncome(galaxy: GalaxyNumber): number | null {
-  return TYPICAL_INCOME[ROUTE_POSITION[galaxy]] ?? null;
-}
 
 const tuning = CONTENT.tuning;
 const size = tuning.chunkSize;
@@ -1765,9 +1762,9 @@ function formatDistribution(value: Distribution, digits = 1): string {
   return `${round(value.median, digits)} (p10 ${round(value.p10, digits)}, p90 ${round(value.p90, digits)})`;
 }
 function formatSummary(summary: Summary): string {
-  const income = typicalIncome(summary.galaxy);
+  const income = TYPICAL_INCOME[ROUTE_POSITION[summary.galaxy]];
   // A price's target minutes at the galaxy's typical income.
-  const target = (price: number) => (income ? `; target ${round(price / income)}` : "");
+  const target = (price: number) => `; target ${round(price / income)}`;
   const lines = [
     `## ${summary.scenario}, galaxy ${summary.galaxy}: ${summary.runs} seeds x ${summary.minutes} min`,
     `Prices: first weapon ${summary.prices.firstWeapon}, ` +
@@ -1794,7 +1791,7 @@ function formatSummary(summary: Summary): string {
       );
     }),
     `Stardust/min without guards: ${formatDistribution(summary.stardustPerMinute)}; ` +
-      `typical ${income ?? "not measured"}`,
+      `typical ${income}`,
     `Balance/min over first 20 min (with guards): ${formatDistribution(summary.stardustPerMinuteFirst20)}`,
     `Per minute by source: ${SOURCES.map((s) => `${s} ${round(summary.sourcePerMinute[s], 2)}`).join(", ")}`,
     `Share by source: ${SOURCES.map((s) => `${s} ${round(summary.sourceShare[s] * 100)}%`).join(", ")}`,
