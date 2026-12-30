@@ -10,6 +10,9 @@ import {
   writeMemoryGlow,
 } from "./memoryGlow.ts";
 
+/** The glow's strength on the pages' layer, which the panel's rim reads. */
+export const MEMORY_RIM = "--ada-memory-rim";
+
 interface MemoryCelebrationOptions {
   /** Bends the world under the glow by a signed amount; 0 restores it. */
   readonly bend: (amount: number) => void;
@@ -17,6 +20,8 @@ interface MemoryCelebrationOptions {
   readonly host: HTMLElement;
   /** The story pages' layer, which holds the glow and shakes with it. */
   readonly pages: HTMLElement;
+  /** The dialogue panel, which stays over the glow and takes its colour as a rim. */
+  readonly panel: HTMLElement;
   readonly reducedMotion: () => boolean;
 }
 
@@ -30,8 +35,8 @@ export interface MemoryCelebration {
   readonly glow: (strength: number, delayMs?: number) => void;
 }
 
-/** The glow's small canvas, stretched over its parent. */
-function createGlowLayer() {
+/** One small canvas of glow, stretched over its parent. */
+function createGlowLayer(pointerEvents: "auto" | "none") {
   const canvas = document.createElement("canvas");
   canvas.className = "ada-memory-glow";
   canvas.setAttribute("aria-hidden", "true");
@@ -40,17 +45,29 @@ function createGlowLayer() {
   Object.assign(canvas.style, {
     height: "100%",
     inset: "0",
-    pointerEvents: "none",
+    pointerEvents,
     position: "absolute",
     width: "100%",
   });
   const context = canvas.getContext("2d");
-  return { canvas, context, field: context?.createImageData(canvas.width, canvas.height) };
+  const field = context?.createImageData(canvas.width, canvas.height);
+  return {
+    canvas,
+    draw: (seconds: number, frame: MemoryGlowFrame): void => {
+      if (context && field) {
+        writeMemoryGlow(canvas, field.data, seconds, frame);
+        context.putImageData(field, 0, 0);
+      }
+      canvas.style.opacity = String(frame.alpha);
+    },
+  };
 }
 
 export function createMemoryCelebration(options: MemoryCelebrationOptions): MemoryCelebration {
-  const { bend, host, pages } = options;
-  let layer: ReturnType<typeof createGlowLayer> | undefined;
+  const { bend, host, pages, panel } = options;
+  // The glow under the panel, and the burst over everything.
+  let under: ReturnType<typeof createGlowLayer> | undefined;
+  let over: ReturnType<typeof createGlowLayer> | undefined;
   let frame: number | undefined;
   let target = 0;
   let glowing: { readonly at: number; readonly from: number } | null = null;
@@ -70,38 +87,40 @@ export function createMemoryCelebration(options: MemoryCelebrationOptions): Memo
     }
     cancelAnimationFrame(frame);
     frame = undefined;
-    layer?.canvas.remove();
+    under?.canvas.remove();
+    over?.canvas.remove();
+    pages.style.removeProperty(MEMORY_RIM);
     pages.style.removeProperty("transform");
     bend(0);
     glowing = null;
     target = 0;
   };
-  const paint = (now: number, drawn: MemoryGlowFrame): void => {
-    const reduced = options.reducedMotion();
-    const seconds = reduced ? 0 : now / 1000;
-    const { canvas, context, field } = (layer ??= createGlowLayer());
-    if (context && field) {
-      writeMemoryGlow(canvas, field.data, seconds, drawn);
-      context.putImageData(field, 0, 0);
-    }
-    canvas.style.opacity = String(drawn.alpha);
-    const sway = reduced ? 0 : drawn.sway;
-    const shake = MEMORY_GLOW.shake * sway ** 2;
+  const sway = (seconds: number, strength: number): void => {
+    const shake = MEMORY_GLOW.shake * strength ** 2;
     const x = shake * Math.sin(seconds * 41) * Math.cos(seconds * 7);
     const y = shake * Math.sin(seconds * 37 + 1);
-    pages.style.transform = sway ? `translate(${x.toFixed(3)}%,${y.toFixed(3)}%)` : "";
-    bend(MEMORY_GLOW.bend * sway * Math.sin(seconds * 3.4));
+    pages.style.transform = strength ? `translate(${x.toFixed(3)}%,${y.toFixed(3)}%)` : "";
+    bend(MEMORY_GLOW.bend * strength * Math.sin(seconds * 3.4));
   };
   const step = (now: number): void => {
     frame = requestAnimationFrame(step);
+    const reduced = options.reducedMotion();
+    const seconds = reduced ? 0 : now / 1000;
+    const strength = burst ? burst.from : strengthAt(now);
+    const glow = glowFrame(strength);
+    if (!burst || burst.reveal) {
+      under?.draw(seconds, glow);
+      pages.style.setProperty(MEMORY_RIM, String(strength));
+    }
     if (!burst) {
-      paint(now, glowFrame(strengthAt(now)));
+      sway(seconds, reduced ? 0 : glow.sway);
       return;
     }
-    const reduced = options.reducedMotion();
     const ms = Math.max(0, now - burst.at);
     const { covered, end } = burstTimes(reduced);
-    paint(now, burstFrame(ms, burst.from, reduced));
+    const drawn = burstFrame(ms, strength, reduced);
+    over?.draw(seconds, drawn);
+    sway(seconds, drawn.sway);
     if (ms >= covered && burst.reveal) {
       const { reveal } = burst;
       burst.reveal = null;
@@ -124,8 +143,7 @@ export function createMemoryCelebration(options: MemoryCelebrationOptions): Memo
       }
       const now = performance.now();
       burst = { at: now, from: strengthAt(now), reveal };
-      const { canvas } = (layer ??= createGlowLayer());
-      canvas.style.pointerEvents = "auto";
+      const { canvas } = (over ??= createGlowLayer("auto"));
       canvas.style.zIndex = String(EMERGENCY_RETURN.layers.jump);
       host.append(canvas);
       // Nothing acts until the page beneath has changed.
@@ -151,10 +169,8 @@ export function createMemoryCelebration(options: MemoryCelebrationOptions): Memo
       const now = performance.now();
       glowing = { at: now + delayMs, from: strengthAt(now) };
       target = strength;
-      const { canvas } = (layer ??= createGlowLayer());
-      canvas.style.pointerEvents = "none";
-      canvas.style.removeProperty("z-index");
-      pages.append(canvas);
+      under ??= createGlowLayer("none");
+      pages.insertBefore(under.canvas, panel);
       start();
     },
   };

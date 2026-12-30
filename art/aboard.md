@@ -112,7 +112,8 @@ at the frame's scale (237 / 96): no glow, gradient or blur. Ink rims are
 
 Astra's memory grows as each holodisk goes in. A soft purple glow with a
 wavering inner rim reaches in from the view's edges, and grows with each page
-of the moment, starting once the disk is in. While it shows, the pages shake
+of the moment, starting once the disk is in. The dialogue panel stays over it,
+with the same purple as a rim inside its edges, so the words and buttons stay clear. While it shows, the pages shake
 slightly and the live field bends to and fro. Leaving Astra's memory line plays
 the burst, and play stays held until it ends.
 

@@ -19,7 +19,7 @@ function drawn(seconds: number, frame: { reach: number; white: number }) {
 it("glows from the edges and leaves the centre clear while Astra speaks", () => {
   for (const seconds of [0, 1, 2.5, 7]) {
     const glow = drawn(seconds, glowFrame(1));
-    expect(glow.corner).toBe(255);
+    expect(glow.corner).toBeGreaterThan(100);
     expect(glow.centre[3]).toBe(0);
   }
   expect(drawn(0, glowFrame(0)).centre[3]).toBe(0);
@@ -32,7 +32,7 @@ it("covers the whole view in white before the page changes, then clears", () => 
     expect(full.least).toBe(255);
     expect(full.centre).toEqual([255, 255, 255, 255]);
   }
-  expect(burstFrame(0, 1, false)).toMatchObject({ alpha: 1, reach: glowFrame(1).reach, white: 0 });
+  expect(burstFrame(0, 1, false)).toMatchObject({ alpha: 1, reach: 0, white: 0 });
   expect(burstFrame(covered, 1, false).alpha).toBe(1);
   expect(burstFrame(end, 1, false)).toMatchObject({ alpha: 0, sway: 0 });
 });

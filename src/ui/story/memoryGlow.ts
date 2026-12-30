@@ -1,4 +1,7 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
+import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 
 /** The memory celebration's timing and strength (art/aboard.md "Memory celebration"). */
 export const MEMORY_GLOW = {
@@ -40,7 +43,7 @@ const smooth = (value: number): number => {
 
 /** The steady glow at a page's strength, 0 to 1. */
 export function glowFrame(strength: number): MemoryGlowFrame {
-  return { alpha: 1, reach: 0.24 * strength, sway: 0.4 * strength, white: 0 };
+  return { alpha: 1, reach: 0.15 * strength, sway: 0.4 * strength, white: 0 };
 }
 
 /** The burst's length, and when the view is covered so the page can change beneath it. */
@@ -49,30 +52,31 @@ export function burstTimes(reduced: boolean): { readonly covered: number; readon
   return { covered, end: covered + (reduced ? MEMORY_GLOW.reducedClear : MEMORY_GLOW.clear) };
 }
 
-/** The burst at `ms`, starting from the glow's `strength`. */
+/** The burst at `ms`, over a glow of `strength`: its own purple starts from the bare edges. */
 export function burstFrame(ms: number, strength: number, reduced: boolean): MemoryGlowFrame {
   const { covered, end } = burstTimes(reduced);
   const cleared = smooth((ms - covered) / (end - covered));
   if (reduced) {
-    const from = glowFrame(strength).reach;
-    const reach = ms >= covered ? 1 : from + (1 - from) * smooth(ms / covered);
-    return { alpha: 1 - cleared, reach, sway: 0, white: 0 };
+    return { alpha: 1 - cleared, reach: smooth(ms / covered), sway: 0, white: 0 };
   }
   const flood = clamp01(ms / MEMORY_GLOW.flood);
-  const from = glowFrame(strength);
+  const { sway } = glowFrame(strength);
   return {
     alpha: 1 - cleared,
     // The purple gathers speed as it closes in.
-    reach: from.reach + (1 - from.reach) * flood ** 2.2,
-    sway: ms < covered ? from.sway + (1 - from.sway) * flood : 1 - cleared,
+    reach: flood ** 1.6,
+    sway: ms < covered ? sway + (1 - sway) * flood : 1 - cleared,
     white: smooth((ms - MEMORY_GLOW.flood) / MEMORY_GLOW.white),
   };
 }
 
 type Colour = readonly [number, number, number];
-/** Deep violet at the view's edge, bright at the glow's inner rim. */
-const EDGE: Colour = [92, 32, 178];
-const RIM: Colour = [190, 112, 255];
+const channels = (hex: string): Colour => {
+  const value = hexColour(hex);
+  return [value >> 16, (value >> 8) & 255, value & 255];
+};
+const EDGE = channels(UNLISTED_COLOURS.memoryGlowEdge);
+const RIM = channels(UNLISTED_COLOURS.memoryGlowRim);
 
 /**
  * Writes the glow's field: purple reaching in from every edge, its inner rim wavering with time.
@@ -84,7 +88,7 @@ export function writeMemoryGlow(
   seconds: number,
   { reach, white }: Pick<MemoryGlowFrame, "reach" | "white">,
 ): void {
-  const soft = 0.16 + 0.3 * reach;
+  const soft = 0.3 + 0.16 * reach;
   // At full reach the wavering rim has passed the centre everywhere.
   const front = reach * (1.2 + soft);
   const waver = Math.min(1, reach * 6);
