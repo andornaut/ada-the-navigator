@@ -46,7 +46,6 @@ it("offers two independently trackable real fields and drops a depleted choice",
   expect(resumed.state.flight?.track).toEqual({
     id: fields[1]!.id,
     kind: "point",
-    waypoint: true,
   });
   const restored = resumed.state.flight!;
   // A loaded field with no rock left.

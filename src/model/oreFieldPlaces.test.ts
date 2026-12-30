@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { CARTWHEEL_FIELD_LABELS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { oreFieldClear } from "./flight/index.ts";
@@ -24,6 +25,7 @@ function besideField(offset: number) {
     oreFieldClear(at, flight),
   )!;
   flight.player = { x: field.x + offset, y: field.y };
+  exploreAround(model.state.progress[2], [flight.player]);
   generateChunks(CONTENT, field, flight);
   // Nothing but the field's rocks, so no other target or fight takes part.
   flight.objects = flight.objects.filter((object) => oreFieldOfRock(object) === field.id);
