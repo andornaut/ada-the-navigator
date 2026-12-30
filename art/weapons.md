@@ -445,8 +445,8 @@ first obstacle on it.
 - Charge: a red disc at the muzzle, radius 2 to 6 over the 1000 ms, with a
   white core of radius 1 to 2.6. During each white pulse a `lancePale` disc of
   radius 7 at alpha 0.5 sits under it.
-- Beam, 300 ms from the end of the lock. Keys for `w` and `a`, linear between
-  keys: 0 ms `w` 1 `a` 1; 120 ms `w` 1 `a` 1; 300 ms `w` 1 `a` 0. The lance
+- Beam, 150 ms from the end of the lock. Keys for `w` and `a`, linear between
+  keys: 0 ms `w` 1 `a` 1; 60 ms `w` 1 `a` 1; 150 ms `w` 1 `a` 0. The lance
   hits 20 world units wide, and the red band is drawn that wide at every heading:
   red 20, `lancePale` 12, white 5.2, each times `w` and the Phaser beam's
   [band scale](#phaser-beam) `b`, at the held alpha of `a`.
@@ -463,7 +463,7 @@ edge rule.
 
 Reduced motion: the lock has no white pulses; its line is 5 px wide instead
 (`locked.reducedWidth`). The beam is its own bands at `w` 1 without bloom, alpha
-1 to 180 ms (`holdMs`), then the held fade of `1 - (t - 180) / 120`, with the 1 px field edge. The
+1 to 90 ms (`holdMs`), then the held fade of `1 - (t - 90) / 60`, with the 1 px field edge. The
 contact uses the shared reduced-motion ring over the existing lance hit window.
 
 ## Missile and mine frames

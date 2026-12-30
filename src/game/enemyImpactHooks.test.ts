@@ -37,8 +37,10 @@ describe("shared enemy hit hooks", () => {
       [100, 64],
     ]);
     expect(lance(art, { ...view, stopped: false }, false).edged).toHaveLength(2);
-    // Once the contact ends only the beam's coral band and bloom disc take the edge.
-    expect(lance(art, { ...view, ageMs: ageMs + art.lance.spark.ms }, false).edged).toHaveLength(2);
+    // The contact outlasts the beam, then nothing takes the edge.
+    const after = (ms: number) => lance(art, { ...view, ageMs: ageMs + ms }, false).edged;
+    expect(after(art.lance.ms)).toHaveLength(2);
+    expect(after(art.lance.spark.ms)).toEqual([]);
   });
 
   it("uses a single bright compact Phaser contact without changing its firing boundary", () => {

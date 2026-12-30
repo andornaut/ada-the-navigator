@@ -244,7 +244,7 @@ describe("charged lance", () => {
     expect(line(930)).toMatchObject({ colour: LANCE_RED, width: 5 });
   });
 
-  it("fires opaque red, pale red and white bands for 300 ms, tapering at full length", () => {
+  it("fires opaque red, pale red and white bands for 150 ms, tapering at full length", () => {
     expect(beamAt(art.lance, 30)).toEqual({ a: 1, w: 1 });
     const beam = lance(art, view(1030), false).shapes;
     const bands = polygons(beam);
@@ -265,7 +265,8 @@ describe("charged lance", () => {
     const stopped = lance(art, view(1030, true), false);
     expect(tapered(stopped.shapes)).toEqual([]);
     expect(stopped.shapes.length).toBeGreaterThan(beam.length);
-    expect(lance(art, view(1300), false).shapes).toEqual([]);
+    expect(polygons(lance(art, view(1149), false).shapes)).toHaveLength(3);
+    expect(lance(art, view(1150), false).shapes).toEqual([]);
   });
 
   it("edges its red band and red bloom disc, never ink in its own colours", () => {

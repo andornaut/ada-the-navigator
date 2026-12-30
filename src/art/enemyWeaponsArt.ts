@@ -899,7 +899,7 @@ export interface TellView {
 /**
  * A charged lance (art/weapons.md "Charged lance"): one solid red line that tracks for
  * 700 ms, then holds still with white pulses for 300 ms, the growing charge at the muzzle, then
- * the beam for 300 ms, ending hard with the enemy spark where an obstacle stops it.
+ * the beam for 150 ms, ending hard with the enemy spark where an obstacle stops it.
  */
 export function lance(art: EnemyWeaponsArt, view: TellView, reducedMotion: boolean): EnemyEffect {
   const spec = art.lance;

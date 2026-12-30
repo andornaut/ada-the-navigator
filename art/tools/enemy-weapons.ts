@@ -291,7 +291,7 @@ const SPARK = { ms: 160 } as const;
 const LANCE = {
   trackMs: 700,
   lockMs: 300,
-  flashMs: 300,
+  flashMs: 150,
   // One solid line; `reducedWidth` marks the lock where reduced motion has no white pulses.
   line: { width: 3 },
   locked: {
@@ -305,8 +305,8 @@ const LANCE = {
   charge: { radius: [2, 6], core: [1, 2.6] },
   keys: [
     [0, 1, 1],
-    [120, 1, 1],
-    [300, 1, 0],
+    [60, 1, 1],
+    [150, 1, 0],
   ],
   ...flatBeam(
     [
@@ -321,7 +321,7 @@ const LANCE = {
   reducedMotion: {
     widthFactor: 1,
     bloom: false,
-    holdMs: 180,
+    holdMs: 90,
   },
 } as const;
 

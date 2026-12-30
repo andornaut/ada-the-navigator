@@ -730,7 +730,7 @@
   "lance": {
     "trackMs": 700,
     "lockMs": 300,
-    "flashMs": 300,
+    "flashMs": 150,
     "line": {
       "width": 3
     },
@@ -752,8 +752,8 @@
     },
     "keys": [
       [0, 1, 1],
-      [120, 1, 1],
-      [300, 1, 0]
+      [60, 1, 1],
+      [150, 1, 0]
     ],
     "layers": [
       {
@@ -789,7 +789,7 @@
     "reducedMotion": {
       "widthFactor": 1,
       "bloom": false,
-      "holdMs": 180
+      "holdMs": 90
     }
   },
   "phaser": {
