@@ -164,10 +164,6 @@ const { materializeHostileStationRegion } = await import(
 const { FINAL_UPGRADE_LEVEL } = await import(
   new URL("../src/data/upgradeLevels.ts", import.meta.url)
 );
-const { dressField } = await import(new URL("../src/art/index.ts", import.meta.url));
-const { ORE_FIELD_DRESSING } = await import(
-  new URL("../src/data/oreFieldLayouts.ts", import.meta.url)
-);
 const { recordFlownPath } = await import(new URL("../src/model/explored.ts", import.meta.url));
 const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
 
@@ -8014,15 +8010,11 @@ export function batchCaptures(ctx) {
   }
 
   // The dust and scenery rocks round an ore field (art/cartwheel-props.md "Ore dust", "Dressing
-  // rocks"): the field with every rock and mined out, from its middle and from its first near rock.
+  // rocks"): the field with every rock and mined out, from its middle and its edge.
   async function oreFieldDust() {
     const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
     const middle = { x: -120, y: 120 };
-    const { field, flight } = atOreField(middle);
-    const seed = flight.layoutSeed ?? flight.seed;
-    const [near] = dressField(ASTEROID_ART, ORE_FIELD_DRESSING, seed, field).near;
-    assert.ok(near, "The field has a near rock");
-    const edge = toWorld({ x: near.x - 90, y: near.y - 40 });
+    const edge = { x: 300, y: 300 };
     await inTurn(
       Object.entries({ edge, middle }).flatMap(([place, offset]) =>
         ["full", "mined-out"].flatMap((state) =>

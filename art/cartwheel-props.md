@@ -296,19 +296,20 @@ so that -X points at the hub.
 drawn from the six [backdrop sprites](asteroids.md#backdrop), opaque and fixed in
 the world. Each has a seeded place, sprite and drawn width.
 
-| Layer  | Rocks    | Drawn width, px | Colour                                              | Place                                                                                        |
-| ------ | -------- | --------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `far`  | 12 to 18 | 70 to 180       | The galaxy's `backdropLit`, muted as backdrop rocks | Within 600 of the centre, evenly by area; above the backdrop rocks, below the dust           |
-| `near` | 3 to 5   | 80 to 110       | `#7A625B` as the sprite's tint                      | 500 to 600 from the centre, spread round it; above every play object, below markers and text |
+| Rule            | Value                                                                              |
+| --------------- | ---------------------------------------------------------------------------------- |
+| Rocks           | 12 to 18                                                                           |
+| Drawn width, px | 70 to 180                                                                          |
+| Colour          | The galaxy's `backdropLit`, muted as backdrop rocks                                |
+| Place           | Within 600 of the centre, evenly by area; above the backdrop rocks, below the dust |
 
-Neither has a [keyline](ship.md#keyline), which every play rock has. A `near` rock's
-drawing stays clear of the field's rocks, story ships and markers.
+They have no [keyline](ship.md#keyline), which every play rock has, and lie behind every play object.
 
 ### Ore dust
 
 `public/art/cartwheel/ore-dust.json`, version 1, linked as `oreDust` and written by
 `node art/tools/ore-dust.ts`: small solid specks that glint. It is field paint: no
-keyline, above the backdrop and the far dressing rocks, below every play object,
+keyline, above the backdrop and the dressing rocks, below every play object,
 pickup, marker and effect. Tech draws it as shapes. Every speck is opaque.
 
 Positions are world units from the field's centre, through the view projection. The

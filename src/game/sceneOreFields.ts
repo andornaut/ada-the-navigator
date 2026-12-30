@@ -5,7 +5,6 @@ import { type GameObjects, TintModes } from "phaser";
 
 import {
   backdropTint,
-  type DrawnBox,
   dressField,
   type DressingRock,
   type DustFrame,
@@ -16,13 +15,8 @@ import {
   inView,
   ORE_FIELD_DEPTH,
   type OreDustArt,
-  overlaps,
   readOreDust,
-  rockBox,
-  screenX,
-  screenY,
 } from "../art/index.ts";
-import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_DRESSING } from "../data/oreFieldLayouts.ts";
@@ -33,7 +27,7 @@ import {
   oreFieldHasRock,
   oreFieldMinedOut,
 } from "../model/cartwheel/fields/index.ts";
-import type { FlightState, OreField, SpaceObject } from "../model/index.ts";
+import type { FlightState, OreField } from "../model/index.ts";
 import { flightWorldContext, worldCoordinate, worldDistance } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture, rockTexture } from "./sceneAssets.ts";
@@ -45,17 +39,11 @@ const DUST_KEY = "ore-dust";
 const SEARCH_STEP = 400;
 /** World units past a field's scenery that its tallest rock reaches on screen. */
 const ROCK_REACH = 200;
-/** Screen px kept clear round an object that stands near a field, for its marker. */
-const MARKER_ROOM = 24;
 
 /** A scenery rock and the images that draw it, made once its texture loads. */
 interface SceneryRock {
-  /** Left out until it next comes into view: it would have hidden what stands there. */
-  dropped: boolean;
   images: readonly GameObjects.Image[];
-  readonly near: boolean;
   readonly rock: DressingRock;
-  shown: boolean;
 }
 
 interface FieldScenery {
@@ -141,20 +129,13 @@ function releaseAll({ fields }: OreFieldScenery): void {
 
 function dressed(scene: OreFieldContext, field: OreField, flight: FlightState): FieldScenery {
   const seed = flight.layoutSeed ?? flight.seed;
-  const { far, near } = dressField(scene.asteroidArt, ORE_FIELD_DRESSING, seed, field);
-  const scenery = (near: boolean) => (rock: DressingRock) => ({
-    dropped: false,
-    images: [],
-    near,
-    rock,
-    shown: false,
-  });
+  const rocks = dressField(scene.asteroidArt, ORE_FIELD_DRESSING, seed, field.id);
   return {
     cleared: undefined,
     dust: undefined,
     field,
     hadRock: false,
-    rocks: [...far.map(scenery(false)), ...near.map(scenery(true))],
+    rocks: rocks.map((rock) => ({ images: [], rock })),
   };
 }
 
@@ -196,82 +177,34 @@ function search(scene: OreFieldContext, flight: FlightState): void {
   }
 }
 
-/** What a play rock or an object that keeps its place covers about a field's centre. */
-function standingBox(
-  scene: OreFieldContext,
-  center: Vec,
-  flight: FlightState,
-  object: SpaceObject,
-): DrawnBox | undefined {
-  const world = flightWorldContext(flight);
-  const at = {
-    x: worldCoordinate(world, center.x, object.x) - center.x,
-    y: worldCoordinate(world, center.y, object.y) - center.y,
-  };
-  if (object.kind === "rock") {
-    const { asteroid, crystals } = object;
-    return asteroid === undefined
-      ? undefined
-      : rockBox(scene.asteroidArt, { asteroid, crystals }, at);
-  }
-  if (
-    object.kind !== "destination" &&
-    object.kind !== "station" &&
-    object.id !== CARTWHEEL_CLAIM.id
-  ) {
-    return undefined;
-  }
-  const reach = object.radius * Math.SQRT2 + MARKER_ROOM;
-  const [x, y] = [screenX(at), screenY(at)];
-  return { bottom: y + reach, left: x - reach, right: x + reach, top: y - reach };
-}
-
-/** Whether a near rock would hide a play rock or an object that keeps its place. */
-const hides = (
-  scene: OreFieldContext,
-  field: OreField,
-  flight: FlightState,
-  { box }: DressingRock,
-): boolean =>
-  flight.objects.some((object) => {
-    const standing = standingBox(scene, field, flight, object);
-    return standing !== undefined && overlaps(box, standing);
-  });
-
 /**
- * A rock's images: a near one its tinted sprite, a far one muted as the backdrop rocks are, a
- * silhouette in the field's background under the tinted sprite, so that both stay opaque.
+ * A rock's images, muted as the backdrop rocks are: a silhouette in the field's background under
+ * the tinted sprite, so that it stays opaque.
  */
 function rockImages(
   scene: OreFieldContext,
   flight: FlightState,
   index: number,
-  { near, rock }: SceneryRock,
+  { height, sprite, width }: DressingRock,
 ): GameObjects.Image[] {
-  const { height, sprite, width } = rock;
-  const image = (depth: number, tint: number) =>
+  const image = (tint: number) =>
     scene.add
       .image(0, 0, sprite.file)
-      .setDepth(depth + index * 1e-5)
+      .setDepth(ORE_FIELD_DEPTH.rocks + index * 1e-5)
       .setOrigin(sprite.pivot.x, sprite.pivot.y)
       .setDisplaySize(width, height)
       .setTint(tint);
-  if (near) {
-    return [image(ORE_FIELD_DEPTH.nearRocks, hexColour(ORE_FIELD_DRESSING.near.tint))];
-  }
   const { background } = scene.galaxyBackdrops.get(flight.galaxy)!;
   const { backdropLit } = backdropTint(scene.asteroidArt, flight.galaxy);
   return [
-    image(ORE_FIELD_DEPTH.farRocks, hexColour(background)).setTintMode(TintModes.FILL),
-    image(ORE_FIELD_DEPTH.farRocks, hexColour(backdropLit)).setAlpha(
-      scene.backdropRules!.rocks.value,
-    ),
+    image(hexColour(background)).setTintMode(TintModes.FILL),
+    image(hexColour(backdropLit)).setAlpha(scene.backdropRules!.rocks.value),
   ];
 }
 
 function drawRocks(
   scene: OreFieldContext,
-  { field, rocks }: FieldScenery,
+  { rocks }: FieldScenery,
   flight: FlightState,
   sx: number,
   sy: number,
@@ -279,16 +212,11 @@ function drawRocks(
   for (let index = 0; index < rocks.length; index++) {
     const scenery = rocks[index]!;
     const { bottom, left, right, top } = scenery.rock.box;
-    const shows = inView(bottom, view, left, right, top);
-    if (shows && !scenery.shown) {
-      scenery.dropped = scenery.near && hides(scene, field, flight, scenery.rock);
-    }
-    scenery.shown = shows;
-    if (!shows || scenery.dropped || !rockTexture(scene, scenery.rock.sprite.file)) {
+    if (!inView(bottom, view, left, right, top) || !rockTexture(scene, scenery.rock.sprite.file)) {
       continue;
     }
     if (!scenery.images.length) {
-      scenery.images = rockImages(scene, flight, index, scenery);
+      scenery.images = rockImages(scene, flight, index, scenery.rock);
     }
     for (const image of scenery.images) {
       image.setPosition(sx + scenery.rock.x, sy + scenery.rock.y).setVisible(true);

@@ -3,17 +3,13 @@ import { expect, it, vi } from "vitest";
 
 import {
   backdropTint,
-  drawnRockId,
   dressField,
   type DressingRock,
   dustPart,
   ORE_FIELD_DEPTH,
-  overlaps,
   readBackdropRules,
   readGalaxyBackdrop,
   readOreDust,
-  rockArt,
-  rockBox,
 } from "../art/index.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
@@ -59,7 +55,7 @@ function atField() {
   generateChunks(CONTENT, field, flight);
   flight.objects = flight.objects.filter((object) => oreFieldOfRock(object) === field.id);
   expect(flight.objects.length).toBeGreaterThan(0);
-  return { field, flight };
+  return { flight };
 }
 
 interface Drawn {
@@ -150,53 +146,22 @@ it("dresses a field the same way on every visit, from its id and the world's see
   const { fields } = launch();
   const [one, two] = fields;
   const dress = (seed: number, field = one!) =>
-    dressField(ASTEROID_ART, ORE_FIELD_DRESSING, seed, field);
+    dressField(ASTEROID_ART, ORE_FIELD_DRESSING, seed, field.id);
   expect(dress(9)).toEqual(dress(9));
   expect(dress(9)).not.toEqual(dress(10));
   expect(dress(9)).not.toEqual(dress(9, two));
 });
 
-it("keeps every field's near rocks in the ring, clear of its rocks, its platform and each other", () => {
+it("places 12 to 18 scenery rocks within 600 of every field's centre", () => {
   const { fields } = launch();
   const world = ({ x, y }: DressingRock) => Math.hypot(x / 2 + y, y - x / 2);
-  let fewest = Infinity;
-  for (const field of fields) {
-    const { far, near } = dressField(ASTEROID_ART, ORE_FIELD_DRESSING, 9, field);
-    expect(far.length).toBeGreaterThanOrEqual(12);
-    expect(far.length).toBeLessThanOrEqual(18);
-    expect(near.length).toBeLessThanOrEqual(5);
-    fewest = Math.min(fewest, near.length);
-    expect(Math.max(...far.map(world))).toBeLessThanOrEqual(600 + 1e-6);
-    const site = {
-      x: field.platformSite.x - field.x - (field.platformSite.y - field.y),
-      y: (field.platformSite.x - field.x + (field.platformSite.y - field.y)) / 2,
-    };
-    for (const [index, { box, width, ...rock }] of near.entries()) {
-      expect(world({ box, width, ...rock })).toBeGreaterThanOrEqual(500 - 1e-6);
-      expect(world({ box, width, ...rock })).toBeLessThanOrEqual(600 + 1e-6);
-      expect(width).toBeGreaterThanOrEqual(80);
-      expect(width).toBeLessThanOrEqual(110);
-      for (const { asteroid, x, y } of field.rocks) {
-        const at = { x: x - field.x, y: y - field.y };
-        const drawn = rockBox(ASTEROID_ART, { asteroid, crystals: "full" }, at)!;
-        expect(overlaps(box, drawn), `${field.id} ${asteroid}`).toBe(false);
-      }
-      const platform = {
-        bottom: site.y + 49,
-        left: site.x - 49,
-        right: site.x + 49,
-        top: site.y - 49,
-      };
-      expect(overlaps(box, platform), field.id).toBe(false);
-      expect(near.slice(index + 1).some((other) => overlaps(box, other.box))).toBe(false);
-    }
+  for (const { id } of fields) {
+    const rocks = dressField(ASTEROID_ART, ORE_FIELD_DRESSING, 9, id);
+    expect(rocks.length).toBeGreaterThanOrEqual(12);
+    expect(rocks.length).toBeLessThanOrEqual(18);
+    expect(Math.max(...rocks.map(world))).toBeLessThanOrEqual(600 + 1e-6);
   }
   expect(fields.length).toBeGreaterThan(100);
-  expect(fewest).toBeGreaterThanOrEqual(3);
-  // The box is the crystal rock's, the art a field's rock draws.
-  expect(
-    rockArt(drawnRockId(ASTEROID_ART.crystals, { asteroid: "asteroid-l1", crystals: "full" }))!.id,
-  ).not.toBe("asteroid-l1");
 });
 
 it("clears the specks in the order of their phase, and lights none in reduced motion", () => {
@@ -228,17 +193,12 @@ it("draws opaque rocks and dust round a field in view, and moves them without ma
   expect(specks()).toBe(DUST.specks.length);
   expect(meshes).toHaveLength(1);
   expect(meshes[0]).toMatchObject({ alpha: 1, depth: ORE_FIELD_DEPTH.dust });
-  const near = images.filter(({ depth }) => depth > 0);
-  const far = images.filter(({ depth }) => depth < 0);
-  expect(near.length).toBeGreaterThanOrEqual(3);
-  const tint = hexColour(ORE_FIELD_DRESSING.near.tint);
-  for (const image of near) {
-    expect(image).toMatchObject({ alpha: 1, tint, visible: true });
-  }
-  expect(far.length).toBeGreaterThanOrEqual(24);
-  for (let index = 0; index < far.length; index += 2) {
+  // No scenery rock lies in front of play.
+  expect(images.every(({ depth }) => depth < 0)).toBe(true);
+  expect(images.length).toBeGreaterThanOrEqual(24);
+  for (let index = 0; index < images.length; index += 2) {
     // Under each muted rock lies its solid silhouette, made first at the same depth and place.
-    const [fill, top] = [far[index]!, far[index + 1]!];
+    const [fill, top] = [images[index]!, images[index + 1]!];
     expect(fill).toMatchObject({ alpha: 1, tint: hexColour(BACKDROP.background), tintMode: 1 });
     expect(top).toMatchObject({
       alpha: RULES.rocks.value,
@@ -249,11 +209,11 @@ it("draws opaque rocks and dust round a field in view, and moves them without ma
     });
   }
   const made = images.length;
-  const { x, y } = near[0]!;
+  const { x, y } = images[0]!;
   flight.player.x += 10;
   draw(flight);
   expect(images).toHaveLength(made);
-  expect([near[0]!.x, near[0]!.y]).toEqual([x - 10, y - 5]);
+  expect([images[0]!.x, images[0]!.y]).toEqual([x - 10, y - 5]);
 
   flight.player.x += 9000;
   draw(flight);
@@ -290,29 +250,4 @@ it("clears the dust when the last rock goes, keeps the rocks, and brings it back
   flight.objects = objects;
   draw(flight);
   expect(specks()).toBe(DUST.specks.length);
-});
-
-it("leaves out a near rock that would hide a place standing there", () => {
-  const { field, flight } = atField();
-  const [rock] = dressField(
-    ASTEROID_ART,
-    ORE_FIELD_DRESSING,
-    flight.layoutSeed ?? flight.seed,
-    field,
-  ).near;
-  const count = (standing: boolean) => {
-    const { draw, images } = fixture();
-    const place = { x: field.x + rock!.x / 2 + rock!.y, y: field.y + rock!.y - rock!.x / 2 };
-    draw({
-      ...flight,
-      objects: [
-        ...flight.objects,
-        ...(standing
-          ? [{ ...place, hp: 1, id: "place", kind: "destination" as const, radius: 30 }]
-          : []),
-      ],
-    });
-    return images.filter(({ depth }) => depth > 0).length;
-  };
-  expect(count(true)).toBe(count(false) - 1);
 });

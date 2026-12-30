@@ -332,13 +332,9 @@ const holding = Array.from({ length: HOLDING.count[1] - HOLDING.count[0] + 1 }, 
   return { count, large: HOLDING.large, reach: r2(reach), rocks };
 });
 
-// Scenery rocks round a field or holding point, drawn from the backdrop sprites in solid colour:
-// `far` behind every play object, `near` before them, in the ring outside the field's rocks.
-const DRESSING = {
-  radius: 600,
-  far: { count: [12, 18], width: [70, 180] },
-  near: { count: [3, 5], width: [80, 110], ring: [500, 600], tint: "#7a625b" },
-} as const;
+// Scenery rocks round a field or holding point, drawn from the backdrop sprites in solid colour
+// behind every play object.
+const DRESSING = { count: [12, 18], radius: 600, width: [70, 180] } as const;
 
 const path = `${dir}ore-field.json`;
 writeFileSync(

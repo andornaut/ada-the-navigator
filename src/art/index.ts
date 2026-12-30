@@ -186,7 +186,7 @@ export {
   ModelFeedback,
   TELEPORT_DISTANCE,
 } from "./feedback.ts";
-export { dressField, type DressingRock, rockBox } from "./fieldDressing.ts";
+export { dressField, type DressingRock } from "./fieldDressing.ts";
 export {
   FORWARD_FLIGHT_KEY,
   FORWARD_FLIGHT_PATH,

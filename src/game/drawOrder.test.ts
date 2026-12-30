@@ -49,15 +49,13 @@ describe("Ada's band", () => {
   });
 });
 
-it("draws an ore field's far rocks, then its dust, over the backdrop, and near rocks over Ada", () => {
-  const { dust, farRocks, nearRocks } = ORE_FIELD_DEPTH;
-  // Up to 18 far and 5 near rocks, 1e-5 apart.
-  const spread = 23e-5;
-  expect(farRocks).toBeGreaterThan(backdropRockDepth(BACKDROP_DEPTH.rocks, 1e9));
-  expect(dust).toBeGreaterThan(farRocks + spread);
+it("draws an ore field's scenery rocks, then its dust, over the backdrop and behind play", () => {
+  const { dust, rocks } = ORE_FIELD_DEPTH;
+  // Up to 18 rocks, 1e-5 apart.
+  const spread = 18e-5;
+  expect(rocks).toBeGreaterThan(backdropRockDepth(BACKDROP_DEPTH.rocks, 1e9));
+  expect(dust).toBeGreaterThan(rocks + spread);
   expect(dust).toBeLessThan(TRAIL_DEPTH);
-  expect(nearRocks).toBeGreaterThan(ADA_DEPTH + ADA_HIGHEST);
-  expect(nearRocks + spread).toBeLessThan(INDICATORS);
 });
 
 describe("Ada's own shots leaving her nose", () => {
