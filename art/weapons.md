@@ -295,9 +295,9 @@ It moves with the muzzle and keeps the heading it started with.
   white core of radius 0.5 to 1.1.
 
 Beam: Ada's [Phaser beam](#phaser-beam) geometry, keys (300 ms), held alpha,
-miss taper, field edge and reduced-motion rule. The beam starts at the gun's current muzzle, as the
-aim line does, and keeps the aim line's heading and length. It never turns with
-the gun's aim.
+miss taper, field edge and reduced-motion rule. The beam stays in the world where
+it fired: the muzzle's position then, with the aim line's heading and length. It
+never moves or turns with the ship.
 
 - Bands (`layers`) and muzzle bloom (`bloom`): Ada's sizes, in coral, plate and
   white.
