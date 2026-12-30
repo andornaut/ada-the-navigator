@@ -1864,8 +1864,8 @@ no job recognition.
 Record the kind of the last station job Ada completed in each galaxy. Use
 that fact for job recognition there. For earlier saves, only use job-specific
 copy when the galaxy and kind can be established. Where Ada has no known local
-completion, invite her to look at a board the station currently offers. A
-projects invitation requires unlocked community projects at that station.
+completion, invite her to look at a board the station currently offers.
+Project invitations follow [Project reminders](#project-reminders).
 
 | Completed station job | Line                                                          | Alternate                                                  |
 | --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -1875,10 +1875,9 @@ projects invitation requires unlocked community projects at that station.
 | Search                | The owner came by to say thanks.                              | I hear you tracked down a missing item.                    |
 | Bounty                | No one's had to dodge that drone ship since you took the job. | Pilots are using the short way again, thanks to you.       |
 
-| Available board    | Invitation                                          | Alternate                                                  |
-| ------------------ | --------------------------------------------------- | ---------------------------------------------------------- |
-| Jobs               | If you have time, take a look at the job board.     | There's a job on the board for a pilot who knows the area. |
-| Community projects | Check the project board to see what we're building. | If you're staying a while, come see what we're funding.    |
+| Available board | Invitation                                      | Alternate                                                  |
+| --------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| Jobs            | If you have time, take a look at the job board. | There's a job on the board for a pilot who knows the area. |
 
 | Galaxy    | After its main space quest                                         | Alternate                                                         |
 | --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -1928,6 +1927,30 @@ box's line limit (see the in-flight values table under
 | Needle    | Elder Loom  | "It took patience to thread the Eye. Will you help our young pilots?" | "The stations are gathering Stardust for the practice channel."                 |
 | Andromeda | Pip         | "The beacon's lit and the routes are safe again."                     | "The stations are collecting Stardust to keep them that way. Want to pitch in?" |
 | Cartwheel | Quartz      | "The hub is open to everyone now."                                    | "Every station's collecting Stardust to make room for all of us."               |
+
+### Project reminders
+
+**Astra, aboard:** on the first boarding after Ada finishes a galaxy, one page follows Astra's welcome, before the
+galaxy map. It shows once each time the galaxy is finished, and not when nothing is left to fund where it points.
+
+| Finished galaxy                                   | Astra                                                                                                           |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Sunflower                                         | "The outposts want to build something together. Let's check Sunflower's project board! We might make a friend." |
+| Whirlpool                                         | "The whales could use a hand. Let's check Whirlpool's project board! We might make a friend."                   |
+| Needle                                            | "Elder Loom's young pilots need places to practice. Let's check Needle's project board!"                        |
+| Andromeda                                         | "Pip's couriers have big plans. Let's check Andromeda's project board!"                                         |
+| Cartwheel                                         | "The hub wants to make even more room. Let's check Cartwheel's project board!"                                  |
+| Phantom, while any galaxy has an unfunded project | "Some of our friends are still building. Let's visit their project boards!"                                     |
+
+**Keepers:** after the introduction above, while the galaxy has an unfunded project, every third docking in that galaxy,
+counted over all its stations, uses one of these lines as the welcome's second line. It comes before recognition and flavor,
+and after a chart receipt. The lines take turns. {project} is the first project in table order that Ada can afford, or
+else the cheapest one left, in lower case. Quartz uses them too.
+
+1. "We're still saving for the {project}. Want to help?"
+2. "Check the project board to see what we're building."
+3. "Help with the {project}, and you'll make a friend."
+4. "If you're staying a while, come see what we're funding."
 
 ### Project ally names
 

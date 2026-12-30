@@ -723,6 +723,10 @@ it.
 | Jobs     | Jobs         | Jobs               |
 | Projects | Projects     | Community projects |
 
+When Ada boards after finishing a galaxy, Astra points her to its project board
+([Project reminders](player-copy.md#project-reminders)). Keepers there invite her again from time to
+time while a project is unfunded.
+
 Two messages introduce a galaxy's projects, each once per save. On Ada's first
 flight in the galaxy after they unlock, Astra relays a message from the
 chapter's character. On her first docking there after they unlock, the keeper
