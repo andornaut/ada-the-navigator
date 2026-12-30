@@ -146,24 +146,33 @@ export function retireLegacyWhirlpoolDiskGuard(
   if (disk && !progress.requiredSites?.holodisk) {
     rememberRequiredSite(progress, "holodisk", disk);
   }
-  const legacyId = "route:holodisk";
-  const legacy = (object: SpaceObject) =>
-    object.id === legacyId ||
-    object.id === wreckId(legacyId) ||
-    object.enemy?.escortOf === legacyId ||
-    object.enemy?.packId === "route:holodisk:pack";
+  if (disk) {
+    flight.objects = flight.objects.filter((object) => object !== disk);
+  }
+  retireRouteGuard(content, "holodisk", flight);
+}
+
+/** Takes a route's guard out of the flight with its support, wreck, plan and records. */
+export function retireRouteGuard(content: GameContent, id: string, flight: FlightState): void {
+  const guard = `route:${id}`;
+  const retired = (object: SpaceObject) =>
+    object.id === guard ||
+    object.id === wreckId(guard) ||
+    object.enemy?.escortOf === guard ||
+    object.enemy?.packId === `${guard}:pack`;
+  if (flight.requiredPlans) {
+    delete flight.requiredPlans[id];
+  }
   const world = flightWorldContext(flight);
   for (const object of stationPopulationObjects(flight)) {
-    if (legacy(object)) {
+    if (retired(object)) {
       worldRecordObjectRemoval(world, content, object, flight);
     }
   }
-  if (disk || flight.objects.some(legacy)) {
-    flight.objects = flight.objects.filter((object) => object !== disk && !legacy(object));
-  }
+  flight.objects = flight.objects.filter((object) => !retired(object));
   const state = flight.combat;
   if (state) {
-    state.routeEncounters = state.routeEncounters.filter((id) => id !== "holodisk");
+    state.routeEncounters = state.routeEncounters.filter((route) => route !== id);
     worldPrunePackState(world, flight);
   }
 }

@@ -150,6 +150,7 @@ export {
   placeExplorationSite,
   placeNeedleCadence,
   placeSunflowerCapitalBoss,
+  planLostShipRedact,
   planRedactEncounter,
   reserveAndromedaRelaySite,
   sunflowerBossCache,
@@ -213,6 +214,7 @@ export { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult };
 export {
   clearWhirlpoolDiskSite,
   retireLegacyWhirlpoolDiskGuard,
+  retireRouteGuard,
   whirlpoolSounderIdle,
 } from "./whirlpoolSounder.ts";
 export {

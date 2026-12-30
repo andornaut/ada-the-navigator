@@ -6,6 +6,7 @@ import {
   ANDROMEDA_PLACES,
   ANDROMEDA_SEARCH_LINES,
 } from "../data/andromeda.ts";
+import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
@@ -125,7 +126,7 @@ describe("Andromeda's lost ships", () => {
     expect(placed(model, first)).toBeUndefined();
     expect(progress.known).not.toContain(first);
     expect(departingLostShip(CONTENT, model.state.flight!)).toMatchObject(sites![first]!);
-    expect(andromedaObjective(context())).toBe(second);
+    expect(andromedaObjective(context())).toBe(ANDROMEDA_REDACT.id);
     const pip = placed(model, ANDROMEDA_PLACES.pip)!;
     expect(apart(pip, stationOf(model))).toBeLessThan(500);
 
@@ -135,7 +136,8 @@ describe("Andromeda's lost ships", () => {
     expect(placed(model, first)).toBeUndefined();
     expect(placed(model, second)).toMatchObject(sites![second]!);
     expect(progressOf(model).requiredSites).toMatchObject(sites!);
-    expect(routeGuardEvidence(model.state.flight!, second).status).toBe("admitted");
+    expect(progressOf(model).redact?.phase).toBe("active");
+    expect(routeGuardEvidence(model.state.flight!, second).status).toBe("unknown");
 
     besideLostShip(model, second);
     model.interact();
@@ -157,7 +159,6 @@ describe("Andromeda's lost ships", () => {
     besideLostShip(model, first);
     model.interact();
     model.choose("continue");
-    besideLostShip(model, second);
     // @ts-expect-error Private: the shield-failure jump.
     model.jumpHome();
     model.startGalaxy(5);
@@ -165,7 +166,6 @@ describe("Andromeda's lost ships", () => {
     expect(progressOf(model).requiredSites).toMatchObject(sites!);
     expect(placed(model, first)).toBeUndefined();
     expect(placed(model, second)).toMatchObject(sites![second]!);
-    expect(routeGuardEvidence(model.state.flight!, second).status).toBe("admitted");
     besideLostShip(model, second);
     expect(model.useTarget).toEqual({ action: "talk", id: second });
   });

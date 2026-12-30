@@ -13,7 +13,7 @@ import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { helpLostShips } from "../testing/andromedaStory.fixture.ts";
+import { besideLostShip, helpLostShips } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -27,7 +27,7 @@ import {
 } from "./andromeda/courierAmbush/index.ts";
 import { andromedaLaneCourier } from "./andromeda/lane/index.ts";
 import { nearestSettlement, worldNearestSettlerStation } from "./andromeda/places/index.ts";
-import { ANDROMEDA_REDACT, andromedaRedactEligible } from "./andromeda/redact.ts";
+import { ANDROMEDA_REDACT } from "./andromeda/redact.ts";
 import {
   andromedaCourierActor,
   andromedaCourierAttempt,
@@ -177,15 +177,6 @@ function repairBeacon(initial: GameModel): GameModel {
   expect(model.contextAction).toBe("deliver");
   expect(model.contextLabel).toBe("Fix beacon");
   expect(model.useView?.label).toBe("Fix beacon");
-  const redactEligible = () =>
-    andromedaRedactEligible({
-      content: CONTENT,
-      flight: model.state.flight!,
-      progress: model.state.progress[5],
-    });
-  expect(redactEligible()).toBe(false);
-  expect(model.state.progress[5].redact).toBeUndefined();
-  expect(model.map?.places.some(({ id }) => id === ANDROMEDA_REDACT.id)).toBe(false);
   model.interact();
   // The repair completes the quest and Pip's handover in the same conversation.
   const repaired = { holodisk: true, questComplete: true, questItem: null, stage: 6 };
@@ -200,9 +191,16 @@ function repairBeacon(initial: GameModel): GameModel {
   expect(model.state.progress[5]).toMatchObject(repaired);
   continuePanel(model, "andromeda:repaired");
   expect(model.state.dialogue).toMatchObject({ context: "andromeda:holodisk", title: "Pip" });
-  expect(redactEligible()).toBe(true);
-  expect(model.state.progress[5].redact?.phase).toBe("active");
-  expect(model.state.progress[5]).toMatchObject(repaired);
+  expect(model.state.progress[5]).toMatchObject({ ...repaired, redact: { phase: "resolved" } });
+  return model;
+}
+
+/** Helps the first lost ship, whose thanks bring the second one's call and Broad Wing. */
+function meetBroadWing(model: GameModel): GameModel {
+  acceptCourierLeg(model);
+  besideLostShip(model, "firstLostShip");
+  model.interact();
+  continuePanel(model, "andromeda:firstLostShip");
   return model;
 }
 
@@ -567,7 +565,6 @@ describe("mounted Andromeda chapter", () => {
     model = repairBeacon(model);
     continuePanel(model, "andromeda:holodisk");
     expect(model.state.progress[5].holodisk).toBe(true);
-    expect(model.state.progress[5].redact?.phase).toBe("active");
     expect(restoreSave(model.save())).not.toBeNull();
     expect(model.state.dialogue?.context).toBe("holodiskMoment");
     readStory(model);
@@ -575,14 +572,14 @@ describe("mounted Andromeda chapter", () => {
     model.returnHome();
     readStory(model);
     expect(model.state.progress[5].resolved).toBe(true);
-    const { explored, redact, ...completed } = structuredClone(model.state.progress[5]);
-    expect(redact?.phase).toBe("away");
+    const { explored, ...completed } = structuredClone(model.state.progress[5]);
+    expect(completed.redact?.phase).toBe("resolved");
     model.startGalaxy(5);
     Object.assign(model.state.flight!.player, { x: 0, y: 500 });
     model.step(0.001, idle);
     visit(model, "pip");
     model.interact();
-    const { explored: revisited, redact: resumed, ...story } = model.state.progress[5];
+    const { explored: revisited, ...story } = model.state.progress[5];
     // The revisit keeps the earlier explored area and adds where Ada then flew.
     const before = exploredArea(1, explored).flown;
     const after = exploredArea(1, revisited).flown;
@@ -592,11 +589,10 @@ describe("mounted Andromeda chapter", () => {
     );
     expect(story).toEqual(completed);
     expect(model.state.dialogue?.context).toBe("activity:courier");
-    expect(resumed).toMatchObject({ phase: "active", site: redact?.site });
   });
 
   it("reveals one relay on hull defeat and retains its marker for a legacy salvage outcome", () => {
-    let model = readHandover(repairBeacon(launch(173)));
+    let model = meetBroadWing(launch(173));
     let flight = model.state.flight!;
     const { id, relayId, relayLabel } = ANDROMEDA_REDACT;
     const active = model.state.progress[5].redact!;
@@ -606,8 +602,7 @@ describe("mounted Andromeda chapter", () => {
     expect(model.map?.places.find((place) => place.id === id)).toMatchObject({
       ...active.site,
       label: "Broad Wing",
-      objective: false,
-      optionalEncounter: true,
+      objective: true,
       travel: false,
     });
     expect(flight.objects.some((object) => object.id === relayId)).toBe(false);
@@ -665,7 +660,6 @@ describe("mounted Andromeda chapter", () => {
     ]);
     const progress = model.state.progress[5];
     expect(progress).toMatchObject({
-      holodisk: true,
       redact: { outcome: "defeated", phase: "resolved" },
     });
     expect(model.bossHud()).toBeNull();

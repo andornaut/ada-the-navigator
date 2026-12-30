@@ -6,6 +6,8 @@ import {
   ANDROMEDA_PLACES,
   type AndromedaLostShip,
 } from "../../../data/andromeda.ts";
+import { BOSS_ESCORTS } from "../../../data/bossEscorts.ts";
+import { ANDROMEDA_REDACT } from "../../../data/capitalBosses.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import type { ChapterContext } from "../../chapterProtocol.ts";
 import {
@@ -13,12 +15,16 @@ import {
   ensureDestination,
   ensureDestinationAt,
   placedDestination,
+  planLostShipRedact,
   planRequiredWorld,
+  questGuardPlacementContext,
   randomPlaceOpen,
   randomPlaceSpaced,
   removeDestination,
   reserveRequiredSites,
+  retireRouteGuard,
 } from "../../flight/index.ts";
+import { dueCaptain } from "../../requiredCaptains.ts";
 import { readRequiredPlan } from "../../requiredEncounterPlans.ts";
 import { routeGuardEvidence } from "../../routeGuardEvidence.ts";
 import type { FlightState, GalaxyProgress } from "../../types.ts";
@@ -36,12 +42,17 @@ export function lostShipDue(
   return progress.stage === 4 && id && progress.requiredSites?.[id] ? id : undefined;
 }
 
-/** Draws both ships' positions for the save, each with room for its required guard. */
+/** Whether Broad Wing still holds the lost ship `id`, which keeps its Talk closed. */
+export const lostShipHeld = (progress: GalaxyProgress, id: string): boolean =>
+  id === "secondLostShip" && dueCaptain(5, progress) !== undefined;
+
+/** Draws both ships' positions for the save, each with room for what holds it. */
 export function drawLostShips(
   { content, flight, progress }: ChapterContext,
   outposts: readonly Vec[],
 ): void {
   const next = randomStream(flight.seed, "andromeda:lost-ships");
+  const escorts = BOSS_ESCORTS.get(ANDROMEDA_REDACT.id)!.initial;
   const places = [
     ...outposts,
     ...[ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip].flatMap(
@@ -55,16 +66,26 @@ export function drawLostShips(
       (point) =>
         randomPlaceSpaced(flight, places, point) &&
         randomPlaceOpen(content, flight, point) &&
-        planRequiredWorld(content, flight, [id], { [id]: point }).status === "planned",
+        (id === "secondLostShip"
+          ? planLostShipRedact(questGuardPlacementContext(content, flight), escorts, point) !== null
+          : planRequiredWorld(content, flight, [id], { [id]: point }).status === "planned"),
     );
     sites[id] = site;
     places.push(site);
   }
 }
 
-/** Brings the ship whose turn it is into the galaxy with its guard. */
+/** Brings the ship whose turn it is into the galaxy, the first with its guard frigate. */
 export function mountLostShip({ content, flight, progress }: ChapterContext): void {
   const id = lostShipDue(progress);
+  if (id === "secondLostShip") {
+    // An earlier save's guard frigate gives way to Broad Wing.
+    if (readRequiredPlan(flight, id) || flight.combat?.routeEncounters.includes(id)) {
+      retireRouteGuard(content, id, flight);
+    }
+    ensureDestinationAt(content, id, progress.requiredSites![id]!, flight);
+    return;
+  }
   if (!id || placedDestination(flight, id)) {
     return;
   }

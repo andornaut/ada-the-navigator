@@ -1,6 +1,6 @@
 import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import type { GameContent, Vec } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { capitalBossActor } from "../model/capitalBossEncounter.ts";
 import { cartwheelApproachWaypoint } from "../model/cartwheel/approach/index.ts";
 import { outlineContact, worldParts } from "../model/convex.ts";
@@ -65,8 +65,8 @@ export function completeCartwheelHubIntroductionFixture(model: GameModel): void 
 }
 
 /** Test support: a point on a ship's hull that no hardpoint covers. */
-function hullImpact(actor: SpaceObject): Vec {
-  const position = ROUTE_POSITION[2];
+function hullImpact(galaxy: GalaxyNumber, actor: SpaceObject): Vec {
+  const position = ROUTE_POSITION[galaxy];
   const enemy = actor.enemy!;
   const parts = enemy.hardpoints.map(({ id }) => enemyPartOutline(position, enemy, id));
   const point = worldParts(enemyHull(enemy, position)!)
@@ -91,7 +91,7 @@ function hullImpact(actor: SpaceObject): Vec {
 /** Test support: a shot that hits a ship's hull on the next step. */
 export function shootHull(flight: FlightState, actor: SpaceObject, damage: number): void {
   flight.shots.push({
-    ...hullImpact(actor),
+    ...hullImpact(flight.galaxy, actor),
     damage,
     enemy: false,
     hitIds: flight.objects.filter((object) => object !== actor).map(({ id }) => id),
@@ -119,7 +119,6 @@ export function beatBossFixture(content: GameContent, id: string, model: GameMod
     flight.objects = flight.objects.filter((object) => object !== escort);
   }
   const loaded = flight.objects.find((object) => object.id === id)!;
-  endArrivalGrace(flight);
   shootHull(flight, loaded, 1000);
   model.step(0.000001, idle);
   if (!model.flightEvents.some((event) => event.type === "enemyDestroyed" && event.id === id)) {
@@ -132,9 +131,11 @@ export function beatBossFixture(content: GameContent, id: string, model: GameMod
   worldSyncFlightRegion(world, content, flight);
 }
 
-/** Test support: beat the Outrigger Carrier (beatBossFixture). */
-export const beatCarrierFixture = (content: GameContent, model: GameModel): void =>
+/** Test support: end Ada's arrival grace and beat the Outrigger Carrier (beatBossFixture). */
+export function beatCarrierFixture(content: GameContent, model: GameModel): void {
+  endArrivalGrace(model.state.flight!);
   beatBossFixture(content, CARTWHEEL_CLAIM.id, model);
+}
 
 /** Test support: dock at the hub if need be and press Quartz's ore button, staying docked. */
 export function giveHubOreFixture(model: GameModel): void {

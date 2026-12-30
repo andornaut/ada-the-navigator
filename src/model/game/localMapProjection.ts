@@ -9,7 +9,7 @@ import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
-import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
+import { ANDROMEDA_REDACT, lostShipDue } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import { oreFieldLabel, oreFieldMinedOut, oreFieldPlace } from "../cartwheel/fields/index.ts";
 import { exploredCurrents } from "../currents.ts";
@@ -100,7 +100,9 @@ export function currentStoryPlace(
   }
   // Sunflower's optional first leg comes before the place its parts go to.
   const carriedTo = sunflowerApproachWaypoint(progress) ?? questItemDestination(f.galaxy, progress);
-  return ["holodisk", context.objectiveId(f.galaxy), carriedTo].includes(id);
+  // Broad Wing is the objective while it holds the lost ship, which stays a story place.
+  const lostShip = f.galaxy === 5 ? lostShipDue(progress) : undefined;
+  return ["holodisk", context.objectiveId(f.galaxy), carriedTo, lostShip].includes(id);
 }
 
 /** An activity's current place while its target is not loaded: the cargo's, or its own. */
@@ -268,14 +270,15 @@ function mapChapterWaypoint(
         : undefined;
   const needle = f.galaxy === 4 ? context.current().capitalBoss : undefined;
   const redact = f.galaxy === 5 ? context.current().redact : undefined;
+  const redactDue = dueCaptain(f.galaxy, context.current())?.id === ANDROMEDA_REDACT.id;
   const otherWaypoint =
     redact?.phase === "active"
       ? {
           ...redact.site,
           id: ANDROMEDA_REDACT.id,
           label: ANDROMEDA_REDACT.ship,
-          objective: false,
-          optionalEncounter: true as const,
+          objective: redactDue,
+          ...(redactDue ? {} : { optionalEncounter: true as const }),
           symbol: "destination" as const,
         }
       : needle?.phase === "active"

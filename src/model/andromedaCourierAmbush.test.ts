@@ -132,6 +132,7 @@ it("reads only the sites bound by Pip's actual owns-up choice and leaves deliver
   const ownsUp = useAndromeda(context, station.id)?.dialogue;
   expect(ownsUp?.context).toBe("andromeda:ownsUp");
   chooseAndromeda(context, ownsUp!, "continue");
+  progress.captainReleased = true;
   for (const id of ANDROMEDA_LOST_SHIPS) {
     chooseAndromeda(context, useAndromeda(context, id)!.dialogue!, "continue");
   }

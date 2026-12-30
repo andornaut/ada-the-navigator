@@ -134,6 +134,7 @@ import {
   clearCourierPatrol,
   courierRendezvous,
   lostShipDue,
+  lostShipHeld,
   positionCourier,
   resolveAndromedaRedact,
   stepCourierRun,
@@ -2033,7 +2034,11 @@ export class GameModel {
       progress.introduced &&
       !progress.resolved &&
       (seen || !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy)))
-        ? [objective, questItemDestination(f.galaxy, progress)]
+        ? [
+            objective,
+            questItemDestination(f.galaxy, progress),
+            ...(f.galaxy === 5 ? [lostShipDue(progress)] : []),
+          ]
         : [];
     const job = this.held?.type === "search" ? undefined : this.jobMapTarget(f)?.id;
     // A chart sale track's station before Ada discovers it (quests.md "Chart sales").
@@ -2832,14 +2837,10 @@ export class GameModel {
     }
     if (result.complete && !this.current.questComplete) {
       this.complete();
-      const flight = this.state.flight;
-      if (flight?.galaxy === 5) {
-        prepareRedact(this.bossPlacement, {
-          content: this.content,
-          flight,
-          progress: this.current,
-        });
-      }
+    }
+    const flight = this.state.flight;
+    if (flight?.galaxy === 5) {
+      prepareRedact(this.bossPlacement, { content: this.content, flight, progress: this.current });
     }
     if (result.dialogue) {
       this.state.dialogue = chapterDialogue(result.dialogue);
@@ -2919,6 +2920,7 @@ export class GameModel {
   private protectedUsePlace(flight: FlightState, id: string): boolean {
     return (
       routeBlocked(id, flight) ||
+      (flight.galaxy === 5 && lostShipHeld(this.current, id)) ||
       (flight.galaxy === 6 &&
         PHANTOM_DESTINATIONS.some((site) => site === id) &&
         !this.current.phantom?.broken.includes(id))
@@ -3188,11 +3190,7 @@ export class GameModel {
 
   private resolveRedact(flight: FlightState, outcome: "defeated" | "salvaged"): void {
     const progress = this.current;
-    const result = resolveAndromedaRedact(
-      { content: this.content, flight, progress },
-      progress.redact,
-      { id: ANDROMEDA_REDACT.id, outcome },
-    );
+    const result = resolveAndromedaRedact(progress.redact, { id: ANDROMEDA_REDACT.id, outcome });
     if (!result) {
       return;
     }
@@ -3203,7 +3201,7 @@ export class GameModel {
       progress.discoveries++;
       this.flightEvents.push(result.discovery);
     }
-    this.talk.authoredCue(result.cue.id, result.cue.line);
+    this.cueCapitalBoss(5);
   }
 
   /** Intercepted entries retain their identity as their disclosed attribution changes. */
@@ -5954,7 +5952,11 @@ export class GameModel {
         }
         continue;
       }
-      if (event.type === "discovered" && !this.current.known.includes(event.id)) {
+      if (
+        event.type === "discovered" &&
+        !this.current.known.includes(event.id) &&
+        !(f.galaxy === 5 && lostShipHeld(this.current, event.id))
+      ) {
         this.current.known.push(event.id);
         this.current.discoveries++;
         const confirmed = discoveryConfirmation(this.current, f, event.id);
@@ -8668,6 +8670,7 @@ export class GameModel {
           reserveAndromedaRelaySite(chapter.flight, this.current.redact.relay);
         }
         chapterRuntime(chapter.flight.galaxy)?.init?.(chapter);
+        prepareRedact(this.bossPlacement, chapter);
         if (chapter.flight.galaxy === 6) {
           this.resolvePhantomSurrender(chapter);
         }

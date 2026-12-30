@@ -32,6 +32,7 @@ import {
   questGuardPlacementContext,
   removeDestination,
 } from "../flight/index.ts";
+import { dueCaptain } from "../requiredCaptains.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
 import { storyPlaceClear } from "../storyPlaces.ts";
 import type { DialogueState, FlightState, GalaxyProgress, UseAction } from "../types.ts";
@@ -53,7 +54,13 @@ import {
   stepCourierAmbush,
 } from "./courierAmbush/index.ts";
 import { guideBeaconSlotAt, storyGuideBeaconSlot } from "./guideBeacons/index.ts";
-import { drawLostShips, lostShipDue, mountLostShip, sendLostShipHome } from "./lostShips/index.ts";
+import {
+  drawLostShips,
+  lostShipDue,
+  lostShipHeld,
+  mountLostShip,
+  sendLostShipHome,
+} from "./lostShips/index.ts";
 import {
   nearestSettlement,
   settlementById,
@@ -95,7 +102,7 @@ export function andromedaObjective(context: ChapterContext): string | null {
     case 3:
       return target?.station ?? null;
     case 4:
-      return lostShipDue(progress) ?? target?.settlement ?? null;
+      return dueCaptain(5, progress)?.id ?? lostShipDue(progress) ?? target?.settlement ?? null;
     case 5:
       return ANDROMEDA_PLACES.beacon;
     default:
@@ -261,7 +268,7 @@ export function andromedaAction(
       worldStationById(flightStationContext(flight), ECONOMY, 5, destination)) ||
     (progress.stage === 3 && destination === target?.station) ||
     (relevant(progress, "parts") && destination === target?.settlement) ||
-    destination === lostShipDue(progress) ||
+    (destination === lostShipDue(progress) && !lostShipHeld(progress, destination)) ||
     (destination === ANDROMEDA_PLACES.pip && relevant(progress, "confession"))
   ) {
     return "talk";
@@ -320,7 +327,7 @@ export function useAndromeda(
     return { dialogue: dialogue(context, "parts") };
   }
   const ship = lostShipDue(progress);
-  if (ship && destination === ship) {
+  if (ship && destination === ship && !lostShipHeld(progress, ship)) {
     return { dialogue: dialogue(context, ship) };
   }
   if (destination === ANDROMEDA_PLACES.beacon && relevant(progress, "repaired")) {

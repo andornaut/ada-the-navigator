@@ -34,6 +34,7 @@ import {
   placeCartwheelClaim,
   placeNeedleCadence,
   placeSunflowerCapitalBoss,
+  planLostShipRedact,
   planRedactEncounter,
   planRequiredWhirlpoolRoutes,
   reserveAndromedaRelaySite,
@@ -106,6 +107,15 @@ function admitPlacementCell(capital: CapitalBossPlacement, flight: FlightState):
   return true;
 }
 
+/** A boss's placement attempts: with its whole opening group, then with fewer escorts, then none. */
+function escortAttempts<Placement>(
+  id: string,
+  place: (escorts: number) => Placement | null,
+): (() => Placement | null)[] {
+  const { initial } = BOSS_ESCORTS.get(id)!;
+  return Array.from({ length: initial + 1 }, (_, lost) => () => place(initial - lost));
+}
+
 /**
  * Brings Cartwheel's carrier back, or places it once Ada knows the hub (stage 3 on). While the quest
  * needs it, it takes the nearest field anywhere when none near the hub fits, then one Ada has seen.
@@ -174,10 +184,13 @@ export function prepareNeedleBoss(capital: CapitalBossPlacement, context: Chapte
   }
 }
 
-/** Brings Andromeda's Redact and its relay back, or reserves them once the run is eligible. */
+/**
+ * Brings Broad Wing and its relay back, or places them: beside the second lost ship while the quest
+ * needs it, with fewer escorts when the group does not fit, else once a finished quest never met it.
+ */
 export function prepareRedact(capital: CapitalBossPlacement, context: ChapterContext): void {
   const { flight, progress } = context;
-  if (!andromedaRedactEligible(context)) {
+  if (flight.galaxy !== 5) {
     return;
   }
   const boss = progress.redact;
@@ -195,15 +208,26 @@ export function prepareRedact(capital: CapitalBossPlacement, context: ChapterCon
     }
     return;
   }
-  if (!admitPlacementCell(capital, flight)) {
+  const due = dueCaptain(5, progress) !== undefined;
+  if (!andromedaRedactEligible(context) || (!due && !admitPlacementCell(capital, flight))) {
     return;
   }
+  const ship = progress.requiredSites?.secondLostShip;
   const stops = [progress.andromeda?.station, progress.andromeda?.settlement].filter(
     (id): id is string => id !== undefined,
   );
   const reservation = reserveAndromedaRedact(
     context,
-    (placement) => planRedactEncounter(placement, stops),
+    (placement) =>
+      placeCaptain(
+        5,
+        progress,
+        due && ship
+          ? escortAttempts(ANDROMEDA_REDACT.id, (escorts) =>
+              planLostShipRedact(placement, escorts, ship),
+            )
+          : [() => planRedactEncounter(placement, stops)],
+      ),
     boss,
   );
   if (reservation) {
@@ -325,14 +349,11 @@ export function prepareSunflowerBoss(
       progress.requiredSites?.[id],
   );
   if (workshop && salvagers) {
-    const { initial } = BOSS_ESCORTS.get(SUNFLOWER_CAPITAL_BOSS.id)!;
     const site = placeCaptain(
       1,
       progress,
-      Array.from(
-        { length: initial + 1 },
-        (_, lost) => () =>
-          placeSunflowerCapitalBoss(capital.content, flight, initial - lost, workshop, salvagers),
+      escortAttempts(SUNFLOWER_CAPITAL_BOSS.id, (escorts) =>
+        placeSunflowerCapitalBoss(capital.content, flight, escorts, workshop, salvagers),
       ),
     );
     if (site) {

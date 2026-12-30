@@ -13,6 +13,7 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
+import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { PROCEDURAL_POIS } from "../../data/proceduralPois.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -50,7 +51,7 @@ import {
   worldDistance,
   worldPoint,
 } from "../world/index.ts";
-import { enterBoss, fittingEscorts } from "./bossEscorts.ts";
+import { enterBoss, fittingEscorts, openingEscorts } from "./bossEscorts.ts";
 import { destinationClear } from "./destinationPlacement.ts";
 import { FLIGHT_START, questGuardPlacementContext } from "./flightShared.ts";
 import {
@@ -290,11 +291,113 @@ export function reserveAndromedaRelaySite(flight: FlightState, point: Vec): void
   }
 }
 
-/** Find a clear pair outside Pip's routes without publishing them or clearing scenery. */
+type RedactSites = { readonly relay: Vec; readonly site: Vec };
+
+/** Whether `actor`, Broad Wing at its site, and its relay stand clear of all that is placed. */
+function redactSitesClear(
+  placement: StationPlacementContext,
+  population: readonly SpaceObject[],
+  actor: SpaceObject,
+  reach: number,
+  relay: Vec,
+): boolean {
+  const { content, flight } = placement;
+  const world = flightWorldContext(flight);
+  return (
+    clearOfExclusionZones(content, actor, flight) &&
+    worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      flight.galaxy,
+      ECONOMY.station.exclusionRadius + reach,
+      actor,
+    ).length === 0 &&
+    settlementsNear(world, ECONOMY, content.tuning.exclusionRadius + reach, actor).length === 0 &&
+    !population.some(
+      (other) => capital(other) && worldDistance(world, other, actor) < enemySpacing(actor, other),
+    ) &&
+    stationFormationClear(placement, [actor]) &&
+    destinationClear(content, flight, relay) &&
+    settlementsNear(world, ECONOMY, content.tuning.storySpacing, relay).length === 0 &&
+    requiredFootprintClear(content, flight, {
+      center: relay,
+      radius: content.tuning.exclusionRadius,
+    }) &&
+    !population.some(
+      (other) => other.hp > 0 && !clearOf(flight, content.tuning.exclusionRadius, relay, other),
+    )
+  );
+}
+
+/** Broad Wing's rings round the lost ship it holds: past the closest that fits, in world units. */
+const LOST_SHIP_RINGS = [0, 300, 600, 1200];
+const LOST_SHIP_SIDES = 16;
+const RELAY_SIDES = 8;
+
+/**
+ * Finds Broad Wing a site beside the lost ship, on the nearest ring with a clear side and out of
+ * Ada's sight, and its relay a site beyond it. At least `escorts` of its opening group fit round it;
+ * with none asked for, a site in Ada's sight will do.
+ */
+export function planLostShipRedact(
+  placement: StationPlacementContext,
+  escorts: number,
+  ship: Vec,
+): RedactSites | null {
+  const { content, flight } = placement;
+  const world = flightWorldContext(flight);
+  const population = stationPopulationObjects(flight);
+  const at = (from: Vec, angle: number, distance: number) => {
+    const point = {
+      x: from.x + Math.cos(angle) * distance,
+      y: from.y + Math.sin(angle) * distance,
+    };
+    canonicalPosition(flight, point);
+    return point;
+  };
+  const place = (point: Vec) => {
+    const actor = spawnEnemy(content, flight, "capital", ANDROMEDA_REDACT.id, point);
+    actor.persistent = true;
+    return actor;
+  };
+  const model = place(ship);
+  const { perception } = enemyEquipmentDefinition(flight.galaxy, model.enemy!);
+  const reach = questGuardFormationReach(placement, [model]);
+  const nearest =
+    content.tuning.exclusionRadius +
+    questGuardFormationReach(placement, [model, ...openingEscorts(content, flight, model)]) +
+    ENEMY_AVOIDANCE.clearance / 2;
+  for (const ring of LOST_SHIP_RINGS) {
+    for (let side = 0; side < LOST_SHIP_SIDES; side++) {
+      const angle = (side * 2 * Math.PI) / LOST_SHIP_SIDES;
+      const site = at(ship, angle, nearest + ring);
+      if (escorts > 0 && worldDistance(world, site, flight.player) < perception) {
+        continue;
+      }
+      const actor = place(site);
+      if (fittingEscorts(content, flight, actor).length < escorts) {
+        continue;
+      }
+      for (let turn = 0; turn < RELAY_SIDES; turn++) {
+        const relay = at(
+          site,
+          angle + (turn * 2 * Math.PI) / RELAY_SIDES,
+          content.tuning.storySpacing,
+        );
+        if (redactSitesClear(placement, population, actor, reach, relay)) {
+          return { relay, site };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Finds a clear pair outside Pip's routes, for a save whose quest is past Broad Wing. */
 export function planRedactEncounter(
   placement: StationPlacementContext,
   otherStops: readonly string[],
-): { readonly site: Vec; readonly relay: Vec } | null {
+): RedactSites | null {
   const { content, flight } = placement;
   const world = flightWorldContext(flight);
   const population = stationPopulationObjects(flight);
@@ -325,41 +428,18 @@ export function planRedactEncounter(
       canonicalPosition(flight, relay);
       Object.assign(actor, site);
       if (
-        routes.some(
+        !routes.some(
           (to) =>
             segmentDistance(
               beacon,
               worldPoint(world, beacon, to),
               worldPoint(world, beacon, site),
             ) <= clearance,
-        ) ||
-        !clearOfExclusionZones(content, actor, flight) ||
-        worldStationsNear(
-          flightStationContext(flight),
-          ECONOMY,
-          flight.galaxy,
-          ECONOMY.station.exclusionRadius + reach,
-          site,
-        ).length > 0 ||
-        settlementsNear(world, ECONOMY, content.tuning.exclusionRadius + reach, site).length > 0 ||
-        population.some(
-          (other) =>
-            capital(other) && worldDistance(world, other, site) < enemySpacing(actor, other),
-        ) ||
-        !stationFormationClear(placement, [actor]) ||
-        !destinationClear(content, flight, relay) ||
-        settlementsNear(world, ECONOMY, content.tuning.storySpacing, relay).length > 0 ||
-        !requiredFootprintClear(content, flight, {
-          center: relay,
-          radius: content.tuning.exclusionRadius,
-        }) ||
-        population.some(
-          (other) => other.hp > 0 && !clearOf(flight, content.tuning.exclusionRadius, relay, other),
-        )
+        ) &&
+        redactSitesClear(placement, population, actor, reach, relay)
       ) {
-        continue;
+        return { relay, site };
       }
-      return { relay, site };
     }
   }
   return null;

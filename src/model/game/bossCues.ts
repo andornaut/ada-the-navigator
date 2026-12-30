@@ -9,7 +9,7 @@ import {
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import type { ConversationLine } from "../../data/conversations.ts";
-import { ANDROMEDA_REDACT_CUES } from "../andromeda/index.ts";
+import { ANDROMEDA_REDACT_CUES, lostShipDue } from "../andromeda/index.ts";
 import { NEEDLE_CADENCE_CUES } from "../needle/runtime/index.ts";
 import type { GalaxyProgress } from "../types.ts";
 
@@ -52,6 +52,10 @@ export function projectBossCue(progress: GalaxyProgress, galaxy: BossCueGalaxy) 
   // No one held a disk that was released without a fight.
   if (boss?.phase === "resolved" && boss.outcome === "released") {
     return undefined;
+  }
+  // Its pilot line has no one to check on once both lost ships are home.
+  if (galaxy === 5 && boss?.phase === "resolved" && !lostShipDue(progress)) {
+    return { ...cues.resolved, lines: cues.resolved.lines.slice(1) };
   }
   const phase = boss?.phase;
   return phase === "active" || phase === "resolved" ? cues[phase] : undefined;

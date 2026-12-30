@@ -108,9 +108,7 @@ it.each(["defeated", "salvaged"] as const)(
       }).places.filter((place) => place.id === relayId);
     expect(andromedaRelayWaypoint(active)).toBeUndefined();
     expect(relayPlaces()).toEqual([]);
-    expect(
-      resolveAndromedaRedact(context, active, { id: "other-capital", outcome }),
-    ).toBeUndefined();
+    expect(resolveAndromedaRedact(active, { id: "other-capital", outcome })).toBeUndefined();
     expect(
       reserveAndromedaRedact(
         context,
@@ -122,21 +120,14 @@ it.each(["defeated", "salvaged"] as const)(
     ).toBeUndefined();
 
     const event = { id, outcome };
-    const resolution = resolveAndromedaRedact(context, active, event)!;
+    const resolution = resolveAndromedaRedact(active, event)!;
     expect(resolution).toEqual({
-      cue: {
-        id: `${id}:resolved`,
-        line: {
-          speaker: "astra",
-          text: "Their flight log points to a hidden relay. I've added it to the map.",
-        },
-      },
       discovery: { id: relayId, type: "discovered" },
       progress: { outcome, phase: "resolved", relay, site },
       relay: { ...relay, id: relayId },
     });
     const retained = JSON.parse(JSON.stringify(resolution.progress)) as typeof resolution.progress;
-    expect(resolveAndromedaRedact(context, retained, event)).toBeUndefined();
+    expect(resolveAndromedaRedact(retained, event)).toBeUndefined();
     expect(andromedaRelayWaypoint(retained)).toEqual(resolution.relay);
 
     const waypoint = resolution.relay;

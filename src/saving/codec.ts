@@ -827,6 +827,16 @@ function claimFlightConsistent(claim: GalaxyProgress["claim"], flight: FlightSta
   return !claim && actor === undefined;
 }
 
+/** Whether the quest has come to Broad Wing: at the second lost ship, or finished. */
+function redactMet({ andromeda, questComplete, stage }: Record<string, unknown>): boolean {
+  return stage === 6
+    ? questComplete === true
+    : (stage === 4 || stage === 5) &&
+        questComplete === false &&
+        isRecord(andromeda) &&
+        Number(andromeda.lostShipsHelped) >= 1;
+}
+
 function validRedactProgress(galaxy: GalaxyNumber, progress: Record<string, unknown>): boolean {
   const boss = progress.redact;
   const known = Array.isArray(progress.known)
@@ -837,8 +847,7 @@ function validRedactProgress(galaxy: GalaxyNumber, progress: Record<string, unkn
   }
   if (
     galaxy !== 5 ||
-    progress.stage !== 6 ||
-    progress.questComplete !== true ||
+    !redactMet(progress) ||
     !isRecord(boss) ||
     !vector(boss.relay) ||
     !vector(boss.site) ||

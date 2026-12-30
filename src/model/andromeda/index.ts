@@ -6,7 +6,7 @@ export {
   positionCourier,
   stepCourierRun,
 } from "./courierRun.ts";
-export { departingLostShip, lostShipDue } from "./lostShips/index.ts";
+export { departingLostShip, lostShipDue, lostShipHeld } from "./lostShips/index.ts";
 export {
   ANDROMEDA_REDACT,
   ANDROMEDA_REDACT_CUES,

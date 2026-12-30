@@ -21,7 +21,7 @@ export function beatHammerFixture(model: GameModel): void {
     model.step(0.000001, idle);
   }
   beatBossFixture(CONTENT, SUNFLOWER_CAPITAL_BOSS.id, model);
-  // The fight ended Ada's arrival grace, without which a guard's escorts refuse the next Talk.
+  // Without arrival grace a guard's escorts refuse the next Talk.
   beginArrivalGrace(CONTENT, model.state.flight!);
 }
 

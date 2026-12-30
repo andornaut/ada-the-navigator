@@ -1,6 +1,10 @@
 // The captains whose boss a quest needs beaten before its holodisk (gameplay/rules.md "Required
 // captains"). A galaxy joins by adding its step here and placing its boss through placeCaptain.
-import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
+import {
+  ANDROMEDA_REDACT,
+  CARTWHEEL_CLAIM,
+  SUNFLOWER_CAPITAL_BOSS,
+} from "../data/capitalBosses.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
@@ -8,7 +12,15 @@ import type { FlightState, GalaxyProgress } from "./types.ts";
 /** What a captain's step reads; `captainReleased` opens it when no formation fits anywhere. */
 export type CaptainProgress = Pick<
   GalaxyProgress,
-  "capitalBoss" | "captainReleased" | "claim" | "holodisk" | "questComplete" | "stage"
+  | "andromeda"
+  | "capitalBoss"
+  | "captainReleased"
+  | "claim"
+  | "holodisk"
+  | "questComplete"
+  | "redact"
+  | "requiredSites"
+  | "stage"
 >;
 
 interface CaptainStep {
@@ -43,6 +55,16 @@ const STEPS: Readonly<Partial<Record<GalaxyNumber, CaptainStep>>> = {
     id: CARTWHEEL_CLAIM.id,
     passed: ({ stage }) => stage >= 5,
     ship: CARTWHEEL_CLAIM.ship,
+  },
+  // From the second lost ship's call until its pilot flies home.
+  5: {
+    begun: ({ andromeda, stage }) => stage >= 4 && andromeda?.lostShipsHelped !== 0,
+    boss: ({ redact }) => redact,
+    id: ANDROMEDA_REDACT.id,
+    passed: ({ andromeda, requiredSites, stage }) =>
+      stage > 4 || andromeda?.lostShipsHelped !== 1 || !requiredSites?.secondLostShip,
+    sentence: ANDROMEDA_REDACT.ship,
+    ship: ANDROMEDA_REDACT.ship,
   },
 };
 

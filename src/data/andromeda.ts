@@ -322,7 +322,7 @@ export type AndromedaLostShip = (typeof ANDROMEDA_LOST_SHIPS)[number];
 export const ANDROMEDA_SEARCH_LINES = {
   firstLostShip: {
     speaker: "astra",
-    text: "I hear the other ship! I've marked it on the map.",
+    text: "I hear the other ship! I've marked it on the map. Something big is out there with it.",
   },
   ownsUp: {
     speaker: "astra",

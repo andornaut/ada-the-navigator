@@ -50,8 +50,9 @@ function confession(context: ChapterContext): string {
   return station.id;
 }
 
-/** Pip owns up at `station`, then Ada helps both lost ships. */
+/** Pip owns up at `station`, then Ada helps both lost ships in a galaxy with no Broad Wing. */
 function ownUpAndSearch(context: ChapterContext, station: string): void {
+  context.progress.captainReleased = true;
   for (const place of [station, ...ANDROMEDA_LOST_SHIPS]) {
     finish(context, useAndromeda(context, place));
   }
