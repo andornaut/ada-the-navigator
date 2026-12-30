@@ -1355,9 +1355,9 @@ export class GameScene extends Scene {
     const tip = this.project(nosePoint(flight.facing, flight.player));
     const launch = (shapes: readonly EffectShape[], angle?: number) =>
       angle !== undefined && launched(effectBox(shapes)) ? clipBehind(tip, angle, shapes) : shapes;
-    const drawOwn = (drawn: readonly EffectShape[], angle?: number) => {
+    const drawOwn = (drawn: readonly EffectShape[], angle?: number, edged = true) => {
       const shapes = launch(drawn, angle);
-      const edges = shotEdge ? inkEdges(LIGHT_FIELD.ink, shotEdge, shapes) : [];
+      const edges = edged && shotEdge ? inkEdges(LIGHT_FIELD.ink, shotEdge, shapes) : [];
       const ink = launched(effectBox([...edges, ...shapes])) ? this.launchInk : this.overlay;
       drawEffect(this, shapes, edges, ink);
     };
@@ -1392,9 +1392,9 @@ export class GameScene extends Scene {
         }
       } else if (shot.projectile === "dot") {
         if (shot.enemy && art) {
-          draw(enemyPellet(art, point, shot.velocity, alpha));
+          draw(enemyPellet(art, point, shot.id, alpha));
         } else {
-          drawOwn(pellet(point, alpha));
+          drawOwn(pellet(point, shot.id, alpha), undefined, false);
         }
       } else if (shot.projectile !== "missile" && shot.fan) {
         const { count, origin } = shot.fan;

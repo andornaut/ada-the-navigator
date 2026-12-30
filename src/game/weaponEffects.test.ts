@@ -108,18 +108,29 @@ describe("bolt, pellet and fan", () => {
     expect(laserBolt(origin, 0, 0.4).every(({ alpha }) => alpha === 0.4)).toBe(true);
   });
 
-  it("lights the pellet with a small cream disc up and left of its centre", () => {
-    const [body, light] = pellet({ x: 10, y: 10 });
-    expect(body).toEqual({
-      alpha: 1,
-      at: { x: 10, y: 10 },
-      colour: EFFECT_COLOURS.amber,
-      kind: "disc",
-      radius: 1.7,
-    });
-    expect(light).toMatchObject({ colour: EFFECT_COLOURS.cream, radius: 0.7 });
-    expect(light!.at.x).toBeCloseTo(9.55, 9);
-    expect(light!.at.y).toBeCloseTo(9.55, 9);
+  it("draws a pellet as one of eight solid stones that shrinks as it fades", () => {
+    const origin = { x: 0, y: 0 };
+    const reach = ({ points }: PolygonShape) =>
+      Math.max(...points.map(({ x, y }) => Math.hypot(x, y)));
+    const [glow, stone, face] = pellet(origin, "shot:3") as [
+      PolygonShape,
+      PolygonShape,
+      PolygonShape,
+    ];
+    expect([glow, stone, face].map(({ colour }) => colour)).toEqual([0xb5884f, 0x5b4230, 0xa07a52]);
+    expect(reach(glow)).toBeCloseTo(reach(stone) + 1, 2);
+    expect(reach(face)).toBeLessThan(reach(stone));
+    expect(pellet(origin, "shot:3")).toEqual([glow, stone, face]);
+    const looks = Array.from({ length: 10 }, (_, id) =>
+      JSON.stringify(pellet(origin, `shot:${id}`)),
+    );
+    expect(new Set(looks).size).toBe(8);
+    const faded = pellet(origin, "shot:3", 0.3);
+    expect(faded.every(({ alpha }) => alpha === 1)).toBe(true);
+    expect(reach(faded[1]!) / reach(stone)).toBeCloseTo(0.58, 9);
+    const moved = pellet({ x: 10, y: 20 }, "shot:3")[1]!.points[0]!;
+    expect(moved.x - stone.points[0]!.x).toBeCloseTo(10, 9);
+    expect(moved.y - stone.points[0]!.y).toBeCloseTo(20, 9);
   });
 
   it("draws a close fan as one amber band through its heads over a cream band", () => {

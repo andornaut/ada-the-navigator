@@ -54,6 +54,7 @@ const inputs = [
   "package.json",
   "public/art/galaxies.json",
   "public/art/space-palette.json",
+  "src/art/pebbles.ts",
   "src/data/capitalBosses.ts",
   "src/data/capitalCaptains.ts",
   "src/data/enemyDimensions.ts",

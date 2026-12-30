@@ -9,6 +9,7 @@ import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
+import type { Pebble } from "./pebbles.ts";
 import {
   type BeamBands,
   type EdgedShapes,
@@ -23,6 +24,8 @@ import {
   impactEffect,
   type LineShape,
   missileFlame,
+  type PebbleColours,
+  pellet,
   type PolygonShape,
   type RippleArt,
   screenAngle,
@@ -41,7 +44,17 @@ const NONE: EnemyEffect = { edged: [], shapes: [] };
 
 type Colours = Readonly<
   Record<
-    "coralSide" | "ink" | "lance" | "lancePale" | "obstacle" | "plate" | "weapon" | "white",
+    | "coralSide"
+    | "ink"
+    | "lance"
+    | "lancePale"
+    | "obstacle"
+    | "plate"
+    | "stone"
+    | "stoneFace"
+    | "stoneGlow"
+    | "weapon"
+    | "white",
     number
   >
 >;
@@ -123,8 +136,8 @@ export interface EnemyWeaponsArt {
     readonly chevron: Points;
     readonly missFade: number;
   };
-  /** The enemy Scattershot pellet: a diamond over its core. */
-  readonly pellet: Dart;
+  /** The enemy Scattershot pellet: its stones and their colours. */
+  readonly pellet: { readonly colours: PebbleColours; readonly stones: readonly Pebble[] };
   readonly ringBurst: {
     readonly dart: Dart & { readonly tail: { readonly colour: number; readonly points: Points } };
     /** The emission ring: alpha held to each step's end in ms. */
@@ -211,6 +224,9 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
       "lancePale",
       "obstacle",
       "plate",
+      "stone",
+      "stoneFace",
+      "stoneGlow",
       "weapon",
       "white",
     ] as const;
@@ -340,7 +356,18 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
         heavy: text(value, "missiles.heavy"),
         rapid: text(value, "missiles.rapid"),
       },
-      pellet: dart(at(value, "pellet")),
+      pellet: {
+        colours: {
+          face: colour(value, "pellet.colours.face"),
+          glow: colour(value, "pellet.colours.glow"),
+          stone: colour(value, "pellet.colours.stone"),
+        },
+        stones: list(value, "pellet.stones", (stone) => ({
+          face: points(stone, "face"),
+          glow: points(stone, "glow"),
+          stone: points(stone, "stone"),
+        })),
+      },
       phaser: {
         ...beam("phaser"),
         aimMs: num(phaser, "aimMs"),
@@ -513,20 +540,9 @@ export function enemyBolt(art: EnemyWeaponsArt, head: Vec, velocity: Vec, alpha 
   };
 }
 
-/** An enemy Scattershot pellet: a diamond over its core, turned to its heading; both edged. */
-export function enemyPellet(
-  art: EnemyWeaponsArt,
-  head: Vec,
-  velocity: Vec,
-  alpha = 1,
-): EnemyEffect {
-  const { inner, innerColour, outer, outerColour } = art.pellet;
-  const angle = screenAngle(velocity);
-  const shapes = [
-    turned(head, angle, outerColour, outer, alpha),
-    turned(head, angle, innerColour, inner, alpha),
-  ];
-  return { edged: shapes, shapes };
+/** An enemy Scattershot pellet: Ada's {@link pellet} with sharper stones, and no field edge. */
+export function enemyPellet(art: EnemyWeaponsArt, at: Vec, id: string, fade = 1): EnemyEffect {
+  return { edged: [], shapes: pellet(at, id, fade, art.pellet.stones, art.pellet.colours) };
 }
 
 /**

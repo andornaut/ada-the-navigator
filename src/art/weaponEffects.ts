@@ -6,6 +6,7 @@ import type { Vec } from "../data/types.ts";
 import { BEAM, missileOfBlast } from "../data/weaponCatalog.ts";
 import { fromScreen, headingIndex, toScreen } from "../lib/index.ts";
 import type { WeaponImpact } from "../model/index.ts";
+import { type Pebble, pebble, pebbleOf, pebbleSize } from "./pebbles.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Conventions") as screen-space shapes in
 // logical px, for the scene to fill and stroke: solid shapes in opaque flat tones, tapers made by
@@ -372,18 +373,42 @@ export function fanVolley(
   );
 }
 
-/** The Scattershot pellet: an amber disc lit by a cream disc 0.45 px up and left of its centre. */
-export function pellet(at: Vec, alpha = 1): DiscShape[] {
-  return [
-    { alpha, at, colour: EFFECT_COLOURS.amber, kind: "disc", radius: 1.7 },
-    {
-      alpha,
-      at: { x: at.x - 0.45, y: at.y - 0.45 },
-      colour: EFFECT_COLOURS.cream,
-      kind: "disc",
-      radius: 0.7,
-    },
-  ];
+/** Ada's pebbles: rounded stones, each corner a share of the radius, at two turns. */
+const PEBBLES = [15, 190].flatMap((turn) =>
+  [
+    [1, 0.86, 1.05, 0.92, 0.8, 1.02, 0.9],
+    [0.9, 1.08, 0.84, 0.95, 1.05, 0.82, 0.98],
+    [1.06, 0.88, 0.9, 1.04, 0.85, 1, 0.86],
+    [0.84, 1, 1.06, 0.82, 1.02, 0.94, 0.9],
+  ].map((corners, index) => pebble(corners, turn + 70 * index)),
+);
+const ADA_PEBBLE: PebbleColours = { face: 0xa07a52, glow: 0xb5884f, stone: 0x5b4230 };
+
+export interface PebbleColours {
+  readonly face: number;
+  readonly glow: number;
+  readonly stone: number;
+}
+
+/**
+ * The Scattershot pellet of shot `id` (art/weapons.md "Pebbles"): one of the stones over its solid
+ * glow, always opaque. It shrinks as the shot's `fade` falls.
+ */
+export function pellet(
+  at: Vec,
+  id: string,
+  fade = 1,
+  stones: readonly Pebble[] = PEBBLES,
+  colours: PebbleColours = ADA_PEBBLE,
+): PolygonShape[] {
+  const shape = pebbleOf(stones, id);
+  const size = pebbleSize(fade);
+  return (["glow", "stone", "face"] as const).map((part) => ({
+    alpha: 1,
+    colour: colours[part],
+    kind: "polygon",
+    points: shape[part].map(([x, y]) => ({ x: at.x + x * size, y: at.y + y * size })),
+  }));
 }
 
 // ---------------------------------------------------------------------------------------------

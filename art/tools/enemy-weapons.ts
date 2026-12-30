@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { contrast } from "@andornaut/art-kit/build/colour";
 import { format, resolveConfig } from "prettier";
 
+import { pebble } from "../../src/art/pebbles.ts";
 import { linkData } from "./manifest.ts";
 import { json, projectAt } from "./projection.ts";
 import { DISPLAY_SCALE, type Mesh, meshScale } from "./solid.ts";
@@ -34,6 +35,9 @@ const COLOURS = {
   obstacle: space.colors.obstacle!,
   weapon: space.colors.weapon!,
   coralSide: "#A8654F",
+  stone: "#5E2A38",
+  stoneFace: "#A35A58",
+  stoneGlow: "#BC6E5C",
   plate: "#E6A890",
   // The Charged Lance: the palette's threat red and its pale tone.
   lance: space.colors.threat!,
@@ -108,12 +112,18 @@ const FAN = {
   },
 } as const;
 
-// The enemy Scattershot pellet: a coral diamond with a white core, turned to its heading.
+// The enemy Scattershot pellet: Ada's pebbles (art/weapons.md, Pebbles) with sharper corners, in
+// dark red over a dull coral glow, each at two turns.
 const PELLET = {
-  outer: [point(2.4, 0), point(0, -1.9), point(-2.4, 0), point(0, 1.9)],
-  outerColour: "obstacle",
-  inner: [point(1.2, 0), point(0.2, -0.8), point(-0.8, 0), point(0.2, 0.8)],
-  innerColour: "white",
+  colours: { glow: "stoneGlow", stone: "stone", face: "stoneFace" },
+  stones: [15, 190].flatMap((turn) =>
+    [
+      [1.25, 0.72, 1.1, 0.75, 1.15],
+      [1, 1.2, 0.7, 1.15, 0.78],
+      [1.2, 0.8, 0.95, 1.22, 0.7],
+      [0.78, 1.18, 0.82, 1.05, 1.2],
+    ].map((corners, index) => pebble(corners, turn + 70 * index)),
+  ),
 } as const;
 
 // The enemy missiles: the weapon-solids frames of these projectiles over a coral flame with a

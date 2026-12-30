@@ -52,6 +52,9 @@ describe("enemy weapons art", () => {
       lancePale: LANCE_PALE,
       obstacle: CORAL,
       plate: PLATE,
+      stone: 0x5e2a38,
+      stoneFace: 0xa35a58,
+      stoneGlow: 0xbc6e5c,
       weapon: 0xf0bd68,
       white: WHITE,
     });
@@ -362,13 +365,13 @@ describe("enemy shots", () => {
     expect(Math.max(...body.points.map(({ y }) => y))).toBeCloseTo(1.785, 9);
   });
 
-  it("draws the pellet as a coral diamond over a white core, both edged", () => {
-    const pellet = enemyPellet(art, { x: 0, y: 0 }, right);
-    const [diamond, core] = pellet.shapes as [PolygonShape, PolygonShape];
-    expect([diamond, core].map(({ colour }) => colour)).toEqual([CORAL, WHITE]);
-    expect(pellet.edged).toEqual(pellet.shapes);
-    expect(Math.max(...xs(diamond))).toBeCloseTo(2.4, 9);
-    expect(Math.max(...diamond.points.map(({ y }) => y))).toBeCloseTo(1.9, 9);
+  it("draws the pellet as a dark red stone over a dull coral glow, with no field edge", () => {
+    const pellet = enemyPellet(art, { x: 0, y: 0 }, "shot:1", 0.6);
+    expect(art.pellet.stones).toHaveLength(8);
+    expect(pellet.edged).toEqual([]);
+    const shapes = pellet.shapes as PolygonShape[];
+    expect(shapes.map(({ colour }) => colour)).toEqual([0xbc6e5c, 0x5e2a38, 0xa35a58]);
+    expect(shapes.every(({ alpha }) => alpha === 1)).toBe(true);
   });
 
   it("draws a close fan as a coral band notched 1.8 px at its middle head over a white band", () => {

@@ -36,8 +36,8 @@ effects' strokes and timings do not change by level.
   discs.
 - Held fade: a fade whose linear value `x` runs from 1 to 0 draws at alpha 1
   while `x` is over 0.6, 0.6 while it is over 0.3, then 0.3. Every linear fade,
-  Ada's and the enemies', uses it: beams, ripples, contact rings, the mine
-  fizzle and the Scattershot range fade.
+  Ada's and the enemies', uses it: beams, ripples, contact rings and the mine
+  fizzle. A Scattershot pellet takes it as its [size](#pebbles).
 - Colours: amber `#f0bd68` (space palette `weapon`), cream `#ead4aa`, white
   `#ffffff`, ink `#181425`.
 - Every player shot, bolt, missile and beam starts at the same origin, the
@@ -85,9 +85,7 @@ missile does not suppress the wreck's own flash.
   head. Slug `(0, 0) (-1.86, -1.785) (-9.66, -1.785) (-10.7, 0) (-9.66, 1.785)
 (-1.86, 1.785)`; core `(-1.04, 0) (-2.28, -0.945) (-5.99, -0.945)
 (-5.99, 0.945) (-2.28, 0.945)`.
-- Scattershot pellet: an amber disc of radius 1.7 with a cream disc of radius
-  0.7 centred 0.45 px up and left of it. Past its fade point it fades by the
-  [held fade](#conventions).
+- Scattershot pellet: a rounded [pebble](#pebbles).
 - Multi-Laser: 3, 5, 7, 9 and 11 bolts at levels 1 to 5, across 16 degrees at
   `-8 + 16 i / (n - 1)` degrees. Offsets apply in the projected aim plane, then
   each bolt's screen direction unprojects to its world velocity, so screen
@@ -113,6 +111,27 @@ the outer heads' screen distances differ by up to 23 percent and a sector of one
 radius cannot match them. With Ada at rest, the band gives way to far slugs once
 the farthest head is 34 to 40 px from the nose with 3 bolts and 66 to 80 px with
 5, by heading.
+
+## Pebbles
+
+A Scattershot pellet is a small dark stone over a dull solid glow, always opaque.
+Both sides' stones come from `pebble` in [`pebbles.ts`](../src/art/pebbles.ts), from
+each corner's share of the radius.
+
+| Part  | Size                                                      | Ada's     | Enemy's   |
+| ----- | --------------------------------------------------------- | --------- | --------- |
+| Glow  | The stone grown by 1 px                                   | `#B5884F` | `#BC6E5C` |
+| Stone | Radius 2.3, 1.12 times as wide and 0.92 times as tall     | `#5B4230` | `#5E2A38` |
+| Face  | 0.62 of the stone, 0.4 px left and 0.5 px up: the lit top | `#A07A52` | `#A35A58` |
+
+- Ada's stones are rounded, with seven corners. An enemy's are sharp, with five.
+- Each side has eight stones, four outlines at two turns. A pellet keeps the one its
+  shot id picks and does not turn to its heading.
+- The glow stays duller than the other shots, so the pellet reads as a stone.
+- Pebbles take no field edge: the dark stone carries the contrast on a light field
+  and the glow on Phantom's.
+- Past its fade point a pebble shrinks instead of turning see-through, to 0.4 plus
+  0.6 times the [held fade](#conventions)'s alpha.
 
 ## Missiles
 
@@ -242,7 +261,8 @@ four-point burst has its notches at 0.3 of its point radius, as the
 
 ## Enemy shots
 
-Every enemy shot but the red [charged lance](#charged-lance) is coral, the
+Every enemy shot but the red [charged lance](#charged-lance) and the dark red
+[pebbles](#pebbles) is coral, the
 palette's `obstacle`, in every galaxy, so an enemy's shot never takes its fleet family's colour. The shapes and colours are
 in [enemy-weapons.json](../public/art/enemy-weapons.json); the
 [enemy-only conventions](#enemy-only-conventions) apply, and each shape turns
@@ -262,10 +282,8 @@ to its projected heading as Ada's shots do.
   stays on the heads. Far, each bolt is a coral dart
   `(0, 0) (-1.8, -1.105) (-6, 0) (-1.8, 1.105)`. Every part takes the field
   edge.
-- Scattershot pellet (`pellet`): a coral diamond
-  `(2.4, 0) (0, -1.9) (-2.4, 0) (0, 1.9)` with a white core
-  `(1.2, 0) (0.2, -0.8) (-0.8, 0) (0.2, 0.8)`, turned to its heading. Both take
-  the field edge. Past its fade point it fades by the held fade.
+- Scattershot pellet (`pellet`): a sharp, dark red [pebble](#pebbles), with its
+  colours and `stones` as data.
 - Missiles (`missiles`): the enemy Rapid and Heavy frames (`enemyRapidMissile`,
   `enemyHeavyMissile`) over a coral flame with a `plate` inner wedge, in
   [Ada's missiles'](#missiles) geometry, flicker and keyline.
