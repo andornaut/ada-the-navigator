@@ -33,11 +33,7 @@ import {
   oreFieldHasRock,
   oreFieldMinedOut,
 } from "../model/cartwheel/fields/index.ts";
-import {
-  type FlightState,
-  type OreField,
-  type SpaceObject,
-} from "../model/index.ts";
+import type { FlightState, OreField, SpaceObject } from "../model/index.ts";
 import { flightWorldContext, worldCoordinate, worldDistance } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture, rockTexture } from "./sceneAssets.ts";

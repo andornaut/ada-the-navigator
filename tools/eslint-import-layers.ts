@@ -50,6 +50,7 @@ const ENCAPSULATED_AREAS = [
   "src/model/cartwheel/approach/",
   "src/model/cartwheel/claim/",
   "src/model/cartwheel/mining/",
+  "src/model/cartwheel/fields/",
   "src/model/cartwheel/patrol/",
   "src/model/cartwheel/sites/",
   "src/model/conversations/flight/",
