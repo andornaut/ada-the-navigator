@@ -15,8 +15,8 @@ export const MEMORY_GLOW = {
   /** Reduced motion, ms: the purple covers and clears in place, with no white. */
   reducedClear: 500,
   reducedCover: 500,
-  /** The largest screen shake, CSS px. */
-  shake: 7,
+  /** The largest screen shake, as a percentage of the view. */
+  shake: 0.9,
   /** The burst's second stage, ms: the purple turns white. */
   white: 450,
 } as const;

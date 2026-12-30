@@ -88,8 +88,8 @@ export function createMemoryCelebration(options: MemoryCelebrationOptions): Memo
     const sway = reduced ? 0 : drawn.sway;
     const shake = MEMORY_GLOW.shake * sway ** 2;
     const x = shake * Math.sin(seconds * 41) * Math.cos(seconds * 7);
-    const y = shake * 0.7 * Math.sin(seconds * 37 + 1);
-    pages.style.transform = sway ? `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)` : "";
+    const y = shake * Math.sin(seconds * 37 + 1);
+    pages.style.transform = sway ? `translate(${x.toFixed(3)}%,${y.toFixed(3)}%)` : "";
     bend(MEMORY_GLOW.bend * sway * Math.sin(seconds * 3.4));
   };
   const step = (now: number): void => {

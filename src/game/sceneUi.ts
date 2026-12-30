@@ -888,7 +888,7 @@ export function buildScene(scene: UiContext): void {
     },
     onBurst: () => {
       scene.feedbackSound.playCue("upgrade");
-      scene.requestFrame();
+      scene.requestFrame?.();
     },
     onChoose: (index) => apply(() => scene.model.storyChoose(index)),
     onNext: () => apply(() => scene.model.storyNext()),
