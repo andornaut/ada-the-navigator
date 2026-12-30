@@ -4436,6 +4436,10 @@ export class GameModel {
     });
     if (this.greeting) {
       greetings[id] = docked + 1;
+      if (this.greeting.keeper === "archie") {
+        const progress = this.state.progress[galaxy];
+        progress.archieGreetings = (progress.archieGreetings ?? 0) + 1;
+      }
       if (this.state.flight) {
         this.state.flight.stationWelcome = { lines: this.greeting.lines, station: id };
       }

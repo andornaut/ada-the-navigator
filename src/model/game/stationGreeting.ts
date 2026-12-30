@@ -92,8 +92,9 @@ function welcomeLines(
   services: WelcomeOptions["services"],
 ): readonly string[] {
   if (keeper.key === "archie") {
-    // Archie says only his own lines, with the visit's news after the first.
-    const own = greetingLines(keeper.greetings, docked);
+    // Archie introduces himself once a save, then says his later lines in turn across Phantom's
+    // stations; the visit's news follows his first line.
+    const own = greetingLines(keeper.greetings, state.progress[galaxy].archieGreetings ?? 0);
     return [...own.slice(0, 1), ...[...news, ...own.slice(1)].slice(0, 2)];
   }
   const copy = STATION_KEEPER_COPY;

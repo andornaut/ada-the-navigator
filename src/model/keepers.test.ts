@@ -6,6 +6,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { KEEPERS, PHANTOM_KEEPER_GREETINGS, SETTLER_GREETING } from "../data/keepers.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects, projectsWelcomeKey } from "../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -415,23 +416,126 @@ describe("a keeper's greeting at the station card", () => {
     expect(relaunch(CONTENT, older).dockWelcome()).toEqual(welcome);
   });
 
-  it("names Admiral Archie after the aftermath and says only his lines, with any news", () => {
-    const { model, station } = beside(6);
-    const progress = model.state.progress[6];
-    Object.assign(progress, { holodisk: true, questComplete: true });
-    progress.phantom = { ...progress.phantom!, aftermathComplete: true };
+  describe("Admiral Archie after the aftermath", () => {
     const { first, later } = PHANTOM_KEEPER_GREETINGS;
-    const lines = (docked: number, news: readonly string[] = []) =>
-      resolveStationGreeting(model.state, 6, station.id, docked, { news, services: null })!.lines;
-    expect(lines(0)).toEqual(first);
-    expect(lines(0, ["News."])).toEqual([first[0], "News.", first[1]]);
-    expect([1, 2, 3].map((docked) => lines(docked))).toEqual(later.map((line) => [line]));
-    expect(lines(2, ["News."])).toEqual([later[1], "News."]);
-    model.interact();
-    expect(model.state.docked).toBe(station.id);
-    expect(model.stationGreeting?.displayName).toBe("Admiral Archie");
-    expect(model.dockWelcome()).toMatchObject({ displayName: "Admiral Archie", keeper: "archie" });
-    expect(model.dockWelcome()!.line.startsWith(first[0])).toBe(true);
+    const introduction = first.join(" ");
+    /** Phantom's aftermath done, beside its nearest station, and its next nearest. */
+    function afterAftermath() {
+      const { model, station } = beside(6);
+      const progress = model.state.progress[6];
+      const complete = (): void => {
+        Object.assign(progress, { holodisk: true, questComplete: true });
+        progress.phantom = {
+          aftermathComplete: true,
+          broken: [...PHANTOM_DESTINATIONS],
+          flagshipKnown: true,
+          freed: [...PHANTOM_DESTINATIONS],
+        };
+      };
+      const other = nearest(6, 2, model.state.flight!)[1]!;
+      return { complete, model, other, station };
+    }
+    /** Docks at a station, undocking first, and returns the joined welcome. */
+    function dockAt(model: GameModel, { id, x, y }: { id: string; x: number; y: number }): string {
+      model.undock();
+      const flight = model.state.flight!;
+      flight.objects = [];
+      ensureStation(CONTENT, id, flight);
+      const { stations } = model.state.progress[6];
+      if (!stations.includes(id)) {
+        stations.push(id);
+      }
+      flight.player = { x, y };
+      flight.dangerFor = 0;
+      model.state.dialogue = null;
+      model.interact();
+      expect(model.state.docked).toBe(id);
+      return model.dockWelcome()!.line;
+    }
+
+    it("introduces him by name at an unvisited station, then says his later lines in turn", () => {
+      const { complete, model, other, station } = afterAftermath();
+      complete();
+      expect(dockAt(model, station)).toBe(introduction);
+      expect(model.stationGreeting).toMatchObject({
+        displayName: "Admiral Archie",
+        keeper: "archie",
+      });
+      expect(model.dockWelcome()!.displayName).toBe("Admiral Archie");
+      expect([other, other, station, other].map((site) => dockAt(model, site))).toEqual([
+        ...later,
+        later[0],
+      ]);
+    });
+
+    it("introduces him at a station Ada docked at before the aftermath", () => {
+      const { complete, model, station } = afterAftermath();
+      expect(dockAt(model, station)).toMatch(/^Come on in\./u);
+      expect(model.state.progress[6].archieGreetings).toBeUndefined();
+      complete();
+      expect(dockAt(model, station)).toBe(introduction);
+      expect(dockAt(model, station)).toBe(later[0]);
+    });
+
+    it("keeps the introduction through Continue, before and during it", () => {
+      const { complete, model, other, station } = afterAftermath();
+      complete();
+      const before = relaunch(CONTENT, model.save());
+      expect(dockAt(before, station)).toBe(introduction);
+      before.advanceGreeting();
+      const during = relaunch(CONTENT, before.save());
+      expect(during.state.docked).toBe(station.id);
+      expect(during.stationGreeting).toMatchObject({ count: 3, index: 0, line: first[0] });
+      expect(during.dockWelcome()!.line).toBe(introduction);
+      expect(during.state.progress[6].archieGreetings).toBe(1);
+      expect(dockAt(relaunch(CONTENT, during.save()), other)).toBe(later[0]);
+    });
+
+    it("introduces him once in an older save past the aftermath, which keeps its progress", () => {
+      const { complete, model, station } = afterAftermath();
+      complete();
+      dockAt(model, station);
+      dockAt(model, station);
+      model.undock();
+      const older = model.saveDocument();
+      delete older.progress[6].archieGreetings;
+      const loaded = relaunch(CONTENT, JSON.stringify(older));
+      expect(loaded.state.progress).toEqual(older.progress);
+      expect(dockAt(loaded, station)).toBe(introduction);
+      expect(dockAt(loaded, station)).toBe(later[0]);
+    });
+
+    it("puts any news after his first line", () => {
+      const { complete, model, station } = afterAftermath();
+      complete();
+      const lines = () =>
+        resolveStationGreeting(model.state, 6, station.id, 0, { news: ["News."], services: null })!
+          .lines;
+      expect(lines()).toEqual([first[0], "News.", first[1]]);
+      model.state.progress[6].archieGreetings = 2;
+      expect(lines()).toEqual([later[1], "News."]);
+    });
+
+    it("counts his greetings in Phantom alone", () => {
+      const { model } = beside();
+      dockAndRead(model);
+      const save = model.saveDocument();
+      expect(save.progress[1].archieGreetings).toBeUndefined();
+      const withCount = (galaxy: GalaxyNumber, archieGreetings: unknown) =>
+        restoreSave({
+          ...save,
+          progress: { ...save.progress, [galaxy]: { ...save.progress[galaxy], archieGreetings } },
+        });
+      expect(withCount(6, 1)).not.toBeNull();
+      for (const [galaxy, count] of [
+        [1, 1],
+        [6, 0],
+        [6, 1.5],
+        [6, "1"],
+      ] as const) {
+        expect(withCount(galaxy, count)).toBeNull();
+      }
+    });
   });
 
   it.each([1, 2, 5] as const)(

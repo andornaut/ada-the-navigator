@@ -389,6 +389,8 @@ export interface GalaxyProgress {
   /** At least one repeatable activity completed here, for this galaxy's quest ally, if it has one. */
   activityCompleted?: boolean;
   /** The last station job completed in this galaxy. Missing legacy history stays unknown. */
+  /** Phantom only: dockings Admiral Archie has greeted; absent until his introduction. */
+  archieGreetings?: number;
   lastCompletedStationJob?: JobType;
   stage: number;
   introduced: boolean;

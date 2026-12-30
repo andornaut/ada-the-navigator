@@ -1682,6 +1682,8 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !donations(id as GalaxyNumber, p.donated) ||
     !greetingCounts(layout, id as GalaxyNumber, p.greetings) ||
     (p.talks !== undefined && !stationTalks(layout, id as GalaxyNumber, p.talks)) ||
+    (p.archieGreetings !== undefined &&
+      (id !== 6 || !Number.isSafeInteger(p.archieGreetings) || Number(p.archieGreetings) < 1)) ||
     (p.lastCompletedStationJob !== undefined &&
       !STATION_JOB_TYPES.includes(
         p.lastCompletedStationJob as (typeof STATION_JOB_TYPES)[number],
