@@ -143,7 +143,7 @@ through skilled play. Normal map travel stays available under its own rules.
 | Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                                                              |
 | Needle    | Keep practice at two rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake.            |
 | Andromeda | After Pip owns up, send Ada across the galaxy to two lost ships. Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover. |
-| Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                             |
+| Cartwheel | Use the 60, 100 and 140 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                                        |
 | Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                                                               |
 
 Check a normal first-play route in each galaxy with gear available at that
@@ -993,8 +993,8 @@ approach. She speaks with that miner and other regular visitors, establishes tha
 company would be welcome, and helps arrange an approach together. Others make
 space and reject the intimidation. The targeted miner docks; they do not need
 better piloting skills. No instant apology or friendship is required. Subsequent
-visits preserve the changed relationships. The hub sells the galaxy's holodisk for
-the provisional price in the Cartwheel table, in its shop. Once discovered, the hub is one of the
+visits preserve the changed relationships. Quartz gives Ada the galaxy's holodisk as
+thanks at the end of that exchange. Once discovered, the hub is one of the
 galaxy's discovered stations like any other.
 
 After Ada clears the Hub's required approach guard, the first welcome opens
@@ -1027,17 +1027,18 @@ appears as passive flight dialogue and clears the scene's Dock gate. After the
 final docking animation, flight continues and the hub offers Talk. Independent
 flight lore can still play while Talk is due. Choosing Talk docks Ada
 and opens the exchange in the normal station shell with its services available.
-Advance through Jasper's line, the docking narration and Mica's thanks, in that
-order. Completing the exchange restores ordinary Dock on later approaches.
+Advance through Jasper's line, the docking narration, Mica's thanks and Quartz's gift, in that
+order. The gift awards the holodisk once and costs nothing. A save that finished the
+exchange without the holodisk gets Quartz's gift lines at its next Talk at the hub.
+Completing the exchange restores ordinary Dock on later approaches.
 If the flight ends with a scene's reaction or exchange still due, the scene
 replays when Ada next reaches the hub. Continue restores the current authored
 Talk page when the save was made while docked in the exchange. The hub looks
 worn but working until its Hub repairs project is funded.
 
-| Value         | Setting                                        | Used by                |
-| ------------- | ---------------------------------------------- | ---------------------- |
-| 100, 150, 200 | Cumulative ore deposit milestones              | The three story scenes |
-| 500 Stardust  | Holodisk price at the hub's shop (provisional) | Hub shop               |
+| Value        | Setting                           | Used by                |
+| ------------ | --------------------------------- | ---------------------- |
+| 60, 100, 140 | Cumulative ore deposit milestones | The three story scenes |
 
 Player text calls the pieces "ore". Every static rock is an ordinary asteroid,
 and its contents are decided when it is destroyed by the size-based asteroid
@@ -1064,8 +1065,8 @@ requires a safe site by a seeded ore field, clear of the mining hub's story
 route. It takes the nearest one within the first search distance below, or, if
 there is none, within the second. If placement succeeds, the local map charts "Outrigger Carrier" as a
 normal-flight waypoint and the reserved field's rocks stay unavailable until
-resolution. Other ore fields remain available. The docking story and hub
-holodisk purchase follow their existing steps independently of the encounter.
+resolution. Other ore fields remain available. The docking story and Quartz's
+gift follow their existing steps independently of the encounter.
 
 While the carrier is engaged, its hull meter carries the "Captain Claim"
 badge. It clears on disengagement and shows the recovered hull on re-entry.

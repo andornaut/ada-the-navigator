@@ -86,7 +86,7 @@ objectives in order.
 | Galaxy    | Labels                                                                                                              |
 | --------- | ------------------------------------------------------------------------------------------------------------------- |
 | Sunflower | Explore; Go to the workshop; Go to the salvagers; Go to the workshop; Head home                                     |
-| Cartwheel | Explore; Go mine ore; Go mine ore; Find the regulars; Go to the hub; Buy the holodisk; Head home                    |
+| Cartwheel | Explore; Go mine ore; Go mine ore; Find the regulars; Go to the hub; Head home                                      |
 | Whirlpool | Explore; Free Marlo; Go to Marlo; Find the family; Go to Marlo; Fight the guard; Head home                          |
 | Needle    | Explore; Find Elder Loom; Fly the rings; Fly the rings; Fly the rings; Fly the rings; Get the holodisk; Head home   |
 | Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Find Pip; Fix the beacon; Head home                |
@@ -288,9 +288,6 @@ Outposts handing over the holodisk, said by whichever outpost Ada is talking to:
 Boarding after a new galaxy unlocks, once, instead of "Welcome aboard, Navigator.":
 Astra: "Welcome aboard, Navigator. We can jump to a new galaxy." Shown when any newly
 unlocked galaxy has a built story.
-
-Hub shop holodisk row: Holodisk; Restores part of Astra's memory. Purchase
-confirm: "Buy Holodisk?" with the shared shop strings.
 
 ## Chapter one: the garden
 
@@ -995,8 +992,13 @@ Optional topics:
 
 Continue into `2.approachDocking`: Narration: "With the others alongside, the miner flies in,
 docks and unloads." Then keep `2.approachThanks`: Mica: "Thank you for staying.
-See you next trip." These closing lines belong to the same outcome, not a new
-quest step.
+See you next trip." Then Quartz gives Ada the holodisk:
+
+- Quartz: "This came in with a load of ore, Ada. None of us can read it."
+- Astra: "That's one of mine!"
+- Quartz: "Then take it. You made this a better place to dock."
+
+These closing lines belong to the same outcome, not a new quest step.
 
 Home resolution: "At school, Ada catches Sam on their own. 'I saw what happened. Want to join us?' Sam says yes. Ada asks her friends to make room and to back Sam up if anyone laughs."
 
@@ -1022,8 +1024,7 @@ Objectives, in order:
 3. Keep depositing ore and talk with the miner
 4. Ask the regulars to approach together
 5. Join the miner's approach at the hub
-6. Buy the holodisk in the Mining Hub’s Shop
-7. Go home to Earth when ready
+6. Go home to Earth when ready
 
 ### Captain Claim and Outrigger Carrier
 

@@ -29,7 +29,6 @@ there. The table below divides prices by the medians above, in minutes of play i
 | -------------------- | --------- | ------------: | -----------: | --------: |
 | First weapon upgrade | Sunflower |           250 |     about 64 |  about 16 |
 | First weapon upgrade | Cartwheel |           250 |     about 21 |   about 7 |
-| Cartwheel's holodisk | Cartwheel |           500 |     about 41 |  about 14 |
 | All three projects   | Sunflower | project total |            - |  about 34 |
 
 In the pacing simulation, exploring finds another station after a median of 14 to 25
@@ -470,8 +469,6 @@ The highest level is the galaxy's position plus one, up to the final level, 5.
   left. The draw is saved, so reloading does not change it.
 - **Coverage:** at least one shop in each galaxy sells each item in its basket,
   before any purchase.
-- **Mining hub:** while the story allows the holodisk's purchase, the holodisk
-  takes the last slot of the Cartwheel hub's Gear pane.
 - **Earlier galaxies:** Ada keeps and uses everything she owns in every galaxy,
   above its highest level too. [Ammo packs](#ammunition) drop for every weapon she
   owns, in any galaxy.
@@ -534,8 +531,7 @@ rotation. Ammunition never sells out or starts a slot rotation.
 | ---------------------------- | ----------: |
 | Restock time (active flight) | 300 seconds |
 
-Ownership, prices and the one-time story
-holodisk follow their existing rules. Restocking never buys gear for Ada.
+Ownership and prices follow their existing rules. Restocking never buys gear for Ada.
 Names, prices and unlocks follow the canonical catalogue.
 
 A purchasable Shop row opens item details with the item name, icon, price,
@@ -555,8 +551,7 @@ one gold star at level 5. Weapon rows use the
 plain weapon name at every level. The engine row is named “Engine”. An offer
 for Ada to upgrade from level 1 to level 2 reads “Level 2” and shows two pips,
 even when Ada cannot buy it yet. A purchased slot shows the level it sold until
-restock. The purchase detail describes the offered level. The Cartwheel hub's
-story offer uses “Holodisk” and “Restores part of Astra's memory.” while available.
+restock. The purchase detail describes the offered level.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
 Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. A purchased slot shows “Owned” until
