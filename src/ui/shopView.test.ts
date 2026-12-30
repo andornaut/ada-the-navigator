@@ -263,7 +263,7 @@ describe("shop rows on the station view", () => {
   });
 
   it("puts paint rows in their own group with levels and prices for the rest", () => {
-    const economy = { ...newEconomy(ECONOMY), stardust: 300 };
+    const economy = { ...newEconomy(ECONOMY), stardust: 200 };
     const rows = [
       ...SHIP_TRACKS.map((track) => ({ kind: "track", track }) as const),
       ...ECONOMY.paintOrder.map((scheme) => ({ kind: "paint", scheme }) as const),
@@ -275,16 +275,16 @@ describe("shop rows on the station view", () => {
       group: "items",
       level: "Level 2",
       name: "Shield",
-      price: 450,
+      price: 300,
       state: "unaffordable",
     });
-    expect(rows[2]).toMatchObject({ name: "Tractor beam", price: 250, state: "forSale" });
+    expect(rows[2]).toMatchObject({ name: "Tractor beam", price: 125, state: "forSale" });
     expect(rows[3]).toMatchObject({
       glyph: { key: "icon-shop-radar", kind: "stateVector" },
       group: "items",
       level: "Level 2",
       name: "Radar",
-      price: 300,
+      price: 150,
       state: "forSale",
     });
     expect(rows.slice(4).map((row) => [row.group, row.name, row.state])).toEqual([

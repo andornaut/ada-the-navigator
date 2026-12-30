@@ -337,7 +337,7 @@ describe("Phantom flight chatter", () => {
       text: "It can't be over. Without Astra, I'm lost.",
     });
     expect(restored).toEqual([]);
-    continued.talk.advance();
+    continued.talk.skip();
     continued.talk.queuePhantomChatter(restored);
     continued.talk.step(0.01, null, calm);
     expect(continued.talk.pending("chapter:phantom:flagshipSurrender")).toBe(false);

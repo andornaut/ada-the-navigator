@@ -80,10 +80,10 @@ describe("shop stock purchases", () => {
     const cartwheel: StationShopVisit = { ...visit, galaxy: 2 };
     expect(requestPurchase(ECONOMY, economy, laser, cartwheel)).toEqual({
       kind: "confirm",
-      left: balance - 1000,
-      price: 1000,
+      left: balance - 600,
+      price: 600,
     });
-    expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({ kind: "bought", price: 1000 });
+    expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({ kind: "bought", price: 600 });
     expect(stationShopRows(ECONOMY, economy, visit.stock, "gear", cartwheel)[1]).toMatchObject({
       item: laser,
       level: { current: 5, max: 5 },
@@ -161,7 +161,7 @@ describe("shop stock purchases", () => {
     economy.paints = [...ECONOMY.paintOrder];
     setStationStockEntry(visit, "gear:0", { item: shield });
     economy.levels.shield = 2;
-    expect(restocked()).toMatchObject({ item: shield, level: { current: 3, max: 4 }, price: 900 });
+    expect(restocked()).toMatchObject({ item: shield, level: { current: 3, max: 4 }, price: 600 });
     // Nothing is left once the last level is bought: the slot stays Owned.
     expect(restocked()).toMatchObject({ item: shield, owned: true, purchased: true });
   });

@@ -592,15 +592,15 @@ describe("shop through the model", () => {
 
   it("adds a bought weapon to the flight's roster and keeps it on later flights", () => {
     const model = docked((id) => stocksGear(1, id, sellsWeapon));
-    model.state.economy.stardust = 400;
+    model.state.economy.stardust = 250;
     expect(model.requestPurchase({ kind: "weapon", weapon: "multiLaser" })).toEqual({
       kind: "confirm",
       left: 0,
-      price: 400,
+      price: 250,
     });
     expect(model.buy({ kind: "weapon", weapon: "multiLaser" })).toEqual({
       kind: "bought",
-      price: 400,
+      price: 250,
     });
     expect(model.weapons().map((choice) => choice.id)).toEqual(["laser", "multiLaser"]);
     model.undock();

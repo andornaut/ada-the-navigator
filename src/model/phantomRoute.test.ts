@@ -281,8 +281,16 @@ describe("Phantom full route", () => {
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
     hear("archie", "It can't be over. Without Astra, I'm lost.");
-    hear("astra", "You never once asked me to help. You only gave orders.");
-    hear("archie", "...Take the disk.");
+    // The exchange plays on by itself; a tap would skip the rest of it.
+    for (const [speaker, text] of [
+      ["astra", "You never once asked me to help. You only gave orders."],
+      ["archie", "...Take the disk."],
+    ] as const) {
+      for (let step = 0; step < 200 && model.conversation?.text !== text; step++) {
+        model.step(0.05, idle);
+      }
+      expect(model.conversation).toMatchObject({ speaker, text });
+    }
     expect(model.state.dialogue).toBeNull();
     const memoryStart =
       "I remember falling. The last thing I saw was a girl and her dog, looking up.";

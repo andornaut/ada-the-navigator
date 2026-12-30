@@ -1690,7 +1690,7 @@ describe("shop purchases", () => {
     const economy = rich();
     const row = (item: ShopItem) => shopRow(ECONOMY, economy, item, PHANTOM);
     expect(UPGRADE_WEAPONS.map((weapon) => row({ kind: "weapon", weapon }))).toEqual(
-      [400, 500, 600, 800, 1000].map((price, index) => ({
+      [250, 300, 350, 450, 500].map((price, index) => ({
         item: { kind: "weapon", weapon: UPGRADE_WEAPONS[index] },
         level: null,
         owned: false,
@@ -1701,11 +1701,11 @@ describe("shop purchases", () => {
       item: { kind: "weaponUpgrade", weapon: "laser" },
       level: { current: 1, max: 5 },
       owned: false,
-      price: 400,
+      price: 250,
     });
     expect(buy(ECONOMY, { kind: "weapon", weapon: "multiLaser" }, economy)).toEqual({
       kind: "bought",
-      price: 400,
+      price: 250,
     });
     expect(row({ kind: "weapon", weapon: "multiLaser" })).toMatchObject({
       owned: true,
@@ -1715,7 +1715,7 @@ describe("shop purchases", () => {
       level: { current: 1, max: 5 },
       owned: false,
     });
-    expect(economy.stardust).toBe(4600);
+    expect(economy.stardust).toBe(4750);
     expect(economy.ownedWeapons).toEqual(["multiLaser"]);
     // A bought weapon includes its own starting ammo.
     expect(economy.ammo.multiLaser).toBe(180);
@@ -1749,10 +1749,10 @@ describe("shop purchases", () => {
   });
 
   it.each([
-    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 600, 800]],
-    [{ kind: "track", track: "shield" }, [450, 650, 900]],
-    [{ kind: "track", track: "engine" }, [350, 500, 700]],
-    [{ kind: "track", track: "tractor" }, [250, 350, 500]],
+    [{ kind: "weaponUpgrade", weapon: "laser" }, [250, 350, 500]],
+    [{ kind: "track", track: "shield" }, [300, 450, 600]],
+    [{ kind: "track", track: "engine" }, [200, 300, 400]],
+    [{ kind: "track", track: "tractor" }, [125, 200, 250]],
   ] as const)("prices levels 2 to 4 of %j and stops at level 4 in Needle", (item, prices) => {
     const economy = rich();
     const at = (): StationShopVisit => ({
@@ -1785,17 +1785,17 @@ describe("shop purchases", () => {
   });
 
   it("confirms with the balance left after, and refuses what Ada cannot afford", () => {
-    const economy = rich(450);
+    const economy = rich(275);
     expect(requestPurchase(ECONOMY, economy, { kind: "weapon", weapon: "multiLaser" })).toEqual({
       kind: "confirm",
-      left: 50,
-      price: 400,
+      left: 25,
+      price: 250,
     });
     expect(requestPurchase(ECONOMY, economy, { kind: "weapon", weapon: "rapidMissile" })).toEqual({
       kind: "refused",
       reason: "cantAfford",
     });
-    const exact = rich(400);
+    const exact = rich(250);
     expect(requestPurchase(ECONOMY, exact, { kind: "weapon", weapon: "multiLaser" })).toMatchObject(
       {
         left: 0,
@@ -1804,13 +1804,13 @@ describe("shop purchases", () => {
   });
 
   it("refuses a confirmed purchase when the balance changed before Buy", () => {
-    const economy = rich(400);
+    const economy = rich(250);
     const item = { kind: "weapon", weapon: "multiLaser" } as const;
     expect(requestPurchase(ECONOMY, economy, item).kind).toBe("confirm");
-    economy.stardust = 399;
+    economy.stardust = 249;
     expect(buy(ECONOMY, item, economy)).toEqual({ kind: "refused", reason: "cantAfford" });
     expect(economy.ownedWeapons).toEqual([]);
-    expect(economy.stardust).toBe(399);
+    expect(economy.stardust).toBe(249);
   });
 
   it("refuses an upgrade for a weapon Ada does not own", () => {
@@ -1904,7 +1904,7 @@ describe("shop purchases", () => {
   });
 
   it("sets each row's state from ownership, the level cap and the balance", () => {
-    const economy = rich(400);
+    const economy = rich(275);
     economy.paints.push("iris");
     const state = (item: ShopItem) =>
       shopRowState(economy.stardust, shopRow(ECONOMY, economy, item, PHANTOM));
