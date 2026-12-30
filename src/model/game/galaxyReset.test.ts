@@ -240,7 +240,7 @@ it.each(["Restart", "reset"] as const)(
     expect(resumed.canContinue).toBe(true);
     resumed.continueGame();
     expect(resumed.state.achievements).toEqual(expected);
-    expect(resumed.achievements).toHaveLength(31);
+    expect(resumed.achievements).toHaveLength(ids.length);
     expect(resumed.achievementUnlockedPercent).toBe(100);
     expect(resumed.achievementNotice).toBeUndefined();
     if (route === "Restart") {
