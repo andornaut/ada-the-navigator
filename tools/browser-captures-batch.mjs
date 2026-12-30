@@ -4316,7 +4316,7 @@ export function batchCaptures(ctx) {
       enemy.velocity = { x: nose.x * 20, y: nose.y * 20 };
       enemy.firePhasesInitialized = true;
       const ports = enemy.hardpoints.filter(({ id }) => id.startsWith("prow"));
-      assert.equal(ports.length, name === "frigate" ? 1 : 2, `The ${name} carries front Lasers`);
+      assert.equal(ports.length, 1, `The ${name} carries a front gun`);
       for (const part of ports) {
         part.cooldown = 0.2;
       }

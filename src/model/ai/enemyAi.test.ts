@@ -1114,7 +1114,7 @@ describe("enemy ship physics and hull rotation", () => {
     expect(Object.keys(enemyCatalog)).not.toContain("oversizedCapital");
   });
 
-  it("gives the capital a command part, two engines, four turrets and two front Lasers", () => {
+  it("gives the capital a command part, two engines, four turrets and a front gun", () => {
     const parts = enemyCatalog.capital.hardpoints;
     expect(
       parts.map((part) => (part.kind === "weapon" && part.fixed ? "front" : part.kind)),
@@ -1127,10 +1127,9 @@ describe("enemy ship physics and hull rotation", () => {
       "weapon",
       "weapon",
       "front",
-      "front",
     ]);
     // Hit areas of radius shipRadius + 6 (16 units) stay apart on the 100-unit hull; the front
-    // Lasers sit out on the prow.
+    // gun sits out on the prow.
     const width = enemyCatalog.capital.sizeRatio * 20;
     for (const [index, part] of parts.entries()) {
       if (!(part.kind === "weapon" && part.fixed)) {

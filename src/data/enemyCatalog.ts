@@ -552,10 +552,10 @@ const SMALL_CRAFT_WEAPONS = {
 
 /**
  * Fixed front guns each moving heavy carries in addition to its mounts (gameplay/ships.md
- * "Difficulty"): a frigate one and a capital two, but for a boss without them (frontGunWeapon).
+ * "Difficulty"): one, but for a boss without it (frontGunWeapon).
  * Platforms and hostile stations carry none. Each fires the ship's frontGunWeapon.
  */
-export const FRONT_GUN_COUNT = { capital: 2, frigate: 1 } as const;
+export const FRONT_GUN_COUNT = { capital: 1, frigate: 1 } as const;
 /** One fixed front gun's mount on a hull design: Art's prow position. */
 export interface FrontGunMount {
   id: string;

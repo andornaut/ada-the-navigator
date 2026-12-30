@@ -626,7 +626,8 @@ retaliator and interceptor with their two hull weapons.
 - **Offsets:** groups start at different times. Gun j of k in group g of G, both counted
   from 0, first fires (j + g / G) / k of its interval after the ship's first eligible
   firing step.
-- **Pauses:** a group's clocks and burst positions run while any of its guns can fire, and
+- **Pauses:** a group's clocks and burst positions run while any of its guns can fire,
+  or could but for its [turret arc](#turret-arcs), and
   pause together when none can. A gun that cannot fire on its turn skips that turn, so
   the spacing holds for the whole fight.
 - **Two hull weapons:** the retaliator's and interceptor's two guns share one clock,

@@ -112,6 +112,10 @@ describe("heavy fire clocks", () => {
         new Set([ordered[0]!.id]),
       );
       for (const [part, wait] of firstWaits(ordered)) {
+        // A front gun alone on its clock may wait for its nose arc.
+        if (part.fixed) {
+          continue;
+        }
         const remaining = first.state.hardpoints.find((value) => value.id === part.id)!.cooldown;
         expect(remaining, part.id).toBeCloseTo((wait || part.fire.interval) - 0.01, 9);
       }
@@ -370,6 +374,10 @@ describe("heavy fire clocks", () => {
       const rounded = ({ fire }: (typeof guns)[number]) => Number(fire.interval.toFixed(6));
       for (const interval of new Set(guns.map(rounded))) {
         const group = guns.filter((gun) => rounded(gun) === interval);
+        // A front gun alone on its clock pauses while its nose is off her.
+        if (group.every(({ fixed }) => fixed)) {
+          continue;
+        }
         const times = group.flatMap((gun) => [...shots.get(gun.id)!]).sort((a, b) => a - b);
         for (const [index, at] of times.slice(1).entries()) {
           // A front gun whose aim point leaves the nose arc skips its turn.

@@ -39,24 +39,14 @@ import {
 import { drawnIndex } from "./muzzles.ts";
 
 /** Explicit test mounts on every frigate, capital and flagship design, not Art's positions. */
-const TEST_PROW_PAIR = [
-  { id: "test-prow-left", offset: { x: -0.05, y: -0.46 } },
-  { id: "test-prow-right", offset: { x: 0.05, y: -0.46 } },
-];
+const TEST_PROW = [{ id: "test-prow", offset: { x: 0, y: -0.42 } }];
 const TEST_MOUNTS: FrontGunMounts = {
-  archie: TEST_PROW_PAIR,
-  capital: TEST_PROW_PAIR,
-  ...Object.fromEntries(
-    HULL_DESIGN_KEYS.map((key) => [
-      key,
-      hullDesignClass(key) === "capital"
-        ? TEST_PROW_PAIR
-        : [{ id: "test-prow", offset: { x: 0, y: -0.42 } }],
-    ]),
-  ),
-  frigate: [{ id: "test-prow", offset: { x: 0, y: -0.42 } }],
+  archie: TEST_PROW,
+  capital: TEST_PROW,
+  ...Object.fromEntries(HULL_DESIGN_KEYS.map((key) => [key, TEST_PROW])),
+  frigate: TEST_PROW,
 };
-const FRONT_IDS = new Set(["test-prow", "test-prow-left", "test-prow-right"]);
+const FRONT_IDS = new Set(["test-prow"]);
 
 type Vector = { x: number; y: number };
 const degreesBetween = (a: Vector, b: Vector) =>
@@ -138,18 +128,17 @@ const frontShots = (steps: Step[]) =>
   );
 
 describe("heavy front guns", () => {
-  it("adds one to a frigate and two to a capital and the flagship, none to fixed heavies", () => {
+  it("adds one to a frigate, a capital and the flagship, none to fixed heavies", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const share = (archetype: "capital" | "frigate") =>
         frontParts(mountedEnemyDefinition(TEST_MOUNTS, galaxy, archetype, "ship", 2));
       expect(share("frigate")).toHaveLength(FRONT_GUN_COUNT.frigate);
       expect(share("capital")).toHaveLength(FRONT_GUN_COUNT.capital);
     }
-    expect(FRONT_GUN_COUNT).toEqual({ capital: 2, frigate: 1 });
+    expect(FRONT_GUN_COUNT).toEqual({ capital: 1, frigate: 1 });
     const flagship = mountedEnemyDefinition(TEST_MOUNTS, 6, "capital", PHANTOM_FLAGSHIP_ID);
     expect(frontParts(flagship).map((part) => [part.id, part.hp])).toEqual([
-      ["test-prow-left", FLAGSHIP_PART_HP],
-      ["test-prow-right", FLAGSHIP_PART_HP],
+      ["test-prow", FLAGSHIP_PART_HP],
     ]);
     for (const galaxy of [2, 5, 6] as const) {
       expect(frontParts(mountedEnemyDefinition(TEST_MOUNTS, galaxy, "platform"))).toEqual([]);
@@ -223,11 +212,7 @@ describe("heavy front guns", () => {
           : [],
       );
       expect(FRONT_GUN_MOUNTS[key as keyof typeof files]).toEqual(lasers);
-      expect(lasers.map(({ id }) => id)).toEqual(
-        hullDesignClass(key) === "frigate" || key === "frigate"
-          ? ["prow"]
-          : ["prow-left", "prow-right"],
-      );
+      expect(lasers.map(({ id }) => id)).toEqual(["prow"]);
     }
     // Archie's flagship reads its Lasers like the fleet: Art's offset over its hull width.
     const archieWidth = archieFile.hull.width;
@@ -239,31 +224,27 @@ describe("heavy front guns", () => {
           offset: { x: offset[0]! / archieWidth, y: offset[1]! / archieWidth },
         })),
     );
-    expect(FRONT_GUN_MOUNTS.archie!.map(({ id }) => id)).toEqual(["prow-left", "prow-right"]);
     for (const [key, mounts] of Object.entries(FRONT_GUN_MOUNTS)) {
       const archetype = key === "archie" ? "capital" : (hullDesignClass(key) ?? key);
       expect(mounts).toHaveLength(FRONT_GUN_COUNT[archetype as "capital" | "frigate"]);
     }
     expect(() =>
-      frontGunHardpoints({ frigate: TEST_MOUNTS.capital! }, 1, 10, "frigate", "frigate"),
+      frontGunHardpoints({ frigate: [...TEST_PROW, ...TEST_PROW] }, 1, 10, "frigate", "frigate"),
     ).toThrow(RangeError);
     // They fire the weapon they are given, whatever the rest of the fleet carries.
     expect(
       frontGunHardpoints(FRONT_GUN_MOUNTS, 1, 10, "capital", "capital", "laser").map(
         (part) => part.kind === "weapon" && part.fire.weapon,
       ),
-    ).toEqual(["laser", "laser"]);
+    ).toEqual(["laser"]);
     // Every shipped heavy that moves carries them, the flagship's at 18 HP.
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       expect(frontParts(enemyDefinition(galaxy, "frigate", "ship"))).toHaveLength(1);
-      expect(frontParts(enemyDefinition(galaxy, "capital", "ship"))).toHaveLength(2);
+      expect(frontParts(enemyDefinition(galaxy, "capital", "ship"))).toHaveLength(1);
     }
     expect(
       frontParts(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID)).map(({ hp, id }) => [id, hp]),
-    ).toEqual([
-      ["prow-left", 18],
-      ["prow-right", 18],
-    ]);
+    ).toEqual([["prow", 18]]);
   });
 
   it("fires a shipped front Laser from Art's drawn shot origin along the facing", () => {
