@@ -145,7 +145,12 @@ describe("drawn muzzles", () => {
   });
 
   it("fires a heavy turret from its drawn muzzle along the continuous smoothed aim", () => {
-    const state = { ...spawn("frigate"), facing: at(30), position: { x: 40, y: -20 } };
+    const state = {
+      ...spawn("frigate"),
+      facing: at(30),
+      inCombat: true,
+      position: { x: 40, y: -20 },
+    };
     const result = stepEnemy(enemyCatalog.frigate, context(state), state);
     const shots = result.fire.filter((shot) => shot.hardpointId === "port");
     expect(shots.length).toBeGreaterThan(0);

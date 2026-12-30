@@ -18,6 +18,7 @@ import {
   fightingRange,
   type FireProfile,
   heavyLoadout,
+  openingDefinition,
   PHANTOM_FLAGSHIP_ID,
   storyEncounterTable,
   type WeaponMounts,
@@ -279,15 +280,19 @@ describe("enemy shot speed, fire rate and reach", () => {
     }
   });
 
-  it("gives every enemy's shared weapons, a boss's included, 1.25 times Ada's reach", () => {
+  it("gives every enemy's shared weapons, a boss's included, 1.5 times Ada's reach, and hers to open", () => {
     const ids = { capital: ["ship:0", ...NAMED_CAPITALS], frigate: ["ship:0"] };
     for (const galaxy of GALAXY_NUMBERS) {
       for (const [archetype, shipIds] of Object.entries(ids)) {
         for (const id of shipIds) {
-          for (const part of enemyDefinition(galaxy, archetype as EnemyArchetype, id).hardpoints) {
+          const definition = enemyDefinition(galaxy, archetype as EnemyArchetype, id);
+          const opening = openingDefinition(definition);
+          for (const part of definition.hardpoints) {
             if (part.kind === "weapon" && !enemyOnly(part.fire.weapon)) {
-              const reach = WEAPON_REACH.ada[part.fire.weapon] * 1.25;
-              expect(part.fire.reach, `${galaxy} ${id} ${part.id}`).toBe(reach);
+              const reach = WEAPON_REACH.ada[part.fire.weapon];
+              const at = opening.hardpoints.find((other) => other.id === part.id)!;
+              expect(part.fire.reach, `${galaxy} ${id} ${part.id}`).toBe(1.5 * reach);
+              expect(at.kind === "weapon" && at.fire.reach, part.id).toBeCloseTo(reach, 9);
             }
           }
         }

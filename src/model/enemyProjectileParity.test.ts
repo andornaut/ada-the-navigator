@@ -30,6 +30,7 @@ function fixture(archetype: "swarm" | "interceptor") {
     kind: "enemy",
     radius: definition.sizeRatio * CONTENT.tuning.flight.shipRadius,
   };
+  object.enemy!.inCombat = true;
   flight.objects = [object];
   flight.freshChunk = null;
   return { flight, object, point };

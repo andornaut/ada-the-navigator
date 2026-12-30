@@ -40,7 +40,13 @@ import {
 } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, Weapon, WeaponLevel } from "./types.ts";
-import { definitionSpeed, npcWeaponAt, WEAPON_REACH, weaponAt } from "./weaponCatalog.ts";
+import {
+  definitionSpeed,
+  ENEMY_OPENING_SHARE,
+  npcWeaponAt,
+  WEAPON_REACH,
+  weaponAt,
+} from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -699,6 +705,37 @@ export const enemyCatalog = {
 } satisfies Record<string, EnemyDefinition>;
 
 export type EnemyArchetype = keyof typeof enemyCatalog;
+
+const openings = new WeakMap<EnemyDefinition, EnemyDefinition>();
+/**
+ * A ship as it flies and fires until its fight with Ada begins (gameplay/ships.md "Opening fire"):
+ * every weapon at its opening reach, and its preferred maximum within its opening fighting range,
+ * so that it comes close enough to open.
+ */
+export function openingDefinition(definition: EnemyDefinition): EnemyDefinition {
+  return getOrInsertComputed(definition, computeOpening, openings);
+}
+
+function computeOpening(definition: EnemyDefinition): EnemyDefinition {
+  const opening = <T extends FireProfile>(fire: T): T => ({
+    ...fire,
+    reach: fire.reach === null ? null : fire.reach * ENEMY_OPENING_SHARE,
+  });
+  const range = fightingRange(definition) * ENEMY_OPENING_SHARE;
+  const preferred = definition.preferredRange;
+  return {
+    ...definition,
+    fire: opening(definition.fire),
+    hardpoints: definition.hardpoints.map((part) =>
+      part.kind === "weapon" ? { ...part, fire: opening(part.fire) } : part,
+    ),
+    ...(definition.secondFire ? { secondFire: opening(definition.secondFire) } : {}),
+    // A ship without a weapon of fixed reach has no opening range to come within.
+    ...(preferred && range > preferred.min
+      ? { preferredRange: { ...preferred, max: Math.min(preferred.max, range) } }
+      : {}),
+  };
+}
 
 /**
  * Whether a heavy's fixed front guns reach less than its preferred maximum, so that it has to close

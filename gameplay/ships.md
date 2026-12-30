@@ -41,9 +41,8 @@ depends on how a ship mounts its weapons:
 
 - **Forward-gun ships:** the swarm, fighter, interceptor and retaliator carry
   fixed forward hull weapons and no turrets, and fire only from the nose, like
-  Ada. While engaged and seeing Ada within its fighting range, or within the
-  sight-loss grace ([Keep moving](#keep-moving)) of last doing so, a forward-gun
-  ship keeps its nose on her: its hull turns toward its aim point
+  Ada. While engaged and seeing Ada, or within the sight-loss grace
+  ([Keep moving](#keep-moving)) of last fighting her, a forward-gun ship keeps its nose on her: its hull turns toward its aim point
   ([Enemy aim](#enemy-aim)) with its class's `aimTurnSeconds`, and it strafes,
   sliding sideways or backing off; a retaliator only comes straight in and backs
   straight off ([Retaliator press](#retaliator-press)). Its movement heading still turns toward the
@@ -56,7 +55,7 @@ depends on how a ship mounts its weapons:
   Ada faces its velocity like a turret ship and holds fire until it faces Ada
   again. It breaks off in a `hitAndRun` pull-out, a morale retreat, a return
   home and an interceptor's `strafe` pass after closest approach, and travels
-  when closing from beyond its fighting range, investigating or patrolling.
+  when it does not see her, investigating or patrolling.
 - **Turret ships:** frigates and capitals always face their velocity direction,
   turning toward it with the shared `hullTurnSeconds` (table above) so collision
   slides do not snap, and keep their last facing when stopped. Because the
@@ -236,6 +235,25 @@ fight while she is within it. Each weapon
 fires once its own reach covers Ada; the Charged Lance and Mine Layer, which
 have no fixed reach, fire while Ada is within the fighting range.
 
+### Opening fire
+
+An enemy's weapons reach farther once its fight with Ada has begun. One rule covers every enemy:
+small craft, heavies, bosses, platforms and hostile stations, on or off Ada's screen.
+
+- **Begins:** when the enemy fires at Ada or her shot hits it. An ally's hit does not begin it.
+- **Group:** a fight that has begun for one ship has begun for every engaged ship of its
+  encounter, and for a leader and its escorts.
+- **Ends:** for each ship when it gives up the chase or returns home.
+- **Coming to open:** until the fight begins, a ship's fighting range and the maximum of its
+  preferred range follow its opening reach, so it comes close enough to fire.
+- **Saves:** the state persists. The fight of an engaged enemy saved without it has begun.
+
+| Reach                             | Until the fight begins                | Once it has begun                       |
+| --------------------------------- | ------------------------------------- | --------------------------------------- |
+| Shared weapons, relative to Ada's | [1 times](rules.md#flight-and-combat) | [1.5 times](rules.md#flight-and-combat) |
+| Ring burst, from the hull edge    | 240 world units                       | 360 world units                         |
+| Charged Lance and Mine Layer      | The opening fighting range            | The fighting range                      |
+
 Preferred ranges are centre to centre in world units. Each step, the maximum
 is capped by the on-screen distance: the distance from Ada to the edge of the
 visible game area, inside the device-safe insets, along the line toward the
@@ -277,7 +295,7 @@ the strafe limits, through its loop until its next approach begins.
 A retaliator keeps its nose on Ada through every stage of its
 [press](#retaliator-press) once Ada is within its fighting range. It breaks off in
 a morale retreat and on its return home, and travels while patrolling unprovoked under `retaliate`,
-investigating, or closing from beyond its fighting range. `siege` heavies and
+investigating, or without sight of her. `siege` heavies and
 platforms follow the turret-ship rule in every behaviour.
 
 Provisional parameters:
@@ -285,7 +303,7 @@ Provisional parameters:
 | Parameter                   | Setting                                           |
 | --------------------------- | ------------------------------------------------- |
 | Fighting range              | Longest fixed reach among mounted enemy weapons   |
-| `hitAndRun` retreat trigger | 3 volleys or a hit                                |
+| `hitAndRun` retreat trigger | 3 volleys or a hit, within its preferred maximum  |
 | `siege` advance speed       | The ship's [fight speed](#heavy-manoeuvres)       |
 | `escort` station ring       | 60 world units beyond the leader's spacing radius |
 | `escort` intercept distance | 600 world units from Ada                          |
@@ -700,21 +718,21 @@ fighter's Multi-Laser fan is centred on its facing.
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
 
-| Enemy-only weapon | Value         | Setting                                                         |
-| ----------------- | ------------- | --------------------------------------------------------------- |
-| Ring burst        | Bolts         | 8, outward in a ring                                            |
-| Ring burst        | Bolt speed    | 250 world units per second                                      |
-| Ring burst        | Reach         | Fixed 300 world units from the hull edge, where the bolts start |
-| Ring burst        | Fire interval | 3 seconds                                                       |
-| Mine layer        | Drop interval | 2 seconds                                                       |
-| Mine layer        | Active mines  | At most 4 at a time                                             |
-| Mine layer        | Mine HP       | 1                                                               |
-| Mine layer        | Mine lifetime | 20 seconds                                                      |
-| Charged lance     | Attack cycle  | 3 seconds                                                       |
-| Charged lance     | Tracking line | 0.7 seconds                                                     |
-| Charged lance     | Fixed hold    | 0.3 seconds                                                     |
-| Charged lance     | Beam shows    | 0.15 seconds; it hits only at the instant it fires              |
-| Charged lance     | Hit width     | 20 world units, full                                            |
+| Enemy-only weapon | Value         | Setting                                                                  |
+| ----------------- | ------------- | ------------------------------------------------------------------------ |
+| Ring burst        | Bolts         | 8, outward in a ring                                                     |
+| Ring burst        | Bolt speed    | 250 world units per second                                               |
+| Ring burst        | Reach         | From the hull edge, where the bolts start: [Opening fire](#opening-fire) |
+| Ring burst        | Fire interval | 3 seconds                                                                |
+| Mine layer        | Drop interval | 2 seconds                                                                |
+| Mine layer        | Active mines  | At most 4 at a time                                                      |
+| Mine layer        | Mine HP       | 1                                                                        |
+| Mine layer        | Mine lifetime | 20 seconds                                                               |
+| Charged lance     | Attack cycle  | 3 seconds                                                                |
+| Charged lance     | Tracking line | 0.7 seconds                                                              |
+| Charged lance     | Fixed hold    | 0.3 seconds                                                              |
+| Charged lance     | Beam shows    | 0.15 seconds; it hits only at the instant it fires                       |
+| Charged lance     | Hit width     | 20 world units, full                                                     |
 
 #### Enemy-only damage
 
@@ -1716,8 +1734,8 @@ includes a stable ID, actor kind, nullable pack ID, seeded phase in radians and
 an optional equipped weapon level. The adapter sets the equipped level from the galaxy
 ([Enemy weapons](#enemy-weapons)). An absent saved level uses the galaxy's
 level. The rules consume no
-randomness and do not mutate supplied state. Serialize phase, age, engagement, flee latch, velocity, hull
-HP, surrender, mount cooldowns, burst positions, initialized fire phases, home
+randomness and do not mutate supplied state. Serialize phase, age, engagement,
+whether its fight has begun, flee latch, velocity, hull HP, surrender, mount cooldowns, burst positions, initialized fire phases, home
 position, last-seen position and age, pursuit elapsed time, returning latch and
 time since return began. The optional retreat record preserves its kind,
 origin, fixed away direction, start age and completion age through save/load.

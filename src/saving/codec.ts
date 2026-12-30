@@ -332,6 +332,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     !(value.manoeuvre === undefined || manoeuvreState(value.age as number, value.manoeuvre)) ||
     !(value.move === undefined || bossMoveState(value.move)) ||
     !(value.inView === undefined || value.inView === true) ||
+    !(value.inCombat === undefined || typeof value.inCombat === "boolean") ||
     // A held obstacle course is a turn of at most half a circle either way.
     !(
       value.avoidTurn === undefined ||

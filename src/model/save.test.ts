@@ -335,6 +335,7 @@ describe("combat save boundary", () => {
       circleFlip: { at: 8.5, side: 1 },
       foughtAt: 9.25,
       hitAt: 9,
+      inCombat: false,
       manoeuvre: { at: 8, draws: 2, kind: "backOff", until: 12.5 },
       move: {
         draws: 3,
@@ -351,6 +352,7 @@ describe("combat save boundary", () => {
     enemy.manoeuvre = { at: 8, draws: 2, kind: "stand", until: 10.5 };
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
     for (const change of [
+      { inCombat: "yes" },
       { foughtAt: 9.5 },
       { foughtAt: -1 },
       { hitAt: 9.5 },

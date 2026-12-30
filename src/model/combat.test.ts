@@ -307,7 +307,7 @@ describe("integrated combat", () => {
     const flight = empty();
     const id = "target";
     const definition = enemyDefinition(1, "capital", id);
-    const target = ship("capital", { x: 250, y: 0 }, definition, id);
+    const target = ship("capital", { x: 320, y: 0 }, definition, id);
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
     flight.objects.push(target);
     target.enemy!.velocity = { x: 20, y: 10 };
@@ -331,7 +331,7 @@ describe("integrated combat", () => {
     }
     stepFlight(CONTENT, 0.01, wide, flight);
     expect({ x: target.x, y: target.y }).not.toEqual(before);
-    // The Scattershots' reach does not cover Ada at 250.
+    // The Scattershots' reach does not cover Ada at 320.
     const standing = definition.hardpoints.flatMap((part) => {
       if (part.kind !== "weapon" || part.fixed || part.fire.weapon === "scattershot") {
         return [];
@@ -565,6 +565,7 @@ describe("integrated combat", () => {
       );
       // Its fixed nose Phaser points at Ada, and its Laser holds fire.
       target.enemy!.facing = { x: -1, y: 0 };
+      target.enemy!.inCombat = true;
       target.enemy!.primaryCooldown = 999;
       flight.objects.push(target);
       stepFlight(CONTENT, 1 / 60, idle, flight);
@@ -610,6 +611,7 @@ describe("integrated combat", () => {
         "phaser-proof",
       );
       target.enemy!.facing = { x: -1, y: 0 };
+      target.enemy!.inCombat = true;
       // Its Laser has fired, so its Phaser does not wait for it.
       target.enemy!.primaryCooldown = 0.1;
       flight.objects.push(target);
@@ -667,6 +669,7 @@ describe("integrated combat", () => {
     const profile = part.fire;
     const [first, second, last] = scatterRowCounts(profile.level);
     target.enemy!.facing = { x: -1, y: 0 };
+    target.enemy!.inCombat = true;
     flight.objects.push(target);
     stepFlight(CONTENT, 0.01, idle, flight);
     expect(flight.shots).toHaveLength(first);
@@ -1299,6 +1302,7 @@ describe("combat admission and subframe firing", () => {
     const flight = empty();
     const target = ship("fighter", { x: 300, y: 0 });
     target.enemy!.facing = unit({ x: flight.player.x - 300, y: flight.player.y });
+    target.enemy!.inCombat = true;
     target.enemy!.primaryCooldown = 0.012;
     flight.objects.push(target);
     const dt = 1 / 60;
@@ -1334,6 +1338,7 @@ describe("combat admission and subframe firing", () => {
       });
       target.cooldown = 999;
       target.enemy!.facing = unit({ x: -offset.x, y: -offset.y });
+      target.enemy!.inCombat = true;
       target.enemy!.primaryCooldown = 0.012;
       flight.objects.push(target);
       stepFlight(CONTENT, 1 / 60, input, flight);

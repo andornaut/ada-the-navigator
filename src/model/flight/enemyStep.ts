@@ -39,6 +39,7 @@ import {
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import { timeBossGap } from "../bossPursuit.ts";
 import { enemyFireEnds, phantomStoodDown, standsDown } from "../bounty.ts";
+import { shareCombat } from "../combatBegun.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
@@ -418,6 +419,7 @@ export function enemies(
     );
   }
   startAmbientEntryGrace(gameArea, flight, objects);
+  shareCombat(objects);
   const loadedPeers = objects.flatMap((object) => (object.enemy ? [object.enemy] : []));
   const loadedPackMembers: Record<string, number> = Object.create(null);
   for (const peer of loadedPeers) {
@@ -935,6 +937,7 @@ function alertPacks(
         continue;
       }
       state.engaged = true;
+      state.inCombat = false;
       state.lastSeen = { ...spotter.enemy.lastSeen };
       state.lastSeenAge = 0;
       state.pursuitSeconds = 0;

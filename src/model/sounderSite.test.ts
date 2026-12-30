@@ -325,6 +325,8 @@ describe("the woken crew's pursuit", () => {
   };
   /** From Ada's arrival to a crew member on screen with enemy fire in flight, at most. */
   const MEETING_SECONDS = 10;
+  /** The same where rocks hide her: the crew, in view, needs a clear line within opening reach. */
+  const HIDDEN_MEETING_SECONDS = 20;
   const STEP = 0.05;
   const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -356,9 +358,9 @@ describe("the woken crew's pursuit", () => {
       onScreen(NOTCH.view, flightOf(model).player, { ...ship, radius: 0 }),
     );
 
-  /** Seconds until the crew meets Ada, who steers for `target` each step; Infinity past the limit. */
-  function secondsToMeet(target: () => Vec, model: GameModel): number {
-    for (let elapsed = 0; elapsed <= MEETING_SECONDS; elapsed += STEP) {
+  /** Seconds until the crew meets Ada, who steers for `target` each step; Infinity past `limit`. */
+  function secondsToMeet(target: () => Vec, model: GameModel, limit = MEETING_SECONDS): number {
+    for (let elapsed = 0; elapsed <= limit; elapsed += STEP) {
       stepToward(model, target());
       if (met(model)) {
         return elapsed;
@@ -412,7 +414,9 @@ describe("the woken crew's pursuit", () => {
         });
       }
       const played = how === "a Continue" ? resumed(503, model.save()) : model;
-      expect(secondsToMeet(() => still, played)).toBeLessThanOrEqual(MEETING_SECONDS);
+      expect(secondsToMeet(() => still, played, HIDDEN_MEETING_SECONDS)).toBeLessThanOrEqual(
+        HIDDEN_MEETING_SECONDS,
+      );
     },
   );
 

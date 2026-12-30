@@ -15,6 +15,7 @@ import {
   fireDamageRatio,
   type FireProfile,
   type HardpointDefinition,
+  openingDefinition,
   type Point,
   type RetreatPolicy,
   RING_BOLTS,
@@ -138,6 +139,12 @@ export interface EnemyState {
   avoidTurn?: number;
   /** The ship is near the view, where it meets other objects; absent while it passes them. */
   inView?: true;
+  /**
+   * Whether an engaged ship's fight has begun: one of its group has fired at Ada, or she has hit
+   * one (gameplay/ships.md "Opening fire"). Its weapons have their opening reach until then. Absent
+   * outside a fight; the fight of an engaged ship saved without it has begun.
+   */
+  inCombat?: boolean;
   /** This retaliator's spawn group has already shown its visual cue. */
   provocationCued?: true;
   /** The ship's age at its last hit; absent until one lands. */
@@ -698,7 +705,14 @@ export function unprovoked(state: EnemyState): boolean {
  */
 export function damageEnemy(
   definition: EnemyDefinition,
-  hit: { amount: number; from?: Point; hardpointId: string | null; provokes?: boolean },
+  hit: {
+    amount: number;
+    /** Whether the hit begins the fight, as Ada's shots do. */
+    begins?: boolean;
+    from?: Point;
+    hardpointId: string | null;
+    provokes?: boolean;
+  },
   state: EnemyState,
 ): EnemyState {
   if (
@@ -713,16 +727,28 @@ export function damageEnemy(
   return {
     ...state,
     disabled: false,
-    ...(hit.provokes === false ? {} : { ...engagement(hit.from, state), hitAt: state.age }),
+    ...(hit.provokes === false
+      ? {}
+      : { ...engagement(hit.begins !== false, hit.from, state), hitAt: state.age }),
     hp: Math.max(definition.hullFloor ?? 0, state.hp - hit.amount),
   };
 }
 
+/** Whether the ship's fight with Ada has begun (EnemyState.inCombat). */
+function fightBegun(state: EnemyState): boolean {
+  return state.inCombat ?? state.engaged;
+}
+
 /** Engages the ship, wakes it from a return unless it is fleeing and tells it where Ada was. */
-function engagement(from: Point | undefined, state: EnemyState): Partial<EnemyState> {
+function engagement(
+  begins: boolean,
+  from: Point | undefined,
+  state: EnemyState,
+): Partial<EnemyState> {
   const wake = state.returning && !state.fleeing;
   return {
     engaged: true,
+    inCombat: begins || fightBegun(state),
     ...(wake ? { pursuitSeconds: 0, returnSeconds: 0, returning: false } : {}),
     ...(from ? { lastSeen: { x: from.x, y: from.y }, lastSeenAge: 0 } : {}),
   };
@@ -737,7 +763,7 @@ export function provokeEnemy(from: Point, state: EnemyState): EnemyState {
   if (enemyDefeated(state) || state.disabled || state.salvaged || state.surrendered) {
     return state;
   }
-  return { ...state, ...engagement(from, state) };
+  return { ...state, ...engagement(true, from, state) };
 }
 
 /** Within ENEMY_RETALIATION_SECONDS of its last hit, a ship knows where Ada is as though it sees her. */
@@ -1272,7 +1298,12 @@ function nextTactic(
     if (tactic.phase === "retreat") {
       return enter("attack");
     }
-    if (retreatReady(definition, next) && (hit || tactic.volleys >= behaviour.burstVolleys)) {
+    // Beyond its preferred range it is already out, so it keeps attacking an Ada who backs away.
+    if (
+      retreatReady(definition, next) &&
+      (hit || tactic.volleys >= behaviour.burstVolleys) &&
+      (!range || distance <= range.max)
+    ) {
       next.retreat = beginRetreat(context, "hitAndRun", next);
       return enter("retreat");
     }
@@ -1705,10 +1736,12 @@ function firingInterval(profile: Pick<FireProfile, "interval">): number {
 
 /** Pure rules: positions are supplied by the runtime after collision resolution. */
 export function stepEnemy(
-  definition: EnemyDefinition,
+  ship: EnemyDefinition,
   context: EnemyContext,
   state: EnemyState,
 ): EnemyIntent {
+  const begun = fightBegun(state);
+  const definition = begun ? ship : openingDefinition(ship);
   if (!Number.isFinite(context.dt) || context.dt <= 0) {
     return {
       aim: { x: 0, y: 0 },
@@ -1858,6 +1891,11 @@ export function stepEnemy(
     }
   }
   next.returnSeconds = next.returning ? returnSeconds : 0;
+  if (next.returning || !(next.engaged || investigating || retreatActive(next))) {
+    delete next.inCombat;
+  } else {
+    next.inCombat = begun;
+  }
   // An escort without a live capital fights by hitAndRun.
   const acting =
     state.escortOf !== null && !escorted(context, state)
@@ -1880,7 +1918,7 @@ export function stepEnemy(
   ) {
     next.manoeuvre = drawManoeuvre(
       flown,
-      closesForFrontGuns(definition),
+      closesForFrontGuns(ship),
       state.id,
       next.age,
       next.manoeuvre,
@@ -2119,8 +2157,8 @@ export function stepEnemy(
     !next.fleeing &&
     !breakingOff &&
     next.engaged &&
-    // An escort on its station ring keeps its nose on Ada while it sees her.
-    (fighting || fresh || (observed && escorted(context, next) !== undefined));
+    // It turns its nose to Ada as it closes in, so it is on her once a weapon reaches her.
+    (observed || fresh);
   if (holdNose) {
     if (magnitude(pointed)) {
       next.facing = turnToward(context.dt, physics.aimTurnSeconds, pointed, state.facing);
@@ -2241,7 +2279,7 @@ export function stepEnemy(
     };
   }
   const fire: FireIntent[] = [];
-  // An engaged ship fires on or off screen, each weapon once its reach covers Ada.
+  // An engaged ship fires on or off screen, each weapon while its reach covers Ada.
   const fireDelay = context.fireDelay ?? 0;
   const engagedFire =
     fireDelay < context.dt &&
@@ -2524,6 +2562,9 @@ export function stepEnemy(
         value.burst = fired.burst;
       }
     }
+  }
+  if (fire.length) {
+    next.inCombat = true;
   }
   if (next.tactic.phase === "attack") {
     next.tactic = { ...next.tactic, volleys: next.tactic.volleys + volleys };

@@ -49,6 +49,7 @@ function provoked(flight: FlightState, actor: SpaceObject): SpaceObject {
     enemy: {
       ...actor.enemy!,
       engaged: true,
+      inCombat: true,
       lastSeen: { ...flight.player },
       lastSeenAge: 0,
       provocationCued: true,

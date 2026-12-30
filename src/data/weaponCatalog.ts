@@ -61,14 +61,20 @@ const ADA_REACH = {
   rapidMissile: 250,
   scattershot: 150,
 } as const satisfies Readonly<Record<Weapon, number>>;
-/** An enemy's reach with every shared weapon, relative to Ada's. */
-const ENEMY_REACH_MULTIPLIER = 1.25;
+/** An enemy's reach once its fight with Ada has begun, relative to hers. */
+const ENEMY_REACH_MULTIPLIER = 1.5;
+/** Its reach until then, relative to hers (gameplay/ships.md "Opening fire"). */
+const ENEMY_OPENING_MULTIPLIER = 1;
+/** An enemy weapon's opening reach as a share of its reach in a fight. */
+export const ENEMY_OPENING_SHARE = ENEMY_OPENING_MULTIPLIER / ENEMY_REACH_MULTIPLIER;
+/** The enemy-only ring burst's reach before that multiplier; Ada has no such weapon. */
+const RING_BURST_REACH = 240;
 const enemyReach = (weapon: Weapon) => ADA_REACH[weapon] * ENEMY_REACH_MULTIPLIER;
 /**
  * Weapon reach in world units, from the true muzzle, the same in every direction and at every
- * level (gameplay/rules.md "Flight and combat"): Ada's, which her allies share, and the enemies',
- * derived from hers but for the ring burst. The charged lance reaches the game area's width and a
- * mine only what touches it, so neither has an entry.
+ * level (gameplay/rules.md "Flight and combat"): Ada's, which her allies share, and the enemies' in
+ * a fight that has begun, derived from hers but for the ring burst. The charged lance reaches the
+ * game area's width and a mine only what touches it, so neither has an entry.
  */
 export const WEAPON_REACH: {
   readonly ada: Readonly<Record<Weapon, number>>;
@@ -81,7 +87,7 @@ export const WEAPON_REACH: {
     multiLaser: enemyReach("multiLaser"),
     phaser: enemyReach("phaser"),
     rapidMissile: enemyReach("rapidMissile"),
-    ringBurst: 300,
+    ringBurst: RING_BURST_REACH * ENEMY_REACH_MULTIPLIER,
     scattershot: enemyReach("scattershot"),
   },
 };

@@ -186,9 +186,16 @@ describe("hitAndRun", () => {
     expect(closest).toBeLessThan(farthest - 100);
   });
 
-  it("pulls away as soon as it is hit", () => {
-    // Out of firing range, so only the hit can end the attack.
+  it("keeps closing when hit beyond its preferred range", () => {
     const ships = [spawn("fighter", { x: 600, y: 0 })];
+    run(ships, 10);
+    ships[0] = damageEnemy(enemyCatalog.fighter, { amount: 1, hardpointId: null }, ships[0]!);
+    run(ships, 1);
+    expect(ships[0]!.tactic.phase).toBe("attack");
+  });
+
+  it("pulls away as soon as it is hit within its preferred range", () => {
+    const ships = [spawn("fighter", { x: 240, y: 0 })];
     run(ships, 10);
     expect(ships[0]!.tactic).toMatchObject({ phase: "attack", volleys: 0 });
     ships[0] = damageEnemy(enemyCatalog.fighter, { amount: 1, hardpointId: null }, ships[0]!);
@@ -714,7 +721,7 @@ describe("stationary", () => {
         engaged: true,
       };
       const fired = new Set<string>();
-      for (const distance of [150, 300, 500]) {
+      for (const distance of [150, 400, 600]) {
         const player = { x: distance, y: 0 };
         for (let frame = 0; frame < 60 * 8; frame++) {
           const intent = stepEnemy(definition, { ...context([ship], player), peers: [ship] }, ship);
@@ -729,10 +736,10 @@ describe("stationary", () => {
       for (const weapon of new Set(reaches)) {
         const reach = WEAPON_REACH.enemy[weapon as keyof typeof WEAPON_REACH.enemy];
         expect(fired.has(`150:${weapon}`), weapon).toBe(true);
-        expect(fired.has(`500:${weapon}`), weapon).toBe(false);
-        // At 300 only the weapons that reach it fire; a Ring burst's reach is from the hull's edge.
+        expect(fired.has(`600:${weapon}`), weapon).toBe(false);
+        // At 400 only the weapons that reach it fire; a Ring burst's reach is from the hull's edge.
         if (weapon !== "ringBurst") {
-          expect(fired.has(`300:${weapon}`), weapon).toBe(reach >= 300);
+          expect(fired.has(`400:${weapon}`), weapon).toBe(reach >= 400);
         }
       }
     },

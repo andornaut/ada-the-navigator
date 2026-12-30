@@ -126,6 +126,7 @@ function settle(enemy: EnemyState): void {
     enemy.returnSeconds = 0;
   }
   delete enemy.foughtAt;
+  delete enemy.inCombat;
   delete enemy.hitAt;
   delete enemy.retreat;
   delete enemy.circleFlip;

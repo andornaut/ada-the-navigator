@@ -261,6 +261,7 @@ describe("reviewed seam guards and drawn pickups", () => {
       { archetype: "capital", id, packId: null, phase: 0 },
       point,
     );
+    state.inCombat = true;
     for (const part of state.hardpoints) {
       part.cooldown = part.id === mount ? 0 : 999;
     }

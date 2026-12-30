@@ -11,6 +11,7 @@ import {
   provokeEnemy,
   unprovoked,
 } from "../ai/index.ts";
+import { shareCombat } from "../combatBegun.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { escortPackId, liveEnemy } from "../geography.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
@@ -115,6 +116,7 @@ export function hit(
       definition,
       {
         amount,
+        begins: source === "attack",
         from: flight.player,
         hardpointId: part,
         provokes: source !== "ally" || before.archetype !== "retaliator",
@@ -149,6 +151,8 @@ export function hit(
       return;
     }
     object.enemy = after;
+    // A hit that destroys the ship begins the fight for its group too.
+    shareCombat(flight.objects);
     object.hp = enemyDefeated(after) ? 0 : Math.max(1, after.hp);
     after.hullRecoversAt = flight.time + ENEMY_RECOVERY_DELAY;
     if (source === "attack") {

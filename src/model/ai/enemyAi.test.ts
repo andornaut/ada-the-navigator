@@ -23,6 +23,7 @@ import {
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { ENEMY_RETALIATION_SECONDS } from "../../data/enemyNavigation.ts";
+import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../../data/weaponCatalog.ts";
 import { fromScreen } from "../../lib/index.ts";
@@ -126,6 +127,8 @@ it("chases an opening target across the seam using actual motion instead of aim 
     engaged: true,
     facing: { x: 1, y: 0 },
     home: { x: 119900, y: 0 },
+    // Ada is just beyond its opening fighting range.
+    inCombat: false,
     position: { x: 119900, y: 0 },
   };
   const context: EnemyContext = {
@@ -194,6 +197,76 @@ describe("enemy rules", () => {
     expect(beyond.fire).toEqual([]);
     expect(beyond.state.engaged).toBe(true);
     expect(beyond.state.lastSeen).toEqual({ x: 0, y: 0 });
+  });
+
+  it("opens within Ada's own reach and then fires at its longer reach until it returns home", () => {
+    const definition = enemyCatalog.swarm;
+    const opening = WEAPON_REACH.ada[definition.fire.weapon as "laser"];
+    const at = (distance: number, inCombat?: boolean) => {
+      const state: EnemyState = {
+        ...spawn("swarm"),
+        engaged: true,
+        facing: { x: 1, y: 0 },
+        ...(inCombat === undefined ? {} : { inCombat }),
+      };
+      return stepEnemy(definition, { ...observation(state), player: { x: distance, y: 0 } }, state);
+    };
+    const held = at(opening + 5, false);
+    expect(held.fire).toEqual([]);
+    expect(held.state.inCombat).toBe(false);
+    const opened = at(opening - 5, false);
+    expect(opened.fire[0]!.reach).toBeCloseTo(opening, 9);
+    expect(opened.state.inCombat).toBe(true);
+    // An engaged ship saved without the state is in a fight that has begun.
+    for (const begun of [true, undefined]) {
+      expect(at(1.5 * opening - 5, begun).fire[0]!.reach).toBe(1.5 * opening);
+      expect(at(1.5 * opening + 5, begun).fire).toEqual([]);
+    }
+    const state = { ...spawn("swarm"), engaged: true, inCombat: true, pursuitSeconds: 1e6 };
+    const home = stepEnemy(definition, { ...observation(state), player: { x: 900, y: 0 } }, state);
+    expect(home.state.returning).toBe(true);
+    expect(home.state.inCombat).toBeUndefined();
+  });
+
+  it("begins the fight on Ada's hit but not on an ally's", () => {
+    const hit = { amount: 0.1, from: { x: 400, y: 0 }, hardpointId: null };
+    const state = spawn("swarm");
+    expect(damageEnemy(enemyCatalog.swarm, hit, state).inCombat).toBe(true);
+    const ally = damageEnemy(enemyCatalog.swarm, { ...hit, begins: false }, state);
+    expect(ally).toMatchObject({ engaged: true, inCombat: false });
+    const begun = { ...state, engaged: true, inCombat: true };
+    expect(damageEnemy(enemyCatalog.swarm, { ...hit, begins: false }, begun).inCombat).toBe(true);
+  });
+
+  it("brings every armed ship close enough to open on an Ada at rest, even toward a corner", () => {
+    const corner = { x: 0.8, y: 0.6 };
+    for (const galaxy of GALAXY_NUMBERS) {
+      for (const archetype of ["capital", "fighter", "frigate", "interceptor", "swarm"] as const) {
+        for (const id of ["ship:0", "ship:1", "ship:2", "ship:3"]) {
+          const definition = enemyDefinition(galaxy, archetype, id);
+          let state: EnemyState = {
+            ...createEnemy(definition, { archetype, id, packId: null, phase: 0.4 }, { x: 0, y: 0 }),
+            engaged: true,
+            inCombat: false,
+          };
+          const player = { x: 600 * corner.x, y: 600 * corner.y };
+          for (let step = 0; step < 30 * 60 && !state.inCombat; step++) {
+            const view = { bottom: 1000, left: 1000, right: 1000, top: 1000 };
+            const next = stepEnemy(
+              definition,
+              { ...observation(state), player, pursuitHomeRadius: 1e6, view },
+              state,
+            ).state;
+            next.position = {
+              x: next.position.x + next.velocity.x / 60,
+              y: next.position.y + next.velocity.y / 60,
+            };
+            state = next;
+          }
+          expect(state.inCombat, `${galaxy} ${archetype} ${id}`).toBe(true);
+        }
+      }
+    }
   });
 
   it("knows where Ada is for 10 s after a hit, each hit restarting it, and fires within reach", () => {
@@ -694,6 +767,7 @@ describe("enemy rules", () => {
     expect(provoked).toEqual({
       ...returning,
       engaged: true,
+      inCombat: true,
       lastSeen: player,
       lastSeenAge: 0,
       pursuitSeconds: 0,
@@ -714,7 +788,7 @@ describe("enemy rules", () => {
 
   it("preserves independent mount firing phases and steering after legacy part damage", () => {
     const definition = enemyCatalog.frigate;
-    const moving = { ...spawn("frigate"), velocity: { x: 30, y: 10 } };
+    const moving = { ...spawn("frigate"), inCombat: true, velocity: { x: 30, y: 10 } };
     const legacy = {
       ...moving,
       hardpoints: moving.hardpoints.map((part) =>
@@ -782,7 +856,11 @@ describe("enemy rules", () => {
     );
     const mountOf = (weapon: string) => [...loadout].find(([, carried]) => carried === weapon)![0];
     // Initialized ongoing clocks isolate per-mount cooldowns from first-entry phasing.
-    const state = { ...spawn("capital", definition), firePhasesInitialized: true as const };
+    const state = {
+      ...spawn("capital", definition),
+      firePhasesInitialized: true as const,
+      inCombat: true,
+    };
     // Close enough that every mount's reach covers Ada from its muzzle.
     const near = { ...observation(state), player: { x: 250, y: 0 } };
     const first = stepEnemy(definition, near, state);
@@ -826,6 +904,7 @@ describe("enemy rules", () => {
       const state = {
         ...spawn(archetype, positioned),
         firePhasesInitialized: true as const,
+        inCombat: true,
         position: { x: 110, y: -75 },
       };
       const context = { ...observation(state), player: { x: 300, y: 75 } };

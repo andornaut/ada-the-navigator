@@ -64,7 +64,7 @@ describe("enemy projectile launch", () => {
           fire,
         );
         expect(shot.life * fire.speed).toBeCloseTo(WEAPON_REACH.enemy[weapon], 10);
-        expect(WEAPON_REACH.enemy[weapon]).toBe(1.25 * WEAPON_REACH.ada[weapon]);
+        expect(WEAPON_REACH.enemy[weapon]).toBe(1.5 * WEAPON_REACH.ada[weapon]);
       }
     },
   );
@@ -87,7 +87,7 @@ describe("enemy projectile launch", () => {
         };
         const shot = planEnemyProjectile(context, fire);
         expect(shot.life * fire.speed).toBeCloseTo(WEAPON_REACH.enemy[weapon], 12);
-        expect(WEAPON_REACH.enemy[weapon]).toBe(1.25 * WEAPON_REACH.ada[weapon]);
+        expect(WEAPON_REACH.enemy[weapon]).toBe(1.5 * WEAPON_REACH.ada[weapon]);
         expect(shot.blast ?? null).toBe(definition.blastRadius);
         if (definition.fadeStartFraction !== null) {
           expect(shot.fade?.fadeStartFraction).toBe(definition.fadeStartFraction);
@@ -123,14 +123,14 @@ describe("enemy projectile launch", () => {
     expect(flown * shot.life).toBeCloseTo(WEAPON_REACH.enemy.scattershot, 9);
   });
 
-  it("flies a Ring burst bolt a fixed 300 without inherited velocity", () => {
+  it("flies a Ring burst bolt a fixed 360 without inherited velocity", () => {
     const { projectileSpeed: speed, reach } = enemyFire({ level: 1, weapon: "ringBurst" });
     const fire = { ...ray({ x: -1, y: 0 }), reach, speed };
     const shot = planEnemyProjectile(
       { baseLifetime: 3.7, definition: null, inheritedVelocity: { x: 41, y: -23 } },
       fire,
     );
-    expect(shot.life * speed).toBeCloseTo(300, 12);
+    expect(shot.life * speed).toBeCloseTo(360, 12);
     expect(shot.velocity).toEqual({
       x: fire.aim.x * fire.speed,
       y: fire.aim.y * fire.speed,

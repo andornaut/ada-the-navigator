@@ -1924,8 +1924,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   and projectile speeds are in [Ships](ships.md#enemy-weapons). Every shared-weapon projectile that an enemy or an
   ally fires flies at Ada's speed for that weapon at the shooter's level times the one
   shot speed multiplier in the combat table below. Neither has shot speeds of its own for these weapons. An engaged enemy fires each weapon whose reach
-  covers Ada, inside or outside the visible game area
-  ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
+  covers Ada, inside or outside the visible game area; its reach is shorter until the fight has
+  begun ([Opening fire](ships.md#opening-fire)). An enemy Heavy Missile
   hit removes the weapon table's Heavy Missile damage for its level, in HP.
 - Projectile speeds, in world units per second, are in the weapon table. Bolt
   lifetime follows weapon speed. None depends on her engine level.
@@ -2218,7 +2218,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 30 seconds                                                    | Hull recovery delay after an enemy last took damage                                                   | Enemy hull recovery     |
   | 0.75 times                                                    | Shot speed multiplier: shared-weapon projectile speed relative to Ada's at the shooter's weapon level | Enemy and ally shots    |
   | 0.3 s                                                         | Phaser beam time: how long a fired beam shows and hits                                                | Ada's and enemy Phasers |
-  | 1.25 times                                                    | Enemy reach multiplier: enemy reach relative to Ada's for the same shared weapon                      | Enemy shots             |
+  | 1 times                                                       | Enemy opening reach multiplier: the same until the fight has begun                                    | Enemy shots             |
+  | 1.5 times                                                     | Enemy reach multiplier: enemy reach relative to Ada's for the same shared weapon, in a begun fight    | Enemy shots             |
   | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                                | Battle and danger       |
   | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup            |
   | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup            |
