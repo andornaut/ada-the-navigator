@@ -4846,7 +4846,11 @@ export class GameModel {
   /** Drops the held activity, losing its progress. */
   private dropHeldActivity(galaxy: GalaxyNumber): boolean {
     this.resetActivity(galaxy);
-    return dropActivity(galaxy, this.state);
+    const dropped = dropActivity(galaxy, this.state);
+    if (dropped && this.visit?.flight.galaxy === galaxy) {
+      this.visit.droppedActivity = true;
+    }
+    return dropped;
   }
   /** Pays the held activity with the job completion notice and frees the galaxy's slot. */
   private finishActivity(

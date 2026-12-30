@@ -21,6 +21,8 @@ interface VisitFacts {
 /** Ada's time away from flight, in dialogue pages and at stations, until flight resumes. */
 export interface Visit {
   readonly before: VisitFacts;
+  /** Whether Ada dropped an activity, which leaves the same state as completing it. */
+  droppedActivity: boolean;
   readonly flight: FlightState;
   readonly id: number;
   /** Ore a mining contract took, which no saved total counts. */
@@ -69,7 +71,13 @@ function visitFacts(galaxy: GalaxyNumber, state: VisitState): VisitFacts {
 }
 
 export function beginVisit(id: number, state: VisitState, flight: FlightState): Visit {
-  return { before: visitFacts(flight.galaxy, state), flight, id, shipped: 0 };
+  return {
+    before: visitFacts(flight.galaxy, state),
+    droppedActivity: false,
+    flight,
+    id,
+    shipped: 0,
+  };
 }
 
 export function visitCost(state: VisitState, visit: Visit, settled: boolean): VisitCost {
@@ -111,7 +119,7 @@ export function leavingLines(
     readonly storyStep: () => string;
     readonly taskTitle: (task: OptionalTask) => string;
   },
-  { before, flight: { galaxy }, shipped }: Visit,
+  { before, droppedActivity, flight: { galaxy }, shipped }: Visit,
 ): readonly LeavingLine[] {
   const { oreGoals, state, storyStep, taskTitle } = context;
   const now = visitFacts(galaxy, state);
@@ -163,12 +171,15 @@ export function leavingLines(
       relevant: () => state.tasks[galaxy] === task,
       task: taskQuestId(galaxy, task),
     });
-  } else if (!task && before.task && onBoard(galaxy, before.task, state) && shipped === 0) {
-    lines.push({
-      category: "job",
-      line: LEAVING_LINES.jobDropped,
-      relevant: () => !state.tasks[galaxy],
-    });
+  } else if (!task && before.task && shipped === 0) {
+    const listed = onBoard(galaxy, before.task, state);
+    if (listed || droppedActivity) {
+      lines.push({
+        category: "job",
+        line: listed ? LEAVING_LINES.jobDropped : LEAVING_LINES.jobDroppedNoBoard,
+        relevant: () => !state.tasks[galaxy],
+      });
+    }
   }
   return lines.filter((line) => line !== undefined).slice(0, LEAVING_TUNING.maxLines);
 }

@@ -157,6 +157,9 @@ describe("leaving lines", () => {
     expect(said(drop)).toEqual([]);
     state.jobs.boards[2] = { hub: [job] };
     expect(said(drop)).toEqual([LEAVING_LINES.jobDropped.text]);
+    state.jobs.boards[2] = {};
+    drop.droppedActivity = true;
+    expect(said(drop)).toEqual([LEAVING_LINES.jobDroppedNoBoard.text]);
 
     const donation = beginVisit(4, state, flight);
     state.progress[2].donated = { hubRepairs: 40 };

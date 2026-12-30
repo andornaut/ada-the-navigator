@@ -15,6 +15,7 @@ export const LEAVING_LINES = {
     speaker: "astra",
     text: "We've dropped that job. It's still on the board if we want it.",
   },
+  jobDroppedNoBoard: { speaker: "astra", text: "We've dropped that job." },
   oreEnough: {
     speaker: "astra",
     text: "We gave the hub {amount} ore. That's enough for now!",
