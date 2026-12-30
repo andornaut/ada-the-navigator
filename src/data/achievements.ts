@@ -19,7 +19,6 @@ export type AchievementGoal =
   | { readonly kind: "activities"; readonly need: number }
   | { readonly kind: "captain"; readonly need: number }
   | { readonly kind: "homeAgain" }
-  | { readonly kind: "allies" }
   | { readonly kind: "builder"; readonly galaxy: GalaxyNumber }
   /** Ship paints owned, Classic included, of every paint. */
   | { readonly kind: "paints" }
@@ -158,14 +157,6 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "activities", need: 3 },
     id: "backForMore",
     name: "Back for More",
-  },
-  {
-    astra: "Every ally is ready to answer our call.",
-    condition: "Earn every ally by funding projects and finishing activities.",
-    counted: true,
-    goal: { kind: "allies" },
-    id: "friendsEverywhere",
-    name: "Friends Everywhere",
   },
   {
     astra: "Every paint scheme is ready to wear.",

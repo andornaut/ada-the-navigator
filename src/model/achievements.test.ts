@@ -17,7 +17,6 @@ import {
   achievementTotals,
   newAchievements,
   recordAchievement,
-  recordCampaignAchievementFacts,
   recordEarnedPaint,
   recordEarnedUpgrade,
   recordSavedAchievementFacts,
@@ -47,8 +46,8 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 25 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 25).map(({ id }) => id)).toEqual([
+  it("lists the 24 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 24).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "aDifferentWay",
@@ -63,7 +62,6 @@ describe("Gameplay's achievements", () => {
       "helpingHand",
       "reliableHand",
       "backForMore",
-      "friendsEverywhere",
       "fullPalette",
       "fullyArmed",
       "completeArsenal",
@@ -75,9 +73,9 @@ describe("Gameplay's achievements", () => {
       "stillFlying",
       "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(30);
+    expect(ACHIEVEMENTS).toHaveLength(29);
     expect(
-      ACHIEVEMENTS.slice(25).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(24).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -128,7 +126,6 @@ describe("Gameplay's achievements", () => {
       "portOfCall",
       "reliableHand",
       "backForMore",
-      "friendsEverywhere",
       "fullPalette",
       "fullyArmed",
       "completeArsenal",
@@ -396,12 +393,9 @@ describe("collections and helping", () => {
 
   it("keeps unavailable totals locked even when their retained counters are positive", () => {
     const state = newAchievements();
-    state.allies = ["friend"];
     state.earnedPaints = ["classic"];
-    const totals = { allies: 0, landmarks: {}, paints: 0 };
-    const catalog = ACHIEVEMENTS.filter(({ goal }) =>
-      ["allies", "paints", "chartAll"].includes(goal.kind),
-    );
+    const totals = { landmarks: {}, paints: 0 };
+    const catalog = ACHIEVEMENTS.filter(({ goal }) => ["paints", "chartAll"].includes(goal.kind));
     expect(catalog.length).toBeGreaterThan(0);
     expect(unlockAchievements(catalog, totals, state, newGameState())).toEqual([]);
   });
@@ -472,7 +466,6 @@ describe("collections and helping", () => {
   it("counts landmarks and projects toward their own catalogs", () => {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     expect(achievementTotals(model.state.progress)).toEqual({
-      allies: 17,
       landmarks: Object.fromEntries(
         GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites({}, galaxy).length]),
       ),
@@ -525,10 +518,8 @@ describe("collections and helping", () => {
     );
   });
 
-  it("counts Astra's Atlas over all six galaxies and exposes the eligible ally total", () => {
+  it("counts Astra's Atlas over all six galaxies", () => {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
-    model.state.progress[1].activityCompleted = true;
-    model.recordAchievement({ id: "supplyRun", kind: "activityCompleted" });
     for (const galaxy of [1, 2, 3] as const) {
       for (const site of landmarkSites({}, galaxy)) {
         model.recordAchievement({ galaxy, id: site.id, kind: "landmarkCharted" });
@@ -544,16 +535,11 @@ describe("collections and helping", () => {
       },
       unlocked: false,
     });
-    expect(view(model, "Friends Everywhere")).toMatchObject({
-      progress: { have: 1, need: 17 },
-      unlocked: false,
-    });
   });
 
-  it("counts charting and allies toward the totals their systems supply", () => {
+  it("counts charting toward the total its system supplies", () => {
     const totals: AchievementTotals = {
       ...achievementTotals(newGameState().progress),
-      allies: 2,
       landmarks: { 1: 2, 2: 2, 3: 2, 4: 1, 5: 1, 6: 1 },
     };
     const state = newAchievements();
@@ -564,19 +550,7 @@ describe("collections and helping", () => {
     recordAchievement(state, { galaxy: 2, id: "a", kind: "landmarkCharted" });
     recordAchievement(state, { galaxy: 2, id: "b", kind: "landmarkCharted" });
     expect(achievementProgress(totals, goal("Astra's Atlas"), state)).toEqual({ have: 3, need: 9 });
-    game.progress[1].activityCompleted = true;
-    recordCampaignAchievementFacts(state, game.progress);
-    recordAchievement(state, { id: "greenhouseRing", kind: "projectFunded" });
-    const names = (list: readonly { readonly name: string }[]) => list.map(({ name }) => name);
-    expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([]);
-    game.progress[2].activityCompleted = true;
-    recordCampaignAchievementFacts(state, game.progress);
-    recordAchievement(state, { id: "courierSchool", kind: "projectFunded" });
-    recordAchievement(state, { id: "courierSchool", kind: "projectFunded" });
-    recordAchievement(state, { id: "dockingBay", kind: "projectFunded" });
-    expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([
-      "Friends Everywhere",
-    ]);
+    expect(unlockAchievements(ACHIEVEMENTS, totals, state, game)).toEqual([]);
   });
 });
 
@@ -840,7 +814,7 @@ describe("notices and persistence", () => {
       "project:greenhouseRing",
     ]);
     expect(model.achievements.some(({ id }) => id.startsWith("project:"))).toBe(false);
-    expect(view(model, "Friends Everywhere").progress).toEqual({ have: 16, need: 17 });
+    expect(model.state.achievements.allies).not.toContain("mica");
     expect(model.state.achievements.activities).toBe(80);
     const silentlyRestored = model.save();
     model.startGalaxy(1);
@@ -849,15 +823,13 @@ describe("notices and persistence", () => {
     const last = relaunch(CONTENT, silentlyRestored);
     last.state.progress[2].activityCompleted = true;
     last.recordAchievement({ id: "courierRun", kind: "activityCompleted" });
-    expect(view(last, "Friends Everywhere").unlocked).toBe(true);
     last.recordAchievement({ id: "courierRun", kind: "activityCompleted" });
     expect(last.state.achievements.allies.filter((id) => id === "mica")).toHaveLength(1);
     last.restart();
-    expect(view(last, "Friends Everywhere").unlocked).toBe(true);
     expect(last.state.achievements.activities).toBe(82);
   });
 
-  it("unlocks Friends Everywhere silently on loading a save with all 17 optional allies", () => {
+  it("backfills all 17 optional allies silently on loading a save", () => {
     const saved = JSON.parse(
       new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).save(),
     ) as GameSave;
@@ -874,7 +846,6 @@ describe("notices and persistence", () => {
     }
     saved.achievements.allies = [];
     const model = relaunch(CONTENT, saved);
-    expect(view(model, "Friends Everywhere").unlocked).toBe(true);
     expect(model.state.achievements.allies).toHaveLength(17);
     model.startGalaxy(1);
     model.step(0.05, idle);

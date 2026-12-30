@@ -590,7 +590,7 @@ describe("donating at a station", () => {
     });
   });
 
-  it("holds all final-funding awards behind the triggering keeper and celebrates the Builder first", () => {
+  it("holds the final-funding award behind the triggering keeper", () => {
     const last = sunflower.at(-1)!;
     const seed = docked(last.cost - 1);
     for (const galaxy of ROUTE) {
@@ -635,23 +635,19 @@ describe("donating at a station", () => {
     expect(model.conversation?.elapsed).toBeCloseTo(heard + 0.25);
     expect(model.achievementNotice).toBeUndefined();
     model.dismissConversation();
-    for (const name of ["Sunflower Builder", "Friends Everywhere"]) {
-      // Each award waits out the conversation gap after the line before it.
-      let waited = 0;
-      while (!model.achievementNotice && waited < 2 * CONVERSATION_TUNING.gapSeconds) {
-        model.step(0.05, idle);
-        waited += 0.05;
-      }
-      expect(waited).toBeGreaterThan(CONVERSATION_TUNING.gapSeconds - 0.1);
-      expect(model.achievementNotice).toEqual({ name });
-      expect(model.conversation).toMatchObject({ achievement: true, speaker: "astra" });
-      if (name === "Sunflower Builder") {
-        expect(model.conversation?.text).toBe(
-          "The growers, tinkerers and salvagers are all set. Even the spare parts have a home.",
-        );
-      }
-      model.dismissConversation();
+    // The award waits out the conversation gap after the line before it.
+    let waited = 0;
+    while (!model.achievementNotice && waited < 2 * CONVERSATION_TUNING.gapSeconds) {
+      model.step(0.05, idle);
+      waited += 0.05;
     }
+    expect(waited).toBeGreaterThan(CONVERSATION_TUNING.gapSeconds - 0.1);
+    expect(model.achievementNotice).toEqual({ name: "Sunflower Builder" });
+    expect(model.conversation).toMatchObject({ achievement: true, speaker: "astra" });
+    expect(model.conversation?.text).toBe(
+      "The growers, tinkerers and salvagers are all set. Even the spare parts have a home.",
+    );
+    model.dismissConversation();
     for (let waited = 0; waited < 2 * CONVERSATION_TUNING.gapSeconds; waited += 0.05) {
       model.step(0.05, idle);
       expect(model.achievementNotice).toBeUndefined();
