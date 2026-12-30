@@ -538,7 +538,7 @@ const LOADOUT: Readonly<Record<string, string>> = {
 };
 /** A loadout for every flagship mount from the tops its art file carries. */
 const FLAGSHIP_LOADOUT = {
-  "claw-left": "phaser",
+  "claw-left": "chargedLance",
   "claw-right": "chargedLance",
   "weapon-left": "heavyMissile",
   "weapon-rear-left": "ringBurst",
