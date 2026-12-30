@@ -54,7 +54,12 @@ import {
 } from "../world/index.ts";
 import { enterBoss, fittingEscorts, openingEscorts } from "./bossEscorts.ts";
 import { destinationClear } from "./destinationPlacement.ts";
-import { FLIGHT_START, questGuardPlacementContext } from "./flightShared.ts";
+import {
+  arrivalPoints,
+  bossPlacementContext,
+  FLIGHT_START,
+  questGuardPlacementContext,
+} from "./flightShared.ts";
 import {
   andromedaRelaySites,
   canonicalObject,
@@ -227,7 +232,7 @@ export function placeSunflowerCapitalBoss(
         !clearOfExclusionZones(content, actor, flight) ||
         !clearOfExclusionZones(content, cache, flight) ||
         nearby.some((other) => other.hp > 0 && !clearOf(flight, other.radius, other, cache)) ||
-        !stationFormationClear(questGuardPlacementContext(content, flight), [actor]) ||
+        !stationFormationClear(bossPlacementContext(content, flight), [actor]) ||
         fittingEscorts(content, flight, actor).length < escorts
       ) {
         continue;
@@ -251,7 +256,7 @@ export function placeNeedleCadence(
   escorts: number,
 ): Vec | null {
   const world = flightWorldContext(flight);
-  const placement = questGuardPlacementContext(content, flight);
+  const placement = bossPlacementContext(content, flight);
   const actor = spawnEnemy(content, flight, "capital", NEEDLE_CADENCE.id, courses.eye.guardSite);
   actor.persistent = true;
   const formation = [actor, ...openingEscorts(content, flight, actor)];
@@ -475,13 +480,15 @@ export function placeCartwheelClaim(
   const actor = spawnEnemy(content, flight, "capital", CARTWHEEL_CLAIM.id, hub);
   actor.persistent = true;
   const definition = enemyEquipmentDefinition(flight.galaxy, actor.enemy!);
-  const placement = questGuardPlacementContext(content, flight);
+  const placement = bossPlacementContext(content, flight);
   const reach = questGuardFormationReach(placement, [actor]);
   const fieldOffset = ORE_FIELDS.diameter / 2 + ORE_FIELDS.guardGap + reach;
   const occupants = stationPopulationObjects(flight);
   const field = selectCartwheelClaimField({
     ...flightStationContext(flight),
     ...placement,
+    // Its field does not load beside an arrival.
+    arrivals: arrivalPoints(flight),
     canPlace: (candidate) => {
       const owner = worldCellAt(grid, candidate);
       const previouslyApproached =

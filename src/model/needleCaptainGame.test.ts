@@ -7,7 +7,6 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_LEARNING } from "../data/needleCopy.ts";
 import { enemyPerception } from "../data/ranges.ts";
-import type { GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch } from "../testing/launch.ts";
@@ -17,6 +16,7 @@ import { capitalBossActor } from "./capitalBossEncounter.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestinationAt, placedDestination, spawnChapterEnemy } from "./flight/index.ts";
 import { projectBossCue } from "./game/bossCues.ts";
+import { prepareNeedleBoss } from "./game/capitalBossPlacement.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
@@ -237,17 +237,26 @@ describe("Needle's required Crossbow", () => {
     collect(next);
   });
 
-  it("opens the disk without a fight or a line in a galaxy with no room for it", () => {
-    const crowded: GameContent = {
-      ...CONTENT,
-      tuning: {
-        ...CONTENT.tuning,
-        flight: { ...CONTENT.tuning.flight, arrivalCalm: 1_000_000 },
-      },
-    };
-    const saved = atEye(NEEDLE.eyeGates).save();
-    const model = relaunch(crowded, saved);
+  it("comes to its usual site though Ada's flight started 600 from it", () => {
+    const usual = atEye(NEEDLE.eyeGates);
+    step(usual);
+    const { site } = progressOf(usual).capitalBoss!;
+    const model = atEye(NEEDLE.eyeGates);
+    model.state.flight!.arrivals = [{ x: site.x + 600, y: site.y }];
     step(model);
+    expect(progressOf(model).capitalBoss).toMatchObject({ phase: "active", site });
+  });
+
+  it("opens the disk without a fight or a line in a galaxy with no room for it", () => {
+    const model = atEye(NEEDLE.eyeGates);
+    const flight = model.state.flight!;
+    const crowd = { hp: 1, id: "crowd", kind: "pickup", radius: 20_000 } as const;
+    flight.objects.push({ ...flight.player, ...crowd });
+    prepareNeedleBoss(
+      { cells: new WeakMap(), content: CONTENT },
+      { content: CONTENT, flight, progress: progressOf(model) },
+    );
+    flight.objects = flight.objects.filter((object) => object.id !== crowd.id);
     step(model);
     const progress = progressOf(model);
     expect(progress).toMatchObject({ captainReleased: true });

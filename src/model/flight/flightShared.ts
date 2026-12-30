@@ -104,6 +104,12 @@ export function questGuardPlacementContext(content: GameContent, flight: FlightS
   };
 }
 
+/** The same for a story boss, which arrival calm never keeps away (gameplay/rules.md "Ranges"). */
+export const bossPlacementContext = (content: GameContent, flight: FlightState) => ({
+  ...questGuardPlacementContext(content, flight),
+  arrivals: [],
+});
+
 /** The origin, and the stations Ada started or arrived by Travel at, which encounters keep clear of. */
 export function arrivalPoints(flight: FlightState): Vec[] {
   return [FLIGHT_START, ...(flight.arrivals ?? [])];

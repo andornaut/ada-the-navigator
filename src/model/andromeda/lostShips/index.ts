@@ -11,13 +11,13 @@ import { ANDROMEDA_REDACT } from "../../../data/capitalBosses.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import type { ChapterContext } from "../../chapterProtocol.ts";
 import {
+  bossPlacementContext,
   drawRandomPlace,
   ensureDestination,
   ensureDestinationAt,
   placedDestination,
   planLostShipRedact,
   planRequiredWorld,
-  questGuardPlacementContext,
   randomPlaceOpen,
   randomPlaceSpaced,
   removeDestination,
@@ -67,7 +67,7 @@ export function drawLostShips(
         randomPlaceSpaced(flight, places, point) &&
         randomPlaceOpen(content, flight, point) &&
         (id === "secondLostShip"
-          ? planLostShipRedact(questGuardPlacementContext(content, flight), escorts, point) !== null
+          ? planLostShipRedact(bossPlacementContext(content, flight), escorts, point) !== null
           : planRequiredWorld(content, flight, [id], { [id]: point }).status === "planned"),
     );
     sites[id] = site;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ANDROMEDA_LOST_SHIPS, ANDROMEDA_SEARCH_LINES } from "../data/andromeda.ts";
+import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -21,10 +22,11 @@ import { ensureDestination, placedDestination, reserveRequiredSites } from "./fl
 import { projectBossCue } from "./game/bossCues.ts";
 import { prepareRedact } from "./game/capitalBossPlacement.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { captainPlaceName, dueCaptain } from "./requiredCaptains.ts";
 import { routeGuardEvidence } from "./routeGuardEvidence.ts";
 import { flightStationContext } from "./stations/index.ts";
-import type { GalaxyProgress } from "./types.ts";
+import type { FlightState, GalaxyProgress } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const [first, second] = ANDROMEDA_LOST_SHIPS;
@@ -34,6 +36,8 @@ const [, , , , SEARCH, PARTS] = objectives;
 
 const progressOf = (model: GameModel) => model.state.progress[5];
 const step = (model: GameModel) => model.step(0.001, idle);
+const crewOf = (flight: FlightState, boss: string) =>
+  stationPopulationObjects(flight).filter(({ enemy }) => enemy?.escortOf === boss);
 const place = (model: GameModel, at: string = id) => model.map!.places.find((p) => p.id === at);
 
 /** Pip has just owned up, and Ada has yet to help `helped` fewer ships than there are. */
@@ -157,6 +161,17 @@ describe("Andromeda's required Broad Wing", () => {
     expect(progressOf(next)).toMatchObject({ redact: { phase: "active", site }, stage: 4 });
     expect(place(next)).toMatchObject({ objective: true });
     helpSecondShip(next);
+  });
+
+  it("comes with its escorts though Ada's flight started 600 from the lost ship", () => {
+    const model = searching(1);
+    const flight = model.state.flight!;
+    const ship = progressOf(model).requiredSites![second]!;
+    flight.arrivals = [{ x: ship.x + 600, y: ship.y }];
+    step(model);
+    expect(progressOf(model).captainReleased).toBeUndefined();
+    expect(progressOf(model).redact?.phase).toBe("active");
+    expect(crewOf(flight, id)).toHaveLength(BOSS_ESCORTS.get(id)!.initial);
   });
 
   it("goes on without a fight in a galaxy with no room for it", () => {

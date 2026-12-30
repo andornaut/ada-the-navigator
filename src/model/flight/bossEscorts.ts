@@ -34,7 +34,7 @@ import {
   worldDelta,
   worldDistance,
 } from "../world/index.ts";
-import { combat, questGuardPlacementContext, SCENERY } from "./flightShared.ts";
+import { bossPlacementContext, combat, SCENERY } from "./flightShared.ts";
 import { canonicalObject, clearOfExclusionZones, spawnEnemy } from "./placement.ts";
 
 type EscortKind = (typeof BOSS_ESCORT_KINDS)[number];
@@ -112,7 +112,7 @@ export function fittingEscorts(
   flight: FlightState,
   boss: SpaceObject,
 ): SpaceObject[] {
-  const placement = questGuardPlacementContext(content, flight);
+  const placement = bossPlacementContext(content, flight);
   return openingEscorts(content, flight, boss).filter(
     (escort) =>
       clearOfExclusionZones(content, escort, flight) && stationFormationClear(placement, [escort]),

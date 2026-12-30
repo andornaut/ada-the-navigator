@@ -155,7 +155,12 @@ export {
   reserveAndromedaRelaySite,
   sunflowerBossCache,
 } from "./encounterPlacement.ts";
-export { bounceShips, OFFSCREEN_STEP_SECONDS, questGuardPlacementContext } from "./flightShared.ts";
+export {
+  bossPlacementContext,
+  bounceShips,
+  OFFSCREEN_STEP_SECONDS,
+  questGuardPlacementContext,
+} from "./flightShared.ts";
 export { holdingFields, noteGalaxyCleared, oreFieldClear } from "./placement.ts";
 export {
   activateRequiredRolePlan,

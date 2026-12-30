@@ -2,7 +2,7 @@ import { ANDROMEDA_REDACT } from "../../data/capitalBosses.ts";
 import type { ConversationLine } from "../../data/conversations.ts";
 import type { Vec } from "../../data/types.ts";
 import type { ChapterContext } from "../chapterProtocol.ts";
-import { questGuardPlacementContext } from "../flight/index.ts";
+import { bossPlacementContext } from "../flight/index.ts";
 import { dueCaptain } from "../requiredCaptains.ts";
 import type { StationPlacementContext } from "../stations/formation/index.ts";
 import type { FlightEvent } from "../types.ts";
@@ -52,7 +52,7 @@ export function reserveAndromedaRedact(
     return undefined;
   }
   const { content, flight } = context;
-  const placement = place(questGuardPlacementContext(content, flight), ANDROMEDA_REDACT);
+  const placement = place(bossPlacementContext(content, flight), ANDROMEDA_REDACT);
   return placement
     ? { phase: "active", relay: { ...placement.relay }, site: { ...placement.site } }
     : undefined;

@@ -683,7 +683,8 @@ Every galaxy's space quest includes its captain's boss. Ada cannot get the holod
 - **Always there:** while its step is due, the boss is always in the galaxy, marked as the quest's destination. When its
   formation does not fit, use the first of these that works: another side of its site or farther out, within
   Ada's reach of the story place; fewer escorts, then none; and last, open the step without a fight, a reward or a line.
-- **Losing:** an emergency jump changes nothing in the quest. The boss waits at its site on the next flight.
+- **Losing:** an emergency jump changes nothing in the quest. The boss waits at its site on the next flight,
+  however near it Ada starts.
 - **Already beaten:** a captain Ada has beaten before its step is due counts, and the step opens at once.
 - **Earlier saves:** a finished galaxy stays finished, and a holodisk or story step Ada already has stays hers. Where the
   quest has passed the captain's step, the boss is not required: it stays the extra encounter it was, labelled as in
@@ -2193,7 +2194,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                                         | Every pickup            |
   | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                                    | Every pickup            |
 
-- No encounter is placed within the calm radius ([Ranges](#ranges)) of the galaxy's
+- No encounter but a captain's boss is placed within the calm radius ([Ranges](#ranges)) of the galaxy's
   origin, a flight's start or any quantum jump arrival, Travel included, so every
   launch begins calm.
 - Ambient enemy group densities follow [Spawn targets](#spawn-targets), and the
@@ -2266,7 +2267,7 @@ wrapped displacement.
 | Destination exclusion zone |                     150 | Placement and enemy movement around a friendly destination                                                                                               |
 | Marlo's ring zone          |                     228 | Placement around Marlo, out to the farthest edge of the rocks round Marlo                                                                                |
 | Arrival clearance          |                     150 | Keeps rocks off each launch and arrival point                                                                                                            |
-| Calm radius                |                    2000 | No encounter but Captain Sounder's is placed within it of the origin, a flight's start or any jump arrival                                               |
+| Calm radius                |                    2000 | No encounter but a captain's boss is placed within it of the origin, a flight's start or any jump arrival                                                |
 | Discovery cache light      |                     160 | A discovery cache lights within it                                                                                                                       |
 | Station exclusion zone     |                     320 | Placement and enemy movement around a station                                                                                                            |
 | Station discovery          |                     320 | Discovering a station                                                                                                                                    |

@@ -169,6 +169,49 @@ describe("Sunflower's required captain", () => {
     expect(storyTarget(model)).toBe(id);
   });
 
+  it("waits with its escorts though the next flight starts 600 from it", () => {
+    const model = earlierParts();
+    step(model);
+    const flight = model.state.flight!;
+    const boss = capitalBossActor(flight, id)!;
+    const [station] = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      40_000,
+      flight.player,
+    );
+    const crew = flight.objects.filter(
+      (object) => object.id === id || object.enemy?.escortOf === id,
+    );
+    const by = { x: station!.x + 600 - boss.x, y: station!.y - boss.y };
+    for (const ship of crew) {
+      const { home, position } = ship.enemy!;
+      for (const at of [ship, home, position]) {
+        at.x += by.x;
+        at.y += by.y;
+      }
+    }
+    progressOf(model).stations = [station!.id];
+    flight.player = { x: station!.x, y: station!.y };
+    model.state.dialogue = null;
+    flight.dangerFor = 0;
+    model.returnHome();
+    expect(progressOf(model).capitalBoss?.phase).toBe("away");
+
+    const next = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+    next.startGalaxy(1);
+    step(next);
+    const started = next.state.flight!;
+    const waiting = capitalBossActor(started, id)!;
+    expect(started.arrivals).toHaveLength(1);
+    expect(worldDistance(flightWorldContext(started), waiting, started.player)).toBeCloseTo(600, 0);
+    expect(progressOf(next).capitalBoss?.phase).toBe("active");
+    expect(started.objects.filter(({ enemy }) => enemy?.escortOf === id)).toHaveLength(
+      crew.length - 1,
+    );
+  });
+
   it("waits, still required, after an emergency jump in the fight", () => {
     const model = earlierParts();
     step(model);
