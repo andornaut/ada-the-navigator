@@ -86,6 +86,12 @@ function continueStationTalk(model: GameModel, station: string, context: string)
   expect(panel?.choices.map(({ id }) => id)).toEqual(["continue"]);
   model.chooseStationTalk(panel!, "continue");
   expect(model.stationTalk?.panel).toMatchObject({ choices: [], context, finished: {} });
+  // A finished quest leaves no story conversation at the station.
+  const { progress } = model.state;
+  progress[5].resolved = true;
+  expect(model.stationTalk).toEqual({ panel: null, stationId: station });
+  progress[5].resolved = false;
+  expect(model.stationTalk?.panel).toMatchObject({ choices: [], context, finished: {} });
   model.undock();
 }
 

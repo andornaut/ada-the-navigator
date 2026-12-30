@@ -2888,6 +2888,9 @@ export class GameModel {
   /** The story's current objective as the short label that leaves a finished conversation. */
   get nextStep(): string | undefined {
     const galaxy = this.state.selectedGalaxy;
+    if (this.state.progress[galaxy].resolved) {
+      return undefined;
+    }
     return this.chapterFor(galaxy).nextSteps[this.objectiveIndex(galaxy)];
   }
   private objectiveFor(galaxy: GalaxyNumber): string {
@@ -4178,7 +4181,9 @@ export class GameModel {
     if (due === HUB_ORE_TALK) {
       return { panel: this.hubOreTalk(flight, docked), stationId: docked };
     }
-    const kept = due === undefined ? this.current.talks?.[docked] : undefined;
+    // Once Ada has gone home with the holodisk, no station keeps a story conversation.
+    const kept =
+      due === undefined && !this.current.resolved ? this.current.talks?.[docked] : undefined;
     const context = due ?? kept?.context;
     if (
       visit?.flight !== flight ||

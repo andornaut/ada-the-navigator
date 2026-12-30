@@ -213,7 +213,7 @@ it("lists the beacon repair's topics after the repair commits, and rereads it wi
   expect(JSON.stringify([progress, model.state.economy])).toBe(settled);
 });
 
-it("keeps a finished Talk and its checkmarks at its station until Restart", () => {
+it("keeps a finished Talk and its checkmarks at its station until the quest is home or Restart", () => {
   const model = launch(2);
   const hub = visitCartwheelHubFixture(CONTENT, model);
   completeCartwheelHubIntroductionFixture(model);
@@ -257,6 +257,16 @@ it("keeps a finished Talk and its checkmarks at its station until Restart", () =
     conversations: { hub: { topics: ["ore-for-shields"] } },
     talks: { [hub.id]: { context: "hub" } },
   });
+
+  // The holodisk is home: a save that still holds the talk opens on the keeper's welcome.
+  expect(resumed.nextStep).toBe("Head home");
+  const home = { ...saved.progress[2], resolved: true };
+  const finished = relaunch(CONTENT, { ...saved, progress: { ...saved.progress, 2: home } });
+  finished.interact();
+  expect(finished.state.docked).toBe(hub.id);
+  expect(finished.state.progress[2].talks).toBeDefined();
+  expect(finished.stationTalk).toEqual({ panel: null, stationId: hub.id });
+  expect(finished.nextStep).toBeUndefined();
 
   resumed.backToTitle();
   resumed.restart();
