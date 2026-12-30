@@ -83,7 +83,7 @@ describe("actual projectile launch integration", () => {
       allies: rotatePhantomAllies(
         [{ behavior: "escort", galaxy: 1, id: "clover", radius: 20 }],
         0,
-        { facing: flight.facing, player: { x: 150, y: 100 } },
+        { player: { x: 150, y: 100 }, time: 0 },
       ),
       allyTurn: 0,
       blockades: {},

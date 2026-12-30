@@ -1375,7 +1375,7 @@ Needle or Cartwheel at least once makes its quest ally:
 | Cartwheel | Mica's mining ship | After its activity | `chase` against turrets |
 
 - **Arrival:** Ada's allies, Marlo and Pip always among the first, [fly in](#friendly-flight)
-  when the battle begins, each from the side of its slot. Allies fly out when the
+  when the battle begins, each from the side of its place round her. Allies fly out when the
   flagship surrenders. At most the ally cap below fly with her at once, not counting
   those on their way out. The rest rotate in: at
   the start of each later wave and of the flagship fight, allies that have not
@@ -1395,48 +1395,63 @@ Needle or Cartwheel at least once makes its quest ally:
   the enemies' damage, and the ally fire rate share below, which replaces the
   galaxy's.
 - **Roaming:** allies stay around Ada. An ally that fights never flies beyond the
-  roaming distance below from her: it drops a target that leaves it and returns to
-  its slot. It fires once its reach covers its target, also while it flies in.
+  roaming distance below from her: it drops a target that leaves it and goes back to
+  its path. It fires once its reach covers its target, also while it flies in.
 - **Passes:** an ally that fights flies at its target, on past it and round again. It closes at
   Ada's top speed and keeps the fight speed below while the target is in reach.
 - **Targets:** an ally never targets a capital, the flagship included, so Ada
   fights those herself. Nor does it target a `retaliator` that nothing has provoked.
   A stray ally shot that meets either still does its damage, but never provokes a
   `retaliator`.
-- **`escort`:** escorts share a ring around Ada, their slot centres at least the
-  ring margin below beyond her drawn ship and wider as more escorts join, so
-  neighbouring escorts' drawn ships stay at least the escort gap below apart.
-  Their slots sit at equal angles starting behind her and turn with her heading.
-  Each escort leaves its slot to intercept a drone within the roaming distance
-  below of her and returns to it.
+- **Wandering:** every ally with no target, except a whale, wanders in Ada's general
+  vicinity. Each flies its own uneven path, half of them each way round her. It drifts close,
+  then away again, at times past the edge of the screen and back. The allies' paths are out of
+  step, so with many allies some are away while others are near. When she flies off they follow
+  with a lag.
+- **Spacing:** an ally on its path steers away from Ada and from any other ally that is nearer
+  than the ally spacing below.
+- **Talking:** during a first meeting, a visit's lines or a farewell, an ally with no target
+  keeps to the talking distance below and follows Ada without the lag, so it stays on screen.
+- **Continue:** a path follows from the ally's place in the group and from flight time, so
+  a restored ally flies on along it.
+- **`escort`:** leaves its path to intercept a drone within the roaming distance below of Ada
+  and returns to it.
 - **`chase` against turrets:** chases the nearest heavy that is not a capital and is within the roaming distance of Ada, and aims at its weapon
-  mounts, with hits damaging the hull. With none present, it takes an
-  escort slot and fights as an escort.
-- **Whale:** a whale never fires and follows the whale follow distance behind
-  Ada, moving like the calf. Two whales fly side by side, their drawn whales at
-  least the whale gap apart.
+  mounts, with hits damaging the hull. With none present, it
+  fights as an escort.
+- **Whale:** a whale never fires. It circles Ada slowly, at an uneven distance and pace, so
+  that over a circle Marlo's song covers every side of her. It keeps pace with her as she flies.
+  Two whales circle on opposite sides of her, each at its own distance and pace, their drawn
+  whales at least the whale gap apart.
 - **Song:** drones within the song reach of Marlo move at the song slow; while
   the nursery whale flies, the reach is half again as far. A faint rim marks the
   song's reach, and a slowed drone shows a ring beneath it, sized as listed
   below; both hold steady under reduced motion.
 
-| Value                  | Setting                                                                |
-| ---------------------- | ---------------------------------------------------------------------- |
-| Ally cap               | 8 on screen at once                                                    |
-| Ally fire              | Laser                                                                  |
-| Ally damage multiplier | 0.5 times an enemy's damage for the same weapon and level              |
-| Ally fire rate share   | 30% of Ada's fire rate for the same weapon and level, in every galaxy  |
-| Ally reach multiplier  | 0.75 times Ada's reach for the same weapon                             |
-| Escort ring margin     | At least 120 world units beyond Ada's drawn ship                       |
-| Escort gap             | At least 16 world units between neighbouring escorts' drawn ships      |
-| Ally roaming distance  | 700 world units from Ada, just under a screen width                    |
-| Fight speed            | 0.8 of Ada's top speed                                                 |
-| Pass distance          | 60 world units from the target, where it flies straight on             |
-| Whale follow distance  | 250 world units behind Ada                                             |
-| Whale gap              | At least 16 world units between drawn whales                           |
-| Song reach             | 300 world units; 450 (half again as far) while the nursery whale flies |
-| Song slow              | Three quarters of the drone's top speed                                |
-| Slowed-drone ring      | Sized to the drone's drawn reach plus 4                                |
+| Value                  | Setting                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| Ally cap               | 8 on screen at once                                                                        |
+| Ally fire              | Laser                                                                                      |
+| Ally damage multiplier | 0.5 times an enemy's damage for the same weapon and level                                  |
+| Ally fire rate share   | 30% of Ada's fire rate for the same weapon and level, in every galaxy                      |
+| Ally reach multiplier  | 0.75 times Ada's reach for the same weapon                                                 |
+| Wandering distance     | 110 to 450 world units from Ada                                                            |
+| Wandering circle       | Once round in 70 seconds, running up to 0.6 radians ahead or behind over 23 and 11 seconds |
+| Wandering drift        | In and out over 31 and 13 seconds                                                          |
+| Wandering lag          | Closes on its place over 1.2 seconds, matching 40% of Ada's velocity                       |
+| Ally spacing           | 60 world units between drawn craft; its place moves 3 times the shortfall away             |
+| Talking distance       | 130 to 190 world units from Ada                                                            |
+| Ally roaming distance  | 700 world units from Ada, just under a screen width                                        |
+| Fight speed            | 0.8 of Ada's top speed                                                                     |
+| Pass distance          | 60 world units from the target, where it flies straight on                                 |
+| Whale distance         | 130 to 250 world units from Ada                                                            |
+| Whale circle           | Once round in 26 seconds, running up to 0.4 radians ahead or behind over 17 and 7 seconds  |
+| Whale drift            | In and out over 19 and 11 seconds                                                          |
+| Whale speed            | 1.3 times Ada's top speed                                                                  |
+| Whale gap              | At least 16 world units between drawn whales                                               |
+| Song reach             | 300 world units; 450 (half again as far) while the nursery whale flies                     |
+| Song slow              | Three quarters of the drone's top speed                                                    |
+| Slowed-drone ring      | Sized to the drone's drawn reach plus 4                                                    |
 
 ## Cartwheel allies
 
@@ -1453,8 +1468,8 @@ Cartwheel's weapon level. The differences are below.
   achievement. This fight does not make Mica a finale ally; Pip is one in any case.
 - **Arrival:** they fly in when the carrier first engages Ada. If Mica's ship at the hub is
   on screen, Mica sets out from there.
-- **Farewell:** once the carrier is destroyed, they stay beside Ada, in their escort
-  slots when no drone is near, until the farewell lines end, then fly out. The lines
+- **Farewell:** once the carrier is destroyed, they stay close to Ada, at the
+  [talking distance](#finale-allies) when no drone is near, until the farewell lines end, then fly out. The lines
   wait while an enemy is engaged, as other in-flight talk does.
 - **Leaving early:** they fly out without a farewell when the carrier gives up and
   turns home. The boss hull meter hiding during a chase does not

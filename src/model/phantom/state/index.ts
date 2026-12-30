@@ -144,6 +144,7 @@ export function validAllyWing(value: unknown): value is AllyWing {
   }
   const wing = value as unknown as AllyWing;
   return (
+    (wing.close === undefined || wing.close === true) &&
     (wing.departures === undefined ||
       (Array.isArray(wing.departures) &&
         wing.departures.length <= T.allies * 4 &&

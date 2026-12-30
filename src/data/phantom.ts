@@ -34,18 +34,51 @@ export const PHANTOM_TUNING = {
   blockadeReach: 600,
   encountersPerWave: 2,
   flagshipDistance: 6000,
-  formationGap: 120,
   legacySalvageStardust: 50,
   // A saved wreck may carry the bare flagship ID and retain its original payout.
   legacyWreckStardust: 44,
-  neighborGap: 16,
   salvageStardust: 100,
   songNurseryScale: 1.5,
   songRadius: 300,
   songSpeed: 0.75,
   waves: 3,
-  whaleFollow: 250,
 } as const;
+
+/** How an ally with nothing to fight flies round Ada: world units, seconds and radians. */
+export interface AllyPath {
+  readonly circleSeconds: number;
+  /** Its nearest and farthest from her. */
+  readonly distance: readonly [number, number];
+  /** The slow and the quick wave of its distance. */
+  readonly distanceSeconds: readonly [number, number];
+  /** How far it runs ahead of an even circle or falls behind it, and the waves of that. */
+  readonly sway: number;
+  readonly swaySeconds: readonly [number, number];
+}
+export const ALLY_PATHS = {
+  /** The distance range of every path while an ally talks. */
+  closeDistance: [130, 190],
+  /** A wandering ally's lag: it nears its place over `easeSeconds`, at a share of Ada's velocity. */
+  lag: { easeSeconds: 1.2, share: 0.4 },
+  /** An ally steers away from a craft whose drawn hull is nearer to its own than `distance`. */
+  spacing: { distance: 60, push: 3 },
+  wander: {
+    circleSeconds: 70,
+    distance: [110, 450],
+    distanceSeconds: [31, 13],
+    sway: 0.6,
+    swaySeconds: [23, 11],
+  },
+  whale: {
+    circleSeconds: 26,
+    distance: [130, 250],
+    distanceSeconds: [19, 11],
+    sway: 0.4,
+    swaySeconds: [17, 7],
+  },
+  /** A whale's top speed, as a share of Ada's. */
+  whaleSpeed: 1.3,
+} as const satisfies { wander: AllyPath; whale: AllyPath } & Record<string, unknown>;
 export const PHANTOM_CHAPTER: ChapterContent = {
   closing:
     "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells " +

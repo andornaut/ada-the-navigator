@@ -75,7 +75,7 @@ describe("Phantom authored rendering", () => {
       }),
       21,
     );
-    const formation = { facing: { x: 0, y: -1 }, player: { x: 0, y: 0 } };
+    const formation = { player: { x: 0, y: 0 }, time: 0 };
     const rotations = [0, 1, 2].flatMap((turn) => rotatePhantomAllies(roster, turn, formation));
     const art = readPhantomAllyArt(phantomAllies);
     for (const [id, craft] of [
@@ -195,7 +195,7 @@ function songGraphics() {
 it("draws the Captain Claim fight's allies in Cartwheel, each in its own craft", () => {
   const roster = claimAllyRoster(true, 21);
   const player = { x: 0, y: 0 };
-  const allies = rotatePhantomAllies(roster, 0, { facing: { x: 0, y: -1 }, player });
+  const allies = rotatePhantomAllies(roster, 0, { player, time: 0 });
   const craftArt = { get: vi.fn() };
   drawPhantomAllies({
     cache: { json: { get: () => phantomAllies } },
@@ -305,7 +305,7 @@ describe("Phantom song rendering", () => {
         21,
       ).filter(({ behavior }) => behavior === "whale");
       const player = { x: 40, y: 80 };
-      const allies = rotatePhantomAllies(roster, 0, { facing: { x: 0, y: -1 }, player });
+      const allies = rotatePhantomAllies(roster, 0, { player, time: 0 });
       const marlo = allies.find(({ id }) => id === "marlo")!;
       const nursery = allies.find(({ id }) => id === "project:3:nurseryBeacon")!;
       const drone = (distance: number, disabled = false): SpaceObject => {

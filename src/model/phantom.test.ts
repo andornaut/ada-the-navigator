@@ -4,12 +4,14 @@ import { CONTENT } from "../data/content.ts";
 import { encounterTable, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "../data/enemyCatalog.ts";
 import { FLAGSHIP_SURRENDER_HP } from "../data/enemyIdentity.ts";
 import {
+  ALLY_PATHS,
   PHANTOM_COPY,
   PHANTOM_DESTINATIONS,
   PHANTOM_FINALE_CHATTER,
   PHANTOM_TUNING,
 } from "../data/phantom.ts";
 import { WIDEST_VIEW } from "../data/screen.ts";
+import { distance } from "../lib/index.ts";
 import { gameplayDoc } from "../testing/markdownTable.ts";
 import * as enemyAi from "./ai/index.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
@@ -26,10 +28,8 @@ import {
 import {
   activePhantomSong,
   phantomAllyRoster,
-  phantomEscortSlot,
   phantomSongSpeed,
   phantomWhaleKind,
-  phantomWhaleOffsets,
   phantomWhaleReach,
   rotatePhantomAllies,
   stepPhantomAllies,
@@ -445,7 +445,7 @@ describe("Phantom chapter", () => {
   });
 });
 describe("Phantom allies", () => {
-  it("flies in from beyond the view to its slots on the first wave and after rotation", () => {
+  it("flies in from beyond the view to Ada's vicinity on the first wave and after rotation", () => {
     const context = fixture();
     const roster = phantomAllyRoster(
       [1, 2, 3, 4, 5].map((galaxy) => ({
@@ -467,8 +467,7 @@ describe("Phantom allies", () => {
 
     function checkEntry() {
       const allies = state(context).allies;
-      const escorts = allies.filter(({ behavior }) => behavior !== "whale");
-      const { facing, player } = context.flight;
+      const { player } = context.flight;
       const arrived = allies.filter(({ jumpAge }) => jumpAge === 0);
       for (const { id, x, y } of arrived) {
         expect(onScreen(WIDEST_VIEW, player, { radius: 60, x, y }), id).toBe(false);
@@ -477,13 +476,9 @@ describe("Phantom allies", () => {
       for (let step = 0; step < 8 * 60; step++) {
         expect(stepPhantomAllies(CONTENT.tuning.physics, 1 / 60, calm, allies)).toEqual([]);
       }
-      for (const [index, ally] of escorts.entries()) {
-        const slot = phantomEscortSlot(player, facing, ally.radius, escorts, index);
-        expect(Math.hypot(ally.x - slot.x, ally.y - slot.y)).toBeLessThan(2);
+      for (const ally of allies) {
+        expect(distance(ally, player), ally.id).toBeLessThan(ALLY_PATHS.wander.distance[1] + 60);
       }
-      const marlo = allies.find(({ id }) => id === "marlo")!;
-      expect(marlo.x).toBeCloseTo(player.x - PHANTOM_TUNING.whaleFollow, 0);
-      expect(marlo.y).toBeCloseTo(player.y, 0);
       return arrived.map(({ id }) => id);
     }
 
@@ -559,10 +554,7 @@ describe("Phantom allies", () => {
     expect(roster).toHaveLength(15);
     const seen = new Set<string>();
     for (let turn = 0; turn < 4; turn++) {
-      const active = rotatePhantomAllies(roster, turn, {
-        facing: { x: 0, y: -1 },
-        player: { x: 0, y: 0 },
-      });
+      const active = rotatePhantomAllies(roster, turn, { player: { x: 0, y: 0 }, time: 0 });
       expect(active).toHaveLength(8);
       expect(active.some(({ id }) => id === "marlo")).toBe(true);
       active.forEach((ally) => seen.add(ally.id));
@@ -590,44 +582,66 @@ describe("Phantom allies", () => {
       expect(copy).toContain(`"${text}"`);
     }
   });
-  it("keeps drawn escort footprints apart and turns all slots with Ada", () => {
-    const roster = Array.from({ length: 8 }, (_, i) => ({
+  it.each([
+    { motion: "still", speed: 0 },
+    { motion: "flying straight", speed: CONTENT.tuning.physics.maxSpeed },
+  ])("wanders on and off the screen and sings on every side of Ada, $motion", ({ speed }) => {
+    const { flight } = fixture();
+    const escorts = Array.from({ length: 6 }, (_, index) => ({
       behavior: "escort" as const,
       galaxy: 1 as const,
-      id: `escort:${i}`,
+      id: `project:1:friend${index}`,
       radius: 21,
     }));
-    const allies = rotatePhantomAllies(roster, 0, {
-      facing: { x: 0, y: -1 },
-      player: { x: 0, y: 0 },
-    });
-    const slots = allies.map((_, index) =>
-      phantomEscortSlot({ x: 0, y: 0 }, { x: 0, y: -1 }, 21, allies, index),
-    );
-    expect(slots[0]!.y).toBeGreaterThan(0);
-    for (let i = 0; i < slots.length; i++) {
-      expect(Math.hypot(slots[i]!.x, slots[i]!.y)).toBeGreaterThanOrEqual(
-        21 + 21 + PHANTOM_TUNING.formationGap,
+    const whale = { behavior: "whale" as const, galaxy: 3 as const, radius: 21 };
+    const roster = [
+      { ...whale, id: "marlo", song: true },
+      ...escorts,
+      { ...whale, id: "project:3:nurseryBeacon" },
+    ];
+    Object.assign(flight, { objects: [], time: 0, velocity: { x: speed, y: 0 } });
+    const allies = rotatePhantomAllies(roster, 0, flight);
+    const [marlo] = allies;
+    const nursery = allies.at(-1)!;
+    const wanderers = allies.slice(1, -1);
+    const shown = new Map(wanderers.map(({ id }) => [id, 0]));
+    const sung = new Set<number>();
+    const dt = 1 / 30;
+    let frames = 0;
+    for (let frame = 0; frame < 80 / dt; frame++) {
+      flight.time += dt;
+      flight.player.x += speed * dt;
+      stepPhantomAllies(CONTENT.tuning.physics, dt, flight, allies);
+      if (flight.time < 10) {
+        continue;
+      }
+      frames++;
+      for (const { id, x, y } of wanderers) {
+        if (onScreen(WIDEST_VIEW, flight.player, { radius: 21, x, y })) {
+          shown.set(id, shown.get(id)! + 1);
+        }
+      }
+      expect(distance(marlo!, nursery)).toBeGreaterThan(
+        phantomWhaleReach(phantomWhaleKind(marlo!)) +
+          16 +
+          phantomWhaleReach(phantomWhaleKind(nursery)),
       );
-      const neighbor = slots[(i + 1) % slots.length]!;
-      expect(Math.hypot(slots[i]!.x - neighbor.x, slots[i]!.y - neighbor.y)).toBeGreaterThanOrEqual(
-        58 - 1e-6,
-      );
+      // Within Marlo's own reach, without the nursery whale's half again.
+      for (let side = 0; side < 12 && flight.time < 40; side++) {
+        const angle = (side * Math.PI) / 6;
+        const at = {
+          x: flight.player.x + 350 * Math.cos(angle),
+          y: flight.player.y + 350 * Math.sin(angle),
+        };
+        if (distance(marlo!, at) <= PHANTOM_TUNING.songRadius) {
+          sung.add(side);
+        }
+      }
     }
-    const turned = phantomEscortSlot({ x: 0, y: 0 }, { x: 1, y: 0 }, 21, allies, 0);
-    expect(turned.x).toBeLessThan(0);
-  });
-  it("flies the whales side by side with their drawn whales 16 world units apart", () => {
-    expect(phantomWhaleKind({ id: "marlo" })).toBe("whale");
-    expect(phantomWhaleKind({ id: "project:3:nurseryBeacon" })).toBe("adult");
-    const pair = phantomWhaleOffsets([{ id: "marlo" }, { id: "project:3:nurseryBeacon" }]);
-    const apart = pair[1]! - pair[0]!;
-    expect(apart).toBeCloseTo(phantomWhaleReach("whale") + 16 + phantomWhaleReach("adult"), 9);
-    expect(apart).toBeGreaterThan(120);
-    expect(apart).toBeLessThan(122);
-    // The pair is centred on Ada's track; a lone whale flies on it.
-    expect(pair[0]! + pair[1]!).toBeCloseTo(0, 9);
-    expect(phantomWhaleOffsets([{ id: "marlo" }])).toEqual([0]);
+    expect(sung.size).toBe(12);
+    const shares = [...shown.values()].map((count) => count / frames);
+    expect(Math.min(...shares)).toBeGreaterThan(0.2);
+    expect(Math.max(...shares)).toBeLessThan(0.95);
   });
 
   it("keeps the whales nonfiring and takes song range from the current roster", () => {

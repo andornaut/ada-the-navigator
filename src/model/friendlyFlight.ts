@@ -24,6 +24,8 @@ export interface FlightLimits {
 /** Where a ship is to be: a point, the velocity it moves with, and the way to face once there. */
 export interface FlightGoal {
   readonly at: Vec;
+  /** The seconds it takes to close the gap, when longer than it needs to slow down. */
+  readonly easeSeconds?: number;
   readonly facing?: Vec;
   readonly velocity?: Vec;
 }
@@ -84,7 +86,7 @@ export function flyAlong(acceleration: number, dt: number, wanted: Vec, ship: Fl
 export function flyTo(
   { acceleration, maxSpeed }: FlightLimits,
   dt: number,
-  { at, facing, velocity = REST }: FlightGoal,
+  { at, easeSeconds = 0, facing, velocity = REST }: FlightGoal,
   ship: FlyingShip,
 ): void {
   const offset = subtract(at, ship);
@@ -92,7 +94,7 @@ export function flyTo(
   const still = magnitude(velocity) < 1;
   const forward = acceleration * FORWARD;
   // Long enough to shed top speed, and to turn onto the goal instead of circling it.
-  const easing = Math.max(maxSpeed / forward, 2.2 / TURN_RATE);
+  const easing = Math.max(maxSpeed / forward, 2.2 / TURN_RATE, easeSeconds);
   if (still && gap <= SETTLE.distance && magnitude(ship.velocity) <= SETTLE.speed) {
     const change = subtract(scale(1 / easing, offset), ship.velocity);
     const size = magnitude(change);

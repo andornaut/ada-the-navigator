@@ -93,9 +93,8 @@ paired spots tells it from Marlo when the two swim together.
 ## Formation
 
 Placement is Gameplay's ([Finale allies](../gameplay/ships.md#finale-allies)),
-with its distances, gaps and counts; the art needs no formation data. Escorts
-share one ring round Ada at equal angles, starting behind her and turning with
-her heading. Whales follow behind her.
+with its distances, gaps and counts; the art needs no formation data. Allies
+wander round Ada, each on its own path, and whales circle her.
 
 ## Whale song
 

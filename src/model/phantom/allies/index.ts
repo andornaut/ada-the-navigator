@@ -1,10 +1,9 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
-import { CALF } from "../../../data/activities.ts";
 import { CONTENT } from "../../../data/content.ts";
 import { ENEMY_AIM, enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
-import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
+import { ALLY_PATHS, PHANTOM_TUNING as T } from "../../../data/phantom.ts";
 import type { GalaxyNumber, Vec, WeaponLevel } from "../../../data/types.ts";
 import {
   definitionSpeed,
@@ -12,7 +11,7 @@ import {
   WEAPON_REACH,
   type WeaponDefinition,
 } from "../../../data/weaponCatalog.ts";
-import { distance, rotate, scale, subtract } from "../../../lib/index.ts";
+import { add, distance, rotate, scale, subtract } from "../../../lib/index.ts";
 import {
   aimDrift,
   aimSkill,
@@ -27,6 +26,7 @@ import {
 import {
   enterFlight,
   exitHeading,
+  type FlightGoal,
   flyAlong,
   type FlyingShip,
   flyOut,
@@ -38,6 +38,7 @@ import { SHIP_REACH } from "../../shipBody.ts";
 import { direction } from "../../shipPhysics.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldPoint } from "../../world/index.ts";
+import { allyPath, spacedPlace } from "./paths.ts";
 
 export {
   type AllyEligibility,
@@ -64,6 +65,8 @@ export interface PhantomDeparture extends Vec {
 /** The allies of the flight's fight and those flying out of it. */
 export interface AllyWing {
   allies: PhantomAlly[];
+  /** They talk with Ada, so those with nothing to fight stay close. */
+  close?: true;
   departures?: PhantomDeparture[];
 }
 /**
@@ -218,12 +221,12 @@ function allyAim(
 /**
  * The allies of a turn: Marlo in every one, so that his song never stops, and the other slots
  * advancing through the rest of the roster. An ally that flies keeps its flight, and the others fly
- * in towards their slots.
+ * in towards their paths.
  */
 export function rotatePhantomAllies(
   roster: readonly PhantomAllySpec[],
   turn: number,
-  flight: Pick<FlightState, "player" | "facing">,
+  flight: Pick<FlightState, "player" | "time">,
   { allies: flying, departures }: AllyWing = { allies: [] },
 ): PhantomAlly[] {
   const constant = roster.filter(({ id }) => id === "marlo");
@@ -234,28 +237,10 @@ export function rotatePhantomAllies(
     (_, index) => rotating[(turn * slots + index) % rotating.length]!,
   );
   const specs = [...constant, ...turnSpecs];
-  const slot = phantomAllyFormation(flight, specs);
-  return specs.map(
-    (spec) =>
-      flying.find(({ id }) => id === spec.id) ?? arrivingAlly(flight, spec, slot(spec), departures),
-  );
-}
-/** Equal slots start behind Ada and expand for actual drawn neighbour footprints. */
-export function phantomEscortSlot(
-  player: Vec,
-  heading: Vec,
-  hullRadius: number,
-  allies: readonly PhantomAllySpec[],
-  index: number,
-): Vec {
-  const radius = Math.max(...allies.map((ally) => ally.radius), 0);
-  const ring = Math.max(
-    hullRadius + radius + T.formationGap,
-    allies.length > 1 ? (2 * radius + T.neighborGap) / (2 * Math.sin(Math.PI / allies.length)) : 0,
-  );
-  const angle =
-    Math.atan2(heading.y, heading.x) + Math.PI + (index * Math.PI * 2) / Math.max(1, allies.length);
-  return { x: player.x + Math.cos(angle) * ring, y: player.y + Math.sin(angle) * ring };
+  return specs.map((spec) => {
+    const place = add(flight.player, allyPath(specs, spec, flight).offset);
+    return flying.find(({ id }) => id === spec.id) ?? arrivingAlly(flight, spec, place, departures);
+  });
 }
 /** The nursery project's ally, a whale. */
 const NURSERY_WHALE = "project:3:nurseryBeacon";
@@ -272,41 +257,6 @@ export function phantomWhaleReach(kind: "adult" | "whale"): number {
   return Math.max(...art.headings.map(({ footprintRadius }) => footprintRadius));
 }
 
-/**
- * Whale allies side by side across Ada's heading, centred on her track: neighbouring drawn
- * whales stay `neighborGap` world units apart (gameplay/ships.md "Finale allies").
- */
-export function phantomWhaleOffsets(whales: readonly Pick<PhantomAllySpec, "id">[]): number[] {
-  const reaches = whales.map((whale) => phantomWhaleReach(phantomWhaleKind(whale)));
-  const offsets: number[] = [];
-  let at = 0;
-  reaches.forEach((reach, index) => {
-    at += index === 0 ? 0 : reaches[index - 1]! + T.neighborGap + reach;
-    offsets.push(at);
-  });
-  const centre = ((offsets[0] ?? 0) + (offsets.at(-1) ?? 0)) / 2;
-  return offsets.map((offset) => offset - centre);
-}
-
-/** The same role slots place arriving allies and receive them when they have no target. */
-function phantomAllyFormation(
-  flight: Pick<FlightState, "player" | "facing">,
-  allies: readonly PhantomAllySpec[],
-): (ally: PhantomAllySpec) => Vec {
-  const escorts = allies.filter((ally) => ally.behavior !== "whale");
-  const whales = allies.filter((ally) => ally.behavior === "whale");
-  const heading = Math.hypot(flight.facing.x, flight.facing.y) ? flight.facing : { x: 0, y: -1 };
-  return (ally) => {
-    if (ally.behavior !== "whale") {
-      return phantomEscortSlot(flight.player, heading, ally.radius, escorts, escorts.indexOf(ally));
-    }
-    const offset = phantomWhaleOffsets(whales)[whales.indexOf(ally)]!;
-    return {
-      x: flight.player.x - heading.x * T.whaleFollow - heading.y * offset,
-      y: flight.player.y - heading.y * T.whaleFollow + heading.x * offset,
-    };
-  };
-}
 /** An enemy an ally may fight. A retaliator no one has provoked is neutral, so allies spare it. */
 function liveEnemy({ enemy, hp, kind }: SpaceObject): boolean {
   return (
@@ -365,34 +315,62 @@ const FIGHT_SPEED = 0.8;
 const LOST_DISTANCE = 1500;
 
 /**
+ * Where an ally with nothing to fight flies: to the place where it waits for Ada, else along its
+ * path round her, clear of her and of the other allies.
+ */
+function restGoal(
+  allies: readonly PhantomAlly[],
+  flight: FlightState,
+  ally: PhantomAlly,
+): FlightGoal {
+  const visit = flight.allyVisit;
+  if (visit?.waiting) {
+    const at = worldPoint(flightWorldContext(flight), flight.player, visit.place ?? ally);
+    return { at, facing: direction(subtract(flight.player, ally)) };
+  }
+  const close = allyWing(flight)?.close;
+  const { offset, velocity } = allyPath(allies, ally, { close, time: flight.time });
+  const crafts = [
+    { at: flight.player, reach: SHIP_REACH },
+    ...allies
+      .filter((other) => other !== ally)
+      .map((other) => ({ at: other, reach: allyDrawnReach(other.id) })),
+  ];
+  // A whale keeps pace, so that the song still goes round Ada as she flies.
+  const lags = !close && ally.behavior !== "whale";
+  const { easeSeconds, share } = ALLY_PATHS.lag;
+  return {
+    at: spacedPlace(
+      crafts,
+      { at: ally, reach: allyDrawnReach(ally.id) },
+      add(flight.player, offset),
+    ),
+    velocity: add(velocity, scale(lags ? share : 1, flight.velocity)),
+    ...(lags ? { easeSeconds } : {}),
+  };
+}
+
+/**
  * Flies an ally: past its target and round again while it fights within its roaming distance, else
- * to its place beside Ada, or to the one where it waits for her.
+ * to its goal.
  */
 function flyAlly(
   ship: { readonly accelerationSeconds: number; readonly maxSpeed: number },
   dt: number,
-  flight: FlightState,
-  { place, target }: { readonly place: Vec; readonly target: Vec | undefined },
+  { player }: FlightState,
+  { goal, target }: { readonly goal: FlightGoal; readonly target: Vec | undefined },
   ally: PhantomAlly,
 ): void {
   const acceleration = ship.maxSpeed / ship.accelerationSeconds;
-  const waiting = flight.allyVisit?.waiting;
-  if (target && !waiting && distance(ally, flight.player) <= T.allyRoam) {
+  if (target && distance(ally, player) <= T.allyRoam) {
     const gap = distance(ally, target);
     const run = gap > PASS_DISTANCE ? subtract(target, ally) : ally.facing;
     const speed = ship.maxSpeed * (gap > allyReach("laser") ? 1 : FIGHT_SPEED);
     flyAlong(acceleration, dt, scale(speed, direction(run)), ally);
     return;
   }
-  const maxSpeed = ship.maxSpeed * (ally.behavior === "whale" ? CALF.speedFraction : 1);
-  flyTo(
-    { acceleration, maxSpeed },
-    dt,
-    waiting
-      ? { at: place, facing: direction(subtract(flight.player, ally)) }
-      : { at: place, velocity: flight.velocity },
-    ally,
-  );
+  const maxSpeed = ship.maxSpeed * (ally.behavior === "whale" ? ALLY_PATHS.whaleSpeed : 1);
+  flyTo({ acceleration, maxSpeed }, dt, goal, ally);
 }
 
 /** Allies live outside collision and targeting object lists; the engine owns their projectiles. */
@@ -407,24 +385,20 @@ export function stepPhantomAllies(
 ): AllyFire[] {
   const shots: AllyFire[] = [];
   const world = flightWorldContext(flight);
-  const restingSlot = phantomAllyFormation(flight, allies);
-  const visit = flight.allyVisit;
   for (const ally of allies) {
     // Beside Ada as she crosses the world's seam.
     Object.assign(ally, worldPoint(world, flight.player, { x: ally.x, y: ally.y }));
-    const place = visit?.waiting
-      ? worldPoint(world, flight.player, visit.place ?? { x: ally.x, y: ally.y })
-      : restingSlot(ally);
+    const goal = restGoal(allies, flight, ally);
     if (distance(ally, flight.player) > LOST_DISTANCE) {
-      const { facing, velocity, x, y } = arrivingAlly(flight, ally, place);
+      const { facing, velocity, x, y } = arrivingAlly(flight, ally, goal.at);
       Object.assign(ally, { facing, velocity, x, y });
     }
     ally.jumpAge += dt;
     ally.fireIn = Math.max(0, ally.fireIn - dt);
     const target =
-      ally.behavior === "whale" || visit?.waiting ? undefined : targetFor(ally, flight);
+      ally.behavior === "whale" || flight.allyVisit?.waiting ? undefined : targetFor(ally, flight);
     const history = target && targetHistory(dt, ally, target.object);
-    flyAlly(ship, dt, flight, { place, target: target?.point }, ally);
+    flyAlly(ship, dt, flight, { goal, target: target?.point }, ally);
     if (target && history && !ally.fireIn && distance(ally, target.point) <= allyReach("laser")) {
       const weapon = { level: enemyWeaponLevel(flight.galaxy), weapon: "laser" } as const;
       shots.push({

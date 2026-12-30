@@ -200,6 +200,26 @@ describe("a project ally's visits", () => {
     expect(Math.abs(ally!.x - flight.player.x)).toBeLessThan(500);
   });
 
+  it("stays on screen beside Ada while it talks, however fast she flies", () => {
+    const { flight, model, step } = visits(1);
+    flight.objects = [attacker(model, "pack:a:0", "pack:a")];
+    step(0.1, VISIT);
+    flight.objects = [];
+    const visit = flight.allyVisit!;
+    expect(visit.close).toBe(true);
+    const { maxSpeed } = CONTENT.tuning.physics;
+    flight.velocity = { x: maxSpeed, y: 0 };
+    for (let frame = 0; frame < 40 * 30; frame++) {
+      flight.time += 1 / 30;
+      flight.player.x += maxSpeed / 30;
+      stepPhantomAllies({ accelerationSeconds: 0.36, maxSpeed }, 1 / 30, flight, visit.allies);
+      if (frame > 5 * 30) {
+        const { x, y } = visit.allies[0]!;
+        expect(onScreen(WIDEST_VIEW, flight.player, { radius: -21, x, y })).toBe(true);
+      }
+    }
+  });
+
   it("ends without a farewell with the flight, and its interval outlasts a galaxy reset", () => {
     const { flight, model, state, step } = visits(1);
     flight.objects = [attacker(model, "pack:a:0", "pack:a")];

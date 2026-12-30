@@ -51,8 +51,12 @@ export function stepClaimAllies(
     }
     return;
   }
-  if (wing?.allies.length && (claim?.phase !== "resolved" || farewellOver())) {
-    changeAllies(flight, wing);
+  if (wing?.allies.length) {
+    if (claim?.phase === "resolved" && !farewellOver()) {
+      wing.close = true;
+    } else {
+      changeAllies(flight, wing);
+    }
   }
   if (wing && !wing.allies.length && !wing.departures?.length) {
     delete flight.claimAllies;

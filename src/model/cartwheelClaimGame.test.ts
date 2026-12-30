@@ -309,6 +309,7 @@ it.each([true, false])(
     // Without Pip, neither Pip's lines nor Ada's answer to Pip remain.
     const lines = claimAllyLines("farewell", flight);
     expect(lines).toHaveLength(met ? 6 : 3);
+    expect(flight.claimAllies?.close).toBe(true);
     expect(lines.some(({ speaker, text }) => speaker === "pip" || text.includes("Pip"))).toBe(met);
     expect(hearAllies(model)).toEqual(firstLine("farewell"));
     expect(allyIds(model)).toEqual([]);

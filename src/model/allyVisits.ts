@@ -285,6 +285,11 @@ export function stepAllyVisits(host: AllyVisitHost, dt: number, flight: FlightSt
     return;
   }
   const speaking = speak(host, !engaged(flight), flight, visit);
+  if (speaking) {
+    visit.close = true;
+  } else {
+    delete visit.close;
+  }
   if (bossEngaged(flight) || (visit.leaving && !speaking)) {
     changeAllies(flight, visit);
     startInterval(state);
