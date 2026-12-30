@@ -203,7 +203,7 @@ describe("community projects", () => {
   it("make one ally and one world change per funded project, at its site", () => {
     const funded = progress(false, {
       greenhouseRing: cost("greenhouseRing"),
-      salvageBeacons: 120,
+      salvageBeacons: cost("salvageBeacons") - 1,
       workshopCrane: cost("workshopCrane"),
     });
     expect(projectAllies(sunflower, funded)).toEqual([
