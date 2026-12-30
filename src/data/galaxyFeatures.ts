@@ -23,6 +23,8 @@ export const ORE_FIELDS = {
   count: [12, 14] as const,
   /** Shares of fields a flight defends with a frigate and its escorts, and with a small group. */
   defence: { frigate: 0.05, group: 0.2 },
+  /** How far out from the field's edge a defence may wait, nearest first. */
+  defenceSteps: [0, 200, 400, 600, 800] as const,
   /** The kinds a defending group is drawn from, by the galaxy's roster weights. */
   defenders: ["swarm", "fighter", "interceptor"] as readonly EnemyArchetype[],
   /** Field diameter across its rock centres. */

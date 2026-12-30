@@ -112,7 +112,9 @@ describe("ore field defence", () => {
         for (const ship of ships) {
           const reach = actorFootprint(flight, ship);
           expect(worldDistance(world, ship, flight.player)).toBeGreaterThan(1000);
-          expect(worldDistance(world, ship, field)).toBeLessThan(ORE_FIELDS.diameter);
+          expect(worldDistance(world, ship, field)).toBeLessThan(
+            ORE_FIELDS.diameter + ORE_FIELDS.defenceSteps.at(-1)!,
+          );
           for (const other of [
             ...flight.objects.filter((rock) => oreFieldOfRock(rock) === field.id),
             ...(platform ? [platform] : []),
@@ -125,7 +127,7 @@ describe("ore field defence", () => {
       }
     }
     expect(drawn).toBeGreaterThan(40);
-    expect(placed / drawn).toBeGreaterThan(0.9);
+    expect(placed / drawn).toBeGreaterThan(0.97);
   });
 
   it("gives a frigate its ordinary escorts, and a save holding them loads", () => {

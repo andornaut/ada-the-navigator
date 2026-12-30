@@ -1326,7 +1326,9 @@ the field loads in that flight.
 
 - **Placement:** the defenders wait around the field's edge, clear of its rocks
   and of its platform's place. They are placed as the field loads, at least two
-  chunks from Ada, so they never appear in her view.
+  chunks from Ada, so they never appear in her view. Where the whole edge is
+  taken, as beside a salvage wreck or a hostile station, they wait up to 800
+  world units farther out.
 - **Behaviour:** they are ordinary ambient enemies with the usual behaviours,
   detection and rewards, and they despawn with their pack. A destroyed defender
   is not replaced within a flight, even when the field loads again.

@@ -17,7 +17,7 @@ import { groupFormation, type SpawnPlacement } from "../spawn/planner/index.ts";
 import type { FlightState } from "../types.ts";
 import { flightEncounterSeed, flightWorldContext } from "../world/index.ts";
 
-/** Places tried around a field, evenly spaced from a seeded angle. */
+/** Places tried around a field at each distance, evenly spaced from a seeded angle. */
 const PLACES = 24;
 
 export interface OreFieldDefence {
@@ -58,7 +58,8 @@ export function oreFieldDefence(flight: FlightState, field: OreField): OreFieldD
 
 /**
  * The places a defence may take, in the order they are tried: a small group along an arc just
- * outside the field's rocks, or a frigate and its escort ring beside them.
+ * outside the field's rocks, or a frigate and its escort ring beside them. Where the edge is taken,
+ * they wait farther out.
  */
 export function oreFieldDefencePlaces(
   flight: FlightState,
@@ -77,9 +78,9 @@ export function oreFieldDefencePlaces(
     x: field.x + Math.cos(angle) * distance,
     y: field.y + Math.sin(angle) * distance,
   });
-  const formation = (angle: number): SpawnPlacement[] => {
+  const formation = (angle: number, out: number): SpawnPlacement[] => {
     if (archetype !== "frigate") {
-      const distance = edge + ORE_FIELDS.asteroidMargin / 2;
+      const distance = edge + ORE_FIELDS.asteroidMargin / 2 + out;
       return Array.from({ length: count }, (_, index) => ({
         archetype,
         category: "enemy" as const,
@@ -112,9 +113,11 @@ export function oreFieldDefencePlaces(
       groupFormation(SPAWN_GAP, "", "", packId, target, escort, escorts, count, anchor, phase);
     // The whole ring stays outside the field's rocks.
     const reach = Math.max(...formed({ x: 0, y: 0 }).map((ship) => Math.hypot(ship.x, ship.y)));
-    return formed(at(angle, edge + reach + escortRadius));
+    return formed(at(angle, edge + reach + escortRadius + out));
   };
-  return Array.from({ length: PLACES }, (_, index) =>
-    formation(start + (index * 2 * Math.PI) / PLACES),
+  return ORE_FIELDS.defenceSteps.flatMap((out) =>
+    Array.from({ length: PLACES }, (_, index) =>
+      formation(start + (index * 2 * Math.PI) / PLACES, out),
+    ),
   );
 }
