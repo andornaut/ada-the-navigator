@@ -362,6 +362,8 @@ ${DIFFICULTY_ROW_STYLE}
   height:calc(var(--ui-modal-footer-height) * var(--ui-modal-length));
   flex-wrap:nowrap;
   justify-content:space-between;
+  /* Over the footer's box, which would take the copy action's press. */
+  z-index:1;
   pointer-events:none
 }
 .ada-controls .ui-modal-card[data-dialog=settings] > .ada-build-info :is(.ada-build-start,.ada-build-end){

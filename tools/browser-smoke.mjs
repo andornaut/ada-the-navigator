@@ -113,6 +113,15 @@ function fakeWakeLock() {
   });
 }
 
+// The fixtures' models fight at Hard, the data's own values, so the browser does too.
+function hardFights() {
+  try {
+    localStorage.setItem("ada-the-navigator.difficulty", "hard");
+  } catch {
+    // A page with its storage blocked keeps the default.
+  }
+}
+
 async function assertSettingsDiagnostics(context, page) {
   const previousViewport = page.viewportSize();
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
@@ -188,7 +197,7 @@ async function assertSettingsDiagnostics(context, page) {
       assert.match(
         text,
         /^Graphics: .+\nGraphics API: .+/u,
-        `${method} writes graphics diagnostics`,
+        `${method} writes graphics diagnostics: ${JSON.stringify(text)}`,
       );
       assert.equal(await success.isVisible(), false, `${method} has no success message`);
       assert.equal(await fallback.isVisible(), false, `${method} has no fallback message`);
@@ -312,6 +321,7 @@ try {
   });
   await context.addInitScript(reportViolations);
   await context.addInitScript(fakeWakeLock);
+  await context.addInitScript(hardFights);
   page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.setDefaultNavigationTimeout(15000);
