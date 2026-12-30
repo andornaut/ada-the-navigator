@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "722f8eb200755012511ecb84622257ae8c098f56ea6965f8dc0a61c33fae07ca",
+    "art/build-paths.json": "e2483f2a24d2236b2a01f118ab81bf684809fe47300df22124c351bc3124540d",
     "art/tools/capital-tops.ts": "e53e8d150dc3e3c9e1990cf3f7bb01d8a3d1c4eb133131f0a145271ce0032583",
     "art/tools/crafts.ts": "1f6e6e87491547470931a9b537873054e73dd27fa6fd724765a723316592aefb",
     "art/tools/debris.ts": "e00ae86aaa5f89a63e575a610865007352337bd8fff57380050b00e449f23c4a",

@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "722f8eb200755012511ecb84622257ae8c098f56ea6965f8dc0a61c33fae07ca",
+    "art/build-paths.json": "e2483f2a24d2236b2a01f118ab81bf684809fe47300df22124c351bc3124540d",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/ship-check.ts": "710f3613b7416a500c2a3fbb448748211e8f7ea3711af59bda789ec112348f73",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
@@ -27,7 +27,7 @@
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/manifest.json": "4841fb4f9b52ed5959b69b0007651de0e96c79300d58fdfa8ccf51a2f1fb919c",
     "public/art/cartwheel/manifest.json": "b138433a32c598bcfb0cba0f20980bd22730ff2fcd6a890a410d7d85fdcf6e9c",
-    "public/art/manifest.json": "8c85f390f5374df93d1660f404b352717801aacad7cbcf578423843568c34871",
+    "public/art/manifest.json": "f5f4de07d8a1262e49a441104bb931a2c6a13d6302299d38cd865ba537162cab",
     "public/art/needle/manifest.json": "7c03cf397843e559f769841490517cb73a2041a6bc9af035efd3a21bba538880",
     "public/art/phantom/manifest.json": "09a4d6ae1e94b1ea5ed16af7b5560890249e7e9589cc750bf184b2094bed7f9d",
     "public/art/ship-materials.json": "f667450ce821f5c50c59e37c4222b559a131b2b422a7ab38277518e7243a93eb",

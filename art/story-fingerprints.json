@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
-    "art/build-paths.json": "722f8eb200755012511ecb84622257ae8c098f56ea6965f8dc0a61c33fae07ca",
+    "art/build-paths.json": "e2483f2a24d2236b2a01f118ab81bf684809fe47300df22124c351bc3124540d",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/walker-ada-idle.png": "f2a94d0b0c7bb6872755c9b04787fc6bf06f4637216e579a46551239347d822d",
     "art/story-check.ts": "f7c6c8ffa173fcfc2c6bb802fbb10e651820af5802aa8427f8775b44edf489e0",
@@ -23,7 +23,7 @@
     "public/art/andromeda/manifest.json": "4841fb4f9b52ed5959b69b0007651de0e96c79300d58fdfa8ccf51a2f1fb919c",
     "public/art/cartwheel/manifest.json": "b138433a32c598bcfb0cba0f20980bd22730ff2fcd6a890a410d7d85fdcf6e9c",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
-    "public/art/manifest.json": "8c85f390f5374df93d1660f404b352717801aacad7cbcf578423843568c34871",
+    "public/art/manifest.json": "f5f4de07d8a1262e49a441104bb931a2c6a13d6302299d38cd865ba537162cab",
     "public/art/needle/manifest.json": "7c03cf397843e559f769841490517cb73a2041a6bc9af035efd3a21bba538880",
     "public/art/phantom/manifest.json": "09a4d6ae1e94b1ea5ed16af7b5560890249e7e9589cc750bf184b2094bed7f9d",
     "public/art/sunflower/manifest.json": "c65501e35e091226244234fa278375893dd6a9b41c0b0efb17dcfb743660c3d5",

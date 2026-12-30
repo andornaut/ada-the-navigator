@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     "art/backdrop-check.ts": "c11189e4bb00612746927c69ef749ef378c5cce2a67519248557c3544e70fcca",
-    "art/build-paths.json": "722f8eb200755012511ecb84622257ae8c098f56ea6965f8dc0a61c33fae07ca",
+    "art/build-paths.json": "e2483f2a24d2236b2a01f118ab81bf684809fe47300df22124c351bc3124540d",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/archie-heavy-packing.json": "a45d84c9dd125040f897be40cee858d3efab3e42caab757f4cad04c9d10949c9",
     "art/tools/backdrop-decorations.ts": "6430f4ac61e43144ab20513e4ce7f9c3deec72868e4fd350bf9f9bb81e2326bf",
