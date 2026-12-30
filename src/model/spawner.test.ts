@@ -139,7 +139,7 @@ describe("spawner admission", () => {
     expect(objects).toEqual(returned);
   });
 
-  it("preserves later rosters and geometry while whole-group admission follows each stage budget", () => {
+  it("preserves later rosters and geometry while no region limits a group's size", () => {
     for (const galaxy of [3, 4, 5, 2, 6] as const) {
       const policy = SPAWNER_POLICIES[galaxy];
       expect(policy.localRadius).toBe(900);
@@ -151,9 +151,7 @@ describe("spawner admission", () => {
           occupant(`occupied:${index}`, centre),
         );
         const before = structuredClone(objects);
-        const single = { archetype: "fighter", count: 1 } as const;
-        expect(fitsEncounter(policy, stage, objects.slice(1), single)).toBe(true);
-        expect(fitsEncounter(policy, stage, objects, single)).toBe(false);
+        expect(fitsEncounter(policy, stage, objects, { archetype: "swarm", count: 8 })).toBe(true);
         expect(objects).toEqual(before);
       }
     }
@@ -441,7 +439,6 @@ it("uses encounter locations rather than fresh history in actual seeded generati
         const entry = stage.roster.find((entry) => entry.archetype === group[0]!.enemy!.archetype);
         expect(entry).toBeDefined();
         expect(group.length).toBeLessThanOrEqual(entry!.groupSize[1]);
-        expect(group.length).toBeLessThanOrEqual(stage.localCap);
         encounters++;
       }
       expect(flight.freshDistance).toBe(123456);

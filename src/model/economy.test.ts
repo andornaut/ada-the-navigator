@@ -675,7 +675,7 @@ describe("Stardust drops", () => {
       interceptor: [6, 10],
       platform: [15, 25],
       retaliator: [7, 10],
-      swarm: [2, 5],
+      swarm: [1, 4],
     };
     for (const archetype of Object.keys(ranges) as (keyof typeof ranges)[]) {
       const [low, high] = ranges[archetype]!;

@@ -351,7 +351,7 @@ describe("a boss's escorts", () => {
     expect(overlap(galaxy, boss, escort)).toBe(false);
   });
 
-  it("fight on after losses and use no admission budget", () => {
+  it("fight on after losses and count toward no limit", () => {
     const { boss, flight, full } = fight(CARTWHEEL_CLAIM.id);
     setHull(boss, full * 0.45);
     step(flight);

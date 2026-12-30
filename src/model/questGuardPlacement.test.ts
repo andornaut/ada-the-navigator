@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ENEMY_AVOIDANCE } from "../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import { partsReach, worldParts } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import {
@@ -18,7 +17,6 @@ import {
 import { worldActivateFlightRegion, worldSyncFlightRegion } from "./geography.ts";
 import { legacyGuardHomeUpdates } from "./legacyGuardHomes.ts";
 import { questGuardAnchor, questGuardHomePorts } from "./questGuardPlacement.ts";
-import { worldSpawnerStage } from "./spawn/encounters/index.ts";
 import type { SpaceObject } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
@@ -111,18 +109,22 @@ it("creates a local formation with its drawn support once, or rejects it atomica
   expect(spawnQuestFrigateAt(CONTENT, flight, "new-guard", site.id, site)).toBe(created);
   expect(flight).toEqual(before);
   const opposite = { x: 2 * site.x - point.x, y: 2 * site.y - point.y };
-  // The guard's support takes no slot, so a second guard fits beside it until more bodies fill
-  // the local budget.
+  // The guard's support counts toward no limit, so a second guard fits beside it until two other
+  // archetypes fly there.
   expect(
     spawnQuestFrigateAt(CONTENT, structuredClone(flight), "second-guard", site.id, opposite),
   ).not.toBeNull();
-  const policy = SPAWNER_POLICIES[1];
-  const { localCap } = worldSpawnerStage({}, policy, opposite);
   const support = flight.objects.find((actor) => actor.enemy?.escortOf === created.id)!;
-  const fillers = Array.from({ length: localCap - 1 }, (_, index) => {
+  const fillers = (["fighter", "swarm"] as const).map((archetype, index) => {
     const filler = structuredClone(support);
     filler.id = `filler:${index}`;
-    filler.enemy = { ...filler.enemy!, escortOf: null, id: filler.id, packId: filler.id };
+    filler.enemy = {
+      ...filler.enemy!,
+      archetype,
+      escortOf: null,
+      id: filler.id,
+      packId: filler.id,
+    };
     return Object.assign(filler, { x: site.x + index * 40, y: site.y });
   });
   flight.objects.push(...fillers);

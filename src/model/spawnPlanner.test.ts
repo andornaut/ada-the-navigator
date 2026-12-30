@@ -754,101 +754,57 @@ describe("planRegion", () => {
     });
 
     it("keeps other values from the active band", () => {
-      const admission = { archetypes: 1, cap: 3 };
+      const admission = { archetypes: 1 };
       const banded = { ...blended, bands: [lower, { ...upper, admission }] };
       expect(spawnBandAt(banded, { x: 950, y: 0 }).admission).toBeUndefined();
       expect(spawnBandAt(banded, { x: 1050, y: 0 }).admission).toEqual(admission);
     });
   });
 
-  describe("admits groups within the local budget", () => {
-    const single = { ...region, columns: 1, rows: 1 };
-    const admitting = (
-      enemies: readonly EnemyTarget[],
-      admission: { archetypes: number; cap: number },
-      allowance = 2,
-    ): SpawnPlan =>
+  describe("admits whole groups on their own members", () => {
+    const admitting = (target: Pick<EnemyTarget, "escorts" | "groupSize" | "kind">): SpawnPlan =>
       planRegion(
         {
           ...rules,
-          admission: { allowance, capital: "capital", maxCapitals: 1 },
-          bands: [{ admission, enemies, from: 0, moving: [], rocks: [] }],
+          admission: { capital: "capital", maxCapitals: 1 },
+          bands: [
+            {
+              admission: { archetypes: 1 },
+              enemies: [{ density: 2, radius: 10, spacing: 100, tries: TRIES, ...target }],
+              from: 0,
+              moving: [],
+              rocks: [],
+            },
+          ],
           gap: 20,
         },
         seeds(1),
-        single,
+        { ...region, columns: 1, rows: 1 },
       );
-    const fighters = (smallest?: number): EnemyTarget => ({
-      density: 4,
-      groupSize: [3, 3],
-      kind: "fighter",
-      radius: 10,
-      spacing: 100,
-      tries: TRIES,
-      ...(smallest === undefined ? {} : { smallest }),
+
+    it("whatever their size", () => {
+      const plan = admitting({ groupSize: [8, 8], kind: "swarm" });
+      expect(plan.report.kinds.swarm).toMatchObject({ delivered: 2, requested: 2 });
+      expect(plan.placements).toHaveLength(16);
     });
 
-    it("admits each group on its own members, whatever groups lie nearby", () => {
-      // Four groups of three in one chunk each fit a budget of three.
-      const plan = admitting([fighters()], { archetypes: 1, cap: 3 });
-      expect(plan.report.kinds.fighter).toMatchObject({ delivered: 4, requested: 4 });
-      expect(plan.placements).toHaveLength(12);
+    it("counting no escort toward the archetype limit", () => {
+      const escort = {
+        archetype: "fighter",
+        groupSize: [2, 2],
+        kind: "capital-escort",
+        radius: 10,
+        ring: 120,
+        weight: 1,
+      } as const;
+      const plan = admitting({ escorts: [escort], groupSize: [1, 1], kind: "capital" });
+      expect(plan.report.kinds.capital).toMatchObject({ delivered: 2, requested: 2 });
     });
 
-    it("drops a group over its own budget", () => {
-      const plan = admitting([fighters()], { archetypes: 2, cap: 2 });
+    it("dropping a group over the capital limit", () => {
+      const plan = admitting({ groupSize: [2, 2], kind: "capital" });
       expect(plan.placements).toEqual([]);
-      expect(plan.report.kinds.fighter!.drops).toEqual({ [SPAWN_RULE.admission]: 4 });
-    });
-
-    it("shrinks a group over its own budget down to its smallest size", () => {
-      const plan = admitting([fighters(1)], { archetypes: 2, cap: 2 });
-      expect(plan.report.kinds.fighter).toMatchObject({ delivered: 4, requested: 4 });
-      expect(plan.placements).toHaveLength(8);
-    });
-
-    const capital: EnemyTarget = {
-      density: 2,
-      escorts: [
-        {
-          archetype: "fighter",
-          groupSize: [2, 2],
-          kind: "capital-escort",
-          radius: 10,
-          ring: 120,
-          weight: 1,
-        },
-      ],
-      groupSize: [1, 1],
-      kind: "capital",
-      radius: 60,
-      spacing: 100,
-      tries: TRIES,
-    };
-
-    it("adds the allowance for a capital in the group and leaves its escorts uncounted", () => {
-      // A capital fits a budget of 0 only with the allowance of 2; its two escorts never count.
-      expect(admitting([capital], { archetypes: 2, cap: 0 }).report.kinds.capital).toMatchObject({
-        delivered: 2,
-        requested: 2,
-      });
-      expect(
-        admitting([capital], { archetypes: 2, cap: 0 }, 0).report.kinds.capital!.drops,
-      ).toEqual({ [SPAWN_RULE.admission]: 2 });
-      expect(admitting([capital], { archetypes: 2, cap: 1 }, 0).report.kinds.capital).toMatchObject(
-        { delivered: 2, requested: 2 },
-      );
-    });
-
-    it("leaves every heavy's escorts out of the budget and the archetype limit", () => {
-      // A frigate fits a budget of one and a single archetype beside its two fighter escorts.
-      const frigate = { ...capital, kind: "frigate" };
-      expect(admitting([frigate], { archetypes: 1, cap: 1 }, 0).report.kinds.frigate).toMatchObject(
-        { delivered: 2, requested: 2 },
-      );
-      expect(
-        admitting([frigate], { archetypes: 1, cap: 0 }, 0).report.kinds.frigate!.drops,
-      ).toEqual({ [SPAWN_RULE.admission]: 2 });
+      expect(plan.report.kinds.capital!.drops).toEqual({ [SPAWN_RULE.admission]: 2 });
     });
   });
 

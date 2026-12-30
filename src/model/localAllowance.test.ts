@@ -21,7 +21,7 @@ const stage = spawnerStage(6, 0);
 const point = { x: 0, y: 0 };
 function ship(
   id: string,
-  archetype: "capital" | "fighter" = "fighter",
+  archetype: "capital" | "fighter" | "swarm" = "fighter",
   at: Vec = point,
 ): SpaceObject {
   const definition = enemyDefinition(6, archetype, id);
@@ -59,7 +59,7 @@ it("applies a single two-slot allowance without changing geographic caps or stac
 const fighters = (count: number) =>
   Array.from({ length: count }, (_, index) => ship(`occupied-fighter:${index}`));
 
-it("admits a capital group within its own allowance, its escorts uncounted, and no second capital", () => {
+it("admits a capital group beside any number of small craft, and no second capital", () => {
   const plan: Parameters<typeof worldFitsEncounter>[6] = {
     archetype: "capital",
     count: 1,
@@ -67,10 +67,8 @@ it("admits a capital group within its own allowance, its escorts uncounted, and 
   };
   const fits = (objects: readonly SpaceObject[], encounter = plan) =>
     worldFitsEncounter({}, policy, stage, ROUTE_POSITION[6], objects, point, encounter);
-  // Phantom's inner budget of 5 and the allowance of 2 hold the capital and six neighbours.
   expect(fits([])).toBe(true);
-  expect(fits(fighters(6))).toBe(true);
-  expect(fits(fighters(7))).toBe(false);
+  expect(fits(fighters(12))).toBe(true);
   expect(fits([ship("capital", "capital")])).toBe(false);
   expect(fits([], { ...plan, count: 2 })).toBe(false);
 });
@@ -94,7 +92,7 @@ it("reports the first population refusal in encounter and hostile station admiss
       plan,
     );
   expect(refusal(stage, [])).toBeUndefined();
-  expect(refusal(narrow, [...capitals, ...fighters(6)])).toBe("local-cap");
+  expect(refusal(narrow, [...capitals, ...fighters(6)])).toBe("archetype-cap");
   // Escorts never count, so only a neighbour of another archetype exceeds the limit of one.
   expect(refusal(narrow, fighters(1))).toBe("archetype-cap");
   expect(refusal(stage, capitals)).toBe("capital-cap");
@@ -106,14 +104,13 @@ it("reports the first population refusal in encounter and hostile station admiss
   );
   expect(
     worldHostileStationPopulationRefusal(registered, policy, narrow, fighters(8), point, station),
-  ).toBe("local-cap");
-  // Defenders take no slot and no archetype: the body fills the last of the 5 + 2 slots.
-  expect(worldFitsHostileStation(registered, policy, stage, fighters(6), point, station)).toBe(
+  ).toBe("archetype-cap");
+  expect(worldFitsHostileStation(registered, policy, stage, fighters(12), point, station)).toBe(
     true,
   );
 });
 
-it("shares spawn and engagement budgets around capitals and explicit hostile stations", () => {
+it("widens the fight limit around capitals and explicit hostile stations", () => {
   for (const qualifying of ["capital", "hostileStation", "friendlyStation"] as const) {
     const old = Array.from({ length: 5 }, (_, index) => ship(`old:${index}`));
     if (qualifying === "capital") {
@@ -143,30 +140,32 @@ it("shares spawn and engagement budgets around capitals and explicit hostile sta
     expect(candidates.filter((ship) => admitted.has(ship.id))).toHaveLength(
       qualifying === "friendlyStation" ? 0 : 2,
     );
-    expect(
-      worldFitsEncounter(
-        context,
-        policy,
-        stage,
-        ROUTE_POSITION[6],
-        [...old, ...objects.filter((object) => object.kind === "station")],
-        point,
-        { archetype: "fighter", count: 2 },
-      ),
-    ).toBe(qualifying !== "friendlyStation");
-    expect(
-      worldFitsEncounter(
-        context,
-        policy,
-        stage,
-        ROUTE_POSITION[6],
-        [...old, ...objects.filter((object) => object.kind === "station")],
-        point,
-        { archetype: "fighter", count: 3 },
-      ),
-    ).toBe(false);
     expect(objects).toEqual(before);
   }
+});
+
+it("joins a group whole while one slot is free, and not at all without one", () => {
+  const pack = Array.from({ length: 8 }, (_, index) => {
+    const member = ship(`pack:0,0#1:${index}`, "swarm");
+    member.enemy!.packId = "pack:0,0#1";
+    return member;
+  });
+  const joined = (fighting: number) => {
+    const old = fighters(fighting);
+    old.forEach((ship) => {
+      ship.enemy!.engaged = true;
+    });
+    const admitted = worldEngagementAdmissions(
+      {},
+      policy,
+      stage,
+      [...old, ...pack],
+      new Set([pack[3]!.id]),
+      point,
+    );
+    return pack.filter(({ id }) => admitted.has(id)).length;
+  };
+  expect([0, stage.localCap - 1, stage.localCap].map(joined)).toEqual([8, 8, 0]);
 });
 
 it("counts reserved neighbours strictly below the cap for first-sight admission", () => {

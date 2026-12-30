@@ -4,11 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { capitalEscortKinds, encounterTable, enemyDefinition } from "../data/enemyCatalog.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
-import {
-  HOSTILE_LOCAL_ALLOWANCE,
-  SPAWNER_POLICIES,
-  SPAWNER_REGIONS,
-} from "../data/spawnerCatalog.ts";
+import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
 import { SPAWN_BLEND_WIDTH } from "../data/spawnTargets.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { CHARTING_RADIUS } from "../data/world.ts";
@@ -33,7 +29,7 @@ const SUNFLOWER = 1,
   NEEDLE = 4,
   ANDROMEDA = 5,
   PHANTOM = 6;
-const BUDGETS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
+const FIGHT_LIMITS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
   1: [2, 3, 4],
   2: [4, 5, 6],
   3: [3, 4, 5],
@@ -52,20 +48,20 @@ const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
 /** A galaxy's roster, the same in every region. */
 const everywhere = (ranges: Ranges): readonly Ranges[] => [ranges, ranges, ranges];
 const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
-  1: everywhere({ fighter: [1, 2], swarm: [2, 3] }),
+  1: everywhere({ fighter: [1, 2], swarm: [3, 5] }),
   2: everywhere({
     capital: [1, 1],
     fighter: [3, 4],
     frigate: [1, 2],
     interceptor: [2, 3],
     retaliator: [2, 2],
-    swarm: [4, 5],
+    swarm: [6, 8],
   }),
   3: everywhere({
     fighter: [1, 3],
     frigate: [1, 1],
     retaliator: [1, 1],
-    swarm: [2, 4],
+    swarm: [4, 6],
   }),
   4: everywhere({
     capital: [1, 1],
@@ -73,7 +69,7 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     frigate: [1, 1],
     interceptor: [1, 2],
     retaliator: [1, 2],
-    swarm: [3, 4],
+    swarm: [5, 7],
   }),
   5: everywhere({
     capital: [1, 1],
@@ -81,17 +77,16 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     frigate: [1, 1],
     interceptor: [2, 2],
     retaliator: [2, 2],
-    swarm: [3, 5],
+    swarm: [5, 8],
   }),
   6: everywhere({
     capital: [1, 1],
     fighter: [4, 4],
     frigate: [1, 2],
     interceptor: [3, 3],
-    swarm: [5, 5],
+    swarm: [8, 8],
   }),
 };
-const FLEXIBLE = ["fighter", "interceptor", "retaliator", "swarm"];
 const REGIONS = ["inner", "middle", "outer"] as const;
 
 /** One region's enemy groups, planned on every lattice cell of a square of chunks. */
@@ -127,20 +122,20 @@ const leadersOf = (group: readonly SpawnPlacement[]) =>
   group.filter((placement) => placement.leader === undefined);
 
 describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
-  it("sets each galaxy's budget and archetype limit by region", () => {
+  it("sets each galaxy's fight limit and archetype limit by region", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const stages = SPAWNER_POLICIES[galaxy].stages;
       expect(
         stages.map(({ localCap }) => localCap),
         `${galaxy}`,
-      ).toEqual(BUDGETS[galaxy]);
+      ).toEqual(FIGHT_LIMITS[galaxy]);
       expect(stages.map(({ maxNearbyArchetypes }) => maxNearbyArchetypes)).toEqual(
         Array(3).fill(ARCHETYPE_LIMITS[galaxy]),
       );
       expect(SPAWNER_POLICIES[galaxy].maxNearbyCapitals).toBe(1);
       const bands = spawnRules(galaxy).bands;
       expect(bands.map(({ admission }) => admission)).toEqual(
-        BUDGETS[galaxy].map((cap) => ({ archetypes: ARCHETYPE_LIMITS[galaxy], cap })),
+        stages.map(() => ({ archetypes: ARCHETYPE_LIMITS[galaxy] })),
       );
     }
   });
@@ -202,41 +197,16 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("draws swarm, fighter, interceptor and retaliator sizes over their ranges, shrinking to the budget", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      spawnRules(galaxy).bands.forEach((band, region) => {
-        for (const target of band.enemies) {
-          const range = RANGES[galaxy][region]![target.kind]!;
-          if (FLEXIBLE.includes(target.kind)) {
-            expect(target.groupSize, `${galaxy} ${region} ${target.kind}`).toEqual(range);
-            expect(target.smallest).toBe(range[0]);
-          } else {
-            // Other groups stay whole: only the sizes that fit are drawn.
-            expect(target.smallest).toBeUndefined();
-            expect(target.groupSize[0]).toBe(range[0]);
-            expect(target.groupSize[1]).toBeLessThanOrEqual(range[1]);
-          }
-        }
-      });
-    }
-  });
-
-  it("never places a group above its budget or archetype limit, or below its range minimum", () => {
+  it("places every group at a size from its range, over the whole range in every region", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       for (const region of [0, 1, 2]) {
-        const budget = BUDGETS[galaxy][region]!;
         const sizes = new Map<string, Set<number>>();
         let groups = 0;
         for (let seed = 1; seed <= 6; seed++) {
           for (const group of plannedGroups(galaxy, region, seed)) {
             const leaders = leadersOf(group);
             const kind = leaders[0]!.archetype!;
-            const capital = kind === "capital";
             const label = `${galaxy} ${REGIONS[region]} ${kind}`;
-            // Escorts take neither a budget slot nor an archetype.
-            expect(leaders.length, label).toBeLessThanOrEqual(
-              budget + (capital ? HOSTILE_LOCAL_ALLOWANCE : 0),
-            );
             expect(new Set(leaders.map(({ archetype }) => archetype)).size).toBeLessThanOrEqual(
               ARCHETYPE_LIMITS[galaxy],
             );
@@ -251,15 +221,10 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
           }
         }
         expect(groups, `${galaxy} ${REGIONS[region]}`).toBeGreaterThan(20);
-        // Flexible groups take every size from the range minimum to the largest that fits.
-        for (const kind of FLEXIBLE) {
-          const range = RANGES[galaxy][region]![kind];
-          if (!range || !sizes.has(kind)) {
-            continue;
-          }
-          const largest = Math.min(range[1], budget);
-          expect([...sizes.get(kind)!].sort(), `${galaxy} ${REGIONS[region]} ${kind}`).toEqual(
-            Array.from({ length: largest - range[0] + 1 }, (_, index) => range[0] + index),
+        for (const [kind, drawn] of sizes) {
+          const [least, most] = RANGES[galaxy][region]![kind]!;
+          expect([...drawn].sort(), `${galaxy} ${REGIONS[region]} ${kind}`).toEqual(
+            Array.from({ length: most - least + 1 }, (_, index) => least + index),
           );
         }
       }

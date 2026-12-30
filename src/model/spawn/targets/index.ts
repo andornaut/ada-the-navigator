@@ -39,7 +39,7 @@ import { ORE_FIELD_CLEAR_RADIUS, worldOreFieldsNear } from "../../oreFields.ts";
 import { spawnSalvagePoisNear } from "../../proceduralPois.ts";
 import { worldStationsNear } from "../../stations/index.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
-import { SPAWN_GAP, worldFitsEncounter } from "../encounters/index.ts";
+import { SPAWN_GAP } from "../encounters/index.ts";
 import {
   enemyGroupReach,
   type EnemyTarget,

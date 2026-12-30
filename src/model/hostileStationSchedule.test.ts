@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
+import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
 import { outlinesContact } from "./convex.ts";
@@ -17,7 +17,6 @@ import {
   planHostileStationFormation,
   scheduleHostileStations,
 } from "./hostileStations/schedule.ts";
-import { worldSpawnerStage } from "./spawn/encounters/index.ts";
 import { flightWorldContext, worldPoint } from "./world/index.ts";
 
 const identities = {
@@ -121,16 +120,16 @@ function fixture() {
   return { attempts, context, flight, region, registered, remembered, site };
 }
 
-it("defers the whole real formation at capacity, then admits the same site and points when its body fits", () => {
+it("defers the whole real formation at the archetype limit, then admits the same site and points", () => {
   const { attempts, context, flight, region, registered, remembered, site } = fixture();
-  const stage = worldSpawnerStage(flightWorldContext(flight), SPAWNER_POLICIES[5], site);
-  for (let index = 0; index < stage.localCap + HOSTILE_LOCAL_ALLOWANCE; index++) {
+  // Andromeda's limit of three archetypes, which the station body would exceed.
+  for (const [index, archetype] of (["swarm", "fighter", "interceptor"] as const).entries()) {
     const id = `occupied:${index}`;
     const point = { x: site.x + 600, y: site.y + index * 40 };
-    const definition = enemyActorDefinition(5, "swarm", id);
+    const definition = enemyActorDefinition(5, archetype, id);
     const enemy = createEnemy(
       definition,
-      { archetype: "swarm", id, packId: "occupied", phase: 0 },
+      { archetype, id, packId: `pack:${index}`, phase: 0 },
       point,
     );
     flight.objects.push({
@@ -147,7 +146,7 @@ it("defers the whole real formation at capacity, then admits the same site and p
   expect(flight).toEqual(before);
   expect(registered.size).toBe(0);
   expect([...remembered.keys()]).toEqual([site.id]);
-  // One free slot admits the body; its defenders take none.
+  // Its body may be the third archetype; its defenders count as none.
   const occupants = flight.objects.slice(1);
   flight.objects = [...occupants];
   scheduleHostileStations(context, region);

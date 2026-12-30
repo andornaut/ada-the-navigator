@@ -75,13 +75,16 @@ function crowdFormation(flight: FlightState, actors: readonly SpaceObject[]): st
 
 /**
  * Separate ambient packs around the leader, clear of its formation: the near ring sits inside its
- * local neighbourhood, over its budget, and the far ring outside it.
+ * local neighbourhood, over its archetype limit, and the far ring outside it.
  */
-function crowdBudget(flight: FlightState, leader: SpaceObject): { far: string[]; near: string[] } {
+function crowdArchetypes(
+  flight: FlightState,
+  leader: SpaceObject,
+): { far: string[]; near: string[] } {
   const ring = (name: string, distance: number) =>
     Array.from({ length: 6 }, (_, index) => {
       const angle = (index * Math.PI * 2) / 6;
-      return ship(flight.galaxy, "fighter", `crowd:${name}:${index}`, {
+      return ship(flight.galaxy, index % 2 ? "swarm" : "fighter", `crowd:${name}:${index}`, {
         x: leader.x + Math.cos(angle) * (distance + index * 40),
         y: leader.y + Math.sin(angle) * (distance + index * 40),
       });
@@ -108,7 +111,7 @@ function sunflowerActors(flight: FlightState, id: string) {
 }
 
 /** The local population limits for a placed formation, with the formation itself counted. */
-function budgetRefusal(flight: FlightState, actors: readonly SpaceObject[]) {
+function limitRefusal(flight: FlightState, actors: readonly SpaceObject[]) {
   const [leader] = actors;
   const policy = SPAWNER_POLICIES[flight.galaxy];
   const ids = new Set(actors.map(({ id }) => id));
@@ -145,12 +148,12 @@ describe("Sunflower's guarded sites at activation", () => {
       expect(crowd.filter((crowded) => present(flight, crowded))).toEqual([]);
     });
 
-    it(`places the ${id} site with its guard when ambient packs exhaust the local budget`, () => {
+    it(`places the ${id} site with its guard when ambient packs fill the archetype limit`, () => {
       const { flight } = sunflower();
       const { actors, site } = sunflowerActors(flight, id);
       flight.player = { x: site.x, y: site.y + 1500 };
-      const crowd = crowdBudget(flight, actors[0]!);
-      expect(budgetRefusal(flight, actors)).toBeDefined();
+      const crowd = crowdArchetypes(flight, actors[0]!);
+      expect(limitRefusal(flight, actors)).toBeDefined();
       expect(activateRequiredRoute(CONTENT, id, flight).status).toBe("created");
       expect(flight.objects.some((object) => object.id === id)).toBe(true);
       expect(actors.every((actor) => present(flight, actor.id))).toBe(true);
@@ -247,7 +250,7 @@ function rolePlans(): { flight: FlightState; progress: GalaxyProgress; ids: stri
 }
 
 describe("role-planned guarded sites at activation", () => {
-  for (const crowding of ["formation", "budget"] as const) {
+  for (const crowding of ["formation", "archetypes"] as const) {
     it(`places every role plan's site and actors when ambient content crowds its ${crowding}`, () => {
       const activated: string[] = [];
       for (const { flight, ids, progress } of rolePlans()) {
@@ -259,7 +262,7 @@ describe("role-planned guarded sites at activation", () => {
           const crowd =
             crowding === "formation"
               ? crowdFormation(flight, plan.actors)
-              : Object.values(crowdBudget(flight, leader)).flat();
+              : Object.values(crowdArchetypes(flight, leader)).flat();
           activateRequiredRolePlan(CONTENT, progress, flight, id);
           expect(readRequiredRolePlan(flight, id)).toBeNull();
           expect(plan.actors.every((actor) => present(flight, actor.id))).toBe(true);
@@ -473,11 +476,11 @@ const SCENARIOS: readonly Scenario[] = [
     },
   },
   {
-    name: "unseen ambient packs exhaust the local budget",
+    name: "unseen ambient packs fill the archetype limit",
     setup: (guarded) => {
       guarded.flight.player = { x: guarded.site.x, y: guarded.site.y + 1500 };
-      const { near } = crowdBudget(guarded.flight, guarded.actors[0]!);
-      const refused = budgetRefusal(guarded.flight, [...guarded.actors]) !== undefined;
+      const { near } = crowdArchetypes(guarded.flight, guarded.actors[0]!);
+      const refused = limitRefusal(guarded.flight, [...guarded.actors]) !== undefined;
       // The nearest pack leaves exactly when the crowd exhausts the budget.
       return () => expect(present(guarded.flight, near[0]!)).toBe(!refused);
     },

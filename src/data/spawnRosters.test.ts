@@ -156,12 +156,12 @@ describe("escort counts (gameplay/ships.md Escort counts)", () => {
   type Ranges = readonly (readonly [number, number])[];
   const same = (range: readonly [number, number]): Ranges => [range, range, range];
   const ESCORT_RANGES: Readonly<Record<number, { fighter: Ranges; swarm: Ranges }>> = {
-    1: { fighter: same([1, 2]), swarm: same([2, 3]) },
-    2: { fighter: same([3, 4]), swarm: same([4, 5]) },
-    3: { fighter: same([1, 3]), swarm: same([2, 4]) },
-    4: { fighter: same([2, 3]), swarm: same([3, 4]) },
-    5: { fighter: same([2, 4]), swarm: same([3, 5]) },
-    6: { fighter: same([4, 4]), swarm: same([5, 5]) },
+    1: { fighter: same([1, 2]), swarm: same([3, 5]) },
+    2: { fighter: same([3, 4]), swarm: same([6, 8]) },
+    3: { fighter: same([1, 3]), swarm: same([4, 6]) },
+    4: { fighter: same([2, 3]), swarm: same([5, 7]) },
+    5: { fighter: same([2, 4]), swarm: same([5, 8]) },
+    6: { fighter: same([4, 4]), swarm: same([8, 8]) },
   };
 
   // Every minimum is at least one, so every heavy, platform and station has an escort.

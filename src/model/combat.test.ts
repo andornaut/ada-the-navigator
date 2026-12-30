@@ -1142,7 +1142,7 @@ describe("galaxy encounter tables", () => {
         frigate: [1, 2, 0.191],
         interceptor: [2, 3, 0.12],
         retaliator: [2, 2, 0.1],
-        swarm: [4, 5, 0.25],
+        swarm: [6, 8, 0.25],
       },
     ],
     [
@@ -1151,7 +1151,7 @@ describe("galaxy encounter tables", () => {
         fighter: [1, 3, 0.3],
         frigate: [1, 1, 0.109],
         retaliator: [1, 1, 0.1],
-        swarm: [2, 4, 0.25],
+        swarm: [4, 6, 0.25],
       },
     ],
   ] as const)("rolls galaxy %i's roster groups and weights", (galaxy, roster) => {

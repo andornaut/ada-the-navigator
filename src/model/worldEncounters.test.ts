@@ -70,11 +70,11 @@ describe("explicit periodic currents and encounter budgets", () => {
       expect(worldCurrentInCell({}, 3, cell)).toEqual(currentInCell(3, cell));
     }
   });
-  it("counts seam neighbours against whole-group budget while legacy remains distant", () => {
+  it("counts seam neighbours against the archetype limit while legacy remains distant", () => {
     const policy = SPAWNER_POLICIES[1],
-      stage = spawnerStage(1, 0);
+      stage = { ...spawnerStage(1, 0), maxNearbyArchetypes: 1 };
     const centre = { x: 575900, y: 0 };
-    const objects: SpaceObject[] = Array.from({ length: stage.localCap }, (_, i) => ({
+    const objects: SpaceObject[] = Array.from({ length: 2 }, (_, i) => ({
       hp: 4,
       id: `enemy:${i}`,
       kind: "enemy",
@@ -82,7 +82,7 @@ describe("explicit periodic currents and encounter budgets", () => {
       x: -575900,
       y: i * 10,
     }));
-    const plan = { archetype: "fighter" as const, count: 1 };
+    const plan = { archetype: "swarm" as const, count: 1 };
     expect(
       worldFitsEncounter(context, policy, stage, ROUTE_POSITION[1], objects, centre, plan),
     ).toBe(false);
@@ -90,9 +90,9 @@ describe("explicit periodic currents and encounter budgets", () => {
       true,
     );
   });
-  it("lets neighbouring escorts consume no budget slot or archetype", () => {
+  it("counts no neighbouring escort toward the archetype limit", () => {
     const policy = SPAWNER_POLICIES[1],
-      stage = { ...spawnerStage(1, 0), localCap: 2, maxNearbyArchetypes: 2 };
+      stage = { ...spawnerStage(1, 0), maxNearbyArchetypes: 1 };
     const centre = { x: 0, y: 0 };
     const ship = (id: string, archetype: "fighter" | "frigate" | "swarm", packId: string) =>
       ({
@@ -109,18 +109,18 @@ describe("explicit periodic currents and encounter budgets", () => {
       ship(`escort:${i}`, i % 2 ? "swarm" : "fighter", escortPackId("pack:a")),
     );
     const plan = { archetype: "frigate" as const, count: 1 };
-    // The body and the planned frigate fill the cap of two; neither escort archetype counts.
+    // Only the body's own archetype counts, which the planned frigate shares.
     expect(
       worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [leader, ...escorts], centre, plan),
     ).toBe(true);
-    // A second body does count.
+    // A second body of another archetype does count.
     expect(
       worldFitsEncounter(
         {},
         policy,
         stage,
         ROUTE_POSITION[1],
-        [leader, ship("other", "frigate", "pack:b"), ...escorts],
+        [leader, ship("other", "fighter", "pack:b"), ...escorts],
         centre,
         plan,
       ),

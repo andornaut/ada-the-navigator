@@ -62,7 +62,7 @@ it("draws each required guard's support within the fighter range at its site, st
   }
 });
 
-it("plans the required frigate with its drawn support, which the inner budget of two does not count", () => {
+it("plans the required frigate with its drawn support, which no limit counts", () => {
   const { flight, site } = siteFlight(0);
   const before = structuredClone(flight);
   const plan = planRequiredFrigate(CONTENT, flight, "route:growers", site.id)!;
@@ -73,15 +73,14 @@ it("plans the required frigate with its drawn support, which the inner budget of
   expect(flight).toEqual(before);
   const policy = SPAWNER_POLICIES[1];
   const stage = worldSpawnerStage({}, policy, plan.leader);
-  expect(stage.localCap).toBe(2);
   expect(stage.maxNearbyArchetypes).toBe(2);
-  // Its support takes no slot: the formation fits where only the leader's hull would.
+  // Its support is no archetype of its own: with the frigate and a fighter near, a swarm escort fits.
   const neighbour = { ...plan.support[0]!, id: "neighbour", x: plan.leader.x, y: plan.leader.y };
   expect(
     worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [neighbour], plan.leader, {
       archetype: "frigate",
       count: 1,
-      escorts: { archetype: "fighter", count: 3 },
+      escorts: { archetype: "swarm", count: 3 },
     }),
   ).toBe(true);
 });

@@ -128,11 +128,10 @@ describe("required world reservations", () => {
     expect(flight.world.notables[guard.id]).toBeNull();
   });
 
-  it("reserves required admission capacity before optional ambient selection without raising caps", () => {
+  it("counts a reserved guard toward the archetype limit of optional ambient groups", () => {
     const { flight, guard, reservations } = fixture();
     const policy = SPAWNER_POLICIES[1];
-    const stage = spawnerStage(1, 0);
-    // A pair fills Sunflower's inner budget of 2 alone, so the reserved guard refuses it.
+    const stage = { ...spawnerStage(1, 0), maxNearbyArchetypes: 1 };
     const ambient = { archetype: "fighter" as const, count: 2 };
     expect(worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [], guard, ambient)).toBe(true);
     expect(
@@ -146,8 +145,6 @@ describe("required world reservations", () => {
         ambient,
       ),
     ).toBe(false);
-    expect(stage.localCap).toBe(2);
-    expect(stage.maxNearbyArchetypes).toBe(2);
     expect(flight.objects).toEqual([]);
     expect(flight.combat?.routeEncounters).toEqual([]);
   });
