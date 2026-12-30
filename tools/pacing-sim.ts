@@ -67,6 +67,7 @@ import {
   type ChunkCache,
   completeJob,
   discoveryCacheReach,
+  discoveryStardust,
   type FlightState,
   heldJob,
   type JobBook,
@@ -358,7 +359,10 @@ type PackPrices = EconomyCatalog["ammo"]["packPrice"];
 export function scenarioEconomy(overrides: EconomyOverrides): EconomyCatalog {
   return {
     ...ECONOMY,
-    discoveryStardust: overrides.discoveryStardust ?? ECONOMY.discoveryStardust,
+    discoveryStardust:
+      overrides.discoveryStardust === undefined
+        ? ECONOMY.discoveryStardust
+        : { start: [overrides.discoveryStardust, overrides.discoveryStardust], step: 0 },
     ammo: {
       ...ECONOMY.ammo,
       packPrice: Object.fromEntries(
@@ -506,7 +510,6 @@ export function generateChunk(
       });
     }
   }
-  const amount = catalog.discoveryStardust;
   const radius = discoveryCacheReach(catalog.stardustPickupRadius);
   for (const cache of plan.caches) {
     if (
@@ -515,7 +518,7 @@ export function generateChunk(
       stationsNear(catalog, galaxy, catalog.station.exclusionRadius + radius, cache).length === 0
     ) {
       chunk.caches.push({
-        amount,
+        amount: discoveryStardust(catalog, { galaxy, id: cache.id, seed: options.seed }),
         id: cache.id,
         source: "caches",
         x: cache.x,

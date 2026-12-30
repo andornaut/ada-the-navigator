@@ -82,7 +82,7 @@ describe("Penny's actual presentation acknowledgement", () => {
     expect(model.conversation).toBeNull();
     // A nearer discovery cache neither replaces the marker nor takes one.
     flight.objects.push({
-      amount: ECONOMY.discoveryStardust,
+      amount: ECONOMY.discoveryStardust.start[0],
       hp: 1,
       id: "closer",
       kind: "pickup",
@@ -163,7 +163,7 @@ describe("Penny's actual presentation acknowledgement", () => {
 it("never senses or marks a discovery cache, seen or not", () => {
   const { flight, model } = fixture();
   const cache = {
-    amount: ECONOMY.discoveryStardust,
+    amount: ECONOMY.discoveryStardust.start[0],
     hp: 1,
     id: "cache:displayed",
     kind: "pickup" as const,

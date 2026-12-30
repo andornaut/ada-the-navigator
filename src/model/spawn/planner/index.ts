@@ -932,32 +932,25 @@ export function planRegion(
     for (let attempt = 0; attempt < target.tries && !formation; attempt++) {
       const anchor = anchorAt(attempt);
       const phase = next();
-      // The drawn size, or the largest smaller size down to `smallest` the budget admits.
-      let rule: string | undefined = SPAWN_RULE.admission;
-      for (let count = members; count >= (target.smallest ?? members); count--) {
-        const candidate = groupFormation(
-          rules.gap,
-          chunk.key,
-          memberKey,
-          group,
-          target,
-          escort,
-          stations,
-          count,
-          anchor,
-          phase,
-        );
-        if (!admitted(rules, chunk.band, candidate)) {
-          continue;
-        }
-        rule = formationBlocked(rules, candidate, (at) => blocked("enemy", at));
-        if (!rule) {
-          formation = candidate;
-        }
-        break;
-      }
+      const candidate = groupFormation(
+        rules.gap,
+        chunk.key,
+        memberKey,
+        group,
+        target,
+        escort,
+        stations,
+        members,
+        anchor,
+        phase,
+      );
+      const rule = admitted(rules, chunk.band, candidate)
+        ? formationBlocked(rules, candidate, (at) => blocked("enemy", at))
+        : SPAWN_RULE.admission;
       if (rule) {
         rejected.push(rule);
+      } else {
+        formation = candidate;
       }
     }
     rejected.forEach((rule) => tally.reject(kind, rule));
@@ -1144,9 +1137,7 @@ function admitted(
   }
   const members = formation.filter((member) => member.leader === undefined);
   const capitals = members.filter((member) => member.archetype === admission.capital).length;
-  const cap = local.cap + (capitals > 0 ? admission.allowance : 0);
   return (
-    members.length <= cap &&
     new Set(members.map((member) => member.archetype)).size <= local.archetypes &&
     capitals <= admission.maxCapitals
   );

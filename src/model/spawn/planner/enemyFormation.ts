@@ -1,8 +1,7 @@
 import type { Vec } from "../../../data/types.ts";
 
 /**
- * One escort type available to an enemy group. Escorts count toward
- * neither the local budget nor the archetype limit.
+ * One escort type available to an enemy group. Escorts count toward no admission limit.
  */
 export interface EscortTarget {
   readonly archetype: string;
@@ -47,11 +46,6 @@ export interface EnemyTarget {
   readonly radius: number;
   /** Distance between neighbouring members on the group's line, widened to two hulls plus the gap. */
   readonly spacing: number;
-  /**
-   * Smallest member count a group may shrink to so it fits the local admission budget. Absent, a
-   * group keeps its drawn size.
-   */
-  readonly smallest?: number;
   /**
    * Anchors per group before it is dropped. Without a lattice, later anchors spread out to
    * `search` over the tries.

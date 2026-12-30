@@ -90,10 +90,9 @@ export interface MovingTarget {
   readonly speed: Readonly<Partial<Record<AsteroidSize, SpeedRange>>>;
 }
 
-/** A band's local admission budget and distinct archetype limit, switched at its `from`. */
+/** A band's distinct archetype limit, switched at its `from`. */
 export interface BandAdmission {
   readonly archetypes: number;
-  readonly cap: number;
 }
 
 /** Targets for chunks whose centres lie at least `from` from the galactic centre. */
@@ -117,12 +116,9 @@ export interface EnemyLattice {
 
 /**
  * Admission for a whole enemy group, counted over its own members alone: they must fit the band's
- * budget and archetype limit and hold at most `maxCapitals` capitals, and a capital in the group
- * adds `allowance` to the budget. Escorts count toward neither the budget nor the archetype limit.
- * Groups elsewhere never count.
+ * archetype limit and hold at most `maxCapitals` capitals. Escorts and groups elsewhere never count.
  */
 export interface SpawnAdmission {
-  readonly allowance: number;
   readonly capital: string;
   readonly maxCapitals: number;
 }

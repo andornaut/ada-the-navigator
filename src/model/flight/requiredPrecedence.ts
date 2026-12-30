@@ -2,7 +2,7 @@
  * Required sites and their guards outrank ambient content at activation (gameplay/rules.md
  * "Space encounters and feedback"). The guard formation enters at a spot in its patrol area that
  * clears Ada, every ship and scenery object that stays and every arrival calm zone; the unseen
- * ambient ships and scenery that crowd that spot or exhaust its local budget leave the world, as
+ * ambient ships and scenery that crowd that spot leave the world, as
  * streaming them out would. The site keeps its saved position and always enters with its guard.
  */
 import { ENEMY_NAVIGATION } from "../../data/enemyCatalog.ts";
@@ -32,7 +32,7 @@ import { clearLayoutObjects } from "./placement.ts";
 interface RequiredFormation {
   /** The reserved guard and support, leader first; activation moves them off their spot if needed. */
   readonly actors: readonly SpaceObject[];
-  /** The population the formation's budget counts, its own actors excluded. */
+  /** The population the formation's limits count, its own actors excluded. */
   readonly population: readonly SpaceObject[];
   /** Everything the formation must clear: the population and every reserved site. */
   readonly occupants: readonly SpaceObject[];
@@ -166,7 +166,7 @@ export function formationSpot(rank: (offset: Vec) => SpotRank): Vec | null {
 /**
  * Places a reserved formation for activation: moves it to the best spot in its patrol area, removes
  * the unseen ambient content touching it, then the nearest unseen ambient encounters until it fits its
- * local budget. The nearest spot that clears Ada, everything that stays and every arrival calm zone
+ * archetype and capital limits. The nearest spot that clears Ada, everything that stays and every arrival calm zone
  * wins; failing that, clearing Ada comes first, then what stays, then calm, and among spots inside
  * calm the one farthest from the arrivals. When no spot in the patrol area clears Ada, the search
  * widens ring by ring until one does, and the guard patrols back to its home.

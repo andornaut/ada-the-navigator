@@ -339,7 +339,7 @@ it("announces each drawn cache once, with no marker, reward or survey write", ()
   const groups = ["chunk:0,1:2", "chunk:1,0:4"];
   for (const [index, group] of groups.entries()) {
     model.state.flight!.objects.push({
-      amount: ECONOMY.discoveryStardust,
+      amount: ECONOMY.discoveryStardust.start[0],
       hp: 1,
       id: group,
       kind: "pickup",
@@ -371,7 +371,7 @@ it("announces each drawn cache once, with no marker, reward or survey write", ()
   const cache = flight.objects.find(({ id }) => id === groups[0])!;
   flight.player = { x: cache.x, y: cache.y };
   model.step(0.05, idle);
-  expect(model.state.economy.stardust).toBe(stardust + ECONOMY.discoveryStardust);
+  expect(model.state.economy.stardust).toBe(stardust + ECONOMY.discoveryStardust.start[0]);
 });
 
 it("queues Whirlpool holodisk lore only for the loaded body without recovering it", () => {

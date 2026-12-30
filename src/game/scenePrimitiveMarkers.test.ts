@@ -472,7 +472,7 @@ describe("emitted primitive marker geometry", () => {
     const code = production("./sceneObjects.ts", ["drawStardust"], f.globals);
     const member = {
       ...f.target,
-      amount: ECONOMY.discoveryStardust,
+      amount: ECONOMY.discoveryStardust.start[0],
       id: "chunk:0,1:2",
       kind: "pickup",
       radius: discoveryCacheReach(ECONOMY.stardustPickupRadius),

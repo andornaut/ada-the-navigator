@@ -136,7 +136,7 @@ describe("model feedback", () => {
 
   it.each([
     ["Stardust", { amount: 5, role: "stardust" }],
-    ["discovery cache", { amount: ECONOMY.discoveryStardust, role: "discovery" }],
+    ["discovery cache", { amount: ECONOMY.discoveryStardust.start[0], role: "discovery" }],
     ["ore", { amount: 5, role: "cargo" }],
     ["ammo", { ammoPack: true }],
     ["upgrade", { upgrade: true }],

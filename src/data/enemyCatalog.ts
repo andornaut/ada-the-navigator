@@ -735,14 +735,14 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     ],
     // Whirlpool
     2: [
-      { archetype: "swarm", groupSize: [2, 4], weight: 0.25 },
+      { archetype: "swarm", groupSize: [4, 6], weight: 0.25 },
       { archetype: "fighter", groupSize: [1, 3], weight: 0.3 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.109 },
     ],
     // Needle
     3: [
-      { archetype: "swarm", groupSize: [3, 4], weight: 0.2 },
+      { archetype: "swarm", groupSize: [5, 7], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 3], weight: 0.25 },
       { archetype: "interceptor", groupSize: [1, 2], weight: 0.25 },
       { archetype: "retaliator", groupSize: [1, 2], weight: 0.08 },
@@ -751,7 +751,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     ],
     // Andromeda
     4: [
-      { archetype: "swarm", groupSize: [3, 5], weight: 0.2 },
+      { archetype: "swarm", groupSize: [5, 8], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.3 },
       { archetype: "interceptor", groupSize: [2, 2], weight: 0.15 },
       { archetype: "retaliator", groupSize: [2, 2], weight: 0.1 },
@@ -760,7 +760,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     ],
     // Cartwheel
     5: [
-      { archetype: "swarm", groupSize: [4, 5], weight: 0.25 },
+      { archetype: "swarm", groupSize: [6, 8], weight: 0.25 },
       { archetype: "fighter", groupSize: [3, 4], weight: 0.4 },
       { archetype: "interceptor", groupSize: [2, 3], weight: 0.12 },
       { archetype: "retaliator", groupSize: [2, 2], weight: 0.1 },
@@ -769,7 +769,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     ],
     // Phantom: Archie's home guard flies no retaliators.
     6: [
-      { archetype: "swarm", groupSize: [5, 5], weight: 0.18 },
+      { archetype: "swarm", groupSize: [8, 8], weight: 0.18 },
       { archetype: "fighter", groupSize: [4, 4], weight: 0.25 },
       { archetype: "interceptor", groupSize: [3, 3], weight: 0.15 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.145 },
@@ -872,7 +872,7 @@ const STARTING_ENEMY_STARDUST = {
   namedBoss: { from: 1, range: [40, 60] },
   platform: { from: 1, range: [15, 25] },
   retaliator: { from: 2, range: [7, 10] },
-  swarm: { from: 1, range: [2, 5] },
+  swarm: { from: 1, range: [1, 4] },
 } as const satisfies Record<
   EnemyPayoutKind,
   { readonly from: RoutePosition; readonly range: readonly [number, number] }

@@ -1201,7 +1201,7 @@ describe("discovery caches", () => {
     }
     expect(discoveries.size).toBeGreaterThan(0);
     for (const cache of discoveries.values()) {
-      expect(cache).toMatchObject({ amount: ECONOMY.discoveryStardust, role: "discovery" });
+      expect(cache.role).toBe("discovery");
       expect(cache.upgrade).toBeUndefined();
     }
   });
@@ -1209,7 +1209,7 @@ describe("discovery caches", () => {
   it("collects a cache as its Stardust and pulls it with the ordinary tractor beam", () => {
     const value = flight();
     value.objects.push({
-      amount: ECONOMY.discoveryStardust,
+      amount: ECONOMY.discoveryStardust.start[0],
       hp: 1,
       id: "chunk:0,0:1",
       kind: "pickup",
@@ -1221,7 +1221,7 @@ describe("discovery caches", () => {
     stepFlight(CONTENT, 0.1, idle, value);
     // The base pull: 150 a second from within 60.
     expect(value.objects[0]!.x).toBeCloseTo(60 - 15, 6);
-    expect(gained(stepFlight(CONTENT, 1, idle, value))).toBe(ECONOMY.discoveryStardust);
+    expect(gained(stepFlight(CONTENT, 1, idle, value))).toBe(ECONOMY.discoveryStardust.start[0]);
     expect(value.weapon).toBe("laser");
     expect(value.ownedWeapons).toEqual([]);
   });

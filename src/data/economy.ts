@@ -152,8 +152,8 @@ export interface EconomyCatalog {
   paintPrices: readonly number[];
   /** The free starting scheme, always owned. */
   defaultPaint: string;
-  /** Stardust in a discovery cache. */
-  discoveryStardust: number;
+  /** A discovery cache's Stardust range in the first galaxy, and what each later one adds to both ends. */
+  discoveryStardust: { readonly start: readonly [number, number]; readonly step: number };
   /** The Stardust range of a salvaged wreck, both ends included. */
   salvageStardust: readonly [number, number];
   /**
@@ -315,7 +315,7 @@ export const ECONOMY: EconomyCatalog = {
     retaliator: shipDestruction(ENEMY_DEFEAT.medium, 33.6, 13.44),
     swarm: shipDestruction(ENEMY_DEFEAT.small, 13.2, 5.28),
   },
-  discoveryStardust: 10,
+  discoveryStardust: { start: [20, 30], step: 2 },
   // Time to 90% is 1.10 / 1.00 / 0.90 / 0.80 s. All levels share Ada's clear-space coast distance.
   engineLevels: {
     accelerationSeconds: [

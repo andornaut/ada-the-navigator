@@ -31,6 +31,7 @@ import {
   planCartwheelMiningPatrol,
 } from "../cartwheel/patrol/index.ts";
 import { planChunkCaches } from "../chunkCaches.ts";
+import { discoveryStardust } from "../drops.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { layoutZoneRadius } from "../exclusionZones.ts";
 import { explorationWreckSite } from "../explorationWrecks.ts";
@@ -779,7 +780,11 @@ function placeCaches(
   for (const cache of caches) {
     // One pickup drawn with the cache art (gameplay/rules.md "Space encounters and feedback").
     const object: SpaceObject = {
-      amount: ECONOMY.discoveryStardust,
+      amount: discoveryStardust(ECONOMY, {
+        galaxy: flight.galaxy,
+        id: cache.id,
+        seed: flight.seed,
+      }),
       hp: 1,
       id: cache.id,
       kind: "pickup",

@@ -184,7 +184,7 @@ describe("the explored area on the local map", () => {
     const { flight, model } = flying();
     model.step(0.05, IDLE);
     const cache = {
-      amount: ECONOMY.discoveryStardust,
+      amount: ECONOMY.discoveryStardust.start[0],
       hp: 1,
       id: "chunk:5,0:1",
       kind: "pickup",

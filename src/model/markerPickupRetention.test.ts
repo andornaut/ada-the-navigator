@@ -15,7 +15,7 @@ function fixture() {
   game.startGalaxy(1);
   const flight = game.state.flight!;
   const pickup: SpaceObject = {
-    amount: ECONOMY.discoveryStardust,
+    amount: ECONOMY.discoveryStardust.start[0],
     hp: 1,
     id: "cache:untracked",
     kind: "pickup",

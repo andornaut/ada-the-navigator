@@ -13,12 +13,7 @@ import { byPosition, ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../../data/jobs.ts";
 import { PROCEDURAL_POIS } from "../../../data/proceduralPois.ts";
-import {
-  clearedRoster,
-  ESCORT_KINDS,
-  HOSTILE_LOCAL_ALLOWANCE,
-  SPAWNER_POLICIES,
-} from "../../../data/spawnerCatalog.ts";
+import { clearedRoster, ESCORT_KINDS, SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
 import {
   clearedGroupShares,
   ENEMY_DENSITY_FACTORS,
@@ -101,17 +96,9 @@ function latticeOccupancy(galaxy: GalaxyNumber): number {
   return LATTICE_OCCUPANCY * ENEMY_DENSITY_FACTORS[galaxy];
 }
 
-/** The kinds whose groups shrink to fit the local budget, never below their range minimum. */
-const FLEXIBLE_KINDS: ReadonlySet<string> = new Set([
-  "fighter",
-  "interceptor",
-  "retaliator",
-  "swarm",
-]);
 /**
- * One band's enemy shares, as groups per chunk, and formations from the spawner stage's roster. Flexible groups
- * may shrink to their range minimum to fit the local budget. A heavy group has one escort
- * complement from the roster, and its escorts count toward neither admission limit.
+ * One band's enemy shares, as groups per chunk, and formations from the spawner stage's roster. A heavy group
+ * has one escort complement from the roster, and its escorts count toward no admission limit.
  */
 function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean): EnemyTarget[] {
   const policy = SPAWNER_POLICIES[galaxy];
@@ -122,17 +109,6 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean
   return roster.flatMap((entry) => {
     const share = shares[entry.archetype as keyof EnemyGroupShares] ?? 0;
     if (share <= 0) {
-      return [];
-    }
-    const flexible = FLEXIBLE_KINDS.has(entry.archetype);
-    const counts: number[] = [];
-    for (let count = entry.groupSize[0]; count <= entry.groupSize[1]; count++) {
-      const plan = { archetype: entry.archetype, count };
-      if (worldFitsEncounter({}, policy, stage, position, [], { x: 0, y: 0 }, plan)) {
-        counts.push(count);
-      }
-    }
-    if (!counts.length || (flexible && counts[0] !== entry.groupSize[0])) {
       return [];
     }
     const hull = classSpacingRadius(position, entry.archetype);
@@ -167,7 +143,7 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean
             },
           }
         : {}),
-      groupSize: flexible ? entry.groupSize : [counts[0]!, counts.at(-1)!],
+      groupSize: entry.groupSize,
       kind: entry.archetype,
       // Each member's hull follows from its ship id.
       memberRadius: (key, member) =>
@@ -176,7 +152,6 @@ function enemyTargets(galaxy: GalaxyNumber, stageIndex: number, cleared: boolean
           id: packMemberId(ambientPackId(key), member),
         }),
       radius: hull,
-      ...(flexible ? { smallest: entry.groupSize[0] } : {}),
       spacing: policy.memberSpacing,
       tries: PLACEMENT_TRIES.enemies,
     };
@@ -210,7 +185,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number, cleared = f
   };
   const bands: SpawnBand[] = policy.stages.map((stage, index) => {
     return {
-      admission: { archetypes: stage.maxNearbyArchetypes, cap: stage.localCap },
+      admission: { archetypes: stage.maxNearbyArchetypes },
       enemies: enemyTargets(galaxy, index, cleared),
       from: stage.centerDistance,
       moving: [
@@ -244,7 +219,6 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number, cleared = f
   const crystals = galaxyCrystals(ASTEROID_ART.crystals.selection, galaxy);
   return {
     admission: {
-      allowance: HOSTILE_LOCAL_ALLOWANCE,
       capital: "capital",
       maxCapitals: policy.maxNearbyCapitals,
     },

@@ -69,7 +69,6 @@ function expectWorldParity(seeds: readonly number[]) {
       }
       for (const cache of flight.objects.filter((object) => object.kind === "pickup")) {
         expect(cache.id).toMatch(/^chunk:-?\d+,-?\d+:\d+$/u);
-        expect(cache.amount).toBe(ECONOMY.discoveryStardust);
       }
     }
   }
@@ -119,7 +118,7 @@ describe("pacing simulation contracts", () => {
 
   it("applies a discovery Stardust override to the scenario catalog", () => {
     const catalog = scenarioEconomy({ discoveryStardust: 3 });
-    expect(catalog.discoveryStardust).toBe(3);
+    expect(catalog.discoveryStardust).toEqual({ start: [3, 3], step: 0 });
   });
 });
 
@@ -215,14 +214,20 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
   it("applies value overrides to drops and caches", () => {
     const base = run({
       ...options,
-      scenario: { behaviour: {}, description: "", economy: {}, name: "base", prices: {} },
+      scenario: {
+        behaviour: {},
+        description: "",
+        economy: { discoveryStardust: 25 },
+        name: "base",
+        prices: {},
+      },
     });
     const richer = run({
       ...options,
       scenario: {
         behaviour: {},
         description: "",
-        economy: { discoveryStardust: ECONOMY.discoveryStardust * 5 },
+        economy: { discoveryStardust: 125 },
         name: "richer",
         prices: {},
       },

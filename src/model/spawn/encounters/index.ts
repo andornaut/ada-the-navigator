@@ -67,10 +67,10 @@ function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
 
 /**
  * The live ships population limits count. Escorts, defenders and drones follow a leader or fly in
- * their body's escort pack; they consume no budget slot and count toward no archetype limit. The
- * held bounty's formation uses no ambient budget.
+ * their body's escort pack; they consume no fight slot and count toward no archetype limit. The
+ * held bounty's formation counts toward no limit.
  */
-function budgetOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
+function limitOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
   return liveOccupants(objects).filter((object) => {
     const pack = object.enemy?.packId;
     return (
@@ -115,7 +115,7 @@ function neighbours(
   );
 }
 
-/** Uses the same footprint neighbourhood for spawning and first sight admission. */
+/** The fight limit where a group stands: its region's, with the allowance near a hostile anchor. */
 export function worldLocalCap(
   context: SpawnerContext,
   policy: SpawnerPolicy,
@@ -143,8 +143,8 @@ export function worldLocalCap(
 
 /**
  * Whole-group admission: any live neighbour whose hull can share a local-radius neighbourhood
- * with the proposed footprint counts, including guards, old packs and pursuing ships.
- * This conservative spawn budget does not bound subsequent movement or remove existing ships.
+ * with the proposed footprint counts toward the archetype and capital limits, including guards,
+ * old packs and pursuing ships. No limit bounds a group's size.
  */
 export function worldFitsEncounter(
   context: SpawnerContext,
@@ -170,11 +170,11 @@ export function worldFitsEncounter(
   );
 }
 
-export type PopulationRefusal = "local-cap" | "archetype-cap" | "capital-cap";
+export type PopulationRefusal = "archetype-cap" | "capital-cap";
 
 /**
- * The first failed population limit for the whole formation, if any. Its escorts consume no
- * budget slot and count toward no archetype limit; they widen only its reach.
+ * The first failed population limit for the whole formation, if any. Its escorts count toward no
+ * limit; they widen only its reach.
  */
 export function worldEncounterPopulationRefusal(
   context: SpawnerContext,
@@ -189,8 +189,6 @@ export function worldEncounterPopulationRefusal(
   return populationRefusal(context, policy, stage, objects, centre, {
     archetypes: [plan.archetype],
     capitals: plan.archetype === "capital" ? plan.count : 0,
-    count: plan.count,
-    includesHostileAnchor: plan.archetype === "capital",
     reach: Math.max(groupReach(policy, position, plan), actualReach),
   });
 }
@@ -206,14 +204,12 @@ export function worldEncounterNeighbours(
   actualReach = 0,
 ): SpaceObject[] {
   const reach = Math.max(groupReach(policy, position, plan), actualReach);
-  return neighbours(context, policy, reach, centre, budgetOccupants(objects));
+  return neighbours(context, policy, reach, centre, limitOccupants(objects));
 }
 
 interface PopulationFootprint {
   readonly archetypes: readonly EnemyActorKind[];
   readonly capitals: number;
-  readonly count: number;
-  readonly includesHostileAnchor: boolean;
   readonly reach: number;
 }
 
@@ -225,36 +221,22 @@ function populationRefusal(
   centre: Vec,
   footprint: PopulationFootprint,
 ): PopulationRefusal | undefined {
-  const nearby = neighbours(context, policy, footprint.reach, centre, budgetOccupants(objects));
+  const nearby = neighbours(context, policy, footprint.reach, centre, limitOccupants(objects));
   const types = new Set<EnemyActorKind>(
     nearby.map((object) => object.enemy?.archetype ?? "fighter"),
   );
   footprint.archetypes.forEach((kind) => types.add(kind));
   const capitals =
     nearby.filter((object) => object.enemy?.archetype === "capital").length + footprint.capitals;
-  const count = nearby.length + footprint.count;
-  const localCap = worldLocalCap(
-    context,
-    policy,
-    stage,
-    footprint.reach,
-    centre,
-    footprint.includesHostileAnchor,
-    objects,
-  );
-  return populationLimitRefusal(policy, stage, count <= localCap, types, capitals);
+  return populationLimitRefusal(policy, stage, types, capitals);
 }
 
 function populationLimitRefusal(
   policy: SpawnerPolicy,
   stage: SpawnerStage,
-  withinLocalCap: boolean,
   types: ReadonlySet<EnemyActorKind>,
   capitals: number,
 ): PopulationRefusal | undefined {
-  if (!withinLocalCap) {
-    return "local-cap";
-  }
   if (!(types.size <= stage.maxNearbyArchetypes)) {
     return "archetype-cap";
   }
@@ -263,7 +245,7 @@ function populationLimitRefusal(
 
 /**
  * Explicit station plans use the same local population accounting as other formations: the body
- * counts as one hull and its defenders count toward neither the budget nor the archetype limit.
+ * counts as one hull and its defenders count toward no limit.
  */
 export function worldFitsHostileStation(
   context: SpawnerContext,
@@ -294,15 +276,13 @@ export function worldHostileStationPopulationRefusal(
   return populationRefusal(context, policy, stage, objects, centre, {
     archetypes: ["hostileStation"],
     capitals: 0,
-    count: 1,
-    includesHostileAnchor: true,
     reach: plan.reach,
   });
 }
 
 /**
  * Reserves new sight engagements against current live combatants. Required guards and already
- * engaged ships keep their normal AI even when they converge above this admission budget.
+ * engaged ships keep their normal AI even when they converge above the fight limit.
  */
 export function worldEngagementAdmissions(
   context: SpawnerContext,
@@ -344,7 +324,7 @@ function admittedAt(
   const live = liveOccupants(objects);
   const reserves = (object: SpaceObject): boolean =>
     object.routeId !== undefined || object.persistent === true || object.enemy?.engaged === true;
-  const hulls = budgetOccupants(live);
+  const hulls = limitOccupants(live);
   const rootOf = (object: SpaceObject): string => object.enemy?.packId ?? object.id;
   const liveRoots = new Set(hulls.map(rootOf));
   const reservedRoots = new Set(hulls.filter(reserves).map(rootOf));
@@ -360,7 +340,7 @@ function admittedAt(
       : reserves(object);
   });
   const admitted = new Set(reserved.map((object) => object.id));
-  const reservedHulls = budgetOccupants(reserved);
+  const reservedHulls = limitOccupants(reserved);
   const supportedEncounters = new Set(live.map(supportEncounter));
   const joiningEncounter = (object: SpaceObject): string | undefined => {
     const pack = object.enemy?.packId ?? object.id;
@@ -399,7 +379,7 @@ function admittedAt(
     const reach = Math.max(
       ...group.map((member) => distance(context, object, member) + member.radius),
     );
-    const hulls = budgetOccupants(group);
+    const hulls = limitOccupants(group);
     const nearby = neighbours(context, policy, reach, object, reservedHulls);
     const occupants = [...nearby, ...hulls];
     const types = new Set(occupants.map((other) => other.enemy?.archetype ?? "fighter"));
@@ -413,10 +393,11 @@ function admittedAt(
       hulls.some((member) => member.enemy?.archetype === "capital"),
       objects,
     );
-    // Standalone sight engagements retain the strict reserved-neighbour comparison.
-    const withinLocalCap =
-      encounter === undefined ? nearby.length < localCap : nearby.length + hulls.length <= localCap;
-    if (populationLimitRefusal(policy, stage, withinLocalCap, types, capitals) === undefined) {
+    // A group joins whole while a slot is free, even when it holds more ships than free slots.
+    if (
+      nearby.length < localCap &&
+      populationLimitRefusal(policy, stage, types, capitals) === undefined
+    ) {
       for (const member of group) {
         admitted.add(member.id);
       }

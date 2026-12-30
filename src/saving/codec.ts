@@ -83,7 +83,6 @@ import {
   type GameState,
   holodisksHeld,
   isCartwheelDockingTalkPage,
-  isDiscoveryCache,
   isLandmark,
   layoutContext,
   liveEnemy,
@@ -2257,14 +2256,11 @@ function normalizeRestored(content: GameContent, restored: GameSave): void {
     if (flight.shieldRechargeCredit !== undefined) {
       flight.shieldRechargeCredit = Math.min(flight.shieldRechargeCredit, creditLimit);
     }
-    // Earlier generated caches saved a payout of four. Collected sites are null tombstones.
+    // Collected sites are null tombstones.
     for (const object of [
       ...restored.flight.objects,
       ...Object.values(restored.flight.world.notables),
     ]) {
-      if (object && object.hp > 0 && object.amount === 4 && isDiscoveryCache(object)) {
-        object.amount = ECONOMY.discoveryStardust;
-      }
       if (object) {
         capHull(flight.galaxy, object);
       }

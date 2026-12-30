@@ -6,6 +6,7 @@ import type { EnemyActorKind } from "../data/enemyActors.ts";
 import { type EnemyArchetype, enemyStardustRange, HEAVIES } from "../data/enemyCatalog.ts";
 import { NAMED_BOSSES } from "../data/enemyHullBars.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -42,7 +43,7 @@ interface EnemyPayoutIdentity {
   readonly seed: number;
 }
 
-/** A destroyed enemy, whose galaxy sets its payout range. */
+/** A destroyed enemy or a discovery cache, whose galaxy sets its payout range. */
 interface DefeatIdentity extends EnemyPayoutIdentity {
   readonly galaxy: GalaxyNumber;
 }
@@ -51,6 +52,15 @@ interface DefeatIdentity extends EnemyPayoutIdentity {
 export function enemyStardust(identity: DefeatIdentity, archetype: EnemyActorKind): number {
   const kind = NAMED_BOSSES.has(wreckEnemyId(identity.id)) ? "namedBoss" : archetype;
   return payoutWithin(enemyStardustRange(identity.galaxy, kind), identity);
+}
+
+/** One payout per discovery cache and flight seed, within its galaxy's range. */
+export function discoveryStardust(
+  { discoveryStardust: { start, step } }: Pick<EconomyCatalog, "discoveryStardust">,
+  identity: DefeatIdentity,
+): number {
+  const more = step * (ROUTE_POSITION[identity.galaxy] - 1);
+  return payoutWithin([start[0] + more, start[1] + more], identity);
 }
 
 /** A payout drawn evenly from an inclusive range. */
