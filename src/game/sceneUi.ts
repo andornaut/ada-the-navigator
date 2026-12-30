@@ -50,13 +50,14 @@ import {
   staticShipJets,
   TOW_LINE_DEPTH,
 } from "../art/index.ts";
+import { SPEAKER_CAST } from "../data/cast.ts";
 import { CHEAT_COPY, CHEAT_IDS, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import type { LabelKey, Labels } from "../data/labels.ts";
-import { PROJECT_FRIENDS } from "../data/projectAllies.ts";
+import { friendSpeaker, PROJECT_FRIENDS } from "../data/projectAllies.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { galaxyCard } from "../data/storybook.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
@@ -705,7 +706,6 @@ export function buildScene(scene: UiContext): void {
         return donation.kind === "refused" || !view
           ? { kind: "refused" }
           : {
-              about: label(`projectAbout${view.copy}`),
               action: label("donate"),
               kind: "confirm",
               price: donation.amount,
@@ -769,7 +769,11 @@ export function buildScene(scene: UiContext): void {
         price: project.funded ? null : project.remaining,
         project: true,
         projectDetails: label(`projectAbout${project.copy}`),
-        projectFriend: fill(label("projectFriend"), { ally: PROJECT_FRIENDS[project.id]!.name }),
+        projectFriend: {
+          line: PROJECT_FRIENDS[project.id]![project.funded ? "thanks" : "promise"],
+          name: fill(label("projectFriend"), { ally: PROJECT_FRIENDS[project.id]!.name }),
+          portrait: SPEAKER_CAST[friendSpeaker(project.id)]!,
+        },
         state: project.funded
           ? "owned"
           : canFundProject(project, scene.model.state.economy.stardust)

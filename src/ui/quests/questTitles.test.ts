@@ -6,7 +6,7 @@ import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { JOB_POOL, LANDMARK_TUNING } from "../../data/jobs.ts";
 import { labelKey } from "../../data/labels.ts";
-import { SPACING, TYPE } from "../../data/layout.ts";
+import { CONVERSATION_BOX, PROJECT_FRIEND, SPACING, TYPE } from "../../data/layout.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
 import { PROJECT_FRIENDS } from "../../data/projectAllies.ts";
 import { galaxyProjects } from "../../data/projects.ts";
@@ -28,6 +28,8 @@ const TITLE_CAP = 512;
 const STATION_TITLE_LINES = 2;
 /** The left (3/5) column's width at 874x402, the narrower view. */
 const DESCRIPTION_COLUMN = 357.81;
+/** The text beside the new friend's portrait in a project's details. */
+const FRIEND_COLUMN = DESCRIPTION_COLUMN - CONVERSATION_BOX.portrait.frame - PROJECT_FRIEND.textGap;
 /** The narrowest Jobs row text column, at 874x402 (art/layout.md "Job board row"). */
 const JOB_ROW_COLUMN = 510.41;
 /** Cell coordinates past the station grid's period on each side, so every label appears. */
@@ -172,12 +174,18 @@ describe("Quest details titles", () => {
 
 describe("Project details", () => {
   it.each(GALAXY_NUMBERS.flatMap(galaxyProjects))(
-    "names $name's new friend on one line under a description of two at most",
+    "fits $name's description and its friend's lines on two lines each, and the friend's name on one",
     ({ copy, id }) => {
-      const lines = (text: string) =>
-        lineCount(text, TYPE.body.size, "regular", () => DESCRIPTION_COLUMN);
-      expect(lines(label(`projectAbout${copy}`))).toBeLessThanOrEqual(2);
-      expect(lines(fill(label("projectFriend"), { ally: PROJECT_FRIENDS[id]!.name }))).toBe(1);
+      const lines = (text: string, column: number) =>
+        lineCount(text, TYPE.body.size, "regular", () => column);
+      expect(lines(label(`projectAbout${copy}`), DESCRIPTION_COLUMN)).toBeLessThanOrEqual(2);
+      const { name, promise, thanks } = PROJECT_FRIENDS[id]!;
+      expect(
+        measure(fill(label("projectFriend"), { ally: name }), TYPE.label.size, "bold"),
+      ).toBeLessThanOrEqual(FRIEND_COLUMN);
+      for (const line of [promise, thanks]) {
+        expect(lines(`"${line}"`, FRIEND_COLUMN)).toBeLessThanOrEqual(2);
+      }
     },
   );
 });

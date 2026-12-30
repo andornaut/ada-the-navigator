@@ -1746,7 +1746,7 @@ export function batchCaptures(ctx) {
   // Paused card, the Ship card, the map and each station page; the weapon discs (the selected
   // and an idle one) and the pause disc disabled (forced, for their look); the Ship card's empty
   // Carrying and Towing rows (disabled); and Cartwheel's hub shop, Jobs and Projects, with the
-  // funded docking bay a status row and every price unaffordable.
+  // docking bay funded and every price unaffordable.
   async function uiPolicyFlight() {
     const problems = [];
     const model = flightModel(1);
@@ -11151,7 +11151,8 @@ export function batchCaptures(ctx) {
   }
   // A project ally in its own galaxy (gameplay/ships.md "Project ally visits"), at 720x360
   // (ally-visits-720x360) or on the notched phone (ally-visits-874x402-notch): the longest new
-  // friend line in an affordable and a guarded project's details, which fail if one scrolls; the
+  // friend line in an affordable, a guarded and a funded project's details, which fail if one
+  // scrolls; the
   // crane ship waiting beside the station and its first line; its jump in, a fight beside Ada, its
   // farewell and its jump out in Sunflower; and the nursery whale's song in Whirlpool.
   async function allyVisits(view) {
@@ -11214,7 +11215,7 @@ export function batchCaptures(ctx) {
     };
 
     const longest = "channelLights";
-    await inTurn(["affordable", "guarded"], async (state) => {
+    await inTurn(["affordable", "guarded", "funded"], async (state) => {
       const model = stationModel(4);
       Object.assign(model.state.progress[4], {
         holodisk: true,
@@ -11222,6 +11223,9 @@ export function batchCaptures(ctx) {
         resolved: true,
       });
       model.state.economy.stardust = state === "affordable" ? 9000 : 0;
+      if (state === "funded") {
+        fund(model, 4, [longest]);
+      }
       const lessons = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
       model.state.seenConversations.push(...lessons, "arrival:4", "projects:relay:4");
       const page = await openClaim(view, nameOf(`details-${state}`), true, model);

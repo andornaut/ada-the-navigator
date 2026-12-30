@@ -10,6 +10,7 @@ import {
   ALLY_VISIT_COPY,
   ALLY_VISITS,
   allyVisitLines,
+  friendSpeaker,
   PROJECT_FRIENDS,
   WHALE_VISIT_COPY,
 } from "../data/projectAllies.ts";
@@ -365,7 +366,11 @@ it("says Gameplay's names and lines", () => {
   const copy = gameplayDoc("player-copy.md");
   const role: Record<string, string> = { whaleFamily: "Whale family" };
   for (const project of GALAXY_NUMBERS.flatMap(galaxyProjects)) {
-    const { meeting, name } = PROJECT_FRIENDS[project.id]!;
+    const { meeting, name, promise, thanks } = PROJECT_FRIENDS[project.id]!;
+    const speaker = role[friendSpeaker(project.id)] ?? friendSpeaker(project.id);
+    expect(copy.replaceAll(/ +/gu, " ").toLowerCase()).toContain(
+      `| ${project.name} | ${speaker} | "${promise}" | "${thanks}" |`.toLowerCase(),
+    );
     expect(copy).toMatch(new RegExp(`\\| ${project.name} +\\| ${name} +\\|`, "iu"));
     const start = copy.indexOf(`\n${project.name}:\n`);
     const lines = meeting.map(({ mood, speaker, text }) => {

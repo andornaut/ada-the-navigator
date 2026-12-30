@@ -456,6 +456,10 @@ export const CONVERSATION_BOX = {
   top: -HUD_ROW.reach + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height + HUD_AMMO_COUNT.clearance,
 } as const;
 
+// The new friend in a project's details (art/projects.md "New friend"): the conversation box's
+// portrait, with the friend's name and line beside it.
+export const PROJECT_FRIEND = { portrait: CONVERSATION_BOX.portrait, textGap: 12 } as const;
+
 // storyPage (src/ui/layout/storyPage.ts)
 
 // The storybook page panel (art/layout.md "Storybook page"), in logical px: a light spread with a

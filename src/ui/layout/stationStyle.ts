@@ -23,7 +23,7 @@ import {
   UNLISTED_COLOURS,
 } from "./core/index.ts";
 import { actionWarningGlyphStyle, noEntryGlyphStyle } from "./noEntryGlyph.ts";
-import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
+import { BALANCE, CONFIRM_ITEM, PROJECT_FRIEND, SHOP_ROW } from "./shopCard.ts";
 import { STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
@@ -64,8 +64,8 @@ const STATION_ROW = ":is(.ada-shop-row,.ada-exchange-row)";
 const TILE_ROW = ".ada-controls .ada-shop-row";
 const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not([data-ui-pressed])`;
 const BOARD_ACTIVE_FACE =
-  `${TILE_ROW}:is(.ada-job-row[data-state=inUse]:not([data-ui-pressed]),` +
-  ".ada-station-projects [data-state=owned])";
+  `${TILE_ROW}:is(.ada-job-row[data-state=inUse],.ada-station-projects [data-state=owned])` +
+  ":not([data-ui-pressed])";
 const BOARD_ACTIVE_FILL = `color-mix(in srgb,${COLOURS.tileFace} 96%,${COLOURS.white})`;
 // The station footer's current page stripe along its bottom edge.
 const CURRENT_PAGE_STRIPE = 6;
@@ -463,6 +463,42 @@ ${EXCHANGE_DISABLED}{
   text-align:start;
   text-wrap:pretty
 }
+/* A project's new friend: the speaker's portrait beside its name and line (art/projects.md). */
+.ada-controls .ada-friend-face{
+  flex:none;
+  box-sizing:content-box;
+  display:grid;
+  place-items:center;
+  border:${units(PROJECT_FRIEND.portrait.edge)} solid ${COLOURS.ink};
+  background:${PROJECT_FRIEND.portrait.face};
+  image-rendering:pixelated
+}
+.ada-controls .ada-project-friend{
+  align-self:stretch;
+  display:flex;
+  align-items:center;
+  gap:${units(PROJECT_FRIEND.textGap)}
+}
+.ada-controls .ada-project-friend > .ada-friend-face{
+  width:${units(PROJECT_FRIEND.portrait.slot)};
+  height:${units(PROJECT_FRIEND.portrait.slot)}
+}
+.ada-controls .ada-project-friend > div{
+  flex:1;
+  min-width:0
+}
+.ada-controls .ada-card .ada-project-friend p{
+  margin:0;
+  text-align:start
+}
+.ada-controls .ada-card .ada-project-friend .ada-friend-line{
+  font:${font(TYPE.body)};
+  color:${TEXT_TOKENS.supporting}
+}
+.ada-controls .ada-card .ada-project-friend .ada-friend-name{
+  font:${font(TYPE.label)};
+  color:${TEXT_TOKENS.label}
+}
 .ada-controls .ada-card .ada-confirm-emphasis{
   color:${TEXT_TOKENS.label}
 }
@@ -512,15 +548,10 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   pointer-events:auto;
   scroll-margin:${units(FOCUS_RING.outset)}
 }
-/* A natively disabled row, an owned project, is a status row on the enabled face at full opacity
-   (art/controls.md "Disabled states"). */
-.ada-controls .ada-shop-row:disabled{
-  cursor:default
-}
-.ada-controls .ada-shop-row[data-ui-pressed]:not([data-state=unaffordable],:disabled){
+.ada-controls .ada-shop-row[data-ui-pressed]:not([data-state=unaffordable]){
   border-image-source:var(${buttonSkinProperty("ui-button-tile", "pressed")})
 }
-.ada-controls .ada-shop-row[data-ui-pressed]:not([data-state=unaffordable],:disabled) > *{
+.ada-controls .ada-shop-row[data-ui-pressed]:not([data-state=unaffordable]) > *{
   translate:0 ${units(TEXT_BUTTON.pressedSink)}
 }
 /* The shared flat frame for unaffordable actions and the inactive visit receipt. */

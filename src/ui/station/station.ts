@@ -60,6 +60,7 @@ import {
   type UpgradeableItemDetail,
   upgradeDetailTitle,
 } from "../upgradeableItemDetail.ts";
+import { createProjectFriend, type ProjectFriendView } from "./projectFriend.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -144,11 +145,13 @@ interface StationDetail {
         readonly emphasis?: boolean;
       };
   readonly brief?: string | undefined;
+  readonly friend?: ProjectFriendView | undefined;
   readonly quantity?: string;
   readonly amount?: StationDetailAmount;
   readonly reason?: string | undefined;
   readonly warning?: string | undefined;
-  readonly action: string;
+  /** The primary action's label; without one the card offers Back alone. */
+  readonly action?: string;
 }
 
 export interface StationShopGroup {
@@ -202,8 +205,7 @@ export interface StationRow {
   /** A community project's row, whose owned state reads Funded (art/projects.md). */
   readonly project?: boolean;
   readonly projectDetails?: string;
-  /** The line of an unfunded project's details that names its ally (gameplay/economy.md). */
-  readonly projectFriend?: string;
+  readonly projectFriend?: ProjectFriendView;
   readonly glyph: ItemGlyph;
   /** The source row group, independent of the station’s pane assignment. */
   readonly group: "ammo" | "items" | "paint";
@@ -219,7 +221,6 @@ export interface StationRow {
 
 export type StationRequest =
   | ({
-      readonly about?: string;
       /** The primary action's label: Buy or Donate. */
       readonly action: string;
       readonly item?: ItemDetail | UpgradeableItemDetail;
@@ -698,6 +699,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const cancelFace = createFooterFace(cancel);
   const buyFace = createFooterFace(buy);
   const buyFaces = [cancelFace, buyFace];
+  const fundedFaces = [cancelFace];
   const dropCancelFace = createFooterFace(dropCancel);
   const dropFace = createFooterFace(dropAction.element);
   const dropFaces = [dropCancelFace, dropFace];
@@ -925,7 +927,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         refuse(node, options.reducedMotion());
         return;
       }
-      openConfirm(liveRow, request, catalog, node);
+      openConfirm(liveRow, request, node);
     });
     const node = control.button;
     (row.project ? projectBindings : shopBindings).push(control);
@@ -962,12 +964,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               node.dataset.item = initial.id;
               node.dataset.state = initial.state;
               // Unaffordable projects open an inspection with Donate disabled.
-              // Funded projects are status rows.
               if (initial.requiresWeapon !== undefined) {
                 node.dataset.requiresWeapon = initial.requiresWeapon;
               }
-              node.disabled = row.project === true && row.state === "owned";
-              node.setAttribute("aria-disabled", String(node.disabled));
               node.setAttribute("aria-label", initial.ariaLabel);
               return { dispose() {}, element: node, slots: { parts: node }, update() {} };
             },
@@ -1271,7 +1270,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   let upgradeContent: ReturnType<typeof mountDetailContent> | undefined;
   const showConfirmation = (pending: StationConfirmation, detail: StationDetail): void => {
     const drop = "drop" in pending;
-    const faces = drop ? (pending.trackable ? contractDropFaces : dropFaces) : buyFaces;
+    const faces = drop
+      ? pending.trackable
+        ? contractDropFaces
+        : dropFaces
+      : detail.action === undefined
+        ? fundedFaces
+        : buyFaces;
     if (faces !== confirmationFaces) {
       confirmActions.replaceChildren(...faces);
       confirmationFaces = faces;
@@ -1334,6 +1339,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (detail.brief) {
       content.push(prose("ada-confirm-about", detail.brief));
     }
+    if (detail.friend) {
+      content.push(createProjectFriend(detail.friend));
+    }
     if (detail.quantity) {
       const quantity = document.createElement("div");
       renderDetailQuantity(quantity, undefined, detail.quantity);
@@ -1364,10 +1372,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     const action = drop ? dropAction : buyAction;
     const project = "catalog" in pending && pending.catalog === "projects";
-    action.setContent({
-      kind: "text",
-      label: project ? CONTENT.labels.donate : detail.action,
-    });
+    if (detail.action !== undefined) {
+      action.setContent({ kind: "text", label: detail.action });
+    }
     if (project && detail.amount?.kind === "stardust") {
       buy.setAttribute(
         "aria-label",
@@ -1402,22 +1409,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const openConfirm = (
     row: StationRow,
     request: Exclude<StationRequest, { kind: "refused" }>,
-    catalog: RowCatalogue,
     origin: HTMLElement,
   ) => {
-    const requested = catalog === "shop" ? request.item : undefined;
+    const requested = request.item;
     const upgrade = requested && "identity" in requested ? requested : undefined;
     const item = requested && !("identity" in requested) ? requested : undefined;
     const title = upgrade ? upgradeDetailTitle(upgrade) : (item?.name ?? request.title);
-    const donation =
-      catalog === "projects" && request.kind === "confirm" ? request.price : undefined;
     showConfirmation(
-      {
-        catalog,
-        key: row.key,
-        origin,
-        ...(donation === undefined ? {} : { projectAmount: donation }),
-      },
+      { catalog: "shop", key: row.key, origin },
       {
         action: request.action,
         glyph: row.glyph,
@@ -1425,24 +1424,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         title,
         ...(upgrade ? { upgrade } : {}),
         ...(item?.quantity ? { quantity: item.quantity } : {}),
-        brief: row.projectFriend,
         levelSubtitle: item?.levelSubtitle,
         tier: row.tier ?? item?.level,
-        ...(item
-          ? item.description.length > 0
-            ? { description: { item: item.description } }
-            : {}
-          : request.about
-            ? { description: { emphasis: true, text: request.about } }
-            : {}),
-        ...(request.price === null
-          ? {}
-          : {
-              amount:
-                catalog === "projects"
-                  ? donationAmount(request.price)
-                  : { kind: "price", value: request.price },
-            }),
+        ...(item?.description.length ? { description: { item: item.description } } : {}),
+        ...(request.price === null ? {} : { amount: { kind: "price", value: request.price } }),
         ...(request.kind === "inspect" ? { reason: request.reason } : {}),
       },
     );
@@ -1478,27 +1463,34 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   };
 
   const openProject = (row: StationRow, origin: HTMLElement): void => {
+    const about = {
+      description: { emphasis: true, text: row.projectDetails ?? row.level },
+      friend: row.projectFriend,
+      glyph: row.glyph,
+      title: row.name,
+    };
+    const pending = { catalog: "projects", key: row.key, origin } as const;
     if (row.state === "owned") {
+      showConfirmation(pending, about);
       return;
     }
     const request = options.request(row.key);
-    if (request.kind === "confirm") {
-      openConfirm(row, request, "projects", origin);
-      return;
-    }
+    const donation = request.kind === "confirm" ? request.price : undefined;
+    const price = donation ?? row.price;
     showConfirmation(
-      { catalog: "projects", key: row.key, origin },
+      { ...pending, ...(donation === undefined ? {} : { projectAmount: donation }) },
       {
+        ...about,
         action: CONTENT.labels.donate,
-        ...(row.price === null ? {} : { amount: donationAmount(row.price) }),
-        brief: row.projectFriend,
-        description: { emphasis: true, text: row.projectDetails ?? row.level },
-        glyph: row.glyph,
-        reason:
-          row.state === "unaffordable"
-            ? CONTENT.labels.projectNotEnoughStardust
-            : CONTENT.labels.projectUnavailable,
-        title: row.name,
+        ...(price === null ? {} : { amount: donationAmount(price) }),
+        ...(donation === undefined
+          ? {
+              reason:
+                row.state === "unaffordable"
+                  ? CONTENT.labels.projectNotEnoughStardust
+                  : CONTENT.labels.projectUnavailable,
+            }
+          : {}),
       },
     );
   };
@@ -1685,7 +1677,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         return;
       }
       if (live && request.price !== pending.projectAmount) {
-        openConfirm(live, request, catalog, pending.origin);
+        openProject(live, pending.origin);
         return;
       }
     } else {
@@ -1694,7 +1686,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         const request = options.request(key);
         if (request.kind !== "confirm") {
           if (request.kind === "inspect") {
-            openConfirm(row, request, "shop", pending.origin);
+            openConfirm(row, request, pending.origin);
           }
           refuse(buy, options.reducedMotion());
           return;

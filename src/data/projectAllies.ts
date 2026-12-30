@@ -21,8 +21,11 @@ export const ALLY_VISITS = {
 interface ProjectFriend {
   /** The first conversation (gameplay/player-copy.md "Project ally first meetings"). */
   readonly meeting: readonly ConversationLine[];
-  /** The ally in an unfunded project's details. */
+  /** The ally in the project's details. */
   readonly name: string;
+  /** What the first meeting's speaker says there until the project is funded, then after. */
+  readonly promise: string;
+  readonly thanks: string;
 }
 
 /** Each community project's ally, by project id. */
@@ -34,6 +37,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { speaker: "avi", text: "A little. Then I saw the lights. Now I can help you, too!" },
     ],
     name: "young Avi's glider",
+    promise: "Once I can practice in the dark, I'll come fly with you!",
+    thanks: "Thanks, Ada! I'll be there when you need me.",
   },
   courierSchool: {
     meeting: [
@@ -42,6 +47,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { speaker: "pip", text: "I told them to ask for help and offer it, too. So call us, okay?" },
     ],
     name: "trainee's ship",
+    promise: "Our new couriers will learn to help. They'll help you, too!",
+    thanks: "Thanks, Ada! Our newest courier will be there for you.",
   },
   currentBuoys: {
     meeting: [
@@ -53,6 +60,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       },
     ],
     name: "buoy tender",
+    promise: "Help us, and our buoy ship will look out for you, too.",
+    thanks: "Thank you, Ada. Our buoy ship is looking out for you.",
   },
   dockingBay: {
     meeting: [
@@ -64,6 +73,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       },
     ],
     name: "miner ship",
+    promise: "Make room for us, and we'll keep you company in a fight.",
+    thanks: "Thanks, Ada! You won't have to fight alone.",
   },
   greenhouseRing: {
     meeting: [
@@ -76,6 +87,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { mood: "happy", speaker: "ada", text: "I will. Thank you!" },
     ],
     name: "grower ship",
+    promise: "Help us build it, and we'll fly with you when you need us!",
+    thanks: "Thanks, Ada! We'll be there when you need us.",
   },
   hubRepairs: {
     meeting: [
@@ -87,6 +100,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       },
     ],
     name: "hub tug",
+    promise: "Help fix the hub, and our tug will push back for you!",
+    thanks: "Thanks, Ada! Our tug is ready when you need it.",
   },
   loomHall: {
     meeting: [
@@ -95,6 +110,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { speaker: "avi", text: "It's tough, too. If you need us, we'll bring it." },
     ],
     name: "loom ship",
+    promise: "We'll weave a ship in there. It can help you in a fight!",
+    thanks: "Thanks, Ada! Our ship is ready to help you.",
   },
   nurseryBeacon: {
     meeting: [
@@ -106,6 +123,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       },
     ],
     name: "nursery whale",
+    promise: "My aunt can't fight, but she'll sing to help you.",
+    thanks: "Thank you, Ada. My aunt will sing when you need her.",
   },
   practiceBerth: {
     meeting: [
@@ -118,6 +137,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { mood: "happy", speaker: "ada", text: "I'd love that." },
     ],
     name: "practice glider",
+    promise: "When I get that first turn right, I'll fly with you!",
+    thanks: "Thanks, Ada! I can't wait to fly with you.",
   },
   quietCrossing: {
     meeting: [
@@ -126,6 +147,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { speaker: "whaleFamily", text: "They'll look out for you, too. You only have to call." },
     ],
     name: "guide craft",
+    promise: "Help keep our calves safe, and our friends will help you.",
+    thanks: "Thank you, Ada. Our friends will be there for you.",
   },
   routeExchange: {
     meeting: [
@@ -134,6 +157,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { speaker: "pip", text: "It says, 'If you need help, we know the way.' I wrote it!" },
     ],
     name: "courier runner",
+    promise: "With good notes, our runner can always find you and help!",
+    thanks: "Thanks, Ada! Our runner knows how to find you now.",
   },
   salvageBeacons: {
     meeting: [
@@ -145,6 +170,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       },
     ],
     name: "salvager ship",
+    promise: "Help us light these, and we'll find you when there's trouble.",
+    thanks: "Thanks, Ada! If there's trouble, we'll find you.",
   },
   spareBeacon: {
     meeting: [
@@ -153,6 +180,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       { speaker: "settler", text: "Nobody. And if you need a light out there, we'll bring one." },
     ],
     name: "beacon tender",
+    promise: "Help us keep the lights on, and we'll stand by you.",
+    thanks: "Thanks, Ada! We'll bring a light when you need one.",
   },
   workshopCrane: {
     meeting: [
@@ -164,6 +193,8 @@ export const PROJECT_FRIENDS: Readonly<Record<string, ProjectFriend>> = {
       },
     ],
     name: "crane ship",
+    promise: "Build it with us, and our crane ship will fly at your side.",
+    thanks: "Thanks, Ada! Our crane ship is ready to help you.",
   },
 };
 
@@ -194,7 +225,8 @@ export const WHALE_VISIT_COPY: Readonly<Record<VisitMoment, readonly VisitExchan
   farewell: [{ answer: "Tell them I said hi!", line: "She's going back to the calves now." }],
 };
 
-const speakerOf = (project: string): Speaker =>
+/** Who speaks for a project's ally: the first meeting's speaker. */
+export const friendSpeaker = (project: string): Speaker =>
   PROJECT_FRIENDS[project]!.meeting.find(({ speaker }) => speaker !== "ada")!.speaker;
 
 const whaleProjects: ReadonlySet<string> = new Set(
@@ -213,7 +245,7 @@ export function allyVisitLines(
   const pool = (whaleProjects.has(project) ? WHALE_VISIT_COPY : ALLY_VISIT_COPY)[moment];
   const { answer, line } = pool[Math.floor(draw * pool.length)]!;
   return [
-    { speaker: speakerOf(project), text: line },
+    { speaker: friendSpeaker(project), text: line },
     { mood: "happy", speaker: "ada", text: answer },
   ];
 }

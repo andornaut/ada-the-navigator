@@ -67,6 +67,7 @@ import {
   upgradeableItemDetail,
   upgradeDetailTitle,
 } from "../upgradeableItemDetail.ts";
+import { createProjectFriend } from "./projectFriend.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown, stationProjectsShown } from "./station.ts";
 import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
@@ -720,6 +721,7 @@ function constructedStation(
     );
   }
   const state = { corruptConfirmation: false, corruptRow: "" };
+  const project = { funded: false };
   const native = new Map<string, ReturnType<typeof parts>>();
   const button = (label: string) => Object.assign(new Node("button", true), { textContent: label });
   function unbound() {
@@ -926,7 +928,6 @@ function constructedStation(
   ];
   const buy = vi.fn(),
     request = vi.fn((): stationSource.StationRequest => ({
-      about: "About",
       action: "Buy",
       kind: "confirm" as const,
       price: 10,
@@ -971,9 +972,16 @@ function constructedStation(
       {
         ...rows[0]!,
         key: "project:orchard",
+        name: "Orchard",
         project: true,
-        projectFriend: "New friend: orchard ship",
-        state: balance().stardust >= 10 ? "forSale" : "unaffordable",
+        ...(project.funded ? { price: null } : {}),
+        projectDetails: "Restore the orchard.",
+        projectFriend: {
+          line: project.funded ? "Thanks, Ada!" : "Help us plant it!",
+          name: "New friend: orchard ship",
+          portrait: "clover",
+        },
+        state: project.funded ? "owned" : balance().stardust >= 10 ? "forSale" : "unaffordable",
       },
     ],
     services:
@@ -1039,6 +1047,7 @@ function constructedStation(
     createKitCard: kitCard,
     createLevelPips,
     createModalLayer,
+    createProjectFriend,
     createRepeatableMark,
     createStandardCloseAction,
     createStationItemIcon: (glyph: { readonly key?: string }) => {
@@ -1112,6 +1121,7 @@ function constructedStation(
     panels,
     parent,
     pointer: f.pointer,
+    project,
     request,
     rows,
     state,
@@ -2340,9 +2350,12 @@ it("identifies earnings and donations in board headings and spoken cues", () => 
   });
   expect(hints.map((hint) => hint.parentElement?.getAttribute("aria-label"))).toEqual([
     "Jobs, earn Stardust",
-    "Community projects, donate Stardust",
+    "Community projects, donate Stardust and make a friend",
   ]);
-  expect(hints.map((hint) => hint.textContent)).toEqual(["Earn Stardust", "Donate Stardust"]);
+  expect(hints.map((hint) => hint.textContent)).toEqual([
+    "Earn Stardust",
+    "Donate Stardust, make a friend",
+  ]);
   expect(hints.map((hint) => hint.getAttribute("aria-hidden"))).toEqual(["true", "true"]);
 });
 
@@ -2458,7 +2471,6 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   expect(page.title.textContent).toBe(f.labels.communityProjects);
   expect(page.body.querySelector(".ada-job-list")).toBeNull();
   f.request.mockReturnValue({
-    about: "Restore the orchard.",
     action: "Donate",
     kind: "confirm",
     price: 10,
@@ -2472,9 +2484,10 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   expect(confirmation.body.querySelector(".ada-confirm-about")?.textContent).toBe(
     "Restore the orchard.",
   );
-  expect(confirmation.body.querySelectorAll(".ada-confirm-about")[1]?.textContent).toBe(
+  expect(friendText(confirmation.body)).toEqual([
     "New friend: orchard ship",
-  );
+    '"Help us plant it!"',
+  ]);
   expectDonation(confirmation.body, 10);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
   const button = f.action("confirm-buy");
@@ -2489,6 +2502,29 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   f.activate(button);
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
   expect(f.doc.activeElement?.dataset.item).toBe("project:orchard");
+});
+
+const friendText = (body: StationFixtureNode) =>
+  [".ada-friend-name", ".ada-friend-line"].map((name) => body.querySelector(name)?.textContent);
+
+it("opens a funded project's details with its friend's thanks and Back alone", () => {
+  const f = constructedStation("", false, false, undefined, true);
+  f.project.funded = true;
+  f.station.setOpen(true);
+  f.activate(f.action("open-projects"));
+  const row = f.parent.querySelector('[data-item="project:orchard"]')!;
+  expect(row.disabled).toBe(false);
+  expect(row.getAttribute("aria-label")).toBe("Orchard, projectFunded");
+  f.activate(row);
+  const { body, footer } = f.native.get("confirm-cancel-x")!;
+  expect(body.querySelector(".ada-confirm-about")?.textContent).toBe("Restore the orchard.");
+  expect(friendText(body)).toEqual(["New friend: orchard ship", '"Thanks, Ada!"']);
+  expect(body.querySelectorAll(".ada-confirm-stardust")).toEqual([]);
+  expect(footer.querySelectorAll("button")).toEqual([f.action("confirm-cancel")]);
+  expect(f.doc.activeElement).toBe(f.action("confirm-cancel"));
+  f.activate(f.action("confirm-cancel"));
+  expect(f.doc.activeElement).toBe(row);
+  expect(f.request).not.toHaveBeenCalled();
 });
 
 it("keeps Donate disabled one Stardust below the full required amount", () => {

@@ -1,5 +1,5 @@
 import { FOCUS_RING, SHOP_ROW, SPACING } from "../../data/layout.ts";
-export { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "../../data/layout.ts";
+export { BALANCE, CONFIRM_ITEM, PROJECT_FRIEND, SHOP_ROW } from "../../data/layout.ts";
 
 // The shop item row and the buy confirm's well and price (art/layout.md "Shop item row"), in
 // logical px. A row is a ui-button-tile at the action height, its content centred on each state's
