@@ -45,6 +45,7 @@ import { NEEDLE, NEEDLE_CHAIN, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { ALLY_VISITS } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
+import { STATION_WELCOMES } from "../data/stationCopy.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
@@ -1150,6 +1151,16 @@ function greetingCounts(layout: LayoutContext, galaxy: GalaxyNumber, value: unkn
     )
   );
 }
+function validStageGreetingCounts(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown) {
+  const copy = STATION_WELCOMES[galaxy];
+  return (
+    "stages" in copy &&
+    isRecord(value) &&
+    copy.stages.some(({ minimumBroken }) => minimumBroken === value.minimumBroken) &&
+    greetingCounts(layout, galaxy, value.visits)
+  );
+}
+
 const STATION_TALK_CONTEXTS: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
   2: [HUB_STATION, CARTWHEEL_STORY_SHIPS.scenes.docking.line],
   5: ANDROMEDA_STATION_TOPICS.map((topic) => `andromeda:${topic}`),
@@ -1732,6 +1743,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !stationIds(layout, id as GalaxyNumber, p.stations) ||
     !donations(id as GalaxyNumber, p.donated) ||
     !greetingCounts(layout, id as GalaxyNumber, p.greetings) ||
+    (p.stageGreetings !== undefined && !validStageGreetingCounts(layout, id, p.stageGreetings)) ||
     (p.talks !== undefined && !stationTalks(layout, id as GalaxyNumber, p.talks)) ||
     (p.conversations !== undefined && !conversationReads(p.conversations)) ||
     (p.archieGreetings !== undefined &&

@@ -118,7 +118,8 @@ function dropRetiredStations(layouts: SavedLayouts, value: Record<string, unknow
     if (Array.isArray(p.stations)) {
       p.stations = p.stations.filter((id) => !retired(id));
     }
-    for (const visits of [p.greetings, p.talks]) {
+    const stagedVisits = isRecord(p.stageGreetings) ? p.stageGreetings.visits : undefined;
+    for (const visits of [p.greetings, p.talks, stagedVisits]) {
       if (isRecord(visits)) {
         for (const id of Object.keys(visits).filter((key) => retired(key))) {
           delete visits[id];

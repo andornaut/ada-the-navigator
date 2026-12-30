@@ -7,6 +7,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { CHART_PRICE_RANGE } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -639,6 +640,37 @@ describe("chart sales", () => {
     expect(model.state.economy.stardust).toBe(after);
     expect(model.dockWelcome()!.line).toMatch(/^Back to trade\? /u);
     expect(model.dockWelcome()!.chartPayout).toBeUndefined();
+  });
+
+  it("gives a Phantom chart receipt priority over the stage's second line", () => {
+    const model = flying(6);
+    const progress = model.state.progress[6];
+    progress.phantom = {
+      broken: PHANTOM_DESTINATIONS.slice(0, 1),
+      flagshipKnown: false,
+      freed: [],
+    };
+    const chart = landmarkSites({}, 6)[0]!;
+    progress.charted.push(chart.id);
+    progress.unsoldCharts = [chart.id];
+    const before = model.state.economy.stardust;
+    const price = chartPrice({}, 6, chart.id);
+    const station = dock(model);
+    const welcome = model.dockWelcome()!;
+    const name = landmarkLabel(label, chart);
+    expect(welcome.line).toBe(
+      `Is it true? You broke a blockade? A chart of ${name}! Here's your ${price} Stardust.`,
+    );
+    expect(welcome.line.slice(...welcome.chartPayout!)).toBe(`${price} Stardust`);
+    expect(model.state.economy.stardust).toBe(before + price);
+    expect(progress.unsoldCharts).toBeUndefined();
+
+    const continued = relaunch(CONTENT, model.save());
+    expect(continued.dockWelcome()).toEqual(welcome);
+    continued.undock();
+    expect(dock(continued)).toBe(station);
+    expect(continued.dockWelcome()!.line).toBe("The Admiral won't like this. But we do.");
+    expect(continued.state.economy.stardust).toBe(before + price);
   });
 
   it("sells each chart at its own drawn price", () => {

@@ -8,7 +8,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { KEEPERS, PHANTOM_KEEPER_GREETINGS, SETTLER_GREETING } from "../data/keepers.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects, projectsWelcomeKey } from "../data/projects.ts";
-import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
+import { STATION_KEEPER_COPY, STATION_WELCOMES } from "../data/stationCopy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -61,6 +61,24 @@ function dockAndRead(model: GameModel): string[] {
     lines.push(model.stationGreeting!.line);
   }
   return lines;
+}
+
+/** Docks at a station, undocking first, and returns the joined welcome. */
+function dockAt(model: GameModel, { id, x, y }: { id: string; x: number; y: number }): string {
+  model.undock();
+  const flight = model.state.flight!;
+  flight.objects = [];
+  ensureStation(CONTENT, id, flight);
+  const { stations } = model.state.progress[flight.galaxy];
+  if (!stations.includes(id)) {
+    stations.push(id);
+  }
+  flight.player = { x, y };
+  flight.dangerFor = 0;
+  model.state.dialogue = null;
+  model.interact();
+  expect(model.state.docked).toBe(id);
+  return model.dockWelcome()!.line;
 }
 
 describe("station keepers", () => {
@@ -202,9 +220,7 @@ describe("a keeper's greeting at the station card", () => {
     const lines = dockAndRead(model);
     expect(lines).toHaveLength(3);
     expect(lines[0]).toBe("Come on in.");
-    expect([STATION_KEEPER_COPY.flavor[1], ...STATION_KEEPER_COPY.flavorAlternates[1]]).toContain(
-      lines[1],
-    );
+    expect(STATION_WELCOMES[1].flavor).toContain(lines[1]);
     expect(lines[2]).toBe("Need anything for your ship?");
     expect(model.stationGreeting).toEqual({
       count: 3,
@@ -299,7 +315,7 @@ describe("a keeper's greeting at the station card", () => {
     Object.assign(local, { donated: { greenhouseRing: 1 }, questComplete: true, resolved: true });
     model.state.seenConversations.push(projectsWelcomeKey(1));
     const neutral = dockAndRead(model);
-    expect([copy.flavor[1], ...copy.flavorAlternates[1]]).toContain(neutral[1]);
+    expect(STATION_WELCOMES[1].flavor).toContain(neutral[1]);
     model.undock();
     local.holodisk = true;
     const story = dockAndRead(model);
@@ -349,13 +365,12 @@ describe("a keeper's greeting at the station card", () => {
   it("invites Ada only to boards the current station offers", () => {
     const { model, station } = beside();
     const copy = STATION_KEEPER_COPY;
-    const lines = (services: Parameters<typeof resolveStationGreeting>[4]["services"]) =>
-      Array.from(
-        { length: 8 },
-        (_, index) =>
-          resolveStationGreeting(model.state, 1, station.id, index + 1, { services })!.lines[1]!,
-      );
-    const ordinary = new Set<string>([copy.flavor[1], ...copy.flavorAlternates[1]]);
+    const lines = (services: Parameters<typeof resolveStationGreeting>[3]["services"]) =>
+      Array.from({ length: 8 }, (_, index) => {
+        model.state.progress[1].greetings[station.id] = index + 1;
+        return resolveStationGreeting(model.state, 1, station.id, { services })!.lines[1]!;
+      });
+    const ordinary = new Set<string>(STATION_WELCOMES[1].flavor);
     const jobs = new Set<string>(copy.board.jobs);
     const projects = new Set<string>(copy.board.projects);
     expect(lines(null).every((line) => ordinary.has(line))).toBe(true);
@@ -380,7 +395,8 @@ describe("a keeper's greeting at the station card", () => {
         }
         for (const id of [...ids, ...(galaxy === 2 ? [HUB_STATION] : [])]) {
           for (const docked of [0, 1, 2, 3]) {
-            const visit = resolveStationGreeting(state, galaxy, id, docked, {
+            progress.greetings[id] = docked;
+            const visit = resolveStationGreeting(state, galaxy, id, {
               services: { jobs: true, projects: complete },
             })!;
             expect(visit.displayName, `${galaxy} ${id}`).not.toBe("");
@@ -392,28 +408,124 @@ describe("a keeper's greeting at the station card", () => {
     }
   });
 
-  it("greets as a named Blurb at a Phantom station before the aftermath, and again on Continue", () => {
-    const { model, station } = beside(6);
-    const copy = STATION_KEEPER_COPY;
-    model.interact();
-    expect(model.state.docked).toBe(station.id);
-    const greeting = model.stationGreeting!;
-    expect(greeting).toMatchObject({ count: 3, keeper: "blurb-settler", line: "Come on in." });
-    const welcome = model.dockWelcome()!;
-    expect(welcome.displayName).toMatch(/^(Dew|Puddle|Wisp) (Ripple|Drift|Glow)$/);
-    expect(greeting.displayName).toBe(`${welcome.displayName} of ${model.dockedStationName}`);
-    expect(
-      [copy.flavor[6], ...copy.flavorAlternates[6]].map(
-        (line) => `Come on in. ${line} ${copy.shop}`,
-      ),
-    ).toContain(welcome.line);
-    expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(welcome);
+  describe("Blurb keepers during Phantom's blockades", () => {
+    const specialty = "Need anything for your ship?";
+    const welcomes = [
+      {
+        broken: 0,
+        first:
+          "Oh! You're not one of the Admiral's drones. Come in, quick. " +
+          "You came to help? Others have tried. But I'm glad you're here.",
+        later: [
+          "You came back. I wasn't sure you would.",
+          "Keep your voice down. Archie's drones pass by here.",
+          "We don't get many visitors since the Admiral came.",
+        ],
+      },
+      {
+        broken: 1,
+        first: "Is it true? You broke a blockade? I didn't think anyone could. Please be careful.",
+        later: [
+          "The Admiral won't like this. But we do.",
+          "People are starting to talk about going home.",
+          "Maybe you really can do it.",
+        ],
+      },
+      {
+        broken: 3,
+        first:
+          "All three blockades are gone! I was wrong to doubt you. " +
+          "But Archie's still out there. Be careful.",
+        later: [
+          "Everyone's hoping you can stop him.",
+          "He's never lost before. But he's never met you.",
+          "Come back safe, all right?",
+        ],
+      },
+    ];
 
-    // A docked save made when the station had no keeper holds no welcome and no counted greeting.
-    const older = model.saveDocument();
-    delete older.flight!.stationWelcome;
-    older.progress[6].greetings = {};
-    expect(relaunch(CONTENT, older).dockWelcome()).toEqual(welcome);
+    function breakBlockades(model: GameModel, count: number): void {
+      model.state.progress[6].phantom = {
+        broken: PHANTOM_DESTINATIONS.slice(0, count),
+        flagshipKnown: false,
+        freed: [],
+      };
+    }
+
+    it("introduces each stage per station and cycles later lines without resetting at two", () => {
+      const { model, station } = beside(6);
+      const other = nearest(6, 2, model.state.flight!)[1]!;
+      for (const { broken, first, later } of welcomes) {
+        breakBlockades(model, broken);
+        expect(dockAt(model, station)).toBe(`${first} ${specialty}`);
+        expect(dockAt(model, station)).toBe(later[0]);
+        expect(dockAt(model, other)).toBe(`${first} ${specialty}`);
+        if (broken === 1) {
+          breakBlockades(model, 2);
+        }
+        expect(dockAt(model, station)).toBe(later[1]);
+        expect(dockAt(model, other)).toBe(later[0]);
+        expect(dockAt(model, station)).toBe(later[2]);
+        expect(dockAt(model, station)).toBe(later[0]);
+      }
+    });
+
+    it.each(welcomes)(
+      "uses the saved blockade count $broken without inferring stage visits",
+      ({ broken, first }) => {
+        const { model, station } = beside(6);
+        breakBlockades(model, broken);
+        const older = structuredClone(model.saveDocument());
+        older.progress[6].greetings[station.id] = 5;
+        const loaded = relaunch(CONTENT, JSON.stringify(older));
+        expect(dockAt(loaded, station)).toBe(`${first} ${specialty}`);
+        expect(loaded.saveDocument().progress[6].greetings[station.id]).toBe(6);
+      },
+    );
+
+    it("keeps the named Blurb and selected welcome through service reads and Continue", () => {
+      const { model, station } = beside(6);
+      breakBlockades(model, 2);
+      expect(dockAt(model, station)).toBe(`${welcomes[1]!.first} ${specialty}`);
+      const greeting = model.stationGreeting!;
+      const welcome = model.dockWelcome()!;
+      expect(greeting).toMatchObject({ count: 3, keeper: "blurb-settler" });
+      expect(welcome.displayName).toMatch(/^(Dew|Puddle|Wisp) (Ripple|Drift|Glow)$/);
+      expect(greeting.displayName).toBe(`${welcome.displayName} of ${model.dockedStationName}`);
+      model.jobBoard();
+      model.shopGroups();
+      expect(model.dockWelcome()).toEqual(welcome);
+
+      const continued = relaunch(CONTENT, model.save());
+      expect(continued.dockWelcome()).toEqual(welcome);
+      expect(dockAt(continued, station)).toBe(welcomes[1]!.later[0]);
+      expect(dockAt(relaunch(CONTENT, continued.save()), station)).toBe(welcomes[1]!.later[1]);
+
+      const older = structuredClone(model.saveDocument());
+      delete older.flight!.stationWelcome;
+      delete older.progress[6].stageGreetings;
+      expect(relaunch(CONTENT, older).dockWelcome()).toEqual(welcome);
+
+      // Keep even an older welcome already shown at docking, including any saved news.
+      older.flight!.stationWelcome = { lines: ["Come on in."], station: station.id };
+      const legacy = relaunch(CONTENT, older);
+      expect(legacy.dockWelcome()!.line).toBe("Come on in.");
+      expect(dockAt(legacy, station)).toBe(welcome.line);
+    });
+
+    it("puts local job recognition ahead of the stage's second line", () => {
+      const { model, station } = beside(6);
+      const progress = model.state.progress[6];
+      progress.lastCompletedStationJob = "rescue";
+      dockAt(model, station);
+      const lines = model.state.flight!.stationWelcome!.lines;
+      expect(lines).toEqual([
+        "Oh! You're not one of the Admiral's drones. Come in, quick.",
+        expect.any(String),
+        specialty,
+      ]);
+      expect(STATION_KEEPER_COPY.job.rescue).toContain(lines[1]);
+    });
   });
 
   describe("Admiral Archie after the aftermath", () => {
@@ -435,24 +547,6 @@ describe("a keeper's greeting at the station card", () => {
       const other = nearest(6, 2, model.state.flight!)[1]!;
       return { complete, model, other, station };
     }
-    /** Docks at a station, undocking first, and returns the joined welcome. */
-    function dockAt(model: GameModel, { id, x, y }: { id: string; x: number; y: number }): string {
-      model.undock();
-      const flight = model.state.flight!;
-      flight.objects = [];
-      ensureStation(CONTENT, id, flight);
-      const { stations } = model.state.progress[6];
-      if (!stations.includes(id)) {
-        stations.push(id);
-      }
-      flight.player = { x, y };
-      flight.dangerFor = 0;
-      model.state.dialogue = null;
-      model.interact();
-      expect(model.state.docked).toBe(id);
-      return model.dockWelcome()!.line;
-    }
-
     it("introduces him by name at an unvisited station, then says his later lines in turn", () => {
       const { complete, model, other, station } = afterAftermath();
       complete();
@@ -470,7 +564,15 @@ describe("a keeper's greeting at the station card", () => {
 
     it("introduces him at a station Ada docked at before the aftermath", () => {
       const { complete, model, station } = afterAftermath();
-      expect(dockAt(model, station)).toMatch(/^Come on in\./u);
+      model.state.progress[6].phantom = {
+        broken: [...PHANTOM_DESTINATIONS],
+        flagshipKnown: true,
+        freed: [...PHANTOM_DESTINATIONS],
+      };
+      expect(dockAt(model, station)).toBe(
+        "All three blockades are gone! I was wrong to doubt you. " +
+          "But Archie's still out there. Be careful. Need anything for your ship?",
+      );
       expect(model.state.progress[6].archieGreetings).toBeUndefined();
       complete();
       expect(dockAt(model, station)).toBe(introduction);
@@ -489,6 +591,10 @@ describe("a keeper's greeting at the station card", () => {
       expect(during.dockWelcome()!.line).toBe(introduction);
       expect(during.state.progress[6].archieGreetings).toBe(1);
       expect(dockAt(relaunch(CONTENT, during.save()), other)).toBe(later[0]);
+
+      const fallback = structuredClone(during.saveDocument());
+      delete fallback.flight!.stationWelcome;
+      expect(relaunch(CONTENT, fallback).dockWelcome()!.line).toBe(later[0]);
     });
 
     it("introduces him once in an older save past the aftermath, which keeps its progress", () => {
@@ -509,7 +615,7 @@ describe("a keeper's greeting at the station card", () => {
       const { complete, model, station } = afterAftermath();
       complete();
       const lines = () =>
-        resolveStationGreeting(model.state, 6, station.id, 0, { news: ["News."], services: null })!
+        resolveStationGreeting(model.state, 6, station.id, { news: ["News."], services: null })!
           .lines;
       expect(lines()).toEqual([first[0], "News.", first[1]]);
       model.state.progress[6].archieGreetings = 2;

@@ -1786,38 +1786,35 @@ separate damage, so no cue tells Ada to target a mount.
 
 ## Greeters
 
-Normal Dock opens the Station welcome. It shows the keeper's greeting and one
-or two short lines of local flavor, together on one screen with the station
-services. The ordinary welcome has no Next or Previous. See
-[Stations](economy.md#stations).
+Normal Dock opens the Station welcome. It shows the keeper's greeting on one
+screen with the station services. The ordinary welcome has no Next or Previous.
+See [Stations](economy.md#stations).
 
 ### Ordinary station welcome
 
-On first docking, start with “Come on in.” and use one line of galaxy flavor.
-When space permits, add the specialty line, “Need anything for your ship?”
-The galaxy flavor can also appear on later visits.
+Where the common welcome applies, start with “Come on in.” and use one line of
+galaxy flavor on first docking. The galaxy flavor can also appear on later
+visits. When space permits, add the specialty line, “Need anything for your ship?”
 
-| Galaxy    | Flavor                                      | Alternate                                              | Alternate                                            |
-| --------- | ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
-| Sunflower | We hum while we work.                       | I'm keeping an eye on the growers' next harvest.       | We see a lot of tool kits coming through here.       |
-| Whirlpool | The currents are calmer by the docks.       | You get used to hearing the whales out here.           | I like watching the debris go by from inside.        |
-| Needle    | Take your time. There’s no hurry here.      | The first slow turn is the hardest one.                | New pilots practice their braking right out there.   |
-| Andromeda | We leave a light on for travelers.          | There’s usually a courier passing through.             | The settlers know which beacons to follow home.      |
-| Cartwheel | Mind the dust. It gets into everything.     | Miners can tell where a ship’s been by the dust on it. | We hear about new ore seams before the charts do.    |
-| Phantom   | It’s quiet here. You can catch your breath. | The haze makes the dock lights easy to pick out.       | Take a minute before you head back into the shadows. |
+| Galaxy    | Flavor                                  | Alternate                                              | Alternate                                          |
+| --------- | --------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| Sunflower | We hum while we work.                   | I'm keeping an eye on the growers' next harvest.       | We see a lot of tool kits coming through here.     |
+| Whirlpool | The currents are calmer by the docks.   | You get used to hearing the whales out here.           | I like watching the debris go by from inside.      |
+| Needle    | Take your time. There’s no hurry here.  | The first slow turn is the hardest one.                | New pilots practice their braking right out there. |
+| Andromeda | We leave a light on for travelers.      | There’s usually a courier passing through.             | The settlers know which beacons to follow home.    |
+| Cartwheel | Mind the dust. It gets into everything. | Miners can tell where a ship’s been by the dust on it. | We hear about new ore seams before the charts do.  |
 
 The shop's pane titles are “Gear” and “Ammo”.
 
-Later dockings cycle through one line per visit in this order, per station.
+Later dockings with the common welcome cycle through one line per visit in this
+order, per station.
 
 1. "Good to see you again."
 2. "Back to trade?"
 3. "How was the flight in?"
 
-When the docking sells charts ([Chart sales](quests.md#chart-sales)), the keeper
-adds one line before the specialty line: after the flavor line on a first
-docking, after the later-docking line otherwise, and after the greeting at a
-station with no specialty line, such as the Cartwheel hub:
+When docking sells charts ([Chart sales](quests.md#chart-sales)), the keeper
+adds one receipt after the salutation, before any optional flavor or specialty lines:
 
 - One chart: "A chart of {landmark}! Here's your {amount} Stardust."
 - Several: "You've been busy! Here's {amount} Stardust for your {count} new
@@ -1828,6 +1825,24 @@ payout, such as the star followed by `50`. The icon supplies the resource
 name visually. Keep "50 Stardust" available to assistive technology. Use a
 sign on a standalone balance change where it clarifies direction, such as
 a job reward or project contribution.
+
+#### Phantom station welcome
+
+While Blurbs keep the stations, the saved number of broken blockades sets the
+stage. On the first docking at each station in a stage, use its two first-visit
+lines. Later dockings at that station cycle through the three later lines in
+order. Use the same greeting across service tabs and Continue. Chart receipts,
+job recognition and other news take priority over the second line. The
+specialty line appears only when space permits. The welcome fits without
+scrolling in both [layout views](../docs/reference/development.md#layout-views).
+
+| Blockades broken | First-visit line                                            | Second first-visit line                                        | Later 1                                 | Later 2                                             | Later 3                                            |
+| ---------------- | ----------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| None             | Oh! You're not one of the Admiral's drones. Come in, quick. | You came to help? Others have tried. But I'm glad you're here. | You came back. I wasn't sure you would. | Keep your voice down. Archie's drones pass by here. | We don't get many visitors since the Admiral came. |
+| One or two       | Is it true? You broke a blockade?                           | I didn't think anyone could. Please be careful.                | The Admiral won't like this. But we do. | People are starting to talk about going home.       | Maybe you really can do it.                        |
+| All three        | All three blockades are gone! I was wrong to doubt you.     | But Archie's still out there. Be careful.                      | Everyone's hoping you can stop him.     | He's never lost before. But he's never met you.     | Come back safe, all right?                         |
+
+Once the aftermath is complete, use [Admiral Archie's post-chapter lines](#retained-keeper-and-scene-copy).
 
 ### Recognition after helping a galaxy
 

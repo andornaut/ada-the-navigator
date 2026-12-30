@@ -414,6 +414,8 @@ export interface GalaxyProgress {
    * greeting, then one more per later line (model/keepers.ts). Restart clears it.
    */
   greetings: Record<string, number>;
+  /** Visits within the last greeted stage of a galaxy's staged welcome. */
+  stageGreetings?: { readonly minimumBroken: number; readonly visits: Record<string, number> };
   /**
    * The last finished story conversation each station's Talk tab keeps, by station id: its opening
    * dialogue context. Restart clears it.

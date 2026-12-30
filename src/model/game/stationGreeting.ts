@@ -1,7 +1,11 @@
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { galaxyProjects } from "../../data/projects.ts";
-import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
+import {
+  STATION_KEEPER_COPY,
+  STATION_WELCOMES,
+  type StationWelcomeStage,
+} from "../../data/stationCopy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { chartSalePayoutRange } from "../chartSales.ts";
 import { layoutContext } from "../galaxyGeography.ts";
@@ -16,7 +20,7 @@ import {
 import { projectViews } from "../projects.ts";
 import { type StationServices, stationShopSeed } from "../stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, stationDisplayName } from "../stations/index.ts";
-import type { GameState } from "../types.ts";
+import type { GalaxyProgress, GameState } from "../types.ts";
 
 export interface StationGreetingVisit {
   index: number;
@@ -29,6 +33,7 @@ type KeeperContext = Readonly<Pick<GameState, "flight" | "progress">>;
 type DockedContext = Readonly<Pick<GameState, "docked" | "flight">>;
 
 interface WelcomeOptions {
+  readonly continuing?: boolean;
   readonly news?: readonly string[];
   readonly savedLines?: readonly string[];
   readonly services: Pick<StationServices, "jobs" | "projects"> | null;
@@ -59,6 +64,37 @@ export function keeperStationName(_galaxy: GalaxyNumber, id: string): string {
   return stationDisplayName(id);
 }
 
+function welcomeStage(
+  stages: readonly [StationWelcomeStage, ...StationWelcomeStage[]],
+  progress: GalaxyProgress,
+): StationWelcomeStage {
+  const broken = progress.phantom?.broken.length ?? 0;
+  return stages.findLast(({ minimumBroken }) => minimumBroken <= broken) ?? stages[0];
+}
+
+export function recordStationGreeting(
+  state: KeeperContext,
+  galaxy: GalaxyNumber,
+  id: string,
+  keeper: KeeperKey,
+): void {
+  const progress = state.progress[galaxy];
+  progress.greetings[id] = (progress.greetings[id] ?? 0) + 1;
+  if (keeper === "archie") {
+    progress.archieGreetings = (progress.archieGreetings ?? 0) + 1;
+    return;
+  }
+  const welcome = STATION_WELCOMES[galaxy];
+  if ("stages" in welcome) {
+    const { minimumBroken } = welcomeStage(welcome.stages, progress);
+    if (progress.stageGreetings?.minimumBroken !== minimumBroken) {
+      progress.stageGreetings = { minimumBroken, visits: {} };
+    }
+    const { visits } = progress.stageGreetings;
+    visits[id] = (visits[id] ?? 0) + 1;
+  }
+}
+
 /**
  * Select one welcome for this visit. The local introduction and chart receipt have first claim
  * on its two lines after the salutation (gameplay/player-copy.md "Greeters").
@@ -67,8 +103,7 @@ export function resolveStationGreeting(
   state: KeeperContext,
   galaxy: GalaxyNumber,
   id: string,
-  docked: number,
-  { news = [], savedLines, services }: WelcomeOptions,
+  options: WelcomeOptions,
 ): StationGreetingVisit | null {
   const keeper = keeperAt(state, galaxy, id);
   if (!keeper) {
@@ -78,7 +113,7 @@ export function resolveStationGreeting(
   const name = stationKeeperPersonalName(keeperLayout(state, galaxy), galaxy, id);
   const generatedName = id === HUB_STATION ? name : `${name} of ${station}`;
   const displayName = keeper.key === "archie" ? ARCHIE_NAMED.name : generatedName;
-  const lines = savedLines ?? welcomeLines(state, galaxy, id, docked, keeper, news, services);
+  const lines = options.savedLines ?? welcomeLines(state, galaxy, id, keeper, options);
   return { displayName, index: 0, keeper: keeper.key, lines };
 }
 
@@ -86,19 +121,19 @@ function welcomeLines(
   state: KeeperContext,
   galaxy: GalaxyNumber,
   id: string,
-  docked: number,
   keeper: StationKeeper,
-  news: readonly string[],
-  services: WelcomeOptions["services"],
+  { continuing = false, news = [], services }: WelcomeOptions,
 ): readonly string[] {
+  const progress = state.progress[galaxy];
+  const visitIndex = (visits = 0) => (continuing ? Math.max(0, visits - 1) : visits);
   if (keeper.key === "archie") {
     // Archie introduces himself once a save, then says his later lines in turn across Phantom's
     // stations; the visit's news follows his first line.
-    const own = greetingLines(keeper.greetings, state.progress[galaxy].archieGreetings ?? 0);
+    const own = greetingLines(keeper.greetings, progress.archieGreetings ?? 0);
     return [...own.slice(0, 1), ...[...news, ...own.slice(1)].slice(0, 2)];
   }
   const copy = STATION_KEEPER_COPY;
-  const progress = state.progress[galaxy];
+  const docked = visitIndex(progress.greetings[id]);
   const seed = stationShopSeed(id) + galaxy;
   const pick = <T>(choices: readonly T[]): T | undefined =>
     choices[(seed + docked) % choices.length];
@@ -118,13 +153,28 @@ function welcomeLines(
     recognition.push(copy.job[completed]);
   }
 
+  const welcome = STATION_WELCOMES[galaxy];
+  if ("stages" in welcome) {
+    const stage = welcomeStage(welcome.stages, progress);
+    const recorded = progress.stageGreetings;
+    const visits = recorded?.minimumBroken === stage.minimumBroken ? recorded.visits[id] : 0;
+    const index = visitIndex(visits);
+    const own = greetingLines(stage, index);
+    const recognized = pick(pick(recognition) ?? []);
+    const followUp = recognized === undefined ? own.slice(1) : [recognized];
+    // News takes the follow-up space before optional copy; the specialty is for quiet arrivals.
+    const optional = news.length
+      ? [...news, ...(recognized === undefined ? [] : [recognized])]
+      : [...followUp, ...(index === 0 ? [copy.shop] : [])];
+    return [own[0]!, ...optional.slice(0, 2)];
+  }
+
   const hub = id === HUB_STATION;
   const first = docked === 0;
   const hubLines = hub && keeper.greetings ? greetingLines(keeper.greetings, docked) : [];
   const salutation =
     hubLines[0] ?? (first ? copy.intro : copy.returning[(docked - 1) % copy.returning.length]!);
-  const flavor = [copy.flavor[galaxy], ...copy.flavorAlternates[galaxy]];
-  const topics: (readonly string[])[] = [flavor];
+  const topics: (readonly string[])[] = [welcome.flavor];
   if (!first && !completed) {
     if (services?.jobs) {
       topics.push(copy.board.jobs);

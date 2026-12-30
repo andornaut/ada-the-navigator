@@ -1,3 +1,5 @@
+import type { GalaxyNumber } from "./types.ts";
+
 export const MINING_HUB_NAME = "The Mining Hub";
 
 export const STATION_NAME_WORDS = [
@@ -81,6 +83,96 @@ export const KEEPER_NAME_PARTS = {
   ],
 } as const;
 
+export interface StationWelcomeStage {
+  readonly first: readonly [string, string];
+  readonly later: readonly [string, string, string];
+  readonly minimumBroken: number;
+}
+
+export const STATION_WELCOMES = {
+  1: {
+    flavor: [
+      "We hum while we work.",
+      "I'm keeping an eye on the growers' next harvest.",
+      "We see a lot of tool kits coming through here.",
+    ],
+  },
+  2: {
+    flavor: [
+      "Mind the dust. It gets into everything.",
+      "Miners can tell where a ship’s been by the dust on it.",
+      "We hear about new ore seams before the charts do.",
+    ],
+  },
+  3: {
+    flavor: [
+      "The currents are calmer by the docks.",
+      "You get used to hearing the whales out here.",
+      "I like watching the debris go by from inside.",
+    ],
+  },
+  4: {
+    flavor: [
+      "Take your time. There’s no hurry here.",
+      "The first slow turn is the hardest one.",
+      "New pilots practice their braking right out there.",
+    ],
+  },
+  5: {
+    flavor: [
+      "We leave a light on for travelers.",
+      "There’s usually a courier passing through.",
+      "The settlers know which beacons to follow home.",
+    ],
+  },
+  6: {
+    stages: [
+      {
+        first: [
+          "Oh! You're not one of the Admiral's drones. Come in, quick.",
+          "You came to help? Others have tried. But I'm glad you're here.",
+        ],
+        later: [
+          "You came back. I wasn't sure you would.",
+          "Keep your voice down. Archie's drones pass by here.",
+          "We don't get many visitors since the Admiral came.",
+        ],
+        minimumBroken: 0,
+      },
+      {
+        first: [
+          "Is it true? You broke a blockade?",
+          "I didn't think anyone could. Please be careful.",
+        ],
+        later: [
+          "The Admiral won't like this. But we do.",
+          "People are starting to talk about going home.",
+          "Maybe you really can do it.",
+        ],
+        minimumBroken: 1,
+      },
+      {
+        first: [
+          "All three blockades are gone! I was wrong to doubt you.",
+          "But Archie's still out there. Be careful.",
+        ],
+        later: [
+          "Everyone's hoping you can stop him.",
+          "He's never lost before. But he's never met you.",
+          "Come back safe, all right?",
+        ],
+        minimumBroken: 3,
+      },
+    ],
+  },
+} as const satisfies Readonly<
+  Record<
+    GalaxyNumber,
+    | { readonly flavor: readonly [string, string, string] }
+    | { readonly stages: readonly [StationWelcomeStage, ...StationWelcomeStage[]] }
+  >
+>;
+
 export const STATION_KEEPER_COPY = {
   board: {
     jobs: [
@@ -96,40 +188,6 @@ export const STATION_KEEPER_COPY = {
   charts: {
     one: "A chart of {landmark}! Here's your {amount} Stardust.",
     several: "You've been busy! Here's {amount} Stardust for your {count} new charts.",
-  },
-  flavor: {
-    1: "We hum while we work.",
-    2: "Mind the dust. It gets into everything.",
-    3: "The currents are calmer by the docks.",
-    4: "Take your time. There’s no hurry here.",
-    5: "We leave a light on for travelers.",
-    6: "It’s quiet here. You can catch your breath.",
-  },
-  flavorAlternates: {
-    1: [
-      "I'm keeping an eye on the growers' next harvest.",
-      "We see a lot of tool kits coming through here.",
-    ],
-    2: [
-      "Miners can tell where a ship’s been by the dust on it.",
-      "We hear about new ore seams before the charts do.",
-    ],
-    3: [
-      "You get used to hearing the whales out here.",
-      "I like watching the debris go by from inside.",
-    ],
-    4: [
-      "The first slow turn is the hardest one.",
-      "New pilots practice their braking right out there.",
-    ],
-    5: [
-      "There’s usually a courier passing through.",
-      "The settlers know which beacons to follow home.",
-    ],
-    6: [
-      "The haze makes the dock lights easy to pick out.",
-      "Take a minute before you head back into the shadows.",
-    ],
   },
   funded: {
     channelLights: [

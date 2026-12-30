@@ -31,7 +31,7 @@ export interface StationGreeting {
   /** Text range of a chart receipt's amount and currency in the joined welcome. */
   readonly chartPayout?: readonly [start: number, end: number];
   readonly displayName: string;
-  /** How many lines this docking shows: three the first time, then one. */
+  /** How many lines this docking shows. */
   readonly count: number;
   /** The line on show, from 0. */
   readonly index: number;
@@ -39,7 +39,7 @@ export interface StationGreeting {
   readonly line: string;
 }
 
-/** `greetings` are the keeper's own lines; Phantom's Blurbs have only the ordinary welcome. */
+/** `greetings` are the keeper's own lines, separate from galaxy welcome copy. */
 export type StationKeeper =
   | { readonly greetings: KeeperGreetings; readonly key: "archie" }
   | { readonly greetings?: KeeperGreetings; readonly key: CastKey };
@@ -133,6 +133,9 @@ export function stationKeeper(
  * The lines one docking shows: the full greeting the first time, then one later line in turn,
  * the station's own count of later dockings picking it.
  */
-export function greetingLines(greetings: KeeperGreetings, docked: number): readonly string[] {
+export function greetingLines(
+  greetings: Pick<KeeperGreetings, "later"> & { readonly first: readonly string[] },
+  docked: number,
+): readonly string[] {
   return docked === 0 ? greetings.first : [greetings.later[(docked - 1) % greetings.later.length]!];
 }

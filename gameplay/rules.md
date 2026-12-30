@@ -1342,10 +1342,10 @@ The station header names the location and the speaker tab names the keeper.
 Keeper dialogue uses local references such as here unless the station name
 helps identify a destination.
 
-On the first ordinary docking, the Station welcome joins the common intro,
-the galaxy’s flavor and the specialty line, in a single paragraph. Later dockings cycle
-through the three shared return lines in order, tracked per station. The
-approved copy is in [Greeters](player-copy.md#greeters).
+Where the common welcome applies, the first docking joins the common intro,
+the galaxy's flavor and the specialty line in one paragraph. Later dockings cycle
+through the three shared return lines in order, tracked per station. See
+[Greeters](player-copy.md#greeters).
 
 The compact Dock card shows the generated keeper’s personal name,
 "{givenName} {familyName}", on one line. The full identity retains the
@@ -1368,10 +1368,10 @@ who greets Ada on every docking, so a Station welcome is never empty.
 
 Phantom's keeper depends on its story:
 
-| Phantom's story                 | Keeper at every station                       | Name                                       | Lines                                                           |
-| ------------------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
-| Until its aftermath is complete | A Blurb, with the settlements' Blurb portrait | Generated, from Phantom's components above | The [ordinary welcome](player-copy.md#ordinary-station-welcome) |
-| Once its aftermath is complete  | Admiral Archie, with his portrait             | "Admiral Archie"                           | His [post-chapter lines](player-copy.md#greeters)               |
+| Phantom's story                 | Keeper at every station                       | Name                                       | Lines                                                                                    |
+| ------------------------------- | --------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Until its aftermath is complete | A Blurb, with the settlements' Blurb portrait | Generated, from Phantom's components above | [Welcome by blockade stage](player-copy.md#phantom-station-welcome), tracked per station |
+| Once its aftermath is complete  | Admiral Archie, with his portrait             | "Admiral Archie"                           | His [post-chapter lines](player-copy.md#retained-keeper-and-scene-copy)                  |
 
 ### Galaxy six, Phantom: the finale
 

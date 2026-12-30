@@ -531,6 +531,7 @@ import {
   keeperStationName,
   projectStationGreeting,
   projectStationWelcome,
+  recordStationGreeting,
   resolveStationGreeting,
   type StationGreetingVisit,
 } from "./stationGreeting.ts";
@@ -4451,14 +4452,12 @@ export class GameModel {
    * Select the keeper's welcome once per docking and keep it with the docked flight.
    */
   private greet(galaxy: GalaxyNumber, id: string, chartLine?: string): void {
-    const greetings = this.state.progress[galaxy].greetings;
-    const docked = greetings[id] ?? 0;
     // The galaxy's first greeted docking after its projects unlock announces them, once a save.
     const welcome = projectsWelcomeKey(galaxy);
     const projects =
       this.dockedServices.projectsUnlocked(galaxy) &&
       !this.state.seenConversations.includes(welcome);
-    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, {
+    this.greeting = resolveStationGreeting(this.state, galaxy, id, {
       news: [
         ...(projects ? [STATION_KEEPER_COPY.projects] : []),
         ...(chartLine === undefined ? [] : [chartLine]),
@@ -4466,11 +4465,7 @@ export class GameModel {
       services: this.stationServices,
     });
     if (this.greeting) {
-      greetings[id] = docked + 1;
-      if (this.greeting.keeper === "archie") {
-        const progress = this.state.progress[galaxy];
-        progress.archieGreetings = (progress.archieGreetings ?? 0) + 1;
-      }
+      recordStationGreeting(this.state, galaxy, id, this.greeting.keeper);
       if (this.state.flight) {
         this.state.flight.stationWelcome = { lines: this.greeting.lines, station: id };
       }
@@ -8673,18 +8668,12 @@ export class GameModel {
         prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
       }
       if (docked && flight && !this.greeting) {
-        const visits = this.state.progress[flight.galaxy].greetings[docked] ?? 0;
         const saved = flight.stationWelcome;
-        this.greeting = resolveStationGreeting(
-          this.state,
-          flight.galaxy,
-          docked,
-          Math.max(0, visits - 1),
-          {
-            ...(saved?.station === docked ? { savedLines: saved.lines } : {}),
-            services: this.stationServices,
-          },
-        );
+        this.greeting = resolveStationGreeting(this.state, flight.galaxy, docked, {
+          continuing: true,
+          ...(saved?.station === docked ? { savedLines: saved.lines } : {}),
+          services: this.stationServices,
+        });
       }
       this.beginConversations();
       const chapter = this.chapterContext();
