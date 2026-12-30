@@ -1048,8 +1048,7 @@ exclusive ammo outcome; the values are in the rock tables under
 [Space encounters and feedback](#space-encounters-and-feedback).
 Cartwheel's ore fields are clusters of ordinary medium and large rocks with
 ordinary asteroid HP (see the ore field table in the same section). Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll and gives at least 1 ore; any further ore and Stardust roll
-as usual.
+skips the ammo roll, gives at least 1 ore and then doubles its ore ([Economy](economy.md#earning-stardust)).
 Cartwheel has no damaging hazards.
 
 Cartwheel's space is an industrial ring of mining platforms in rust and ember
@@ -1082,10 +1081,25 @@ Existing mines expire or can be cleared as usual.
 | 12000 | Second search distance from the hub, world units | Claim's field |
 
 Destroy the carrier's hull to open the same seeded field for ordinary mining
-and replace the boss's map waypoint with "Ore field". Resolve the
+and replace the boss's map waypoint with the field's [label](#ore-field-labels). Resolve the
 [ordinary heavy reward](economy.md#earning-stardust) once. The encounter's
 state persists through Continue and return. Once resolved, the field stays
 open and the carrier does not return.
+
+#### Ore field labels
+
+An ore field is a point of interest. Ada finds it as any other, by sensing it within her
+[radar](#radar) range, and it then stays on the local map across flights.
+
+| Field                | Label     |
+| -------------------- | --------- |
+| Has a rock left      | Ore field |
+| Every rock destroyed | Mined out |
+
+The label shows on the local map and on the in-flight pin, with the same flag for both. A
+mined-out field's pin is grey, has no edge marker, and turns back to "Ore field" when its
+rocks return. The field that Captain Claim holds shows his ship's name until the carrier is
+destroyed.
 
 ### Species and greeters
 
@@ -2697,8 +2711,7 @@ The number and places of Cartwheel's ore fields come from the galaxy's
 [layout](#persistence-and-regeneration). Each field keeps its rock count range, loot,
 guards and platforms. Their rocks are ordinary medium and large
 asteroids with ordinary asteroid HP (see the ore field table below). Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll and gives at least 1 ore; any further ore and
-Stardust roll as usual. Their approved variety catalog has eight total
+skips the ammo roll, gives at least 1 ore and then doubles its ore ([Economy](economy.md#earning-stardust)). Their approved variety catalog has eight total
 pattern families, each with realizations for every ore-field rock count: the count-specific
 records in the table, not distinct patterns. The families are loose cluster, crescent, two
 pockets, broken ring, scattered trail, three pockets, forked trail and open spiral.

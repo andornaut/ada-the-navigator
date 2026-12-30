@@ -1080,8 +1080,10 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 An ore field is a seeded cluster of ordinary rocks placed like stations, with
 the values below. Its rocks are ordinary medium and large asteroids with
 ordinary asteroid HP. Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll and gives at least the minimum ore below; any further ore
-and Stardust roll as usual ([Economy](economy.md#earning-stardust)). A field
+skips the ammo roll, gives at least one ore, and then doubles its ore
+([Economy](economy.md#earning-stardust)). Large crystals on every rock and a faint purple dust
+around them set a field apart from other rocks at first sight; the dust never looks like a
+pickup. A field
 holds only its own rocks: chunk generation keeps other asteroids out of the
 exclusion radius below. A claim-jumper group whose anchor lies within the
 gathering distance of an ore field gathers there for the gathering share of the
@@ -1094,7 +1096,7 @@ time.
 | Distance between fields                                   | At least 3000 world units                                  |
 | Distance from the hub, stations and quantum jump arrivals | At least 1500 world units                                  |
 | Asteroid HP                                               | 5 for medium, 10 for large                                 |
-| Minimum ore per rock                                      | 1                                                          |
+| Minimum ore per rock                                      | 2                                                          |
 | Exclusion radius for other asteroids                      | 600 world units (the field's 450 radius plus a 150 margin) |
 | Gathering distance                                        | Half the [encounter spacing](#ambient-admission)           |
 | Gathering share                                           | Half the time                                              |

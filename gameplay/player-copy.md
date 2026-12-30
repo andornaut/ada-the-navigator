@@ -938,7 +938,8 @@ Deposit uses Astra's short brief below.
 
 - Quartz: "Welcome! Independent miners bring us their ore. We ship it out."
 - Ada: "Where do I find ore?"
-- Quartz: "Shoot asteroids, collect the ore that breaks loose and deposit it here."
+- Quartz: "Look for purple rocks in the ore fields. They hold the most. Shoot them, collect the ore and
+  bring it here."
 - Ada: "Can I bring a little at a time?"
 - Quartz: "Yes, any amount counts. You can travel back once you're safe."
 
@@ -1037,7 +1038,8 @@ conversation box.
   - Mica: "You offered to fly with me, Ada. Now it's my turn."
   - Pip, if with them: "Me too! And I flew carefully this time."
 - Wave launch, Captain Claim: "Release the fighters! Defend my claim!"
-- Resolved, Astra: "The carrier’s gone. The miners can get back to work."
+- Resolved, Astra: "The carrier’s gone. The miners can get back to work." Then: "The field's open again.
+  Those purple rocks are full of ore!"
 - Farewell, after Astra's line and before the allies leave. Without Pip, leave out
   Pip's lines and Ada's answer to Pip:
   - Ada: "We did it! Thanks for coming with me."

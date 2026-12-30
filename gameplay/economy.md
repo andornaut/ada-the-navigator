@@ -167,6 +167,7 @@ income are unchanged.
 | Share of initial ore units a rock keeps in expectation (0.75 times 0.8)                |                0.6 |
 | Share of initial Stardust units a rock keeps in expectation                            |                0.8 |
 | Share of medium-or-larger ordinary asteroids that are crystal rocks, in other galaxies |       about 1 in 2 |
+| Ore-field multiple: ore from a rock of a Cartwheel ore field                           |                  2 |
 
 The next table gives exact expected units per resource outcome after scaling,
 before the crystal ore guarantee and the final combined floor.
@@ -320,7 +321,8 @@ asteroids' own and does not follow enemy destruction timing.
 Every static rock is an ordinary asteroid. Its contents are decided by this
 roll when it is destroyed: ore and Stardust, an ammo pack or nothing. Ore comes
 from destroyed asteroids in every galaxy. Cartwheel's ore fields are clusters of
-ordinary rocks, which makes Cartwheel richest in ore. A crystal rock shows
+crystal rocks that give the ore-field multiple of their ore (see the asteroid resource table above), which makes Cartwheel richest in ore. The multiple applies last, after the
+ore guarantee, floor and cap, and leaves Stardust as it is. A field gives about 26 ore on average. A crystal rock shows
 purple ore crystals and is medium or larger: every ore-field rock, and the
 crystal share of medium-or-larger ordinary asteroids in other galaxies (see the
 asteroid resource table above), chosen once per rock by its seed so it never
