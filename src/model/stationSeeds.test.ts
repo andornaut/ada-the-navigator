@@ -53,12 +53,7 @@ describe("station services in every galaxy", () => {
       const shop = ["gear", "ammo"];
       expect(model.stationServices).toMatchObject({ exchange: true, jobs: true, shop });
       expect(model.shopGroups()?.map(({ category }) => category)).toEqual(shop);
-      // Phantom's stations have no keeper until its aftermath, so their welcome is generic.
-      if (galaxy === 6) {
-        expect(model.dockWelcome()?.line).toBeUndefined();
-      } else {
-        expect(model.dockWelcome()?.line.endsWith(" Need anything for your ship?")).toBe(true);
-      }
+      expect(model.dockWelcome()?.line.endsWith(" Need anything for your ship?")).toBe(true);
       expect(model.jobBoard().filter((row) => row.kind === "job")).toHaveLength(3);
       const restored = restoreSave(model.save());
       expect(restored?.jobs.boards[galaxy]).toEqual(model.state.jobs.boards[galaxy]);

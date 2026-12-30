@@ -17,7 +17,7 @@ import { identityStream, type LayoutContext } from "./world/index.ts";
 // distance from its galaxy's origin picks one of the galaxy's three keepers in turn, so the nearest
 // three stations have different keepers. Cartwheel's mining hub is always Quartz's, and its other
 // stations take Slate and Garnet in turn. Ranks come from the station generator alone, never from
-// saved state.
+// saved state. Phantom's stations have a Blurb until its aftermath is complete, then Admiral Archie.
 
 export type KeeperKey = CastKey | "archie";
 
@@ -39,10 +39,10 @@ export interface StationGreeting {
   readonly line: string;
 }
 
-interface StationKeeper {
-  readonly greetings: KeeperGreetings;
-  readonly key: KeeperKey;
-}
+/** `greetings` are the keeper's own lines; Phantom's Blurbs have only the ordinary welcome. */
+export type StationKeeper =
+  | { readonly greetings: KeeperGreetings; readonly key: "archie" }
+  | { readonly greetings?: KeeperGreetings; readonly key: CastKey };
 
 /**
  * A generated station's rank in its galaxy: how many of the galaxy's stations sit nearer the
@@ -88,7 +88,7 @@ export function stationKeeperPersonalName(
   return `${givenName} ${randomPick(random, family)}`;
 }
 
-/** A keeper at a real station, with Phantom gated by explicit completed-aftermath context. */
+/** The keeper at a real station; Phantom's is Admiral Archie once the context completes it. */
 export function worldStationKeeper(
   context: StationKeeperContext,
   catalog: EconomyCatalog,
@@ -96,10 +96,12 @@ export function worldStationKeeper(
   id: string,
 ): StationKeeper | null {
   if (galaxy === 6) {
-    return context.phantomComplete === true &&
-      worldStationById(context, catalog, galaxy, id) !== null
+    if (worldStationById(context, catalog, galaxy, id) === null) {
+      return null;
+    }
+    return context.phantomComplete === true
       ? { greetings: PHANTOM_KEEPER_GREETINGS, key: "archie" }
-      : null;
+      : { key: "blurb-settler" };
   }
   const keepers = KEEPERS[galaxy];
   if (!keepers) {
@@ -118,7 +120,7 @@ export function worldStationKeeper(
   return { greetings, key };
 }
 
-/** Legacy callers keep Phantom's generic welcome until they pass an explicit context. */
+/** The keeper on the shared layout, with Phantom's aftermath incomplete. */
 export function stationKeeper(
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,

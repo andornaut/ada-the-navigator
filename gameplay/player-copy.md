@@ -138,6 +138,7 @@ household cats; Penny remains her dog.
 | Needle Dock                            | Sedge, Willow, Marsh                                                                             |
 | Andromeda Dock and settlement greeting | Lumen, Dial, Cog; unnamed settlement greeters                                                    |
 | Cartwheel Dock                         | Quartz at the hub; Slate, Garnet elsewhere                                                       |
+| Phantom Dock before completion         | A Blurb with a generated name                                                                    |
 | Phantom Dock after completion          | Admiral Archie                                                                                   |
 
 Ada, Astra and Penny use their own portraits on their own lines. Reed is the

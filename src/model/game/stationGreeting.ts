@@ -1,3 +1,4 @@
+import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
@@ -8,6 +9,7 @@ import {
   greetingLines,
   type KeeperKey,
   type StationGreeting,
+  type StationKeeper,
   stationKeeperPersonalName,
   worldStationKeeper,
 } from "../keepers.ts";
@@ -74,9 +76,9 @@ export function resolveStationGreeting(
   }
   const station = keeperStationName(galaxy, id);
   const name = stationKeeperPersonalName(keeperLayout(state, galaxy), galaxy, id);
-  const displayName = id === HUB_STATION ? name : `${name} of ${station}`;
-  const lines =
-    savedLines ?? welcomeLines(state, galaxy, id, docked, keeper.greetings, news, services);
+  const generatedName = id === HUB_STATION ? name : `${name} of ${station}`;
+  const displayName = keeper.key === "archie" ? ARCHIE_NAMED.name : generatedName;
+  const lines = savedLines ?? welcomeLines(state, galaxy, id, docked, keeper, news, services);
   return { displayName, index: 0, keeper: keeper.key, lines };
 }
 
@@ -85,10 +87,15 @@ function welcomeLines(
   galaxy: GalaxyNumber,
   id: string,
   docked: number,
-  greetings: Parameters<typeof greetingLines>[0],
+  keeper: StationKeeper,
   news: readonly string[],
   services: WelcomeOptions["services"],
 ): readonly string[] {
+  if (keeper.key === "archie") {
+    // Archie says only his own lines, with the visit's news after the first.
+    const own = greetingLines(keeper.greetings, docked);
+    return [...own.slice(0, 1), ...[...news, ...own.slice(1)].slice(0, 2)];
+  }
   const copy = STATION_KEEPER_COPY;
   const progress = state.progress[galaxy];
   const seed = stationShopSeed(id) + galaxy;
@@ -112,7 +119,7 @@ function welcomeLines(
 
   const hub = id === HUB_STATION;
   const first = docked === 0;
-  const hubLines = hub ? greetingLines(greetings, docked) : [];
+  const hubLines = hub && keeper.greetings ? greetingLines(keeper.greetings, docked) : [];
   const salutation =
     hubLines[0] ?? (first ? copy.intro : copy.returning[(docked - 1) % copy.returning.length]!);
   const flavor = [copy.flavor[galaxy], ...copy.flavorAlternates[galaxy]];
@@ -153,7 +160,7 @@ export function compactStationGreeting(
   greeting: StationGreeting | null,
 ): StationGreeting | null {
   const { docked, flight } = state;
-  return greeting && docked && flight
+  return greeting && greeting.keeper !== "archie" && docked && flight
     ? {
         ...greeting,
         displayName: stationKeeperPersonalName(flightStationContext(flight), flight.galaxy, docked),

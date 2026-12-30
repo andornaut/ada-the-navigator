@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { KEEPERS, PHANTOM_KEEPER_GREETINGS, SETTLER_GREETING } from "../data/keepers.ts";
 import { galaxyProjects, projectsWelcomeKey } from "../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
@@ -12,7 +13,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { resolveStationGreeting } from "./game/stationGreeting.ts";
+import { keeperLayout, resolveStationGreeting } from "./game/stationGreeting.ts";
 import { greetingLines, stationKeeper, stationRank, worldStationKeeper } from "./keepers.ts";
 import {
   flightStationContext,
@@ -32,16 +33,17 @@ function nearest(galaxy: GalaxyNumber, count: number, flight?: FlightState) {
     .slice(0, count);
 }
 
-/** A Sunflower flight beside its nearest station, discovered, nothing else in reach. */
-function beside() {
+/** A flight beside its galaxy's nearest station, discovered, nothing else in reach. */
+function beside(galaxy: GalaxyNumber = 1) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.prologueSeen = true;
-  model.startGalaxy(1);
+  model.state.unlocked = [...new Set([1, galaxy] as const)];
+  model.startGalaxy(galaxy);
   const flight = model.state.flight!;
-  const [station] = nearest(1, 1, flight);
+  const [station] = nearest(galaxy, 1, flight);
   flight.objects = [];
   ensureStation(CONTENT, station!.id, flight);
-  model.state.progress[1].stations.push(station!.id);
+  model.state.progress[galaxy].stations.push(station!.id);
   flight.player = { x: station!.x, y: station!.y };
   flight.dangerFor = 0;
   model.state.dialogue = null;
@@ -75,27 +77,26 @@ describe("station keepers", () => {
   it("keeps Cartwheel's hub for Quartz, with its own lines, and gives its stations Slate and Garnet", () => {
     const hub = stationKeeper(ECONOMY, 2, HUB_STATION)!;
     expect(hub.key).toBe("quartz");
-    expect(hub.greetings).toBe(KEEPERS[2]!.hub);
-    expect(hub.greetings.first[0]).toBe("Welcome to the hub! Mind the dust. I'm the keeper here.");
+    expect(hub.greetings!).toBe(KEEPERS[2]!.hub);
+    expect(hub.greetings!.first[0]).toBe("Welcome to the hub! Mind the dust. I'm the keeper here.");
     const names = nearest(2, 4).map(({ id }) => stationKeeper(ECONOMY, 2, id));
     expect(names.map((keeper) => keeper?.key)).toEqual(["slate", "garnet", "slate", "garnet"]);
     expect(names.every((keeper) => keeper?.greetings === KEEPERS[2]!.greetings)).toBe(true);
   });
 
-  it("has no keeper in Phantom or at a place that is no station", () => {
-    expect(KEEPERS[6]).toBeUndefined();
-    expect(stationKeeper(ECONOMY, 6, "station:0,1")).toBeNull();
+  it("has no keeper at a place that is no station", () => {
     expect(stationKeeper(ECONOMY, 1, "nowhere")).toBeNull();
     expect(stationKeeper(ECONOMY, 1, HUB_STATION)).toBeNull();
     expect(namesStation(ECONOMY, 2, HUB_STATION)).toBe(true);
     expect(namesStation(ECONOMY, 1, HUB_STATION)).toBe(false);
   });
 
-  it("keeps every real Phantom station generic until the explicit post-aftermath fact", () => {
+  it("keeps every Phantom station with a Blurb until the explicit post-aftermath fact", () => {
+    const blurb = { key: "blurb-settler" };
     for (const station of nearest(6, 3)) {
-      expect(stationKeeper(ECONOMY, 6, station.id)).toBeNull();
-      expect(worldStationKeeper({}, ECONOMY, 6, station.id)).toBeNull();
-      expect(worldStationKeeper({ phantomComplete: false }, ECONOMY, 6, station.id)).toBeNull();
+      expect(stationKeeper(ECONOMY, 6, station.id)).toEqual(blurb);
+      expect(worldStationKeeper({}, ECONOMY, 6, station.id)).toEqual(blurb);
+      expect(worldStationKeeper({ phantomComplete: false }, ECONOMY, 6, station.id)).toEqual(blurb);
       expect(worldStationKeeper({ phantomComplete: true }, ECONOMY, 6, station.id)).toEqual({
         greetings: PHANTOM_KEEPER_GREETINGS,
         key: "archie",
@@ -107,6 +108,7 @@ describe("station keepers", () => {
     const complete = { phantomComplete: true };
     for (const id of [HUB_STATION, "flagship", "settlement:0,0", "station:01,0", "not-a-station"]) {
       expect(worldStationKeeper(complete, ECONOMY, 6, id)).toBeNull();
+      expect(stationKeeper(ECONOMY, 6, id)).toBeNull();
     }
     for (const galaxy of [1, 2, 3, 4, 5] as const) {
       const station = nearest(galaxy, 1)[0]!;
@@ -119,20 +121,20 @@ describe("station keepers", () => {
   it("uses the approved Admiral first greeting and later cycle without advancing visits itself", () => {
     const station = nearest(6, 1)[0]!;
     const context = Object.freeze({ phantomComplete: true });
-    const keeper = worldStationKeeper(context, ECONOMY, 6, station.id)!;
-    expect(greetingLines(keeper.greetings, 0)).toEqual([
+    const greetings = worldStationKeeper(context, ECONOMY, 6, station.id)!.greetings!;
+    expect(greetingLines(greetings, 0)).toEqual([
       "Ah. The navigator. Welcome to the Blurbs' station.",
       "I'm helping fix their docks. Slower than conquering. I prefer it.",
       "Trade, or take a job. The Blurbs insist I say please.",
     ]);
-    expect([1, 2, 3, 4].map((visits) => greetingLines(keeper.greetings, visits))).toEqual([
+    expect([1, 2, 3, 4].map((visits) => greetingLines(greetings, visits))).toEqual([
       ["Welcome back, Navigator."],
       ["I'm learning to take my time with these docks."],
       ["Astra still flies with you, I see. Good."],
       ["Welcome back, Navigator."],
     ]);
     expect(context).toEqual({ phantomComplete: true });
-    for (const line of [...keeper.greetings.first, ...keeper.greetings.later]) {
+    for (const line of [...greetings.first, ...greetings.later]) {
       expect(COPY.replace(/\s+/gu, " ")).toContain(line);
     }
   });
@@ -360,6 +362,76 @@ describe("a keeper's greeting at the station card", () => {
     expect(jobsOnly.some((line) => jobs.has(line))).toBe(true);
     expect(jobsOnly.some((line) => projects.has(line))).toBe(false);
     expect(lines({ jobs: true, projects: true }).some((line) => projects.has(line))).toBe(true);
+  });
+
+  it("welcomes Ada at every station of every galaxy, before and after its story", () => {
+    const state = { ...beside().model.state, flight: null };
+    for (const galaxy of GALAXY_NUMBERS) {
+      const progress = state.progress[galaxy];
+      const layout = keeperLayout(state, galaxy);
+      const sites = worldStationsNear(layout, ECONOMY, galaxy, 100_000, { x: 0, y: 0 });
+      const ids = sites.map(({ id }) => id);
+      expect(ids.length).toBeGreaterThan(3);
+      for (const complete of [false, true]) {
+        Object.assign(progress, { holodisk: complete, questComplete: complete });
+        if (galaxy === 6 && complete) {
+          progress.phantom = { ...progress.phantom!, aftermathComplete: true };
+        }
+        for (const id of [...ids, ...(galaxy === 2 ? [HUB_STATION] : [])]) {
+          for (const docked of [0, 1, 2, 3]) {
+            const visit = resolveStationGreeting(state, galaxy, id, docked, {
+              services: { jobs: true, projects: complete },
+            })!;
+            expect(visit.displayName, `${galaxy} ${id}`).not.toBe("");
+            expect(visit.lines.length).toBeGreaterThan(0);
+            expect(visit.lines.every((line) => line.trim() !== "")).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("greets as a named Blurb at a Phantom station before the aftermath, and again on Continue", () => {
+    const { model, station } = beside(6);
+    const copy = STATION_KEEPER_COPY;
+    model.interact();
+    expect(model.state.docked).toBe(station.id);
+    const greeting = model.stationGreeting!;
+    expect(greeting).toMatchObject({ count: 3, keeper: "blurb-settler", line: "Come on in." });
+    const welcome = model.dockWelcome()!;
+    expect(welcome.displayName).toMatch(/^(Dew|Puddle|Wisp) (Ripple|Drift|Glow)$/);
+    expect(greeting.displayName).toBe(`${welcome.displayName} of ${model.dockedStationName}`);
+    expect(
+      [copy.flavor[6], ...copy.flavorAlternates[6]].map(
+        (line) => `Come on in. ${line} ${copy.shop}`,
+      ),
+    ).toContain(welcome.line);
+    expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(welcome);
+
+    // A docked save made when the station had no keeper holds no welcome and no counted greeting.
+    const older = model.saveDocument();
+    delete older.flight!.stationWelcome;
+    older.progress[6].greetings = {};
+    expect(relaunch(CONTENT, older).dockWelcome()).toEqual(welcome);
+  });
+
+  it("names Admiral Archie after the aftermath and says only his lines, with any news", () => {
+    const { model, station } = beside(6);
+    const progress = model.state.progress[6];
+    Object.assign(progress, { holodisk: true, questComplete: true });
+    progress.phantom = { ...progress.phantom!, aftermathComplete: true };
+    const { first, later } = PHANTOM_KEEPER_GREETINGS;
+    const lines = (docked: number, news: readonly string[] = []) =>
+      resolveStationGreeting(model.state, 6, station.id, docked, { news, services: null })!.lines;
+    expect(lines(0)).toEqual(first);
+    expect(lines(0, ["News."])).toEqual([first[0], "News.", first[1]]);
+    expect([1, 2, 3].map((docked) => lines(docked))).toEqual(later.map((line) => [line]));
+    expect(lines(2, ["News."])).toEqual([later[1], "News."]);
+    model.interact();
+    expect(model.state.docked).toBe(station.id);
+    expect(model.stationGreeting?.displayName).toBe("Admiral Archie");
+    expect(model.dockWelcome()).toMatchObject({ displayName: "Admiral Archie", keeper: "archie" });
+    expect(model.dockWelcome()!.line.startsWith(first[0])).toBe(true);
   });
 
   it.each([1, 2, 5] as const)(
