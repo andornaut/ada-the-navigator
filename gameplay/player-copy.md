@@ -1772,6 +1772,9 @@ conversation box.
 
 - Approach, Captain Tally: "Food, parts, repairs. I counted three outposts. I
   didn't count on them working together."
+- Next, once Captain Tally's approach line closes, Astra: "Its guns can't turn all the way round. Stay ahead of it and off to one side!"
+  She says it once per save, and it is dropped if Hammer is destroyed first. It teaches the
+  [turret arcs](ships.md#turret-arcs).
 - Wave launch, Captain Tally: "Launch one more escort! That should even the
   count."
 - Resolved, Astra: "Hammer's gone! The way to the workshop is clear." Then: "Head back to Hammer's patrol point for a cache of 50 Ore."
