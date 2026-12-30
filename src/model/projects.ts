@@ -57,6 +57,27 @@ export function projectFunded(
   return (progress.donated[id] ?? 0) >= cost;
 }
 
+/** Whether a galaxy offers projects and one still needs Stardust. */
+export function projectsUnfunded(
+  projects: readonly CommunityProject[],
+  progress: ProjectProgress,
+): boolean {
+  return projectsOffered(progress) && projects.some((project) => !projectFunded(project, progress));
+}
+
+/** The project a keeper names: the first Ada can afford, else the cheapest left to fund. */
+export function invitedProject(
+  projects: readonly CommunityProject[],
+  progress: ProjectProgress,
+  balance: number,
+): ProjectView | undefined {
+  const left = projectViews(projects, progress).filter(({ funded }) => !funded);
+  return (
+    left.find((view) => canFundProject(view, balance)) ??
+    left.toSorted((a, b) => a.remaining - b.remaining)[0]
+  );
+}
+
 /** Each of a galaxy's projects with its progress. */
 export function projectViews(
   projects: readonly CommunityProject[],

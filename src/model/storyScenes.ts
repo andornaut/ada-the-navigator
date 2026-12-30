@@ -1,6 +1,8 @@
 import { GALAXY_NUMBERS, ROUTE } from "../data/galaxies.ts";
 import { holodiskInsertion } from "../data/premiseCopy.ts";
+import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
+import { projectsUnfunded } from "./projects.ts";
 import {
   boardingScene,
   holodiskScene,
@@ -43,6 +45,19 @@ export function waitingEarthScene(
   return opening === undefined ? null : openingScene(content, opening, !state.prologueSeen);
 }
 
+/** The finished galaxy Astra's project reminder names, while a board it points to needs Stardust. */
+export function dueProjectReminder({
+  progress,
+  projectReminder,
+}: Readonly<Pick<GameState, "progress" | "projectReminder">>): GalaxyNumber | undefined {
+  const boards = projectReminder === 6 ? GALAXY_NUMBERS : [projectReminder];
+  return boards.some(
+    (galaxy) => galaxy !== undefined && projectsUnfunded(galaxyProjects(galaxy), progress[galaxy]),
+  )
+    ? projectReminder
+    : undefined;
+}
+
 /** After Earth scenes, show the prologue once and Ada's room on subsequent visits. */
 export function visitRoomScene(
   content: GameContent,
@@ -69,7 +84,10 @@ export function resolveStoryScene(
   reference: StorySceneReference,
 ): Scene | null {
   const { content, holodisks, labels } = context;
-  const { background, id, variant } = reference;
+  const { background, id, projects, variant } = reference;
+  if (projects !== undefined && id !== "boarding") {
+    return null;
+  }
   if (id === "room" || id === "room:empty") {
     return variant === undefined
       ? roomScene(content, labels, id === "room:empty", background)
@@ -77,7 +95,7 @@ export function resolveStoryScene(
   }
   if (id === "boarding") {
     return variant === undefined || variant === "announce"
-      ? boardingScene(content, variant === "announce", background)
+      ? boardingScene(content, variant === "announce", background, projects)
       : null;
   }
   if (background !== undefined) {
@@ -156,8 +174,10 @@ export function referenceStoryScene(
     if (background !== undefined && !isStoryRoomBackground(background)) {
       throw new RangeError("Invalid boarding story background");
     }
+    const projects = scene.pages.find((page) => page.projects !== undefined)?.projects;
     return {
       id: scene.id,
+      ...(projects === undefined ? {} : { projects }),
       ...(scene.pages.some((page) => page.announces) ? { variant: "announce" as const } : {}),
       ...(background === undefined ? {} : { background }),
     };

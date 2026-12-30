@@ -76,6 +76,14 @@ export const PREMISE: PremiseContent = {
     ],
     name: "Holodisk",
   },
+  projectReminders: {
+    1: "The outposts want to build something together. Let's check Sunflower's project board! We might make a friend.",
+    2: "The hub wants to make even more room. Let's check Cartwheel's project board!",
+    3: "The whales could use a hand. Let's check Whirlpool's project board! We might make a friend.",
+    4: "Elder Loom's young pilots need places to practice. Let's check Needle's project board!",
+    5: "Pip's couriers have big plans. Let's check Andromeda's project board!",
+    6: "Some of our friends are still building. Let's visit their project boards!",
+  },
   prologue: [
     {
       background: "park",

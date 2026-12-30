@@ -101,6 +101,7 @@ export function storyReferences() {
     ...rooms.map((background) => ({ background, id: "room" })),
     { id: "boarding" },
     { id: "boarding", variant: "announce" },
+    ...GALAXIES.map((projects) => ({ id: "boarding", projects })),
     ...rooms.map((background) => ({ background, id: "boarding" })),
     { id: "jumpHome" },
   ];

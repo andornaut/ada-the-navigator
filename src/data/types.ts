@@ -122,6 +122,8 @@ export interface PremiseContent {
   boarding: readonly PremiseLine[];
   /** Replaces the last boarding line once, at the first boarding after a galaxy unlocks. */
   boardingNewGalaxy: Required<PremiseLine>;
+  /** Astra's page after the welcome at the first boarding after each galaxy is finished. */
+  projectReminders: Readonly<Record<GalaxyNumber, string>>;
   /** Ada's room on a home visit with no new scene, before "Pick up the rock.". */
   emptyHome: string;
   /** First launch only: Grandma's garden before chapter one's opening. */

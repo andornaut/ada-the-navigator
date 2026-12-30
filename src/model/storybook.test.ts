@@ -162,6 +162,7 @@ describe("home visits", () => {
       "room@adaRoom",
       "boarding:0@adaRoom",
       "boarding:1@aboard",
+      "boarding:2@aboard",
     ]);
     expect(pages[1]?.text).toBe(CONTENT.chapters[1]!.resolutionBranches[1]);
     expect(pages[4]?.text).toBe(CONTENT.chapters[3]!.openingBranches[1]);
@@ -179,8 +180,12 @@ describe("home visits", () => {
       "",
       "",
       "Astra",
+      "Astra",
     ]);
-    expect(pages.at(-1)?.text).toBe("Welcome aboard, Navigator. We can jump to a new galaxy.");
+    expect(pages.slice(-2).map(({ text }) => text)).toEqual([
+      "Welcome aboard, Navigator. We can jump to a new galaxy.",
+      CONTENT.premise.projectReminders[1],
+    ]);
     expect(model.state.progress[1].resolved).toBe(true);
     expect(model.state.progress[3].opened).toBe(true);
     expect(model.screen).toBe("selector");

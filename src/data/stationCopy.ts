@@ -179,10 +179,6 @@ export const STATION_KEEPER_COPY = {
       "If you have time, take a look at the job board.",
       "There's a job on the board for a pilot who knows the area.",
     ],
-    projects: [
-      "Check the project board to see what we're building.",
-      "If you're staying a while, come see what we're funding.",
-    ],
   },
   /** The keeper's line when a docking sells charts (gameplay/quests.md "Chart sales"). */
   charts: {
@@ -267,6 +263,13 @@ export const STATION_KEEPER_COPY = {
       "We've been using your survey to show pilots where to look.",
     ],
   },
+  /** Every third docking's invitation, in turn, while the galaxy has an unfunded project. */
+  projectInvitations: [
+    "We're still saving for the {project}. Want to help?",
+    "Check the project board to see what we're building.",
+    "Help with the {project}, and you'll make a friend.",
+    "If you're staying a while, come see what we're funding.",
+  ],
   /**
    * The keeper's line on the galaxy's first docking after its projects unlock, before any chart
    * line (gameplay/player-copy.md "Projects introduction").

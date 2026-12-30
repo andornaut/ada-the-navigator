@@ -34,6 +34,8 @@ export interface StoryPage {
   readonly previousAction?: string;
   /** Showing this page uses up the once-only new galaxy announcement. */
   readonly announces?: boolean;
+  /** Astra's project reminder for this finished galaxy; showing the page uses it up. */
+  readonly projects?: GalaxyNumber;
   /**
    * The overnight recharge's sleep scene: no panel, moving on by itself after OVERNIGHT_SLEEP's
    * seconds, or at a tap once its skip delay has passed.
@@ -565,19 +567,27 @@ export function roomBackground(pages: readonly StoryPage[]): Background {
 
 /**
  * Boarding, after Ada's room page: the narration as she lifts the rock, then Astra's line
- * aboard; once after a galaxy unlocks, Astra announces it instead.
+ * aboard; once after a galaxy unlocks, Astra announces it instead. `projects`, a galaxy just
+ * finished, adds her project reminder.
  */
 export function boardingScene(
   content: GameContent,
   announce: boolean,
   background: Background = "adaRoom",
+  projects?: GalaxyNumber,
 ): Scene {
-  const { boarding, boardingNewGalaxy } = content.premise;
-  const shown = boarding.map((line, index) =>
-    index === boarding.length - 1 && announce ? { ...boardingNewGalaxy, announces: true } : line,
-  );
+  const { boarding, boardingNewGalaxy, projectReminders } = content.premise;
+  const shown = [
+    ...boarding.map((line, index) =>
+      index === boarding.length - 1 && announce ? { ...boardingNewGalaxy, announces: true } : line,
+    ),
+    ...(projects === undefined
+      ? []
+      : [{ projects, speaker: "Astra", text: projectReminders[projects] }]),
+  ];
   const pages = shown.map((line, index): StoryPage => ({
     ...("announces" in line ? { announces: true } : {}),
+    ...("projects" in line ? { projects: line.projects } : {}),
     background: line.speaker === undefined ? background : "aboard",
     id: `boarding:${index}`,
     ...(index + 1 < shown.length ? { next: `boarding:${index + 1}` } : {}),

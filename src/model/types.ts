@@ -633,6 +633,8 @@ export interface GameState {
   prologueSeen: boolean;
   /** Astra announces a newly unlocked galaxy once, at the next boarding. */
   announceGalaxy: boolean;
+  /** The galaxy just finished, whose project board Astra points to at the next boarding. */
+  projectReminder?: GalaxyNumber;
   /** The first flight has begun, so the start screen offers Continue and Restart. */
   started: boolean;
   /** In-flight conversations already shown, which do not repeat (data/conversations.ts). */

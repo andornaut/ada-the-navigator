@@ -328,11 +328,14 @@ describe("a keeper's greeting at the station card", () => {
       ...copy.funded.greenhouseRing,
       ...copy.job.delivery,
     ]);
-    const chosen = Array.from({ length: 6 }, () => {
+    // Every third docking invites Ada to the project board instead.
+    const invited = /project board|funding|Help with|saving for/u;
+    const chosen = Array.from({ length: 9 }, () => {
       const lines = dockAndRead(model);
       model.undock();
       return lines[1]!;
-    });
+    }).filter((line) => !invited.test(line));
+    expect(chosen).toHaveLength(6);
     expect(new Set(chosen).size).toBeGreaterThanOrEqual(3);
     expect(chosen.every((line, index) => eligible.has(line) && line !== chosen[index - 1])).toBe(
       true,
@@ -372,12 +375,58 @@ describe("a keeper's greeting at the station card", () => {
       });
     const ordinary = new Set<string>(STATION_WELCOMES[1].flavor);
     const jobs = new Set<string>(copy.board.jobs);
-    const projects = new Set<string>(copy.board.projects);
     expect(lines(null).every((line) => ordinary.has(line))).toBe(true);
-    const jobsOnly = lines({ jobs: true, projects: false });
-    expect(jobsOnly.some((line) => jobs.has(line))).toBe(true);
-    expect(jobsOnly.some((line) => projects.has(line))).toBe(false);
-    expect(lines({ jobs: true, projects: true }).some((line) => projects.has(line))).toBe(true);
+    expect(lines({ jobs: true, projects: false }).some((line) => jobs.has(line))).toBe(true);
+  });
+
+  it("invites Ada to the project board every third docking in the galaxy, after chart news", () => {
+    const { model, station } = beside();
+    const { state } = model;
+    const progress = state.progress[1];
+    Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
+    const services = { jobs: true, projects: true } as const;
+    const at = (docking: number, news: readonly string[] = []) => {
+      progress.greetings = { other: 1, [station.id]: docking - 2 };
+      return resolveStationGreeting(state, 1, station.id, { news, services })!.lines.slice(1);
+    };
+    const story = expect.toBeOneOf([...STATION_KEEPER_COPY.story[1]]);
+    expect(at(3)).toEqual([story]);
+    state.seenConversations.push(projectsWelcomeKey(1));
+    const [first, second, third] = galaxyProjects(1);
+    const cheapest = [first!, second!, third!].toSorted((a, b) => a.cost - b.cost)[0]!;
+    state.economy.stardust = 0;
+    const named = (name: string) => [
+      `We're still saving for the ${name.toLowerCase()}. Want to help?`,
+      "Check the project board to see what we're building.",
+      `Help with the ${name.toLowerCase()}, and you'll make a friend.`,
+      "If you're staying a while, come see what we're funding.",
+    ];
+    expect([3, 6, 9, 12].flatMap((docking) => at(docking))).toEqual(named(cheapest.name));
+    expect([at(4), at(5)]).toEqual([[story], [story]]);
+    state.economy.stardust = 10_000;
+    expect(at(15)).toEqual([named(first!.name)[0]]);
+    expect(at(15, ["Sold."])).toEqual(["Sold.", named(first!.name)[0]]);
+    for (const { cost, id } of galaxyProjects(1)) {
+      progress.donated[id] = cost;
+    }
+    expect(at(15)).not.toContain(named(first!.name)[0]);
+  });
+
+  it("keeps a project invitation across Continue after Ada's Stardust changes", () => {
+    const { model, station } = beside();
+    const progress = model.state.progress[1];
+    Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
+    model.state.seenConversations.push(projectsWelcomeKey(1));
+    progress.greetings = { [station.id]: 2 };
+    model.state.economy.stardust = 10_000;
+    model.interact();
+    const welcome = model.dockWelcome()!.line;
+    expect(welcome).toContain("We're still saving for the");
+    const saved = model.saveDocument();
+    saved.economy.stardust = 0;
+    const loaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.stringify(saved));
+    loaded.continueGame();
+    expect(loaded.dockWelcome()?.line).toBe(welcome);
   });
 
   it("welcomes Ada at every station of every galaxy, before and after its story", () => {

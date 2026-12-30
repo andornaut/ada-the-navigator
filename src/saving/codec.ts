@@ -2433,6 +2433,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     }
     if (
       typeof value.notice !== "string" ||
+      (value.projectReminder !== undefined &&
+        !GALAXY_NUMBERS.includes(value.projectReminder as GalaxyNumber)) ||
       !["prologueSeen", "announceGalaxy", "started"].every(
         (key) => typeof value[key] === "boolean",
       ) ||

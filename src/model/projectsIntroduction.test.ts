@@ -206,6 +206,18 @@ describe("projects introduction", () => {
     expect(relayed(listen(resumed(first), 25), galaxy)).toEqual([]);
   }, 60_000);
 
+  it("gives Astra's project reminders and the keepers' invitations player-copy.md's words", () => {
+    const start = COPY.indexOf("### Project reminders");
+    const section = COPY.slice(start, COPY.indexOf("\n### ", start));
+    const rows = [...section.matchAll(/^\| (\w+)[^|]* \| "([^"]+)" +\|$/gmu)];
+    expect(
+      Object.fromEntries(rows.map(([, galaxy, text]) => [GALAXY_NAMES[galaxy!] ?? 6, text])),
+    ).toEqual(CONTENT.premise.projectReminders);
+    expect([...section.matchAll(/^\d\. "([^"]+)"$/gmu)].map(([, line]) => line)).toEqual(
+      STATION_KEEPER_COPY.projectInvitations,
+    );
+  });
+
   it("relays no projects message in Phantom, which has none", () => {
     expect(PROJECT_INTRODUCTIONS[6]).toBeUndefined();
     expect(PROJECT_RELAYS.some(({ trigger }) => "galaxy" in trigger && trigger.galaxy === 6)).toBe(

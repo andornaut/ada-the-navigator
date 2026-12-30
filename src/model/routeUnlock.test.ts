@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -212,5 +213,57 @@ describe("the galaxy map's start at boarding", () => {
     for (const newGalaxies of [[], [4], 3, ["3"]]) {
       expect(restoreSave({ ...save, newGalaxies })).toBeNull();
     }
+  });
+});
+
+describe("Astra's project reminder", () => {
+  const reminder = (galaxy: GalaxyNumber) => CONTENT.premise.projectReminders[galaxy];
+  const texts = (model: GameModel) => readStory(model).map(({ text }) => text);
+
+  it.each([1, 2, 3, 4, 5, 6] as const)("ends galaxy %i's first boarding, once", (galaxy) => {
+    const model = questDone(galaxy, [...GALAXY_NUMBERS]);
+    // Phantom's page needs another galaxy with a project left to fund.
+    model.state.progress[galaxy === 1 ? 3 : 1].resolved = true;
+    model.returnHome();
+    expect(texts(model).at(-1)).toBe(reminder(galaxy));
+    expect(model.screen).toBe("selector");
+    expect(model.state.projectReminder).toBeUndefined();
+    model.jump();
+    model.returnHome();
+    expect(texts(model)).not.toContain(reminder(galaxy));
+  });
+
+  it("waits through Continue, on its page and before it", () => {
+    const model = questDone(1, [1]);
+    model.returnHome();
+    for (let left = 40; model.storyView?.page.id !== "boarding:1" && left > 0; left--) {
+      if (model.storyView?.page.choices) {
+        model.storyChoose(0);
+      } else {
+        model.storyNext();
+      }
+      expect(restoreSave(model.save())).not.toBeNull();
+    }
+    const before = relaunch(CONTENT, model.save());
+    before.continueGame();
+    before.storyNext();
+    expect(before.storyView?.page.text).toBe(reminder(1));
+    const on = relaunch(CONTENT, before.save());
+    on.continueGame();
+    expect(on.storyView?.page.text).toBe(reminder(1));
+  });
+
+  it("stays away with nothing left to fund, and from saves already past the finish", () => {
+    const funded = questDone(1, [1]);
+    for (const { cost, id } of galaxyProjects(1)) {
+      funded.state.progress[1].donated[id] = cost;
+    }
+    funded.returnHome();
+    expect(texts(funded)).not.toContain(reminder(1));
+    expect(funded.state.projectReminder).toBeUndefined();
+    const old = questDone(1, [1]);
+    Object.assign(old.state.progress[1], { opened: true, resolved: true });
+    old.returnHome();
+    expect(texts(old)).not.toContain(reminder(1));
   });
 });

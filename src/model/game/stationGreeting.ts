@@ -1,6 +1,6 @@
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
-import { galaxyProjects } from "../../data/projects.ts";
+import { galaxyProjects, projectsWelcomeKey } from "../../data/projects.ts";
 import {
   STATION_KEEPER_COPY,
   STATION_WELCOMES,
@@ -17,7 +17,8 @@ import {
   stationKeeperPersonalName,
   worldStationKeeper,
 } from "../keepers.ts";
-import { projectViews } from "../projects.ts";
+import { invitedProject, projectViews } from "../projects.ts";
+import { fill } from "../shop.ts";
 import { type StationServices, stationShopSeed } from "../stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { GalaxyProgress, GameState } from "../types.ts";
@@ -30,6 +31,8 @@ export interface StationGreetingVisit {
 }
 
 type KeeperContext = Readonly<Pick<GameState, "flight" | "progress">>;
+/** A project invitation also reads Ada's Stardust and whether the projects were introduced. */
+type WelcomeContext = KeeperContext & Readonly<Pick<GameState, "economy" | "seenConversations">>;
 type DockedContext = Readonly<Pick<GameState, "docked" | "flight">>;
 
 interface WelcomeOptions {
@@ -95,12 +98,37 @@ export function recordStationGreeting(
   }
 }
 
+/** Dockings in a galaxy from one project invitation to the next. */
+const INVITATION_DOCKINGS = 3;
+
+/** The project invitation due at this docking, counted over the galaxy's stations. */
+function projectInvitation(
+  { economy, progress: galaxies, seenConversations }: WelcomeContext,
+  galaxy: GalaxyNumber,
+  { continuing = false, services }: WelcomeOptions,
+): string | undefined {
+  const progress = galaxies[galaxy];
+  const recorded = Object.values(progress.greetings).reduce((sum, visits) => sum + visits, 0);
+  const docking = recorded + (continuing ? 0 : 1);
+  if (
+    !services?.projects ||
+    docking % INVITATION_DOCKINGS !== 0 ||
+    !seenConversations.includes(projectsWelcomeKey(galaxy))
+  ) {
+    return undefined;
+  }
+  const project = invitedProject(galaxyProjects(galaxy), progress, economy.stardust);
+  const lines = STATION_KEEPER_COPY.projectInvitations;
+  const line = lines[(docking / INVITATION_DOCKINGS - 1) % lines.length];
+  return project && line && fill(line, { project: project.name.toLowerCase() });
+}
+
 /**
  * Select one welcome for this visit. The local introduction and chart receipt have first claim
- * on its two lines after the salutation (gameplay/player-copy.md "Greeters").
+ * on its two lines after the salutation, then a project invitation (gameplay/player-copy.md "Greeters").
  */
 export function resolveStationGreeting(
-  state: KeeperContext,
+  state: WelcomeContext,
   galaxy: GalaxyNumber,
   id: string,
   options: WelcomeOptions,
@@ -118,12 +146,13 @@ export function resolveStationGreeting(
 }
 
 function welcomeLines(
-  state: KeeperContext,
+  state: WelcomeContext,
   galaxy: GalaxyNumber,
   id: string,
   keeper: StationKeeper,
-  { continuing = false, news = [], services }: WelcomeOptions,
+  options: WelcomeOptions,
 ): readonly string[] {
+  const { continuing = false, news = [], services } = options;
   const progress = state.progress[galaxy];
   const visitIndex = (visits = 0) => (continuing ? Math.max(0, visits - 1) : visits);
   if (keeper.key === "archie") {
@@ -179,15 +208,13 @@ function welcomeLines(
     if (services?.jobs) {
       topics.push(copy.board.jobs);
     }
-    if (services?.projects) {
-      topics.push(copy.board.projects);
-    }
   }
   const topic = pick(recognition) ?? pick(topics)!;
+  const invitation = projectInvitation(state, galaxy, options);
   const optional =
-    first && hub && !recognition.length
+    first && hub && !recognition.length && invitation === undefined
       ? hubLines.slice(1)
-      : [pick(topic)!, ...(first && !hub ? [copy.shop] : [])];
+      : [invitation ?? pick(topic)!, ...(first && !hub ? [copy.shop] : [])];
   return [salutation, ...[...news, ...optional].slice(0, 2)];
 }
 

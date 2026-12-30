@@ -306,14 +306,14 @@ describe("galaxy one's handover", () => {
 });
 
 describe("new galaxy announcement", () => {
-  // Reads a home visit to galaxy selection, jumps and returns home; gives the last boarding line.
+  // Reads a home visit to galaxy selection, jumps and returns home; gives Astra's welcome.
   const welcome = (model: GameModel) => {
     const boarding = readStory(model).filter(({ id }) => id.startsWith("boarding"));
     expect(model.screen).toBe("selector");
     model.jump();
     expect(model.state.mode).toBe("space");
     model.returnHome();
-    return boarding.at(-1)?.text;
+    return boarding[1]?.text;
   };
 
   it("replaces the welcome once, at the first boarding after a galaxy unlocks", () => {

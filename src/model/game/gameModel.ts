@@ -368,6 +368,7 @@ import { readStoryCursor, type StorySceneReference } from "../storyCursor.ts";
 import { storyLeadPercent, storyLeadPlaces } from "../storyLead.ts";
 import {
   canReplayEarthChapter,
+  dueProjectReminder,
   resolveStoryScene,
   visitRoomScene,
   waitingEarthScene,
@@ -8936,8 +8937,7 @@ export class GameModel {
   }
   /**
    * The galaxy map's close X, back and Escape, one step back: in flight, the local map or the
-   * flight it opened from; at boarding, the story page it opened from, "Welcome aboard, Navigator.", with its run's
-   * Previous intact.
+   * flight it opened from; at boarding, the last boarding page, with its run's Previous intact.
    */
   closeGalaxyMap(): void {
     if (this.galaxyMapShownInFlight) {
@@ -9108,6 +9108,9 @@ export class GameModel {
     if (this.story && currentPage(this.story).announces) {
       this.state.announceGalaxy = false;
     }
+    if (this.story && currentPage(this.story).projects !== undefined) {
+      delete this.state.projectReminder;
+    }
   }
   /** Seconds the sleep scene on show has played; any other page resets it. */
   private slept = 0;
@@ -9165,8 +9168,17 @@ export class GameModel {
     } else if (ended.lead === "visit") {
       this.beginVisit(trail, startsRun);
     } else if (ended.lead === "board") {
+      const reminder = dueProjectReminder(this.state);
+      if (reminder === undefined) {
+        delete this.state.projectReminder;
+      }
       this.showScene(
-        boardingScene(this.content, this.state.announceGalaxy, roomBackground(trail.map(stepPage))),
+        boardingScene(
+          this.content,
+          this.state.announceGalaxy,
+          roomBackground(trail.map(stepPage)),
+          reminder,
+        ),
         trail,
         startsRun,
       );
@@ -9216,6 +9228,7 @@ export class GameModel {
       this.state.progress[effect.galaxy].opened = true;
     } else if (effect?.kind === "resolved") {
       this.state.progress[effect.galaxy].resolved = true;
+      this.state.projectReminder = effect.galaxy;
       this.unlockNext(effect.galaxy);
     } else if (effect?.kind === "prologue") {
       this.state.prologueSeen = true;

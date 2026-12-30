@@ -4,6 +4,8 @@ import {
   isRecord,
 } from "@andornaut/game-kit/runtime/json";
 
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import type { GalaxyNumber } from "../data/types.ts";
 import {
   pagesLeadingTo,
   type Scene,
@@ -30,6 +32,8 @@ export interface StorySceneReference {
   readonly id: string;
   readonly variant?: "firstLaunch" | "announce" | "oreLost";
   readonly background?: StoryRoomBackground;
+  /** The finished galaxy a boarding's project reminder names. */
+  readonly projects?: GalaxyNumber;
 }
 
 /**
@@ -97,12 +101,16 @@ function list(value: unknown): readonly unknown[] | null {
 }
 
 function reference(value: unknown): StorySceneReference | null {
-  const ref = record(value, ["id"], ["variant", "background"]);
+  const ref = record(value, ["id"], ["variant", "background", "projects"]);
   if (!ref || !isNonEmptyString(ref.id)) {
     return null;
   }
   const variant = ref.variant;
   const background = ref.background;
+  const projects = GALAXY_NUMBERS.find((galaxy) => galaxy === ref.projects);
+  if (Object.hasOwn(ref, "projects") && projects === undefined) {
+    return null;
+  }
   if (
     variant !== undefined &&
     variant !== "firstLaunch" &&
@@ -124,11 +132,12 @@ function reference(value: unknown): StorySceneReference | null {
     id: ref.id,
     ...(variant === undefined ? {} : { variant }),
     ...(background === undefined ? {} : { background }),
+    ...(projects === undefined ? {} : { projects }),
   };
 }
 
 const identity = (ref: StorySceneReference): string =>
-  JSON.stringify([ref.id, ref.variant ?? null, ref.background ?? null]);
+  JSON.stringify([ref.id, ref.variant ?? null, ref.background ?? null, ref.projects ?? null]);
 
 function validStep(
   scene: Scene,
