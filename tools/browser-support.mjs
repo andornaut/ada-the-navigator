@@ -373,6 +373,8 @@ function emptyFlight(rockArt, debris, galaxy, unlocked) {
   model.state.unlocked = unlocked;
   model.startGalaxy(galaxy);
   assert.ok(model.state.flight, `The fixture requires galaxy ${galaxy}'s flight`);
+  // Rivet's call would open over the scene.
+  model.state.rivetGift = true;
   const flight = model.state.flight;
   model.state.progress[galaxy].introduced = true;
   model.state.dialogue = null;
