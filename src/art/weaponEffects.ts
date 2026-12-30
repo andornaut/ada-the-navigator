@@ -479,7 +479,8 @@ export interface SolidFrames {
  * missile model by its rows' `projectile`, Ada's `rapidMissile` and `heavyMissile` among them.
  */
 export interface WeaponSolids {
-  readonly mine: SolidFrames & { readonly blink: readonly string[] };
+  /** The mine's spin frames at each pulse level, from its darkest to its brightest. */
+  readonly mine: Omit<SolidFrames, "ids"> & { readonly levels: readonly (readonly string[])[] };
   readonly missiles: ReadonlyMap<string, SolidFrames>;
 }
 
@@ -488,8 +489,9 @@ type Row = Readonly<Record<string, unknown>>;
 /**
  * Reads the missile and mine frames from the core manifest's assets: each model's frames by
  * heading or spin step, numbered from 0 without gaps, with one display size per model and as
- * many blinking mine frames as lit ones. Undefined when any model's frame is missing or
- * malformed, or Ada's missiles or the mine are absent.
+ * many mine frames at every pulse level.
+ * Undefined when any model's frame is missing or malformed, or Ada's missiles or the mine are
+ * absent.
  */
 export function readWeaponSolids(assets: readonly object[]): WeaponSolids | undefined {
   const model = (
@@ -535,11 +537,15 @@ export function readWeaponSolids(assets: readonly object[]): WeaponSolids | unde
       (row) => row.projectile === projectile,
       (row) => row.directionIndex,
     );
-  const mine = (blink: boolean) =>
-    model(
-      (row) => row.projectile === "mine" && row.blink === blink,
-      (row) => row.spinIndex,
-    );
+  const mineRows = (assets as readonly Row[]).filter(({ projectile }) => projectile === "mine");
+  const levels = Array.from(
+    { length: new Set(mineRows.map(({ pulseIndex }) => pulseIndex)).size },
+    (_, level) =>
+      model(
+        (row) => row.projectile === "mine" && row.pulseIndex === level,
+        (row) => row.spinIndex,
+      ),
+  );
   const names = new Set(
     (assets as readonly Row[]).flatMap(({ projectile }) =>
       typeof projectile === "string" && projectile !== "mine" ? [projectile] : [],
@@ -553,14 +559,20 @@ export function readWeaponSolids(assets: readonly object[]): WeaponSolids | unde
     }
     missiles.set(name, frames);
   }
-  const lit = mine(false);
-  const blink = mine(true);
+  const [dark] = levels;
   return missiles.has("rapidMissile") &&
     missiles.has("heavyMissile") &&
-    lit &&
-    blink &&
-    blink.ids.length === lit.ids.length
-    ? { mine: { ...lit, blink: blink.ids }, missiles }
+    dark &&
+    levels.every((level) => level?.ids.length === dark.ids.length)
+    ? {
+        mine: {
+          height: dark.height,
+          levels: levels.map((level) => level!.ids),
+          pivot: dark.pivot,
+          width: dark.width,
+        },
+        missiles,
+      }
     : undefined;
 }
 
@@ -580,9 +592,13 @@ export function missileSolid(
   return frames && { ...frames, id: frames.ids[headingIndex(frames.ids.length, velocity)]! };
 }
 
-/** The mine's frame id for spin step `step`, which the frame count wraps. */
-export function mineSolid(solids: WeaponSolids, step: number, blink: boolean): string {
-  const ids = blink ? solids.mine.blink : solids.mine.ids;
+/**
+ * The mine's frame id for spin step `step`, which the frame count wraps, at the level nearest
+ * brightness `pulse`, from 0 to 1.
+ */
+export function mineSolid(solids: WeaponSolids, step: number, pulse: number): string {
+  const { levels } = solids.mine;
+  const ids = levels[Math.round(pulse * (levels.length - 1))]!;
   return ids[modulo(ids.length, step)]!;
 }
 
