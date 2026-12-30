@@ -24,7 +24,7 @@ describe("native Shop configuration", () => {
     "preserves %s presentation without action policy",
     (state) => {
       const tree = stationShopRowTree(labels, { ...row, state });
-      validateLayoutTree({ name: [], row: ["parts"], trailing: [], well: [] }, tree);
+      validateLayoutTree({ friend: [], name: [], row: ["parts"], trailing: [], well: [] }, tree);
       const text = state === "owned" ? "Owned" : "17";
       expect(tree.props).toEqual({ ariaLabel: `Item, [2], ${text}`, id: "opaque", state });
       expect(tree.slots!.parts!.map((node) => node.key)).toEqual(["well", "name", "trailing"]);

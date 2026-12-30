@@ -50,7 +50,7 @@ import {
 } from "../itemDetailContent.ts";
 import { presentedFooterActions } from "../kitCard.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
-import { CONFIRM_ITEM } from "../layout/shopCard.ts";
+import { CONFIRM_ITEM, PROJECT_FRIEND } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
@@ -67,7 +67,7 @@ import {
   upgradeableItemDetail,
   upgradeDetailTitle,
 } from "../upgradeableItemDetail.ts";
-import { createProjectFriend } from "./projectFriend.ts";
+import { createFriendFace, createProjectFriend } from "./projectFriend.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown, stationProjectsShown } from "./station.ts";
 import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
@@ -1015,6 +1015,7 @@ function constructedStation(
     EXCHANGE_COPY,
     HTMLElement: Node,
     LEAVE_MARK,
+    PROJECT_FRIEND,
     SCROLL,
     SPRITES: "/art/",
     STATION_FOOTER,
@@ -1043,6 +1044,7 @@ function constructedStation(
       face.append(button);
       return face;
     },
+    createFriendFace,
     createItemLevelSubtitle,
     createKitCard: kitCard,
     createLevelPips,
@@ -2515,6 +2517,7 @@ it("opens a funded project's details with its friend's thanks and Back alone", (
   const row = f.parent.querySelector('[data-item="project:orchard"]')!;
   expect(row.disabled).toBe(false);
   expect(row.getAttribute("aria-label")).toBe("Orchard, projectFunded");
+  expect(row.querySelector(".ada-friend-face")?.getAttribute("aria-hidden")).toBe("true");
   f.activate(row);
   const { body, footer } = f.native.get("confirm-cancel-x")!;
   expect(body.querySelector(".ada-confirm-about")?.textContent).toBe("Restore the orchard.");

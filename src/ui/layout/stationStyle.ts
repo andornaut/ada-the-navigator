@@ -483,6 +483,16 @@ ${EXCHANGE_DISABLED}{
   width:${units(PROJECT_FRIEND.portrait.slot)};
   height:${units(PROJECT_FRIEND.portrait.slot)}
 }
+/* A project row's face, solid grey until the project is funded. */
+.ada-controls .ada-shop-row > .ada-friend-face{
+  width:${units(PROJECT_FRIEND.row.art)};
+  height:${units(PROJECT_FRIEND.row.art)};
+  margin-inline-end:${units(PROJECT_FRIEND.row.nameGap - SHOP_ROW.nameGap)};
+  filter:grayscale(1) brightness(${PROJECT_FRIEND.row.unfundedBrightness})
+}
+.ada-controls .ada-shop-row[data-state=owned] > .ada-friend-face{
+  filter:none
+}
 .ada-controls .ada-project-friend > div{
   flex:1;
   min-width:0

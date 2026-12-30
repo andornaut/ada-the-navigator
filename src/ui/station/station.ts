@@ -41,6 +41,7 @@ import {
   cardHeaderLayout,
   CONFIRM_ITEM,
   fitStationFooterGap,
+  PROJECT_FRIEND,
   SCROLL,
   STATION_FOOTER,
   units,
@@ -60,7 +61,7 @@ import {
   type UpgradeableItemDetail,
   upgradeDetailTitle,
 } from "../upgradeableItemDetail.ts";
-import { createProjectFriend, type ProjectFriendView } from "./projectFriend.ts";
+import { createFriendFace, createProjectFriend, type ProjectFriendView } from "./projectFriend.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -935,6 +936,15 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const layout = mountLayout<StationShopRowSchema>(
       {
         components: {
+          friend: {
+            create: ({ portrait }) => ({
+              dispose() {},
+              element: createFriendFace(portrait, PROJECT_FRIEND.row.art),
+              slots: {},
+              update() {},
+            }),
+            slots: [],
+          },
           name: {
             create(initial) {
               const name = document.createElement("span");

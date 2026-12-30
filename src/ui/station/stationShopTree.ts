@@ -1,5 +1,6 @@
 import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
+import type { ProjectFriendView } from "./projectFriend.ts";
 import type { StationLabels, StationRow } from "./station.ts";
 
 export type StationShopRowSchema = {
@@ -13,6 +14,7 @@ export type StationShopRowSchema = {
     slots: "parts";
   };
   well: { props: { readonly glyph: StationRow["glyph"]; readonly tier?: number }; slots: never };
+  friend: { props: Pick<ProjectFriendView, "portrait">; slots: never };
   name: {
     props: { readonly title: string; readonly level: string; readonly reason?: string };
     slots: never;
@@ -58,6 +60,16 @@ export function stationShopRowTree(
             ...(row.tier === undefined ? {} : { tier: row.tier }),
           },
         },
+        ...(row.projectFriend
+          ? [
+              {
+                component: "friend",
+                key: "friend",
+                kind: "component",
+                props: { portrait: row.projectFriend.portrait },
+              } as const,
+            ]
+          : []),
         {
           component: "name",
           key: "name",

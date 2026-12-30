@@ -457,8 +457,13 @@ export const CONVERSATION_BOX = {
 } as const;
 
 // The new friend in a project's details (art/projects.md "New friend"): the conversation box's
-// portrait, with the friend's name and line beside it.
-export const PROJECT_FRIEND = { portrait: CONVERSATION_BOX.portrait, textGap: 12 } as const;
+// portrait, with the friend's name and line beside it. A project row's face is the same at 1x,
+// after the well.
+export const PROJECT_FRIEND = {
+  portrait: CONVERSATION_BOX.portrait,
+  row: { art: 22, nameGap: 12, unfundedBrightness: 0.62 },
+  textGap: 12,
+} as const;
 
 // storyPage (src/ui/layout/storyPage.ts)
 
