@@ -70,7 +70,7 @@
     "src/data/capitalBosses.ts": "024bd5ef77a60059de0703010a85d855a8be0daaed96cd526a24bcfc4387f572",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
     "src/data/enemyDimensions.ts": "cc4490fcae389e71e874d2d683b3363ba9aee0b106f12354b36b8f774fce22d0",
-    "src/data/enemyIdentity.ts": "fc2e1d65ad551c4d5fe4986f0d6435ad2efb756d4cad2a0e310388c1e0e2c678",
+    "src/data/enemyIdentity.ts": "1ba27adc83180e7d2208dd931a48cfe8a8a12befab4a7f14c4511c1051f35c19",
     "src/data/enemyRandom.ts": "6fa424b58ecd6050a646209605ad02604bcac67f29bd6fb0242298633308b258",
     "src/data/enemySignatures.ts": "7556ffcf1e2c2fbdc7e5492e9e2c5c35f8380fdb23b42a8e7ce6dd73ac826179",
     "src/data/galaxies.ts": "c29de73749822d3a6d6e248ac6ab1a94a5a1c368f6b2fff3db947a6a425ee31f",
