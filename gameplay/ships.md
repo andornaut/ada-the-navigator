@@ -803,11 +803,11 @@ by this contract.
 
 | Galaxy    | Ship              | Captain         | Route                                                               |
 | --------- | ----------------- | --------------- | ------------------------------------------------------------------- |
-| Sunflower | Hammer            | Captain Tally   | [Optional detour](quests.md#captain-tally)                          |
+| Sunflower | Hammer            | Captain Tally   | [Required for the holodisk](quests.md#captain-tally)                |
 | Whirlpool | Manta Dreadnought | Captain Sounder | [Required for the holodisk](quests.md#captain-sounder)              |
-| Needle    | Crossbow          | Captain Cadence | [Optional detour](quests.md#captain-cadence)                        |
-| Andromeda | Broad Wing        | Captain Redact  | [Optional detour](rules.md#captain-redact)                          |
-| Cartwheel | Outrigger Carrier | Captain Claim   | [Optional detour](rules.md#captain-claim)                           |
+| Needle    | Crossbow          | Captain Cadence | [Required for the holodisk](quests.md#captain-cadence)              |
+| Andromeda | Broad Wing        | Captain Redact  | [Required for the holodisk](rules.md#captain-redact)                |
+| Cartwheel | Outrigger Carrier | Captain Claim   | [Required for the holodisk](rules.md#captain-claim)                 |
 | Phantom   | Archie's flagship | Admiral Archie  | [Required for the holodisk](rules.md#galaxy-six-phantom-the-finale) |
 
 Required capital route guards are also authored, with separate roles from the
@@ -815,16 +815,14 @@ named bosses.
 
 ### Boss order
 
-Each galaxy's boss is harder than the one before it on the route, the optional
-bosses included. The measure is a careful Ada, who backs off when a ship or shot
+Each galaxy's boss is harder than the one before it on the route. The measure is a careful Ada, who backs off when a ship or shot
 comes near. She loses more shields in each fight than in the one before, Archie's
 flagship included. Hull HP rises from
 each boss to the next.
 
 ### Boss approach
 
-A visible boss hull meter always means a fight. This applies to all six bosses,
-the optional ones included:
+A visible boss hull meter always means a fight. This applies to all six bosses:
 
 - While its meter shows, a boss and its living escorts know where Ada
   is, even behind rocks, and fire only with a clear sight of her.
@@ -1029,11 +1027,10 @@ Named bosses and the flagship use [Boss escorts](#boss-escorts).
 
 The story's own fights draw from their galaxy's roster with group sizes of their own:
 
-| Fight                           | `swarm` | `fighter` | `interceptor` |
-| ------------------------------- | ------: | --------: | ------------: |
-| Needle's pack at the Eye's exit |     2–3 |         – |             – |
-| Phantom's blockades             |       – |       2–4 |             – |
-| Phantom's fleet battle          |     3–4 |       2–4 |             2 |
+| Fight                  | `swarm` | `fighter` | `interceptor` |
+| ---------------------- | ------: | --------: | ------------: |
+| Phantom's blockades    |       – |       2–4 |             – |
+| Phantom's fleet battle |     3–4 |       2–4 |             2 |
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
@@ -1178,7 +1175,7 @@ Needle's drones gather at the mouths of its narrow channels.
 | `platform`   | Wreck guard  |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted |
 
 No encounter is placed
-inside a gate run's channel; a pack waits at the Eye's exit. Drones strip
+inside a gate run's channel; [Crossbow](quests.md#captain-cadence) waits at the Eye's exit. Drones strip
 Needle's environmental wrecks: each time a wreck loads, an unseeded draw gives
 it a [platform](#platforms) at its edge with the platform draw chance, with a
 Cargo Hauler worker patrolling the wreck.
@@ -1561,7 +1558,7 @@ Astra cues and their triggers are in
 ### Sunflower: Hammer
 
 Hammer has its own [flight pattern](#boss-flight-patterns). It and its [escort](#boss-escorts) use
-their usual attacks, with no scripted opening. Hammer remains optional and off the outpost circuit.
+their usual attacks, with no scripted opening. Hammer holds the workshop's approach on the spare-parts leg.
 
 ### Whirlpool: Manta Dreadnought
 
@@ -1574,13 +1571,13 @@ marker, release and pickup rules stay in force.
 Needle has the first ships on the route with a Charged Lance: its ordinary capitals and
 Crossbow. Give Astra's cue once, at the start of the first charged-lance tell that any
 ship aims at Ada, and emphasize the outline of the mount that shows it. The cue does not
-wait for Crossbow, whose fight is optional.
+wait for Crossbow.
 
 ### Needle: Crossbow
 
 Crossbow has its own [flight pattern](#boss-flight-patterns). It and its [escorts](#boss-escorts) use
-their usual attacks from every side, with no scripted opening. Keep Cadence's optional site outside the Eye and the disk route,
-which stay playable independently of it.
+their usual attacks from every side, with no scripted opening. Its site is beyond the Eye's exit,
+outside the channel.
 
 ### Andromeda: Pip's courier route
 
@@ -1592,8 +1589,8 @@ the clear path and marked exit, start the warning and release the pairs as
 listed in the table below. Show both approach directions and the route ahead.
 The pairs stop pursuing at the pursuit stop below.
 If the formation or clear escape path cannot fit, leave the leg open.
-Neither combat nor escaping the ambush is a delivery gate. The beacon repair,
-Redact detour and Pip's disk handover retain their order.
+Neither combat nor escaping the ambush is a delivery gate. The beacon repair and
+Pip's disk handover keep their order.
 
 | Value            | Setting                                                                                 |
 | ---------------- | --------------------------------------------------------------------------------------- |

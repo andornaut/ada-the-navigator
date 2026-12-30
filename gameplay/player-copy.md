@@ -83,14 +83,14 @@ current objective in at most four words ([Returning to the topic
 list](rules.md#returning-to-the-topic-list)). The labels follow each chapter's
 objectives in order.
 
-| Galaxy    | Labels                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------- |
-| Sunflower | Explore; Go to the workshop; Go to the salvagers; Go to the workshop; Head home                                     |
-| Cartwheel | Explore; Go mine ore; Go mine ore; Find the regulars; Go to the hub; Head home                                      |
-| Whirlpool | Explore; Free Marlo; Go to Marlo; Find the family; Go to Marlo; Fight the guard; Head home                          |
-| Needle    | Explore; Find Elder Loom; Fly the rings; Fly the rings; Fly the rings; Fly the rings; Get the holodisk; Head home   |
-| Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Find Pip; Fix the beacon; Head home                |
-| Phantom   | Explore; Break the blockades; Find the Blurbs; Fly to the flagship; Fight the flagship; Get the holodisk; Head home |
+| Galaxy    | Labels                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Explore; Go to the workshop; Go to the salvagers; Beat Hammer; Go to the workshop; Head home                                     |
+| Cartwheel | Explore; Go mine ore; Go mine ore; Beat the carrier; Find the regulars; Go to the hub; Head home                                 |
+| Whirlpool | Explore; Free Marlo; Go to Marlo; Find the family; Go to Marlo; Fight the guard; Head home                                       |
+| Needle    | Explore; Find Elder Loom; Fly the rings; Fly the rings; Fly the rings; Fly the rings; Beat Crossbow; Get the holodisk; Head home |
+| Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Find Pip; Fix the beacon; Head home                             |
+| Phantom   | Explore; Break the blockades; Find the Blurbs; Fly to the flagship; Fight the flagship; Get the holodisk; Head home              |
 
 ## Design status
 
@@ -353,6 +353,8 @@ Optional topics:
 - Patch: "We can use these! We've got plenty of parts. It's food we're short on."
 - Ada: "The growers have food. I brought some to the workshop."
 - Patch: "Take these parts to the workshop. We'll get in touch with the growers."
+- Patch: "Watch out near the workshop. A big drone ship called Hammer just moved in."
+- Ada: "Then we'll clear the way."
 
 Optional topics:
 
@@ -369,7 +371,7 @@ Ada past the known outpost without requiring her to stop or talk there.
 | Go past the growers         | “We'll pass the growers first, then head to the workshop.” |
 
 After passing the Growers, Astra says “There's the growers' outpost. Next stop,
-the workshop.” Both routes keep the Workshop guard and handoff. Normal map
+the workshop.” Both routes lead to Hammer, then to the Workshop handoff. Normal map
 travel follows its existing rules.
 
 ### 1.deliveryComplete: PARTY Rivet
@@ -426,8 +428,9 @@ Objectives, in order:
 1. Explore the galaxy
 2. Take the growers' food to the workshop
 3. Take the tool kit to the salvagers
-4. Bring spare parts to the workshop
-5. Go home to Earth when ready
+4. Beat Hammer
+5. Bring spare parts to the workshop
+6. Go home to Earth when ready
 
 ## Chapter two: the whale
 
@@ -656,7 +659,7 @@ Automatic reactions remain short:
 - Elder Loom, after the Braid's last ring: "Five rings. You're ready, young pilot.
   The Eye is waiting."
 - Ada, lighting the Eye's last gate: "I did it! One at a time, all six gates!"
-- Astra, at the Eye's exit: "Drones ahead, Navigator. They've been waiting for us."
+- Astra, as Crossbow appears beyond the Eye's exit: "That's Crossbow, Navigator. It's guarding my disk."
 
 Ada's discovery lines for the two courses, one of the pair each time:
 
@@ -696,8 +699,9 @@ Objectives, in order:
 4. Clear the Bobbin’s three rings
 5. Clear the Braid’s five rings
 6. Clear the Eye’s six rings
-7. Collect the holodisk
-8. Go home to Earth when ready
+7. Beat Crossbow
+8. Collect the holodisk
+9. Go home to Earth when ready
 
 ### Captain Cadence and Crossbow
 
@@ -708,7 +712,7 @@ current memory progress.
 - Approach, Captain Cadence: "Hold at the channel mouth. Fire when they come
   through."
 - Wave launch, Captain Cadence: "Escorts, launch! Fire on my count!"
-- Resolved, Astra: "I picked up a transmission. I've saved it to our flight
+- Resolved, Astra: "Crossbow's gone, and there's my disk!" Then: "I picked up a transmission. I've saved it to our flight
   log."
 - Flight log before the third holodisk memory: "Orders from fleet command:
   Hold the exits. Recover every disk."
@@ -803,7 +807,7 @@ Both pilots use the unnamed settler portrait. In-flight lines around the search:
 - Astra, after Pip owns up: "I can hear a ship calling for help. I've marked it on
   the map."
 - Astra, after the first talk: "I hear the other ship! I've marked it on the
-  map."
+  map. Something big is out there with it."
 - Pip, after the second talk: "You found them both! Meet me at the settlement. The
   spare beacon parts are there."
 
@@ -901,11 +905,11 @@ it leaves current-objective guidance available on a later marked approach.
 These [Andromeda boss cues](rules.md#captain-redact) appear in the small
 conversation box. The relay entry and local map label are both "Hidden relay".
 
-- Approach, Captain Redact: "That beacon's lit again. All patrols, move away
-  from the light."
+- Approach, Captain Redact: "No one finds the way home from here. All patrols, keep that beacon
+  dark."
 - Wave launch, Captain Redact: "Next patrol, launch! Drive them back into the
   dark!"
-- Resolved, Astra: "Their flight log points to a hidden relay. I've added it to
+- Resolved, Astra: "Broad Wing's gone! Let's check on that pilot." Then: "Their flight log points to a hidden relay. I've added it to
   the map."
 
 ## Chapter five: the mining hub
@@ -958,7 +962,7 @@ There's plenty of room. Why do that?"
 - Ada: "Want me to come with you?"
 - Mica: "I'd like some company next time. That would help."
 
-If this talk charts Outrigger Carrier, it continues:
+Unless Ada has already beaten Outrigger Carrier, the talk continues:
 
 - Mica: "Drones took over one of our ore fields. They have a carrier."
 - Ada: "They can't just take it! I'll go have a look."
@@ -1024,9 +1028,10 @@ Objectives, in order:
 1. Explore the galaxy
 2. Mine ore and deposit it at the hub
 3. Keep depositing ore and talk with the miner
-4. Ask the regulars to approach together
-5. Join the miner's approach at the hub
-6. Go home to Earth when ready
+4. Beat the Outrigger Carrier
+5. Ask the regulars to approach together
+6. Join the miner's approach at the hub
+7. Go home to Earth when ready
 
 ### Captain Claim and Outrigger Carrier
 
@@ -1039,6 +1044,8 @@ conversation box.
   - Mica: "You offered to fly with me, Ada. Now it's my turn."
   - Pip, if with them: "Me too! And I flew carefully this time."
 - Wave launch, Captain Claim: "Release the fighters! Defend my claim!"
+- Astra, once per flight when Ada reaches the hub with only the carrier left before the approach together:
+  "That carrier's still in the ore field. Let's clear it out before Mica flies in."
 - Resolved, Astra: "The carrier’s gone. The miners can get back to work." Then: "The field's open again.
   Those purple rocks are full of ore!"
 - Farewell, after Astra's line and before the allies leave. Without Pip, leave out
@@ -1232,21 +1239,22 @@ These play in flight after a dialogue page or a station closes, by the
 
 {left} for the hub counts to the next ore goal. Story steps have their own lines:
 
-| Galaxy    | After                       | Line                                                                      |
-| --------- | --------------------------- | ------------------------------------------------------------------------- |
-| Sunflower | The growers' talk           | Ada: “We've got the growers' food. Let's take it to the workshop.”        |
-| Sunflower | The workshop's first talk   | Ada: “The food's delivered, and we've got a tool kit for the salvagers.”  |
-| Sunflower | The salvagers' talk         | Ada: “They've got their tools. Now these spare parts go to the workshop.” |
-| Whirlpool | Marlo's first talk          | Ada: “Marlo's stuck! Let's shoot those rocks.”                            |
-| Whirlpool | Marlo's talk once free      | Ada: “Marlo's looking for his family. Let's help find them.”              |
-| Whirlpool | The whale family's talk     | Ada: “We found them! Let's tell Marlo where they are.”                    |
-| Needle    | Elder Loom's talk           | Ada: “Two rings to practice on. One at a time.”                           |
-| Andromeda | Meeting Pip to follow him   | Ada: “Pip's going to tell them. Let's stay with him.”                     |
-| Andromeda | Wick's talk with Pip        | Ada: “Two ships are still lost out there. Let's find them.”               |
-| Andromeda | Collecting the beacon parts | Ada: “We've got the parts. Let's go and fix that beacon.”                 |
-| Cartwheel | Quartz's welcome            | Ada: “The hub needs ore. Let's find an ore field.”                        |
-| Cartwheel | Mica's talk                 | Ada: “Mica wants company flying in. Let's ask the others.”                |
-| Cartwheel | Opal's talk                 | Ada: “Opal's coming too! Let's head back to the hub.”                     |
+| Galaxy    | After                               | Line                                                                      |
+| --------- | ----------------------------------- | ------------------------------------------------------------------------- |
+| Sunflower | The growers' talk                   | Ada: “We've got the growers' food. Let's take it to the workshop.”        |
+| Sunflower | The workshop's first talk           | Ada: “The food's delivered, and we've got a tool kit for the salvagers.”  |
+| Sunflower | The salvagers' talk                 | Ada: “They've got their tools. Now these spare parts go to the workshop.” |
+| Whirlpool | Marlo's first talk                  | Ada: “Marlo's stuck! Let's shoot those rocks.”                            |
+| Whirlpool | Marlo's talk once free              | Ada: “Marlo's looking for his family. Let's help find them.”              |
+| Whirlpool | The whale family's talk             | Ada: “We found them! Let's tell Marlo where they are.”                    |
+| Needle    | Elder Loom's talk                   | Ada: “Two rings to practice on. One at a time.”                           |
+| Andromeda | Meeting Pip to follow him           | Ada: “Pip's going to tell them. Let's stay with him.”                     |
+| Andromeda | Wick's talk with Pip                | Ada: “Two ships are still lost out there. Let's find them.”               |
+| Andromeda | Collecting the beacon parts         | Ada: “We've got the parts. Let's go and fix that beacon.”                 |
+| Cartwheel | Quartz's welcome                    | Ada: “The hub needs ore. Let's find an ore field.”                        |
+| Cartwheel | Mica's talk                         | Ada: “Mica wants company flying in. Let's ask the others.”                |
+| Cartwheel | Opal's talk                         | Ada: “Opal's coming too! Let's head back to the hub.”                     |
+| Cartwheel | Opal's talk, carrier not yet beaten | Ada: “Opal's coming too! Now for that carrier.”                           |
 
 ## Go home lines
 
@@ -1751,7 +1759,7 @@ conversation box.
   didn't count on them working together."
 - Wave launch, Captain Tally: "Launch one more escort! That should even the
   count."
-- Resolved, Astra: "Head back to Hammer's patrol point for a cache of 50 Ore."
+- Resolved, Astra: "Hammer's gone! The way to the workshop is clear." Then: "Head back to Hammer's patrol point for a cache of 50 Ore."
 
 ## Encounter timing cues
 

@@ -281,9 +281,9 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 
 ### Optional quest guidance
 
-- Label each revealed detour boss “Optional encounter: {ship}” in its Map
-  details. Keep the actual ship name on the marker. The chapter continues
-  while the detour remains unresolved.
+- A captain is required ([Required captains](rules.md#required-captains)), except in a save whose quest has passed
+  its step. There, label the boss “Optional encounter: {ship}” in its Map details, and keep the actual ship name on the
+  marker.
 
 ### Rewards
 
@@ -553,13 +553,10 @@ rescue lead's craft then offers [its job on the spot](#posted-leads).
 
 ## Captain Tally
 
-Captain Tally is an uncrewed drone commander in Sunflower. After the outposts
-complete their exchange circuit, the local map charts Hammer as an optional
-detour. Hammer's patrol stays clear of the required circuit, and the outposts'
-holodisk handover remains independent. The patrol takes the first clear
-position on a search outward from the middle of the circuit's last leg, up to
-6000 world units away.
-Ada flies to the detour normally.
+Captain Tally is an uncrewed drone commander in Sunflower. Once Patch hands
+over the spare parts, Hammer holds the approach to the workshop in place of its guard, and the local map charts it.
+Both of Patch's route choices lead there. The workshop takes the parts once Hammer is destroyed
+([Required captains](rules.md#required-captains)).
 
 While Hammer is engaged, the hull meter carries the "Captain Tally" badge.
 It clears on disengagement and restores the current hull on re-entry.
@@ -634,11 +631,10 @@ stays recovered.
 
 ## Captain Cadence
 
-Captain Cadence is an uncrewed drone commander in Needle. Lighting the last
-gate of the Eye makes the optional Crossbow detour eligible. Once placed,
-the local map labels it "Crossbow". The detour stays
-outside the gate channel and clear of the holodisk pickup route. Elder Loom's
-practice, the Eye, and collection of the disk follow their existing steps.
+Captain Cadence is an uncrewed drone commander in Needle. When Ada lights the last
+gate of the Eye, Crossbow waits beyond the Eye's exit, outside the gate channel, and the local map labels it
+"Crossbow". It stays idle until Ada leaves the channel or hits one of its ships. The holodisk appears past the last gate once
+Crossbow is destroyed ([Required captains](rules.md#required-captains)).
 
 While Crossbow is engaged, its hull meter carries the "Captain Cadence"
 badge. It clears when Ada disengages and restores the current hull on
@@ -1092,7 +1088,7 @@ as the step changes. At a place a story step and a job share, the story tint win
 Bosses, including the Phantom flagship, use the story chip (story tint and
 waypoint glyph) on the map. At the edge, an identified boss that still fights is a
 threat red disc with an X inside a ring: story teal for the boss a story quest needs
-beaten (Whirlpool's boss and the Phantom flagship), Stardust gold for an optional one.
+beaten, Stardust gold for one whose step the quest has passed.
 Every other identified enemy marker is threat red. Heavies (frigates, capitals,
 ore-field platforms and hostile stations) use a distinct heavy enemy
 marker, also threat red; small craft and retaliators use the standard enemy
@@ -1471,8 +1467,8 @@ rules.
 | New Navigator       | Finish the prologue.                                          |
 | Home Again          | Complete Phantom’s final story quest.                         |
 | A Different Way     | See a different choice play out in an Earth chapter replay.   |
-| Captain’s Challenge | Defeat an optional named captain in combat.                   |
-| Clear Skies         | Defeat all four optional named captains in combat.            |
+| Captain’s Challenge | Defeat Captain Tally, Cadence, Redact or Claim in combat.     |
+| Clear Skies         | Defeat Captains Tally, Cadence, Redact and Claim in combat.   |
 | Stronghold Breaker  | Defeat 10 distinct hostile stations.                          |
 | Chart Collector     | Collect 50 saleable charts across all galaxies.               |
 | Cartographer        | Chart every landmark in one galaxy.                           |
@@ -1521,13 +1517,12 @@ progress. Leaving or skipping the replay before advancing through that
 branch does not qualify. The badge unlocks once and its Astra line and rose
 notice wait for the next flight.
 
-Captain’s Challenge accepts a combat victory over any optional named captain:
+Captain’s Challenge accepts a combat victory over any of these four captains:
 Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in
-Cartwheel. Sounder in Whirlpool and Archie in Phantom are required
-encounters and do not count.
+Cartwheel. Sounder in Whirlpool and Archie in Phantom do not count.
 
-Clear Skies uses the same roster and counts four distinct optional captain
-victories across the campaign. Repeat victories over the same captain count
+Clear Skies uses the same roster and counts a victory over each of the four
+captains across the campaign. Repeat victories over the same captain count
 once. Keep earned victories through Continue and galaxy reset. Backfill
 verified combat victories from existing saves silently where the encounter
 outcome is recorded.
@@ -1704,7 +1699,7 @@ An unlocked achievement stays unlocked when a total changes.
 | Port of Call       | Distinct stations Ada has docked at, of 20               |
 | Reliable Hand      | Lifetime completed station jobs, of 10                   |
 | Back for More      | Distinct completed repeatable activities, of 3           |
-| Clear Skies        | Distinct optional captains defeated, of 4                |
+| Clear Skies        | Of those four captains, how many are defeated            |
 | Stronghold Breaker | Distinct hostile station sites defeated, of 10           |
 | Friends Everywhere | Optional allies ever made                                |
 | Galaxy Builder     | Community projects ever funded in that galaxy            |

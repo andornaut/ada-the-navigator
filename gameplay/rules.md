@@ -660,6 +660,31 @@ In every galaxy, a holodisk floating in space appears only once Ada can collect
 it. Whirlpool's waypoint shows earlier, because it leads Ada to the guard she
 must defeat; the disk itself appears when the guard is destroyed.
 
+#### Required captains
+
+Every galaxy's space quest includes its captain's boss. Ada cannot get the holodisk before she beats it.
+
+| Galaxy    | Boss              | When it comes                                                      | Beating it opens                                             |
+| --------- | ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Sunflower | Hammer            | After Patch hands over the spare parts, on the way to the workshop | The delivery to Rivet, who hands over the holodisk as before |
+| Whirlpool | Manta Dreadnought | After the family's song                                            | The holodisk at the family's waypoint                        |
+| Needle    | Crossbow          | When the Eye's last gate is lit, beyond the Eye's exit             | The holodisk past the last gate                              |
+| Andromeda | Broad Wing        | At the second lost ship                                            | The talk with that ship's pilot                              |
+| Cartwheel | Outrigger Carrier | After Mica's talk, at any time before the approach together        | The approach together, which ends with Quartz's gift         |
+| Phantom   | Archie's flagship | After the blockades                                                | Archie's surrender                                           |
+
+- **In place of a guard:** Hammer takes the place of the workshop's guard on that leg, Crossbow of the drone
+  pack at the Eye's exit, and Broad Wing of the second lost ship's guard frigate. Their own
+  [escorts](ships.md#boss-escorts) come with them.
+- **Always there:** while its step is due, the boss is always in the galaxy, marked as the quest's destination. When its
+  formation does not fit, use the first of these that works: another side of its site or farther out, within
+  Ada's reach of the story place; fewer escorts, then none; and last, open the step without a fight, a reward or a line.
+- **Losing:** an emergency jump changes nothing in the quest. The boss waits at its site on the next flight.
+- **Already beaten:** a captain Ada has beaten before its step is due counts, and the step opens at once.
+- **Earlier saves:** a finished galaxy stays finished, and a holodisk or story step Ada already has stays hers. Where the
+  quest has passed the captain's step, the boss is not required: it stays the extra encounter it was, labelled as in
+  [Optional quest guidance](quests.md#optional-quest-guidance).
+
 No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
@@ -838,13 +863,13 @@ The Bobbin and the Braid each take a random position, drawn once per save:
 Debris in the channel drifts slowly and deals bump damage. The practice run, the
 Bobbin, the Braid and the Eye have the table's gate counts. A course's gates are evenly
 spaced along its channel from the green flag, and the Eye's holodisk lies beyond the last. No enemies
-enter a gate run. Archie's drones wait outside the Eye's exit, so Ada leaves
-with the holodisk and fights her way clear.
+enter a gate run. Crossbow waits outside the Eye's exit
+([Captain Cadence](quests.md#captain-cadence)).
 
 Objectives: explore; meet Elder Loom; light the practice gates; light the Bobbin's
-gates; light the Braid's gates; light the Eye's gates; collect the holodisk; return to Earth.
+gates; light the Braid's gates; light the Eye's gates; beat Crossbow; collect the holodisk; return to Earth.
 
-The holodisk appears when the Eye's last gate is lit. Until then it is not drawn
+The holodisk appears when Crossbow is destroyed, after the Eye's last gate is lit. Until then it is not drawn
 and has no marker, label, map entry, discovery or Use action, in any save, and
 its position stays reserved in the layout. Once it appears, it is marked as the
 quest's destination.
@@ -858,7 +883,7 @@ counts as passed when Ada's centre crosses it inside the opening;
 its rim bumps the ship aside like scenery but deals no damage. Every gate stands at least the minimum angle in the
 table off screen horizontal, so the upright hoop never reads edge-on. The Eye is
 an almond of drifting debris around its channel, with its gates along it and the
-holodisk past the last. The drone pack waits beyond the exit, outside the
+holodisk past the last. Crossbow and its escorts wait beyond the exit, outside the
 channel.
 
 | Value              | Setting                                                              | Used by       |
@@ -935,7 +960,8 @@ Pip owning up starts the search for two lost ships, one after the other:
   of later story places ([First story place](#first-story-place)) and the story place
   distance ([map table](#flight-and-combat)), but no maximum leg length.
 - A [required guard frigate](ships.md#required-guard-frigates-and-support-fighters)
-  with its fighters holds each ship. Talk opens once the guard is destroyed.
+  with its fighters holds the first ship, and [Broad Wing](#captain-redact) the second. Talk opens once
+  the ship's guard is destroyed.
 - A lost ship is a story ship: it waits in place, shots pass through it and it
   never fights. After its talk it flies off home and is gone for good.
 - Pip waits at the settlers' station meanwhile. After the second talk he calls Ada and
@@ -955,19 +981,17 @@ interaction, reward or quest requirement.
 
 #### Captain Redact
 
-Completing the beacon repair exchange makes Captain Redact, an uncrewed
-drone commander, eligible for an optional encounter. Broad Wing and the relay
-require a clear pair of sites off Pip's routes. If a safe pair is unavailable,
-the encounter stays unplaced. Pip's confession, repair and disk handover
-follow their existing steps regardless of the detour.
+Captain Redact is an uncrewed drone commander. Broad Wing holds the second [lost ship](#lost-ships) from the moment
+that ship's call comes, by the [Required captains](#required-captains) rule. The beacon repair and Pip's disk handover
+follow in their usual order.
 
-Once placed, Broad Wing appears on the local map. The
+Broad Wing appears on the local map with the lost ship. The
 boss hull meter carries the "Captain Redact" badge. It clears on disengagement
 and shows the recovered hull on re-entry.
 [Redact's exchange](player-copy.md#captain-redact-and-broad-wing) covers the
 approach and resolution.
 
-Destroy Broad Wing's hull to reveal one "Hidden
+Destroy Broad Wing's hull to open Talk with the lost ship's pilot, reveal one "Hidden
 relay" waypoint on the local map and add one matching flight log entry. The
 relay is a navigation marker. The [ordinary heavy reward](economy.md#earning-stardust) and
 relay discovery each occur once. Continue preserves encounter and damage
@@ -986,8 +1010,8 @@ returns and deposits them. Three story milestones use the cumulative ore
 deposits in the table below. Partial loads count. Existing saves keep their
 deposited ore, reached story steps and any already-completed chapter.
 Once the visitor conversations and other story prerequisites are complete,
-recheck the deposited total. If Ada has already reached the final milestone,
-the approach together becomes due without another deposit.
+recheck the deposited total. If Ada has already reached the final milestone
+and beaten Captain Claim, the approach together becomes due without another deposit.
 
 During returns, Ada observes a pilot deliberately blocking another miner's docking
 approach. She speaks with that miner and other regular visitors, establishes that
@@ -1077,14 +1101,15 @@ flight never take ore, and the hub has no Deposit action in flight.
 
 #### Captain Claim
 
-Talking to Mica after the second ore deposit milestone makes Captain Claim,
-an uncrewed drone commander, eligible for an optional encounter. The carrier
+Talking to Mica after the second ore deposit milestone brings Captain Claim,
+an uncrewed drone commander. Ada must beat the carrier before the approach together, by the
+[Required captains](#required-captains) rule; Opal's talk and ore deposits can come before or after. The carrier
 requires a safe site by a seeded ore field, clear of the mining hub's story
 route. It takes the nearest one within the first search distance below, or, if
-there is none, within the second. If placement succeeds, the local map charts "Outrigger Carrier" as a
+there is none, within the second, or else the nearest one anywhere. The local map charts "Outrigger Carrier" as a
 normal-flight waypoint and the reserved field's rocks stay unavailable until
-resolution. Other ore fields remain available. The docking story and Quartz's
-gift follow their existing steps independently of the encounter.
+resolution. Other ore fields remain available. Quartz's
+gift stays at the end of the docking story.
 
 While the carrier is engaged, its hull meter carries the "Captain Claim"
 badge. It clears on disengagement and shows the recovered hull on re-entry.
