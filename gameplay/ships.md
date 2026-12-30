@@ -127,7 +127,7 @@ top speed, `brakingSeconds` (0.909 at engine level 2), `turnSeconds` and
 engine level. A swarm matches Ada's top speed at the same
 engine level. The interceptor's top speed exceeds Ada's at the same engine
 level. The finale flagship shares Phantom's capital top speed, and moves at its
-existing siege fraction:
+[fight speed](#heavy-manoeuvres):
 
 | Finale flagship | Engine level 1 | Engine level 2 |
 | --------------- | -------------- | -------------- |
@@ -284,7 +284,7 @@ Provisional parameters:
 | --------------------------- | ------------------------------------------------- |
 | Fighting range              | Longest fixed reach among mounted enemy weapons   |
 | `hitAndRun` retreat trigger | 3 volleys or a hit                                |
-| `siege` advance speed       | Half of top speed                                 |
+| `siege` advance speed       | The ship's [fight speed](#heavy-manoeuvres)       |
 | `escort` station ring       | 60 world units beyond the leader's spacing radius |
 | `escort` intercept distance | 600 world units from Ada                          |
 
@@ -306,6 +306,46 @@ restored by role, so a destroyed capital never returns as an escort or the rever
 resets enemy populations; Continue preserves the existing flight. The first galaxy is mildly
 more aggressive than the base catalog, and difficulty rises along the route (see
 [Difficulty](#difficulty)). Escorts also fall back when their leader leaves combat.
+
+### Heavy manoeuvres
+
+An engaged frigate, capital or boss moves at its fight speed, given here at engine level 1
+and scaled by the engine level like `maxSpeed` ([Values](#values)):
+
+| Ship              | Fight speed (world units per second) |
+| ----------------- | -----------------------------------: |
+| Frigate           |                                   90 |
+| Capital           |                                   65 |
+| Boss              |                                   75 |
+| Archie's flagship |                                   50 |
+
+Within its preferred range it changes manoeuvre so that circling it at one speed stops
+working. Each manoeuvre lasts a time drawn from the range below; the next is drawn with equal
+odds from the other three, by the ship's own seed.
+
+| Manoeuvre  | Movement                                                                        |
+| ---------- | ------------------------------------------------------------------------------- |
+| Reverse    | Circles Ada on the other side                                                   |
+| Cut across | Heads for a point on Ada's path ahead of her, at its preferred minimum from her |
+| Back off   | Opens to the far edge of its preferred range                                    |
+| Face       | Turns toward Ada and closes to its preferred minimum, so its front guns bear    |
+
+| Value           | Setting                       |
+| --------------- | ----------------------------- |
+| Manoeuvre time  | 3 to 6 seconds                |
+| Cut across lead | 1.5 seconds of Ada's movement |
+
+- No manoeuvre takes the ship inside its preferred minimum or rams Ada. Ada flying into it
+  counts as usual.
+- Obstacle clearance, leashes, exclusion zones and peer separation come first. A manoeuvre
+  they block ends early and the next is drawn.
+- Station guards keep their station-centred circle.
+
+### Fighter attack runs
+
+An engaged fighter that uses `chase` holds its range for a time drawn from the manoeuvre time
+above, then makes one `hitAndRun` attack and returns to its hold. Each fighter keeps its own
+clock, so a group does not attack in step.
 
 ## Difficulty
 
@@ -745,7 +785,7 @@ the optional ones included:
 - Off her screen, each flies round exclusion zones to reach her. While she is inside
   one, it makes for the zone's edge nearest her.
 - A boss whose hull is off screen closes at its top speed. Once on screen it
-  returns to its siege speed and its [preferred range](#behaviours).
+  returns to its fight speed and its [preferred range](#behaviours).
 - While the meter shows, the time with no enemy ship on screen and no enemy shot
   in flight stays below the longest gap below, wherever Ada is within the
   boss's [perception](rules.md#ranges), measured from the boss itself. Only Ada
@@ -757,7 +797,7 @@ the optional ones included:
   pursuit clock ([Finite pursuit](#finite-pursuit)). Losing sight of her alone
   does not end the chase. The meter goes as the boss turns home, and returns when
   it engages her again.
-- Archie's flagship keeps its siege speed and waypoint leash, so its escorts come
+- Archie's flagship keeps its fight speed and waypoint leash, so its escorts come
   for her. The longest gap applies to it while an escort lives.
 
 | Value | Setting                                                             | Used by       |
@@ -1174,7 +1214,7 @@ his fleet.
   that would leave the active flagship at or below its surrender threshold,
   including a closing ram, pins it at that threshold. It stops firing, becomes
   noncombat and remains damage-immune.
-- **Movement:** `siege` at its siege speed, staying within the waypoint leash
+- **Movement:** `siege` at its fight speed, staying within the waypoint leash
   of the waypoint.
 - **Escorts:** its [Boss escorts](#boss-escorts). The opening group holds back with
   it until the finale's third wave is gone.
@@ -1183,14 +1223,14 @@ his fleet.
   then the flagship [recovers its hull](rules.md#flight-and-combat)
   like every enemy, and never after.
 
-| Value                | Setting                    |
-| -------------------- | -------------------------- |
-| Hull HP              | 175                        |
-| Turret mounts        | 6                          |
-| Surrender threshold  | 8.75 HP (5% of hull HP)    |
-| Siege speed          | A quarter of its top speed |
-| Waypoint leash       | 1000 world units           |
-| Stardust on handover | 100                        |
+| Value                | Setting                              |
+| -------------------- | ------------------------------------ |
+| Hull HP              | 175                                  |
+| Turret mounts        | 6                                    |
+| Surrender threshold  | 8.75 HP (5% of hull HP)              |
+| Fight speed          | Its [fight speed](#heavy-manoeuvres) |
+| Waypoint leash       | 1000 world units                     |
+| Stardust on handover | 100                                  |
 
 ## Finale allies
 
@@ -1751,7 +1791,8 @@ enemies and keep their own waiting behaviour.
   keeps its nose on Ada and strafes while it sees her, even beyond its firing
   range, and faces its travel otherwise.
 - **Siege circling:** a `siege` heavy within its preferred range circles Ada
-  at mid-range, at least at the minimum speed, instead of pressing straight in.
+  at mid-range at its fight speed, instead of pressing straight in, and breaks the
+  circle with its [manoeuvres](#heavy-manoeuvres).
   Its turrets track Ada as usual. Station guards keep their station-centred
   circle.
 - **Packs:** the members of one pack, two or more live ships sharing a pack ID,
@@ -1786,8 +1827,8 @@ enemies and keep their own waiting behaviour.
 | Value                        | Setting                                                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Minimum speed                | 0.25 of current top speed                                                                                  |
-| Siege patrol pace            | 0.25 of top speed (0.5 x 0.5), which meets the minimum speed                                               |
-| Flagship patrol pace         | 0.125 of top speed (0.5 x 0.25), raised to the minimum speed                                               |
+| Siege patrol pace            | 0.25 of top speed, which meets the minimum speed                                                           |
+| Flagship patrol pace         | The minimum speed                                                                                          |
 | Idle patrol radius           | 80 to 150                                                                                                  |
 | Idle patrol ratio            | 0.7 to 1                                                                                                   |
 | Idle patrol pace             | 0.5 of combat speed                                                                                        |
