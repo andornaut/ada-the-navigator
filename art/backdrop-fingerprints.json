@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     "art/backdrop-check.ts": "c11189e4bb00612746927c69ef749ef378c5cce2a67519248557c3544e70fcca",
-    "art/build-paths.json": "0f84d33482b858c71290a14d1f8bc744e368c21edb23df827bc5d0cede0baab3",
+    "art/build-paths.json": "fdfc5703dcedd95e55d5551f6264804abcafb314d81fd0a7b36c8842cc892d2a",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/archie-heavy-packing.json": "fb442c9c988e2c95bd22d5cef3a510461749302e5b7c8d173f3370ee0c1997c9",
     "art/tools/backdrop-decorations.ts": "6430f4ac61e43144ab20513e4ce7f9c3deec72868e4fd350bf9f9bb81e2326bf",
@@ -41,7 +41,7 @@
     "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json": "2cebf75e7d8fbdbab166062bdf96fd3766f72b75c471f071b4f7d8ddf8687778",
-    "public/art/andromeda/manifest.json": "e8ae881bfe1ab42cff7f977f6b38ded4f184f3c6f82ca5242d1928744b5580e0",
+    "public/art/andromeda/manifest.json": "3e4f355f7b1f51db1fec37273ba9aa166958dbaf0f9236b77dd9ccdfd06f875d",
     "public/art/asteroids.json": "38b54e24b4636f6bb3471e1e69638db8ce8e52805ba4b408ec9d25a9159fa5a0",
     "public/art/cartwheel/enemies/hostileStationClaim-hardpoints.json": "f99475e57da05a26566a26bdd4a40db11b8b0d179756eb50c053138616212a14",
     "public/art/cartwheel/enemies/platformWheel-hardpoints.json": "5c82eab812d86a4e05966376d9d214d5513d0e3c56c20087e227a33c2f026ddf",
