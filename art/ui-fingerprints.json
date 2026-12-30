@@ -1,5 +1,5 @@
 {
-  "contract": "052c1a678fcff85d953aa19b821bd0183a13d78784ed5c008cf1baebe5eef0fe",
+  "contract": "c1b9374365b6d621f3f46aa2ddc6cec5d3f8076fe983951a1fc4e90f9134e7c7",
   "derivedInputs": {
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
@@ -34,12 +34,13 @@
     "art/tools/shop-icons.ts": "3f3204c7a29206158c439d2c0848ca7423eeb246a68517e103825d2567a0e1f4",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
     "art/tools/ui-icon-sheets.ts": "518c06cda9b7db31f5af1f131e3f7478e357a216f0547ac80050e26dcefcbb03",
-    "art/tools/ui-icon-sources.ts": "7b56d0eae170812134df68523505c37ed5b78a0e8bbfc7e91491a9fd09f2d0f8",
+    "art/tools/ui-icon-sources.ts": "f77707cb837c23d4b6a6bf7fb309db92cec0c61ad2597a1d2ab292ac8d97ef53",
     "art/tools/weapon-icons.ts": "57e2e796c6a2408f079d43fb35ebe38c3ed6dd55aa0c89a5f72fe215ed68781d",
-    "art/ui-build-phase.ts": "d17166cc4a264edd99a2e11f6523bf974f12347fcc7efb84cffbecf324d60b3f",
+    "art/ui-build-phase.ts": "d03a5ddece085deb20f59c043aed28e10acfb9e7aebfb4524fae088d23777462",
     "art/ui/icon-output.txt": "ab75ea27521871d0fba2a74783e83e6b9faad0a3b891087722cb3474da493b22",
     "art/ui/icons/icon-aim-controls.svg": "c35b99ee02da0f2e2fc5f3523b7160c612c9afa6ce0a87d71c0f4b6ddfce8c94",
     "art/ui/icons/icon-browser-menu.svg": "e27910d0b3b8afb6a74e001ab40145191352ace81212405eda9d2c96db871a2e",
+    "art/ui/icons/icon-difficulty.svg": "4827ea43424385d9fdf639557d6327b05a9112767ccdc952ea8c2332a812b56c",
     "art/ui/icons/icon-fps-counter.svg": "ea02c056f6a0d671ef54808a40c21c4c0878930a2ad5fb6097e0b234b850d206",
     "art/ui/icons/icon-heart.svg": "25b4b59fe473c2892a4afd161c632cfb0fd130184665e3ea5feae3932ef3061c",
     "art/ui/icons/icon-install.svg": "96a0ae044938b3aad2de2972ca7458e18a2b7ccacb6bbe4bb7c266146c94b061",
@@ -175,7 +176,7 @@
     "public/art/ui/hud-discs/use-use-rest.svg": "1a20f5431ddfe080e4b900f835c2e1a518ce387481d909632c0bc70668d01481",
     "public/art/ui/icons/icons-12x12.svg": "753f0955a145d7106c54791a22da4aff4d2ccfcfe2a53c54c547c0ad5fd0747c",
     "public/art/ui/icons/icons-12x8.svg": "6eb5d99067fd8c7dc2dd366dc820dc02d4ba7d0d6695dac9c2a20e7d09295b00",
-    "public/art/ui/icons/icons-16x16.svg": "b8dba558103b3d384fd59b9cdf03b4a2c2dd179ecae15171eceb732cf31aab03",
+    "public/art/ui/icons/icons-16x16.svg": "d1a9c7bdc98bc8cc096395f9ab562cad1d0663407e2637d84ea3c5fe2059b188",
     "public/art/ui/icons/icons-20x20-disabled.svg": "1b604679e962c944aded8cd95d7eac68d1a2ad40066ebb6b60f1fd79f92eb7b7",
     "public/art/ui/icons/icons-20x20.svg": "def2584905a7e9cf79144a61a572b60e9b5abbc093defe8e6ae40d2d5ab19598",
     "public/art/ui/icons/icons-35x35-disabled.svg": "20166c2c8b3533383810ccf408d177783b2d7a2ed6b418297c7f17fdf11ec693",
@@ -202,6 +203,6 @@
   },
   "schema": 1,
   "sets": {
-    "ui": "b17c6fcd9d3431ab46dee973477b3775c7190dd8b047d8634462904446a27ade"
+    "ui": "2e06b72517f602ee1b545fc314c0c5ceb88597781b20c719173d00e64f5cba2a"
   }
 }
