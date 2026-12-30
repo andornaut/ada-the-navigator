@@ -1176,6 +1176,7 @@ choice that advances the quest.
 | Named action or sole choice off the route                                                                 | Primary `ui-button-primary`, unchanged      |
 | Previous                                                                                                  | Secondary `ui-button`, unchanged            |
 | Next or Done on a page toward the quest outcome, and the button that closes a finished story conversation | Story `ui-button-story`                     |
+| Next or Done on a [storybook page](#storybook-page) of a recovered holodisk                               | Story `ui-button-story`                     |
 | Any other Next or Done                                                                                    | Primary `ui-button-primary`, unchanged      |
 | Undock, in the Station footer                                                                             | Primary `ui-button-primary`, unchanged      |
 | Disabled or unavailable choice                                                                            | Disabled face `#2f2d3d`, whatever its route |

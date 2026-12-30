@@ -13,7 +13,7 @@ import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
 import { adaActions } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON, ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
-import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
+import { showDialogueChoiceStatus, showStoryRoute } from "../dialogueChoice.ts";
 import { createDialoguePanel } from "../dialoguePanel.ts";
 import {
   COMPACT_PORTRAITS,
@@ -706,6 +706,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     const linear = page.next && !page.action;
     controls.classList.toggle("ada-story-linear", linear);
     next.hidden = !page.next;
+    // A recovered holodisk's pages follow the quest outcome, as a quest talk's do.
+    showStoryRoute(next, page.memoryGlow !== undefined);
     nextAction.setContent({
       kind: "text",
       label: page.action ?? (page.terminal ? labels.done : labels.next),

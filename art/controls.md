@@ -89,7 +89,8 @@ and rendered states, including forced colors and keyboard navigation.
 ### Story face
 
 A dialogue choice on the route to the conversation's quest outcome takes the
-story role, as do the page and closing buttons that lead on from it: the `ui-button-story` sheet, a standard text button in story teal
+story role, as do the page and closing buttons that lead on from it and the page
+buttons of a recovered holodisk's story: the `ui-button-story` sheet, a standard text button in story teal
 (`TASK_COLORS.story`, [Map](map.md)) with an ink label. Which choices take it
 is in [Conversation card](layout.md#conversation-card). The quest icon stays
 beside the label.
