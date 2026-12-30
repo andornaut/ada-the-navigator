@@ -1853,17 +1853,17 @@ same fixed parts.
 Longest current strings, as AdaUI 16 advances, with job titles and the job
 category counted bold:
 
-| Line            | String                                      | Width |
-| --------------- | ------------------------------------------- | ----- |
-| Job title       | Deliver spare parts to the growers' outpost | 326   |
-| Job title       | Chart the Little Star Nursery Acorn         | 264   |
-| Job detail      | Delivery · They're waiting for it.          | 224   |
-| Activity detail | Thread the needle · Repeatable mark         | 254   |
-| Project name    | Second docking bay                          | 144   |
-| Project effect  | A place to watch and try again              | 214   |
+| Line           | String                                      | Width |
+| -------------- | ------------------------------------------- | ----- |
+| Job title      | Deliver spare parts to the growers' outpost | 326   |
+| Job title      | Chart the Little Star Nursery Acorn         | 264   |
+| Job detail     | Delivery · They're waiting for it.          | 224   |
+| Project name   | Second docking bay                          | 144   |
+| Project effect | A place to watch and try again              | 214   |
 
-The activity detail is the bold name and separator (151), the 12 icon, 6 and "Repeatable"
-(85). The widest string, a job title, leaves 184.41 spare in the narrowest 874x402 column.
+An activity's detail line is its name in bold, " · " and the
+[Repeatable mark](shop.md#repeatable-mark) (103), and fits
+every text column above.
 
 Four Jobs rows and three Projects rows fit the body room at both views with
 the spacing in [Shop panes](#shop-panes): four rows fill it with no spare and
