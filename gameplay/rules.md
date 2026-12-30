@@ -1985,11 +1985,15 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Ada and enemy capitals share the row pattern and per-pellet damage under
   existing enemy modifiers. Each pellet deals the per-level damage in the weapon table,
   travels the pellet travel distance along its own heading, fades after the
-  fade share of that range and vanishes at the limit.
+  fade share of that range and vanishes at the limit. Each pellet's angle and speed
+  change by a small random amount, as likely one way as the other, from the game's
+  seeded randomness.
 
   | Value         | Setting                                        | Used by     |
   | ------------- | ---------------------------------------------- | ----------- |
-  | 60 ms         | Gap between the three rows of a volley         | Scattershot |
+  | 30 ms         | Gap between the three rows of a volley         | Scattershot |
+  | ±1°           | Random change to each pellet's angle           | Scattershot |
+  | ±3%           | Random change to each pellet's speed           | Scattershot |
   | 7 / 3 / 1     | Pellets in rows one to three at level 1        | Scattershot |
   | 8 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
   | 9 / 4 / 2     | Pellets in rows one to three at level 3        | Scattershot |
