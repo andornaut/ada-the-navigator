@@ -56,6 +56,7 @@ import {
   enemyDefeated,
   FIGHTER_MANOEUVRES,
   HEAVY_MANOEUVRES,
+  RETALIATOR_MANOEUVRES,
 } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
@@ -418,7 +419,9 @@ function bossMoveState(value: unknown): boolean {
 function manoeuvreState(age: number, value: unknown): boolean {
   return (
     isRecord(value) &&
-    [...HEAVY_MANOEUVRES, ...FIGHTER_MANOEUVRES].some((kind) => kind === value.kind) &&
+    [...HEAVY_MANOEUVRES, ...FIGHTER_MANOEUVRES, ...RETALIATOR_MANOEUVRES].some(
+      (kind) => kind === value.kind,
+    ) &&
     isNonnegativeSafeInteger(value.draws) &&
     (value.draws as number) > 0 &&
     isNonnegative(value.at) &&

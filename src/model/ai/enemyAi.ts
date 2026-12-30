@@ -77,7 +77,14 @@ import {
   pickMinerRock,
   type TracedEdge,
 } from "./edgeTrace.ts";
-import { drawManoeuvre, manoeuvresOf, type ManoeuvreState } from "./manoeuvres.ts";
+import {
+  drawManoeuvre,
+  manoeuvresOf,
+  type ManoeuvreState,
+  pressPace,
+  pressStage,
+  RETALIATOR_MANOEUVRES,
+} from "./manoeuvres.ts";
 import type { NavigationQuery } from "./navigationQuery.ts";
 import { steerAroundObstacles } from "./obstacleNavigation.ts";
 import { packAnchor, type PackMember, packSlot } from "./packRoute.ts";
@@ -1460,9 +1467,22 @@ function steering(
   const gap = distance - closing * definition.physics.accelerationSeconds;
   /**
    * Holds `edges` from Ada, or presses in without a range. Peer separation that cancels the hold
-   * leaves the ship strafing on its circling side.
+   * leaves the ship strafing on its circling side. A pressing retaliator flies its press instead.
    */
   const hold = (edges = range): Point => {
+    // Her velocity is known only while the ship sees her.
+    const { x, y } = state.lastSeenAge === 0 ? context.playerVelocity : { x: 0, y: 0 };
+    const leaving = aim.x * x + aim.y * y;
+    const press = pressPace(
+      range?.max ?? Infinity,
+      gap + leaving * definition.physics.accelerationSeconds,
+      leaving / maxSpeed,
+      state.manoeuvre,
+    );
+    if (press !== undefined) {
+      const course = { x: aim.x * press + push.x, y: aim.y * press + push.y };
+      return scale(1 / Math.max(1, magnitude(course)), course);
+    }
     if (!edges) {
       return toward(1);
     }
@@ -1845,6 +1865,14 @@ export function stepEnemy(
   const flown = manoeuvresOf(acting, state.archetype);
   if (!flown || !next.engaged || next.returning || next.fleeing) {
     delete next.manoeuvre;
+  } else if (flown === RETALIATOR_MANOEUVRES) {
+    next.manoeuvre = pressStage(
+      state.id,
+      next.age,
+      range?.max ?? Infinity,
+      distance,
+      next.manoeuvre,
+    );
   } else if (
     !next.manoeuvre ||
     (next.manoeuvre.kind === "attackRun" ? completedRetreat : next.age >= next.manoeuvre.until)
@@ -2093,8 +2121,10 @@ export function stepEnemy(
     request = strafeLimited(forward, next.facing, request);
   }
   // A ship that can move keeps moving at least at the minimum share; one without navigation
-  // (a platform), engines or weapons stays as its physics leaves it.
+  // (a platform), engines or weapons stays as its physics leaves it. A pressing retaliator stands.
+  const standing = holdNose && next.manoeuvre?.kind === "stand";
   if (
+    !standing &&
     definition.navigation &&
     fullSpeed > 0 &&
     !effects.defeated &&

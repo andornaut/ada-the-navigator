@@ -50,6 +50,7 @@ import {
   volleyAim,
   windowVelocity,
 } from "./enemyAi.ts";
+import { RETALIATOR_MANOEUVRES } from "./manoeuvres.ts";
 
 /** `vector` turned by `angle` radians, as a ship's aim drift turns its line of fire. */
 const rotate = (vector: { x: number; y: number }, angle: number) => ({
@@ -2249,33 +2250,26 @@ describe("small craft nose fire and large ship facing", () => {
     }
   });
 
-  it("holds a retaliator's nose on Ada while it strafes in its band", () => {
+  it("holds a retaliator's nose on Ada through every stage of its press", () => {
     const definition = nosed("retaliator");
-    const maxSpeed = definition.physics.maxSpeed;
-    const steps = fly(definition, 2, {
+    const steps = fly(definition, 20, {
       ...spawn("retaliator", definition),
       engaged: true,
       facing: { x: 1, y: 0 },
       position: { x: -300, y: 0 },
     });
     // The nose turns onto the aim point with the class's aimTurnSeconds, then holds Ada inside
-    // the arc as she slides across it.
+    // the arc.
     for (const { before, intent } of steps.slice(30)) {
       expect(degreesBetween(intent.state.facing, toward(before.position, ada))).toBeLessThan(
         arcDegrees,
       );
     }
-    const end = last(steps);
-    const range = Math.hypot(end.position.x, end.position.y);
-    const held = definition.preferredRange!;
-    expect(range).toBeGreaterThan(held.min);
-    expect(range).toBeLessThan(held.max);
-    const speed = Math.hypot(end.velocity.x, end.velocity.y);
-    expect(speed).toBeGreaterThan(0.3 * maxSpeed);
-    expect(speed).toBeLessThan(0.8 * maxSpeed * 1.02);
-    expect(Math.abs(dot(end.velocity, end.facing))).toBeLessThan(0.5 * speed);
-    expectNoseShots(definition, steps);
+    for (const stage of RETALIATOR_MANOEUVRES) {
+      expect(steps.some(({ intent }) => intent.state.manoeuvre?.kind === stage)).toBe(true);
+    }
     expect(steps.some(({ intent }) => intent.fire.length > 0)).toBe(true);
+    expectNoseShots(definition, steps);
   });
 
   it("gives every ship with fixed forward guns the shared nose values and a hull turn rate", () => {

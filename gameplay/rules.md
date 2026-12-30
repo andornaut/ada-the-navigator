@@ -2875,7 +2875,8 @@ Rocks ricochet only [near the view](#movement-off-screen).
 Small enemy ships move and fire on their own, with solo, erratic circling,
 swarming and pack behaviors. Ships with fixed forward guns (swarm, fighter,
 interceptor and retaliator) fire only from the nose: in range they keep it on Ada
-and strafe, and they turn to their travel direction and hold fire to break off
+and strafe, or for a retaliator come straight in, stand and back off, and they
+turn to their travel direction and hold fire to break off
 ([Physics](ships.md#physics)). Turret ships face their travel while their turrets
 track. Aggression can begin on sight or
 only after being attacked. The retreat policy replaces permanent

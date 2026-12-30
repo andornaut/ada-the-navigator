@@ -14,7 +14,7 @@ import {
   escortTuning,
 } from "../data/enemyCatalog.ts";
 import { enemyEngineLevel, enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
-import { ENEMY_STRAFE } from "../data/enemyNavigation.ts";
+import { ENEMY_PRESS, ENEMY_STRAFE } from "../data/enemyNavigation.ts";
 import { SPACING_RADII } from "../data/enemySpacing.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import { PREFERRED_RANGES } from "../data/ranges.ts";
@@ -36,6 +36,7 @@ import {
   heldRange,
   type ManoeuvreState,
   nextVolleyAim,
+  RETALIATOR_MANOEUVRES,
   stepEnemy,
   viewEdgeDistance,
   viewExtent,
@@ -541,6 +542,77 @@ describe("manoeuvres", () => {
   });
 });
 
+describe("retaliator press", () => {
+  const provoked = (id: string, position: { x: number; y: number }) =>
+    damageEnemy(
+      enemyCatalog.retaliator,
+      { amount: 1, hardpointId: null },
+      { ...spawn("retaliator", position, true), id },
+    );
+  /** The farthest from her that it begins to stand. */
+  const near = ENEMY_PRESS.stopDistance + ENEMY_PRESS.arrival;
+
+  it.each(FLEETS)(
+    "comes straight at Ada, stops clear of her, backs off slowly and comes again at engine level %i",
+    (_, fleet) => {
+      const top = fleet.definition("retaliator").physics.maxSpeed;
+      const ships = [provoked("press", { x: 240, y: 0 })];
+      const stages: string[] = [];
+      const stood: number[] = [];
+      const backed: number[] = [];
+      run(ships, 60 * 20, {
+        each: () => {
+          const { manoeuvre, position, velocity } = ships[0]!;
+          if (stages.at(-1) !== manoeuvre!.kind) {
+            stages.push(manoeuvre!.kind);
+          }
+          // It keeps to its line to her instead of circling.
+          expect(Math.abs(Math.atan2(position.y, position.x))).toBeLessThan(Math.PI / 18);
+          expect(position.x).toBeGreaterThan(enemyCatalog.retaliator.preferredRange.min);
+          expect(velocity.x).toBeLessThanOrEqual(ENEMY_PRESS.backOffShare * top + 1e-6);
+          if (manoeuvre!.kind === "stand") {
+            expect(position.x).toBeLessThanOrEqual(near);
+            stood.push(Math.abs(velocity.x));
+          } else if (manoeuvre!.kind === "withdraw") {
+            backed.push(position.x);
+          }
+        },
+        fleet,
+      });
+      expect(stages.slice(0, 5)).toEqual(["approach", "stand", "withdraw", "approach", "stand"]);
+      expect(Math.min(...stood)).toBeLessThan(0.1 * top);
+      expect(Math.max(...backed)).toBeGreaterThan(near + 30);
+    },
+  );
+
+  it("keeps two in a group out of step", () => {
+    const ships = [provoked("pair:a", { x: 240, y: 0 }), provoked("pair:b", { x: 0, y: 240 })];
+    let apart = 0;
+    const frames = 60 * 60;
+    run(ships, frames, {
+      each: () => {
+        apart += ships[0]!.manoeuvre!.kind === ships[1]!.manoeuvre!.kind ? 0 : 1;
+      },
+    });
+    expect(apart / frames).toBeGreaterThan(0.15);
+  });
+
+  it("flies on the same after a save in each stage", () => {
+    const ships = [provoked("saved", { x: 240, y: 0 })];
+    for (const stage of RETALIATOR_MANOEUVRES) {
+      while (ships[0]!.manoeuvre?.kind !== stage) {
+        run(ships, 1);
+      }
+      run(ships, 10);
+      const continued = [JSON.parse(JSON.stringify(ships[0])) as EnemyState];
+      const flown = [ships[0]!];
+      run(continued, 60 * 6);
+      run(flown, 60 * 6);
+      expect(continued).toEqual(flown);
+    }
+  });
+});
+
 describe("stationary", () => {
   it.each([
     ["platform", 2],
@@ -697,7 +769,7 @@ describe("preferred range", () => {
 
   it.each([
     ["swarm", ...FLEETS[0]],
-    ["retaliator", ...FLEETS[1]],
+    ["swarm", ...FLEETS[1]],
   ] as const)(
     "holds %s inside its range once it has closed in at engine level %i, strafing rather than stopping",
     (archetype, _, fleet) => {

@@ -45,7 +45,8 @@ depends on how a ship mounts its weapons:
   sight-loss grace ([Keep moving](#keep-moving)) of last doing so, a forward-gun
   ship keeps its nose on her: its hull turns toward its aim point
   ([Enemy aim](#enemy-aim)) with its class's `aimTurnSeconds`, and it strafes,
-  sliding sideways or backing off. Its movement heading still turns toward the
+  sliding sideways or backing off; a retaliator only comes straight in and backs
+  straight off ([Retaliator press](#retaliator-press)). Its movement heading still turns toward the
   steering request with `turnSeconds`, and its requested speed is capped by
   direction relative to the facing ([Nose fire](#nose-fire)); momentum above the
   cap decays with `accelerationSeconds`. It fires along its facing, and only
@@ -225,7 +226,8 @@ mixes and matches behaviours and their parameters. An engaged mobile enemy
 closes on Ada until she is within its preferred range, then holds there.
 Forward-gun ships fight with their weapons, not their hulls: in range, each
 keeps its nose on Ada, strafing sideways and firing, and backs off when she
-comes inside its preferred minimum. They never press in to ram.
+comes inside its preferred minimum. A retaliator fires without strafing, in its
+[press](#retaliator-press). They never press in to ram.
 
 A ship's fighting range is the reach of its longest-reaching weapon with a
 fixed reach ([Flight and combat](rules.md#flight-and-combat)), so it follows
@@ -252,7 +254,7 @@ smallest on-screen distance.
 
 | Behaviour    | Movement                                                                                                        |
 | ------------ | --------------------------------------------------------------------------------------------------------------- |
-| `chase`      | Closes to its preferred range, then holds there, strafing sideways and firing.                                  |
+| `chase`      | Closes to its preferred range and strafes there, firing; a retaliator [presses](#retaliator-press).             |
 | `hitAndRun`  | Rushes into the near half of its range, fires a burst, pulls out past the far edge, comes back.                 |
 | `strafe`     | Makes firing passes beside Ada, carried by momentum, then loops back for another pass.                          |
 | `swarm`      | Holds its range with erratic wobble; a pack drifts loosely apart ([Swarm spread](#swarm-spread)).               |
@@ -272,9 +274,9 @@ breaking off: the ship turns to its travel direction and holds fire until it
 faces Ada again. After closest approach, an interceptor keeps its speed, without
 the strafe limits, through its loop until its next approach begins.
 
-A retaliator keeps its nose on Ada in `chase`, closing to its preferred range and holding it,
-once Ada is within its fighting range. It breaks off in a morale retreat and on
-its return home, and travels while patrolling unprovoked under `retaliate`,
+A retaliator keeps its nose on Ada through every stage of its
+[press](#retaliator-press) once Ada is within its fighting range. It breaks off in
+a morale retreat and on its return home, and travels while patrolling unprovoked under `retaliate`,
 investigating, or closing from beyond its fighting range. `siege` heavies and
 platforms follow the turret-ship rule in every behaviour.
 
@@ -346,6 +348,32 @@ drawn with equal odds from the other three, by the ship's own seed.
 An engaged fighter that uses `chase` holds its range for a time drawn from the manoeuvre time
 above, then makes one `hitAndRun` attack and returns to its hold. Each fighter keeps its own
 clock, so a group does not attack in step.
+
+### Retaliator press
+
+A provoked retaliator does not strafe or circle. It repeats three stages with its nose on Ada, and
+fires in all of them whenever its aim and reach allow:
+
+| Stage    | Movement                                             | Ends                                                                             |
+| -------- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Approach | Comes straight at Ada at top speed, easing to a stop | Within the arrival distance of its stop distance                                 |
+| Stand    | Stands still, giving way only when she closes on it  | After its stand time                                                             |
+| Withdraw | Backs straight off                                   | Within the arrival distance of its preferred maximum, or after its back-off time |
+
+| Value            | Setting                                    |
+| ---------------- | ------------------------------------------ |
+| Stop distance    | 180 world units from Ada, centre to centre |
+| Arrival distance | 20 world units                             |
+| Stand time       | 1 to 2.5 seconds                           |
+| Back-off speed   | 50% of its top speed                       |
+| Back-off time    | 1.5 to 4 seconds at most                   |
+| Easing           | Over the last 60 world units               |
+
+- Stand and back-off times are drawn each time by the ship's own seed, so a group does not move in
+  step.
+- The stop distance lies outside its preferred minimum, so it never flies into Ada. Ada
+  flying into it counts as usual.
+- Obstacle clearance and peer separation come first and can move it sideways.
 
 ### Swarm spread
 
@@ -1836,7 +1864,8 @@ targeting permission.
 ### Keep moving
 
 Every enemy ship that can move keeps moving at all times: patrolling, holding a
-preferred range, circling a station, tracing asteroid edges or travelling. Destroyed ships,
+preferred range, circling a station, tracing asteroid edges or travelling. A
+retaliator's stand in its [press](#retaliator-press), destroyed ships,
 the surrendered flagship, legacy salvaged hulls, fixed platforms and hostile
 stations are outside this movement rule. Story ships, allies and whales are not
 enemies and keep their own waiting behaviour.
@@ -1872,8 +1901,9 @@ enemies and keep their own waiting behaviour.
   its chase ends. It never waits in place for line of sight.
 - **Shadow edge:** a ship that loses sight of Ada while it fights her reverses
   its circling side, at most once per the circling reversal interval below, so
-  its strafe carries it back out of the shadow.
-- **Range holds:** a forward-gun ship (swarm, fighter, interceptor or retaliator)
+  its strafe carries it back out of the shadow. A pressing retaliator has no
+  strafe to reverse.
+- **Range holds:** a forward-gun ship other than a retaliator (swarm, fighter or interceptor)
   holding its preferred range keeps its nose on Ada and strafes on its circling
   side, a swarm ship with its [drift](#swarm-spread), at least at the minimum speed,
   moving in or out only to regain the range. When peer separation
@@ -2158,7 +2188,8 @@ actual intents and adapter commands in the following scenarios:
   `rearmSeconds`, or at once when hit.
 - A pack losing its configured fraction flees; damage can make one member flee
   before the group. Initial counts persist and unloading is not a casualty.
-- Every former resting state keeps a moving ship at or above its minimum speed:
+- Every former resting state but a retaliator's stand keeps a moving ship at or
+  above its minimum speed:
   arriving home, lost line of sight, a range hold, an escort station, a turret
   hold, an idle pack, peer contact, an obstacle with no clear course and a
   position limit. A Mining Freighter traces one rock's edge for its dwell, then
@@ -2176,8 +2207,10 @@ actual intents and adapter commands in the following scenarios:
   closest approach it turns to its travel, keeps its speed and holds fire.
 - A forward-gun ship breaking off in a retreat turns to its travel direction and
   fires nothing until it faces Ada again.
-- A forward-gun ship strafing in its preferred range, a retaliator included, keeps its nose
-  on Ada and its requested speed within its sideways and backing-off limits.
+- A forward-gun ship strafing in its preferred range keeps its nose on Ada and its requested
+  speed within its sideways and backing-off limits.
+- A provoked retaliator comes straight at Ada, stops clear of her, backs off and comes again with
+  its nose on her, out of step with its group.
 - A turret ship's turret fires at Ada astern while its hull faces its travel.
 - Quiet encounter placement, exclusion zones, state protection, collision
   routing, offscreen fire eligibility, danger tracking and once-only defeat events

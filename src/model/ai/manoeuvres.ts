@@ -1,12 +1,19 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import type { EnemyDefinition } from "../../data/enemyCatalog.ts";
-import { ENEMY_MANOEUVRES } from "../../data/enemyNavigation.ts";
+import { ENEMY_MANOEUVRES, ENEMY_PRESS } from "../../data/enemyNavigation.ts";
 import { seeded } from "./course.ts";
 
 /** The manoeuvres of a fighting heavy (gameplay/ships.md "Heavy manoeuvres"). */
 export const HEAVY_MANOEUVRES = ["reverse", "cutAcross", "backOff", "face"] as const;
 /** A chasing fighter's hold and its attack run (gameplay/ships.md "Fighter attack runs"). */
 export const FIGHTER_MANOEUVRES = ["hold", "attackRun"] as const;
-export type ManoeuvreKind = (typeof HEAVY_MANOEUVRES)[number] | (typeof FIGHTER_MANOEUVRES)[number];
+/** A provoked retaliator's press, in order (gameplay/ships.md "Retaliator press"). */
+export const RETALIATOR_MANOEUVRES = ["approach", "stand", "withdraw"] as const;
+export type ManoeuvreKind =
+  | (typeof HEAVY_MANOEUVRES)[number]
+  | (typeof FIGHTER_MANOEUVRES)[number]
+  | (typeof RETALIATOR_MANOEUVRES)[number];
 
 /** The manoeuvre a fighting ship flies, by the ship's age. */
 export interface ManoeuvreState {
@@ -15,7 +22,7 @@ export interface ManoeuvreState {
   /** How many manoeuvres the ship has drawn in this fight, which seeds the next draw. */
   draws: number;
   kind: ManoeuvreKind;
-  /** The age it ends at; an attack run ends with its retreat instead. */
+  /** The age it ends at; an attack run ends with its retreat and an approach on arrival. */
   until: number;
 }
 
@@ -27,9 +34,74 @@ export function manoeuvresOf(
   if (definition.behaviour.kind === "siege") {
     return HEAVY_MANOEUVRES;
   }
-  return definition.behaviour.kind === "chase" && archetype === "fighter"
+  if (definition.behaviour.kind !== "chase") {
+    return null;
+  }
+  return archetype === "fighter"
     ? FIGHTER_MANOEUVRES
-    : null;
+    : archetype === "retaliator"
+      ? RETALIATOR_MANOEUVRES
+      : null;
+}
+
+/**
+ * The stage of a retaliator's press at `age`, `distance` from Ada with its preferred maximum at
+ * `far`: its `last`, or the next.
+ */
+export function pressStage(
+  id: string,
+  age: number,
+  far: number,
+  distance: number,
+  last?: ManoeuvreState,
+): ManoeuvreState {
+  const draws = (last?.draws ?? 0) + 1;
+  const drawn = ([least, most]: readonly [number, number]) =>
+    age + least + seeded(`${id}:press`, draws) * (most - least);
+  switch (last?.kind) {
+    case "approach":
+      if (distance > ENEMY_PRESS.stopDistance + ENEMY_PRESS.arrival) {
+        return last;
+      }
+      return { at: age, draws, kind: "stand", until: drawn(ENEMY_PRESS.standSeconds) };
+    case "stand":
+      return age < last.until
+        ? last
+        : { at: age, draws, kind: "withdraw", until: drawn(ENEMY_PRESS.backOffSeconds) };
+    case "withdraw":
+      if (age < last.until && distance < far - ENEMY_PRESS.arrival) {
+        return last;
+      }
+  }
+  return { at: age, draws, kind: "approach", until: age };
+}
+
+/**
+ * How fast a retaliator closes on Ada in its press, as a share of its top speed and negative away
+ * from her. `gap` is its distance from her once the momentum between them is spent, and `leaving`
+ * how fast she flies away from it, as the same share. It backs off to `far`. Undefined for a ship
+ * that is not pressing.
+ */
+export function pressPace(
+  far: number,
+  gap: number,
+  leaving: number,
+  stage?: ManoeuvreState,
+): number | undefined {
+  const { backOffShare, ease, stopDistance } = ENEMY_PRESS;
+  /** The pace that takes it to its stop distance and keeps it there. */
+  const press = clamp(-1, 1, (gap - stopDistance) / ease + leaving);
+  switch (stage?.kind) {
+    case "approach":
+      return press;
+    case "stand":
+      // It never follows her, and gives way when she closes on it.
+      return Math.min(0, press);
+    case "withdraw":
+      return Math.min(0, press, clamp(-backOffShare, 0, (gap - far) / ease));
+    default:
+      return undefined;
+  }
 }
 
 /** The next manoeuvre at `age`, by the ship's own seed: any of `kinds` but the `last`. */

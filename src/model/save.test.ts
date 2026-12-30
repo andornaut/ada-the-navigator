@@ -348,6 +348,8 @@ describe("combat save boundary", () => {
       },
     });
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
+    enemy.manoeuvre = { at: 8, draws: 2, kind: "stand", until: 10.5 };
+    expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
     for (const change of [
       { foughtAt: 9.5 },
       { foughtAt: -1 },

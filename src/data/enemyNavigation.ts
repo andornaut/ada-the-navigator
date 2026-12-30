@@ -119,6 +119,22 @@ export const ENEMY_MANOEUVRES = {
 } as const;
 
 /**
+ * A provoked retaliator's press (gameplay/ships.md "Retaliator press"): it closes to within
+ * `arrival` of `stopDistance` from Ada, stands there for a seeded time within `standSeconds`, then
+ * backs off at `backOffShare` of its top speed until it is within `arrival` of its preferred
+ * maximum or a seeded time within `backOffSeconds` has passed. It eases onto a distance over the
+ * last `ease` world units.
+ */
+export const ENEMY_PRESS = {
+  arrival: 20,
+  backOffSeconds: [1.5, 4],
+  backOffShare: 0.5,
+  ease: 60,
+  standSeconds: [1, 2.5],
+  stopDistance: 180,
+} as const;
+
+/**
  * Commitment through a brief loss of sight (gameplay/ships.md "Keep moving"). An engaged ship that
  * fought Ada, seeing her within its fighting range, in the last `graceSeconds` keeps that fight
  * against her last-seen position, its nose and steering included, while she is hidden or just

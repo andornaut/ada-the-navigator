@@ -49,7 +49,12 @@ export {
   windowVelocity,
   withinNoseArc,
 } from "./enemyAi.ts";
-export { FIGHTER_MANOEUVRES, HEAVY_MANOEUVRES, type ManoeuvreState } from "./manoeuvres.ts";
+export {
+  FIGHTER_MANOEUVRES,
+  HEAVY_MANOEUVRES,
+  type ManoeuvreState,
+  RETALIATOR_MANOEUVRES,
+} from "./manoeuvres.ts";
 export { steerAroundObstacles } from "./obstacleNavigation.ts";
 export { packSlot } from "./packRoute.ts";
 export type { StationGuardAnchor } from "./stationGuardPatrol.ts";
