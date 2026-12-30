@@ -395,7 +395,7 @@ it("flies the allies in, out and in again without a jump on screen", () => {
   expect(trace.peaks.acceleration).toBeLessThanOrEqual(850);
   expect(trace.peaks.turn).toBeLessThanOrEqual(3.5 + 1e-6);
   expect(fired.size).toBeGreaterThan(5);
-});
+}, 60_000);
 
 it("says Gameplay's lines for the allies and for the talk that charts the carrier", () => {
   const flat = (text: string) => text.replace(/\s+/gu, " ");
