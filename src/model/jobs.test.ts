@@ -782,8 +782,9 @@ describe("jobs in play", () => {
     const restored = relaunch(CONTENT, model.save());
     expect(restored.noticeInlineText).toEqual(model.noticeInlineText);
     expect(restored.state.economy.stardust).toBe(before + amount);
+    expect(restored.dockedNotice?.text).toEqual(model.noticeInlineText);
     restored.undock();
-    expect(restored.textNoticeOpacity).toBeGreaterThan(0);
+    expect(restored.textNoticeOpacity).toBe(0);
     flyTo(restored, { x: station.x + 100, y: station.y });
     restored.interact();
     expect(restored.state.economy.stardust).toBe(before + amount);

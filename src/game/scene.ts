@@ -964,6 +964,7 @@ export class GameScene extends Scene {
         this.ahead.waiting ||
         this.model.sleeping ||
         this.model.refusalShowing ||
+        this.model.dockedNotice !== null ||
         this.feedback.pulses.length > 0 ||
         this.cameras.main.shakeEffect.isRunning ||
         hitFlashAlpha(this.reducedMotion, this.time.now - this.hitAt) > 0,
@@ -1181,9 +1182,10 @@ export class GameScene extends Scene {
         Math.min(milliseconds / 1000, 0.05),
       );
     }
-    // A press refusal over the maps or a card runs its time while flight holds.
+    // A press refusal over the maps or a card, and a payout at a station, run their time while
+    // flight holds.
     if (!this.jumping && !this.flightLive && !document.hidden) {
-      this.model.tickPressRefusal(Math.min(milliseconds / 1000, 0.05));
+      this.model.tickHeldFlight(Math.min(milliseconds / 1000, 0.05));
     }
     // Outcomes are already durable. Only the presentation waits over the last flight frame.
     if (

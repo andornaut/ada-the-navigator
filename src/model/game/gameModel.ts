@@ -1187,8 +1187,11 @@ export class GameModel {
     this.notices.refuseAs(refusal);
     this.useRefusalCount++;
   }
-  tickPressRefusal(seconds: number): void {
-    this.notices.tickPressRefusal(seconds);
+  tickHeldFlight(seconds: number): void {
+    this.notices.tickHeldFlight(seconds);
+  }
+  get dockedNotice(): GameNotices["dockedNotice"] {
+    return this.notices.dockedNotice;
   }
   dismissNotice(): void {
     this.notices.dismissNotice();
@@ -4588,6 +4591,7 @@ export class GameModel {
       undockFlight(this.content, this.state.flight);
       delete this.state.flight.stationWelcome;
       awaitAda(this.allyVisitHost(this.state.flight), this.state.docked, this.state.flight);
+      this.notices.endDockedPayout();
     }
     this.state.docked = null;
     this.droppedStationJob = null;
@@ -4733,11 +4737,11 @@ export class GameModel {
       }
     }
     this.hasDocked = true;
-    // The keeper's chart line shows first; the sale's notice follows it.
+    // The keeper's line names the sale too; its notice shows on the Station page.
     const sale = this.sellCharts(f.galaxy);
     this.greet(f.galaxy, id, sale?.line);
     if (sale) {
-      this.notices.notify(payoutDialogue(this.label("chartsSold"), sale.amount));
+      this.notices.notifyPayout(payoutDialogue(this.label("chartsSold"), sale.amount));
       if (f.galaxy === 1 && sale.amount > 0) {
         this.cueFlightReaction(f, "sunflowerCharts");
       }
@@ -8210,7 +8214,7 @@ export class GameModel {
   ): void {
     const line = payoutDialogue(this.label("jobComplete"), amount);
     const suffix = completionNote ? ` ${completionNote}` : "";
-    this.notices.notify(
+    this.notices.notifyPayout(
       typeof line === "string" ? line + suffix : { ...line, text: line.text + suffix },
       "reading",
     );
@@ -8830,9 +8834,12 @@ export class GameModel {
       Object.assign(this.state, this.heldFlight);
       this.heldFlight = null;
       if (this.noticeInlineText === undefined) {
-        const inlineText = savedPayoutText(this.label("chartsSold"), this.state.notice);
+        const { docked, notice } = this.state;
+        const inlineText =
+          savedPayoutText(this.label("chartsSold"), notice) ??
+          (docked ? savedPayoutText(this.label("jobComplete"), notice) : undefined);
         if (inlineText) {
-          this.notices.noticeClock = { ...this.notices.noticeClock, inlineText };
+          this.notices.noticeClock = { ...this.notices.noticeClock, inlineText, payout: true };
         }
       }
       this.stationTalkVisit = null;

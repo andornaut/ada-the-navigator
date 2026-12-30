@@ -732,11 +732,14 @@ target.
 Docking at any station in the chart's galaxy sells all of that galaxy's unsold
 charts at once, with no accept step and no Quests visit. The sale pays when the
 Station welcome opens, and the keeper's paragraph adds the chart line, with the
-amount, from [Greeters](player-copy.md#ordinary-station-welcome). The `chartsSold` notice is an ordinary notice, shown after Undock as the
-receipt. Continuing a save made while docked keeps the payment and does not
-replay the line. A chart sells once; unsold and sold charts persist
-like charted landmarks, and Restart clears them. Landmarks a save charted before
-chart sales existed count as sold.
+amount, from [Greeters](player-copy.md#ordinary-station-welcome). The
+`chartsSold` notice shows as the receipt on the Station page as soon as Ada
+docks ([Payout notice](../art/layout.md#station-pages)). Every payout notice
+raised or still showing while she is docked shows there once, for its usual
+time, and never again after Undock. Continuing a save made while docked keeps
+the payment and does not replay the line. A chart sells once; unsold and sold
+charts persist like charted landmarks, and Restart clears them. Landmarks a
+save charted before chart sales existed count as sold.
 
 Each chart's price is drawn by the galaxy's [layout](rules.md#persistence-and-regeneration)
 from the range below in steps of 5, equally likely, in every galaxy. Chart prices are final amounts.
