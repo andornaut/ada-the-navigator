@@ -121,9 +121,6 @@ export const COLOURS = {
 } as const;
 
 export const UNLISTED_COLOURS = {
-  /** The memory celebration's glow: deep at the view's edge, bright at its inner rim. */
-  memoryGlowEdge: "#5c20b2",
-  memoryGlowRim: "#be70ff",
   /** Astra's unlock tab, the trophy badge and both achievement feedback rims. */
   achievementAccent: "#efa6c4",
   /** Achievement speech and notice ground. */
@@ -151,6 +148,9 @@ export const UNLISTED_COLOURS = {
   mapPointOfInterest: "#c4afcc",
   /** The selected face and band on both maps, and the selected tracked indicator. */
   mapSelection: "#dafb66",
+  /** The memory celebration's glow: light at the view's edge, bright purple further in. */
+  memoryGlowEdge: "#f3e2ff",
+  memoryGlowRim: "#b45cff",
   /** The page and map field ground under the game. */
   pageBackground: "#101010",
   /** The page's inherited text colour and the frame rate readout's text. */

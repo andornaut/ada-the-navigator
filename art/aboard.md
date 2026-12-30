@@ -110,23 +110,24 @@ at the frame's scale (237 / 96): no glow, gradient or blur. Ink rims are
 
 ## Memory celebration
 
-Astra's memory grows as each holodisk goes in. A soft purple glow with a
-wavering inner rim reaches in from the view's edges, and grows with each page
-of the moment, starting once the disk is in. The dialogue panel stays over it,
-with the same purple as a rim inside its edges, so the words and buttons stay clear. While it shows, the pages shake
-slightly and the live field bends to and fro. Leaving Astra's memory line plays
-the burst, and play stays held until it ends.
+Astra's memory grows as each holodisk goes in. A thin, fuzzy, bright glow,
+about 10 logical px wide with a wavering inner rim, shows round the view's edges and
+grows with each page of the moment, starting once the disk is in. It stays clear
+of the words and buttons. While it shows, the pages shake slightly and the live
+field bends to and fro. Leaving Astra's memory line plays the wipe, and play
+stays held until it ends.
 
-| Stage of the burst | Shows                                                           |  Length |
-| ------------------ | --------------------------------------------------------------- | ------: |
-| Flood              | The purple closes in to cover the view; the shake and bend peak | 1100 ms |
-| White              | The purple turns white; the page changes to the game beneath it |  450 ms |
-| Clear              | The white fades to the game as the shake and bend settle        |  900 ms |
+| Stage of the wipe | Shows                                                                   | Length |
+| ----------------- | ----------------------------------------------------------------------- | -----: |
+| Rush              | The edge glow speeds into the middle; the shake and bend peak           | 800 ms |
+| Flash             | The covered view flashes white, and the page changes beneath it         | 160 ms |
+| Open              | A bright-rimmed circle opens from the centre until the game shows whole | 850 ms |
 
-- Colours: `#5c20b2` at the edges, `#be70ff` at the inner rim.
-- The upgrade cue plays as the burst starts.
-- Reduced motion: a still glow; the purple covers in 500 ms and clears in 500,
-  with no white, shake or bend.
+- Colours: light `#f3e2ff` at the edges and the circle's rim, bright purple
+  `#b45cff` between.
+- The upgrade cue plays as the wipe starts.
+- Reduced motion: a still glow; still purple fades in over 500 ms and out over
+  500, with no flash, circle, shake or bend.
 
 ## Rock glow
 

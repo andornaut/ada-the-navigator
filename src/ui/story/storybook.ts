@@ -46,14 +46,13 @@ import {
   storyCamera,
   TYPE,
   units,
-  UNLISTED_COLOURS,
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
 import { BUTTON_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { type TitleScreenArt, titleShipView } from "../start/index.ts";
 import { bedroomBackground, isBedroom } from "./bedroom.ts";
-import { createMemoryCelebration, MEMORY_RIM } from "./memoryCelebration.ts";
+import { createMemoryCelebration } from "./memoryCelebration.ts";
 import {
   breathKeyframes,
   loadStoryArt,
@@ -301,13 +300,6 @@ export const STORYBOOK_STYLE = `
   pointer-events:none
 }
 
-/* The memory glow's colour round the panel's inside, behind its words and buttons. */
-.ada-controls .ada-story[style*="${MEMORY_RIM}"] .ada-story-panel{
-  box-shadow:inset 0 0 ${units(STORY_PANEL.padding * 2)} color-mix(in srgb, ${
-    UNLISTED_COLOURS.memoryGlowRim
-  } calc(var(${MEMORY_RIM}) * 90%), transparent)
-}
-
 /* The light spread: the dialogue panel's text column and choice column side by side, the panel
    only as tall as its page needs up to its top cap, its width and bottom edge fixed. */
 .ada-controls .ada-story-panel{
@@ -505,13 +497,6 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     setButtonRole(primary ? "primary" : "secondary", button);
     return action;
   };
-  const celebration = createMemoryCelebration({
-    bend: (amount) => options.bendWorld?.(amount),
-    host: root,
-    pages: layer,
-    panel,
-    reducedMotion: options.reducedMotion,
-  });
   const leavePage = (): void => {
     if (lastPage?.memoryBurst) {
       options.onBurst?.();
@@ -546,6 +531,12 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   controls.classList.add("ada-story-controls");
   artWindow.append(background);
   layer.append(artWindow, panel, skip);
+  const celebration = createMemoryCelebration({
+    bend: (amount) => options.bendWorld?.(amount),
+    host: root,
+    pages: layer,
+    reducedMotion: options.reducedMotion,
+  });
   // Decoded holodisk frames, held for the storybook's life so a frame swap paints at once.
   const preload = createImageCache(document);
   // Every other page and transition image, fetched once per URL.

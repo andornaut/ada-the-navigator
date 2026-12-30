@@ -359,7 +359,7 @@ export function storyCaptures(ctx) {
     });
     await pauseClock(page);
     await next.evaluate((button) => button.click());
-    await inTurn([500, 900, 1100, 1300, 1550, 1900, 2200, 2700], async (at) => {
+    await inTurn([300, 550, 700, 880, 1150, 1350, 1550, 2100], async (at) => {
       const from = await page.evaluate(() => Number(document.body.dataset.at ?? 0));
       await page.clock.runFor(at - from);
       await page.evaluate((shown) => {
