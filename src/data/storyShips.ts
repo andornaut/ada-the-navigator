@@ -1,5 +1,4 @@
 import { fromScreen } from "../lib/index.ts";
-import { SCREEN } from "./screen.ts";
 import type { GalaxyNumber, Vec } from "./types.ts";
 
 export type StoryShipId = "miner" | "visitor-1" | "visitor-2" | "blocker";
@@ -43,26 +42,8 @@ export const MOORING_BUOY = {
   pivot: { x: 0.5, y: 0.5875 },
 } as const;
 
-/**
- * Where story craft and buoys may stand while Ada is docked at the hub: the view's
- * half-extents in game area units, less a margin for the HUD and the touch controls and the
- * largest drawn half-size, the miner's 63 display px frame.
- */
-export const STORY_VIEW = (() => {
-  const margin = 40;
-  const drawnHalf = 31.5;
-  return {
-    drawnHalf,
-    halfHeight: SCREEN.height / 2 - margin - drawnHalf,
-    halfWidth: SCREEN.width / 2 - margin - drawnHalf,
-    margin,
-  };
-})();
-
-/** The hub-relative world offset drawn at a fraction of the docked view's half-extents. */
-function inView(across: number, down: number): Vec {
-  return fromScreen({ x: across * STORY_VIEW.halfWidth, y: down * STORY_VIEW.halfHeight });
-}
+/** Half the drawn size of the largest story craft, the miner's 63 display px frame. */
+export const STORY_DRAWN_HALF = 31.5;
 
 /** A craft moored `gap` display px beyond a buoy's arm tip, along the arm. */
 function moored(buoy: Vec, tip: keyof typeof MOORING_BUOY.moorings, gap: number): Vec {
@@ -76,8 +57,18 @@ function moored(buoy: Vec, tip: keyof typeof MOORING_BUOY.moorings, gap: number)
   return { x: buoy.x + at.x, y: buoy.y + at.y };
 }
 
-/** The miner's buoy on the view's left and the visitors' on its right, level with the hub. */
-const BUOYS = { miner: inView(-0.85, 0), visitors: inView(0.95, -0.1) };
+/** How far from the hub the regulars wait between scenes (gameplay/rules.md). */
+export const HOLDING_DISTANCE = 900;
+
+/** The hub-relative holding point in a screen direction, at the holding distance. */
+function holdingPoint(across: number, down: number): Vec {
+  const way = fromScreen({ x: across, y: down });
+  const size = Math.hypot(way.x, way.y);
+  return { x: (way.x / size) * HOLDING_DISTANCE, y: (way.y / size) * HOLDING_DISTANCE };
+}
+
+/** The miner's buoy to the screen left of the hub and the visitors' to its right. */
+const BUOYS = { miner: holdingPoint(-1, 0), visitors: holdingPoint(1, 0) };
 const MINER = moored(BUOYS.miner, "left", 22);
 const VISITOR_1 = moored(BUOYS.visitors, "left", 14);
 const VISITOR_2 = moored(BUOYS.visitors, "back", 14);
@@ -160,9 +151,9 @@ const VISITOR_2_MOORED: StoryDock = {
 
 /**
  * Cartwheel's story ships (gameplay/rules.md): the miner, two regular visitors and the
- * blocking pilot. Between scenes the miner and the visitors wait moored at two buoys inside
- * the docked view, facing the hub; each buoy is its group's story destination, outside the
- * hub's exclusion zone and two exclusion zones from the other. Each scene moves its ships along scripted
+ * blocking pilot. Between scenes the miner and the visitors wait moored at two buoys at the
+ * holding distance, on different sides of the hub and out of its docked view, facing it; each buoy
+ * is its group's story destination and has ore rocks round it. Each scene moves its ships along scripted
  * paths, then its line plays. Ships that dock stay docked: the miner at the left berth and the
  * first visitor at the right; the second visitor waits at its buoy until the second docking bay
  * is funded, then docks at the bay's berth.
@@ -192,20 +183,20 @@ export const CARTWHEEL_STORY_SHIPS: {
   scenes: {
     // The blocking pilot cuts across the miner's approach and the miner turns away.
     blocked: {
-      duration: 8,
+      duration: 9.5,
       line: "firstDeposit",
       paths: {
         blocker: [
-          { at: 0, x: -420, y: -60 },
-          { at: 3, x: -80, y: 110 },
-          { at: 5, x: -330, y: 380 },
-          { at: 8, x: -800, y: 800 },
+          { at: 0, x: -580, y: -140 },
+          { at: 4.4, x: -80, y: 110 },
+          { at: 6.4, x: 60, y: 330 },
+          { at: 9.5, x: 500, y: 900 },
         ],
         miner: [
           { at: 0, ...MINER },
-          { at: 2.6, x: -95, y: 95 },
-          { at: 3.4, x: -125, y: 110 },
-          { at: 8, ...MINER },
+          { at: 4, x: -95, y: 95 },
+          { at: 4.8, x: -125, y: 110 },
+          { at: 9.5, ...MINER },
         ],
       },
     },

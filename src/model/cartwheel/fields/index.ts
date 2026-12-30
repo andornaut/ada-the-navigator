@@ -1,7 +1,7 @@
 import { CARTWHEEL_FIELD_LABELS } from "../../../data/capitalBosses.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
-import { oreFieldClear } from "../../flight/index.ts";
+import { holdingFields, oreFieldClear } from "../../flight/index.ts";
 import {
   isOreFieldId,
   type OreField,
@@ -40,14 +40,20 @@ function openField(field: OreField, flight: FlightState, progress: GalaxyProgres
   );
 }
 
-/** The ore fields within `radius` of Ada to draw scenery round, the one Captain Claim holds too. */
+/**
+ * The ore fields within `radius` of Ada to draw scenery round, the one Captain Claim holds too, and
+ * the holding points.
+ */
 export function drawnOreFields(flight: FlightState, radius: number): OreField[] {
-  return worldOreFieldsNear(
-    flightWorldContext(flight),
-    flight.galaxy,
-    radius,
-    flight.player,
-  ).filter((field) => fieldLoads(field, flight));
+  const world = flightWorldContext(flight);
+  return [
+    ...worldOreFieldsNear(world, flight.galaxy, radius, flight.player).filter((field) =>
+      fieldLoads(field, flight),
+    ),
+    ...holdingFields(flight).filter(
+      (field) => worldDistance(world, field, flight.player) <= radius,
+    ),
+  ];
 }
 
 /** The ore field with `id`, a point of interest (gameplay/rules.md "Ore field labels"). */

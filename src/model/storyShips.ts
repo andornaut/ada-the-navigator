@@ -3,9 +3,9 @@ import { hasFiniteFields, isNonnegative, isRecord } from "@andornaut/game-kit/ru
 import { galaxyProjects } from "../data/projects.ts";
 import {
   CARTWHEEL_STORY_SHIPS,
+  STORY_DRAWN_HALF,
   STORY_NOSES,
   STORY_SHIP_CRAFT,
-  STORY_VIEW,
   type StoryPath,
   type StorySceneId,
   type StoryShipId,
@@ -268,7 +268,7 @@ export function stepStoryCraft(progress: StoryProgress, dt: number, flight: Flig
         });
         leaving.age += dt;
         flyOut(dt, leaving, body);
-        if (!shipInView(ada, STORY_VIEW.drawnHalf, body)) {
+        if (!shipInView(ada, STORY_DRAWN_HALF, body)) {
           delete craft[id];
         }
       }
@@ -278,10 +278,10 @@ export function stepStoryCraft(progress: StoryProgress, dt: number, flight: Flig
       continue;
     }
     if (!body) {
-      const rests = (arriving && id !== "blocker") || !shipInView(ada, STORY_VIEW.drawnHalf, place);
+      const rests = (arriving && id !== "blocker") || !shipInView(ada, STORY_DRAWN_HALF, place);
       body = craft[id] = rests
         ? { facing: place.heading, velocity: { x: 0, y: 0 }, x: place.x, y: place.y }
-        : enterFlight(ada, { reach: STORY_VIEW.drawnHalf, speed: CRAFT_FLIGHT.maxSpeed }, place);
+        : enterFlight(ada, { reach: STORY_DRAWN_HALF, speed: CRAFT_FLIGHT.maxSpeed }, place);
     }
     delete body.leaving;
     flyTo(CRAFT_FLIGHT, dt, { at: place, facing: place.heading, velocity: place.velocity }, body);
@@ -297,7 +297,7 @@ export function storyCraftAt(flight: FlightState, id: StoryShipId): FlyingShip |
   }
   const { facing, velocity } = body;
   const at = worldPoint(flightWorldContext(flight), flight.player, add(hub, body));
-  return shipInView(flight.player, STORY_VIEW.drawnHalf, at)
+  return shipInView(flight.player, STORY_DRAWN_HALF, at)
     ? { facing: { ...facing }, velocity: { ...velocity }, x: at.x, y: at.y }
     : undefined;
 }

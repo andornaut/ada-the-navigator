@@ -21,6 +21,7 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import { createEnemy } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { phantomStoodDown } from "../bounty.ts";
+import { holdingField } from "../cartwheel/holding/index.ts";
 import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
 import { layoutZoneRadius } from "../exclusionZones.ts";
 import {
@@ -30,6 +31,7 @@ import {
   worldPrunePackState,
 } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
+import type { OreField } from "../oreFields.ts";
 import {
   phantomFutureFlagshipGeometry,
   phantomRequiredActors,
@@ -268,7 +270,7 @@ export const claimedOreFields = new WeakMap<FlightState, string>();
 /** Whether an ore field keeps its clearance of stations, the hub and jump arrivals, so it loads. */
 export function oreFieldClear(field: Vec, flight: FlightState): boolean {
   const reach = ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2;
-  const hub = flight.objects.find((object) => object.kind === "destination" && object.id === "hub");
+  const hub = cartwheelHub(flight);
   return !(
     worldStationsNear(flightStationContext(flight), ECONOMY, flight.galaxy, reach, field).length ||
     (hub && worldDistance(flightWorldContext(flight), hub, field) < reach) ||
@@ -345,20 +347,32 @@ export function clearLayoutObjects(
   worldPrunePackState(flightWorldContext(flight), flight);
 }
 
-/** Future held buoy sites reserve geometry without adding actors, markers or population. */
-function cartwheelSiteGeometry(flight: FlightState): readonly SpaceObject[] {
+/** The hub, placed or planned, in Cartwheel. */
+function cartwheelHub(flight: FlightState): SpaceObject | undefined {
   if (flight.galaxy !== 2) {
-    return [];
+    return undefined;
   }
-  const hub =
+  return (
     readRequiredRolePlan(flight, CARTWHEEL_STORY_SHIPS.station)?.site ??
     stationPopulationObjects(flight).find(
       (object) => object.kind === "destination" && object.id === CARTWHEEL_STORY_SHIPS.station,
-    );
-  if (!hub) {
-    return [];
-  }
-  return cartwheelRequiredSites(flightWorldContext(flight), hub, ["miner", "visitors"]).map(
-    (site) => ({ ...hub, ...site }),
+    )
   );
+}
+
+const holdingSites = (flight: FlightState, hub: Vec) =>
+  cartwheelRequiredSites(flightWorldContext(flight), hub, ["miner", "visitors"]);
+
+/** Future held buoy sites reserve geometry without adding actors, markers or population. */
+function cartwheelSiteGeometry(flight: FlightState): readonly SpaceObject[] {
+  const hub = cartwheelHub(flight);
+  return hub ? holdingSites(flight, hub).map((site) => ({ ...hub, ...site })) : [];
+}
+
+/** The ore rocks round Cartwheel's two holding points, once the hub has its site. */
+export function holdingFields(flight: FlightState): readonly OreField[] {
+  const hub = cartwheelHub(flight);
+  return hub
+    ? holdingSites(flight, hub).map((site) => holdingField(flight.layoutSeed ?? flight.seed, site))
+    : [];
 }

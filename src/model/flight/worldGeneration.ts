@@ -109,6 +109,7 @@ import {
   clearOfExclusionZones,
   encounterRandom,
   flightSpawnRules,
+  holdingFields,
   initializingRequiredChapter,
   oreFieldClear,
   placeStation,
@@ -209,6 +210,7 @@ export function generateChunks(content: GameContent, point: Vec, flight: FlightS
     }
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
+    placeHoldingRocks(content, grid, cell, existing, flight);
   }
   return existing;
 }
@@ -276,6 +278,9 @@ export function flightSpawnExclusions(
       const reach = layoutZoneRadius(content, object);
       return reach === null ? [] : disc(object.kind, ["rock", "moving", "enemy"], object, reach);
     }),
+    ...holdingFields(flight).flatMap((field) =>
+      disc("holding", ["rock", "moving"], field, ORE_FIELD_CLEAR_RADIUS),
+    ),
     ...required.sites.flatMap((site) => {
       const reach = layoutZoneRadius(content, site);
       return reach === null ? [] : disc("required", ["rock", "moving", "enemy"], site, reach);
@@ -839,6 +844,25 @@ function placeOreFields(
   }
 }
 
+/**
+ * The ore rocks round the holding points whose centres fall in a chunk. They are persistent, so
+ * one that is destroyed stays gone for the flight.
+ */
+function placeHoldingRocks(
+  content: GameContent,
+  grid: WorldGrid,
+  cell: Vec,
+  existing: Set<string>,
+  flight: FlightState,
+): void {
+  for (const field of holdingFields(flight)) {
+    const owner = worldCellAt(grid, field);
+    if (owner.x === cell.x && owner.y === cell.y) {
+      placeFieldRocks(content, field, { persistent: true }, existing, flight);
+    }
+  }
+}
+
 export function placeOreField(
   content: GameContent,
   field: OreField,
@@ -848,11 +872,31 @@ export function placeOreField(
   if (!oreFieldClear(field, flight)) {
     return;
   }
+  placeFieldRocks(content, field, {}, existing, flight);
+  // Each time the field loads, an unseeded draw gives it a platform; the mining patrol's field
+  // and Captain Claim's never roll one.
+  if (
+    flight.cartwheelMiningPatrol?.plan.fieldId === field.id ||
+    platformFreeFields.get(flight)?.has(field.id)
+  ) {
+    return;
+  }
+  rollSiteGuard(content, existing, flight, field.id, field, field.platformSite);
+}
+
+function placeFieldRocks(
+  content: GameContent,
+  field: OreField,
+  extra: Pick<SpaceObject, "persistent">,
+  existing: Set<string>,
+  flight: FlightState,
+): void {
   const hp = byPosition(ASTEROID_FIELDS, flight.galaxy).hp;
   field.rocks.forEach((rock, index) => {
     const shape = ASTEROID_SHAPES.get(rock.asteroid)!;
     const object: SpaceObject = {
       ...rock,
+      ...extra,
       crystals: ASTEROID_ART.crystals.selection.oreField,
       hp: hp[shape.size],
       id: `${field.id}:${index}`,
@@ -876,15 +920,6 @@ export function placeOreField(
       existing.add(object.id);
     }
   });
-  // Each time the field loads, an unseeded draw gives it a platform; the mining patrol's field
-  // and Captain Claim's never roll one.
-  if (
-    flight.cartwheelMiningPatrol?.plan.fieldId === field.id ||
-    platformFreeFields.get(flight)?.has(field.id)
-  ) {
-    return;
-  }
-  rollSiteGuard(content, existing, flight, field.id, field, field.platformSite);
 }
 
 /** The id of the platform guarding site `siteId`. */

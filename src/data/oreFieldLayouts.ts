@@ -38,6 +38,29 @@ const shapes = new Map(
     .map((shape) => [shape.id, shape]),
 );
 
+const readRock = (value: unknown): OreFieldRock => {
+  const rock = asRecord(value);
+  const asteroid = String(rock?.id);
+  const shape = shapes.get(asteroid);
+  const position = rock?.position;
+  if (
+    !shape ||
+    !Array.isArray(position) ||
+    position.length !== 2 ||
+    !position.every(isFiniteNumber) ||
+    !Number.isSafeInteger(rock!.frame) ||
+    (rock!.frame as number) < 0 ||
+    (rock!.frame as number) >= shape.frames.length
+  ) {
+    throw new Error(`ore-field.json: rock ${String(rock?.id)} does not read`);
+  }
+  return {
+    asteroid,
+    frame: rock!.frame as number,
+    position: { x: position[0] as number, y: position[1] as number },
+  };
+};
+
 /** Art's version 2 families, each with a complete set of supported count realizations. */
 export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
   const root = asRecord(value);
@@ -87,27 +110,7 @@ export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
       ) {
         throw new Error("ore-field.json: a layout's rocks do not match its count");
       }
-      const decoded = rocks.map((rock): OreFieldRock => {
-        const asteroid = String(rock?.id);
-        const shape = shapes.get(asteroid);
-        const position = rock?.position;
-        if (
-          !shape ||
-          !Array.isArray(position) ||
-          position.length !== 2 ||
-          !position.every(isFiniteNumber) ||
-          !Number.isSafeInteger(rock!.frame) ||
-          (rock!.frame as number) < 0 ||
-          (rock!.frame as number) >= shape.frames.length
-        ) {
-          throw new Error(`ore-field.json: rock ${String(rock?.id)} does not read`);
-        }
-        return {
-          asteroid,
-          frame: rock!.frame as number,
-          position: { x: position[0] as number, y: position[1] as number },
-        };
-      });
+      const decoded = rocks.map(readRock);
       for (const [index, rock] of decoded.entries()) {
         const footprint = shapes.get(rock.asteroid)!.footprintRadius;
         if (
@@ -134,6 +137,27 @@ export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
   }
   return { count, gap, radius, variants };
 }
+
+/**
+ * Art's ore rocks of a holding point (art/cartwheel-props.md "Holding points"), one layout for each
+ * count, with the way to the hub toward -X.
+ */
+export function readHoldingLayouts(value: unknown): readonly (readonly OreFieldRock[])[] {
+  const holding = asRecord(asRecord(value)?.holding);
+  const { count, layouts } = holding ?? {};
+  if (!isFinitePair(count) || !Array.isArray(layouts) || layouts.length === 0) {
+    throw new Error("ore-field.json: its holding points do not read");
+  }
+  return layouts.map((entry: unknown, index) => {
+    const rocks = asRecord(entry)?.rocks;
+    if (!Array.isArray(rocks) || rocks.length !== count[0] + index || rocks.length > count[1]) {
+      throw new Error("ore-field.json: a holding point's rocks do not match its count");
+    }
+    return rocks.map(readRock);
+  });
+}
+
+export const HOLDING_LAYOUTS = readHoldingLayouts(ORE_FIELD);
 
 /** A range from its least to its greatest value. */
 type Span = readonly [number, number];

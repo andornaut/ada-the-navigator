@@ -1,6 +1,7 @@
 import { ANDROMEDA_PLACES } from "./andromeda.ts";
 import { NEEDLE_PLACES } from "./needle.ts";
 import { PHANTOM_DESTINATIONS } from "./phantom.ts";
+import { CARTWHEEL_STORY_SHIPS, HOLDING_DISTANCE } from "./storyShips.ts";
 import type { GalaxyNumber } from "./types.ts";
 import { CHARTING_RADIUS } from "./world.ts";
 
@@ -23,6 +24,7 @@ export const FIRST_STORY_DISTANCE = { least: 3000, most: CHARTING_RADIUS } as co
 /**
  * A drawn first story place keeps this far from every hostile station site, so none of its
  * formation sees Ada there: the defenders' distance from the station, their patrol reach and
- * their sight, then Ada's farthest point while she meets a ship moored at the hub.
+ * their sight, then Ada's talk range. Cartwheel's hub adds the distance to its holding points.
  */
-export const HOSTILE_STATION_CLEARANCE = 2250;
+export const hostileStationClearance = (galaxy: GalaxyNumber): number =>
+  2250 + (galaxy === CARTWHEEL_STORY_SHIPS.galaxy ? HOLDING_DISTANCE : 0);

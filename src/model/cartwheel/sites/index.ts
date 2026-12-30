@@ -4,7 +4,7 @@ import { type WorldContext, wrapPoint } from "../../world/index.ts";
 
 type CartwheelRequiredSiteId = keyof typeof CARTWHEEL_STORY_SHIPS.destinations;
 
-interface CartwheelRequiredSite extends Readonly<Vec> {
+export interface CartwheelRequiredSite extends Readonly<Vec> {
   readonly id: CartwheelRequiredSiteId;
   readonly role: CartwheelRequiredSiteId;
 }

@@ -154,7 +154,7 @@ export {
   sunflowerBossCache,
 } from "./encounterPlacement.ts";
 export { bounceShips, OFFSCREEN_STEP_SECONDS, questGuardPlacementContext } from "./flightShared.ts";
-export { noteGalaxyCleared, oreFieldClear } from "./placement.ts";
+export { holdingFields, noteGalaxyCleared, oreFieldClear } from "./placement.ts";
 export {
   activateRequiredRolePlan,
   activateRequiredRoute,
@@ -190,7 +190,12 @@ export { enterFlight, leavingFormation, openingEscorts } from "./bossEscorts.ts"
 export { bountySpotClear, placeBounty, releaseBounty } from "./bounty.ts";
 export { destinationClear, LATER_START_DISTANCE, storyPlacement } from "./destinationPlacement.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
-export { besideHostileStation, drawFirstStorySite, type LayoutFits } from "./firstStoryPlace.ts";
+export {
+  besideHostileStation,
+  drawFirstStorySite,
+  holdingPointsClear,
+  type LayoutFits,
+} from "./firstStoryPlace.ts";
 export {
   arrivalGraceActive,
   beginArrivalGrace,

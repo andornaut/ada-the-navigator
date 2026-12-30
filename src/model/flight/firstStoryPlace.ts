@@ -3,11 +3,12 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import {
   FIRST_STORY_DISTANCE,
   FIRST_STORY_PLACES,
-  HOSTILE_STATION_CLEARANCE,
+  hostileStationClearance,
 } from "../../data/firstStoryPlace.ts";
-import { CURRENTS } from "../../data/galaxyFeatures.ts";
+import { CURRENTS, ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { STORY_PLACES } from "../../data/storyPlaces.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
+import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
 import {
   type Current,
   pointOnCurrent,
@@ -35,20 +36,27 @@ const inRange = (flight: FlightState, point: Vec): boolean => {
 /** Whether a hostile station's seeded site is near enough for its formation to attack Ada there. */
 export function besideHostileStation(flight: FlightState, point: Vec): boolean {
   const world = flightWorldContext(flight);
-  const side = 2 * HOSTILE_STATION_CLEARANCE;
+  const clearance = hostileStationClearance(flight.galaxy);
+  const side = 2 * clearance;
   return hostileStationSites(
     { ...world, galaxy: flight.galaxy, geographySeed: flight.seed },
     {
       height: side,
       width: side,
-      x: point.x - HOSTILE_STATION_CLEARANCE,
-      y: point.y - HOSTILE_STATION_CLEARANCE,
+      x: point.x - clearance,
+      y: point.y - clearance,
     },
-  ).some((site) => worldDistance(world, site, point) < HOSTILE_STATION_CLEARANCE);
+  ).some((site) => worldDistance(world, site, point) < clearance);
 }
 
 /** Whether what a chapter lays out from its drawn first story place fits with it at a point. */
 export type LayoutFits = (point: Vec) => boolean;
+
+/** Whether both of the hub's holding points and their rocks are clear of stations and landmarks. */
+export const holdingPointsClear = (content: GameContent, flight: FlightState, hub: Vec): boolean =>
+  cartwheelRequiredSites(flightWorldContext(flight), hub, ["miner", "visitors"]).every((site) =>
+    destinationClear(content, flight, site, ORE_FIELDS.diameter / 2),
+  );
 
 /** Whether the drawn first story place may stand at `point` (gameplay/rules.md). */
 export function firstStorySiteClear(

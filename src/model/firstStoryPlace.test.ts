@@ -5,7 +5,7 @@ import { ENEMY_NAVIGATION } from "../data/enemyCatalog.ts";
 import {
   FIRST_STORY_DISTANCE,
   FIRST_STORY_PLACES,
-  HOSTILE_STATION_CLEARANCE,
+  hostileStationClearance,
 } from "../data/firstStoryPlace.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
@@ -207,12 +207,12 @@ describe("Cartwheel's hub and the hostile stations", () => {
     const berths = Object.values(CARTWHEEL_STORY_SHIPS.destinations).map((at) =>
       Math.hypot(at.x, at.y),
     );
-    expect(HOSTILE_STATION_CLEARANCE).toBeGreaterThanOrEqual(
+    expect(hostileStationClearance(2)).toBeGreaterThanOrEqual(
       Math.hypot(x, y) + patrol + enemyPerception(2) + Math.max(...berths) + TALK_RANGE,
     );
   });
 
-  // Seeds whose first clear position is 201 to 1545 from a station's site.
+  // Seeds whose first drawn position is near a station's site.
   it.each([291, 1841])("stand apart on seed %i", (seed) => {
     const model = launch(2, seed);
     const at = place(model);
@@ -224,7 +224,7 @@ describe("Cartwheel's hub and the hostile stations", () => {
       { height: 2 * reach, width: 2 * reach, x: at.x - reach, y: at.y - reach },
     );
     for (const site of sites) {
-      expect(worldDistance(world, site, at)).toBeGreaterThanOrEqual(HOSTILE_STATION_CLEARANCE);
+      expect(worldDistance(world, site, at)).toBeGreaterThanOrEqual(hostileStationClearance(2));
     }
   });
 });

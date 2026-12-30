@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
 import { PROJECTS } from "../data/projects.ts";
-import { SCREEN } from "../data/screen.ts";
+import { WIDEST_VIEW } from "../data/screen.ts";
 import {
   CARTWHEEL_STORY_SHIPS,
+  HOLDING_DISTANCE,
   MOORING_BUOY,
+  STORY_DRAWN_HALF,
   STORY_NOSES,
   STORY_SHIP_CRAFT,
-  STORY_VIEW,
 } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
@@ -25,6 +25,7 @@ import {
   storyShips,
 } from "./storyShips.ts";
 import type { FlightState } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 // No bay and no nose data: each pivot on its dock point.
@@ -79,12 +80,12 @@ describe("Cartwheel story ships", () => {
       return gap(ship(ships, "miner")!, ship(ships, "blocker")!);
     });
     expect(Math.min(...closest)).toBeLessThan(80);
-    const middle = storyShips(hub, { stage: 2 }, UNDOCKED, scene, scene.at + 3);
+    const middle = storyShips(hub, { stage: 2 }, UNDOCKED, scene, scene.at + 4.4);
     expect(ship(middle, "miner")!.thrust).toBe(true);
     expect(ship(middle, "blocker")!.thrust).toBe(true);
     expect(ship(middle, "visitor-1")!.thrust).toBe(false);
     const nearest = Math.min(
-      ...Array.from({ length: 81 }, (_, index) =>
+      ...Array.from({ length: 96 }, (_, index) =>
         gap(
           ship(storyShips(hub, { stage: 2 }, UNDOCKED, scene, scene.at + index / 10), "miner")!,
           hub,
@@ -170,6 +171,54 @@ describe("Cartwheel story ships", () => {
     expect(Object.keys(flight.storyCraft!)).toHaveLength(3);
     expect(storyCraftHome(progress, flight)).toBe(true);
   });
+
+  it.each(["blocked", "docking"] as const)(
+    "continue a saved %s scene from wherever its ships were",
+    (id) => {
+      const progress = {
+        donated: {},
+        resolved: false,
+        revealed: [],
+        stage: id === "blocked" ? 2 : 5,
+      };
+      const body = (x: number, y: number) => ({
+        facing: { x: 1, y: 0 },
+        velocity: { x: 0, y: 0 },
+        x,
+        y,
+      });
+      const flight = {
+        galaxy: 2,
+        objects: [{ hp: 1, id: "hub", kind: "destination", radius: 40, ...hub }],
+        player: { ...hub },
+        storyCraft: {
+          miner: body(-140, 147),
+          "visitor-1": body(111, -129),
+          "visitor-2": body(104, -181),
+        },
+        storyScene: { at: 8, id, lineDue: true },
+        time: 10,
+        velocity: { x: 0, y: 0 },
+      } as unknown as FlightState;
+      const trace = friendlyTrace(flightWorldContext(flight));
+      for (let frame = 0; frame < 20 * 60; frame++) {
+        flight.time += 1 / 60;
+        stepStoryCraft(progress, 1 / 60, flight);
+        trace.note(
+          1 / 60,
+          flight.player,
+          new Map(
+            Object.entries(flight.storyCraft!).map(([name, craft]) => [
+              name,
+              { ...craft, x: hub.x + craft.x, y: hub.y + craft.y },
+            ]),
+          ),
+        );
+      }
+      expect(trace.faults).toEqual([]);
+      expect(storyCraftHome(progress, flight)).toBe(true);
+    },
+  );
 
   it("docks the regulars facing their berths with the required nose clearance", () => {
     const { docked } = CARTWHEEL_STORY_SHIPS;
@@ -269,41 +318,32 @@ describe("Cartwheel story ships", () => {
     expect(docked.bay["visitor-2"].moored).toBeUndefined();
   });
 
-  it("moor inside the view centred on the docked hub, clear of the hub and each other", () => {
+  it("moor at the holding distance on different sides, out of the docked hub's widest view", () => {
     const { buoys, destinations, hold } = CARTWHEEL_STORY_SHIPS;
-    const assets = new Map(manifest.assets.map((asset) => [asset.id, asset]));
-    const drawn = (point: Vec, width: number, height: number) => {
-      // A hub-relative world offset draws at (x - y, (x + y) / 2) from the view's centre.
-      expect(Math.abs(point.x - point.y) + width / 2).toBeLessThanOrEqual(
-        SCREEN.width / 2 - STORY_VIEW.margin,
-      );
-      expect(Math.abs(point.x + point.y) / 2 + height / 2).toBeLessThanOrEqual(
-        SCREEN.height / 2 - STORY_VIEW.margin,
-      );
-      expect(Math.hypot(point.x, point.y)).toBeGreaterThan(CONTENT.tuning.exclusionRadius);
-    };
-    for (const [id, point] of Object.entries(hold)) {
-      const frame = assets.get(`craft-${STORY_SHIP_CRAFT[id as keyof typeof hold]}-0`)!;
-      drawn(point, frame.displayWidth!, frame.displayHeight!);
-    }
-    const buoy = assets.get("mooring-buoy-a")!;
-    for (const point of Object.values(buoys)) {
-      drawn(point, buoy.displayWidth!, buoy.displayHeight!);
-    }
     expect(destinations).toEqual(buoys);
-    expect(gap(destinations.miner, destinations.visitors)).toBeGreaterThanOrEqual(
-      CONTENT.tuning.exclusionRadius * 2,
-    );
+    for (const point of Object.values(buoys)) {
+      expect(gap(point, { x: 0, y: 0 })).toBeCloseTo(HOLDING_DISTANCE, 9);
+    }
+    // They lie across the hub from each other.
+    expect(gap(buoys.miner, buoys.visitors)).toBeGreaterThan(HOLDING_DISTANCE);
+    for (const point of [...Object.values(buoys), ...Object.values(hold)]) {
+      expect(onScreen(WIDEST_VIEW, { x: 0, y: 0 }, { ...point, radius: STORY_DRAWN_HALF })).toBe(
+        false,
+      );
+    }
+    // Each ship waits in the open middle of its rocks.
+    expect(gap(hold.miner, buoys.miner)).toBeLessThan(100);
+    expect(gap(hold["visitor-1"], buoys.visitors)).toBeLessThan(100);
+    expect(gap(hold["visitor-2"], buoys.visitors)).toBeLessThan(100);
     // The visitors' frames do not overlap on screen.
+    const width = manifest.assets.find(({ id }) => id === "craft-visitor1-0")!.displayWidth!;
     const [a, b] = [hold["visitor-1"], hold["visitor-2"]];
-    expect(Math.hypot(a.x - a.y - (b.x - b.y), (a.x + a.y - b.x - b.y) / 2)).toBeGreaterThan(
-      assets.get("craft-visitor1-0")!.displayWidth!,
-    );
+    expect(Math.hypot(a.x - a.y - (b.x - b.y), (a.x + a.y - b.x - b.y) / 2)).toBeGreaterThan(width);
   });
 
   it("use Art's craft sizes, buoy moorings and 16 headings per story craft", () => {
     const craft = manifest.assets.filter((asset) => asset.craft && STORY_CRAFT.test(asset.id));
-    expect(Math.max(...craft.map((asset) => asset.displayWidth! / 2))).toBe(STORY_VIEW.drawnHalf);
+    expect(Math.max(...craft.map((asset) => asset.displayWidth! / 2))).toBe(STORY_DRAWN_HALF);
     for (const name of Object.values(STORY_SHIP_CRAFT)) {
       expect(craft.filter((asset) => asset.craft === name)).toHaveLength(16);
     }

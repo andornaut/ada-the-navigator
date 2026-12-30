@@ -6,6 +6,7 @@ import {
   createUnpopulatedFlight,
   drawFirstStorySite,
   ensureRememberedDestination,
+  holdingPointsClear,
   type LayoutFits,
   type Loadout,
   noteGalaxyCleared,
@@ -123,6 +124,10 @@ function launchOnce(inputs: LaunchInputs, progress: GalaxyProgress): FlightState
 /** What a chapter lays out from its drawn first story place, which must fit with it. */
 const layoutFits: Readonly<Partial<Record<GalaxyNumber, (context: ChapterContext) => LayoutFits>>> =
   {
+    2:
+      ({ content, flight }) =>
+      (hub) =>
+        holdingPointsClear(content, flight, hub),
     4:
       ({ content, flight }) =>
       (loom) =>
