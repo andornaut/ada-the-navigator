@@ -110,7 +110,7 @@ export interface EconomyCatalog {
    * a found duplicate one, and a world pickup a third of one. Eligible
    * destroyed small craft roll at `dropChance`, and non-crystal asteroids at their size's
    * `rockDropChance`. Ada must own a weapon other than Laser. The pack's weapon is selected among
-   * eligible owned weapons on collection, each weighted by 1 / `packPrice`, including an upgrade
+   * eligible owned weapons on collection, each weighted by `pack` / `packPrice`, including an upgrade
    * pickup that falls back to ammo.
    */
   ammo: {

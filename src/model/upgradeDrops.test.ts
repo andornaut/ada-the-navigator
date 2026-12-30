@@ -229,11 +229,11 @@ describe("upgrade drop selection", () => {
     }
     // The shares of gameplay/economy.md "Ammunition".
     for (const [weapon, share] of [
-      ["multiLaser", 0.27],
-      ["rapidMissile", 0.27],
-      ["heavyMissile", 0.135],
-      ["scattershot", 0.135],
-      ["phaser", 0.19],
+      ["multiLaser", 0.35],
+      ["rapidMissile", 0.35],
+      ["heavyMissile", 0.0875],
+      ["scattershot", 0.0875],
+      ["phaser", 0.125],
     ] as const) {
       expect(Math.abs((counts.get(weapon) ?? 0) / draws - share)).toBeLessThan(0.008);
     }
@@ -301,12 +301,12 @@ describe("ammo pack drops", () => {
       chooseAmmoPack(ECONOMY, owned, randomStream(3, `p:${index}`));
     expect(pick([], 0)).toBeNull();
     expect(pick(["laser"], 0)).toBeNull();
-    // At 25 and 35 Stardust a pack, Rapid Missile to Phaser is 7 to 5.
+    // 90 missiles for 25 Stardust to 45 Phaser shots for 35 is 14 to 5.
     const draws = 17000;
     const rapid = Array.from({ length: draws }, (_, index) =>
       pick(["phaser", "rapidMissile"], index),
     ).filter((weapon) => weapon === "rapidMissile").length;
-    expect(rapid / draws).toBeCloseTo(7 / 12, 2);
+    expect(rapid / draws).toBeCloseTo(14 / 19, 2);
   });
 
   it("drops packs for an owned weapon the galaxy does not unlock, which its shop still does not sell", () => {

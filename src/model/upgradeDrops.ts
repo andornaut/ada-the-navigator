@@ -93,7 +93,9 @@ export function chooseAmmoPack(
   return weapons.length
     ? weighted(
         next,
-        weapons.map((weapon) => [weapon, 1 / catalog.ammo.packPrice[weapon]] as const),
+        weapons.map(
+          (weapon) => [weapon, catalog.ammo.pack[weapon] / catalog.ammo.packPrice[weapon]] as const,
+        ),
       )
     : null;
 }
