@@ -836,6 +836,12 @@ export function createInteractionCard(
           leaves: state.forwardLabel === "done",
           route: state.routeForward,
         };
+      } else if (state.callAction) {
+        const { id, label } = state.callAction;
+        navigation.next = {
+          ...page(label, () => state.choose(id, () => options.choose(id))),
+          route: state.routeForward,
+        };
       } else {
         for (const choice of state.choices) {
           add(

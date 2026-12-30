@@ -805,6 +805,7 @@ describe("shared Earth and space dialogue presentation", () => {
     interaction.back();
     expect(page()).toBe(0);
     // Skip stops at the last page, which Ada leaves by its action.
+    const next = button("Next");
     skip.click();
     expect(page()).toBe(lines.length - 1);
     expect(options.turnCallPage).toHaveBeenLastCalledWith(lines.length - 1);
@@ -812,6 +813,8 @@ describe("shared Earth and space dialogue presentation", () => {
     expect(button("Next")).toBeUndefined();
     expect(button("Previous")).toBeDefined();
     expect(options.choose).not.toHaveBeenCalled();
+    // The action takes Next's place in the paging row, with no choice column.
+    expect(button("Take the holodisk")).toBe(next);
     button("Take the holodisk")!.click();
     expect(options.choose).toHaveBeenCalledExactlyOnceWith("continue");
     expect(options.close).not.toHaveBeenCalled();

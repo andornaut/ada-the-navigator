@@ -421,7 +421,12 @@ export class InteractionConversation {
   }
 
   get atChoice(): boolean {
-    return this.choices.length > 0 && this.linearContinuation === undefined;
+    return this.choices.length > 0 && this.linearContinuation === undefined && !this.isCall;
+  }
+
+  /** The named action of a story call's last page: its only way on, so it takes Next's place. */
+  get callAction() {
+    return this.isCall && !this.linearContinuation ? this.choices[0] : undefined;
   }
 
   get linearContinuation(): "continue" | undefined {
