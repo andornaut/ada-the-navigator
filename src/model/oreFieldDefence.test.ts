@@ -60,7 +60,7 @@ function defended(wanted: (defence: OreFieldDefence) => boolean) {
 }
 
 describe("ore field defence", () => {
-  it("draws a group for a quarter of the fields and a frigate for one in twenty", () => {
+  it("draws a group for one field in five and a frigate for one in twenty", () => {
     const { flight } = launch(1);
     const fields = fieldsOf(flight, 20000);
     const counts: Record<string, number> = {};
@@ -83,8 +83,8 @@ describe("ore field defence", () => {
     ]);
     expect(counts.frigate! / drawn).toBeGreaterThan(0.035);
     expect(counts.frigate! / drawn).toBeLessThan(0.065);
-    expect((counts.fighter! + counts.interceptor! + counts.swarm!) / drawn).toBeGreaterThan(0.22);
-    expect((counts.fighter! + counts.interceptor! + counts.swarm!) / drawn).toBeLessThan(0.28);
+    expect((counts.fighter! + counts.interceptor! + counts.swarm!) / drawn).toBeGreaterThan(0.17);
+    expect((counts.fighter! + counts.interceptor! + counts.swarm!) / drawn).toBeLessThan(0.23);
     expect(counts.fighter).toBeGreaterThan(counts.swarm!);
     expect(counts.swarm).toBeGreaterThan(counts.interceptor!);
   });

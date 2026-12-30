@@ -1320,9 +1320,9 @@ the field loads in that flight.
 
 | Share of ore fields | Defence                                                                                        |
 | ------------------: | ---------------------------------------------------------------------------------------------- |
-|                 25% | One group of `swarm`, `fighter` or `interceptor`, by the roster weights and group ranges above |
+|                 20% | One group of `swarm`, `fighter` or `interceptor`, by the roster weights and group ranges above |
 |                  5% | One `frigate` with its fighter escorts ([Escort counts](#escort-counts))                       |
-|                 70% | None                                                                                           |
+|                 75% | None                                                                                           |
 
 - **Placement:** the defenders wait around the field's edge, clear of its rocks
   and of its platform's place. They are placed as the field loads, at least two
