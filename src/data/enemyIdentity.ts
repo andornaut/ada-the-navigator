@@ -12,7 +12,7 @@ const BOSS_HULL_HP = {
   2: 110,
   3: 120,
   4: 130,
-  5: 140,
+  5: 130,
   6: 160,
 } as const satisfies Record<RoutePosition, number>;
 
