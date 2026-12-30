@@ -9,6 +9,7 @@ import uiThemeCss from "@andornaut/game-kit/runtime/web/ui/dom/uiTheme.css?raw";
 
 import { ACHIEVEMENTS_STYLE } from "./achievements/index.ts";
 import { BOSS_HUD_STYLE } from "./bossHud.ts";
+import { BUTTON_MARK_STYLE } from "./buttonMarks.ts";
 import { COMPLETION_INDICATOR_STYLE } from "./completionIndicator.ts";
 import { CONTROL_HELP_STYLE } from "./controlHelp/index.ts";
 import { CONVERSATION_STYLE } from "./conversation/index.ts";
@@ -25,7 +26,6 @@ import {
   SHIP_CARD_STYLE,
   STATION_STYLE,
 } from "./layout/styles/index.ts";
-import { LEAVE_MARK_STYLE } from "./leaveMark.ts";
 import { LEVEL_PIPS_STYLE } from "./levelPips.ts";
 import { LOADING_STYLE } from "./loading/index.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
@@ -62,7 +62,7 @@ export const UI_STYLESHEET = [
   PAGE_STYLE,
   COMPLETION_INDICATOR_STYLE,
   REPEATABLE_MARK_STYLE,
-  LEAVE_MARK_STYLE,
+  BUTTON_MARK_STYLE,
   LOADING_STYLE,
   CONVERSATION_STYLE,
   CONTROL_HELP_STYLE,

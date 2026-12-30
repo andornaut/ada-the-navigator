@@ -19,6 +19,7 @@ import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createFooterFace, type FooterAction } from "../actionFooter.ts";
 import { ADA_LEGACY_CLICK_MS, adaActions, inCurrentView } from "../actions/index.ts";
+import { HEART_MARK, LEAVE_MARK } from "../buttonMarks.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { mountDetailContent } from "../detailCardFrame.ts";
 import { renderDetailQuantity } from "../detailQuantity.ts";
@@ -47,7 +48,6 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
-import { LEAVE_MARK } from "../leaveMark.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -458,6 +458,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       button.dataset.action = actionId;
     }
     button.classList.toggle(LEAVE_MARK, actionId === "undock");
+    button.classList.toggle(HEART_MARK, actionId === "open-projects");
     bindings.push(action);
     setButtonRole(role, button);
     return action;
@@ -1238,6 +1239,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       const current = id === "talk" ? view === "card" && talkOpen : id === view;
       button.setAttribute("aria-current", current ? "page" : "false");
     }
+    // Pink while a project here is unfunded, except as the current tab (art/controls.md "Project
+    // face").
+    openProjects.classList.toggle(
+      "ada-project-face",
+      view !== "projects" && liveRows("projects").some(({ state }) => state !== "owned"),
+    );
     const parts = views[view];
     placeMenu(parts);
     if (view === "shop" && groups) {
@@ -1381,6 +1388,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       content.push(notice);
     }
     const action = drop ? dropAction : buyAction;
+    buy.classList.toggle(HEART_MARK, "catalog" in pending && pending.catalog === "projects");
     const project = "catalog" in pending && pending.catalog === "projects";
     if (detail.action !== undefined) {
       action.setContent({ kind: "text", label: detail.action });

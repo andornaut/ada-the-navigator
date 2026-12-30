@@ -13,6 +13,7 @@ import { UNLISTED_COLOURS } from "../data/uiColours.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { createFooterFace } from "./actionFooter.ts";
 import { adaActions } from "./actions/index.ts";
+import { LEAVE_MARK } from "./buttonMarks.ts";
 import { showStoryRoute } from "./dialogueChoice.ts";
 import {
   portraitBackground,
@@ -38,7 +39,6 @@ import {
   units,
 } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
-import { LEAVE_MARK } from "./leaveMark.ts";
 import { fitModalTitle } from "./modalTitle.ts";
 
 export const DIALOGUE_PANEL_STYLE = `

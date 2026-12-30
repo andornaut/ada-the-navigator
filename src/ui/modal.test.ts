@@ -153,6 +153,11 @@ describe("modal buttons", () => {
     expect(rule(`${UI_SCOPE} .ada-button.ada-story-route:disabled`)).toContain(
       `background:${BUTTON_FACE.disabled}`,
     );
+    // The Projects tab draws the project sheet the same way.
+    expect(rule(`${UI_SCOPE} .ada-button.ada-project-face`)).toContain("background:#fa90a6");
+    expect(rule(`${UI_SCOPE} .ada-button.ada-project-face${PRESS_CUE}${enabled}`)).toContain(
+      "border-image-source:var(--ui-button-project-pressed)",
+    );
     // Disabled and unavailable: the flat face over the full 48, centred at 24, as the normal.
     expect(rule(`${UI_SCOPE} .ada-button:disabled`)).toContain(padding(2, 2));
     expect(rule(`${UI_SCOPE} .ada-button[aria-disabled="true"]:active`)).toContain(padding(2, 2));

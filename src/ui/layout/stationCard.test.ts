@@ -2,11 +2,15 @@ import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
+import { CONTENT } from "../../data/content.ts";
+import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { CARD_CONTENT, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.ts";
 import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
+import { measure } from "../../testing/textMetrics.ts";
 import { SAFE_MARGIN } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
 import { fitStationFooterGap, STATION_FOOTER, stationCardRect } from "./stationCard.ts";
+import { STORY_CHOICE_QUEST_ICON_SIZE } from "./storyPage.ts";
 
 const VIEWS: readonly {
   readonly available: string;
@@ -53,6 +57,27 @@ describe("station footer", () => {
     expect(fitStationFooterGap({ width: 592 }, buttons)).toMatchObject({ row: 15 });
     expect(fitStationFooterGap({ width: 529 }, buttons)).toMatchObject({ row: 0 });
     expect(fitStationFooterGap({ width: 528 }, buttons)).toBeUndefined();
+  });
+
+  it("keeps the standard gaps for all six buttons with the heart and the door", () => {
+    const { labels } = CONTENT;
+    const mark = STORY_CHOICE_QUEST_ICON_SIZE + SPACING.markGap;
+    const face = (label: string, marks = 0) => ({
+      height: TEXT_BUTTON.height,
+      width: measure(label, TEXT_BUTTON.label.size, "bold") + 2 * TEXT_BUTTON.inset + marks,
+    });
+    const buttons = [
+      face(labels.talk),
+      face(labels.shop),
+      face(labels.jobs),
+      face(labels.projects, mark),
+      face(EXCHANGE_COPY.title),
+      face(labels.undock, mark),
+    ];
+    for (const { insets, name, view } of VIEWS) {
+      const width = stationCardRect(insets, view).width - 2 * CARD_CONTENT.padding;
+      expect(fitStationFooterGap({ width }, buttons), name).toBe("standard");
+    }
   });
 
   it("reserves the divider while four full-height Shop rows fit by tightening their spacing", () => {

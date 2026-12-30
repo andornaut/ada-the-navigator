@@ -20,6 +20,8 @@ export {
 export const BUTTON_FACE = {
   disabled: COLOURS.disabledFace,
   primary: COLOURS.primaryFace,
+  /** The Projects tab while a project is unfunded (art/controls.md "Project face"). */
+  project: COLOURS.projectFace,
   secondary: COLOURS.secondaryFace,
   /** A route choice's story face (art/controls.md "Story face"). */
   story: TASK_COLORS.story,

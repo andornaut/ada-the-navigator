@@ -34,6 +34,7 @@ export type ButtonTag = "disabled" | "normal" | "pressed";
 export const BUTTON_SHEETS = [
   "ui-button",
   "ui-button-primary",
+  "ui-button-project",
   "ui-button-story",
   "ui-button-tile",
 ] as const;

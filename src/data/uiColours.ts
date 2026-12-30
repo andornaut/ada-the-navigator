@@ -91,6 +91,8 @@ export const COLOURS = {
   primaryLip: "#8a7148",
   /** The primary action's top highlight. */
   primaryRim: "#d2b886",
+  /** The Projects tab while a project is unfunded. */
+  projectFace: "#fa90a6",
   /** The one red for block and danger: the refusal cue and glyph, the low shield, threat marks,
    * the hit flash, the enemy hull bar and Needle's too-fast gate. */
   refusalRed: "#e4574e",

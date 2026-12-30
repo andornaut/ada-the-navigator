@@ -38,6 +38,7 @@ import {
   createAdaActionRoot,
 } from "../actions/index.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
+import { HEART_MARK, LEAVE_MARK } from "../buttonMarks.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { mountDetailContent } from "../detailCardFrame.ts";
 import { renderDetailQuantity } from "../detailQuantity.ts";
@@ -54,7 +55,6 @@ import { CONFIRM_ITEM, PROJECT_FRIEND } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
-import { LEAVE_MARK } from "../leaveMark.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -1013,6 +1013,7 @@ function constructedStation(
     CONFIRM_ITEM,
     CONTENT,
     EXCHANGE_COPY,
+    HEART_MARK,
     HTMLElement: Node,
     LEAVE_MARK,
     PROJECT_FRIEND,
@@ -2528,6 +2529,24 @@ it("opens a funded project's details with its friend's thanks and Back alone", (
   f.activate(f.action("confirm-cancel"));
   expect(f.doc.activeElement).toBe(row);
   expect(f.request).not.toHaveBeenCalled();
+});
+
+it("leads Projects and Donate with a heart, the tab pink only while a project is unfunded", () => {
+  const f = constructedStation("", false, false, undefined, true);
+  const tab = f.action("open-projects");
+  const pink = () => tab.classList.contains("ada-project-face");
+  f.station.setOpen(true);
+  expect([tab.classList.contains(HEART_MARK), pink()]).toEqual([true, true]);
+  f.activate(tab);
+  expect([tab.classList.contains(HEART_MARK), pink()]).toEqual([true, false]);
+  f.activate(f.parent.querySelector('[data-item="project:orchard"]')!);
+  expect(f.action("confirm-buy").classList.contains(HEART_MARK)).toBe(true);
+  f.activate(f.action("confirm-cancel"));
+  f.project.funded = true;
+  f.activate(f.action("open-shop"));
+  expect(pink()).toBe(false);
+  f.activate(f.parent.querySelector('[data-item="item-0"]')!);
+  expect(f.action("confirm-buy").classList.contains(HEART_MARK)).toBe(false);
 });
 
 it("keeps Donate disabled one Stardust below the full required amount", () => {
