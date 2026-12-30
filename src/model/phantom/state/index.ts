@@ -15,6 +15,8 @@ export interface PhantomProgress {
   flagshipKnown: boolean;
   aftermathComplete?: true;
   surrenderAftermathDue?: true;
+  /** The waves are gone, so a later approach starts at the flagship until it surrenders. */
+  wavesGone?: true;
 }
 const PHANTOM_CHATTER = ["flagshipHardpoint", "flagshipDisabled"] as const;
 type PhantomChatter = (typeof PHANTOM_CHATTER)[number];
@@ -71,6 +73,7 @@ export function validPhantomProgress(value: unknown): value is PhantomProgress {
       (state.surrenderAftermathDue === true &&
         state.aftermathComplete === undefined &&
         state.flagshipKnown)) &&
+    (state.wavesGone === undefined || (state.wavesGone === true && state.flagshipKnown)) &&
     (state.aftermathComplete === undefined ||
       (state.aftermathComplete === true &&
         state.flagshipKnown &&

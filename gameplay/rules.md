@@ -1477,8 +1477,16 @@ space story runs in three acts:
 | 100 Stardust | Surrender reward, awarded once with the last holodisk          | Act 3 flagship     |
 
 If the shield fails during the fleet battle or the flagship fight, the emergency
-jump works as usual: broken blockades and freed settlements stay, and the battle
-restarts in full on the next approach. Marlo and Pip always help.
+jump works as usual, and broken blockades and freed settlements stay. How far Ada got decides
+where the next approach starts, also after she leaves the galaxy in any other way:
+
+| Ada got to          | The next approach starts with                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Any of the waves    | The first wave                                                                                                                |
+| The third wave gone | The flagship, at full hull with all its escorts. Her allies fly in, then it attacks. No wave comes again, and none pays again |
+
+The save keeps that the waves are gone until the flagship surrenders. A galaxy reset or Restart clears it.
+Marlo and Pip always help.
 Optional allies are never required; the battle is tuned to be winnable without them. Objectives are in
 [the player copy](player-copy.md#chapter-six-the-garden-party).
 

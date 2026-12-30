@@ -192,6 +192,37 @@ describe("Phantom full route", () => {
     hitEnemy(model, flagship, 1);
     expect(flagship.hp).toBe(definition.hp - 1);
     expect(flagship.enemy!.hardpoints.map(({ hp }) => hp)).toEqual(mounts);
+    // Leaving starts the next approach at the flagship, its hull and escorts whole.
+    expect(model.state.progress[6].phantom!.wavesGone).toBe(true);
+    let retry = reload(model);
+    retry.state.flight!.dangerFor = 0;
+    retry.returnHome();
+    readStory(retry);
+    retry.startGalaxy(6);
+    retry = reload(retry);
+    expect(retry.state.flight!.phantom).toMatchObject({
+      phase: "approach",
+      wave: PHANTOM_TUNING.waves,
+    });
+    const paid = retry.state.economy.stardust;
+    placePlayer(retry, retry.state.flight!.phantom!.waypoint);
+    clearPhantomTraffic(retry.state.flight!);
+    retry.step(0.01, idle);
+    expect(retry.state.flight!.phantom!.allies.length).toBeGreaterThan(0);
+    expect(represented(retry, PHANTOM_FLAGSHIP)).toBeUndefined();
+    for (let time = 0; time < PHANTOM_TUNING.arrivalSeconds + 0.2; time += 0.1) {
+      retry.step(0.1, idle);
+    }
+    expect(retry.state.dialogue).toBeNull();
+    expect(retry.state.flight!.phantom!.phase).toBe("flagship");
+    const again = represented(retry, PHANTOM_FLAGSHIP)!;
+    expect(again.hp).toBe(definition.hp);
+    expect(again.enemy!.wavesReleased ?? 0).toBe(0);
+    const escorts = (game: GameModel) =>
+      game.state.flight!.objects.filter(({ enemy }) => enemy?.escortOf === PHANTOM_FLAGSHIP);
+    expect(escorts(retry).length).toBeGreaterThan(0);
+    expect(retry.state.economy.stardust).toBe(paid);
+
     const before = model.state.economy.stardust;
     const defeats = model.state.achievements.defeats!;
     const legacy = reload(model);
@@ -303,6 +334,7 @@ describe("Phantom full route", () => {
     model = reload(model);
     expect(model.state.dialogue).toMatchObject({ context: "call:flagshipSurrender", page: 2 });
     model.converse("continue");
+    expect(model.state.progress[6].phantom!.wavesGone).toBeUndefined();
     // The holodisk scene follows, and a reload keeps it.
     model = reload(model);
     expect(model.state.economy.stardust).toBe(before + 100);

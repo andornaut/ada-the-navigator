@@ -586,6 +586,7 @@ describe("Phantom allies", () => {
     ahead = false;
     expect(phantomCallDue(withAllies)).toBeNull();
     beforeStepPhantom(withAllies);
+    expect(context.progress.phantom?.wavesGone).toBeUndefined();
     expect(state(context)).toMatchObject({ phase: "waves", wave: 1 });
     expect(state(context).allies.map(({ id }) => id)).toEqual(allies);
     const copy = gameplayDoc("player-copy.md").replaceAll(/\s+/gu, " ");

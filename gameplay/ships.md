@@ -965,7 +965,7 @@ from the start, and more that come in one to three waves.
   [fight limit](#ambient-admission). They drop what an ordinary ship of their
   kind drops.
 - **Kept:** released waves and lost escorts are saved with the boss and never come
-  back, also when its hull recovers. A finale that restarts in full brings them all
+  back, also when its hull recovers. A flagship fight that starts over brings them all
   again.
 
 | Boss                      | Opening group | First wave | Second wave | Third wave |
@@ -1396,7 +1396,7 @@ Needle or Cartwheel at least once makes its quest ally:
   when the battle begins, each from the side of its place round her. Allies fly out when the
   flagship surrenders. At most the ally cap below fly with her at once, not counting
   those on their way out. The rest rotate in: at
-  the start of each later wave and of the flagship fight, allies that have not
+  the start of each later wave and of the flagship fight, a [retry at the flagship](rules.md#galaxy-six-phantom-the-finale) included, allies that have not
   yet flown fly in and replace ones that have, so every ally takes part. Those
   that have flown longest leave first; Marlo never rotates out, so the song
   never stops.

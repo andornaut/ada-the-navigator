@@ -167,7 +167,7 @@ export function validPendingPhantomEncounter(
     const [leader, ...escorts] = value.actors;
     if (
       Object.keys(value).length !== 3 ||
-      state.phase !== "waves" ||
+      !["approach", "waves"].includes(state.phase) ||
       state.wave !== T.waves ||
       !ids(value.enemyIds) ||
       value.enemyIds[0] !== PHANTOM_FLAGSHIP ||
