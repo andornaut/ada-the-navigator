@@ -1507,8 +1507,7 @@ rules.
 | Captain’s Challenge | Defeat Captain Tally, Cadence, Redact or Claim in combat.     |
 | Clear Skies         | Defeat Captains Tally, Cadence, Redact and Claim in combat.   |
 | Stronghold Breaker  | Defeat 10 distinct hostile stations.                          |
-| Chart Collector     | Collect 50 saleable charts across all galaxies.               |
-| Cartographer        | Chart every landmark in one galaxy.                           |
+| Cartographer        | Collect 50 saleable charts across all galaxies.               |
 | Astra's Atlas       | Chart every landmark in all six galaxies.                     |
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
 | Six Full Circles    | Reach 100% mapped in all six galaxies.                        |
@@ -1542,8 +1541,11 @@ Home Again celebrates Phantom’s final quest. After Archie surrenders and the
 player finishes the aftermath conversation, play Astra’s line and the rose
 trophy notice when flight returns. Good Nose, Smooth Flight, Blockade
 Breaker, Community Builder, Good Neighbor, Good Cause, Local Regular, Full
-Magazine and the five earlier chapter-completion badges are retired. Keep
-any earned IDs as history, separate from current catalog totals.
+Magazine, the badge for charting every landmark in one galaxy and the five
+earlier chapter-completion badges are retired. Keep any earned IDs as history,
+separate from current catalog totals. Cartographer keeps the saved ID
+`chartCollector`. The retired one-galaxy badge's saved ID, `cartographer`, never
+unlocks it.
 
 A Different Way uses Replay chapter in Ada’s room. Choose a different
 opening or resolution branch from the same choice’s previously saved answer,
@@ -1588,7 +1590,7 @@ Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
 project unlock IDs stay earned in save history and are omitted from the card.
 
-Chart Collector counts distinct landmarks whose Scan creates a saleable chart.
+Cartographer counts distinct landmarks whose Scan creates a saleable chart.
 Keep the credited galaxy and landmark IDs for Ada's lifetime, including after
 sale, survey withdrawal or galaxy reset. Backfill from existing unsold
 charts and any authoritative record of earlier saleable chart acquisition.
@@ -1597,8 +1599,8 @@ A survey completion alone does not count.
 Full Circle and Six Full Circles use the local Map’s “% mapped” measure.
 It counts the explored area within the 25,000-world-unit charting circle
 around each galaxy’s center. Exactly 100% is required in each qualifying
-galaxy. Discovering or scanning landmarks has its own achievements,
-Cartographer and Astra’s Atlas.
+galaxy. Scanning landmarks counts toward Cartographer and Astra’s Atlas
+instead.
 
 Full Circle shows the highest mapped percentage Ada has reached in a single
 galaxy map. Separate campaign maps do not add their percentages together.
@@ -1676,8 +1678,7 @@ Preserve urgent dialogue priority.
 | Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.                |
 | Clear Skies         | Four captains down. Penny, you can come out from under the seat now.       |
 | Stronghold Breaker  | Ten hostile stations offline. Penny, you can stop barking at the map.      |
-| Chart Collector     | Fifty charts collected. That's a lot of exploring.                         |
-| Cartographer        | You charted every landmark in this galaxy.                                 |
+| Cartographer        | Fifty charts collected. That's a lot of exploring.                         |
 | Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
 | Six Full Circles    | Six maps filled in. I think that calls for six treats, Penny.              |
@@ -1720,16 +1721,14 @@ with tracked progress. Use “{have} of {need}” for counts and “{percent}% m
 for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
 
-Cartographer and Astra's Atlas need the landmark totals of the current game's
-layouts, also after a galaxy reset and for galaxies not entered yet. Before a
-game's first flight draws its layouts, a galaxy counts the most landmarks one can
-hold. A landmark counts by its id, and only while the current layout has that id.
+Astra's Atlas needs the landmark totals of the current game's layouts, also after
+a galaxy reset and for galaxies not entered yet. Before a game's first
+flight draws its layouts, a galaxy counts the most landmarks one can hold. A landmark counts by its id, and only while the current layout has that id.
 An unlocked achievement stays unlocked when a total changes.
 
 | Name               | Counts                                                   |
 | ------------------ | -------------------------------------------------------- |
-| Chart Collector    | Distinct saleable charts ever acquired, of 50            |
-| Cartographer       | Landmarks ever charted in the galaxy with the most       |
+| Cartographer       | Distinct saleable charts ever acquired, of 50            |
 | Astra's Atlas      | Landmarks ever charted across all six galaxies           |
 | Full Circle        | Highest percentage mapped in any galaxy, of 100          |
 | Six Full Circles   | Galaxies ever 100% mapped, of 6                          |
