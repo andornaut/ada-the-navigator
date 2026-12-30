@@ -385,7 +385,8 @@ own flow:
   conversation, in the story tint for a story conversation, with the
   [exit icon](../art/controls.md#exit-icon). In a story conversation its label is
   the story's current objective in a few words
-  ([Next step labels](player-copy.md#next-step-labels)); otherwise it is Done. The remaining topics stay
+  ([Next step labels](player-copy.md#next-step-labels)) until Ada
+  has gone home with the galaxy's holodisk; otherwise it is Done. The remaining topics stay
   optional. In a Talk tab it returns to the station's welcome. Ada can also leave
   with X, another service tab or Undock.
 
@@ -397,7 +398,10 @@ practice course, stays available after the story option's pages.
 
 At a station with services, the Talk tab keeps the last finished story
 conversation until a newer one is due there. It stays across
-undocking, flights and Continue; Restart clears it. While nothing in it is due, it
+undocking, flights and Continue, until Ada goes home with the
+galaxy's holodisk, which finishes its quest; that and Restart clear it. In a
+galaxy whose quest is finished, no station keeps a story conversation, earlier
+saves included: docking shows the keeper's welcome, as at any other station. While nothing in it is due, it
 does not take focus on docking, tint the tab or offer Talk in flight. A standalone
 conversation in space ends when Ada closes it.
 

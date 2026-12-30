@@ -78,7 +78,8 @@ the existing action and preserve its outcome.
 
 ## Next step labels
 
-A finished story conversation, in space or in a Talk tab, ends with a button that names the story's
+Until Ada has gone home with the galaxy's holodisk, a finished story conversation,
+in space or in a Talk tab, ends with a button that names the story's
 current objective in at most four words ([Returning to the topic
 list](rules.md#returning-to-the-topic-list)). The labels follow each chapter's
 objectives in order.
