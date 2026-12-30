@@ -6,6 +6,7 @@ import { clamp, clamp01, clampFromMinimum, lerp } from "@andornaut/game-kit/runt
 import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts";
 import {
   type AimMode,
+  closesForFrontGuns,
   ENEMY_AIM,
   type EnemyDefinition,
   enemyOnly,
@@ -1877,7 +1878,13 @@ export function stepEnemy(
     !next.manoeuvre ||
     (next.manoeuvre.kind === "attackRun" ? completedRetreat : next.age >= next.manoeuvre.until)
   ) {
-    next.manoeuvre = drawManoeuvre(flown, state.id, next.age, next.manoeuvre);
+    next.manoeuvre = drawManoeuvre(
+      flown,
+      closesForFrontGuns(definition),
+      state.id,
+      next.age,
+      next.manoeuvre,
+    );
     if (next.manoeuvre.kind === "reverse") {
       next.circleFlip = { at: next.age, side: circlingSide(state) === 1 ? -1 : 1 };
     }

@@ -325,6 +325,10 @@ Within its preferred range it changes manoeuvre so that circling it at one speed
 working. It opens with Face. Each manoeuvre lasts a time drawn from the range below; the next is
 drawn with equal odds from the other three, by the ship's own seed.
 
+A heavy whose fixed front guns reach less than its preferred maximum has to close to use them, so
+it flies Face after each of its other manoeuvres. Only the Outrigger Carrier has such guns, its
+front Scattershots.
+
 | Manoeuvre  | Movement                                                                        |
 | ---------- | ------------------------------------------------------------------------------- |
 | Reverse    | Circles Ada on the other side                                                   |

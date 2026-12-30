@@ -696,6 +696,19 @@ export const enemyCatalog = {
 export type EnemyArchetype = keyof typeof enemyCatalog;
 
 /**
+ * Whether a heavy's fixed front guns reach less than its preferred maximum, so that it has to close
+ * on Ada to use them (gameplay/ships.md "Heavy manoeuvres").
+ */
+export function closesForFrontGuns(
+  definition: Pick<EnemyDefinition, "hardpoints" | "preferredRange">,
+): boolean {
+  const far = definition.preferredRange?.max ?? 0;
+  return definition.hardpoints.some(
+    (part) => part.kind === "weapon" && part.fixed && (part.fire.reach ?? far) < far,
+  );
+}
+
+/**
  * One weighted encounter choice; groupSize is an inclusive member range. A battle adds
  * `escorts` that guard its first member.
  */

@@ -104,18 +104,24 @@ export function pressPace(
   }
 }
 
-/** The next manoeuvre at `age`, by the ship's own seed: any of `kinds` but the `last`. */
+/**
+ * The next manoeuvre at `age`, by the ship's own seed: any of `kinds` but the `last`. A heavy that
+ * `closes` for its front guns flies its Face after each other manoeuvre.
+ */
 export function drawManoeuvre(
   kinds: readonly ManoeuvreKind[],
+  closes: boolean,
   id: string,
   age: number,
   last?: ManoeuvreState,
 ): ManoeuvreState {
   const draws = (last?.draws ?? 0) + 1;
   // A fight opens with a fighter's hold, or with a heavy's nose and front guns on Ada.
-  const choices = last
-    ? kinds.filter((kind) => kind !== last.kind)
-    : [kinds === FIGHTER_MANOEUVRES ? ("hold" as const) : ("face" as const)];
+  const opening: ManoeuvreKind = kinds === FIGHTER_MANOEUVRES ? "hold" : "face";
+  const choices =
+    !last || (closes && last.kind !== "face")
+      ? [opening]
+      : kinds.filter((kind) => kind !== last.kind);
   const seed = `${id}:manoeuvre`;
   const [least, most] = ENEMY_MANOEUVRES.seconds;
   return {

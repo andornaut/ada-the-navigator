@@ -1,9 +1,18 @@
 import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
+import {
+  ANDROMEDA_REDACT,
+  CARTWHEEL_CLAIM,
+  NEEDLE_CADENCE,
+  SUNFLOWER_CAPITAL_BOSS,
+  WHIRLPOOL_CAPITAL_BOSS,
+} from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
+import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
 import {
+  closesForFrontGuns,
   DIFFICULTY_SCALE,
   encounterQuiet,
   encounterRate,
@@ -14,6 +23,7 @@ import {
   escortTuning,
 } from "../data/enemyCatalog.ts";
 import { enemyEngineLevel, enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
+import { PHANTOM_FLAGSHIP_ID } from "../data/enemyIdentity.ts";
 import { ENEMY_PRESS, ENEMY_STRAFE } from "../data/enemyNavigation.ts";
 import { SPACING_RADII } from "../data/enemySpacing.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
@@ -476,6 +486,75 @@ describe("manoeuvres", () => {
       },
     });
     expect(faced).toBeGreaterThan(1);
+  });
+
+  it("finds the Outrigger Carrier the only heavy that has to close for its front guns", () => {
+    const closing = GALAXY_NUMBERS.flatMap((galaxy) =>
+      [
+        ["frigate", "frigate"] as const,
+        ["capital", "capital"] as const,
+        ["capital", PHANTOM_FLAGSHIP_ID] as const,
+        ...[
+          SUNFLOWER_CAPITAL_BOSS,
+          WHIRLPOOL_CAPITAL_BOSS,
+          NEEDLE_CADENCE,
+          ANDROMEDA_REDACT,
+          CARTWHEEL_CLAIM,
+        ].map(({ id }) => ["capital", id] as const),
+      ]
+        .filter(([archetype, id]) =>
+          closesForFrontGuns(enemyActorDefinition(galaxy, archetype, id, 1)),
+        )
+        .map(([, id]) => `${galaxy}:${id}`),
+    );
+    expect(closing).toEqual([`2:${CARTWHEEL_CLAIM.id}`]);
+  });
+
+  it("turns the Outrigger Carrier's front guns to Ada, within reach, between its other manoeuvres", () => {
+    const definition = enemyActorDefinition(2, "capital", CARTWHEEL_CLAIM.id, 1);
+    const reach = WEAPON_REACH.enemy.scattershot;
+    const flown: string[] = [];
+    let nearest = Infinity;
+    let bearing = 0;
+    let faced = 0;
+    const ships = [
+      {
+        ...createEnemy(
+          definition,
+          { archetype: "capital", id: CARTWHEEL_CLAIM.id, packId: null, phase: 0.7 },
+          { x: 300, y: 0 },
+        ),
+        engaged: true,
+      },
+    ];
+    let draws = 0;
+    run(ships, 60 * 120, {
+      each: () => {
+        const ship = ships[0]!;
+        const { age, facing, manoeuvre, move, position } = ship;
+        const distance = range(ship);
+        nearest = Math.min(nearest, distance);
+        if (manoeuvre!.draws !== draws) {
+          ({ draws } = manoeuvre!);
+          flown.push(manoeuvre!.kind);
+        }
+        const moving = move !== undefined && move.phase !== "wait";
+        if (manoeuvre!.kind === "face" && !moving && age - manoeuvre!.at > 2.5) {
+          faced++;
+          const ahead = -(facing.x * position.x + facing.y * position.y) / distance;
+          bearing += ahead > 0.95 && distance < reach ? 1 : 0;
+        }
+      },
+      fleet: { definition: () => definition, routePosition: ROUTE_POSITION[2] },
+    });
+    // It opens with its Face, then flies it after each other manoeuvre.
+    expect(flown.length).toBeGreaterThan(15);
+    flown.forEach((kind, index) => {
+      expect(kind === "face").toBe(index % 2 === 0);
+    });
+    expect(faced).toBeGreaterThan(0);
+    expect(bearing / faced).toBeGreaterThan(0.6);
+    expect(nearest).toBeGreaterThan(definition.preferredRange!.min - 10);
   });
 
   it("cuts across ahead of Ada, no nearer than its minimum", () => {
