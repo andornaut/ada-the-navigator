@@ -285,26 +285,23 @@ row under the full-width text, so a long linear page can set the strip (the
 kitchen, Phantom's resolution in Ada's room). Strips in logical px, as the
 running build lays them out:
 
-| Strip, 874x402 / 720x360 | Runs and backgrounds                                                                                      |
-| -----------------------: | --------------------------------------------------------------------------------------------------------- |
-|              93.23 / 112 | The prologue's aboard pages ([aboard](aboard.md#canvas-and-subject-band))                                 |
-|             105.22 / 124 | Whirlpool's opening (front hall)                                                                          |
-|             117.23 / 162 | Sunflower's resolution (community garden)                                                                 |
-|             127.23 / 146 | Needle's opening (Ada's room)                                                                             |
-|             127.23 / 162 | Sunflower's opening (Grandma's garden, the first launch's included), Phantom's opening (party room)       |
-|             127.23 / 164 | Needle's resolution (Ada's room)                                                                          |
-|             127.23 / 168 | Cartwheel's opening (hallway)                                                                             |
-|             137.25 / 164 | Phantom's resolution (Ada's room)                                                                         |
-|             143.23 / 162 | Andromeda's opening (spilled garden)                                                                      |
-|             143.23 / 168 | Cartwheel's resolution (schoolyard)                                                                       |
-|             145.26 / 164 | Cartwheel's opening (kitchen)                                                                             |
-|             149.23 / 168 | Whirlpool's resolution (front hall), Andromeda's resolution (spilled garden), Phantom's resolution (rain) |
-|             161.19 / 180 | Every other run and background with a panel                                                               |
+| Strip, 874x402 / 720x360 | Runs and backgrounds                                                                                                                                                |
+| -----------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|              93.23 / 112 | The prologue's aboard pages ([aboard](aboard.md#canvas-and-subject-band))                                                                                           |
+|             137.25 / 156 | Whirlpool's opening (front hall), Cartwheel's opening (kitchen)                                                                                                     |
+|             137.25 / 158 | Sunflower's opening (Grandma's garden, the first launch's included)                                                                                                 |
+|             137.25 / 164 | Phantom's resolution (Ada's room)                                                                                                                                   |
+|             139.24 / 158 | Sunflower's resolution (community garden), Cartwheel's resolution (schoolyard), Whirlpool's resolution (park), Phantom's opening (party room) and resolution (rain) |
+|             139.24 / 168 | Andromeda's opening (spilled garden)                                                                                                                                |
+|             139.24 / 180 | Needle's resolution (concert hall), Andromeda's resolution (replanted garden)                                                                                       |
+|             145.26 / 164 | Needle's resolution (Ada's room)                                                                                                                                    |
+|             149.23 / 168 | Cartwheel's opening (hallway), Needle's opening (Ada's room), Andromeda's resolution (spilled garden)                                                               |
+|             161.19 / 180 | Every other run and background with a panel                                                                                                                         |
 
 Every box fits its strips with at least 2 logical px to spare above and below.
-The tightest are the aboard band under Astra's questions (2.12 at 874x402) and
-the hallway (3.62 at 874x402); every other box has at least 10.61 at 874x402
-and 20 at 720x360.
+The tightest are the aboard band under Astra's questions and the concert hall
+(both 2.12 at 874x402); every other box has at least 13.24 at 874x402 and every
+box but the aboard band at least 22.5 at 720x360.
 
 Each box is at most 711 logical px wide, so it fits the 720 wide view.
 The house's rooms are 84 tall: the back wall below the ceiling row down to the
