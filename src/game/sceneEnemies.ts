@@ -36,7 +36,7 @@ import {
   spritesBounds,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
-import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
+import { emptyFrontPort, enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { MINE_LAYER } from "../data/enemyCatalog.ts";
 import { hullPosition } from "../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
@@ -345,6 +345,7 @@ export function drawEnemySprite(
   const loadout = enemyActorLoadout(enemy.archetype, position, enemy.id, enemy.platformWeapon);
   const pose: PartPose = {
     aim: (hardpoint) => state(hardpoint)?.aim ?? enemy.aim ?? enemy.facing,
+    empty: (hardpoint) => emptyFrontPort(enemy.archetype, position, enemy.id, hardpoint),
     intact: (hardpoint) => (state(hardpoint)?.hp ?? 1) > 0,
     // An ambient capital's mounts are its hull's galaxy's.
     position: hullPosition(enemy, position),

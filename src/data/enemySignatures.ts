@@ -45,8 +45,8 @@ export const HEAVY_SIGNATURES = {
 
 /** The weapons of a named capital or the flagship. */
 interface BossWeapons {
-  /** Its fixed front guns' weapon; HEAVY_SIGNATURES.frontGun when absent. */
-  readonly frontGun?: Weapon;
+  /** Its fixed front guns' weapon, null for no front guns; HEAVY_SIGNATURES.frontGun when absent. */
+  readonly frontGun?: null | Weapon;
   /** Its turrets by mount. A mount left out stays unarmed under Art's capped plate. */
   readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
 }
@@ -58,7 +58,10 @@ interface BossWeapons {
  */
 const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
+    frontGun: null,
     turrets: {
+      "claw-left": "multiLaser",
+      "claw-right": "multiLaser",
       "weapon-left": "laser",
       "weapon-rear-left": "scattershot",
       "weapon-rear-right": "scattershot",
@@ -116,9 +119,24 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   },
 };
 
-/** The weapon a ship's fixed front guns fire. */
-export function frontGunWeapon(archetype: string, position: RoutePosition, shipId: string): Weapon {
-  return bossWeapons(archetype, position, shipId)?.frontGun ?? HEAVY_SIGNATURES.frontGun;
+/** The weapon a ship's fixed front guns fire, null for a boss without them. */
+export function frontGunWeapon(
+  archetype: string,
+  position: RoutePosition,
+  shipId: string,
+): null | Weapon {
+  const own = bossWeapons(archetype, position, shipId)?.frontGun;
+  return own === undefined ? HEAVY_SIGNATURES.frontGun : own;
+}
+
+/** Whether a hardpoint is a front gun port of a ship without front guns: no gun and no stump. */
+export function emptyFrontPort(
+  archetype: string,
+  position: RoutePosition,
+  shipId: string,
+  hardpoint: string,
+): boolean {
+  return hardpoint.startsWith("prow-") && frontGunWeapon(archetype, position, shipId) === null;
 }
 
 function bossWeapons(

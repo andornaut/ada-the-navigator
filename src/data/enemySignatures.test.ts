@@ -68,8 +68,9 @@ it.each(heavyRoster())(
     if (id !== PHANTOM_FLAGSHIP_ID) {
       expect(counts.size).toBeLessThanOrEqual(4);
     }
+    const hammer = id === SUNFLOWER_CAPITAL_BOSS.id;
     expect(guns.filter((part) => part.fixed)).toHaveLength(
-      archetype === "capital" ? 2 : archetype === "frigate" ? 1 : 0,
+      archetype === "capital" ? (hammer ? 0 : 2) : archetype === "frigate" ? 1 : 0,
     );
   },
 );

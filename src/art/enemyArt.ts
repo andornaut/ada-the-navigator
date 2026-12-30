@@ -761,6 +761,8 @@ export interface PartSprite<T extends EnemyFrame = EnemyFrame> {
 export interface PartPose {
   /** A turret's world aim. */
   aim: (hardpoint: string) => Vec;
+  /** Whether the ship lacks the hardpoint, which then draws nothing; it has every one by default. */
+  empty?: (hardpoint: string) => boolean;
   /** Whether the hardpoint still stands. */
   intact: (hardpoint: string) => boolean;
   /** The galaxy's route position, which picks a mount heavy's tier. */
@@ -797,6 +799,9 @@ export function composeEnemy<T extends EnemyFrame>(
   for (const id of heading.order) {
     if (id === "hull") {
       sprites.push({ frame: hull, hardpoint: null, layer: "base", offset: { x: 0, y: 0 } });
+      continue;
+    }
+    if (pose.empty?.(id)) {
       continue;
     }
     const placed = heading.parts.get(id)!;

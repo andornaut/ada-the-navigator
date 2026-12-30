@@ -366,7 +366,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
   );
   const hardpoints: unknown[] = value.hardpoints;
   const ids = new Set(hardpoints.map((part) => (isRecord(part) ? part.id : undefined)));
-  // A boss saved before it lost a turret keeps the mount's state, which nothing fires or hits.
+  // A boss saved before it lost a gun keeps the mount's state, which nothing fires or hits.
   const ordinary = enemyActorDefinition(galaxy, value.archetype, "");
   const known = new Set([...definition.hardpoints, ...ordinary.hardpoints].map((part) => part.id));
   return (
@@ -1503,6 +1503,35 @@ function fitNeedleRings(value: Record<string, unknown>): void {
   }
 }
 
+/** Gives a Hammer saved before it had claw guns those guns, whole and ready to fire. */
+function fitHammerMounts(value: Record<string, unknown>): void {
+  const { id } = SUNFLOWER_CAPITAL_BOSS;
+  const progress = isRecord(value.progress) ? value.progress[1] : undefined;
+  const boss = isRecord(progress) ? progress.capitalBoss : undefined;
+  const flight = isRecord(value.flight) && value.flight.galaxy === 1 ? value.flight : {};
+  const notables = isRecord(flight.world) ? flight.world.notables : undefined;
+  const objects: unknown[] = Array.isArray(flight.objects) ? flight.objects : [];
+  const saved = [
+    ...objects,
+    isRecord(notables) ? notables[id] : undefined,
+    isRecord(boss) ? boss.actor : undefined,
+  ];
+  for (const actor of saved) {
+    const enemy = isRecord(actor) && actor.id === id ? actor.enemy : undefined;
+    const parts: unknown = isRecord(enemy) ? enemy.hardpoints : undefined;
+    if (Array.isArray(parts)) {
+      for (const { hp, id: mount } of enemyActorDefinition(1, "capital", id).hardpoints) {
+        if (
+          mount.startsWith("claw-") &&
+          !parts.some((part) => isRecord(part) && part.id === mount)
+        ) {
+          parts.push({ aim: null, cooldown: 0, hp, id: mount });
+        }
+      }
+    }
+  }
+}
+
 /** A save without a radar level holds level 1, as a new save does. */
 function defaultRadarLevel(value: Record<string, unknown>): void {
   for (const owner of [value.economy, value.flight]) {
@@ -2371,6 +2400,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     normalizeSearchJobs(value);
     defaultRadarLevel(value);
     fitNeedleRings(value);
+    fitHammerMounts(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

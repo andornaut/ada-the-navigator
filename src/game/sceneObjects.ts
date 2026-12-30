@@ -70,7 +70,7 @@ import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { destinationDrawn } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
+import { emptyFrontPort, enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { type DefeatProfile, enemyDefeat } from "../data/enemyDefeat.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
@@ -1006,6 +1006,7 @@ function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec): void
       {
         aim: (mount) =>
           mounts?.find((entry) => entry.id === mount)?.aim ?? wreck.aim ?? wreck.facing,
+        empty: (mount) => emptyFrontPort(wreck.archetype, position, id, mount),
         intact: (mount) => mounts?.find((entry) => entry.id === mount)?.intact ?? true,
         position: hullPosition({ archetype: wreck.archetype, id }, position),
         weapon: (mount) => loadout?.get(mount),

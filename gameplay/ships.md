@@ -456,8 +456,8 @@ Heavies:
   shares below. Enemy group densities are in
   [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
-  the flagship included, carry two, in addition to the weapon counts above. The
-  [boss table](#enemy-weapons) lists the bosses whose two fire another weapon. Each
+  the flagship included, carry two, in addition to the weapon counts above. Hammer has its two on
+  its claws instead. The [boss table](#enemy-weapons) lists the bosses whose front guns fire another weapon. Each
   fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
   nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
@@ -650,11 +650,12 @@ Named bosses are capitals with a hull HP of their own
 (hull HP column below), in the [boss order](#boss-order). Boss hull HP rises with each route position and does not follow the ordinary `capital` hull. Named bosses use
 these fixed loadouts. Where the table shows a capped mount, the boss has fewer turrets
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
-means that the galaxy's capitals have no turrets there.
+means that the galaxy's capitals have no turrets there. Hammer alone arms its claws where its galaxy's
+capitals have none: the two guns come from its front ports, which are left as plain armour.
 
 | Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
 | ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ----------------------- |
-| Hammer                    | 100     | 2 Multi-Laser | -                       | 2 Laser                      | 2 Scattershot           |
+| Hammer                    | 100     | None          | 2 Multi-Laser           | 2 Laser                      | 2 Scattershot           |
 | Manta Dreadnought         | 110     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
 | Crossbow                  | 120     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
 | Broad Wing                | 130     | 2 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |

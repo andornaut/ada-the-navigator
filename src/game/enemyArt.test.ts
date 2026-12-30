@@ -691,6 +691,20 @@ describe("composed heavies", () => {
     expect(drawn("claw-right")).toEqual(["enemy-capital-claw-right-capped-3"]);
   });
 
+  it("draws nothing at a front port the ship leaves empty, and the stump of a destroyed gun", () => {
+    const parts = (empty: readonly string[], destroyed: readonly string[]) =>
+      composeEnemy(
+        capital,
+        { ...pose(destroyed), empty: (hardpoint) => empty.includes(hardpoint) },
+        capital.frames[3]!,
+      ).flatMap(({ frame, hardpoint }) => (hardpoint?.startsWith("prow") ? [frame.id] : []));
+    const left = (state: string) => `enemy-capital-prow-left-${state}-3`;
+    const right = (state: string) => `enemy-capital-prow-right-${state}-3`;
+    expect(parts([], []).sort()).toEqual([left("intact"), right("intact")]);
+    expect(parts(["prow-left"], ["prow-right"])).toEqual([right("destroyed")]);
+    expect(parts(["prow-left", "prow-right"], [])).toEqual([]);
+  });
+
   it("draws a destroyed hardpoint's stump with no turret top", () => {
     const sprites = composeEnemy(frigate, pose(["port"]), frigate.frames[6]!);
     expect(

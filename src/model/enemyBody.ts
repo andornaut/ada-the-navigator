@@ -19,7 +19,11 @@ import miningParts from "../../public/art/enemies/fleetRetaliatorMiningFreighter
 import miningJets from "../../public/art/enemies/fleetRetaliatorMiningFreighter-jets.json" with { type: "json" };
 import swarm from "../../public/art/enemies/fleetSwarm-jets.json" with { type: "json" };
 import phantomStation from "../../public/art/enemies/hostileStationCoral-hardpoints.json" with { type: "json" };
-import { enemyActorDefinition, enemyActorLoadout } from "../data/enemyActorDefinition.ts";
+import {
+  emptyFrontPort,
+  enemyActorDefinition,
+  enemyActorLoadout,
+} from "../data/enemyActorDefinition.ts";
 import { type EnemyGeometryKey, enemyGeometryKey, hullPosition } from "../data/enemyIdentity.ts";
 import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
 import { ROUTE, type RoutePosition } from "../data/galaxies.ts";
@@ -426,7 +430,7 @@ const PART_OUTLINES = new Map<string, Parts>();
 /**
  * A heavy's hardpoint as drawn at route `position`, in screen px from the enemy's position: its
  * base in its current state with its tier's top at its aim, or the capped plate of a mount the
- * tier leaves unused; null without Art's outline.
+ * tier leaves unused; null without Art's outline or for a front gun the ship does not carry.
  */
 export function enemyPartOutline(
   position: RoutePosition,
@@ -439,7 +443,7 @@ export function enemyPartOutline(
   const key = enemyGeometryKey(enemy, position);
   const outline = OUTLINES[key];
   const hardpoint = outline?.hardpoints.get(id);
-  if (!outline || !hardpoint) {
+  if (!outline || !hardpoint || emptyFrontPort(enemy.archetype, position, enemy.id, id)) {
     return null;
   }
   const heading = headingIndex(HEADINGS, enemy.facing);
@@ -554,6 +558,9 @@ function reachAbove(
     }
     reach = Math.max(reach, above(hull));
     for (const [id, part] of outline.hardpoints) {
+      if (emptyFrontPort(enemy.archetype, position, enemy.id, id)) {
+        continue;
+      }
       const base = part.bases[heading]!;
       const carried = carriedTop(outline, tier, id, part.top, loadout?.get(id));
       if (carried === "capped") {

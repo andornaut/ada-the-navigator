@@ -445,8 +445,8 @@ function mountTier(mounts: WeaponMounts, position: RoutePosition): MountTier {
 }
 
 /**
- * A heavy's weapon hardpoints at a tier: each armed mount, in fill order, at Art's offset, with
- * the ship's loadout weapon on it. A mount the loadout leaves out is unarmed.
+ * A heavy's weapon hardpoints in fill order at Art's offsets: the mounts its loadout arms
+ * (heavyLoadout), or without a loadout the tier's.
  */
 function mountedHardpoints(
   mounts: WeaponMounts,
@@ -457,7 +457,7 @@ function mountedHardpoints(
 ): HardpointDefinition[] {
   return mounts.fill.flatMap((id): HardpointDefinition[] => {
     const weapon = loadout?.get(id);
-    const mounted = tier.mounts[id] && loadout ? weapon && armed(weapon) : tier.mounts[id];
+    const mounted = loadout ? weapon && armed(weapon) : tier.mounts[id];
     return mounted
       ? [
           {
@@ -475,7 +475,8 @@ function mountedHardpoints(
 /**
  * A heavy's stable signature on its active mounts. A platform arms its mounts by its
  * variant (platformMountWeapon), CATALOG_PLATFORM_WEAPON when none is given. An ambient capital at route
- * `galaxyPosition` arms the mounts of its hull's galaxy (hullPosition).
+ * `galaxyPosition` arms the mounts of its hull's galaxy (hullPosition), and a named boss the
+ * mounts its own loadout lists, whatever its galaxy's tier.
  */
 export function heavyLoadout(
   archetype: EnemyActorKind,
@@ -503,11 +504,12 @@ export function heavyLoadout(
     return null;
   }
   const tier = mountTier(mounts, position);
+  const boss = archetype === "capital" && namedCapitalBoss(position, shipId);
   return signatureLoadout(
     archetype,
     position,
     shipId,
-    mounts.fill.filter((id) => tier.mounts[id]),
+    mounts.fill.filter((id) => boss || tier.mounts[id]),
   );
 }
 
@@ -523,7 +525,7 @@ const SMALL_CRAFT_WEAPONS = {
 
 /**
  * Fixed front guns each moving heavy carries in addition to its mounts (gameplay/ships.md
- * "Difficulty"): a frigate one and a capital, named bosses and the flagship included, two.
+ * "Difficulty"): a frigate one and a capital two, but for a boss without them (frontGunWeapon).
  * Platforms and hostile stations carry none. Each fires the ship's frontGunWeapon.
  */
 export const FRONT_GUN_COUNT = { capital: 2, frigate: 1 } as const;
@@ -552,8 +554,11 @@ export function frontGunHardpoints(
   hp: number,
   archetype: string,
   assetKey: EnemyGeometryKey,
-  weapon: Weapon = HEAVY_SIGNATURES.frontGun,
+  weapon: null | Weapon = HEAVY_SIGNATURES.frontGun,
 ): HardpointDefinition[] {
+  if (weapon === null) {
+    return [];
+  }
   const count = Object.hasOwn(FRONT_GUN_COUNT, archetype)
     ? FRONT_GUN_COUNT[archetype as keyof typeof FRONT_GUN_COUNT]
     : 0;
