@@ -37,8 +37,6 @@ export function itemGlyph(
       return { kind: "mask", path: ammoGlyphPath(item.weapon) };
     case "track":
       return { key: EQUIPMENT_DETAIL_ICONS[item.track], kind: "stateVector" };
-    case "holodisk":
-      return { key: "icon-holodisk", kind: "vector" };
     default:
       return {
         kind: "swatch",
@@ -134,9 +132,7 @@ export function stationRow(
         ? fill(labels.shopLevel, { level })
         : row.item.kind === "ammo"
           ? packCount(catalog, labels, row.item.weapon)
-          : row.item.kind === "holodisk"
-            ? labels.holodiskAbout
-            : "",
+          : "",
     name: itemName(catalog, labels, row.item),
     price: shopDisplayPrice(catalog, row),
     ...(row.requiresWeapon === undefined

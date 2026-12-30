@@ -18,10 +18,10 @@ interface StoryShip extends Vec {
   thrust: boolean;
 }
 
-type CartwheelDockingTalkPage = "approachDocking" | "approachThanks";
+type CartwheelDockingTalkPage = "approachDocking" | "approachGift" | "approachThanks";
 
 export function isCartwheelDockingTalkPage(value: unknown): value is CartwheelDockingTalkPage {
-  return value === "approachDocking" || value === "approachThanks";
+  return value === "approachDocking" || value === "approachThanks" || value === "approachGift";
 }
 
 /** The scene playing in flight, with the committed docking exchange page when advanced. */

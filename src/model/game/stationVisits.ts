@@ -58,6 +58,20 @@ export function readyHubDockingScene(state: GameState): FlightState["storyScene"
 }
 
 /**
+ * Whether Quartz still has Cartwheel's holodisk to give: the exchange that ends with the gift is
+ * over and Ada does not hold the disk (gameplay/rules.md).
+ */
+export function hubGiftDue(state: GameState): boolean {
+  const progress = state.progress[2];
+  return (
+    state.flight?.galaxy === 2 &&
+    progress.questComplete &&
+    !progress.holodisk &&
+    !hubSceneDue(state)
+  );
+}
+
+/**
  * Whether a place's story card plays on Talk: never once the galaxy's chapter is complete, its
  * quest done and holodisk recovered (gameplay/rules.md), and in the first three galaxies only at
  * its own stage, so no one repeats a scene the story has passed.

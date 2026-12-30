@@ -3793,8 +3793,7 @@ try {
     rewardIsFinal: true,
     shipmentOre: MINING_CONTRACT_SHIPMENT,
   };
-  // Use docks at the hub. Once Cartwheel's space quest is complete the shop's Ship tab heads
-  // with the holodisk.
+  // Use docks at the hub, whose shop opens on its Gear.
   // Cartwheel's story is resolved before its flight starts, as src/model/hubStation.test.ts does,
   // so the world holds the hub with no capital encounter planned around it.
   const hubInput = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
@@ -3813,6 +3812,7 @@ try {
   }
   hubInput.state.unlocked = [1, 2];
   Object.assign(hubInput.state.progress[2], {
+    holodisk: true,
     introduced: true,
     questComplete: true,
     resolved: true,
@@ -3834,15 +3834,12 @@ try {
   await tapUse(CONTENT.labels.dock);
   await page.locator('[data-action="open-shop"]').waitFor({ state: "visible" });
   await page.locator('[data-action="open-shop"]').click();
-  // The Shop has no tabs: the holodisk takes the last slot of the hub's Gear.
-  await page.getByText(CONTENT.labels.holodiskAbout, { exact: true }).waitFor({ state: "visible" });
+  // The Shop has no tabs: its Gear shows at once.
+  await page.locator(".ada-shop-row >> visible=true").first().waitFor({ state: "visible" });
   const hubSaved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   assert.equal(hubSaved.docked, "hub", "Dock at the hub opens its station card");
   await capturePage(page, { path: `${output}/hub-station-shop.png` });
-  events.checks.push(
-    "The mining hub docks with Use, and its shop offers the holodisk once Cartwheel's space " +
-      "quest is complete",
-  );
+  events.checks.push("The mining hub docks with Use, and its shop shows its Gear");
   // A tapped Shop row opens its purchase card as the topmost dialog, and again after an update
   // offer has opened and closed over the Shop, in both layout views. The update offer comes
   // through the real update path: the routed pointer names a new version with the same files, and

@@ -608,14 +608,6 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
 .ada-controls [data-state=unaffordable] .ada-glyph-state-vector{
   background-image:var(--state-icon-disabled)
 }
-.ada-controls .ada-glyph-vector{
-  background:var(--icon) 0 0 / 100% 100% no-repeat;
-  image-rendering:auto
-}
-.ada-controls [data-station-confirm] [data-state=unaffordable] .ada-glyph-vector{
-  background:currentColor;
-  mask:var(--icon) center / 100% 100% no-repeat
-}
 .ada-controls .ada-glyph-mask{
   background:currentColor;
   mask:var(--icon) center / 100% 100% no-repeat
@@ -625,8 +617,7 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
     background:ButtonText;
     forced-color-adjust:none
   }
-  .ada-controls [data-state=unaffordable] .ada-glyph-mask,
-  .ada-controls [data-station-confirm] [data-state=unaffordable] .ada-glyph-vector{
+  .ada-controls [data-state=unaffordable] .ada-glyph-mask{
     background:GrayText;
     forced-color-adjust:none
   }

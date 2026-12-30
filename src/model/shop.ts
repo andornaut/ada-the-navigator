@@ -32,9 +32,7 @@ export type ShopItem =
   /** One pack of an owned upgrade weapon's ammunition. */
   | { kind: "ammo"; weapon: UpgradeWeapon }
   | { kind: "track"; track: UpgradeTrack }
-  | { kind: "paint"; scheme: string }
-  /** The galaxy's holodisk in the mining hub's shop (gameplay/economy.md). */
-  | { kind: "holodisk" };
+  | { kind: "paint"; scheme: string };
 export const SHIP_TRACKS: readonly UpgradeTrack[] = ["shield", "engine", "tractor", "radar"];
 
 export interface ShopRow {
@@ -363,9 +361,6 @@ export function stationStocks(
   item: ShopItem,
   visit?: StationRestockVisit,
 ): boolean {
-  if (item.kind === "holodisk") {
-    return false;
-  }
   return findStockSlot(stock, item, visit) !== undefined;
 }
 
@@ -382,9 +377,6 @@ export interface StationShopVisit extends StationRestockVisit {
 }
 
 function purchaseSlot(economy: EconomyState, item: ShopItem, visit: StationShopVisit) {
-  if (item.kind === "holodisk") {
-    return undefined;
-  }
   const stocked = findStockSlot(visit.stock, item, visit);
   return stocked &&
     !stocked.entry.purchased &&
@@ -450,7 +442,7 @@ export function buy(
       economy.paint = item.scheme;
       break;
   }
-  if (visit && slot !== undefined && item.kind !== "holodisk" && item.kind !== "ammo") {
+  if (visit && slot !== undefined && item.kind !== "ammo") {
     setStationStockEntry(visit, slot, {
       item,
       purchased: {
@@ -525,8 +517,6 @@ export function itemAbout(catalog: EconomyCatalog, labels: Labels, item: ShopIte
       return labels[ABOUT_LABELS[item.weapon]];
     case "ammo":
       return packCount(catalog, labels, item.weapon);
-    case "holodisk":
-      return labels.holodiskAbout;
     default:
       return "";
   }
@@ -542,8 +532,6 @@ export function itemName(catalog: EconomyCatalog, labels: Labels, item: ShopItem
       return fill(labels.ammoPack, { weapon: weaponName(labels, item.weapon) });
     case "track":
       return labels[TRACK_LABELS[item.track]];
-    case "holodisk":
-      return labels.holodisk;
     default:
       return labels[catalog.paints[item.scheme]?.label ?? "shipPaint"];
   }

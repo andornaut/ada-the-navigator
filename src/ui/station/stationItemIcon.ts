@@ -5,7 +5,6 @@ import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 export type ItemGlyph =
   | { readonly kind: "stateVector"; readonly key: string }
   | { readonly kind: "mask"; readonly path: string }
-  | { readonly kind: "vector"; readonly key: string }
   | { readonly kind: "upgrade"; readonly weapon: Weapon }
   | { readonly kind: "swatch"; readonly path: string };
 
@@ -41,11 +40,6 @@ export function createStationItemIcon(glyph: ItemGlyph): HTMLElement {
     }
     node.style.setProperty("--state-icon", `url('${uiIconUrl(glyph.key)}')`);
     node.style.setProperty("--state-icon-disabled", `url('${uiIconUrl(`${glyph.key}-disabled`)}')`);
-    return node;
-  }
-  if (glyph.kind === "vector") {
-    node.className = "ada-glyph ada-glyph-vector";
-    node.style.setProperty("--icon", `url('${uiIconUrl(glyph.key)}')`);
     return node;
   }
   node.className = "ada-glyph ada-glyph-mask";

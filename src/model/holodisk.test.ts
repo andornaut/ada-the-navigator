@@ -5,8 +5,6 @@ import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { HOLODISKS } from "../data/holodisks.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -22,7 +20,6 @@ import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { shipTouches } from "./shipBody.ts";
-import { stationStock } from "./shop.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";
 import { flightWorldContext } from "./world/index.ts";
@@ -185,7 +182,7 @@ function resolveAtHome(model: GameModel) {
 describe("holodisk objectives", () => {
   it("come after each space quest and before the return home", () => {
     for (const [id, objective] of [
-      [2, "Buy the holodisk in the Mining Hub’s Shop"],
+      [2, "Join the miner's approach at the hub"],
       [3, "Defeat the guard, then collect the holodisk"],
     ] as const) {
       expect(CONTENT.chapters[id]!.objectives.slice(-2)).toEqual([
@@ -384,66 +381,25 @@ describe("unlocking the next galaxy", () => {
 });
 
 describe("galaxy two's holodisk", () => {
-  const gear = (model: GameModel) => model.shopGroups()![0].rows;
-
-  it("takes the hub's last Gear slot once the space quest is complete", () => {
-    expect(HOLODISKS.hubPrice).toBe(500);
-    const model = questDone(2, ["hub", "miner", "visitors"]);
-    expect(model.objective).toBe("Buy the holodisk in the Mining Hub’s Shop");
-    arrive(model, "hub");
-    // Acknowledge the deposit card before Dock opens the station shop.
-    model.state.flight!.cargo = 5;
-    expect(model.contextAction).toBe("deposit");
-    const balance = model.state.economy.stardust;
-    model.interact();
-    expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
-    expect(model.contextAction).toBeUndefined();
-    expect(model.state.progress[2].holodisk).toBe(false);
-    expect(model.state.economy.stardust).toBe(balance);
-    model.choose("continue");
-    expect(model.state.dialogue).toBeNull();
-    expect(model.contextAction).toBe("dock");
-    model.interact();
-    expect(model.state.docked).toBe("hub");
-    const groups = model.shopGroups()!;
-    expect(groups.map(({ category }) => category)).toEqual(["gear", "ammo"]);
-    const stock = stationStock(ECONOMY, ROUTE_POSITION[2], "hub").gear;
-    expect(gear(model).slice(0, -1)).toHaveLength(stock.length - 1);
-    expect(gear(model).at(-1)).toEqual({
-      item: { kind: "holodisk" },
-      level: null,
-      owned: false,
-      price: 500,
-    });
-  });
-
-  it("refuses while Ada is short of the price", () => {
-    const model = questDone(2, ["hub", "miner", "visitors"]);
-    model.state.economy.stardust = HOLODISKS.hubPrice - 1;
-    arrive(model, "hub");
-    model.interact();
-    expect(model.requestPurchase({ kind: "holodisk" })).toEqual({
-      kind: "refused",
-      reason: "cantAfford",
-    });
-    expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "refused", reason: "cantAfford" });
-    expect(model.state.progress[2].holodisk).toBe(false);
-    expect(model.state.docked).toBe("hub");
-  });
-
-  it("sells it for 500 Stardust, closing the card for its insertion, then shows Owned", () => {
+  it("is Quartz's gift at the next Talk for a save that finished the exchange without it", () => {
     // Cartwheel's holodisk is the third on the route, after Sunflower's and Whirlpool's.
     const model = questDone(2, ["hub", "miner", "visitors"], [1, 3]);
-    model.state.economy.stardust = 550;
+    expect(model.objective).toBe("Join the miner's approach at the hub");
     arrive(model, "hub");
+    // Ore aboard is deposited first.
+    model.state.flight!.cargo = 5;
+    expect(model.contextAction).toBe("deposit");
     model.interact();
-    expect(model.requestPurchase({ kind: "holodisk" })).toEqual({
-      kind: "confirm",
-      left: 50,
-      price: 500,
-    });
-    expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "bought", price: 500 });
-    expect(model.state.economy.stardust).toBe(50);
+    expect(model.state.progress[2].holodisk).toBe(false);
+    model.choose("continue");
+    const balance = model.state.economy.stardust;
+    expect(model.contextAction).toBe("talk");
+    model.interact();
+    expect(model.state.docked).toBe("hub");
+    const gift = model.stationTalk!.panel!;
+    expect(gift.context).toBe("approachGift");
+    expect(gift.finished).toBeUndefined();
+    model.chooseStationTalk(gift, "continue");
     expect(model.state.docked).toBeNull();
     expect(insertion(model)).toEqual([
       ["", inserted[0]],
@@ -451,15 +407,13 @@ describe("galaxy two's holodisk", () => {
       ["Astra", growth[2]],
       ["Astra", memories[2]],
     ]);
+    expect(model.state.economy.stardust).toBe(balance);
     expect(model.state.progress[2].holodisk).toBe(true);
     expect(model.objective).toBe("Go home to Earth when ready");
+    // It is given once: the hub docks as usual and keeps the finished conversation.
+    expect(model.contextAction).toBe("dock");
     model.interact();
-    expect(gear(model).at(-1)).toMatchObject({
-      item: { kind: "holodisk" },
-      owned: true,
-      price: null,
-    });
-    expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "refused", reason: "notForSale" });
+    expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: {} });
     model.undock();
     resolveAtHome(model);
     // Cartwheel, fifth on the route, unlocks Phantom.

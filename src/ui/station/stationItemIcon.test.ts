@@ -58,7 +58,6 @@ const items: ShopItem[] = [
   { kind: "weaponUpgrade", weapon: "laser" },
   { kind: "paint", scheme: "classic" },
   { kind: "paint", scheme: "iris" },
-  { kind: "holodisk" },
 ];
 
 describe("station row and detail header item icons", () => {
@@ -90,9 +89,6 @@ describe("station row and detail header item icons", () => {
         "--state-icon": `url('${uiIconUrl(glyph.key)}')`,
         "--state-icon-disabled": `url('${uiIconUrl(`${glyph.key}-disabled`)}')`,
       });
-    } else if (item.kind === "holodisk") {
-      expect(rowIcon.className).toBe("ada-glyph ada-glyph-vector");
-      expect(rowIcon.properties).toEqual({ "--icon": `url('${uiIconUrl("icon-holodisk")}')` });
     } else if (glyph.kind === "mask") {
       expect(rowIcon.className).toBe("ada-glyph ada-glyph-mask");
       expect(rowIcon.properties["--icon"]).toBe(`url('${glyph.path}')`);

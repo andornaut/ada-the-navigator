@@ -2474,7 +2474,9 @@ const approvedGroups = (
 
 it("renders all eight ordered fixed Shop offers, using the same guarded Buy and focus path", () => {
   const left = ["ammo0", "ammo1", "ammo2", "ammo3"].map((id) => stockOffer(id));
-  const right = ["equipment0", "equipment1", "equipment2", "holodisk"].map((id) => stockOffer(id));
+  const right = ["equipment0", "equipment1", "equipment2", "equipment3"].map((id) =>
+    stockOffer(id),
+  );
   let groups = approvedGroups(left, right);
   const f = stockFixture(() => groups);
   f.station.setOpen(true);
@@ -2605,7 +2607,7 @@ it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () 
 it("keeps sparse panes and hides Shop when its provider has no stock", () => {
   let groups: stationSource.StationShopGroups | undefined = approvedGroups(
     [],
-    [stockOffer("holodisk")],
+    [stockOffer("equipment0")],
   );
   const f = stockFixture(() => groups);
   f.station.setOpen(true);
@@ -2614,7 +2616,7 @@ it("keeps sparse panes and hides Shop when its provider has no stock", () => {
   expect(body.querySelectorAll(".ada-stock-rows").map((list) => list.children.length)).toEqual([
     0, 1,
   ]);
-  expect(body.querySelectorAll("button").map((node) => node.dataset.item)).toEqual(["holodisk"]);
+  expect(body.querySelectorAll("button").map((node) => node.dataset.item)).toEqual(["equipment0"]);
   groups = undefined;
   f.station.layers.inner.back();
   expect(f.action("open-shop").hidden).toBe(true);

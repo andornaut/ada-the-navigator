@@ -124,9 +124,17 @@ export const CONTENT: GameContent = {
           text: "With the others alongside, the miner flies in, docks and unloads.",
           then: "approachThanks",
         },
+        approachGift: {
+          speaker: "Station",
+          text: [
+            "This came in with a load of ore, Ada. None of us can read it. Take it. ",
+            "You made this a better place to dock.",
+          ].join(""),
+        },
         approachThanks: {
           speaker: "Miner",
           text: "Thank you for staying. See you next trip.",
+          then: "approachGift",
         },
         firstDeposit: {
           speaker: "Ada",
@@ -171,7 +179,6 @@ export const CONTENT: GameContent = {
         "Go mine ore",
         "Find the regulars",
         "Go to the hub",
-        "Buy the holodisk",
         "Head home",
       ],
       objectives: [
@@ -180,7 +187,6 @@ export const CONTENT: GameContent = {
         "Keep depositing ore and talk with the miner",
         "Ask the regulars to approach together",
         "Join the miner's approach at the hub",
-        "Buy the holodisk in the Mining Hub’s Shop",
         "Go home to Earth when ready",
       ],
       opening:
@@ -407,7 +413,7 @@ export const CONTENT: GameContent = {
     hazardDamage: 1,
     introFreshDistance: 10800,
     minSpeedFraction: 0.04,
-    miningMilestones: [100, 150, 200],
+    miningMilestones: [60, 100, 140],
     physics: SHIP_PHYSICS.ada,
     shieldFillSeconds: 20,
     shieldMax: 10,

@@ -260,7 +260,14 @@ export function questDetails(
       })),
     };
   }
-  if (!progress.resolved && progress.introduced && progress.questComplete && !progress.holodisk) {
+  // Cartwheel's current step is the approach that ends with the gift, not the disk itself.
+  if (
+    !progress.resolved &&
+    progress.introduced &&
+    progress.questComplete &&
+    !progress.holodisk &&
+    context.galaxy !== 2
+  ) {
     storyDetails = { ...storyDetails, currentItemKind: "holodisk" };
   }
   if (!progress.resolved && progress.introduced && progress.questComplete && progress.holodisk) {

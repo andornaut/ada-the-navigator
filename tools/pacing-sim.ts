@@ -182,8 +182,6 @@ interface Behaviour {
 interface Prices {
   /** The cheapest shop weapon, or in Sunflower the first weapon upgrade. */
   firstWeapon: number;
-  /** Cartwheel's hub holodisk price; only Cartwheel's summary reports the time to save it. */
-  holodisk: number;
   /**
    * The galaxy's community projects in funding order. Each requires its full cost, so the nth
    * project is funded once earnings since the chapter ended reach the first n costs.
@@ -317,7 +315,6 @@ interface RunResult {
   minutes: number;
   /** Seconds at which the balance first reached each price, or null. */
   firstWeaponSeconds: number | null;
-  holodiskSeconds: number | null;
   /** Seconds at which each cumulative project total was first reached, or null. */
   projectsSeconds: (number | null)[];
   stardust: Record<Source, number>;
@@ -671,7 +668,6 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
     enemyStardust: {},
     firstWeaponSeconds: null,
     fought: {},
-    holodiskSeconds: null,
     jumps: 0,
     met: {},
     minutes: input.minutes,
@@ -779,9 +775,6 @@ function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunRes
     balance += amount;
     if (result.firstWeaponSeconds === null && balance >= prices.firstWeapon) {
       result.firstWeaponSeconds = time;
-    }
-    if (result.holodiskSeconds === null && balance >= prices.holodisk) {
-      result.holodiskSeconds = time;
     }
     prices.projects.forEach((total, index) => {
       if (result.projectsSeconds[index] === null && balance >= total) {
@@ -1348,8 +1341,6 @@ interface Summary {
   /** Minutes until the balance first reaches each price; unreached runs count as the run length. */
   firstWeaponMinutes: Distribution;
   firstWeaponUnreached: number;
-  holodiskMinutes: Distribution;
-  holodiskUnreached: number;
   /** Minutes until each project in table order is funded; unreached runs count as the run length. */
   projectsMinutes: Distribution[];
   projectsUnreached: number[];
@@ -1462,8 +1453,6 @@ export function summarise(
     firstWeaponUnreached: runs.filter((run) => run.firstWeaponSeconds === null).length,
     foughtPerMinute: byArchetype((run) => run.fought),
     guardStardustPerRun: totals.guards / (runs.length || 1),
-    holodiskMinutes: distribution(times((run) => run.holodiskSeconds)),
-    holodiskUnreached: runs.filter((run) => run.holodiskSeconds === null).length,
     jobsPerHour: Object.fromEntries(
       JOB_TYPES.map((type) => [
         type,
@@ -1533,7 +1522,6 @@ export function runScenario(
   const prices: Prices = {
     // Sunflower's first purchase, a Laser or Multi-Laser upgrade, costs the same as the weapon.
     firstWeapon: ECONOMY.weaponPrices.multiLaser,
-    holodisk: HOLODISKS.hubPrice,
     projects: galaxyProjects(options.galaxy).map((_, index, projects) =>
       projects.slice(0, index + 1).reduce((sum, { cost }) => sum + cost, 0),
     ),
@@ -1774,14 +1762,6 @@ function formatSummary(summary: Summary): string {
         .join(", ")}`,
     `Minutes to first weapon: ${formatDistribution(summary.firstWeaponMinutes)}; ` +
       `unreached ${summary.firstWeaponUnreached}${target(summary.prices.firstWeapon)}`,
-    // Only Cartwheel sells a hub holodisk.
-    ...(summary.galaxy === 2
-      ? [
-          `Minutes to save ${summary.prices.holodisk} (Cartwheel's holodisk): ` +
-            `${formatDistribution(summary.holodiskMinutes)}; ` +
-            `unreached ${summary.holodiskUnreached}${target(summary.prices.holodisk)}`,
-        ]
-      : []),
     ...summary.projectsMinutes.map((minutes, index) => {
       const saved = summary.prices.projects[index]!;
       return (

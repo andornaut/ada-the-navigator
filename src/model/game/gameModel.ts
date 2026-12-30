@@ -500,6 +500,7 @@ import {
 import {
   activityTerms,
   canTravelToStation,
+  hubGiftDue,
   hubIntroductionDue,
   hubSceneDue,
   readyHubDockingScene,
@@ -899,7 +900,6 @@ export class GameModel {
     pullLoadout: () => this.pullLoadout(),
     pushLoadout: () => this.pushLoadout(),
     recordAchievement: (event) => this.recordAchievement(event),
-    recoverHolodisk: () => this.recoverHolodisk(),
     state: () => this.state,
     talk: () => this.talk,
     undock: () => this.undock(),
@@ -2846,7 +2846,7 @@ export class GameModel {
     const p = this.state.progress[galaxy];
     const stages: Partial<Record<GalaxyNumber, readonly number[]>> = {
       1: [0, 1, 2, 3, 4],
-      2: [0, 1, 2, 3, 4, 5],
+      2: [0, 1, 2, 3, 4, 4],
       3: [0, 1, 2, 3, 4, 5],
     };
     // After the space quest, recovering the holodisk comes before the return home.
@@ -3298,7 +3298,7 @@ export class GameModel {
       if (deposit) {
         return "deposit";
       }
-      if (readyHubDockingScene(this.state)) {
+      if (readyHubDockingScene(this.state) || hubGiftDue(this.state)) {
         return "talk";
       }
       return hubSceneDue(this.state) ? undefined : "dock";
@@ -4167,7 +4167,9 @@ export class GameModel {
         ? (scene.talkPage ?? CARTWHEEL_STORY_SHIPS.scenes.docking.line)
         : !hubSceneDue(this.state) && hubIntroductionDue(this.current)
           ? HUB_STATION
-          : undefined;
+          : hubGiftDue(this.state)
+            ? "approachGift"
+            : undefined;
     }
     const topic = andromedaStationTopic(
       { content: this.content, flight, progress: this.current },
@@ -4252,17 +4254,23 @@ export class GameModel {
       return;
     }
     const scene = readyHubDockingScene(this.state);
-    if (scene && this.state.docked === HUB_STATION) {
+    if (this.state.docked === HUB_STATION && (scene || hubGiftDue(this.state))) {
       if (id !== "continue") {
         return;
       }
       const next = this.chapter.dialogue[panel.context]?.then;
-      if (isCartwheelDockingTalkPage(next)) {
+      if (scene && isCartwheelDockingTalkPage(next)) {
         scene.talkPage = next;
-      } else if (panel.context === "approachThanks") {
-        scene.lineDue = false;
-        delete scene.talkPage;
+      } else if (panel.context === "approachGift") {
+        if (scene) {
+          scene.lineDue = false;
+          delete scene.talkPage;
+        }
         this.keepStationTalk(CARTWHEEL_STORY_SHIPS.scenes.docking.line);
+        // Quartz's gift closes the station card for the disk's insertion.
+        this.undock();
+        this.recoverHolodisk();
+        this.achievementCelebrations.sync();
       }
       return;
     }

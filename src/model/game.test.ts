@@ -5,7 +5,6 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
-import { HOLODISKS } from "../data/holodisks.ts";
 import { NEEDLE_CHAIN } from "../data/needle.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -283,7 +282,7 @@ function finishAndromeda(model: GameModel): void {
  */
 function recoverHolodisk(model: GameModel) {
   if (model.state.flight!.galaxy !== 1) {
-    // Dock waits for the docking scene and its line, then the hub's shop sells the holodisk.
+    // Dock waits for the docking scene and its line, then Quartz gives her the holodisk.
     const flight = model.state.flight!;
     if (flight.storyScene?.lineDue) {
       if (flight.storyScene.approach) {
@@ -298,15 +297,13 @@ function recoverHolodisk(model: GameModel) {
         model.choose("continue");
       }
     }
-    model.state.economy.stardust += HOLODISKS.hubPrice;
     arrive(model, "hub");
     model.interact();
     expect(model.state.docked).toBe("hub");
-    for (let line = 0; line < 3; line++) {
+    for (let page = 0; page < 4 && model.state.docked; page++) {
       model.chooseStationTalk(model.stationTalk!.panel!, "continue");
     }
-    expect(model.stationTalk?.panel?.finished).toBeDefined();
-    expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "bought", price: HOLODISKS.hubPrice });
+    expect(model.state.docked).toBeNull();
   }
   if (model.state.dialogue?.context === "holodiskHandover") {
     model.choose("continue");

@@ -6,7 +6,7 @@ import type { StationStockCategory } from "./services.ts";
 
 export const STATION_RESTOCK_SECONDS = 300;
 
-export type StationOffer = Exclude<ShopItem, { kind: "holodisk" }>;
+export type StationOffer = ShopItem;
 export type StationStockSlot = `${StationStockCategory}:${number}`;
 
 export interface StationStockEntry {

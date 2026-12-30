@@ -100,7 +100,7 @@ describe("station stock", () => {
     const items = () =>
       (["gear", "ammo"] as const).flatMap((category) =>
         stationShopRows(ECONOMY, economy, stock, category).map(({ item }) =>
-          item.kind === "ammo" || item.kind === "holodisk" ? item : basketItem(item),
+          item.kind === "ammo" ? item : basketItem(item),
         ),
       );
     const before = items();

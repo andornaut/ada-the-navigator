@@ -57,7 +57,6 @@ interface DockedServicesHost {
   readonly pullLoadout: () => void;
   readonly pushLoadout: () => void;
   readonly recordAchievement: (event: AchievementEvent) => void;
-  readonly recoverHolodisk: () => void;
   readonly state: () => GameState;
   readonly talk: () => Pick<ConversationDirector, "thank">;
   readonly undock: () => void;
@@ -88,9 +87,6 @@ export class DockedServices {
   }
   private recordAchievement(event: AchievementEvent) {
     this.host.recordAchievement(event);
-  }
-  private recoverHolodisk() {
-    this.host.recoverHolodisk();
   }
   private undock() {
     this.host.undock();
@@ -133,36 +129,13 @@ export class DockedServices {
       return { kind: "refused", reason: "notForSale" };
     }
     this.pullLoadout();
-    if (item.kind === "holodisk") {
-      const row = supply.holodisk;
-      const stardust = this.state.economy.stardust;
-      return row?.price == null
-        ? { kind: "refused", reason: "notForSale" }
-        : row.price > stardust
-          ? { kind: "refused", reason: "cantAfford" }
-          : { kind: "confirm", left: stardust - row.price, price: row.price };
-    }
     return requestPurchase(ECONOMY, this.state.economy, item, supply.visit, supply.position);
   }
-  /**
-   * Purchases happen only while docked. Buying the hub's holodisk closes the station card and
-   * plays its insertion, as funding a project closes it for the thank-you line.
-   */
+  /** Purchases happen only while docked. */
   buy(item: ShopItem): PurchaseResult {
     const supply = this.shopSupply();
     if (!supply || !dockedShopOffers(supply, item)) {
       return { kind: "refused", reason: "notForSale" };
-    }
-    if (item.kind === "holodisk") {
-      const request = this.requestPurchase(item);
-      if (request.kind === "refused") {
-        return request;
-      }
-      this.state.economy.stardust -= request.price;
-      this.undock();
-      this.recoverHolodisk();
-      this.achievementCelebrations.sync();
-      return { kind: "bought", price: request.price };
     }
     this.pullLoadout();
     const visit = supply.visit ?? {

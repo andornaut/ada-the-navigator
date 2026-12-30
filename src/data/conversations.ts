@@ -1360,6 +1360,21 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
     ],
   },
+  "2.approachGift": {
+    lines: [
+      {
+        speaker: "Quartz",
+        text: "This came in with a load of ore, Ada. None of us can read it.",
+      },
+      { speaker: "Astra", text: "That's one of mine!" },
+      {
+        speaker: "Quartz",
+        text: "Then take it. You made this a better place to dock.",
+      },
+    ],
+    party: "Quartz",
+    topics: [],
+  },
   "2.hub": {
     lines: [
       {

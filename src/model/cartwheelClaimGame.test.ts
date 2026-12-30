@@ -12,7 +12,6 @@ import {
 import { ECONOMY } from "../data/economy.ts";
 import { heavyLoadout } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { HOLODISKS } from "../data/holodisks.ts";
 import { poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -858,9 +857,16 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   });
   expect(relaunch(CONTENT, model.save()).stationTalk?.panel).toEqual(thanks);
   model.chooseStationTalk(thanks, "continue");
+  const gift = model.stationTalk!.panel!;
+  expect(gift).toMatchObject({ context: "approachGift" });
+  expect(relaunch(CONTENT, model.save()).stationTalk?.panel).toEqual(gift);
   model.chooseStationTalk(thanks, "continue");
-  expect(model.state.dialogue).toBeNull();
-  expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: { read: [] } });
+  expect(model.state.progress[2].holodisk).toBe(false);
+  model.chooseStationTalk(gift, "continue");
+  expect(model.state.docked).toBeNull();
+  expect(model.screen).toBe("story");
+  readStory(model);
+  expect(model.state.progress[2].holodisk).toBe(true);
   expect(flight.storyScene?.lineDue).toBe(false);
   expect(flight.storyScene?.talkPage).toBeUndefined();
   expect(model.state.economy.stardust).toBe(money);
@@ -870,14 +876,9 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
     stage: 5,
   });
 
-  model.undock();
   expect(model.contextAction).toBe("dock");
   model.interact();
   expect(model.state.docked).toBe("hub");
   expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: { read: [] } });
-  model.state.economy.stardust = HOLODISKS.hubPrice;
-  expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "bought", price: HOLODISKS.hubPrice });
-  readStory(model);
-  expect(model.state.progress[2].holodisk).toBe(true);
   expect(model.state.progress[2].claim?.phase).toBe("active");
 });
