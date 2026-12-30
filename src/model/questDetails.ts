@@ -69,6 +69,8 @@ export interface QuestDetailContext {
   readonly miningMilestones: readonly number[];
   /** Whether the galaxy after this one on the route is still locked. */
   readonly nextGalaxyLocked: boolean;
+  /** What to look for in space while the story step is still "Explore the galaxy". */
+  readonly openingClue: string;
 }
 
 export interface QuestDetailSnapshot {
@@ -170,7 +172,7 @@ export function questDetails(
   let storyDetails: RoutedQuestDetails | undefined;
   if (!progress.resolved && !progress.questComplete && snapshot.objectiveIndex === 0) {
     // Every galaxy's first objective, "Explore the galaxy", names no place, so it has no route.
-    storyDetails = { description: context.label("questExploreDetail") };
+    storyDetails = { description: context.openingClue };
   } else if (!progress.resolved && !progress.questComplete && progress.introduced) {
     if (context.galaxy === 1 && snapshot.objectiveIndex === HAMMER_OBJECTIVE) {
       storyDetails = { description: context.label("questHammerDetail") };

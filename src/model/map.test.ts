@@ -558,7 +558,7 @@ describe("galaxy map", () => {
     ).toEqual([]);
     expect(model.map?.quests).toEqual([
       {
-        description: CONTENT.labels.questExploreDetail,
+        description: CONTENT.chapters[1]!.openingClue,
         kind: "story",
         target: null,
         text: model.objective,

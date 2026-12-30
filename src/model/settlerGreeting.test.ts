@@ -7,6 +7,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SETTLER_GREETING, settlerGreetingId } from "../data/keepers.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
@@ -250,13 +251,13 @@ describe("the settlers' greeting", () => {
     );
   });
 
-  it("is dismissed whole by a tap, like any flight conversation, and stays seen", () => {
+  it("stays seen once tapped away, like any flight conversation", () => {
     const model = launch();
     const [site] = twoSettlements();
     moveTo(model, site);
     listen(model, PATIENCE, (heard) => greeted(heard, site.id).length === 1);
     expect(model.conversation?.text).toBe(SETTLER_GREETING[0]);
-    model.dismissConversation();
+    closeConversation(model);
     expect(model.conversation).toBeNull();
     expect(greeted(listen(model))).toEqual([]);
     expect(model.state.seenConversations).toContain(settlerGreetingId(site.id));
@@ -301,7 +302,7 @@ describe("the settlers' greeting", () => {
     }
     expect(model.conversation?.key).toBe(`${pennyInstance(5, site.id)}:0`);
     model.pennyNoticeDisplayed(model.conversation!.key);
-    model.dismissConversation();
+    closeConversation(model);
     model.state.progress[5].known.push(site.id);
     const approach = (): string[] => {
       moveTo(model, { x: site.x - 600, y: site.y });

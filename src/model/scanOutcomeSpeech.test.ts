@@ -154,7 +154,7 @@ it("keeps an active event warning ahead of the new receipt instead of clearing u
   talk.scanOutcome(outcome());
   step(talk);
   expect(talk.showing!.instance).toBe(warning);
-  talk.skip();
+  talk.advance();
   step(talk);
   expect(talk.showing!.line.text).toBe("Scan complete: Veil $& {quest}.");
 });
@@ -174,17 +174,17 @@ it("resumes the existing lesson and Penny requests through the shared event-cue 
   talk.scanOutcome(outcome());
   step(talk, facts);
   expect(talk.showing!.line.speaker).toBe("astra");
-  talk.skip();
+  talk.advance();
   step(talk, facts);
   expect(talk.showing!.instance).toBe(lesson);
-  talk.skip();
+  talk.advance();
   talk.step(CONVERSATION_TUNING.gapSeconds + 0.01, null, facts);
   expect(talk.showing!.conversation.trigger.kind).toBe("penny");
   const penny = talk.showing!.instance;
   talk.scanOutcome(outcome("remembered"));
   step(talk, facts);
   expect(talk.showing!.line.text).toBe("We've already scanned Veil $& {quest}.");
-  talk.skip();
+  talk.advance();
   step(talk, facts);
   expect(talk.showing!.instance).toBe(penny);
 });
@@ -200,7 +200,7 @@ it("replaces a lower line with the receipt on the step its outcome is committed"
   const penny = talk.showing!.instance;
   talk.scanOutcome(outcome());
   expect(talk.showing!.line.text).toBe("Scan complete: Veil $& {quest}.");
-  talk.skip();
+  talk.advance();
   step(talk, facts);
   expect(talk.showing!.instance).toBe(penny);
 });
@@ -226,7 +226,7 @@ it("shows the receipt at once over a drone warning, which resumes after it", () 
   talk.scanOutcome(outcome());
   expect(talk.showing!.line.text).toBe("Scan complete: Veil $& {quest}.");
   expect(talk.warningShowing).toBe(false);
-  talk.skip();
+  talk.advance();
   step(talk, drones);
   expect(talk.showing!.instance).toBe(warning);
 });
@@ -239,7 +239,7 @@ it("holds a drone warning until the receipt ends, then shows it", () => {
   talk.step(0.05, null, { ...calm, dronesNear: true, inDanger: true });
   expect(talk.warningShowing).toBe(false);
   expect(talk.showing!.instance).toBe(receipt);
-  talk.skip();
+  talk.advance();
   step(talk, { ...calm, dronesNear: true, inDanger: true });
   expect(talk.warningShowing).toBe(true);
 });

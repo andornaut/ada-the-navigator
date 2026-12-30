@@ -2552,7 +2552,7 @@ export class GameModel {
   pennyMarkers(area: Rect): PennyMarker[] {
     return this.targetMarkers(area);
   }
-  /** A tap on the conversation box dismisses the whole conversation, skipping its remaining lines. */
+  /** A tap on the conversation box closes only the line on show; the next one shows at once. */
   dismissConversation(): void {
     if (
       this.notices.foregroundNoticeShowing &&
@@ -2562,7 +2562,7 @@ export class GameModel {
       this.dismissNotice();
       return;
     }
-    this.talk.skip();
+    this.talk.advance();
     this.flushNeedleTalk();
   }
   private flushNeedleTalk(): void {
@@ -7470,6 +7470,7 @@ export class GameModel {
         ...this.questText(galaxy),
         miningMilestones: this.content.tuning.miningMilestones,
         nextGalaxyLocked: nextGalaxyLocked(galaxy, this.state.unlocked),
+        openingClue: this.chapterFor(galaxy).openingClue,
         storyObjective: () => this.objectiveFor(galaxy),
         storyObjectiveIndex: () => this.objectiveIndex(galaxy),
         taskObjective: () => this.taskObjective(galaxy),

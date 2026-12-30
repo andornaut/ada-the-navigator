@@ -10,6 +10,7 @@ import { FLIGHT_GUIDANCE_COPY } from "../data/flightGuidance.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { CHARTING_RADIUS, GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { closeTalk } from "../testing/closeConversation.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ConversationDirector, type ConversationFacts } from "./conversations/flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -81,8 +82,6 @@ function run(
 const key = (talk: ConversationDirector) =>
   talk.showing && `${talk.showing.instance}:${talk.showing.lineIndex}`;
 const text = (talk: ConversationDirector) => talk.showing?.line.text;
-/** Taps the whole conversation showing away. */
-const tap = (talk: ConversationDirector) => talk.skip();
 const astra = (words: string): ConversationLine => ({ speaker: "astra", text: words });
 /** Gap-paced arrival lore at a place, as an ordinary point of interest gives it. */
 const lore = (talk: ConversationDirector, place: string, words = `${place} lore.`) =>
@@ -100,7 +99,7 @@ describe("conversation gap", () => {
     lore(talk, "second");
     run(talk, 2);
     expect(text(talk)).toBe("first lore.");
-    tap(talk);
+    closeTalk(talk);
     expect(run(talk, gapSeconds - 0.1)).toEqual([]);
     run(talk, 0.1);
     expect(text(talk)).toBe("second lore.");
@@ -129,11 +128,11 @@ describe("conversation gap", () => {
     oreCue(talk);
     run(talk, 1, busy);
     expect(text(talk)).toBe("station lore.");
-    tap(talk);
+    closeTalk(talk);
     expect(run(talk, gapSeconds + 0.05, busy)).toEqual(["warning:drones:0"]);
-    tap(talk);
+    closeTalk(talk);
     expect(run(talk, gapSeconds + 0.05, busy)).toEqual(["guidance:shieldOre:0"]);
-    tap(talk);
+    closeTalk(talk);
     expect(run(talk, gapSeconds + 0.05, busy)).toEqual(["penny:1:cache:0"]);
   });
 
@@ -141,7 +140,7 @@ describe("conversation gap", () => {
     const talk = director();
     lore(talk, "first");
     run(talk, 0.05);
-    tap(talk);
+    closeTalk(talk);
     lore(talk, "second");
     for (let i = 0; i < 100; i++) {
       talk.step(0.05, "refusal", calm);
@@ -156,19 +155,19 @@ describe("conversation gap", () => {
     const talk = director(1, CONVERSATIONS, heardInOne);
     lore(talk, "first");
     run(talk, 0.05);
-    tap(talk);
+    closeTalk(talk);
     lore(talk, "second");
     // A story beat, a quest moment that Ada's tow brings and an answer to her Use press.
     talk.chapterCue(astra("A story beat."));
     run(talk, 0.05);
     expect(text(talk)).toBe("A story beat.");
-    tap(talk);
+    closeTalk(talk);
     run(talk, 0.05, { jobMoments: ["towAttached"] });
     expect(key(talk)).toBe("job:towAttached:0");
-    tap(talk);
+    closeTalk(talk);
     talk.useAnswer(astra("Nothing to use here."));
     expect(text(talk)).toBe("Nothing to use here.");
-    tap(talk);
+    closeTalk(talk);
     // The gap still runs from the end of the first lore line.
     expect(run(talk, gapSeconds - 0.1 - 0.1)).toEqual([]);
     run(talk, 0.1);
@@ -182,7 +181,7 @@ describe("conversation gap", () => {
     talk.chapterCue(astra("A story beat."));
     run(talk, 0.05);
     expect(text(talk)).toBe("A story beat.");
-    tap(talk);
+    closeTalk(talk);
     run(talk, 0.05);
     expect(text(talk)).toBe("A long line of station lore to read.");
     expect(talk.showing!.elapsed).toBeCloseTo(1, 6);
@@ -195,7 +194,7 @@ describe("conversation gap", () => {
     talk.chapterCue(astra("A story beat."));
     run(talk, 0.05);
     oreCue(talk);
-    tap(talk);
+    closeTalk(talk);
     run(talk, 0.05);
     expect(text(talk)).toBe("A long line of station lore to read.");
   });
@@ -214,7 +213,7 @@ describe("conversation gap", () => {
 
   it("sets an exempt line aside for a higher exempt one, then resumes it where it was", () => {
     const talk = answerUnderStoryBeat(() => true);
-    tap(talk);
+    closeTalk(talk);
     run(talk, 0.05);
     expect(text(talk)).toBe("Nothing to use here, but a long answer.");
     // The answer showed at once, then ran through the step that brought the story beat.
@@ -225,7 +224,7 @@ describe("conversation gap", () => {
     let relevant = true;
     const talk = answerUnderStoryBeat(() => relevant);
     relevant = false;
-    tap(talk);
+    closeTalk(talk);
     run(talk, 0.05);
     expect(talk.showing).toBeNull();
   });
@@ -238,7 +237,7 @@ describe("repeat memory", () => {
       run(talk, 0.05, { newlyMapped: [id], position });
     // Two different places share the mapped-reaction pool's key.
     expect(mapped("first")).toEqual(["reaction:mapped:0"]);
-    tap(talk);
+    closeTalk(talk);
     run(talk, gapSeconds);
     expect(mapped("near")).toEqual([]);
     expect(mapped("far too soon", far)).toEqual([]);
@@ -256,7 +255,7 @@ describe("repeat memory", () => {
     expect(run(talk, 0.05, { position: { x: 100, y: 0 }, world })).toEqual([
       "guidance:shieldOre:0",
     ]);
-    tap(talk);
+    closeTalk(talk);
     run(talk, repeatSeconds, { world });
     // Across the seam, one unit short of the repeat distance; then the full distance.
     const across = { x: side + 100 - repeatDistance + 1, y: 0 };
@@ -272,7 +271,7 @@ describe("repeat memory", () => {
     const talk = director(1, CONVERSATIONS, heardInOne);
     lore(talk, "first");
     run(talk, 0.05);
-    tap(talk);
+    closeTalk(talk);
     // Returns to two stations wait under the station-return pool's one key; the first spends it.
     const shown = run(talk, 3 * gapSeconds, { stationsNear: ["hub", "outpost"] });
     expect(shown.filter((line) => line.endsWith(":0"))).toEqual(["return:1:hub:0"]);
@@ -283,7 +282,7 @@ describe("repeat memory", () => {
     const answer = astra("Nothing to use here.");
     talk.useAnswer(answer);
     expect(text(talk)).toBe(answer.text);
-    tap(talk);
+    closeTalk(talk);
     talk.useAnswer(answer);
     expect(text(talk)).toBe(answer.text);
   });
@@ -302,7 +301,7 @@ describe("repeat memory", () => {
     const talk = director();
     oreCue(talk);
     run(talk, 0.05);
-    tap(talk);
+    closeTalk(talk);
     oreCue(talk);
     expect(run(talk, 1)).toEqual([]);
     reset(talk);
@@ -314,7 +313,7 @@ describe("repeat memory", () => {
     const talk = director();
     lore(talk, "first");
     run(talk, 0.05);
-    tap(talk);
+    closeTalk(talk);
     let short = true;
     oreCue(talk, () => short);
     run(talk, gapSeconds / 2);
@@ -410,7 +409,7 @@ describe("galaxy crossings", () => {
   it("does not repeat in one flight, however often or far apart Ada crosses", () => {
     const talk = quietFlight();
     flown(talk, inside, outside);
-    tap(talk);
+    closeTalk(talk);
     const shown: string[] = [];
     for (const side of [1, 1, -1, -1]) {
       const [near, past] = [inside, outside].map(({ x, y }) => ({ x: x * side, y })) as [Vec, Vec];
@@ -428,7 +427,7 @@ describe("galaxy crossings", () => {
     flown(talk, inside, outside);
     expect(text(talk)).toBe("first lore.");
     flown(talk, outside, inside);
-    tap(talk);
+    closeTalk(talk);
     expect(flown(talk, inside, inside, gapSeconds + 1)).toEqual([]);
   });
 
@@ -442,9 +441,9 @@ describe("galaxy crossings", () => {
     flown(talk, inside, inside);
     flown(talk, inside, outside);
     flown(talk, from, to);
-    tap(talk);
+    closeTalk(talk);
     expect(flown(talk, to, to, gapSeconds + 1)).toEqual(["reaction:seam:0"]);
-    tap(talk);
+    closeTalk(talk);
     expect(flown(talk, to, to, gapSeconds + 1)).toEqual([]);
   });
 

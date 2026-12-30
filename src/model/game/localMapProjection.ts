@@ -441,6 +441,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
           label: (key) => context.label(key),
           miningMilestones: context.content.tuning.miningMilestones,
           nextGalaxyLocked: nextGalaxyLocked(f.galaxy, context.state().unlocked),
+          openingClue: context.content.chapters[f.galaxy]!.openingClue,
           placeLabel: (id) => context.placeLabel(id),
         },
         {

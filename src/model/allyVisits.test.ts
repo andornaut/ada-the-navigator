@@ -19,6 +19,7 @@ import { WIDEST_VIEW } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { fromScreen, toScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc } from "../testing/markdownTable.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -266,7 +267,7 @@ describe("a project ally's first meeting", () => {
       model.step(dt, idle);
       if (model.conversation) {
         heard.push(model.conversation.text);
-        model.dismissConversation();
+        closeConversation(model);
       }
     }
     return heard;

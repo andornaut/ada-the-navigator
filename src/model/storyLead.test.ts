@@ -8,6 +8,7 @@ import { STORY_LEAD_TUNING, storyLeadId, storyLeadPool } from "../data/storyLead
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { readStory, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -258,7 +259,7 @@ describe("the unfound story place", () => {
     expect(model.state.progress[4].storyLead).toBeUndefined();
     explore(model, threshold(model));
     expect(awaitLead(model)).toBe(true);
-    model.dismissConversation();
+    closeConversation(model);
     explore(model, threshold(model) + 2);
     expect(awaitLead(model, PAST_GAP_SECONDS)).toBe(false);
   });
@@ -269,7 +270,7 @@ describe("the unfound story place", () => {
     const { x, y } = mapPlace(model)!;
     const percent = threshold(model);
     // Only the first page has shown.
-    model.dismissConversation();
+    closeConversation(model);
     const kept = () => {
       model.step(0.1, IDLE);
       expect(lead(model)).toBe(id);
@@ -347,7 +348,7 @@ describe("the line's set", () => {
       taskCategory: "story",
       tracked: "story",
     });
-    model.dismissConversation();
+    closeConversation(model);
   });
 
   it.each(SAMPLED)("is the seen one in galaxy %i for a place seen without a visit", (galaxy) => {

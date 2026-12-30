@@ -634,7 +634,7 @@ export function buildScene(scene: UiContext): void {
     isOpen: () => interaction.isOpen() && !scene.settingsOpen,
   });
   partial.push(unregisterInteraction);
-  // A tap on the box dismisses the whole conversation, skipping its remaining lines.
+  // A tap on the box closes only the line on show.
   scene.conversationBox = createConversationBox(() => {
     if (scene.emergencyReturn.active) {
       return;

@@ -97,6 +97,7 @@ export const CONTENT: GameContent = {
         "'They'd love that,' Grandma says. 'I bet a few others are waiting for someone to ask.'",
       ],
       openingChoices: ["What kind of help do they need?", "I'd like to meet the organizer."],
+      openingClue: "Golden seeds drift through space here. Follow them to where they're thickest.",
       resolution:
         "At the empty lot, Ada asks the organizer what the garden needs. There are plants " +
         "to put in, tools to find and beds to water. Grandma offers to show new gardeners " +
@@ -202,6 +203,8 @@ export const CONTENT: GameContent = {
         "If that were me, Ada thinks, I'd want someone to come stand with me and ask if I wanted to play.",
       ],
       openingChoices: ["Notice who might help.", "Think about what would help Sam."],
+      openingClue:
+        "Miners leave drilled rocks behind them. Follow the rubble to where it's thickest.",
       openingRejoin: [
         { background: "kitchen", text: "At dinner, Ada tells Dad what she saw at school." },
         {
@@ -329,6 +332,8 @@ export const CONTENT: GameContent = {
         "Ada gets to choose where she goes. If it were up to Penny, would they turn the same way every time?",
       ],
       openingChoices: ["Wonder why walks matter so much.", "Think about what Penny can choose."],
+      openingClue:
+        "Someone's stuck in a ring of rocks, out in a current. Ride the currents to look.",
       openingRejoin: [
         {
           background: "frontDoorMom",
