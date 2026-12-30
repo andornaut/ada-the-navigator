@@ -8107,6 +8107,66 @@ export function batchCaptures(ctx) {
     );
   }
 
+  // Andromeda's nearest hostile station destroyed beside Ada (art/destruction.md "Profiles"): its
+  // first bursts, its main burst, its sections apart and its Stardust after the release, at 720x360
+  // and on the notched phone.
+  async function stationDefeat() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const ages = { apart: 0.9, bursts: 0.2, main: 0.5, released: 1.3 };
+    const defeated = (age) => {
+      const model = flightModel(5);
+      const { flight } = model.state;
+      withoutEnemies(flight);
+      const span = 200000;
+      const away = ({ x, y }) => Math.hypot(x - flight.player.x, y - flight.player.y);
+      const [site] = [
+        ...hostileStationSites(
+          { ...flightWorldContext(flight), galaxy: 5, geographySeed: flight.seed },
+          {
+            height: span,
+            width: span,
+            x: flight.player.x - span / 2,
+            y: flight.player.y - span / 2,
+          },
+        ),
+      ].sort((a, b) => away(a) - away(b));
+      assert.ok(site, "Andromeda has a hostile station site");
+      // Far enough that Ada clears the formation, which refuses to place over her.
+      beside(flight, site, { x: 200, y: 0 });
+      materializeHostileStationRegion(CONTENT, model.state.progress[5], flight, {
+        height: 2,
+        width: 2,
+        x: site.x - 1,
+        y: site.y - 1,
+      });
+      const station = flight.objects.find(({ id }) => id === site.id);
+      assert.ok(station, "The hostile station materializes");
+      hit(CONTENT, station.enemy.hp, null, station, flight, []);
+      flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+      const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+      for (let step = 0; step < Math.round(age / 0.05); step++) {
+        stepFlight(CONTENT, 0.05, idle, flight);
+      }
+      withoutEnemies(flight);
+      assert.ok(
+        flight.objects.some(({ kind }) => kind === "wreck"),
+        "The destroyed station is a wreck",
+      );
+      return model;
+    };
+    await inTurn(
+      Object.entries(ages).flatMap(([name, age]) => views.map((view) => ({ ...view, age, name }))),
+      async ({ age, insets, name, viewport }) => {
+        const file = `station-defeat-${name}-${sizeName(insets, viewport)}`;
+        await open(canonical(defeated(age), file), { viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.frames(file);
+      },
+    );
+  }
+
   // The charting line, with Ada crossing it in each galaxy.
   async function chartingLine() {
     await inTurn(ALL, async (galaxy) => {
@@ -11531,6 +11591,7 @@ export function batchCaptures(ctx) {
     mines,
     "boss-moves-reduced": bossMoves(true),
     "lamp-lanes": lampLanes,
+    "station-defeat": stationDefeat,
     markers,
     needle,
     "ore-field-dust": oreFieldDust,

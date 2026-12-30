@@ -335,7 +335,9 @@ keylines. The visible-art sets (`tools/browser-captures-batch.mjs`) are `fleet`,
 Sunflower's growers guard frigate with its support fighters, Andromeda's nearest
 hostile station with its swarm defenders and a Phantom wreck's platform with its
 swarm drones, at 720x360 and on the notched phone, and saves each
-capture's escort count in `escort-formations.json`. `enemy-facing` releases a fighter crossing past Ada, a
+capture's escort count in `escort-formations.json`. `station-defeat` destroys Andromeda's nearest
+hostile station and takes its first bursts, main burst, separated sections and
+released Stardust at both views. `enemy-facing` releases a fighter crossing past Ada, a
 fighter pulling out of a burst, a fighter strafing in its band, a frigate
 turning away while its turrets fire astern and a retaliator holding its band
 with its nose on Ada while its launcher fires. `keep-moving` releases an idle

@@ -40,8 +40,9 @@ its first flight starts.
 Charted landmarks sell at any station in their galaxy; see
 [Chart sales](quests.md#chart-sales).
 
-A hostile station drops its ordinary heavy reward around it on first hull destruction
-in the encounter: Stardust pickups spread as a capital ship's, or an upgrade. Continue preserves prior payment or claim, including legacy
+A hostile station's wreck releases its ordinary heavy reward once per encounter, at a
+capital ship's [release time](../art/destruction.md#profiles): Stardust pickups spread
+as a capital ship's, or an upgrade. A station already paid releases nothing. Continue preserves prior payment or claim, including legacy
 station payouts. Defenders retain their ordinary drops. Site and encounter
 lifetimes follow [Rules](rules.md#hostile-station-sites-and-map-knowledge) and
 [Ships](ships.md#hostile-station-defenders-and-encounter-lifetime).

@@ -55,7 +55,7 @@ it("rejects unavailable hostile station routes before resolving any enemy profil
   }
 });
 
-it("rejects an unknown actor and leaves station wrecks outside the seven-ship economy catalog", () => {
+it("rejects an unknown actor and a station wreck in a galaxy without hostile stations", () => {
   const saved = fixture();
   Object.assign(saved.flight!.objects[0]!.enemy!, { archetype: "unknown" });
   expect(restoreSave(saved)).toBeNull();

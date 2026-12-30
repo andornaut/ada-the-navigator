@@ -1,4 +1,4 @@
-import type { EnemyArchetype } from "./enemyCatalog.ts";
+import type { EnemyActorKind } from "./enemyActors.ts";
 
 export const ENEMY_DEFEAT = {
   large: {
@@ -40,10 +40,11 @@ export const ENEMY_DEFEAT = {
 
 export type DefeatProfile = (typeof ENEMY_DEFEAT)[keyof typeof ENEMY_DEFEAT];
 
-export function enemyDefeat(archetype: EnemyArchetype): DefeatProfile | undefined {
+export function enemyDefeat(archetype: EnemyActorKind): DefeatProfile | undefined {
   switch (archetype) {
     case "capital":
     case "frigate":
+    case "hostileStation":
       return ENEMY_DEFEAT.large;
     case "retaliator":
       return ENEMY_DEFEAT.medium;

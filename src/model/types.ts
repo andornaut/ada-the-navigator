@@ -2,7 +2,7 @@ import type { ActivityId } from "../data/activities.ts";
 import type { CrystalFlag } from "../data/asteroidCatalog.ts";
 import type { InteractionCopy, RivetGift } from "../data/conversations.ts";
 import type { UpgradeWeapon } from "../data/economy.ts";
-import type { EnemyArchetype } from "../data/enemyCatalog.ts";
+import type { EnemyActorKind } from "../data/enemyActors.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import type { TaskReward } from "../data/questRewards.ts";
@@ -86,7 +86,7 @@ export type ObjectKind =
   "rock" | "enemy" | "hazard" | "pickup" | "destination" | "debris" | "station" | "wreck";
 /** A destroyed enemy breaking apart before it releases its drops. */
 interface WreckState {
-  archetype: EnemyArchetype;
+  archetype: EnemyActorKind;
   age: number;
   facing: Vec;
   readonly hullProfile?: HeavyHullProfile;

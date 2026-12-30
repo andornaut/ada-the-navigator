@@ -1,5 +1,5 @@
 import type { AsteroidSize } from "../../data/asteroidCatalog.ts";
-import type { EnemyArchetype } from "../../data/enemyCatalog.ts";
+import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import type { EnemyWeapon, Vec, Weapon } from "../../data/types.ts";
 import { type Missile, missileOfBlast } from "../../data/weaponCatalog.ts";
 import { viewEdgeDistance, type ViewExtent } from "../ai/index.ts";
@@ -25,7 +25,7 @@ export interface FlightAudio {
   /** Ada's shield fell to a bump, which sounds instead of the ordinary damage cue. */
   collisionDamage?: true;
   criticalShield?: true;
-  defeats?: EnemyArchetype[];
+  defeats?: EnemyActorKind[];
   /** The enemy release that sounds this step. */
   enemyRelease?: EnemyReleaseCue;
   /**

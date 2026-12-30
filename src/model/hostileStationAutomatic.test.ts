@@ -140,19 +140,34 @@ it("queries generated cells, retains encounters on Continue and credits a real h
     y: body.y + solid.y,
   });
   model.step(0.001, idle);
-  const dropped = () =>
-    flight.objects
-      .filter(({ role }) => role === "stardust")
-      .reduce((total, { amount }) => total + (amount ?? 0), 0);
-  expect(dropped()).toBe(reward);
+  const paid = ({ state }: GameModel) =>
+    state
+      .flight!.objects.filter(({ role }) => role === "stardust")
+      .reduce((total, { amount }) => total + (amount ?? 0), 0) +
+    state.economy.stardust -
+    balance;
+  expect(paid(model)).toBe(0);
   expect(model.map!.places.find(({ id }) => id === site.id)).toMatchObject({
     hostileStationStatus: "removed",
   });
-  model.step(0.001, idle);
-  expect(dropped() + model.state.economy.stardust - balance).toBe(reward);
+  const { releaseSeconds } = ECONOMY.destruction.hostileStation;
+  const pass = (game: GameModel, seconds: number) => {
+    for (let step = 0; step < Math.round(seconds / 0.05); step++) {
+      game.step(0.05, idle);
+    }
+  };
+  pass(model, releaseSeconds / 2);
+  expect(paid(model)).toBe(0);
   expect(stationPopulationObjects(flight).some(({ id }) => id === site.id)).toBe(false);
+  // A wreck saved before its release drops its Stardust once after Continue.
   const continued = relaunch(CONTENT, model.save());
   expect(continued.state.flight).toEqual(flight);
+  pass(continued, releaseSeconds / 2 + 0.05);
+  expect(paid(continued)).toBe(reward);
+  const released = relaunch(CONTENT, continued.save());
+  pass(released, 1);
+  expect(paid(released)).toBe(reward);
+  expect(released.state.flight!.objects.some(({ kind }) => kind === "wreck")).toBe(false);
 });
 
 it("leaves world generation and station scheduling paused under an existing card", () => {

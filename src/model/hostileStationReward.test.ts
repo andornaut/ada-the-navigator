@@ -11,8 +11,14 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { newAchievements, recordSavedAchievementFacts } from "./achievements.ts";
 import { enemyStardust, rollHeavyDefeatUpgrade } from "./drops.ts";
 import { enemyHull } from "./enemyBody.ts";
-import { queueHostileStationReward } from "./flight/hostileStationReward.ts";
-import { createUnpopulatedFlight, spawnPlannedHostileStation } from "./flight/index.ts";
+import { hit } from "./flight/hitResolution.ts";
+import { creditHostileStation } from "./flight/hostileStationReward.ts";
+import {
+  createUnpopulatedFlight,
+  spawnPlannedHostileStation,
+  stepFlight,
+  takeFlightAudio,
+} from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
 import {
@@ -79,47 +85,60 @@ function setRewardRoll(
   }
 }
 
+const RELEASE = ECONOMY.destruction.capital.releaseSeconds;
+const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+
+const wreckOf = (flight: FlightState, body: SpaceObject) =>
+  flight.objects.find(({ id }) => id === `wreck:${body.id}`);
+
+const upgrades = (flight: FlightState) => flight.objects.filter(({ upgrade }) => upgrade);
+
+/** Destroys the station's hull and leaves only its wreck beside a quiet Ada. */
+function destroy(body: SpaceObject, flight: FlightState): FlightEvent[] {
+  const events: FlightEvent[] = [];
+  hit(CONTENT, body.enemy!.hp, null, body, flight, events);
+  flight.objects = flight.objects.filter(({ kind }) => kind === "wreck");
+  return events;
+}
+
+function pass(flight: FlightState, seconds: number, reducedMotion = false): void {
+  for (let left = seconds; left > 1e-9; left -= 0.05) {
+    stepFlight(CONTENT, Math.min(left, 0.05), { ...IDLE, reducedMotion }, flight);
+  }
+}
+
 it("claims the authoritative destroyed station once before a queued depletion", () => {
   const { body, flight } = fixture();
-  setRewardRoll(body, flight, false);
   body.hp = body.enemy!.hp = 0;
   const events: FlightEvent[] = [{ amount: 3, type: "stardust" }, { type: "depleted" }];
-  queueHostileStationReward(flight, events, body, CONTENT);
+  expect(creditHostileStation(flight, events, body)).toBe(true);
   expect(events).toEqual([
     { amount: 3, type: "stardust" },
     { id: body.id, type: "hostileStationDefeated" },
     { type: "depleted" },
   ]);
-  expect(droppedStardust(flight)).toBe(payout(body, flight));
-  queueHostileStationReward(flight, events, body, CONTENT);
-  expect(events).toHaveLength(3);
-  expect(droppedStardust(flight)).toBe(payout(body, flight));
+  expect(creditHostileStation(flight, events, body)).toBe(false);
   const resumed = structuredClone(flight);
-  queueHostileStationReward(
-    resumed,
-    events,
-    resumed.objects.find(({ id }) => id === body.id)!,
-    CONTENT,
-  );
+  const sameBody = resumed.objects.find(({ id }) => id === body.id)!;
+  expect(creditHostileStation(resumed, events, sameBody)).toBe(false);
   expect(events).toHaveLength(3);
-  expect(droppedStardust(resumed)).toBe(payout(body, flight));
 });
 
 it("does not claim from an active station, detached copy or missing body", () => {
   const { body, flight } = fixture();
   const events: FlightEvent[] = [];
-  queueHostileStationReward(flight, events, body, CONTENT);
+  expect(creditHostileStation(flight, events, body)).toBe(false);
   body.enemy!.disabled = true;
-  queueHostileStationReward(flight, events, body, CONTENT);
+  expect(creditHostileStation(flight, events, body)).toBe(false);
   body.hp = body.enemy!.hp = 0;
-  queueHostileStationReward(flight, events, structuredClone(body), CONTENT);
+  expect(creditHostileStation(flight, events, structuredClone(body))).toBe(false);
   expect(events).toEqual([]);
   flight.objects = flight.objects.filter(({ id }) => id !== body.id);
-  queueHostileStationReward(flight, events, body, CONTENT);
+  expect(creditHostileStation(flight, events, body)).toBe(false);
   expect(events).toEqual([]);
 });
 
-it("drops its Stardust round it from real station hull destruction", () => {
+it("becomes a wreck that holds its Stardust on real station hull destruction", () => {
   const { body, flight, model, sites } = fixture();
   setRewardRoll(body, flight, false);
   expect(sites.length).toBeGreaterThanOrEqual(10);
@@ -148,7 +167,7 @@ it("drops its Stardust round it from real station hull destruction", () => {
     x: body.x + solid.x,
     y: body.y + solid.y,
   });
-  model.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+  model.step(0.001, IDLE);
   const events = model.flightEvents;
   expect(model.state.achievements.hostileStationsDefeated).toEqual([...prior, body.id]);
   expect(model.state.achievements.unlocked).toContain("strongholdBreaker");
@@ -165,24 +184,42 @@ it("drops its Stardust round it from real station hull destruction", () => {
   expect(restored.hostileStationsDefeated).toEqual([body.id]);
   expect(events).toContainEqual({ id: body.id, type: "enemyDestroyed" });
   expect(events.some(({ type }) => type === "stardust")).toBe(false);
-  expect(droppedStardust(flight)).toBe(payout(body, flight));
+  expect(droppedStardust(flight)).toBe(0);
   expect(flight.hostileStations![body.id]!.rewarded).toBe(true);
-  expect(flight.objects.some(({ id }) => id === `wreck:${body.id}`)).toBe(false);
+  expect(flight.objects).not.toContain(body);
+  expect(wreckOf(flight, body)).toMatchObject({
+    kind: "wreck",
+    wreck: { archetype: "hostileStation" },
+  });
 });
 
-it("replaces a hostile station's full reward with one upgrade and respects old paid states", () => {
+it("explodes as a capital ship and bursts its Stardust out at the release", () => {
+  expect(ECONOMY.destruction.hostileStation).toEqual(ECONOMY.destruction.capital);
+  for (const reducedMotion of [false, true]) {
+    const { body, flight } = fixture();
+    setRewardRoll(body, flight, false);
+    const events = destroy(body, flight);
+    expect(events.map(({ type }) => type)).toEqual(["hostileStationDefeated", "enemyDestroyed"]);
+    expect(takeFlightAudio(flight)?.defeats).toEqual(["hostileStation"]);
+    pass(flight, RELEASE - 0.05, reducedMotion);
+    expect(droppedStardust(flight)).toBe(0);
+    pass(flight, 0.05, reducedMotion);
+    expect(droppedStardust(flight)).toBe(payout(body, flight));
+    pass(flight, 1, reducedMotion);
+    expect(wreckOf(flight, body)).toBeUndefined();
+    expect(droppedStardust(flight)).toBe(payout(body, flight));
+  }
+});
+
+it("replaces a hostile station's full reward with one upgrade at the release", () => {
   const { body, flight } = fixture();
   setRewardRoll(body, flight, true);
-  body.hp = body.enemy!.hp = 0;
-  const events: FlightEvent[] = [];
-  queueHostileStationReward(flight, events, body, CONTENT);
-  expect(events).toEqual([{ id: body.id, type: "hostileStationDefeated" }]);
-  expect(flight.objects.filter(({ upgrade }) => upgrade)).toHaveLength(1);
-  const continued = structuredClone(flight);
-  const sameBody = continued.objects.find(({ id }) => id === body.id)!;
-  queueHostileStationReward(continued, events, sameBody, CONTENT);
-  expect(continued.objects.filter(({ upgrade }) => upgrade)).toHaveLength(1);
-  expect(events).toEqual([{ id: body.id, type: "hostileStationDefeated" }]);
+  destroy(body, flight);
+  pass(flight, RELEASE - 0.05);
+  expect(upgrades(flight)).toHaveLength(0);
+  pass(flight, 1);
+  expect(upgrades(flight)).toHaveLength(1);
+  expect(droppedStardust(flight)).toBe(0);
 });
 
 it("credits actual hull destruction at a legacy paid site without a second payout", () => {
@@ -197,9 +234,14 @@ it("credits actual hull destruction at a legacy paid site without a second payou
     flight,
   );
   expect(restored.hostileStationsDefeated).toBeUndefined();
-  body.hp = body.enemy!.hp = 0;
-  const events: FlightEvent[] = [];
-  queueHostileStationReward(flight, events, body, CONTENT);
-  expect(events).toEqual([{ id: body.id, type: "hostileStationDefeated" }]);
-  expect(flight.objects.filter(({ upgrade }) => upgrade)).toHaveLength(0);
+  expect(destroy(body, flight)).toEqual([
+    { id: body.id, type: "hostileStationDefeated" },
+    { id: body.id, type: "enemyDestroyed" },
+  ]);
+  expect(takeFlightAudio(flight)?.defeats).toEqual(["hostileStation"]);
+  expect(wreckOf(flight, body)).toBeDefined();
+  pass(flight, 2);
+  expect(wreckOf(flight, body)).toBeUndefined();
+  expect(droppedStardust(flight)).toBe(0);
+  expect(upgrades(flight)).toHaveLength(0);
 });

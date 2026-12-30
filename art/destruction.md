@@ -12,11 +12,11 @@ rendered hull, and the burst size and fragment travel scale to that hull.
 At the same game scale, an Arrowhead has a 35 logical px display frame,
 the Retaliator gunship has a 70 px frame, and the Hammer has a 231 px frame.
 
-| Size   | Ships                                                    | Flash beats                                              | Hull sections | Stardust |  End |
-| ------ | -------------------------------------------------------- | -------------------------------------------------------- | ------------: | -------: | ---: |
-| Small  | Swarms, fighters and interceptors                        | One sharp pop at 0                                       |             4 |      310 |  540 |
-| Medium | All Retaliator hulls                                     | Offset flashes at 0 and 110                              |             7 |      620 |  930 |
-| Large  | Frigates and capitals, including boss and flagship hulls | Local bursts at 0, 125 and 265, then a main burst at 410 |            11 |     1050 | 1530 |
+| Size   | Ships                                                         | Flash beats                                              | Hull sections | Stardust |  End |
+| ------ | ------------------------------------------------------------- | -------------------------------------------------------- | ------------: | -------: | ---: |
+| Small  | Swarms, fighters and interceptors                             | One sharp pop at 0                                       |             4 |      310 |  540 |
+| Medium | All Retaliator hulls                                          | Offset flashes at 0 and 110                              |             7 |      620 |  930 |
+| Large  | Frigates, capitals, boss and flagship hulls, hostile stations | Local bursts at 0, 125 and 265, then a main burst at 410 |            11 |     1050 | 1530 |
 
 - Small: start separating the hull at 35 ms. The debris stays compact and
   clears quickly.

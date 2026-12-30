@@ -6,7 +6,7 @@ import type { VisibilitySource } from "@andornaut/game-kit/runtime/web/pwa/dom/v
 
 import type { FeedbackKind } from "../art/index.ts";
 import { ASTEROID_SIZES, type AsteroidSize } from "../data/asteroidCatalog.ts";
-import type { EnemyArchetype } from "../data/enemyCatalog.ts";
+import type { EnemyActorKind } from "../data/enemyActors.ts";
 import type { Missile } from "../data/weaponCatalog.ts";
 import type { FlightAudio, MissileExplosion } from "../model/flight/index.ts";
 import { Music } from "./music.ts";
@@ -288,10 +288,11 @@ const defeatThud = { decay: 0.1, longest: 0.4, pitchDecay: 0.06, to: 45 };
 /** A new defeat fades the last one's tail out over this time. */
 const defeatFade = 0.1;
 
-function wreckSize(archetype: EnemyArchetype): keyof typeof defeats {
+function wreckSize(archetype: EnemyActorKind): keyof typeof defeats {
   switch (archetype) {
     case "capital":
     case "frigate":
+    case "hostileStation":
     case "platform":
       return "large";
     case "retaliator":
@@ -631,7 +632,7 @@ export class FeedbackSound {
   private playDefeat(
     context: AudioContext,
     output: GainNode,
-    archetypes: readonly EnemyArchetype[],
+    archetypes: readonly EnemyActorKind[],
     at: number,
   ): void {
     const sizes = archetypes.map(wreckSize);

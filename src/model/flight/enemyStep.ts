@@ -85,7 +85,7 @@ import {
   sceneryResolution,
 } from "./flightShared.ts";
 import { hit } from "./hitResolution.ts";
-import { queueHostileStationReward } from "./hostileStationReward.ts";
+import { creditHostileStation } from "./hostileStationReward.ts";
 import { adaProtected } from "./lifecycle.ts";
 import { minerInput } from "./minerPatrol.ts";
 import { layMine } from "./mines.ts";
@@ -684,8 +684,7 @@ export function enemies(
       spotters.push(object);
     }
     if (intent.effects.defeated) {
-      queueHostileStationReward(flight, events, object, content);
-      destroyEnemy(object, flight);
+      destroyEnemy(object, flight, creditHostileStation(flight, events, object));
       events.push({ id: object.id, type: "enemyDestroyed" });
       continue;
     }

@@ -71,7 +71,6 @@ import { CONTENT } from "../data/content.ts";
 import { destinationDrawn } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { emptyFrontPort, enemyActorLoadout } from "../data/enemyActorDefinition.ts";
-import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { type DefeatProfile, enemyDefeat } from "../data/enemyDefeat.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { hullPosition, wreckEnemyId } from "../data/enemyIdentity.ts";
@@ -1190,7 +1189,7 @@ function drawWreckPlaceholder(
 ): void {
   const timing = ECONOMY.destruction[wreck.archetype];
   const progress = Math.min(1, wreck.age / timing.durationSeconds);
-  const size = Math.max(6, enemyCatalog[wreck.archetype].sizeRatio * 10);
+  const size = Math.max(6, ENEMY_SIZE_RATIOS[wreck.archetype] * 10);
   if (profile && scene.reducedMotion) {
     const hull = enemyHull({ ...wreck, id: wreckEnemyId(objectId) });
     const pieces = (hull ?? []).map<EffectShape>((vertices) => ({
