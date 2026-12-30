@@ -347,7 +347,6 @@ const LABELS: PauseLabels = {
   settings: "Settings",
   ship: "Ship",
   shipHeadings: {
-    ammo: CONTENT.labels.ammo,
     cargo: "Cargo",
     equipment: "Equipment",
     weapons: CONTENT.labels.shopWeapons,
