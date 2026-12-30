@@ -932,7 +932,7 @@ function manta(p: Paint): FleetCraft {
     ],
     mouths: [-4.5, 0, 4.5].map((w) => ({ at: [-17, w, 6.5] as Point, radius: 1.7 })),
     mount: { at: [-5, 0, 13.6], radius: MOUNT_RADIUS },
-    ports: prowPorts(p, { l: 17, w: 0, hw: 1, depth: 4.5, fore: 7, aft: 10 }),
+    ports: [prowPort(p, { l: 17, hw: 1, depth: 4.5, fore: 7, aft: 10 })],
     fleck: p.hull,
     cuts: [-90, -30, 30, 90, 150, 210],
   };
@@ -999,7 +999,7 @@ function cargoHauler(p: Paint): FleetCraft {
     ],
     mouths: nozzleBreadths.map((w) => ({ at: [-46, w, 7] as Point, radius: 3.4 })),
     mount: { at: [3, 0, 9.5], radius: WELL_RADIUS },
-    ports: prowPorts(p, { l: 38, w: 0, hw: 1.2, depth: 4, fore: 7.8, aft: 11.96 }),
+    ports: [prowPort(p, { l: 38, hw: 1.2, depth: 4, fore: 7.8, aft: 11.96 })],
     fleck: p.saddle,
     cuts: [-90, -45, 0, 45, 90, 180],
   };
@@ -1068,7 +1068,7 @@ function miningFreighter(p: Paint): FleetCraft {
     ],
     mouths: [-5.5, 0, 5.5].map((w) => ({ at: [-25, w, 7] as Point, radius: 3.2 })),
     mount: { at: [-5, 0, 15], radius: MOUNT_RADIUS },
-    ports: prowPorts(p, { l: 7, w: 0, hw: 2, depth: 1.5, fore: 16, aft: 16 }),
+    ports: [prowPort(p, { l: 7, hw: 2, depth: 1.5, fore: 16, aft: 16 })],
     fleck: p.mining,
     cuts: [-90, -30, 30, 90, 150, 210],
   };
@@ -1112,14 +1112,12 @@ function driveCone(
 }
 
 // A fixed front gun's flush prow port: a bright emitter panel in a thin dark rim, let into the
-// prow deck and following its slope. Its forward face is at station l, centred on breadth w; the
+// prow deck and following its slope. Its forward face is at station l, on the centreline; the
 // deck there is `fore` high and `aft` high `depth` aft of it. hw is the emitter's half-breadth.
-// Destroyed, the rim is a low cut-back stump with a dark breach and no emitter. One port on the
-// centreline is `prow`; a pair either side of it is `prow-left`, at negative breadth, and
-// `prow-right`.
+// Destroyed, the rim is a low cut-back stump with a dark breach and no emitter. The port is
+// `prow`, on the centreline.
 export type ProwPort = {
   l: number;
-  w: number;
   hw: number;
   depth: number;
   fore: number;
@@ -1129,22 +1127,14 @@ const PORT_RIM = 0.6;
 // How far the port stands proud of the deck, and its height below the deck.
 const PORT_LIFT = 0.9;
 const PORT_HEIGHT = 3.2;
-function prowPorts(p: Paint, { aft, depth, fore, hw, l, w }: ProwPort): FleetLaser[] {
-  const sides: readonly (readonly [string, number])[] =
-    w === 0
-      ? [["prow", 0]]
-      : [
-          ["prow-left", -w],
-          ["prow-right", w],
-        ];
+function prowPort(p: Paint, { aft, depth, fore, hw, l }: ProwPort): FleetLaser {
   const breach: Tones = [p.dark[2], p.dark[2], p.dark[2]];
-  // A box between stations l0 and l1, half-breadth h about breadth c, from height `under` below
+  // A box between stations l0 and l1, half-breadth h, from height `under` below
   // the deck to `over` above it.
   const panel = (
     m: Mesh,
     l0: number,
     l1: number,
-    c: number,
     h: number,
     under: number,
     over: number,
@@ -1154,41 +1144,30 @@ function prowPorts(p: Paint, { aft, depth, fore, hw, l, w }: ProwPort): FleetLas
     meshLoft(
       m,
       [l1, l0].map((at): Point[] => [
-        [at, c - h, deck(at) - under],
-        [at, c + h, deck(at) - under],
-        [at, c + h, deck(at) + over],
-        [at, c - h, deck(at) + over],
+        [at, -h, deck(at) - under],
+        [at, h, deck(at) - under],
+        [at, h, deck(at) + over],
+        [at, -h, deck(at) + over],
       ]),
       tones,
     );
   };
   const rw = hw + PORT_RIM;
-  return sides.map(([id, at]) => {
-    const intact: Mesh = [];
-    panel(intact, l - depth, l - 0.2, at, rw, PORT_HEIGHT, PORT_LIFT, p.dark);
-    panel(
-      intact,
-      l - depth + PORT_RIM,
-      l + 0.3,
-      at,
-      hw,
-      PORT_HEIGHT - PORT_RIM,
-      PORT_LIFT + 0.15,
-      p.gun,
-    );
-    const destroyed: Mesh = [];
-    const cut = l - 1.2;
-    panel(destroyed, l - depth, cut, at, rw, PORT_HEIGHT, 0.35, p.dark);
-    panel(destroyed, l - depth + PORT_RIM, cut - PORT_RIM, at, hw, 0, 0.45, breach);
-    // The shot origin is on the emitter's face where it stands above the deck.
-    return {
-      id,
-      at: [l - depth / 2, at, (fore + aft) / 2 + (PORT_LIFT - PORT_HEIGHT) / 2],
-      muzzle: [l + 0.3, at, fore + (PORT_LIFT + 0.15) / 2],
-      intact,
-      destroyed,
-    };
-  });
+  const intact: Mesh = [];
+  panel(intact, l - depth, l - 0.2, rw, PORT_HEIGHT, PORT_LIFT, p.dark);
+  panel(intact, l - depth + PORT_RIM, l + 0.3, hw, PORT_HEIGHT - PORT_RIM, PORT_LIFT + 0.15, p.gun);
+  const destroyed: Mesh = [];
+  const cut = l - 1.2;
+  panel(destroyed, l - depth, cut, rw, PORT_HEIGHT, 0.35, p.dark);
+  panel(destroyed, l - depth + PORT_RIM, cut - PORT_RIM, hw, 0, 0.45, breach);
+  // The shot origin is on the emitter's face where it stands above the deck.
+  return {
+    id: "prow",
+    at: [l - depth / 2, 0, (fore + aft) / 2 + (PORT_LIFT - PORT_HEIGHT) / 2],
+    muzzle: [l + 0.3, 0, fore + (PORT_LIFT + 0.15) / 2],
+    intact,
+    destroyed,
+  };
 }
 
 // The single-hull frigate, the Shoulder frigate: one long low hull with a pointed bow, decks
@@ -1296,7 +1275,7 @@ function slimDelta(p: Paint): FleetCraft {
         { id: "spine", at: [-30, 0, 23], capped: true },
         { id: "bow", at: [38, 0, 12], capped: true },
       ],
-      lasers: prowPorts(p, { l: 60, w: 0, hw: 2.6, depth: 6, fore: 8, aft: 9.6 }),
+      lasers: [prowPort(p, { l: 60, hw: 2.6, depth: 6, fore: 8, aft: 9.6 })],
     },
     fleck: p.armour,
     cuts: [],
@@ -1391,7 +1370,7 @@ function twinHull(p: Paint): FleetCraft {
         { id: "spine", at: [-9, 0, 21], capped: true },
         { id: "bow", at: [8, 0, 21], capped: true },
       ],
-      lasers: prowPorts(p, { l: 34, w: 0, hw: 1.9, depth: 5, fore: 13, aft: 17 }),
+      lasers: [prowPort(p, { l: 34, hw: 1.9, depth: 5, fore: 13, aft: 17 })],
     },
     fleck: p.armour,
     cuts: [],
@@ -1484,7 +1463,7 @@ type CapitalSpec = Pick<FleetCraft, "stem" | "key" | "design" | "families" | "ro
   command: FleetBlock;
   drive: { blocks: FleetBlock[]; mouths: FleetMouth[] };
   pairs: Pairs;
-  // The two fixed front guns' ports, either side of the centreline.
+  // The fixed front gun's port, on the centreline.
   prow: ProwPort;
 };
 const capital = (
@@ -1503,7 +1482,7 @@ const capital = (
   heavy: {
     blocks: [command, ...drive.blocks],
     mounts: capitalMounts(pairs),
-    lasers: prowPorts(p, prow),
+    lasers: [prowPort(p, prow)],
   },
   fleck: p.capital,
   cuts: [],
@@ -1583,7 +1562,7 @@ function hammer(p: Paint): FleetCraft {
       "weapon-rear": [-36, 24.5, 20, 21],
       claw: [67, 22, 19, 20],
     },
-    prow: { l: 84, w: 17, hw: 3, depth: 6, fore: 12, aft: 18 },
+    prow: { l: 80, hw: 3, depth: 6, fore: 25, aft: 25.82 },
   });
 }
 
@@ -1682,7 +1661,7 @@ function mantaDreadnought(p: Paint): FleetCraft {
       "weapon-rear": [-7, 45, top(45) - 2, top(45) + 1],
       claw: [36, 19, top(19) - 2, top(19) + 1],
     },
-    prow: { l: 60, w: 2.6, hw: 1.6, depth: 6, fore: 18.86, aft: 22.29 },
+    prow: { l: 60, hw: 2.6, depth: 6, fore: 18.86, aft: 22.29 },
   });
 }
 
@@ -1769,7 +1748,7 @@ function outriggerCarrier(p: Paint): FleetCraft {
       "weapon-rear": [-28, beam, 19, 20],
       claw: [63, 8.5, 25, 26],
     },
-    prow: { l: 86, w: 4.2, hw: 2, depth: 6, fore: 16, aft: 20.29 },
+    prow: { l: 86, hw: 3, depth: 6, fore: 16, aft: 20.29 },
   });
 }
 
@@ -1858,7 +1837,7 @@ function broadWing(p: Paint): FleetCraft {
       "weapon-rear": [-28, 46.5, top(46.5) - 2, top(46.5) + 1],
       claw: [44, 6, 24, 27],
     },
-    prow: { l: 72, w: 2.2, hw: 1.4, depth: 6, fore: 16, aft: 19 },
+    prow: { l: 72, hw: 2.4, depth: 6, fore: 16, aft: 19 },
   });
 }
 
@@ -1955,7 +1934,7 @@ function crossbow(p: Paint): FleetCraft {
       "weapon-rear": [-46, 22.5, top(22.5) - 2, top(22.5) + 1],
       claw: [44, 5.6, 18, 21],
     },
-    prow: { l: 76, w: 2.1, hw: 1.3, depth: 6, fore: 13.55, aft: 15.45 },
+    prow: { l: 76, hw: 2.4, depth: 6, fore: 13.55, aft: 15.45 },
   });
 }
 
@@ -2048,7 +2027,7 @@ function forkedFortress(p: Paint): FleetCraft {
       "weapon-rear": [-9, 47, top(47) - 2, top(47) + 1],
       claw: [56, 15.5, 23, 24],
     },
-    prow: { l: 84, w: 15.5, hw: 1.8, depth: 6, fore: 17.75, aft: 21.5 },
+    prow: { l: 57.8, hw: 2.6, depth: 6, fore: 30, aft: 30 },
   });
 }
 
