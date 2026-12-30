@@ -1083,9 +1083,9 @@ escorts; ambient groups use the galaxy's [group shares](rules.md#spawn-targets).
 
 | Region base distance (world units) | Archetype limit | Swarm group / weight | Fighter group / weight |
 | ---------------------------------: | --------------: | -------------------- | ---------------------- |
-|                                  0 |               2 | 2–4 / 0.55           | 1–2 / 0.45             |
-|                              15000 |               2 | 2–4 / 0.45           | 1–2 / 0.40             |
-|                              35000 |               2 | 2–4 / 0.40           | 1–2 / 0.35             |
+|                                  0 |               2 | 3–5 / 0.55           | 1–2 / 0.45             |
+|                              15000 |               2 | 3–5 / 0.45           | 1–2 / 0.40             |
+|                              35000 |               2 | 3–5 / 0.40           | 1–2 / 0.35             |
 
 No Sunflower region admits ambient interceptors, retaliators or frigates.
 Required guards remain.
@@ -1101,7 +1101,7 @@ holodisk drifted. They chase rather than hit and run.
 
 | Archetype    | Encounter    | Group | Weight | Behaviours                                   |
 | ------------ | ------------ | ----: | -----: | -------------------------------------------- |
-| `swarm`      | Pack         |   2–5 |   0.25 | `swarm`; packs `flee` after losses           |
+| `swarm`      | Pack         |   4–6 |   0.25 | `swarm`; packs `flee` after losses           |
 | `fighter`    | Hunting pack |   1–3 |   0.30 | `chase`; a group shares pack morale          |
 | `retaliator` | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
 | `frigate`    | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                   |
@@ -1120,7 +1120,7 @@ Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 
 | Archetype     | Encounter    | Group | Weight | Behaviours                                                |
 | ------------- | ------------ | ----: | -----: | --------------------------------------------------------- |
-| `swarm`       | Pack         |   3–5 |   0.20 | `swarm`; packs `flee` after losses                        |
+| `swarm`       | Pack         |   4–7 |   0.20 | `swarm`; packs `flee` after losses                        |
 | `fighter`     | Patrol       |   2–3 |   0.25 | `chase`; a group shares pack morale                       |
 | `interceptor` | Solo or pair |   1–2 |   0.25 | `strafe`                                                  |
 | `retaliator`  | Solo or pair |   1–2 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
@@ -1140,7 +1140,7 @@ Andromeda's drones hunt in the open, in larger patrols with more frigates.
 
 | Archetype     | Encounter | Group | Weight | Behaviours                                           |
 | ------------- | --------- | ----: | -----: | ---------------------------------------------------- |
-| `swarm`       | Pack      |   3–6 |   0.20 | `swarm`; packs `flee` after losses                   |
+| `swarm`       | Pack      |   5–7 |   0.20 | `swarm`; packs `flee` after losses                   |
 | `fighter`     | Patrol    |   2–4 |   0.30 | `hitAndRun`; a group shares pack morale              |
 | `interceptor` | Pair      |     2 |   0.15 | `strafe`                                             |
 | `retaliator`  | Pair      |     2 |   0.10 | `retaliate`, then `chase`; three-bolt spread         |
@@ -1157,7 +1157,7 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 
 | Archetype     | Encounter       | Group | Weight | Behaviours                                                    |
 | ------------- | --------------- | ----: | -----: | ------------------------------------------------------------- |
-| `swarm`       | Pack            |   4–6 |   0.25 | `swarm`; packs `flee` after losses                            |
+| `swarm`       | Pack            |   5–8 |   0.25 | `swarm`; packs `flee` after losses                            |
 | `fighter`     | Claim jumpers   |   3–4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
 | `interceptor` | Pair or trio    |   2–3 |   0.12 | `strafe`                                                      |
 | `retaliator`  | Pair            |     2 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
@@ -1234,12 +1234,12 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 
 | Archetype     | Encounter    | Group | Weight | Behaviours                                           |
 | ------------- | ------------ | ----: | -----: | ---------------------------------------------------- |
-| `swarm`       | Pack         |     6 |   0.18 | `swarm`; packs `flee` after losses                   |
+| `swarm`       | Pack         |   6–8 |   0.18 | `swarm`; packs `flee` after losses                   |
 | `fighter`     | Home guard   |     4 |   0.25 | `chase`; a group shares pack morale                  |
 | `interceptor` | Trio         |     3 |   0.15 | `strafe`                                             |
 | `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 4.35 Ada widths                        |
 | `capital`     | Solo         |     1 |  0.038 | `siege`; escorts per [escort counts](#escort-counts) |
-| `platform`    | Wreck guard  |     1 |      – | `stationary`; 6 swarm drones; placed, not weighted   |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; 6–8 swarm drones; placed, not weighted |
 
 Phantom has no retaliators: Archie's home guard flies only attack ships. Each
 time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its

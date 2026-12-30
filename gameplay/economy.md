@@ -77,7 +77,7 @@ Stardust (see [Ammunition](#ammunition)).
 
 | Enemy           | First galaxy | Starting range | Average | Upgrade chance | Ammo pack chance |
 | --------------- | ------------ | -------------: | ------: | -------------: | ---------------: |
-| Swarm ship      | Sunflower    |            2–5 |     3.5 |          0.25% |              12% |
+| Swarm ship      | Sunflower    |            1–4 |     2.5 |          0.25% |              12% |
 | Fighter         | Sunflower    |            4–6 |       5 |          0.25% |              12% |
 | Interceptor     | Needle       |           6–10 |       8 |          0.25% |              12% |
 | Retaliator      | Whirlpool    |           7–10 |     8.5 |             1% |              12% |
@@ -91,7 +91,7 @@ Ranges by galaxy:
 
 | Enemy           | Sunflower | Whirlpool | Needle | Andromeda | Cartwheel | Phantom |
 | --------------- | --------: | --------: | -----: | --------: | --------: | ------: |
-| Swarm ship      |       2–5 |       2–6 |    2–6 |       3–7 |       3–7 |     3–8 |
+| Swarm ship      |       1–4 |       1–4 |    1–5 |       1–5 |       2–6 |     2–6 |
 | Fighter         |       4–6 |       4–7 |    5–7 |       5–8 |       6–8 |     6–9 |
 | Interceptor     |         - |         - |   6–10 |      7–11 |      7–12 |    8–13 |
 | Retaliator      |         - |      7–10 |   8–11 |      8–12 |      9–13 |       - |
