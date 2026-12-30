@@ -1515,7 +1515,6 @@ rules.
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
 | Back for More       | Complete three different repeatable activities.               |
-| Friends Everywhere  | Earn every ally by funding projects and finishing activities. |
 | Full Palette        | Own every ship paint.                                         |
 | Fully Armed         | Upgrade one weapon to its final level.                        |
 | Complete Arsenal    | Upgrade every weapon to its final level.                      |
@@ -1533,17 +1532,13 @@ count distinct funded projects. Phantom has no community projects or funding
 badge. Each project retains its thank-you, world change and optional finale
 ally, including the first project Ada funds.
 
-Friends Everywhere counts the distinct optional allies in the eligible finale roster.
-Marlo and Pip always join, so they do not count. Optional allies come from fully funded projects and the first completion of activities that supply
-an ally. Count eligibility even before the finale or when only some allies can
-appear at once.
 Home Again celebrates Phantom’s final quest. After Archie surrenders and the
 player finishes the aftermath conversation, play Astra’s line and the rose
 trophy notice when flight returns. Good Nose, Smooth Flight, Blockade
 Breaker, Community Builder, Good Neighbor, Good Cause, Local Regular, Full
-Magazine, the badge for charting every landmark in one galaxy and the five
-earlier chapter-completion badges are retired. Keep any earned IDs as history,
-separate from current catalog totals. Cartographer keeps the saved ID
+Magazine, Friends Everywhere, the badge for charting every landmark in one
+galaxy and the five earlier chapter-completion badges are retired. Keep any
+earned IDs as history, separate from current catalog totals. Cartographer keeps the saved ID
 `chartCollector`. The retired one-galaxy badge's saved ID, `cartographer`, never
 unlocks it.
 
@@ -1686,7 +1681,6 @@ Preserve urgent dialogue priority.
 | Helping Hand        | That's your first station job finished.                                    |
 | Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
 | Back for More       | Three different runs. Penny packs for all of them now.                     |
-| Friends Everywhere  | Every ally is ready to answer our call.                                    |
 | Full Palette        | Every paint scheme is ready to wear.                                       |
 | Fully Armed         | That weapon is as tuned as it gets. Ready when you are.                    |
 | Complete Arsenal    | Every weapon at its best. Good thing you only need one trigger.            |
@@ -1718,7 +1712,7 @@ The card lists every achievement in catalog order. Locked entries show their
 name and condition in muted grey with a grey badge. Unlocked entries show
 an ink name and a coloured badge. Show one progress format on a locked entry
 with tracked progress. Use “{have} of {need}” for counts and “{percent}% mapped”
-for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project, ally or paint
+for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project or paint
 counts once however often Restart lets Ada repeat it.
 
 Some counts can pass their target. They keep counting after the unlock, and the
@@ -1754,7 +1748,6 @@ unlocked achievement stays unlocked when a total changes.
 | Back for More      | Distinct completed repeatable activities, of 3           |
 | Clear Skies        | Of those four captains, how many are defeated            |
 | Stronghold Breaker | Distinct hostile station sites defeated, of 10           |
-| Friends Everywhere | Optional allies ever made                                |
 | Galaxy Builder     | Community projects ever funded in that galaxy            |
 | Full Palette       | Ship paints ever owned, Classic included                 |
 | Fully Armed        | Highest level on any owned weapon, of the final level    |
