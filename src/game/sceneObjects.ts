@@ -90,6 +90,7 @@ import {
   hubWorn,
   MOVING_ROCK_PREFIX,
   ORE_FIELD_ROLE,
+  oreFieldOfRock,
   orePickupFrameSize,
   rockFrame,
   rockPassing,
@@ -1428,6 +1429,11 @@ export function drawAsteroidSprite(
     .setPosition(point.x, point.y)
     .setDepth(rockPassing(object) ? passingRockDepth(point.y) : playDepth(point.y));
   keylineSprite(scene, "asteroid", object.id, sprite);
+  // A field draws nothing but its rocks, so the first one in view identifies it.
+  const field = oreFieldOfRock(object);
+  if (field) {
+    acknowledgePointTarget(scene, point, field);
+  }
   const velocity = object.orbit ? object.velocity : undefined;
   if (!velocity) {
     return;

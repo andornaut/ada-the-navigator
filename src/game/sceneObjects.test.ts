@@ -17,7 +17,7 @@ import { debrisPieceIndex } from "../model/debrisBody.ts";
 import { carriesStardust } from "../model/drops.ts";
 import { explorationWreckSite } from "../model/explorationWrecks.ts";
 import { createFlight } from "../model/flight/index.ts";
-import { ORE_FIELD_ROLE } from "../model/oreFields.ts";
+import { ORE_FIELD_ROLE, oreFieldOfRock } from "../model/oreFields.ts";
 import { orePickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
 import { rockPassing, updateRockPassage } from "../model/rockPassage.ts";
@@ -130,6 +130,7 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
     DEBRIS_STONES: ASTEROID_ART.asteroids.filter(({ size }) => size === "small"),
     MOVING_ROCK_PREFIX,
     ORE_FIELD_ROLE,
+    oreFieldOfRock,
     PhaserMath: {
       Vector2: class {
         x: number;

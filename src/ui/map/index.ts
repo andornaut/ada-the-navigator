@@ -19,6 +19,7 @@ export {
   chipGlyphInkTop,
   fogColor,
   MAP_COLORS,
+  MAP_MINED_OUT_FACE,
   MAP_SYMBOL,
   MAP_THREAT_FACE,
   MAP_UNKNOWN_GLYPH,

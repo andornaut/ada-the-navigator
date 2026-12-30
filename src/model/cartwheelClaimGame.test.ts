@@ -1,7 +1,12 @@
 import { expect, it } from "vitest";
 
 import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
-import { CARTWHEEL_CLAIM, CARTWHEEL_CLAIM_CUES, CLAIM_ALLY_COPY } from "../data/capitalBosses.ts";
+import {
+  CARTWHEEL_CLAIM,
+  CARTWHEEL_CLAIM_CUES,
+  CARTWHEEL_FIELD_LABELS,
+  CLAIM_ALLY_COPY,
+} from "../data/capitalBosses.ts";
 import { CONTENT as GAME_CONTENT } from "../data/content.ts";
 import {
   type ConversationLine,
@@ -436,7 +441,7 @@ it.each(["defeated", "salvaged"] as const)(
     expect(model.bossHud()).toBeNull();
     expect(model.map?.places.find((place) => place.id === field.id)).toMatchObject({
       ...claim.fieldSite,
-      label: CARTWHEEL_CLAIM.fieldLabel,
+      label: CARTWHEEL_FIELD_LABELS.open,
       objective: false,
       travel: false,
     });

@@ -130,6 +130,8 @@ export interface MapPlace {
   readonly jobType?: JobType;
   readonly kind: MapPlaceKind;
   readonly label: string;
+  /** An ore field with no rock left, whose chip is grey. */
+  readonly minedOut?: true;
   /**
    * Whether it is the current story objective's destination, whether or not the story is tracked.
    */
@@ -233,6 +235,8 @@ export interface AreaMapPlace extends Vec {
   readonly sensed?: true;
   readonly kind: "destination" | "landmark" | "station";
   readonly label: string;
+  /** An ore field with no rock left. */
+  readonly minedOut?: true;
   readonly symbol: MapSymbol;
 }
 
@@ -265,6 +269,7 @@ export interface MapContext extends StationPlacementContext {
   readonly chapterWaypoint?: Vec & {
     readonly id: string;
     readonly label: string;
+    readonly minedOut?: true;
     readonly objective: boolean;
     readonly optionalEncounter?: true;
     readonly symbol?: MapSymbol;
@@ -377,13 +382,14 @@ export function localMap(context: MapContext): LocalMap {
       ]
     : [];
   if (context.chapterWaypoint) {
-    const { id, label, optionalEncounter, x, y } = context.chapterWaypoint;
+    const { id, label, minedOut, optionalEncounter, x, y } = context.chapterWaypoint;
     waypoint.push({
       id,
       identified: true,
       job: false,
       kind: "destination",
       label,
+      ...(minedOut ? { minedOut } : {}),
       objective: context.chapterWaypoint.objective,
       ...(optionalEncounter ? { optionalEncounter } : {}),
       symbol: context.chapterWaypoint.symbol ?? "holodisk",

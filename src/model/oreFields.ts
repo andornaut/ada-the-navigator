@@ -39,6 +39,26 @@ export function worldOreFieldInCell(
   return roll && oreFieldIn(grid, roll, cell);
 }
 
+const FIELD_ID = /^ore:(\d+),(\d+)$/u;
+
+export const isOreFieldId = (id: string): boolean => FIELD_ID.test(id);
+
+/** The id of the field an ore-field rock stands in, or null for any other object. */
+export const oreFieldOfRock = ({ id, role }: { id: string; role?: string }): string | null =>
+  role === ORE_FIELD_ROLE ? id.slice(0, id.lastIndexOf(":")) : null;
+
+/** The ore field with `id`, wherever Ada is, or null. */
+export function worldOreFieldById(
+  context: WorldCellContext,
+  galaxy: GalaxyNumber,
+  id: string,
+): OreField | null {
+  const cell = FIELD_ID.exec(id);
+  const field =
+    cell && worldOreFieldInCell(context, galaxy, { x: Number(cell[1]), y: Number(cell[2]) });
+  return field?.id === id ? field : null;
+}
+
 /** The radius around an ore field's centre that ordinary asteroids keep out of. */
 export const ORE_FIELD_CLEAR_RADIUS = ORE_FIELDS.diameter / 2 + ORE_FIELDS.asteroidMargin;
 

@@ -71,6 +71,8 @@ export const MAP_COLORS = {
  * serves (art/map.md "Symbols"). Every other chip's face is its task tint (`TASK_COLORS`).
  */
 export const MAP_THREAT_FACE = COLOURS.refusalRed;
+/** The face of an ore field with no rock left (gameplay/rules.md "Ore field labels"). */
+export const MAP_MINED_OUT_FACE = COLOURS.disabledLabel;
 
 /** Each symbol's glyph: Art's map-*.svg masks (art/tools/map-icons.ts), including the generic job spot. */
 export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | null>> = {

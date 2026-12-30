@@ -1389,9 +1389,9 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       {
         speaker: "Quartz",
         ...authoredDialogue(
-          "Shoot asteroids, collect the ",
+          "Look for purple rocks in the ore fields. They hold the most. Shoot them, collect the ",
           { icon: "ore", text: "ore" },
-          " that breaks loose and deposit it here.",
+          " and bring it here.",
         ),
       },
       {

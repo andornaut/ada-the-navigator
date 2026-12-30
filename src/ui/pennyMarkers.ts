@@ -37,6 +37,7 @@ import {
   chipBadgeStyle,
   chipGlyph,
   MAP_COLORS,
+  MAP_MINED_OUT_FACE,
   MAP_SYMBOL,
   MAP_THREAT_OUTLINE,
   UNKNOWN_SIGNAL,
@@ -214,6 +215,9 @@ export function pennyGlyph(marker: PennyMarker): string | null {
  * red as its Map chip, else its task tint.
  */
 export function pennyFace(marker: PennyMarker, threat: string): string {
+  if (marker.minedOut) {
+    return MAP_MINED_OUT_FACE;
+  }
   return threatDisc(marker) || (marker.identified && marker.symbol === "hostileStation")
     ? threat
     : TASK_COLORS[marker.taskCategory ?? "generic"];

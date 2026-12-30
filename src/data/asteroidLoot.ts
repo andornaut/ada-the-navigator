@@ -27,6 +27,12 @@ export interface AsteroidLootContext {
  */
 export const CRYSTAL_MINIMUM_ORE = 1;
 
+/**
+ * The multiple of its ore a rock of a Cartwheel ore field gives, after the guarantee, floor and cap
+ * (gameplay/economy.md "Earning Stardust").
+ */
+export const ORE_FIELD_MULTIPLE = 2;
+
 /** Final combined resource minimums after yield scaling and the crystal ore guarantee. */
 export const ASTEROID_RESOURCE_FLOOR: Readonly<Record<AsteroidSize, number>> = {
   huge: 3,

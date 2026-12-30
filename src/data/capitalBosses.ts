@@ -49,10 +49,12 @@ export const ANDROMEDA_REDACT = {
 
 export const CARTWHEEL_CLAIM = {
   captain: CAPITAL_CAPTAINS.captainClaim.name,
-  fieldLabel: "Ore field",
   id: "boss:cartwheel:outrigger-carrier",
   ship: "Outrigger Carrier",
 } as const;
+
+/** An ore field's label while a rock is left, and once every rock is destroyed. */
+export const CARTWHEEL_FIELD_LABELS = { minedOut: "Mined out", open: "Ore field" } as const;
 
 export const CARTWHEEL_CLAIM_CUES = {
   approach: {
@@ -62,6 +64,10 @@ export const CARTWHEEL_CLAIM_CUES = {
   resolved: {
     speaker: "astra",
     text: "The carrier’s gone. The miners can get back to work.",
+  },
+  resolvedAfter: {
+    speaker: "astra",
+    text: "The field's open again. Those purple rocks are full of ore!",
   },
 } as const satisfies Record<string, ConversationLine>;
 

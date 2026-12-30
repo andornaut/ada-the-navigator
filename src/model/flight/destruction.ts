@@ -29,7 +29,8 @@ import { flightAudio } from "./flightAudio.ts";
 
 /**
  * An ammo outcome replaces the destroyed asteroid's combined ore/Stardust payout. A crystal rock
- * skips the ammo roll and gives at least `CRYSTAL_MINIMUM_ORE` within its size's combined cap.
+ * skips the ammo roll and gives at least `CRYSTAL_MINIMUM_ORE` within its size's combined cap;
+ * an ore field's rock then doubles its ore.
  * A moving rock rolls under its placed rock's id and keeps its flag, so it drops what that
  * rock would have dropped had it stayed still.
  */
@@ -45,7 +46,7 @@ export function dropFromRock(content: GameContent, object: SpaceObject, flight: 
     return;
   }
   const next = randomStream(flight.seed, id);
-  const loot = rockLoot(size, crystal, next);
+  const loot = rockLoot(object, next);
   const amounts = splitResourcePickup(loot.ore);
   const orePieces = amounts.length;
   const widths = amounts.map(orePickupSize);

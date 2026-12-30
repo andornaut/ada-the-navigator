@@ -85,6 +85,7 @@ import {
   keepTrackedIndicatorClear,
   MAP_COLORS,
   MAP_GLYPHS,
+  MAP_MINED_OUT_FACE,
   MAP_PANEL,
   MAP_SCREEN,
   MAP_SYMBOL,
@@ -1002,7 +1003,12 @@ export function createMapShipMarker(
  * target or own spot taking the job tint when it has no other, else `generic`; a
  * hostile station's is the threat red.
  */
-export function chipFace(place: Pick<MapPlace, "job" | "taskCategory" | "symbol">): string {
+export function chipFace(
+  place: Pick<MapPlace, "job" | "minedOut" | "taskCategory" | "symbol">,
+): string {
+  if (place.minedOut) {
+    return MAP_MINED_OUT_FACE;
+  }
   if (place.symbol === "hostileStation") {
     return MAP_THREAT_FACE;
   }

@@ -12,6 +12,8 @@ export interface PennyPoint extends Vec {
   readonly known: boolean;
   readonly symbol: TargetSymbol;
   readonly jobType?: JobType;
+  /** An ore field with no rock left: a grey pin, and no edge marker. */
+  readonly minedOut?: true;
 }
 export interface PennyMarker extends PennyPoint {
   readonly identified: boolean;

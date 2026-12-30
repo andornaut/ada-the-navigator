@@ -10,8 +10,8 @@ import { relaunch } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { oreFieldClear } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { worldOreFieldsNear } from "./oreFields.ts";
-import { flightWorldContext } from "./world/index.ts";
+import { oreFieldOfRock, worldOreFieldsNear } from "./oreFields.ts";
+import { flightWorldContext, periodicWorldGrid, worldCellAt, worldCellKey } from "./world/index.ts";
 
 it("offers two independently trackable real fields and drops a depleted choice", () => {
   const model = new GameModel(CONTENT, () => 173, SAVE_RESTORE);
@@ -49,9 +49,10 @@ it("offers two independently trackable real fields and drops a depleted choice",
     waypoint: true,
   });
   const restored = resumed.state.flight!;
-  for (const index of seeded[1]!.rocks.keys()) {
-    restored.world.notables[`${seeded[1]!.id}:${index}`] = null;
-  }
+  // A loaded field with no rock left.
+  const grid = periodicWorldGrid(world, CONTENT.tuning.chunkSize);
+  restored.chunks.push(worldCellKey(grid, worldCellAt(grid, seeded[1]!)));
+  restored.objects = restored.objects.filter((object) => oreFieldOfRock(object) !== seeded[1]!.id);
   const available = resumed.map!.places.filter(({ id }) => id.startsWith("ore:"));
   expect(available.some(({ id }) => id === fields[0]!.id)).toBe(true);
   expect(available.some(({ id }) => id === fields[1]!.id)).toBe(false);

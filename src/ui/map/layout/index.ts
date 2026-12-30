@@ -13,6 +13,7 @@ export {
   keepTrackedIndicatorClear,
   MAP_COLORS,
   MAP_GLYPHS,
+  MAP_MINED_OUT_FACE,
   MAP_PANEL,
   MAP_SCREEN,
   MAP_SYMBOL,

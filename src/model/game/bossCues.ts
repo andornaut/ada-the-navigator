@@ -17,13 +17,21 @@ type ProgressKey = "capitalBoss" | "claim" | "redact" | "sounder";
 
 function bossCues(
   progress: ProgressKey,
-  lines: { readonly approach: ConversationLine; readonly resolved: ConversationLine },
+  lines: {
+    readonly approach: ConversationLine;
+    readonly resolved: ConversationLine;
+    readonly resolvedAfter?: ConversationLine;
+  },
   id: string,
 ) {
   return {
-    active: { id: `${id}:approach`, line: lines.approach, needsVisibleBoss: true },
+    active: { id: `${id}:approach`, lines: [lines.approach], needsVisibleBoss: true },
     progress,
-    resolved: { id: `${id}:resolved`, line: lines.resolved, needsVisibleBoss: false },
+    resolved: {
+      id: `${id}:resolved`,
+      lines: [lines.resolved, ...(lines.resolvedAfter ? [lines.resolvedAfter] : [])],
+      needsVisibleBoss: false,
+    },
   } as const;
 }
 

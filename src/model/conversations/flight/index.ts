@@ -741,10 +741,10 @@ export class ConversationDirector {
   /** A stable authored event retries until exposed, then uses the existing saved seen list. */
   authoredCue(
     id: string,
-    line: ConversationLine,
+    lines: ConversationLine | readonly ConversationLine[],
     presentation?: Pick<Request, "onFirstShowing" | "relevant">,
   ): void {
-    this.eventCue([line], id, false, "never", presentation);
+    this.eventCue("speaker" in lines ? [lines] : lines, id, false, "never", presentation);
   }
 
   /**

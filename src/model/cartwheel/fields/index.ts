@@ -1,0 +1,79 @@
+import { CARTWHEEL_FIELD_LABELS } from "../../../data/capitalBosses.ts";
+import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
+import type { GameContent, Vec } from "../../../data/types.ts";
+import { oreFieldClear } from "../../flight/index.ts";
+import {
+  isOreFieldId,
+  type OreField,
+  oreFieldOfRock,
+  worldOreFieldById,
+  worldOreFieldsNear,
+} from "../../oreFields.ts";
+import { HUB_STATION } from "../../stations/index.ts";
+import type { FlightState, GalaxyProgress } from "../../types.ts";
+import {
+  flightWorldContext,
+  periodicWorldGrid,
+  worldCellAt,
+  worldCellKey,
+  worldDistance,
+} from "../../world/index.ts";
+
+/** Whether a field is a place of its own: it loads where it is and Captain Claim does not hold it. */
+function openField(field: OreField, flight: FlightState, progress: GalaxyProgress): boolean {
+  const { claim } = progress;
+  const hub = flight.world.notables[HUB_STATION];
+  return (
+    !(claim && claim.phase !== "resolved" && claim.fieldId === field.id) &&
+    !(
+      hub &&
+      worldDistance(flightWorldContext(flight), hub, field) <
+        ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2
+    ) &&
+    oreFieldClear(field, flight)
+  );
+}
+
+/** The ore field with `id`, a point of interest (gameplay/rules.md "Ore field labels"). */
+export function oreFieldPlace(
+  flight: FlightState,
+  progress: GalaxyProgress,
+  id: string,
+): OreField | undefined {
+  const field = isOreFieldId(id)
+    ? worldOreFieldById(flightWorldContext(flight), flight.galaxy, id)
+    : null;
+  return field && openField(field, flight, progress) ? field : undefined;
+}
+
+/** The ore fields within `radius` of Ada that `unknown` admits. */
+export function oreFieldPlacesNear(
+  flight: FlightState,
+  progress: GalaxyProgress,
+  radius: number,
+  unknown: (id: string) => boolean,
+): OreField[] {
+  return worldOreFieldsNear(
+    flightWorldContext(flight),
+    flight.galaxy,
+    radius,
+    flight.player,
+  ).filter((field) => unknown(field.id) && openField(field, flight, progress));
+}
+
+/** Whether a loaded field has no rock left. Its rocks return when it loads again. */
+export function oreFieldMinedOut(
+  content: GameContent,
+  flight: FlightState,
+  field: Vec & { readonly id: string },
+): boolean {
+  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
+  return (
+    flight.chunks.includes(worldCellKey(grid, worldCellAt(grid, field))) &&
+    !flight.objects.some((object) => object.hp > 0 && oreFieldOfRock(object) === field.id)
+  );
+}
+
+/** A field's label on the Local Map and its pin (gameplay/rules.md "Ore field labels"). */
+export const oreFieldLabel = (minedOut: boolean): string =>
+  minedOut ? CARTWHEEL_FIELD_LABELS.minedOut : CARTWHEEL_FIELD_LABELS.open;

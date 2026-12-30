@@ -11,6 +11,7 @@ import { radarRanges } from "../../data/ranges.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import { oreFieldLabel, oreFieldMinedOut, oreFieldPlace } from "../cartwheel/fields/index.ts";
 import { exploredCurrents } from "../currents.ts";
 import { knownPlacesRadius } from "../explored.ts";
 import { exploredStations } from "../exploredStations.ts";
@@ -181,6 +182,24 @@ function mapAreaPlaces(
       y,
     });
   }
+  for (const id of store.ids()) {
+    // The field Captain Claim held keeps its waypoint.
+    const field = id === progress.claim?.fieldId ? undefined : oreFieldPlace(f, progress, id);
+    if (field) {
+      const minedOut = oreFieldMinedOut(context.content, f, field);
+      places.set(id, {
+        id,
+        identified: seen(id),
+        ...sensed(id),
+        kind: "destination",
+        label: oreFieldLabel(minedOut),
+        ...(minedOut ? { minedOut } : {}),
+        symbol: "destination",
+        x: field.x,
+        y: field.y,
+      });
+    }
+  }
   const radius = knownPlacesRadius(radarRanges(f.levels.radar).places);
   for (const { id, x, y } of exploredStations(radius, progress.explored, f)) {
     if (!places.has(id)) {
@@ -265,12 +284,16 @@ function mapChapterWaypoint(
           }
         : sunflowerWaypoint;
   const claim = f.galaxy === 2 ? context.current().claim : undefined;
+  const claimMinedOut =
+    claim?.phase === "resolved" &&
+    oreFieldMinedOut(context.content, f, { ...claim.fieldSite, id: claim.fieldId });
   const optionalBossWaypoint =
     claim?.phase === "active" || claim?.phase === "resolved"
       ? {
           ...(claim.phase === "active" ? claim.site : claim.fieldSite),
           id: claim.phase === "active" ? CARTWHEEL_CLAIM.id : claim.fieldId,
-          label: claim.phase === "active" ? CARTWHEEL_CLAIM.ship : CARTWHEEL_CLAIM.fieldLabel,
+          label: claim.phase === "active" ? CARTWHEEL_CLAIM.ship : oreFieldLabel(claimMinedOut),
+          ...(claimMinedOut ? { minedOut: true as const } : {}),
           objective: false,
           ...(claim.phase === "active" ? { optionalEncounter: true as const } : {}),
           symbol: "destination" as const,

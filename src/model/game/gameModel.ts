@@ -142,6 +142,12 @@ import {
   startCartwheelApproach,
   stepCartwheelApproach,
 } from "../cartwheel/approach/index.ts";
+import {
+  oreFieldLabel,
+  oreFieldMinedOut,
+  oreFieldPlace,
+  oreFieldPlacesNear,
+} from "../cartwheel/fields/index.ts";
 import { cartwheelMiningChoices } from "../cartwheel/mining/index.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
@@ -258,6 +264,7 @@ import {
   type NeedleTrackedObjective,
   needleTrackedObjective,
 } from "../needle/runtime/index.ts";
+import { isOreFieldId } from "../oreFields.ts";
 import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts";
 import { campaignAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
@@ -1897,7 +1904,8 @@ export class GameModel {
       }
       return (
         Boolean(worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id)) ||
-        this.scannableSite(f, id) !== undefined
+        this.scannableSite(f, id) !== undefined ||
+        isOreFieldId(id)
       );
     });
   }
@@ -1920,8 +1928,13 @@ export class GameModel {
       ? undefined
       : worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
     // A Search's glint is scenery, even if an old save still knows its point ID.
+    const field = object ? undefined : oreFieldPlace(f, progress, id);
     const point =
-      object ?? station ?? landmark ?? (id === "holodisk" ? this.whirlpoolDiskWaypoint(f) : null);
+      object ??
+      station ??
+      landmark ??
+      field ??
+      (id === "holodisk" ? this.whirlpoolDiskWaypoint(f) : null);
     if (!point || (object && object.hp <= 0)) {
       return null;
     }
@@ -1939,6 +1952,7 @@ export class GameModel {
         firstIndex(progress.known, id) !== undefined ||
         firstIndex(progress.stations, id) !== undefined ||
         this.scannedSite(id),
+      ...(field && oreFieldMinedOut(this.content, f, field) ? { minedOut: true as const } : {}),
       symbol:
         object?.kind === "enemy"
           ? storyBoss(f.galaxy, id)
@@ -3047,7 +3061,7 @@ export class GameModel {
   private cueCapitalBoss(galaxy: BossCueGalaxy): void {
     const cue = projectBossCue(this.current, galaxy);
     if (cue && (!cue.needsVisibleBoss || this.bossHud())) {
-      this.talk.authoredCue(cue.id, cue.line);
+      this.talk.authoredCue(cue.id, cue.lines);
     }
   }
 
@@ -3708,6 +3722,11 @@ export class GameModel {
     ];
   }
   private canonicalPoiName(galaxy: GalaxyNumber, id: string): string | undefined {
+    const flight = this.state.flight;
+    if (flight?.galaxy === galaxy && isOreFieldId(id)) {
+      const field = oreFieldPlace(flight, this.state.progress[galaxy], id);
+      return field && oreFieldLabel(oreFieldMinedOut(this.content, flight, field));
+    }
     return canonicalPoiName(
       this.content,
       layoutContext(this.state.progress[galaxy].geography),
@@ -5957,6 +5976,15 @@ export class GameModel {
         if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
           sensingStore.set(id, "sensed");
         }
+      }
+      // An ore field gains them too, with no line: Cartwheel holds hundreds.
+      for (const { id } of oreFieldPlacesNear(
+        f,
+        this.current,
+        range,
+        (id) => sensingStore.get(id) === undefined,
+      )) {
+        sensingStore.set(id, "sensed");
       }
       const landmarks = near.flatMap((at) =>
         at < index.landmarks.length ? [index.list[at]!] : [],

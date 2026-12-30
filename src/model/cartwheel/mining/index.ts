@@ -1,4 +1,3 @@
-import { CARTWHEEL_CLAIM } from "../../../data/capitalBosses.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import { oreFieldClear } from "../../flight/index.ts";
@@ -7,6 +6,7 @@ import { type OreField, worldOreFieldsNear } from "../../oreFields.ts";
 import { HUB_STATION } from "../../stations/index.ts";
 import type { FlightState, GalaxyProgress } from "../../types.ts";
 import { flightWorldContext, worldDistance } from "../../world/index.ts";
+import { oreFieldLabel, oreFieldMinedOut } from "../fields/index.ts";
 
 const nearbyFields = new WeakMap<FlightState, { hub: Vec; fields: readonly OreField[] }>();
 
@@ -55,7 +55,7 @@ export function cartwheelMiningChoices(
   for (const field of nearby.fields) {
     if (
       (claim && claim.phase !== "resolved" && claim.fieldId === field.id) ||
-      field.rocks.every((_, index) => flight.world.notables[`${field.id}:${index}`] === null) ||
+      oreFieldMinedOut(content, flight, field) ||
       !oreFieldClear(field, flight)
     ) {
       continue;
@@ -63,7 +63,7 @@ export function cartwheelMiningChoices(
     advice.push({
       id: field.id,
       kind: "destination",
-      label: CARTWHEEL_CLAIM.fieldLabel,
+      label: oreFieldLabel(false),
       symbol: "destination",
       x: field.x,
       y: field.y,

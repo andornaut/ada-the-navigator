@@ -150,9 +150,9 @@ export const CONTENT: GameContent = {
           ].join(""),
           speaker: "Station",
           text: [
-            "Welcome! Shoot asteroids, collect the ore that breaks loose and ",
-            "deposit it here. Yes, any amount counts. You can travel back once ",
-            "you're safe.",
+            "Welcome! Look for purple rocks in the ore fields. They hold the most. ",
+            "Shoot them, collect the ore and bring it here. Yes, any amount counts. ",
+            "You can travel back once you're safe.",
           ].join(""),
         },
         miner: {

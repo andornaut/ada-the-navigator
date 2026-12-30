@@ -375,6 +375,9 @@ export function projectTargetMarkers(
       if (!point) {
         return [];
       }
+      if (point.minedOut && !marker.onScreen) {
+        return [];
+      }
       if (!marker.identified && marker.trackedLabel !== undefined) {
         return [{ ...marker, category: "objective" as const, known: false }];
       }

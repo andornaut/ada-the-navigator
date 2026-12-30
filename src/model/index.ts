@@ -115,7 +115,7 @@ export {
 } from "./map.ts";
 export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./markerKnowledge.ts";
 export { nosePoint, SHIP_NOSE, shipHeading, shipSilhouette } from "./nose.ts";
-export { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
+export { ORE_FIELD_ROLE, oreFieldOfRock, worldOreFieldsNear } from "./oreFields.ts";
 export { type PennyMarker } from "./pennyMarkers.ts";
 export { discoveryCacheReach, orePickupFrameSize, stardustPickupFrameSize } from "./pickupBody.ts";
 export { projectileOpacity } from "./playerProjectiles.ts";
