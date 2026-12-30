@@ -1,6 +1,7 @@
 # Settings row icons
 
-Each Settings switch row starts with a decorative 16 by 16 SVG. Its
+Each Settings row starts with a decorative 16 by 16 SVG. The Difficulty row ends in a
+[choice](controls.md#choice). Every other row is a switch row: its
 [switch](controls.md#switch), `ui-switch-on.svg` or `ui-switch-off.svg`, sits
 at the trailing edge, above the visible state label. The right-aligned Install button has a
 decorative down-arrow and tray before its label. See the
@@ -15,6 +16,7 @@ decorative down-arrow and tray before its label. See the
 | Music          | `icon-music`          |
 | FPS counter    | `icon-fps-counter`    |
 | Reduced motion | `icon-reduced-motion` |
+| Difficulty     | `icon-difficulty`     |
 | Install        | `icon-install`        |
 
 The Install Steps card places the browser glyph and `icon-install` before
@@ -33,8 +35,9 @@ its instructions. Apple browsers use `icon-ios-share`. Other browsers use
   `src/ui/settings/settings.ts`.
 - Move uses a ring and paired chevrons. Aim uses a ring and centre dot. Use
   uses a tapping finger. Sound uses a speaker with two waves, Music two
-  beamed notes, Reduced motion a wave over a straight line, and FPS counter
-  a display with three bars.
+  beamed notes, Reduced motion a wave over a straight line, FPS counter
+  a display with three bars, and Difficulty a gauge with its needle right of centre. The
+  gauge's ink starts 1.64 from the frame's top.
 
 ## Inline controls
 

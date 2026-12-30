@@ -977,7 +977,7 @@ token above; strings are Gameplay's.
 
 | Screen         | Groups (top to bottom)                                                                                                                                                                                                                                                                                                                   | Scroll group |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Settings       | Header and close X. Control columns and supporting build label in the body. Footer: Install when available and primary Back ([Settings card](#settings-card))                                                                                                                                                                            | Body         |
+| Settings       | Header and close X. Difficulty row, then the control columns, in the body. Footer: Install when available and primary Back, the build label and graphics status beside them ([Settings card](#settings-card))                                                                                                                            | Body         |
 | Install steps  | Header and close X. Browser and Install glyphs where applicable and wrapped instructions, lines balanced and left-aligned, in the body, centred with the glyphs as one group. Footer: centred secondary Back                                                                                                                             | Body         |
 | Update offer   | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) and accept (primary) centred as a pair. The card itself takes focus on open                                                                                                                                              | None         |
 | Cheats         | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                                                                                                                            | Body         |
@@ -1028,11 +1028,10 @@ Escape and back match the primary footer action.
 Settings uses two columns when the labels fit the Large card and stacks the
 left column above the right in the Medium card. Only the two-column layout
 shows the centre divider, with 12 logical px of clearance on each side.
-The build label follows the controls in the body. The Game Kit graphics status
-shares its row, which wraps when narrow: “Graphics: {Hardware, Software or Unknown} · {API}”, then an
-underlined Copy diagnostics text action without a button face. If copying
-fails, a read-only text field with the diagnostics shows below the row. When
-the card is short, the options scroll and this row stays in place.
+The **Difficulty** row spans the card above the columns, with the same gap below it as
+between the other rows. Its [choice](controls.md#choice) sits at the right end, and the note
+takes the room beside it.
+
 The [Game Kit footer layout][game-kit-action-groups] takes primary **Back**
 and secondary **Install** when offered.
 
@@ -1040,6 +1039,28 @@ and secondary **Install** when offered.
 | ------ | ------------------------------------------ |
 | Left   | Move controls, Aim controls, Sound effects |
 | Right  | Music, FPS counter, Reduced motion         |
+
+The build label and the Game Kit graphics status sit in the footer beside the centred
+buttons, in `TYPE.body` supporting text, so the four rows fit without scrolling:
+
+| Part  | Place                                                           | Lines                                                                          |
+| ----- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Left  | The inner left edge, left-aligned, centred on the footer's 48   | The build label, then Copy diagnostics, an underlined text action with no face |
+| Right | The inner right edge, right-aligned, centred on the footer's 48 | “Graphics: {Hardware, Software or Unknown} · {API}”, wrapping to two lines     |
+
+Each part ends at least `SPACING.gap` (8) from the nearest button. The copy
+confirmation takes the graphics line's place while it shows. If copying fails, a read-only
+text field with the diagnostics shows below the rows, and the body scrolls. In the one-column
+layout, both parts follow the rows in the body.
+
+| Fit                              | 720x360 | 874x402 |
+| -------------------------------- | ------: | ------: |
+| Card height                      |     328 |     349 |
+| Body room                        |     200 |     221 |
+| Four rows of 48                  |     192 |     192 |
+| Gap between rows                 |       2 |       9 |
+| Room for the Difficulty note     |     380 |     380 |
+| Longest Difficulty note, Relaxed |     326 |     326 |
 
 Each column is a Game Kit placed form list. Rows sit
 `FORM_ROW_SPACING.rowGap` (25) apart between neighbouring rows' painted
@@ -2101,8 +2122,8 @@ else: it never reaches a control or the field under the box.
 - The tab draws over the panel's top edge. Its 10 inside the panel sit above
   the text block's top line box, so it never covers text.
 - The box is one press area, the panel and the name tab together. Each line
-  shows for its reading time or until tapped; a tap closes the whole
-  conversation ([Gameplay's rule](../gameplay/rules.md#astra-and-penny-in-flight)). The box holds no other controls.
+  shows for its reading time or until tapped; a tap closes only
+  that line, and the conversation's next line follows at once ([Gameplay's rule](../gameplay/rules.md#astra-and-penny-in-flight)). The box holds no other controls.
   It shows only during flight; one box shows at a time, and the next line
   replaces the current one in place.
 - Slot priority (Gameplay's rule), highest first: refusal, warning (including

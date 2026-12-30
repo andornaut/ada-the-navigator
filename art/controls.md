@@ -398,6 +398,29 @@ accessible name and checked state in either rendering mode.
 | Tick  | Stroke 1.5, round caps and join: (4.6, 9.1), (6.5, 11), (11.4, 6.1); disabled, +16 in x |
 | Cross | Stroke 1.5, round caps: (19.6, 5.6) to (23.4, 10.4) and its mirror; disabled, -13 in x  |
 
+## Choice
+
+A choice shows every value of a setting at once, in one track, with the chosen value filled.
+The Difficulty row uses it.
+
+| Part    | Geometry                                                                   | Colour                                                      |
+| ------- | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Track   | 244x30, radius 3, a 1 px edge, centred on the row's 48                     | Card shade `#2f2d3d`, edge ink `#181425`                    |
+| Segment | Three of 80x26, radius 2, side by side, 1 inside the edge                  | Clear over the track                                        |
+| Label   | `TYPE.body`, centred in its segment                                        | Cream `#ead4aa`, 9.27:1                                     |
+| Chosen  | The segment filled                                                         | Cream `#ead4aa` face, ink `#181425` label                   |
+| Pressed | The segment filled while held                                              | Pressed face `#3a4466`, white label                         |
+| Target  | 80 wide by the row's full 48                                               | None                                                        |
+| Focus   | The [focus ring](#focus-ring) around the segment, corner radius 2, outer 6 | The ring's own colours                                      |
+| Forced  | The chosen segment filled, the track edge in `ButtonText`                  | `SelectedItem` with `SelectedItemText`; others `ButtonText` |
+
+- The track is a `radiogroup` named by the row's label and described by its note. Each
+  segment is a `radio`. Tab reaches the chosen one, and the arrow keys move and choose.
+- A press chooses at once and changes the note in place. The row's size never changes.
+- The row itself is not a control: a press on its icon, label or note does nothing.
+- In a one-column card the note takes a line of its own under the label and the track, so it
+  keeps the row's full width.
+
 ## Refusal cue
 
 A control that refuses an action stays in place and plays Game Kit's shared
