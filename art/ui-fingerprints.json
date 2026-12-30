@@ -1,12 +1,12 @@
 {
-  "contract": "2cbc3f1565bdacd7a7139bb86e1b4da964f230e8d8c9ce59e8301b103e70e09b",
+  "contract": "89d58392519767d7f352052be64d9e1c9ea08994b538c7fa4cf221b27f1575b9",
   "derivedInputs": {
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "fcd61b4f2f8088da602cbd031fc4c5079c2f00f453182551adb2113359400590",
+    "art/build-paths.json": "722f8eb200755012511ecb84622257ae8c098f56ea6965f8dc0a61c33fae07ca",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/ui-manifest-seed.json": "cb10c6ebd9dc7cd9a04651764e22fc143d2ab691fe31c267c35a993fae0f5e53",
     "art/tools/close-glyph.ts": "00aba9ea99c26aed6f9a3be7f454a81a46f97de32c6e6ab52af9ccab5bf4b250",
@@ -135,11 +135,11 @@
     "src/ui/layout/targetMarkers.test.ts": "dae36d1997b0c966387dd56f38d6f75bac02845519918cb81235aa039b6696fe",
     "src/ui/layout/targetMarkers.ts": "119b050229daa99deb1712719ee9e9b781b35c96dc2a27190743f12c3aff1d0f",
     "src/ui/layout/touchControls.ts": "a90d7c83d6ee54e2391c478e5fc50a71c116edd28289cbfbe7e3c1705b2065e9",
-    "src/ui/touchChrome.ts": "5f6408efabcfc1a47d0e51f50db83a7737b80c5f2241aee777d6290e4ce81b92"
+    "src/ui/touchChrome.ts": "20cb9b0eccc2ca1e65d07c4a2704e2587e98c90013ab2b3facf915a5822870b7"
   },
   "outputs": {
     "art/polish-rows.json": "1ca758cc3b4abfe4414bafb8a1190a6512d56411e43a010546ef7ca1508caa3a",
-    "public/art/ui/hud-discs.json": "4cce14371e16579ad6dea0779ffdce4d5f8f5ec782f1b1405f88b35f0e58676d",
+    "public/art/ui/hud-discs.json": "a4691c9e660ada29d94ef095114bdf351c4c4c8e3dc9c686023e86963413a7aa",
     "public/art/ui/hud-discs/exit-pressed-strip.svg": "fa519fa0358eefe32745deb390876cc31e919322fca100a2a4901f1bd6eb7499",
     "public/art/ui/hud-discs/exit-rest.svg": "83e4a83e1910000a22a76ee63836926f28e431b845495b46522a6226fd738522",
     "public/art/ui/hud-discs/menu-disabled.svg": "4169d07e64a19721e6ae04e6c2cec264acd030fb6d678c6b2616b9f2b997c4e9",
@@ -151,9 +151,6 @@
     "public/art/ui/hud-discs/use-deliver-pressed-strip.svg": "22a834852b415c6be30ac2362ea54068db04bfc45e2c563ebb5d249b22a1d299",
     "public/art/ui/hud-discs/use-deliver-refused.svg": "255a2d76de680f6ea76062dcf0ab76efd4afbf4202d96feaed726fd0b2f94b98",
     "public/art/ui/hud-discs/use-deliver-rest.svg": "e1ef524a08022c5b32b4e98ef56423e0551ea6c219dfe43eb2882d003e84af0f",
-    "public/art/ui/hud-discs/use-deposit-pressed-strip.svg": "b2c7eac22eaa29da417231fe6e6e0d74044dac1b15f03ca2704e39009dc09d09",
-    "public/art/ui/hud-discs/use-deposit-refused.svg": "b0448357869454c35ee59a6b7807bed0aa440b00492021267c8a41c67d9c10b0",
-    "public/art/ui/hud-discs/use-deposit-rest.svg": "c85c8da232952b915b13165d3da20accb49d29de6a1a10a70076a7a63780d3df",
     "public/art/ui/hud-discs/use-dock-pressed-strip.svg": "ed10c5d1dff2674123acf8f44826985083bea21400d127079de187d61bfa2990",
     "public/art/ui/hud-discs/use-dock-refused.svg": "8968abafe0cf6982e1ca8e1dddbfc378c5a3e4b2a9d065ff77f1242300d4bc3b",
     "public/art/ui/hud-discs/use-dock-rest.svg": "d12ab1b9f967876232fc7469c070d4d2695385862fe72da1c2f15baae5c01dc6",
@@ -204,6 +201,6 @@
   },
   "schema": 1,
   "sets": {
-    "ui": "83056505db50499f9545535491a1e85eaf4f3e9df326c279b7bde316b38c8eab"
+    "ui": "3ee36cea883517cfe957f549f0feea4eeb4db7bb3260273cebad61a980d94828"
   }
 }

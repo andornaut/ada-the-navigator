@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
-    "art/build-paths.json": "fcd61b4f2f8088da602cbd031fc4c5079c2f00f453182551adb2113359400590",
+    "art/build-paths.json": "722f8eb200755012511ecb84622257ae8c098f56ea6965f8dc0a61c33fae07ca",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/walker-ada-idle.png": "f2a94d0b0c7bb6872755c9b04787fc6bf06f4637216e579a46551239347d822d",
     "art/story-check.ts": "f7c6c8ffa173fcfc2c6bb802fbb10e651820af5802aa8427f8775b44edf489e0",
