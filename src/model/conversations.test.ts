@@ -334,7 +334,7 @@ describe("Phantom flight chatter", () => {
     continued.talk.step(0.01, null, calm);
     expect(continued.talk.showing?.line).toMatchObject({
       speaker: "archie",
-      text: "All right. Take the disk.",
+      text: "It can't be over. Without Astra, I'm lost.",
     });
     expect(restored).toEqual([]);
     continued.talk.advance();

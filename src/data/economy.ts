@@ -221,20 +221,21 @@ export function upgradeLevelCap(position: RoutePosition): number {
 
 /** Each upgrade level past level 2 adds this share of the level 2 price. */
 export const UPGRADE_PRICE_SHARE = 0.5;
-/** Upgrade prices are multiples of this many Stardust. */
+/** Prices past level 2 are multiples of this many Stardust. */
 const UPGRADE_PRICE_STEP = 50;
 
 /**
- * Prices of level 2 through the final level from the authored level 2 price, each rounded to the
- * nearest price step, halves down.
+ * Prices of level 2 through the final level from the authored level 2 price, which stands as set;
+ * each later one is rounded to the nearest price step, halves down.
  */
 function tierPrices(levelTwo: number): readonly number[] {
-  return Array.from(
-    { length: FINAL_UPGRADE_LEVEL - 1 },
+  const later = Array.from(
+    { length: FINAL_UPGRADE_LEVEL - 2 },
     (_, index) =>
       UPGRADE_PRICE_STEP *
-      Math.ceil((levelTwo * (1 + UPGRADE_PRICE_SHARE * index)) / UPGRADE_PRICE_STEP - 0.5),
+      Math.ceil((levelTwo * (1 + UPGRADE_PRICE_SHARE * (index + 1))) / UPGRADE_PRICE_STEP - 0.5),
   );
+  return [levelTwo, ...later];
 }
 
 /** The units in one world ammo pickup. */
@@ -247,12 +248,12 @@ export function worldAmmoPack(
 
 /** Each weapon's upgrade prices from its authored level 2 price. */
 const UPGRADE_PRICES: Readonly<Record<Weapon, readonly number[]>> = {
-  heavyMissile: tierPrices(600),
-  laser: tierPrices(400),
-  multiLaser: tierPrices(400),
-  phaser: tierPrices(1000),
-  rapidMissile: tierPrices(500),
-  scattershot: tierPrices(800),
+  heavyMissile: tierPrices(350),
+  laser: tierPrices(250),
+  multiLaser: tierPrices(250),
+  phaser: tierPrices(500),
+  rapidMissile: tierPrices(300),
+  scattershot: tierPrices(450),
 };
 /** The world pickup, each weapon's one authored ammunition size (gameplay/economy.md). */
 const AMMO_PICKUP: Readonly<Record<UpgradeWeapon, number>> = {
@@ -376,10 +377,10 @@ export const ECONOMY: EconomyCatalog = {
     radius: 60,
   },
   trackPrices: {
-    engine: tierPrices(350),
-    radar: tierPrices(300),
-    shield: tierPrices(450),
-    tractor: tierPrices(250),
+    engine: tierPrices(200),
+    radar: tierPrices(150),
+    shield: tierPrices(300),
+    tractor: tierPrices(125),
   },
   // The tractor beam's pull radius and speed by level, alike for every pickup.
   tractorRadius: { base: 60, levels: [90, 120, 150, 180] },

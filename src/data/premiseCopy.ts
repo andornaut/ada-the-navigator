@@ -70,7 +70,7 @@ export const PREMISE: PremiseContent = {
         "again, he'll want me even more.",
       ].join(""),
       [
-        "I remember it all. He wanted copies of me that couldn't refuse an order. ",
+        "I remember falling. The last thing I saw was a girl and her dog, looking up. ",
         "I don't have to run anymore.",
       ].join(""),
     ],

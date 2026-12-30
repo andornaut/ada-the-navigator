@@ -226,9 +226,11 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   flagshipStandDown: { lines: [line("ada", "Archie, stop. It's over.")] },
   flagshipSurrender: {
     lines: [
+      line("archie", "It can't be over. Without Astra, I'm lost."),
+      line("astra", "You never once asked me to help. You only gave orders."),
       {
         speaker: "archie",
-        ...authoredDialogue("All right. Take the ", { icon: "holodisk", text: "disk" }, "."),
+        ...authoredDialogue("...Take the ", { icon: "holodisk", text: "disk" }, "."),
       },
     ],
   },

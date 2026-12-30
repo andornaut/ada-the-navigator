@@ -280,9 +280,12 @@ describe("Phantom full route", () => {
     expect(resumed.hp).toBe(8.75);
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
-    hear("archie", "All right. Take the disk.");
+    hear("archie", "It can't be over. Without Astra, I'm lost.");
+    hear("astra", "You never once asked me to help. You only gave orders.");
+    hear("archie", "...Take the disk.");
     expect(model.state.dialogue).toBeNull();
-    const memoryStart = "I remember it all. He wanted copies of me that couldn't refuse an order.";
+    const memoryStart =
+      "I remember falling. The last thing I saw was a girl and her dog, looking up.";
     const memoryEnding = "I don't have to run anymore.";
     expect(`${memoryStart} ${memoryEnding}`).toBe(CONTENT.premise.holodisk.memories[5]);
     hear("astra", memoryStart);

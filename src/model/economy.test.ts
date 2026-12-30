@@ -1952,25 +1952,25 @@ describe("shop purchases", () => {
     );
     // Each weapon costs its level 2 upgrade price.
     expect(UPGRADE_WEAPONS.map((weapon) => ECONOMY.weaponPrices[weapon])).toEqual([
-      400, 500, 600, 800, 1000,
+      250, 300, 350, 450, 500,
     ]);
   });
 
   it("prices levels 2 to 5 from Gameplay's table, each level adding half the level 2 price", () => {
     expect(UPGRADE_PRICE_SHARE).toBe(0.5);
     expect(ECONOMY.weaponUpgradePrices).toEqual({
-      heavyMissile: [600, 900, 1200, 1500],
-      laser: [400, 600, 800, 1000],
-      multiLaser: [400, 600, 800, 1000],
-      phaser: [1000, 1500, 2000, 2500],
-      rapidMissile: [500, 750, 1000, 1250],
-      scattershot: [800, 1200, 1600, 2000],
+      heavyMissile: [350, 500, 700, 850],
+      laser: [250, 350, 500, 600],
+      multiLaser: [250, 350, 500, 600],
+      phaser: [500, 750, 1000, 1250],
+      rapidMissile: [300, 450, 600, 750],
+      scattershot: [450, 650, 900, 1100],
     });
     expect(ECONOMY.trackPrices).toEqual({
-      engine: [350, 500, 700, 850],
-      radar: [300, 450, 600, 750],
-      shield: [450, 650, 900, 1100],
-      tractor: [250, 350, 500, 600],
+      engine: [200, 300, 400, 500],
+      radar: [150, 200, 300, 350],
+      shield: [300, 450, 600, 750],
+      tractor: [125, 200, 250, 300],
     });
   });
 
