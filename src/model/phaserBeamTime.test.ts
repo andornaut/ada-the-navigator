@@ -246,7 +246,7 @@ describe("an enemy Phaser beam while it shows", () => {
   });
 
   it.each(SHOOTERS)(
-    "aims from the current muzzle, then stays where it fired and misses Ada as $archetype turns",
+    "runs from the current muzzle to its fire-time endpoint and misses Ada as $archetype turns",
     (kind) => {
       const { beam, flight, shooter } = aiming(kind);
       const heading = { ...beam.direction };
@@ -271,15 +271,15 @@ describe("an enemy Phaser beam while it shows", () => {
           Math.acos(Math.min(1, line.aim.x * heading.x + line.aim.y * heading.y)),
         );
         expect(beam.direction).toEqual(heading);
+        expect(beam.muzzle).toEqual(line.origin);
         if (!held) {
-          expect(beam.muzzle).toEqual(line.origin);
           expect(beam.end.x).toBeCloseTo(line.origin.x + heading.x * beam.range, 9);
           expect(beam.end.y).toBeCloseTo(line.origin.y + heading.y * beam.range, 9);
           held = beam.fired ? { end: { ...beam.end }, muzzle: { ...beam.muzzle } } : undefined;
         }
         if (beam.drawn) {
           drawn++;
-          expect(beam.drawn).toEqual({ from: held!.muzzle, to: held!.end });
+          expect(beam.drawn).toEqual({ from: line.origin, to: held!.end });
           left = Math.hypot(line.origin.x - held!.muzzle.x, line.origin.y - held!.muzzle.y);
         }
       }
@@ -292,12 +292,11 @@ describe("an enemy Phaser beam while it shows", () => {
     },
   );
 
-  it("hits Ada across the world seam on the held line, and not on the ship's new one", () => {
+  it("hits Ada across the world seam on the line from the moved muzzle to the fixed end", () => {
     const hit = (onLine: boolean) => {
       const { beam, flight, shooter } = aiming(SHOOTERS[0]);
       const side = flight.topology!.side;
       const at = { x: side / 2 - 100, y: 0 };
-      place(shooter, at);
       beam.direction = { x: 1, y: 0 };
       flight.player = { x: -side / 2 + 200, y: 400 };
       while (!beam.fired) {
@@ -305,9 +304,13 @@ describe("an enemy Phaser beam while it shows", () => {
         place(shooter, at);
         stepFlight(CONTENT, FRAME, idle, flight);
       }
+      const end = { ...beam.end };
+      // Halfway to the end, the swung line lies half the ship's move off the line it fired along.
+      const half = (end.x - at.x) / 2;
       place(shooter, { x: at.x, y: 200 });
-      flight.player = { x: -side / 2 + 200, y: onLine ? beam.muzzle.y : 200 };
+      flight.player = { x: at.x + half - side, y: end.y + (onLine ? 100 : 0) };
       stepFlight(CONTENT, FRAME, idle, flight);
+      expect(beam.end).toEqual(end);
       return CONTENT.tuning.shieldMax - flight.shield;
     };
     expect(hit(true)).toBeGreaterThan(0);

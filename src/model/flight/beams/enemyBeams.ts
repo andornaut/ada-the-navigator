@@ -9,7 +9,7 @@ import { shipBody } from "../../shipBody.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDelta, worldPoint } from "../../world/index.ts";
 import { arrivalGraceActive } from "../lifecycle.ts";
-import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
+import { beamPoint, outlineBeamStrike, sampleBeam, shownBeam } from "./beamContact.ts";
 
 /** A unit world heading's length on screen. */
 export function projectedLength(heading: Vec): number {
@@ -93,9 +93,9 @@ function firingMuzzle(content: GameContent, flight: FlightState, beam: EnemyBeam
 const endsAt = (kind: EnemyBeam["kind"]) => BEAM_TIMING[kind].fires + BEAM_TIMING[kind].shows;
 
 /**
- * Carries a Phaser's aim line on its weapon's current muzzle at the locked heading, then holds its
- * beam in the world where it fired. The beam hits Ada once, when she first touches the line while
- * it shows. A ship that can no longer fire ends either.
+ * Carries a Phaser's aim line on its weapon's current muzzle at the locked heading. Its beam then
+ * runs from the current muzzle to its fire-time endpoint, and hits Ada once, when she first touches
+ * the line while it shows. A ship that can no longer fire ends either.
  */
 function stepEnemyPhaser(
   contact: EnemyBeamContact,
@@ -111,8 +111,8 @@ function stepEnemyPhaser(
     beam.drawn = null;
     return;
   }
+  beam.muzzle = muzzle;
   if (!beam.fired) {
-    beam.muzzle = muzzle;
     beam.end = beamPoint(muzzle, beam.direction, beam.range);
   }
   if (beam.age < BEAM_TIMING.phaser.fires) {
@@ -122,13 +122,20 @@ function stepEnemyPhaser(
     beam.fired = true;
     onRelease(beam.ownerId);
   }
-  beam.drawn = { from: beam.muzzle, to: beam.end };
+  beam.drawn = shownBeam(flight, muzzle, beam.end);
+  beam.end = beam.drawn.to;
   if (beam.spent) {
     return;
   }
+  const along = { x: beam.end.x - muzzle.x, y: beam.end.y - muzzle.y };
+  const range = magnitude(along);
+  if (!range) {
+    return;
+  }
+  const heading = { x: along.x / range, y: along.y / range };
   const strike = outlineBeamStrike(
-    { halfWidth: BEAM.halfWidth, heading: beam.direction, origin: beam.muzzle, range: beam.range },
-    worldPoint(flightWorldContext(flight), beam.muzzle, flight.player),
+    { halfWidth: BEAM.halfWidth, heading, origin: muzzle, range },
+    worldPoint(flightWorldContext(flight), muzzle, flight.player),
     shipBody(flight.facing),
   );
   if (!strike) {

@@ -103,6 +103,19 @@ describe("charged lance contract", () => {
     expect(flight.shield).toBe(after);
   });
 
+  it("keeps both ends of its beam where it fired as its ship moves", () => {
+    const { flight, target, tell } = fixture();
+    stepFlight(CONTENT, tellSeconds, idle, flight);
+    expect(tell.fired).toBe(true);
+    const line = structuredClone({ end: tell.end, muzzle: tell.muzzle });
+    target.x += 60;
+    target.y += 60;
+    target.enemy!.position = { x: target.x, y: target.y };
+    stepFlight(CONTENT, 0.1, idle, flight);
+    expect(activeEnemyBeams(flight)).toContain(tell);
+    expect({ end: tell.end, muzzle: tell.muzzle }).toEqual(line);
+  });
+
   it("misses Ada after she leaves the locked line and keeps its existing game-area range", () => {
     const { flight, tell } = fixture();
     stepFlight(CONTENT, 0.8, idle, flight);

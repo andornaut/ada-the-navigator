@@ -4,6 +4,7 @@ import { nosePoint } from "../nose.ts";
 import type { FlightState } from "../types.ts";
 import type { ImpactFamily, WeaponImpact } from "../weaponImpacts.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { shownBeam } from "./beams/beamContact.ts";
 
 /** Where Ada's beam met one target, the beam's direction then and the seconds since. */
 export interface BeamImpact extends Vec {
@@ -24,14 +25,9 @@ export interface BeamFlash {
   age: number;
 }
 
-/** The fire-time endpoint in the current local world chart. */
-function beamEndpoint(flight: FlightState, flash: BeamFlash): Vec {
-  return worldPoint(flightWorldContext(flight), flight.player, flash.to);
-}
-
 /** The line a beam draws and hits along: Ada's current nose to its fire-time endpoint. */
 export function drawnBeamFlash(flight: FlightState, flash: BeamFlash): { from: Vec; to: Vec } {
-  return { from: nosePoint(flight.facing, flight.player), to: beamEndpoint(flight, flash) };
+  return shownBeam(flight, nosePoint(flight.facing, flight.player), flash.to);
 }
 const beamFlashes = new WeakMap<FlightState, BeamFlash[]>();
 
