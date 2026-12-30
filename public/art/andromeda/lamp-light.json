@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "radius": 320,
+  "marks": {
+    "count": 24,
+    "halfLength": 12,
+    "halfWidth": 3.5,
+    "edge": 2,
+    "fill": "#f2c14e",
+    "rim": "#34376f"
+  }
+}
