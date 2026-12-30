@@ -12,7 +12,7 @@ import {
 } from "./cartwheel/claim/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
-import { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
+import { ORE_FIELD_ROLE, type OreField, worldOreFieldsNear } from "./oreFields.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import { worldDistance } from "./world/index.ts";
@@ -38,6 +38,7 @@ function launchCartwheel(hubPoint?: { x: number; y: number }) {
     combatClearance: definition.perception + definition.pursuit.homeRadius + hullRadius,
     flightStart: { ...flight.player },
     hub,
+    order: (fields: readonly OreField[]) => fields,
   };
   return { context, flight, model };
 }

@@ -139,8 +139,9 @@ describe("story place spacing", () => {
       { x: 8000, y: -1024 },
       { x: 4000, y: 5900 },
     ];
+    const { flight } = launch(6, 1).state;
     for (let seed = 0; seed < 64; seed++) {
-      const flagship = phantomFlagshipPoint(seed, settlements);
+      const flagship = phantomFlagshipPoint({ ...flight!, seed }, settlements);
       for (const settlement of settlements) {
         const apart = Math.hypot(flagship.x - settlement.x, flagship.y - settlement.y);
         expect(apart).toBeGreaterThanOrEqual(STORY_SPACING.least);

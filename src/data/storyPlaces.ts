@@ -20,6 +20,8 @@ export interface ChapterStoryPlaces {
   readonly places: readonly string[];
   /** Places that keep their own placement rules; the others still keep their spacing. */
   readonly own: readonly string[];
+  /** Places with a guard or a boss whose site a save remembers, kept away from stations for the fight. */
+  readonly fights: readonly string[];
   /** Each pair a step flies between, in either direction, returns included. */
   readonly legs: readonly (readonly [string, string])[];
 }
@@ -37,6 +39,7 @@ const [settlement1, settlement2, settlement3] = PHANTOM_DESTINATIONS;
  */
 export const STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, ChapterStoryPlaces>>> = {
   1: {
+    fights: ["workshop", "salvagers"],
     legs: [
       ["growers", "workshop"],
       ["workshop", "salvagers"],
@@ -44,8 +47,9 @@ export const STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, ChapterStoryPla
     own: [],
     places: ["growers", "workshop", "salvagers"],
   },
-  2: { legs: [], own: [], places: ["hub"] },
+  2: { fights: [], legs: [], own: [], places: ["hub"] },
   3: {
+    fights: ["family", "holodisk"],
     legs: [
       ["whale", "family"],
       ["whale", "holodisk"],
@@ -54,6 +58,7 @@ export const STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, ChapterStoryPla
     places: ["whale", "family", "holodisk"],
   },
   4: {
+    fights: [],
     legs: [
       [loom, practice],
       [practice, eye],
@@ -62,11 +67,13 @@ export const STORY_PLACES: Readonly<Partial<Record<GalaxyNumber, ChapterStoryPla
     places: [loom, practice, bobbin, braid, eye],
   },
   5: {
+    fights: [],
     legs: [[ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip]],
     own: [ANDROMEDA_PLACES.beacon],
     places: [ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip],
   },
   6: {
+    fights: [],
     legs: [
       [settlement1, settlement2],
       [settlement1, settlement3],

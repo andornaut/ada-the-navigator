@@ -214,6 +214,7 @@ export { drawRandomPlace, randomPlaceOpen, randomPlaceSpaced } from "./randomPla
 export { releaseDiskSite, reserveDiskSite } from "./reservedDisk.ts";
 export { activeRingEmissions, type RingEmission } from "./ringEmissions.ts";
 export { BUMP_DAMAGE } from "./shipContact.ts";
+export { awayFromStations, clearOfStations, fightStationDistance } from "./stationDistance.ts";
 export { meetFirstView } from "./viewEntry.ts";
 export { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult };
 export {

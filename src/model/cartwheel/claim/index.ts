@@ -20,6 +20,8 @@ interface CartwheelClaimFieldContext extends StationPlacementContext {
   readonly combatClearance: number;
   readonly flightStart: Vec;
   readonly hub: Vec;
+  /** The fields in order of preference, given the nearest to the hub first. */
+  readonly order: (fields: readonly OreField[]) => readonly OreField[];
   readonly searchRadius?: number;
   /** The flight owner checks actual formation fit against retained and pending occupants. */
   readonly canPlace: (field: OreField) => boolean;
@@ -33,6 +35,7 @@ export function selectCartwheelClaimField(context: CartwheelClaimFieldContext): 
     combatClearance,
     flightStart,
     hub,
+    order,
     searchRadius = CARTWHEEL_CLAIM_SEARCH_RADIUS,
   } = context;
   const galaxy = CARTWHEEL_STORY_SHIPS.galaxy;
@@ -43,11 +46,12 @@ export function selectCartwheelClaimField(context: CartwheelClaimFieldContext): 
   const fieldClearance = ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2;
   const candidates = worldOreFieldsNear(context, galaxy, searchRadius, hub)
     .map((field) => ({ distance: worldDistance(context, hub, field), field }))
-    .sort((a, b) => a.distance - b.distance || a.field.id.localeCompare(b.field.id, "en"));
+    .sort((a, b) => a.distance - b.distance || a.field.id.localeCompare(b.field.id, "en"))
+    .map(({ field }) => field);
 
-  for (const { distance, field } of candidates) {
+  for (const field of order(candidates)) {
     if (
-      distance < fieldClearance ||
+      worldDistance(context, hub, field) < fieldClearance ||
       arrivals.some((point) => worldDistance(context, point, field) < fieldClearance) ||
       legs.some(([from, to]) => {
         const local = worldPoint(context, from, field);

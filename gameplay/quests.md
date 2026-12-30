@@ -559,7 +559,8 @@ Both of Patch's route choices lead there. The workshop takes the parts once Hamm
 ([Required captains](rules.md#required-captains)).
 
 Hammer waits on the salvagers' side of the workshop. When its formation does not fit there, it tries the other
-sides, nearest first, then the next distance, never in Ada's view. It gives up an escort only when no site has
+sides, nearest first, then the next distance, never in Ada's view. Sites
+[away from stations](rules.md#fights-and-stations) come first. It gives up an escort only when no site has
 room for them all.
 
 | Value                  | Setting                                                | Used by       |

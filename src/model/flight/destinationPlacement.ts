@@ -2,6 +2,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
+import { enemyPerception } from "../../data/ranges.ts";
 import { STORY_PLACES } from "../../data/storyPlaces.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -22,6 +23,7 @@ import {
 import type { FlightState, SpaceObject } from "../types.ts";
 import { canonicalPosition, flightWorldContext, worldDistance } from "../world/index.ts";
 import { reportRequiredConflict } from "./requiredPrecedence.ts";
+import { awayFromStations } from "./stationDistance.ts";
 
 interface DestinationPlacementContext {
   readonly activateRequiredRoute: (content: GameContent, id: string, flight: FlightState) => void;
@@ -172,8 +174,11 @@ export function storyPlacement(
   }
   const world = flightWorldContext(flight);
   const least = FIRST_STORY_PLACES[flight.galaxy] ? LATER_START_DISTANCE : 0;
+  const candidates = storyPlaceCandidates(flight.seed, id, from);
   let outside: Vec | null = null;
-  for (const point of storyPlaceCandidates(flight.seed, id, from)) {
+  for (const point of chapter.fights.includes(id)
+    ? awayFromStations(flight, enemyPerception(flight.galaxy), [...candidates])
+    : candidates) {
     canonicalPosition(flight, point);
     const inside = Math.hypot(point.x, point.y) <= CHARTING_RADIUS;
     if (

@@ -22,6 +22,8 @@ import { rayCircle } from "../convex.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
   activateRouteEncounter,
+  awayFromStations,
+  clearOfStations,
   ensureRememberedDestination,
   openingEscorts,
   questGuardPlacementContext,
@@ -175,13 +177,8 @@ function flagshipFits(settlements: readonly Vec[], point: Vec): boolean {
   );
 }
 
-/**
- * The waypoint stands at least the flagship distance from every settlement and, since any
- * settlement can be freed last, within the longest story leg of each, in the charting circle and
- * off the flight start (gameplay/rules.md). It searches inward from the far-side point on the
- * seed's bearing, then on the next bearings, and keeps the far-side point when no point fits.
- */
-export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]): Vec {
+/** The far-side point on the seed's bearing, `turn` farther round and `inward` nearer. */
+function flagshipBearings(seed: number, settlements: readonly Vec[]) {
   const center = settlements.reduce(
     (sum, point) => ({
       x: sum.x + point.x / settlements.length,
@@ -192,25 +189,43 @@ export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]):
   const reach =
     Math.max(0, ...settlements.map((point) => distance(center, point))) + T.flagshipDistance;
   const angle = randomStream(seed, PHANTOM_FLAGSHIP)() * Math.PI * 2;
-  const at = (bearing: number, radius: number) => ({
-    x: center.x + Math.cos(bearing) * radius,
-    y: center.y + Math.sin(bearing) * radius,
+  const at = (turn: number, inward: number): Vec => ({
+    x: center.x + Math.cos(angle + turn) * (reach - inward),
+    y: center.y + Math.sin(angle + turn) * (reach - inward),
   });
+  return { at, reach };
+}
+
+/** Every site that fits, inward from the far-side point on the seed's bearing, then on the next ones. */
+function* flagshipSites(seed: number, settlements: readonly Vec[]): Iterable<Vec> {
+  const { at, reach } = flagshipBearings(seed, settlements);
   for (let spoke = 0; spoke < FLAGSHIP_BEARINGS; spoke++) {
-    const bearing = angle + (spoke * Math.PI * 2) / FLAGSHIP_BEARINGS;
-    for (let radius = reach; radius >= 0; radius -= FLAGSHIP_STEP) {
-      const point = at(bearing, radius);
+    for (let inward = 0; inward <= reach; inward += FLAGSHIP_STEP) {
+      const point = at((spoke * Math.PI * 2) / FLAGSHIP_BEARINGS, inward);
       if (flagshipFits(settlements, point)) {
-        return point;
+        yield point;
       }
     }
   }
-  return at(angle, reach);
 }
 
-/** Whether the other settlements and the flagship fit with the first settlement at a point. */
+/**
+ * The waypoint stands at least the flagship distance from every settlement and, since any
+ * settlement can be freed last, within the longest story leg of each, in the charting circle and
+ * off the flight start (gameplay/rules.md). Of the sites that fit it takes the first away from
+ * every station (awayFromStations), and keeps the far-side point when none fits.
+ */
+export function phantomFlagshipPoint(flight: FlightState, settlements: readonly Vec[]): Vec {
+  const [site] = awayFromStations(flight, T.battleReach, [
+    ...flagshipSites(flight.seed, settlements),
+  ]);
+  return site ?? flagshipBearings(flight.seed, settlements).at(0, 0);
+}
+
+/** Whether the other settlements and the flagship, away from stations, fit with the first at a point. */
 export function phantomFits({ content, flight }: ChapterContext): (point: Vec) => boolean {
   const [first, ...later] = PHANTOM_DESTINATIONS;
+  const away = clearOfStations(flight, T.battleReach);
   return (point) => {
     const placed = new Map<string, Vec>([[first, point]]);
     for (const id of later) {
@@ -221,7 +236,12 @@ export function phantomFits({ content, flight }: ChapterContext): (point: Vec) =
       placed.set(id, site);
     }
     const settlements = [...placed.values()];
-    return flagshipFits(settlements, phantomFlagshipPoint(flight.seed, settlements));
+    for (const site of flagshipSites(flight.seed, settlements)) {
+      if (away(site)) {
+        return true;
+      }
+    }
+    return false;
   };
 }
 
@@ -283,7 +303,7 @@ export function initPhantom(context: PhantomContext): void {
         : "blockades",
     resolvedIds: [],
     wave: 0,
-    waypoint: phantomFlagshipPoint(context.flight.seed, settlements),
+    waypoint: phantomFlagshipPoint(context.flight, settlements),
   };
   (context.flight as ChapterFlight).phantom = state;
   if (context.progress.questComplete) {

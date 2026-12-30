@@ -690,6 +690,27 @@ Every galaxy's space quest includes its captain's boss. Ada cannot get the holod
   quest has passed the captain's step, the boss is not required: it stays the extra encounter it was, labelled as in
   [Optional quest guidance](quests.md#optional-quest-guidance).
 
+#### Fights and stations
+
+After an emergency jump, Ada starts at the known station nearest to where she fell. A story fight stands far enough from
+every friendly station that she does not start inside it: at least the fight's reach plus the view distance below.
+
+| Fight                                                   | Its reach                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Hammer, Manta's disk, Crossbow, Broad Wing, the carrier | The galaxy's [perception](#ranges)                                      |
+| The guarded workshop, salvagers and whale family        | The galaxy's [perception](#ranges)                                      |
+| Archie's flagship waypoint                              | The battle trigger distance ([Phantom](#galaxy-six-phantom-the-finale)) |
+
+| Value | Setting                                                     | Used by      |
+| ----: | ----------------------------------------------------------- | ------------ |
+|   431 | View distance: half the widest view's diagonal, world units | Story fights |
+
+- Every other placement rule comes first. Of the sites that keep them, the first in the usual order at this distance is
+  used, or else the one farthest from any station.
+- The first Blurb settlement's drawn position leaves the flagship a site at this distance.
+- A site a save already holds stays where it is, and so does the waypoint of a flight in progress. Stations never move.
+- The whale family keeps its site beside a current where one fits.
+
 No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
@@ -1110,7 +1131,7 @@ Talking to Mica after the second ore deposit milestone brings Captain Claim,
 an uncrewed drone commander. Ada must beat the carrier before the approach together, by the
 [Required captains](#required-captains) rule; Opal's talk and ore deposits can come before or after. The carrier
 requires a safe site by a seeded ore field, clear of the mining hub's story
-route. It takes the nearest one within the first search distance below, or, if
+route, and prefers one [away from stations](#fights-and-stations). It takes the nearest one within the first search distance below, or, if
 there is none, within the second, or else the nearest one anywhere. The local map charts "Outrigger Carrier" as a
 normal-flight waypoint and the reserved field's rocks stay unavailable until
 resolution. Other ore fields remain available. Quartz's

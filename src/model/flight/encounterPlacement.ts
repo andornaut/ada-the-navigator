@@ -16,6 +16,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { PROCEDURAL_POIS } from "../../data/proceduralPois.ts";
+import { enemyPerception } from "../../data/ranges.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { settlementsNear } from "../andromeda/places/index.ts";
 import { selectCartwheelClaimField } from "../cartwheel/claim/index.ts";
@@ -71,6 +72,7 @@ import {
 } from "./placement.ts";
 import { inWidestView } from "./requiredPrecedence.ts";
 import { capital, enemySpacing } from "./routeGuardPlacement.ts";
+import { awayFromStations } from "./stationDistance.ts";
 import { shipNearView } from "./viewEntry.ts";
 import { placeOreField, platformFreeFields } from "./worldGeneration.ts";
 
@@ -188,6 +190,12 @@ export function placeExplorationSite(
   return undefined;
 }
 
+/** The point `distance` from another at an angle. */
+const along = (from: Vec, angle: number, distance: number): Vec => ({
+  x: from.x + Math.cos(angle) * distance,
+  y: from.y + Math.sin(angle) * distance,
+});
+
 /**
  * Places Hammer on the workshop's approach with at least `escorts` of its opening escorts: on the
  * salvagers' side if it fits there, else on another side or farther out, and never in Ada's view.
@@ -203,44 +211,46 @@ export function placeSunflowerCapitalBoss(
   const leg = worldDelta(world, workshop, salvagers);
   const heading = Math.atan2(leg.y, leg.x);
   const nearby = stationPopulationObjects(flight);
-  for (const reach of HAMMER_DISTANCES) {
-    for (const turn of HAMMER_TURNS) {
+  const sites = HAMMER_DISTANCES.flatMap((reach) =>
+    HAMMER_TURNS.map((turn) => {
       const angle = heading + (turn * Math.PI) / 4;
-      const at = (distance: number): Vec => ({
-        x: workshop.x + Math.cos(angle) * distance,
-        y: workshop.y + Math.sin(angle) * distance,
-      });
-      const point = at(reach);
-      const actor = spawnEnemy(content, flight, "capital", SUNFLOWER_CAPITAL_BOSS.id, point);
-      canonicalObject(flight, actor);
-      const site = at(reach - actor.radius - content.tuning.talkRange);
-      canonicalPosition(flight, site);
-      const cache = sunflowerBossCache(content, site);
-      if (
-        inWidestView(world, flight.player, actor) ||
-        worldStationsNear(
-          flightStationContext(flight),
-          ECONOMY,
-          flight.galaxy,
-          ECONOMY.station.exclusionRadius + actor.radius,
-          point,
-        ).length > 0 ||
-        nearby.some(
-          (other) =>
-            capital(other) && worldDistance(world, actor, other) < enemySpacing(actor, other),
-        ) ||
-        !clearOfExclusionZones(content, actor, flight) ||
-        !clearOfExclusionZones(content, cache, flight) ||
-        nearby.some((other) => other.hp > 0 && !clearOf(flight, other.radius, other, cache)) ||
-        !stationFormationClear(bossPlacementContext(content, flight), [actor]) ||
-        fittingEscorts(content, flight, actor).length < escorts
-      ) {
-        continue;
-      }
-      actor.persistent = true;
-      enterBoss(content, actor, flight);
-      return site;
+      return { ...along(workshop, angle, reach), angle, reach };
+    }),
+  );
+  for (const { angle, reach, ...point } of awayFromStations(
+    flight,
+    enemyPerception(flight.galaxy),
+    sites,
+  )) {
+    const actor = spawnEnemy(content, flight, "capital", SUNFLOWER_CAPITAL_BOSS.id, point);
+    canonicalObject(flight, actor);
+    const site = along(workshop, angle, reach - actor.radius - content.tuning.talkRange);
+    canonicalPosition(flight, site);
+    const cache = sunflowerBossCache(content, site);
+    if (
+      inWidestView(world, flight.player, actor) ||
+      worldStationsNear(
+        flightStationContext(flight),
+        ECONOMY,
+        flight.galaxy,
+        ECONOMY.station.exclusionRadius + actor.radius,
+        point,
+      ).length > 0 ||
+      nearby.some(
+        (other) =>
+          capital(other) && worldDistance(world, actor, other) < enemySpacing(actor, other),
+      ) ||
+      !clearOfExclusionZones(content, actor, flight) ||
+      !clearOfExclusionZones(content, cache, flight) ||
+      nearby.some((other) => other.hp > 0 && !clearOf(flight, other.radius, other, cache)) ||
+      !stationFormationClear(bossPlacementContext(content, flight), [actor]) ||
+      fittingEscorts(content, flight, actor).length < escorts
+    ) {
+      continue;
     }
+    actor.persistent = true;
+    enterBoss(content, actor, flight);
+    return site;
   }
   return null;
 }
@@ -262,7 +272,11 @@ export function placeNeedleCadence(
   const formation = [actor, ...openingEscorts(content, flight, actor)];
   const reach = questGuardFormationReach(placement, formation);
   const capitals = stationPopulationObjects(flight).filter(capital);
-  for (const site of needleCadenceSites(world, courses, reach)) {
+  for (const site of awayFromStations(
+    flight,
+    enemyPerception(flight.galaxy),
+    needleCadenceSites(world, courses, reach),
+  )) {
     Object.assign(actor, site);
     actor.enemy!.home = { ...site };
     actor.enemy!.position = { ...site };
@@ -353,10 +367,7 @@ export function planLostShipRedact(
   const world = flightWorldContext(flight);
   const population = stationPopulationObjects(flight);
   const at = (from: Vec, angle: number, distance: number) => {
-    const point = {
-      x: from.x + Math.cos(angle) * distance,
-      y: from.y + Math.sin(angle) * distance,
-    };
+    const point = along(from, angle, distance);
     canonicalPosition(flight, point);
     return point;
   };
@@ -372,26 +383,28 @@ export function planLostShipRedact(
     content.tuning.exclusionRadius +
     questGuardFormationReach(placement, [model, ...openingEscorts(content, flight, model)]) +
     ENEMY_AVOIDANCE.clearance / 2;
-  for (const ring of LOST_SHIP_RINGS) {
-    for (let side = 0; side < LOST_SHIP_SIDES; side++) {
+  const sites = LOST_SHIP_RINGS.flatMap((ring) =>
+    Array.from({ length: LOST_SHIP_SIDES }, (_, side) => {
       const angle = (side * 2 * Math.PI) / LOST_SHIP_SIDES;
-      const site = at(ship, angle, nearest + ring);
-      if (escorts > 0 && worldDistance(world, site, flight.player) < perception) {
-        continue;
-      }
-      const actor = place(site);
-      if (fittingEscorts(content, flight, actor).length < escorts) {
-        continue;
-      }
-      for (let turn = 0; turn < RELAY_SIDES; turn++) {
-        const relay = at(
-          site,
-          angle + (turn * 2 * Math.PI) / RELAY_SIDES,
-          content.tuning.storySpacing,
-        );
-        if (redactSitesClear(placement, population, actor, reach, relay)) {
-          return { relay, site };
-        }
+      return { ...at(ship, angle, nearest + ring), angle };
+    }),
+  );
+  for (const { angle, ...site } of awayFromStations(flight, perception, sites)) {
+    if (escorts > 0 && worldDistance(world, site, flight.player) < perception) {
+      continue;
+    }
+    const actor = place(site);
+    if (fittingEscorts(content, flight, actor).length < escorts) {
+      continue;
+    }
+    for (let turn = 0; turn < RELAY_SIDES; turn++) {
+      const relay = at(
+        site,
+        angle + (turn * 2 * Math.PI) / RELAY_SIDES,
+        content.tuning.storySpacing,
+      );
+      if (redactSitesClear(placement, population, actor, reach, relay)) {
+        return { relay, site };
       }
     }
   }
@@ -501,12 +514,11 @@ export function placeCartwheelClaim(
       }
       const offset = worldDelta(world, hub, candidate);
       const heading = Math.atan2(offset.y, offset.x);
-      for (let spoke = 0; spoke < 8; spoke++) {
-        const angle = heading + (spoke * Math.PI) / 4;
-        Object.assign(actor, {
-          x: candidate.x + Math.cos(angle) * fieldOffset,
-          y: candidate.y + Math.sin(angle) * fieldOffset,
-        });
+      const sides = Array.from({ length: 8 }, (_, spoke) =>
+        along(candidate, heading + (spoke * Math.PI) / 4, fieldOffset),
+      );
+      for (const side of awayFromStations(flight, definition.perception, sides)) {
+        Object.assign(actor, side);
         canonicalPosition(flight, actor);
         if (
           clearOfExclusionZones(content, actor, flight) &&
@@ -531,6 +543,7 @@ export function placeCartwheelClaim(
     combatClearance: fieldOffset + reach + definition.perception + definition.pursuit.homeRadius,
     flightStart: FLIGHT_START,
     hub,
+    order: (fields) => awayFromStations(flight, definition.perception + fieldOffset, fields),
     searchRadius: search.radius,
   });
   if (!field) {
