@@ -124,7 +124,7 @@
     "src/data/collisionDamage.test.ts": "d220175f49c5e7d97473a5578769468c17619251eaf30c66548e4b1ef61feb28",
     "src/data/collisionDamage.ts": "a03187d09ec2fcee3de9fd8b9c3e330ee221a167a7e5164d10c61e828d82cbfc",
     "src/data/content.ts": "96f65356a45333b149c82da2c738431d234929718108ac105e89d0838ee20112",
-    "src/data/contextualFlightQuips.ts": "396826101a09651adf40a56e4d3079fc4d415fe3628e4fd2cdadd222c1a54e33",
+    "src/data/contextualFlightQuips.ts": "c72c98072911cb0fce0f8280d41136cfbbe159207d7ebec6d7cc12d7e665fbbe",
     "src/data/controlWords.ts": "929a3d5fd6fdbd8082c7f219309177f3be9825983d8f8b5d9ca54953d7cdce07",
     "src/data/conversations.test.ts": "d7acec8e902fb6c312faabb0eb76b7662ed0f4444257b51c70d9d22458580c9c",
     "src/data/conversations.ts": "b11584e75df97185afff6fc4b3951c4c96d1356015b773334d81ba5c4989017b",
