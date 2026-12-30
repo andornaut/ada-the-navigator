@@ -159,7 +159,7 @@ const ROCK_RELEASE = ECONOMY.rockRelease;
  * i of n heads to screen angle 2 pi i / n within 0.3 rad, at spread * U(0.6, 1) with the
  * screen-y offset squashed by 0.8. Each records its release for the view.
  */
-function releaseStardust(
+export function releaseStardust(
   obstacles: readonly PickupObstacle[],
   at: Vec,
   spread: number,

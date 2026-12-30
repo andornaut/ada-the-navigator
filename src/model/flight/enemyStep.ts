@@ -53,7 +53,6 @@ import { FRIGATE_ESCORT_ROLE, frigateEscortStation } from "../frigateEscorts.ts"
 import { encounterOf, worldRetainedPackMembers } from "../geography.ts";
 import { guardApproach } from "../guardApproach.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
-import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { needleChannelContains } from "../needle/contact/index.ts";
 import { activePhantomSong, allyWing, phantomSongSpeed } from "../phantom/allies/index.ts";
 import { pelletVariation } from "../playerProjectiles.ts";
@@ -86,6 +85,7 @@ import {
   sceneryResolution,
 } from "./flightShared.ts";
 import { hit } from "./hitResolution.ts";
+import { queueHostileStationReward } from "./hostileStationReward.ts";
 import { adaProtected } from "./lifecycle.ts";
 import { minerInput } from "./minerPatrol.ts";
 import { layMine } from "./mines.ts";

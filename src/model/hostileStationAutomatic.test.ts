@@ -140,12 +140,16 @@ it("queries generated cells, retains encounters on Continue and credits a real h
     y: body.y + solid.y,
   });
   model.step(0.001, idle);
-  expect(model.state.economy.stardust).toBe(balance + reward);
+  const dropped = () =>
+    flight.objects
+      .filter(({ role }) => role === "stardust")
+      .reduce((total, { amount }) => total + (amount ?? 0), 0);
+  expect(dropped()).toBe(reward);
   expect(model.map!.places.find(({ id }) => id === site.id)).toMatchObject({
     hostileStationStatus: "removed",
   });
   model.step(0.001, idle);
-  expect(model.state.economy.stardust).toBe(balance + reward);
+  expect(dropped() + model.state.economy.stardust - balance).toBe(reward);
   expect(stationPopulationObjects(flight).some(({ id }) => id === site.id)).toBe(false);
   const continued = relaunch(CONTENT, model.save());
   expect(continued.state.flight).toEqual(flight);

@@ -60,7 +60,6 @@ const ENCAPSULATED_AREAS = [
   "src/model/game/",
   "src/model/hostileStations/materialization/",
   "src/model/hostileStations/placement/",
-  "src/model/hostileStations/reward/",
   "src/model/hostileStations/",
   "src/model/needle/activity/",
   "src/model/needle/contact/",

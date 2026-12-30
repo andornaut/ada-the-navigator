@@ -11,6 +11,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { newAchievements, recordSavedAchievementFacts } from "./achievements.ts";
 import { enemyStardust, rollHeavyDefeatUpgrade } from "./drops.ts";
 import { enemyHull } from "./enemyBody.ts";
+import { queueHostileStationReward } from "./flight/hostileStationReward.ts";
 import { createUnpopulatedFlight, spawnPlannedHostileStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
@@ -19,9 +20,8 @@ import {
   registerHostileStationEncounter,
   rememberHostileStationSite,
 } from "./hostileStations/persistence.ts";
-import { queueHostileStationReward } from "./hostileStations/reward/index.ts";
 import { planHostileStationFormation } from "./hostileStations/schedule.ts";
-import type { FlightEvent } from "./types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 function fixture() {
@@ -58,6 +58,14 @@ function fixture() {
   return { body: created.station, flight, model, progress, site, sites };
 }
 
+const droppedStardust = (flight: FlightState): number =>
+  flight.objects
+    .filter(({ kind, role }) => kind === "pickup" && role === "stardust")
+    .reduce((total, { amount }) => total + (amount ?? 0), 0);
+
+const payout = ({ id }: SpaceObject, { galaxy, seed }: FlightState): number =>
+  enemyStardust({ galaxy, id, seed }, "hostileStation");
+
 function setRewardRoll(
   body: ReturnType<typeof fixture>["body"],
   flight: ReturnType<typeof fixture>["flight"],
@@ -80,17 +88,12 @@ it("claims the authoritative destroyed station once before a queued depletion", 
   expect(events).toEqual([
     { amount: 3, type: "stardust" },
     { id: body.id, type: "hostileStationDefeated" },
-    {
-      amount: enemyStardust(
-        { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
-        "hostileStation",
-      ),
-      type: "stardust",
-    },
     { type: "depleted" },
   ]);
+  expect(droppedStardust(flight)).toBe(payout(body, flight));
   queueHostileStationReward(flight, events, body, CONTENT);
-  expect(events).toHaveLength(4);
+  expect(events).toHaveLength(3);
+  expect(droppedStardust(flight)).toBe(payout(body, flight));
   const resumed = structuredClone(flight);
   queueHostileStationReward(
     resumed,
@@ -98,7 +101,8 @@ it("claims the authoritative destroyed station once before a queued depletion", 
     resumed.objects.find(({ id }) => id === body.id)!,
     CONTENT,
   );
-  expect(events).toHaveLength(4);
+  expect(events).toHaveLength(3);
+  expect(droppedStardust(resumed)).toBe(payout(body, flight));
 });
 
 it("does not claim from an active station, detached copy or missing body", () => {
@@ -115,7 +119,7 @@ it("does not claim from an active station, detached copy or missing body", () =>
   expect(events).toEqual([]);
 });
 
-it("emits the existing Stardust event from real station hull destruction before cleanup", () => {
+it("drops its Stardust round it from real station hull destruction", () => {
   const { body, flight, model, sites } = fixture();
   setRewardRoll(body, flight, false);
   expect(sites.length).toBeGreaterThanOrEqual(10);
@@ -160,15 +164,8 @@ it("emits the existing Stardust event from real station hull destruction before 
   );
   expect(restored.hostileStationsDefeated).toEqual([body.id]);
   expect(events).toContainEqual({ id: body.id, type: "enemyDestroyed" });
-  expect(events.filter(({ type }) => type === "stardust")).toEqual([
-    {
-      amount: enemyStardust(
-        { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
-        "hostileStation",
-      ),
-      type: "stardust",
-    },
-  ]);
+  expect(events.some(({ type }) => type === "stardust")).toBe(false);
+  expect(droppedStardust(flight)).toBe(payout(body, flight));
   expect(flight.hostileStations![body.id]!.rewarded).toBe(true);
   expect(flight.objects.some(({ id }) => id === `wreck:${body.id}`)).toBe(false);
 });

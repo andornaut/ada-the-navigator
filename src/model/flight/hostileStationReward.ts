@@ -1,10 +1,16 @@
-import { ECONOMY } from "../../../data/economy.ts";
-import type { GameContent } from "../../../data/types.ts";
-import { rollHeavyDefeatUpgrade } from "../../drops.ts";
-import type { FlightEvent, FlightState, SpaceObject } from "../../types.ts";
-import { claimHostileStationDefeat } from "../persistence.ts";
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-/** Claims while the authoritative body is owned, before cleanup or depletion leaves flight. */
+import { ECONOMY } from "../../data/economy.ts";
+import type { GameContent } from "../../data/types.ts";
+import { rollHeavyDefeatUpgrade } from "../drops.ts";
+import { claimHostileStationDefeat } from "../hostileStations/index.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
+import { releaseStardust } from "./destruction.ts";
+
+/**
+ * Drops the station's Stardust as a capital ship's, or its upgrade, and credits its defeat. Claims
+ * while the authoritative body is owned, before cleanup or depletion leaves flight.
+ */
 export function queueHostileStationReward(
   flight: FlightState,
   events: FlightEvent[],
@@ -42,6 +48,13 @@ export function queueHostileStationReward(
     });
     return;
   }
-  const depleted = events.findIndex((event) => event.type === "depleted");
-  events.splice(depleted < 0 ? events.length : depleted, 0, { amount, type: "stardust" });
+  releaseStardust(
+    [],
+    body,
+    ECONOMY.destruction.capital.spread,
+    randomStream(flight.seed, `wreck:${body.id}`),
+    amount,
+    { at: flight.time, from: { x: body.x, y: body.y } },
+    flight,
+  );
 }

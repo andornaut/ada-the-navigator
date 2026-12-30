@@ -15,13 +15,13 @@ import { shareCombat } from "../combatBegun.ts";
 import { storedHullDamage } from "../difficulty.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { escortPackId, liveEnemy } from "../geography.ts";
-import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { coveredContact } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
 import { explosionCue, minePopCue, rockBreakCue } from "./flightAudio.ts";
+import { queueHostileStationReward } from "./hostileStationReward.ts";
 import {
   recordBlastFlash,
   recordProjectileImpact,
