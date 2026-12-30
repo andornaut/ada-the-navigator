@@ -51,7 +51,7 @@ describe("optional Earth chapter replay", () => {
   it("replaces both Sunflower branches across Continue and leaves economy and progression intact", () => {
     const model = returnedToRoom();
     const before = structuredClone(model.state);
-    expect(model.state.progress[1].earthChoices).toBeUndefined();
+    expect(model.state.progress[1].earthAnswers).toBeUndefined();
     enterReplay(model);
     expect(model.storyView?.page.background).toBe("grandmaGarden");
     expect(model.storyView?.run.pages.map(({ id }) => id)).not.toContain("opening:arrival:0");
@@ -74,7 +74,7 @@ describe("optional Earth chapter replay", () => {
       loaded.storyNext();
     }
     expect(loaded.roomPage).toBe(true);
-    before.progress[1].earthChoices = {
+    before.progress[1].earthAnswers = {
       opening: "opening:branch:1",
       resolution: "resolution:branch:1",
     };
@@ -82,15 +82,15 @@ describe("optional Earth chapter replay", () => {
     before.achievements.unlocked.push("aDifferentWay");
     before.achievements.pendingFlightCelebrations = ["aDifferentWay"];
     expect(loaded.state).toEqual(before);
-    expect(restoreSave(loaded.save())?.progress[1].earthChoices).toEqual(
-      before.progress[1].earthChoices,
+    expect(restoreSave(loaded.save())?.progress[1].earthAnswers).toEqual(
+      before.progress[1].earthAnswers,
     );
   });
 
   it("requires advancing a changed saved branch and carries only the active choice through Continue", () => {
     for (const leave of ["next", "skip", "previous", "same"] as const) {
       const model = returnedToRoom();
-      model.state.progress[1].earthChoices = { opening: "opening:branch:0" };
+      model.state.progress[1].earthAnswers = { opening: "opening:branch:0" };
       enterReplay(model);
       model.storyChoose(leave === "same" ? 0 : 1);
       expect(model.state.achievements.unlocked).not.toContain("aDifferentWay");
@@ -138,7 +138,7 @@ describe("optional Earth chapter replay", () => {
     expect(model.state.progress[3].opened).toBe(false);
     model.storySkip();
     expect(model.roomPage).toBe(true);
-    expect(model.state.progress[1].earthChoices).toBeUndefined();
+    expect(model.state.progress[1].earthAnswers).toBeUndefined();
     expect(model.state.progress[3].opened).toBe(false);
 
     model.storyNext();
@@ -194,6 +194,25 @@ describe("optional Earth chapter replay", () => {
     CONTENT.premise.gardenArrival.forEach(() => model.storyNext());
     expect(model.storyView?.choices).toEqual(model.storyView?.page.choices);
     model.storyChoose(1);
-    expect(model.state.progress[1].earthChoices).toEqual({ opening: "opening:branch:1" });
+    expect(model.state.progress[1].earthAnswers).toEqual({ opening: "opening:branch:1" });
   });
+});
+
+it("drops answers to the former choices from an earlier save, and keeps everything else", () => {
+  const model = returnedToRoom();
+  model.state.progress[1].earthAnswers = { opening: "opening:branch:0" };
+  enterReplay(model);
+  model.storyChoose(1);
+  const former = JSON.parse(model.save());
+  expect(former.pendingStory.changedReplayFrom).toBe("opening:branch:0");
+  former.progress[1].earthChoices = former.progress[1].earthAnswers;
+  delete former.progress[1].earthAnswers;
+  const restored = restoreSave(former)!;
+  const progress = structuredClone(model.state.progress[1]);
+  delete progress.earthAnswers;
+  expect(restored.progress[1]).toEqual(progress);
+  expect(restored.achievements).toEqual(model.state.achievements);
+  const loaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, former);
+  loaded.continueGame();
+  expect(loaded.storyView?.page.id).toBe("opening:branch:1");
 });

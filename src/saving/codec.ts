@@ -151,7 +151,7 @@ import {
 import { achievementState } from "./achievementState.ts";
 import { dropRetiredWorldContent } from "./retiredWorldContent.ts";
 
-function validEarthChoices(content: GameContent, galaxy: GalaxyNumber, value: unknown): boolean {
+function validEarthAnswers(content: GameContent, galaxy: GalaxyNumber, value: unknown): boolean {
   if (value === undefined) {
     return true;
   }
@@ -1516,6 +1516,24 @@ function fitNeedleRings(value: Record<string, unknown>): void {
   }
 }
 
+/**
+ * Drops the answers to the Earth chapters' former choices, which mean something else, with the
+ * record of one being replaced. Answers to today's choices are `earthAnswers`.
+ */
+function dropFormerEarthAnswers(value: Record<string, unknown>): void {
+  if (!isRecord(value.progress)) {
+    return;
+  }
+  for (const progress of Object.values(value.progress)) {
+    if (isRecord(progress) && Object.hasOwn(progress, "earthChoices")) {
+      delete progress.earthChoices;
+      if (isRecord(value.pendingStory)) {
+        delete value.pendingStory.changedReplayFrom;
+      }
+    }
+  }
+}
+
 /** Gives every capital saved with a pair of front guns its one, whole if either was. */
 function fitFrontGun(value: unknown): void {
   if (Array.isArray(value)) {
@@ -1730,7 +1748,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     (isRecord(p.hostileSites) &&
       Object.keys(p.hostileSites).length > 0 &&
       (!isRecord(p.geography) || p.geography.seed === null || p.geography.seed === undefined)) ||
-    !validEarthChoices(content, id, p.earthChoices) ||
+    !validEarthAnswers(content, id, p.earthAnswers) ||
     (p.markerKnowledge !== undefined && !validTargetKnowledge(p.markerKnowledge)) ||
     (p.andromeda !== undefined && (id !== 5 || !validAndromedaProgress(layout, p.andromeda))) ||
     (p.needle !== undefined && (id !== 4 || !readNeedleChapterProgress(p.needle))) ||
@@ -2296,7 +2314,7 @@ function checkPendingStory(content: GameContent, value: SavedRoot): boolean {
       galaxy === undefined ||
       choice?.scene !== position.scene ||
       (choice.page !== "opening" && choice.page !== "resolution") ||
-      state.progress[galaxy].earthChoices?.[choice.page] !== position.page
+      state.progress[galaxy].earthAnswers?.[choice.page] !== position.page
     ) {
       return false;
     }
@@ -2441,6 +2459,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     normalizeSearchJobs(value);
     defaultRadarLevel(value);
     fitNeedleRings(value);
+    dropFormerEarthAnswers(value);
     fitFrontGun(value);
     fitHammerMounts(value);
     if (

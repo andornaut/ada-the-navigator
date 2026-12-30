@@ -272,7 +272,7 @@ const branchId = (scene: RecalledText["scene"], index: number) => `${scene}:bran
 /** A page with the line for the latest answer it recalls, or its plain line without one. */
 export function recalledPage(
   progress: Readonly<
-    Record<GalaxyNumber, { readonly earthChoices?: { opening?: string; resolution?: string } }>
+    Record<GalaxyNumber, { readonly earthAnswers?: { opening?: string; resolution?: string } }>
   >,
   page: StoryPage,
 ): StoryPage {
@@ -280,7 +280,7 @@ export function recalledPage(
   if (!recall) {
     return page;
   }
-  const answer = progress[recall.galaxy].earthChoices?.[recall.scene];
+  const answer = progress[recall.galaxy].earthAnswers?.[recall.scene];
   const index = recall.answers.findIndex((_, choice) => branchId(recall.scene, choice) === answer);
   return { ...shown, text: recall.answers[index] ?? recall.plain };
 }

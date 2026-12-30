@@ -429,8 +429,8 @@ export interface GalaxyProgress {
   holodisk: boolean;
   /** The chapter's mandatory home opening has played. */
   opened: boolean;
-  /** Selected authored branch pages. Missing entries represent unknown legacy choices. */
-  earthChoices?: { opening?: string; resolution?: string };
+  /** The branch page of Ada's latest answer in each Earth scene; none until she answers. */
+  earthAnswers?: { opening?: string; resolution?: string };
   /** Stardust paid toward each of the galaxy's community projects, by project id. */
   donated: Record<string, number>;
   /** Charted landmark ids (model/landmarks.ts). */

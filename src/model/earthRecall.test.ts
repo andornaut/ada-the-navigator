@@ -23,7 +23,7 @@ function home(galaxy: GalaxyNumber, waiting: "opening" | "resolution", choices: 
     Object.assign(saved.progress[galaxy], { ...finished, resolved: false });
   }
   for (const [id, { opening, resolution }] of Object.entries(choices)) {
-    saved.progress[Number(id) as GalaxyNumber].earthChoices = {
+    saved.progress[Number(id) as GalaxyNumber].earthAnswers = {
       ...(opening === undefined ? {} : { opening: `opening:branch:${opening}` }),
       ...(resolution === undefined ? {} : { resolution: `resolution:branch:${resolution}` }),
     };
@@ -81,7 +81,7 @@ describe("recalled Earth answers", () => {
     model.storyPrevious();
     model.storyPrevious();
     // Previous alone keeps the answer.
-    expect(model.state.progress[1].earthChoices?.resolution).toBe("resolution:branch:0");
+    expect(model.state.progress[1].earthAnswers?.resolution).toBe("resolution:branch:0");
     model.storyChoose(1);
     model.storyNext();
     expect(text(model)).toBe(recalled(chapter(1).closing).answers[1]);
@@ -103,7 +103,7 @@ describe("recalled Earth answers", () => {
     expect(text(model)).toBe(recalled(chapter(5).opening).answers[1]);
     // Skip leaves every answer as it was.
     model.storySkip();
-    expect(model.state.progress[5].earthChoices).toBeUndefined();
+    expect(model.state.progress[5].earthAnswers).toBeUndefined();
   });
 });
 

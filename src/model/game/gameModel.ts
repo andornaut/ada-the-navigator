@@ -8884,10 +8884,10 @@ export class GameModel {
       (position.page === "opening" || position.page === "resolution")
     ) {
       const progress = this.state.progress[galaxy];
-      const previous = progress.earthChoices?.[position.page];
+      const previous = progress.earthAnswers?.[position.page];
       this.changedReplayFrom =
         replayGalaxy !== undefined && previous !== choice.next ? previous : undefined;
-      progress.earthChoices = { ...progress.earthChoices, [position.page]: choice.next };
+      progress.earthAnswers = { ...progress.earthAnswers, [position.page]: choice.next };
     }
     this.moveStory(advance(position, index));
   }
