@@ -973,9 +973,14 @@ chart sale, station or other point, replaces whatever was tracked. Accepting a
 job or activity, or a quest in dialogue, tracks it and replaces the current
 track. Community projects stay in Station → Projects for browsing and
 funding. They have no tracking action or row in Quests. Ada can track the
-project location as a map point. Arriving in a galaxy tracks the
-next step of that galaxy's story quest; with that story complete, nothing is
-tracked. Leaving a galaxy clears the track.
+project location as a map point.
+
+Each galaxy keeps its own track when Ada leaves it, by Earth, Jump or a
+shield-failure jump, and her next flight there resumes it. The flight tracks the
+next step of the galaxy's story quest instead on a first visit, when nothing was
+tracked, or when the tracked quest has ended or the tracked place is gone. An
+ordinary enemy ship is gone once its flight ends. With the story complete, that
+leaves nothing tracked.
 
 Track in Quest Details follows that quest's current objective. If Ada tracks a
 location and completes an active quest objective there, tracking follows that

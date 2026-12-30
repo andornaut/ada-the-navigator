@@ -1745,6 +1745,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
         Object.hasOwn(p.requiredSites, p.storyLead)
       )) ||
     (p.leftAt !== undefined && !vector(p.leftAt)) ||
+    (p.leftTrack !== undefined && !validTrack(p.leftTrack)) ||
     (p.minedOre !== undefined && (id !== 2 || !validMinedOre(p.minedOre))) ||
     !validHostileStationSites(id, p.hostileSites) ||
     (isRecord(p.hostileSites) &&

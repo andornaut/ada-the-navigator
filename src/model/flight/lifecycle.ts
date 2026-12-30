@@ -56,7 +56,7 @@ export function createUnpopulatedFlight(
     shots: [],
     sinceDamage: content.tuning.difficulty.shieldRechargeDelay,
     time: 0,
-    // Arriving tracks the next step of the galaxy's story quest (gameplay/quests.md "Tracked
+    // A first visit tracks the next step of the galaxy's story quest (gameplay/quests.md "Tracked
     // quest objective"); with no story step to follow, it tracks nothing.
     track: { kind: "story" },
     velocity: { x: 0, y: 0 },

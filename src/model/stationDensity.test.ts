@@ -394,6 +394,7 @@ describe("saved station ids", () => {
     saved.flight.track = { id: retired, kind: "point" };
     const progress = saved.progress[1];
     progress.stations.push(retired);
+    progress.leftTrack = { id: retired, kind: "point" };
     progress.greetings[retired] = 2;
     saved.jobs.boards[1] = { ...saved.jobs.boards[1], [retired]: [] };
     saved.stationRestock ??= { flightSeconds: 0, stations: {} };
@@ -415,6 +416,7 @@ describe("saved station ids", () => {
     expect(restored.achievements.dockedStations).toEqual({ 1: docks });
     expect(restored.flight).not.toHaveProperty("stationWelcome");
     expect(restored.flight).not.toHaveProperty("track");
+    expect(restored.progress[1]).not.toHaveProperty("leftTrack");
     expect(restored.flight!.objects.some(({ id }) => id === retired)).toBe(false);
     expect(restored.flight!.objects).toContainEqual(expect.objectContaining({ id: station.id }));
     expect(restored.flight!.world.notables).not.toHaveProperty(retired);

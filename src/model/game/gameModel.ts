@@ -5150,6 +5150,7 @@ export class GameModel {
     meetFirstView(this.content, flight);
     // Keep seeded launch placement on the original basis, then turn Ada for first presentation.
     flight.facing = rotate((START_SHIP_HEADING * 2 * Math.PI) / SHIP_HEADINGS, { x: 1, y: 0 });
+    this.resumeTrack(flight);
     this.reopenInteraction();
   }
   /**
@@ -5262,6 +5263,11 @@ export class GameModel {
     const flight = this.state.flight;
     if (flight) {
       this.current.leftAt = { x: flight.player.x, y: flight.player.y };
+      if (flight.track && flight.track.kind !== "story") {
+        this.current.leftTrack = flight.track;
+      } else {
+        delete this.current.leftTrack;
+      }
       const boss = this.current.capitalBoss;
       if ((flight.galaxy === 1 || flight.galaxy === 4) && boss?.phase === "active") {
         const identity = flight.galaxy === 4 ? NEEDLE_CADENCE : SUNFLOWER_CAPITAL_BOSS;
@@ -6720,6 +6726,42 @@ export class GameModel {
     this.followQuestSteps();
     action();
     this.followQuestSteps();
+  }
+
+  /**
+   * Tracks what Ada tracked as her last flight here ended (quests.md "Tracked quest objective").
+   * A finished quest or a place that is gone leaves the new flight on the story quest.
+   */
+  private resumeTrack(f: FlightState): void {
+    const { leftTrack } = this.current;
+    delete this.current.leftTrack;
+    if (!leftTrack) {
+      return;
+    }
+    const arrival = f.track!;
+    // The chart sale's held station and a tracked point resolve against the flight's own track.
+    f.track = leftTrack;
+    const kept =
+      leftTrack.kind === "quest"
+        ? this.taskTrackQuests(f.galaxy).includes(leftTrack.id)
+        : leftTrack.kind !== "point" || this.pointRemains(f, leftTrack.id);
+    if (!kept) {
+      f.track = arrival;
+    }
+    this.clearRemovedTracking(f);
+    f.track ??= arrival;
+  }
+
+  /** Whether a point tracked in an earlier flight is still a place in this one. */
+  private pointRemains(f: FlightState, id: string): boolean {
+    const revealed = this.revealedPlaces(f);
+    const resolved = this.targetObject(f, id);
+    // An ordinary enemy's id names another ship in a new flight; a boss is a revealed place.
+    const enemy = resolved.state === "present" && resolved.object.kind === "enemy";
+    return enemy
+      ? revealed.some((place) => place.id === id) ||
+          mapTrackingWaypoint(this.localMap, f, id) !== undefined
+      : this.manualTrack(f, revealed) !== undefined;
   }
 
   private clearRemovedTracking(f: FlightState): void {
