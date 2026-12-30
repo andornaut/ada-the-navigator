@@ -594,11 +594,11 @@ grants one shop pack of its ammo instead.
 
 | Weapon        | Unit     | Drop share | World pickup | Shop pack | Starting ammo | Pack price |
 | ------------- | -------- | ---------: | -----------: | --------: | ------------: | ---------: |
-| Multi-Laser   | volleys  |      35.0% |           30 |        90 |           180 |         25 |
-| Rapid Missile | missiles |      35.0% |           30 |        90 |           180 |         25 |
-| Heavy Missile | missiles |       8.8% |           15 |        45 |            90 |         50 |
-| Scattershot   | volleys  |       8.8% |           15 |        45 |            90 |         50 |
-| Phaser        | shots    |      12.5% |           15 |        45 |            90 |         35 |
+| Multi-Laser   | volleys  |      35.6% |           30 |        90 |           180 |         25 |
+| Rapid Missile | missiles |      35.6% |           30 |        90 |           180 |         25 |
+| Heavy Missile | missiles |       8.9% |           15 |        45 |            90 |         50 |
+| Scattershot   | volleys  |       8.9% |           15 |        45 |            90 |         50 |
+| Phaser        | shots    |      11.1% |           15 |        45 |            90 |         40 |
 
 | Ammunition value                         |         Amount |
 | ---------------------------------------- | -------------: |
