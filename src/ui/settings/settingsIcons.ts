@@ -10,8 +10,9 @@ import type { SettingsSwitch } from "./settingsTree.ts";
 
 // Art's Settings icons use 16 by 16 frames, drawn at their own size in each row.
 
-export const SETTING_ICONS: Readonly<Record<SettingsSwitch | "install", string>> = {
+export const SETTING_ICONS: Readonly<Record<SettingsSwitch | "difficulty" | "install", string>> = {
   aim: "icon-aim-controls",
+  difficulty: "icon-difficulty",
   fpsCounter: "icon-fps-counter",
   install: "icon-install",
   move: "icon-move-controls",
@@ -24,6 +25,7 @@ export const SETTING_ICONS: Readonly<Record<SettingsSwitch | "install", string>>
 // and FPS rows align this ink edge to their existing label ink position.
 export const SETTING_ICON_INK_TOP: ReadonlyMap<string, number> = new Map([
   [SETTING_ICONS.aim, 0.84],
+  [SETTING_ICONS.difficulty, 1.64],
   [SETTING_ICONS.install, 0.84],
   [SETTING_ICONS.move, 0.84],
   [SETTING_ICONS.music, 1.8],

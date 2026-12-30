@@ -83,7 +83,6 @@ import {
   requiredPopulation,
   sceneryResolution,
 } from "./flightShared.ts";
-import { damage } from "./shieldDamage.ts";
 import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { minerInput } from "./minerPatrol.ts";
@@ -91,6 +90,7 @@ import { layMine } from "./mines.ts";
 import { recordRingEmission } from "./ringEmissions.ts";
 import { enemySpacing } from "./routeGuardPlacement.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
+import { damage } from "./shieldDamage.ts";
 import { meetsView, shipMass, shipSceneryContact } from "./viewEntry.ts";
 
 /**

@@ -1497,7 +1497,7 @@ describe("Ship card", () => {
         hidden: level === 2,
         textContent: level === 5 ? "Fully upgraded." : "",
       });
-      expect(quantity?.textContent).toBe(`8 / ${5 * (level + 1)} HP`);
+      expect(quantity?.textContent).toBe(`9 / ${5 * (level + 1)} HP`);
       expect(focused()).toBe(dismiss);
       dismiss.click();
       expect(focused()).toBe(shield);

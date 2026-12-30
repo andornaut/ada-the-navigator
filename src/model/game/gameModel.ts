@@ -905,7 +905,7 @@ export class GameModel {
   private jobMoments: (JobMoment | "jobComplete")[] = [];
   /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
   private chartedForSale = false;
-  private difficulty: Difficulty = "hard";
+  difficulty: Difficulty = "hard";
   /** Ada has docked in this campaign, which skips the dock lesson. */
   private hasDocked = false;
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
@@ -2611,7 +2611,7 @@ export class GameModel {
       randomStream(this.state.flight?.seed ?? 1, "line-pools"),
     );
     if (
-      this.difficulty !== "relaxed" &&
+      this.difficulty !== "easy" &&
       Object.values(this.state.progress).some(
         ({ bossLosses }) => (bossLosses ?? 0) >= DIFFICULTY_HINT_LOSSES,
       )

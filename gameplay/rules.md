@@ -1443,16 +1443,8 @@ space story runs in three acts:
 | 100 Stardust | Surrender reward, awarded once with the last holodisk                             | Act 3 flagship     |
 
 If the shield fails during the fleet battle or the flagship fight, the emergency
-jump works as usual, and broken blockades and freed settlements stay. How far Ada got decides
-where the next approach starts, also after she leaves the galaxy in any other way:
-
-| Ada got to          | The next approach starts with                                                                                                 |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Any of the waves    | The first wave                                                                                                                |
-| The third wave gone | The flagship, at full hull with all its escorts. Her allies fly in, then it attacks. No wave comes again, and none pays again |
-
-The save keeps that the waves are gone until the flagship surrenders. A galaxy reset or Restart clears it.
-Marlo and Pip always help.
+jump works as usual: broken blockades and freed settlements stay, and the battle
+restarts in full on the next approach. Marlo and Pip always help.
 Optional allies are never required; the battle is tuned to be winnable without them. Objectives are in
 [the player copy](player-copy.md#chapter-six-the-garden-party).
 
@@ -1802,7 +1794,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   - Reduced motion, as in Archie: a switch, on when motion is reduced, with the
     note "Reduces motion and flashes." A player's first setting on a device
     follows the device's reduced-motion preference.
-  - Difficulty: a choice of Relaxed, Normal or Hard, Normal by default, with the note of
+  - Difficulty: a choice of Easy, Normal or Hard, Normal by default, with the note of
     the choice made ([player copy](player-copy.md#shared-interface-text)). It is Ada's own row and follows the
     [difficulty setting](ships.md#difficulty-setting).
   - Install: a footer button, not a row, shown only while installation is
@@ -2113,20 +2105,20 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   again. It is hidden while the shield is full or regenerating, is a steady
   fill that reduced motion keeps, and sits inside the light-field outline.
 
-  | Value                   | Setting                                                                                                                    | Used by                               |
-  | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-  | 10, 15, 20, 25, 30      | Shield capacity (HP) at levels 1 to 5                                                                                      | Shield                                |
-  | 120, 180, 240, 300, 360 | Shield bar length (logical pixels) at levels 1 to 5                                                                        | Shield bar                            |
-  | 5, 10, 15 seconds       | Recharge delay after Ada last took damage, on Relaxed, Normal and Hard ([difficulty setting](ships.md#difficulty-setting)) | Every level; `shieldRechargeDelay`    |
-  | 5%                      | Maximum shield capacity restored per second once recharge begins                                                           | Every level                           |
-  | about 20 seconds        | Full refill time with enough ore                                                                                           | Every level                           |
-  | 2%                      | Maximum shield capacity funded by each Ore                                                                                 | Recharge with ore                     |
-  | 10% of capacity         | Funded by five Ore                                                                                                         | Recharge with ore                     |
-  | 50 Ore                  | Ore that funds a full bar                                                                                                  | Recharge with ore                     |
-  | 20%                     | Capacity that recharges free with no ore aboard                                                                            | `ECONOMY.shieldRecharge.freeCapacity` |
-  | below 25%               | Low-shield threshold                                                                                                       | Red bar, pulse, "Shield low!"         |
-  | 8, 6, 8                 | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge                                                        | Shield pill                           |
-  | about 2 logical pixels  | Thickness of the recharge delay strip                                                                                      | Shield bar                            |
+  | Value                   | Setting                                                                                                                 | Used by                               |
+  | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+  | 10, 15, 20, 25, 30      | Shield capacity (HP) at levels 1 to 5                                                                                   | Shield                                |
+  | 120, 180, 240, 300, 360 | Shield bar length (logical pixels) at levels 1 to 5                                                                     | Shield bar                            |
+  | 5, 10, 15 seconds       | Recharge delay after Ada last took damage, on Easy, Normal and Hard ([difficulty setting](ships.md#difficulty-setting)) | Every level; `shieldRechargeDelay`    |
+  | 5%                      | Maximum shield capacity restored per second once recharge begins                                                        | Every level                           |
+  | about 20 seconds        | Full refill time with enough ore                                                                                        | Every level                           |
+  | 2%                      | Maximum shield capacity funded by each Ore                                                                              | Recharge with ore                     |
+  | 10% of capacity         | Funded by five Ore                                                                                                      | Recharge with ore                     |
+  | 50 Ore                  | Ore that funds a full bar                                                                                               | Recharge with ore                     |
+  | 20%                     | Capacity that recharges free with no ore aboard                                                                         | `ECONOMY.shieldRecharge.freeCapacity` |
+  | below 25%               | Low-shield threshold                                                                                                    | Red bar, pulse, "Shield low!"         |
+  | 8, 6, 8                 | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge                                                     | Shield pill                           |
+  | about 2 logical pixels  | Thickness of the recharge delay strip                                                                                   | Shield bar                            |
 
 - The status pill at the top left, beside the pause button, shows the Stardust
   count. While Ada carries ore, a divider and an ore icon with its count follow.
@@ -2181,7 +2173,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   conversation box's slot and style, without a portrait. A notice shows at once,
   ahead of ordinary conversation lines, which resume after it.
 - Difficulty rises along the route (see
-  [Ships](ships.md#difficulty)), and the player chooses Relaxed, Normal or Hard with the
+  [Ships](ships.md#difficulty)), and the player chooses Easy, Normal or Hard with the
   [difficulty setting](ships.md#difficulty-setting); no overall exploration timer.
 - Objects in flight meet where they are drawn, on each one's current frame's
   silhouette: every hit, bounce, pickup and tow contact between Ada's

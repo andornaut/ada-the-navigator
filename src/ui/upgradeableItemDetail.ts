@@ -92,8 +92,7 @@ export function upgradeableItemDetail(
       ...(track === "shield"
         ? [
             shieldDescription(
-              context.shieldHealth?.rechargeDelay ??
-                CONTENT.tuning.difficulty.shieldRechargeDelay,
+              context.shieldHealth?.rechargeDelay ?? CONTENT.tuning.difficulty.shieldRechargeDelay,
               catalog,
             ),
           ]

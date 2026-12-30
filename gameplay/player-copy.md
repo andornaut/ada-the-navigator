@@ -2368,8 +2368,8 @@ or replay rewards.
   - Sound: "Plays gameplay sounds."
   - Music: "Plays background music."
   - Reduced motion: "Reduces motion and flashes."
-  - Difficulty: Relaxed, Normal or Hard. Its note follows the choice:
-    - Relaxed: "Drones break easily. Your shield lasts longest."
+  - Difficulty: Easy, Normal or Hard. Its note follows the choice:
+    - Easy: "Drones break easily. Your shield lasts longest."
     - Normal: "Drones and captains put up a fair fight."
     - Hard: "Tough drones that hit hard."
   - Footer buttons: Install when eligible, and Back.

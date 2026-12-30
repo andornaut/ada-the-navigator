@@ -118,7 +118,7 @@ async function assertSettingsDiagnostics(context, page) {
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
   const metadata = settings.locator(".ada-build-info");
   const copy = metadata.getByRole("button", { name: "Copy diagnostics", exact: true });
-  const manual = metadata.getByRole("textbox", { name: "Graphics diagnostics" });
+  const manual = settings.getByRole("textbox", { name: "Graphics diagnostics" });
   const fallback = metadata.getByText("Copy the diagnostics from the text field.", { exact: true });
   const success = metadata.getByText("Diagnostics copied.", { exact: true });
   const readLayout = () =>
@@ -145,6 +145,8 @@ async function assertSettingsDiagnostics(context, page) {
         back: action("settings-close"),
         close: action("close-settings"),
         copy: action("copy-graphics-diagnostics"),
+        difficulty: box(card.querySelector(".ada-difficulty")),
+        parts: [".ada-build-start", ".ada-build-end"].map((part) => box(card.querySelector(part))),
       };
     });
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: previewOrigin });
@@ -162,14 +164,17 @@ async function assertSettingsDiagnostics(context, page) {
     assert.equal(before.switchTops[0].length, 3);
     assert.deepEqual(before.switchTops[0], before.switchTops[1], "Settings switches line up");
     assert.equal(before.body.scroll, before.body.client, "The 720×360 Settings body fits");
-    assert.equal(before.rows.scroll, before.rows.client, "All six Settings options fit");
+    assert.equal(before.rows.scroll, before.rows.client, "All seven Settings options fit");
+    assert.equal(before.difficulty.height, 48, "The Difficulty row is one row");
     assert.equal(before.install.height, 48);
     assert.equal(before.back.height, 48);
     assert.equal(before.back.y, before.install.y);
     assert.equal(before.back.x - (before.install.x + before.install.width), 16);
     assert.ok(Math.abs((before.install.x + before.back.x + before.back.width) / 2 - 360) <= 0.5);
     assert.equal(before.copy.height, 24);
-    assert.ok(before.copy.y + before.copy.height <= before.install.y);
+    const [start, end] = before.parts;
+    assert.ok(start.x + start.width + 8 <= before.install.x, "The build label clears Install");
+    assert.ok(before.back.x + before.back.width + 8 <= end.x, "The graphics line clears Back");
 
     async function copyWith(method, activate) {
       const sentinel = `Ada Settings smoke before ${method}`;
@@ -1447,10 +1452,10 @@ try {
   const { version } = JSON.parse(readFileSync("/source/package.json", "utf8"));
   const commit = process.env.CHECK_REVISION?.slice(0, 8) ?? "dev";
   const buildLine = await page.locator(".ada-build").evaluate((line) => ({
-    afterRows:
+    afterBody:
       line
         .closest(".ada-build-info")
-        ?.previousElementSibling?.classList.contains("ada-settings-rows") ?? false,
+        ?.previousElementSibling?.classList.contains("ui-modal-body") ?? false,
     color: getComputedStyle(line).color,
     hidden: line.closest("[aria-hidden='true']") !== null,
     inCard: line.closest(".ada-card") !== null,
@@ -1462,7 +1467,7 @@ try {
   assert.deepEqual(
     buildLine,
     {
-      afterRows: true,
+      afterBody: true,
       color: "rgb(184, 179, 201)",
       hidden: false,
       inCard: true,
@@ -1471,7 +1476,7 @@ try {
       text: `v${version} · ${commit}`,
       visible: true,
     },
-    "Settings shows this build's version and commit after its rows",
+    "Settings shows this build's version and commit after its body",
   );
   events.checks.push(`Settings shows the build label v${version} · ${commit}`);
   await assertSettingsDiagnostics(context, page);

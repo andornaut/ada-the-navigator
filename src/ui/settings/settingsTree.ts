@@ -4,7 +4,7 @@ import type { DeviceSetting } from "../deviceSettings.ts";
 import { settingsColumnArrangement } from "../layout/index.ts";
 
 export type SettingsSwitch = DeviceSetting;
-export type SettingsNative = "left" | "right" | "actions" | "build" | "divider";
+export type SettingsNative = "left" | "right" | "actions" | "difficulty" | "divider" | "info";
 export type SettingsLayoutSchema = {
   settings: { props: Record<string, never>; slots: "body" | "footer" };
   native: { props: SettingsNative; slots: never };
@@ -30,12 +30,21 @@ export function settingsTree(data: SettingsLayoutData): LayoutNode<SettingsLayou
     slots: {
       body: [
         {
-          ...settingsColumnArrangement(data.columns),
-          children: [native("left"), native("divider"), native("right")],
+          children: [
+            native("difficulty"),
+            {
+              ...settingsColumnArrangement(data.columns),
+              children: [native("left"), native("divider"), native("right")],
+              key: "columns",
+              padding: 0,
+            },
+          ],
+          gap: 0,
           key: "rows",
+          kind: "stack",
           padding: 0,
         },
-        native("build"),
+        native("info"),
       ],
       // Back is always present. Optional Install joins it in the Kit footer.
       footer: [native("actions")],

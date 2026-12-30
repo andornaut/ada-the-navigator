@@ -257,6 +257,11 @@ const labels: SettingsLabels = {
   aimControls: "Aim controls",
   close: "Close",
   controlsNote: "Touch still works when hidden",
+  difficulty: {
+    label: "Difficulty",
+    names: { easy: "Easy", hard: "Hard", normal: "Normal" },
+    notes: { easy: "Easy help", hard: "Hard help", normal: "Normal help" },
+  },
   install: "Install",
   motionNote: "Motion help",
   moveControls: "Move controls",
@@ -333,6 +338,7 @@ function fpsReadout() {
 function setup(copy: SettingsLabels = labels, detached = false) {
   const onFeedbackChange = vi.fn();
   const onVisibilityChange = vi.fn();
+  const onDifficultyChange = vi.fn();
   const fpsCounter = fpsReadout();
   const settings = createSettings(
     detached ? (new Element() as unknown as HTMLElement) : fixtureParent(),
@@ -341,15 +347,25 @@ function setup(copy: SettingsLabels = labels, detached = false) {
       build: "test-build",
       fpsCounter,
       labels: copy,
+      onDifficultyChange,
       onFeedbackChange,
       onOpenChange: vi.fn(),
       onVisibilityChange,
       storage: pageLocalStore(globalThis),
     },
   );
-  const columns = (settings.card as unknown as Element).children[0]!.children;
+  const [difficulty, lists] = (settings.card as unknown as Element).children[0]!.children;
+  const columns = lists!.children;
   const rows = [...columns[0]!.children, ...columns[2]!.children];
-  return { columns, fpsCounter, onFeedbackChange, onVisibilityChange, rows, settings };
+  return {
+    difficulty: difficulty!,
+    fpsCounter,
+    onDifficultyChange,
+    onFeedbackChange,
+    onVisibilityChange,
+    rows,
+    settings,
+  };
 }
 
 const toggleStack = (row: Element) =>
@@ -438,6 +454,69 @@ describe("Settings row positions", () => {
     const { settings } = setup();
     settings.open();
     expect(vi.mocked(placeFormRows).mock.lastCall?.[0]).toMatchObject({ arrangement });
+    settings.dispose();
+  });
+});
+
+describe("the Difficulty choice", () => {
+  const chosen = (row: Element) => {
+    const segments = row.querySelectorAll("[data-difficulty]");
+    return {
+      checked: segments.filter((node) => node.getAttribute("aria-checked") === "true"),
+      note: row.querySelector(".ada-setting-note")!.textContent,
+      segments,
+      tabbable: segments.filter((node) => node.tabIndex === 0),
+    };
+  };
+  const press = (key: string, target: Element) => {
+    const event = Object.assign(new Event("keydown", { cancelable: true }), {
+      altKey: false,
+      ctrlKey: false,
+      key,
+      metaKey: false,
+      shiftKey: false,
+    });
+    target.parent!.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  it("starts at Normal, and chooses, stores and describes a pressed segment at once", () => {
+    const { difficulty, onDifficultyChange, settings } = setup();
+    expect(onDifficultyChange).toHaveBeenCalledExactlyOnceWith("normal");
+    settings.open();
+    const { segments } = chosen(difficulty);
+    const [easy, normal] = segments;
+    expect(segments.map((node) => node.textContent)).toEqual(["Easy", "Normal", "Hard"]);
+    expect(chosen(difficulty)).toMatchObject({ checked: [normal], note: "Normal help" });
+    easy!.click();
+    easy!.click();
+    expect(chosen(difficulty)).toMatchObject({
+      checked: [easy],
+      note: "Easy help",
+      tabbable: [easy],
+    });
+    expect(onDifficultyChange.mock.calls).toEqual([["normal"], ["easy"]]);
+    settings.dispose();
+    const restored = setup();
+    expect(restored.onDifficultyChange).toHaveBeenCalledExactlyOnceWith("easy");
+    expect(chosen(restored.difficulty).note).toBe("Easy help");
+    restored.settings.dispose();
+  });
+
+  it("moves the choice and the focus with the arrow keys, wrapping, and leaves Tab alone", () => {
+    const { difficulty, onDifficultyChange, settings } = setup();
+    settings.open();
+    const { segments } = chosen(difficulty);
+    const [easy, normal, hard] = segments;
+    normal!.focus();
+    expect(press("ArrowRight", normal!)).toBe(true);
+    expect(document.activeElement).toBe(hard);
+    expect(press("ArrowDown", hard!)).toBe(true);
+    expect(document.activeElement).toBe(easy);
+    expect(press("ArrowLeft", easy!)).toBe(true);
+    expect(press("Tab", hard!)).toBe(false);
+    expect(chosen(difficulty).checked).toEqual([hard]);
+    expect(onDifficultyChange.mock.calls.flat()).toEqual(["normal", "hard", "easy", "hard"]);
     settings.dispose();
   });
 });
@@ -1060,10 +1139,10 @@ it("keeps each row's outset focus ring inside the scrolling rows and body withou
   );
   expect(rule).toContain("overflow-x:hidden");
   expect(rule).toContain("overflow-y:auto");
-  // The card body clips too: its top rises by the ring's depth over an equal pad.
+  // The card body clips too: each edge reaches out by the ring's depth over an equal pad.
   const body = SETTINGS_STYLE.split("[data-dialog=settings] > .ui-modal-body{")[1]!;
   const bodyRule = body.slice(0, body.indexOf("}"));
   expect(bodyRule).toContain(`- ${units(FOCUS_RING.outset)})`);
-  expect(bodyRule).toContain(`+ ${units(FOCUS_RING.outset)})`);
-  expect(bodyRule).toContain(`padding-top:${units(FOCUS_RING.outset)}`);
+  expect(bodyRule).toContain(`+ 2 * ${units(FOCUS_RING.outset)})`);
+  expect(bodyRule).toContain(`padding-block:${units(FOCUS_RING.outset)}`);
 });

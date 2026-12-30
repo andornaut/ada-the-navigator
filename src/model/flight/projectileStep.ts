@@ -53,7 +53,12 @@ export function createProjectileStep({
    * An enemy shot spent on Ada, an obstacle or the end of its reach: a missile's blast shows and
    * damages Ada within its radius, and a direct hit damages her; either way, once.
    */
-  function enemyImpact(content: GameContent, shot: Shot, struck: "ada" | "obstacle" | null, flight: FlightState): void {
+  function enemyImpact(
+    content: GameContent,
+    shot: Shot,
+    struck: "ada" | "obstacle" | null,
+    flight: FlightState,
+  ): void {
     if (shot.blast === undefined && shot.effectFamily && shot.life <= 0) {
       recordProjectileImpact(flight, {
         ...shot,

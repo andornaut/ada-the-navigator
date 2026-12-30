@@ -118,7 +118,6 @@ import {
   solidScenery,
   strike,
 } from "./flightShared.ts";
-import { damage } from "./shieldDamage.ts";
 import {
   canonicalObject,
   clearLayoutObjects,
@@ -139,6 +138,7 @@ import {
   type RequiredRoutePlanningResult,
   routePlacementRandom,
 } from "./requiredRoutes.ts";
+import { damage } from "./shieldDamage.ts";
 import { meetFirstView, shipNearView } from "./viewEntry.ts";
 import { generate, generateChunks } from "./worldGeneration.ts";
 export {

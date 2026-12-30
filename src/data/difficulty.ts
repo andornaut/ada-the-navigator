@@ -1,5 +1,5 @@
 /** The player's choice of how hard every fight is (gameplay/ships.md "Difficulty setting"). */
-export const DIFFICULTIES = ["relaxed", "normal", "hard"] as const;
+export const DIFFICULTIES = ["easy", "normal", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** Losses to one boss after which Astra tells Ada about the setting. */
@@ -19,7 +19,7 @@ export interface DifficultyTuning {
 
 /** Every value elsewhere in the data is the Hard one. */
 export const DIFFICULTY_TUNING: Readonly<Record<Difficulty, DifficultyTuning>> = {
+  easy: { adaDamageShare: 0.5, enemyHullShare: 0.5, shieldRechargeDelay: 5 },
   hard: { adaDamageShare: 1, enemyHullShare: 1, shieldRechargeDelay: 15 },
   normal: { adaDamageShare: 0.75, enemyHullShare: 0.75, shieldRechargeDelay: 10 },
-  relaxed: { adaDamageShare: 0.5, enemyHullShare: 0.5, shieldRechargeDelay: 5 },
 };

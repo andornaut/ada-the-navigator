@@ -64,11 +64,7 @@ export function armed(mine: Mine): boolean {
  * Ages each mine: one touching Ada's drawn ship pops and damages her; one past its life fizzles,
  * harmless. Each goes once its fizzle or pop has played.
  */
-export function stepMines(
-  damage: (amount: number) => void,
-  dt: number,
-  flight: FlightState,
-): void {
+export function stepMines(damage: (amount: number) => void, dt: number, flight: FlightState): void {
   const body = shipBody(flight.facing);
   flight.mines = flight.mines.filter(
     (mine) => !needleChannelContains({ radius: MINE_CHANNEL_REACH }, flight, mine),

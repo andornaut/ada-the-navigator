@@ -22,6 +22,7 @@ import {
 import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { CONTENT } from "../../data/content.ts";
+import type { Difficulty } from "../../data/difficulty.ts";
 import { SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
@@ -32,12 +33,15 @@ import {
   type DeviceSetting,
   type DeviceStorage,
   readDeviceSettings,
+  readDifficulty,
+  writeDifficulty,
   writeSetting,
 } from "../deviceSettings.ts";
 import { placeFormRows } from "../formRowPlacement.ts";
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
+  BUTTON_GAP,
   COLOURS,
   FOCUS_RING,
   font,
@@ -60,6 +64,11 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
 import { applyAdaUiTheme } from "../uiTheme.ts";
+import {
+  createDifficultyRow,
+  DIFFICULTY_ROW_STYLE,
+  type DifficultyLabels,
+} from "./difficultyRow.ts";
 import { settingsFormLayout } from "./settingsForm.ts";
 import {
   SETTING_ICON_INK_TOP,
@@ -77,6 +86,7 @@ export interface SettingsLabels {
   readonly close: string;
   /** The Move and Aim controls rows' note: hiding a stick hides only its drawing. */
   readonly controlsNote: string;
+  readonly difficulty: DifficultyLabels;
   readonly install: string;
   readonly motionNote: string;
   readonly moveControls: string;
@@ -109,6 +119,8 @@ export interface SettingsOptions {
   // The Install row's install functions and each menu browser's steps; without them no row.
   readonly install?: { readonly port: InstallPort; readonly steps: InstallStepsText } | undefined;
   readonly labels: SettingsLabels;
+  /** Called with the device's difficulty at creation, then on each choice. */
+  readonly onDifficultyChange?: ((difficulty: Difficulty) => void) | undefined;
   readonly onFeedbackChange?: (settings: FeedbackSettings) => void;
   readonly onOpenChange: (open: boolean) => void;
   readonly onVisibilityChange: (visibility: ControlVisibility) => void;
@@ -259,18 +271,15 @@ ${viewStyle(WHOLE_PX_EDGES)}
 .ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
   font:${font(TYPE.body)}
 }
-/* The body scrolls, so it clips the first rows' rings at its top. Its top edge rises by the
-   ring's depth into the empty foot of the header, and an equal top pad keeps the content in place. */
+/* The body scrolls, so it clips the first and last rows' rings. Its edges reach the ring's depth
+   into the empty foot of the header and the gap above the footer, and equal pads keep the content
+   in place. */
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body{
   top:calc(var(--ui-modal-body-y) * var(--ui-modal-length) - ${RING_DEPTH});
-  height:calc(var(--ui-modal-body-height) * var(--ui-modal-length) + ${RING_DEPTH});
-  padding-top:${RING_DEPTH}
+  height:calc(var(--ui-modal-body-height) * var(--ui-modal-length) + 2 * ${RING_DEPTH});
+  padding-block:${RING_DEPTH}
 }
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
-  gap:${units(SPACING.rowGap)}
-}
-.ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body >
-  .ui-modal-content:has(.ada-build-info [data-action="copy-graphics-diagnostics"]){
   gap:0
 }
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content >
@@ -296,23 +305,27 @@ ${viewStyle(WHOLE_PX_EDGES)}
 }
 
 /* The card tree owns the columns; each persistent Kit list owns its row and value tracks. */
-.ada-controls .ada-settings-rows > [data-settings-column]{
+.ada-controls .ada-settings-columns > [data-settings-column]{
   align-self:start
 }
-.ada-controls .ada-settings-rows[data-columns="1"]{
+.ada-controls .ada-settings-rows{
+  row-gap:var(--settings-difficulty-gap)
+}
+.ada-controls .ada-settings-rows[data-columns="1"] > .ada-settings-columns{
   row-gap:var(--settings-column-stack-gap)
 }
-.ada-controls [data-dialog=settings] .ada-settings-rows.ui-layout-stack{
+.ada-controls [data-dialog=settings] :is(.ada-settings-rows,.ada-settings-columns.ui-layout-stack){
   grid-template-columns:minmax(0,1fr)
 }
-.ada-controls .ada-settings-rows[data-columns="2"] > .ada-page-divider{
+.ada-controls .ada-settings-rows[data-columns="2"] > .ada-settings-columns > .ada-page-divider{
   grid-column:2;
   grid-row:1;
   justify-self:center;
   align-self:stretch;
   pointer-events:none
 }
-.ada-controls .ada-settings-rows[data-columns="1"] > .ada-page-divider{display:none}
+.ada-controls .ada-settings-rows[data-columns="1"] > .ada-settings-columns > .ada-page-divider{display:none}
+${DIFFICULTY_ROW_STYLE}
 .ada-controls .ada-install-icon{
   flex:none;
   width:${units(CONTROL_ROW.icon)};
@@ -321,32 +334,59 @@ ${viewStyle(WHOLE_PX_EDGES)}
   background:currentColor;
   mask:url('${uiIconUrl(SETTING_ICONS.install)}') center / contain no-repeat
 }
+/* The build label with Copy diagnostics, then the graphics line: one part each side of the
+   footer's buttons in two columns, or both after the rows in one. */
 .ada-controls [data-dialog=settings] .ada-build-info{
-  align-self:stretch;
   display:flex;
   flex-wrap:wrap;
   align-items:center;
   justify-content:center;
-  gap:${units(SPACING.gap)};
+  column-gap:${units(SPACING.gap)};
   font:${font(TYPE.body)};
   color:${TEXT_TOKENS.supporting}
 }
-
-/* Keep Kit's live confirmation in the metadata line. The manual fallback remains below it. */
-.ada-controls [data-dialog=settings] .game-kit-graphics-status{
+.ada-controls [data-dialog=settings] .ada-build-info > .game-kit-graphics-status{
+  display:contents
+}
+.ada-controls [data-dialog=settings] .ada-build-start{
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  justify-content:flex-end;
-  min-width:0
+  justify-content:center
 }
-.ada-controls [data-dialog=settings] .game-kit-graphics-row{display:contents!important}
-.ada-controls [data-dialog=settings] .game-kit-graphics-status [role=status]:not(:empty){
-  margin-inline-end:${units(SPACING.gap)}
+.ada-controls .ui-modal-card[data-dialog=settings] > .ada-build-info{
+  position:absolute;
+  top:calc(var(--ui-modal-footer-y) * var(--ui-modal-length));
+  left:calc(var(--ui-modal-footer-x) * var(--ui-modal-length));
+  width:calc(var(--ui-modal-footer-width) * var(--ui-modal-length));
+  height:calc(var(--ui-modal-footer-height) * var(--ui-modal-length));
+  flex-wrap:nowrap;
+  justify-content:space-between;
+  pointer-events:none
 }
-.ada-controls [data-dialog=settings] .game-kit-graphics-status textarea{
-  order:2;
-  flex-basis:100%
+.ada-controls .ui-modal-card[data-dialog=settings] > .ada-build-info :is(.ada-build-start,.ada-build-end){
+  max-width:var(--settings-footer-side)
+}
+.ada-controls .ui-modal-card[data-dialog=settings] > .ada-build-info .ada-build-start{
+  flex-direction:column;
+  align-items:flex-start
+}
+.ada-controls .ui-modal-card[data-dialog=settings] > .ada-build-info .ada-build-end{
+  text-align:end
+}
+.ada-controls .ui-modal-card[data-dialog=settings] > .ada-build-info [data-action="copy-graphics-diagnostics"]{
+  margin-inline-start:${units(-SPACING.rowGap)};
+  pointer-events:auto
+}
+/* The copy's message takes the graphics line's place while it shows. */
+.ada-controls [data-dialog=settings] .ada-build-end > :first-child:has(+ :not(:empty)){
+  display:none
+}
+.ada-controls [data-dialog=settings] .ada-settings-info textarea{
+  box-sizing:border-box;
+  width:100%;
+  margin-top:${units(SPACING.gap)};
+  font:inherit
 }
 
 /* The diagnostics link draws no sprite, so the Kit ring starts on its box, not past slice edges. */
@@ -356,7 +396,6 @@ ${DIAGNOSTICS_ACTION}:is(:active,[data-ui-pressed]){
   --ui-focus-ring-edge-right:0px;
   --ui-focus-ring-edge-bottom:0px;
   --ui-focus-ring-edge-left:0px;
-  order:1;
   min-width:0;
   min-height:${units(TYPE.body.lineHeight + SPACING.rowGap)};
   padding:${units(SPACING.rowGap / 2)} ${units(SPACING.rowGap)};
@@ -365,6 +404,7 @@ ${DIAGNOSTICS_ACTION}:is(:active,[data-ui-pressed]){
   background:none;
   color:${UNLISTED_COLOURS.settingsDiagnostics};
   font:inherit;
+  white-space:nowrap;
   text-decoration:underline
 }
 ${DIAGNOSTICS_ACTION}[data-ui-pressed]{
@@ -599,6 +639,17 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     ),
     sound: switchRow("sound", options.labels.sound, options.labels.soundNote),
   };
+  const difficulty = createDifficultyRow(actionRoot, {
+    current: () => !disposed,
+    initial: readDifficulty(storage),
+    labels: options.labels.difficulty,
+    onChange(chosen) {
+      writeDifficulty(storage, chosen);
+      fitSettings();
+      options.onDifficultyChange?.(chosen);
+    },
+  });
+  actionBindings.push(difficulty);
   const divider = createPageDivider(document, { clearance: true, orientation: "vertical" });
   divider.classList.add("ada-page-divider");
   divider.setAttribute("data-card-ink-skip", "");
@@ -615,7 +666,13 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   build.textContent = options.build;
   const buildInfo = document.createElement("div");
   buildInfo.className = "ada-build-info";
-  buildInfo.append(build);
+  const buildStart = document.createElement("div");
+  buildStart.className = "ada-build-start";
+  buildStart.append(build);
+  buildInfo.append(buildStart);
+  // The end of the body: the build line in one column, and the field a refused copy shows.
+  const info = document.createElement("div");
+  info.className = "ada-settings-info";
   const graphics = options.graphicsContext
     ? mountGraphicsStatus(
         {
@@ -626,6 +683,15 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         buildInfo,
       )
     : undefined;
+  if (graphics) {
+    const buildEnd = document.createElement("div");
+    buildEnd.className = "ada-build-end";
+    buildEnd.append(graphics.summary, graphics.feedback);
+    buildStart.append(graphics.copy);
+    // The status element keeps the copy action, which its own focus check reads.
+    graphics.element.replaceChildren(buildStart, buildEnd);
+    info.append(graphics.manual);
+  }
   // The button asks for the native prompt or opens the browser's steps in place of Settings. Its
   // Kit compound content is the install mark, then the label.
   const installIcon = document.createElement("span");
@@ -680,6 +746,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   actionBindings.push(dismiss, installAction, stepsClose);
   setFooterAction("back", stepsActions);
   stepsBody.append(stepsLine);
+  options.onDifficultyChange?.(readDifficulty(storage));
   options.onFeedbackChange?.(feedback());
   options.onVisibilityChange(visibility());
   // The Use disc mounts here, over the sticks and under the cards (src/ui/useDisc.ts).
@@ -717,8 +784,9 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   right.element.append(...trailing.map(({ kit }) => kit.element));
   const nativeNodes: Readonly<Record<SettingsNative, HTMLElement>> = {
     actions: dismissFace,
-    build: buildInfo,
+    difficulty: difficulty.element,
     divider,
+    info,
     left: left.element,
     right: right.element,
   };
@@ -743,17 +811,79 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     },
     settingsTree({ columns: arrangementColumns }),
   );
-  let rows = left.element.parentElement!;
-  rows.classList.add("ada-settings-rows");
+  let columns!: HTMLElement;
+  let rows!: HTMLElement;
+  const adoptArrangement = () => {
+    columns = left.element.parentElement!;
+    columns.classList.add("ada-settings-columns");
+    rows = difficulty.element.parentElement!;
+    rows.classList.add("ada-settings-rows");
+    if (arrangementColumns === 2) {
+      cardDialog.insertBefore(buildInfo, actions.parentElement);
+    } else {
+      info.insertBefore(buildInfo, info.firstElementChild);
+    }
+  };
+  adoptArrangement();
   modal.append(cardFrame, stepsFrame);
   const updateArrangement = () => {
     const focused = document.activeElement as HTMLElement | null;
     arrangement.update(settingsTree({ columns: arrangementColumns }));
-    rows = left.element.parentElement!;
-    rows.classList.add("ada-settings-rows");
+    adoptArrangement();
     if (focused && root.contains(focused) && focused !== document.activeElement) {
       focusTarget(focused);
     }
+  };
+  // Places the switch lists, then the Difficulty row above them at the gap between their rows. The
+  // lists give up the room that row and its gap take.
+  const placeRows = (
+    measure: CanvasRenderingContext2D,
+    layout: ReturnType<typeof settingsFormLayout>,
+    room: number,
+    unit: number,
+  ): void => {
+    const stacked = arrangementColumns === 1;
+    const place = (listRoom: number) => {
+      const stackGap = placeFormRows(
+        { arrangement: stacked ? "stacked" : "paired", measure, room: listRoom, unit },
+        formLists.map(({ list, rows }) => ({
+          layout,
+          list,
+          rows: rows.map(({ iconInset, kit, sprite }) => ({
+            kit,
+            switch: { iconInset, sprite },
+          })),
+        })),
+      );
+      columns.style.setProperty(
+        "--settings-column-stack-gap",
+        pixels(stackGap ?? FORM_ROW_SPACING.rowGap * unit),
+      );
+    };
+    const height = (element: HTMLElement) => layoutBorderBoxSize(element).height;
+    const shown = stacked ? formRows : leading;
+    const rowsHeight = () => shown.reduce((sum, { kit }) => sum + height(kit.element), 0);
+    const rowGap = () =>
+      Math.max(0, Math.floor((height(columns) - rowsHeight()) / (shown.length - 1) + 0.01));
+    place(Infinity);
+    const spare = room - height(difficulty.element);
+    if (height(columns) + rowGap() > spare) {
+      place(spare - Math.max(0, Math.floor((spare - rowsHeight()) / shown.length)));
+    }
+    rows.style.setProperty("--settings-difficulty-gap", pixels(rowGap()));
+  };
+  // Beside the centred buttons, each part ends SPACING.gap from the nearest one.
+  const fitBuildInfo = (unit: number): void => {
+    const widths = Array.from(
+      actions.children,
+      (face) => layoutBorderBoxSize(face as HTMLElement).width / unit,
+    );
+    const group = widths.reduce((sum, width) => sum + width, BUTTON_GAP * (widths.length - 1));
+    const room = layoutBorderBoxSize(actions).width / unit;
+    buildInfo.style.setProperty(
+      "--settings-footer-side",
+      units(Math.max(0, Math.floor((room - group) / 2 - SPACING.gap))),
+    );
   };
   function fitSettings(): void {
     if (!open || disposed) {
@@ -796,33 +926,17 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     settingsCard.setSize(fitted.columns === 2 ? "large" : "medium");
     settingsCard.fit();
     const room = settingsCard.bodyRoom();
-    const metadataHeight = layoutBorderBoxSize(buildInfo).height;
+    // One column keeps the build line in the body, below the rows. In two, a refused copy's field
+    // follows the rows and the body scrolls.
     const rowRoom =
       room === undefined
         ? Infinity
-        : room * unit - metadataHeight - (graphics ? 0 : SPACING.rowGap * unit);
-    const stackGap = textMeasure
-      ? placeFormRows(
-          {
-            arrangement: arrangementColumns === 1 ? "stacked" : "paired",
-            measure: textMeasure,
-            room: rowRoom,
-            unit,
-          },
-          formLists.map(({ list, rows }) => ({
-            layout,
-            list,
-            rows: rows.map(({ iconInset, kit, sprite }) => ({
-              kit,
-              switch: { iconInset, sprite },
-            })),
-          })),
-        )
-      : undefined;
-    rows.style.setProperty(
-      "--settings-column-stack-gap",
-      pixels(stackGap ?? FORM_ROW_SPACING.rowGap * unit),
-    );
+        : room * unit - (arrangementColumns === 1 ? layoutBorderBoxSize(info).height : 0);
+    if (textMeasure) {
+      placeRows(textMeasure, layout, rowRoom, unit);
+    } else {
+      rows.style.setProperty("--settings-difficulty-gap", pixels(FORM_ROW_SPACING.rowGap * unit));
+    }
     if (room !== undefined) {
       // Reserve diagnostics and the footer. Scroll only the options when their content cannot fit.
       // The ring pad's negative margins return its two depths to the card.
@@ -831,6 +945,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       );
     }
     settingsCard.fit();
+    fitBuildInfo(unit);
     for (const { kit } of formRows) {
       kit.refreshSwitchStatusCanvas?.();
     }
@@ -838,6 +953,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const graphicsSize =
     graphics && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitSettings) : undefined;
   graphicsSize?.observe(buildInfo);
+  graphicsSize?.observe(info);
   window.addEventListener("resize", fitSettings);
   window.addEventListener(VIEW_SCALE_EVENT, fitSettings);
   // The balanced steps text takes its longest drawn line's width, so the glyphs and the text
@@ -879,6 +995,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
           backdrop: modal,
           close: () => setOpen(false),
           focus: installButton.isConnected ? installButton : dismiss.element,
+          foreground: { preserveKey: difficulty.ownsKey },
           isolation: "dialog",
           restore: () => previousFocus,
         },
@@ -969,6 +1086,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
           backdrop: modal,
           close: () => setOpen(false),
           focus: closeButton,
+          foreground: { preserveKey: difficulty.ownsKey },
           isolation: "dialog",
           restore: () => previousFocus,
         },

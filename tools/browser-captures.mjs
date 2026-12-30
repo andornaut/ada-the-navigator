@@ -13,6 +13,7 @@ import { idleFrameCaptures } from "./browser-captures-idle-frames.mjs";
 import { jobCopyCaptures } from "./browser-captures-job-copy.mjs";
 import { pressedCaptures } from "./browser-captures-pressed.mjs";
 import { questTitleCaptures } from "./browser-captures-quest-titles.mjs";
+import { settingsCaptures } from "./browser-captures-settings.mjs";
 import { storyCaptures } from "./browser-captures-story.mjs";
 import {
   asteroidFixture,
@@ -665,6 +666,7 @@ const SETS = {
     release,
   }),
   ...questTitleCaptures({ fixtureFile, openFixture, page: () => page, phoneInsets }),
+  ...settingsCaptures({ openHome, page: () => page, phoneInsets }),
   ...storyCaptures({ openHome, pageShot, phoneInsets }),
 };
 const DEFAULT_SETS = ["heavies", "rocks", "keylines", "hub"];

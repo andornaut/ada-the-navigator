@@ -16,8 +16,9 @@ const body = (columns: 1 | 2) => slots(columns).body!;
 
 it("stacks existing columns at the original row gap when native labels require one column", () => {
   const [rows] = body(1);
-  expect(rows).toMatchObject({ gap: CARD_CONTENT.rowGap, kind: "stack" });
-  expect(rows).not.toHaveProperty("sizing");
+  const columns = rows?.kind === "stack" ? rows.children[1] : undefined;
+  expect(columns).toMatchObject({ gap: CARD_CONTENT.rowGap, kind: "stack" });
+  expect(columns).not.toHaveProperty("sizing");
 });
 
 it("retains both form lists and the footer widget keys across layout changes", () => {
@@ -28,6 +29,16 @@ it("retains both form lists and the footer widget keys across layout changes", (
       : node.children.flatMap(keys)),
   ];
   const wide = keys(settingsTree({ columns: 2 }));
-  expect(wide).toEqual(["settings", "rows", "left", "divider", "right", "build", "actions"]);
+  expect(wide).toEqual([
+    "settings",
+    "rows",
+    "difficulty",
+    "columns",
+    "left",
+    "divider",
+    "right",
+    "info",
+    "actions",
+  ]);
   expect(keys(settingsTree({ columns: 1 }))).toEqual(wide);
 });

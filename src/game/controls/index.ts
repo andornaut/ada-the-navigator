@@ -154,6 +154,7 @@ interface ControlsOptions {
   readonly fpsCounter: SettingsOptions["fpsCounter"];
   readonly install?: SettingsOptions["install"];
   readonly labels: SettingsLabels;
+  readonly onDifficultyChange?: SettingsOptions["onDifficultyChange"];
   readonly onFeedbackChange?: (settings: FeedbackSettings) => void;
   readonly onPauseChange?: (paused: boolean) => void;
   readonly pause: {
@@ -356,6 +357,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     install: options.install,
     labels: options.labels,
+    onDifficultyChange: options.onDifficultyChange,
     onFeedbackChange(value) {
       if (reducedMotion !== value.reducedMotion) {
         reducedMotion = value.reducedMotion;

@@ -408,10 +408,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "hint:difficulty",
     lines: [
-      line(
-        "astra",
-        "That was a tough one. I can make fights easier. Try Difficulty in Settings.",
-      ),
+      line("astra", "That was a tough one. I can make fights easier. Try Difficulty in Settings."),
       line("ada", "Good to know. Thanks, Astra."),
     ],
     priority: "lore",

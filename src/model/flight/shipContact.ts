@@ -16,12 +16,12 @@ import { isExplorationWreck } from "./destruction.ts";
 import { flightAudio } from "./flightAudio.ts";
 import { hit } from "./hitResolution.ts";
 import { reflectPilotHeading } from "./pilotMovement.ts";
-import { damage } from "./shieldDamage.ts";
 import {
   resolveScenery,
   type SceneryContactOf,
   type SceneryResolution,
 } from "./sceneryResolution.ts";
+import { damage } from "./shieldDamage.ts";
 
 /**
  * Resolve Ada's contact with an enemy hull. Null means no contact. Otherwise return whether

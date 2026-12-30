@@ -434,6 +434,19 @@ export function buildScene(scene: UiContext): void {
       aimControls: CONTENT.labels.aimControls,
       close: CONTENT.labels.close,
       controlsNote: CONTENT.labels.controlsNote,
+      difficulty: {
+        label: CONTENT.labels.difficulty,
+        names: {
+          easy: CONTENT.labels.difficultyEasy,
+          hard: CONTENT.labels.difficultyHard,
+          normal: CONTENT.labels.difficultyNormal,
+        },
+        notes: {
+          easy: CONTENT.labels.difficultyEasyNote,
+          hard: CONTENT.labels.difficultyHardNote,
+          normal: CONTENT.labels.difficultyNormalNote,
+        },
+      },
       install: CONTENT.labels.install,
       motionNote: CONTENT.labels.motionNote,
       moveControls: CONTENT.labels.moveControls,
@@ -446,6 +459,7 @@ export function buildScene(scene: UiContext): void {
     },
     noticeLabels: CONTENT.labels,
     now: clock,
+    onDifficultyChange: (difficulty) => scene.model.setDifficulty(difficulty),
     onFeedbackChange: (settings) => applyFeedbackSettings(scene, settings),
     onPauseChange: (paused) => {
       pausedMapFrames.delete(scene);
@@ -724,11 +738,13 @@ export function buildScene(scene: UiContext): void {
       const detail = shopItemDetail(ECONOMY, labels, offer, {
         ownedWeapon: (weapon) => scene.model.weapons().find(({ id }) => id === weapon),
         ...(flight && offer.item.kind === "track" && offer.item.track === "shield"
-          ? { shieldHealth: {
+          ? {
+              shieldHealth: {
                 capacity: scene.model.shieldMax,
                 rechargeDelay: scene.model.shieldRechargeDelay,
                 shield: flight.shield,
-              }, }
+              },
+            }
           : {}),
       });
       const detailTitle =
@@ -1754,6 +1770,7 @@ export function confirmStationExchange(
 
 /** Plays `model` in place of the current one, as a launch would: nothing in flight is kept. */
 function replaceModel(model: GameModel, scene: UiContext): void {
+  model.setDifficulty(scene.model.difficulty);
   scene.model = model;
   scene.held = undefined;
   scene.controls.setGains(null);

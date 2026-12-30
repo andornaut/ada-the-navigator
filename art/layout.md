@@ -1053,14 +1053,14 @@ confirmation takes the graphics line's place while it shows. If copying fails, a
 text field with the diagnostics shows below the rows, and the body scrolls. In the one-column
 layout, both parts follow the rows in the body.
 
-| Fit                              | 720x360 | 874x402 |
-| -------------------------------- | ------: | ------: |
-| Card height                      |     328 |     349 |
-| Body room                        |     200 |     221 |
-| Four rows of 48                  |     192 |     192 |
-| Gap between rows                 |       2 |       9 |
-| Room for the Difficulty note     |     380 |     380 |
-| Longest Difficulty note, Relaxed |     326 |     326 |
+| Fit                           | 720x360 | 874x402 |
+| ----------------------------- | ------: | ------: |
+| Card height                   |     328 |     349 |
+| Body room                     |     200 |     221 |
+| Four rows of 48               |     192 |     192 |
+| Gap between rows              |       2 |       9 |
+| Room for the Difficulty note  |     380 |     380 |
+| Longest Difficulty note, Easy |     326 |     326 |
 
 Each column is a Game Kit placed form list. Rows sit
 `FORM_ROW_SPACING.rowGap` (25) apart between neighbouring rows' painted
