@@ -9,6 +9,7 @@ import { format, resolveConfig } from "prettier";
 
 import {
   CAPITAL_TOPS,
+  capitalArmable,
   capitalUnarmedMounts,
   capitalWeapons,
   fleetCapitalDesign,
@@ -885,6 +886,10 @@ function heavyHardpoints(craft: Scaled, hull: readonly Frame[], drawn: HeavyFram
   const layers = [...craft.layers!, ...(craft.lasers ?? [])];
   const { fill, tiers } = HEAVY_LAYOUTS[craft.archetype as keyof typeof HEAVY_TOPS];
   const weaponTops = craft.archetype === "capital" ? capitalWeaponTops(craft) : FRIGATE_WEAPON_TOPS;
+  const armable = (count: number) =>
+    craft.archetype === "capital"
+      ? capitalArmable(fleetCapitalDesign(craft.key), fill, count)
+      : fill.slice(0, count);
   const mounts = craft.layers!.filter(({ role }) => role === "turret").map(({ id }) => id);
   if (mounts.join() !== fill.join()) throw new Error(`${craft.key}: mounts are not in fill order`);
   for (const { top } of Object.values(weaponTops)) {
@@ -917,7 +922,7 @@ function heavyHardpoints(craft: Scaled, hull: readonly Frame[], drawn: HeavyFram
     tiers: tiers.map(([positions, armed]) => ({
       positions,
       mounts: Object.fromEntries(
-        fill.map((id, index) => [id, index < armed ? { armed: true } : null]),
+        fill.map((id) => [id, armable(armed).includes(id) ? { armed: true } : null]),
       ),
     })),
     headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => ({

@@ -37,6 +37,18 @@ export const CAPITAL_TOPS = {
 
 type CapitalWeapon = keyof typeof CAPITAL_TOPS;
 
+/**
+ * The designs whose boss can arm the `claw` pair at a route position whose tier caps it, and the
+ * weapon drawn for that pair. Every other ship of the design keeps the capped plates.
+ */
+const EARLY_CLAWS: Readonly<Record<string, CapitalWeapon>> = { capital: "multiLaser" };
+const CLAWS = ["claw-left", "claw-right"] as const;
+
+/** The mounts, in fill order, that a ship of the design can arm where its tier arms `count`. */
+export function capitalArmable(design: string, fill: readonly string[], count: number) {
+  return Object.hasOwn(EARLY_CLAWS, design) ? fill : fill.slice(0, count);
+}
+
 function ordinaryWitnesses(position: RoutePosition): string[] {
   const expected = position >= CAPITAL_PROFILE_SELECTION.mineFromPosition ? 2 : 1;
   const witnesses = new Map<ReturnType<typeof capitalProfile>, string>();
@@ -69,8 +81,15 @@ export function capitalLoadouts(
       if (enemyGeometryKey({ archetype: "capital", id }, position) !== design) continue;
       const tier = tiers.find(([[first, last]]) => position >= first && position <= last);
       if (!tier) throw new Error(`Capital position ${position} lacks an Art mount tier`);
-      const mounts = fill.slice(0, tier[1]);
-      loadouts.push({ id, mounts, weapons: signatureLoadout("capital", position, id, mounts) });
+      const boss = id === bosses[position];
+      const mounts = capitalArmable(design, fill, tier[1]);
+      const active = boss ? mounts : fill.slice(0, tier[1]);
+      const weapons = new Map(signatureLoadout("capital", position, id, active));
+      const claw = EARLY_CLAWS[design];
+      if (boss && claw && !CLAWS.some((mount) => weapons.has(mount))) {
+        for (const mount of CLAWS) weapons.set(mount, claw);
+      }
+      loadouts.push({ id, mounts, weapons });
     }
   }
   if (!loadouts.length) throw new Error(`No capital loadouts for ${design}`);

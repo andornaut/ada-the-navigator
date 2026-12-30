@@ -233,6 +233,7 @@ like the hull frame.
   for a capped plate. Pick the tier whose `positions` holds the galaxy's route
   position; the ship's own assignment gives each armed mount its weapon. A
   mount it gives none, such as Crossbow's `claw` pair, draws its capped plate.
+  Hammer's file arms the `claw` pair at positions 1 and 2 too, for its boss.
 - `headings[k]`: `index`; `order`, the layer ids for hull heading `k` far to
   near, with `hull` among them; `hardpoints[]` with `id`, `anchor` (the
   projected hardpoint origin at its anchor height, where that hardpoint's base

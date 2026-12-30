@@ -218,6 +218,7 @@
       ["enemy-capital-lance-top-", 0, 16, 1, ""],
       ["enemy-archie-lance-top-", 0, 16, 1, ""],
       ["enemy-capital-gun-top-", 0, 16, 1, ""],
+      ["enemy-capital-triple-top-", 0, 16, 1, ""],
       ["enemy-retaliator-turret-intact-", 0, 16, 1, ""],
       ["enemy-retaliator-turret-top-", 0, 16, 1, ""],
       ["enemy-retaliator-prow-intact-", 0, 16, 1, ""],

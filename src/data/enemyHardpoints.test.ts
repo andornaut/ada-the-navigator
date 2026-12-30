@@ -60,7 +60,7 @@ describe("hardpoint export for Art", () => {
   );
 
   it.each(["frigate", "capital"] as const)(
-    "arms each %s mount where Art arms it at every tier",
+    "arms each %s mount only where Art lets a ship of the class's own hull arm it",
     (archetype) => {
       const file = art[archetype];
       const mounts = (enemyCatalog[archetype] as EnemyDefinition).mounts!;
@@ -71,9 +71,9 @@ describe("hardpoint export for Art", () => {
       file.tiers.forEach((tier, index) => {
         const catalog = mounts.tiers[index]!.mounts;
         for (const id of file.fill) {
-          expect(catalog[id] !== null, `${id} ${tier.positions.join("-")}`).toBe(
-            tier.mounts[id] !== null,
-          );
+          if (catalog[id] !== null) {
+            expect(tier.mounts[id], `${id} ${tier.positions.join("-")}`).not.toBeNull();
+          }
         }
       });
     },
@@ -109,9 +109,20 @@ describe("hardpoint export for Art", () => {
     }
   });
 
-  it("gives Archie's capital the capital's mounts and tiers", () => {
+  it("gives Archie's capital the other capitals' mounts and tiers", () => {
     const archie = archieFile as ArtFile;
-    expect(archie.fill).toEqual(art.capital.fill);
-    expect(archie.tiers).toEqual(art.capital.tiers);
+    const manta = hullFile("capitalManta");
+    expect(archie.fill).toEqual(manta.fill);
+    expect(archie.tiers).toEqual(manta.tiers);
+  });
+
+  it("lets only Hammer's hull arm its claws at positions 1 and 2", () => {
+    const early = (key: string) =>
+      hullFile(key)
+        .tiers.filter(({ positions }) => positions[0]! <= 2)
+        .flatMap(({ mounts }) => ["claw-left", "claw-right"].map((id) => mounts[id]));
+    expect(early("capital")).toEqual([{ armed: true }, { armed: true }]);
+    expect(early("capitalManta")).toEqual([null, null]);
+    expect(hullFile("capital").weaponTops.multiLaser).toEqual({ aim: "target", top: "triple" });
   });
 });

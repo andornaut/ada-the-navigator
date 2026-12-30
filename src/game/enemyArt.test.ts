@@ -178,7 +178,9 @@ describe("enemy frame sets", () => {
     expect(archie.jets?.headings).toHaveLength(16);
     expect(archie.parts!.layout.frame).toBe(560);
     expect(archie.parts!.layout.fill).toEqual(capitalHardpoints.fill);
-    expect(archie.parts!.layout.tiers).toEqual(art.get("capital")!.parts!.layout.tiers);
+    expect(archie.parts!.layout.tiers.map(({ positions }) => positions)).toEqual(
+      art.get("capital")!.parts!.layout.tiers.map(({ positions }) => positions),
+    );
     expect(Object.keys(enemyCatalog)).not.toContain("archie");
   });
 
@@ -523,11 +525,12 @@ describe("enemy art fallback", () => {
 });
 
 const world = (degrees: number) => at(degrees);
-/** A loadout for every frigate and capital mount; a heavy's tops follow its weapons. */
+/**
+ * A loadout for every frigate mount and the mounts an ordinary capital arms at position 1; a
+ * heavy's tops follow its weapons.
+ */
 const LOADOUT: Readonly<Record<string, string>> = {
   bow: "laser",
-  "claw-left": "scattershot",
-  "claw-right": "scattershot",
   port: "heavyMissile",
   spine: "laser",
   starboard: "laser",
@@ -674,6 +677,18 @@ describe("composed heavies", () => {
     expect(
       sprites.filter((part) => part.hardpoint === "claw-left").map((part) => part.frame.id),
     ).toEqual(["enemy-capital-claw-left-capped-3"]);
+  });
+
+  it("draws the Multi-Laser on Hammer's claws at position 1 when its loadout arms them", () => {
+    const loadout = { ...LOADOUT, "claw-left": "multiLaser" };
+    const sprites = composeEnemy(capital, pose([], world(0), 1, loadout), capital.frames[3]!);
+    const drawn = (id: string) =>
+      sprites.filter((part) => part.hardpoint === id).map((part) => part.frame.id);
+    expect(drawn("claw-left")).toEqual([
+      "enemy-capital-claw-left-intact-3",
+      "enemy-capital-triple-top-0",
+    ]);
+    expect(drawn("claw-right")).toEqual(["enemy-capital-claw-right-capped-3"]);
   });
 
   it("draws a destroyed hardpoint's stump with no turret top", () => {

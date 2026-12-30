@@ -307,13 +307,15 @@ Offsets are frame px from the hull pivot, x to starboard and y aft; every
   hull at each heading: the command tower, one drive cone per engine (a whole
   nacelle on the Broad wing) and each mount's collar on its armour pedestal.
 - States are `intact` and `destroyed` for every hardpoint, and `capped` for the
-  `claw` pair, which the tiers leave unarmed at route positions 1 and 2, and for
+  `claw` pair, which ships leave unarmed at route positions 1 and 2, and for
   any other mount a boss leaves unarmed.
   Destroyed, the tower is a low scorched stump with a breach and one
   ember, and each engine is the frigates' wrecked cone with one ember.
 - `fill`, `weaponTops` and `tiers` equal the shipped capital's: Charged Lance
   `lance` and Scattershot `spread` aim at the target, Mine Layer `hopper` holds
-  its aim aft, and positions 1 to 2 arm four mounts and 3 to 6 arm six.
+  its aim aft, and positions 1 to 2 arm four mounts and 3 to 6 arm six. Hammer's
+  file also lets positions 1 to 2 arm its `claw` pair, for its boss's
+  Multi-Laser (`triple`); a ship with no weapon there keeps the capped plates.
 - `spread` has five shot origins across its mouth, `lance` one and `hopper` one
   at the tray's leading edge.
 - `{key}-jets.json`: one mouth per engine, tagged `hardpoint` `engine-left` or
@@ -361,7 +363,10 @@ fan leaves from the port's one shot origin, so the port draws as before.
 Destroyed, the rim is a low cut-back stump with a dark breach and no emitter;
 a retaliator's port is never destroyed. One port sits on the centreline
 (`prow`); a pair sits either side of it (`prow-left` at negative x,
-`prow-right`). A retaliator's `prow` stands ahead of its launcher.
+`prow-right`). A retaliator's `prow` stands ahead of its launcher. A gun the
+ship does not carry draws nothing and has no collision: the hull's deck is whole
+under every port, so the bow is plain armour there, unlike the stump of a
+destroyed gun.
 
 | Craft             | Hardpoints            | Offset              | Base frame |
 | ----------------- | --------------------- | ------------------- | ---------: |
