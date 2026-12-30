@@ -1215,6 +1215,40 @@ of that part.” She follows with the current instruction in the same dialogue.
 A hooked craft offers no Use reminder. Astra still gives the initial tow
 confirmation and handoff guidance.
 
+## Leaving lines
+
+These play in flight after a dialogue page or a station closes, by the
+[Leaving lines](quests.md#leaving-lines) rule.
+
+| Action                            | Line                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| Ore given to the hub, more needed | Astra: “We gave the hub {amount} ore. We need {left} more.”                |
+| Ore given to the hub, enough      | Astra: “We gave the hub {amount} ore. That's enough for now!”              |
+| Mining contract turned in         | Astra: “The hub took our {amount} ore. That contract's done.”              |
+| Job accepted                      | Astra: “We've got a new job: {title}.”                                     |
+| Job dropped                       | Astra: “We've dropped that job. It's still on the board if we want it.”    |
+| Item handed over, more to do      | Astra: “We dropped off the {item}.”                                        |
+| Stardust given to a project       | Astra: “We gave {amount} Stardust to the {project}. It needs {left} more.” |
+| Project fully funded              | Ada: “That's all the {project} needed. They can build it now!”             |
+
+{left} for the hub counts to the next ore goal. Story steps have their own lines:
+
+| Galaxy    | After                       | Line                                                                      |
+| --------- | --------------------------- | ------------------------------------------------------------------------- |
+| Sunflower | The growers' talk           | Ada: “We've got the growers' food. Let's take it to the workshop.”        |
+| Sunflower | The workshop's first talk   | Ada: “The food's delivered, and we've got a tool kit for the salvagers.”  |
+| Sunflower | The salvagers' talk         | Ada: “They've got their tools. Now these spare parts go to the workshop.” |
+| Whirlpool | Marlo's first talk          | Ada: “Marlo's stuck! Let's shoot those rocks.”                            |
+| Whirlpool | Marlo's talk once free      | Ada: “Marlo's looking for his family. Let's help find them.”              |
+| Whirlpool | The whale family's talk     | Ada: “We found them! Let's tell Marlo where they are.”                    |
+| Needle    | Elder Loom's talk           | Ada: “Two rings to practice on. One at a time.”                           |
+| Andromeda | Meeting Pip to follow him   | Ada: “Pip's going to tell them. Let's stay with him.”                     |
+| Andromeda | Wick's talk with Pip        | Ada: “Two ships are still lost out there. Let's find them.”               |
+| Andromeda | Collecting the beacon parts | Ada: “We've got the parts. Let's go and fix that beacon.”                 |
+| Cartwheel | Quartz's welcome            | Ada: “The hub needs ore. Let's find an ore field.”                        |
+| Cartwheel | Mica's talk                 | Ada: “Mica wants company flying in. Let's ask the others.”                |
+| Cartwheel | Opal's talk                 | Ada: “Opal's coming too! Let's head back to the hub.”                     |
+
 ## Go home lines
 
 Astra says one of these the first time [Go home](rules.md#go-home) shows in each

@@ -212,6 +212,33 @@ the actual earned reward in the same notice. Stardust uses its star icon and
 “+{amount} Stardust”. Other rewards use their own icon and label. Keep the
 reward row for completion notices that award something.
 
+### Leaving lines
+
+When Ada returns to flight from a dialogue page or a station in which she did something for a
+quest, job, activity or project, someone says in flight what just happened. A page's own words do
+not count: the player may have skipped them.
+
+- **When:** the line starts within the time below after flight resumes, in the in-flight box with the
+  quest background and border. It plays for every such action, repeated ones included, and
+  also after Skip.
+- **What:** it names what Ada gave, got or agreed to, then what is left to do. The amounts are the
+  real ones. The [lines](player-copy.md#leaving-lines) cover the actions; a story step
+  without a line of its own uses Astra's [next-step line](player-copy.md#astras-next-step-lines).
+- **One visit, several actions:** say the story line first, then the others, up to the limit below.
+  Amounts of one kind given in one visit are one sum.
+- **No repeats:** the line replaces the instruction of
+  [Guidance after a task step](#guidance-after-a-task-step) for that step. Where a scene,
+  thank-you or completion notice in flight already says the same, that one plays alone.
+- **Cost shown:** when flight resumes, a minus with the amount floats at the ore or Stardust
+  counter for what Ada gave during the visit, in the style of the plus for a pickup, and the counter
+  counts down to its new value.
+- Warnings keep their priority, and a line whose step is no longer current is skipped.
+
+| Value                         | Setting     |
+| ----------------------------- | ----------- |
+| Delay after flight resumes    | 0.5 seconds |
+| Leaving lines after one visit | 2           |
+
 ### Guidance after a task step
 
 When a story quest, station job, repeatable activity or community project

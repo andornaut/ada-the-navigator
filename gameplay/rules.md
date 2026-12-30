@@ -1019,8 +1019,8 @@ blocking pilot flies off. The hub has two berths: the miner docks at the left
 and the first visitor at the right, while the second visitor holds at its
 holding point beside the hub. Once the Second docking bay project is funded,
 that visitor docks at the new bay. Between scenes the miner and visitors wait at
-holding points near the hub, inside the view while Ada is docked, which are
-their story destinations; these have no
+holding points at the holding distance in the table, on different sides of the hub and out of its docked view, which are
+their story destinations. Each waits among [dressing rocks](#dressing-rocks), as if resting at an ore field. Each scene starts as its ships fly into view of the hub; these have no
 route guards, since Cartwheel's danger is at the ore fields. The hub withholds
 Dock while a story scene plays. After the first blocked approach, Ada's reaction
 appears as passive flight dialogue and clears the scene's Dock gate. After the
@@ -1036,9 +1036,10 @@ replays when Ada next reaches the hub. Continue restores the current authored
 Talk page when the save was made while docked in the exchange. The hub looks
 worn but working until its Hub repairs project is funded.
 
-| Value        | Setting                           | Used by                |
-| ------------ | --------------------------------- | ---------------------- |
-| 60, 100, 140 | Cumulative ore deposit milestones | The three story scenes |
+| Value        | Setting                                    | Used by                |
+| ------------ | ------------------------------------------ | ---------------------- |
+| 60, 100, 140 | Cumulative ore deposit milestones          | The three story scenes |
+| 900          | Holding distance from the hub, world units | Miner and visitors     |
 
 Player text calls the pieces "ore". Every static rock is an ordinary asteroid,
 and its contents are decided when it is destroyed by the size-based asteroid
@@ -1100,6 +1101,25 @@ The label shows on the local map and on the in-flight pin, with the same flag fo
 mined-out field's pin is grey, has no edge marker, and turns back to "Ore field" when its
 rocks return. The field that Captain Claim holds shows his ship's name until the carrier is
 destroyed.
+
+#### Dressing rocks
+
+Every ore field, and the miner's and the visitors' holding points, have extra asteroids that are only
+scenery, so that they look crowded. Nothing hits them, and they hold no ore. They are no target for
+Ada or anyone else, and no marker names them.
+
+| Layer      |    Rocks | Look                                                                                                |
+| ---------- | -------: | --------------------------------------------------------------------------------------------------- |
+| Background | 12 to 18 | Behind every play object, muted like the backdrop rocks, so that they never pass for rocks to shoot |
+| Foreground |   3 to 5 | In front of the play objects, near the edge of the field, blurred or see-through                    |
+
+| Value                                                     | Setting                             |
+| --------------------------------------------------------- | ----------------------------------- |
+| Radius around the centre of the field or holding point    | 600 world units                     |
+| Foreground opacity                                        | At most 50%                         |
+| Foreground opacity near Ada, an enemy, a shot or a pickup | At most 15%, within 150 world units |
+
+They keep their seeded places from flight to flight and stay when a field is mined out.
 
 ### Species and greeters
 
