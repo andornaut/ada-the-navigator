@@ -225,7 +225,8 @@ interface StoryBody extends FlyingShip {
   leaving?: { age: number; heading: Vec };
 }
 
-const CRAFT_FLIGHT = { acceleration: 400, maxSpeed: 260 };
+/** A story ship's limits (gameplay/ships.md "Friendly flight"). */
+export const CRAFT_FLIGHT = { acceleration: 400, maxSpeed: 260 };
 /** How near its berth a regular counts as docked, world units. */
 const DOCKED_WITHIN = 10;
 

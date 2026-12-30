@@ -96,6 +96,7 @@ type BackdropContext = Pick<
   | "starImages"
   | "strandedCraft"
   | "streakInk"
+  | "lampLight"
   | "streakSpec"
   | "textures"
   | "time"

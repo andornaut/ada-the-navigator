@@ -10,7 +10,7 @@ import { inTurretArc } from "../../turretArc.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDelta, worldPoint } from "../../world/index.ts";
 import { shownBeam } from "../impactFeedback.ts";
-import { arrivalGraceActive } from "../lifecycle.ts";
+import { adaProtected } from "../lifecycle.ts";
 import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
 
 /** A unit world heading's length on screen. */
@@ -144,7 +144,7 @@ function stepEnemyPhaser(
     return;
   }
   beam.spent = true;
-  if (!arrivalGraceActive(flight)) {
+  if (!adaProtected(flight)) {
     beam.impact = strike.point;
     beam.impactAge = 0;
     contact.damage(content, beam.damage, flight);

@@ -1,4 +1,5 @@
-import type { EconomyCatalog } from "../../../data/economy.ts";
+import { ECONOMY, type EconomyCatalog } from "../../../data/economy.ts";
+import { DESTINATION_EXCLUSION_RADIUS } from "../../../data/ranges.ts";
 import type { Vec } from "../../../data/types.ts";
 import {
   settlementsNear,
@@ -6,7 +7,12 @@ import {
   type StationSite,
   worldStationsNear,
 } from "../../stations/index.ts";
-import { type LayoutContext, worldDistance } from "../../world/index.ts";
+import {
+  type LayoutContext,
+  type WorldContext,
+  worldDelta,
+  worldDistance,
+} from "../../world/index.ts";
 export { settlementById, settlementsNear } from "../../stations/index.ts";
 
 function nearest(
@@ -60,4 +66,12 @@ export function nearestSettlement(
     (radius, from) => settlementsNear(layout, catalog, radius, from),
     point,
   );
+}
+
+/** Where Pip waits beside `outpost`: clear of its exclusion zone, on the dark beacon's side. */
+export function pipPost(world: WorldContext, outpost: Vec, beacon: Vec): Vec {
+  const delta = worldDelta(world, outpost, beacon);
+  const reach =
+    (ECONOMY.station.exclusionRadius + DESTINATION_EXCLUSION_RADIUS) / Math.hypot(delta.x, delta.y);
+  return { x: outpost.x + delta.x * reach, y: outpost.y + delta.y * reach };
 }

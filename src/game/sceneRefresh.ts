@@ -200,6 +200,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> 
     | "stationArt"
     | "storybook"
     | "strandedCraft"
+    | "lampLight"
     | "streakSpec"
     | "textures"
     | "towInk"

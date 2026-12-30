@@ -11,7 +11,7 @@ interface HuntingPackContext {
   spawnEnemy: (
     content: GameContent,
     flight: FlightState,
-    archetype: typeof HUNTING_PACKS.archetype,
+    archetype: "fighter" | "swarm",
     id: string,
     point: Vec,
     packId: string,
@@ -20,8 +20,8 @@ interface HuntingPackContext {
 }
 
 /**
- * A Whirlpool hunting pack of `count` fighters around a centre, kept with the flight. A pack
- * placed again under its id replaces its members.
+ * A pack of `count` ships around a centre, a Whirlpool hunting pack's fighters by default, kept
+ * with the flight. A pack placed again under its id replaces its members.
  */
 export function placeHuntingPack(
   { combat, spawnEnemy }: HuntingPackContext,
@@ -30,6 +30,7 @@ export function placeHuntingPack(
   centre: Vec,
   count: number,
   flight: FlightState,
+  { archetype, spread }: { archetype: "fighter" | "swarm"; spread: number } = HUNTING_PACKS,
 ): void {
   flight.objects = flight.objects.filter(
     (object) => object.kind !== "enemy" || object.enemy?.packId !== packId,
@@ -40,11 +41,11 @@ export function placeHuntingPack(
     const member = spawnEnemy(
       content,
       flight,
-      HUNTING_PACKS.archetype,
+      archetype,
       `${packId}:${i}`,
       {
-        x: centre.x + Math.cos(phase) * HUNTING_PACKS.spread,
-        y: centre.y + Math.sin(phase) * HUNTING_PACKS.spread,
+        x: centre.x + Math.cos(phase) * spread,
+        y: centre.y + Math.sin(phase) * spread,
       },
       packId,
       phase,

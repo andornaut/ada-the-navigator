@@ -212,6 +212,7 @@ export {
   readJobArt,
   readMapArea,
 } from "./jobArt.ts";
+export { type LampLight, readLampLight } from "./lampLight.ts";
 export {
   alphaTopRow,
   blastEdges,

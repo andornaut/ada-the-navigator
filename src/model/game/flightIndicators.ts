@@ -2,6 +2,7 @@ import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { Vec } from "../../data/types.ts";
+import { nextLamp } from "../andromeda/index.ts";
 import {
   CARTWHEEL_APPROACH_TARGET,
   cartwheelApproachWaypoint,
@@ -49,6 +50,7 @@ export function projectFlightIndicators(
   const song = whirlpoolSongWaypoint(f, reads.progress);
   const approach = cartwheelApproachWaypoint(f);
   const captain = captainWaypoint(f, reads.progress);
+  const lamp = nextLamp(f);
   const waypoint = reads.hasChapter ? reads.chapterWaypoint() : null;
   // The flight's world geometry, so the station source reads the flight's own station layout.
   const marked = indicatorTargets(INDICATOR_SOURCES, {
@@ -71,9 +73,11 @@ export function projectFlightIndicators(
           ? { objectivePoint: { ...approach, id: CARTWHEEL_APPROACH_TARGET } }
           : point
             ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
-            : captain?.id === objective
-              ? { objectivePoint: captain }
-              : {}),
+            : lamp?.id === objective
+              ? { objectivePoint: { id: lamp.id, x: lamp.x, y: lamp.y } }
+              : captain?.id === objective
+                ? { objectivePoint: captain }
+                : {}),
     progress: reads.progress,
     questItem:
       sunflowerApproachWaypoint(reads.progress) ?? questItemDestination(f.galaxy, reads.progress),

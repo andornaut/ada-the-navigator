@@ -9,6 +9,7 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { carriedItemName } from "../data/itemNames.ts";
+import { nextLamp } from "./andromeda/lamps/index.ts";
 import { nearestSettlement, nearestSettlerStation } from "./andromeda/places/index.ts";
 import {
   ANDROMEDA_PARTS,
@@ -19,6 +20,7 @@ import {
   andromedaObjectiveIndex,
   chooseAndromeda,
   ensureAndromedaWorld,
+  lightNextLamp,
   pageAndromedaWorld,
   stepAndromeda,
   useAndromeda,
@@ -53,8 +55,14 @@ function confession(context: ChapterContext): string {
 /** Pip owns up at `station`, then Ada helps both lost ships in a galaxy with no Broad Wing. */
 function ownUpAndSearch(context: ChapterContext, station: string): void {
   context.progress.captainReleased = true;
-  for (const place of [station, ...ANDROMEDA_LOST_SHIPS]) {
-    finish(context, useAndromeda(context, place));
+  finish(context, useAndromeda(context, station));
+  for (const ship of ANDROMEDA_LOST_SHIPS) {
+    finish(context, useAndromeda(context, ship));
+    expect(andromedaObjectiveIndex(context.progress)).toBe(5);
+    while (nextLamp(context.flight)) {
+      expect(andromedaObjective(context)).toBe(nextLamp(context.flight)!.id);
+      lightNextLamp(context);
+    }
   }
 }
 
@@ -204,7 +212,7 @@ describe("Andromeda chapter runtime", () => {
     expect(chooseAndromeda(context, initial.dialogue!, "continue")).toBeUndefined();
     Object.assign(context.progress, { holodisk: true, questComplete: true });
     expect(andromedaObjective(context)).toBeNull();
-    expect(andromedaObjectiveIndex(context.progress)).toBe(7);
+    expect(andromedaObjectiveIndex(context.progress)).toBe(8);
     // The repair's named action continues into Pip's handover, whose Continue shows the memory.
     const handover = finish(context, initial);
     expect(handover.dialogue).toMatchObject({ context: "andromeda:holodisk", title: "Pip" });
@@ -223,7 +231,7 @@ describe("Andromeda chapter runtime", () => {
     expect(pickup.context).toBe("andromeda:parts");
     expect(pickup.title).toBe("Astra");
     // The card's line is the delivery objective as a sentence.
-    const deliveryObjective = ANDROMEDA_CHAPTER.objectives[6];
+    const deliveryObjective = ANDROMEDA_CHAPTER.objectives[7];
     expect(pickup.text).toBe(
       [carriedItemName("beacon parts"), `${deliveryObjective}.`].join("\n\n"),
     );

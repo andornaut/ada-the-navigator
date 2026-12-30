@@ -13,8 +13,9 @@ import {
   releasedCourierPairs,
   stepCourierAmbush,
 } from "./andromeda/courierAmbush/index.ts";
+import { nextLamp } from "./andromeda/lamps/index.ts";
 import { nearestSettlerStation } from "./andromeda/places/index.ts";
-import { chooseAndromeda, useAndromeda } from "./andromeda/runtime.ts";
+import { chooseAndromeda, lightNextLamp, useAndromeda } from "./andromeda/runtime.ts";
 import { type CourierAmbushState, validCourierAmbushAttempt } from "./andromeda/state/index.ts";
 import { createUnpopulatedFlight, questGuardPlacementContext } from "./flight/index.ts";
 import { newProgress } from "./progress.ts";
@@ -135,6 +136,9 @@ it("reads only the sites bound by Pip's actual owns-up choice and leaves deliver
   progress.captainReleased = true;
   for (const id of ANDROMEDA_LOST_SHIPS) {
     chooseAndromeda(context, useAndromeda(context, id)!.dialogue!, "continue");
+    while (nextLamp(flight)) {
+      lightNextLamp(context);
+    }
   }
   const actual = courierAmbushLeg(flight, progress);
   expect(actual?.station.id).toBe(progress.andromeda.station);

@@ -13,7 +13,7 @@ import { canonicalPosition, flightWorldContext } from "../world/index.ts";
 import { blastCoversAda, touchesAda } from "./adaContactQueries.ts";
 import { explosionCue, rockStruckCue } from "./flightAudio.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
-import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
+import { adaProtected } from "./lifecycle.ts";
 import { strikeMines } from "./mines.ts";
 import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
 

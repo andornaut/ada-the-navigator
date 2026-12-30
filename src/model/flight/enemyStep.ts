@@ -1,5 +1,6 @@
 import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
 
+import { ANDROMEDA_LAMPS } from "../../data/andromeda.ts";
 /**
  * One flight step for the loaded enemies: sensing Ada, steering, aiming and firing, keeping clear
  * of scenery and one another, off-screen stepping, guard patrols and alerting packs.
@@ -37,6 +38,7 @@ import {
   windowVelocity,
 } from "../ai/index.ts";
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
+import { lampLights } from "../andromeda/lamps/index.ts";
 import { timeBossGap } from "../bossPursuit.ts";
 import { enemyFireEnds, phantomStoodDown, standsDown } from "../bounty.ts";
 import { shareCombat } from "../combatBegun.ts";
@@ -84,7 +86,7 @@ import {
   sceneryResolution,
 } from "./flightShared.ts";
 import { hit } from "./hitResolution.ts";
-import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
+import { adaProtected } from "./lifecycle.ts";
 import { minerInput } from "./minerPatrol.ts";
 import { layMine } from "./mines.ts";
 import { recordRingEmission } from "./ringEmissions.ts";
@@ -191,6 +193,15 @@ function keepClear(
     return velocity;
   }
   const world = flightWorldContext(flight);
+  // A lamp that lights over a ship drives it straight out at its top speed.
+  for (const light of lampLights(flight)) {
+    const out = worldDelta(world, light, object);
+    const depth = Math.hypot(out.x, out.y);
+    if (depth < ANDROMEDA_LAMPS.light + object.radius - CONTACT_SLACK) {
+      const away = Math.max(speed, floor / ENEMY_KEEP_MOVING.minimumShare) / (depth || 1);
+      return depth ? { x: out.x * away, y: out.y * away } : { x: away, y: 0 };
+    }
+  }
   /** `velocity` without its component into `normal` at `speed`, else along it on `side`. */
   const slide = (side: number, normal: Vec, current: Vec): Vec => {
     const into = current.x * normal.x + current.y * normal.y;
@@ -651,7 +662,7 @@ export function enemies(
           ? {
               summonTarget: guardApproach(
                 flightWorldContext(flight),
-                (zones ??= flight.objects.flatMap((other) => {
+                (zones ??= [...flight.objects, ...lampLights(flight)].flatMap((other) => {
                   const radius = exclusionZoneRadius(content, other);
                   return radius === null ? [] : [{ radius, x: other.x, y: other.y }];
                 })),
@@ -711,9 +722,12 @@ export function enemies(
     if (bodiesOf !== flight.objects || bodiesCount !== flight.objects.length) {
       bodiesOf = flight.objects;
       bodiesCount = bodiesOf.length;
-      bodies = bodiesOf.filter(
-        (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,
-      );
+      bodies = [
+        ...bodiesOf.filter(
+          (other) => other.kind === "enemy" || exclusionZoneRadius(content, other) !== null,
+        ),
+        ...lampLights(flight),
+      ];
     }
     const boss = near ? bodies.find((other) => escortsBoss(object, other)) : undefined;
     for (let i = 0; i < steps; i++) {

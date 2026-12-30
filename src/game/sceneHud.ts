@@ -21,6 +21,7 @@ import {
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
+import { laneLamps } from "../model/andromeda/index.ts";
 import {
   activeProvocationPulses,
   explorationWreckId,
@@ -28,6 +29,7 @@ import {
   type ProvocationPulse,
 } from "../model/flight/index.ts";
 import type { FlightState } from "../model/index.ts";
+import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/index.ts";
 import { createUseCallout } from "./chrome/index.ts";
 import { frameAlpha } from "./framePixels.ts";
@@ -94,6 +96,7 @@ type HudContext = Partial<Pick<GameScene, "fieldLight">> &
     | "shipAssets"
     | "silhouettes"
     | "strandedCraft"
+    | "lampLight"
     | "streakSpec"
     | "textures"
     | "time"
@@ -120,7 +123,7 @@ export function drawUseCallout(
     view?.targetId === undefined
       ? undefined
       : { glyph: view.glyph, id: view.targetId, label: view.label };
-  // A loaded object or landmark, a rescue's stranded craft, or the guided calf.
+  // A loaded object or landmark, a rescue's stranded craft, the guided calf or a lamp.
   const findObject = (id: string): Vec | undefined => {
     if (!flight) {
       return undefined;
@@ -130,11 +133,15 @@ export function drawUseCallout(
       return object;
     }
     const scenery = scene.model.jobScenery;
-    return (
+    const place =
       scenery.landmarks.find((entry) => entry.id === id) ??
       (scenery.craft?.id === id ? scenery.craft : undefined) ??
-      (id === "activity:calf" ? (scene.model.guidedCalf ?? undefined) : undefined)
-    );
+      (id === "activity:calf" ? scene.model.guidedCalf : undefined);
+    if (place) {
+      return place;
+    }
+    const lamp = laneLamps(flight).find((entry) => entry.id === id);
+    return lamp && worldPoint(flightWorldContext(flight), flight.player, lamp);
   };
   const object = target && findObject(target.id);
   const now = scene.time.now;

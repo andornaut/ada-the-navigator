@@ -1,7 +1,7 @@
 import type { GameContent } from "../../data/types.ts";
 import type { FlightState } from "../types.ts";
 import { flightAudio } from "./flightAudio.ts";
-import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
+import { adaProtected } from "./lifecycle.ts";
 
 /**
  * Removes the difficulty's share of `amount` HP from Ada's shield unless she is protected

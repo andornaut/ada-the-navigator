@@ -21,6 +21,7 @@ export const ANDROMEDA_CHAPTER: SpaceChapter = {
     "Find Pip",
     "Follow Pip",
     "Find the ships",
+    "Light the lamps",
     "Find Pip",
     "Fix the beacon",
     "Head home",
@@ -30,6 +31,7 @@ export const ANDROMEDA_CHAPTER: SpaceChapter = {
     "Check the dark guide beacon",
     "Talk with Pip",
     "Follow Pip to the settlers’ station",
+    "Help the two lost ships get home",
     "Help the two lost ships get home",
     "Meet Pip to collect beacon parts",
     authoredDialogue(...BEACON_PARTS_STEP).text,
@@ -146,8 +148,15 @@ export const ANDROMEDA_CONVERSATIONS = {
         text: "The beacon went dark, and I lost my way. Then the drones came.",
       },
       { speaker: "Ada", text: "They're gone now. Are you all right?" },
-      { speaker: "Lost pilot", text: "I am now. Which way is home?" },
-      { speaker: "Astra", text: "I've sent you a route to the settlers' station." },
+      {
+        speaker: "Lost pilot",
+        text: "I am now. But all the lamps went out. I can't see the way home.",
+      },
+      {
+        speaker: "Astra",
+        text: "They aren't broken, just dark. Get close to one, Ada, and you can light it.",
+      },
+      { speaker: "Ada", text: "Then we'll light the whole way. Follow the lamps!" },
     ],
     party: "Lost pilot",
   },
@@ -254,7 +263,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         speaker: "Ada",
         text: "No, it was an accident. The pilot told everyone what happened.",
       },
-      { speaker: "Astra", text: "I've sent you a route home." },
+      { speaker: "Ada", text: "We'll light the lamps. Just follow them home." },
     ],
     party: "Lost pilot",
   },
@@ -290,24 +299,89 @@ export const ANDROMEDA_LANE_COURIER = {
 
 /** The lost ships in the order Ada finds them; each id also names its conversation. */
 export const ANDROMEDA_LOST_SHIPS = ["firstLostShip", "secondLostShip"] as const;
-/** The sprite of a helped lost ship on its way home. */
-export const DEPARTING_LOST_SHIP = "andromeda:departing-lost-ship";
+/** The sprite of a lost ship that follows its lamps. */
+export const FOLLOWING_LOST_SHIP = "andromeda:following-lost-ship";
 export type AndromedaLostShip = (typeof ANDROMEDA_LOST_SHIPS)[number];
 
-/** The radio lines around the search, by the conversation they follow. */
+/** The radio lines around the search: once Pip owns up, and as each ship's last lamp lights. */
 export const ANDROMEDA_SEARCH_LINES = {
-  firstLostShip: {
+  firstLostShip: [
+    { speaker: "lostPilot", text: "I can see home! Thank you!" },
+    {
+      speaker: "astra",
+      text: "I hear the other ship! I've marked it on the map. Something big is out there with it.",
+    },
+  ],
+  ownsUp: [
+    {
+      speaker: "astra",
+      text: "I can hear a ship calling for help. I've marked it on the map.",
+    },
+  ],
+  secondLostShip: [
+    { speaker: "lostPilot", text: "I know where I am now! Thank you!" },
+    {
+      speaker: "pip",
+      text: "You got them both home! Meet me at the settlement. The spare beacon parts are there.",
+    },
+  ],
+} as const;
+
+/** Astra's line at the first lamp Ada lights. Its id outlives a galaxy restart: once per save. */
+export const LAMP_LIT_CUE = {
+  id: "lamp-lit",
+  line: {
     speaker: "astra",
-    text: "I hear the other ship! I've marked it on the map. Something big is out there with it.",
+    text: "It's lit! Drones stay out of the light. You're safe in it if you don't shoot.",
   },
-  ownsUp: {
+} as const;
+
+/** Astra's line as the next dark lamp comes on screen, by the lamp's place in its lane. */
+export const LAMP_PROMPTS = {
+  drones: { speaker: "astra", text: "Drones by the lamp! Light it, and they'll have to back off." },
+  first: {
     speaker: "astra",
-    text: "I can hear a ship calling for help. I've marked it on the map.",
+    text: "There's a lamp! Fly closer, then press {useIcon} to light it.",
   },
-  secondLostShip: {
-    speaker: "pip",
-    text: "You found them both! Meet me at the settlement. The spare beacon parts are there.",
-  },
+  last: { speaker: "astra", text: "That's the last lamp. Light it, and they're home!" },
+  others: [
+    { speaker: "astra", text: "Here's the next one. Light it up!" },
+    { speaker: "astra", text: "Another dark one. Light it, Ada!" },
+  ],
+} as const;
+
+/** The lamp lanes (gameplay/rules.md "Lamp lanes"), in world units and seconds. */
+export const ANDROMEDA_LAMPS = {
+  /** The farthest a lamp stands from the straight line, to each side in turn. */
+  bend: 300,
+  /** From the home's exclusion zone to the last lamp, past the lamp's own clearance. */
+  besideHome: 0,
+  /** Open ground round a lamp. */
+  clearance: 60,
+  /** Lamps in a lane. */
+  count: [3, 6],
+  /** From the ship to its first lamp. */
+  first: 250,
+  /** The first lane keeps this far from the second ship and Broad Wing beside it. */
+  guard: 1500,
+  /** Ada holds her fire this long before the light protects her again. */
+  holdFireSeconds: 3,
+  /** Radius of a lit lamp's light. */
+  light: 320,
+  /** The role of a light among the zones enemies keep out of. */
+  lightRole: "lampLight",
+  /** Between a lamp and any other lamp or story place. */
+  placeGap: 400,
+  /** A blocked lamp moves by up to this many steps. */
+  searchRings: 20,
+  searchStep: 60,
+  /** The lost ship waits this far short of a lamp. */
+  shipGap: 70,
+  spacing: 1000,
+  /** The spread of the drones round the middle lamp. */
+  swarmSpread: 110,
+  /** Screen px from the view's top and bottom edges to the first lamp, with Ada at the ship. */
+  viewMargin: 70,
 } as const;
 
 /** Pip's answer to Use while Ada looks for the lost ships. */

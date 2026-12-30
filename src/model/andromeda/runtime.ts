@@ -1,19 +1,26 @@
 import { removeItem } from "@andornaut/game-kit/runtime/arrays";
+import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 
 export { andromedaConversation } from "../../data/andromeda.ts";
 import {
   ANDROMEDA_CHAPTER,
   ANDROMEDA_CONVERSATIONS,
+  ANDROMEDA_LAMPS,
   ANDROMEDA_LOST_SHIPS,
   ANDROMEDA_PLACES,
   ANDROMEDA_SEARCH_LINES,
   type ANDROMEDA_STATION_TOPICS,
   andromedaConversation,
   type AndromedaConversationId,
+  type AndromedaLostShip,
+  LAMP_PROMPTS,
 } from "../../data/andromeda.ts";
 import type { ConversationLine, Speaker } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
+import { galaxyEncounters } from "../../data/enemyCatalog.ts";
+import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { STORY_PLACES } from "../../data/storyPlaces.ts";
+import { STORY_DRAWN_HALF } from "../../data/storyShips.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { distance } from "../../lib/index.ts";
 import { LATE_CHAPTER_ROUTES } from "../campaignState.ts";
@@ -24,19 +31,23 @@ import type {
   ChapterRuntime,
 } from "../chapterProtocol.ts";
 import {
+  clearLayoutObjects,
+  clearOf,
   ensureDestinationAt,
   ensureRememberedDestination,
   ensureStation,
   generateChunksAround,
   placedDestination,
+  placeHuntingPack,
   questGuardPlacementContext,
   removeDestination,
 } from "../flight/index.ts";
+import { shipInView } from "../friendlyFlight.ts";
 import { dueCaptain } from "../requiredCaptains.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
 import { storyPlaceClear } from "../storyPlaces.ts";
 import type { DialogueState, FlightState, GalaxyProgress, UseAction } from "../types.ts";
-import { flightWorldContext, worldDelta } from "../world/index.ts";
+import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
 import {
   admitCourierAmbush,
   advanceCourierAmbush,
@@ -54,15 +65,19 @@ import {
   stepCourierAmbush,
 } from "./courierAmbush/index.ts";
 import { guideBeaconSlotAt, storyGuideBeaconSlot } from "./guideBeacons/index.ts";
+import { type LaneLamp, laneLamps, middleLamp, nextLamp, syncLamps } from "./lamps/index.ts";
 import {
   drawLostShips,
+  lampLaneShip,
   lostShipDue,
   lostShipHeld,
   mountLostShip,
-  sendLostShipHome,
+  setOffLostShip,
+  stepLostShip,
 } from "./lostShips/index.ts";
 import {
   nearestSettlement,
+  pipPost,
   settlementById,
   settlementsNear,
   worldNearestSettlerStation,
@@ -75,8 +90,8 @@ const memory = (progress: GalaxyProgress) => progress.andromeda;
 const remember = (progress: GalaxyProgress) => (progress.andromeda ??= {});
 
 /**
- * One index per approved objective; the beacon repair hands over the holodisk. The lost ships and
- * the parts share stage 4.
+ * One index per approved objective; the beacon repair hands over the holodisk. The lost ships,
+ * their lamps and the parts share stage 4.
  */
 export function andromedaObjectiveIndex(progress: GalaxyProgress): number {
   const last = ANDROMEDA_CHAPTER.objectives.length - 1;
@@ -84,12 +99,15 @@ export function andromedaObjectiveIndex(progress: GalaxyProgress): number {
     return last;
   }
   const { stage } = progress;
-  return stage < 4 || lostShipDue(progress) ? stage : Math.min(last - 1, stage + 1);
+  if (stage < 4 || lostShipDue(progress)) {
+    return stage + Number(lampLaneShip(progress) !== undefined);
+  }
+  return Math.min(last - 1, stage + 2);
 }
 
 /** Story targets stay bound to the station and settlement accepted with Pip. */
 export function andromedaObjective(context: ChapterContext): string | null {
-  const { progress } = context;
+  const { flight, progress } = context;
   const target = memory(progress);
   if (progress.questComplete) {
     return null;
@@ -102,7 +120,13 @@ export function andromedaObjective(context: ChapterContext): string | null {
     case 3:
       return target?.station ?? null;
     case 4:
-      return dueCaptain(5, progress)?.id ?? lostShipDue(progress) ?? target?.settlement ?? null;
+      return (
+        dueCaptain(5, progress)?.id ??
+        (lampLaneShip(progress) && nextLamp(flight)?.id) ??
+        lostShipDue(progress) ??
+        target?.settlement ??
+        null
+      );
     case 5:
       return ANDROMEDA_PLACES.beacon;
     default:
@@ -112,7 +136,7 @@ export function andromedaObjective(context: ChapterContext): string | null {
 
 /**
  * Pip stands at his own place until he owns up. From then he waits beside the settlers' station,
- * and after both lost ships are helped beside the settlement.
+ * and after both lost ships are home beside the settlement, which he leaves for out of Ada's sight.
  */
 function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): void {
   const id = ANDROMEDA_PLACES.pip;
@@ -130,11 +154,13 @@ function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): 
     }
     return;
   }
-  const delta = worldDelta(flightWorldContext(flight), outpost, beacon);
-  const reach =
-    (ECONOMY.station.exclusionRadius + content.tuning.exclusionRadius) /
-    Math.hypot(delta.x, delta.y);
-  const point = { x: outpost.x + delta.x * reach, y: outpost.y + delta.y * reach };
+  const world = flightWorldContext(flight);
+  const point = pipPost(world, outpost, beacon);
+  const inView = (at: Vec) =>
+    shipInView(flight.player, STORY_DRAWN_HALF, worldPoint(world, flight.player, at));
+  if (pip && !lostShipDue(progress) && (inView(pip) || inView(point))) {
+    return;
+  }
   if (pip?.x !== point.x || pip.y !== point.y) {
     removeDestination(content, id, flight);
     ensureDestinationAt(content, id, point, flight);
@@ -165,6 +191,92 @@ export function pipFits({ content, flight, progress }: ChapterContext): (point: 
     storyPlaceClear(flightWorldContext(flight), STORY_PLACES[5]!, placed, pip, point);
 }
 
+/** Clears rocks already loaded where the lamps stand. Later ones never generate there. */
+function openLampGround(flight: FlightState): void {
+  const lamps = laneLamps(flight);
+  clearLayoutObjects(
+    (object) =>
+      (object.kind !== "rock" && object.kind !== "debris") ||
+      lamps.every((lamp) => clearOf(flight, ANDROMEDA_LAMPS.clearance, lamp, object)),
+    flight,
+  );
+}
+
+const swarmId = (ship: AndromedaLostShip) => `lamps:${ship}`;
+const swarmSize = galaxyEncounters[ROUTE_POSITION[5]]!.find(
+  ({ archetype }) => archetype === "swarm",
+)!.groupSize;
+
+/** The drones at the middle lamp of the lane under way, while that lamp is dark. */
+function placeLampSwarm({ content, flight, progress }: ChapterContext): void {
+  const ship = lampLaneShip(progress);
+  const lane = laneLamps(flight).filter((lamp) => lamp.ship === ship);
+  const middle = lane[middleLamp(lane.length)];
+  if (!ship || !middle || middle.lit) {
+    return;
+  }
+  const count = randomInt(
+    randomStream(flight.seed, `andromeda:lamp-swarm:${ship}`),
+    swarmSize[0],
+    swarmSize[1] + 1,
+  );
+  placeHuntingPack(content, swarmId(ship), middle, count, flight, {
+    archetype: "swarm",
+    spread: ANDROMEDA_LAMPS.swarmSpread,
+  });
+}
+
+/** The next dark lamp within Ada's reach, which Use lights. */
+export function lampInReach(content: GameContent, flight: FlightState): LaneLamp | undefined {
+  const lamp = nextLamp(flight);
+  return lamp &&
+    worldDistance(flightWorldContext(flight), lamp, flight.player) <= content.tuning.talkRange
+    ? lamp
+    : undefined;
+}
+
+/** Lights the next lamp. The first sends the ship on its way, and the last brings it home. */
+export function lightNextLamp(context: ChapterContext): void {
+  const { flight, progress } = context;
+  const lamp = nextLamp(flight);
+  if (!lamp) {
+    return;
+  }
+  const { index, ship } = lamp;
+  const state = remember(progress);
+  state.lampsLit = { ...state.lampsLit, [ship]: index + 1 };
+  if (index === 0) {
+    setOffLostShip(context, ship);
+  }
+  if (laneLamps(flight).findLast((other) => other.ship === ship)!.index === index) {
+    state.lostShipsHelped = ANDROMEDA_LOST_SHIPS.indexOf(ship) + 1;
+    searchLines.set(flight, ANDROMEDA_SEARCH_LINES[ship]);
+  }
+  ensureAndromedaWorld(context);
+}
+
+const otherPrompts = new WeakMap<FlightState, number>();
+
+/** Astra's line as the next dark lamp comes on screen. */
+export function lampPrompt(flight: FlightState, { index, ship }: LaneLamp): ConversationLine {
+  const last = laneLamps(flight).findLast((lamp) => lamp.ship === ship)!.index;
+  if (index === 0) {
+    return LAMP_PROMPTS.first;
+  }
+  if (index === last) {
+    return LAMP_PROMPTS.last;
+  }
+  if (
+    index === middleLamp(last + 1) &&
+    flight.objects.some(({ enemy, hp }) => enemy?.packId === swarmId(ship) && hp > 0)
+  ) {
+    return LAMP_PROMPTS.drones;
+  }
+  const spoken = otherPrompts.get(flight) ?? 0;
+  otherPrompts.set(flight, spoken + 1);
+  return LAMP_PROMPTS.others[spoken % LAMP_PROMPTS.others.length]!;
+}
+
 /** Prepare fixed story roles and real seeded outposts without duplicating any station. */
 export function ensureAndromedaWorld(context: ChapterContext): void {
   const { content, flight, progress } = context;
@@ -184,6 +296,9 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
     removeItem(existing, flight.objects);
   }
   ensureDestinationAt(content, beaconId, point, flight);
+  if (syncLamps(flight, progress)) {
+    openLampGround(flight);
+  }
   ensurePip(context, point);
   mountLostShip(context);
   const target = memory(progress);
@@ -246,7 +361,7 @@ function relevant(progress: GalaxyProgress, id: AndromedaConversationId): boolea
       );
     case "firstLostShip":
     case "secondLostShip":
-      return lostShipDue(progress) === id;
+      return lostShipDue(progress) === id && !lampLaneShip(progress);
     case "repaired":
       return progress.stage === 5 && progress.questItem === ANDROMEDA_PARTS;
   }
@@ -268,7 +383,9 @@ export function andromedaAction(
       worldStationById(flightStationContext(flight), ECONOMY, 5, destination)) ||
     (progress.stage === 3 && destination === target?.station) ||
     (relevant(progress, "parts") && destination === target?.settlement) ||
-    (destination === lostShipDue(progress) && !lostShipHeld(progress, destination)) ||
+    (destination === lostShipDue(progress) &&
+      !lampLaneShip(progress) &&
+      !lostShipHeld(progress, destination)) ||
     (destination === ANDROMEDA_PLACES.pip && relevant(progress, "confession"))
   ) {
     return "talk";
@@ -327,7 +444,7 @@ export function useAndromeda(
     return { dialogue: dialogue(context, "parts") };
   }
   const ship = lostShipDue(progress);
-  if (ship && destination === ship && !lostShipHeld(progress, ship)) {
+  if (ship && destination === ship && relevant(progress, ship) && !lostShipHeld(progress, ship)) {
     return { dialogue: dialogue(context, ship) };
   }
   if (destination === ANDROMEDA_PLACES.beacon && relevant(progress, "repaired")) {
@@ -369,14 +486,10 @@ function finish(context: ChapterContext, id: AndromedaConversationId): ChapterRe
     }
     case "firstLostShip":
     case "secondLostShip": {
-      const { station } = memory(progress)!;
-      const home = worldStationById(flightStationContext(flight), ECONOMY, 5, station!);
-      if (!home) {
-        break;
-      }
-      sendLostShipHome(context, id, home);
-      remember(progress).lostShipsHelped = ANDROMEDA_LOST_SHIPS.indexOf(id) + 1;
-      searchLines.set(flight, ANDROMEDA_SEARCH_LINES[id]);
+      const state = remember(progress);
+      state.lampsLit = { ...state.lampsLit, [id]: 0 };
+      syncLamps(flight, progress);
+      placeLampSwarm(context);
       break;
     }
     case "parts": {
@@ -405,13 +518,15 @@ function finishAndPrepare(context: ChapterContext, id: AndromedaConversationId):
   return result;
 }
 
-const searchLines = new WeakMap<FlightState, ConversationLine>();
+const searchLines = new WeakMap<FlightState, readonly ConversationLine[]>();
 
-/** The radio line after a step of the search, once. */
-export function takeAndromedaSearchLine(flight: FlightState): ConversationLine | undefined {
-  const line = searchLines.get(flight);
+/** The radio lines after a step of the search, once. */
+export function takeAndromedaSearchLines(
+  flight: FlightState,
+): readonly ConversationLine[] | undefined {
+  const lines = searchLines.get(flight);
   searchLines.delete(flight);
-  return line;
+  return lines;
 }
 
 const mounted = new WeakMap<ChapterContext["flight"], string>();
@@ -566,6 +681,10 @@ function mountAndromeda(context: ChapterContext): void {
   }
   reserveAndromedaCourier(context);
   ensureAndromedaWorld(context);
+  // A new flight finds the drones back at a lamp that is still dark.
+  if (flight.time === 0) {
+    placeLampSwarm(context);
+  }
 }
 
 function stepCourierAmbushLeg(context: ChapterContext, seconds: number, previous: Vec): void {
@@ -643,6 +762,7 @@ export function stepAndromeda(
   }
   if (seconds > 0) {
     stepCourierAmbushLeg(context, seconds, previous);
+    stepLostShip(seconds, flight);
   }
   const inRange = (point: Vec) => distance(point, flight.player) <= content.tuning.talkRange;
   const cue = (id: "arrival" | "dent", speaker: Speaker, place: Vec & { id: string }) => ({

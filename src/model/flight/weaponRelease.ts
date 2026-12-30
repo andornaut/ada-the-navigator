@@ -1,5 +1,6 @@
 import type { GameContent, Vec } from "../../data/types.ts";
 import { weaponAt, type WeaponDefinition } from "../../data/weaponCatalog.ts";
+import { noteAdaFired } from "../andromeda/lamps/index.ts";
 import { nosePoint } from "../nose.ts";
 import { pelletVariation, planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
@@ -36,6 +37,7 @@ export function firePlayerWeapon(
   events: FlightEvent[],
 ): void {
   ensureOwnedWeapons(flight);
+  noteAdaFired(flight);
   const weapon = flight.weapon;
   const definition = weaponAt(weapon, flight.levels.weapons[weapon]);
   const family = impactFamily(weapon);

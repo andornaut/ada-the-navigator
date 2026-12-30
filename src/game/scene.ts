@@ -78,6 +78,7 @@ import {
   jetTriangles,
   type JobArt,
   joinsJets,
+  type LampLight,
   laserBolt,
   LIGHT_FIELD,
   lightGalaxy,
@@ -119,7 +120,7 @@ import {
   type WhaleArt,
   type WhirlpoolProjects,
 } from "../art/index.ts";
-import { DEPARTING_LOST_SHIP } from "../data/andromeda.ts";
+import { FOLLOWING_LOST_SHIP } from "../data/andromeda.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -134,7 +135,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
 import { requiredReady, waitedProgress } from "../loading/index.ts";
-import { departingLostShip } from "../model/andromeda/index.ts";
+import { followingLostShip } from "../model/andromeda/index.ts";
 import {
   activeBeamFlashes,
   activeWeaponImpacts,
@@ -278,6 +279,7 @@ import {
   drawChartingLine,
   drawCurrents,
   drawJobs,
+  drawLampLights,
   drawRescueHandoff,
   drawStoryShips,
   drawWhirlpoolProjects,
@@ -446,6 +448,7 @@ export class GameScene extends Scene {
   familyShards = new Map<string, Map<string, NonNullable<ReturnType<typeof readShards>>>>();
   familyParts = new Map<string, readonly Asset[]>();
   debrisArt: ReadonlyMap<GalaxyNumber, DebrisArt> = new Map();
+  lampLight: LampLight | undefined;
   streakSpec: StreakSpec | undefined;
   // Each galaxy's trail data once loaded, and the trail built for the flight's place.
   trailArt = new Map<FeatureName, LoadedTrail>();
@@ -1616,6 +1619,7 @@ export class GameScene extends Scene {
     drawOreFields(this, flight);
     drawCurrents(this, flight);
     drawChartingLine(this, flight);
+    drawLampLights(this, flight);
     drawWhirlpoolProjects(this, flight);
     const guideLights = this.drawGuideLights(this, flight);
     drawJobs(this);
@@ -1778,8 +1782,8 @@ export class GameScene extends Scene {
     if (this.model.guidedCalf) {
       activeIds.add("activity:calf");
     }
-    if (departingLostShip(CONTENT, flight)) {
-      activeIds.add(DEPARTING_LOST_SHIP);
+    if (followingLostShip(flight)) {
+      activeIds.add(FOLLOWING_LOST_SHIP);
     }
     const wing = allyWing(flight);
     for (const ally of [...(wing?.allies ?? []), ...(wing?.departures ?? [])]) {

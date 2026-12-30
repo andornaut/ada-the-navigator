@@ -89,6 +89,7 @@ type EffectsContext = Scene &
     | "shipAssets"
     | "silhouettes"
     | "strandedCraft"
+    | "lampLight"
     | "streakSpec"
     | "textures"
     | "towLine"

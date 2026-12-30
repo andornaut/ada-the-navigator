@@ -9,7 +9,7 @@ import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
-import { ANDROMEDA_REDACT, lostShipDue } from "../andromeda/index.ts";
+import { ANDROMEDA_REDACT, lampLaneShip, lostShipDue } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import { oreFieldLabel, oreFieldMinedOut, oreFieldPlace } from "../cartwheel/fields/index.ts";
 import { exploredCurrents } from "../currents.ts";
@@ -101,7 +101,7 @@ export function currentStoryPlace(
   // Sunflower's optional first leg comes before the place its parts go to.
   const carriedTo = sunflowerApproachWaypoint(progress) ?? questItemDestination(f.galaxy, progress);
   // Broad Wing is the objective while it holds the lost ship, which stays a story place.
-  const lostShip = f.galaxy === 5 ? lostShipDue(progress) : undefined;
+  const lostShip = f.galaxy === 5 && !lampLaneShip(progress) ? lostShipDue(progress) : undefined;
   return ["holodisk", context.objectiveId(f.galaxy), carriedTo, lostShip].includes(id);
 }
 

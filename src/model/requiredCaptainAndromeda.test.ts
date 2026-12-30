@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { ANDROMEDA_LOST_SHIPS, ANDROMEDA_SEARCH_LINES } from "../data/andromeda.ts";
+import {
+  ANDROMEDA_LOST_SHIPS,
+  ANDROMEDA_SEARCH_LINES,
+  LAMP_LIT_CUE,
+  LAMP_PROMPTS,
+} from "../data/andromeda.ts";
 import { BOSS_ESCORTS } from "../data/bossEscorts.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { besideLostShip } from "../testing/andromedaStory.fixture.ts";
+import { besideLostShip, lightLane } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { beatBossFixture } from "../testing/cartwheel.fixture.ts";
 import { relaunch } from "../testing/launch.ts";
@@ -32,7 +37,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const [first, second] = ANDROMEDA_LOST_SHIPS;
 const { id, relayId } = ANDROMEDA_REDACT;
 const { objectives } = CONTENT.chapters[5]!;
-const [, , , , SEARCH, PARTS] = objectives;
+const [, , , , SEARCH, , PARTS] = objectives;
 
 const progressOf = (model: GameModel) => model.state.progress[5];
 const step = (model: GameModel) => model.step(0.001, idle);
@@ -73,6 +78,7 @@ function helpSecondShip(model: GameModel): void {
   expect(model.useTarget).toEqual({ action: "talk", id: second });
   model.interact();
   model.choose("continue");
+  lightLane(model);
   expect(progressOf(model).andromeda!.lostShipsHelped).toBe(2);
   expect(model.objective).toBe(PARTS);
 }
@@ -86,6 +92,8 @@ describe("Andromeda's required Broad Wing", () => {
     besideLostShip(model, first);
     model.interact();
     model.choose("continue");
+    expect(progressOf(model).redact).toBeUndefined();
+    lightLane(model);
     expect(progressOf(model).redact?.phase).toBe("active");
     expect(model.objective).toBe(SEARCH);
     const map = place(model);
@@ -200,7 +208,9 @@ describe("Andromeda's required Broad Wing", () => {
       approach,
       resolved,
       resolvedAfter,
-      ANDROMEDA_SEARCH_LINES.firstLostShip,
+      ...Object.values(ANDROMEDA_SEARCH_LINES).flat(),
+      ...Object.values(LAMP_PROMPTS).flat(),
+      LAMP_LIT_CUE.line,
     ]) {
       expect(copy).toContain(text);
     }
@@ -261,6 +271,7 @@ describe("an earlier save", () => {
     const loaded = relaunch(CONTENT, model.save());
     expect(loaded.state.dialogue?.context).toBe(`andromeda:${second}`);
     loaded.choose("continue");
+    lightLane(loaded);
     expect(progressOf(loaded).andromeda!.lostShipsHelped).toBe(2);
     expect(loaded.objective).toBe(PARTS);
     expect(place(loaded)).toMatchObject({ objective: false, optionalEncounter: true });

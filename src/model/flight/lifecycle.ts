@@ -1,5 +1,6 @@
 import { ECONOMY } from "../../data/economy.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
+import { lampProtects } from "../andromeda/lamps/index.ts";
 import type { EconomyState, FlightState } from "../types.ts";
 import { noLevels, shipTuning } from "../upgrades.ts";
 import { markVisited } from "../visited.ts";
@@ -86,6 +87,10 @@ export function startAwaitedGrace(content: GameContent, move: Vec, flight: Fligh
     beginArrivalGrace(content, flight);
   }
 }
+
+/** Whether nothing can target or hurt Ada now (gameplay/rules.md "Protection"). */
+export const adaProtected = (flight: FlightState): boolean =>
+  arrivalGraceActive(flight) || lampProtects(flight);
 
 /**
  * Whether Ada's arrival grace still runs. It counts flight time, so pauses do not use it up, and

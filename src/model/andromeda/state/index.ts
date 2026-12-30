@@ -1,6 +1,10 @@
 import { hasFiniteFields, isRecord } from "@andornaut/game-kit/runtime/json";
 
-import { ANDROMEDA_LOST_SHIPS } from "../../../data/andromeda.ts";
+import {
+  ANDROMEDA_LAMPS,
+  ANDROMEDA_LOST_SHIPS,
+  type AndromedaLostShip,
+} from "../../../data/andromeda.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
 import { namesSavedStation, settlementById } from "../../stations/index.ts";
@@ -42,6 +46,28 @@ export interface AndromedaProgress {
   courierAmbush?: CourierAmbushAttempt;
   /** Absent from a save in which Pip owned up without the lost ships. */
   lostShipsHelped?: number;
+  /**
+   * The lit lamps of each lost ship's lane, from its talk on. A ship helped in an earlier save has
+   * none, and no lane.
+   */
+  lampsLit?: Partial<Record<AndromedaLostShip, number>>;
+}
+
+/** Only a ship home or due has a lane, and a lane holds at most its greatest count. */
+function validLampsLit(helped: unknown, value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(([ship, lit]) => {
+      const order = ANDROMEDA_LOST_SHIPS.findIndex((id) => id === ship);
+      return (
+        order >= 0 &&
+        order <= Number(helped ?? -1) &&
+        Number.isInteger(lit) &&
+        Number(lit) >= 0 &&
+        Number(lit) <= ANDROMEDA_LAMPS.count[1]
+      );
+    })
+  );
 }
 
 /** Only real seeded destination ids enter saved story targets. */
@@ -59,12 +85,14 @@ export function validAndromedaProgress(
         key === "station" ||
         key === "settlement" ||
         key === "courierAmbush" ||
+        key === "lampsLit" ||
         key === "lostShipsHelped",
     ) &&
     (state.lostShipsHelped === undefined ||
       (Number.isInteger(state.lostShipsHelped) &&
         Number(state.lostShipsHelped) >= 0 &&
         Number(state.lostShipsHelped) <= ANDROMEDA_LOST_SHIPS.length)) &&
+    (state.lampsLit === undefined || validLampsLit(state.lostShipsHelped, state.lampsLit)) &&
     (state.courierAmbush === undefined ||
       (validCourierAmbushAttempt(state.courierAmbush) &&
         state.courierAmbush.station === state.station &&

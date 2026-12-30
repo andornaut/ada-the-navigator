@@ -60,7 +60,7 @@ import {
 } from "./huntingPacks.ts";
 import { ageFlashes, clearBeamFlashes } from "./impactFeedback.ts";
 import {
-  arrivalGraceActive as adaProtected,
+  adaProtected,
   beginArrivalGrace,
   createUnpopulatedFlight,
   type Loadout,
@@ -210,6 +210,7 @@ export {
   type Loadout,
 } from "./lifecycle.ts";
 export { carryPickup } from "./pickups.ts";
+export { clearLayoutObjects, clearOf } from "./placement.ts";
 export { drawRandomPlace, randomPlaceOpen, randomPlaceSpaced } from "./randomPlaces.ts";
 export { releaseDiskSite, reserveDiskSite } from "./reservedDisk.ts";
 export { activeRingEmissions, type RingEmission } from "./ringEmissions.ts";
@@ -681,8 +682,9 @@ export function placeHuntingPack(
   centre: Vec,
   count: number,
   flight: FlightState,
+  kind?: { archetype: "fighter" | "swarm"; spread: number },
 ): void {
-  placeFlightHuntingPack(huntingPackContext, content, packId, centre, count, flight);
+  placeFlightHuntingPack(huntingPackContext, content, packId, centre, count, flight, kind);
 }
 
 export function ensureHuntingPacks(content: GameContent, flight: FlightState): void {

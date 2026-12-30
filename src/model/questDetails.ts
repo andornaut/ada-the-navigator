@@ -131,6 +131,8 @@ function sentenceName(name: string): string {
 const REGULARS_OBJECTIVE = 4;
 /** Its "Beat the Outrigger Carrier" objective. */
 const CARRIER_OBJECTIVE = 3;
+/** Andromeda's step while a lost ship follows its lamps. */
+const LAMPS_OBJECTIVE = 5;
 /** The Outposts' "Beat Hammer" objective. */
 const HAMMER_OBJECTIVE = 3;
 
@@ -240,6 +242,8 @@ export function questDetails(
           source: visible(exchange.source),
         };
       }
+    } else if (context.galaxy === 5 && snapshot.objectiveIndex === LAMPS_OBJECTIVE) {
+      storyDetails = { description: context.label("questLampsDetail") };
     } else if (context.galaxy === 2 && snapshot.objectiveIndex === CARRIER_OBJECTIVE) {
       storyDetails = { description: context.label("questCarrierDetail") };
     } else if (context.galaxy === 2 && snapshot.objectiveIndex === REGULARS_OBJECTIVE) {

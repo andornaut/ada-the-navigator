@@ -146,6 +146,7 @@ export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
     | "silhouettes"
     | "spaceBackground"
     | "strandedCraft"
+    | "lampLight"
     | "streakSpec"
     | "textures"
     | "time"

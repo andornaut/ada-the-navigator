@@ -150,6 +150,7 @@ export const LABELS = {
   jumpHome: "Astra jumped you back to Earth to recharge. Your story progress is saved.",
   jumpHomeOreLost:
     'Astra: "We\'re safe, and that matters most. We lost all the ore we were carrying."',
+  lamp: "Lamp",
   landmark1Beacon1: "Daisy Beacon",
   landmark1Beacon2: "Bee Light",
   landmark1Beacon3: "Sunrise Buoy",
@@ -271,6 +272,7 @@ export const LABELS = {
   landmark6Wreck3: "Cold Freighter",
   landmark6Wreck4: "Old Patrol Ship",
   level: "Level {level} of {max}",
+  light: "Light",
   map: "Map",
   mapCenterOnAda: "Center on Ada",
   mapDistance: "{distance} km",
@@ -391,6 +393,7 @@ export const LABELS = {
   questHomeDetail: "Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.",
   questHomeUnlockDetail:
     "Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.",
+  questLampsDetail: "Fly to each dark lamp and light it. The lost ship follows the lamps home.",
   questLocate: "Show on map",
   questNamed: "Quest: {label}",
   questNextAction: "Next action",

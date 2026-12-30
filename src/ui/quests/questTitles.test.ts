@@ -154,6 +154,7 @@ const DESCRIPTIONS = [
   "questHammerDetail",
   "questHomeDetail",
   "questHomeUnlockDetail",
+  "questLampsDetail",
   "questRegularsDetail",
   "questSparePartsDetail",
   "questToolkitDetail",

@@ -42,6 +42,7 @@ const ENCAPSULATED_AREAS = [
   "src/model/ai/",
   "src/model/andromeda/courierAmbush/",
   "src/model/andromeda/guideBeacons/",
+  "src/model/andromeda/lamps/",
   "src/model/andromeda/lane/",
   "src/model/andromeda/places/",
   "src/model/andromeda/relay/",

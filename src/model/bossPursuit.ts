@@ -60,6 +60,21 @@ const gaps = new WeakMap<SpaceObject, number>();
 export const bossMeterShows = (boss: SpaceObject): boolean =>
   bossFights(boss) && (gaps.get(boss) ?? 0) < BOSS_GAP_SECONDS;
 
+/** Whether the hull meter of the galaxy's boss shows now. */
+export function bossMeterVisible({
+  galaxy,
+  objects,
+}: Pick<FlightState, "galaxy" | "objects">): boolean {
+  const boss = objects.find(({ id }) => id === BOSSES[galaxy]);
+  return Boolean(
+    boss?.enemy &&
+    boss.hp > 0 &&
+    !boss.enemy.disabled &&
+    !boss.enemy.surrendered &&
+    bossMeterShows(boss),
+  );
+}
+
 /**
  * Times how long the galaxy's boss has fought out of Ada's sight. At `BOSS_GAP_SECONDS` its meter
  * hides, and only an enemy ship on screen brings it back.

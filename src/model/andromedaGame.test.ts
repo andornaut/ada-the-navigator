@@ -13,7 +13,7 @@ import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { besideLostShip, helpLostShips } from "../testing/andromedaStory.fixture.ts";
+import { besideLostShip, helpLostShips, lightLane } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -157,7 +157,7 @@ function repairBeacon(initial: GameModel): GameModel {
   });
   expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
     target: settlement,
-    text: CONTENT.chapters[5]!.objectives[5],
+    text: CONTENT.chapters[5]!.objectives[6],
   });
   model.interact();
   expect(model.state.progress[5]).toMatchObject({ questItem: null, stage: 4 });
@@ -166,7 +166,7 @@ function repairBeacon(initial: GameModel): GameModel {
   const saved = model.save();
   expect(restoreSave(saved)).not.toBeNull();
   model = relaunch(CONTENT, saved);
-  expect(model.state.progress[5].andromeda).toEqual({
+  expect(model.state.progress[5].andromeda).toMatchObject({
     lostShipsHelped: 2,
     settlement,
     station,
@@ -207,6 +207,7 @@ function meetBroadWing(model: GameModel): GameModel {
   besideLostShip(model, "firstLostShip");
   model.interact();
   continuePanel(model, "andromeda:firstLostShip");
+  lightLane(model);
   return model;
 }
 

@@ -700,13 +700,17 @@ export class ConversationDirector {
   }
 
   /** Event feedback is transient and deduplicated while its exact authored line is pending. */
-  chapterCue(line: ConversationLine, relevant?: () => boolean): void {
+  chapterCue(
+    lines: ConversationLine | readonly ConversationLine[],
+    relevant?: () => boolean,
+  ): void {
     const galaxy = this.galaxy;
     if (galaxy === null) {
       return;
     }
-    const id = `chapter:cue:${galaxy}:${line.speaker}:${line.text}`;
-    this.eventCue([line], id, false, "always", relevant ? { relevant } : undefined);
+    const spoken = "speaker" in lines ? [lines] : lines;
+    const id = `chapter:cue:${galaxy}:${spoken[0]!.speaker}:${spoken[0]!.text}`;
+    this.eventCue(spoken, id, false, "always", relevant ? { relevant } : undefined);
   }
 
   /** A stable authored event retries until exposed, then uses the existing saved seen list. */

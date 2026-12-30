@@ -19,9 +19,10 @@ import {
   guideBeaconSlotAt,
   spareGuideBeacon,
 } from "../model/andromeda/guideBeacons/index.ts";
+import { laneLamps } from "../model/andromeda/index.ts";
 import { type FlightState, pointOnCurrent } from "../model/index.ts";
 import { type NeedleCourse, needleCourses } from "../model/needle/index.ts";
-import { flightWorldContext } from "../model/world/index.ts";
+import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import { keylineSprite } from "./sceneHud.ts";
 import { needleCourseOffset } from "./sceneNeedle.ts";
 import type { ObjectsContext } from "./sceneObjects.ts";
@@ -66,6 +67,7 @@ export function createGuideLights() {
   let assets: readonly Asset[] | undefined;
   let worldArt: ReturnType<typeof readProjectArt<Asset>>;
   let lit: readonly [Asset, Asset] | undefined;
+  let lane: { readonly dark: Asset; readonly lit: Asset } | undefined;
   let local: ReturnType<typeof guideBeaconCell> | undefined;
   let spareFor: { beacon: Vec; point: Vec | undefined } | undefined;
   let practice: NeedleCourse | undefined;
@@ -84,6 +86,9 @@ export function createGuideLights() {
       const a = assets.find(({ id }) => id === "beacon-guide-lit-a");
       const b = assets.find(({ id }) => id === "beacon-guide-lit-b");
       lit = a && b ? [a, b] : undefined;
+      const laneDark = assets.find(({ id }) => id === "beacon-lane-dark");
+      const laneLit = assets.find(({ id }) => id === "beacon-lane-lit");
+      lane = laneDark && laneLit ? { dark: laneDark, lit: laneLit } : undefined;
     }
     const drawn: string[] = [];
     const draw = (
@@ -231,6 +236,16 @@ export function createGuideLights() {
           const point = scene.project(slot.point);
           if (visible(frame, point)) {
             draw(`guide:${slot.id}`, "guideBeacon", frame, point, 1);
+          }
+        }
+      }
+      if (lane) {
+        const world = flightWorldContext(flight);
+        for (const lamp of laneLamps(flight)) {
+          const frame = lamp.lit ? lane.lit : lane.dark;
+          const point = scene.project(worldPoint(world, flight.player, lamp));
+          if (visible(frame, point)) {
+            draw(lamp.id, "guideBeacon", frame, point, 1);
           }
         }
       }

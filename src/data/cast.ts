@@ -104,6 +104,7 @@ export const SPEAKER_CAST: Readonly<Partial<Record<Speaker, CastKey>>> = {
   dollop: "dollop",
   elderLoom: "loom",
   grower: "clover",
+  lostPilot: "settler-greeter",
   marlo: "marlo",
   miner: "mica",
   pip: "pip",

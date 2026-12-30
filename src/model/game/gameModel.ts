@@ -12,6 +12,7 @@ import {
   ANDROMEDA_PIP_USE_LINES,
   ANDROMEDA_PLACES,
   ANDROMEDA_REPAIR_LABEL,
+  LAMP_LIT_CUE,
 } from "../../data/andromeda.ts";
 import { BOSS_ESCORTS } from "../../data/bossEscorts.ts";
 import {
@@ -134,13 +135,19 @@ import {
   chooseAndromeda,
   clearCourierPatrol,
   courierRendezvous,
+  lampInReach,
+  lampLaneShip,
+  lampPrompt,
+  type LaneLamp,
+  lightNextLamp,
   lostShipDue,
   lostShipHeld,
+  nextLamp,
   positionCourier,
   resolveAndromedaRedact,
   stepCourierRun,
   takeAndromedaCourierWarning,
-  takeAndromedaSearchLine,
+  takeAndromedaSearchLines,
 } from "../andromeda/index.ts";
 import { beatsBoss, bossBattle, bossPursuit } from "../bossPursuit.ts";
 import { bountyDestroyed } from "../bounty.ts";
@@ -675,6 +682,7 @@ type ContextOffer =
       readonly kind: "scan";
       readonly scan: ScanTarget;
     }
+  | { readonly action: "light"; readonly id: string; readonly kind: "lamp" }
   | { readonly action: UseAction; readonly id: string; readonly kind: "place" }
   | {
       readonly action: "tow";
@@ -899,6 +907,8 @@ export class GameModel {
   private storyLeadChecked: { readonly explored: string; readonly places: number } | null = null;
   private storyLeadDue = false;
   /** The play view of the last step. */
+  /** The last lamp Astra pointed out, and the flight she did it in. */
+  private promptedLamp: { readonly flight: FlightState; readonly id: string } | undefined;
   private playView: { readonly height: number; readonly width: number } = SCREEN;
   private pickupFeedback: PickupFeedback[] = [];
   /** The game notice: its text, clock, rank and spoken form (notices.ts). */
@@ -2051,7 +2061,7 @@ export class GameModel {
         ? [
             objective,
             questItemDestination(f.galaxy, progress),
-            ...(f.galaxy === 5 ? [lostShipDue(progress)] : []),
+            ...(f.galaxy === 5 && !lampLaneShip(progress) ? [lostShipDue(progress)] : []),
           ]
         : [];
     const job = this.held?.type === "search" ? undefined : this.jobMapTarget(f)?.id;
@@ -2087,6 +2097,17 @@ export class GameModel {
   private revealedPlace(f: FlightState, id: string): RevealedMapPlace | null {
     if (id === "holodisk" || stationForMapDestination(f.galaxy, id) !== null) {
       return null;
+    }
+    const lamp = nextLamp(f);
+    if (lamp?.id === id) {
+      return {
+        id,
+        kind: "destination",
+        label: this.label("lamp"),
+        symbol: "destination",
+        x: lamp.x,
+        y: lamp.y,
+      };
     }
     const resolved = this.targetObject(f, id);
     const object = resolved.state === "present" ? resolved.object : undefined;
@@ -3345,6 +3366,10 @@ export class GameModel {
   }
 
   private availableOffer(id: string | undefined): ContextOffer {
+    const lamp = this.lampOffered();
+    if (lamp) {
+      return { action: "light", id: lamp.id, kind: "lamp" };
+    }
     if (
       this.state.mode === "space" &&
       this.suspendedInRange() &&
@@ -3373,6 +3398,43 @@ export class GameModel {
     return lead
       ? { action: "tow", id: lead.id.slice("lead:".length), kind: "rescueLead", lead }
       : NO_OFFER;
+  }
+
+  /** The dark lamp Use lights here, ahead of anything else it offers. */
+  private lampOffered(): LaneLamp | undefined {
+    const f = this.state.flight;
+    return f && this.screen === "space" && !this.state.dialogue && !this.state.docked
+      ? lampInReach(this.content, f)
+      : undefined;
+  }
+
+  private lightLamp(): void {
+    const context = this.chapterContext();
+    if (!context) {
+      return;
+    }
+    lightNextLamp(context);
+    this.applyChapterResult({});
+    this.talk.authoredCue(LAMP_LIT_CUE.id, LAMP_LIT_CUE.line);
+  }
+
+  /** Astra points out the next dark lamp once, as it comes on screen. */
+  private promptLamp(f: FlightState): void {
+    const lamp = nextLamp(f);
+    if (
+      !lamp ||
+      (this.promptedLamp?.flight === f && this.promptedLamp.id === lamp.id) ||
+      !onScreen(this.playView, f.player, {
+        ...worldPoint(flightWorldContext(f), f.player, lamp),
+        radius: 0,
+      })
+    ) {
+      return;
+    }
+    this.promptedLamp = { flight: f, id: lamp.id };
+    this.talk.authoredCue(`andromeda:${lamp.id}`, lampPrompt(f, lamp), {
+      relevant: () => this.state.flight === f && nextLamp(f)?.id === lamp.id,
+    });
   }
 
   /** The untaken posted rescue whose stranded craft Ada can take on here (quests.md "Posted leads"). */
@@ -6105,10 +6167,11 @@ export class GameModel {
         });
       }
       if (f.galaxy === 5) {
-        const line = takeAndromedaSearchLine(f);
-        if (line) {
-          this.talk.chapterCue(line);
+        const lines = takeAndromedaSearchLines(f);
+        if (lines) {
+          this.talk.chapterCue(lines);
         }
+        this.promptLamp(f);
         const warning = takeAndromedaCourierWarning(f);
         if (warning) {
           const stage = this.current.stage;
@@ -6858,6 +6921,9 @@ export class GameModel {
         } else {
           this.useJob(offer.id);
         }
+        return;
+      case "lamp":
+        this.lightLamp();
         return;
       case "rescueDelivery":
         this.deliverRescue(this.state.flight, offer.recipient);
@@ -7845,7 +7911,8 @@ export class GameModel {
       return undefined;
     }
     const target = tracked.id;
-    if (this.protectedUsePlace(flight, target)) {
+    // Astra points out each lamp herself.
+    if (this.protectedUsePlace(flight, target) || nextLamp(flight)?.id === target) {
       return undefined;
     }
     const task = `story:${flight.galaxy}`;

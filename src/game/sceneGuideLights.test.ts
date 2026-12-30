@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readGalaxyStationArt, readWhirlpoolProjects } from "../art/index.ts";
+import { ANDROMEDA_LOST_SHIPS } from "../data/andromeda.ts";
 import { ECONOMY } from "../data/economy.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { guideBeaconSlots } from "../model/andromeda/guideBeacons/index.ts";
+import { type LaneLamp, laneLamps } from "../model/andromeda/index.ts";
 import { settlementsNear } from "../model/andromeda/places/index.ts";
 import { needleCourses } from "../model/needle/index.ts";
 import type { FlightState, GalaxyProgress } from "../model/types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../model/world/index.ts";
+import { besideLostShip, besideNextLamp, searching } from "../testing/andromedaStory.fixture.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 import { andromedaSettlementVariant } from "./sceneAndromeda.ts";
 import { channelLampPlaces, createGuideLights } from "./sceneGuideLights.ts";
@@ -273,4 +276,22 @@ describe("project guide lights", () => {
       expect(calls.sprite.mock.results[index]!.value.setPosition).toHaveBeenCalledWith(360, 180);
     },
   );
+});
+
+it("draws each lamp of a lane dark until it is lit", () => {
+  const model = searching();
+  besideLostShip(model, ANDROMEDA_LOST_SHIPS[0]);
+  model.interact();
+  model.choose("continue");
+  besideNextLamp(model);
+  const flight = model.state.flight!;
+  const f = fixture(5, flight.player);
+  const scene = f.scene as unknown as Parameters<ReturnType<typeof createGuideLights>>[0];
+  const draw = createGuideLights();
+  const [{ id }] = laneLamps(flight) as [LaneLamp];
+  expect(draw(scene, flight)).toContain(id);
+  expect(calls.sprite).toHaveBeenLastCalledWith(scene, id, "beacon-lane-dark");
+  model.interact();
+  draw(scene, flight);
+  expect(calls.sprite).toHaveBeenLastCalledWith(scene, id, "beacon-lane-lit");
 });

@@ -48,6 +48,7 @@ export interface GalaxyLinks {
   /** Needle's edge-on band (band.json), a fixed backdrop layer like a haze. */
   readonly needleBand?: string;
   /** The dust round Cartwheel's ore fields (ore-dust.json; art/cartwheel-props.md "Ore dust"). */
+  readonly lampLight?: string;
   readonly oreDust?: string;
   readonly oreField?: string;
   /** The seed drift that leads to the growers (seed-drift.json), read with readSeedDrift. */
@@ -79,6 +80,7 @@ const LINKS: readonly (keyof GalaxyLinks)[] = [
   "backdrop",
   "backdropHaze",
   "cartwheelDebris",
+  "lampLight",
   "needleBand",
   "oreDust",
   "oreField",

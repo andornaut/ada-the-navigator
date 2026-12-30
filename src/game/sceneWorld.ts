@@ -42,10 +42,11 @@ import {
 } from "../art/index.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import { type GalaxyLandmarkKind, JOB_TUNING } from "../data/jobs.ts";
-import { SCREEN } from "../data/screen.ts";
+import { SCREEN, WIDEST_VIEW } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import { COLOURS } from "../data/uiColours.ts";
+import { laneLamps } from "../model/andromeda/index.ts";
 import {
   chartingDashesNear,
   drawnHeading,
@@ -56,7 +57,7 @@ import {
 } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
-import { drawAndromedaLaneCourier, drawDepartingLostShip } from "./sceneAndromeda.ts";
+import { drawAndromedaLaneCourier, drawFollowingLostShip } from "./sceneAndromeda.ts";
 import {
   drawCraftJets,
   drawPulse,
@@ -117,6 +118,7 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "hubArt"
     | "indicatorInk"
     | "ink"
+    | "lampLight"
     | "explorationWreckInk"
     | "jobArt"
     | "keyed"
@@ -170,7 +172,7 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
 export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
   if (flight.galaxy === 5) {
     drawAndromedaLaneCourier(scene, flight);
-    drawDepartingLostShip(scene, flight);
+    drawFollowingLostShip(scene, flight);
     return;
   }
   const hub =
@@ -279,6 +281,68 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
         }),
         true,
       );
+    }
+  }
+}
+
+/** Paints four corners round `at` as two triangles. */
+function fillQuad(ink: WorldContext["ink"], at: Vec, corners: readonly number[]): void {
+  const [ax, ay, bx, by, cx, cy, dx, dy] = corners as readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  ink.fillTriangle(at.x + ax, at.y + ay, at.x + bx, at.y + by, at.x + cx, at.y + cy);
+  ink.fillTriangle(at.x + ax, at.y + ay, at.x + cx, at.y + cy, at.x + dx, at.y + dy);
+}
+
+/** Screen px past the play view, on each axis, within which a mark can still show. */
+const LAMP_MARK_REACH = {
+  x: (WIDEST_VIEW.width - SCREEN.width) / 2 + 30,
+  y: (WIDEST_VIEW.height - SCREEN.height) / 2 + 30,
+};
+
+/**
+ * The marks on the ground round each lit lamp of Andromeda's lanes (art/andromeda.md "Edge of the
+ * light"), below every play object.
+ */
+export function drawLampLights(
+  scene: Pick<WorldContext, "ink" | "lampLight" | "project">,
+  flight: FlightState,
+): void {
+  const light = scene.lampLight;
+  if (!light) {
+    return;
+  }
+  const world = flightWorldContext(flight);
+  for (const lamp of laneLamps(flight)) {
+    if (!lamp.lit) {
+      continue;
+    }
+    const at = scene.project(worldPoint(world, flight.player, lamp));
+    // The ring reaches at most a view and a half from its lamp.
+    if (Math.abs(at.x) > 2 * SCREEN.width || Math.abs(at.y) > 2 * SCREEN.height) {
+      continue;
+    }
+    for (const part of ["rim", "fill"] as const) {
+      scene.ink.fillStyle(hexColour(light[part]));
+      for (const mark of light.marks) {
+        const x = at.x + mark.rim[0]!;
+        const y = at.y + mark.rim[1]!;
+        if (
+          x > -LAMP_MARK_REACH.x &&
+          y > -LAMP_MARK_REACH.y &&
+          x < SCREEN.width + LAMP_MARK_REACH.x &&
+          y < SCREEN.height + LAMP_MARK_REACH.y
+        ) {
+          fillQuad(scene.ink, at, mark[part]);
+        }
+      }
     }
   }
 }

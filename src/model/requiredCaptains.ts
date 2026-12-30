@@ -68,13 +68,16 @@ const STEPS: Readonly<Partial<Record<GalaxyNumber, CaptainStep>>> = {
     passed: ({ known }) => known.includes("holodisk"),
     ship: NEEDLE_CADENCE.ship,
   },
-  // From the second lost ship's call until its pilot flies home.
+  // From the second lost ship's call until its pilot's talk ends.
   5: {
     begun: ({ andromeda, stage }) => stage >= 4 && andromeda?.lostShipsHelped !== 0,
     boss: ({ redact }) => redact,
     id: ANDROMEDA_REDACT.id,
     passed: ({ andromeda, requiredSites, stage }) =>
-      stage > 4 || andromeda?.lostShipsHelped !== 1 || !requiredSites?.secondLostShip,
+      stage > 4 ||
+      andromeda?.lostShipsHelped !== 1 ||
+      andromeda.lampsLit?.secondLostShip !== undefined ||
+      !requiredSites?.secondLostShip,
     ship: ANDROMEDA_REDACT.ship,
   },
 };

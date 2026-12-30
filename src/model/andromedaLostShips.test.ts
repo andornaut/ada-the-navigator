@@ -9,20 +9,14 @@ import {
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { STORY_SPACING } from "../data/storyPlaces.ts";
 import type { Vec } from "../data/types.ts";
-import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { besideLostShip } from "../testing/andromedaStory.fixture.ts";
+import { restoreSave } from "../saving/index.ts";
+import { besideLostShip, lightLane, searching } from "../testing/andromedaStory.fixture.ts";
 import { relaunch } from "../testing/launch.ts";
-import { departingLostShip } from "./andromeda/index.ts";
-import { nearestSettlement, worldNearestSettlerStation } from "./andromeda/places/index.ts";
-import {
-  andromedaObjective,
-  andromedaObjectiveIndex,
-  chooseAndromeda,
-  useAndromeda,
-} from "./andromeda/runtime.ts";
+import { followingLostShip } from "./andromeda/index.ts";
+import { nearestSettlement } from "./andromeda/places/index.ts";
+import { andromedaObjective, andromedaObjectiveIndex, useAndromeda } from "./andromeda/runtime.ts";
 import { validAndromedaProgress } from "./andromeda/state/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
@@ -35,23 +29,6 @@ import { flightStationContext, settlementById, worldStationById } from "./statio
 const [first, second] = ANDROMEDA_LOST_SHIPS;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
-
-/** Pip has just owned up at the settlers' station nearest the flight start. */
-function searching(seed = 11): GameModel {
-  const model = new GameModel(CONTENT, () => seed, SAVE_RESTORE);
-  Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [...GALAXY_NUMBERS] });
-  for (const progress of Object.values(model.state.progress)) {
-    progress.opened = true;
-  }
-  model.startGalaxy(5);
-  const flight = model.state.flight!;
-  const progress = model.state.progress[5];
-  const station = worldNearestSettlerStation(flightStationContext(flight), ECONOMY, flight.player);
-  Object.assign(progress, { andromeda: { station: station.id }, introduced: true, stage: 3 });
-  const context = { content: CONTENT, flight, progress };
-  chooseAndromeda(context, useAndromeda(context, station.id)!.dialogue!, "continue");
-  return model;
-}
 
 const progressOf = (model: GameModel) => model.state.progress[5];
 const stationOf = (model: GameModel) =>
@@ -107,7 +84,7 @@ describe("Andromeda's lost ships", () => {
     expect(objectives[andromedaObjectiveIndex(progress)]).toBe("Help the two lost ships get home");
     expect(useAndromeda(context(), settlement!)).toBeUndefined();
     model.step(0.001, idle);
-    expect(model.conversation).toMatchObject(ANDROMEDA_SEARCH_LINES.ownsUp);
+    expect(model.conversation).toMatchObject(ANDROMEDA_SEARCH_LINES.ownsUp[0]);
 
     // The guard keeps Talk closed.
     const ship = placed(model, first)!;
@@ -123,9 +100,13 @@ describe("Andromeda's lost ships", () => {
       title: "Lost pilot",
     });
     model.choose("continue");
+    // It waits in place until the first lamp lights, with nothing more to say.
+    expect(placed(model, first)).toMatchObject(sites![first]!);
+    expect(progress.andromeda).toMatchObject({ lampsLit: { [first]: 0 }, lostShipsHelped: 0 });
+    lightLane(model);
     expect(placed(model, first)).toBeUndefined();
     expect(progress.known).not.toContain(first);
-    expect(departingLostShip(CONTENT, model.state.flight!)).toMatchObject(sites![first]!);
+    expect(followingLostShip(model.state.flight!)).toBeDefined();
     expect(andromedaObjective(context())).toBe(ANDROMEDA_REDACT.id);
     const pip = placed(model, ANDROMEDA_PLACES.pip)!;
     expect(apart(pip, stationOf(model))).toBeLessThan(500);
@@ -142,6 +123,10 @@ describe("Andromeda's lost ships", () => {
     besideLostShip(model, second);
     model.interact();
     model.choose("continue");
+    lightLane(model);
+    // Pip leaves the station only out of Ada's sight.
+    model = relaunch(CONTENT, model.save());
+    model.startGalaxy(5);
     expect(progressOf(model).andromeda).toMatchObject({ lostShipsHelped: 2 });
     expect(andromedaObjective(context())).toBe(settlement);
     expect(objectives[andromedaObjectiveIndex(progressOf(model))]).toBe(
@@ -159,6 +144,7 @@ describe("Andromeda's lost ships", () => {
     besideLostShip(model, first);
     model.interact();
     model.choose("continue");
+    lightLane(model);
     // @ts-expect-error Private: the shield-failure jump.
     model.jumpHome();
     model.startGalaxy(5);
@@ -201,9 +187,9 @@ describe("Andromeda's lost ships", () => {
     Object.assign(player, beside);
     listen();
     expect(progressOf(model).known).toContain(first);
-    expect(heard).toContain(ANDROMEDA_SEARCH_LINES.ownsUp.text);
+    expect(heard).toContain(ANDROMEDA_SEARCH_LINES.ownsUp[0].text);
     expect([...heard].filter((text) => text && /\bmap/i.test(text))).toEqual([
-      ANDROMEDA_SEARCH_LINES.ownsUp.text,
+      ANDROMEDA_SEARCH_LINES.ownsUp[0].text,
     ]);
   });
 
@@ -228,7 +214,7 @@ describe("Andromeda's lost ships", () => {
     const context = { content: CONTENT, flight, progress };
     expect(validAndromedaProgress({}, progress.andromeda)).toBe(true);
     expect(andromedaObjective(context)).toBe(progress.andromeda!.settlement);
-    expect(andromedaObjectiveIndex(progress)).toBe(5);
+    expect(andromedaObjectiveIndex(progress)).toBe(6);
     expect(validAndromedaProgress({}, { ...progress.andromeda, lostShipsHelped: 3 })).toBe(false);
   });
 });

@@ -23,6 +23,7 @@ export type Speaker =
   | "astra"
   | "archie"
   | "grower"
+  | "lostPilot"
   | "marlo"
   | "miner"
   | "penny"
@@ -160,6 +161,7 @@ export const SPEAKERS: Readonly<
   elderLoom: { name: "Elder Loom", side: "right" },
   // The community projects' thank-you speakers (gameplay/economy.md "Donations").
   grower: { name: "Grower", side: "right" },
+  lostPilot: { name: "Lost pilot", side: "right" },
   marlo: { name: "Marlo", side: "right" },
   miner: { name: "Miner", side: "right" },
   penny: { name: "Penny", side: "right" },

@@ -17,16 +17,17 @@ import {
   ANDROMEDA_LANE_COURIER,
   ANDROMEDA_LOST_SHIPS,
   ANDROMEDA_PLACES,
-  DEPARTING_LOST_SHIP,
+  FOLLOWING_LOST_SHIP,
 } from "../data/andromeda.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
-import { departingLostShip } from "../model/andromeda/index.ts";
+import { followingLostShip } from "../model/andromeda/index.ts";
 import { andromedaLaneCourier } from "../model/andromeda/lane/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
+import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import { keylineSprite } from "./sceneHud.ts";
 import { drawOutpost, type ObjectsContext, placeStationFrame } from "./sceneObjects.ts";
 import { type Asset, PASSING_SHIP_DEPTH } from "./sceneShared.ts";
@@ -92,15 +93,15 @@ function drawLostShip(
   return true;
 }
 
-/** A helped lost ship flies home as scenery. */
-export function drawDepartingLostShip(scene: WorldContext, flight: FlightState): void {
-  const ship = departingLostShip(CONTENT, flight);
+/** A lost ship follows its lamps home as scenery. */
+export function drawFollowingLostShip(scene: WorldContext, flight: FlightState): void {
+  const ship = followingLostShip(flight);
   if (ship) {
     drawLostShip(
       scene,
-      DEPARTING_LOST_SHIP,
-      ship,
-      headingIndex(ENEMY_HEADINGS, ship.heading),
+      FOLLOWING_LOST_SHIP,
+      worldPoint(flightWorldContext(flight), flight.player, ship),
+      headingIndex(ENEMY_HEADINGS, ship.facing),
       null,
     );
   }

@@ -54,6 +54,7 @@ import {
   readHubArt,
   readHullScrap,
   readJobArt,
+  readLampLight,
   readMarloArt,
   readQuantumJump,
   readSeedDrift,
@@ -361,6 +362,7 @@ type AssetsContext = Pick<
   | "shell"
   | "shipAssets"
   | "strandedCraft"
+  | "lampLight"
   | "streakSpec"
   | "textures"
   | "towLine"
@@ -941,6 +943,7 @@ function* galaxyPieces(
     for (const [key, path] of [
       [galaxyTowKey(galaxy), manifest.tow],
       ["cartwheel-debris", manifest.links.cartwheelDebris],
+      ["lamp-light", manifest.links.lampLight],
       ["ore-dust", manifest.links.oreDust],
       ["seed-drift", manifest.links.seedDrift],
       ["smoke", manifest.links.smoke],
@@ -1227,6 +1230,7 @@ export function readGalaxyArt(scene: AssetsContext): void {
   scene.towLine = readTowLine(scene.cache.json.get("tow"));
   readSceneryArt(scene);
   readStoryArt(scene);
+  scene.lampLight = readLampLight(scene.cache.json.get("lamp-light"));
   scene.streakSpec = readStreakSpec(scene.cache.json.get("whirlpool-currents"));
   scene.whirlpoolProjects = readWhirlpoolProjects(
     scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id)),
