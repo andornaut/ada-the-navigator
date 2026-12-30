@@ -1561,7 +1561,8 @@ function manoeuvreCourse(
   const band = (range.max - range.min) / 4;
   switch (state.manoeuvre?.kind) {
     case "backOff":
-      return holdRange({ max: range.max, min: range.max - band }, aim, gap, side);
+      // Its momentum carries it a little past what it holds.
+      return holdRange({ max: range.max - band / 4, min: range.max - band * 1.25 }, aim, gap, side);
     case "face":
       return holdRange({ max: range.min + band, min: range.min }, aim, gap, side);
     case "cutAcross": {
@@ -1830,7 +1831,7 @@ export function stepEnemy(
         dt: context.dt,
         id: state.id,
         maxSpeed: definition.physics.maxSpeed,
-        onScreen: !hullOffScreen(context, state),
+        onScreen: tracking && !hullOffScreen(context, state),
         playerVelocity: context.playerVelocity,
         position: state.position,
         query: context.navigationQuery,

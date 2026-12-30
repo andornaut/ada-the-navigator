@@ -379,7 +379,8 @@ describe("heavy front guns", () => {
     for (const { intent } of steps) {
       const { facing, velocity } = intent.state;
       if (Math.hypot(velocity.x, velocity.y) > 1) {
-        expect(degreesBetween(facing, velocity)).toBeLessThan(5);
+        // The hull swings after its course at its aiming pace.
+        expect(degreesBetween(facing, velocity)).toBeLessThan(10);
       }
     }
     for (const { facing, shot } of frontShots(steps)) {

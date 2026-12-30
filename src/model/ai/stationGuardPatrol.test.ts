@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 import { ECONOMY } from "../../data/economy.ts";
 import { enemyCatalog } from "../../data/enemyCatalog.ts";
-import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
+import { ENEMY_AVOIDANCE, SIEGE_PATROL_SHARE } from "../../data/enemyNavigation.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
@@ -47,7 +47,7 @@ it.each([undefined, GALAXY_SIDE])(
       };
       const speed =
         definition.physics.maxSpeed *
-        (definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1) *
+        (definition.behaviour.kind === "siege" ? SIEGE_PATROL_SHARE : 1) *
         definition.navigation!.patrolShare;
       let closest = Infinity;
       for (let step = 0; step < 3600; step++) {

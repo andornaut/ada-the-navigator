@@ -153,20 +153,37 @@ function round(aim: Point, distance: number, radius: number, side: number): Poin
 }
 
 /**
- * The mine line's course: for the point ahead of Ada that her course reaches, no nearer to her
- * than the preferred minimum all the way.
+ * The mine line's course at `speed`: across Ada's course, ahead of her, as near to her as keeps
+ * the preferred minimum from her while both fly on.
  */
-function minesCourse({ aim, distance, playerVelocity, range }: BossMoveInput, side: number): Point {
-  const travel = magnitude(playerVelocity);
-  const ahead = travel > 1 ? unit(playerVelocity) : { x: -aim.y * side, y: aim.x * side };
-  const lead = Math.max(range.min * 1.4, travel * 1.5);
-  const course = unit({
-    x: aim.x * distance + ahead.x * lead,
-    y: aim.y * distance + ahead.y * lead,
-  });
-  const least = Math.asin(clamp01((range.min * 1.2) / Math.max(1, distance)));
-  const turn = Math.atan2(across(aim, course), dot(aim, course));
-  return Math.abs(turn) >= least ? course : rotate((turn ? Math.sign(turn) : side) * least, aim);
+function minesCourse(
+  { aim, distance, playerVelocity, range }: BossMoveInput,
+  side: number,
+  speed: number,
+): Point {
+  const ahead = Math.sign(Math.round(across(aim, playerVelocity))) || side;
+  const seconds = BOSS_MOVES.mineLine.length / speed;
+  let course = aim;
+  for (let turn = 0; turn <= Math.PI / 2; turn += Math.PI / 36) {
+    course = rotate(ahead * turn, aim);
+    const closing = {
+      x: playerVelocity.x - course.x * speed,
+      y: playerVelocity.y - course.y * speed,
+    };
+    const time = clamp(
+      0,
+      seconds,
+      (-distance * dot(aim, closing)) / Math.max(1, dot(closing, closing)),
+    );
+    const nearest = Math.hypot(
+      aim.x * distance + closing.x * time,
+      aim.y * distance + closing.y * time,
+    );
+    if (nearest >= range.min * 1.3) {
+      break;
+    }
+  }
+  return course;
 }
 
 /**
@@ -214,9 +231,9 @@ export function stepBossMove(
     const scaled = speed * engines * thrust;
     return { physics: physicsAt(scaled), request, speed: scaled };
   };
-  /** Almost still: the minimum speed, on its present course. */
-  const slow = (faces?: true): BossMoveFlight => {
-    const course = magnitude(velocity) ? unit(velocity) : { x: -aim.y, y: aim.x };
+  /** Almost still: the minimum speed, on its present course or toward `to`. */
+  const slow = (faces?: true, to?: Point): BossMoveFlight => {
+    const course = to ?? (magnitude(velocity) ? unit(velocity) : { x: -aim.y, y: aim.x });
     return {
       ...(faces ? { faces } : {}),
       physics: physicsAt(magnitude(velocity)),
@@ -294,8 +311,14 @@ export function stepBossMove(
     }
     case "warn": {
       if (move.left > 0) {
+        // A charge sets off along its nose.
         return {
-          flight: move.kind === "charge" || move.kind === "aimAndDash" ? slow(true) : null,
+          flight:
+            move.kind === "charge"
+              ? slow(true, aim)
+              : move.kind === "aimAndDash"
+                ? slow(true)
+                : null,
           move,
         };
       }
@@ -306,7 +329,7 @@ export function stepBossMove(
       move.side ??= across(aim, velocity) >= 0 ? 1 : -1;
       if (move.kind === "charge" || move.kind === "mineLine") {
         const { length, speed } = BOSS_MOVES[move.kind];
-        move.line = move.kind === "charge" ? aim : minesCourse(input, move.side);
+        move.line = move.kind === "charge" ? aim : minesCourse(input, move.side, speed * engines);
         move.run = length;
         if (query && !lineClear(query, speed * engines, length, move.line, input.position)) {
           return skip();

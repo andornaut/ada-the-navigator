@@ -75,8 +75,12 @@ function fly(
         motion,
       );
     } else {
-      // Between moves it matches Ada's course, so it keeps its place.
-      motion = { heading: null, velocity: { x: course.x, y: course.y + 0.1 } };
+      // Between moves it matches Ada's course and returns to 250 units from her.
+      const back = Math.max(-1, Math.min(1, (distance - 250) / 20)) * (60 / distance);
+      motion = {
+        heading: null,
+        velocity: { x: course.x + to.x * back, y: course.y + to.y * back + 0.1 },
+      };
     }
     position = {
       x: position.x + motion.velocity.x * dt,

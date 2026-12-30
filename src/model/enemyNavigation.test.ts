@@ -153,7 +153,7 @@ it.each(["fighter", "capital"] as const)(
     const definition = enemyCatalog[archetype];
     const combatSpeed =
       definition.physics.maxSpeed *
-      (definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1);
+      (definition.behaviour.kind === "siege" ? SIEGE_PATROL_SHARE : 1);
     const state = {
       ...spawn(archetype),
       facing: { x: 1, y: 0 },

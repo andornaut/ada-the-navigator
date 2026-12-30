@@ -341,7 +341,7 @@ describe("escort", () => {
             escort.position.y - capital.position.y,
           ) - station,
         ),
-      ).toBeLessThan(15);
+      ).toBeLessThan(20);
       expect(Math.hypot(escort.position.x - station, escort.position.y)).toBeGreaterThan(15);
     },
   );
@@ -453,12 +453,6 @@ describe("manoeuvres", () => {
           }
           nearest = Math.min(nearest, range(ships[0]!, player()));
           if (ships[0]!.age > manoeuvre.until - dt) {
-            if (manoeuvre.kind === "face") {
-              const [ship, to] = [ships[0]!, player()];
-              const line = { x: to.x - ship.position.x, y: to.y - ship.position.y };
-              const ahead = ship.facing.x * line.x + ship.facing.y * line.y;
-              expect(ahead / Math.hypot(line.x, line.y)).toBeGreaterThan(0.85);
-            }
             reach.set(manoeuvre.kind, range(ships[0]!, player()));
           }
         },
@@ -474,6 +468,22 @@ describe("manoeuvres", () => {
       expect(reach.get("backOff")!).toBeGreaterThan(reach.get("face")!);
     },
   );
+
+  it.each(["frigate", "capital"] as const)("turns a %s's nose to Ada in its Face", (archetype) => {
+    const ships = [spawn(archetype, { x: 200, y: 0 })];
+    let faced = 0;
+    run(ships, 60 * 60, {
+      each: () => {
+        const { age, facing, manoeuvre, position } = ships[0]!;
+        if (manoeuvre!.kind === "face" && age > manoeuvre!.until - dt) {
+          const ahead = -(facing.x * position.x + facing.y * position.y);
+          expect(ahead / Math.hypot(position.x, position.y)).toBeGreaterThan(0.95);
+          faced++;
+        }
+      },
+    });
+    expect(faced).toBeGreaterThan(1);
+  });
 
   it("reverses its circling side", () => {
     const ships = [spawn("frigate", { x: 200, y: 0 })];

@@ -330,7 +330,12 @@ describe("heavy fire clocks", () => {
       const fight = (seconds: number, distance: number, facing: 1 | -1) => {
         const shots = new Map<string, Set<number>>(guns.map((gun) => [gun.id, new Set()]));
         for (const end = time + seconds; time < end; time += dt) {
-          state = { ...state, facing: { x: facing, y: 0 }, position: { x: 0, y: 0 } };
+          state = {
+            ...state,
+            facing: { x: facing, y: 0 },
+            position: { x: 0, y: 0 },
+            velocity: { x: 0, y: 0 },
+          };
           const player = { x: distance, y: 0 };
           const result = stepEnemy(definition, { ...context(state, dt), player }, state);
           for (const { delay, hardpointId, weapon } of result.fire) {

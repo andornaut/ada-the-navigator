@@ -2210,7 +2210,7 @@ describe("small craft nose fire and large ship facing", () => {
     const definition = enemyCatalog.frigate;
     const start = spawn("frigate");
     const speed = definition.physics.maxSpeed;
-    const steps = fly(definition, 0.6, {
+    const steps = fly(definition, 2, {
       ...start,
       engaged: true,
       facing: { x: 1, y: 0 },
