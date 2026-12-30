@@ -71,7 +71,7 @@ const [
   { PROJECT_RELAYS, PROJECTS, galaxyProjects },
   { GALAXY_ID, ROUTE_POSITION },
   { ASTEROID_ART, readAsteroidCatalog },
-  { ORE_FIELD_ROLE, oreFieldInCell },
+  { ORE_FIELD_ROLE, oreFieldInCell, oreFieldOfRock, worldOreFieldsNear },
   { backdropFixture },
   { uiIconUrl },
   { flightEncounterSeed, flightWorldContext, periodicWorldGrid, worldCellAt, worldCellKey },
@@ -7922,6 +7922,31 @@ export function batchCaptures(ctx) {
     };
   }
 
+  // An ore field tracked in view, then with every rock destroyed (gameplay/rules.md "Ore field
+  // labels").
+  async function oreFieldLabels() {
+    const model = flightModel(2);
+    const { flight } = model.state;
+    const [field] = worldOreFieldsNear(flightWorldContext(flight), 2, 12000, flight.player);
+    const grid = periodicWorldGrid(flightWorldContext(flight), CONTENT.tuning.chunkSize);
+    flight.player = { x: field.x - 120, y: field.y + 120 };
+    flight.chunks.push(worldCellKey(grid, worldCellAt(grid, field)));
+    flight.objects = field.rocks.map((rock, index) => ({
+      ...rock,
+      crystals: ASTEROID_ART.crystals.selection.oreField,
+      hp: 5,
+      id: `${field.id}:${index}`,
+      kind: "rock",
+      radius: ASTEROID_ART.asteroids.find(({ id }) => id === rock.asteroid)?.radius ?? 20,
+      role: ORE_FIELD_ROLE,
+    }));
+    model.state.progress[2].markerKnowledge = { [field.id]: "identified" };
+    flight.track = { id: field.id, kind: "point" };
+    await still("ore-field-open", model);
+    flight.objects = flight.objects.filter((object) => oreFieldOfRock(object) !== field.id);
+    await still("ore-field-mined-out", model);
+  }
+
   // The charting line, with Ada crossing it in each galaxy.
   async function chartingLine() {
     await inTurn(ALL, async (galaxy) => {
@@ -11326,6 +11351,7 @@ export function batchCaptures(ctx) {
     "map-bounds": mapBounds,
     "charting-line": chartingLine,
     "map-currents": mapCurrents,
+    "map-explored-cartwheel": mapExplored(2),
     "map-explored-phantom": mapExplored(6),
     "map-explored-sunflower": mapExplored(1),
     "map-followups": mapFollowups,
@@ -11340,6 +11366,7 @@ export function batchCaptures(ctx) {
     "boss-markers": bossMarkers,
     markers,
     needle,
+    "ore-field-labels": oreFieldLabels,
     palette: () => palette({ insets: false, viewport: { height: 360, width: 720 } }),
     "palette-notch": () => palette(NOTCH_INSET_VIEW),
     "nose-heavy-missile": noseSet("heavyMissile", 1),
