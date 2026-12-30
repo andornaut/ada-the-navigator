@@ -1956,6 +1956,7 @@ describe("Use conversation paging", () => {
     expect(run.routeTopicExit).toBe(true);
     run.topicAction("question")();
     expect(run.routeChoice("continue")).toBe(false);
+    expect(run.routeForward).toBe(false);
     run.previous();
     run.topicExitAction()();
     expect(run.choices.map(({ id }) => run.routeChoice(id))).toEqual([true, false]);

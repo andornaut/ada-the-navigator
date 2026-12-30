@@ -583,18 +583,14 @@ export class InteractionConversation {
     );
   }
 
-  /** The topic list's story option leads a story panel to its quest outcome, read or not. */
+  /** The topic list's story option leads to its quest outcome, until the list can be left. */
   get routeTopicExit(): boolean {
-    return this.topicExitLabel !== undefined && this.category === "story";
+    return this.topicExitLabel !== undefined && this.category === "story" && !this.canFinish;
   }
 
-  /** Whether Next leads on through a story panel toward its quest outcome. */
-  get routeNext(): boolean {
-    return (
-      this.category === "story" &&
-      this.forwardLabel === "next" &&
-      !OFF_ROUTE_PANELS.has(this.panel?.context ?? "")
-    );
+  /** Whether the page's Next or Done leads on through a story panel or out of it. */
+  get routeForward(): boolean {
+    return this.category === "story" && !OFF_ROUTE_PANELS.has(this.panel?.context ?? "");
   }
 
   /** Whether the shown topic list belongs to the live panel and has its story option read. */

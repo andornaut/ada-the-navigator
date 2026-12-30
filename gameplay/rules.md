@@ -369,8 +369,8 @@ own flow:
   it is the last authored line. A topic answer ends on its own last line, with no
   added page.
 - Done on the end screen returns to the topic list. The story option then shows a
-  checkmark, as a finished topic does. It keeps its place and its story tint, and
-  stays selectable.
+  checkmark, as a finished topic does. It keeps its place, loses its
+  story tint and stays selectable.
 - The conversation's outcome commits once, when its end screen first shows, or at
   the choice or named action that applies it now. Leaving from then on loses
   nothing.
@@ -382,7 +382,7 @@ own flow:
   that list, and Done returns there. Previous still leads back to the earlier
   list, where the story option is checked.
 - Once the story option is checked, the topic list shows a button that closes the
-  conversation, with the
+  conversation, in the story tint for a story conversation, with the
   [exit icon](../art/controls.md#exit-icon). In a story conversation its label is
   the story's current objective in a few words
   ([Next step labels](player-copy.md#next-step-labels)); otherwise it is Done. The remaining topics stay
@@ -567,9 +567,10 @@ Dock opens the station and keeps the held activity and its cargo. Apply the
 normal docking checks and refusal feedback.
 
 A quest icon identifies a choice that advances the quest. Every choice on the
-route to the conversation's quest outcome, including the story option, checked or
-not, also takes the story tint on its button face, and so does Next on the pages
-of that route; Done keeps the primary style, optional topics stay neutral, and Undock keeps the primary style. A conversation that completes a quest
+route to the conversation's quest outcome, including the unchecked story option,
+also takes the story tint on its button face, and so do Next and Done on the pages
+of that route. Once the story option is checked it turns neutral, and the button
+that closes the conversation takes the tint. Optional topics stay neutral, and Undock keeps the primary style. A conversation that completes a quest
 step whose reward the same place can give carries straight into the reward
 handover; Ada never needs a second conversation there to collect it. Close and
 Skip reach that outcome too. A checkmark identifies a thread read to its end

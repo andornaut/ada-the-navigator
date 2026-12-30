@@ -203,6 +203,7 @@ export function createStationTalk(
           current: canUse,
           label: (state.category === "story" ? visit.nextStep : undefined) ?? CONTENT.labels.done,
           leaves: true,
+          route: state.category === "story",
         };
         preferred = paging.next;
       }
@@ -214,7 +215,7 @@ export function createStationTalk(
         true,
         undefined,
         false,
-        state.routeNext,
+        state.routeForward,
       );
     } else if (state.nextAction === "continue") {
       add(
@@ -224,7 +225,7 @@ export function createStationTalk(
         true,
         undefined,
         false,
-        state.routeNext,
+        state.routeForward,
       );
     } else {
       for (const choice of state.choices) {

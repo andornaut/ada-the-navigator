@@ -2049,7 +2049,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "Are the ships all right?, Topic completed",
   ];
   expect(labels()).toEqual(read);
-  expect(f.button("Are the ships all right?").classList.contains("ada-story-route")).toBe(true);
+  expect(f.button("Are the ships all right?").classList.contains("ada-story-route")).toBe(false);
   f.press(f.button("Are the ships all right?"));
   f.press(f.button("Next"));
   f.press(f.button("Next"));
@@ -2061,7 +2061,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   expect(leave).toBe(next);
   expect(["ada-leave", "ada-story-route"].map((name) => leave.classList.contains(name))).toEqual([
     true,
-    false,
+    true,
   ]);
   f.press(leave);
   expect(f.undock).not.toHaveBeenCalled();

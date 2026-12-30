@@ -175,6 +175,9 @@ Tech:
 - The tow craft (stranded, towed or handed off) and the tow line collide with
   nothing, so they draw above every rock and other play object, whatever their
   screen y.
+- Friendly ships flying past as scenery (a helped lost ship on its way home and
+  the courier on Andromeda's repaired lane) draw beneath every rock, whatever
+  their screen y.
 - Ada's ship, with her jets and keyline, draws above every play object, the
   tow craft and the tow line, whatever their screen y. Shots, hit effects and
   indicators draw above her. The one exception is a Needle ring gate she

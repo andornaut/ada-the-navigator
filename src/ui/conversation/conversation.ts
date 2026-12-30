@@ -788,12 +788,13 @@ export function createInteractionCard(
               (state.category === "story" ? options.nextStep?.() : undefined) ??
               CONTENT.labels.done,
             leaves: true,
+            route: state.category === "story",
           };
         }
       } else if (state.nextAction === "page") {
         navigation.next = {
           ...page(CONTENT.labels[state.forwardLabel!], () => state.advance()),
-          route: state.routeNext,
+          route: state.routeForward,
         };
       } else if (state.nextAction === "continue") {
         navigation.next = {
@@ -801,7 +802,7 @@ export function createInteractionCard(
             state.choose("continue", () => options.choose("continue")),
           ),
           leaves: state.forwardLabel === "done",
-          route: state.routeNext,
+          route: state.routeForward,
         };
       } else {
         for (const choice of state.choices) {

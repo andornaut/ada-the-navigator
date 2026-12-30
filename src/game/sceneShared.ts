@@ -67,6 +67,12 @@ export const EXPLORATION_WRECK_DEPTH = -0.7;
 /** A story place's trail (art/feature-trails.md): over the backdrop rocks, under all else. */
 export const TRAIL_DEPTH = -0.75;
 
+/**
+ * A friendly ship flying past as scenery (art/asteroids.md "Placement and draw order"): under
+ * every rock, passing rocks included, and over the wrecks and backdrop rocks.
+ */
+export const PASSING_SHIP_DEPTH = -0.68;
+
 /** The world y a passing rock's depth spans, so passing rocks still draw back to front. */
 const PASSING_ROCK_REACH = 1e7;
 

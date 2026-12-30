@@ -29,7 +29,7 @@ import { andromedaLaneCourier } from "../model/andromeda/lane/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
 import { keylineSprite } from "./sceneHud.ts";
 import { drawOutpost, type ObjectsContext, placeStationFrame } from "./sceneObjects.ts";
-import type { Asset } from "./sceneShared.ts";
+import { type Asset, PASSING_SHIP_DEPTH } from "./sceneShared.ts";
 import { objectSprite } from "./sceneSprites.ts";
 import type { WorldContext } from "./sceneWorld.ts";
 
@@ -60,7 +60,7 @@ export function drawAndromedaLaneCourier(scene: WorldContext, flight: FlightStat
     .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
     .setOrigin(frame.pivot.x, frame.pivot.y)
     .setPosition(point.x, point.y)
-    .setDepth(playDepth(point.y));
+    .setDepth(PASSING_SHIP_DEPTH);
   // A passing craft never lifts the beacon's pin.
   keylineSprite(scene, "storyCraft", id, sprite, undefined, null);
   if (scene.flightLive && !scene.warpCover) {
@@ -68,7 +68,8 @@ export function drawAndromedaLaneCourier(scene: WorldContext, flight: FlightStat
   }
 }
 
-/** The lost courier craft at a lost ship. A null `target` is scenery, which lifts no pin. */
+/** The lost courier craft at a lost ship. A null `target` is passing scenery, which
+ * lifts no pin and flies under every rock. */
 function drawLostShip(
   scene: ObjectsContext | WorldContext,
   key: string,
@@ -86,7 +87,7 @@ function drawLostShip(
     .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
     .setOrigin(frame.pivot.x, frame.pivot.y)
     .setPosition(point.x, point.y)
-    .setDepth(playDepth(point.y));
+    .setDepth(target === null ? PASSING_SHIP_DEPTH : playDepth(point.y));
   keylineSprite(scene, "strandedCraft", key, sprite, undefined, target);
   return true;
 }

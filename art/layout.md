@@ -1132,8 +1132,8 @@ sets. The thread's last page, a topic answer's too, shows Done in Next's place a
 face.
 
 A finished topic or story option gets a checkmark and the accessible cue "Topic
-completed", and stays selectable. A finished story option toward the quest outcome
-keeps the story face. The checks persist through page turns and station
+completed", and stays selectable. A finished story option takes the secondary face,
+and the button that closes a story conversation takes the story face. The checks persist through page turns and station
 screens. They clear on undock or when a standalone conversation closes, except in
 the finished story conversation that a station's Talk tab keeps. Marked quest
 choices use the existing 16 logical px `map-destination` icon and the accessible
@@ -1145,19 +1145,19 @@ Every choice on the route to the conversation's quest outcome takes the
 [Gameplay](../gameplay/rules.md) sets the route; the quest icon stays on the
 choice that advances the quest.
 
-| Control                                                               | Face                                        |
-| --------------------------------------------------------------------- | ------------------------------------------- |
-| Choice on the route to the quest outcome                              | Story `ui-button-story`                     |
-| A topic list's story option toward the quest outcome, finished or not | Story `ui-button-story`                     |
-| A finished story option off the route                                 | Secondary `ui-button`                       |
-| Optional topic                                                        | Secondary `ui-button`                       |
-| Other choice off the route                                            | Secondary `ui-button`, unchanged            |
-| Named action or sole choice off the route                             | Primary `ui-button-primary`, unchanged      |
-| Previous                                                              | Secondary `ui-button`, unchanged            |
-| Next on a page toward the quest outcome                               | Story `ui-button-story`                     |
-| Any other Next, and Done                                              | Primary `ui-button-primary`, unchanged      |
-| Undock, in the Station footer                                         | Primary `ui-button-primary`, unchanged      |
-| Disabled or unavailable choice                                        | Disabled face `#2f2d3d`, whatever its route |
+| Control                                                                                                   | Face                                        |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Choice on the route to the quest outcome                                                                  | Story `ui-button-story`                     |
+| A topic list's unfinished story option toward the quest outcome                                           | Story `ui-button-story`                     |
+| A finished story option                                                                                   | Secondary `ui-button`                       |
+| Optional topic                                                                                            | Secondary `ui-button`                       |
+| Other choice off the route                                                                                | Secondary `ui-button`, unchanged            |
+| Named action or sole choice off the route                                                                 | Primary `ui-button-primary`, unchanged      |
+| Previous                                                                                                  | Secondary `ui-button`, unchanged            |
+| Next or Done on a page toward the quest outcome, and the button that closes a finished story conversation | Story `ui-button-story`                     |
+| Any other Next or Done                                                                                    | Primary `ui-button-primary`, unchanged      |
+| Undock, in the Station footer                                                                             | Primary `ui-button-primary`, unchanged      |
+| Disabled or unavailable choice                                                                            | Disabled face `#2f2d3d`, whatever its route |
 
 Choices, named actions, Previous and Next are standard 48 text actions, as on
 the [storybook page](#storybook-page). The panel is the Game Kit hosted
