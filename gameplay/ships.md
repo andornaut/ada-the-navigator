@@ -642,7 +642,7 @@ fighter's Multi-Laser fan is centred on its facing.
 | Rapid Missile | Damage, rate and speed by level; its blast damages Ada                                                                             |
 | Heavy Missile | Frigates, Manta Dreadnought, Broad Wing, Archie's flagship and hostile stations only; equipped-level damage; its blast damages Ada |
 | Scattershot   | Capitals and platforms only; equipped-level pellet count, damage, range and fade                                                   |
-| Phaser        | 0.4 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                   |
+| Phaser        | 0.7 s aim line at a fixed heading, then the beam for its [beam time](rules.md#flight-and-combat)                                   |
 
 Projectile speeds are world units per second. The three enemy-only weapons use
 these values:
