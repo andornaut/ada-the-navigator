@@ -33,10 +33,6 @@ export const SUNFLOWER_BOSS_CUES = {
     speaker: "captainTally",
     text: "Food, parts, repairs. I counted three outposts. I didn't count on them working together.",
   },
-  approachAfter: {
-    speaker: "astra",
-    text: "Its guns can't turn all the way round. Stay ahead of it and off to one side!",
-  },
   resolved: {
     speaker: "astra",
     text: "Hammer's gone! The way to the workshop is clear.",

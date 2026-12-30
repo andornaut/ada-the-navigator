@@ -19,18 +19,13 @@ function bossCues(
   progress: ProgressKey,
   lines: {
     readonly approach: ConversationLine;
-    readonly approachAfter?: ConversationLine;
     readonly resolved: ConversationLine;
     readonly resolvedAfter?: ConversationLine;
   },
   id: string,
 ) {
   return {
-    active: {
-      id: `${id}:approach`,
-      lines: [lines.approach, ...(lines.approachAfter ? [lines.approachAfter] : [])],
-      needsVisibleBoss: true,
-    },
+    active: { id: `${id}:approach`, lines: [lines.approach], needsVisibleBoss: true },
     progress,
     resolved: {
       id: `${id}:resolved`,

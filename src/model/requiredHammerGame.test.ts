@@ -270,7 +270,6 @@ describe("Sunflower's required captain", () => {
     const copy = gameplayDoc("player-copy.md").replace(/\s+/gu, " ");
     for (const text of [
       ...SALVAGER_HAMMER_LINES.map((line) => line.text),
-      SUNFLOWER_BOSS_CUES.approachAfter.text,
       SUNFLOWER_BOSS_CUES.resolved.text,
       SUNFLOWER_BOSS_CUES.resolvedAfter.text,
       BEAT!,
