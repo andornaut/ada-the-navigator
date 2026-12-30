@@ -79,7 +79,7 @@ Stardust (see [Ammunition](#ammunition)).
 | --------------- | ------------ | -------------: | ------: | -------------: | ---------------: |
 | Swarm ship      | Sunflower    |            1–4 |     2.5 |          0.25% |              12% |
 | Fighter         | Sunflower    |            4–6 |       5 |          0.25% |              12% |
-| Interceptor     | Needle       |           6–10 |       8 |          0.25% |              12% |
+| Interceptor     | Andromeda    |           7–11 |       9 |          0.25% |              12% |
 | Retaliator      | Whirlpool    |           7–10 |     8.5 |             1% |              12% |
 | Frigate         | Sunflower    |          10–20 |      15 |             2% |             None |
 | Turret platform | Sunflower    |          15–25 |      20 |             5% |             None |
@@ -93,7 +93,7 @@ Ranges by galaxy:
 | --------------- | --------: | --------: | -----: | --------: | --------: | ------: |
 | Swarm ship      |       1–4 |       1–4 |    1–5 |       1–5 |       2–6 |     2–6 |
 | Fighter         |       4–6 |       4–7 |    5–7 |       5–8 |       6–8 |     6–9 |
-| Interceptor     |         - |         - |   6–10 |      7–11 |      7–12 |    8–13 |
+| Interceptor     |         - |         - |      - |      7–11 |      8–12 |    8–13 |
 | Retaliator      |         - |      7–10 |   8–11 |      8–12 |      9–13 |       - |
 | Frigate         |     10–20 |     11–22 |  12–24 |     13–26 |     14–28 |   15–30 |
 | Turret platform |     15–25 |     17–28 |  18–30 |     20–33 |     21–35 |   23–38 |
