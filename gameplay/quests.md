@@ -1490,6 +1490,9 @@ Open the Achievements card from Menu or Pause and return to the same
 parent. Every achievement is earnable through normal play without using
 Cheats. None depends on a missable dialogue choice.
 
+Every count is a lifetime count. A condition mentions time only when it must be
+met in one flight, as Second Wind's does.
+
 Restart from the Start screen creates a fresh campaign and preserves all
 achievement unlocks and lifetime progress, including partial counters,
 distinct credited IDs and highest values reached. Reset this
@@ -1524,7 +1527,7 @@ rules.
 | Veteran Navigator   | Defeat 1,000 enemies.                                         |
 | Second Wind         | Recharge from 10% shields or lower to full during one flight. |
 | Still Flying        | Make 25 emergency returns after shield failure.               |
-| Master Miner        | Collect 5,000 ore over Ada’s lifetime.                        |
+| Master Miner        | Collect 5,000 ore.                                            |
 
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
