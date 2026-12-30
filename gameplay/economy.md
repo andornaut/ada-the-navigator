@@ -27,8 +27,8 @@ there. The table below divides prices by the medians above, in minutes of play i
 
 | Target               | Galaxy    |         Price | Without jobs | With jobs |
 | -------------------- | --------- | ------------: | -----------: | --------: |
-| First weapon upgrade | Sunflower |           400 |    about 103 |  about 26 |
-| First weapon upgrade | Cartwheel |           400 |     about 33 |  about 11 |
+| First weapon upgrade | Sunflower |           250 |     about 64 |  about 16 |
+| First weapon upgrade | Cartwheel |           250 |     about 21 |   about 7 |
 | Cartwheel's holodisk | Cartwheel |           500 |     about 41 |  about 14 |
 | All three projects   | Sunflower | project total |            - |  about 34 |
 
@@ -486,11 +486,11 @@ The highest level is the galaxy's position plus one, up to the final level, 5.
 
 | Item           | Effect                                                                                           | Prices            |
 | -------------- | ------------------------------------------------------------------------------------------------ | ----------------- |
-| Multi-Laser    | Owned weapon                                                                                     | 400               |
-| Rapid Missile  | Owned weapon                                                                                     | 500               |
-| Heavy Missile  | Owned weapon                                                                                     | 600               |
-| Scattershot    | Owned weapon                                                                                     | 800               |
-| Phaser         | Owned weapon                                                                                     | 1000              |
+| Multi-Laser    | Owned weapon                                                                                     | 250               |
+| Rapid Missile  | Owned weapon                                                                                     | 300               |
+| Heavy Missile  | Owned weapon                                                                                     | 350               |
+| Scattershot    | Owned weapon                                                                                     | 450               |
+| Phaser         | Owned weapon                                                                                     | 500               |
 | Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes.       | See below         |
 | Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.         | See below         |
 | Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                        | See below         |
@@ -499,8 +499,8 @@ The highest level is the galaxy's position plus one, up to the final level, 5.
 | Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                     | By purchase order |
 
 Each upgrade level adds the same share of the item's level 2 price, for every weapon
-and equipment track: level n costs the level 2 price × (1 + 0.5 × (n − 2)), rounded to
-the nearest price step, with halves rounded down. Only level 2 prices are set per item;
+and equipment track: levels 3 to 5 cost the level 2 price × (1 + 0.5 × (n − 2)), n being the level, rounded to
+the nearest price step, with halves rounded down. A level 2 price stands as set, without rounding. Only level 2 prices are set per item;
 levels 3 to 5 in the table follow from the rule. An unowned weapon's purchase price
 equals its level 2 upgrade price.
 
@@ -511,16 +511,16 @@ equals its level 2 upgrade price.
 
 | Upgrade       | Level 2 | Level 3 | Level 4 | Level 5 |
 | ------------- | ------: | ------: | ------: | ------: |
-| Laser         |     400 |     600 |     800 |    1000 |
-| Multi-Laser   |     400 |     600 |     800 |    1000 |
-| Rapid Missile |     500 |     750 |    1000 |    1250 |
-| Heavy Missile |     600 |     900 |    1200 |    1500 |
-| Scattershot   |     800 |    1200 |    1600 |    2000 |
-| Phaser        |    1000 |    1500 |    2000 |    2500 |
-| Shield        |     450 |     650 |     900 |    1100 |
-| Engine tuning |     350 |     500 |     700 |     850 |
-| Tractor beam  |     250 |     350 |     500 |     600 |
-| Radar         |     300 |     450 |     600 |     750 |
+| Laser         |     250 |     350 |     500 |     600 |
+| Multi-Laser   |     250 |     350 |     500 |     600 |
+| Rapid Missile |     300 |     450 |     600 |     750 |
+| Heavy Missile |     350 |     500 |     700 |     850 |
+| Scattershot   |     450 |     650 |     900 |    1100 |
+| Phaser        |     500 |     750 |    1000 |    1250 |
+| Shield        |     300 |     450 |     600 |     750 |
+| Engine tuning |     200 |     300 |     400 |     500 |
+| Tractor beam  |     125 |     200 |     250 |     300 |
+| Radar         |     150 |     200 |     300 |     350 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same

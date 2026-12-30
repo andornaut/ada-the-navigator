@@ -261,8 +261,8 @@ Then Astra's memory line for how many holodisks she now holds:
   and it broke something in me. That's how I ended up near Earth."
 - Fifth: "Now I remember. He wants copies of my mind that'll always obey him. If
   I'm whole again, he'll want me even more."
-- Sixth: "I remember it all. He wanted copies of me that couldn't refuse an
-  order. I don't have to run anymore."
+- Sixth: "I remember falling. The last thing I saw was a girl and her dog,
+  looking up. I don't have to run anymore."
 
 Memory lines and broadcasts follow the order holodisks are recovered. The
 Admiral's broadcast in a galaxy plays once, in the conversation box, the
@@ -1121,7 +1121,9 @@ Battle chatter stays in the small box:
 On surrender, play these lines in order in the in-flight overlay.
 
 1. Ada: "Archie, stop. It's over."
-2. Admiral Archie: "All right. Take the disk."
+2. Admiral Archie: "It can't be over. Without Astra, I'm lost."
+3. Astra: "You never once asked me to help. You only gave orders."
+4. Admiral Archie: "...Take the disk."
 
 Award the last holodisk and the Stardust in the table once. Keep the existing
 holodisk outcome and sixth memory line, then play the map-and-docks exchange.
