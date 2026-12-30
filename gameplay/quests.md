@@ -558,6 +558,15 @@ over the spare parts, Hammer holds the approach to the workshop in place of its 
 Both of Patch's route choices lead there. The workshop takes the parts once Hammer is destroyed
 ([Required captains](rules.md#required-captains)).
 
+Hammer waits on the salvagers' side of the workshop. When its formation does not fit there, it tries the other
+sides, nearest first, then the next distance, never in Ada's view. It gives up an escort only when no site has
+room for them all.
+
+| Value                  | Setting                                                | Used by       |
+| ---------------------- | ------------------------------------------------------ | ------------- |
+| 1400, 2100, 2800, 4200 | Distances from the workshop tried in turn, world units | Hammer's site |
+| 8                      | Sides of the workshop tried at each distance           | Hammer's site |
+
 While Hammer is engaged, the hull meter carries the "Captain Tally" badge.
 It clears on disengagement and restores the current hull on re-entry.
 [Tally's approach and resolution](player-copy.md#captain-tally-and-hammer)
@@ -1432,7 +1441,8 @@ accessible names only. The arrow between the endpoints shows the direction.
 
 Story quest details describe the current story step. While a galaxy's current
 story objective is its first, "Explore the galaxy", Quest details and the map's
-objective line use `questExploreDetail` with no route. Cartwheel's step "Beat
+objective line use `questExploreDetail` with no route. Sunflower's step "Beat
+Hammer" uses `questHammerDetail`. Cartwheel's step "Beat
 the Outrigger Carrier" uses `questCarrierDetail`, and "Ask the regulars to
 approach together" uses `questRegularsDetail`. The last step in
 every galaxy, "Go home to Earth when ready", uses `questHomeUnlockDetail` while
@@ -1444,6 +1454,7 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 | `questFoodDetail`       | The growers need repairs. Take their food to the workshop and ask for help.          |
 | `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help. |
 | `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop for the repairs.       |
+| `questHammerDetail`     | Hammer blocks the way to the workshop. Beat it to bring the parts in.                |
 | `questCarrierDetail`    | A drone carrier holds an ore field. Beat it before Mica and the others fly in.       |
 | `questRegularsDetail`   | A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.        |
 | `questHomeDetail`       | Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.         |

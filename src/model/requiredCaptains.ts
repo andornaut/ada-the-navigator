@@ -1,6 +1,6 @@
 // The captains whose boss a quest needs beaten before its holodisk (gameplay/rules.md "Required
 // captains"). A galaxy joins by adding its step here and placing its boss through placeCaptain.
-import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
+import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
@@ -8,7 +8,7 @@ import type { FlightState, GalaxyProgress } from "./types.ts";
 /** What a captain's step reads; `captainReleased` opens it when no formation fits anywhere. */
 export type CaptainProgress = Pick<
   GalaxyProgress,
-  "captainReleased" | "claim" | "holodisk" | "questComplete" | "stage"
+  "capitalBoss" | "captainReleased" | "claim" | "holodisk" | "questComplete" | "stage"
 >;
 
 interface CaptainStep {
@@ -21,10 +21,21 @@ interface CaptainStep {
   readonly id: string;
   /** Whether the quest went past the step, as an earlier save may without a fight. */
   readonly passed: (progress: CaptainProgress) => boolean;
+  /** The ship's name in a sentence, where it takes no article. */
+  readonly sentence?: string;
   readonly ship: string;
 }
 
 const STEPS: Readonly<Partial<Record<GalaxyNumber, CaptainStep>>> = {
+  // From Patch's spare parts until they are delivered.
+  1: {
+    begun: ({ stage }) => stage >= 3,
+    boss: ({ capitalBoss }) => capitalBoss,
+    id: SUNFLOWER_CAPITAL_BOSS.id,
+    passed: ({ stage }) => stage >= 4,
+    sentence: SUNFLOWER_CAPITAL_BOSS.ship,
+    ship: SUNFLOWER_CAPITAL_BOSS.ship,
+  },
   // After Mica's talk, until the approach together.
   2: {
     begun: ({ stage }) => stage >= 3,
@@ -55,7 +66,7 @@ export function dueCaptain(
 /** A required boss's ship name in a sentence, by its id. */
 export const captainPlaceName = (id: string): string | undefined => {
   const step = Object.values(STEPS).find((entry) => entry.id === id);
-  return step && `the ${step.ship}`;
+  return step && (step.sentence ?? `the ${step.ship}`);
 };
 
 /** Where the due boss is: its ship, loaded or not, else its site. */

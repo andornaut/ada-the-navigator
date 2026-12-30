@@ -106,14 +106,22 @@ export function enterFlight(
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
 }
 
-/** Brings a newly placed boss into the flight with the opening escorts that fit round it. */
-export function enterBoss(content: GameContent, boss: SpaceObject, flight: FlightState): void {
+/** The opening escorts that fit round a boss where it stands. */
+export function fittingEscorts(
+  content: GameContent,
+  flight: FlightState,
+  boss: SpaceObject,
+): SpaceObject[] {
   const placement = questGuardPlacementContext(content, flight);
-  const escorts = openingEscorts(content, flight, boss).filter(
+  return openingEscorts(content, flight, boss).filter(
     (escort) =>
       clearOfExclusionZones(content, escort, flight) && stationFormationClear(placement, [escort]),
   );
-  enterFlight(content, [boss, ...escorts], flight);
+}
+
+/** Brings a newly placed boss into the flight with the opening escorts that fit round it. */
+export function enterBoss(content: GameContent, boss: SpaceObject, flight: FlightState): void {
+  enterFlight(content, [boss, ...fittingEscorts(content, flight, boss)], flight);
 }
 
 /** A living boss and its surviving escorts, ready to return in a later flight. */

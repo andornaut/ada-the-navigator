@@ -18,6 +18,7 @@ import {
 } from "../activities.ts";
 import { courierTerms } from "../andromeda/index.ts";
 import { calfStart } from "../calf.ts";
+import { dueCaptain } from "../requiredCaptains.ts";
 import {
   flightStationContext,
   HUB_STATION,
@@ -105,7 +106,7 @@ export function storyCardDue(content: GameContent, state: GameState, place: stri
       return (
         p.stage === 2 ||
         (p.stage === 1 && p.questItem === "food") ||
-        (p.stage === 3 && p.questItem === "parts")
+        (p.stage === 3 && p.questItem === "parts" && !dueCaptain(galaxy, p))
       );
     default:
       return p.stage === 3 || (p.stage === 2 && p.questItem === "toolkit");

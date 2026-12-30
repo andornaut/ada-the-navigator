@@ -2,6 +2,7 @@
  * Capital encounter placement: each galaxy's named boss returns where it was saved, or is placed
  * near Ada once its chapter allows. A flight tries one placement per world cell Ada enters.
  */
+import { BOSS_ESCORTS } from "../../data/bossEscorts.ts";
 import {
   CARTWHEEL_CLAIM,
   SUNFLOWER_CAPITAL_BOSS,
@@ -282,13 +283,16 @@ function placeWhirlpoolDisk(
   }
 }
 
-/** Brings Sunflower's capital boss or its cache back, or places the boss at stage 4. */
+/**
+ * Brings Sunflower's Hammer or its cache back, or places it once Ada has the spare parts (stage 3
+ * on), with all its escorts if any site near the workshop has room for them.
+ */
 export function prepareSunflowerBoss(
   capital: CapitalBossPlacement,
   progress: GalaxyProgress,
   flight: FlightState,
 ): void {
-  if (flight.galaxy !== 1 || !progress.questComplete || progress.stage !== 4) {
+  if (flight.galaxy !== 1 || progress.stage < 3) {
     return;
   }
   const saved = progress.capitalBoss;
@@ -309,16 +313,28 @@ export function prepareSunflowerBoss(
     }
     return;
   }
-  if (!admitPlacementCell(capital, flight)) {
+  if (
+    progress.captainReleased ||
+    (!dueCaptain(1, progress) && !admitPlacementCell(capital, flight))
+  ) {
     return;
   }
-  const [growers, workshop, salvagers] = ["growers", "workshop", "salvagers"].map(
+  const [workshop, salvagers] = ["workshop", "salvagers"].map(
     (id) =>
       flight.objects.find((object) => object.kind === "destination" && object.id === id) ??
       progress.requiredSites?.[id],
   );
-  if (growers && workshop && salvagers) {
-    const site = placeSunflowerCapitalBoss(capital.content, flight, [growers, workshop, salvagers]);
+  if (workshop && salvagers) {
+    const { initial } = BOSS_ESCORTS.get(SUNFLOWER_CAPITAL_BOSS.id)!;
+    const site = placeCaptain(
+      1,
+      progress,
+      Array.from(
+        { length: initial + 1 },
+        (_, lost) => () =>
+          placeSunflowerCapitalBoss(capital.content, flight, initial - lost, workshop, salvagers),
+      ),
+    );
     if (site) {
       progress.capitalBoss = { phase: "active", site };
     }

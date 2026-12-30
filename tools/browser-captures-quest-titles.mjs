@@ -6,7 +6,7 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 
 // The Quest details review sets for tools/browser-captures.mjs (art/layout.md "Quest detail"),
 // each at 720x360 and on the notched phone. `quest-titles` opens the widest story titles,
-// Sunflower's tool kit and spare parts steps with their two-endpoint routes, and an accepted
+// Sunflower's Hammer step, its tool kit and spare parts steps with their routes, and an accepted
 // posted lead. `quest-bodies` opens held jobs naming the widest known stations: deliveries in
 // Sunflower and Andromeda, whose routes drop To to a second row, and Sunflower's widest supply
 // run. Each saves <set>-<view>-<fixture>.png and <set>.json, and fails when a title takes more
@@ -56,7 +56,15 @@ const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
 
 const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
 /** Story fixtures whose step has an authored description (gameplay/quests.md). */
-const DESCRIBED = ["go-home", "go-home-unlock", "toolkit", "spare-parts", "carrier", "regulars"];
+const DESCRIBED = [
+  "go-home",
+  "go-home-unlock",
+  "toolkit",
+  "hammer",
+  "spare-parts",
+  "carrier",
+  "regulars",
+];
 /** Story fixtures: each chapter progress and the objective it makes current. */
 const STORIES = [
   {
@@ -87,8 +95,14 @@ const STORIES = [
   {
     galaxy: 1,
     index: 3,
+    name: "hammer",
+    progress: { introduced: true, known: SUNFLOWER_KNOWN, questItem: "parts", stage: 3 },
+  },
+  {
+    galaxy: 1,
+    index: 4,
     name: "spare-parts",
-    progress: { introduced: true, known: SUNFLOWER_KNOWN, stage: 3 },
+    progress: { captainReleased: true, introduced: true, known: SUNFLOWER_KNOWN, stage: 3 },
   },
   {
     galaxy: 2,

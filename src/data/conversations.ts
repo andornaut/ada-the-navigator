@@ -975,6 +975,15 @@ export function rivetCallLines(gift: RivetGift, nearGrowers: boolean): readonly 
   return [RIVET_CALL_COPY[nearGrowers ? "growers" : "other"], ...RIVET_CALL_COPY[gift]];
 }
 
+/** What "1.salvager" goes on to say while Hammer holds the way to the workshop. */
+export const SALVAGER_HAMMER_LINES: readonly InteractionLine[] = [
+  {
+    speaker: "Patch",
+    text: "Watch out near the workshop. A big drone ship called Hammer just moved in.",
+  },
+  { speaker: "Ada", text: "Then we'll clear the way." },
+];
+
 /** What "2.miner" goes on to say when the talk charts Outrigger Carrier. */
 export const MINER_CARRIER_LINES: readonly InteractionLine[] = [
   { speaker: "Mica", text: "Drones took over one of our ore fields. They have a carrier." },

@@ -176,7 +176,7 @@ it("keeps the whale of a mostly mapped Whirlpool save that saw it and never visi
   });
 });
 
-it.each([7])("leaves room for Hammer off the outposts' circuit on seed %i", (seed) => {
+it.each([7])("leaves room for Hammer in a finished galaxy on seed %i", (seed) => {
   const model = launch(1, seed);
   place(model);
   const progress = model.state.progress[1];

@@ -2033,7 +2033,7 @@ export class GameModel {
       progress.introduced &&
       !progress.resolved &&
       (seen || !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy)))
-        ? [objective, questItemDestination(progress)]
+        ? [objective, questItemDestination(f.galaxy, progress)]
         : [];
     const job = this.held?.type === "search" ? undefined : this.jobMapTarget(f)?.id;
     // A chart sale track's station before Ada discovers it (quests.md "Chart sales").
@@ -2904,11 +2904,11 @@ export class GameModel {
       return chapterIndex;
     }
     const p = this.state.progress[galaxy];
-    if (galaxy === 2 && dueCaptain(galaxy, p)) {
+    if ((galaxy === 1 || galaxy === 2) && dueCaptain(galaxy, p)) {
       return 3;
     }
     const stages: Partial<Record<GalaxyNumber, readonly number[]>> = {
-      1: [0, 1, 2, 3, 4],
+      1: [0, 1, 2, 4, 5],
       2: [0, 1, 2, 4, 5, 5],
       3: [0, 1, 2, 3, 4, 5],
     };
@@ -3354,7 +3354,7 @@ export class GameModel {
     if (progress.stations.includes(id)) {
       return "dock";
     }
-    if (flight.galaxy === 1 && id === questItemDestination(progress)) {
+    if (flight.galaxy === 1 && id === questItemDestination(flight.galaxy, progress)) {
       return "deliver";
     }
     return this.talkOffered(flight, id) ? "talk" : undefined;
@@ -3677,7 +3677,7 @@ export class GameModel {
     let storyTargets: readonly string[] | undefined;
     const readQuests = () => this.quests;
     const readStoryTargets = () =>
-      [this.objectiveId(flight.galaxy), questItemDestination(progress)].filter(
+      [this.objectiveId(flight.galaxy), questItemDestination(flight.galaxy, progress)].filter(
         (id): id is string => typeof id === "string",
       );
     return projectInRangeQuestDetails(
@@ -6376,9 +6376,10 @@ export class GameModel {
         knownTargetPlace(this.markerSensingContext, f, store, store.rank?.(target), target) !==
         null,
     };
-    const storyTargets = [this.objectiveId(f.galaxy), questItemDestination(this.current)].filter(
-      (target): target is string => Boolean(target),
-    );
+    const storyTargets = [
+      this.objectiveId(f.galaxy),
+      questItemDestination(f.galaxy, this.current),
+    ].filter((target): target is string => Boolean(target));
     return trackedMarkers(
       { ...this.trackedTargets, trackedQuest: () => ({ id, story }) },
       f,
@@ -6952,6 +6953,7 @@ export class GameModel {
       } else if (id === "salvagers" && p.stage === 2 && p.questItem === "toolkit") {
         p.stage = 3;
         p.questItem = "parts";
+        prepareSunflowerBoss(this.bossPlacement, p, f);
         this.sunflowerApproachChoice();
       } else if (id === "salvagers" && p.stage === 3) {
         p.questItem = "parts";
@@ -7731,7 +7733,7 @@ export class GameModel {
           progress,
           progress.deposited >= this.content.tuning.miningMilestones[1],
         );
-    const itemTarget = questItemDestination(progress);
+    const itemTarget = questItemDestination(flight.galaxy, progress);
     const needle = this.needleMarkerObjective(flight);
     const tracked = storyTrackTarget(
       this.trackedTargets,
@@ -8423,7 +8425,10 @@ export class GameModel {
           ...(salvageRoute
             ? {
                 instruction: {
-                  target: id === "viaGrowers" ? "growers" : "workshop",
+                  target:
+                    id === "viaGrowers"
+                      ? "growers"
+                      : (dueCaptain(1, this.current)?.id ?? "workshop"),
                   task: "story:1",
                 },
                 object: "salvagers",
@@ -8637,6 +8642,7 @@ export class GameModel {
         if (flight.galaxy === 2 && claim?.phase === "active") {
           holdCartwheelClaimField(flight, claim.fieldId);
         }
+        prepareSunflowerBoss(this.bossPlacement, this.current, flight);
         prepareCartwheelClaim(this.bossPlacement, this.current, flight);
         recoverLegacyQuestGuards(questGuardPlacementContext(this.content, flight));
         prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);

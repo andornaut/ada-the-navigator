@@ -1,20 +1,38 @@
+import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { hit } from "../model/flight/hitResolution.ts";
 import {
   activateRequiredRoute,
+  beginArrivalGrace,
   ensureDestination,
   routeGuardPlanResult,
   syncFlightRegion,
 } from "../model/flight/index.ts";
 import type { GameModel } from "../model/game/gameModel.ts";
+import { dueCaptain } from "../model/requiredCaptains.ts";
+import { beatBossFixture } from "./cartwheel.fixture.ts";
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
 
+/** Test support: beats Hammer, placing it first if the quest has just come to it. */
+export function beatHammerFixture(model: GameModel): void {
+  model.state.dialogue = null;
+  if (!model.state.progress[1].capitalBoss) {
+    model.step(0.000001, idle);
+  }
+  beatBossFixture(CONTENT, SUNFLOWER_CAPITAL_BOSS.id, model);
+  // The fight ended Ada's arrival grace, without which a guard's escorts refuse the next Talk.
+  beginArrivalGrace(CONTENT, model.state.flight!);
+}
+
 /**
- * Test support: Ada beside Sunflower's place `id`, its required guard defeated, at rest with no
- * card open. Returns the place.
+ * Test support: Ada beside Sunflower's place `id`, its required guard defeated, and Hammer too
+ * where it holds the way there, at rest with no card open. Returns the place.
  */
 export function besideSunflowerPlace(model: GameModel, id: string) {
+  if (id === "workshop" && dueCaptain(1, model.state.progress[1])) {
+    beatHammerFixture(model);
+  }
   const flight = model.state.flight!;
   ensureDestination(CONTENT, id, flight);
   const target = flight.objects.find((object) => object.id === id)!;

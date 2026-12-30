@@ -381,6 +381,7 @@ export const LABELS = {
   questFoodDelivered: "Food delivered",
   questFoodDetail: "The growers need repairs. Take their food to the workshop and ask for help.",
   questFrom: "From",
+  questHammerDetail: "Hammer blocks the way to the workshop. Beat it to bring the parts in.",
   questHomeDetail: "Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.",
   questHomeUnlockDetail:
     "Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.",

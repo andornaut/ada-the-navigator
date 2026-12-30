@@ -7,7 +7,7 @@ import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { activityDeliveryItem } from "./activities.ts";
-import { questItemDestination } from "./indicators.ts";
+import { questItemPlace } from "./indicators.ts";
 import { namesLandmark } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
 import { fill } from "./shop.ts";
@@ -128,6 +128,8 @@ function sentenceName(name: string): string {
 const REGULARS_OBJECTIVE = 4;
 /** Its "Beat the Outrigger Carrier" objective. */
 const CARRIER_OBJECTIVE = 3;
+/** The Outposts' "Beat Hammer" objective. */
+const HAMMER_OBJECTIVE = 3;
 
 /** Presentation only: no economy, task, progress or fog mutation. */
 export function questDetails(
@@ -169,7 +171,9 @@ export function questDetails(
     // Every galaxy's first objective, "Explore the galaxy", names no place, so it has no route.
     storyDetails = { description: context.label("questExploreDetail") };
   } else if (!progress.resolved && !progress.questComplete && progress.introduced) {
-    if (context.galaxy === 1) {
+    if (context.galaxy === 1 && snapshot.objectiveIndex === HAMMER_OBJECTIVE) {
+      storyDetails = { description: context.label("questHammerDetail") };
+    } else if (context.galaxy === 1) {
       // These are the three exchanges performed by interact, including replacement cargo.
       const exchange = (
         [
@@ -198,7 +202,7 @@ export function questDetails(
       )[progress.stage - 1];
       if (exchange) {
         const carried = progress.questItem === exchange.item;
-        const destination = questItemDestination({ questItem: exchange.item });
+        const destination = questItemPlace(exchange.item);
         storyDetails = {
           ...descriptionFields(
             storyCargoDescription(context.label(exchange.key), exchange.clause, exchange.noun),

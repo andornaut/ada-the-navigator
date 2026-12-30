@@ -4929,6 +4929,7 @@ export function batchCaptures(ctx) {
     const sunflower = () => {
       const { flight, model, reach } = sunflowerOutposts();
       Object.assign(model.state.progress[1], {
+        captainReleased: true,
         introduced: true,
         known: ["growers", "workshop", "salvagers"],
         questItem: "parts",

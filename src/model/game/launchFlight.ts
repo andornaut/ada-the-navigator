@@ -96,7 +96,7 @@ function launchOnce(inputs: LaunchInputs, progress: GalaxyProgress): FlightState
     flight,
     layoutFits[galaxy]?.({ content, flight, progress }),
   );
-  if (galaxy === 1 && !progress.questComplete) {
+  if (galaxy === 1 && !progress.questComplete && progress.stage < 3) {
     const sites = galaxyRoute(galaxy).filter((id) => !progress.known.includes(id));
     const planned = populateRequiredFlight(content, progress, sites, flight);
     // Remembered positions that leave a guard no room give way to new ones; these sites are

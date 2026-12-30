@@ -102,17 +102,16 @@ export function shootHull(flight: FlightState, actor: SpaceObject, damage: numbe
   });
 }
 
-/** Test support: beat the Outrigger Carrier through canonical hull damage, then return to where Ada was. */
-export function beatCarrierFixture(content: GameContent, model: GameModel): void {
+/** Test support: beat a placed boss through canonical hull damage, then return to where Ada was. */
+export function beatBossFixture(content: GameContent, id: string, model: GameModel): void {
   const flight = model.state.flight!;
   const world = flightWorldContext(flight);
   const from = { ...flight.player };
-  const { id } = CARTWHEEL_CLAIM;
-  const carrier = capitalBossActor(flight, id);
-  if (!carrier) {
-    throw new Error("Expected the placed Outrigger Carrier");
+  const boss = capitalBossActor(flight, id);
+  if (!boss) {
+    throw new Error(`Expected the placed boss ${id}`);
   }
-  flight.player = { x: carrier.x + 300, y: carrier.y };
+  flight.player = { x: boss.x + 300, y: boss.y };
   flight.velocity = { x: 0, y: 0 };
   worldSyncFlightRegion(world, content, flight);
   for (const escort of flight.objects.filter(({ enemy }) => enemy?.escortOf === id)) {
@@ -123,8 +122,8 @@ export function beatCarrierFixture(content: GameContent, model: GameModel): void
   endArrivalGrace(flight);
   shootHull(flight, loaded, 1000);
   model.step(0.000001, idle);
-  if (model.state.progress[2].claim?.phase !== "resolved") {
-    throw new Error("Expected the Outrigger Carrier beaten");
+  if (!model.flightEvents.some((event) => event.type === "enemyDestroyed" && event.id === id)) {
+    throw new Error(`Expected the boss ${id} beaten`);
   }
   flight.player = from;
   flight.dangerFor = 0;
@@ -132,6 +131,10 @@ export function beatCarrierFixture(content: GameContent, model: GameModel): void
   flight.mines = [];
   worldSyncFlightRegion(world, content, flight);
 }
+
+/** Test support: beat the Outrigger Carrier (beatBossFixture). */
+export const beatCarrierFixture = (content: GameContent, model: GameModel): void =>
+  beatBossFixture(content, CARTWHEEL_CLAIM.id, model);
 
 /** Test support: dock at the hub if need be and press Quartz's ore button, staying docked. */
 export function giveHubOreFixture(model: GameModel): void {

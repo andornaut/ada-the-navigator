@@ -99,7 +99,7 @@ export function currentStoryPlace(
     return storyLeadPlaces(f.galaxy).includes(id);
   }
   // Sunflower's optional first leg comes before the place its parts go to.
-  const carriedTo = sunflowerApproachWaypoint(progress) ?? questItemDestination(progress);
+  const carriedTo = sunflowerApproachWaypoint(progress) ?? questItemDestination(f.galaxy, progress);
   return ["holodisk", context.objectiveId(f.galaxy), carriedTo].includes(id);
 }
 
@@ -122,9 +122,10 @@ export function markerTaskContext(
   const progress = context.state().progress[f.galaxy];
   const task = context.state().tasks[f.galaxy];
   const story = progress.introduced && !progress.resolved;
-  const storyTargets = [context.objectiveId(f.galaxy), questItemDestination(progress)].filter(
-    (id): id is string => typeof id === "string",
-  );
+  const storyTargets = [
+    context.objectiveId(f.galaxy),
+    questItemDestination(f.galaxy, progress),
+  ].filter((id): id is string => typeof id === "string");
   const questContext = {
     galaxy: f.galaxy,
     knownIds: known,
@@ -257,8 +258,11 @@ function mapChapterWaypoint(
             ...(capitalBossActor(f, SUNFLOWER_CAPITAL_BOSS.id)?.enemy?.home ?? boss.site),
             id: SUNFLOWER_CAPITAL_BOSS.id,
             label: SUNFLOWER_CAPITAL_BOSS.ship,
-            objective: false,
-            optionalEncounter: true as const,
+            // The way past the growers comes before it.
+            objective: context.objectiveId(f.galaxy) === SUNFLOWER_CAPITAL_BOSS.id,
+            ...(dueCaptain(f.galaxy, context.current())
+              ? {}
+              : { optionalEncounter: true as const }),
             symbol: "destination" as const,
           }
         : undefined;

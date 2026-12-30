@@ -694,7 +694,7 @@ function validBossProgress(galaxy: GalaxyNumber, progress: Record<string, unknow
   if (
     galaxy === 4
       ? readNeedleChapterProgress(progress.needle)?.eyeLit !== NEEDLE.eyeGates
-      : progress.questComplete !== true || progress.stage !== 4
+      : progress.stage !== (progress.questComplete === true ? 4 : 3)
   ) {
     return false;
   }

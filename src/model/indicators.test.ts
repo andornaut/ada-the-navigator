@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
+import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { radarRanges } from "../data/ranges.ts";
 import {
@@ -228,7 +228,12 @@ describe("objective destinations", () => {
     expect(objectiveDestination(1, progress(1), false)).toBe("growers");
     expect(objectiveDestination(1, progress(1, { questItem: "food" }), false)).toBe("workshop");
     expect(objectiveDestination(1, progress(2, { questItem: "toolkit" }), false)).toBe("salvagers");
-    expect(objectiveDestination(1, progress(3, { questItem: "parts" }), false)).toBe("workshop");
+    const parts = (extra = {}) => progress(3, { questItem: "parts", ...extra });
+    const { id } = SUNFLOWER_CAPITAL_BOSS;
+    expect(objectiveDestination(1, parts(), false)).toBe(id);
+    expect(objectiveDestination(1, parts({ sunflowerViaGrowers: true }), false)).toBe("growers");
+    const capitalBoss = { outcome: "defeated", phase: "resolved", site: { x: 0, y: 0 } };
+    expect(objectiveDestination(1, parts({ capitalBoss }), false)).toBe("workshop");
     expect(
       objectiveDestination(1, progress(4, { holodisk: true, questComplete: true }), false),
     ).toBeNull();
@@ -261,10 +266,13 @@ describe("objective destinations", () => {
   });
 
   it("send each carried quest item to its outpost", () => {
-    expect(questItemDestination({ questItem: "food" })).toBe("workshop");
-    expect(questItemDestination({ questItem: "toolkit" })).toBe("salvagers");
-    expect(questItemDestination({ questItem: "parts" })).toBe("workshop");
-    expect(questItemDestination({ questItem: null })).toBeNull();
+    const carrying = (stage: number, questItem: string | null, extra = {}) =>
+      questItemDestination(1, progress(stage, { questItem, ...extra }));
+    expect(carrying(1, "food")).toBe("workshop");
+    expect(carrying(2, "toolkit")).toBe("salvagers");
+    expect(carrying(3, "parts")).toBeNull();
+    expect(carrying(3, "parts", { captainReleased: true })).toBe("workshop");
+    expect(carrying(1, null)).toBeNull();
   });
 });
 

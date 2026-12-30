@@ -35,6 +35,10 @@ export const SUNFLOWER_BOSS_CUES = {
   },
   resolved: {
     speaker: "astra",
+    text: "Hammer's gone! The way to the workshop is clear.",
+  },
+  resolvedAfter: {
+    speaker: "astra",
     text: `Head back to Hammer's patrol point for a cache of ${SUNFLOWER_CAPITAL_BOSS.cacheOre} Ore.`,
   },
 } as const satisfies Record<string, ConversationLine>;

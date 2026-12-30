@@ -50,7 +50,7 @@ import {
   worldDistance,
   worldPoint,
 } from "../world/index.ts";
-import { enterBoss } from "./bossEscorts.ts";
+import { enterBoss, fittingEscorts } from "./bossEscorts.ts";
 import { destinationClear } from "./destinationPlacement.ts";
 import { FLIGHT_START, questGuardPlacementContext } from "./flightShared.ts";
 import {
@@ -62,6 +62,7 @@ import {
   requiredFootprintClear,
   spawnEnemy,
 } from "./placement.ts";
+import { inWidestView } from "./requiredPrecedence.ts";
 import { capital, enemySpacing } from "./routeGuardPlacement.ts";
 import { placeOreField, platformFreeFields } from "./worldGeneration.ts";
 
@@ -98,8 +99,10 @@ export function openCartwheelClaimField(
 
 /** How far from Ada a seeded exploration site is sought. */
 const SITE_SEARCH_RADIUS = 3000;
-/** Hammer's nearer fixed ring round the trade circuit, which the farther ones scale. */
-const HAMMER_RING_RADIUS = 3000;
+/** How far from the workshop Hammer is tried, in order (gameplay/quests.md "Captain Tally"). */
+const HAMMER_DISTANCES = [1400, 2100, 2800, 4200] as const;
+/** The sides tried at each distance, in eighths of a turn from the salvagers' side. */
+const HAMMER_TURNS = [0, 1, -1, 2, -2, 3, -3, 4] as const;
 
 /**
  * The nearest free seeded site near Ada, a wreck placed with its frigate; a candidate that draws
@@ -177,66 +180,43 @@ export function placeExplorationSite(
   return undefined;
 }
 
-/** Place Hammer off the completed trade circuit, beyond its pursuit and perception reach. */
+/**
+ * Places Hammer on the workshop's approach with at least `escorts` of its opening escorts: on the
+ * salvagers' side if it fits there, else on another side or farther out, and never in Ada's view.
+ */
 export function placeSunflowerCapitalBoss(
   content: GameContent,
   flight: FlightState,
-  route: readonly [Vec, Vec, Vec],
+  escorts: number,
+  workshop: Vec,
+  salvagers: Vec,
 ): Vec | null {
-  const [growers, workshop, salvagers] = route;
   const world = flightWorldContext(flight);
   const leg = worldDelta(world, workshop, salvagers);
-  const midpoint = { x: workshop.x + leg.x / 2, y: workshop.y + leg.y / 2 };
-  const hull = spawnEnemy(content, flight, "capital", SUNFLOWER_CAPITAL_BOSS.id, midpoint);
-  const definition = enemyEquipmentDefinition(flight.galaxy, hull.enemy!);
-  const distance = definition.perception + definition.pursuit.homeRadius + hull.radius;
-  const heading = Math.atan2(leg.y, leg.x) + Math.PI / 2;
-  const legs = [
-    [FLIGHT_START, growers],
-    [growers, workshop],
-    [workshop, salvagers],
-  ] as const;
+  const heading = Math.atan2(leg.y, leg.x);
   const nearby = stationPopulationObjects(flight);
-  // The farther rings serve a circuit whose legs or stations cover the nearer ones.
-  for (const reach of [
-    distance * 1.25,
-    HAMMER_RING_RADIUS,
-    HAMMER_RING_RADIUS * 1.5,
-    HAMMER_RING_RADIUS * 2,
-  ]) {
-    for (let index = 0; index < 8; index++) {
-      const angle = heading + (index * Math.PI) / 4;
-      const point = {
-        x: midpoint.x + Math.cos(angle) * reach,
-        y: midpoint.y + Math.sin(angle) * reach,
-      };
+  for (const reach of HAMMER_DISTANCES) {
+    for (const turn of HAMMER_TURNS) {
+      const angle = heading + (turn * Math.PI) / 4;
+      const at = (distance: number): Vec => ({
+        x: workshop.x + Math.cos(angle) * distance,
+        y: workshop.y + Math.sin(angle) * distance,
+      });
+      const point = at(reach);
+      const actor = spawnEnemy(content, flight, "capital", SUNFLOWER_CAPITAL_BOSS.id, point);
+      canonicalObject(flight, actor);
+      const site = at(reach - actor.radius - content.tuning.talkRange);
+      canonicalPosition(flight, site);
+      const cache = sunflowerBossCache(content, site);
       if (
-        legs.some(
-          ([from, to]) =>
-            segmentDistance(from, worldPoint(world, from, to), worldPoint(world, from, point)) <
-            distance,
-        ) ||
+        inWidestView(world, flight.player, actor) ||
         worldStationsNear(
           flightStationContext(flight),
           ECONOMY,
           flight.galaxy,
-          ECONOMY.station.exclusionRadius + hull.radius,
+          ECONOMY.station.exclusionRadius + actor.radius,
           point,
-        ).length > 0
-      ) {
-        continue;
-      }
-      const towardRoute = worldDelta(world, point, midpoint);
-      const offset = hull.radius + content.tuning.talkRange;
-      const site = {
-        x: point.x + (towardRoute.x * offset) / reach,
-        y: point.y + (towardRoute.y * offset) / reach,
-      };
-      canonicalPosition(flight, site);
-      const cache = sunflowerBossCache(content, site);
-      const actor = spawnEnemy(content, flight, "capital", SUNFLOWER_CAPITAL_BOSS.id, point);
-      canonicalObject(flight, actor);
-      if (
+        ).length > 0 ||
         nearby.some(
           (other) =>
             capital(other) && worldDistance(world, actor, other) < enemySpacing(actor, other),
@@ -244,7 +224,8 @@ export function placeSunflowerCapitalBoss(
         !clearOfExclusionZones(content, actor, flight) ||
         !clearOfExclusionZones(content, cache, flight) ||
         nearby.some((other) => other.hp > 0 && !clearOf(flight, other.radius, other, cache)) ||
-        !stationFormationClear(questGuardPlacementContext(content, flight), [actor])
+        !stationFormationClear(questGuardPlacementContext(content, flight), [actor]) ||
+        fittingEscorts(content, flight, actor).length < escorts
       ) {
         continue;
       }

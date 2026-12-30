@@ -11,6 +11,7 @@ import {
   type InteractionLine,
   type InteractionTopic,
   MINER_CARRIER_LINES,
+  SALVAGER_HAMMER_LINES,
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../../data/conversations.ts";
@@ -647,7 +648,10 @@ export type InteractionContext =
   | {
       readonly galaxy: number;
       readonly docked?: string;
-      readonly progress: Pick<GalaxyProgress, "claim" | "needle" | "phantom" | "stage">;
+      readonly progress: Pick<
+        GalaxyProgress,
+        "capitalBoss" | "claim" | "needle" | "phantom" | "stage"
+      >;
     };
 
 /** Resolves authored chapter lines and legacy role labels through the existing cast. */
@@ -715,18 +719,21 @@ export function interactionCopy(
     if (authored.openList) {
       return { ...authored, lines: [{ speaker: authored.party, text: panel.text }] };
     }
-    if (
-      galaxy === 1 &&
-      panel.context === "salvager" &&
-      panel.choices.some(({ id }) => id === "viaGrowers")
-    ) {
-      return {
-        ...authored,
-        lines: [
-          ...authored.lines,
-          { asks: true, speaker: "Patch", text: SUNFLOWER_APPROACH_COPY.question },
-        ],
-      };
+    if (galaxy === 1 && panel.context === "salvager") {
+      const lines =
+        typeof context !== "number" && context.progress.capitalBoss?.phase === "active"
+          ? [...authored.lines, ...SALVAGER_HAMMER_LINES]
+          : authored.lines;
+      if (panel.choices.some(({ id }) => id === "viaGrowers")) {
+        const question: InteractionLine = {
+          asks: true,
+          speaker: "Patch",
+          text: SUNFLOWER_APPROACH_COPY.question,
+        };
+        return { ...authored, lines: [...lines, question] };
+      }
+      const { end, ...copy } = authored;
+      return { ...copy, lines: end ? [...lines, end] : lines };
     }
     // Mica's talk is over before anything else can chart the carrier, so a claim is this talk's.
     if (

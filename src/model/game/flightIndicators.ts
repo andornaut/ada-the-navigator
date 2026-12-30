@@ -75,7 +75,8 @@ export function projectFlightIndicators(
               ? { objectivePoint: captain }
               : {}),
     progress: reads.progress,
-    questItem: sunflowerApproachWaypoint(reads.progress) ?? questItemDestination(reads.progress),
+    questItem:
+      sunflowerApproachWaypoint(reads.progress) ?? questItemDestination(f.galaxy, reads.progress),
     range: radarRanges(f.levels.radar).places,
   });
   const whirlpoolDisk = reads.whirlpoolDiskWaypoint();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { MAP_JUMP_COST } from "../data/mapJump.ts";
@@ -7,6 +8,7 @@ import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
+  beatHammerFixture,
   besideSunflowerPlace,
   readCards,
   useAtSunflowerPlace,
@@ -134,7 +136,7 @@ describe("Sunflower spare-parts approaches", () => {
     );
     offered.choose("continue");
     const direct = relaunch(CONTENT, offered.save());
-    expect(target(direct)).toBe("workshop");
+    expect(target(direct)).toBe(SUNFLOWER_CAPITAL_BOSS.id);
 
     const sites = via.state.progress[1].requiredSites!;
     const workshop = sites.workshop!;
@@ -150,9 +152,11 @@ describe("Sunflower spare-parts approaches", () => {
       questItem: "parts",
       stage: 3,
     });
-    expect(target(via)).toBe("workshop");
+    expect(target(via)).toBe(SUNFLOWER_CAPITAL_BOSS.id);
     expect(via.state.progress[1].sunflowerViaGrowers).toBeUndefined();
     for (const model of [direct, via]) {
+      beatHammerFixture(model);
+      expect(target(model)).toBe("workshop");
       flyApproach(model, workshop, CONTENT.tuning.talkRange);
       expect(model.state.flight!.world.notables["route:workshop"]).toBeNull();
       expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });

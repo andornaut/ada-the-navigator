@@ -102,7 +102,7 @@ describe("story quest facts", () => {
   it("follows real exchange transitions and lost-cargo collection, with no currency outcome", () => {
     const model = flight();
     const p = model.state.progress[1];
-    Object.assign(p, { introduced: true, questItem: null, stage: 1 });
+    Object.assign(p, { captainReleased: true, introduced: true, questItem: null, stage: 1 });
     for (const [source, destination, item, detail, noun] of [
       ["growers", "workshop", "food", "questFoodDetail", "food"],
       ["workshop", "salvagers", "toolkit", "questToolkitDetail", "tool kit"],
@@ -201,6 +201,17 @@ describe("story quest facts", () => {
     expect(details(objectives.indexOf("Beat the Outrigger Carrier"))).toEqual({
       description: CONTENT.labels.questCarrierDetail,
     });
+  });
+
+  it("describes Sunflower's Hammer step", () => {
+    const progress = { ...newProgress(), introduced: true, stage: 3 };
+    expect(
+      questDetails(context(), {
+        flight: { cargo: 0 },
+        objectiveIndex: CONTENT.chapters[1]!.objectives.indexOf("Beat Hammer"),
+        progress,
+      }).storyDetails,
+    ).toEqual({ description: CONTENT.labels.questHammerDetail });
   });
 
   it("does not add unapproved details after resolution or in other chapters", () => {
@@ -434,7 +445,7 @@ describe("actual named quest requirements", () => {
       { checked: true, label: label("questFoodDelivered") },
       { checked: false, label: label("questToolkitDelivered") },
     ]);
-    Object.assign(progress, { questItem: null, stage: 3 });
+    Object.assign(progress, { captainReleased: true, questItem: null, stage: 3 });
     const details = questDetails(context(), snapshot(model)).storyDetails!;
     expect(details.requirements).toEqual([
       { checked: true, label: label("questFoodDelivered") },
@@ -486,7 +497,7 @@ describe("revealed objective checklist facts", () => {
       [false, "deliver:the food"],
     ]);
     expect(JSON.stringify(first)).not.toMatch(/tool kit|spare parts/iu);
-    Object.assign(model.state.progress[1], { questItem: null, stage: 3 });
+    Object.assign(model.state.progress[1], { captainReleased: true, questItem: null, stage: 3 });
     expect(
       questDetails(context(), snapshot(model)).storyDetails!.objectives!.map(
         ({ checked, label }) => [checked, label],

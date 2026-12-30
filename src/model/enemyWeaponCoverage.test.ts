@@ -93,11 +93,7 @@ it("materializes signature and boss weapons through admitted production actors",
   // Materialize the authored hulls through their production placement functions.
   const sunflower = createUnpopulatedFlight(CONTENT, 1, 173);
   expect(
-    placeSunflowerCapitalBoss(CONTENT, sunflower, [
-      { x: 1800, y: 0 },
-      { x: 3600, y: 0 },
-      { x: 5400, y: 0 },
-    ]),
+    placeSunflowerCapitalBoss(CONTENT, sunflower, 2, { x: 6000, y: 0 }, { x: 12_000, y: 0 }),
   ).not.toBeNull();
   const hammer = capitalBossActor(sunflower, SUNFLOWER_CAPITAL_BOSS.id);
   expect(hammer?.enemy?.archetype).toBe("capital");

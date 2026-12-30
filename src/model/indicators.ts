@@ -118,9 +118,18 @@ const QUEST_ITEM_DESTINATIONS: Readonly<Record<string, string>> = {
   toolkit: "salvagers",
 };
 
-/** Where the carried quest item goes. */
-export function questItemDestination(progress: Pick<GalaxyProgress, "questItem">): string | null {
-  return progress.questItem === null ? null : (QUEST_ITEM_DESTINATIONS[progress.questItem] ?? null);
+/** The place that takes a quest item. */
+export const questItemPlace = (item: string): string | null =>
+  QUEST_ITEM_DESTINATIONS[item] ?? null;
+
+/** Where the carried quest item goes now: nowhere while a captain holds the way there. */
+export function questItemDestination(
+  galaxy: GalaxyNumber,
+  progress: CaptainProgress & Pick<GalaxyProgress, "questItem">,
+): string | null {
+  return progress.questItem === null || dueCaptain(galaxy, progress)
+    ? null
+    : questItemPlace(progress.questItem);
 }
 
 /** The optional first leg is guidance; the parts are still delivered to the Workshop. */
@@ -154,7 +163,7 @@ export function objectiveDestination(
   }
   const captain = dueCaptain(galaxy, progress);
   if (captain) {
-    return captain.id;
+    return sunflowerApproachWaypoint(progress) ?? captain.id;
   }
   const { questItem, stage } = progress;
   const stages: Partial<Record<GalaxyNumber, readonly (string | null)[]>> = {

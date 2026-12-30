@@ -117,6 +117,7 @@ function partsAboard(): GameModel {
   model.state.prologueSeen = true;
   model.startGalaxy(1);
   Object.assign(model.state.progress[1], {
+    captainReleased: true,
     discoveries: 3,
     introduced: true,
     known: ["growers", "workshop", "salvagers"],

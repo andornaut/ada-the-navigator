@@ -25,6 +25,7 @@ import {
   type InteractionTopic,
   MINER_CARRIER_LINES,
   rivetCallLines,
+  SALVAGER_HAMMER_LINES,
   SPEAKERS,
 } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
@@ -170,6 +171,7 @@ const CARDS: readonly CardCopy[] = [
     labels: [],
     lines: [
       ...MINER_CARRIER_LINES,
+      ...SALVAGER_HAMMER_LINES,
       ...[
         LABELS.activityFamily,
         LABELS.activityGrower,

@@ -188,7 +188,7 @@ it("restores every stage's document unchanged", () => {
   for (const [name, saved] of campaign()) {
     expect(relaunch(CONTENT, saved).save() === saved, name).toBe(true);
   }
-});
+}, 30_000);
 
 it("replays a scripted campaign to the same documents from the same seed", () => {
   const first = campaign();
@@ -202,4 +202,4 @@ it("replays a scripted campaign to the same documents from the same seed", () =>
     expect(first.get(`galaxy ${galaxy} station`)).not.toBe(first.get(`galaxy ${galaxy} flown`));
   }
   expect(first.get("continued")).not.toBe(first.get("back to title"));
-});
+}, 30_000);

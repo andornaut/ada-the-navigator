@@ -20,6 +20,7 @@ import {
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
+import { beatHammerFixture } from "../testing/sunflowerStory.fixture.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
@@ -374,15 +375,12 @@ describe("Captain Tally in Sunflower", () => {
     launch(model);
     introduce(model, "growers");
     talk(model, "workshop");
-    talk(model, "salvagers");
     expect(model.state.progress[1].capitalBoss).toBeUndefined();
-    talk(model, "workshop");
-    recoverHolodisk(model);
-    model.step(0.01, idle);
+    talk(model, "salvagers");
     expect(model.state.progress[1].capitalBoss?.phase).toBe("active");
     expect(model.map?.places.find((place) => place.id === id)).toMatchObject({
       label: "Hammer",
-      objective: false,
+      objective: true,
       travel: false,
     });
     endArrivalGrace(flightOf(model));
@@ -395,7 +393,7 @@ describe("Captain Tally in Sunflower", () => {
     model.step(1 / 60, idle);
   }
 
-  it("preserves the optional patrol, named hail and wounded hull through paging, Continue and a new flight", () => {
+  it("preserves the patrol, named hail and wounded hull through paging, Continue and a new flight", () => {
     let model = traded();
     expect(model.bossHud()).toBeNull();
     expect(model.state.progress[1].capitalBoss?.phase).toBe("active");
@@ -708,6 +706,7 @@ describe("story and persistence", () => {
       expect(model.state.progress[1].questItem).toBe("parts");
       expect(model.state.progress[1].questComplete).toBe(false);
       expect(model.useTarget).toEqual({ action: "talk", id: "salvagers" });
+      beatHammerFixture(model);
       arrive(model, "workshop");
       expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
       talk(model, "workshop");
@@ -807,6 +806,7 @@ describe("finishes the mounted chapters in route order and resumes each terminal
     introduce(model, "growers");
     talk(model, "workshop");
     talk(model, "salvagers");
+    beatHammerFixture(model);
     talk(model, "workshop");
     recoverHolodisk(model);
     finishHome(model);
