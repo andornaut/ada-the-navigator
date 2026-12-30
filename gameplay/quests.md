@@ -1529,6 +1529,7 @@ rules.
 | Second Wind         | Recharge from 10% shields or lower to full during one flight. |
 | Not a Scratch       | Defeat a frigate without taking a hit.                        |
 | Three for One       | Defeat 3 enemies with one Heavy Missile.                      |
+| Quick Work          | Defeat 10 enemies in 10 seconds.                              |
 | Still Flying        | Make 25 emergency returns after shield failure.               |
 | Master Miner        | Collect 5,000 ore.                                            |
 
@@ -1655,6 +1656,10 @@ Three for One needs one Heavy Missile fired by Ada to destroy three enemies, by 
 impact and its blast together. An enemy counts here as it does for Seasoned Pilot.
 Defeats from different missiles do not add up.
 
+Quick Work needs ten defeats within any ten seconds of one flight, with any weapons.
+Time does not run while play is paused. An enemy counts here as it does for Seasoned
+Pilot.
+
 Still Flying counts one emergency return when shield depletion ends Ada’s
 flight. Voluntary returns to Earth, low shields and resuming the emergency
 scene do not add to the count. Keep the lifetime total through Continue and
@@ -1711,6 +1716,7 @@ Preserve urgent dialogue priority.
 | Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
 | Not a Scratch       | A whole frigate, and not one hit on us. Penny never even ducked.           |
 | Three for One       | One missile, three down. I had to count twice.                             |
+| Quick Work          | Ten down in ten seconds. Penny, did you even see that?                     |
 | Still Flying        | Twenty-five emergency jumps. Penny still takes the good seat.              |
 | Master Miner        | Five thousand ore. Penny, that’s more rocks than you’ve brought home.      |
 
