@@ -5,6 +5,7 @@ import { shade } from "./fleet-models.ts";
 import type { Point } from "./projection.ts";
 import {
   type Mesh,
+  meshBall,
   meshBar,
   meshBlock,
   meshCapped,
@@ -110,6 +111,8 @@ const ANDROMEDA = {
   standby: glow("#6f78b8"),
   pilot: glow("#70ace8"),
   pilotDim: glow("#3f5878"),
+  laneLit: mat("#fff0b0", "#ffc43d", "#e29a26"),
+  laneDark: mat("#565c96", "#34376f", "#22244c"),
 };
 const NEEDLE = {
   body: mat("#f3ecdd", "#c6bca5", "#a0957c"),
@@ -342,6 +345,28 @@ export function guideBeacon(
   meshTube(mesh, [...off, 44], [...off, 49], 8.6, 3.5, trim, 24);
   return mesh;
 }
+
+// Lane lamp: a round glass on a short stem over a small float, unlike the guide beacon's tower.
+function laneLamp(lit: boolean): Mesh {
+  const { body, trim } = ANDROMEDA;
+  const mesh: Mesh = [];
+  drum(mesh, O, 0, 4, 11, body, 32);
+  meshTube(mesh, [0, 0, 0], [0, 0, -8], 6, 2, trim, 16);
+  drum(mesh, O, 4, 12, 3.5, trim, 16);
+  meshTube(mesh, [0, 0, 11], [0, 0, 16], 4, 8.5, body, 24);
+  meshBall(mesh, [0, 0, 23], [11, 11, 9.5], lit ? ANDROMEDA.laneLit : ANDROMEDA.laneDark);
+  meshTube(mesh, [0, 0, 30.5], [0, 0, 35.5], 7, 2.5, trim, 24);
+  return mesh;
+}
+
+// The edge of a lit lane lamp's light: solid marks flat on the ground, in world units, evenly round
+// the ring from half a step past its zero angle. Each is a rectangle along the ring in `fill` over
+// one `edge` larger on every side in `rim`.
+export const LAMP_LIGHT = {
+  version: 1,
+  radius: 320,
+  marks: { count: 24, halfLength: 12, halfWidth: 3.5, edge: 2, fill: "#f2c14e", rim: "#34376f" },
+} as const;
 
 // Spare beacon: a guide beacon at 0.7 held upright in a slate cradle on a small pad, with one
 // standby light on the pad.
@@ -970,6 +995,20 @@ export function friendlyObjects(): FriendlyObject[] {
         row: state === "dented" ? { state } : { frameMs: 700, state },
       })),
       row: { ...fixed, beacon: "guide" },
+    },
+    {
+      ...beacon,
+      key: "laneLamp",
+      name: "Lane lamp",
+      manifest: "andromeda",
+      fit: [32, 40],
+      frames: (["lit", "dark"] as const).map((state) => ({
+        id: `beacon-lane-${state}`,
+        title: `Lane lamp ${state}`,
+        mesh: laneLamp(state === "lit"),
+        row: { state },
+      })),
+      row: { ...fixed, beacon: "lane" },
     },
     {
       ...beacon,

@@ -266,6 +266,38 @@
       "state": "dented"
     },
     {
+      "id": "beacon-lane-lit",
+      "path": "/art/andromeda/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 56,
+      "height": 96,
+      "displayWidth": 24.5,
+      "displayHeight": 42,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.78125
+      },
+      "facing": "fixed",
+      "beacon": "lane",
+      "state": "lit"
+    },
+    {
+      "id": "beacon-lane-dark",
+      "path": "/art/andromeda/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 56,
+      "height": 96,
+      "displayWidth": 24.5,
+      "displayHeight": 42,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.78125
+      },
+      "facing": "fixed",
+      "beacon": "lane",
+      "state": "dark"
+    },
+    {
       "id": "beacon-guide-spare-a",
       "path": "/art/andromeda/beacons-sheet.svg",
       "svgSheet": true,
@@ -26369,5 +26401,6 @@
       "shards": "/art/enemies/fleetSwarm-shards-packed.json"
     }
   },
-  "allies": "/art/phantom/allies.json"
+  "allies": "/art/phantom/allies.json",
+  "lampLight": "/art/andromeda/lamp-light.json"
 }

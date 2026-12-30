@@ -34,6 +34,7 @@ import {
   type GateLayer,
   GATE_OPENING,
   GATE_RIM,
+  LAMP_LIGHT,
   MOORING_ARMS,
   MOORING_CLEAT,
   NEEDLE_GATE_TONES,
@@ -662,6 +663,7 @@ export function checkWhirlpoolFloor(): void {
 const PICKUPS = "pickups.json";
 const GATE_SHEET = "ring-gates-sheet.svg";
 const GATE_DATA = "ring-gates.json";
+const LAMP_LIGHT_FILE = "lamp-light.json";
 
 // Writes the collected rows, data links and jets sidecars to their manifests. A row keeps its
 // place in its manifest, and a new one follows the row written before it.
@@ -714,6 +716,13 @@ async function main() {
   ).get(WHIRLPOOL_PROJECTS_FILE)!;
   const whirlpool = (live.whirlpool ??= { assets: [] });
   whirlpool.data = { ...whirlpool.data, whirlpoolProjects };
+  const lampLight = writeOnce(
+    "/art/andromeda/",
+    new Map(),
+    new Map([[LAMP_LIGHT_FILE, json(LAMP_LIGHT)]]),
+  ).get(LAMP_LIGHT_FILE)!;
+  const andromeda = (live.andromeda ??= { assets: [] });
+  andromeda.data = { ...andromeda.data, lampLight };
   const whales = whaleFiles(live);
   writeManifests(live);
   writeProjects(PROJECTS);

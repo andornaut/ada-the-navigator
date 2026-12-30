@@ -34,15 +34,16 @@ fraction; each SVG's intrinsic `width` and `height` are its display size
 and `height` are the frame, so pivots and docks are frame px; `displayWidth`
 and `displayHeight` equal the SVG's intrinsic size.
 
-| Asset             | Ids                                                                         | Frame px | Display          | Pivot           |
-| ----------------- | --------------------------------------------------------------------------- | -------- | ---------------- | --------------- |
-| Settlers' station | `station-settlers-a`, `station-settlers-b`                                  | 304, 240 | 199.5 by 157.5   | `(0.5, 0.5125)` |
-| Hamlet            | `outpost-hamlet-a`, `outpost-hamlet-b`                                      | 80, 80   | 76.125 by 76.125 | `(0.5, 0.4375)` |
-| Lamp house        | `outpost-lamphouse-a`, `outpost-lamphouse-b`                                | 64, 80   | 60.9 by 76.125   | `(0.5, 0.6)`    |
-| Guide beacon      | `beacon-guide-lit-{a,b}`, `beacon-guide-dented`, `beacon-guide-relit-{a,b}` | 48, 64   | 47.25 by 63      | `(0.5, 0.75)`   |
-| Pip's courier     | `craft-pip-{0..15}`                                                         | 80       | 35               | `(0.5, 0.5)`    |
-| Courier school    | `station-settlers-school-a`, `-b`                                           | 64, 96   | 42 by 63         | `(0.5, 0.3125)` |
-| Spare beacon      | `beacon-guide-spare-a`, `-b`                                                | 48, 64   | 47.25 by 63      | `(0.5, 0.625)`  |
+| Asset             | Ids                                                                         | Frame px | Display          | Pivot            |
+| ----------------- | --------------------------------------------------------------------------- | -------- | ---------------- | ---------------- |
+| Settlers' station | `station-settlers-a`, `station-settlers-b`                                  | 304, 240 | 199.5 by 157.5   | `(0.5, 0.5125)`  |
+| Hamlet            | `outpost-hamlet-a`, `outpost-hamlet-b`                                      | 80, 80   | 76.125 by 76.125 | `(0.5, 0.4375)`  |
+| Lamp house        | `outpost-lamphouse-a`, `outpost-lamphouse-b`                                | 64, 80   | 60.9 by 76.125   | `(0.5, 0.6)`     |
+| Guide beacon      | `beacon-guide-lit-{a,b}`, `beacon-guide-dented`, `beacon-guide-relit-{a,b}` | 48, 64   | 47.25 by 63      | `(0.5, 0.75)`    |
+| Lane lamp         | `beacon-lane-lit`, `beacon-lane-dark`                                       | 56, 96   | 24.5 by 42       | `(0.5, 0.78125)` |
+| Pip's courier     | `craft-pip-{0..15}`                                                         | 80       | 35               | `(0.5, 0.5)`     |
+| Courier school    | `station-settlers-school-a`, `-b`                                           | 64, 96   | 42 by 63         | `(0.5, 0.3125)`  |
+| Spare beacon      | `beacon-guide-spare-a`, `-b`                                                | 48, 64   | 47.25 by 63      | `(0.5, 0.625)`   |
 
 ## Settlers' station
 
@@ -111,6 +112,31 @@ swaps the sprite in place.
 - `relit` (`beacon-guide-relit-a`, `-b`): the dark beacon once relit,
   straight again with a cream patch plate over the crease, blinking as `lit`.
 - Reduced motion shows frame A of a blinking beacon.
+
+## Lane lamps
+
+The lamps of a lost ship's lane, `beacon` `lane` with `state` `lit` or `dark`, one
+frame each on one frame and pivot. A round glass on a short navy stem over a small
+pearl float, under a navy cap: no tower, so it reads apart from the guide beacon and
+the drifting lamp buoy. The lit glass is cream and gold, the dark one navy. It takes
+the `guideBeacon` keyline and does not blink.
+
+The next dark lamp's marker is the story destination's, `map-destination`.
+
+### Edge of the light
+
+[lamp-light.json](../public/art/andromeda/lamp-light.json), version 1, linked as
+`lampLight`: solid marks flat on the ground round a lit lamp. They draw above the
+backdrop and below every play object, and a dark lamp has none.
+
+| Value         | Rule                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| Units         | World units, through the view projection                                                       |
+| `radius`      | From the lamp to each mark's centre                                                            |
+| `marks.count` | Mark `i` lies at angle `2 pi (i + 0.5) / count`                                                |
+| Shape         | A rectangle `halfLength` each way along the ring and `halfWidth` each way across it, in `fill` |
+| `edge`, `rim` | Under it, the same rectangle larger by `edge` on every side, in `rim`                          |
+| Motion        | None                                                                                           |
 
 ## Pip's courier
 
