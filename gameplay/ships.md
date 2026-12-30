@@ -834,14 +834,15 @@ changes only how the boss flies and when its mounts hold fire. Its weapons keep 
   fade-in, so the shimmer is the cue to where it will be. It never
   fades in off Ada's screen or on top of a ship or rock.
 - **Limits:** obstacle clearance, leashes and exclusion zones come first. A rock on a
-  charge's or mine line's path ends it short. A move with no clear path is skipped until the next
-  interval. A wave launch waits for a move to end.
+  charge's or mine line's path ends it short. A boss with no clear
+  path waits a second and looks again; one whose path closes during its warning skips that move. A wave launch waits for a move to end.
 
 | Value                    | Setting                                                 |
 | ------------------------ | ------------------------------------------------------- |
 | Move interval            | 8 to 12 seconds, drawn each time                        |
 | Warning time             | 1 second                                                |
 | Recovery time            | 2 seconds                                               |
+| Wait for a clear path    | 1 second                                                |
 | Charge                   | 220 world units per second, 500 world units long        |
 | Current pass             | 200 world units per second                              |
 | Dash                     | 240 world units per second                              |

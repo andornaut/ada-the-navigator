@@ -350,7 +350,7 @@ describe("heavy fire clocks", () => {
         }
         return shots;
       };
-      const near = 132;
+      const near = 122;
       fight(longest, near, 1);
       // Front guns point away and short reaches fall short, in turn and together.
       fight(1.3, near, -1);

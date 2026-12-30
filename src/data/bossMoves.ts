@@ -47,6 +47,8 @@ export const BOSS_MOVES = {
   interval: [8, 12],
   mineLine: { length: 400, speed: 120 },
   recoverySeconds: 2,
+  /** The wait before a boss looks again for a clear path. */
+  retrySeconds: 1,
   /** The longest a boss takes to reach the far edge of its range before it aims. */
   setUpSeconds: 3,
   shimmerSeconds: 0.75,

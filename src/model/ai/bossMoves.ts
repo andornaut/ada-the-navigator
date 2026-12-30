@@ -293,7 +293,8 @@ export function stepBossMove(
               ? straight("charge", aim) > distance + BOSS_MOVES.charge.past
               : true;
       if (!open) {
-        return skip();
+        move.left = BOSS_MOVES.retrySeconds;
+        return { flight: null, move };
       }
       if (kind === "aimAndDash") {
         enter("setUp", BOSS_MOVES.setUpSeconds);
