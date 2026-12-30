@@ -1,5 +1,5 @@
 {
-  "contract": "8d0b445772c9a6020b68b40520b67d4b762d05addd31486af7729199d27112e1",
+  "contract": "4fbda1a13bf7b95ad0477d6dff19132490ab27dfc58962dfa4d19a828cf0efe8",
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
@@ -12,13 +12,15 @@
     "art/sources/chibi-controls/ui-focus.png": "890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9",
     "art/sources/chibi-controls/ui-settings-card.json": "b69c50ac204b47a975ba378ddce7aa803e33f92ca86698d20fe12a6ac0b2cd01",
     "art/sources/chibi-controls/ui-settings-card.png": "ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a",
-    "art/tools/controls.ts": "f94dcc7747cdc578b6b61a696e972d1aa82011b68ba98a56ee560fca0b9b99de",
+    "art/tools/controls.ts": "ba315202b329f477efbbd16c7c4f5a842285a8e264116eb8ce2299f8cb81daf3",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
     "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93"
   },
   "outputs": {
     "public/art/ui/sprites/ui-button-primary.json": "a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473",
     "public/art/ui/sprites/ui-button-primary.png": "db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0",
+    "public/art/ui/sprites/ui-button-project.json": "e3f777d7504b642ddfcca428bdcb4f8c49401a93c80c4df5d3ec978ef07cd49f",
+    "public/art/ui/sprites/ui-button-project.png": "82f8cb91508553ce8b0dad714e8978f95bc0cf9213497ac6371f46d7d121cef2",
     "public/art/ui/sprites/ui-button-story.json": "d95e79fef88b8402b656c75f82687c01753dd6ec42a85466a88ca8505e09409e",
     "public/art/ui/sprites/ui-button-story.png": "0a3983c4324520433593a2cf1914cd9696ac73c69a3fb72e031eab0a762886f9",
     "public/art/ui/sprites/ui-button-tile.json": "41d218761d8c4723a68a69c815badd2a5269f4b3dba08c10f28cd48e9c544b22",
@@ -32,6 +34,6 @@
   },
   "schema": 1,
   "sets": {
-    "controls": "dfcb2524c0b212f271321805f1ebb8aa68253dc05b1723a91a5e038a6f64ca49"
+    "controls": "a62a62e9736a33dc6f6738b94aafecdd39aa96fe00aaa74e3424ea5cfaf72ca4"
   }
 }
