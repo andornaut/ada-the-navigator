@@ -303,8 +303,8 @@ size:
 
 Ammo drops require owning a weapon other than Laser. The pack's contents are
 chosen when Ada collects it, among the weapons she owns other than Laser. Each weapon's
-weight is 1 divided by its pack price in the [Ammunition](#ammunition) table, so dearer
-ammunition drops less often. The table's drop share is for an Ada who owns all five. A world pickup gives
+weight is its shop pack size divided by its pack price in the [Ammunition](#ammunition) table, so
+ammunition that costs more per shot drops less often. The table's drop share is for an Ada who owns all five. A world pickup gives
 its weapon's pickup size in that table. The HUD shows +N by
 the weapon icon using the actual ammunition added.
 
@@ -594,11 +594,11 @@ grants one shop pack of its ammo instead.
 
 | Weapon        | Unit     | Drop share | World pickup | Shop pack | Starting ammo | Pack price |
 | ------------- | -------- | ---------: | -----------: | --------: | ------------: | ---------: |
-| Multi-Laser   | volleys  |        27% |           30 |        90 |           180 |         25 |
-| Rapid Missile | missiles |        27% |           30 |        90 |           180 |         25 |
-| Heavy Missile | missiles |        13% |           15 |        45 |            90 |         50 |
-| Scattershot   | volleys  |        13% |           15 |        45 |            90 |         50 |
-| Phaser        | shots    |        19% |           15 |        45 |            90 |         35 |
+| Multi-Laser   | volleys  |      35.0% |           30 |        90 |           180 |         25 |
+| Rapid Missile | missiles |      35.0% |           30 |        90 |           180 |         25 |
+| Heavy Missile | missiles |       8.8% |           15 |        45 |            90 |         50 |
+| Scattershot   | volleys  |       8.8% |           15 |        45 |            90 |         50 |
+| Phaser        | shots    |      12.5% |           15 |        45 |            90 |         35 |
 
 | Ammunition value                         |         Amount |
 | ---------------------------------------- | -------------: |
